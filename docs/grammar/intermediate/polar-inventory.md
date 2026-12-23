@@ -22,13 +22,13 @@ Page shape read by code:
 - table-source markers (4): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #yes-no-and-not-that: 2 grammar row cites (src/grammar/)
-- #the-six-polar-words: 1 construction home, 3 closed words, 22 grammar row cites (src/grammar/)
+- #the-six-polar-words: 1 construction home, 3 closed words, 23 grammar row cites (src/grammar/)
 - #polar-endings: 9 closed words, 3 grammar row cites (src/grammar/)
 - #answer-command: 8 grammar row cites (src/grammar/)
 - #polar-pairs: 7 grammar row cites (src/grammar/)
-- #check-backs: 1 rejection, 17 grammar row cites (src/grammar/)
-- #confirming-a-negative: 6 grammar row cites (src/grammar/)
-- #yes-no-with-single-item-standalone: 9 grammar row cites (src/grammar/)
+- #check-backs: 1 rejection, 13 grammar row cites (src/grammar/)
+- #confirming-a-negative: 7 grammar row cites (src/grammar/)
+- #yes-no-with-single-item-standalone: 10 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 3 grammar row cites (src/grammar/)
@@ -42,12 +42,11 @@ This page completes the short answer words. Six polar words let you agree, deny,
 ### The six polar words {#the-six-polar-words}
 <!-- Agent summary: six polar words = `y`{data-form=form.roleLetter.act} + two vowels + ending. First vowel = family: `u`{data-form=form.forceVowel.not} not, `a`{data-form=form.forceVowel.and} add, `o`{data-form=form.forceVowel.rankMore} pass; second = what you answer: `o`{data-form=form.forceVowel.rankMore} the claim or the order, `e`{data-form=form.forceVowel.orExactlyOne} this option, `a`{data-form=form.forceVowel.and} the question's own premise (a claim takes `o`{data-form=form.forceVowel.rankMore} because there is no `aa`{data-form=none} stack: only `ua`{data-form=parser.JOIN_SERIES.everythingBut} `uo`{data-form=parser.JOIN_SERIES.rankLess} `ue`{data-form=parser.JOIN_SERIES.anythingBut} `ao`{data-form=parser.JOIN_SERIES.inOrder} `ae`{data-form=parser.JOIN_SERIES.andOr} `oe`{data-form=parser.JOIN_SERIES.equalRank}); the three `u`{data-form=form.forceVowel.not} words fall, the others rise. New here: `yuel` reject this option (*not that*), partner of `yael`; `yual` reject the question's premise (*the question doesn't apply*; with it you judge the question, you don't refuse to answer; `yuol` says only that the claim is false); `yoel` decline to answer (no denial, no judgment of the question). Endings on the settled-to-passing scale: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} firm, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} soft, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for now (provisional, you expect to revisit it): `yuol` / `yuom` / `yuor`; `yaor` accepts a claim for now without committing (≠ agreement); `yuor` holds off on the claim, `yuar` on what the question took for granted; `yoem` *I'd rather not say*, `yoer` *pass, for now*. Command (`yol`) or request (`yom`) → the same words say whether you will do it: after a flat command `yaol` *will do* / `yuol` *I won't*; after a request the `e`{data-form=form.forceVowel.orExactlyOne} words fit better (`yael`, `yaer`, `yuel`, `yuer`); `yual` *that can't be done*; `yoel` *I won't say*. Two stacked act words → answer the first, the real act: `yol yel vowurol zawan. yael.` Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`), or the same word twice. Placement: alone (`yaol`), before a body (`yaol zazozon vowurol`), or as a check-back in the next turn; after polar word + body continue with `/x/`; another polar word after the body only in a new turn. Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle. *not* inside the clause = `zul` / `vul`. Turn-edge slot (speech-moves#turn-edge): a polar word comes last, right before the body (in an answer where the act word would go; after `yel` in a check-back); no act word follows it (an answer and then a question are two turns). Endings: a closed vowel word, so the ending grades how you hold it, as on an act word. Two polar words (#polar-pairs), side by side, at most two: the same word twice insists (`yom vowurol zawan. yuel yuel.` *No, no thanks!*), like a doubled act word; two different words read as stacked act words: the first is the answer (the one a check-back asks about and a later turn holds you to), the second qualifies it, pulling the other way on the same point (`yaol yuol` *yes, but partly no*; `yuol yaol` *no, but partly yes*) or answering another point (`yaol yuel` *true, but no thanks*; `yuol yual` *no, and the question doesn't apply anyway*); each ending grades its own word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #the-six-polar-words | rows f790570c1c87 | prose 09a64a56aad4 | confirmed by agent 2026-12-17, prose changed
+stamp: #the-six-polar-words | rows 11d2716a7d3b | prose 0bf096b4224a | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/questions/polar.ts)
 form fuller | set parser.POLAR_CONSTRUCTIONS
 row polar.fuller | word | allowed
   slot: root fuller {parser.POLAR_CONSTRUCTIONS}
-  also cites: polar-inventory.md#the-six-polar-words
   accept: yom vowurol zayan. yuel.
   teach: yom vowurol zayan. yuel. ; yol vowurol zawan. yual. ; yel zalazun vezuvel. yoel. ; yel zazozon vowurol ul blohahal. yuar. ; yoem
 -->
@@ -301,7 +300,7 @@ Each word takes its own ending, so the answer in `yel zazozon vowurol. yaol yuom
 ### Check-backs: asking for an answer {#check-backs}
 <!-- Agent summary: check-back = an act word (most often `yel`) + a polar word as a turn of its own, after your sentence and its period; with `yel` it asks the listener for that answer, so name the answer you want to make easy to give. After a claim: `yel yaol` *…, right?* (leans toward agreement), `yel yuol` *…, or am I wrong?* (invites a correction), `yel yaor` *…, can we go with that for now?* After a request or a suggestion: `yel yael` *…, okay?* / *…, deal?*, `yel yuel` *…, or would you rather not?* After a question: `yel yoem` *…, or would you rather not say?* Soft `yem` asks more gently (`yom vowurol zayan. yem yael.` *…, if that's okay?*); the other polar words and endings make check-backs the same way. After two stacked act words the check-back asks about the first, the real act: `yol yem vowurol zawan. yel yael.` is an order; `yom vowurol zawan. yel yael.` is a real request the listener may turn down. Two polar words in a check-back (`yel yaol yuol`): it asks about the first. Polar word alone (`yael`) = the answer itself; `yel` first = asks for that answer. Any act word opens a check-back and does its usual act to the answer the polar word names: `yel` / `yem` ask for it; `yal` states it yourself (`zazozon vowurol. yal yaol.` *surely that's true*, stronger than `yaol` alone, which backs your statement up); `yol` orders the listener to give it (`yom vowurol zayan. yol yael.` *say yes!*); `yul` forbids them to give it (`yom vowurol zayan. yul yuel.` *don't say no*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #check-backs | rows 3cc8a149d849 | prose 135ee82e60b6 | confirmed by agent 2026-12-17, prose changed
+stamp: #check-backs | rows 3cc8a149d849 | prose 1d16a61988f6 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/questions/polar.ts)
 form fuller / starter | set parser.POLAR_CONSTRUCTIONS
 row checkBackBody | predicate | open | rejects checkBackBody

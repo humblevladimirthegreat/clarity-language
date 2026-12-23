@@ -15,14 +15,12 @@
 // Prose only: front matter, HTML comments (the generated blocks, agent summaries), a trait badge's generated region
 // (trait-badge.ts), fenced code, block quotes (the examples), tables, headings and a `## See also` section are
 // skipped. Inline code is kept, masked, so a sentence never splits inside it.
-// The agent summaries get the same verdicts from their own entries (`summaries` of a grammar file;
-// summary-verdicts.ts), and `formTriggers` reads the prose sentences that pair a backticked form with a word of order
-// or requirement (the form-trigger report, never a gate).
+// `formTriggers` reads the prose sentences that pair a backticked form with a word of order or requirement (the
+// form-trigger report, never a gate).
 import { citesIn, normalizeQuote, sectionQuoteText, splitAnchor } from "../grammar/check.js";
 import { BADGE_END, BADGE_START } from "../grammar/trait-badge.js";
 import type { ConstructionRow, GrammarFile, ProseVerdict, Reject, WordRule } from "../grammar/types.js";
-import { headingSummaries } from "./agent-summaries.js";
-import { pageSections, type Section } from "./learning-order.js";
+import { pageSections } from "./learning-order.js";
 import { lineIndex } from "../retie/tokens.js";
 import { stripFormTags } from "../forms/form-tag.js";
 
@@ -55,11 +53,8 @@ export type AbsoluteFinding = {
   rows: string[];
 };
 
-/** A `prose.noise` or `prose.pending` entry (or a `summaries` one), with its file. */
+/** A `prose.noise` or `prose.pending` entry, with its file. */
 export type VerdictEntry = ProseVerdict & { file: string; kind: "noise" | "pending" };
-
-/** Which verdicts of a grammar file: those on prose sentences, or those on agent summary sentences. */
-export type VerdictKey = "prose" | "summaries";
 
 /** A verdict, or why a sentence has none, and the rows or entries behind it. */
 export type Judged = { verdict: AbsoluteFinding["verdict"]; rows: string[] };
@@ -105,29 +100,23 @@ export function rowCites(files: readonly GrammarFile[]): RowCite[] {
   return out;
 }
 
-/** Every noise and pending entry of the files (`prose`, or the summary entries under `summaries`) that quotes its page; one that owns its sentence (`says`, summary-text.ts) is no verdict. */
-export function proseVerdicts(files: readonly GrammarFile[], key: VerdictKey = "prose"): VerdictEntry[] {
-  return files.flatMap((f) => {
-    const held = f[key];
-    if (!held) return [];
-    return (["noise", "pending"] as const).flatMap((kind) => held[kind].flatMap((v): VerdictEntry[] => ("quote" in v ? [{ ...v, file: f.file, kind }] : [])));
-  });
+/** Every noise and pending entry of the files. */
+export function proseVerdicts(files: readonly GrammarFile[]): VerdictEntry[] {
+  return files.flatMap(({ file, prose }) => (prose ? (["noise", "pending"] as const).flatMap((kind) => prose[kind].map((v): VerdictEntry => ({ ...v, file, kind }))) : []));
 }
 
-/** The pages the files judge (`prose`, or their summaries under `summaries`), each with the files that judge it, in page order. */
-export function judgedPages(files: readonly GrammarFile[], key: VerdictKey = "prose"): Map<string, string[]> {
+/** The pages the files judge, each with the files that judge it, in page order. */
+export function judgedPages(files: readonly GrammarFile[]): Map<string, string[]> {
   const out = new Map<string, string[]>();
-  for (const f of files) for (const page of f[key]?.judged ?? []) out.set(page, [...(out.get(page) ?? []), f.file]);
+  for (const f of files) for (const page of f.prose?.judged ?? []) out.set(page, [...(out.get(page) ?? []), f.file]);
   return new Map([...out].sort(([a], [b]) => a.localeCompare(b)));
 }
 
 /**
  * Each noise and pending entry checked like a cite (its anchor names a page and a heading there, and that section
- * holds its quote), and each judged page that is not a page. `readPage` gives a page's Markdown, or undefined. Under
- * `summaries`, the quote must lie in the agent summary right under the section's heading, so a reworded summary
- * sentence loses its verdict.
+ * holds its quote), and each judged page that is not a page. `readPage` gives a page's Markdown, or undefined.
  */
-export function verdictProblems(files: readonly GrammarFile[], readPage: (page: string) => string | undefined, key: VerdictKey = "prose"): VerdictProblem[] {
+export function verdictProblems(files: readonly GrammarFile[], readPage: (page: string) => string | undefined): VerdictProblem[] {
   const out: VerdictProblem[] = [];
   const sections = new Map<string, ReturnType<typeof pageSections> & { markdown: string } | undefined>();
   const sectionsOf = (page: string) => {
@@ -137,21 +126,8 @@ export function verdictProblems(files: readonly GrammarFile[], readPage: (page: 
     }
     return sections.get(page);
   };
-  for (const f of files) for (const page of f[key]?.judged ?? []) if (!sectionsOf(page)) out.push({ file: f.file, entry: `judged ${page}`, message: `no page ${page}` });
-  // The page's agent summaries, read once per page.
-  const summaries = new Map<object, ReturnType<typeof headingSummaries>>();
-  const summariesOf = (s: NonNullable<ReturnType<typeof sectionsOf>>) => {
-    let found = summaries.get(s);
-    if (!found) summaries.set(s, (found = headingSummaries(s.markdown)));
-    return found;
-  };
-  /** The section's text, or the summary right under its heading, normalized as the cite check normalizes it. */
-  const held = (s: NonNullable<ReturnType<typeof sectionsOf>>, section: Section): string =>
-    key === "prose"
-      ? sectionQuoteText(s, section)
-      : normalizeQuote(summariesOf(s).find((h) => h.heading.offset === section.offset)?.text ?? "");
-  const holder = key === "prose" ? "section" : "summary";
-  for (const v of proseVerdicts(files, key)) {
+  for (const f of files) for (const page of f.prose?.judged ?? []) if (!sectionsOf(page)) out.push({ file: f.file, entry: `judged ${page}`, message: `no page ${page}` });
+  for (const v of proseVerdicts(files)) {
     const problem = (message: string) => out.push({ file: v.file, entry: `${v.kind} ${v.anchor}`, message });
     const { page, id } = splitAnchor(v.anchor);
     if (!page) {
@@ -163,7 +139,7 @@ export function verdictProblems(files: readonly GrammarFile[], readPage: (page: 
     if (!s) problem(`${v.anchor}: no page ${page}`);
     else if (!section) problem(`${v.anchor}: no such anchor on ${page}`);
     else if (!normalizeQuote(v.quote)) problem(`${v.anchor}: the quote is empty`);
-    else if (!held(s, section).includes(normalizeQuote(v.quote))) problem(`${v.anchor}: the ${holder} no longer holds "${v.quote}"`);
+    else if (!sectionQuoteText(s, section).includes(normalizeQuote(v.quote))) problem(`${v.anchor}: the section no longer holds "${v.quote}"`);
     if (!v.why.trim()) problem(`${v.anchor}: says no why`);
   }
   return out;
@@ -290,7 +266,7 @@ export type NormalizedQuotes = {
 };
 
 /** The cites and entries on a page with their quotes normalized, built once per page for {@link judgeSentence}. */
-export function normalizedQuotes(onPage: readonly RowCite[], entries: readonly VerdictEntry[]): NormalizedQuotes {
+function normalizedQuotes(onPage: readonly RowCite[], entries: readonly VerdictEntry[]): NormalizedQuotes {
   return {
     cites: onPage.map((cite) => ({ cite, q: cite.quote === undefined ? undefined : normalizeQuote(cite.quote) })),
     entries: entries.map((entry) => ({ entry, q: normalizeQuote(entry.quote) })),
@@ -304,7 +280,7 @@ const rowName = (c: RowCite) => `${c.row} (${c.backing.join("+") || "cite only"}
  * rejects each of the row's reject witnesses, else noise or pending by an entry on the page that quotes it, else why it
  * has none. `page` holds the page's cites and entries with their quotes normalized ({@link normalizedQuotes}).
  */
-export function judgeSentence(text: string, page: NormalizedQuotes, accepted?: (text: string) => boolean): Judged {
+function judgeSentence(text: string, page: NormalizedQuotes, accepted?: (text: string) => boolean): Judged {
   const norm = normalizeQuote(text);
   const quoting = page.cites.filter((c) => quotesNormalized(c.q, norm)).map((c) => c.cite);
   const backing = quoting.filter((c) => c.backing.length > 0);

@@ -22,9 +22,9 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #compounds: 1 grammar row cite (src/grammar/)
-- #two-roots-one-word: 2 construction homes, 2 interpreter classes, 11 grammar row cites (src/grammar/)
-- #words-you-look-up-not-build: 11 grammar row cites (src/grammar/)
-- #one-thing-or-two: 8 grammar row cites (src/grammar/)
+- #two-roots-one-word: 2 construction homes, 2 interpreter classes, 12 grammar row cites (src/grammar/)
+- #words-you-look-up-not-build: 12 grammar row cites (src/grammar/)
+- #one-thing-or-two: 9 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- compounds.md
 -->
@@ -39,7 +39,7 @@ English names many things by putting two words together (*peanut butter*, *doorb
 ### Two roots, one word
 <!-- Agent summary: two roots in one word with `x`{data-form=form.wordMark.compoundSeam} between them = one thing: one role letter in front, one ending for the whole word, on the last root, as in any word of several roots; no ending on the root before `x`{data-form=form.wordMark.compoundSeam} (`uwedal` + `ubudal` → `zuwedaxubudal` = peanut butter). The last root = the kind of thing; the root before `x`{data-form=form.wordMark.compoundSeam} specifies it (its field, an extra label): `zodozexohahal` = a dog house, `zohahaxodozel` = a house dog. The word fills one role under any role letter: `zazozon dodozexohahal vayebel.` = Azozon sees a dog house; `gagamaxolamal` = in love (the crush kind). Two names join the same way: `zazozoxalazun` = one person. Not this: a role compound (`zwuzeduyol`: opens with `w`{data-form=form.wordMark.roleMarker}, a reach vowel and a part consonant; only a noun inside its stem takes `x`{data-form=form.wordMark.compoundSeam}, before the event: `zwuzodozexowurol veruvol.` = someone who walks dogs runs, `zwozodozexowurol` = a dog walker; the noun's part in the event is open, exact part → a hook or a second sentence); a word that starts with `x`{data-form=form.roleLetter.joiner} (continues the speech move); mid-word `th`{data-form=form.wordMark.reachSeam} (the second piece is your view: `guwathal`). Cue: `x`{data-form=form.wordMark.compoundSeam} ≈ plus. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #two-roots-one-word | rows 4441dc050cd6 | prose 15f051d71c42 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #two-roots-one-word | rows 31c2e16662c9 | prose 72bd50ca7397 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/compounds.ts)
 row word.family.x | word | allowed
   slot: *
@@ -50,7 +50,7 @@ row word.xFamily.compound | word | allowed
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x? ROOT:root x:x ROOT:root ((x:x ROOT:root))* ending:l|m|n|r|ln plural:x?
   reads: label | key xFamily:compound
   solve: fn Translator.finish
-  also cites: compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#one-thing-or-two, compounds.md#one-thing-or-two, proper-names.md#multipart-names, compound-families.md#families-by-shape, compound-families.md#families-by-shape, compound-families.md#ordinary-compound-order, compound-families.md#ordinary-compound-order, compound-families.md#ordinary-compound-order, compound-families.md#which-family-is-this, compounds.md#one-thing-or-two, proper-names.md#multipart-names, compound-families.md#families-by-shape, compound-families.md#ordinary-compound-order, compound-families.md#which-family-is-this
+  also cites: compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#one-thing-or-two, proper-names.md#multipart-names, compound-families.md#families-by-shape, compound-families.md#ordinary-compound-order, compound-families.md#which-family-is-this
   accept: zazozon dodozexohahal vayebel.
   teach: zazozon dodozexohahal vayebel. ; zazozon duwedaxubudal vumewel. ; gagamaxolamal ; zaloxolowon vowurol. ; zuwedaxubudal ; yazozoxalazun. ; zahelan duwedaxubudaxagedel vayebel. ; zogudaxedudaxowulan
   reject: zuwedalxubudal

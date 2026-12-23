@@ -31,9 +31,9 @@ Page shape read by code:
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #resume-further: 1 grammar row cite (src/grammar/)
-- #how-english-approximates-r: 10 grammar row cites (src/grammar/)
-- #resume-sense: 1 rejection, 1 discourse slot cell, 14 grammar row cites (src/grammar/)
-- #resuming-in-a-different-role: 1 rejection, 19 grammar row cites (src/grammar/)
+- #how-english-approximates-r: 11 grammar row cites (src/grammar/)
+- #resume-sense: 1 rejection, 1 discourse slot cell, 15 grammar row cites (src/grammar/)
+- #resuming-in-a-different-role: 1 rejection, 20 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- resume-sense.md
 -->
 
@@ -141,11 +141,11 @@ With the same subject, give the resumed verb a new object:
 ### Referring back to one sense of a root {#resume-sense}
 <!-- Agent summary: a root with two senses (concrete on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, abstract on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `odozel` dog, `odozem` loyalty) has one whole stem for both → plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the most recent word with that stem, whichever sense it had. Pin when both senses are in the conversation: `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} = the concrete sense, `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} = the abstract sense (this `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = the content scale's abstract reading, against the open trait of knowing.md#ending-traits); role letter, whole stem and most-recent-match as for any resume (`zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel.` = Azozon sees the dog; plain `dodozer` there = the loyalty). A resume counts as the most recent word: after `dodozerl`, plain `dodozer` = the dog. Reach = plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}'s: the whole conversation, either speaker, until a goodbye; a quote starts over. Pinning is optional: plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} when one sense has come up, or when the latest one is the one meant. Pinned resume with no earlier word of that sense → the one you both know (`zodozerm` = the loyalty you both know). Only a content word or a compound takes `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}; a name has no sense to pin: after a name (`zazozon`), a pin with no earlier word of its sense is not a sentence (`zazozorl`, `zazozorm`; plain `zazozor` resumes the name). ≠ stand-in (`darl`): a vowel and no root. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-sense | rows f8419c5a3dc5 | prose e67d5079191d | confirmed by agent 2026-12-18, prose unchanged
+stamp: #resume-sense | rows 5eaa3d9bad99 | prose 4d4297ab1ca0 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/pronouns/resume.ts)
 row resumeSenseName | predicate | allowed | rejects resumeSenseName
   bind: content pinnedName
-  also cites: resume-sense.md#resume-sense, resume-sense.md#resume-sense, resume-sense.md#resume-sense
+  also cites: resume-sense.md#resume-sense
   accept: zazozon vowurol. zazozor vayebel.
   teach: zazozon vowurol. zazozor dodozerm vayebel.
   reject: zazozon vowurol. zazozorl vayebel.
@@ -174,14 +174,14 @@ Pinning is optional. Write plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS
 ### Resuming in a different role {#resuming-in-a-different-role}
 <!-- Agent summary: recast = the antecedent's whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} under a role letter of another kind; change only the first letter. Reaches another kind only when no word of the resume's own kind has the stem. Noun antecedent → `/v/`: the same action again, now involving that entity, *do the same to / with it* (`zazozon vehohel. zalazun vazozor.` = does the same with Azozon; vs same-role `zazozon vehohel. zalazun vehoher.` = Alazun sits too). Noun → `/ɡ/`: *of that kind*, not possession. Noun → `/h/`: the occasion it names, *then / on that day* (`zanurul gugowul. zazozon vowurol hanurur.`); a place takes a hook and a `/b/` resume (`al blohahar`), never `/h/`. Verb → noun: *that action / event*, the same event with its participants, the doing not the doer (`zalazun vowurol. zazozon dowuror vayebel.` = sees that walk); agent, place, patient, recipient = role compounds. Verb → `/h/`: *by doing so / thereby* (`zalazun vowurol. zalazur dodozel vayebel howuror.`). Verb → `/ɡ/`: *is doing so*, in the middle of that same event, as the one doing it. Adjective → noun: always *that quality*, the property as a thing (`zazozon gugowul. zalazun dugowur vayebel.` = sees that quiet), never the one who has it; *the quiet one* = `dar` + the adjective resumed on `/ɡ/` (`zalazun dar gugowur vayebel.`). English *one* (*a black one*): noun a role pointer reaches → that pointer + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, new property on `/ɡ/` (`zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel.`); noun no pointer reaches (a topic, a noun inside a quote, a hook landmark with no part consonant) → `dar` + the noun resumed as a kind on `/ɡ/` + the new property (`zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel.`; `xodozel zazozon dar godozer gubulel vayebel.` with the dog as a topic); every `/ɡ/` right after `dar` describes it, as after a plain noun. `dar` + `/ɡ/` resume works for any noun; where a pointer reaches it, `dwudel` is shorter. `/d/` resume + property = the same dog, now black. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resuming-in-a-different-role | rows 1554546a89ed | prose f8c542240e52 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #resuming-in-a-different-role | rows 591bcae676b8 | prose f0173b33b656 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/pronouns/resume.ts)
 row recastPlaceOnH | predicate | closed | rejects recastPlaceOnH
   slot: h -r
   predicate: enforceRecastPlace (kept as code)
   decision: D-102
   advice: To say *there* of a place already named, write the hook that says where and resume the place in `/b/` (`al blohahar`).
-  also cites: resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role
+  also cites: resume-sense.md#resuming-in-a-different-role
   accept: zanurul gugowul. zazozon vowurol hanurur.
   teach: zanurul gugowul. zazozon vowurol hanurur.
   reject: zazozon dohahal vayebel. zalazun vowurol hohahar.

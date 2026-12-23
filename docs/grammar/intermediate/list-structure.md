@@ -30,9 +30,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 36 grammar row cites (src/grammar/)
-- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 22 grammar row cites (src/grammar/)
-- #fence-nesting: 11 grammar row cites (src/grammar/)
+- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 37 grammar row cites (src/grammar/)
+- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 25 grammar row cites (src/grammar/)
+- #fence-nesting: 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 - #intermediate-what-changes: 1 grammar row cite (src/grammar/)
@@ -47,13 +47,13 @@ A word right after a list, or inside it, can describe the whole list or one item
 <a id="scope-fence-p-join"></a>
 <!-- Agent summary: SHARED = a word right after a join word; it describes each member of the list, written once (`zodozel zogozel zal gamahum` = a challenging dog and a challenging cat). A modifier for one item stays on that item: after its noun (`zodozel gamahum zogozel zal`) or before it with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} (`glamahum zodozel zogozel zal`). More items go before the join, not after it. Hook + `/b/`: right after the item just before the join = that item only (`zodozel zogozel om blahelan zal vowurol.` = the dog and Ahelan's cat); right after the join = SHARED, every item (`zodozel zogozel zal om blahelan vowurol.` = Ahelan's dog and cat); after an earlier item = not a sentence (its `/b/` would end the list), so an item with its own hook goes last; if it can't (a ranked list), close it with its own `zal` first (`zodozel om blahelan zal zogozel zol garolem.` = Ahelan's dog is heavier than the cat). A `/ɡ/` that hosts a `/b/` right after the join is SHARED too (`zodozel zogozel zam gegunum blazozon.` = the dog and cat Azozon owns), but only for legal ownership, since plain *X's A and B* is `om` after the join; a plain `/ɡ/` after that pair describes its `/b/`. Two SHARED rules: (1) what can be SHARED = any word that could go with one item, written once after the join (after nouns a `/ɡ/` or hook + `/b/`; after verbs a `/d/` object, recipient `/b/` or `/h/` adverb; after clauses, adverbs or stance words nothing); (2) what it says = with items it describes them or gives their comparison scale, with none it names the join's range. SHARED `/ɡ/` by join: `a`{data-form=parser.JOIN_SERIES.and} = property of each item (*both ADJ*), with `-x`{data-form=form.roleLetter.joiner} collective (`zodozel zogozel zal garolemx.`); `oe`{data-form=parser.JOIN_SERIES.equalRank}, `o`{data-form=parser.JOIN_SERIES.rankMore} / `uo`{data-form=parser.JOIN_SERIES.rankLess}, `ao`{data-form=parser.JOIN_SERIES.inOrder} = the scale (`zodozel zogozel zol garolem.` = the dog is heavier than the cat); `ua`{data-form=parser.JOIN_SERIES.everythingBut} / `ue`{data-form=parser.JOIN_SERIES.anythingBut} = a kind (`zual godozel` every dog, `zul gogozel` no cat; with `ua`{data-form=parser.JOIN_SERIES.everythingBut} the items are the ones left out, so `zodozel zual godozel` = every dog but this one). A list hosted by a relation word or a hinge (`bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}) reads as it does in a role: the word after `blual` names its range (`hewem blual godozel` = like every dog), and the *every* phrase covers what comes after it. Three named exceptions: an `/h/` after nouns is SHARED only as a scale (after `o`{data-form=parser.JOIN_SERIES.rankMore} / `uo`{data-form=parser.JOIN_SERIES.rankLess}, `oe`{data-form=parser.JOIN_SERIES.equalRank}, `ao`{data-form=parser.JOIN_SERIES.inOrder}); a `/ɡ/` + `/b/` is SHARED only for legal ownership; nothing is SHARED after an adjective row (the next `/ɡ/` = the next item). Any other `/h/` after a join = an ordinary adverb on the verb (`zazozon zalazun zal hahunom vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-word-for-the-whole-list | rows 24a232743d9e | prose b5f2d71ee010 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #a-word-for-the-whole-list | rows 9e51ccf737ef | prose b5f2d71ee010 | confirmed by agent 2026-12-22, prose unchanged
 rows: 6 (src/grammar/joins/structure.ts)
 row sentence.npCoordPart.itemHook | placement | allowed
   slot: hook
   template: [list] items:z|d|b+ hook:hook landmark:b join:{parser.JOIN_SERIES}
   at: listLast
-  also cites: list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list
+  also cites: list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list
   accept: zodozel zogozel om blahelan zal vowurol.
   teach: zodozel zogozel om blahelan zal vowurol. ; zazozon zodozel om blazozor zal vowurol. ; zodozel om blahelan zal zogozel zol garolem.
   reject: zodozel om blahelan zogozel zal vowurol. (listHookNotLast)
@@ -72,7 +72,7 @@ row shared.distribute | partner | allowed
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.sharedDetails
   solve: fn Translator.asOne | heads T[a][b] over orderedPair
-  also cites: list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list
+  also cites: list-structure.md#a-word-for-the-whole-list
   accept: zodozel zogozel zal gamahum.
   teach: zodozel zogozel zal gamahum. ; zodozel zogozel zal garolem. ; zodozel zogozel zam gegunum blazozon. ; zodozel zogozel zam gegunum blazozon guzemel
 row shared.scale | partner | allowed
@@ -83,7 +83,7 @@ row shared.scale | partner | allowed
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.ranked | heads most(S, A) over one
   solve: fn Translator.ranked | heads place(S, A, N) over one
-  also cites: comparatives.md#superlatives-zol-one-name, comparatives.md#superlatives-zol-one-name, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, rank-joins.md#rank-joins, rank-joins.md#rank-joins, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale, comparatives.md#superlatives-zol-one-name, rank-joins.md#rank-single-standalone, rank-joins.md#rank-joins, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale
+  also cites: comparatives.md#superlatives-zol-one-name, rank-joins.md#rank-single-standalone, rank-joins.md#rank-joins, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale
   accept: zol gamahum.
   teach: zodozel zogozel zol garolem. ; zazozon zol gamahum. ; zazozon zalazun zol gamahum. ; zazozon zuol gamahum.
 row shared.equative | partner | allowed
@@ -92,7 +92,7 @@ row shared.equative | partner | allowed
   at: afterListJoin
   reads: link | key shared:equative
   predicate: classifySharedRole (kept as code)
-  also cites: rank-joins.md#rank-joins, rank-joins.md#rank-joins
+  also cites: rank-joins.md#rank-joins
   accept: zodozel zogozel zoel garolem.
   teach: zodozel zogozel zoel garolem. ; zazozon zalazun zoel gamahum.
 row shared.ordinary | partner | allowed
@@ -105,13 +105,13 @@ row shared.ordinary | partner | allowed
   teach: zodozel zogozel zal garolem.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-word-for-the-whole-list | rows 3fcffb111c59 | prose b5f2d71ee010 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #a-word-for-the-whole-list | rows 0e0511502264 | prose b5f2d71ee010 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/comparatives/arity.ts)
 row sentence.sharedAfterJoin.scale | placement | allowed
   template: [list] shared:(b family number body(markers ra, digits 0))
   at: afterListJoin
   reads: link | key shared:scale
-  also cites: comparative-arity.md#time-scale, comparative-arity.md#time-scale, comparative-arity.md#time-scale
+  also cites: comparative-arity.md#time-scale
   accept: zazozon zalazun zol bral vavurol.
   teach: zazozon zalazun zol bral vavurol. ; zazozon zalazun zuol bral vavurol.
 row sentence.npJoinClose.factor | partner | allowed
@@ -119,7 +119,7 @@ row sentence.npJoinClose.factor | partner | allowed
   partner: before g [required, adjacent]
   at: afterListJoin
   reads: link | key shared:scale
-  also cites: comparative-arity.md#factor, comparative-arity.md#factor, comparative-arity.md#factor, comparative-arity.md#factor, comparative-arity.md#factor
+  also cites: comparative-arity.md#factor, comparative-arity.md#factor
   accept: zazozon zalazun zoel gelazem hradol.
   teach: zazozon zalazun zoel gelazem hradol. ; zalazun zazozon zoel gelazem hrudol.
   reject: zazozon zalazun zoel gelazem hradol blragel. (slotlessHost)
@@ -240,7 +240,7 @@ After nouns, any other `/h/` is an ordinary adverb on the verb, as `hahunom` is 
 ### Respectively (`wubam`) {#respectively}
 <!-- Agent summary: two `a`{data-form=parser.JOIN_SERIES.and} lists in one clause don't say who goes with what (`zazozon zalazun zal dogozel dodozel dal vayebel.` could mean each saw both animals). *Respectively* = `wubam` right before the `a`{data-form=parser.JOIN_SERIES.and} join word (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) of either list: the lists pair by position (`zazozon zalazun zal dogozel dodozel wubam dal vayebel.` = `zazozon zalazun wubam zal dogozel dodozel dal vayebel.` = Azozon saw the cat, Alazun the dog; swap the two objects and the pairs swap). `wubam` on both lists means the same (`zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel.`). With a list of adjectives, `wubam` goes on the adjective list. Partner = another `a`{data-form=parser.JOIN_SERIES.and} list in the same clause with the same number of items. The one `/w/` slot of a join = right before its join word, setting how it pairs or resolves; two words fill it, each with its host's limits: `wubam` (an `a`{data-form=parser.JOIN_SERIES.and} join on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) and the unpicked `wohevem` (the tie `zoem`, or a hooked join on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}); no other `/w/` word goes there. The lists can differ in role: adjectives (`zazozon zalazun zal gelazem gamezem wubam gal.`) or verbs (`zazozon zalazun zal vowurol veruvol wubam val.`) pair with the subject list. Without `wubam`, a `/ɡ/` right after a noun join is SHARED; with `wubam` + `gal` the adjectives are a list of their own. Inside such a list a plain `/ɡ/` after an item's hosted `/b/` = the next item (`zazozon zalazun zal gewem blagayul guzemel wubam gal.` = Azozon is like the guard, Alazun is sleepy); with no closing `gal` the row is not a list (`zazozon zalazun zal gewem blagayul guzemel.` = both are like the sleepy guard). Cue: same root as `ubal` *socks*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #respectively | rows 05d45c59a051 | prose 518237bb313f | confirmed by agent 2026-12-22, prose unchanged
+stamp: #respectively | rows ace0f75b56f6 | prose 315860cfeb40 | confirmed by agent 2026-12-22, prose unchanged
 rows: 6 (src/grammar/joins/structure.ts)
 form wubam = respectively | job respectively | set overlay.pairing
 form wohevem = UNPICKED | job unpicked | set overlay.unpicked
@@ -248,21 +248,20 @@ row overlay.respectively.nextDescriber | word | allowed
   slot: w root respectively {overlay.pairing}
   reads: link | key overlay:pairing:nextDescriber
   solve: fn Translator.verbJoin | heads T[v] over verb :- member(ls(Id, P), X, k)
-  also cites: list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively
+  also cites: list-structure.md#respectively, list-structure.md#respectively
   accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
   teach: zazozon zalazun zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun wubam zal dogozel dodozel dal vayebel. ; zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.
 row sentence.vJoinClose.W | placement | allowed
   slot: w {overlay.pairing}
   template: [list] items:v+ pairing:(w {overlay.pairing}) join:(v {parser.JOIN_SERIES})
   at: listLast
-  also cites: list-structure.md#respectively
   accept: zazozon zalazun zal vowurol veruvol wubam val.
   teach: zazozon zalazun zal vowurol veruvol wubam val.
 row sentence.gJoinClose.W | placement | allowed
   slot: w {overlay.pairing}
   template: [list] items:g+ pairing:(w {overlay.pairing}) join:(g {parser.JOIN_SERIES})
   at: listLast
-  also cites: list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively
+  also cites: list-structure.md#respectively
   accept: zazozon zalazun zal gelazem gamezem wubam gal.
   teach: zazozon zalazun zal gelazem gamezem wubam gal. ; zazozon zalazun zal gewem blagayul guzemel wubam gal.
 row joinDetail | partner | allowed | rejects joinDetail
@@ -270,7 +269,7 @@ row joinDetail | partner | allowed | rejects joinDetail
   partner: after root and {parser.JOIN_SERIES} -l|m [required, adjacent]
   at: listLast
   predicate: enforceRespectively (kept as code)
-  also cites: list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively, list-structure.md#respectively, join-limits.md#allowed-joins-by-pos, join-limits.md#allowed-joins-by-pos
+  also cites: list-structure.md#respectively, list-structure.md#respectively, join-limits.md#allowed-joins-by-pos
   accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
   teach: zazozon zalazun zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun zal vowurol veruvol wubam val.
   reject: zazozon zalazun zal dogozel dodozel wubam del vayebel.
@@ -287,13 +286,13 @@ row respectivePartner | partner | allowed | rejects respectivePartner
   at: listLast
   count: 2 or more of root and {parser.JOIN_SERIES} in unitList
   predicate: enforceRespectively (kept as code)
-  also cites: list-structure.md#respectively, list-structure.md#respectively
+  also cites: list-structure.md#respectively
   accept: zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.
   teach: zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.
   reject: zazozon zalazun zahelan zal dogozel dodozel wubam dal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #respectively | rows 4971c6d4024d | prose 518237bb313f | confirmed by agent 2026-12-22, prose unchanged
+stamp: #respectively | rows 4971c6d4024d | prose 315860cfeb40 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/restrictors/core.ts)
 row reserved.joinDetail | word | open | rejects joinDetail
   note: *Respectively something* has no reading.

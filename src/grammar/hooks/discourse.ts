@@ -88,12 +88,14 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A written turn marker such as `yal` may come before or after the hook" },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A sentence opening can take a run of discourse hooks, each right after the one before, as many as you need." },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "a discourse hook applies to the linker and the rest of the sentence together" },
-        { anchor: "hooks.md#discourse-hooks", quote: "a hook at the front of a sentence = glue" },
-        { anchor: "firm-soft.md#firm-or-soft-act", quote: "A hook (`al` / `am` / …) adds a slot to the turn's opening (speech-moves#turn-edge), right before the act word (`zazozon vowurol. al yom vowurol zayan.`), or before a body that defaults to a statement (`zalazun vowurol. al zazozon vowurol.`)." },
-        { anchor: "discourse-hooks.md#discourse-placements", quote: "a discourse hook keeps its spellings and vowel meanings in four placements" },
-        { anchor: "discourse-hooks.md#discourse-placements", quote: "A sentence opening can take a run of discourse hooks of any length, each keeping its meaning (`er al zalazun vowurol` = Anyway, additionally, Alazun walks)." },
-        { anchor: "discourse-hooks.md#discourse-placements", quote: "A hook later in the body, after a turn marker, is an in-clause hook." },
         { anchor: "firm-soft.md#firm-or-soft-act", quote: "A [hook](hooks.md#discourse-hooks) that connects the sentence to what was said before (`al` / `am` / …) has its own slot in the [opening of a turn](speech-moves.md#turn-edge), right before the act word:" },
+      ],
+      agentText: [
+        { anchor: "firm-soft.md#firm-or-soft-act", says: "A hook (`al` / `am` / …) adds a slot to the turn's opening (speech-moves#turn-edge), right before the act word (`zazozon vowurol. al yom vowurol zayan.`), or before a body that defaults to a statement (`zalazun vowurol. al zazozon vowurol.`)." },
+        { anchor: "hooks.md#discourse-hooks", says: "a hook at the front of a sentence = glue: it says how the sentence connects to what was said before." },
+        { anchor: "discourse-hooks.md#discourse-placements", says: "a discourse hook keeps its spellings and vowel meanings in four placements: `HOOK BODY` before a default-statement body (implied `yal`; the Beginner placement); `HOOK yal BODY` or `yal HOOK BODY` next to a written turn marker, with vocatives and interjections before or after the hook (`yazozon al zalazun vowurol` = `al yazozon zalazun vowurol`; `yal al …` = `al yal …`); `… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B); `HOOK LINKER BODY` before an `/x/` linker, applying to the linker and the rest of the sentence together (`al xahom …` = Additionally, therefore …).", name: "discourse-hook-keeps" },
+        { anchor: "discourse-hooks.md#discourse-placements", says: "A sentence opening can take a run of discourse hooks of any length, each keeping its meaning (`er al zalazun vowurol` = Anyway, additionally, Alazun walks).", name: "sentence-opening-can" },
+        { anchor: "discourse-hooks.md#discourse-placements", says: "A hook later in the body, after a turn marker, is an in-clause hook.", name: "hook-later-in" },
       ],
       accept: [
         { text: "al zalazun vowurol", teach: true },
@@ -192,8 +194,10 @@ export const grammar = {
         { anchor: "hooks.md#discourse-hooks", quote: "What was already said plays A's role and the whole new sentence is B" },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "the hook goes right after the join, not before it, and before that clause's body" },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A hook right after the linker is a discourse hook too" },
-        { anchor: "discourse-hooks.md#discourse-placements", quote: "`… JOIN HOOK BODY` on a later clause, right after a clause `/x/` join and before that clause's body (`A xam al B` = A and additionally B)" },
-        { anchor: "discourse-hooks.md#discourse-placements", quote: "A hook right after a linker is a discourse hook (`xahom al …` = Therefore, additionally …)." },
+      ],
+      agentText: [
+        { anchor: "discourse-hooks.md#discourse-placements", saidBy: "sentence.leftEdge.Hook#discourse-hook-keeps" },
+        { anchor: "discourse-hooks.md#discourse-placements", says: "A hook right after a linker is a discourse hook (`xahom al …` = Therefore, additionally …)." },
       ],
       accept: [
         { text: "zazozon vowurol xam al zalazun vezuvel.", teach: true },
@@ -232,7 +236,9 @@ export const grammar = {
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "the vowels keep their meanings: add, say another way, replace, take out" },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "a later clause can take a run of discourse hooks right after the join, each keeping its meaning" },
-        { anchor: "discourse-hooks.md#discourse-placements", quote: "So can a later clause, right after the join (`xam al el …`), and the clause after a linker (`xahom al el …`)" },
+      ],
+      agentText: [
+        { anchor: "discourse-hooks.md#discourse-placements", says: "So can a later clause, right after the join (`xam al el …`), and the clause after a linker (`xahom al el …`); a hook before the join has no reading." },
       ],
       noTeaching: {
         "hooks.md#discourse-hooks": "hooks.md#discourse-hooks teaches one glue hook at the front of a sentence; a run of two hooks after a clause join comes in discourse-hooks.md#discourse-placements, which shows it",
@@ -263,7 +269,10 @@ export const grammar = {
       cite: [
         { anchor: "discourse-hooks.md#discourse-placements", quote: "not before it" },
         { anchor: "hooks.md#including", quote: "a hook that ends its clause, with no B on its right, is not a sentence" },
-        { anchor: "discourse-hooks.md#discourse-placements", quote: "a hook before the join has no reading." },
+      ],
+      agentText: [
+        { anchor: "hooks.md#including-am-al", says: "B comes after the hook: a hook that ends its clause, with no B on its right, is not a sentence." },
+        { anchor: "discourse-hooks.md#discourse-placements", saidBy: "sentence.hookUnit.SecondHook" },
       ],
       noTeaching: {
         "hooks.md#including": "it only forbids a hook with nothing on its right; hooks.md#including shows the hook with B after it (`zuvayal al zazozon vowurol.`), which token.hook witnesses there",
@@ -288,6 +297,9 @@ export const grammar = {
       status: "allowed",
       message: "at the front of a sentence only the one-vowel hooks (al el ol ul, am em om um, ar er or ur), aol / aom and ael / aem have a reading; for next, by the way, on the contrary use a linker",
       cite: { anchor: "discourse-hooks.md#stacked-discourse", quote: "No other two-vowel hook opens a sentence" },
+      agentText: [
+        { anchor: "discourse-hooks.md#stacked-discourse", says: "No other two-vowel hook opens a sentence: *next*, *by the way*, *on the contrary* → a linker." },
+      ],
       accept: [{ text: "zazozon vezuvel. aol zalazun vezuvel.", teach: true }, "zahelan veruvol. aom zalazun vezuvel.", { text: "zuvayal vowurol. ael zalazun vowurol.", teach: true }, { text: "aem zalazun vowurol", teach: true }, "zazozon vowurol aor."],
       reject: [
         "oel zalazun vezuvel.",
@@ -433,15 +445,17 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse", quote: "`ar …` adds to an earlier point, where `al …` adds a separate point next to the last one." },
         { anchor: "discourse-hooks.md#discourse", quote: "`or …` says an earlier point again." },
         { anchor: "discourse-hooks.md#discourse", quote: "`er …` returns to it" },
-        { anchor: "hooks.md#discourse-hooks", quote: "What was already said = A, the whole new sentence = B; the vowels keep their meanings." },
-        { anchor: "hooks.md#discourse-hooks", quote: "`al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected)" },
-        { anchor: "discourse-hooks.md#discourse", quote: "discourse hook = a hook at the front of a sentence that ties it to what was said before." },
-        { anchor: "discourse-hooks.md#discourse", quote: "`-l`: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*." },
-        { anchor: "discourse-hooks.md#discourse", quote: "`-m` = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others)." },
-        { anchor: "discourse-hooks.md#discourse", quote: "`-r` = points back to an earlier stretch of talk, not just the last sentence (the one hook `-r` rule, in-clause-hooks#hook-resume: no set, so it resumes what is in play, here the talk so far): `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point)." },
-        { anchor: "discourse-hooks.md#stacked-discourse", quote: "two-vowel hook at the front of a sentence, with no `bl-` word right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao` ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae` ≈ add one sample)." },
-        { anchor: "discourse-hooks.md#stacked-discourse", quote: "With `-m`: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*." },
-        { anchor: "discourse-hooks.md#stacked-discourse", quote: "`al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further." },
+      ],
+      agentText: [
+        { anchor: "hooks.md#discourse-hooks", says: "What was already said = A, the whole new sentence = B; the vowels keep their meanings.", name: "what-was-already" },
+        { anchor: "hooks.md#discourse-hooks", says: "`al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: in `zuvayal vowurol. ul zalazun vowurol vul.` the second sentence takes out Alazun alone).", name: "additionally-another-claim" },
+        { anchor: "discourse-hooks.md#discourse", says: "discourse hook = a hook at the front of a sentence that ties it to what was said before.", name: "discourse-hook-hook" },
+        { anchor: "discourse-hooks.md#discourse", says: "`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `al` *Additionally*, `ol` *In other words*, `el` *Instead*, `ul` *Except*.", name: "additionally-in-other" },
+        { anchor: "discourse-hooks.md#discourse", says: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = this sentence is one of several you could say there: `am` *Among other things* (one more point among others), `om` *To put it one way* (one way to reword), `em` *Instead, for instance* (one possible replacement), `um` *Except, among other exceptions* (one exception among others).", name: "this-sentence-is" },
+        { anchor: "discourse-hooks.md#discourse", says: "`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = points back to an earlier stretch of talk, not just the last sentence (the one hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} rule, in-clause-hooks#hook-resume: no set, so it resumes what is in play, here the talk so far): `er` *Anyway* (back to the main line after a side topic), `or` *As I said* (say an earlier point again), `ar` *Going back to that* (add to an earlier point, not the last one), `ur` *Never mind that* (drop the last point).", name: "points-back-to" },
+        { anchor: "discourse-hooks.md#stacked-discourse", says: "two-vowel hook at the front of a sentence, with no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it: `aol …` = *In fact* / *What's more*, adds a point that goes further than what came before (cue: `ao`{data-form=form.vowelSeries.openBack} ≈ add, ranked upward); `ael …` = *For example*, this sentence is one case of what you just said (cue: `ae`{data-form=form.vowelSeries.openFront} ≈ add one sample).", name: "two-vowel-hook" },
+        { anchor: "discourse-hooks.md#stacked-discourse", says: "With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: `aem …` adds *among others*, `aom …` adds *in fact, and maybe more*.", name: "with-adds-among" },
+        { anchor: "discourse-hooks.md#stacked-discourse", says: "`al …` adds a separate point next to the last one; `ael …` gives an instance of it; `aol …` goes further.", name: "adds-separate-point" },
       ],
       accept: ["zahelan veruvol. {member} zalazun vowurol.", "zazozon vowurol xam {member} zalazun vezuvel.", { text: "zazozon vezuvel. aol zalazun vezuvel.", teach: true }, { text: "zalazun vezuvel. al zazozon vowurol.", teach: true }, { text: "zalazun vowurol. al zazozon vowurol.", teach: true }],
       reject: [],
@@ -473,7 +487,9 @@ export const grammar = {
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "After `el` the new claim replaces the old one, so use the same `el …` for *actually* when you correct what someone expected." },
         { anchor: "discourse-hooks.md#discourse", quote: "`er …` returns to it, and `el …` in the same place would replace the last claim" },
-        { anchor: "discourse-hooks.md#discourse", quote: "`el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`." },
+      ],
+      agentText: [
+        { anchor: "discourse-hooks.md#discourse", says: "`el …` replaces the last claim; `er …` leaves the side topic standing and leaves the topic alone → full return `er xazozor …`." },
       ],
       accept: [{ text: "zalazun vezuvel. el zazozon vowurol.", teach: true }, "zazozon vowurol xam el zalazun vezuvel.", { text: "zazozon vowurol. el zalazun vezuvel.", teach: true }],
       reject: [],
@@ -523,7 +539,9 @@ export const grammar = {
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "`ul …` makes an exception to the claim before it." },
         { anchor: "discourse-hooks.md#discourse", quote: "`ul`: *Except, …*" },
-        { anchor: "hooks.md#discourse-hooks", quote: "`ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands" },
+      ],
+      agentText: [
+        { anchor: "hooks.md#discourse-hooks", saidBy: "hook#additionally-another-claim" },
       ],
       accept: ["zahelan veruvol. ul zazozon vowurol.", "zazozon vowurol xam ul zalazun vezuvel.", { text: "zuvayal vowurol. ul zalazun vowurol vul.", teach: true }],
       reject: [],
@@ -584,7 +602,10 @@ export const grammar = {
       cite: [
         { anchor: "discourse-hooks.md#discourse", quote: "A hook on `-n` (`an`, `on`, `en`, `un`) has no reading in that place." },
         { anchor: "discourse-hooks.md#stacked-discourse", quote: "No other two-vowel hook opens a sentence" },
-        { anchor: "discourse-hooks.md#discourse", quote: "A hook on `-n` (`an`, `on`, `en`, `un`) has no reading there." },
+      ],
+      agentText: [
+        { anchor: "discourse-hooks.md#discourse", says: "A hook on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`an`, `on`, `en`, `un`) has no reading there." },
+        { anchor: "discourse-hooks.md#stacked-discourse", saidBy: "hookDiscourseStack" },
       ],
       accept: [],
       reject: [
@@ -640,16 +661,21 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["here-there.md", "discourse-hooks.md"],
-    noise: [
-      { anchor: "here-there.md#place-indefinites", quote: "Contrast set: `zodozel vezuvel el blar.`, `zodozel vezuvel el blur.`, `zodozel vezuvel el blal.`; `zazozon vowurol el blual.`; `zazozon vehohel el bler.`", why: "lists the section's examples; it states no rule of its own" },
-      { anchor: "here-there.md#deixis", quote: "Prefer a name as the landmark when known (`em blazozon`); speaker / listener when the conversation role matters or there is no name. vs `el blar` *somewhere*: which place is left unsaid.", why: "advice on choosing a landmark, and a gloss of `el blar`; both forms parse" },
-      { anchor: "here-there.md#deixis", quote: "Near miss: *that dog* already mentioned = resume `-r` (`zodozer vezuvel.`), no place phrase (`zodozel em blawan vezuvel.` = the dog by you).", why: "a pointer to resume `-r`, which pronouns.md teaches; no form is ruled out" },
-      { anchor: "discourse-hooks.md#discourse", quote: "Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`).", why: "a pointer to topic return, which topic.md teaches; no form is ruled out" },
-      { anchor: "discourse-hooks.md#stacked-discourse", quote: "Inside a clause, *such as* = `am`.", why: "a pointer to the in-clause `am` *including*, which hooks.md teaches; no form is ruled out" },
-      { anchor: "discourse-hooks.md#discourse-placements", quote: "One connective enough → plain `al …` or plain `xahom …`.", why: "advice on style; the forms with both connectives parse too" },
-      { anchor: "discourse-hooks.md#discourse-placements", quote: "Packaging a list = prefixed joins (`zal` / `zam` / `val`).", why: "a pointer to the prefixed joins, which joins.md teaches; no form is ruled out" },
+    texts: [
+      { anchor: "here-there.md#place-indefinites", says: "Contrast set: `zodozel vezuvel el blar.`, `zodozel vezuvel el blur.`, `zodozel vezuvel el blal.`; `zazozon vowurol el blual.`; `zazozon vehohel el bler.`", kind: "noise", why: "lists the section's examples; it states no rule of its own" },
+      { anchor: "here-there.md#deixis", says: "Prefer a name as the landmark when known (`em blazozon`); speaker / listener when the conversation role matters or there is no name. vs `el blar` *somewhere*: which place is left unsaid.", name: "prefer-name-as", kind: "noise", why: "advice on choosing a landmark, and a gloss of `el blar`; both forms parse" },
+      { anchor: "here-there.md#deixis", says: "Near miss: *that dog* already mentioned = resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zodozer vezuvel.`), no place phrase (`zodozel em blawan vezuvel.` = the dog by you).", name: "near-miss-that", kind: "noise", why: "a pointer to resume `-r`, which pronouns.md teaches; no form is ruled out" },
+      { anchor: "discourse-hooks.md#discourse", says: "Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`).", kind: "noise", why: "a pointer to topic return, which topic.md teaches; no form is ruled out" },
+      { anchor: "discourse-hooks.md#stacked-discourse", says: "Inside a clause, *such as* = `am`.", kind: "noise", why: "a pointer to the in-clause `am` *including*, which hooks.md teaches; no form is ruled out" },
+      { anchor: "discourse-hooks.md#discourse-placements", says: "One connective enough → plain `al …` or plain `xahom …`.", name: "one-connective-enough", kind: "noise", why: "advice on style; the forms with both connectives parse too" },
+      { anchor: "discourse-hooks.md#discourse-placements", says: "Packaging a list = prefixed joins (`zal` / `zam` / `val`).", name: "packaging-list-prefixed", kind: "noise", why: "a pointer to the prefixed joins, which joins.md teaches; no form is ruled out" },
     ],
-    pending: [],
+    order: [
+      { anchor: "here-there.md#place-indefinites", order: ["sentence.hookUnit.ExtraNoun#somewhere-nowhere-everywhere (src/grammar/hooks/core.ts)", "sentence.hookUnit.ExtraNoun#somewhere-some-unnamed (src/grammar/hooks/core.ts)", "noise"] },
+      { anchor: "here-there.md#deixis", order: ["sentence.hookUnit.ExtraNoun#here-there-this (src/grammar/hooks/core.ts)", "sentence.hookUnit.ExtraNoun#near-speaker-here (src/grammar/hooks/core.ts)", "sentence.hookUnit.ExtraNoun#in-place-of (src/grammar/hooks/core.ts)", "noise#prefer-name-as", "sentence.hookUnit.ExtraNoun#come-go-plain (src/grammar/hooks/core.ts)", "link.speaker (src/grammar/pronouns/resume.ts)", "noise#near-miss-that"] },
+      { anchor: "discourse-hooks.md#discourse", order: ["hook#discourse-hook-hook", "hook#additionally-in-other", "hook#this-sentence-is", "hook#points-back-to", "hook.replace", "noise", "discourseHookCall"] },
+      { anchor: "discourse-hooks.md#stacked-discourse", order: ["hook#two-vowel-hook", "hook#with-adds-among", "hookDiscourseStack", "hook#adds-separate-point", "noise"] },
+      { anchor: "discourse-hooks.md#discourse-placements", order: ["sentence.leftEdge.Hook#discourse-hook-keeps", "noise#one-connective-enough", "sentence.leftEdge.Hook#sentence-opening-can", "sentence.hookUnit.SecondHook", "sentence.hookUnit.Hook", "sentence.leftEdge.Hook#hook-later-in", "noise#packaging-list-prefixed"] },
+    ],
   },
 } satisfies GrammarFile;

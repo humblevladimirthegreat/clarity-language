@@ -18,11 +18,11 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #property-is-adj: 1 rejection, 11 grammar row cites (src/grammar/)
-- #classification: 7 grammar row cites (src/grammar/)
-- #in-progress: 9 grammar row cites (src/grammar/)
-- #existence: 1 construction home, 1 rejection, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #identity: 1 overlay row, 2 interpreter classes, 14 grammar row cites (src/grammar/)
+- #property-is-adj: 1 rejection, 12 grammar row cites (src/grammar/)
+- #classification: 8 grammar row cites (src/grammar/)
+- #in-progress: 10 grammar row cites (src/grammar/)
+- #existence: 1 construction home, 1 rejection, 1 interpreter class, 12 grammar row cites (src/grammar/)
+- #identity: 1 overlay row, 2 interpreter classes, 15 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- predication.md
@@ -37,7 +37,7 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 <a id="classification-property"></a>
 <!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gazabanam` = Japanese). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #property-is-adj | rows c62533afa1ec | prose 1158b7db1ba8 | first stamp by agent 2026-12-12
+stamp: #property-is-adj | rows ac2739fc9e71 | prose 3ba88a8299e0 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/predication/core.ts)
 row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
   slot: unit predicate !hosts
@@ -45,7 +45,6 @@ row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
   at: afterVerb (skip hook job resume)
   decision: D-33
   advice: Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.
-  also cites: predication.md#property-is-adj
   accept: zalazun gadamul. zalazur vudurul.
   teach: zalazun gadamul. zalazur vudurul.
   reject: zalazun vudurul gadamul.
@@ -170,14 +169,14 @@ Only a sense that is an event has this meaning. A thing root stays a kind (`godo
 ### Existence (`vuzuvem`) {#existence}
 <!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or resumed noun (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) is already known (`zodozer gelazem.` = the dog is big). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #existence | rows e1397e6ac29e | prose 1e08cfa6ee3b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #existence | rows 343e2cfa42ba | prose ff0564ea1f91 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/predication/core.ts)
 form uzuve
 row reading.existence | word | allowed
   slot: v root uzuve -m
   reads: structure | key reading:existence
   prefer: spelling vuzuvem
-  also cites: predication.md#existence, predication.md#existence, predication.md#existence, predication.md#existence, predication.md#existence, predication.md#existence
+  also cites: predication.md#existence, predication.md#existence, predication.md#existence
   accept: zodozel vuzuvem.
   teach: zodozel vuzuvem. ; yel zodozel vuzuvem.
   reject: zodozel. (shortReplyNoSentence)
@@ -185,7 +184,6 @@ row reserved.feelingNounNoVerb | predicate | open | rejects feelingNounNoVerb
   predicate: enforceVerbless (kept as code)
   note: No claim and no short reply.
   advice: Give the clause a verb: existence is `zalazun vuzuvem thudathumum.`
-  also cites: predication.md#existence
   accept: zalazun vuzuvem thudathumum.
   reject: zalazun thudathumum.
 -->
@@ -229,21 +227,21 @@ With a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or a resume
 ### Identity {#identity}
 <!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z`{data-form=form.roleLetter.subject} or `d`{data-form=form.roleLetter.object} is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #identity | rows 7c19eac3be9f | prose a2ca4446ed67 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #identity | rows 22bd454a17f6 | prose 030d1edbf843 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/predication/core.ts)
 form gorel = IDENTITY | job identity | set overlay.identity
 row sentence.unit.predicate | placement | allowed
   template: [clause] subject:z predicate:g
   reads: structure | key unit:predicate
   prefer: slot predicate
-  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#identity, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds
+  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds
   accept: zazozon gebayol.
   teach: zazozon gebayol. ; zazozon gamahum. ; zazozon godozel. ; zodozel gonumul gelazem. ; zazozon godozel gelazem. ; zodozel gelazem. ; zodozer gelazem. ; zogozelx gragel.
 row overlay.identity.adjective | word | allowed
   slot: g {overlay.identity}
   reads: structure | key overlay:identity:adjective
   prefer: slot afterHost | realizer beforeNounRelations
-  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, predication.md#identity, predication.md#identity, predication.md#identity, label-reach.md#identity-endings, collectives.md#adjectives-g, universals-domains.md#not-every, label-reach.md#identity-endings, universals-domains.md#not-every
+  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, label-reach.md#identity-endings, universals-domains.md#not-every
   accept: zalazun gorel blazozon.
   teach: zalazun gorel blazozon. ; zagayul gorel blazozon. ; zagayul gorel blebayol. ; zagayul gorel bluwen. ; zalazun danal gorel varuyol. ; zalazun zazozon zal gorelx blagayulx. ; zazozon zalazun zal danal gorel varuyol.
 row reserved.identityEnding | word | closed

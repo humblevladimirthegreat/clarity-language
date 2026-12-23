@@ -30,10 +30,10 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #in-clause: 1 interpreter class, 7 grammar row cites (src/grammar/)
-- #parallel-chains: 5 grammar row cites (src/grammar/)
+- #in-clause: 1 interpreter class, 8 grammar row cites (src/grammar/)
+- #parallel-chains: 6 grammar row cites (src/grammar/)
 - #hook-w: 2 construction homes, 12 grammar row cites (src/grammar/)
-- #hook-resume: 7 construction homes, 2 rejections, 7 closed words, 1 interpreter class, 8 discourse slot cells, 30 grammar row cites (src/grammar/)
+- #hook-resume: 7 construction homes, 2 rejections, 7 closed words, 1 interpreter class, 8 discourse slot cells, 31 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- in-clause-hooks.md
 -->
 
@@ -44,13 +44,13 @@ Inside a clause, a hook ties B to A, or names a landmark. The first section coll
 ### Four hooks between phrases, closed and open {#in-clause}
 <!-- Agent summary: same-role hooks (`A HOOK B`, both phrases in one role) with both endings: `al` including B / `am` including B, and maybe more; `ol` or rather B / `om` or rather B, and maybe more; `el` B in place of A / `em` B instead of A, B one of several possible replacements; `ul` except B / `um` except B, and maybe more. Role letters and what `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} say about B: the box, hooks#closed-open (linked, not restated). Hook with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = the whole `A HOOK B` phrase is a name (`dedudal en dogudal`); otherwise `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; the two sides keep their usual endings. Near miss: *no dog* / *not X* = prefixed join (`zodozel zul`); hook `ul`, no role letter, always takes a B out of A. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #in-clause | rows cd00ea213e5b | prose 24a71798faaa | confirmed by agent 2026-12-18, prose unchanged
+stamp: #in-clause | rows 59710de0097d | prose 9c383209d46b | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/hooks/in-clause.ts)
 row hookJob.clause | word | allowed
   slot: hook job clause
   reads: detail:hook | key hookJob:clause
   prefer: slot afterFirstPhrase | realizer rangeDetail
-  also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges, hooks.md#including-am-al, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#instead-el, hooks.md#instead-el, hooks.md#except-ul, hooks.md#except-ul, hooks.md#closed-open, hooks.md#closed-open, in-clause-hooks.md#in-clause, in-clause-hooks.md#in-clause, in-clause-hooks.md#in-clause, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, ranges.md#number-ranges, hooks.md#instead-el, hooks.md#except-ul, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#closed-open, hooks.md#closed-open
+  also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges, in-clause-hooks.md#parallel-chains, hooks.md#instead-el, hooks.md#except-ul, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#closed-open, hooks.md#closed-open
   accept: zalazun al zazozon vowurol.
   teach: zuvayal ul zazozon vuguyol. ; zazozon gadamul el guzemel. ; zuvayal al zazozon vowurol. ; zragel al zrazal ; zazozon gadamul ol guzemel. ; zuvayal um zazozon ; zuvayal am zazozon vowurol. ; zuvayal am zazozon ul zalazun ; zuvayal ul zazozon ul zalazun vowurol. ; zuvayal al zazozon al zalazun vowurol. ; zuvayal al zazozon zalazun zal vowurol. ; zodozel el zogozel zebezel zam
 -->
@@ -145,19 +145,18 @@ Two hooks with the same vowel chain the same way. In the last row, each *except*
 ### Detail on the hook (`/w/`) {#hook-w}
 <!-- Agent summary: detail on the hook itself → a `/w/` word right before the hook (a `/w/` word describes the word right after it); a restrictor works there too; the hook's right-hand piece follows as usual. Same-role hook: the detail describes the *except* / *including* / *rather* / *instead* (`zuvayal wuzugom ul zazozon`, `zuvayal wal ul zazozon`); an `/h/` word in the clause still describes the verb (`zuvayal ul zazozon huzugom vuguyol.` = cooks hesitantly). Between two people, plain `al` adds the second in the first's role (`zalazun al zazozon vowurol.` = Alazun walks, and Azozon does too); `wemem al` = *even*: adds B and says B is the one nobody expected (`zalazun wemem al zazozon vowurol.`). Extra-noun hook: `/w/` before the hook, its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} landmark still right after it (`zodozel vezuvel wal al blohahal.`); a `/ɡ/` word after the landmark still describes the landmark. Discourse hook takes `/w/` the same way (`welazem al zazozon vowurol`); `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} right after the hook → still an extra-noun hook. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hook-w | rows 93c11c262c50 | prose f1922602da67 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #hook-w | rows 33dc9b0ea40b | prose 12503eed9c49 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/hooks/in-clause.ts)
 row sentence.leftEdge.W | placement | allowed
   slot: w
   template: [sentence] detail:w+ hook:{closed.discourseHook} body:…*
-  also cites: in-clause-hooks.md#hook-w
   accept: welazem al zazozon vowurol
   teach: welazem al zazozon vowurol
 row sentence.hookUnit.W | placement | allowed
   slot: w
   template: [clause] detail:w+ hook:hook body:…*
   prefer: slot beforeHost
-  also cites: in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, ranges.md#ranges, ranges.md#ranges
+  also cites: in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, ranges.md#ranges
   accept: zuvayal wuzugom ul zazozon vuguyol.
   teach: zuvayal wuzugom ul zazozon vuguyol. ; zalazun wemem al zazozon vowurol. ; zodozel vezuvel wal al blohahal. ; wal al blohahal zodozel vezuvel. ; zazozon wemem oel zahelan vowurol.
 -->
@@ -221,7 +220,7 @@ A discourse hook (a hook at the front of a sentence that ties it to what was sai
 ### Point back (`er` / `ar` / `ur` / `or`) {#hook-resume}
 <!-- Agent summary: extra-noun hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el blohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). The one hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} rule (the home every later hook page links): `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = a member not spelled out in the hook, read like `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on any word that refers (knowing#ending-traits); with a set to pick from, one unnamed member (like join `zar`, restrictor `har`); with nothing listed to pick from, the definite resume of what is in play (like resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a noun); after the verb there is no set, so it resumes the landmark. No verb: the hook comes after the predicate, and subject + predicate + hook is a claim, not a short reply (`zazozon vowurol al blohahal. zalazun guzemel ar.`). A verb after it still needs its join (`zazozon vowurol veruvol val er.`). The one carry rule: the landmark in play is the latest one of the hook's kind; a new landmark replaces it. For these free hooks every landmark is of their kind, whatever named it and whoever said it: the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after an extra-noun hook, whichever hook (`zodozel vezuvel al blohahal. zodozer veruvol ur.`), or any other `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word that completes the word before it (`zahelan vezuvel hewem blogozel. zazozon vuguyol or.` = cooks for the cat). A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). No landmark in play → the place you both already know, as resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with no earlier word (`zalazun vehohel er.` as a first sentence). One line: key = a landmark (a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a hook or after the word it completes), selector = the latest (stacked: the latest a hook with its vowels named, first), window = the conversation since the last goodbye (a quote its own), fallback = the place you both know. Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} looks first for the latest landmark that a hook with its own vowels named. Inside a quote: looks only within the quoted words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hook-resume | rows 34b26062e497 | prose 7caa12a80858 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #hook-resume | rows edfdd69b9e22 | prose e84317743b26 | confirmed by agent 2026-12-23, prose unchanged
 rows: 6 (src/grammar/hooks/in-clause.ts)
 form aer / aor / ar / er / or / uer / ur | set parser.POINT_BACK_HOOKS
 form aer = on it | job onIt | set closed.pointBackHook
@@ -232,7 +231,7 @@ row hookJob.resume | word | allowed
   reads: link | edge hookJob:resume
   prefer: slot resumes
   solve: fn resumedDetails
-  also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back, in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
+  also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back, in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back, in-clause-hooks.md#hook-resume
   accept: zazozon vowurol al blohahal. zalazun guzemel ar.
   teach: zazozon vowurol al blohahal. zalazun guzemel ar. ; zazozon vehohel el blohahal. zalazun vehohel er. ; zodozel vezuvel al blohahal. zodozer veruvol ur. ; zodozel vezuvel al blohahal. zogozel vezuvel ar. ; zazozon vuguyol ol bluvayal. zalazun vuguyol or. ; zazozon vehohel el blohahal. zalazun vehohel el bledohel. zahelan vehohel er. ; zalazun vehohel er.
 row hook.onIt | word | allowed
@@ -251,7 +250,6 @@ row hookResumeNoun | partner | open | rejects hookResumeNoun
   slot: hook -r job resume
   partner: after z|d|b [forbidden, adjacent]
   note: A hook with `-r` points back to a landmark already named; with a noun on its right it has no reading.
-  also cites: in-clause-hooks.md#hook-resume
   accept: zodozel vezuvel al blohahal. zodozer veruvol ur.
   teach: zodozel vezuvel al blohahal. zodozer veruvol ur.
   reject: ur blazozon zalazun vezuvel.
@@ -260,7 +258,7 @@ row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBefo
   at: beforeVerb (when before not hook|linker [required, adjacent])
   note: A point-back hook comes after the verb with no phrase on its left, and only a range hook with `-r` stands for one value between two phrases; `aer` there would be *somewhere on*, *on some …*, or a point-back before the verb, with no guess between them.
   advice: Say it after the verb (`zazozon grazal vayebel aer.`).
-  also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
+  also cites: in-clause-hooks.md#hook-resume
   accept: zazozon grazal vayebel aer.
   teach: zazozon vehohel ael blehohel. zalazun vehohel aer.
   reject: zazozon aer grazal vayebel.

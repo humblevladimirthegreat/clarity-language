@@ -20,15 +20,15 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #full-comparative-arity: 16 grammar row cites (src/grammar/)
-- #place-on-a-scale: 1 rejection, 12 grammar row cites (src/grammar/)
-- #manner-scale: 1 rejection, 8 grammar row cites (src/grammar/)
-- #amount-scale: 1 construction home, 11 grammar row cites (src/grammar/)
-- #frequency-scale: 1 construction home, 1 interpreter class, 3 grammar row cites (src/grammar/)
-- #time-scale: 1 construction home, 3 grammar row cites (src/grammar/)
-- #covarying: 1 construction home, 1 interpreter class, 6 grammar row cites (src/grammar/)
-- #factor: 1 construction home, 8 grammar row cites (src/grammar/)
-- #sizing: 4 grammar row cites (src/grammar/)
+- #full-comparative-arity: 17 grammar row cites (src/grammar/)
+- #place-on-a-scale: 1 rejection, 13 grammar row cites (src/grammar/)
+- #manner-scale: 1 rejection, 9 grammar row cites (src/grammar/)
+- #amount-scale: 1 construction home, 12 grammar row cites (src/grammar/)
+- #frequency-scale: 1 construction home, 1 interpreter class, 6 grammar row cites (src/grammar/)
+- #time-scale: 1 construction home, 4 grammar row cites (src/grammar/)
+- #covarying: 1 construction home, 1 interpreter class, 7 grammar row cites (src/grammar/)
+- #factor: 1 construction home, 9 grammar row cites (src/grammar/)
+- #sizing: 5 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- comparative-arity.md
@@ -120,14 +120,14 @@ The `zul` sentence allows a tie, and the `zuol` sentence doesn't. English *no mo
 ### Place on a scale (`w#N`) {#place-on-a-scale}
 <!-- Agent summary: *the Nth ADJ-est* = the superlative shape (one name + `zol`) + an ordinal in the degree role, `/w/` right before the adjective: `wrodol` (`w#2`) second, `wrogel` (`w#3`) third; `zazozon zol wrodol gelazem.` = the second biggest. Under `zuol` the place counts from the bottom (`zazozon zuol wrodol gelazem.` = the second smallest). From second on; first place = the plain superlative. One name only: with two names the ordinal has no group to rank within; outside a rank fence an ordinal on `/w/` has no reading. A name holds one place only (the second biggest → not the biggest, not the third biggest). Near misses: an ordinal after a noun = the Nth thing (`zodozel grodol` = the second dog); a factor (*twice as big*) goes on `/h/`. Cue: `o`{data-form=form.vowelSeries.back} ≈ rank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #place-on-a-scale | rows f249689f7bec | prose d6c10654cb17 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #place-on-a-scale | rows 232494683f96 | prose 8ef7d8d80cde | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/comparatives/arity.ts)
 row reserved.degreePlaceShape | word | open | rejects degreePlaceShape
   slot: w
   predicate: structureVisitor (kept as code)
   note: `w#N` needs one name before the fence to rank within.
   advice: Write a place on a scale with one name before `zol` or `zuol` (`zazozon zol wrodol gelazem.`).
-  also cites: comparative-arity.md#place-on-a-scale, number-roles.md#number-as-degree, number-roles.md#number-as-degree, comparative-arity.md#place-on-a-scale, comparative-arity.md#place-on-a-scale, comparative-arity.md#place-on-a-scale
+  also cites: comparative-arity.md#place-on-a-scale, number-roles.md#number-as-degree
   accept: zazozon zol wrodol gelazem.
   teach: zazozon zol wrodol gelazem. ; zazozon zuol wrodol gelazem.
   reject: zazozon zalazun zol wrodol gelazem.
@@ -262,14 +262,14 @@ For a named quantity such as weight or time, the scale is that quantity's own wo
 ### Frequency scale (`hral`) {#frequency-scale}
 <!-- Agent summary: rank how often = digitless `hral` (*multiple times*) in the manner role, right after the rank join, then the verb: `zazozon zalazun zol hral vowurol.` = Azozon walks more often than Alazun; `zuol` = less often (`zazozon zalazun zuol hral vowurol.`). Only digitless `hral` sets this scale; other number words do not rank how often. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #frequency-scale | rows d01dd12b8351 | prose 3ed235bddf1b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #frequency-scale | rows f0302c14da25 | prose afaf764b6e4d | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/comparatives/arity.ts)
 row rankJoinNumberManner | partner | allowed | rejects rankJoinNumberManner
   slot: h
   partner: before {parser.RANK_SERIES} [required, adjacent]
   at: afterListJoin
   predicate: enforceShared (kept as code)
-  also cites: comparative-arity.md#manner-scale, comparative-arity.md#manner-scale, comparative-arity.md#factor, comparative-arity.md#manner-scale, comparative-arity.md#factor
+  also cites: comparative-arity.md#manner-scale, comparative-arity.md#factor
   accept: zazozon zalazun zol hral vowurol.
   teach: zazozon zalazun zol hral vowurol. ; zalazun zazozon zol hahunom vowurol. ; zalazun zol hahunom vowurol. ; zalazun zazozon zoel hahunom vowurol.
   reject: zazozon zalazun zol hradol vowurol.
@@ -278,7 +278,6 @@ row reading.frequencyScale | partner | allowed
   partner: before {parser.RANK_SERIES} [required, adjacent]
   at: afterListJoin
   reads: detail:degree | key reading:frequencyScale
-  also cites: comparative-arity.md#frequency-scale
   accept: zazozon zalazun zol hral vowurol.
   teach: zazozon zalazun zol hral vowurol. ; zazozon zalazun zuol hral vowurol.
   reject: zazozon zalazun zol hradol vowurol. (rankJoinNumberManner)
@@ -320,12 +319,11 @@ English *arrives earlier than* ranks when something happens. Write digitless **`
 ### *The more …, the more …*: two amounts rise together {#covarying}
 <!-- Agent summary: *the more …, the more …* = a digitless number word in each clause (`hral` how often, `gral` how many or how much, `bral` how late), the clauses joined with `xoel`: under the equal-rank join each amount is a scale, and the two move in step (`zazozon hral vowurol xoel zalazun hral vezuvel.` = the more Azozon walks, the more Alazun sleeps). *The more …, the less …* = `xuol`: when the first scale rises, the second falls (`zazozon hral vowurol xuol zalazun hral vezuvel.`). The two clauses need not use the same word; each word keeps its usual place (`gral` after its noun, `bral` in `/b/`); a number with digits = an ordinary amount, not a scale (`zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.` = the more cats there are, the more dogs there are). States only that the two go together, not which one causes the other; cause → a causation hinge. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #covarying | rows 8adb172fc695 | prose b61725cf7b7e | first stamp by agent 2026-12-12
+stamp: #covarying | rows db72208a011c | prose bbdf62179905 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/comparatives/arity.ts)
 row reading.covarying | predicate | allowed
   reads: link | key reading:covarying
   predicate: covaryingScales (kept as code)
-  also cites: comparative-arity.md#covarying, comparative-arity.md#covarying, comparative-arity.md#covarying
   accept: zazozon hral vowurol xoel zalazun hral vezuvel.
   teach: zazozon hral vowurol xoel zalazun hral vezuvel. ; zazozon hral vowurol xuol zalazun hral vezuvel. ; zogozelx gral vuzuvem xoel zodozelx gral vuzuvem.
 -->

@@ -47,7 +47,7 @@ family hinge | seat body | order text | forms overlay:clause_hinge:stance/clause
 pair hinge.if over stance.may: holds(if(may(c(Id)), o(Id))) :- on(Id). holds(may(P)) :- fits(c(Id), P), holds(P), on(Id). holds(Out) :- holds(if(may(c(Id)), o(Id))), fits(c(Id), P), holds(may(P)), on(Id).
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #if | rows 3df665508a1f | prose ed6e0a668a7e | confirmed by agent 2026-12-23, prose changed
+stamp: #if | rows 0980849ac727 | prose ed6e0a668a7e | confirmed by agent 2026-12-23, prose changed
 rows: 2 (src/grammar/causation/core.ts)
 form thohem / gohem = if | job if | set overlay.clauseHinge
 row overlay.if.stance | word | allowed
@@ -56,7 +56,7 @@ row overlay.if.stance | word | allowed
   prefer: slot hinges | realizer hingeGloss
   solve: fn hinge | holds(if(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).
   solve: fn hinge | holds(T[X]) :- holds(T), holds(isa(X, K)), on(Id).
-  also cites: causation.md#if, causation.md#if, causation.md#if, causation.md#if, universals-domains.md#not-every, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#unless-and-even-if, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work, universals-domains.md#not-every, because-and-iff.md#unless-and-even-if, because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work
+  also cites: causation.md#if, causation.md#if, causation.md#if, causation.md#if, universals-domains.md#not-every, because-and-iff.md#unless-and-even-if, because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work
   accept: zazozon vowurol thohem blerulal.
   teach: zazozon vowurol thohem blerulal. ; thohem blerulal zazozon vowurol. ; zalazun vehohel thohem blarl zazozon vowurol. ; thomam zalazun vehohel thohem blarl zazozon vowurol. ; zalazun vehohel thohem blarl zazozon thomam vowurol. ; yol vowurol thohem blarl zalazun vehohel. ; yel zazozon vowurol thohem blerulal. ; thohem ; zual gogozel vezuvel thohem blarl zogozer guzemel. ; zazozon vowurol thohem blarl zalazun vezuvel. ; zazozon vowurol thohem blurl zalazun vezuvel. ; zual geyel gwozeduyol thohem blarl zeyer veduyol. ; thubol zual gogozel vezuvel thohem blarl zogozer guzemel.
 row overlay.if.adjective | word | allowed
@@ -155,7 +155,7 @@ To check which one you mean, put *whether* in place of *if*, the test from [depe
 ### Only if, and if and only if {#only-if}
 <!-- Agent summary: *only if* / *needs* = hinge root `ebe`, same shape as *if*: `thebem` after a verb, `gebem` after a noun (`zerulal gebem blugalal.` = there is rain only if there are clouds), `thebem blarl` + the next sentence for a whole-sentence condition. The outcome cannot hold without the condition; other things may also be required; condition not claimed true. Contrast, hinge alone changed: `zazozon vowurol thohem blerulal.` (rain is enough; other routes open) vs `zazozon vowurol thebem blerulal.` (no walk without rain; rain alone may not be enough) vs `zazozon vowurol thewum blerulal.` (both). *If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true. Command + `thebem blarl` reads as `thohem blarl` does: the condition is checked once, when the command is carried out, and nothing is done if it doesn't hold or can't be told; the two give the same instruction there, so either may be used (`yol vowurol thebem blarl zalazun vehohel.`). Choose by two questions: is the condition enough, and does the outcome need it. Noun `zebel` = a paper-roll. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #only-if | rows cc631fcabfcd | prose 70873ba82a19 | confirmed by agent 2026-12-23, prose changed
+stamp: #only-if | rows 8194c2d9c8b7 | prose 70873ba82a19 | confirmed by agent 2026-12-23, prose changed
 rows: 3 (src/grammar/causation/core.ts)
 form thebem / gebem = only-if | job onlyIf | set overlay.clauseHinge
 form thewum = iff | job iff | set overlay.clauseHinge
@@ -163,7 +163,7 @@ row overlay.onlyIf.stance | word | allowed
   slot: th root onlyIf {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn hinge | holds(onlyif(c(Id), o(Id))) :- on(Id). holds(neg(Out)) :- holds(onlyif(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(onlyif(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
-  also cites: because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge
+  also cites: because-and-iff.md#choosing-a-hinge
   accept: zazozon vowurol thebem blerulal.
   teach: zazozon vowurol thebem blerulal.
 row overlay.onlyIf.adjective | word | allowed
@@ -176,7 +176,7 @@ row overlay.iff.stance | word | allowed
   slot: th root iff {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn hinge | holds(iff(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(iff(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(iff(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id). holds(neg(Out)) :- holds(iff(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(iff(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
-  also cites: because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work, because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work
+  also cites: because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work
   accept: zazozon vowurol thewum blerulal.
   teach: zazozon vowurol thewum blerulal. ; zazozon vowurol thewum blarl zalazun vezuvel. ; zual geyel gwozeduyol thewum blarl zeyer veduyol.
 -->

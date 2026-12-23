@@ -22,9 +22,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #measure-phrases: 1 construction home, 1 rejection, 16 grammar row cites (src/grammar/)
+- #measure-phrases: 1 construction home, 1 rejection, 17 grammar row cites (src/grammar/)
 - #stock-units: 1 grammar row cite (src/grammar/)
-- #percent-and-percentage-points: 1 construction home, 4 rejections, 22 grammar row cites (src/grammar/)
+- #percent-and-percentage-points: 1 construction home, 4 rejections, 23 grammar row cites (src/grammar/)
 - #fractions: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- measures-and-percent.md
 -->
@@ -40,14 +40,13 @@ You already use a number word to count. You can also give an amount of a unit (*
 <a id="si-units"></a>
 <!-- Agent summary: amount of a unit (*two meters*) = unit noun in abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} + `/ɡ/` number after it, like a count on a noun: `zazozon bozerom gradol vowurol.` = Azozon walks two meters. Unit = abstract sense of an ordinary root (`ozerol` set-square → `ozerom` meter); say that word, never a Latin abbreviation (`m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `kg`, `s`). Amount takes number endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`zazozon bozerom gradom vowurol.` = about two meters); unit takes ordinary word endings; unit phrase already mentioned → resume with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`bozeror`). Role letter on the unit: `/b/` extra noun (`bozerom g+2`), subject / object (`zazerom g+3`; `zazozon duberem grazal vayebel.` = sees five grams); `/ɡ/` unit after a noun (`zodozel gozerom g+2` = a two-meter dog) = modifier, rare → prefer `/b/` or a freestanding noun phrase. Price (*for five grams*) = the measure phrase in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `heham` (`zazozon danal heham bluberem grazal veham.` = Azozon trades a book for five grams). The amount hosts nothing → no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it; a plain `/b/` there = the recipient (`zazozon duberem grazal balazun varal.` = pays Alazun five grams). Stock units: 20 roots, unit = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, everyday meaning = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on the same root (`ugorul` hourglass / `ugorum` hour); groups: rows 1–9 the metric units + the minute (meter … candela), five clock and calendar lengths (hour … year), four customary (inch, foot, mile, pound), heat grade, percentage point. Quantity words (`arolem` heavy, `godurom` duration) = ordinary roots, not units. Shorthand `bugorum g+3` = spelled `bugorum gragel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #measure-phrases | rows 15d7441ddcc9 | prose 2cfcd2f33293 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #measure-phrases | rows de317116dacb | prose 5950430706b7 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/numbers/measures.ts)
 row slotlessHost | predicate | closed | rejects slotlessHost
   slot: b
   on failure: at HostedB|HostedOdo after any
   decision: D-45
   advice: A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).
-  also cites: measures-and-percent.md#measure-phrases
   accept: zazozon thevum blugorum grugel vowurol bahelan.
   teach: zazozon duberem grazal balazun varal.
   reject: zazozon thevum blugorum grugel blahelan vowurol.
@@ -56,7 +55,6 @@ row slotlessHost.unit | predicate | closed | rejects slotlessHost
   predicate: enforceLocks (kept as code)
   decision: D-45
   advice: A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).
-  also cites: measures-and-percent.md#measure-phrases
   accept: zazozon duberem grazal balazun varal.
   teach: zazozon duberem grazal balazun varal.
   reject: zazozon duberem grazal blalazun varal.
@@ -152,24 +150,23 @@ The tables write each amount in shorthand. Spelled out, `bugorum g+3` is `bugoru
 ### Percent and percentage points {#percent-and-percentage-points}
 <!-- Agent summary: percent of a whole = count number (`ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus}) with `yo`{data-form=form.numberWord.percent} after its digits, on the noun for the whole in the `/ɡ/` role of a count: `zogozelx g+25%` (spoken `zogozelx gradozayol`) = 25% of the cats. `yo`{data-form=form.numberWord.percent} = a portion of the whole; no `yo`{data-form=form.numberWord.percent} = a count (`zogozelx g+25 vehohel.` 25 cats sit / `zogozelx g+25% vehohel.` 25% of the cats sit). `yu`{data-form=form.numberWord.percentagePoints} = percentage points, point-scale amount or delta (`gradoyul` two percentage points / `gradoyol` two percent); both = digits ÷ 100. Order in the word: integer digits, optional `ye`{data-form=form.numberWord.decimalPoint} + fractional digits, `yo`{data-form=form.numberWord.percent} or `yu`{data-form=form.numberWord.percentagePoints}, ending (`g+2.5%` = `gradoyezayol`); say the digits you mean (`g+100%` = `grabamomoyol`). `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} only; at most one `yo`{data-form=form.numberWord.percent} / `yu`{data-form=form.numberWord.percentagePoints} group; no `wa`{data-form=form.numberWord.exponentUp} / `wu`{data-form=form.numberWord.exponentDown} in that word; endings `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`gradozayom`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named label, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume. Writing: `%` = `yo`{data-form=form.numberWord.percent}, `%*` = `yu`{data-form=form.numberWord.percentagePoints}, sign `+` / `-`. Points changed in a clause → measure phrase on `oduru`: `zuderem bodurum gradol vabuhom.` = the cost rose two percentage points; `zuderem gradoyol` = two percent of the cost. Fractions, one reason: `g-N` right after a noun divides (one part in N, N ≥ 2; `ru`{data-form=form.numberMarker.minus} divides, as in `hrugel`), unless the noun is a unit, which can take a negative amount. Plain noun: `zogozelx grudol vehohel.` half of the cats sit / `zogozelx gradol vehohel.` two cats sit; `zedudal grugel vehohel.` a third of the tea. N parts of M = `g+N` then `g-M` (`zogozelx gradol grugel vehohel.` two thirds of the cats). Unit: `bozerom grudol` = minus 2 meters → for a fraction of a unit put a count first, even a count of one (`zazozon vowurol bugorum grabal grugel.` a third of an hour); a count then a minus is always a fraction. Half of a unit also `bozerom g+0.5`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #percent-and-percentage-points | rows aa019b4543f4 | prose eb7b6b8d7595 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #percent-and-percentage-points | rows c585bf6bdeca | prose a993d37de158 | confirmed by agent 2026-12-22, prose unchanged
 rows: 5 (src/grammar/numbers/measures.ts)
 form percent | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.percent | word | allowed
   slot: root percent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#exponents, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, digitless-exponents.md#exponents
+  also cites: digitless-exponents.md#exponents
   accept: zogozelx g+25% vehohel.
   teach: zogozelx g+25% vehohel.
   reject: zogozelx gradoyoyezal vehohel.
 row number.percentMarker | word | allowed | rejects percentMarker
   slot: family number|x body(markers ro|ruo|rue|re, percent) ; family number|x body(markers ro|ruo|rue|re, percentPoints) ; z|d|b|v|g|h|th|y|x family number|x body(markers rua, percent) ; z|d|b|v|g|h|th|y|x family number|x body(markers rua, percentPoints)
-  also cites: stacked-markers.md#stacked-markers, measures-and-percent.md#percent-and-percentage-points
+  also cites: stacked-markers.md#stacked-markers
   accept: zogozelx g+25% vehohel.
   teach: zogozelx g+25% vehohel. ; zogozelx wruadoyul g+40% vehohel.
   reject: zogozelx g#25% vehohel.
 row number.percentGroups | word | allowed | rejects percentGroups
   slot: family number|x body(percentGroups 2..)
-  also cites: measures-and-percent.md#percent-and-percentage-points
   accept: zogozelx g+2,300% vehohel.
   teach: zogozelx g+25% vehohel.
   reject: zogozelx g+2%,300% vehohel.
@@ -180,7 +177,6 @@ row number.percentNotLast | word | allowed | rejects percentNotLast
   reject: zogozelx g+2%,300 vehohel.
 row number.percentExponent | word | allowed | rejects percentExponent
   slot: family number|x body(percent, exponent) ; family number|x body(percentPoints, exponent)
-  also cites: measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points
   accept: zogozelx g+2000% vehohel.
   teach: g+100%
   reject: zogozelx g+2e3% vehohel.

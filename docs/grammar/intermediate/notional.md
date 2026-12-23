@@ -15,7 +15,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #as-if: 1 grammar row cite (src/grammar/)
-- #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 19 grammar row cites (src/grammar/)
+- #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 20 grammar row cites (src/grammar/)
 - #follow-up-endings-notional: 2 overlay rows, 2 pair-table rules, 2 discourse slot cells, 20 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- notional.md
@@ -30,7 +30,7 @@ English *as if*, *imagine*, and *suppose* talk about a scene that is only imagin
 <a id="notional-mood"></a>
 <!-- Agent summary: NOTIONAL = root `eyu` + ending as a `/th/` word (default `theyum`) beside the ordinary verb: the sentence describes an imagined scene and makes no claim that it happens (*imagine*, *as if*, *for the sake of argument*): `zazozon theyum vowurol.` vs plain `zazozon vowurol.` (a claim). *Could be* → MAY, a guess (`zazozon thomam vowurol.`). Carries forward as a world frame (vs the ground frame of a channel or holder, evidentiality#carry-forward, which a question skips): later claims stay in the scene, a question enters it by repeating `theyum`; so a made-up story or a supposition runs over several sentences (`zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel.`); *once upon a time* = NOTIONAL on the first sentence; it ends a channel carried from an earlier sentence. Either speaker can ask inside a supposition, with NOTIONAL on the question, until the frame that carries it ends (`zazozon theyum vowurol. yel theyum vozuyel zazozon.` = imagine Azozon walking; in that scene, is Azozon singing?; without `theyum`, `yel vozuyel zazozon.` asks whether Azozon really sings); a question inside a quote is the quoted speaker's. A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`). A counted noun (*five dogs*) in `/b/` right after NOTIONAL = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #notional-as-if-framing | rows 3385428484e3 | prose f76074f14e3b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #notional-as-if-framing | rows 38c22a250d33 | prose f76074f14e3b | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/residue/core.ts)
 form theyum = NOTIONAL | job notional | set overlay.notional
 form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
@@ -45,14 +45,13 @@ row resolve.carry.notional | binding | allowed
   slot: th {overlay.notional}
   depends on: priorSentence
   reads: link | key carry:notional
-  also cites: notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional
+  also cites: notional.md#follow-up-endings-notional
   accept: zazozon theyum vowurol. zazozon vehohel.
   teach: zazozon theyum vowurol. zazozon vehohel. ; zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel. ; zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.
 row resolve.supposition | binding | allowed
   slot: th {overlay.notional}
   depends on: priorSentence
   reads: link | key link:supposition
-  also cites: notional.md#notional-as-if-framing
   accept: zazozon theyum vowurol. yel theyum vozuyel zazozon.
   teach: zazozon theyum vowurol. yel theyum vozuyel zazozon.
 -->
@@ -99,12 +98,12 @@ A legend that people pass on as true is not NOTIONAL. It is REPORTED, the channe
 ### Follow-up endings (NOTIONAL) {#follow-up-endings-notional}
 <!-- Agent summary: ending on NOTIONAL = what the imagining is for, on the settled-to-passing scale (as on MAY and PLAN): `theyul` rehearse a possible scene to prepare for action (`zahelan theyul vozuyel.` = practices singing); `theyum` picture it with no further purpose, the default and the one to use when unsure (`zahelan theyum vozuyel.`); `theyur` try out a *what if* for the moment (`zahelan theyur vozuyel.`, `zazozon theyur varuyol.`). `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → an ordinary name. Reasoning from a premise you do not grant: suppose it with `theyur`; the supposition carries, so every later step stays supposed; to keep what you found, state the link with its own channel, which ends the supposition (`zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.`). Beside a holder word, in either order, the holder's view covers the scene, so the imagining is the holder's: `zalazun theyomazozon theyum vudurul.` = going by clues, Azozon pictures Alazun leaving; no claim that Alazun left or that Azozon thinks so. Beside a feeling word on the clause, the earlier covers the later: `zalazun theyum vudurul thawethumam.` = the feeling is part of the imagined scene, not claimed; `thawethumam zalazun theyum vudurul.` = a feeling you have now, about the scene you imagine; a feeling word on `/w/` before `goyom` is covered in either order (`zalazun theyum wawethumam goyom.`). Under a NOTIONAL carried from an earlier sentence, a feeling word is inside the scene (`zalazun theyum vudurul. zazozon vowurol thawethumam.`); a feeling felt now goes before a `theyum` of its own (`zalazun theyum vudurul. thawethumam zazozon theyum vowurol.`). As a comparison bar NOTIONAL ranks against the imagined case (*than imagined*); never after `uom`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-notional | rows 75ad22831d9c | prose 67ccb6241dd7 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #follow-up-endings-notional | rows 75ad22831d9c | prose 6f5c52ef334b | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/knowing/holder.ts)
 pair holder over notional: holds(view(H, view(S, T))) :- on(Id). % trace Id
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-notional | rows bcdc88c0079f | prose 67ccb6241dd7 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #follow-up-endings-notional | rows 728c1f0e44df | prose 6f5c52ef334b | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/residue/core.ts)
 form theyum = NOTIONAL | job notional | set overlay.notional
 form theyur = NOTIONAL-suppose | job notionalSuppose | set overlay.notional
@@ -114,7 +113,7 @@ row overlay.notional.stance | word | allowed | each member of overlay.notional
   reads: frame:notional | family notional | reach clause | key overlay:notional:stance
   prefer: implied when absent: carried
   solve: fn wrapOf
-  also cites: notional.md#follow-up-endings-notional, notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, review-intermediate.md#intermediate-pick-one, notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional
+  also cites: notional.md#follow-up-endings-notional, notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, review-intermediate.md#intermediate-pick-one
   accept: zahelan th{member} vozuyel.
   teach: zalazun theyum vowurol. ; zazozon theyum vowurol. ; zahelan theyul vozuyel. ; zalazun theyomazozon theyum vudurul.
   reject: zazozon vowurol uom th{member}. (zoneKind)

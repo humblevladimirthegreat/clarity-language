@@ -19,9 +19,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #counts: 3 construction homes, 10 sound-name rows, 1 interpreter class, 16 grammar row cites (src/grammar/)
-- #ordinals: 1 construction home, 6 grammar row cites (src/grammar/)
-- #more-than-one: 1 construction home, 5 grammar row cites (src/grammar/)
+- #counts: 3 construction homes, 10 sound-name rows, 1 interpreter class, 17 grammar row cites (src/grammar/)
+- #ordinals: 1 construction home, 7 grammar row cites (src/grammar/)
+- #more-than-one: 1 construction home, 6 grammar row cites (src/grammar/)
 - #beginner-practice: 10 sound-name rows
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- numbers.md
@@ -35,19 +35,19 @@ Use a number word when English would say *how many* of something (*three cats*) 
 ### Counts {#counts}
 <!-- Agent summary: count = one word on `/ɡ/` after the noun: role letter `g`{data-form=form.roleLetter.adjective} + count marker `ra`{data-form=form.numberMarker.plus} + one syllable per digit + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`gragel` three, `gradomol` twenty). English about how many there are → keep `vuzuvem` (`zogozelx gragel vuzuvem.` = there are three cats); without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three). Digits 1–0: `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} `ge`{data-form=form.digit.three} `hu`{data-form=form.digit.four} `za`{data-form=form.digit.five} `vo`{data-form=form.digit.six} `re`{data-form=form.digit.seven} `lu`{data-form=form.digit.eight} `na`{data-form=form.digit.nine} `mo`{data-form=form.digit.zero}. Consonants: `b`{data-form=none} `d`{data-form=none} `g`{data-form=none} (stops, each further back), `h`{data-form=none} `z`{data-form=none} `v`{data-form=none} (breathy, each further forward), `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (word endings). Vowels repeat `a`{data-form=none} `o`{data-form=none} `e`{data-form=none} `u`{data-form=none}. Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit. More digits = still one word, left to right; stress on the last digit (other words: first syllable). Alone, outside a sentence: no role letter (`ragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #counts | rows 2ffcdca0438e | prose db0aa16680a8 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #counts | rows 3320e87d1a4a | prose 2b1f34df96ab | confirmed by agent 2026-12-18, prose unchanged
 rows: 2 (src/grammar/numbers/core.ts)
 form marker.scalarPos | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.family.number | word | allowed
   slot: *
   reads: structure | key wordFamily:number
   solve: fn Translator.finish
-  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#word-shape, number-markers.md#word-shape, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#writing-preferred-shorthand, measures-and-percent.md#measure-phrases, measures-and-percent.md#measure-phrases, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#writing-preferred-shorthand, number-markers.md#number-endings, measures-and-percent.md#measure-phrases, number-markers.md#word-shape, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
+  also cites: numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#writing-preferred-shorthand, number-markers.md#number-endings, measures-and-percent.md#measure-phrases, number-markers.md#word-shape, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: zazozon bozerom gradom vowurol.
   teach: zazozon bozerom gradom vowurol. ; h_15,30 zazozon vowurol. ; zanal grodol vuzuvem. ; zogozelx gragel vuzuvem. ; ragel. ; zazozon d_555,123,4567 vayebel. ; +12 ; zahelan dodoralx gragel vayebel. ; gradomol
 row number.marker.scalarPos | word | allowed
   slot: root marker.scalarPos {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: numbers.md#counts, phonotactics.md#number-word-exception, measures-and-percent.md#measure-phrases, phonotactics.md#number-word-exception, measures-and-percent.md#measure-phrases
+  also cites: phonotactics.md#number-word-exception, measures-and-percent.md#measure-phrases
   accept: zazozon bozerom gradol vowurol.
   teach: zazozon bozerom gradol vowurol. ; zogozelx gragel vuzuvem.
 -->
@@ -124,12 +124,11 @@ On its own, outside a sentence (in a list, or as a reply), a number drops its ro
 ### Ordinals {#ordinals}
 <!-- Agent summary: rank (which place in a series) = the count word with rank marker `ro`{data-form=form.numberMarker.rank} in place of `ra`{data-form=form.numberMarker.plus}, digits unchanged: `grobal` 1st, `grodol` 2nd, `grogel` 3rd. `danalx gragel` three books vs `danal grogel` the third book. `r`{data-form=form.letter.approximant} right after the role letter = a number word; no other word has a consonant there. Cues: `a`{data-form=form.vowelSeries.open} ≈ add (count), `o`{data-form=form.vowelSeries.back} ≈ rank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ordinals | rows 94511acf64ea | prose c78ae8a19a91 | first stamp by agent 2026-12-12
+stamp: #ordinals | rows 4f826a61868a | prose fd0c113e9b86 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/numbers/core.ts)
 form marker.ordinalFwd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalFwd | word | allowed
   slot: root marker.ordinalFwd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: numbers.md#ordinals
   accept: zanal grodol vuzuvem.
   teach: zanal grodol vuzuvem.
 -->
@@ -165,12 +164,12 @@ When `r`{data-form=form.letter.approximant} comes right after the role letter, t
 ### More than one (`gral`) {#more-than-one}
 <!-- Agent summary: `gral` = count marker `ra`{data-form=form.numberMarker.plus} with no digits = more than one, count not named. Not the same as `-x`{data-form=form.pluralMark.plural} on the noun: `-x`{data-form=form.pluralMark.plural} = a group (a set in this situation, no count), `gral` = how much; both may sit on one noun (`zogozelx gral`). English *some cats* → noun + `-x`{data-form=form.pluralMark.plural} (`zogozelx vuzuvem.`); `gral` when the amount being more than one is what you mean. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #more-than-one | rows 0dbed6bb9eb2 | prose ec19f81c6773 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #more-than-one | rows 09bd491fa77b | prose c283bc85c902 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/core.ts)
 form digitless | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.digitless | word | allowed
   slot: root digitless {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: numbers.md#more-than-one, numbers.md#more-than-one, number-markers.md#word-shape, number-markers.md#marker-vowel-referential-identity, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#how-many, digitless-exponents.md#how-many, digitless-exponents.md#how-many, digitless-exponents.md#how-many, digitless-exponents.md#how-big, digitless-exponents.md#how-big, number-markers.md#marker-vowel-referential-identity, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#how-many, digitless-exponents.md#how-big, number-markers.md#word-shape
+  also cites: number-markers.md#marker-vowel-referential-identity, digitless-exponents.md#a-number-with-no-digits, digitless-exponents.md#how-many, digitless-exponents.md#how-big, number-markers.md#word-shape
   accept: zogozelx gral vuzuvem.
   teach: zogozelx gral vuzuvem. ; yel hrar zodozel veruvol. ; yel dogozelx grar zazozon vayebel. ; zogozelx gral vehohel. ; gral
 -->

@@ -25,8 +25,8 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #how-a-label-holds: 1 grammar row cite (src/grammar/)
-- #how-firmly-a-kind-holds: 18 grammar row cites (src/grammar/)
-- #identity-endings: 1 construction home, 15 grammar row cites (src/grammar/)
+- #how-firmly-a-kind-holds: 19 grammar row cites (src/grammar/)
+- #identity-endings: 1 construction home, 16 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- label-reach.md
@@ -104,12 +104,11 @@ In English, *sort of*, *always* and *not* can all come before *a dog*. In Ageben
 ### The same, or basically the same {#identity-endings}
 <!-- Agent summary: identity = first label + `gorel` + the other label on `/b/` right after it; the ending of that word says how firmly the match is claimed, by its ending trait (knowing.md#ending-traits: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} pinned, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gorem`) = leave the match open: basically the same, the same for practical purposes (`zalazun gorem blazozon.` = Alazun is basically Azozon). Claim the match outright → `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}; only *basically* → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Deny the match = `gorel` pair + `gul` after it (`zalazun gorel blazozon gul.` = not the same person); `gorem` is not a denial; `gorem` pair + `gul` = not basically the same. No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → `gorem` after a noun = basically the same one already mentioned, as hostless `gorel` (`danal gorem` = basically the same book). Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon). Ordinary noun `zorel` = a coin; identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #identity-endings | rows 80ce723f7c03 | prose a2ec1d57b87d | confirmed by agent 2026-12-22, prose unchanged
+stamp: #identity-endings | rows ea5c8d465f1e | prose c1ba49f29c0c | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
 form ore
 row reading.looseIdentityHostless | word | allowed
   slot: g root ore -m
-  also cites: label-reach.md#identity-endings
   accept: zalazun danal gorem varuyol.
   teach: zahelan danal gorem varuyol.
 -->

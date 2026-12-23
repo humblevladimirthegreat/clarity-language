@@ -28,8 +28,8 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #residue-and-former: 1 grammar row cite (src/grammar/)
-- #residue: 1 overlay row, 1 interpreter class, 1 frame key, 12 grammar row cites (src/grammar/)
-- #former-climate: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 1 pair-table rule, 24 grammar row cites (src/grammar/)
+- #residue: 1 overlay row, 1 interpreter class, 1 frame key, 13 grammar row cites (src/grammar/)
+- #former-climate: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 1 pair-table rule, 25 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 3 grammar row cites (src/grammar/)
@@ -45,7 +45,7 @@ Neither word says when anything happened, so use them alongside a channel or a w
 ### What is still in effect {#residue}
 <!-- Agent summary: RESIDUE = `haram` (`h`{data-form=form.roleLetter.adverb} + root `ara` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}): the outcome of the event is still in effect now: `zalazun haram vudurul.` = Alazun has left and is still gone. No `haram` → no claim that anything is left over. It does not say when or how you know, so a channel goes beside it: `zalazun thevum vudurul.` = I remember Alazun leaving; `zalazun thevum haram vudurul.` = …and Alazun is still gone; `zalazun thugem haram vudurul.` = what is left over is in view. ≠ *after* (`halam blohel` orders two events; `haram` does not say the leaving was earlier). ≠ LIVE (how you know, not what is left over). A result as a property → ordinary `/ɡ/` adjective, no residue word. After a norm-breaking act, `haram` = the outcome is still in effect, nothing more; that the act still counts against the person = fault + a feeling. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #residue | rows d09a1985bb26 | prose e61a3d6f60fc | confirmed by agent 2026-12-22, prose unchanged
+stamp: #residue | rows e4a49c793f0b | prose 8f9fa6de627d | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/residue/core.ts)
 form haram = RESIDUE | job residue | set overlay.residue
 family residue | seat body | order text | forms overlay:residue:adverb/clause, overlay:residue:nextDescriber/adjective, overlay:former_climate:adverb/clause, overlay:former_climate:nextDescriber/adjective
@@ -55,7 +55,7 @@ row overlay.residue.adverb | word | allowed
   slot: h root residue {overlay.residue}
   reads: frame:residue | family residue | reach clause | key overlay:residue:adverb
   solve: fn climateOf | holds(residue(T)) :- on(Id). % trace Id
-  also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#residue, residue-and-former.md#residue, residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
+  also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zalazun haram vudurul.
   teach: zalazun haram vudurul. ; zalazun thevum haram vudurul. ; zalazun thugem haram vudurul. ; zalazun vudurul haram.
   reject: zazozon vowurol uom haram. (zoneKind)
@@ -103,7 +103,7 @@ Without `haram`, you make no claim that anything is left over: for all the sente
 ### A pattern that used to hold {#former-climate}
 <!-- Agent summary: FORMER = `helam` (`h`{data-form=form.roleLetter.adverb} + root `ela` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}): a usual pattern held, and you are not claiming it holds now. `zazozon hual vozuyel.` = Azozon always sings (the pattern as it stands now) vs `zazozon hual vozuyel helam.` = always used to sing, no claim about now. Not a past tense and not how you know: a channel goes beside it (`thevum zazozon hual vozuyel helam.`); works with LIVE and in a forecast (`thubom blral zazozon hual vozuyel helam.`). ≠ PATTERN `thubom` (how you know, from repeated cases; does not say the pattern is over). `helam` before `hual` also works, FORMER over *always* by text order: `zazozon helam hual vozuyel.` = `zazozon hual vozuyel helam.`; FORMER is not one of the restrictor's occasions. As a comparison bar: `helam` right before the rank word = than it used to be (`zazozon helam zol guzemel.` = sleepier than they used to be). Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause; next to another such word, the earlier covers the later, except that FORMER covers a restrictor such as `hual` though it comes after it. mood words (already-still-yet#stage-of-change): `/w/` only when the word applies to the one `/ɡ/` adjective right after it. Both always end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. Neither follows `uom`. A counted noun (*five dogs*) in `/b/` right after RESIDUE or FORMER = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #former-climate | rows b4bdaba86f01 | prose 128918496b0d | first stamp by agent 2026-12-22
+stamp: #former-climate | rows f7e79b0c504a | prose 9dd12a445932 | first stamp by agent 2026-12-22
 rows: 1 (src/grammar/knowing/core.ts)
 form haram = RESIDUE | job residue | set overlay.residue
 form helam = FORMER | job former | set overlay.formerClimate
@@ -137,12 +137,12 @@ row countHost | partner | open | rejects countHost
   partner: after family number body(markers ra|ru) [forbidden, adjacent, or amount family number body(markers ra|ru)]
   note: The count has no job in this word's `/b/`: no page gives it one, and no reading is guessable (*formerly five grams' worth* would be a guess).
   advice: Give the counted noun a role of its own (`zazozon helam dodozel grazal vayebel.`).
-  also cites: residue-and-former.md#former-climate, knowing.md#may, knowing.md#may, notional.md#notional-as-if-framing, notional.md#notional-as-if-framing, mirative.md#mirative, mirative.md#mirative, feelings.md#speaker-attitude, feelings.md#speaker-attitude, already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change, try.md#trying, try.md#trying, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
+  also cites: knowing.md#may, notional.md#notional-as-if-framing, mirative.md#mirative, feelings.md#speaker-attitude, already-still-yet.md#stage-of-change, try.md#trying, can-and-cant.md#ability-fallback
   accept: zazozon helam dodozel grazal vayebel.
   reject: zazozon danal helam bluberem grazal veham.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #former-climate | rows d16250ca5d7d | prose 1bec8dcdb152 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #former-climate | rows 5fb12340fcc8 | prose 1bec8dcdb152 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/residue/core.ts)
 form helam = FORMER | job former | set overlay.formerClimate
 row overlay.former.adverb | word | allowed
@@ -150,7 +150,7 @@ row overlay.former.adverb | word | allowed
   reads: frame:residue | family residue | reach clause | key overlay:former_climate:adverb
   solve: fn climateOf | holds(former(T)) :- on(Id). % trace Id
   solve: fn Translator.ranked | heads more(S, A, former(A)) over one
-  also cites: residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate
+  also cites: residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zazozon hual vozuyel helam.
   teach: zazozon hual vozuyel helam. ; zazozon helam hual vozuyel. ; thevum zazozon hual vozuyel helam. ; thubom blral zazozon hual vozuyel helam. ; zazozon helam zol guzemel.
   reject: zazozon vowurol uom helam. (zoneKind)

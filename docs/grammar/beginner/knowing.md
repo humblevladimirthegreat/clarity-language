@@ -41,11 +41,11 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #knowing: 1 grammar row cite (src/grammar/)
-- #may: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 16 grammar row cites (src/grammar/)
-- #follow-up-endings-may: 2 overlay rows, 10 grammar row cites (src/grammar/)
-- #when-unsure: 3 rejections, 1 overlay row, 1 interpreter class, 20 grammar row cites (src/grammar/)
-- #ending-traits: 9 grammar row cites (src/grammar/)
-- #live-vs-memory: 1 rejection, 2 overlay rows, 1 interpreter class, 1 frame key, 17 grammar row cites (src/grammar/)
+- #may: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 17 grammar row cites (src/grammar/)
+- #follow-up-endings-may: 2 overlay rows, 11 grammar row cites (src/grammar/)
+- #when-unsure: 3 rejections, 1 overlay row, 1 interpreter class, 21 grammar row cites (src/grammar/)
+- #ending-traits: 10 grammar row cites (src/grammar/)
+- #live-vs-memory: 1 rejection, 2 overlay rows, 1 interpreter class, 1 frame key, 18 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- knowing.md
 -->
 
@@ -64,7 +64,7 @@ English *I think* can be a guess, a memory, or a conclusion from clues, and the 
 ### MAY {#may}
 <!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Most often `thomam` (*we'll see*). Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). A counted noun (*five dogs*) in `/b/` right after MAY = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #may | rows d5b33a516415 | prose 6c777e0adfc1 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #may | rows bfdb1a1e1452 | prose 6c777e0adfc1 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
@@ -72,7 +72,6 @@ form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.may.stance | word | allowed
   slot: th root may {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:stance
-  also cites: knowing.md#may, knowing.md#may
   accept: zahelan thomam vagamul.
   teach: zalazun thomam dahelan vudurul.
 row directiveMay | predicate | closed | rejects directiveMay
@@ -80,7 +79,7 @@ row directiveMay | predicate | closed | rejects directiveMay
   predicate: enforceDirectiveRemarks (kept as code)
   decision: D-77
   advice: Leave MAY off a command and give the command as it is (`yol vowurol.`).
-  also cites: knowing.md#may, knowing.md#may
+  also cites: knowing.md#may
   accept: yol vowurol.
   teach: yol vowurol.
   reject: yol thomam vowurol.
@@ -121,7 +120,7 @@ A counted noun such as *five dogs* has no job in `/b/` right after MAY, so it is
 <a id="settled-to-passing"></a>
 <!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}): you will find out; `thomam` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled (the question will be settled, not a firmer guess), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle and most common reading, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-may | rows 7f9abdcc082c | prose 131d5a5cc985 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #follow-up-endings-may | rows 586e1b5b1cd0 | prose 1a1953cee716 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
@@ -129,7 +128,7 @@ form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.may.stance | word | allowed | each member of overlay.may
   slot: th {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:stance
-  also cites: knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause
+  also cites: knowing.md#follow-up-endings-may, evidentiality.md#evidence-clause
   accept: zahelan th{member} vagamul.
   teach: zahelan thomal vagamul.
 -->
@@ -192,20 +191,20 @@ With MAY, it asks whether it could be so. With `thomal`, it also says you're ask
 ### When you're not sure {#when-unsure}
 <!-- Agent summary: what to say when unsure. (1) An optional word (such as degree `welazem` *very*): leave it out, and its point stays unstated: `zalazun gonumul.` claims the anger, how strong unstated. (2) An ending chosen from the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} set: use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}. On a scale such as settled-to-passing, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the middle and the likeliest value, so it's the best guess: `zazozon thomam vudurul.` (may be leaving, we'll see). On a set with no middle, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the member that set's page names as the everyday one. Pages that own an ending set state this for their set and link here. (3) Not claiming even the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} reading: put the unpicked marker `wohevem` (`w`{data-form=form.roleLetter.nextDescriber} + joker root `oheve` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, abstract *wildcard*; gloss UNPICKED; cue: a joker stands in for any card) right before a word on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} whose ending picks from a set: `zahelan wohevem thomam vagamul.` = Ahelan may be crying, follow-up not said. Never before a `/y/` act word (how firmly you hold your act is yours to set), an ordinary noun or adjective such as `welazem` (`unpickedContent`: the ending picks a sense), or a word not on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`unpickedEnding`: the marker sits on the placeholder member). Plain `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} stays the form when simply unsure. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #when-unsure | rows 6911691313d5 | prose e1ccf0edd523 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #when-unsure | rows 85301845b3f6 | prose e3981da9f997 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/knowing/core.ts)
 form wohevem = UNPICKED | job unpicked | set overlay.unpicked
 row overlay.unpicked.nextDescriber | word | allowed
   slot: w {overlay.unpicked}
   reads: detail:unpicked | key overlay:unpicked:nextDescriber | attaches to the word
-  also cites: knowing.md#when-unsure, knowing.md#when-unsure
+  also cites: knowing.md#when-unsure
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul.
 row unpickedEnding | partner | closed | rejects unpickedEnding
   slot: w {overlay.unpicked}
   partner: after th|h|g|w !-m [forbidden, adjacent]
   decision: D-87
-  also cites: stand-in-vowels.md#stand-in, knowing.md#when-unsure
+  also cites: stand-in-vowels.md#stand-in
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul. ; zazozon vezuyol darm gohevem zalazun vehohel.
   reject: zahelan wohevem thomal vagamul.
@@ -213,7 +212,6 @@ row unpickedContent | partner | closed | rejects unpickedContent
   slot: w {overlay.unpicked}
   partner: after reading ordinary [forbidden, adjacent]
   decision: D-86
-  also cites: knowing.md#when-unsure
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul.
   reject: zalazun wohevem welazem gonumul.
@@ -290,13 +288,12 @@ The traits are separate from the [content scale](word-endings.md#named-n-beginne
 <a id="reconstructive-catch"></a>
 <!-- Agent summary: evidential = `/th/` stance word naming the channel a claim reached you through. `thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present; `thevum` MEMORY: you remember sensing it → past. Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember. Nothing behind the claim → MAY (`thomam`). Never both on one claim. Seeing as an act = verb `vayebel` (`zazozon thevum dunobal vayebel.` = Azozon saw a boot, as I remember); *I witnessed it* → MEMORY. Screen or recording: `thugem` while you watch, `thevum` after, device as `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} partner (`thugem blugewel` / `thevum blugewel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #live-vs-memory | rows 9d73c9874b35 | prose 6257b92c9da5 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #live-vs-memory | rows 990fab4d2822 | prose 1b50e8f4c03d | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/knowing/core.ts)
 form evul / evum / evur | set parser.MEMORY_CHANNELS
 row liveWithMemory | partner | allowed | rejects liveWithMemory
   slot: th {parser.MEMORY_CHANNELS}
   partner: both th {parser.LIVE_CHANNELS} [forbidden, not adjacent] in clause
-  also cites: knowing.md#live-vs-memory
   accept: zazozon thugem vowurol.
   teach: zazozon thugem vowurol. ; zazozon thevum vowurol.
   reject: zazozon thevum thugem vowurol.

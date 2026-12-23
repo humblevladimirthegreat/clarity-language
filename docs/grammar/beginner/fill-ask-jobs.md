@@ -14,13 +14,13 @@ Page shape read by code:
 - cheat-sheet markers (3): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #what-kind: 1 construction home, 7 grammar row cites (src/grammar/)
-- #when: 7 grammar row cites (src/grammar/)
-- #where: 11 grammar row cites (src/grammar/)
-- #whose: 1 rejection, 8 grammar row cites (src/grammar/)
-- #how: 7 grammar row cites (src/grammar/)
-- #why: 8 grammar row cites (src/grammar/)
-- #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 48 grammar row cites (src/grammar/)
+- #what-kind: 1 construction home, 8 grammar row cites (src/grammar/)
+- #when: 8 grammar row cites (src/grammar/)
+- #where: 12 grammar row cites (src/grammar/)
+- #whose: 1 rejection, 9 grammar row cites (src/grammar/)
+- #how: 8 grammar row cites (src/grammar/)
+- #why: 9 grammar row cites (src/grammar/)
+- #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 49 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 2 grammar row cites (src/grammar/)
@@ -123,13 +123,13 @@ Answer with the hook and the landmark, keeping the `bl-`{data-form=form.roleLett
 ### Whose? {#whose}
 <!-- Agent summary: *whose?* = the hook `om` (*used by*) after the thing + the blank `blar`, the same shape as *where?* (`yel zodozel om blar vowurol.`). `om` says the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun uses the thing, so the question asks who uses it. Reply = the hook and the user, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`yel zodozel om blar vowurol. om blazozon.`). The reply keeps the blank's hook: another hook (`el blohahal`) is refused. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #whose | rows b1dee9c3f1f9 | prose 2ce06ac78b8b | first stamp by agent 2026-12-20
+stamp: #whose | rows 87f83c718032 | prose 7a8f38220c2c | first stamp by agent 2026-12-20
 rows: 1 (src/grammar/fill-ask.ts)
 row replyHookMismatch | predicate | closed | rejects replyHookMismatch
   predicate: fillAnswers (kept as code)
   decision: D-103
   advice: A blank answer keeps its blank's hook (`om blazozon`).
-  also cites: fill-ask-jobs.md#whose, fill-ask-jobs.md#where, fill-ask-jobs.md#whose
+  also cites: fill-ask-jobs.md#where, fill-ask-jobs.md#whose
   accept: yel zodozel om blar vowurol. om blazozon.
   teach: yel zodozel om blar vowurol. om blazozon. ; yel el blar zahelan vowurol. el blohahal.
   reject: yel zodozel om blar vowurol. el blohahal.
@@ -193,20 +193,20 @@ The third row asks for a condition in the same way: `yel thohem blar zazozon vow
 ### Short replies {#short-replies}
 <!-- Agent summary: short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word). It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word. A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it. Three jobs: fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; after a blank that asks for a noun, such as `zar` or `bar`, one noun may be a citation instead; an `/h/` word after `bar` answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it. A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed. Owner rule: the reply says the sentence before again without that speaker's own words (the act word and the `/th/` stance words), then puts its words in by letter. Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to. The reply's own act word applies. A lone `vul` = the sentence before with the `u`{data-form=parser.JOIN_SERIES.not} join of the denied word's letter added where a one-sentence denial goes: `vul` on its verb; after a claim without a verb, `gul` on its `/ɡ/` word or `/ɡ/` list (`zodozer gelazem. vul.` = `zodozer gelazem gul.`), `blul` on a place claim's landmark (`zazozon el blohahal. vul.` = `zazozon el blohahal blul.`, hooks#extra-noun); it takes the place of a denial already there, so the reply agrees. A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role, the degree word on the word a `/w/` reply describes: `zodozer welazem gelazem. wamezem.` = The dog is very big. No, slightly.), which is how to correct; every other word is added and covers the whole sentence. A reply of `om` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} alone is not added: `om` needs a noun on its left, so the reply takes the place of the one `om` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} in the sentence before (it fills the blank of *whose?*, or corrects the user: `zodozel om blalazun veruvol. om blazozon.`); with none, or two or more, it is not a sentence, so say the noun again (`zodozel veruvol. zodozel om blazozon.`). A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #short-replies | rows 609ebc6168e9 | prose f7eb0203c708 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #short-replies | rows 5cae32084204 | prose f7eb0203c708 | confirmed by agent 2026-12-18, prose unchanged
 rows: 5 (src/grammar/fill-ask.ts)
 row reading.shortReply | predicate | allowed
   reads: structure | key reading:shortReply
   prefer: implied when absent: carried | realizer saidPart
   predicate: verblessKind (kept as code)
-  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, holder.md#what-the-holder-covers, fill-ask-jobs.md#short-replies, word-reach.md#past-the-period, word-reach.md#past-the-period, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#whose, fill-ask-jobs.md#where, fill-ask-jobs.md#whose, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, polar-inventory.md#yes-no-with-single-item-standalone, polar-inventory.md#yes-no-with-single-item-standalone, holder.md#what-the-holder-covers, word-reach.md#past-the-period, fill-ask-jobs.md#where, polar-inventory.md#yes-no-with-single-item-standalone
+  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, holder.md#what-the-holder-covers, fill-ask-jobs.md#short-replies, word-reach.md#past-the-period, word-reach.md#past-the-period, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#whose, fill-ask-jobs.md#where, polar-inventory.md#yes-no-with-single-item-standalone
   accept: yel zahelan vowurol. har.
   teach: yel zahelan vowurol. har. ; zazozon vowurol. yel zazozon zal. ; yel zarx vowurol. yel zahelan zam. ; yel zarx vowurol. yel zazozon zul. ; yel dar zazozon vayebel. yel dal. ; zodozel om blalazun veruvol. om blazozon. ; yel zodozel om blar vowurol. om blazozon. ; zodozel veruvol. zodozel om blazozon. ; yel zahelan vowurol. yuol. hur. ; yel zodozel gelazem. thomam. ; zazozon vowurol. hadurom. ; zazozon varuyol. balazun. ; zahelan vowurol hal. har. ; zodozer welazem gelazem. wamezem. ; yel zahelan vowurol. vul. ; zahelan vowurol vul. vul. ; zodozer gelazem. vul. ; zazozon el blohahal. vul. ; yel zahelan vudurul theyomazozon. zalazun. ; yel el blar zahelan vowurol. el blohahal. ; zahelan vowurol. yel hanurul. ; yel zahelan vowurol vul. har. ; yel zahelan vowurol vul. yuol. zahelan vowurol har. ; yel zahelan vudurul theyomazozon. zalazun theyomazozon.
 row replyLetterMismatch | predicate | closed | rejects replyLetterMismatch
   predicate: fillAnswers (kept as code)
   decision: D-79
   advice: A blank answer keeps its blank's letter.
-  also cites: fill-ask-jobs.md#beginner-fix-it, fill-ask-jobs.md#when, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#when
+  also cites: fill-ask-jobs.md#beginner-fix-it, fill-ask-jobs.md#when
   accept: yel bar zahelan vowurol. bazozon.
   teach: yel bar zahelan vowurol. bazozon. ; yel war guzemel zazozon. wal. ; yel zar vowurol. zazozon. ; yel zodozel gelazem. thomam.
   reject: yel bar zahelan vowurol. zazozon.
@@ -214,7 +214,7 @@ row wReplyHostless | predicate | closed | rejects wReplyHostless
   predicate: wReplyHost (kept as code)
   decision: D-80
   advice: The host is written after it (`zodozel vowurol. wal guzemel.`).
-  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
+  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
   accept: yel war guzemel zazozon. wal.
   teach: yel war guzemel zazozon. wal. ; yel zodozel gelazem. welazem. ; zodozer welazem gelazem. wamezem.
   reject: welazem.
@@ -222,7 +222,7 @@ row shortReplyNoSentence | predicate | closed | rejects shortReplyNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-81
   advice: Give it the sentence it answers, a verb, or a subject + predicate.
-  also cites: fill-ask-jobs.md#short-replies, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, dependents.md#dependent-clauses, predication.md#identity, fill-ask-jobs.md#short-replies, predication.md#identity, word-reach.md#past-the-period
+  also cites: fill-ask-jobs.md#short-replies, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, dependents.md#dependent-clauses, predication.md#identity
   accept: yel zahelan vowurol. har.
   teach: yel zahelan vowurol. har. ; zodozel gelazem.
   reject: hanurul.

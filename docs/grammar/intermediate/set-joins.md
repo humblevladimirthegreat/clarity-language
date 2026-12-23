@@ -43,9 +43,9 @@ Page shape read by code:
 - generated tables (2): each table between this marker and its closing `/generated` marker is written from the source the marker names by `npm run cheat-sheet-blocks -- --write`, so it is edited only through that source (scripts/cheat-sheet-blocks.ts)
 - movedFrom entries (11): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #and-or-and-denying-a-whole-list: 1 construction home, 9 grammar row cites (src/grammar/)
-- #set-joins-with-one-item-or-none: 1 interpreter class, 16 grammar row cites (src/grammar/)
-- #named-phrase-n: 1 interpreter class, 7 grammar row cites (src/grammar/)
+- #and-or-and-denying-a-whole-list: 1 construction home, 10 grammar row cites (src/grammar/)
+- #set-joins-with-one-item-or-none: 1 interpreter class, 17 grammar row cites (src/grammar/)
+- #named-phrase-n: 1 interpreter class, 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- set-joins.md
 -->
 
@@ -56,14 +56,13 @@ A set join says which listed items count: *and/or*, a denial of the whole list, 
 ### And/or, and denying a whole list {#and-or-and-denying-a-whole-list}
 <!-- Agent summary: *and/or* (several listed items at once) = stack `a`{data-form=parser.JOIN_SERIES.and} then `e`{data-form=parser.JOIN_SERIES.orExactlyOne}: `ae`{data-form=parser.JOIN_SERIES.andOr} (`zazozon vowurol veruvol vael.`): at least one is true, without saying how many. `e`{data-form=parser.JOIN_SERIES.orExactlyOne} alone = at most one: closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = pick one (`zazozon vowurol veruvol vel.` = either walks or runs, not both); open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *(optional)* (`zedudal zogudal zem`: tea, coffee, or neither). On `ae`{data-form=parser.JOIN_SERIES.andOr}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} leaves the list open, as on an and-list: `zedudal zogudal zaem` = *tea and/or coffee (and possibly more)*; at least one of the listed items still holds. Deny a list as a whole (*not both*) = close the list with its own join, then a `u`{data-form=parser.JOIN_SERIES.not} join after it; the inner list is the one item before the `u`{data-form=parser.JOIN_SERIES.not} join, so this is single-item *not X* with the whole list as X: `vowurol veruvol val vul.` = not both; `vowurol veruvol vel vul.` = not exactly one (both, or neither). Deny each item (*neither A nor B*) = the items straight before the `u`{data-form=parser.JOIN_SERIES.not} join: `vowurol veruvol vul.` A landmark list after a hook is denied as a whole by `blul` right after its `bal` (`zazozon el blohahal blezahol bal blul.` = not at both); a lone `vul` reply after a landmark list says the same (`zazozon el blohahal blezahol bal. vul.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #and-or-and-denying-a-whole-list | rows 7f80d1329c30 | prose df343d5c3625 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #and-or-and-denying-a-whole-list | rows 82979b818518 | prose 9a7f5c05e298 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/joins/lists.ts)
 form u | set parser.JOIN_SERIES
 row landmarkListDenial | word | allowed
   slot: b root not {parser.JOIN_SERIES} bl
   reads: structure | key wordFamily:joinMarker
   predicate: enforceLocks (kept as code)
-  also cites: set-joins.md#and-or-and-denying-a-whole-list
   accept: zazozon el blohahal blezahol bal blul.
   teach: zazozon el blohahal blezahol bal blul.
 -->
@@ -135,13 +134,13 @@ A lone `vul` reply after a landmark list ([short replies](/fill-ask-jobs#short-r
 ### Set joins with one item or none {#set-joins-with-one-item-or-none}
 <!-- Agent summary: the rest of the set readings with one item or none; clause `/x/` joins have standalone and stand-in readings but no single-item one. Six vowel groups: `a`{data-form=parser.JOIN_SERIES.and} add, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} menu, `ua`{data-form=parser.JOIN_SERIES.everythingBut} invert-add, `ue`{data-form=parser.JOIN_SERIES.anythingBut} invert-menu, `ae`{data-form=parser.JOIN_SERIES.andOr} inclusive, `u`{data-form=parser.JOIN_SERIES.not} deny; endings: the four of joins#join-endings (link, not restated), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} here a fixed phrase (named on `zan`). Both tables are generated from the arity rows. One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun). Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *(and possibly more)* on `am`, `uam`, `uem`, `um`. Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *as far as I know*, except `zuem` *anything offered*, named as the box's second `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} exception after plain `zem`; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `zan` *null* / *void* (with items, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #set-joins-with-one-item-or-none | rows 667092182c5e | prose 25ebde1156f0 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #set-joins-with-one-item-or-none | rows 664e24dc0346 | prose cf39c60a4ca5 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form ae | set parser.JOIN_SERIES
 row joinSeries.andOr | word | allowed
   slot: root andOr {parser.JOIN_SERIES}
   reads: structure | key joinSeries:andOr
-  also cites: set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#set-joins-with-one-item-or-none
+  also cites: set-joins.md#and-or-and-denying-a-whole-list
   accept: zazozon vowurol veruvol vael.
   teach: zazozon vowurol veruvol vael. ; zedudal zogudal zaem ; zedudal zael ; zedudal zaem
 -->
@@ -268,13 +267,13 @@ Three rows end in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. `zun` 
 <a id="named-list"></a>
 <!-- Agent summary: a familiar set phrase said as one unit (*bread and butter*) = `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on the join of the list, under `/z/`, `/d/` or `/b/`; the `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} names the whole list as one title, as it names a person. Contrast: `zobodel zubudal zal` = bread and butter, an ordinary list of two things; `zobodel zubudal zan` = the familiar bundle. A list that is no set phrase keeps its usual join ending. Members keep their usual endings unless a member is itself a name (`zalazun zahelan zan`). Near misses: a titled phrase = the same `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a hook, join or span as a proper name (`dogudal dedudal dan` Coffee-and-Tea); clause `xan` = *and then* (`zazozon vowurol xan zalazun veruvol.`), not a named list. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #named-phrase-n | rows 229ff0884481 | prose 1d21080d37b9 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #named-phrase-n | rows d1eb7e4d43a0 | prose 0f10d1fc3d3d | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/joins/structure.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row reading.namedList | word | allowed
   slot: z|d|b {parser.JOIN_SERIES} -n
   reads: structure | key reading:namedList
-  also cites: set-joins.md#named-phrase-n, set-joins.md#named-phrase-n, proper-names.md#titled-phrases, proper-names.md#titled-phrases, proper-names.md#titled-phrases, set-joins.md#named-phrase-n
+  also cites: proper-names.md#titled-phrases
   accept: zobodel zubudal zan
   teach: zobodel zubudal zan ; zalazun zahelan zan ; zalazun dogudal dedudal dan vayebel.
 -->

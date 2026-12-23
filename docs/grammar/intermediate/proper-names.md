@@ -20,12 +20,12 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
-- #proper-name--n: 7 grammar row cites (src/grammar/)
-- #name-instance--ln: 1 construction home, 2 rejections, 1 interpreter class, 18 grammar row cites (src/grammar/)
-- #countries-traditions: 6 grammar row cites (src/grammar/)
-- #titled-phrases-hook-join-span: 1 grammar row cite (src/grammar/)
-- #titled-phrases: 9 grammar row cites (src/grammar/)
-- #multipart-names: 19 grammar row cites (src/grammar/)
+- #proper-name--n: 8 grammar row cites (src/grammar/)
+- #name-instance--ln: 1 construction home, 2 rejections, 1 interpreter class, 19 grammar row cites (src/grammar/)
+- #countries-traditions: 7 grammar row cites (src/grammar/)
+- #titled-phrases-hook-join-span: 8 grammar row cites (src/grammar/)
+- #titled-phrases: 4 grammar row cites (src/grammar/)
+- #multipart-names: 20 grammar row cites (src/grammar/)
 - #intermediate-practice: 18 sound-name rows
 Inbound links: npm run page-refs -- proper-names.md
 -->
@@ -107,20 +107,19 @@ A brand, a product line, a work, or a yearly event counts as one named thing, ev
 ### One of a name (`-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance}) {#name-instance--ln}
 <!-- Agent summary: `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} in place of `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = one thing the name applies to, not the named thing itself; on `/z/`, `/d/`, `/b/`, `/x/`, `/y/`, never on `/ɡ/`, `/v/`, `/h/`, `/w/`, `/th/`, a special pronoun (`zuweln` is not a word) or a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} word (family name first: `glolowon zaloln`). A new mention like `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}; the `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} says which name it falls under (cue: `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} first mention, then `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} name). `zalazun dazozon vayebel.` (sees Azozon) vs `zalazun dazozoln vayebel.` (sees an Azozon: one bed of that brand, no separate word for *bed*). One of a brand or product line = one unit; of a work = one copy or one performance (`dozuyeln`); of a yearly event = one running; of a person = someone with that name. `-x`{data-form=form.pluralMark.plural} after `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} = a set of them (`zalazun dazozolnx vayebel.` = Alazun sees some Azozons); on a full name `zaloln golowon`. `zazozoln vuzuvem.` = there is an Azozon; a later `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (`dazozor`) = that same one, not the brand. Foreign name in a span → fence mark `^@`. `/x/` + `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} = topic, one thing the name applies to (`xazozoln zalazun dazozor vayebel.`). `/y/` + `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} calls one bearer (`yazozoln.`); only `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} under `/y/` give a reaction. Near misses: `gazozon` after a noun puts it in the brand (`zebahel gazozon`); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on the root = the root's own sense (`dazozol` a swan). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #name-instance--ln | rows d730b3bf33a4 | prose 58190ad37586 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #name-instance--ln | rows bb8975bfa959 | prose f83adee57eb0 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/endings.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row word.ending.nameInstance | word | allowed
   slot: z|d|b|x|y -ln
   reads: label | key ending:nameInstance
-  also cites: proper-names.md#name-instance--ln, proper-names.md#proper-name--n, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#name-instance--ln, proper-names.md#proper-name--n
+  also cites: proper-names.md#name-instance--ln, proper-names.md#proper-name--n
   accept: zalazun dazozoln vayebel.
   teach: zalazun dazozoln vayebel. ; zalazun dozuyeln vayebel. ; zalazun dazozolnx vayebel. ; xazozoln zalazun dazozor vayebel. ; zazozoln vuzuvem. ; yazozoln.
 row reserved.nameInstanceSlot | word | open | rejects nameInstanceSlot
   slot: g|v|h|w|th -ln
   note: **-ln** names one thing that fills a role, and these slots take no participant
   advice: Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`).
-  also cites: proper-names.md#name-instance--ln
   accept: zebahel gazozon vowurol.
   reject: gazozoln
 row reserved.joinNameInstance | word | open | rejects joinNameInstance

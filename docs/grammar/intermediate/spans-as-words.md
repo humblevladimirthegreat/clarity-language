@@ -24,11 +24,11 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #spans-as-words: 1 grammar row cite (src/grammar/)
-- #written-only: 6 grammar row cites (src/grammar/)
-- #mention: 1 construction home, 2 overlay rows, 3 interpreter classes, 27 grammar row cites (src/grammar/)
-- #span-noun: 17 grammar row cites (src/grammar/)
-- #gl-spans: 7 grammar row cites (src/grammar/)
-- #one-of-a-title: 1 construction home, 8 grammar row cites (src/grammar/)
+- #written-only: 7 grammar row cites (src/grammar/)
+- #mention: 1 construction home, 2 overlay rows, 3 interpreter classes, 28 grammar row cites (src/grammar/)
+- #span-noun: 19 grammar row cites (src/grammar/)
+- #gl-spans: 8 grammar row cites (src/grammar/)
+- #one-of-a-title: 1 construction home, 9 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- spans-as-words.md
 -->
 
@@ -60,7 +60,7 @@ Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do 
 ### Mention {#mention}
 <!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span, because the root is *letters*: a span is already letters, so *lettered* on it can only pick out its spelling; before any other noun the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.` = a dog with letters on it); `glegon` the same for a name's spelling. No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mention | rows cd8089fe5b02 | prose 4f19ad6678ba | confirmed by agent 2026-12-22, prose unchanged
+stamp: #mention | rows 214066f70858 | prose 9434e47a246e | confirmed by agent 2026-12-22, prose unchanged
 rows: 4 (src/grammar/spans/words.ts)
 form gegol = MENTION | job mention | set overlay.mention
 form gegon = NAME.MENTION | job nameMention | set overlay.mention
@@ -68,7 +68,7 @@ row overlay.mention.adjective | word | allowed
   slot: g root mention {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:adjective
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: glegol z[odoze] gamezem.
   teach: glegol z[odoze] gamezem. ; glegol z[zazozon vozuyel] gamezem. ; glegol z<kimchi> gamezem.
   reject: wegol z[odoze] gamezem.
@@ -76,7 +76,7 @@ row overlay.nameMention.adjective | word | allowed
   slot: g root nameMention {overlay.mention}
   reads: structure | edge lexReading:mention | key overlay:mention:adjective
   predicate: markMentions (kept as code)
-  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
+  also cites: spans-as-words.md#mention, spans-as-words.md#mention, spans-as-words.md#mention
   accept: zazozon glegon d[onuren] vegugum.
   teach: zazozon glegon d[onuren] vegugum.
 row word.reading.mention | word | allowed
@@ -92,7 +92,7 @@ row sentence.bodyClause.topicMarker | placement | allowed
   at: sentenceStart
   reads: link | key body:topicMarker
   prefer: slot linker
-  also cites: spans-as-words.md#mention, quote-contents.md#topic-quotes
+  also cites: quote-contents.md#topic-quotes
   accept: glegol x[odoze] zalen gamezem.
   teach: glegol x[odoze] zalen gamezem.
 -->
@@ -239,10 +239,10 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 ### One of a title (`^@`) {#one-of-a-title}
 <!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} ending; like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. Two-row table: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`dazozon`) ↔ `@`, `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} (`dazozoln`) ↔ `^@`. Cue: `^` points up to the name the thing falls under. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #one-of-a-title | rows e842b3cec578 | prose bef500cfd659 | first stamp by agent 2026-12-12
+stamp: #one-of-a-title | rows 0e547d851916 | prose bef500cfd659 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/words.ts)
 row span.mark.^@ | word | allowed
-  also cites: spans-as-words.md#one-of-a-title, proper-names.md#name-instance--ln, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title, spans-as-words.md#one-of-a-title, proper-names.md#name-instance--ln
+  also cites: spans-as-words.md#one-of-a-title, proper-names.md#name-instance--ln
   accept: zalazun d^@<iPhone> vayebel.
   teach: zalazun d^@<iPhone> vayebel.
 -->

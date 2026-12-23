@@ -26,8 +26,8 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #very-and-slightly: 1 grammar row cite (src/grammar/)
-- #grading-a-quality: 1 construction home, 16 grammar row cites (src/grammar/)
-- #grading-the-action: 6 grammar row cites (src/grammar/)
+- #grading-a-quality: 1 construction home, 17 grammar row cites (src/grammar/)
+- #grading-the-action: 7 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 2 grammar row cites (src/grammar/)
 - #beginner-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- very-and-slightly.md
@@ -40,11 +40,11 @@ English grades with words like *very* and *kind of*, and Ageben puts such a word
 ### Grading a quality {#grading-a-quality}
 <!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Six fixed words. Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`). No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure). A degree word keeps the claim that the quality holds; grading against a model (*about as big as a house*, taught later on relations.md#likeness) does not: there the adjective names the scale and claims only the match. Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). Before a restrictor (`/h/` or `/w/`) it grades the restrictor as it grades an adverb: the restrictor's claim stands (`welazem hual` = always, very much so; `wamezem hal` still = never). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #grading-a-quality | rows c218310b69bf | prose 4a65bbe0c1d4 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #grading-a-quality | rows 839c2df4b8a6 | prose e67a3d36278c | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/restrictors/core.ts)
 row restrictor.degree | placement | allowed
   template: [clause] degree:w restrictor:h|w
-  also cites: very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-a-quality, special-values.md#special-number-as-verb-and-adverb
+  also cites: very-and-slightly.md#grading-a-quality, special-values.md#special-number-as-verb-and-adverb
   accept: zazozon vowurol welazem hual.
   teach: zazozon vowurol welazem hual. ; zazozon vowurol wamezem hal. ; zazozon wamezem wal guzemel. ; zazozon vowurol wruwul hual. ; zazozon vowurol wrawul har.
 -->

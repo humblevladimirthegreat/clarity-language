@@ -29,11 +29,11 @@ Page shape read by code:
 - movedFrom entries (6): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #want: 3 overlay rows, 1 interpreter class, 1 frame key, 9 grammar row cites (src/grammar/)
+- #want: 3 overlay rows, 1 interpreter class, 1 frame key, 10 grammar row cites (src/grammar/)
 - #want-endings: 1 grammar row cite (src/grammar/)
-- #decision-revisability: 3 overlay rows, 1 interpreter class, 1 frame key, 11 grammar row cites (src/grammar/)
+- #decision-revisability: 3 overlay rows, 1 interpreter class, 1 frame key, 13 grammar row cites (src/grammar/)
 - #endings-changeability: 2 grammar row cites (src/grammar/)
-- #whose-intention: 1 rejection, 3 pair-table rules, 16 grammar row cites (src/grammar/)
+- #whose-intention: 1 rejection, 3 pair-table rules, 17 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- want-and-decide.md
 -->
 
@@ -45,7 +45,7 @@ English *I want to*, *I've decided to*, and *Alazun wants to* say what someone w
 <a id="desire"></a>
 <!-- Agent summary: WANT = `thalo` + ending as a `/th/` stance word before the ordinary verb: the speaker wants the act; no claim that the act happens. `zazozon vowurol.` (Azozon walks) vs `zazozon thalom vowurol.` (I want Azozon to walk); own act: `zuwen thalom vowurol.` (I want to walk). With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it. Wanting a person or thing → name the act that would get it, the person or thing in `/d/`: `zuwen thalom dazozon vayebel.` Ending = how long the wanting lasts, the settled-to-passing scale read as duration: `thalol` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) a want that keeps coming back; `thalom` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) the middle, *these days*, holds through this stretch of life, the form when unsure (knowing.md#when-unsure); `thalor` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) a want that will pass, a whim; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary proper name. Contrast set: `zalazun thalol vozuyel.`, `zalazun thalom vozuyel.`, `zalazun thalor vozuyel.` WANT + PLAN stack, WANT first: `zuwen thalol thagom vowurol.` *Against my wishes* = WANT after the hook `uom`, and then the event is claimed: `zazozon vowurol uom thalom.`; someone else's wishes → a holder between `uom` and WANT. Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #want | rows 90b7f9252a95 | prose 3f561f557642 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #want | rows 20c65098ed3e | prose 6ec7ab8a20b2 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/intention/core.ts)
 form thalol = WANT-lasting | job wantLasting | set overlay.want
 form thalom = WANT-these-days | job wantTheseDays | set overlay.want
@@ -54,7 +54,7 @@ row overlay.want.stance | word | allowed | each member of overlay.want
   slot: th {overlay.want}
   reads: frame:intention | family intention | reach clause | key overlay:want:stance
   prefer: slot late
-  also cites: review-intermediate.md#intermediate-pick-one, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention
+  also cites: review-intermediate.md#intermediate-pick-one, want-and-decide.md#whose-intention
   accept: zuwen th{member} vowurol.
   teach: zazozon thalol vowurol. ; zazozon thalom vowurol. ; zuwen thalom dazozon vayebel. ; zalazun vezuvel uom theyomazozon thalom.
 -->
@@ -160,7 +160,7 @@ For someone else's wishes, a [holder](holder.md#naming-a-holder) goes between `u
 <a id="decision-mood"></a>
 <!-- Agent summary: DECISION = `thoge` + ending as a `/th/` stance word before the ordinary verb: the speaker has made a choice; the speaker's when nothing else is marked; no claim that the act happens. `zuwen thogem vozuyel.` = I've decided to sing. As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick). DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see). Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) irreversible, *for good*; `thoger` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) temporary, *for now*; `thogem` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) leaves how final unstated, the form when unsure whether it is final (knowing.md#when-unsure); from the speaker it suggests the decision can still change (else `thogel`), an implicature like *no backups yet* on the speaker's own PLAN, not a claim; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name. Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stacked, the earlier covers the later (clause#which-covers-which); the usual order is WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; turned around, they still read in the order said: `zuwen thogel thagom vowurol.` = I've firmly decided to plan to walk, `zuwen thagom thalom vowurol.` = I plan to want to walk; PLAN and DECISION endings both run `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} most settled → `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #decision-revisability | rows 46314c7d12c0 | prose 6a88d41b6035 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #decision-revisability | rows dc07b6cc67df | prose 13b4eaf670af | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/intention/core.ts)
 form thogel = DECISION-irreversible | job decisionIrreversible | set overlay.decision
 form thogem = DECISION | job decision | set overlay.decision
@@ -169,7 +169,7 @@ row overlay.decision.stance | word | allowed | each member of overlay.decision
   slot: th {overlay.decision}
   reads: frame:intention | family intention | reach clause | key overlay:decision:stance
   prefer: slot late
-  also cites: review-intermediate.md#intermediate-what-changes, want-and-decide.md#decision-revisability, want-and-decide.md#decision-revisability, want-and-decide.md#decision-revisability, want-and-decide.md#decision-revisability
+  also cites: review-intermediate.md#intermediate-what-changes
   accept: zuwen th{member} vowurol.
   teach: zuwen thogel varal. ; zuwen thogem vozuyel.
 -->
@@ -272,7 +272,7 @@ The decision keeps its ending after `uom`, and the event can be your own act:
 ### Someone else's want or decision {#whose-intention}
 <!-- Agent summary: bare WANT / DECISION = the speaker's (`zazozon thalom vowurol.` = I want Azozon to walk); neither takes a `/b/` for whose it is. Someone else's want or decision = their view → a holder (their name joined onto a channel or MAY; a channel says how you know) before the stance: `zazozon thebamazozon thalom vowurol.` (I hear Azozon wants to walk), `zazozon theyomazozon thogem vowurol.` (I gather Azozon has decided to walk). Someone else's *hopes* = holder + WANT: `zalazun theyomazozon thalom vowurol.` *Against their wishes* = `uom`, then the holder word, then the stance: `zalazun vezuvel uom theyomazozon thalom.` Question: bare WANT / PLAN / DECISION asks about the listener's mind, no holder (`yel zawan vowurol thalom.`); a holder in a question asks how the listener can tell what that person has in mind (`yel zazozon vowurol theyomazozon thalom.`); a rhetorical question is the speaker's claim, so its stance stays the speaker's. *We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`), the others' wants → them as holder (`theyomazozonx`); the speaker is never a holder. Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon. A counted noun (*five dogs*) in `/b/` right after WANT or PLAN = whose it is, so not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #whose-intention | rows 946e33951d48 | prose 882f65cd779f | confirmed by agent 2026-12-22, prose changed
+stamp: #whose-intention | rows 25e5fc56bc3b | prose 4f4b68fb9774 | confirmed by agent 2026-12-22, prose changed
 rows: 2 (src/grammar/intention/core.ts)
 form thalol = WANT-lasting | job wantLasting | set overlay.want
 form thalom = WANT-these-days | job wantTheseDays | set overlay.want
@@ -288,7 +288,7 @@ row intentionHost | partner | closed | rejects intentionHost
   partner: after * [forbidden, adjacent, except th {overlay.want} + family number or amount family number on b root azero|umuro|ugoru|azuro|ogoro|amalo|ovuva -m, except th {overlay.plan} + family number or amount family number on b root azero|umuro|ugoru|azuro|ogoro|amalo|ovuva -m]
   decision: D-46
   advice: Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`).
-  also cites: want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#want, want-and-decide.md#decision-revisability, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, want-and-decide.md#want
+  also cites: want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#decision-revisability, want-and-decide.md#whose-intention, want-and-decide.md#want
   accept: zazozon thalom blugorum grugel vowurol.
   teach: zazozon theyomazozon thogem vowurol. ; zanal thalom blugorum gragel zuol garolem.
   reject: zazozon thalom blalazun vowurol. (intentionHost)

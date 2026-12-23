@@ -29,10 +29,12 @@ export const grammar = {
         { anchor: "list-verbs.md#list-verbs", quote: "List verbs are ordinary content verbs, with one difference: they have no `-r` resume." },
         { anchor: "list-verbs.md#list-verbs", quote: "A list verb's stem is only its join vowel, and that vowel with `-r` is a join word, so `var` is *does something*, not *adds it too*." },
         { anchor: "list-verbs.md#list-verbs", quote: "`-x` on the verb itself is [collective](collectives.md#verbs-v): one shared act." },
-        { anchor: "list-verbs.md#list-verbs", quote: "list verb = `v` + join vowel + `-n`" },
-        { anchor: "list-verbs.md#list-verbs", quote: "here a verb that performs the move, no name" },
-        { anchor: "list-verbs.md#list-verbs", quote: "Associative group → noun `-x` on the object (`zazozon dalazunx van`); `-x` on the verb = collective." },
-        { anchor: "list-verbs.md#list-verbs", quote: "Ordinary content verbs with no `-r` resume: the stem is only the join vowel, and that vowel + `-r` is a join word" },
+      ],
+      agentText: [
+        { anchor: "list-verbs.md#list-verbs", says: "list verb = `v`{data-form=form.roleLetter.verb} + join vowel + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: the act a join does to a list, done to its object = one `/d/` phrase, one thing or a group closed with a phrase join (`zazozon daledel van.`; `zazozon dalazun dahelan dal voen.`).", name: "list-verb-join" },
+        { anchor: "list-verbs.md#list-verbs", says: "`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = one fixed unit of the join (joins#join-endings), here a verb that performs the move, no name.", name: "one-fixed-unit" },
+        { anchor: "list-verbs.md#list-verbs", says: "Associative group → noun `-x`{data-form=form.pluralMark.plural} on the object (`zazozon dalazunx van`); `-x`{data-form=form.pluralMark.plural} on the verb = collective.", name: "associative-group-noun" },
+        { anchor: "list-verbs.md#list-verbs", says: "Ordinary content verbs with no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume: the stem is only the join vowel, and that vowel + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a join word (`var` = *does something*); refer back by saying the verb again in full (`zazozon daledel van. zalazun daleder van.` = Alazun adds it too).", name: "ordinary-content-verbs" },
       ],
       accept: [
         { text: "zazozon daledel van.", teach: true },
@@ -61,9 +63,11 @@ export const grammar = {
         { anchor: "list-verbs.md#list-verbs", quote: "The four single vowels are the four join vowels, and the cues below read each as a move" },
         { anchor: "list-verbs.md#list-verbs", quote: "After `ven` the peanuts are the only pick." },
         { anchor: "list-verbs.md#list-verbs", quote: "These ten are ten different acts, so there is no fallback among them: pick by what was done." },
-        { anchor: "list-verbs.md#list-verbs", quote: "Ten verbs: `van` includes, `ven` chooses as the one choice, `vaen` picks (more may follow), `vun` refuses, `vuan` excludes, `vuen` bars, `von` prioritizes, `vaon` starts with, `voen` ties, `vuon` deprioritizes." },
-        { anchor: "list-verbs.md#list-verbs", quote: "Contrasts: `zazozon dumudel vun.` / `zazozon dumudel vuan.`; `zazozon duwedal ven.` / `zazozon duwedal vaen.`; `zazozon durewem von.` (first by importance) / `zazozon durewem vaon.` (first in order)." },
-        { anchor: "list-verbs.md#list-verbs", quote: "Ten different acts, so no fallback among them when unsure: pick by what was done." },
+      ],
+      agentText: [
+        { anchor: "list-verbs.md#list-verbs", says: "Ten verbs: `van` includes, `ven` chooses as the one choice, `vaen` picks (more may follow), `vun` refuses, `vuan` excludes, `vuen` bars, `von` prioritizes, `vaon` starts with, `voen` ties, `vuon` deprioritizes.", name: "ten-verbs-includes" },
+        { anchor: "list-verbs.md#list-verbs", says: "Contrasts: `zazozon dumudel vun.` / `zazozon dumudel vuan.`; `zazozon duwedal ven.` / `zazozon duwedal vaen.`; `zazozon durewem von.` (first by importance) / `zazozon durewem vaon.` (first in order).", name: "contrasts-first-by" },
+        { anchor: "list-verbs.md#list-verbs", says: "Ten different acts, so no fallback among them when unsure: pick by what was done.", name: "ten-different-acts" },
       ],
       accept: ["zazozon duwedal v{member}.", { text: "zazozon daledel van.", teach: true }],
       reject: [],
@@ -97,10 +101,11 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["list-verbs.md"],
-    noise: [
-      { anchor: "list-verbs.md#list-verbs", quote: "Shape: one vowel `a` add, `e` choice, `u` undo, `o` rank; `ua` / `ue` / `uo` = undo + the second move; then `ae`, `ao`, `oe`.", why: "A memory cue reading each vowel as a move; it states no rule." },
+    texts: [
+      { anchor: "list-verbs.md#list-verbs", says: "Shape: one vowel `a`{data-form=parser.JOIN_SERIES.and} add, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} choice, `u`{data-form=parser.JOIN_SERIES.not} undo, `o`{data-form=parser.JOIN_SERIES.rankMore} rank; `ua`{data-form=parser.JOIN_SERIES.everythingBut} / `ue`{data-form=parser.JOIN_SERIES.anythingBut} / `uo`{data-form=parser.JOIN_SERIES.rankLess} = undo + the second move; then `ae`{data-form=parser.JOIN_SERIES.andOr}, `ao`{data-form=parser.JOIN_SERIES.inOrder}, `oe`{data-form=parser.JOIN_SERIES.equalRank}.", kind: "noise", why: "A memory cue reading each vowel as a move; it states no rule." },
     ],
-    pending: [],
+    order: [
+      { anchor: "list-verbs.md#list-verbs", order: ["token.listVerb#list-verb-join", "token.listVerb#one-fixed-unit", "token.listVerb#associative-group-noun", "overlay.listVerb.verb#ten-verbs-includes", "noise", "overlay.listVerb.verb#contrasts-first-by", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)", "sequenceSeries (src/grammar/joins/clauses.ts)", "choiceJoinOpens (src/grammar/dependents/linkers.ts)", "overlay.listVerb.verb#ten-different-acts", "token.listVerb#ordinary-content-verbs"] },
+    ],
   },
 } satisfies GrammarFile;

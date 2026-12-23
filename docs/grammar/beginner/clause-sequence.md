@@ -14,7 +14,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #clause-sequence: 1 rejection, 14 grammar row cites (src/grammar/)
+- #clause-sequence: 1 rejection, 15 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- clause-sequence.md
 -->
 
@@ -24,14 +24,14 @@ Inbound links: npm run page-refs -- clause-sequence.md
 <a id="sequence"></a>
 <!-- Agent summary: events told in time order (*and then*) = ending `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a clause join (`/x/`): `xan`, placed between the clauses like every clause join (`zazozon vehohel xan zazozor vowurol.`); repeat `xan` for each further step. Contrast: `xam` adds a clause without saying which came first (`zazozon vehohel xam zalazun vowurol.`); `xan` says the clauses happened in the order told (`zazozon vehohel xan zalazun vowurol.`). Table: `xan` *and then* (`a`{data-form=parser.JOIN_SERIES.and} ≈ add), `xen` *failing that* / *otherwise* (`e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice; `zazozon vowurol xen zazozor veruvol.`; the later clause comes into play only if the one before it fails, so exactly one holds, and the first is the preferred one), `xun` *and then not* (`u`{data-form=parser.JOIN_SERIES.not} ≈ undo; `zazozon vehohel xun zazozor vowurol.` = A, and after it B does not happen). A clause denied with `vul` did not happen → `xan` before or after it puts nothing in order, it adds the denial (`zazozon vehohel vul xan zalazun vowurol.`). Only these three one-vowel joins (and two two-vowel ones later) take sequence `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; `xon` / `xuan` between clauses have no reading (`sequenceSeries`). On a join, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} makes one fixed unit (joins#join-endings); on a clause join that unit is the sequence, not a name. All the clauses share one speech act: an act word on `/y/` goes before the first clause only (`yol vehohel xan vowurol.`). Near miss: on a clause join `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} orders the clauses and does not mark a name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #clause-sequence | rows 87ae6694d3f7 | prose 59e3fd66f10e | confirmed by agent 2026-12-22, prose unchanged
+stamp: #clause-sequence | rows a75c3899bb7b | prose 59e3fd66f10e | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/joins/clauses.ts)
 form o / ua / ue / ao / oe | set parser.JOIN_SERIES
 row sequenceSeries | word | open | rejects sequenceSeries
   slot: x root rankMore {parser.JOIN_SERIES} -n ; x root everythingBut {parser.JOIN_SERIES} -n ; x root anythingBut {parser.JOIN_SERIES} -n ; x root inOrder {parser.JOIN_SERIES} -n ; x root equalRank {parser.JOIN_SERIES} -n
   note: No reading is guessable: `xon` and `xaon` put rank or order into a sequence that is already ordered, `xoen` could be *at the same time* or *in either order*, and `xuan` / `xuen` (*everything but* / *anything but*) have no clause job. `xon` is also a departure mark after a name.
   advice: For *and then*, use `xan`.
-  also cites: clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, list-verbs.md#list-verbs, list-verbs.md#list-verbs
+  also cites: clause-sequence.md#clause-sequence, list-verbs.md#list-verbs
   accept: zazozon vehohel xan zazozor vowurol.
   teach: zazozon vehohel xan zazozor vowurol. ; zazozon vowurol xen zazozor veruvol. ; zazozon vehohel xun zazozor vowurol.
   reject: zazozon vehohel xon zazozor vowurol.

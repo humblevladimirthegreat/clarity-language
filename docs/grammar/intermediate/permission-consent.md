@@ -14,10 +14,10 @@ checkpoint:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #say-words: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 16 grammar row cites (src/grammar/)
-- #permission: 2 rejections, 13 grammar row cites (src/grammar/)
+- #say-words: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 17 grammar row cites (src/grammar/)
+- #permission: 2 rejections, 14 grammar row cites (src/grammar/)
 - #consent: 19 grammar row cites (src/grammar/)
-- #say-reach: 1 pair-table rule, 22 grammar row cites (src/grammar/)
+- #say-reach: 1 pair-table rule, 24 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- permission-consent.md
@@ -30,7 +30,7 @@ This page teaches one word on `/h/` for who has a say over an act, and what they
 ### Say words: permission, requirement, consent {#say-words}
 <!-- Agent summary: say word = one `/h/` word for who has a say over an act and what they say. Shape, in order: `h`{data-form=form.roleLetter.adverb} + `w`{data-form=form.wordMark.roleMarker} (closed word, no root) + reach vowel (`u`{data-form=form.vowelSeries.close} this stretch of doing) + whose say (`v`{data-form=form.roleLetter.verb} someone over the act and outside it; `z`{data-form=form.roleLetter.subject} the doer; `d`{data-form=form.roleLetter.object} the one it's done to; `b`{data-form=form.roleLetter.extraNoun} the recipient) + answer (`a`{data-form=form.letter.openVowel} yes, allow; `u`{data-form=form.letter.closeVowel} no, forbid; `o`{data-form=form.letter.backVowel} require, ask for; `e`{data-form=form.letter.frontVowel} their call) + ending (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a rule or a binding agreement; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a person said so; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} nobody said: tolerated, assumed, customary): the pinned / open / displaced traits of knowing#ending-traits; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} takes the left-unsaid reading, not the passing end (custom `hwuvor` can last). `zazozon vowurol hwuvam.` = Azozon may walk, I'm allowing it; `zazozon vowurol hwuvum.` = may not, I'm forbidding it. A say word states the say, not the act: `hwuvam` allows the walk and leaves open whether Azozon walks. Ending unknown → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing#when-unsure). Needs no channel; covers the whole clause (reach clause, clause#which-covers-which), like an intention adverb. Beside an if / because / maybe / contrary to in the clause, the earlier of the two covers the later. Say word first → it allows or forbids the whole thought, and says nothing about a part of it alone (`hwuvam zazozon vowurol thohem blerulal.` = I allow this: Azozon walks if it rains). Say word after → the other word covers it (`zazozon vowurol thohem blerulal hwuvam.` = if it rains, Azozon may walk; `zazozon thomam vowurol hwuvam.` = maybe Azozon is allowed to walk). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #say-words | rows 478be8083b6f | prose f7e23fa4016b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #say-words | rows a71d13799bc4 | prose 1f864f338fe2 | confirmed by agent 2026-12-22, prose unchanged
 rows: 4 (src/grammar/knowing/say.ts)
 form say | set parser.WORD_FAMILY_CONSTRUCTIONS
 family say | seat body | order text | forms wordFamily:say/clause
@@ -42,7 +42,7 @@ row word.family.say | word | allowed
   slot: h root say {parser.WORD_FAMILY_CONSTRUCTIONS} -l|m|r
   reads: frame:say | family say | reach clause | key wordFamily:say
   prefer: slot says | implied when absent: speaker
-  also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#permission, permission-consent.md#permission, permission-consent.md#permission, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#permission
+  also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#permission
   accept: zazozon vowurol hwuvam.
   teach: zazozon vowurol hwuvam. ; zalazun vezuvel hwuzam. ; zazozon dalazun vayebel hwudam. ; yem zazozon vayebel dalazun hwudam. ; zazozon vowurol hwovam hwuvum. ; zuwen dodozel om blalazun vowurol hwudar hwevam blalazun. ; zazozon vowurol hwuvum. ; zahelan vehohel hwuval. ; zahelan vehohel hwuvar. ; zahelan vehohel hwuvul. ; zalazun vezuvel hwuvor. ; zahelan vehohel hwuvel. ; zazozon vowurol hwuvam blalazun. ; zuwen vowurol hwuvom blalazun. ; zazozon dalazun vayebel hwuvam. ; yem zuwen vezuyol bawan hwubam. ; zawan dugaval vageral buwen hwuzem. ; zazozon dalazun vayebel hwodam. ; zazozon zalazun zal vowurol hwuvul. ; zazozon zalazun zal zul vowurol hwuvol. ; hwuvam zazozon vowurol thohem blerulal. ; zazozon vowurol thohem blerulal hwuvam. ; zazozon thomam vowurol hwuvam.
 row retiredDeonticRoot | word | closed | rejects retiredDeonticRoot
@@ -99,14 +99,13 @@ When the clause also has an *if*, a *because*, a *maybe* or a *contrary to*, the
 <a id="requirement"></a>
 <!-- Agent summary: `v`{data-form=form.roleLetter.verb} = the say of someone outside the act: a rule (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, pinned), a person with the standing to decide (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, open), custom (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, displaced: nobody said). On `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} that person is the speaker, unless a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after names someone else: `zazozon vowurol hwuvam blalazun.` = Alazun lets Azozon walk. Answers × endings: `hwuval` / `hwuvam` / `hwuvar` allow; `hwuvul` / `hwuvum` / `hwuvur` forbid; `hwuvol` / `hwuvom` / `hwuvor` require (`hwuvor` = is supposed to); `hwuvel` / `hwuvem` / `hwuver` optional, up to you. A requirement gives permission (`hwuvol` → `hwuval`; same for `hwuvom`, `hwuvor`); a ban takes it away (`hwuvul` → not `hwuval`). Speaker in the clause: the speaker's own say is their part, not `v`{data-form=form.roleLetter.verb}, so a bare `v`{data-form=form.roleLetter.verb} on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} has no reading; name whose demand: `zuwen vowurol hwuvol.` (rules), `zuwen vowurol hwuvom blalazun.` (a person), `zuwen vowurol hwuvor.` (custom), `zuwen vowurol hwuzom.` (yourself). Ask permission under ask, where the speaker may be in the clause: `yem zuwen vehohel hwuvam.`; grant with `yael`. Not prescription `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} (ought, for a named sake), not a command `yol` (the speaker telling the listener now), not ability; *Can I sit?* asking leave = say word under ask. A say word's `/b/` = who says it, not when: a time measure (an offset from now) or a date there = not a sentence; to say when → keep the say word, add a time hinge on the clause (dependents#time-hinges). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #permission | rows 0101ee4a2602 | prose 0ac68e7e7fa9 | confirmed by agent 2026-12-22, prose changed
+stamp: #permission | rows 702bd05ca4b1 | prose e70d8ed7268d | confirmed by agent 2026-12-22, prose changed
 rows: 1 (src/grammar/knowing/say.ts)
 row saySpeaker | predicate | closed | rejects saySpeaker
   slot: h -m
   predicate: enforceSaySpeaker (kept as code)
   decision: D-46
   advice: The speaker's own say is their part (`hwuzom`); else name whose say it is: the rules (`hwuvol`), a person (`hwuvom` with a `bl-` word), or custom (`hwuvor`).
-  also cites: permission-consent.md#permission, permission-consent.md#permission
   accept: zazozon vowurol hwuvam.
   teach: zazozon vowurol hwuvam. ; zuwen vowurol hwuzom. ; zuwen vowurol hwuvol. ; yem zuwen vehohel hwuvam.
   reject: zuwen vowurol hwuvam.
@@ -190,21 +189,20 @@ To ask for permission, put the clause under [ask](/questions#question), with `ye
 ### Someone in the act: consent (`z`{data-form=form.roleLetter.subject} / `d`{data-form=form.roleLetter.object} / `b`{data-form=form.roleLetter.extraNoun}) {#consent}
 <!-- Agent summary: consent = the say of someone in the act; write their role letter in the clause: `d`{data-form=form.roleLetter.object} the one it's done to, `b`{data-form=form.roleLetter.extraNoun} the recipient, `z`{data-form=form.roleLetter.subject} the doer; no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. `zazozon dalazun vayebel hwudam.` = Alazun agreed to Azozon looking at them; `zazozon dalazun vayebel hwuvam.` = the speaker allows it, from outside. The say word states the say, not the act; to state the act as well, say the plain sentence first: `zazozon dalazun vayebel. zazozon dalazun vayebel hwudam.` Answers: `hwudam` agreed, `hwudum` refused, `hwudom` at their request, `hwudem` their call; `z`{data-form=form.roleLetter.subject}: `hwuzam` lets themself (suggests a reluctance overcome), `hwuzum` won't let themself, `hwuzom` makes themself, `hwuzem` own free choice; `b`{data-form=form.roleLetter.extraNoun} likewise (`hwubam`). `e`{data-form=form.letter.frontVowel} = up to them, neither allowed, forbidden nor required; no answer yet → no vowel, ask: `yem zazozon vayebel dalazun hwudam.` Ending = how binding, by its trait (knowing#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} binding agreement, signed on in advance, withdrawing has terms (`hwudal`, `hwudol` owed it, `hwudel`); open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a yes they can take back at any time; displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a yes nobody said, assumed (`hwudar`, `hwudor` they'd want it, `hwuzer`). `hwuzor` = unspoken should; `hwuzol` = self-set rule, a policy toward yourself, not a promise; `hwuzal` = vow, said to someone a promise: `zuwen vowurol hwuzal.`; `hwuzam` = I'll do it, can back out; `hwuzar` no promise. Check in: `yem zuwen vezuyol bawan hwubam.` The letter names whoever holds that role in this clause; the say never passes on: an owner or the person a work is about, inside a phrase (`om blawan`), has no role → `v`{data-form=form.roleLetter.verb} + pair reach `e`{data-form=form.vowelSeries.front} + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `hwevam blawan` (`hweval` signed on, `hwevar` assumed); both yeses can be said: `zuwen dodozel om blalazun vowurol hwudar hwevam blalazun.` A parent's yes ≠ the child's: `hwudam` the son's, `hwuvam blalazun` the parent's. Verb that puts the owner in the clause (`vageral`) → their own letter. No `-x`{data-form=form.pluralMark.plural}: a group's say comes from a group in the clause. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #consent | rows c8b59da90018 | prose 3c0403220712 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #consent | rows 2832046e83aa | prose 98684dfa1214 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/knowing/say.ts)
 row sayHost | predicate | closed | rejects sayHost
   slot: h
   predicate: enforceSayHost (kept as code)
   decision: D-78
   advice: The yes of someone who holds no role is `v` with a `bl-` word (`hwevam blalazun`).
-  also cites: permission-consent.md#say-reach, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#consent, permission-consent.md#say-reach
+  also cites: permission-consent.md#say-reach, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach
   accept: zazozon vowurol hwevam blalazun.
   teach: zazozon vowurol hwuvam blalazun. ; zahelan dalazun vayebel hwedam blazozon. ; zazozon dalazun vayebel hwudam. ; zuwen danal om blawan vanalayebel hwevar blawan. ; zuwen dodozel om blalazun vowurol hwudar hwevam blalazun.
   reject: zazozon vowurol hwudam blalazun.
 row reserved.sayPlural | word | open | rejects pluralOnPos
   slot: h
   note: A group's say comes from a group in the clause, and no other reading is guessable.
-  also cites: permission-consent.md#consent
   reject: zazozon vowurol hwuvamx.
 -->
 

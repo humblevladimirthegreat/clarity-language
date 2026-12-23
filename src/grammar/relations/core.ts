@@ -21,12 +21,14 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "With `gewem` and no verb, the sentence says what Azozon is like" },
         { anchor: "relations.md#likeness", quote: "When the subject is a joined list and no `bl-` word follows, the model is the other members: each one resembles the others." },
         { anchor: "relations.md#likeness", quote: "With `gewem` in the same place, the dog resembles a house and no quality is named:" },
-        { anchor: "relations.md#likeness", quote: "`hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck)." },
-        { anchor: "relations.md#likeness", quote: "Joined subject and no `bl-` word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this." },
-        { anchor: "relations.md#exactly-like", quote: "*exactly like* a model = the degree word `wuhuram` *completely* (very-and-slightly#grading-a-quality) right before the likeness word, where `welazem` goes" },
-        { anchor: "relations.md#exactly-like", quote: "Model = the `bl-` word right after `hewem` / `gewem`; the event or thing is still real." },
-        { anchor: "relations.md#exactly-like", quote: "A weaker degree word grades the match the same way (`wamezem hewem bladozal` = a bit like a duck)." },
         { anchor: "relations.md#exactly-like", quote: "The model still sits in a `bl-` word right after the likeness word, and the event or thing is still real." },
+      ],
+      agentText: [
+        { anchor: "relations.md#likeness", says: "`hewem` = adverb, describes the action; on a noun the root is `gewem` (`zohahal gewem blazozon` = a house like Azozon's; `zazozon gewem bladozal.` = Azozon is like a duck).", name: "adverb-describes-action" },
+        { anchor: "relations.md#likeness", says: "Joined subject and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the model is the other members = *alike* (`zazozon zalazun zal gewem.`, `zazozon zalazun zal hewem vowurol.`); every hosted relation follows this.", name: "joined-subject-and" },
+        { anchor: "relations.md#exactly-like", says: "*exactly like* a model = the degree word `wuhuram` *completely* (very-and-slightly#grading-a-quality) right before the likeness word, where `welazem` goes: `wuhuram hewem` on the event (`zazozon wuhuram hewem bladozal vowurol.` = Azozon walks exactly like a duck), `wuhuram gewem` on a noun (`zohahal wuhuram gewem blazozon` = a house just like Azozon's).", name: "exactly-like-model" },
+        { anchor: "relations.md#exactly-like", says: "Model = the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `hewem` / `gewem`; the event or thing is still real.", name: "model-word-right" },
+        { anchor: "relations.md#exactly-like", says: "A weaker degree word grades the match the same way (`wamezem hewem bladozal` = a bit like a duck).", name: "weaker-degree-word" },
       ],
       accept: [
         { text: "zohahal gewem blazozon", teach: true },
@@ -80,8 +82,10 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "After `wewem`, the adjective names the scale and claims only the match, as a tie does." },
         { anchor: "relations.md#likeness", quote: "The sentence doesn't say the dog is big, only that its size is about a house's." },
         { anchor: "relations.md#likeness", quote: "The difference shows before a verb: in `zodozel wewem blohahal gelazem vowurol.` only the dog walks, and in `zodozel zohahal zoem gelazem vowurol.` the dog and the house both walk." },
-        { anchor: "relations.md#likeness", quote: "After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big)." },
-        { anchor: "relations.md#likeness", quote: "Before a verb they differ: `zodozel wewem blohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk." },
+      ],
+      agentText: [
+        { anchor: "relations.md#likeness", says: "After `wewem` the adjective names the scale and claims only the match, as a tie does (the dog is not claimed big).", name: "after-adjective-names" },
+        { anchor: "relations.md#likeness", says: "Before a verb they differ: `zodozel wewem blohahal gelazem vowurol.` = only the dog walks; `zodozel zohahal zoem gelazem vowurol.` = the dog and the house both walk.", name: "before-verb-they" },
       ],
       accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }, "zodozel wewem blohahal gelazem.", { text: "zodozel wuhuram wewem bladozal gelazem vowurol.", teach: true }],
       reject: [],
@@ -122,7 +126,9 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#likeness", quote: "Unlike other `/w/` words, `wewem` hosts a `bl-` word: its model, which sits between `wewem` and the adjective." },
         { anchor: "relations.md#exactly-like", quote: "`wuhuram` goes before `wewem`, and the `bl-` model still sits right after `wewem`." },
-        { anchor: "relations.md#exactly-like", quote: "*Exactly as … as* = `wuhuram` before `wewem`, the `bl-` model still right after `wewem` (`zodozel wuhuram wewem bladozal gelazem vowurol.` = a dog exactly as big as a duck walks)." },
+      ],
+      agentText: [
+        { anchor: "relations.md#exactly-like", says: "*Exactly as … as* = `wuhuram` before `wewem`, the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model still right after `wewem` (`zodozel wuhuram wewem bladozal gelazem vowurol.` = a dog exactly as big as a duck walks)." },
       ],
       accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }, { text: "zodozel wuhuram wewem bladozal gelazem vowurol.", teach: true }],
       reject: [],
@@ -137,7 +143,10 @@ export const grammar = {
       partner: { side: "after", need: "required", adjacent: true, slot: { bl: true } },
       status: "allowed",
       message: "a likeness /w/ word introduces its model with a bl- word (wewem blohahal gelazem)",
-      cite: [{ anchor: "relations.md#likeness", quote: "Leave the `bl-` model out and what's left is not a sentence." }, { anchor: "relations.md#likeness", quote: "Graded likeness, *about as big as* = `wewem` + the model as a `bl-` word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem blohahal gelazem vowurol.`); `wewem` is a `/w/` word that hosts a `bl-` word, its model; no `bl-` model → not a sentence." }],
+      cite: [{ anchor: "relations.md#likeness", quote: "Leave the `bl-` model out and what's left is not a sentence." }],
+      agentText: [
+        { anchor: "relations.md#likeness", says: "Graded likeness, *about as big as* = `wewem` + the model as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word + the `/ɡ/` adjective, all right after the noun (`zodozel wewem blohahal gelazem vowurol.`); `wewem` is a `/w/` word that hosts a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, its model; no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model → not a sentence." },
+      ],
       accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }],
       reject: [
         { text: "zodozel wewem gelazem vowurol.", rejection: "likenessIntroduceModel" },
@@ -178,8 +187,10 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#exchange", quote: "The relation word is **`heham`**, and its `bl-` word names what is given in return." },
         { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
-        { anchor: "relations.md#exchange", quote: "the other side of a swap, *for* = relation word `heham` + what is given in return in a `bl-` word right after it, the same hosted pair as *like* (`zazozon danal heham blohowel veham.` = Azozon trades a book for a hammer)." },
-        { anchor: "relations.md#exchange", quote: "The `bl-` word = the other half of the trade; who gets the thing = the recipient, a plain `/b/` word (stated once at #likeness, linked) (`zazozon daral heham blanal varal balazun.` = Azozon pays Alazun money for a book)." },
+      ],
+      agentText: [
+        { anchor: "relations.md#exchange", says: "the other side of a swap, *for* = relation word `heham` + what is given in return in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the same hosted pair as *like* (`zazozon danal heham blohowel veham.` = Azozon trades a book for a hammer).", name: "other-side-of" },
+        { anchor: "relations.md#exchange", says: "The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = the other half of the trade; who gets the thing = the recipient, a plain `/b/` word (stated once at #likeness, linked) (`zazozon daral heham blanal varal balazun.` = Azozon pays Alazun money for a book).", name: "word-other-half" },
       ],
       noTeaching: {
         "relations.md#likeness": "relations.md#likeness states a rule every hosted relation shares, before `heham` is taught (relations.md#exchange, which shows it)",
@@ -196,7 +207,9 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#exchange", quote: "On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a hammer*)." },
         { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
-        { anchor: "relations.md#exchange", quote: "On a noun: `geham` (`danal geham blohowel`)." },
+      ],
+      agentText: [
+        { anchor: "relations.md#exchange", says: "On a noun: `geham` (`danal geham blohowel`)." },
       ],
       noTeaching: {
         "relations.md#likeness": "relations.md#likeness states a rule every hosted relation shares, before `geham` is taught (relations.md#exchange, which shows it)",
@@ -220,10 +233,12 @@ export const grammar = {
         { anchor: "relations.md#proxy", quote: "The subject still does the act." },
         { anchor: "relations.md#proxy", quote: "A recipient `/b/` can follow once the pair is complete, and then the sentence names both people: `zazozon hanem blalazun vezuyol bahelan` (*tells Ahelan on behalf of Alazun*)." },
         { anchor: "relations.md#likeness", quote: "Every hosted relation follows this rule." },
-        { anchor: "relations.md#proxy", quote: "acting as another person's agent, *on behalf of* = relation word `hanem` + that person in a `bl-` word right after it, the same hosted pair as *like* (`zazozon hanem blalazun vezuyol.` = Azozon speaks on behalf of Alazun)." },
-        { anchor: "relations.md#proxy", quote: "The subject does the act; the `bl-` word = the person they act for" },
-        { anchor: "relations.md#proxy", quote: "A recipient `/b/` can follow once the pair is complete (`zazozon hanem blalazun vezuyol bahelan` = tells Ahelan on behalf of Alazun)." },
-        { anchor: "relations.md#proxy", quote: "Not the benefit hook: *for Alazun* (meant to benefit Alazun) = `ol` + `/b/` (`zazozon dogobal vuruyel ol blalazun.`): Alazun gains, but Azozon is not Alazun's agent." },
+      ],
+      agentText: [
+        { anchor: "relations.md#proxy", says: "acting as another person's agent, *on behalf of* = relation word `hanem` + that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the same hosted pair as *like* (`zazozon hanem blalazun vezuyol.` = Azozon speaks on behalf of Alazun).", name: "acting-as-another" },
+        { anchor: "relations.md#proxy", says: "The subject does the act; the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = the person they act for; who hears the telling = the recipient, a plain `/b/` word (#likeness, linked) (`zazozon vezuyol balazun.` = Azozon tells Alazun).", name: "subject-does-act" },
+        { anchor: "relations.md#proxy", says: "A recipient `/b/` can follow once the pair is complete (`zazozon hanem blalazun vezuyol bahelan` = tells Ahelan on behalf of Alazun).", name: "recipient-can-follow" },
+        { anchor: "relations.md#proxy", says: "Not the benefit hook: *for Alazun* (meant to benefit Alazun) = `ol` + `/b/` (`zazozon dogobal vuruyel ol blalazun.`): Alazun gains, but Azozon is not Alazun's agent.", name: "not-benefit-hook" },
       ],
       noTeaching: {
         "relations.md#likeness": "relations.md#likeness states a rule every hosted relation shares, before `hanem` is taught (relations.md#proxy, which shows it)",
@@ -241,7 +256,9 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "relations.md#proxy", quote: "On a noun, the same root is **`ganem`** (`danal ganem blalazun` *a book on behalf of Alazun*)." },
-        { anchor: "relations.md#proxy", quote: "On a noun: `ganem` (`danal ganem blalazun` = a book on behalf of Alazun)" },
+      ],
+      agentText: [
+        { anchor: "relations.md#proxy", says: "On a noun: `ganem` (`danal ganem blalazun` = a book on behalf of Alazun): the noun stands or acts for B, held, sent or used in B's name, as an id card stands for its holder." },
       ],
       accept: [{ text: "danal ganem blalazun", teach: true }],
       reject: [],
@@ -263,11 +280,13 @@ export const grammar = {
         { anchor: "relations.md#like-nothing-else", quote: "Use it when English says *only like* or *like nothing else*: the sentence shuts out every other model." },
         { anchor: "same-role-words.md#same-role-like", quote: "[`hewel`](/relations#like-nothing-else) has the same `-l` and also shuts out every model but B." },
         { anchor: "same-role-words.md#same-role-like", quote: "Ahelan is only what the walk is compared to, so the sentence doesn't say Ahelan walks:" },
-        { anchor: "relations.md#like-nothing-else", quote: "the likeness relation word on `-l` = B is the only model, the list of models closed at B: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks like a duck, and like nothing else), `gewel` on a noun (`zohahal gewel blazozon` = a house like Azozon's and no one else's)." },
-        { anchor: "relations.md#like-nothing-else", quote: "`hewem` leaves other models open." },
-        { anchor: "relations.md#like-nothing-else", quote: "Not *exactly like*: that is `wuhuram` before the likeness word (#exactly-like)." },
-        { anchor: "same-role-words.md#same-role-like", quote: "`hewel` + a `bl-` model has the same closed `-l` but says how the act is done, and the model is only compared to (`zazozon hewel blahelan vowurol.` = Azozon walks like Ahelan, and like no one else)." },
-        { anchor: "same-role-words.md#same-role-like", quote: "Neither is *exactly like*: that is `wuhuram hewem` (relations#exactly-like)." },
+      ],
+      agentText: [
+        { anchor: "relations.md#like-nothing-else", says: "the likeness relation word on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = B is the only model, the list of models closed at B: `hewel` on the event (`zazozon hewel bladozal vowurol.` = Azozon walks like a duck, and like nothing else), `gewel` on a noun (`zohahal gewel blazozon` = a house like Azozon's and no one else's).", name: "likeness-relation-word" },
+        { anchor: "relations.md#like-nothing-else", says: "`hewem` leaves other models open.", name: "leaves-other-models" },
+        { anchor: "relations.md#like-nothing-else", says: "Not *exactly like*: that is `wuhuram` before the likeness word (#exactly-like).", name: "not-exactly-like" },
+        { anchor: "same-role-words.md#same-role-like", says: "`hewel` + a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} model has the same closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} but says how the act is done, and the model is only compared to (`zazozon hewel blahelan vowurol.` = Azozon walks like Ahelan, and like no one else).", name: "model-has-same" },
+        { anchor: "same-role-words.md#same-role-like", says: "Neither is *exactly like*: that is `wuhuram hewem` (relations#exactly-like).", name: "neither-is-exactly" },
       ],
       noTeaching: {
         "clause.md#extra-nouns": "clause.md cites only the relation that needs a second noun, which hewem shows; hewel (like nothing else) is taught at relations.md#like-nothing-else, so no example at clause.md#extra-nouns can use it.",
@@ -310,7 +329,9 @@ export const grammar = {
       cite: [
         { anchor: "relations.md#like-nothing-else", quote: "On `/w/`, `wewel` is not a word." },
         { anchor: "relations.md#like-nothing-else", quote: "A dog as big as a duck is as big as everything else of that size, so saying the duck is the only model would say nothing more." },
-        { anchor: "relations.md#like-nothing-else", quote: "On `/w/`, `wewel` is not a word: a degree match with B matches everything of that degree, so shutting out other models says nothing; *exactly as … as* = `wuhuram` before `wewem`." },
+      ],
+      agentText: [
+        { anchor: "relations.md#like-nothing-else", says: "On `/w/`, `wewel` is not a word: a degree match with B matches everything of that degree, so shutting out other models says nothing; *exactly as … as* = `wuhuram` before `wewem`." },
       ],
       accept: ["zodozel wuhuram wewem bladozal gelazem vowurol.", "zodozel wewem bladozal gelazem vowurol."],
       reject: ["zodozel wewel bladozal gelazem vowurol.", "zodozel wewel bladozal gelazem."],
@@ -337,19 +358,21 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", quote: "With no verb, the same order is a sentence." },
         // A person on the left is a meaning the parser cannot see (grammar-tables.md#settling, rule 2): the form reads as after a thing.
         { anchor: "social-ties.md#genitive", quote: "After a person, `om` says what it says after a thing: `zazozon om blalazun vowurol.` is *Azozon, who is in Alazun's use, walks.*" },
-        { anchor: "social-ties.md#genitive", quote: "thing + `om` + the user in a `bl-` word (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om blazozon veruvol.`)." },
-        { anchor: "social-ties.md#genitive", quote: "`om` = the one hook whose `-m` isn't a looser `-l` (extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m, linked): its own job and its own host rules." },
-        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`om` = *used by* (*B's*), the one hook whose `-m` is not a looser `-l`" },
-        { anchor: "social-ties.md#genitive", quote: "*my* / *your* = `om bluwen` / `om blawan`." },
-        { anchor: "social-ties.md#genitive", quote: "The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om blazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om blazozon gelazem vezuvel.`)." },
-        { anchor: "social-ties.md#genitive", quote: "No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`." },
-        { anchor: "social-ties.md#genitive", quote: "Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`)." },
-        { anchor: "social-ties.md#genitive", quote: "A person on the left parses but is odd: `om` = that person is in B's use, `gegunum` = B owns them (`zazozon om blalazun vowurol.`, `zazozon gegunum blalazun vowurol.`), so *Azozon's friend* takes neither." },
         { anchor: "social-ties.md#genitive", quote: "After a feeling or trait, `om` says the same: `zazozon devemul om blalazun vayebel.` is *Azozon sees the fear that is in Alazun's use.*" },
         { anchor: "social-ties.md#genitive", quote: "That is odd too, because B has a feeling or trait rather than uses it." },
-        { anchor: "social-ties.md#genitive", quote: "A feeling or trait on the left reads the same, *in B's use*, so it is odd too, since B has it rather than uses it (`zazozon devemul om blalazun vayebel.`); B's own trait = `/ɡ/` word on B." },
-        { anchor: "social-ties.md#genitive", quote: "*for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`)." },
         { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`om` is the one hook whose `-m` isn't a looser version of its `-l` relation." },
+      ],
+      agentText: [
+        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", says: "`om` = *used by* (*B's*), the one hook whose `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is not a looser `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: right after a noun, with the user in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazozon danal om blalazun vayebel.` = sees Alazun's book)." },
+        { anchor: "social-ties.md#genitive", says: "thing + `om` + the user in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om blazozon veruvol.`).", name: "thing-user-in" },
+        { anchor: "social-ties.md#genitive", says: "`om` = the one hook whose `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} isn't a looser `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m, linked): its own job and its own host rules.", name: "one-hook-whose" },
+        { anchor: "social-ties.md#genitive", says: "*my* / *your* = `om bluwen` / `om blawan`.", name: "my-your" },
+        { anchor: "social-ties.md#genitive", says: "The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om blazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om blazozon gelazem vezuvel.`).", name: "thing-s-word" },
+        { anchor: "social-ties.md#genitive", says: "No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`.", name: "no-verb-same" },
+        { anchor: "social-ties.md#genitive", says: "Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`).", name: "things-b-uses" },
+        { anchor: "social-ties.md#genitive", says: "A person on the left parses but is odd: `om` = that person is in B's use, `gegunum` = B owns them (`zazozon om blalazun vowurol.`, `zazozon gegunum blalazun vowurol.`), so *Azozon's friend* takes neither.", name: "person-on-left" },
+        { anchor: "social-ties.md#genitive", says: "A feeling or trait on the left reads the same, *in B's use*, so it is odd too, since B has it rather than uses it (`zazozon devemul om blalazun vayebel.`); B's own trait = `/ɡ/` word on B.", name: "feeling-or-trait" },
+        { anchor: "social-ties.md#genitive", says: "*for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`).", name: "for-b-on" },
       ],
       accept: [
         { text: "zodozel om blazozon veruvol.", teach: true },
@@ -392,10 +415,12 @@ export const grammar = {
         // A reply of `om` + `bl-` alone has no noun either: it needs the one `om` + `bl-` of the sentence before (`enforceVerbless`, enforce-structure.ts).
         { anchor: "fill-ask-jobs.md#short-replies", quote: "The sentence before must have `om` with a `bl-` word exactly once." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "If it has none, or two or more, the reply has no place to go and is not a sentence." },
-        { anchor: "social-ties.md#genitive", quote: "`om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence." },
-        { anchor: "fill-ask-jobs.md#whose", quote: "*whose?* = the hook `om` (*used by*) after the thing + the blank `blar`, the same shape as *where?*" },
-        { anchor: "fill-ask-jobs.md#short-replies", quote: "with none, or two or more, it is not a sentence, so say the noun again (`zodozel veruvol. zodozel om blazozon.`)." },
         { anchor: "fill-ask-jobs.md#whose", quote: "To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank `blar`." },
+      ],
+      agentText: [
+        { anchor: "fill-ask-jobs.md#whose", says: "*whose?* = the hook `om` (*used by*) after the thing + the blank `blar`, the same shape as *where?* (`yel zodozel om blar vowurol.`)." },
+        { anchor: "fill-ask-jobs.md#short-replies", saidBy: "reading.shortReply#reply-of-alone (src/grammar/fill-ask.ts)" },
+        { anchor: "social-ties.md#genitive", says: "`om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence." },
       ],
       accept: [{ text: "zodozel om blazozon veruvol.", teach: true }, { text: "zodozel om blalazun veruvol. om blazozon.", teach: true }, { text: "yel zodozel om blar vowurol.", teach: true }],
       reject: [
@@ -457,24 +482,30 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["relations.md", "social-ties.md"],
-    noise: [
-      { anchor: "relations.md#likeness", quote: "Plain `/b/` = only ever the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`).", why: "a pointer: it restates clause.md's recipient rule, which `sentence.npPackage.B` states, to link hooks.md#landmark-test" },
-      { anchor: "relations.md#likeness", quote: "Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`); the sentence is about one thing and the other is only the measure → `wewem` + `bl-`.", why: "advice on choosing between two forms by what the sentence is about; both parse, and the next sentence's differ pair says how they read" },
-      { anchor: "relations.md#likeness", quote: "Ordinary `zewel` = a mirror.", why: "a gloss of the plain noun; no form is ruled out" },
-      { anchor: "relations.md#likeness", quote: "Cue: same root as `ewel` *mirror*.", why: "a memory cue; no form is ruled out" },
-      { anchor: "relations.md#like-nothing-else", quote: "Cue: `-l` ≈ the list of models stops at B.", why: "a memory cue; no form is ruled out" },
-      { anchor: "relations.md#exchange", quote: "Ordinary `zehal` = a currency exchange; `veham` = to trade.", why: "glosses of the plain noun and verb; no form is ruled out" },
-      { anchor: "relations.md#exchange", quote: "Cue: same root as `ehal` *currency exchange*.", why: "a memory cue; no form is ruled out" },
-      { anchor: "relations.md#proxy", quote: "Ordinary `zanel` = an id.", why: "a gloss of the plain noun; no form is ruled out" },
-      { anchor: "relations.md#proxy", quote: "Cue: same root as `anel` *id*.", why: "a memory cue; no form is ruled out" },
-      { anchor: "social-ties.md#genitive", quote: "B's act → its own sentence.", why: "a pointer to the resume form of pronouns.md#resume-r for *B's act*; no form is ruled out" },
-      { anchor: "social-ties.md#social-relations", quote: "a person tied to a person: `om` doesn't say it (after a person = *in B's use*, #genitive).", why: "a pointer back to #genitive, where `hookJob.genitive` backs what `om` after a person says" },
-      { anchor: "social-ties.md#social-relations", quote: "Other side of the tie without repeating anyone → role compound with part consonant `b` (`zwubamayar`).", why: "a pointer to the role compound of roles.md#the-extra-b-party-b, whose row `role.part.extraNoun` states the form (`zazozon gawem blalazun. zwubawer veruvol.`)" },
-      { anchor: "social-ties.md#social-relations", quote: "Plain *'s* on a thing = `om`; ownership = `gegunum`.", why: "a pointer back to #genitive, whose backed sentences state both forms" },
+    texts: [
+      { anchor: "relations.md#likeness", says: "Plain `/b/` = only ever the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`).", name: "plain-only-ever", kind: "noise", why: "a pointer: it restates clause.md's recipient rule, which `sentence.npPackage.B` states, to link hooks.md#landmark-test" },
+      { anchor: "relations.md#likeness", says: "Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`); the sentence is about one thing and the other is only the measure → `wewem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}.", name: "choice-match-is", kind: "noise", why: "advice on choosing between two forms by what the sentence is about; both parse, and the next sentence's differ pair says how they read" },
+      { anchor: "relations.md#likeness", says: "Ordinary `zewel` = a mirror.", name: "ordinary-mirror", kind: "noise", why: "a gloss of the plain noun; no form is ruled out" },
+      { anchor: "relations.md#likeness", says: "Cue: same root as `ewel` *mirror*.", name: "cue-same-root", kind: "noise", why: "a memory cue; no form is ruled out" },
+      { anchor: "relations.md#like-nothing-else", says: "Cue: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ the list of models stops at B.", kind: "noise", why: "a memory cue; no form is ruled out" },
+      { anchor: "relations.md#exchange", says: "Ordinary `zehal` = a currency exchange; `veham` = to trade.", name: "ordinary-currency-exchange", kind: "noise", why: "glosses of the plain noun and verb; no form is ruled out" },
+      { anchor: "relations.md#exchange", says: "Cue: same root as `ehal` *currency exchange*.", name: "cue-same-root", kind: "noise", why: "a memory cue; no form is ruled out" },
+      { anchor: "relations.md#proxy", says: "Ordinary `zanel` = an id.", name: "ordinary-id", kind: "noise", why: "a gloss of the plain noun; no form is ruled out" },
+      { anchor: "relations.md#proxy", says: "Cue: same root as `anel` *id*.", name: "cue-same-root", kind: "noise", why: "a memory cue; no form is ruled out" },
+      { anchor: "social-ties.md#genitive", says: "B's act → its own sentence.", kind: "noise", why: "a pointer to the resume form of pronouns.md#resume-r for *B's act*; no form is ruled out" },
+      { anchor: "social-ties.md#social-relations", says: "a person tied to a person: `om` doesn't say it (after a person = *in B's use*, #genitive).", name: "person-tied-to", kind: "noise", why: "a pointer back to #genitive, where `hookJob.genitive` backs what `om` after a person says" },
+      { anchor: "social-ties.md#social-relations", says: "Other side of the tie without repeating anyone → role compound with part consonant `b`{data-form=form.roleLetter.extraNoun} (`zwubamayar`).", name: "other-side-of", kind: "noise", why: "a pointer to the role compound of roles.md#the-extra-b-party-b, whose row `role.part.extraNoun` states the form (`zazozon gawem blalazun. zwubawer veruvol.`)" },
+      { anchor: "social-ties.md#social-relations", says: "Plain *'s* on a thing = `om`; ownership = `gegunum`.", name: "plain-s-on", kind: "noise", why: "a pointer back to #genitive, whose backed sentences state both forms" },
+      { anchor: "social-ties.md#social-relations", says: "Joined subject and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the tie points at the other members (`zazozon zalazun zal gamayam.` = are friends; `zazozon zalazun zal gohuyam.`).", kind: "pending", why: "the reader takes a tie word after the join as a SHARED adjective of each member (`shared:distribute`, `slot:adj`) with no landmark, so nothing points at the other members; only the likeness overlay gets each member to each other member (solver row 28)" },
     ],
-    pending: [
-      { anchor: "social-ties.md#social-relations", quote: "Joined subject and no `bl-` word → the tie points at the other members (`zazozon zalazun zal gamayam.` = are friends; `zazozon zalazun zal gohuyam.`).", why: "the reader takes a tie word after the join as a SHARED adjective of each member (`shared:distribute`, `slot:adj`) with no landmark, so nothing points at the other members; only the likeness overlay gets each member to each other member (solver row 28)" },
+    order: [
+      { anchor: "relations.md#likeness", order: ["overlay.like.adverb#like-model-relation (src/grammar/clause/core.ts)", "overlay.like.adverb#optional-word-right (src/grammar/clause/core.ts)", "overlay.like.adjective#adverb-describes-action", "noise#plain-only-ever", "overlay.like.adverb#model-event-pair (src/grammar/clause/core.ts)", "overlay.like.adjective#joined-subject-and", "likenessIntroduceModel", "sentence.gPackage.likenessWPair#after-adjective-names", "noise#choice-match-is", "sentence.gPackage.likenessWPair#before-verb-they", "noise#ordinary-mirror", "noise#cue-same-root"] },
+      { anchor: "relations.md#exactly-like", order: ["overlay.like.adjective#exactly-like-model", "overlay.like.adjective#model-word-right", "sentence.likenessWPair.B", "overlay.like.adjective#weaker-degree-word"] },
+      { anchor: "relations.md#like-nothing-else", order: ["overlay.likeClosed.adverb#likeness-relation-word", "overlay.likeClosed.adverb#leaves-other-models", "overlay.likeClosed.adverb#not-exactly-like", "likenessDegreeClosed", "noise"] },
+      { anchor: "relations.md#exchange", order: ["overlay.inExchangeFor.adverb#other-side-of", "overlay.inExchangeFor.adverb#word-other-half", "overlay.inExchangeFor.adjective", "noise#ordinary-currency-exchange", "noise#cue-same-root"] },
+      { anchor: "relations.md#proxy", order: ["overlay.onBehalfOf.adverb#acting-as-another", "overlay.onBehalfOf.adverb#subject-does-act", "overlay.onBehalfOf.adverb#recipient-can-follow", "overlay.onBehalfOf.adjective", "overlay.onBehalfOf.adverb#not-benefit-hook", "noise#ordinary-id", "noise#cue-same-root"] },
+      { anchor: "social-ties.md#genitive", order: ["hookJob.genitive#thing-user-in", "hookJob.genitive#one-hook-whose", "hookJob.genitive#my-your", "hookJob.genitive#thing-s-word", "hookJob.genitive#no-verb-same", "hookJob.genitive#things-b-uses", "sentence.gPackage.B (src/grammar/predication/core.ts)", "genitiveHost", "noise", "hookJob.genitive#person-on-left", "hookJob.genitive#feeling-or-trait", "hookJob.genitive#for-b-on", "word.reading.sake (src/grammar/sakes/core.ts)"] },
+      { anchor: "social-ties.md#social-relations", order: ["noise#person-tied-to", "sentence.gPackage.B#tie-root-on (src/grammar/predication/core.ts)", "sentence.gPackage.B#on-noun-in (src/grammar/predication/core.ts)", "pending", "sentence.gPackage.B#roots-friend-of (src/grammar/predication/core.ts)", "noise#other-side-of", "noise#plain-s-on"] },
     ],
   },
 } satisfies GrammarFile;

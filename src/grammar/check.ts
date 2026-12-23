@@ -33,7 +33,7 @@ import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections, type Section } from "../lint/learning-order.js";
 import { GRAMMAR_SOURCES } from "./index.js";
-import { pairName, renderedPages, summaryTextProblems } from "./summary-text.js";
+import { pairName, summaryTextProblems } from "./summary-text.js";
 import { DECISIONS_PAGE, MEMBER, citesOf, memberKey, decisionAnchor, expandRows, rowSite, sideRefs, solvesOf, witnessText } from "./expand.js";
 import { teachingGaps, teachingProblems } from "./teaching.js";
 import { effectiveTraits, groundCases, seatOf, shortReplyOfLayer, type Traits } from "./traits.js";
@@ -111,7 +111,6 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   const accepted = acceptedWith(deps.tables);
   const expanded = files.map((file) => expandRows(file.constructions ?? [], MEMBER_JOBS));
   const sources = deps.sources ?? files.map((file) => SOURCES.get(file.file) ?? file);
-  const rendered = renderedPages(sources);
   const families = deps.families ?? files.flatMap((file) => file.families ?? []);
   // The rows whose shape the matcher can lay over a reject: each row's own, and the others' (checkShapeWitnesses).
   const shapeNames = new Set(files.flatMap((file, i) => [...(file.wordRules ?? []), ...expanded[i]!]).flatMap((r) => (r.wordShape ? [r.id] : [])));
@@ -180,7 +179,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
     }
     for (const [row, value] of rowsOf) {
       for (const cite of citesIn(value)) {
-        const message = citeProblem(cite, sectionsOf, rendered);
+        const message = citeProblem(cite, sectionsOf);
         if (message) add(row, "cite", message);
       }
     }
@@ -930,28 +929,30 @@ export function normalizeQuote(text: string): string {
   return stripFormTags(text).replace(/[\s*_]+/g, "");
 }
 
-/** Each page's normalized section texts, built when first asked for: keyed by the page's sections object, then the section. */
-const sectionTexts = new WeakMap<object, Map<Section, string>>();
-
-/** A section's text as the cite check compares it ({@link normalizeQuote}), normalized once per section. */
-export function sectionQuoteText(sections: { markdown: string }, section: Section): string {
-  let bySection = sectionTexts.get(sections);
-  if (!bySection) sectionTexts.set(sections, (bySection = new Map()));
-  let text = bySection.get(section);
-  if (text === undefined) bySection.set(section, (text = normalizeQuote(sections.markdown.slice(section.offset, section.end))));
-  return text;
+/** A text of each section of a page, built when first asked for: keyed by the page's sections object, then the section. */
+function perSection(textOf: (markdown: string) => string): (sections: { markdown: string }, section: Section) => string {
+  const texts = new WeakMap<object, Map<Section, string>>();
+  return (sections, section) => {
+    let bySection = texts.get(sections);
+    if (!bySection) texts.set(sections, (bySection = new Map()));
+    let text = bySection.get(section);
+    if (text === undefined) bySection.set(section, (text = normalizeQuote(textOf(sections.markdown.slice(section.offset, section.end)))));
+    return text;
+  };
 }
 
+/** A section's text as the cite check compares it ({@link normalizeQuote}), normalized once per section. */
+export const sectionQuoteText = perSection((markdown) => markdown);
+
 /** A section's text with its agent summary lines left out, as the cite check compares it: what a learner reads there. */
-export const learnerText = (sections: { markdown: string }, section: Section): string =>
-  normalizeQuote(sections.markdown.slice(section.offset, section.end).split("\n").filter((l) => !l.startsWith("<!-- Agent summary:")).join("\n"));
+export const learnerText = perSection((markdown) => markdown.split("\n").filter((l) => !l.startsWith("<!-- Agent summary:")).join("\n"));
 
 /**
  * What is wrong with a cite: its anchor names no section, or the section no longer holds its quote. A section runs
- * from its heading, so its agent summary is part of it: a quote may lie in a summary sentence, which it then backs
- * (src/lint/summary-verdicts.ts), except on a page whose summaries are rendered from the rows (`rendered`).
+ * from its heading, but its agent summary is written for agents, from the rows on a stage page: a quote only the summary
+ * holds fails on any page, since a cite points at what a learner reads.
  */
-function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined, rendered?: ReadonlyMap<string, unknown>): string | undefined {
+function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): string | undefined {
   const { page, id } = splitAnchor(cite.anchor);
   if (!page) return `${cite.anchor}: names no page; write page.md#${id}`;
   const sections = sectionsOf(page);
@@ -962,8 +963,8 @@ function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & {
   if (cite.noQuote !== undefined && !cite.noQuote.trim()) return `${cite.anchor}: the \`noQuote\` reason is empty`;
   if (cite.quote === undefined) return undefined;
   if (!sectionQuoteText(sections, section).includes(normalizeQuote(cite.quote))) return `${cite.anchor}: the section no longer holds "${cite.quote}"`;
-  if (rendered?.has(page) && !learnerText(sections, section).includes(normalizeQuote(cite.quote)))
-    return `${cite.anchor}: only the agent summary holds "${cite.quote}", which is rendered from the rows: quote the prose, an example or a table row, or give a \`noQuote\` reason`;
+  if (!learnerText(sections, section).includes(normalizeQuote(cite.quote)))
+    return `${cite.anchor}: only the agent summary holds "${cite.quote}", which no learner reads: quote the prose, an example or a table row, or give a \`noQuote\` reason`;
   return undefined;
 }
 

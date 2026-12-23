@@ -25,9 +25,11 @@ export const grammar = {
         },
         { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "The first five rows are the other channels: PATTERN, CLUES, DEDUCED, REPORTED and INTUITION." },
         { anchor: "review-advanced.md#advanced-pick-one", quote: "On `/w/` right before the adjective, MEMORY covers only *sleepy*; **`thevum`** on `/th/` covers the whole sentence: *I remember sleepy Azozon sleeping*." },
-        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence" },
-        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "`zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red" },
-        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`" },
+      ],
+      agentText: [
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", says: "mood words (how you know something or how it stands: the `/th/` words MAY and the channels, NOTIONAL, the `/h/` words RESIDUE and FORMER) cover the whole sentence; when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence (the rule of already-still-yet#stage-of-change; reach clause → operand, word-reach#reach-sizes); this page holds the full member list.", name: "mood-words-how" },
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", says: "`zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red; `zazozon waram gadamul vowurol.` = walks, still tired.", name: "i-remember-azozon" },
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", says: "Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`, FORMER `welam`, MAY `womam` / `womal` / `womar`, NOTIONAL `weyum` / `weyur` / `weyul`.", name: "likewise-former-may" },
       ],
       accept: ["zazozon dahobal w{member} gerulol vayebel.", { text: "zazozon wevum guzemel vezuvel.", teach: true }, { text: "zazozon dahobal wevum gerulol vayebel.", teach: true }],
       reject: [],
@@ -45,7 +47,10 @@ export const grammar = {
       slots: [{ roles: ["nextDescriber"], set: "overlay.residue", root: "residue" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:nextDescriber", reach: "adjective" },
       status: "allowed",
-      cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "RESIDUE on a sentence says the outcome of an event is still in effect now. On `/w/` it covers one adjective, here *tired*:" }, { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "`zazozon waram gadamul vowurol.` = walks, still tired." }],
+      cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "RESIDUE on a sentence says the outcome of an event is still in effect now. On `/w/` it covers one adjective, here *tired*:" }],
+      agentText: [
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", saidBy: "overlay.evidential.nextDescriber#i-remember-azozon" },
+      ],
       accept: [{ text: "zazozon waram gadamul vowurol.", teach: true }, "zazozon dahobal waram gerulol vayebel."],
       reject: [],
       differ: [
@@ -59,7 +64,10 @@ export const grammar = {
       slots: [{ roles: ["nextDescriber"], set: "overlay.formerClimate", root: "former" }],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:nextDescriber", reach: "adjective" },
       status: "allowed",
-      cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." }, { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "FORMER `welam`" }],
+      cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." }],
+      agentText: [
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", saidBy: "overlay.evidential.nextDescriber#likewise-former-may" },
+      ],
       accept: [{ text: "zazozon dahobal welam gerulol vayebel.", teach: true }, "zazozon welam gadamul vowurol."],
       reject: [],
       differ: [
@@ -80,8 +88,10 @@ export const grammar = {
       cite: [
         { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "As on `/th/`, MAY's ending on `/w/` says your follow-up on the guess" },
         { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "To leave even that follow-up unsaid, put the unpicked marker `wohevem` right before `womam`:" },
-        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "MAY `womam` / `womal` / `womar`" },
-        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`)" },
+      ],
+      agentText: [
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", saidBy: "overlay.evidential.nextDescriber#likewise-former-may" },
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", says: "MAY's ending on `/w/` = the follow-up on the guess, `womam` when unsure; follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`)." },
       ],
       accept: ["zazozon dahobal w{member} gerulol vayebel.", { text: "zazozon dahobal wohevem womam gerulol vayebel.", teach: true }],
       // only `womam` takes the unpicked marker (`unpickedEnding`, knowing/core.ts)
@@ -101,7 +111,10 @@ export const grammar = {
       memberId: "overlay.{member}.nextDescriber",
       reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:nextDescriber", reach: "adjective" },
       status: "allowed",
-      cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." }, { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "NOTIONAL `weyum` / `weyur` / `weyul`." }],
+      cite: [{ anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Then comes FORMER, then MAY on its three endings, then NOTIONAL on its three endings." }],
+      agentText: [
+        { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", saidBy: "overlay.evidential.nextDescriber#likewise-former-may" },
+      ],
       accept: ["zazozon dahobal w{member} gerulol vayebel.", { text: "zazozon dahobal weyum gerulol vayebel.", teach: true }],
       reject: [],
       differ: [
@@ -187,16 +200,19 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["mood-on-one-adjective.md", "usually-vs-must.md"],
-    noise: [
-      { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`.", why: "a list of the words other pages put on `/w/` (each on its own page's row) and a reading claim for the rest: on `/w/` a plan, decision, try or want spelling reads as its root's ordinary word (`zazozon dahobal wagom gerulol vayebel.` → `[w-plan | g-red]`); no form is ruled out" },
-      { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root", why: "advice and a reading claim: on `/w/` each spelling parses as a plain `/w/` word of its root (`wagom` → `w-plan`, `wogem` → `w-decision`), which no witness field tells from a mood word; no form is ruled out" },
-      { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "MIRATIVE stays on `/th/` too, for the same reason: on `/w/`, `wemem` is the ordinary word *surprisingly*, a degree word", why: "a reading claim: MIRATIVE has no `/w/` form (D-35), and `wemem` before an adjective parses as a plain `/w/` word (`zazozon wemem gadamul vowurol.` → `[w-amazement | g-tired]`); no form is ruled out" },
-      { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "The fact reading (*tired, which I didn't expect*) has no one-adjective form → `themem` on the clause, or a sentence of its own.", why: "advice on where the fact reading goes (`themem` on the clause), given that MIRATIVE has no `/w/` form; no form is ruled out" },
-      { anchor: "usually-vs-must.md#general-claims", quote: "How you know = a channel, optional.", why: "a gloss of what a channel says, and a channel is optional: leaving one out rules no form out" },
-      { anchor: "usually-vs-must.md#general-claims", quote: "Table: English phrasing → fence or restrictor + channel.", why: "a pointer to the section's table; it states no rule" },
-      { anchor: "usually-vs-must.md#how-things-work", quote: "Near misses: not today's report → FORMER (`zazozon hual vowurol helam.`); a demand → say word (`zual gogozel vezuvel hwuvom.`); *maybe* → MAY (`thomam zual gogozel vezuvel.`).", why: "near-miss pointers to other pages' words (FORMER, the say word, MAY), each its own page's row; no form is ruled out" },
+    texts: [
+      { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", says: "Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`.", name: "only-words-about", kind: "noise", why: "a list of the words other pages put on `/w/` (each on its own page's row) and a reading claim for the rest: on `/w/` a plan, decision, try or want spelling reads as its root's ordinary word (`zazozon dahobal wagom gerulol vayebel.` → `[w-plan | g-red]`); no form is ruled out" },
+      { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", says: "A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*).", name: "plan-decision-try", kind: "noise", why: "advice and a reading claim: on `/w/` each spelling parses as a plain `/w/` word of its root (`wagom` → `w-plan`, `wogem` → `w-decision`), which no witness field tells from a mood word; no form is ruled out" },
+      { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", says: "MIRATIVE stays on `/th/` too, for the same reason: on `/w/`, `wemem` is the ordinary word *surprisingly*, a degree word: `zazozon wemem gadamul vowurol.` = walks, tired to an unexpected degree.", name: "mirative-stays-on", kind: "noise", why: "a reading claim: MIRATIVE has no `/w/` form (D-35), and `wemem` before an adjective parses as a plain `/w/` word (`zazozon wemem gadamul vowurol.` → `[w-amazement | g-tired]`); no form is ruled out" },
+      { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", says: "The fact reading (*tired, which I didn't expect*) has no one-adjective form → `themem` on the clause, or a sentence of its own.", name: "fact-reading-tired", kind: "noise", why: "advice on where the fact reading goes (`themem` on the clause), given that MIRATIVE has no `/w/` form; no form is ruled out" },
+      { anchor: "usually-vs-must.md#general-claims", says: "How you know = a channel, optional.", name: "how-you-know", kind: "noise", why: "a gloss of what a channel says, and a channel is optional: leaving one out rules no form out" },
+      { anchor: "usually-vs-must.md#general-claims", says: "Table: English phrasing → fence or restrictor + channel.", name: "table-english-phrasing", kind: "noise", why: "a pointer to the section's table; it states no rule" },
+      { anchor: "usually-vs-must.md#how-things-work", says: "Near misses: not today's report → FORMER (`zazozon hual vowurol helam.`); a demand → say word (`zual gogozel vezuvel hwuvom.`); *maybe* → MAY (`thomam zual gogozel vezuvel.`).", kind: "noise", why: "near-miss pointers to other pages' words (FORMER, the say word, MAY), each its own page's row; no form is ruled out" },
     ],
-    pending: [],
+    order: [
+      { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", order: ["overlay.evidential.nextDescriber#mood-words-how", "overlay.evidential.nextDescriber#i-remember-azozon", "overlay.evidential.nextDescriber#likewise-former-may", "overlay.may.nextDescriber", "noise#only-words-about", "noise#plan-decision-try", "noise#mirative-stays-on", "noise#fact-reading-tired"] },
+      { anchor: "usually-vs-must.md#general-claims", order: ["joinSeries.everythingBut#general-claim-always (src/grammar/joins/clauses.ts)", "joinSeries.everythingBut#ending-exceptions-allowed (src/grammar/joins/clauses.ts)", "noise#how-you-know", "joinSeries.everythingBut#channel-first-before (src/grammar/joins/clauses.ts)", "joinSeries.everythingBut#channel-naming-holder (src/grammar/joins/clauses.ts)", "noise#table-english-phrasing"] },
+      { anchor: "usually-vs-must.md#how-things-work", order: ["overlay.if.stance#cause-or-condition (src/grammar/causation/core.ts)", "overlay.if.stance#shape-general-claim (src/grammar/causation/core.ts)", "overlay.cause.stance (src/grammar/causation/core.ts)", "overlay.iff.stance (src/grammar/causation/core.ts)", "overlay.if.stance#there-one-way (src/grammar/causation/core.ts)", "overlay.if.stance#channel-stays-on (src/grammar/causation/core.ts)", "noise"] },
+    ],
   },
 } satisfies GrammarFile;

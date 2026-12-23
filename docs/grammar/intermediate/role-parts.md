@@ -20,10 +20,10 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #role-parts: 1 grammar row cite (src/grammar/)
-- #reach: 14 grammar row cites (src/grammar/)
-- #acting-as: 1 construction home, 6 grammar row cites (src/grammar/)
-- #places-tools-times: 9 grammar row cites (src/grammar/)
-- #content-of-the-event: 13 construction homes, 2 rejections, 44 grammar row cites (src/grammar/)
+- #reach: 15 grammar row cites (src/grammar/)
+- #acting-as: 1 construction home, 7 grammar row cites (src/grammar/)
+- #places-tools-times: 10 grammar row cites (src/grammar/)
+- #content-of-the-event: 13 construction homes, 2 rejections, 45 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- role-parts.md
 -->
 
@@ -34,13 +34,12 @@ English *a teacher*, *as a teacher*, *the way it was done*, and *that knife* mix
 ### Reach across scenes (`e`{data-form=form.vowelSeries.front}, `a`{data-form=form.vowelSeries.open}, pairs) {#reach}
 <!-- Agent summary: a role word takes every label reach vowel and pair (label-seams.md#reach-vowels, #reach-stacks) in its label-reach slot right after `w`{data-form=form.wordMark.roleMarker}, read as in the `th`{data-form=form.wordMark.reachSeam} seam: `zwazeduyol` a teacher type, `gwuozeduyol` not acting as a teacher here, `zazozon gwezeduyol blalazun.` = Azozon is a teacher to Alazun. What differs on a role word: the reach comes first, no `th`{data-form=form.wordMark.reachSeam} reach after its stem (`zwuzeduyothel`{data-form=none} is not a word); a role word always has a reach (a plain label can leave it out). Unsure which reach → `u`{data-form=form.vowelSeries.close}: one act is enough, no claim about how often. Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `dwuzem` what they did (this time), `dwozem` their practice, their craft. On `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (a new one) the reach changes nothing: `zwozel` = `zwuzel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reach | rows 9e33d5bfd84c | prose d2d5fb0dc714 | confirmed by agent 2026-12-19, prose unchanged
+stamp: #reach | rows 82f7c8bbb1fc | prose 38ee9b8a2795 | confirmed by agent 2026-12-19, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 row reserved.roleReachAfterStem | word | closed
   shape: [word] PoS:z|d|b|g|h w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|g|w|h|th|x|y ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo ending:l|m|n|r|rl|rm|rn plural:x?
   decision: design-decisions.md#role-reach-at-the-front
   advice: Write the reach once, right after `w` (`zwuzeduyol`).
-  also cites: role-parts.md#reach
   reject: zwazuduyethel vezuvel.
 -->
 
@@ -81,12 +80,12 @@ A pointer with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is [a n
 ### Acting as (`/h/`) {#acting-as}
 <!-- Agent summary: a role compound with a participant part (`z`{data-form=form.roleLetter.subject}, `d`{data-form=form.roleLetter.object}, `b`{data-form=form.roleLetter.extraNoun}) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e`{data-form=form.vowelSeries.front} takes its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`{data-form=form.roleLetter.object}), `hwobezuyol` as a confidant (`b`{data-form=form.roleLetter.extraNoun}). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #acting-as | rows 54d428cc1639 | prose b1d06ef07b95 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #acting-as | rows 6fcd89f07661 | prose 5cd8d315a49b | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/roles/parts.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.actingAs | word | allowed
   slot: h root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#acting-as, role-parts.md#acting-as, role-parts.md#acting-as, role-parts.md#acting-as
+  also cites: role-parts.md#acting-as
   accept: zazozon vezuyol hwozeduyol.
   teach: zazozon vezuyol hwozeduyol. ; zalazun vezuyol hwodebebul.
 -->
@@ -188,22 +187,22 @@ When nobody has named the landmark, name it as *somewhere* with [`el blar`](/her
 ### Content of the event {#content-of-the-event}
 <!-- Agent summary: the role-word shape with a quality part after the reach vowel = a quality of the event, as a thing you can talk about, resume, or point to: `dwuhowurol` a way of walking; a participant part on the same stem still names a participant (`dwuzowurol` someone who walks). Parts (compound, pointer): `h`{data-form=form.roleLetter.adverb} how, when, or where it happened (`dwuhowurol`, `dwuher`); `g`{data-form=form.roleLetter.adjective} the state it leaves its participant in (`dwuguguyol`, `dwuger`); `th`{data-form=form.roleLetter.stance} a reason, thought, or feeling about it (`dwuthowurol`, `dwuther`); `w`{data-form=form.roleLetter.nextDescriber} how much or how intense (`dwuwowurol`, `dwuwer`); `y`{data-form=form.roleLetter.act} the turn that said it (`dwuyowurol`, `dwuyer`); `x`{data-form=form.roleLetter.joiner} what followed from it (`dwuxowurol`, `dwuxer`); `v`{data-form=form.roleLetter.verb} the event itself (pointer `dwuver` only: the event noun is the stem, `dowurol`). A pointer drops the stem and reads the latest matching event: `zazozon vowurol hadurom. zahelan dwuher vayebel.` = Ahelan sees the way it was done; `h`{data-form=form.roleLetter.adverb} pointer reads the event's manner, state, reason or extent words on `/h/`; no manner word → the event's own manner, unnamed. Reach still applies (`dwohowurol` someone's usual way of walking, `dwahowurol` a walking style). `g`{data-form=form.roleLetter.adjective} pointer = the `/d/` participant's state when the event has one, else the `/z/` participant's. `w`{data-form=form.roleLetter.nextDescriber} pointer = the event's own extent (a `/w/` word grades the next adjective, never the event). No `a`{data-form=form.letter.openVowel} pointer on `g`{data-form=form.roleLetter.adjective} or `w`{data-form=form.roleLetter.nextDescriber}. `th`{data-form=form.roleLetter.stance} pointer reads sake words, feeling roots, causation hinges on `/th/`; with none, still the reason for it. `y`{data-form=form.roleLetter.act} pointers reach turns: `dwuyer` the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, `dwuyur` whatever was said; a statement with no act word is a turn too (`zazozon vowurol. zahelan dwuyer vayebel.`); `dwuyem` what the saying did. `x`{data-form=form.roleLetter.joiner} pointer = the event of the next sentence when it opened with a consequence linker (`xahom`, `xahol`). A landmark is a thing (resume, or a hook pointer); an `h`{data-form=form.roleLetter.adverb} part is a quality of the event. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #content-of-the-event | rows bc199b277380 | prose ddab017d43b0 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #content-of-the-event | rows e5dfc9d1098c | prose 3a68e97feb70 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 row roleCompoundEventPart | word | allowed
   shape: [word] PoS:z|d|b|g|h w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:v ROOT:root ((x:x ROOT:root))* ending:l|m|n|r|rl|rm|rn plural:x?
-  also cites: roles.md#the-event-itself, role-parts.md#content-of-the-event, roles.md#the-event-itself
+  also cites: roles.md#the-event-itself
   accept: zazozon dowurol vayebel.
   teach: dowurol ; zazozon duvuvul vayebel.
   reject: zwavowurel vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #content-of-the-event | rows 48acddc7cf10 | prose ddab017d43b0 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #content-of-the-event | rows e71ab9019c74 | prose 3a68e97feb70 | confirmed by agent 2026-12-23, prose unchanged
 rows: 16 (src/grammar/roles/parts.ts)
 form role / pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.adverb | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event, role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: dwuhowurol vayebel.
   teach: dwuhowurol vayebel.
 row role.part.adjective | word | allowed
@@ -234,35 +233,35 @@ row role.part.joiner | word | allowed
 row pointer.part.adverb | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol hadurom. zahelan dwuher vayebel.
   teach: zazozon vowurol hadurom. zahelan dwuher vayebel.
 row pointer.part.adjective | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: zazozon dalazun vabuvul. zahelan dwuger vayebel.
   teach: zazozon dalazun vabuvul. zahelan dwuger vayebel. ; zazozon veruvol. zahelan dwuger vayebel.
 row pointer.part.stance | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuther vayebel.
   teach: zazozon vowurol. zahelan dwuther vayebel.
 row pointer.part.nextDescriber | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuwer vayebel.
   teach: zazozon vowurol. zahelan dwuwer vayebel.
 row pointer.part.act | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: yel zazozon vowurol. zahelan dwuyer vayebel.
   teach: zazozon vowurol. zahelan dwuyer vayebel.
 row pointer.part.joiner | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
   teach: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
 row pointer.part.verb | word | allowed
@@ -272,13 +271,11 @@ row pointer.part.verb | word | allowed
   teach: zazozon vowurol. zahelan dwuver vayebel.
 row pointerOtherState | word | allowed | rejects pointerOtherState
   slot: pointer a part g
-  also cites: role-parts.md#content-of-the-event
   accept: zazozon dodozel vowurol. zahelan dwuger vayebel.
   teach: zazozon veruvol. zahelan dwuger vayebel.
   reject: zazozon vowurol. zahelan dwugar vayebel.
 row pointerOtherExtent | word | allowed | rejects pointerOtherExtent
   slot: pointer a part w
-  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuwer vayebel.
   teach: zazozon vowurol. zahelan dwuwer vayebel.
   reject: zazozon dodozel vowurol. zahelan dwuwar vayebel.

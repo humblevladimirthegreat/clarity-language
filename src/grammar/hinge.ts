@@ -143,7 +143,10 @@ export const grammar = {
         { head: "holds(Out)", body: ["on(Id)"], kind: "holds" },
         { head: "holds(although(Cond, Out))", body: ["on(Id)"], kind: "holds" },
       ],
-      cite: [{ anchor: "because-and-iff.md#unless-and-even-if", quote: "*Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`)." }, { anchor: "because-and-iff.md#unless-and-even-if", quote: "With `thohem` after it, you don't claim that Alazun sleeps, and the walk holds either way:" }],
+      cite: [{ anchor: "because-and-iff.md#unless-and-even-if", quote: "With `thohem` after it, you don't claim that Alazun sleeps, and the walk holds either way:" }],
+      agentText: [
+        { anchor: "because-and-iff.md#unless-and-even-if", saidBy: "overlay.although.stance#even-if-although (src/grammar/dependents/hinges.ts)" },
+      ],
     },
     {
       // R3-5: MAY inside the condition makes the condition a chance: the term takes `may(c(Id))`, the body reads `may(P)`,

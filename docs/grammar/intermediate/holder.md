@@ -20,9 +20,9 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #whose-view: 1 grammar row cite (src/grammar/)
-- #naming-a-holder: 3 construction homes, 2 rejections, 2 interpreter classes, 1 frame key, 1 discourse slot cell, 27 grammar row cites (src/grammar/)
-- #holder-plans-and-motives: 4 grammar row cites (src/grammar/)
-- #what-the-holder-covers: 2 rejections, 27 pair-table rules, 4 boundary cells, 51 grammar row cites (src/grammar/)
+- #naming-a-holder: 3 construction homes, 2 rejections, 2 interpreter classes, 1 frame key, 1 discourse slot cell, 28 grammar row cites (src/grammar/)
+- #holder-plans-and-motives: 5 grammar row cites (src/grammar/)
+- #what-the-holder-covers: 2 rejections, 27 pair-table rules, 4 boundary cells, 53 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- holder.md
@@ -35,7 +35,7 @@ To report what someone else thinks or feels, you join their name onto the word t
 ### Naming whose view a sentence gives {#naming-a-holder}
 <!-- Agent summary: holder = whose view the sentence gives: their name joined onto a channel or MAY after that word's own last letter (the seam: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): `theyom` + `azozon` → `theyomazozon`. `zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left, vs no holder `zalazun theyom vudurul.` (your own claim). The only way to name a holder, so a report of someone's view always says how you know it. Other hosts: `zalazun thebamazozon vudurul.` (I hear), `zalazun thomamazozon vudurul.` (maybe). Holder ≠ source: `zalazun thebam blazozon vudurul.` = according to Azozon, the claim stays yours. The seam letter keeps its meaning: evidence strength on a channel (`theyolazozon` strong clues, `thebarazozon` rumor; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when unsure of the strength), follow-up ending on MAY (`thomarazozon`); the name keeps its `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, never a seam. A holder's seam word is a ground frame, as a channel is (evidentiality#carry-forward): your later statements keep it until a new frame, a question skips it; on MAY the holder carries, the MAY (part of the claim) covers only its own sentence. Holder word ending: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a name; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} someone already named (`zazozon vowurol. zalazun theyomazozor vudurul.`); `-x`{data-form=form.pluralMark.plural} after the ending = the person and their associates (`theyomazozonx`); `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} on a kind of person = some people of that kind (`theyomeyelx`); unnamed holder = the kind of person (`theyomeyel` someone). No tag in the seam. The topic pronoun (`theyomalen`) and the generic pronoun (`theyomeyen`, no `-x`{data-form=form.pluralMark.plural}) can be the holder. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #naming-a-holder | rows a009ecfe3ac0 | prose a369ab8dac97 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #naming-a-holder | rows 3d55908fed80 | prose 31bf8ce832a0 | confirmed by agent 2026-12-23, prose unchanged
 rows: 6 (src/grammar/knowing/holder.ts)
 form evidential / may | set parser.HOLDER_HOST_KINDS
 family holder | seat body | order covers | forms xFamily:holder/clause
@@ -54,7 +54,7 @@ row word.xFamily.holder | word | allowed
   solve: takes xFamily:holder, carry:holder | holds(view(H, T)) :- on(Id). % trace Id
   solve: fn wrapOf | via(Id, Channel) :- on(Id).
   solve: fn wrapOf
-  also cites: holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#what-the-holder-covers, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#holder-plans-and-motives, holder.md#holder-plans-and-motives, holder.md#holder-plans-and-motives, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers
+  also cites: holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#what-the-holder-covers, holder.md#holder-plans-and-motives, holder.md#what-the-holder-covers
   accept: zalazun theyomazozon vudurul.
   teach: zalazun theyomazozon vudurul. ; zalazun thebamazozon vudurul. ; zalazun thomamazozon vudurul. ; zalazun theyolazozon vudurul. ; zalazun thebarazozon vudurul. ; zalazun thomarazozon vudurul. ; zazozon vowurol. zalazun theyomazozor vudurul. ; zalazun theyomazozonx vudurul. ; zalazun theyomeyelx vudurul. ; zalazun theyomeyel vudurul. ; xazozon theyomalen zalazun vudurul. ; theyomeyen zalazun vudurul. ; zalazun theyomazozon vudurul. zalazun vezuvel. ; zazozon vowurol theyomalazun thezem blerulal. ; zazozon thebamazozon thagom vowurol. ; zalazun thebamazozon blral vudurul.
   reject: theyomeyenx zalazun vudurul.
@@ -62,13 +62,11 @@ row resolve.carry.holder | binding | allowed
   slot: th {parser.HOLDER_HOST_KINDS} +x
   depends on: priorSentence
   reads: link | key carry:holder
-  also cites: holder.md#naming-a-holder
   accept: zalazun theyomazozon vudurul. zalazun vehohel.
   teach: zalazun theyomazozon vudurul. zalazun vezuvel.
 row holderSeamW | word | allowed | rejects holderSeamW
   slot: th {parser.HOLDER_HOST_KINDS}
   predicate: isHolderSeamW (kept as code)
-  also cites: holder.md#naming-a-holder
   accept: zalazun theyomeyel vudurul.
   teach: zalazun theyomeyel vudurul.
   reject: zalazun theyomwar vudurul.
@@ -193,7 +191,7 @@ The holder may also be the [topic pronoun](topic.md#topic-pronoun), whoever the 
 ### Someone else's plan, aim, or motive {#holder-plans-and-motives}
 <!-- Agent summary: someone else's plan = a holder + PLAN: `zazozon thagom vowurol.` (I plan for Azozon to walk) vs `zazozon thebamazozon thagom vowurol.` (I hear Azozon plans to walk); the seam word says how you know what they plan; the holder and the one who acts can differ (`zazozon theyomalazun thagom vowurol.`). The seam word keeps its `/b/` source like any channel; a schedule = a plan known from a record, not a forecast, the record in `/b/`: `zazozon thebalazozon blogorol thagom vezuyol.` Aim: `thovam` alone = your aim (`zazozon vowurol thovam blarl zazozon vehohel.`); with a holder in the clause it is the holder's, wherever the hinge sits: `zazozon thebamazozon vowurol thovam blarl zazozon vehohel.` Motive word alone = what the act serves for you, not why the actor does it (`zazozon vezuyol thawethom.`); with a holder, the holder's motive, before or after the seam word: `zazozon vezuyol thawethom theyomazozon.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #holder-plans-and-motives | rows 125a815504bc | prose 00da85a1637c | first stamp by agent 2026-12-12
+stamp: #holder-plans-and-motives | rows 125a815504bc | prose 3c2cb5459b7b | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/knowing/holder.ts)
 pair holder over intention: holds(W(H, T)) :- on(Id). % trace Id
 -->
@@ -251,12 +249,12 @@ That sentence does not say why Azozon talks. With a holder, the motive is the ho
 ### What belongs to the holder {#what-the-holder-covers}
 <!-- Agent summary: the seam word is yours wherever it sits: it says how you know the holder's view (inferred, heard, guessed), with no claim that the holder is right and none about your own view. The rest of the clause, before or after the seam word, is the holder's: the event (you do not assert it); MAY, CAUSE hinges (`zahelan thebamazozon vozumul thahum blarl zalazun vabuvul.`), *so that*, PLAN, prescription (`zahelan vozuyel thobathel blwuzor theyomazozon.`); sake and feeling words with their endings; a `/ɡ/` sake's *my* reading (`zanal guwatham theyomazozon.`); another channel = how the holder knows (`zalazun theyomazozon thugem vudurul.`); a standalone stance join such as `thul` (`zazozon vowurol thul thevumazozon.`; your own *no judgment* → a sentence of its own, no holder); the grounds after another channel's `blarl` (the holder's, not asserted by you: `zalazun vabuvul thebamazozon theyom blarl zahelan vozumul.`). Grounds after `blarl` on the seam word itself = yours, and you assert them (`zalazun vabuvul theyomazozon blarl zahelan vozumul.`). MAY joined to the name = your guess (`zalazun thomamazozon vudurul.`) vs MAY as its own word under the holder = the holder's guess (`zalazun theyomazozon thomam vudurul.`). A seam word right before a *because* or *although* hinge still covers both claims and the link (`zazozon vowurol theyomalazun thezem blerulal.` = I gather Alazun thinks Azozon walks despite the rain). Interlocutors as holder = a view you claim you both share, on any host (`zayan theyomayan thagom vowurol.`); on MEMORY, a sweeping *never* / *always* covers only the times you both remember (`zawan vebal hal thevumayan.`). Stay yours: pronouns (`uwen`), speech moves, speaker attitudes (`theguyom`). You are never the holder. The holder's view is their view now. A channel with a holder still takes its own `/b/`: with `blral` the event is later, the view is now (`zalazun thebamazozon blral vudurul.` = I hear Azozon expects Alazun to leave). One holder per clause: it covers the clause and any dependent sentence inside it, except grounds on the seam word (yours); a new `/x/` sentence is yours again unless it has its own seam word; a dependent with its own seam word switches holder for that sentence only. A short reply drops the seam word with the act word, as the speaker's own (`yel zahelan vudurul theyomazozon. zalazun.` = a plain claim); to keep the holder's view the reply says its own seam word (`yel zahelan vudurul theyomazozon. zalazun theyomazozon.`). Only the seven channels and MAY take a holder; their own words → a cite. Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #what-the-holder-covers | rows 908e31fcbf11 | prose 21d1e592d98f | confirmed by agent 2026-12-23, prose changed
+stamp: #what-the-holder-covers | rows effd850a3f2d | prose 21d1e592d98f | confirmed by agent 2026-12-23, prose changed
 rows: 15 (src/grammar/knowing/holder.ts)
 form evidential / may | set parser.HOLDER_HOST_KINDS
 row holderSeamSpeaker | word | allowed | rejects holderSeamSpeaker
   slot: th {parser.HOLDER_HOST_KINDS} +x
-  also cites: holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, want-and-decide.md#whose-intention
+  also cites: want-and-decide.md#whose-intention
   accept: zalazun theyomazozonx vudurul.
   teach: zayan theyomayan thagom vowurol. ; zayan theyomayan thalom vowurol.
   reject: zalazun theyomuwen vudurul.
@@ -271,7 +269,6 @@ row holderTwice | partner | allowed | rejects holderTwice
   slot: th +x
   partner: both th +x [forbidden, not adjacent] in clause
   depends on: clause
-  also cites: holder.md#what-the-holder-covers
   accept: zalazun theyomazozon vudurul.
   teach: wawethum goyom zarl zalazun wawethum goyom theyomazozon.
   reject: zalazun theyomazozon thebamalazun vudurul. (holderTwice)

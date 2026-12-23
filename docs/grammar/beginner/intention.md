@@ -22,7 +22,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #plan: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 1 pair-table rule, 17 grammar row cites (src/grammar/)
+- #plan: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 1 pair-table rule, 18 grammar row cites (src/grammar/)
 - #endings-how-much-of-the-plan-is-worked-out: 3 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- intention.md
@@ -34,7 +34,7 @@ Inbound links: npm run page-refs -- intention.md
 <a id="plan-predict"></a>
 <!-- Agent summary: PLAN = `thago` + ending as a `/th/` stance word before the ordinary verb: what the speaker means to do, about a later act; it does not claim the act happens. Default `thagom`. Contrast: `zuwen thagom vowurol.` (I plan to walk) vs `zuwen vowurol.` (reported as happening); leave PLAN out when only saying what happens. *Plan to* is PLAN on `/th/`, never a second verb (`vagol` before the verb is wrong); as a plain noun or verb the root keeps its own meaning (`zagol` a map, `vagol` to plan). The plan is the speaker's even when someone else acts: `zazozon thagom vowurol.` = I plan for Azozon to walk; someone else's plan is their view, so say how you know it. In a question PLAN asks the listener's plan: `yel zawan vowurol thagom.` The map root never goes on `/h/` (no PLAN adverb): a plan is in a mind, so PLAN is always a `/th/` stance; someone else's plan comes later, through a word naming whose view it is. Whole-sentence scope: next to another whole-sentence word, the earlier covers the later. Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) atlas, backups ready; `thagom` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) itinerary, steps laid out (soft default: the middle, the form when unsure, knowing.md#when-unsure); `thagor` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) sketch, direction only; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name. No level is better: match the detail to the plan. From the speaker, `thagom` is taken as no backups yet (else `thagol`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #plan | rows dd8fd5751bae | prose 872af1fa3a6d | confirmed by agent 2026-12-22, prose unchanged
+stamp: #plan | rows 9907f14220a6 | prose 6bc1093f133b | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/intention/core.ts)
 form thagor = plan-sketch | job planSketch | set overlay.plan
 form thagom = plan-itinerary | job planItinerary | set overlay.plan
@@ -49,14 +49,13 @@ row overlay.plan.stance | word | allowed | each member of overlay.plan
   reads: frame:intention | family intention | reach clause | key overlay:plan:stance
   prefer: slot late
   solve: fn wrapOf | holds(W(T)) :- on(Id).
-  also cites: intention.md#endings-how-much-of-the-plan-is-worked-out, review.md#beginner-what-changes, intention.md#plan, intention.md#plan, intention.md#plan, intention.md#plan, intention.md#plan, try.md#trying, try.md#fallback, try.md#trying, try.md#fallback
+  also cites: intention.md#endings-how-much-of-the-plan-is-worked-out, review.md#beginner-what-changes, try.md#trying, try.md#fallback
   accept: zuwen th{member} vowurol.
   teach: zuwen thagor vazuvol. ; zuwen thagor vowurol. ; zuwen thagom vowurol. ; zazozon thagom vowurol. ; zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.
 row retiredIntentionRoot | word | closed | rejects retiredIntentionRoot
   slot: h root ago !-n ; h root oge !-n
   decision: D-48
   advice: PLAN and DECISION are `/th/` stances: `thagom`, `thogem` (`zazozon thagom vowurol.`); someone else's goes through a holder.
-  also cites: intention.md#plan
   accept: zazozon thagom vowurol.
   teach: zazozon thagom vowurol.
   reject: zazozon hagom vowurol. (retiredIntentionRoot)

@@ -29,12 +29,12 @@ Page shape read by code:
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
 - #associate-set-resolution: 1 construction home, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #verbs-v: 1 construction home, 15 grammar row cites (src/grammar/)
-- #reciprocal: 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #adjectives-g: 1 construction home, 1 interpreter class, 15 grammar row cites (src/grammar/)
-- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 8 grammar row cites (src/grammar/)
-- #vocatives-y: 1 construction home, 1 rejection, 8 grammar row cites (src/grammar/)
-- #where-x-sits: 8 grammar row cites (src/grammar/)
+- #verbs-v: 1 construction home, 16 grammar row cites (src/grammar/)
+- #reciprocal: 1 interpreter class, 12 grammar row cites (src/grammar/)
+- #adjectives-g: 1 construction home, 1 interpreter class, 16 grammar row cites (src/grammar/)
+- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 9 grammar row cites (src/grammar/)
+- #vocatives-y: 1 construction home, 1 rejection, 9 grammar row cites (src/grammar/)
+- #where-x-sits: 10 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- collectives.md
@@ -48,20 +48,18 @@ This page finishes the associative ending from Beginner. It covers who counts wh
 <a id="associate-resolution"></a>
 <!-- Agent summary: `-x`{data-form=form.pluralMark.plural} leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x`{data-form=form.pluralMark.plural} (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x`{data-form=form.pluralMark.plural} like any noun (`xazozonx`); the published linkers take none. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #associate-set-resolution | rows ae93d3eed626 | prose 6732a4b42254 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #associate-set-resolution | rows 91a9fd577697 | prose b1f65ec19e49 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/plurality.ts)
 form ahol / ahom / avedam / evewom / ezel / ezem / ugohul / ugohum / ugorom | set parser.LINKER_ENGLISH
 row resolve.group.bound | word | allowed
   slot: z|d|b -n plural
   reads: link | key anaphor:group
-  also cites: collectives.md#associate-set-resolution
   accept: zazozon zalazun zal vowurol. zazozonx veruvol.
   teach: zazozon zalazun zal vowurol. zazozonx veruvol.
 row reserved.pluralOnPos | word | open | rejects pluralOnPos
   slot: h|w ; x {parser.LINKER_ENGLISH}
   note: An adverb, a degree word, or a linker names no group.
   advice: Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.
-  also cites: collectives.md#associate-set-resolution
   accept: xazozonx zazozon vowurol.
   reject: zazozon vowurol hurolx.
 -->
@@ -120,12 +118,12 @@ The other way keeps the name and subtracts the listener with the *except* [hook]
 ### Verbs (`/v/`): collective {#verbs-v}
 <!-- Agent summary: `-x`{data-form=form.pluralMark.plural} on a verb, after its ending = collective: one shared act. No verb `-x`{data-form=form.pluralMark.plural} → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), with a counted object too. Noun `-x`{data-form=form.pluralMark.plural} = who is in the group; verb `-x`{data-form=form.pluralMark.plural} = they did it as one act. Named person + verb `-x`{data-form=form.pluralMark.plural} = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x`{data-form=form.pluralMark.plural} = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object, same rule: no verb `-x`{data-form=form.pluralMark.plural} → apiece or total left open (`zazozon zalazun zal dogozelx gragel vayebel.`); verb `-x`{data-form=form.pluralMark.plural} → the count is the total for one shared act (`zazozon zalazun zal dogozelx gragel vayebelx.`). A resume drops the marking after the stem, so a plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act). *Three times* = a number under `/h/`; *always* = `hual`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #verbs-v | rows 9f8fd44a5b0c | prose 1ef5d2b0cb02 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #verbs-v | rows 9257d78b5b41 | prose adcdc21f16b7 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural.verb | word | allowed
   slot: v {parser.JOIN_SERIES}
-  also cites: collectives.md#verbs-v, join-limits.md#allowed-joins-by-pos, join-limits.md#allowed-joins-by-pos
+  also cites: join-limits.md#allowed-joins-by-pos
   accept: zayan varx.
   teach: zayan varx. ; zayan valx.
 -->
@@ -214,14 +212,14 @@ To keep it collective, keep the `-x`{data-form=form.pluralMark.plural} on the re
 ### Each other {#reciprocal}
 <!-- Agent summary: *each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others. No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `hewul` = strictly pairwise, every one of them does it to every other one. `thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reciprocal | rows 432258404c37 | prose 08f8cf5dd8ab | confirmed by agent 2026-12-22, prose unchanged
+stamp: #reciprocal | rows 5543d3410cec | prose 9fa745243a94 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 form ewu
 row reciprocal.each | word | allowed
   slot: h root ewu -m|l !plural !bl
   reads: detail:adverb | key reading:reciprocal
   solve: fn reciprocalOf | holds(M) :- holds(T), on(Id).
-  also cites: collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal
+  also cites: collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal
   accept: zazozon zalazun zal vayebel hewum.
   teach: zazozon zalazun zal vayebel hewum. ; zazozon zalazun zahelan zal vayebel hewum. ; zazozon zalazun zahelan zal vayebel hewul.
 -->
@@ -258,7 +256,7 @@ In the gloss line, *lock-and-key* is the meaning of `ewul`, the `-l`{data-form=p
 <a id="collective"></a>
 <!-- Agent summary: `-x`{data-form=form.pluralMark.plural} on an adjective, after its ending = collective: the property holds of the noun's group as one unit, so a pile can be heavy when no single box is. No `-x`{data-form=form.pluralMark.plural} → open whether it holds of each member or of the whole pile (`zavonalx garolem.` vs `zavonalx garolemx.`). After nouns joined into a list with `a`{data-form=parser.JOIN_SERIES.and}: one plain `/ɡ/` word applies to each member; with `-x`{data-form=form.pluralMark.plural} it applies to the list as one unit (`zavonal zuwal zal garolem.` vs `zavonal zuwal zal garolemx.`). `gorelx` likewise: the group as one unit is the one the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards). `zuvayal gagalam` = the family is vast, group-level size with no `-x`{data-form=form.pluralMark.plural}. `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} on `/ɡ/` resumes a prior collective adjective. *Red books* = `-x`{data-form=form.pluralMark.plural} on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x`{data-form=form.pluralMark.plural} (`zazozon gugowul hual.` = Azozon is always quiet). Who is in the set = `-x`{data-form=form.pluralMark.plural} on the noun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-g | rows ecd4dfa6f3b5 | prose 15414cd349ac | confirmed by agent 2026-12-22, prose unchanged
+stamp: #adjectives-g | rows b8846e7f58da | prose 8beb2ef38314 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 row shared.collective | partner | allowed
   slot: g
@@ -268,7 +266,7 @@ row shared.collective | partner | allowed
   prefer: slot afterHost
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
-  also cites: collectives.md#intermediate-pick-one, collectives.md#adjectives-g, collectives.md#adjectives-g
+  also cites: collectives.md#intermediate-pick-one, collectives.md#adjectives-g
   accept: zavonal zuwal zal garolemx.
   teach: zavonal zuwal zal garolemx. ; zadorol zehorol zal garolemx.
 -->
@@ -346,7 +344,7 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 ### Addressing several people
 <!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x`{data-form=form.pluralMark.plural} = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. `zayam vowurol.` → that you walk is claimed, that the listener walks too is left open (`zayan vowurol.` claims both). *You and I* = `aya`; *Azozon and associates* = name + `-x`{data-form=form.pluralMark.plural}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #addressing-several-people | rows 8032f289ac3e | prose f9ac1b52fdc2 | confirmed by agent 2026-12-23, prose changed
+stamp: #addressing-several-people | rows 37f8e5858f56 | prose 15f037b92600 | confirmed by agent 2026-12-23, prose changed
 rows: 2 (src/grammar/plurality.ts)
 form awanx = you all | job youAll | set closed.pronoun
 form ayam = soft we, shall we | job softWe | set closed.pronoun
@@ -354,14 +352,14 @@ row link.addressees | predicate | allowed
   slot: root youAll {closed.pronoun}
   reads: link | key slot:addressees
   predicate: buildHeadTerm (kept as code)
-  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#addressing-several-people
+  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y
   accept: zawanx vehohel.
   teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel. ; zawanx vowurol. ; yawanx.
 row word.softWe | word | allowed
   slot: z|d|b root softWe {closed.pronoun}
   reads: label | key word:softWe
   solve: fn softWeRows | holds(may(T)) :- on(Id).
-  also cites: collectives.md#addressing-several-people, collectives.md#addressing-several-people, collectives.md#addressing-several-people
+  also cites: collectives.md#addressing-several-people
   accept: zayam vowurol.
   teach: zayam vowurol.
 -->
@@ -413,13 +411,12 @@ It's a claim about you and a guess about the listener: you do walk, and whether 
 ### Vocatives (`/y/`)
 <!-- Agent summary: group call at the start of a turn = `-x`{data-form=form.pluralMark.plural} on the call word (vocative, `/y/`) after its ending, as on a noun; it names who you are talking to as the set built on the call word (plurality#associative; `yazozon.` vs `yazozonx.`). A call ends in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (or resumes with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) → a kind you address takes `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} as a title (`yogozenx.` = hey, cats). `-nx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named+form.pluralMark.plural} = a name, or a kind as a title, and associates; `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} = as on a resume, prior addressee and associates (`yazozon. yazozorx.`); `yawanx` = current addressees, no name. An interjection (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) calls no one → no `-x`{data-form=form.pluralMark.plural}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocatives-y | rows 02c9d36d2a4f | prose cbfa6087b857 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vocatives-y | rows ea524c29e694 | prose 987f7a7f2f3d | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 row pluralInterjection | word | open | rejects pluralInterjection
   slot: y -l|m plural
   note: An interjection addresses no one.
   advice: Turn the kind into a title in `-n` and call it (`yogozenx`).
-  also cites: collectives.md#vocatives-y, collectives.md#vocatives-y
   accept: yogozenx.
   teach: yogozenx.
   reject: yogozelx.
@@ -468,11 +465,11 @@ When you have no name to use, **`yawanx`** calls the people you are addressing n
 ### Every word that takes `-x`{data-form=form.pluralMark.plural} {#where-x-sits}
 <!-- Agent summary: all `-x`{data-form=form.pluralMark.plural} hosts; on each, `-x`{data-form=form.pluralMark.plural} = the set built on the word (plurality#associative). The word stands for the set: nouns `/z/` `/d/` `/b/` (anchor + associates on a name / resume / role pointer; some of the kind on `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} / `-mx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract+form.pluralMark.plural}, `zodozelx` = some dogs), a topic word `/x/` (`xazozonx`, the group is the topic) and a holder (the view of a person and their associates), which take it as a noun does, vocatives `/y/` (group address), person-role specials (`uwenx` speaker's people, `awanx` address set, an exception), join `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} (`zarx vowurol.` = some of them walk). Does not say who is in the group, takes the set as one unit: `/v/`…`-x`{data-form=form.pluralMark.plural} = collective event, one shared act; `/ɡ/`…`-x`{data-form=form.pluralMark.plural} = collective property, the set as one pile. Inner words of a non-opaque span take `-x`{data-form=form.pluralMark.plural} for a group reference inside the span; an opaque span's inside is not read as Ageben words. A count = a number on `/ɡ/` (digitless `gral` = more than one; `gragel` = three); `-x`{data-form=form.pluralMark.plural} and a count can combine (`zogozelx gragel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #where-x-sits | rows 26d2eaa0216a | prose 04f3a1efa6fc | confirmed by agent 2026-12-22, prose unchanged
+stamp: #where-x-sits | rows d9595b81a41a | prose 364ef47fc588 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 row pluralOnPos | word | allowed | rejects pluralOnPos
   slot: z|d|b|v|g|y
-  also cites: collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits
+  also cites: collectives.md#where-x-sits
   accept: zazozonx vowurol.
   teach: yogozenx.
   reject: zazozon vowurol hurolx.

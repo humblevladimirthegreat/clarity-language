@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -12,7 +12,7 @@ import { replay, replayAsync } from "../lib/git-replay.ts";
 import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { absoluteWrites, answer, bashEdits, callOf, commandDir, CONTEXT_CAP, missingScriptNotes, runNames, sectionsFor, stateFile, warningsFor, WARNINGS } from "./procedure-at-edit.mjs";
+import { absoluteWrites, answer, bashEdits, callOf, commandDir, CONTEXT_CAP, missingScriptNotes, runNames, sectionsFor, stateFile, summaryNotes, warningsFor, WARNINGS } from "./procedure-at-edit.mjs";
 
 // test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
@@ -25,6 +25,28 @@ describe("procedure-at-edit", () => {
     for (const out of result.missing) assert.deepEqual(out, { hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: note } });
     assert.equal(result.present, null);
     assert.deepEqual(missingScriptNotes(["test"], null), [], "a checkout with no package.json gets no note");
+  });
+
+  it("names the grammar file that owns a summary sentence edited by hand on a stage page", () => {
+    const root = mkdtempSync(join(tmpdir(), "procedure-at-edit-"));
+    try {
+      for (const dir of ["docs/grammar/beginner", "src/grammar/hooks"]) mkdirSync(join(root, dir), { recursive: true });
+      const page = "docs/grammar/beginner/ends.md";
+      const text = '# Ends\n\n### Ends {#ends}\n<!-- Agent summary: A \\"stop\\" ends it. `-l` closes. -->\n\nProse.\n'.replaceAll('\\"', '"');
+      for (const p of [page, "docs/grammar/say-ends.md"]) writeFileSync(join(root, p), text);
+      writeFileSync(join(root, "src/grammar/a.ts"), 'agentText: [{ anchor: "ends.md#ends", says: "A \\"stop\\" ends it." }]');
+      writeFileSync(join(root, "src/grammar/hooks/b.ts"), 'texts: [{ anchor: "ends.md#ends", says: "`-l` closes.", kind: "noise", why: "a cue" }]');
+      const notes = (tool_name: string, tool_input: object, path = page): string[] => summaryNotes({ root, edits: [path], runs: [] }, { tool_name, tool_input });
+      const stop = notes("Edit", { old_string: '"stop" ends', new_string: "stop ends" });
+      assert.match(stop.join(), /states it, in src\/grammar\/a\.ts\. Then run `npm run grammar-rows -- --render --write ends\.md`/);
+      assert.match(notes("Write", { content: text.replace("closes", "shuts") }).join(), /states it, in src\/grammar\/hooks\/b\.ts\./);
+      assert.match(notes("MultiEdit", { edits: [{ old_string: "closes. -->", new_string: "closes. More. -->" }] }).join(), /in src\/grammar\/a\.ts or src\/grammar\/hooks\/b\.ts\./);
+      assert.match(notes("Bash", { command: `sed -i 's/Agent summary: A/Agent summary: The/' ${page}` }).join(), /--summaries ends\.md` lists each/);
+      assert.deepEqual(notes("Edit", { old_string: "Prose.", new_string: "Text." }), [], "prose is edited on the page");
+      assert.deepEqual(notes("Edit", { old_string: "closes", new_string: "shuts" }, "docs/grammar/say-ends.md"), [], "a recipe page's summary is written by hand");
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("reads the npm scripts a Bash command runs", () => {
@@ -185,9 +207,9 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run test-doc-reads -- --write FILE…`/);
   });
 
-  it("warns a grammar page edit to check its agent summaries' verdicts before the scoped verify", () => {
+  it("warns a grammar page edit to check its agent summaries before the scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "grammar-markdown");
-    assert.match(warning.text, /`npm run -s grammar-rows -- --summaries <pages>`/);
+    assert.match(warning.text, /`npm run -s lint:agent-summaries`/);
   });
 
   it("warns an edit of a grammar source file, not its tests, to refresh the golden and the row blocks before the scoped verify", () => {

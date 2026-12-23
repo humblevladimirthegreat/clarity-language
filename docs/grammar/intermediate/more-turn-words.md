@@ -44,12 +44,12 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #turn-words-further: 1 grammar row cite (src/grammar/)
-- #doubled-act: 1 construction home, 1 pair-table rule, 16 grammar row cites (src/grammar/)
+- #doubled-act: 1 construction home, 1 pair-table rule, 17 grammar row cites (src/grammar/)
 - #stacked-acts: 3 construction homes, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 31 grammar row cites (src/grammar/)
 - #stacked-endings: 1 grammar row cite (src/grammar/)
-- #command-property: 6 grammar row cites (src/grammar/)
-- #describe-turn-word: 2 construction homes, 2 rejections, 13 grammar row cites (src/grammar/)
-- #insisting: 7 grammar row cites (src/grammar/)
+- #command-property: 7 grammar row cites (src/grammar/)
+- #describe-turn-word: 2 construction homes, 2 rejections, 14 grammar row cites (src/grammar/)
+- #insisting: 8 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- more-turn-words.md
 -->
@@ -61,13 +61,13 @@ The act words that open a turn can do more than name a single act. Saying an act
 ### Doubling an act word {#doubled-act}
 <!-- Agent summary: the act word said twice among the opening `/y/` words = the same act, more insistent; the repeat never cancels it (two `yul` still forbid). `yal yal` insisted statement, `yel yel` pressing question, `yol yol` urgent command, `yul yul` emphatic prohibition. Both words take the same ending: `yom yom` insistent plea, `yur yur` really, hold off for now. Contrast: `yul vozuyul.` = Don't sneak; `yul yul vozuyul.` = Don't sneak, I mean it. Use it most where a missed *don't* would be dangerous. `yal` alone is usually left out; `yal yal` is always written. Repeat only the opening act word: an act word after the body starts a new turn. No body: `yel yel.` = *What?!*, pressing about what was just said; a doubled statement, command or prohibition word needs its body. A doubled act word = a more insistent act, also in a calm voice. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #doubled-act | rows e0fd06135f54 | prose aedddea2656d | confirmed by agent 2026-12-22, prose changed
+stamp: #doubled-act | rows c8559307f28a | prose f7a571fb80d6 | confirmed by agent 2026-12-22, prose changed
 rows: 1 (src/grammar/speech/more-turns.ts)
 row sentence.leftEdge.ForceEcho | placement | allowed
   template: [sentence] act:y echo:y
   act: agree word
   reads: frame:force | family force | key edge:force
-  also cites: more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#insisting, more-turn-words.md#insisting
+  also cites: more-turn-words.md#doubled-act, more-turn-words.md#insisting
   accept: yul yul vozuyul.
   teach: yul yul vozuyul. ; yol yol vabuvul dubogal. ; yel yel zazozon vowurol. ; yal yal zazozon vowurol.
 -->
@@ -132,27 +132,27 @@ English can also insist at the end: *Don't sneak, don't!* In Ageben, repeat only
 ### Stacking two act words {#stacked-acts}
 <!-- Agent summary: two different act words in a row, one rule for every pair: the first = what you really do (the listener answers that act, and the body takes its default order); the second = how it sounds and never moves the verb; each word's ending grades its own word (first = how firmly you really mean the act, second = how it sounds); the first is always written, even `yal` (without it the second word is the act). Two act words at most, nothing between them (D-59); a call, a reaction or a hook goes before the first (`yalazun yol yel vabuvul dubogal.`). No body: a pair whose first word asks asks about what was just said (`yel yul.` = *Not really?*); a pair whose first word states, commands or forbids needs a body. `yol yul vabuvul dubogal.` (verb first) vs `yul yol dubogal vabuvul.` (verb late); `yul yol` with `yul` missed = still a command (`yol dubogal vabuvul.`); only the late verb shows the loss. 4×4 table by first word: what the listener owes = nothing after `yal`, an answer after `yel`, the act after `yol`, not doing it after `yul`; diagonal = doubled act word (#doubled-act). Named cells: `yal yel` rhetorical question (`yal yel ?zar vegemal.` = Who cares?, nobody does; no reply owed), `yal yol` *Note that…*, `yal yul` said anyway, `yel yal` quiz (`yel yal ?zar dubogal vabuvul.`, you know the answer), `yel yol` question demanded as an order, `yel yul` question that hopes for *no*, `yol yal` order stated as fact, `yol yel` request (*Could you…?*), `yol yul` teasing (do), `yul yal` house rule, `yul yel` *Must you?* (forbids; no answer owed), `yul yol` sarcastic (don't). Ending pairs: `yom yel` soft request that sounds like a question; `yol yem` firm command that sounds like a gentle ask; `yol yom` a *please* that is not optional; `yom yol` soft offer; `yor yal` rule for now; `yum yal` soft norm; `yul yur` firm *no* that sounds like *not yet*; `yam yel` musing; `yar yel` rhetorical for now; `yal yem` sounds like idle wondering; `yal yer` sounds like a check; `yem yal` gentle quiz. ≠ check-back (`yel yaol` after a claim), which asks the listener to confirm. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-acts | rows 0435ed8974ea | prose b681304f77da | confirmed by agent 2026-12-22, prose unchanged
+stamp: #stacked-acts | rows 599f23f00bff | prose e6149e22af1e | confirmed by agent 2026-12-22, prose unchanged
 rows: 6 (src/grammar/speech/more-turns.ts)
 row sentence.leftEdge.ForceStack | placement | allowed
   template: [sentence] act:y sound:y
   reads: frame:force | family force | key edge:force
   predicate: stackKind (kept as code)
-  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, word-reach.md#earlier-covers-later, word-reach.md#doubling, word-reach.md#earlier-covers-later, word-reach.md#doubling
+  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, word-reach.md#earlier-covers-later, word-reach.md#doubling
   accept: yol yel vabuvul dubogal zawan.
   teach: yol yel vabuvul dubogal zawan. ; yol yul vabuvul dubogal. ; yul yol dubogal vabuvul. ; yul yal zayan dubogal vabuvul. ; yom yel vabuvul dubogal zawan. ; yel yol ? zawan vudurul. ; yul yel ? zawan vudurul.
 row sentence.leftEdge.ForceAnswer | placement | allowed
   template: [sentence] statement:y question:y
   act: when act root and, inner root orExactlyOne
   reads: frame:force | family force | key edge:force
-  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
+  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
   accept: yal yel ?zar vegemal.
   teach: yal yel ?zar vegemal. ; yal yel ? zazozon vowurol. ; yam yel ?zar vegemal.
 row sentence.leftEdge.ForceQuiz | placement | allowed
   template: [sentence] question:y statement:y
   act: when act root orExactlyOne, inner root and
   reads: frame:force | family force | key edge:force
-  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
+  also cites: more-turn-words.md#stacked-acts
   accept: yel yal ?zar dubogal vabuvul.
   teach: yel yal ?zar dubogal vabuvul. ; yel yal ? zazozon vowurol.
 row force.ask.rhetorical | predicate | allowed
@@ -166,14 +166,12 @@ row reserved.betweenStackedActs | predicate | closed | rejects turnMidSentence
   predicate: diagnoseParseError (kept as code)
   decision: D-59
   advice: Put nothing between the two act words; a call, a reaction or a hook goes before the first.
-  also cites: more-turn-words.md#stacked-acts
   reject: yel al yol zazozon vowurol.
 row actStackThird | predicate | closed | rejects actStackThird
   slot: y ; y ; y
   on failure: at Force after Force, Force
   decision: D-59
   advice: Keep two act words: the real act, then how it sounds (`yul yul vowurol.`).
-  also cites: more-turn-words.md#stacked-acts
   accept: yul yul vowurol.
   teach: yol yel vabuvul dubogal zawan.
   reject: yul yul yul vowurol.
@@ -384,7 +382,7 @@ The `/ɡ/` word asks for the state. When you want the doing instead, use the ver
 ### Describing a call or reaction {#describe-turn-word}
 <!-- Agent summary: a call or a reaction takes an adjective before it with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}, the way a noun does (`glolamam yalazun.` = Dear Alazun!, `glugomam yuburol.` = Happy birthday!); the adjective's `/w/` and `/b/` come along as usual (`welazem glugomam yuburol.`: the degree word grades the adjective). A reaction also takes a degree word right before it = how strongly the reaction holds: `yemem.` = Amazing! vs `welazem yemem.` = Truly amazing! A call takes no degree word. Degree word = the reaction itself; tone mark = how you sound saying it; the two can go together. Who or what you react to = a hook and `/b/` after the reaction: `yohumal ol blazozon.` = Hooray for Azozon; a bare `/b/` there would start the body as the person who receives. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #describe-turn-word | rows 68cf3072e260 | prose 2343d02f1c8e | confirmed by agent 2026-12-22, prose unchanged
+stamp: #describe-turn-word | rows d79dfc6f13e6 | prose 46538b927308 | confirmed by agent 2026-12-22, prose unchanged
 rows: 6 (src/grammar/speech/more-turns.ts)
 row sentence.reaction.W | partner | allowed
   slot: y
@@ -392,14 +390,14 @@ row sentence.reaction.W | partner | allowed
   reads: frame:attitude | key edge:interjection
   prefer: slot beforeHost | realizer thingLeaf
   predicate: turnWord (kept as code)
-  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#describe-turn-word, more-turn-words.md#describe-turn-word, more-turn-words.md#insisting, more-turn-words.md#insisting
+  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#insisting
   accept: welazem yemem.
   teach: welazem yemem. ; yemem. ; welazem glugomam yuburol.
 row sentence.reaction.glAdj | placement | allowed
   template: [sentence] adjectives:g+ reaction:y
   at: turn
   reads: frame:attitude | key edge:interjection
-  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#describe-turn-word
+  also cites: more-turn-words.md#describe-turn-word
   accept: glugomam yuburol.
   teach: glugomam yuburol. ; welazem glugomam yuburol.
 row turnWordModifier | partner | open | rejects turnWordModifier
@@ -407,7 +405,7 @@ row turnWordModifier | partner | open | rejects turnWordModifier
   partner: after y -n [forbidden, adjacent]
   note: The person called is not more or less called.
   advice: Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).
-  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#insisting, more-turn-words.md#insisting
+  also cites: more-turn-words.md#insisting
   accept: welazem glolamam yalazun.
   teach: welazem yemem.
   reject: welazem yalazun.
@@ -428,7 +426,6 @@ row reserved.bOnTurnWord | predicate | closed | rejects shortReplyNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-43
   advice: Say who or what you react to with a hook and `/b/` (`yohumal ol blazozon.`); a `/b/` right after a call or a reaction starts the body as the one who receives (`yalazun bazozon vezuyol.`).
-  also cites: more-turn-words.md#describe-turn-word
   reject: yohumal bazozon.
 -->
 

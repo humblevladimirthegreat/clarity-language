@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #usually-vs-must: 2 grammar row cites (src/grammar/)
 - #general-claims: 2 pair-table rules, 22 grammar row cites (src/grammar/)
-- #how-things-work: 2 pair-table rules, 21 grammar row cites (src/grammar/)
+- #how-things-work: 2 pair-table rules, 22 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 3 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #advanced-pick-one: 2 grammar row cites (src/grammar/)

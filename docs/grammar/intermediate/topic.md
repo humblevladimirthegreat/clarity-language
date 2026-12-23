@@ -19,13 +19,13 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #topic: 1 rejection, 7 discourse slot cells, 25 grammar row cites (src/grammar/)
-- #topic-pronoun: 1 construction home, 2 rejections, 1 closed word, 1 interpreter class, 1 discourse slot cell, 19 grammar row cites (src/grammar/)
-- #topic-resets: 4 grammar row cites (src/grammar/)
-- #topic-return: 9 grammar row cites (src/grammar/)
-- #topic-groups: 1 construction home, 4 grammar row cites (src/grammar/)
-- #topic-dependents: 1 overlay row, 1 discourse slot cell, 12 grammar row cites (src/grammar/)
-- #topic-question: 6 grammar row cites (src/grammar/)
+- #topic: 1 rejection, 7 discourse slot cells, 26 grammar row cites (src/grammar/)
+- #topic-pronoun: 1 construction home, 2 rejections, 1 closed word, 1 interpreter class, 1 discourse slot cell, 20 grammar row cites (src/grammar/)
+- #topic-resets: 5 grammar row cites (src/grammar/)
+- #topic-return: 10 grammar row cites (src/grammar/)
+- #topic-groups: 1 construction home, 5 grammar row cites (src/grammar/)
+- #topic-dependents: 1 overlay row, 1 discourse slot cell, 13 grammar row cites (src/grammar/)
+- #topic-question: 7 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- topic.md
 -->
@@ -37,13 +37,13 @@ English *now, about Azozon…*, *speaking of dogs…*, and *so, back to Azozon�
 ### Topic {#topic}
 <!-- Agent summary: topic = set only by an `/x/` word opening a sentence (`/x/` + noun + its ending); named first, subject, *as for* set none (`zazozon vowurol.` sets none, `xazozon zazozon vowurol.` sets Azozon). Conversation starts with none. Introduce: `/x/` word on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} / `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance}, not one of the six sentence linkers (`xazozon`, `xodozel`, `xazozoln`): a first mention, the noun's ending picks its reading as on any content word; any compound (`xazozoxalazun`, `xuwedaxubudal`, `xwuzeduyol`), adjectives and hooks (`xodozel om blazozon`); may stand alone (`xazozon.`), with no question word (`yel`, `yem`) before it: a lone topic word announces and does not ask (*And Azozon?* → `zalazun vowurol. yel zazozon zam.`, topic unchanged). Return: `/x/` + whole stem of an earlier word + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`xazozor`, `xwuzeduyor`), the displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} of knowing.md#ending-traits (already in play); the earlier word need not be a noun: after a verb, adjective, `/w/` word or adverb the return makes that doing, quality, degree or manner the topic (`zazozon vowurol. zalazun veruvol. xowuror zazozon dodozel vayebel.` = back to that walk). Clear: `xevewom` / `xavedam` → no topic until the next introduce or return. Persists through clause joins, other linkers, agenda numbering; a goodbye clears. Place: sentence start in your own talk or a quote; never after a clause join, in a dependent or an aside. One topic at a time: ending a side topic or new frame doesn't restore the old one → return with `xazozor`. Person topics `xuwen`, `xawan`, `xayan`, `xeyen`: fixed to that person (or the address set) when set. Topic word needs no voice of its own; speech move unchanged. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #topic | rows 547ab45f25c2 | prose 0f604d5e257a | confirmed by agent 2026-12-17, prose changed
+stamp: #topic | rows d09f3a668e80 | prose ba43ad4f7e16 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/questions/polar.ts)
 row reserved.topicOnlyQuestion | predicate | closed | rejects topicOnlyQuestion
   predicate: enforceVerbless (kept as code)
   decision: D-31
   advice: For a throwaway *And you?* after a sentence, ask `yel zazozon zam.`, which leaves the topic where it was.
-  also cites: topic.md#topic, topic.md#topic
+  also cites: topic.md#topic
   accept: xazozon.
   teach: xazozon.
   reject: yel xazozon.
@@ -123,19 +123,19 @@ A topic word marks the change of topic by itself, and no other word is needed fo
 ### The topic pronoun {#topic-pronoun}
 <!-- Agent summary: topic pronoun = `ale` *star* + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/` / `/d/` / `/b/`: `zalen` topic as subject, `dalen` as object, `balen` as extra noun; one word for *he* / *her* / *it*, only the role letter changes; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = designated, the topic as one unit; a thing topic works the same. Topic sees itself: `xazozon zalen dalen vayebel.` (`dwuzor` still works); the topic's: `xazozon zodozel om blalen vowurol.`, always `blalen` after `om`, whatever role the owned thing has. After `xawan`, both speakers say `zalen` for the same person. Dropped subject is never the topic: `xazozon dalazun vayebel.` leaves out who sees → write `zalen` when the topic is the doer (`xazozon zalen dalazun vayebel.`). Never a topic word or a resume: `xalen`, `xaler`, `zaler` are not sentences; same topic afresh → `xazozor`. No topic set → `zalen` is not a sentence; a quote keeps its own topic, so in a cite with no `/x/` word inside it is the quoted speaker's unshown topic, never yours (quote-contents.md#topic-quotes). One line: key = the topic, selector = the current one, window = the topic stretch, fallback = none. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} keep the ordinary senses: `zalel` a star, `zalem` visibility. Another subject leaves the topic alone (`xazozon zalen vowurol. zalazun veruvol. zalen vehohel.`); `xavedam` clears it → `xazozor` before the next `zalen`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #topic-pronoun | rows c249f030c2de | prose 04299a72c288 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #topic-pronoun | rows a109a7968484 | prose 4a928f6ab5a3 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/topic.ts)
 form ale
 row resolve.topic.bound | binding | allowed
   slot: z|d|b root ale -n
   depends on: antecedent
   reads: link | key anaphor:topic
-  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-question, topic.md#topic, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-return, topic.md#topic-return, topic.md#topic-groups, topic.md#topic-dependents, topic.md#topic-question, universals-domains.md#generic-neighbors, topic.md#topic, topic.md#topic-pronoun, topic.md#topic-dependents, topic.md#topic-groups, universals-domains.md#generic-neighbors
+  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-question, topic.md#topic-dependents, topic.md#topic-groups, universals-domains.md#generic-neighbors
   accept: xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol.
   teach: xazozon zalen dalazun vayebel. zalazur vezuyol balen. zalen veruvol. ; xodozel zazozon dalen vayebel. zalen veruvol. zazozor vehohel. ; xazozon zalen vowurol. zalazun veruvol. zalen vehohel. ; xazozon zalen dalen vayebel. ; xazozon zodozel om blalen vowurol. ; xazozon zalenx vowurol. ; zazozon dodozel vayebel. xodozer zalen veruvol. ; xalazun zazozon vezuyol darl zalen vowurol.
 row topicUnbound | predicate | allowed | rejects topicUnbound
   bind: topic unbound
-  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-return, topic.md#topic-return, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic-return, topic.md#topic-return, topic.md#topic-dependents, topic.md#topic-question, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, topic.md#topic-dependents, topic.md#topic-question
+  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic, topic.md#topic-return, topic.md#topic-return, topic.md#topic-return, sentence-linkers.md#sentence-linkers, topic.md#topic-dependents, topic.md#topic-question
   accept: xazozon zalen vowurol.
   teach: xazozon zalen vowurol. ; zazozon vowurol. zalazun veruvol. xazozor zalen vehohel.
   reject: hehugom blazozon zalazun vowurol. zalen veruvol. (topicUnbound)
@@ -143,7 +143,7 @@ row topicOfTopic | word | open | rejects topicOfTopic
   slot: z|d|b|x root ale -r ; x root ale -n
   note: The topic pronoun is the topic itself, so there is nothing to set or return to.
   advice: To set the same topic afresh, name it again with `xazozor`; for the topic in a role write `zalen`, `dalen` or `balen`.
-  also cites: topic.md#topic-pronoun, topic.md#topic-pronoun, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag
+  also cites: tag-pronouns.md#naming-with-a-tag
   accept: zalel vowurol.
   reject: xalen. (topicOfTopic)
 -->
