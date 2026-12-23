@@ -1,6 +1,7 @@
 /**
  * The loop of `npm run forms -- --drill` (scripts/forms.ts, which runs `main` at load, so a test cannot import it):
- * each set's drill in turn, a set whose drill throws recorded with its message rather than ending the run.
+ * each set's drill, in turn or over several workers, a set whose drill throws recorded with its message rather than
+ * ending the run.
  */
 import type { DrillContext, SetResult } from "../../src/forms/drill.ts";
 
@@ -10,6 +11,15 @@ export type SetOutcome = { set: string; result: SetResult; error?: undefined } |
 /** A set's drill as `drillSet` (src/forms/drill.ts) runs it; a test passes one that throws. */
 export type DrillFn = (set: string, ctx: DrillContext, all?: boolean) => Promise<SetResult>;
 
+/** One set's drill, a throw recorded with its first line. */
+export async function drillOne(set: string, ctx: DrillContext, all: boolean | undefined, drill: DrillFn): Promise<SetOutcome> {
+  try {
+    return { set, result: await drill(set, ctx, all) };
+  } catch (error) { // fallback: reported: the set's line says it threw, and the run exits 1
+    return { set, error: firstLine(error) };
+  }
+}
+
 /**
  * Each set's outcome, in order, each passed to `each` as it ends, so a long drill prints as it goes. `drill` defaults
  * to `drillSet`, loaded only then, so a test that passes its own loads no engine. A set whose drill throws is recorded
@@ -17,18 +27,34 @@ export type DrillFn = (set: string, ctx: DrillContext, all?: boolean) => Promise
  */
 export async function drillSets(sets: readonly string[], ctx: DrillContext, all: boolean | undefined, drill?: DrillFn, each?: (outcome: SetOutcome) => void): Promise<SetOutcome[]> {
   const run = drill ?? (await import("../../src/forms/drill.ts")).drillSet;
+  return drillSetsOn([{ drill: (set) => drillOne(set, ctx, all, run) }], sets, undefined, each);
+}
+
+/** What drills one set at a time: this process, or a child (scripts/lib/forms-drill-shard.ts). */
+export type SetWorker = { drill(set: string): Promise<SetOutcome> };
+
+/**
+ * `drillSets` over several workers: each takes the next set as it frees, the largest by `size` first, so no long set
+ * starts last (in the order given without `size`). The outcomes, and the calls of `each`, keep the order of `sets`
+ * whichever ends first, so a run prints the same with any number of workers. A worker that rejects ends the run.
+ */
+export async function drillSetsOn(workers: readonly SetWorker[], sets: readonly string[], size?: (set: string) => number, each?: (outcome: SetOutcome) => void): Promise<SetOutcome[]> {
+  const queue = sets.map((set, index) => ({ set, index, size: size?.(set) ?? 0 })).sort((a, b) => b.size - a.size || a.index - b.index);
+  const done = new Map<number, SetOutcome>();
   const out: SetOutcome[] = [];
-  for (const set of sets) {
-    let outcome: SetOutcome;
-    try {
-      outcome = { set, result: await run(set, ctx, all) };
-    } catch (error) {
-      outcome = { set, error: firstLine(error) };
-      process.exitCode = 1;
-    }
-    out.push(outcome);
-    each?.(outcome);
-  }
+  await Promise.all(
+    workers.map(async (worker) => {
+      for (let next = queue.shift(); next; next = queue.shift()) {
+        const outcome = await worker.drill(next.set);
+        if (outcome.error !== undefined) process.exitCode = 1;
+        done.set(next.index, outcome);
+        for (let ready = done.get(out.length); ready; ready = done.get(out.length)) {
+          out.push(ready);
+          each?.(ready);
+        }
+      }
+    }),
+  );
   return out;
 }
 

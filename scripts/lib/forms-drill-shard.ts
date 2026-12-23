@@ -1,0 +1,54 @@
+/**
+ * The child entry of `npm run forms -- --drill --jobs N` (scripts/forms.ts). The parent forks this file once per job;
+ * each child builds the drill's context itself, drills the sets the parent sends it one at a time, and exits when the
+ * parent disconnects. A set's drill reads nothing another set's writes but the default values, which are the same
+ * whoever computes them, so a set's result does not depend on the child that drills it.
+ */
+import { fork, type ChildProcess } from "node:child_process";
+import { fileURLToPath, pathToFileURL } from "node:url";
+
+import { formsCorpus } from "../../src/forms/corpus.js";
+import { drillContext, drillSet } from "../../src/forms/drill.js";
+import { childExecArgv } from "./engine-diff-shard.js";
+import { drillOne, type SetOutcome, type SetWorker } from "./forms-drill-run.js";
+
+/** One set to drill; `all` as `drillSet` takes it. */
+type DrillJob = { set: string; all: boolean | undefined };
+
+/** Sends one set and waits for its outcome; rejects when the child dies first. */
+function ask(child: ChildProcess, job: DrillJob): Promise<SetOutcome> {
+  return new Promise((resolve, reject) => {
+    const died = (how: string): Error => new Error(`forms drill: a child ${how} before it answered for ${job.set}`);
+    if (!child.connected) return reject(died("was gone"));
+    const onMessage = (outcome: SetOutcome): void => {
+      child.off("exit", onExit);
+      resolve(outcome);
+    };
+    const onExit = (code: number | null, signal: string | null): void => {
+      child.off("message", onMessage);
+      reject(died(`exited (${code ?? signal})`));
+    };
+    child.once("message", onMessage);
+    child.once("exit", onExit);
+    child.send(job);
+  });
+}
+
+/** Forks `jobs` children of this file, each a worker of `drillSetsOn`; `close` lets them exit. */
+export function startDrillShards(jobs: number, all: boolean | undefined): { workers: SetWorker[]; close(): void } {
+  const entry = fileURLToPath(import.meta.url);
+  const children = Array.from({ length: jobs }, () => fork(entry, [], { execArgv: childExecArgv(), serialization: "advanced" }));
+  return {
+    workers: children.map((child) => ({ drill: (set) => ask(child, { set, all }) })),
+    close: () => {
+      for (const child of children) if (child.connected) child.disconnect();
+    },
+  };
+}
+
+if (process.send && import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const ctx = drillContext(formsCorpus());
+  process.on("message", (job: DrillJob) => {
+    void drillOne(job.set, ctx, job.all, drillSet).then((outcome) => process.send!(outcome));
+  });
+}

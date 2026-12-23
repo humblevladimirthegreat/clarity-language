@@ -23,10 +23,15 @@ import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { DATA_FORMS_OUTPUT, IDS_OUTPUT, OUTPUT as SETS_OUTPUT, WORD_GRAMMAR } from "./grammar-sets.ts";
 import { clip } from "./lib/build-output.js";
-import { drillSets, throwLine } from "./lib/forms-drill-run.js";
+import { parseJobs } from "./lib/engine-diff-record.js";
+import { drillSets, drillSetsOn, throwLine, type SetOutcome } from "./lib/forms-drill-run.js";
+import { startDrillShards } from "./lib/forms-drill-shard.js";
+import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 
 /** The saved per-set result of the last full drill, which `--compare` reads and `--save` writes. */
 const BASELINE = join(REPO_ROOT, "src/forms/drill-baseline.json");
+/** How many child processes a full drill runs in without `--jobs`; a drill of named sets runs in this one. */
+const FULL_DRILL_JOBS = 4;
 const LOG = ["forms-drill.log"] as const;
 /** The map `--map` writes when no `--out` is given. */
 const MAP = ["forms-map.json"] as const;
@@ -58,7 +63,10 @@ const cli = defineCli({
     "                   when a set threw).\n" +
     "  --drill --compare  also prints each set whose result moved from src/forms/drill-baseline.json, and exits 1 on\n" +
     "                   one; sets that only have more texts, all else the same, get one line together and pass. With\n" +
-    "                   sets named, compares only those sets. A full drill takes about 8 minutes.\n" +
+    "                   sets named, compares only those sets.\n" +
+    "  --drill --jobs N  drills the sets over N child processes (scripts/lib/forms-drill-shard.ts), with the same output:\n" +
+    "                   4 for a full drill, 1 for named sets when it is not given. Over 1, the run is a heavy run: it\n" +
+    "                   waits for a heavy-build slot. A full drill takes about 4 minutes, and 8 with --jobs 1.\n" +
     "  --map REV        writes the map between the inventories of git revision REV and of the working tree (every\n" +
     "                   form table, closed-word kind and overlay kind, by job): per changed set, each member moved\n" +
     "                   (job, old and new spelling), the jobs added or removed, and what the members are made of. One\n" +
@@ -87,6 +95,7 @@ const cli = defineCli({
     all: { type: "boolean", help: "with --drill, write every differing text to the log, not only the first three" },
     save: { type: "boolean", help: "write the results to src/forms/drill-baseline.json (with a full --drill)" },
     compare: { type: "boolean", help: "compare the results with src/forms/drill-baseline.json; exit 1 when one moved (more texts alone is no move)" },
+    jobs: { type: "string", value: "N", check: (value) => (/^[1-9]\d*$/.test(value) ? true : "a positive whole number"), help: "with --drill, how many child processes drill the sets (default 4 for a full drill, 1 for named sets)" },
     map: { type: "string", value: "REV", help: "write the map between the inventories of git revision REV and of the working tree" },
     out: { type: "string", value: "PATH", path: true, help: "where --map writes the map (default tmp/state/forms-map.json)" },
     "tag-fragments": { type: "boolean", help: "tag the grammar pages' untagged fragments a rule decides (a dry run without --write)" },
@@ -260,6 +269,7 @@ async function main(): Promise<void> {
   }
   if (flags.map !== undefined && drill !== undefined) return cli.refuse("--map and --drill are two modes: name one");
   if (flags.all && drill === undefined) return cli.refuse("--all goes with --drill: give --drill SET…");
+  if (flags.jobs !== undefined && drill === undefined) return cli.refuse("--jobs goes with --drill");
   if (flags.out !== undefined && flags.map === undefined) return cli.refuse("--out names where --map writes: give --map REV");
   if (flags.map !== undefined) {
     if (flags.save || flags.compare) return cli.refuse("--save and --compare go with --drill, not --map");
@@ -270,12 +280,13 @@ async function main(): Promise<void> {
   const unknown = sets.filter((set) => !Object.hasOwn(GRAMMAR_SETS, set));
   if (unknown.length) cli.refuse(`no grammar set ${unknown.join(", ")}`);
   if (flags.save && drill.length) cli.refuse("--save writes a full drill's results: name no set");
-  const ctx = drillContext(formsCorpus());
+  const jobs = Math.min(parseJobs(flags.jobs, drill.length ? 1 : FULL_DRILL_JOBS), sets.length);
+  if (jobs > 1) await holdHeavyLock(REPO_ROOT);
   const saved: Record<string, SavedSet> = {};
   const log: string[] = [];
   const counts = new Map<string, number>();
   let threw = 0;
-  await drillSets(sets, ctx, flags.all, drillSet, (outcome) => {
+  const report = (outcome: SetOutcome): void => {
     if (outcome.error !== undefined) {
       console.log(clip(throwLine(outcome)));
       log.push(throwLine(outcome));
@@ -287,7 +298,16 @@ async function main(): Promise<void> {
     log.push(...resultLines(result));
     saved[outcome.set] = savedSet(result);
     counts.set(verdictOf(result), (counts.get(verdictOf(result)) ?? 0) + 1);
-  });
+  };
+  if (jobs > 1) {
+    const sizes = existsSync(BASELINE) ? (JSON.parse(readFileSync(BASELINE, "utf8")) as { sets: Record<string, SavedSet> }).sets : {};
+    const shards = startDrillShards(jobs, flags.all);
+    try {
+      await drillSetsOn(shards.workers, sets, (set) => sizes[set]?.texts ?? 0, report);
+    } finally {
+      shards.close();
+    }
+  } else await drillSets(sets, drillContext(formsCorpus()), flags.all, drillSet, report);
   const traded = (counts.get("row-driven") ?? 0) + (counts.get("differs") ?? 0);
   const summary = `${counts.get("row-driven") ?? 0} of ${traded} traded sets row-driven; ${counts.get("differs") ?? 0} differ, ${counts.get("unused") ?? 0} unused, ${counts.get("no-trade") ?? 0} with no trade (under two members a word spells), ${threw} throw`;
   const path = tmpPath("logs", ...LOG);
