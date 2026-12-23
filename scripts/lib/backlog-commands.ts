@@ -155,7 +155,7 @@ export const commandSchema = z.discriminatedUnion("kind", [
   /** An open story taken up by the runner, with the order stamp `at`; a story taken up before keeps its stamp. */
   z.strictObject({ kind: z.literal("taken-up"), id, at: z.iso.datetime() }),
   /** A cloud run's log lines, of which the story keeps the last `max`. */
-  /** A story's or an epic's priority set, or taken away (`null`). */
+  /** A story's or an epic's priority set, or taken away (`null`); an epic's only by `EPIC_PRIORITY_WRITERS`. */
   z.strictObject({ kind: z.literal("priority-set"), subject: subjectSchema, value: priorityValueSchema.nullable() }),
   /**
    * A priority for story `story`, whose file is only on story `id`'s run branch so far: kept on `id`'s record until
@@ -290,6 +290,14 @@ function epicOf(records: BacklogRecords, name: string, at: string): EpicRecord {
 
 function withEpic(records: BacklogRecords, name: string, record: EpicRecord): BacklogRecords {
   return { ...records, epics: { ...records.epics, [epicFile(name)]: record } };
+}
+
+/** Who may set an epic's priority or take it away: the user, at the CLI or in the runner UI (`backlog.md#who-sets-a-priority`). */
+export const EPIC_PRIORITY_WRITERS: readonly Who[] = ["user", "ui"];
+
+/** Why `by` may not set epic `name`'s priority to `value`, with the command the user runs instead. */
+function epicPriorityRefusal(by: Who, name: string, value: number | null): string {
+  return `${by} may not set an epic's priority, only the user may: ask them to run \`npm run backlog -- priority ${name} ${value ?? "none"}\` in their own terminal, or to set it in the runner UI`;
 }
 
 /**
@@ -536,6 +544,7 @@ function changed(records: BacklogRecords, c: Command, ctx: Ctx): BacklogRecords 
       const priority: Priority | null = c.value === null ? null : { value: c.value, by: ctx.by, at: ctx.at };
       const { kind, id: name } = c.subject;
       if (kind === "story") return withStory(records, name, { ...storyOf(records, name, ctx.at), priority });
+      if (!EPIC_PRIORITY_WRITERS.includes(ctx.by)) throw new Error(epicPriorityRefusal(ctx.by, name, c.value));
       return withEpic(records, name, { ...epicOf(records, name, ctx.at), priority });
     }
     case "priority-staged": {

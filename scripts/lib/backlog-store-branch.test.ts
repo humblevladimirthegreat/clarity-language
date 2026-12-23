@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
 import type { Command } from "./backlog-commands.ts";
-import type { StoryRecord } from "./backlog-record.ts";
+import type { StoryRecord, Who } from "./backlog-record.ts";
 import { branchFileText, createBranchStore, openBranchStore, recordOfBranchFile } from "./backlog-store-branch.ts";
 import { type StoreDump, StoreMissingError, StoreRecordError, StoreVersionError, STORE_VERSION } from "./backlog-store.ts";
 import { phaseName, storyId, epicFile } from "./plan-paths.ts";
@@ -26,6 +26,9 @@ const COMMANDS: readonly Command[] = [
   { kind: "run-started", id: "s" },
   { kind: "phase-started", id: "s", session: "sess-1" },
 ];
+
+/** Who sends each: an epic's priority is the user's to set, the rest are the runner's. */
+const senderOf = (command: Command): Who => (command.kind === "priority-set" ? "user" : "runner");
 
 /** A planned story's record, as the local store holds it when the story is sent to a session. */
 const PLANNED: StoryRecord = {
@@ -57,7 +60,7 @@ describe("the backlog store on a branch file", () => {
 
   it("holds the same records and events when it is opened again on the file", () => {
     const first = createBranchStore(file, null, { now: clock() });
-    for (const command of COMMANDS) assert.equal(first.apply(command, "runner").ok, true, command.kind);
+    for (const command of COMMANDS) assert.equal(first.apply(command, senderOf(command)).ok, true, command.kind);
     const records = first.all();
     const events = first.events();
     const dump = first.dump();
@@ -91,7 +94,7 @@ describe("the backlog store on a branch file", () => {
       assert.deepEqual(JSON.parse(text()), EMPTY, "a new file is an empty store's dump");
       for (const command of COMMANDS) {
         const before = text();
-        assert.equal(store.apply(command, "runner").ok, true, command.kind);
+        assert.equal(store.apply(command, senderOf(command)).ok, true, command.kind);
         assert.notEqual(text(), before, `${command.kind} was written`);
         // The store's dump as JSON at two spaces, with a final newline.
         assert.equal(text(), `${JSON.stringify(store.dump(), null, 2)}\n`);

@@ -12,6 +12,7 @@
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { mock } from "node:test";
+import { isDeepStrictEqual } from "node:util";
 
 import { REPO_ROOT } from "../../../src/repo-paths.ts";
 import { run } from "../../backlog.ts";
@@ -309,8 +310,9 @@ export const SCENES = defineScenes("cli-backlog", {
       }),
   },
   /**
-   * `priority` set, taken away and set again on a story and an epic, by each writer; refused for `--by user` and `--by
-   * ui` as an agent, for a story or epic with no file, and for a writer that is none.
+   * `priority` set, taken away and set again on a story and an epic, by each writer; refused for an epic as an agent
+   * or the auditor, for `--by user` and `--by ui` as an agent, for a story or epic with no file, and for a writer that
+   * is none.
    */
   priority: {
     ...NO_REPO,
@@ -327,9 +329,12 @@ export const SCENES = defineScenes("cli-backlog", {
           [cli("priority", "a", "4", "--by", "ui").code, by()],
           [cli("priority", "a", "5", "--by", "agent").code, by()],
           [agentCli("priority", "a", "6", "--by", "auditor").code, by()],
-          [agentCli("priority", "e.md", "7").code, storeFor(at).epic(epicFile("e.md"))?.priority],
           written(at).length,
         ];
+        at = lay([story("a")]);
+        const before = storeFor(at).epic(epicFile("e.md"))?.priority;
+        const refusedEpic = [agentCli("priority", "e.md", "7"), agentCli("priority", "e.md", "none"), agentCli("priority", "e.md", "7", "--by", "auditor")];
+        const epicRefused = { refused: refusedEpic, written: written(at), kept: isDeepStrictEqual(storeFor(at).epic(epicFile("e.md"))?.priority, before) };
         at = lay([story("a")]);
         const asAgent = ["user", "ui"].flatMap((who) => ["a", "e.md"].map((subject) => agentCli("priority", subject, "9", "--by", who)));
         const agentRefused = { asAgent, written: written(at), value: storeFor(at).story(storyId("a"))?.priority?.value };
@@ -342,7 +347,7 @@ export const SCENES = defineScenes("cli-backlog", {
           written: written(at),
           records: [storeFor(at).story(storyId("zz")), storeFor(at).epic(epicFile("zz.md"))],
         };
-        return { set, writers, agentRefused, noFile };
+        return { set, writers, epicRefused, agentRefused, noFile };
       }),
   },
   /**

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { afterEach, beforeEach, describe, it } from "node:test";
 
-import type { Command } from "./backlog-commands.ts";
+import { type Command, EPIC_PRIORITY_WRITERS } from "./backlog-commands.ts";
 import { type EpicRecord, type StoryRecord, type Who, WHOS } from "./backlog-record.ts";
 import type { Store, StoreEvent, Subject } from "./backlog-store.ts";
 import type { Life } from "./run-queue-life.ts";
@@ -156,19 +156,23 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       assert.equal(store.story(storyId("b"))?.life.takenUp, other);
     });
 
-    it("reads a priority back with its writer, for each of the eight, on a story and on an epic", () => {
+    it("reads a priority back with its writer, for each of the eight on a story, and for the user and the UI on an epic", () => {
       assert.equal(WHOS.length, 8);
       for (const [i, by] of WHOS.entries()) {
         const onStory = land({ kind: "priority-set", subject: story("s"), value: i + 1 }, by);
-        const onEpic = land({ kind: "priority-set", subject: epic("big.md"), value: i + 0.5 }, by);
         assert.deepEqual(store.story(storyId("s"))?.priority, { value: i + 1, by, at: onStory.at });
-        assert.deepEqual(store.epic(epicFile("big.md"))?.priority, { value: i + 0.5, by, at: onEpic.at });
         assert.deepEqual(store.all().stories[storyId("s")]?.priority, store.story(storyId("s"))?.priority);
-        assert.deepEqual(store.all().epics[epicFile("big.md")]?.priority, store.epic(epicFile("big.md"))?.priority);
-        assert.deepEqual([onStory.by, onStory.subject, onEpic.by, onEpic.subject], [by, story("s"), by, epic("big.md")]);
+        assert.deepEqual([onStory.by, onStory.subject], [by, story("s")]);
       }
+      for (const [i, by] of EPIC_PRIORITY_WRITERS.entries()) {
+        const onEpic = land({ kind: "priority-set", subject: epic("big.md"), value: i + 0.5 }, by);
+        assert.deepEqual(store.epic(epicFile("big.md"))?.priority, { value: i + 0.5, by, at: onEpic.at });
+        assert.deepEqual(store.all().epics[epicFile("big.md")]?.priority, store.epic(epicFile("big.md"))?.priority);
+        assert.deepEqual([onEpic.by, onEpic.subject], [by, epic("big.md")]);
+      }
+      assert.match(refusal({ kind: "priority-set", subject: epic("big.md"), value: 9 }, "agent"), /^epic big\.md: priority-set refused: agent may not set an epic's priority/);
       assert.deepEqual(store.events(story("s")).map((e) => e.by), [...WHOS], "each event names its writer");
-      assert.deepEqual(store.events(epic("big.md")).map((e) => e.by), [...WHOS]);
+      assert.deepEqual(store.events(epic("big.md")).map((e) => e.by), [...EPIC_PRIORITY_WRITERS]);
 
       const cleared = land({ kind: "priority-set", subject: story("s"), value: null }, "user");
       assert.equal(store.story(storyId("s"))?.priority, null);
@@ -185,8 +189,8 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
       assert.notEqual(second.at, first.at);
       assert.deepEqual(store.story(storyId("new")), record({ status: "todo", stops: 1, stop: { reason: "a decision is open", at: second.at } }, first.at, { skipRetro: true }), "`created` stays the first write's time");
 
-      const onEpic = land({ kind: "priority-set", subject: epic("new.md"), value: 3 }, "agent");
-      assert.deepEqual(store.epic(epicFile("new.md")), { priority: { value: 3, by: "agent", at: onEpic.at }, created: onEpic.at });
+      const onEpic = land({ kind: "priority-set", subject: epic("new.md"), value: 3 }, "user");
+      assert.deepEqual(store.epic(epicFile("new.md")), { priority: { value: 3, by: "user", at: onEpic.at }, created: onEpic.at });
       assert.deepEqual(Object.keys(store.all().stories), ["new"]);
       assert.deepEqual(Object.keys(store.all().epics), ["new.md"]);
     });
@@ -206,7 +210,7 @@ export function storeContract(name: string, make: MakeBacklogStore): void {
         { kind: "priority-set", subject: epic("big.md"), value: null },
       ];
       const order = [a[0]!, b[0]!, big[0]!, a[1]!, big[1]!, b[1]!, a[2]!];
-      const landed = order.map((command) => land(command));
+      const landed = order.map((command) => land(command, "user"));
 
       assert.deepEqual(store.events(), landed);
       assert.deepEqual(store.events(story("a")).map((e) => e.command), a);
