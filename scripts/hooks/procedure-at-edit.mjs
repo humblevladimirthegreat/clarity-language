@@ -165,9 +165,12 @@ export const WARNINGS = [
   {
     id: "reading-probe",
     applies: (path) => path.startsWith("src/interpret/"),
+    command: (command) => /\bnode\s+scripts\/reading\.mjs\s+probe\b/.test(maskCommand(command)),
     text:
       "reading-probe: probe in batches: write every sentence you test into one `node scripts/reading.mjs probe` file (cases separated by `---`), run " +
-      "it once, and re-probe only what surprised you. Never add `--program` to a batch; use it on one case (`--case N`, `--terms a,b`).",
+      "it once, and re-probe only what surprised you. Never add `--program` to a batch; use it on one case (`--case N`, `--terms a,b`). " +
+      "For people use `zazozon`, `zalazun` and `zahelan`: a word the lexicon does not list is left unread, a word on **-r** resumes an earlier one, " +
+      "and a common noun on **-l** is a new one at each mention.",
   },
   {
     id: "realizer-tables",

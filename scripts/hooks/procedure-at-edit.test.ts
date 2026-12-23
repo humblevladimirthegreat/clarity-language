@@ -247,6 +247,22 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\n${hang}\nEOF`), [], "a heredoc's body is no call");
   });
 
+  it("warns once at the first reading.mjs probe, before any edit, which names are safe", () => {
+    const due = (command: string, delivered = new Set<string>()): string[] => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys : [];
+    };
+    const key = "warning:reading-probe";
+    const cases = "cat > tmp/scratch/goals.probe <<'EOF'\n--- and-list after members\nzazozon vowurol.\n? zazozon zalazun zal vowurol.\nEOF\n";
+    const probe = `${cases}node scripts/reading.mjs probe --help; node scripts/reading.mjs probe tmp/scratch/goals.probe`;
+    assert.deepEqual(due(probe), [key]);
+    assert.deepEqual(due(probe, new Set([key])), []);
+    assert.deepEqual(due("node scripts/reading.mjs log tmp/scratch/a.log"), []);
+    assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\nnode scripts/reading.mjs probe a.probe\nEOF`), [], "a heredoc's body is no call");
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "reading-probe");
+    assert.match(warning.text, /For people use `zazozon`, `zalazun` and `zahelan`/);
+  });
+
   it("warns a recall run that a baseline write needs --unchecked while --check is deferred", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "english-helper-recall");
     assert.match(warning.text, /`--write-baseline --unchecked`/);
