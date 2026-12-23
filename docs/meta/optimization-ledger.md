@@ -1136,6 +1136,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1254,6 +1255,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1367,6 +1369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1731,6 +1734,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1827,6 +1831,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1922,6 +1927,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2085,6 +2091,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2176,6 +2183,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2332,6 +2340,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: harm, 1 `deny-stdin-read` fire (P2 call 44) on `f=$(ls docs/grammar/*/knowing.md); sed -n 176p $f` beside a heredoc; the page exists, so it would not have blocked; 1 retry, about 26k; 0 heredoc calls hung
   - summaries-rehome-beginner 2026-12-23: not exercised, 5 heredoc calls, none ran to a timeout; no `deny-stdin-read` or `diagnose-background` fire
   - design-search-whole-inventory 2026-12-23: helped, 1 `diagnose-background` fire, on call 34 (a heredoc call that ran to its 600 s timeout), which named the search as using CPU; the next call (35) went to stop it by that pid and reran under `timeout 200`, with no `ps` or poll; 0 `deny-stdin-read` fires, and no call hung on stdin
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 9 calls matched the probe, none ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2636,6 +2645,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2752,6 +2762,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2903,6 +2914,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, the one `lookup-chain` fire came at call 49 of 50, and no lookup followed it
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: helped, 1 fire at 06:25:53, after three one-lookup turns (calls 40-42, about 89k); the next lookups came in pairs (43 and 44, 45 and 46, 47 and 48)
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2984,6 +2996,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3148,6 +3161,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3251,6 +3265,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, one fire, at call 49 of 50, with no chain after it
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: helped, 0 tokens in one-lookup chains of three or more turns after the fire; weak evidence, since only 9 calls followed it
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3328,6 +3343,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3405,6 +3421,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -3481,6 +3498,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -3557,6 +3575,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3728,6 +3747,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3801,6 +3821,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3874,6 +3895,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -3947,6 +3969,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -4018,6 +4041,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -4089,6 +4113,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4160,6 +4185,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4230,6 +4256,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4301,6 +4328,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -4371,6 +4399,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -4440,6 +4469,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -4563,6 +4593,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -4625,6 +4656,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -4686,6 +4718,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -4746,6 +4779,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -4802,6 +4836,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -4857,6 +4892,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -4912,6 +4948,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -4978,6 +5015,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, the handoff was not parked; call 23 read an earlier story's handoff in one batched call
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, no handoff was parked; calls 6 and 8 looked up the Beginner story's handoff as a model
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5042,6 +5080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -5089,6 +5128,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -5175,6 +5215,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5219,6 +5260,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, no leaves ran; the match is P1's report naming its fixture pages
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -5285,6 +5327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -5328,6 +5371,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -5371,6 +5415,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -5522,6 +5567,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -5561,6 +5607,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -5599,6 +5646,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, its probe matched only the `diagnose-background` fire on a design search; no runner test file ran
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-121 Session build starts the closing full verify with an hour's timeout
 
@@ -5636,6 +5684,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -5688,6 +5737,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, past 150k context (from call 24) the owner made no run of one-search turns
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, trigger not met: past 150k context the longest one-lookup chain was 3 turns (calls 40-42, about 89k)
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -5722,6 +5772,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -5756,6 +5807,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -5790,6 +5842,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -5823,6 +5876,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-128 One confirm line naming every stale section in grammar-rows --render
 
@@ -5852,6 +5906,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -5881,6 +5936,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -5910,6 +5966,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -5938,6 +5995,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -5963,6 +6021,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -6024,6 +6083,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -6045,6 +6105,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -6066,6 +6127,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -6086,6 +6148,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-owned-text 2026-12-22: helped, P1 call 36 put `grammar-rows -- --check --render --prose --lint` before its verify with `&&`; P2 ran the row check (call 57) before C4's verify (call 59, passed), though in an earlier call; 0 of the run's scoped verifies failed on `grammar rows` or the golden
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: helped, the row check ran (call 32) before the full `verify`, which passed; no verify failed on `grammar rows` or the golden
 
 ### OPT-139 Warn a page-readers run to chain the quick checks before the scoped verify
 
@@ -6101,6 +6164,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-140 Order a landing's last edits before the full verify, with no scoped verify in front of it
 
@@ -6116,6 +6180,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - summaries-rehome-beginner 2026-12-23: no effect, no `--changed` ran before the full `verify`, but two branch-wide verifies followed it (172 s and 173 s), the second after a test-record commit
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: no effect, every edit but the handoff's deletion came before the full `verify` and no `--changed` ran before it, but two branch-wide verifies followed (2.0 and 2.7 min), for the Done item that names one
 
 ### OPT-141 Print a stage-page section's prose with outline --prose
 
@@ -6130,6 +6195,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
+  - summaries-rehome-intermediate-1 2026-12-23: helped, the owner's script took each section's prose from `outline -- --prose`, with no prose printer of its own; the pairs file with that prose was about 60k tokens (about 231k carry)
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
