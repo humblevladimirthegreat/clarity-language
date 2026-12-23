@@ -152335,5 +152335,506 @@
       "id": "store-taxonomy",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T15:32:51.662Z",
+    "by": "runner",
+    "command": {
+      "id": "store-taxonomy",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7847,
+    "subject": {
+      "id": "store-taxonomy",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:32:53.428Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:32:53.414Z",
+      "id": "backlog-store-field-raises",
+      "kind": "taken-up"
+    },
+    "seq": 7848,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:32:54.494Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-field-raises",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7849,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:32:54.547Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-field-raises",
+      "kind": "run-started"
+    },
+    "seq": 7850,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:49:53.729Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "phase-started",
+      "session": "93bac08c-0eef-4d14-86bb-b52316ee9580"
+    },
+    "seq": 7851,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:49:55.639Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.49
+      },
+      "finished": "1",
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "cells": {
+          "opus/process": 5.49
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.49
+      }
+    },
+    "seq": 7852,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:49:55.871Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "finishing"
+    },
+    "seq": 7853,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:49:55.921Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:49:55.902Z",
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "f28a84898679483491df31a12d3eee5479cd22e6",
+      "step": "retro",
+      "tip": "89b0d4b85ff8db67bfd6a5f2e49661f27d6473ff"
+    },
+    "seq": 7854,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:54:28.424Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-field-raises",
+      "kind": "phase-started",
+      "session": "5301cb90-786f-4a84-98c3-c4f80f5e69bb"
+    },
+    "seq": 7855,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:54:29.982Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.26
+      },
+      "finished": "1",
+      "id": "backlog-store-field-raises",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "cells": {
+          "opus/process": 3.26
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.26
+      }
+    },
+    "seq": 7856,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:54:30.179Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-field-raises",
+      "kind": "finishing"
+    },
+    "seq": 7857,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:54:30.224Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:54:30.209Z",
+      "id": "backlog-store-field-raises",
+      "kind": "step-begun",
+      "main": "f28a84898679483491df31a12d3eee5479cd22e6",
+      "step": "retro",
+      "tip": "76028f3692d80c44c15c5fc928b126bb06257187"
+    },
+    "seq": 7858,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:56:06.432Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "cells": {
+          "opus/process": 1.35
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.35
+      }
+    },
+    "seq": 7859,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:56:06.460Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:56:06.450Z",
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "f28a84898679483491df31a12d3eee5479cd22e6",
+      "step": "rebase",
+      "tip": "fa326d7d47d9ce776f2b3fffb6354f101bcdddae"
+    },
+    "seq": 7860,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:56:06.552Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:56:06.542Z",
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "f28a84898679483491df31a12d3eee5479cd22e6",
+      "step": "rebase",
+      "tip": "4e70ed12468561c760880ca7563643479141c60f"
+    },
+    "seq": 7861,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:56:08.093Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:56:08.082Z",
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "f28a84898679483491df31a12d3eee5479cd22e6",
+      "step": "verify",
+      "tip": "de6e4075efda43a0d3605fa44e09aec0103c7205"
+    },
+    "seq": 7862,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:56:49.952Z",
+    "by": "runner",
+    "command": {
+      "id": "backlog-store-field-raises",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "cells": {
+          "opus/process": 0.93
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.93
+      }
+    },
+    "seq": 7863,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:56:49.994Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:56:49.972Z",
+      "id": "backlog-store-field-raises",
+      "kind": "step-begun",
+      "main": "f28a84898679483491df31a12d3eee5479cd22e6",
+      "step": "rebase",
+      "tip": "662fd568c432b560e1cf1eb9cf19b2241690f639"
+    },
+    "seq": 7864,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:59:14.968Z",
+    "by": "runner",
+    "command": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7865,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:59:15.019Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:59:15.009Z",
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "f28a84898679483491df31a12d3eee5479cd22e6",
+      "step": "merge",
+      "tip": "de6e4075efda43a0d3605fa44e09aec0103c7205"
+    },
+    "seq": 7866,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:59:15.195Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:59:15.184Z",
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "24e253ad9150d50d495bd183f8d9e285bf5f862f",
+      "step": "fold",
+      "tip": "de6e4075efda43a0d3605fa44e09aec0103c7205"
+    },
+    "seq": 7867,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:59:15.570Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T15:59:15.557Z",
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "24e253ad9150d50d495bd183f8d9e285bf5f862f",
+      "step": "cleanup",
+      "tip": "de6e4075efda43a0d3605fa44e09aec0103c7205"
+    },
+    "seq": 7868,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T15:59:16.030Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 33,
+        "lines": {
+          "backlog": {
+            "added": 132,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 179,
+            "moved": 1,
+            "removed": 93
+          },
+          "data": {
+            "added": 8,
+            "moved": 0,
+            "removed": 8
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 11,
+            "moved": 0,
+            "removed": 11
+          },
+          "test": {
+            "added": 109,
+            "moved": 0,
+            "removed": 4
+          }
+        },
+        "lines_added": 439,
+        "lines_modified": 96,
+        "lines_removed": 116
+      },
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "done"
+    },
+    "seq": 7869,
+    "subject": {
+      "id": "engine-follow-ups-2026-12-23",
+      "kind": "story"
+    }
   }
 ]
