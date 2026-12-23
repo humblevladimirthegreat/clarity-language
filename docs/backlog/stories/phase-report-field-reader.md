@@ -56,12 +56,16 @@ The second row is a live defect: *Same fix again* names idea files, so a phase t
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). The retro gate runs a retro on what *Incidents* says, and a stray sentence that mentions a field can stand in for it today.
 
+   **User decision (2026-12-23):** (a). The retro gate runs a retro on what *Incidents* says, and a stray sentence that mentions a field can stand in for it today.
+
 2. **A shared list of the fields.** The idea adds that the reader and the owner's prompt could share one list of fields.
    - (a) Leave it out: no script builds that list, since the fields are prose in `runs.md` and in the owner's agent file.
    - (b) Add a test that each field `runs.md` lists is one the code knows.
 
    **Class:** autonomous, Code shape.
    **Recommendation (medium):** (a). Most fields are read by an agent and not by code, so the test would mostly hold a list of exceptions.
+
+   **User decision (2026-12-23):** (a). Most fields are read by an agent and not by code, so the test would mostly hold a list of exceptions.
 
 ## The change
 
