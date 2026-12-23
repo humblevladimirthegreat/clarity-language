@@ -54,6 +54,8 @@ The idea offers two shapes, and only the list fits. A separate `form` field that
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). The knowledge store will tell entries apart by these readings, so a dog described by a loan word before the noun and the same dog with the word after it would be two entries. (b) finds such a pair only when a round trip happens to write it the other way.
 
+   **User decision (2026-12-23):** (a). The knowledge store will tell entries apart by these readings, so a dog described by a loan word before the noun and the same dog with the word after it would be two entries. (b) finds such a pair only when a round trip happens to write it the other way.
+
 ## The change
 
 Written for the recommended pick. Under (b), nothing is built.
