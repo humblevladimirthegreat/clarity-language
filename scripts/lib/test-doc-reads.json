@@ -1289,7 +1289,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/cost.test.ts": {
-    "hash": "edd2e111cdee",
+    "hash": "06dc3e87a0f7",
     "reads": [
       "data/job-frequency.csv",
       "data/lexicon-compounds.csv",
@@ -1335,7 +1335,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/exceptions.test.ts": {
-    "hash": "d6b4df23b007",
+    "hash": "6b526aa6c025",
     "reads": [
       "data/job-frequency.csv",
       "data/lexicon-compounds.csv",
@@ -6578,7 +6578,7 @@
     "tracked": true
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "f149e88764a9",
+    "hash": "f6eb30f53898",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8701,7 +8701,7 @@
     "tracked": true
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "d56d2eba030b",
+    "hash": "37a54a1b0fc6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

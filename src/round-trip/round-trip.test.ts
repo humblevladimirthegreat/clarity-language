@@ -243,6 +243,8 @@ describe("round trip", () => {
       // MAY right before `thahum` hedges only the link and stays there; earlier it hedges the whole claim (fault.md#fault).
       ["zazozon vowurol thomam thahum blerulal.", ["zazozon vowurol thomam thahum blerulal."]],
       ["thomam zazozon vowurol thahum blerulal.", ["zazozon thomam vowurol thahum blerulal."]],
+      ["yel thomam zazozon vowurol thahum blerulal.", ["yel thomam zazozon vowurol thahum blerulal."]],
+      ["zodozel thomam vowurol thahum blerulal.", ["zodozel thomam vowurol thahum blerulal."]],
       ["zazozon vowurol thahum blerulal thul.", ["zazozon vowurol thahum blerulal thul."]],
       // Realizes time hinges on their letter with their time after them: after the outcome on the claim, with the adjectives on a noun.
       ["zazozon vowurol herom blozulul.", ["zazozon vowurol herom blozulul."]],

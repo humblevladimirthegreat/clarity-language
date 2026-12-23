@@ -252,6 +252,26 @@ export function stancePlace(view: MeaningReading, index: number, framed: Readonl
   return covers ? "early" : stancePlaceOf(STANCE_ROW);
 }
 
+/**
+ * `early` for a word that covers a whole hinged claim and would take only its link right before the hinge: MAY beside
+ * *because* or *although* (fault.md#fault, contrary-to.md#contrary-to-holder), a holder's seam word beside *although*
+ * (holder.md#what-the-holder-covers). `late` puts it right before the hinge when the verb is not between them: in
+ * verb-first order, or with no verb. Undefined where the verb is between, and for any other word. MAY under a new member
+ * must stay after that noun, so there it is a gap.
+ */
+function wholeClaimPlace(view: MeaningReading, index: number, holder: number | undefined, verbFirst: boolean): StancePlace | undefined {
+  if (!verbFirst && view.claim.verb) return undefined;
+  const frame = view.frames[index]!;
+  const may = frame.key === "overlay:may:stance" && !frame.holderHost;
+  if ((!may && !frame.holderHost) || onLink(frame) || onLink(view.frames[holder ?? -1])) return undefined;
+  const pairs = coverPairs(view);
+  const roots = may ? ["because", "although"] : ["although"];
+  const hinged = pairs.some(([over, under]) => over === index && isHinge(view.frames[under]!) && roots.includes((view.frames[under]!.values["gloss"] ?? "").split(".")[0]!));
+  if (!hinged) return undefined;
+  if (!pairs.some(([over, under]) => under === index && view.frames[over]!.key === "slot:newMember")) return "early";
+  throw new Unrealized("noRule", "MAY over a whole hinged claim, under a new member with no verb after it");
+}
+
 /** The stance words' indices in the order they cover each other; an unordered pair keeps its text order. */
 export function stanceOrder(view: MeaningReading, indices: readonly number[]): number[] {
   const set = new Set(indices);
@@ -377,7 +397,7 @@ export function placeStanceWords(slots: FrameSlots): string[] {
     const write = (): void => {
       const grounds = offsetGroundsOf(view, view.frames[index]!);
       const word = stanceWordGloss(view.frames[index]!, tables, slots.writers, view.frames[holders.get(index) ?? -1], grounds, asked);
-      const place = stancePlace(view, index, framedNouns, verbFirst);
+      const place = wholeClaimPlace(view, index, holders.get(index), verbFirst) ?? stancePlace(view, index, framedNouns, verbFirst);
       // A holder that takes only the *although* hinge's expectation sits right before `thezem`
       // (holder.md#what-the-holder-covers), so its seam word, with nothing after it, goes there; so does MAY as its own
       // word that hedges only that expectation (contrary-to.md#contrary-to-holder) or a *because* hinge's link
