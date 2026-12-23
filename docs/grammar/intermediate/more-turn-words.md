@@ -49,7 +49,7 @@ Sections named by data:
 - #stacked-endings: 1 grammar row cite (src/grammar/)
 - #command-property: 6 grammar row cites (src/grammar/)
 - #describe-turn-word: 2 construction homes, 2 rejections, 13 grammar row cites (src/grammar/)
-- #insisting: 4 grammar row cites (src/grammar/)
+- #insisting: 7 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- more-turn-words.md
 -->

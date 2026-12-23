@@ -24,10 +24,10 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #doing-it-for-a-sake: 1 grammar row cite (src/grammar/)
-- #motive-tho-time-horizon: 4 construction homes, 17 grammar row cites (src/grammar/)
+- #motive-tho-time-horizon: 4 construction homes, 18 grammar row cites (src/grammar/)
 - #which-ending-table: 12 grammar row cites (src/grammar/)
-- #attachment-sites: 10 grammar row cites (src/grammar/)
-- #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules, 13 grammar row cites (src/grammar/)
+- #attachment-sites: 14 grammar row cites (src/grammar/)
+- #whose-stake: 1 interpreter class, 1 frame key, 7 pair-table rules, 14 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- for-a-sake.md
 -->
 

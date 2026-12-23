@@ -15,7 +15,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #say-words: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 16 grammar row cites (src/grammar/)
-- #permission: 2 rejections, 12 grammar row cites (src/grammar/)
+- #permission: 2 rejections, 13 grammar row cites (src/grammar/)
 - #consent: 19 grammar row cites (src/grammar/)
 - #say-reach: 1 pair-table rule, 22 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)

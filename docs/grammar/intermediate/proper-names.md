@@ -20,12 +20,12 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
-- #proper-name--n: 5 grammar row cites (src/grammar/)
-- #name-instance--ln: 1 construction home, 2 rejections, 1 interpreter class, 17 grammar row cites (src/grammar/)
-- #countries-traditions: 4 grammar row cites (src/grammar/)
+- #proper-name--n: 7 grammar row cites (src/grammar/)
+- #name-instance--ln: 1 construction home, 2 rejections, 1 interpreter class, 18 grammar row cites (src/grammar/)
+- #countries-traditions: 6 grammar row cites (src/grammar/)
 - #titled-phrases-hook-join-span: 1 grammar row cite (src/grammar/)
-- #titled-phrases: 6 grammar row cites (src/grammar/)
-- #multipart-names: 14 grammar row cites (src/grammar/)
+- #titled-phrases: 9 grammar row cites (src/grammar/)
+- #multipart-names: 19 grammar row cites (src/grammar/)
 - #intermediate-practice: 18 sound-name rows
 Inbound links: npm run page-refs -- proper-names.md
 -->
