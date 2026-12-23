@@ -399,6 +399,12 @@ export const grammar = {
         "zazozon thagom blalazun vowurol.",
         "zazozon thalom bl_5 vowurol.",
         "zazozon thagom bl_5 vowurol.",
+        // Every other word that names a thing: a pronoun, a stand-in that points back, a quote, a blank, a rank.
+        "zazozon danal helam bluwen veham.",
+        "zazozon danal haram blarth veham.",
+        "zazozon danal thomam bl[zazozon vowurol.] veham.",
+        "yel zazozon danal theguyom blar veham.",
+        "zazozon thalom bl#3 vowurol.",
         "zazozon thogem blalazun vowurol.",
         "zazozon thogem blral vowurol.",
         "zazozon thogem blugorum grugel vowurol.",
