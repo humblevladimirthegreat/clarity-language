@@ -44,6 +44,7 @@ describe("readActions on the wizard's verbs", () => {
     ["grow", "elo", ["z=a", "d=o"], ["grow.needs"], ["grow.gives"], 0],
     ["make", "oguyo", ["z=a", "d=o"], ["make.needs"], ["make.gives"], 0],
     ["unmake", "erewu", ["z=a", "d=o"], ["unmake.needs-mute", "unmake.needs-spare"], ["unmake.gives"], 0],
+    ["hold", "ohuro", ["z=a", "d=o"], [], [], 1],
   ];
 
   it("gives one record per described verb, in text order, with its verb, roles, needs, gives, yields and no gaps", () => {

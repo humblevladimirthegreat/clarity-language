@@ -1,0 +1,127 @@
+/** The world as an application of the generic UI, in process (wizard-game.md#application): its tools, its query, and a quest played by calls. */
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+import type { CallResult } from "../generic-ui/adapter.js";
+import { createUiHost, type CallMade } from "../generic-ui/host.js";
+import type { Manifest } from "../generic-ui/manifest.js";
+import { createSession, run, type TurnResult } from "../interpret/run.js";
+import { warmSolver } from "../interpret/solve-warm.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { worldApplication, worldManifest } from "./application.js";
+import { buildApplicationData, buildGameData } from "./build.js";
+import { createEngine, type EngineData } from "./engine.js";
+import { gameLexicon } from "./lexicon.js";
+import { ASKER } from "./memory.js";
+import { QUESTS } from "./quests.js";
+import { SANDBOX, type SceneSpec } from "./scene.js";
+import { HANDLERS } from "./verbs.js";
+
+const tables = loadDefaultTables();
+const lex = gameLexicon(tables);
+let data: EngineData;
+let manifest: Manifest;
+before(warmSolver);
+before(() => {
+  data = buildGameData(tables);
+  manifest = worldManifest(buildApplicationData(), tables);
+});
+
+/** The hall, with a bell the guard holds in sight and a cat they hold hidden. */
+const HELD: SceneSpec = {
+  ...SANDBOX,
+  things: [...SANDBOX.things, { id: "guards-bell", thing: "bell", props: ["red"], place: { heldBy: "guard" } }, { id: "secret", thing: "cat", state: ["hidden"], place: { heldBy: "guard" } }],
+};
+
+function start(scene: SceneSpec = SANDBOX) {
+  const engine = createEngine(tables, data, { scene });
+  const app = worldApplication(engine, manifest, tables);
+  const session = createSession(createUiHost({ applications: [app], tables, name: "ezuyon", person: "azozon" }), tables);
+  return {
+    engine,
+    app,
+    say: (text: string): Promise<TurnResult> => run(text, session),
+    held: async (who: string): Promise<CallResult> => app.adapter.call("held", { who: `wizard:${who}` }, "handle"),
+  };
+}
+/** A noun or a name under a role letter, by its concrete sense. */
+const noun = (role: string, sense: string): string => `${role}${lex.root(sense)}l`;
+const named = (role: string, sense: string): string => `${role}${lex.root(sense)}n`;
+/** What a turn came to, less the time and the words that were said. */
+const cameTo = (r: TurnResult) => [r.outcome, r.replies.map((x) => x.english), r.steps.map((s) => s.refused), r.beyond.length, r.readings.map((x) => x.refused)];
+
+describe("the world as an application", () => {
+  it("every verb is a tool, and the one query has no handler", () => {
+    const senses = (query: boolean) => manifest.functions.filter((f) => f.query === query).map((f) => lex.concrete(f.root));
+    assert.deepEqual(senses(false).sort(), Object.keys(HANDLERS).sort());
+    assert.deepEqual(senses(true), ["hold"]);
+  });
+
+  it("deliver-book is played from start to goal by tool calls alone", async () => {
+    const { engine, say } = start();
+    const calls: unknown[] = [];
+    for (const text of [
+      `yol d<book> vezuyol ${named("b", "lion")}.`,
+      `yol ${noun("d", "magnify")} velobal.`,
+      `yol ${noun("d", "door")} vohel.`,
+      `yol vavobol oel ${noun("bl", "room")}.`,
+      `yol ${noun("d", "book")} vumewel.`,
+      `yol ${noun("d", "book")} velobal.`,
+      `yol ${noun("d", "book")} vewal ${named("b", "hibiscus")}.`,
+    ]) {
+      const turn = await say(text);
+      assert.equal(turn.outcome, "ok", `${text}: ${JSON.stringify(cameTo(turn))}`);
+      calls.push(...turn.effects.map((e) => [(e.data as CallMade).tool, (e.data as CallMade).args]));
+    }
+    assert.deepEqual(calls, [
+      ["talk", { to: "wizard:guard", what: "book" }],
+      ["take", { what: "wizard:magnifier" }],
+      ["open", { what: "wizard:door" }],
+      ["go", { where: "wizard:study" }],
+      ["find", { what: "wizard:book" }],
+      ["take", { what: "wizard:book" }],
+      ["give", { what: "wizard:book", to: "wizard:teacher" }],
+    ]);
+    assert.ok(QUESTS.find((q) => q.id === "deliver-book")!.goal(engine.world, engine.log));
+    assert.ok(engine.world.facts.includes("quest:deliver-book"));
+    assert.ok(engine.log.entries.length > 0 && engine.log.entries.every((e) => e.speaker !== ASKER), "the player typed no line of the game's");
+  });
+
+  it("the book cannot be named, nor found, before someone tells of it", async () => {
+    const { app } = start();
+    assert.deepEqual(await app.adapter.call("find", { what: "wizard:book" }), { ok: false, reason: "There is no wizard:book here." });
+    assert.deepEqual(await app.adapter.find!({ noun: lex.root("book"), traits: [] }), []);
+  });
+
+  it("a query says what someone in view holds, and is no turn of the game", async () => {
+    const { engine, say, held } = start(HELD);
+    const english = async (text: string) => (await say(text)).replies[0]?.english;
+    assert.equal(await english(`yel dar ${named("z", "lion")} vohurol.`), "a bell.");
+    assert.equal(await english(`yel ${named("z", "lion")} ${noun("d", "bell")} vohurol.`), "Yes.");
+    assert.equal(await english(`yel ${named("z", "lion")} ${noun("d", "dog")} vohurol.`), "No.");
+    assert.deepEqual(await held("player"), { ok: true, values: [{ value: "wizard:money", label: "some money" }] });
+    assert.deepEqual([engine.world.turn, engine.log.entries.length], [0, 0]);
+  });
+
+  it("a hidden thing gets the answer of a thing that is not there", async () => {
+    // The cat is hidden in the guard's hand; there is no elephant.
+    const ask = async (line: (sense: string) => string) => {
+      const [hidden, none] = [cameTo(await start(HELD).say(line("cat"))), cameTo(await start(HELD).say(line("elephant")))];
+      assert.deepEqual(hidden, none);
+      return hidden;
+    };
+    assert.equal((await ask((sense) => `yel ${named("z", "lion")} ${noun("d", sense)} vohurol.`))[0], "refused");
+    assert.equal((await ask((sense) => `yel dar ${noun("z", sense)} vohurol.`))[0], "refused");
+    const { held } = start(HELD);
+    const gone = (r: CallResult) => (r.ok ? r : r.reason.replace(/wizard:\S+/, "it"));
+    assert.equal(gone(await held("secret")), "There is no it here.");
+    assert.equal(gone(await held("nothing")), "There is no it here.");
+    assert.deepEqual(await held("guard"), { ok: true, values: [{ value: "wizard:guards-bell", label: "a bell" }] });
+  });
+
+  it("someone the player knows of and does not see: the query says only that", async () => {
+    const { engine, held } = start();
+    engine.world.entities["player"]!.knows = ["teacher"];
+    assert.deepEqual(await held("teacher"), { ok: false, reason: "You do not see Ahelan here." });
+  });
+});

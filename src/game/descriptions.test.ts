@@ -34,7 +34,9 @@ import { entity, knownTo, sees } from "./world.js";
 const tables = loadDefaultTables();
 const lex = gameLexicon(tables);
 const index = bareGlossIndex(tables);
-const records = readActions(readFileSync(new URL("../interpret/fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);
+const described = readActions(readFileSync(new URL("../interpret/fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);
+/** A query answers and does nothing, so it has no handler to hold to its record (application.test.ts tests what it says). */
+const records = described.filter((r) => r.gives.length || !r.yields.length);
 let data: ReturnType<typeof buildGameData>;
 let engine: ReturnType<typeof createEngine>;
 before(() => {
@@ -244,7 +246,7 @@ function* casesOf(sense: string, call: ActionCall): Generator<{ at: string; ctx:
 
 describe("verb descriptions", () => {
   it("every handler has one, and every one has a handler", () => {
-    assert.deepEqual(records.flatMap((r) => r.gaps), []);
+    assert.deepEqual(described.flatMap((r) => r.gaps), []);
     assert.deepEqual(records.map((r) => lex.concrete(r.verb!)).sort(), Object.keys(HANDLERS).sort());
   });
 

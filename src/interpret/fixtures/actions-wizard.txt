@@ -1,4 +1,4 @@
-# Action descriptions of the wizard's verbs, one record per handler (HANDLERS, src/game/verbs.ts).
+# Action descriptions of the wizard's verbs, one record per handler (HANDLERS, src/game/verbs.ts), and last its queries, which have no handler.
 # src/game/descriptions.test.ts plays each handler against its record.
 # Format: each entry is a label line "@ <id>", then one Ageben line, then "= <English>". Lines starting with # are comments; blank lines separate entries.
 # Labels are "<verb>.<part>[-<what>]". Parts: call (the call shape, and the kind each role takes), needs, gives, yields.
@@ -437,3 +437,12 @@ zwal dwol verewul thebem blarl zwor gagugom gul.
 @ unmake.gives
 zwol vuzuvem vul thewom thohem blarl zwal dwor verewul.
 = If A unmakes O, that makes O not exist.
+
+# hold: the hold root. A query: a yields line and no gives line, so it answers and does nothing (docs/meta/wizard-game.md#application).
+@ hold.call
+theyul zwal dwol vohurol.
+= Suppose A holds O.
+
+@ hold.yields
+yel dar zwal vohurol.
+= What does A hold?

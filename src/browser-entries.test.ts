@@ -21,6 +21,9 @@ const aliases = [...config.matchAll(/'(@[\w-]+)':\s*`\$\{srcDir\}\/([\w./-]+\.ts
   ([, alias, file]) => [alias!, join(root, "src", file!)] as const,
 );
 
+/** Browser-safe modules that no page loads yet, held to the same rule. */
+const NO_ALIAS_YET = [["the world's application", join(root, "src/game/application.ts")]] as const;
+
 /** What no entry may reach: the word grammar built by `peggy` in memory, for tools and tests only, and the MCP adapter, for Node only. */
 const NOT_IN_BROWSER = ["src/forms/word-grammar.ts", "src/generic-ui/mcp.ts"];
 
@@ -32,7 +35,7 @@ describe("browser entries", () => {
     for (const alias of ["@parse-browser", "@interpret-browser", "@highlight-browser"]) assert.ok(names.includes(alias), `${alias} not found in ${names.join(", ")}`);
   });
 
-  for (const [alias, entry] of aliases) {
+  for (const [alias, entry] of [...aliases, ...NO_ALIAS_YET]) {
     it(`${alias} (${relative(root, entry)}) bundles for the browser with no Node import`, async () => {
       let errors: Message[] = [];
       let inputs: string[] = [];
