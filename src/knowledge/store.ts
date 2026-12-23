@@ -6,12 +6,12 @@ import { invariant } from "../assert.js";
 import type { Log } from "../interpret/log.js";
 import { liveEntries, PackError, type Entry, type Pack } from "./pack.js";
 
-/** Entries that are searched and sliced together: a pack, or several joined by {@link joinPacks}. */
-export type Store = Pick<Pack, "entries" | "log" | "manifests">;
+/** Entries that are searched and sliced together: a pack, or several joined by {@link joinPacks}. `past`: what each name that moved labelled before, a tool's lines together. */
+export type Store = Pick<Pack, "entries" | "log" | "manifests"> & { past?: readonly (readonly Entry[])[] };
 
 /** `store` with `entries` of `from` after its own, each turn moved past those before it, and the functions of `from` that they describe. */
 export function withEntries(store: Store, from: Store, entries: readonly Entry[] = from.entries): Store {
-  const first = store.log.entries.length;
+  const first = (store.log.entries.at(-1)?.at ?? -1) + 1;
   const turns = new Map(from.log.entries.map((e) => [e.at, e]));
   const said = entries.map((e, i) => {
     const turn = turns.get(e.turn);
@@ -20,6 +20,7 @@ export function withEntries(store: Store, from: Store, entries: readonly Entry[]
   });
   const tools = new Set(entries.flatMap((e) => e.tool ?? []));
   return {
+    ...store,
     entries: [...store.entries, ...entries.map((e, i) => ({ ...e, turn: first + i }))],
     log: { ...store.log, entries: [...store.log.entries, ...said], readings: [...store.log.readings, ...said.flatMap((e) => e.readings)] },
     manifests: [...store.manifests, ...from.manifests.map((m) => ({ ...m, functions: m.functions.filter((f) => tools.has(f.name)) })).filter((m) => m.functions.length)],

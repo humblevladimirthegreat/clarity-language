@@ -9,6 +9,7 @@ import { compoundHeads, throughAntecedent, type StepLexicon } from "../interpret
 import type { Claim, Detail, Reading, Term } from "../interpret/types.js";
 import { detailNumber, termNumber } from "../interpret/value.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { liveEntries } from "./pack.js";
 import type { Store } from "./store.js";
 
 type Turns = ReadonlyMap<string, ReadonlySet<number>>;
@@ -20,6 +21,8 @@ export type RootIndex = {
   heads: Turns;
   /** By a withdrawn entry's turn, the turn of the entry that withdraws it. */
   withdrawnBy: ReadonlyMap<number, number>;
+  /** The turns of the entries that stand ({@link liveEntries}). */
+  live: ReadonlySet<number>;
 };
 
 /** Fields of a reading that point into the parse, not at a term. */
@@ -58,7 +61,7 @@ export function rootIndex(pack: Pick<Store, "entries" | "log">, lexicon: StepLex
     for (const root of of.roots) add(roots, root, turn);
     for (const head of of.heads) add(heads, head, turn);
   }
-  return { roots, heads, withdrawnBy: new Map(inForceReport(pack.log, () => true).withdrawn.map((w) => [w.turn, w.byTurn])) };
+  return { roots, heads, withdrawnBy: new Map(inForceReport(pack.log, () => true).withdrawn.map((w) => [w.turn, w.byTurn])), live: new Set(liveEntries(pack).map((e) => e.turn)) };
 }
 
 /**

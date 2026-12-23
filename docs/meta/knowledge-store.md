@@ -88,6 +88,16 @@ A hash also changes when what it is made from changes: the canonical form, or th
 - **Two entries that a change makes equal** are printed, for a person to review.
 - **The samples** in the file are glosses with constructions that the packs lack, so that a change to the canonical form shows there too. To add one, add its gloss with an empty hash and write the file.
 
+## Names
+<a id="names"></a>
+
+An `@ id` is a name for a hash, and a tool's name is a name for all its lines together (`src/knowledge/names.ts`).
+
+- **A name can move** to another entry, as when a tool's description is corrected. The caller lists the names a batch may move in the batch's `moves`, so an import that happens to use a stored id is refused. A move [waits for the confirmer](#admission), whatever the entry's type.
+- **The old entry is kept.** It leaves the entries and the log, so nothing searches it or concludes from it, and `byHash` still finds it.
+- **One claim is one entry.** When a second batch gives a claim that is stored, its id, its batch and its `from` join the stored entry as another **source** (`joined`). `entryById` finds the entry by either id.
+- **An entry stands while one of its sources holds**, and a source holds while everything in its `from` stands. `liveEntries` works this out, so what was derived from a withdrawn entry goes with it.
+
 ## Core pack
 <a id="core-pack"></a>
 
@@ -194,9 +204,9 @@ The large slices are the usual case. Over 119 goals, each an actor or a thing wi
 New entries are not written into the store. They wait in a **proposed layer** over it (`src/knowledge/layer.ts`), and the store underneath never changes.
 
 - **A batch** is entries proposed together: a loaded [pack](#packs), a name, the time, and `into`, the pack the entries are meant for. The caller gives `into`, so a batch can't choose its own rules for being confirmed.
-- **`propose(layer, batch)`** refuses a batch whole when its name or one of its ids is taken, or when its sidecar names another batch.
+- **`propose(layer, batch)`** refuses a batch whole when its name is taken, when one of its [names](#names) is taken and not in `moves`, or when its sidecar names another batch.
 - **`say(layer, ...turns)`** adds what people said of the entries.
-- **`dropBatch(layer, name)`** takes a bad import out whole, along with anything that was confirmed of it.
+- **`dropBatch(layer, name)`** takes a bad import out whole, along with what was confirmed of it. A claim that another batch gave too stays, and so does what was confirmed of that claim.
 - **`admit(layer, options)`** (`src/knowledge/admission.ts`) gives the store with the admitted entries in it, and each entry's outcome. It works everything out again from the text each time. So a claim that two batches gave is still stored after one of them is dropped.
 
 ## Confirming
@@ -212,6 +222,7 @@ The [permissions check](agent-permissions.md#the-command) reads it, so a confirm
 
 - **Only the confirmer's turns count.** `options.confirmer` names the speaker.
 - **A turn counts only for a batch proposed before it.** Otherwise an old confirmation could let in a new entry that reuses a dropped entry's id.
+- **A confirmation is of the claim**, so it also counts for a batch that gave the same claim under another id. A ban does too, and a ban under any id wins.
 - **A ban keeps out any entry**, a fact too.
 - **Turns nobody could read come back in `unread`.** One of them may be a ban, so show them.
 
@@ -230,13 +241,16 @@ The **gate** compares each proposed entry with the store as it stands, including
 
 | Check | Finds | Then |
 |-------|-------|------|
-| [`sameReadings`](interpreter.md#equal-readings) is `same` | an entry that says this already | `duplicate`: not stored |
-| `sameReadings` is `unsettled` | an entry that may say this already | reported, and nothing else |
+| the [hash](#hash) is stored | an entry that says this already | `duplicate`: not stored, and its [source](#names) joins that entry |
+| [`sameReadings`](interpreter.md#equal-readings) is `unsettled` | an entry that may say this already | reported, and nothing else |
+| the entry's [name](#names) moves | the entries it labels now | `waits` for the confirmer |
+| something in its `from` does not stand | the ids | `waits` for the confirmer |
 | the entry denies a stored claim | the entry with that claim | `waits` for the confirmer |
 | [`clashes`](solver-jobs.md) on the entry's [slice](#slice) | the other entries in the clash's core | `waits` for the confirmer |
 | `follows` on the slice | the entries it follows from | `follows`: not stored |
 
+- **The hash comes first.** When it is stored, nothing is compared or solved.
 - **An entry that waits here waits whatever its type**, in the wizard world too, since it has not passed the gate. The confirmer can still let it in. An entry also waits when the solver refuses to answer (`unchecked`).
 - **A denial is read where the claims match**, not from the entry's own `commitment`. *Lion isn't a guard* has its denial on one word, so its own commitment is `yes`.
 - **The solver never sees what a source told**, for the reason a [slice](#slice) leaves it out. *Lion is an animal, Hibiscus says* would otherwise follow from *Lion is an animal*.
-- **The solver never sees a tool**, since it concludes nothing from one. Two tools may share a line, so a tool is a duplicate only when another tool has all its lines.
+- **The solver never sees a tool**, since it concludes nothing from one. Two tools may share a line, so a tool has a hash of its own, made from the hashes of all its lines.

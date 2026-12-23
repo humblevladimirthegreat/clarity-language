@@ -22,7 +22,7 @@ export type Candidate = {
   match: Match;
   /** The standing of that reading, not of the whole entry. Use its claim as a fact only when the commitment is `yes`. */
   standing: EntryStanding & { steps: Step[] };
-  /** No later entry withdraws this one. */
+  /** The entry stands: no later one withdraws it, and one of its sources holds. */
   live: boolean;
 };
 
@@ -35,6 +35,6 @@ export function candidates(store: Store, index: RootIndex, query: string, tables
   return ask(question, log, { lexicon: tables, switches: { widen: true, generalize: true } }).map((match) => {
     const entry = byTurn.get(match.entry?.at ?? -1);
     if (!entry) throw new Error(`candidates: the match ${match.reading.id} is in no entry of the store`);
-    return { entry, fit: match.switches.length ? "head" : "exact", match, standing: pathStanding(match.path), live: !index.withdrawnBy.has(entry.turn) };
+    return { entry, fit: match.switches.length ? "head" : "exact", match, standing: pathStanding(match.path), live: index.live.has(entry.turn) };
   });
 }

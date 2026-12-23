@@ -80,6 +80,14 @@ z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←ta
     assert.equal(entryById(loaded, "grant")?.type, "policy");
   });
 
+  it("drops an entry once something it was derived from no longer stands, with all that was derived from it", () => {
+    const gloss = "@ grant\nz-{lion} | v-walk | h-episode-event-ALLOW-said\n@ dog\nz-dog | g-animal\n@ lion\nz-{lion} | g-guard\n@ door\nz-door | g-big\n";
+    const sidecar = { "sidecar.json": JSON.stringify({ dog: { from: ["grant"] }, lion: { from: ["dog", "door"] } }) };
+    const live = (more: string): string[] => liveEntries(pack({ "p.gloss": gloss + more, ...sidecar })).map((e) => e.id);
+    assert.deepEqual(live(""), ["grant", "dog", "lion", "door"]);
+    assert.deepEqual(live("@ ban\nz-{lion} | v-walk | h-episode-event-FORBID-said\n"), ["door", "ban"]);
+  });
+
   it("takes only the sidecar's own fields", () => {
     const facts = { "f.gloss": "@ a\nz-{lion} | g-guard\n" };
     assert.deepEqual(entryById(pack({ ...facts, "sidecar.json": '{"a":{"from":["b"],"batch":"x"}}' }), "a")?.from, ["b"]);
