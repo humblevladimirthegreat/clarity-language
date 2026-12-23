@@ -1,7 +1,102 @@
 {
   "created": "2026-12-23T13:55:44.761Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 5,
+      "files_changed": 5,
+      "lines": {
+        "backlog": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 35,
+          "moved": 0,
+          "removed": 6
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 1,
+          "moved": 0,
+          "removed": 1
+        },
+        "test": {
+          "added": 15,
+          "moved": 0,
+          "removed": 1
+        }
+      },
+      "lines_added": 51,
+      "lines_modified": 8,
+      "lines_removed": 8
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 0.84
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "2c06f461-1537-451f-90d4-d0b448530c7b"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 0.84
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 0.84
+      },
+      {
+        "id": "runner-2",
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-23T18:55:55.524Z"
   },
   "priority": {
     "at": "2026-12-23T13:52:55.130Z",
