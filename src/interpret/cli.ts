@@ -372,7 +372,7 @@ function conversation(line: CommandLine<"log" | "ask">, io: CliIo): void {
 }
 
 /** The solver's options a solve, clashes, stands or probe command names, with its FILE and question. */
-type SolveFlags = { json: boolean; possible: boolean; defaults: boolean; closed: boolean; giveUp: boolean; program?: ProgramView; case?: string; semantics?: Semantics; window?: number | undefined; file: string; question?: string };
+type SolveFlags = { json: boolean; possible: boolean; defaults: boolean; closed: boolean; giveUp: boolean; program?: ProgramView; case?: string; semantics?: Semantics; window?: number | undefined; as?: string | undefined; file: string; question?: string };
 
 type SolveCommand = "solve" | "clashes" | "stands" | "probe";
 
@@ -382,7 +382,7 @@ function solveFlags(line: CommandLine<SolveCommand>): SolveFlags {
   switch (line.command) {
     case "solve": {
       const { possible, defaults, closed } = line.flags;
-      return { ...base, possible, defaults, closed, window: windowOf(line.flags.window), question: line.args.question };
+      return { ...base, possible, defaults, closed, window: windowOf(line.flags.window), as: line.flags.as, question: line.args.question };
     }
     case "clashes":
       return { ...base, giveUp: line.flags["give-up"], window: windowOf(line.flags.window) };
@@ -519,14 +519,17 @@ async function solveCommand(line: CommandLine<SolveCommand>): Promise<void> {
     process.exit(1);
   }
   if (!question) (console.error("query: holds no sentence"), process.exit(1));
+  // Who asks: the question's *I* is that speaker's, as a probe's question has the speaker of the line before it.
+  const asker = flags.as ?? log.entries.at(-1)?.speaker;
+  const asked: SolveOptions = { ...options, ...(asker === undefined ? {} : { asker }) };
   if (isFillAsk(question)) {
-    const filled = await fill(log, question, { ...options, possible: flags.possible });
+    const filled = await fill(log, question, { ...asked, possible: flags.possible });
     if (flags.json) console.log(JSON.stringify({ ...filled, reply: fillAnswerReply(filled, tables) }, null, 2));
     else for (const l of formatFillAnswer(filled, log, tables)) console.log(l);
     if (filled.verdict === "refused") process.exitCode = 1;
     return;
   }
-  const answer = await (flags.possible ? couldBe : follows)(log, question, options);
+  const answer = await (flags.possible ? couldBe : follows)(log, question, asked);
   if (flags.json) console.log(JSON.stringify({ ...answer, reply: answerReply(answer, tables) }, null, 2));
   else for (const l of formatAnswer(answer, log, tables)) console.log(l);
   if (answer.verdict === "refused") process.exitCode = 1;

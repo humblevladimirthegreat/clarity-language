@@ -10,6 +10,7 @@ import {
   clashReply,
   closed,
   fillAnswerReply,
+  fillClauseDraft,
   giveUpReply,
   listGroup,
   spell,
@@ -125,6 +126,26 @@ describe("shared shapes", () => {
       },
       { shape: "firingCap", english: "I stop at the limit.", ageben: "zuwen bonugum vezohul.", gloss: "z-speaker | b-boundary | v-stop", because: [] },
     ]);
+  });
+});
+
+describe("fillClauseDraft: the one who answers says the clause", () => {
+  const clause = (question: string, at: string, leaf: string) => {
+    const draft = fillClauseDraft(ageben(question), at, { leaf, english: leaf }, tables)!;
+    return [draft.gloss, spell(draft, tables) !== undefined];
+  };
+
+  it("I and you are swapped in the words kept from the question, and the answer's own word stays", () => {
+    assert.deepEqual(clause("y-question | z-speaker | d-bell | v-give | b-wh", "b", "b-speaker"), ["z-listener | d-bell | v-give | b-speaker", true]);
+    assert.deepEqual(clause("y-question | d-wh | z-Alazun | v-give | b-speaker", "d", "d-bell"), ["d-bell | z-Alazun | v-give | b-listener", true]);
+    assert.deepEqual(clause("y-question | z-listener-x | v-give | b-wh", "b", "b-Alazun"), ["z-speaker-x | v-give | b-Alazun", true]);
+  });
+
+  it("a where answer swaps them too; what a quote holds, and *we*, stay", () => {
+    const where = fillClauseDraft(ageben("y-question | z-listener | v-sit | [at | bl-wh]"), "claim/detail.0/hosted", { leaf: "[at | bl-house]", english: "at the house" }, tables, { hook: "at", nth: 0 });
+    assert.equal(where!.gloss, "z-speaker | v-sit | [at | bl-house]");
+    const quoted = fillClauseDraft("yel zar vehohel d[zuwen vowurol] buwen.", "z", { leaf: "z-Alazun", english: "Alazun" }, tables);
+    assert.equal(quoted!.gloss, "z-Alazun | v-sit | d-CITE[z-speaker | v-walk] | b-listener");
   });
 });
 

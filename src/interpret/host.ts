@@ -273,23 +273,24 @@ export type PassThroughRow = {
 /** A number on a noun: the number word read as its adjective (number-roles.md#number-as-verb-by-marker), or a numeric prefix (numeric-derivation.md). */
 const isNumber = (d: Detail): boolean => d.key.startsWith("lexReading:number") || d.key === "xFamily:numeric" || d.hosted?.kind === "number";
 
+const NEW_MEMBER = "slot:newMember";
+
+/** A plain first-mention noun: the binder hosts one noun (not a list: no and-list, no `-r` join, no `zual`), with no number on it. */
+const isNewNoun = ({ key, hosted }: Frame): boolean => key === NEW_MEMBER && hosted?.kind === "thing" && !hosted.details.some(isNumber);
+
 /**
- * A lone first-mention noun: the binder hosts one noun (not a list: no and-list, no `-r` join, no `zual`), with no
- * number on it, and no other binder rides on the command.
+ * First-mention nouns alone: this binder and every other one on the command is a plain new noun. Each asks for any one
+ * such thing by itself, so their order says nothing (interpreter.md#pair-table); another binder beside one could range over it.
  */
-function loneNewMember(frame: Frame, all: readonly Frame[]): boolean {
-  const noun = frame.hosted;
-  if (!noun || noun.kind !== "thing" || noun.details.some(isNumber)) return false;
-  return all.every((f) => f === frame || f.family !== "binder");
-}
+const onlyNewNouns = (frame: Frame, all: readonly Frame[]): boolean => isNewNoun(frame) && all.every((f) => f.family !== "binder" || isNewNoun(f));
 
 export const PASS_THROUGH: readonly PassThroughRow[] = [
   {
     family: "binder",
-    key: "slot:newMember",
-    when: loneNewMember,
+    key: NEW_MEMBER,
+    when: onlyNewNouns,
     anchors: ["joins.md#new-member-in-a-command"],
-    why: "In a command, a noun mentioned for the first time asks the listener to act on one such thing, whichever one they pick; the host's `refer` picks it, and several give *which one?*.",
+    why: "In a command, a noun mentioned for the first time asks the listener to act on one such thing, whichever one they pick, and each such noun asks by itself; the host's `refer` picks it, and several give *which one?*.",
   },
   {
     family: "force",

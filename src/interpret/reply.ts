@@ -23,6 +23,7 @@ import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { throughAntecedent } from "./match.js";
 import { thing } from "./read-context.js";
 import type { ParseResult } from "../parse/types.js";
+import type { AskedAfter } from "./evaluate.js";
 import type { BlankSite, Question } from "./host.js";
 import type { Reading, Term } from "./types.js";
 import { claimRoleOfCodeIn, isClaimRole, type ClaimRole } from "./claim-roles.js";
@@ -184,11 +185,24 @@ export function cascadeStopReply(shape: "standingLoop" | "firingCap", orders: re
   return { ...(firstReply(shape, [draft], tables) ?? { shape, english: draft.english }), because: [...orders] };
 }
 
-/** A host's own question to the person, checked after the player's line `before`: its Ageben line, or the English alone when the gloss does not spell. */
-export function askReply(question: { gloss?: string; english: string }, tables: ClassifyTables, before: string | undefined): Reply {
-  const { gloss, english } = question;
-  const spelled = gloss === undefined ? undefined : firstReply("ask", [{ gloss, english }], tables, before === undefined ? {} : { before });
-  return spelled ?? { shape: "ask", english };
+/**
+ * A question to the person, as drafts to try in turn. When more of the person's turn follows the sentence that asked, the
+ * question first names the act it is about (`yel velobal dar.`, *carry which one?*), as a short one would read as about
+ * the last sentence; `step` gives the verb. A question that has a verb stays as it is.
+ */
+export function askedDrafts({ gloss, english }: { gloss?: string; english: string }, tables: ClassifyTables, after: AskedAfter | undefined, step: Reading): Draft[] {
+  if (gloss === undefined) return [];
+  const verb = step.claim.verb;
+  const leaves = gloss.split(" | ");
+  const says = leaves.some((l) => splitLeaf(l.replace(/^\[/, "")).front === ROLE.verb);
+  if (!after?.follows || says || verb?.kind !== "thing" || !isAskLeaf(leaves[0]!)) return [{ gloss, english }];
+  const named = [leaves[0], refront(morphGlossFor(verb.head, tables), ROLE.verb), ...leaves.slice(1)].join(" | ");
+  return [{ gloss: named, english }, { gloss, english }];
+}
+
+/** A host's own question to the person about a step, checked after the person's words: its Ageben line, or the English alone when the gloss does not spell. */
+export function askReply(question: { gloss?: string; english: string }, tables: ClassifyTables, after: AskedAfter | undefined, step: Reading): Reply {
+  return firstReply("ask", askedDrafts(question, tables, after, step), tables, after ? { before: after.before } : {}) ?? { shape: "ask", english: question.english };
 }
 
 /** *Which one?*: a fill-ask blank in the role the ambiguous term fills (fill-ask-roles.md#who-which-and-any). */
@@ -342,8 +356,28 @@ function isAskLeaf(leaf: string): boolean {
 }
 
 /**
- * A fill answer as a full clause: the question's own gloss with its act word dropped and its blank leaf replaced by
- * the answer. A where blank (`place`) is its `[<hook> | bl-wh]` group, replaced by the answer's group. Undefined when the
+ * A question's gloss as the one who answers says it: *I* and *you* swapped in every role, *I and others* and *you all*
+ * with them. *We* stays, and so does what a quote holds, which are someone's own words.
+ */
+function swapPersons(gloss: string): string {
+  const [speaker, listener] = [specialPronoun()[pronounRoot("speaker")]!, specialPronoun()[pronounRoot("listener")]!];
+  const person = new RegExp(`^(\\[?[a-z]+-)(${speaker}|${listener})(?=(?:-x)?\\]*$)`);
+  let quoted = 0;
+  return gloss
+    .split(" | ")
+    .map((leaf) => {
+      const inside = quoted > 0;
+      // A quote's brackets, and any inside it, are counted until its own one closes.
+      const from = inside ? 0 : leaf.indexOf("CITE[");
+      if (from >= 0) quoted = Math.max(0, quoted + leaf.slice(from).split("[").length - leaf.slice(from).split("]").length);
+      return inside || from >= 0 ? leaf : leaf.replace(person, (_all, front: string, who: string) => front + (who === speaker ? listener : speaker));
+    })
+    .join(" | ");
+}
+
+/**
+ * A fill answer as a full clause: the question's own gloss, said by the one who answers ({@link swapPersons}), with its
+ * act word dropped and its blank leaf replaced by the answer. A where blank (`place`) is its `[<hook> | bl-wh]` group, replaced by the answer's group. Undefined when the
  * question's gloss has no such blank.
  */
 export function fillClauseDraft(
@@ -353,8 +387,9 @@ export function fillClauseDraft(
   tables: ClassifyTables,
   place?: PlaceBlank,
 ): Draft | undefined {
-  const gloss = unlessRejected(() => morphGlossLine(questionText, tables).replace(/[.?!]\s*$/, ""));
-  if (gloss === undefined) return undefined;
+  const asked = unlessRejected(() => morphGlossLine(questionText, tables).replace(/[.?!]\s*$/, ""));
+  if (asked === undefined) return undefined;
+  const gloss = swapPersons(asked);
   if (place) {
     const group = placeGroups(gloss)[place.nth];
     if (!group || !answer.leaf.startsWith("[")) return undefined;

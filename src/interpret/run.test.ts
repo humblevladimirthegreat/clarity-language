@@ -277,6 +277,19 @@ describe("run: questions and shared replies", () => {
     });
   }
 
+  it("a fill question between other sentences is answered with its own clause", async () => {
+    const session = createSession(toy().host, tables);
+    await run("zazozon balazun varal.", session);
+    const r = await run("zuwen vowurol. yel zar balazun varal. yel zahelan vehohel.", session);
+    assert.deepEqual(r.replies.filter((x) => x.shape === "fillClause").map((x) => x.ageben), ["zazozon balazun varal."]);
+  });
+
+  it("a held answer that no line spells shows its English alone, not I can't say", async () => {
+    const holds: Host["holds"] = () => [{ holds: true, source: "files", answers: { object: { leaf: "d<a>b.txt>", english: "a>b.txt" }, d: { leaf: "d<a>b.txt>", english: "a>b.txt" } } }];
+    const [r] = await say(toy({ holds }), "y-question | z-Azozon | v-carry | d-wh");
+    assert.deepEqual([r!.outcome, r!.replies[0]], ["ok", { shape: "fillFragment", english: "a>b.txt." }]);
+  });
+
   it("the host's verdict can refuse", async () => {
     const [r] = await say(toy({ verdict: () => ({ kind: "refused", reason: "private" }) }), "y-question | z-wh | b-Azozon | v-pay");
     assert.equal(r!.outcome, "refused");
@@ -489,6 +502,7 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["attitude", "y-command | th-revelation | v-walk"],
     ["attitude", "y-sleepy | y-command | v-walk"],
     ["binder", "y-command | d-door | v-open"],
+    ["binder", "y-command | b-cat | v-pay | d-box"],
     ["call", "y-Azozon | y-command | v-walk"],
     ["contrary", "y-command | v-walk | [contrary-to | th-plan-itinerary]"],
   ];
@@ -507,8 +521,8 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["residue", "y-command | h-always | v-walk | h-FORMER"],
     ["notional", "y-command | th-NOTIONAL | v-walk"],
     ["occasion", "y-command | v-walk | h-never"],
-    ["binder", "y-command | b-cat | v-pay | d-box"],
     ["binder", "y-command | v-open | [d-door-x | g-three]"],
+    ["binder", "y-command | b-cat | v-pay | [d-door-x | g-three]"],
     ["bar", "y-command | [z-listener | th-plan-itinerary | z-rank/more | b-later] | v-departure"],
     ["quote", "y-command | d-CITE[flaw]# | v-tell"],
   ];
@@ -532,6 +546,14 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
       assert.ok(frames.some((f) => f.family === family), `${gloss}: ${frames.map((f) => f.family).join(", ")}`);
       for (const f of rest) assert.ok(passThrough(f, rest)?.anchors.length, `${gloss}: ${f.family}:${f.key}`);
     }
+  });
+
+  it("a clause join whose clauses each mention a new noun runs each clause", async () => {
+    const t = toy({ refer: anyOne });
+    const session = createSession(t.host, tables);
+    const r = await run("yol dubogal vohel xan dumewel velobal.", session);
+    assert.equal(r.outcome, "ok", r.beyond.map((p) => p.name).join(", "));
+    assert.equal(t.calls.length, 2);
   });
 
   it("a command under each COMMAND_BEYOND family is beyond and names it; no handler runs", async () => {

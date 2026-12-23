@@ -38,7 +38,7 @@ import {
   type Verdict,
 } from "./host.js";
 import { invariant } from "../assert.js";
-import { askReply, cannotSayDraft, firstReply, stepRefusedDraft, whichQuestion, type Reply } from "./reply.js";
+import { askedDrafts, askReply, cannotSayDraft, firstReply, stepRefusedDraft, whichQuestion, type Reply } from "./reply.js";
 import { askVerdict, commandFrames, forceOf } from "./run.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
@@ -209,11 +209,18 @@ export type Evaluation<E = unknown> = {
 /** The terms referred so far in a turn, each with its referent (decision 7: what carries a result to the next step). */
 export type Referred = Map<Term, Referent<unknown>>;
 
+/**
+ * What a question to the person comes after: the person's words up to the sentence that asked, after which the question
+ * is checked (a *which one?* is a short reply, fill-ask-jobs.md#short-replies), and whether more of their turn follows,
+ * so that the question has to say which sentence it is about.
+ */
+export type AskedAfter = { before: string; follows: boolean };
+
 export type EvaluateOptions = {
   /** The turn's readings: a condition given as the next sentence is found here. */
   turn?: readonly Reading[];
-  /** The player's line: a *which one?* reply is checked after it (fill-ask-jobs.md#short-replies). */
-  text?: string;
+  /** What a step's question comes after, worked out when one asks; unset, nothing. */
+  after?: () => AskedAfter;
   /** The turn's referred terms, shared by its commands (the loop passes one per turn); unset, a fresh one. */
   referred?: Referred;
 };
@@ -507,11 +514,10 @@ export async function evaluate<E>(reading: Reading, session: Session<E>, options
       return done.outcome === "refused" ? { ...out, outcome: "refused", refused: done.refused } : out;
     }
     const { question, site, reply, own } = next.ask;
-    const before = options.text !== undefined ? { before: options.text } : {};
-    const draft = question.gloss ? [{ gloss: question.gloss, english: question.english }] : [];
+    const after = options.after?.();
     // The loop's own *which one?* shows only a line that spells, as every reply; a host's question shows its English when its gloss does not.
-    if (own) push(firstReply("whichOne", draft, tables, before));
-    else push(askReply(question, tables, options.text));
+    if (own) push(firstReply("whichOne", askedDrafts(question, tables, after, site.reading), tables, after ? { before: after.before } : {}));
+    else push(askReply(question, tables, after, site.reading));
     const here = out;
     const goOn = (answer: Answer<E> | undefined): void => {
       out = fresh();
