@@ -50,6 +50,10 @@ export const grammar = {
         { anchor: "feelings.md#feeling-strength", quote: "Strength is chosen apart from how long the feeling lasts: `zezuyol wohalal wuwathumael goyom.` vs `zezuyol wohalal wuwathumaer goyom.`" },
         { anchor: "feelings.md#feeling-suggests", quote: "MAY → the cost is predicted, not real" },
         { anchor: "notional.md#follow-up-endings-notional", quote: "Beside a feeling word on the clause, the earlier covers the later" },
+        { anchor: "how-you-feel.md#urges", quote: "The urge vowel says how the feeling moves you: to stay in it, to act on someone, to do something for someone, or to move off." },
+        { anchor: "how-you-feel.md#feeling-about-a-thing", quote: "For something of yours, put the feeling word on `/ɡ/` after the noun, where it also says the thing is yours" },
+        { anchor: "how-you-feel.md#feeling-no-object", quote: "When the feeling is about something that happens, put the feeling word on the clause that says it." },
+        { anchor: "how-you-feel.md#predicted-feeling", quote: "A sake word with nothing beside it reports the cost or payoff as real, so for a prediction put [MAY](knowing.md#may) (`thomam`), the `/th/` word that says something could be so without claiming it is, next to the feeling word." },
       ],
       accept: [
         { text: "thudathumum.", teach: true },

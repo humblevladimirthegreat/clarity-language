@@ -93,6 +93,12 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#parallel-chains", quote: "In Ageben, C never applies to B alone" },
         { anchor: "in-clause-hooks.md#parallel-chains", quote: "A list join after the hook is finished first → the whole list is B" },
         { anchor: "ranges.md#number-ranges", quote: "`zragel al zrazal` = 3, including 5, a plain hook" },
+        { anchor: "hooks.md#instead-el", quote: "For English *B instead of A*, use the same shape with the vowel `e`: `A el B`." },
+        { anchor: "hooks.md#except-ul", quote: "For English *A except B*, use the vowel `u`: `A ul B`." },
+        { anchor: "hooks.md#including-am-al", quote: "For everyday *including*, the hook is **`al`**, which adds B in A's role." },
+        { anchor: "hooks.md#rather-ol", quote: "B is a better way to say A, and both words describe the *same* thing, so `ol` adds no extra member the way `al` does." },
+        { anchor: "hooks.md#closed-open", quote: "With `-l`, B is the whole of it." },
+        { anchor: "hooks.md#closed-open", quote: "With `-m`, there may be more than B." },
       ],
       accept: [
         "zalazun al zazozon vowurol.",

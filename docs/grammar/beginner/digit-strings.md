@@ -14,9 +14,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #digit-strings-and-time: 1 grammar row cite (src/grammar/)
-- #digit-strings: 2 construction homes, 13 grammar row cites (src/grammar/)
+- #digit-strings: 2 construction homes, 15 grammar row cites (src/grammar/)
 - #plural-labels: 1 rejection, 1 grammar row cite (src/grammar/)
-- #time: 3 construction homes, 1 rejection, 16 grammar row cites (src/grammar/)
+- #time: 3 construction homes, 1 rejection, 17 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- digit-strings.md
 -->
 
@@ -102,7 +102,7 @@ stamp: #plural-labels | rows 9abab80a7afa | prose 9b38d8d6da02 | confirmed by ag
 rows: 1 (src/grammar/numbers/core.ts)
 row numberPlural | word | allowed | rejects numberPlural
   slot: z|d|b family number body(markers re, groups 1..)
-  also cites: digit-strings.md#digit-strings
+  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings
   accept: zazozon vowurol herom bl_90x.
   teach: zazozon vowurol herom bl_90x.
   reject: zazozon danalx gragelx vayebel.

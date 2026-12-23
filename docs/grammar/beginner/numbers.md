@@ -19,7 +19,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #counts: 3 construction homes, 10 sound-name rows, 1 interpreter class, 15 grammar row cites (src/grammar/)
+- #counts: 3 construction homes, 10 sound-name rows, 1 interpreter class, 16 grammar row cites (src/grammar/)
 - #ordinals: 1 construction home, 6 grammar row cites (src/grammar/)
 - #more-than-one: 1 construction home, 5 grammar row cites (src/grammar/)
 - #beginner-practice: 10 sound-name rows
@@ -42,7 +42,7 @@ row word.family.number | word | allowed
   slot: *
   reads: structure | key wordFamily:number
   solve: fn Translator.finish
-  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#word-shape, number-markers.md#word-shape, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#writing-preferred-shorthand, measures-and-percent.md#measure-phrases, measures-and-percent.md#measure-phrases, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
+  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#word-shape, number-markers.md#word-shape, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#writing-preferred-shorthand, measures-and-percent.md#measure-phrases, measures-and-percent.md#measure-phrases, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, digit-strings.md#digit-strings, digit-strings.md#time
   accept: zazozon bozerom gradom vowurol.
   teach: zazozon bozerom gradom vowurol. ; h_15,30 zazozon vowurol. ; zanal grodol vuzuvem. ; zogozelx gragel vuzuvem. ; ragel. ; zazozon d_555,123,4567 vayebel. ; +12 ; zahelan dodoralx gragel vayebel. ; gradomol
 row number.marker.scalarPos | word | allowed

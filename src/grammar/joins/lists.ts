@@ -69,6 +69,7 @@ export const grammar = {
         { anchor: "joins.md#standalone-phrase", quote: "closed `-l` = that item is the whole list" },
         { anchor: "restrictors.md#only-when-never-hal", quote: "*only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`)" },
         { anchor: "collectives.md#associate-set-resolution", quote: "List matters → name the members with a join (`zazozon zalazun zal vowurol.`)." },
+        { anchor: "restrictors.md#only-when-never-hal", quote: "*Only Azozon walks* limits who walks, and for that you put a join after the one name, where closed `-l` says that this one item is the whole list" },
       ],
       accept: [
         "zodozel zogozel zal vowurol.",
@@ -219,6 +220,7 @@ export const grammar = {
         { anchor: "joins.md#joins", quote: "The join starts with the same role letter as the items (`z` for subjects, `v` for verbs, `x` for whole clauses)." },
         { anchor: "joins.md#and-lists-a", quote: "Its first letter matches theirs, so two `/z/` nouns close with a `z` join and two `/v/` verbs with a `v` join." },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "The same vowels and endings work under `/d/`, `/b/`, `/v/`, `/ɡ/` and `/x/`; match the join's first letter to the items." },
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "Match the join's first letter to the items." },
       ],
       accept: ["zodozel zogozel zal vowurol.", "zazozon vowurol veruvol vam.", "zazozon gamahum gul.", { text: "zodozel zogozel zal", teach: true }, { text: "zodozel gonumul gelazem gal vowurol.", teach: true }],
       reject: [],
@@ -584,6 +586,7 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "Closed `gal` after an adjective row" },
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "Closed `gal` after the row makes the same claim as the bare row, with the qualities taken as one list:" },
       ],
       accept: ["zazozon gamahum gezamel gal.", "zazozon gamahum gezamel vowurol.", { text: "gamahum gul", teach: true }, { text: "zodozel gonumul gelazem gal vowurol.", teach: true }],
       reject: [],
@@ -638,7 +641,7 @@ export const grammar = {
       placement: { scope: "list", positions: [{ name: "join", slot: { roles: ["extraNoun"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
       reads: { class: "structure", classKey: "wordFamily:joinMarker", classAnchor: "joins.md#right-close" },
       status: "allowed",
-      cite: [{ anchor: "joins.md#standalone-phrase", quote: "as an extra noun, `bal` is *nobody*" }, { anchor: "fill-ask-jobs.md#where", quote: "Blank vowel: `el blur` where else, `el bler` anywhere." }],
+      cite: [{ anchor: "joins.md#standalone-phrase", quote: "as an extra noun, `bal` is *nobody*" }, { anchor: "fill-ask-jobs.md#where", quote: "Blank vowel: `el blur` where else, `el bler` anywhere." }, { anchor: "fill-ask-jobs.md#where", quote: "`el blur` asks *where else?*, and `el bler` asks *anywhere?*" }],
       accept: [{ text: "zazozon vezuyol bal.", teach: true }, { text: "yel el blar zahelan vowurol.", teach: true }, "yel el blur zahelan vowurol.", "yel el bler zahelan vowurol."],
       reject: [],
     },
@@ -679,6 +682,7 @@ export const grammar = {
         { anchor: "locative-relations.md#locative-relations", quote: "A join with no items before it is the whole landmark, so it takes `bl-` itself" },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A list can also be the second noun of a relation word, such as `hewem` *like*, or of a hinge." },
         { anchor: "joins.md#standalone-phrase", quote: "Right after a word that takes a `bl-` partner, a standalone join is that whole partner and takes `bl-` too" },
+        { anchor: "joins.md#standalone-phrase", quote: "A standalone join in that place is the whole second noun, so it takes `bl-` too." },
       ],
       accept: [{ text: "zazozon vowurol hewem blal.", teach: true }, { text: "zazozon vowurol hewem blual godozel.", teach: true }, "zazozon han blalazun blahelan bal vowurol.", { text: "hewem blal", teach: true }],
       reject: [],
@@ -700,6 +704,7 @@ export const grammar = {
       cite: [
         { anchor: "joins.md#and-lists-a", quote: "English puts *and* between the items, but here the join comes once, after the last one." },
         { anchor: "joins.md#standalone-phrase", quote: "a join can close a list of one item, or of none, and still comes last" },
+        { anchor: "joins.md#standalone-phrase", quote: "A join can close a list of one item, or of none, and it still comes last" },
       ],
       accept: ["zazozon zal zalazun zal vowurol.", "zul vowurol.", { text: "zodozel zogozel zal", teach: true }, { text: "zazozon zal", teach: true }],
       reject: [
@@ -744,6 +749,9 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#hook-resume", quote: "A verb after it still needs its join (`zazozon vowurol veruvol val er.`)." },
         { anchor: "singability.md#speech-edges", quote: "a second word with the same role letter already signals it" },
         { anchor: "join-limits.md#constraints", quote: "role-filling `/z/` `/d/` `/b/` `/v/` (one list per role, join required, every item starts with the join's letter, an `/h/` or `/th/` word between items doesn't end the list, `zazozon hadurom zalazun zal vowurol.`)" },
+        { anchor: "comparatives.md#comparatives", quote: "`zol` is a join, and a join comes after the last item of its list, so it goes after both names and the adjective follows it." },
+        { anchor: "intention.md#plan", quote: "In Ageben the plan is the `/th/` word, and the sentence still has one verb, so don't write `vagol` in front of `vowurol`." },
+        { anchor: "joins.md#and-lists-a", quote: "English puts *and* between the items, but here the join comes once, after the last one." },
       ],
       accept: [
         { text: "zazozon zalazun zal vowurol.", teach: true },

@@ -44,6 +44,7 @@ export const grammar = {
         { anchor: "collectives.md#associate-set-resolution", quote: "Else the listener guesses in order: a group already named in the conversation" },
         { anchor: "collectives.md#adjectives-g", quote: "Who is in the set = `-x` on the noun." },
         { anchor: "collectives.md#where-x-sits", quote: "`-x` and a count can combine (`zogozelx gragel`)." },
+        { anchor: "plurality.md#person-role-x", quote: "In Ageben you put `-x` on the speaker and listener roots, `uwe` (*I*) and `awa` (*you*), and each root's place in the conversation decides who is in the set" },
       ],
       accept: [
         { text: "zazozonx vowurol.", teach: true },
@@ -92,7 +93,7 @@ export const grammar = {
       slots: [{ roles: ["object"] }],
       reads: { class: "label", classKey: "word:plural" },
       status: "allowed",
-      cite: [{ anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." }, { anchor: "plurality.md#associative", quote: "You put `-x` on the word whose group it is, whatever its role." }, { anchor: "plurality.md#person-role-x", quote: "Role letter as usual: direct object `duwenx`, `dawanx`, `dayan`." }],
+      cite: [{ anchor: "plurality.md#associative", quote: "Without `-x`, a word means one person or thing." }, { anchor: "plurality.md#associative", quote: "You put `-x` on the word whose group it is, whatever its role." }, { anchor: "plurality.md#person-role-x", quote: "Role letter as usual: direct object `duwenx`, `dawanx`, `dayan`." }, { anchor: "plurality.md#person-role-x", quote: "As a direct object they are `duwenx`, `dawanx` and `dayan`." }],
       accept: [
         { text: "zazozon dodozelx vayebel.", teach: true },
         { text: "zazozon dobevamx vayebel.", teach: true },

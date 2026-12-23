@@ -24,11 +24,11 @@ Sections named by data:
 - #body-sensation: 6 grammar row cites (src/grammar/)
 - #feeling-label: 5 grammar row cites (src/grammar/)
 - #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 11 grammar row cites (src/grammar/)
-- #urges: 7 grammar row cites (src/grammar/)
+- #urges: 9 grammar row cites (src/grammar/)
 - #urge-landmark: 1 construction home, 9 grammar row cites (src/grammar/)
-- #feeling-about-a-thing: 9 grammar row cites (src/grammar/)
-- #feeling-no-object: 4 grammar row cites (src/grammar/)
-- #predicted-feeling: 4 grammar row cites (src/grammar/)
+- #feeling-about-a-thing: 11 grammar row cites (src/grammar/)
+- #feeling-no-object: 5 grammar row cites (src/grammar/)
+- #predicted-feeling: 5 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- how-you-feel.md
 -->
 
@@ -112,7 +112,7 @@ rows: 1 (src/grammar/feelings/core.ts)
 form emotion | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.emotion | word | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: how-you-feel.md#feeling-word, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#urges, how-you-feel.md#urges, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-no-object, how-you-feel.md#predicted-feeling, how-you-feel.md#predicted-feeling, feelings.md#emotion-compose, feelings.md#emotion-compose, feelings.md#feeling-duration, feelings.md#feeling-duration, feelings.md#feeling-duration, feelings.md#feeling-strength, feelings.md#feeling-strength, feelings.md#feeling-strength, feelings.md#feeling-suggests, notional.md#follow-up-endings-notional
+  also cites: how-you-feel.md#feeling-word, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#feeling-word, how-you-feel.md#urges, how-you-feel.md#urges, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-no-object, how-you-feel.md#predicted-feeling, how-you-feel.md#predicted-feeling, feelings.md#emotion-compose, feelings.md#emotion-compose, feelings.md#feeling-duration, feelings.md#feeling-duration, feelings.md#feeling-duration, feelings.md#feeling-strength, feelings.md#feeling-strength, feelings.md#feeling-strength, feelings.md#feeling-suggests, notional.md#follow-up-endings-notional, how-you-feel.md#urges, how-you-feel.md#feeling-about-a-thing, how-you-feel.md#feeling-no-object, how-you-feel.md#predicted-feeling
   accept: thudathumum.
   teach: thudathumum. ; thawethamam. ; zobewom guwathamam. ; zonal wawethumem goyom blalazun. ; thunathumum. ; zalazun vowurol thawethamam. ; thomam thobathumum. ; zalazun theyum vudurul thawethumam. ; thawethumam zalazun theyum vudurul. ; zalazun theyum wawethumam goyom. ; thawethumoem. ; thunathumuom blalazun. ; thunathumuam blalazun. ; thomam thobathumaom blalazun. ; zonal wawethumaem goyom. ; thomam thuwathumuem. ; zonal wawethumam goyom. ; zonal wawethumel goyom blalazun. ; zonal wawethumer goyom blalazun. ; thawethulual. ; thawethuluar. ; thawethurual. ; thawethumuar. ; zezuyol wohalal wuwathumael goyom. ; zezuyol wohalal wuwathumaer goyom. ; zonal wamezem wawethumem goyom blalazun. ; zonal wohalal wawethumem goyom blalazun. ; wohalal thawethumoem.
 -->

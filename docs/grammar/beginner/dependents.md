@@ -21,8 +21,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #which-noun: 6 grammar row cites (src/grammar/)
-- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 33 grammar row cites (src/grammar/)
+- #which-noun: 7 grammar row cites (src/grammar/)
+- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 35 grammar row cites (src/grammar/)
 - #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 38 grammar row cites (src/grammar/)
 - #time-hinges: 12 grammar row cites (src/grammar/)
 - #so-that: 1 rejection, 10 grammar row cites (src/grammar/)
@@ -143,7 +143,7 @@ row standIn.whether.blank | word | allowed
   slot: root orExactlyOne {parser.STAND_IN_CONSTRUCTIONS}
   reads: link | key lexReading:standIn
   solve: fn reportedQuestion
-  also cites: fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, questions.md#embedded-whether, questions.md#embedded-whether, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent
+  also cites: fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, questions.md#embedded-whether, questions.md#embedded-whether, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, fill-ask-roles.md#blank-in-dependent, questions.md#embedded-whether
   accept: zazozon vanam derl zar vowurol.
   teach: zazozon vanam derl zar vowurol. ; yel zawan vanam derl zar vowurol. ; yel zar vanam derl zar vowurol. ; zazozon vayebel derl zalazun vowurol. ; zazozon vanam derl zer vowurol. ; zalazun vanam derl dogozelx grar zazozon vayebel.
 -->
@@ -228,7 +228,7 @@ row overlay.because.stance | word | allowed
   slot: th root because {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn nounCondition
-  also cites: dependents.md#hinges, because-and-iff.md#choosing-a-hinge, fill-ask-jobs.md#why, dependents.md#hinges, dependents.md#hinges, dependents.md#hinges, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, word-reach.md#earlier-covers-later, because-and-iff.md#choosing-a-hinge
+  also cites: dependents.md#hinges, because-and-iff.md#choosing-a-hinge, fill-ask-jobs.md#why, dependents.md#hinges, dependents.md#hinges, dependents.md#hinges, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, word-reach.md#earlier-covers-later, because-and-iff.md#choosing-a-hinge, fill-ask-jobs.md#why
   accept: zazozon vozuyel thahum blarl zalazun vowurol.
   teach: zazozon vozuyel thahum blarl zalazun vowurol. ; thevemem zazozon vozuyel thahum blarl zalazun vowurol. ; zalazun vehohel thahum blarl thevemem zazozon vowurol. ; zazozon vowurol thahum blarl zalazun vezuvel. ; yel thahum blar zazozon vowurol. ; zazozon vowurol thahum blarl zalazun vezuyol. ; zazozon vowurol thahum blarl zalazun thomam vezuvel. ; zalazun vezuvel. thahum blarth thomam zazozon vowurol. ; zazozon vowurol thomam thahum blerulal.
 row overlay.although.stance | word | allowed
@@ -242,7 +242,7 @@ row overlay.soThat.stance | word | allowed
   slot: th root soThat {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn soResult
-  also cites: dependents.md#so-that, fill-ask-jobs.md#why, fill-ask-jobs.md#why, dependents.md#so-that, dependents.md#so-that, dependents.md#so-that, dependents.md#so-that
+  also cites: dependents.md#so-that, fill-ask-jobs.md#why, fill-ask-jobs.md#why, dependents.md#so-that, dependents.md#so-that, dependents.md#so-that, dependents.md#so-that, fill-ask-jobs.md#why
   accept: zuwen vowurol thovam blarl zalazun vehohel.
   teach: zuwen vowurol thovam blarl zalazun vehohel. ; zuwen vowurol thovam blarl zuwen vehohel. ; zazozon vowurol thovam blarl zalazun vehohel. ; thovam blarl ; yel thovam blar zawan vowurol. ; yel thovam blar zazozon vowurol.
 row overlay.although.adverb | word | allowed

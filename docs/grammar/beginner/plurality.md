@@ -20,7 +20,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #associative: 3 construction homes, 1 rejection, 1 interpreter class, 21 grammar row cites (src/grammar/)
-- #person-role-x: 3 closed words, 9 grammar row cites (src/grammar/)
+- #person-role-x: 3 closed words, 11 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- plurality.md
 -->
 
@@ -37,13 +37,13 @@ rows: 9 (src/grammar/plurality.ts)
 row word.plural.subject | word | allowed
   slot: z
   reads: label | key word:plural
-  also cites: plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#person-role-x, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#adjectives-g, collectives.md#where-x-sits
+  also cites: plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#person-role-x, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#adjectives-g, collectives.md#where-x-sits, plurality.md#person-role-x
   accept: zazozonx vowurol.
   teach: zazozonx vowurol. ; zogozelx vehohel. ; zazozorx vehohel. ; zazozon vowurol. zwuzerx vehohel. ; zuwenx vehohel. ; zayanx vowurol. ; zanalx gerulol. ; zogozelx gragel
 row word.plural.object | word | allowed
   slot: d
   reads: label | key word:plural
-  also cites: plurality.md#associative, plurality.md#person-role-x
+  also cites: plurality.md#associative, plurality.md#person-role-x, plurality.md#person-role-x
   accept: zazozon dodozelx vayebel.
   teach: zazozon dodozelx vayebel. ; zazozon dobevamx vayebel. ; zazozon duwenx vayebel. ; zazozon dawanx vayebel.
 row word.plural.extraNoun | word | allowed

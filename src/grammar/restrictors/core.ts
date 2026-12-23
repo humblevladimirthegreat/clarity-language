@@ -84,6 +84,8 @@ export const grammar = {
         { anchor: "restrictors.md#always-hual", quote: "So put `hual` first to say the thing is possible on every occasion: `hual zazozon vowurol thomam.` is *Azozon may walk any time*." },
         { anchor: "restrictors.md#always-hual", quote: "That can't be true together with *Azozon never walks* (`zazozon vowurol hal.`)." },
         { anchor: "restrictors.md#on-the-following-adjective-w", quote: "a restrictor on `w` right before an adjective limits when that adjective holds, with the same vowels and endings as on `h`: `wal` never, `wual` always, `war` sometimes, `wer` anytime, `wur` some other time (`zazozon wal guzemel.`)." },
+        { anchor: "fill-ask-jobs.md#when", quote: "To ask when one adjective holds, put `war` right before that adjective instead, the same place an [`/w/` restrictor](restrictors.md#on-the-following-adjective-w) goes." },
+        { anchor: "label-seams.md#reach-vowels", quote: "add a [restrictor](restrictors.md), a word such as *only when* or *always* that says on which occasions the claim holds. Put it on `/w/` immediately before a `/ɡ/` word with a reach vowel" },
       ],
       accept: [{ text: "zazozon vowurol herulal hal.", teach: true }, { text: "zahelan vozuyel hual.", teach: true }, { text: "zalazun veruvol har.", teach: true }, { text: "zazozon wal guzemel.", teach: true }, { text: "zazozon werulal wal guzemel.", teach: true }, { text: "zalazun wanurul wal gwozeduyol.", teach: true }, { text: "yel war guzemel zahelan.", teach: true }, { text: "hual zazozon vowurol thomam.", teach: true }],
       reject: [],
@@ -192,6 +194,8 @@ export const grammar = {
         { anchor: "more-occasions.md#unspecified-member-r", quote: "`-r` on a restrictor = the claim holds at some time, without saying which; bare or with occasions before it." },
         { anchor: "more-occasions.md#unspecified-member-r", quote: "The vowel keeps its reading: `har` *sometimes* (with occasions: *sometimes among these*), `her` *anytime* (*anytime among these*), `hur` *some other time* (*some time other than these*)" },
         { anchor: "more-occasions.md#unspecified-member-r", quote: "These are statement readings; under a question bare `har` asks *when?*" },
+        { anchor: "fill-ask-jobs.md#when", quote: "Under `yel` it's the blank, and in a statement the same word says *sometimes*" },
+        { anchor: "restrictors.md#again", quote: "`hur` *some other time* is about an occasion outside the times already under discussion." },
       ],
       accept: [
         { text: "zalazun veruvol har.", teach: true },

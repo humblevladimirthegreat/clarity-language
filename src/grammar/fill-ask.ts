@@ -83,6 +83,7 @@ export const grammar = {
         { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", quote: "Single-item `-l` = confirm that this one item alone is meant (`zazozon vowurol. yel zazozon zal.` *Just Azozon?*)" },
         { anchor: "holder.md#what-the-holder-covers", quote: "A short reply drops the seam word with the act word, as the speaker's own (`yel zahelan vudurul theyomazozon. zalazun.` = a plain claim); to keep the holder's view the reply says its own seam word (`yel zahelan vudurul theyomazozon. zalazun theyomazozon.`)." },
         { anchor: "word-reach.md#past-the-period", quote: "the sentence before (a sentence linker, a discourse hook, a polar word or a short reply; ends with the next sentence: `yel zahelan vowurol. har.`; a short reply skips a sentence with no clause: `yel zahelan vowurol. yuol. hur.`)" },
+        { anchor: "fill-ask-jobs.md#where", quote: "Answer with the hook and the landmark, keeping the `bl-` word: `yel el blar zahelan vowurol. el blohahal.`" },
       ],
       accept: [
         { text: "yel zahelan vowurol. har.", teach: true },
@@ -154,6 +155,7 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#beginner-fix-it", quote: "*Never.* <!-- lint: error -->`yel war guzemel zazozon. hal.`" },
         { anchor: "fill-ask-jobs.md#when", quote: "Reply = the `/h/` word alone: a time (`hanurul`) or an occasion word (`hal` never, `hual` always, `huam` usually, `har` sometimes)." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; after a blank that asks for a noun, such as `zar` or `bar`, one noun may be a citation instead; an `/h/` word after `bar` answers nothing)" },
+        { anchor: "fill-ask-jobs.md#when", quote: "The answer names the time or the case. Give it as the `/h/` word alone." },
       ],
       accept: [
         { text: "yel bar zahelan vowurol. bazozon.", teach: true },
@@ -284,6 +286,7 @@ export const grammar = {
         { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "`darl` (*that*) is statement-like, and you can't ask with it → the blank belongs to the outer `yel`" },
         { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "Outer sentence with a blank of its own → that blank is the main question and the inner one stays with `derl`" },
         { anchor: "fill-ask-roles.md#blank-in-dependent", quote: "Under a statement, `derl` + a blank = a reported question" },
+        { anchor: "questions.md#embedded-whether", quote: "Write the stand-in [`derl`](dependents.md#dependent-clauses) as the object, with the inner question right after it." },
       ],
       accept: [{ text: "zazozon vanam derl zar vowurol.", teach: true }, { text: "yel zawan vanam derl zar vowurol.", teach: true }, { text: "yel zar vanam derl zar vowurol.", teach: true }, { text: "zazozon vayebel derl zalazun vowurol.", teach: true }, { text: "zazozon vanam derl zer vowurol.", teach: true }, { text: "zalazun vanam derl dogozelx grar zazozon vayebel.", teach: true }],
       reject: [],

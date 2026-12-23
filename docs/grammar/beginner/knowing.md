@@ -44,8 +44,8 @@ Sections named by data:
 - #may: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 16 grammar row cites (src/grammar/)
 - #follow-up-endings-may: 2 overlay rows, 10 grammar row cites (src/grammar/)
 - #when-unsure: 3 rejections, 1 overlay row, 1 interpreter class, 20 grammar row cites (src/grammar/)
-- #ending-traits: 8 grammar row cites (src/grammar/)
-- #live-vs-memory: 1 rejection, 2 overlay rows, 1 interpreter class, 1 frame key, 14 grammar row cites (src/grammar/)
+- #ending-traits: 9 grammar row cites (src/grammar/)
+- #live-vs-memory: 1 rejection, 2 overlay rows, 1 interpreter class, 1 frame key, 17 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- knowing.md
 -->
 

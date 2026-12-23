@@ -28,9 +28,9 @@ Sections named by data:
 - #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 32 grammar row cites (src/grammar/)
 - #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 13 grammar row cites (src/grammar/)
 - #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 17 grammar row cites (src/grammar/)
-- #turn-edge: 3 grammar row cites (src/grammar/)
-- #act-word-order: 9 grammar row cites (src/grammar/)
-- #continue-x: 2 construction homes, 9 grammar row cites (src/grammar/)
+- #turn-edge: 5 grammar row cites (src/grammar/)
+- #act-word-order: 12 grammar row cites (src/grammar/)
+- #continue-x: 2 construction homes, 10 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- speech-moves.md
 -->
@@ -47,7 +47,7 @@ rows: 2 (src/grammar/speech/turns.ts)
 row turnMidSentence | predicate | allowed | rejects turnMidSentence
   slot: y
   on failure: at Force|Polar|Vocative|Interjection after !Force|Polar|Vocative|Interjection
-  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-edge, speech-moves.md#continue-x, speech-moves.md#continue-x, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, dependents.md#dependent-clauses, speech-moves.md#vocative, speech-moves.md#vocative, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act
+  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-edge, speech-moves.md#continue-x, speech-moves.md#continue-x, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, dependents.md#dependent-clauses, speech-moves.md#vocative, speech-moves.md#vocative, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, dependents.md#dependent-clauses, speech-moves.md#turn-edge, speech-moves.md#continue-x
   accept: yel zodozel vowurol.
   teach: zodozel vowurol. yel zogozel veruvol. ; yol vehohel xan vowurol.
   reject: zodozel yel vowurol.
@@ -122,7 +122,7 @@ row turnSeriesCall | word | closed | rejects turnSeriesCall
   slot: y {parser.JOIN_SERIES} -n
   decision: design-decisions.md#closed-root-endings
   advice: On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`.
-  also cites: speech-moves.md#vocative, firm-soft.md#firm-or-soft-act
+  also cites: speech-moves.md#vocative, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act
   accept: yalazun.
   teach: yalazun.
   reject: yan.
@@ -264,7 +264,7 @@ row sentence.leftEdge.Force | placement | allowed
   at: turn
   reads: frame:force | key edge:force
   prefer: slot actWords | realizer actOrder
-  also cites: speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, speech-moves.md#speech-act-statement-question-command, speech-moves.md#speech-act-statement-question-command, speech-moves.md#turn-edge, speech-moves.md#act-word-order, speech-moves.md#act-word-order, speech-moves.md#act-word-order, speech-moves.md#act-word-order, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, questions.md#question
+  also cites: speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, speech-moves.md#speech-act-statement-question-command, speech-moves.md#speech-act-statement-question-command, speech-moves.md#turn-edge, speech-moves.md#act-word-order, speech-moves.md#act-word-order, speech-moves.md#act-word-order, speech-moves.md#act-word-order, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, questions.md#question, firm-soft.md#act-for-now, questions.md#question, speech-moves.md#act-word-order, speech-moves.md#turn-edge
   accept: yol vowurol.
   teach: yol vowurol. ; yalazun yol vowurol. ; yam zazozon vowurol. ; yur vowurol. ; yalazun yemel yol vowurol. ; yel zazozon vabuvul dubogal. ; yol vabuvul dubogal. ; yul dubogal vabuvul. ; yel dubogal vabuvul. ; yel zazozon vayebel dogozel.
   reject: yol yalazun vowurol.

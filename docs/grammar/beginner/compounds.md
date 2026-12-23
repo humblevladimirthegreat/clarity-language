@@ -24,7 +24,7 @@ Sections named by data:
 - #compounds: 1 grammar row cite (src/grammar/)
 - #two-roots-one-word: 2 construction homes, 2 interpreter classes, 11 grammar row cites (src/grammar/)
 - #words-you-look-up-not-build: 11 grammar row cites (src/grammar/)
-- #one-thing-or-two: 6 grammar row cites (src/grammar/)
+- #one-thing-or-two: 8 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- compounds.md
 -->
@@ -50,7 +50,7 @@ row word.xFamily.compound | word | allowed
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x? ROOT:root x:x ROOT:root ((x:x ROOT:root))* ending:l|m|n|r|ln plural:x?
   reads: label | key xFamily:compound
   solve: fn Translator.finish
-  also cites: compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#one-thing-or-two, compounds.md#one-thing-or-two, proper-names.md#multipart-names, compound-families.md#families-by-shape, compound-families.md#families-by-shape, compound-families.md#ordinary-compound-order, compound-families.md#ordinary-compound-order, compound-families.md#ordinary-compound-order, compound-families.md#which-family-is-this
+  also cites: compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#two-roots-one-word, compounds.md#one-thing-or-two, compounds.md#one-thing-or-two, proper-names.md#multipart-names, compound-families.md#families-by-shape, compound-families.md#families-by-shape, compound-families.md#ordinary-compound-order, compound-families.md#ordinary-compound-order, compound-families.md#ordinary-compound-order, compound-families.md#which-family-is-this, compounds.md#one-thing-or-two
   accept: zazozon dodozexohahal vayebel.
   teach: zazozon dodozexohahal vayebel. ; zazozon duwedaxubudal vumewel. ; gagamaxolamal ; zaloxolowon vowurol. ; zuwedaxubudal ; yazozoxalazun. ; zahelan duwedaxubudaxagedel vayebel. ; zogudaxedudaxowulan
   reject: zuwedalxubudal

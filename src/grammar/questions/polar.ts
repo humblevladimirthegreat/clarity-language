@@ -193,6 +193,7 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", quote: "`yaol` / `yaom` = the claim matches, or *got it*; `yuol` / `yuom` = the claim does not match; `yael` / `yaem` = take up an offered option, *sure*." },
         { anchor: "firm-soft.md#firm-or-soft-act", quote: "`yael` takes up a request or offer, after `yom` or `yem` (`yom vowurol zayan. yael.`)." },
         { anchor: "polar-inventory.md#the-six-polar-words", quote: "Command (`yol`) or request (`yom`) → the same words say whether you will do it: after a flat command `yaol` *will do* / `yuol` *I won't*" },
+        { anchor: "firm-soft.md#firm-or-soft-act", quote: "The other person takes up a request or an offer with the polar word `yael` (*sure*)" },
       ],
       accept: [{ text: "zazozon vowurol. yaol.", teach: true }, { text: "yol vowurol zawan. yuol.", teach: true }, { text: "yom vowurol zayan. yael.", teach: true }, { text: "yem zayan vowurol. yaem.", teach: true }],
       reject: [],

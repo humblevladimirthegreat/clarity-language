@@ -178,7 +178,7 @@ export const grammar = {
       status: "allowed",
       message: "prescription (the) goes on /th/ only: it is about an act, not a noun",
       messageAt: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake",
-      cite: [{ anchor: "for-a-sake.md#attachment-sites", quote: "Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act." }, { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Advice for a named sake = a `/th/` word on the clause" }, { anchor: "for-a-sake.md#attachment-sites", quote: "`the` on `/th/` only (it is about an act; a noun is not an act)" }],
+      cite: [{ anchor: "for-a-sake.md#attachment-sites", quote: "Prescription `the` goes on `/th/` only: it is about an act, and a noun is not an act." }, { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Advice for a named sake = a `/th/` word on the clause" }, { anchor: "for-a-sake.md#attachment-sites", quote: "`the` on `/th/` only (it is about an act; a noun is not an act)" }, { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "put a `/th/` word on the clause: sake root, mid-word `th`, **`e`**, then an ending." }],
       accept: ["zahelan vozuyel thobathel blwuzor.", "zazozon vavurol thobathem.", { text: "zazozon vezuyol thawethem.", teach: true }],
       reject: ["zewal gawethel.", "zewal wawethel goyom."],
     },

@@ -54,6 +54,7 @@ export const grammar = {
         { anchor: "how-you-feel.md#urge-landmark", quote: "`a` takes none: staying points at no one." },
         { anchor: "feelings.md#emotion-compose", quote: "`ae` `ue` not directed, take none, like `a`." },
         { anchor: "feelings.md#feeling-whose-stake", quote: "after `a`, `ae`, `ue` (the urges that are not directed, Directed column of how-you-feel#urges, so no landmark) a `bl-` word = whose stake, as on a plain sake word: the need is theirs, the feeling is yours (`thunathulam blazozon.`, `zonal wawethumam goyom blazozon.`)." },
+        { anchor: "how-you-feel.md#urges", quote: "`a`, like *in*, keeps you where you are, in the feeling. The other three are **directed**: they move you in relation to someone or something" },
       ],
       noTeaching: {
         "how-you-feel.md#urge-landmark": "The feelings.md#emotion-compose and how-you-feel.md#urge-landmark sentences say an urge takes no landmark, which needs no bl- word; a bl- word after it naming whose stake is taught later, at feelings.md#feeling-whose-stake, so those sections can show none.",
@@ -119,6 +120,7 @@ export const grammar = {
         { anchor: "how-you-feel.md#feeling-about-a-thing", quote: "Landmark `bl-` last, after `goyom`" },
         { anchor: "feelings.md#emotion-compose", quote: "`oe` `uo` `ua` `ao` directed, move you relative to someone → landmark in a `bl-` word (`thunathumuom blalazun.` vs `thunathumuam blalazun.`)" },
         { anchor: "feelings.md#feeling-whose-stake", quote: "after a directed urge it is the landmark and the sake is yours (`thunathulem blazozon.` = I lost my say, and want to take it up with Azozon)." },
+        { anchor: "how-you-feel.md#feeling-about-a-thing", quote: "The landmark still comes last, after `goyom`." },
       ],
       accept: [
         { text: "thunathulem blazozon.", teach: true },

@@ -15,11 +15,11 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #what-kind: 1 construction home, 7 grammar row cites (src/grammar/)
-- #when: 4 grammar row cites (src/grammar/)
-- #where: 7 grammar row cites (src/grammar/)
-- #whose: 1 rejection, 7 grammar row cites (src/grammar/)
-- #how: 4 grammar row cites (src/grammar/)
-- #why: 6 grammar row cites (src/grammar/)
+- #when: 7 grammar row cites (src/grammar/)
+- #where: 11 grammar row cites (src/grammar/)
+- #whose: 1 rejection, 8 grammar row cites (src/grammar/)
+- #how: 7 grammar row cites (src/grammar/)
+- #why: 8 grammar row cites (src/grammar/)
 - #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 48 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
@@ -199,14 +199,14 @@ row reading.shortReply | predicate | allowed
   reads: structure | key reading:shortReply
   prefer: implied when absent: carried | realizer saidPart
   predicate: verblessKind (kept as code)
-  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, holder.md#what-the-holder-covers, fill-ask-jobs.md#short-replies, word-reach.md#past-the-period, word-reach.md#past-the-period, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#whose, fill-ask-jobs.md#where, fill-ask-jobs.md#whose, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, polar-inventory.md#yes-no-with-single-item-standalone, polar-inventory.md#yes-no-with-single-item-standalone, holder.md#what-the-holder-covers, word-reach.md#past-the-period
+  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, holder.md#what-the-holder-covers, fill-ask-jobs.md#short-replies, word-reach.md#past-the-period, word-reach.md#past-the-period, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#whose, fill-ask-jobs.md#where, fill-ask-jobs.md#whose, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, polar-inventory.md#yes-no-with-single-item-standalone, polar-inventory.md#yes-no-with-single-item-standalone, holder.md#what-the-holder-covers, word-reach.md#past-the-period, fill-ask-jobs.md#where
   accept: yel zahelan vowurol. har.
   teach: yel zahelan vowurol. har. ; zazozon vowurol. yel zazozon zal. ; yel zarx vowurol. yel zahelan zam. ; yel zarx vowurol. yel zazozon zul. ; yel dar zazozon vayebel. yel dal. ; zodozel om blalazun veruvol. om blazozon. ; yel zodozel om blar vowurol. om blazozon. ; zodozel veruvol. zodozel om blazozon. ; yel zahelan vowurol. yuol. hur. ; yel zodozel gelazem. thomam. ; zazozon vowurol. hadurom. ; zazozon varuyol. balazun. ; zahelan vowurol hal. har. ; zodozer welazem gelazem. wamezem. ; yel zahelan vowurol. vul. ; zahelan vowurol vul. vul. ; zodozer gelazem. vul. ; zazozon el blohahal. vul. ; yel zahelan vudurul theyomazozon. zalazun. ; yel el blar zahelan vowurol. el blohahal. ; zahelan vowurol. yel hanurul. ; yel zahelan vowurol vul. har. ; yel zahelan vowurol vul. yuol. zahelan vowurol har. ; yel zahelan vudurul theyomazozon. zalazun theyomazozon.
 row replyLetterMismatch | predicate | closed | rejects replyLetterMismatch
   predicate: fillAnswers (kept as code)
   decision: D-79
   advice: A blank answer keeps its blank's letter.
-  also cites: fill-ask-jobs.md#beginner-fix-it, fill-ask-jobs.md#when, fill-ask-jobs.md#short-replies
+  also cites: fill-ask-jobs.md#beginner-fix-it, fill-ask-jobs.md#when, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#when
   accept: yel bar zahelan vowurol. bazozon.
   teach: yel bar zahelan vowurol. bazozon. ; yel war guzemel zazozon. wal. ; yel zar vowurol. zazozon. ; yel zodozel gelazem. thomam.
   reject: yel bar zahelan vowurol. zazozon.

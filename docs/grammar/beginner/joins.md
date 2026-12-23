@@ -25,16 +25,16 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #joins: 5 grammar row cites (src/grammar/)
-- #and-lists-a: 13 construction homes, 1 interpreter class, 17 grammar row cites (src/grammar/)
-- #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 35 grammar row cites (src/grammar/)
+- #and-lists-a: 13 construction homes, 1 interpreter class, 18 grammar row cites (src/grammar/)
+- #right-close: 8 construction homes, 2 rejections, 3 interpreter classes, 37 grammar row cites (src/grammar/)
 - #choice-e: 1 construction home, 1 interpreter class, 6 grammar row cites (src/grammar/)
-- #standalone-phrase: 4 construction homes, 11 grammar row cites (src/grammar/)
+- #standalone-phrase: 4 construction homes, 13 grammar row cites (src/grammar/)
 - #negation-u: 5 construction homes, 1 interpreter class, 1 frame key, 15 grammar row cites (src/grammar/)
 - #everything-ua: 1 construction home, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 5 boundary cells, 22 grammar row cites (src/grammar/)
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 7 grammar row cites (src/grammar/)
-- #unspecified-member-r-phrase: 1 construction home, 3 rejections, 19 grammar row cites (src/grammar/)
+- #unspecified-member-r-phrase: 1 construction home, 3 rejections, 21 grammar row cites (src/grammar/)
 - #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 33 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
@@ -55,7 +55,7 @@ row join.series | word | allowed | each member of parser.JOIN_SERIES
 row token.join | word | allowed
   slot: z|d|b|v|g|w|h|th|x {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
-  also cites: joins.md#and-lists-a, joins.md#unspecified-member-r-phrase
+  also cites: joins.md#and-lists-a, joins.md#unspecified-member-r-phrase, joins.md#unspecified-member-r-phrase
   accept: zodozel zogozel zal vowurol.
   teach: zodozel zogozel zal ; zodozel gonumul gelazem gal vowurol.
 -->
@@ -85,7 +85,7 @@ row joinSeries.and | word | allowed
   reads: structure | key joinSeries:and
   solve: fn Translator.members
   solve: fn Translator.verbJoin
-  also cites: joins.md#and-lists-a, joins.md#standalone-phrase, joins.md#standalone-phrase, restrictors.md#only-when-never-hal, collectives.md#associate-set-resolution
+  also cites: joins.md#and-lists-a, joins.md#standalone-phrase, joins.md#standalone-phrase, restrictors.md#only-when-never-hal, collectives.md#associate-set-resolution, restrictors.md#only-when-never-hal
   accept: zodozel zogozel zal vowurol.
   teach: zazozon zalazun zal vowurol. zwuzer vehohel. ; zazozon zal vowurol. ; zazozon dogozel dal vayebel. ; zazozon zalazun zal vowurol.
 row sentence.subjectCoord.subjectCoordPart | placement | allowed
@@ -132,7 +132,7 @@ row sentence.vJoinClose.JoinV | word | allowed
 row leftFence | placement | allowed | rejects leftFence
   slot: {parser.JOIN_SERIES}
   at: listFirst
-  also cites: joins.md#standalone-phrase
+  also cites: joins.md#standalone-phrase, joins.md#standalone-phrase
   accept: zazozon zal zalazun zal vowurol.
   teach: zodozel zogozel zal ; zazozon zal
   reject: zal zazozon zalazun vowurol. (leftFence)
@@ -282,7 +282,7 @@ row sentence.gCoordPart.gPackage | placement | allowed
 row joinlessRun | placement | allowed | rejects joinlessRun
   count: 0 to 1 of z|d|b|v perLetter in unitList
   predicate: enforceOnePerRole (kept as code)
-  also cites: joins.md#right-close, joins.md#right-close, joins.md#right-close, join-limits.md#constraints, in-clause-hooks.md#hook-resume, clause.md#extra-nouns, dependents.md#dependent-clauses, predication.md#identity, joins.md#and-lists-a, joins.md#and-lists-a, joins.md#right-close, joins.md#right-close, joins.md#right-close, joins.md#right-close, intention.md#plan, predication.md#identity, comparatives.md#comparatives, list-structure.md#a-word-for-the-whole-list, try.md#trying, in-clause-hooks.md#hook-resume, singability.md#speech-edges, join-limits.md#constraints
+  also cites: joins.md#right-close, joins.md#right-close, joins.md#right-close, join-limits.md#constraints, in-clause-hooks.md#hook-resume, clause.md#extra-nouns, dependents.md#dependent-clauses, predication.md#identity, joins.md#and-lists-a, joins.md#and-lists-a, joins.md#right-close, joins.md#right-close, joins.md#right-close, joins.md#right-close, intention.md#plan, predication.md#identity, comparatives.md#comparatives, list-structure.md#a-word-for-the-whole-list, try.md#trying, in-clause-hooks.md#hook-resume, singability.md#speech-edges, join-limits.md#constraints, comparatives.md#comparatives, intention.md#plan, joins.md#and-lists-a
   accept: zazozon zalazun zal vowurol.
   teach: zazozon zalazun zal vowurol. ; zazozon hadurom zalazun zal vowurol. ; zazozon vowurol veruvol val er. ; zazozon vezuyol balazun darl zodozel veruvol. ; zazozon daral varal balazun. ; zagayul gorel blebayol. ; zuwen thagom vowurol. ; zazozon zalazun zol gamahum. ; zodozel zogozel zebezel zal gamahum. ; zazozon howam varuyol. ; zedudal zogudal zul
   reject: zazozon zalazun vowurol. (joinlessRun)
@@ -425,7 +425,7 @@ row sentence.objectCoordPart.standaloneJoin | placement | allowed
 row sentence.extraNounCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(b {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
-  also cites: fill-ask-jobs.md#where
+  also cites: fill-ask-jobs.md#where, fill-ask-jobs.md#where
   accept: zazozon vezuyol bal.
   teach: zazozon vezuyol bal. ; yel el blar zahelan vowurol.
 row sentence.vpCoordPart.standaloneJoin | placement | allowed
@@ -519,7 +519,7 @@ row sentence.gCoordPart.gJoinClose | placement | allowed
   template: [list] join:(g {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
-  also cites: joins.md#unspecified-member-r-phrase
+  also cites: joins.md#unspecified-member-r-phrase, joins.md#unspecified-member-r-phrase
   accept: zazozon gamahum gezamel gal.
   teach: gamahum gul ; zodozel gonumul gelazem gal vowurol.
 row sentence.gJoinClose.JoinG | word | allowed
@@ -598,7 +598,7 @@ row slot.newMember | predicate | allowed
   reads: frame:binder | family binder | reach clause | key slot:newMember
   predicate: newMemberHead (kept as code)
   solve: fn Translator.firstMention
-  also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes, joins.md#unspecified-member-r-phrase, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, clause.md#which-covers-which, feelings.md#speaker-attitude, word-reach.md#reach-sizes, word-reach.md#earlier-covers-later
+  also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes, joins.md#unspecified-member-r-phrase, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, clause.md#which-covers-which, feelings.md#speaker-attitude, word-reach.md#reach-sizes, word-reach.md#earlier-covers-later, clause.md#which-covers-which
   accept: zalazun dogozel vayebel.
   teach: zalazun dogozel vayebel. ; yol vohel dohel. ; zual godozel dogozel vayebel. ; dogozel zual godozel vayebel. ; zazozon dar vayebel. ; zazozon dur vayebel. ; zodozel thevemem vowurol. ; dadal thevemem vumewel. ; thevemem dadal vumewel.
 row joinSeries.everythingBut | word | allowed
@@ -726,7 +726,7 @@ row joinSeries.rankMore | word | allowed
   slot: root rankMore {parser.JOIN_SERIES}
   reads: structure | key joinSeries:rankMore
   solve: fn Translator.ranked | heads more(S, A, B) over pair
-  also cites: joins.md#rank-o, joins.md#rank-o, comparatives.md#comparatives, comparatives.md#superlatives-zol-one-name
+  also cites: joins.md#rank-o, joins.md#rank-o, comparatives.md#comparatives, comparatives.md#superlatives-zol-one-name, comparatives.md#comparatives, comparatives.md#superlatives-zol-one-name
   accept: zedudal zogudal zol
   teach: zedudal zogudal zol ; zogudal zedudal zol ; zazozon zol
 -->
@@ -952,7 +952,7 @@ row sentence.clause.midJoin | placement | allowed
   prefer: realizer clauseJoinGloss
   solve: fn clauseList | holds(then(E1, E2)) :- on(Id).
   solve: fn clauseList
-  also cites: joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, list-structure.md#fence-nesting, set-joins.md#named-phrase-n, verb-and-stance-joins.md#vp-clause-forms, list-verbs.md#list-verbs, try.md#fallback
+  also cites: joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, list-structure.md#fence-nesting, set-joins.md#named-phrase-n, verb-and-stance-joins.md#vp-clause-forms, list-verbs.md#list-verbs, try.md#fallback, clause-sequence.md#clause-sequence
   accept: zazozon vowurol xam zalazun veruvol.
   teach: zazozon vowurol xam zalazun veruvol. ; zazozon vowurol xel zalazun veruvol xel zahelan vezuvel. ; zazozon vowurol xel zalazun veruvol xal zahelan vezuvel. ; zazozon vehohel xan zazozor vowurol. ; zazozon vowurol xan zalazun veruvol. ; zazozon howar vowurol xen zazozor vozuyel.
 row sentence.clauseItem.standIn | placement | allowed
@@ -973,7 +973,7 @@ row clauseSingleItem | partner | closed | rejects clauseSingleItem
   at: afterListJoin
   decision: D-39
   advice: To deny or single out one clause, put the join on its verb or noun (`vowurol vul`, `zazozon zal`).
-  also cites: joins.md#clause-joins, joins.md#right-close, joins.md#clause-joins, joins.md#clause-joins, set-joins.md#set-joins-with-one-item-or-none, verb-and-stance-joins.md#vp-clause-forms
+  also cites: joins.md#clause-joins, joins.md#right-close, joins.md#clause-joins, joins.md#clause-joins, set-joins.md#set-joins-with-one-item-or-none, verb-and-stance-joins.md#vp-clause-forms, joins.md#right-close
   accept: zazozon vowurol xam zalazun veruvol.
   teach: zazozon vowurol xam zalazun veruvol. ; zazozon vowurol xam xar.
   reject: zazozon vowurol xul.

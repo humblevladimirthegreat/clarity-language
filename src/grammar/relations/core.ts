@@ -26,6 +26,7 @@ export const grammar = {
         { anchor: "relations.md#exactly-like", quote: "*exactly like* a model = the degree word `wuhuram` *completely* (very-and-slightly#grading-a-quality) right before the likeness word, where `welazem` goes" },
         { anchor: "relations.md#exactly-like", quote: "Model = the `bl-` word right after `hewem` / `gewem`; the event or thing is still real." },
         { anchor: "relations.md#exactly-like", quote: "A weaker degree word grades the match the same way (`wamezem hewem bladozal` = a bit like a duck)." },
+        { anchor: "relations.md#exactly-like", quote: "The model still sits in a `bl-` word right after the likeness word, and the event or thing is still real." },
       ],
       accept: [
         { text: "zohahal gewem blazozon", teach: true },
@@ -348,6 +349,7 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", quote: "That is odd too, because B has a feeling or trait rather than uses it." },
         { anchor: "social-ties.md#genitive", quote: "A feeling or trait on the left reads the same, *in B's use*, so it is odd too, since B has it rather than uses it (`zazozon devemul om blalazun vayebel.`); B's own trait = `/ɡ/` word on B." },
         { anchor: "social-ties.md#genitive", quote: "*for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`)." },
+        { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "`om` is the one hook whose `-m` isn't a looser version of its `-l` relation." },
       ],
       accept: [
         { text: "zodozel om blazozon veruvol.", teach: true },
@@ -393,6 +395,7 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", quote: "`om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence." },
         { anchor: "fill-ask-jobs.md#whose", quote: "*whose?* = the hook `om` (*used by*) after the thing + the blank `blar`, the same shape as *where?*" },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "with none, or two or more, it is not a sentence, so say the noun again (`zodozel veruvol. zodozel om blazozon.`)." },
+        { anchor: "fill-ask-jobs.md#whose", quote: "To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank `blar`." },
       ],
       accept: [{ text: "zodozel om blazozon veruvol.", teach: true }, { text: "zodozel om blalazun veruvol. om blazozon.", teach: true }, { text: "yel zodozel om blar vowurol.", teach: true }],
       reject: [

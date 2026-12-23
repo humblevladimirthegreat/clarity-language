@@ -26,6 +26,7 @@ export const grammar = {
         { anchor: "questions.md#question", quote: "Body words keep their statement forms" },
         { anchor: "questions.md#embedded-whether", quote: "The whole sentence is a statement: no `yel` at its start." },
         { anchor: "questions.md#embedded-whether", quote: "The direct question puts `yel` at the start of the turn (`yel zalazun vowurol.`)." },
+        { anchor: "questions.md#embedded-whether", quote: "The whole sentence is still a statement, so don't write `yel` at its start." },
       ],
       accept: [{ text: "zazozon vowurol.", teach: true }, "yal zazozon vowurol.", "yol vowurol.", { text: "zazozon vayebel derl zalazun vowurol.", teach: true }],
       reject: [],
@@ -67,6 +68,8 @@ export const grammar = {
         { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "One item names the kind you ask within; several items are the ones you ask among." },
         { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "Contrast: `zazozon dodozel vayebel. yel dodozel dar.` (*Which dog?*), and the same with `der` (*Any dog?*), `dor` (*Which dog is first?*), `dur` (*What else besides the dog?*)." },
         { anchor: "fill-ask-roles.md#fill-ask-arity", quote: "Nothing listed: `-r` in the asked-about role = open *who* / *what*; bare `var` / `xar` = *what did they do?* / *what happened?*; bare `har` = *when?*" },
+        { anchor: "questions.md#question", quote: "When the body names every person and action, the reply you're asking for is *yes* or *no*." },
+        { anchor: "questions.md#question", quote: "A question whose subject is `zal` *nobody*, or whose whole clause is `xal` *nothing happened*, still asks for *yes* or *no*. It doesn't ask *who*." },
       ],
       noTeaching: {
         "questions.md#question": "questions.md#question comes before the blank: it contrasts a question with no join `-r`, which asks yes or no, and the blank is taught in the next section.",
@@ -343,6 +346,7 @@ export const grammar = {
       cite: [
         { anchor: "questions.md#fill-ask", quote: "A full-sentence answer uses ordinary role letters." },
         { anchor: "word-endings.md#citation-forms", quote: "In a sentence, a first letter for the word's role is added." },
+        { anchor: "word-endings.md#citation-forms", quote: "A citation has no first letter, and in a sentence you add one for the word’s role." },
       ],
       accept: [{ text: "azozon.", teach: true }, "alon golowon.", { text: "yal azozon.", teach: true }, { text: "yel azozon.", teach: true }, { text: "yul azozon.", teach: true }, { text: "yalazun azozon.", teach: true }],
       reject: ["zazozon vowurol azozol."],

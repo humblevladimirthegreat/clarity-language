@@ -219,6 +219,7 @@ export const grammar = {
         // (`y[Wow].` is `citeNotAgeben`'s): the sentence states what each bracket does and so which suits a word.
         { anchor: "spans.md#y-spans", quote: "an opaque span's inside is kept as spelled, unread" },
         { anchor: "spans-as-words.md#written-only", quote: "Only difference: inside read as Ageben (cite) or not (opaque: foreign, code, a name not to be read as Ageben)." },
+        { anchor: "spans.md#y-spans", quote: "the inside of an opaque span is kept as spelled, unread." },
       ],
       accept: [{ text: "zazozon d<kimchi> vayebel.", teach: true }, { text: "zazozon d@<Sam> vayebel.", teach: true }, "zazozon D<kimchi> vayebel.", { text: "y<Wow>.", teach: true }, { text: "zalazun d<kimchi> varuyol.", teach: true }],
       reject: [],

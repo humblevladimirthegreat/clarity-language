@@ -20,12 +20,12 @@ Page shape read by code:
 Sections named by data:
 - #roles: 1 grammar row cite (src/grammar/)
 - #role-compounds: 5 construction homes, 2 rejections, 1 interpreter class, 12 grammar row cites (src/grammar/)
-- #one-time-or-a-practice: 1 construction home, 11 grammar row cites (src/grammar/)
+- #one-time-or-a-practice: 1 construction home, 12 grammar row cites (src/grammar/)
 - #this-instance-r: 1 construction home, 6 grammar row cites (src/grammar/)
 - #the-undergoer-d: 1 construction home, 5 grammar row cites (src/grammar/)
-- #the-extra-b-party-b: 1 construction home, 20 grammar row cites (src/grammar/)
-- #the-event-itself: 5 grammar row cites (src/grammar/)
-- #saying-someone-does-it: 13 grammar row cites (src/grammar/)
+- #the-extra-b-party-b: 1 construction home, 22 grammar row cites (src/grammar/)
+- #the-event-itself: 7 grammar row cites (src/grammar/)
+- #saying-someone-does-it: 15 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- roles.md
 -->
@@ -45,7 +45,7 @@ form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.role | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:role | -n / -ln marks no name
-  also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#one-time-or-a-practice, roles.md#the-extra-b-party-b, roles.md#the-event-itself, role-parts.md#reach, role-parts.md#reach, compound-families.md#families-by-shape
+  also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#one-time-or-a-practice, roles.md#the-extra-b-party-b, roles.md#the-event-itself, role-parts.md#reach, role-parts.md#reach, compound-families.md#families-by-shape, roles.md#one-time-or-a-practice, roles.md#the-event-itself
   accept: zwuzeduyol
   teach: zwuzeduyol ; zwuzeduyol veruvol. ; zazozon dwuzeduyol vayebel. ; zazozon vezuyol. zwubezuyor veruvol. ; zwuzuvuvul veruvol. ; zwuzuvuvum veruvol. ; zwuzuvuvul vezuvel. ; zazozon dwuzuvuvul vayebel. ; zwuzeduyol
   reject: zodozwuzeduyol vezuvel.
@@ -106,7 +106,7 @@ rows: 1 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.o | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: roles.md#one-time-or-a-practice, roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it
+  also cites: roles.md#one-time-or-a-practice, roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, roles.md#saying-someone-does-it
   accept: zwozeduyol veruvol.
   teach: zwozeduyol veruvol. ; zwozuvuvul vezuvel. ; zazozon gwozeduyol.
 -->
@@ -151,7 +151,7 @@ form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.instance | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS} -r
   prefer: realizer plainWord
-  also cites: roles.md#this-instance-r, roles.md#this-instance-r, roles.md#this-instance-r, roles.md#the-extra-b-party-b, roles.md#saying-someone-does-it
+  also cites: roles.md#this-instance-r, roles.md#this-instance-r, roles.md#this-instance-r, roles.md#the-extra-b-party-b, roles.md#saying-someone-does-it, roles.md#the-extra-b-party-b, roles.md#saying-someone-does-it
   accept: zazozon veduyol. zwuzeduyor vezuvel.
   teach: zazozon veduyol. zwuzeduyor vezuvel. ; zazozon vehohel. zwuzehoher vowurol. ; zazozon daral varal balazun. zwubarar veruvol. ; zahelan duvuvul vayebel. zazozon gwuzuvuvur.
 -->
@@ -193,7 +193,7 @@ rows: 1 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.object | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-extra-b-party-b
+  also cites: roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b
   accept: zazozon dogozel vayebel. zwudayeber veruvol.
   teach: zazozon dogozel vayebel. zwudayeber veruvol. ; zalazun voguyol. zazozon dwudoguyor vayebel. ; zazozon daral varal balazun. zahelan dwudarar vayebel.
 -->

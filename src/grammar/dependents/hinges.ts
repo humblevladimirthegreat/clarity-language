@@ -44,6 +44,7 @@ export const grammar = {
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "MAY right before the hinge [hedges only the link](/fault#fault), so the outcome would stay a fact." },
         { anchor: "word-reach.md#earlier-covers-later", quote: "MAY right before a *because* or *although* hinge covers less than *text* order gives it: only the link, and not the two claims the hinge joins." },
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Fact as the reason, outcome only possible → a *because* clause stays last, so MAY early in the sentence would cover the reason too (clause#which-covers-which), and MAY right before the hinge would hedge only the link (fault#fault), so hinge first with `blarth`, then MAY (`zalazun vezuvel. thahum blarth thomam zazozon vowurol.`)." },
+        { anchor: "fill-ask-jobs.md#why", quote: "To ask *why?*, write a [condition word](causation.md) (*because*, *so that*, *in case*), then the blank `blar`." },
       ],
       accept: [
         { text: "zazozon vozuyel thahum blarl zalazun vowurol.", teach: true },
@@ -124,6 +125,7 @@ export const grammar = {
         { anchor: "dependents.md#so-that", quote: "Unlike `thahum`, it does not claim the outcome happened." },
         { anchor: "dependents.md#so-that", quote: "*In order to*: English drops who does the inner verb; the inner `/z/` still names them" },
         { anchor: "dependents.md#so-that", quote: "`/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act" },
+        { anchor: "fill-ask-jobs.md#why", quote: "In a statement, the aim `thovam` names is yours, even when someone else does the act ([so that](/dependents#so-that))." },
       ],
       accept: [{ text: "zuwen vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "zuwen vowurol thovam blarl zuwen vehohel.", teach: true }, { text: "zazozon vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "thovam blarl", teach: true }, { text: "yel thovam blar zawan vowurol.", teach: true }, { text: "yel thovam blar zazozon vowurol.", teach: true }],
       reject: [],

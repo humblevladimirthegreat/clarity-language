@@ -25,15 +25,15 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #hooks: 2 grammar row cites (src/grammar/)
-- #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 10 grammar row cites (src/grammar/)
+- #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 11 grammar row cites (src/grammar/)
 - #including: 1 grammar row cite (src/grammar/)
-- #rather-ol: 1 construction home, 4 grammar row cites (src/grammar/)
-- #instead-el: 1 construction home, 5 grammar row cites (src/grammar/)
-- #except-ul: 1 construction home, 4 grammar row cites (src/grammar/)
-- #closed-open: 3 construction homes, 7 grammar row cites (src/grammar/)
+- #rather-ol: 1 construction home, 5 grammar row cites (src/grammar/)
+- #instead-el: 1 construction home, 7 grammar row cites (src/grammar/)
+- #except-ul: 1 construction home, 6 grammar row cites (src/grammar/)
+- #closed-open: 3 construction homes, 9 grammar row cites (src/grammar/)
 - #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 21 grammar row cites (src/grammar/)
-- #extra-noun: 1 rejection, 23 grammar row cites (src/grammar/)
-- #since: 1 rejection, 12 grammar row cites (src/grammar/)
+- #extra-noun: 1 rejection, 25 grammar row cites (src/grammar/)
+- #since: 1 rejection, 13 grammar row cites (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md
 -->
@@ -77,7 +77,7 @@ row hookSameRole | partner | open | rejects hookSameRole
   partner: both * [optional, adjacent, skipping w, sides agree in letter] in unitList
   predicate: enforceSameRole (kept as code)
   note: A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.
-  also cites: hooks.md#closed-open, hooks.md#including-am-al, hooks.md#instead-el, hooks.md#except-ul, hooks.md#closed-open, hooks.md#extra-noun
+  also cites: hooks.md#closed-open, hooks.md#including-am-al, hooks.md#instead-el, hooks.md#except-ul, hooks.md#closed-open, hooks.md#extra-noun, hooks.md#instead-el, hooks.md#except-ul, hooks.md#extra-noun
   accept: zuvayal al zazozon vowurol.
   teach: zuvayal al zazozon vowurol.
   reject: zazozon al gadamul vowurol.
@@ -277,7 +277,7 @@ row sentence.leftEdge.Hook | placement | allowed
   reads: link | edge edge:hook | job from the word's row
   prefer: slot front
   same-as: HOOK yal BODY = yal HOOK BODY
-  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, hooks.md#discourse-hooks, firm-soft.md#firm-or-soft-act, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
+  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, hooks.md#discourse-hooks, firm-soft.md#firm-or-soft-act, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, firm-soft.md#firm-or-soft-act
   accept: al zalazun vowurol
   teach: al zalazun vowurol ; al ; al yal zalazun vowurol ; yal al zalazun vowurol ; zahelan vowurol. yazozon al zalazun vowurol. ; al yazozon zalazun vowurol ; zazozon vezuvel. er al zalazun vowurol. ; al xahom zalazun vezuvel
   reject: yaol yal zalazun vowurol.
@@ -360,7 +360,7 @@ rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook
   partner: after b bl [required, adjacent]
-  also cites: hooks.md#extra-noun, hooks.md#discourse-hooks, hooks.md#extra-noun, fill-ask-jobs.md#where
+  also cites: hooks.md#extra-noun, hooks.md#discourse-hooks, hooks.md#extra-noun, fill-ask-jobs.md#where, fill-ask-jobs.md#where
   accept: zodozel vezuvel al blohahal.
   teach: zodozel vezuvel al blohahal. ; al blohahal zazozon vowurol. ; yel el blar zahelan vowurol.
 -->
@@ -427,7 +427,7 @@ row hookPlainLandmark | placement | closed | rejects hookPlainLandmark
   reads: structure | key hookJob:plainLandmark
   decision: D-22
   advice: Spell the landmark with `bl-` (`al blohahal`).
-  also cites: hooks.md#extra-noun, longer-chains.md#complex-chaining
+  also cites: hooks.md#extra-noun, longer-chains.md#complex-chaining, hooks.md#extra-noun
   reject: zazozon vowurol al bohahal.
 row reading.placeDenial | placement | allowed
   template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root not {parser.JOIN_SERIES})

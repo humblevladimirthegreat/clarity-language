@@ -26,7 +26,7 @@ Sections named by data:
 - #writing: 4 construction homes, 2 interpreter classes, 1 frame key, 17 grammar row cites (src/grammar/)
 - #exact-approximate-proper: 2 construction homes, 1 discourse slot cell, 19 grammar row cites (src/grammar/)
 - #loans: 1 construction home, 1 interpreter class, 19 grammar row cites (src/grammar/)
-- #y-spans: 2 rejections, 7 grammar row cites (src/grammar/)
+- #y-spans: 2 rejections, 8 grammar row cites (src/grammar/)
 - #asides-th: 1 construction home, 1 interpreter class, 7 boundary cells, 11 discourse slot cells, 21 grammar row cites (src/grammar/)
 - #pos: 1 rejection, 20 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
@@ -180,7 +180,7 @@ stamp: #loans | rows e1360bf6925f | prose 31cf2ce12ca3 | confirmed by agent 2026
 rows: 1 (src/grammar/spans/core.ts)
 row word.family.foreign | word | allowed
   reads: label | key wordFamily:foreign
-  also cites: spans.md#loans, spans.md#loans, spans.md#loans, spans.md#y-spans, spans-as-words.md#written-only
+  also cites: spans.md#loans, spans.md#loans, spans.md#loans, spans.md#y-spans, spans-as-words.md#written-only, spans.md#y-spans
   accept: zazozon d<kimchi> vayebel.
   teach: zazozon d<kimchi> vayebel. ; zazozon d@<Sam> vayebel. ; y<Wow>. ; zalazun d<kimchi> varuyol.
 -->

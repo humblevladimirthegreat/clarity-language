@@ -19,8 +19,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #genitive: 1 rejection, 2 interpreter classes, 22 grammar row cites (src/grammar/)
-- #social-relations: 9 grammar row cites (src/grammar/)
+- #genitive: 1 rejection, 2 interpreter classes, 23 grammar row cites (src/grammar/)
+- #social-relations: 10 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- social-ties.md
 -->
@@ -38,13 +38,13 @@ row hookJob.genitive | word | allowed
   slot: hook job genitive
   reads: detail:relation | key hookJob:genitive
   prefer: slot afterHost | realizer termHook
-  also cites: social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive
+  also cites: social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#genitive, extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m
   accept: zodozel om blazozon veruvol.
   teach: zodozel om blazozon veruvol. ; zodozel gelazem om bluwen vezuvel. ; zodozel gelazem om bluwen. ; zazozon om blalazun vowurol. ; zazozon devemul om blalazun vayebel. ; zazozon danal om blalazun vayebel. ; zodozel om bluwen vezuvel. ; zodozel gelazem om blazozon vezuvel. ; zodozel om blazozon gelazem vezuvel. ; zuburol om blazozon vuzuvem. ; zazozon dogobal om blalazun vuruyel.
 row genitiveHost | placement | allowed | rejects genitiveHost
   slot: hook job stray
   reads: structure | key hookJob:stray
-  also cites: social-ties.md#genitive, social-ties.md#genitive, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, social-ties.md#genitive, fill-ask-jobs.md#whose, fill-ask-jobs.md#short-replies
+  also cites: social-ties.md#genitive, social-ties.md#genitive, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, social-ties.md#genitive, fill-ask-jobs.md#whose, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#whose
   accept: zodozel om blazozon veruvol.
   teach: zodozel om blazozon veruvol. ; zodozel om blalazun veruvol. om blazozon. ; yel zodozel om blar vowurol.
   reject: zodozel veruvol om blazozon. (genitiveHost)

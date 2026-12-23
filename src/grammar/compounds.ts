@@ -94,6 +94,7 @@ export const grammar = {
         { anchor: "compound-families.md#ordinary-compound-order", quote: "Sense compound: last root = the kind, each earlier root narrows it (`zodozexohahal` = a dog house, `zohahaxodozel` = a house dog; `gagamaxolamal`; `zahelan duwedaxubudaxagedel vayebel.` = Ahelan sees a peanut butter croissant)." },
         { anchor: "compound-families.md#ordinary-compound-order", quote: "Name (a person or a shop): roots = labels in order, none is the kind (`zogudaxedudaxowulan`); hyphenated names use the same order, first piece first." },
         { anchor: "compound-families.md#which-family-is-this", quote: "`x` = combine, head on the right (the piece after `x` is what the word is): a full root → ordinary compound, the kind in a sense compound (`zuwedaxubudal`), labels in order in a name (`zogudaxedudaxowulan`)" },
+        { anchor: "compounds.md#one-thing-or-two", quote: "Joined with `x` they name one person, and as two words with a join they name two people" },
       ],
       accept: [
         { text: "zazozon dodozexohahal vayebel.", teach: true },

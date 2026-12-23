@@ -32,6 +32,12 @@ export const grammar = {
         { anchor: "joins.md#right-close", quote: "an item's own words go after a noun, so an adjective between two nouns stays on the earlier" },
         { anchor: "dependents.md#which-noun", quote: "One-word description = `/ɡ/` adjective right after the noun, no second sentence" },
         { anchor: "label-reach.md#identity-endings", quote: "Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon)." },
+        { anchor: "compounds.md#one-thing-or-two", quote: "a property is an adjective after the noun: `zodozel gobulol`" },
+        { anchor: "dependents.md#which-noun", quote: "A description that is one word is an [adjective](clause.md#adjectives-ɡ), a `/ɡ/` word right after its noun:" },
+        { anchor: "joins.md#right-close", quote: "For a noun that side is after it, so an adjective between two nouns stays on the earlier noun: `zodozel gerulol zogozel zal`" },
+        { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "a plain `/ɡ/` word binds left and a `gl-` word binds right, to the noun after it." },
+        { anchor: "predication.md#property-is-adj", quote: "With more of a sentence after them, they're a noun and its adjective:" },
+        { anchor: "predication.md#in-progress", quote: "After a noun in a longer sentence, the word works like any adjective." },
       ],
       accept: [{ text: "zodozel gonumul vowurol.", teach: true }, { text: "zodozel dogozel gonumul vayebel.", teach: true }, "zodozel gadurom vowurol.", { text: "glonumul zodozel vowurol.", teach: true }, { text: "zodozel gobulol", teach: true }, { text: "zazozon gamahum dodozel vayebel.", teach: true }, { text: "zazozon dodozel gowurol vayebel.", teach: true }, { text: "zodozel gerulol zogozel zal", teach: true }, { text: "zazozon vezuyol bagayul gonumul.", teach: true }, { text: "zeyel gorel blazozon vehohel.", teach: true }],
       reject: [],
@@ -90,6 +96,9 @@ export const grammar = {
         { anchor: "longer-chains.md#complex-chaining", quote: "a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`)." },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "Softening `/w/` word right before the kind word = soft / hedged class (`zazozon waburom godozel.` = something of a dog / a dog, sort of); any `/w/` degree word grades how well the kind fits (`welazem godozel` = very much a dog)." },
         { anchor: "for-a-sake.md#attachment-sites", quote: "A `/w/` word before a sake word on `/ɡ/` is not the sake: it grades that adjective (`zewal welazem gawethal`, very relatedness-serving)." },
+        { anchor: "comparatives.md#degree-much-slightly", quote: "In a comparison, the degree word goes between `zol` and the shared adjective." },
+        { anchor: "restrictors.md#on-the-following-adjective-w", quote: "an ordinary `/w/` word adds detail to the adjective after it" },
+        { anchor: "very-and-slightly.md#grading-a-quality", quote: "In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades." },
       ],
       accept: [
         { text: "zodozel welazem gonumul vowurol.", teach: true },
@@ -126,6 +135,7 @@ export const grammar = {
         { anchor: "clause.md#adverbs-h", quote: "A `/w/` word goes before an adverb as it does before an adjective, so `welazem hadurom` is *very hastily*." },
         { anchor: "clause.md#adverbs-h", quote: "A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily)." },
         { anchor: "very-and-slightly.md#grading-a-quality", quote: "before an adverb → how something is done (`welazem hadurom` = very hastily)." },
+        { anchor: "very-and-slightly.md#grading-a-quality", quote: "In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades." },
       ],
       noTeaching: {
         "clause.md#adjective-detail-w": "clause.md#adjective-detail-w states the /w/ rule for adjectives; adverbs come in the next section, clause.md#adverbs-h, so no example here can put a /w/ word before an adverb.",
@@ -164,6 +174,8 @@ export const grammar = {
         { anchor: "digitless-exponents.md#how-big", quote: "immediately before the adjective or adverb" },
         { anchor: "restrictors.md#on-the-following-adjective-w", quote: "An occasion takes `/w/` only before a `/w/` restrictor: before `hal` the occasion is on `/h/`, as in `herulal hal`." },
         { anchor: "restrictors.md#on-the-following-adjective-w", quote: "A `/w/` occasion goes before a `/w/` restrictor only; before `hal` the occasion is on `/h/` (`herulal hal`)." },
+        { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "A `/w/` word still goes immediately before it (`welazem glonumul zodozel`, *a very angry dog*)" },
+        { anchor: "very-and-slightly.md#grading-a-quality", quote: "In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades." },
       ],
       accept: [{ text: "zodozel welazem gonumul vowurol.", teach: true }, "zodozel welazem hadurom vowurol."],
       reject: [
@@ -217,6 +229,8 @@ export const grammar = {
         { anchor: "word-reach.md#earlier-covers-later", quote: "the earlier covers the later = it is about the later word and the claim together, so swapping them changes the meaning (`thewemum thevemem zodozel vowurol.` = the doubt worries you; `thevemem thewemum zodozel vowurol.` = the walking would worry you)" },
         { anchor: "word-reach.md#earlier-covers-later", quote: "**none**: an ordinary adverb (how, when, where), a name, an *operand* word." },
         { anchor: "word-reach.md#doubling", quote: "**nest**: the earlier covers the later, as in text order: stance words, intentions, binders (`thevemem thomam zazozon vowurol.` = the doubt covers the maybe)" },
+        { anchor: "clause.md#stance-th", quote: "Mark it with `/th/` (`th` counts as one letter, [phonology](phonology.md#consonants)), and place it as freely as an `/h/` word." },
+        { anchor: "restrictors.md#again", quote: "It's an ordinary adverb on `/h/`: it describes the action itself, so no occasion words come before it, and like any adverb it can go anywhere in the sentence." },
       ],
       accept: [
         { text: "thevemem thomam zazozon vowurol.", teach: true },
@@ -289,6 +303,7 @@ export const grammar = {
         { anchor: "feelings.md#speaker-attitude", quote: "speaker attitude = a feeling's content root on `/th/` with `-m`: how the speaker feels about the whole claim." },
         { anchor: "feelings.md#speaker-attitude", quote: "`theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`)." },
         { anchor: "feelings.md#speaker-attitude", quote: "the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`)" },
+        { anchor: "clause.md#stance-th", quote: "So where English says *I doubt*, use `/th/`, and where it says *doubtfully*, use `/h/`." },
       ],
       accept: [
         { text: "zodozel hadurom vowurol.", teach: true },

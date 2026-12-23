@@ -116,6 +116,7 @@ export const grammar = {
         { anchor: "can-and-cant.md#ability", quote: "`/v/` for an action, `/ɡ/` for a quality; no separate word for can." },
         { anchor: "can-and-cant.md#ability", quote: "Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`)." },
         { anchor: "conversation-length.md#conversation-length", quote: "on a verb or adjective `x` + vowel is ability" },
+        { anchor: "can-and-cant.md#ability", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not" },
       ],
       accept: [{ text: "zazozon vozuyexal.", teach: true }, { text: "zazozon gozuyexal.", teach: true }, "zazozon hodaxol.", "zazozon dogozel wodaxam guzemel vayebel.", { text: "yalazuxon.", teach: true }],
       reject: [
