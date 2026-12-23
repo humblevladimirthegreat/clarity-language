@@ -9,6 +9,7 @@
   "effort": "xhigh",
   "size": 1,
   "defer_until": null,
+  "reload": true,
   "cloud": true,
   "areas": [
     "workflow"
