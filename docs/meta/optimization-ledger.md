@@ -5986,3 +5986,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --since origin\/main/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-141 Print a stage-page section's prose with outline --prose
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `affedcaba`, `tips-from_summaries-rehome-beginner.md` #1
+- **Cause:** in `summaries-rehome-beginner` the owner found no command that prints a section as a learner reads it, so it wrote its own printer (calls 27 and 29 to 33), which left most examples and tables in (about 58k characters where the prose is about 33k) and missed the sections of pages that share a cheat sheet's name, which took one more turn; about 85k weighted tokens
+- **Change:** `scripts/outline.ts` (`--prose PAGE#ID…`: each named stage-page section with no comments, tables, example lines or form marks, each anchor it can't find named), `scripts/outline.test.ts`, `scripts/grammar-rows.ts` (the `--summary-only` help names the flag), `scripts/lib/test-doc-reads.json`
+- **Expected:** about 85k weighted tokens per run that moves summary-only quotes to prose
+- **Watch:** phase owners that run `grammar-rows -- --summary-only`: whether they read sections with `outline -- --prose` and write no section printer of their own, and how many tokens those reads carry
+- **Harm:** a cite the owner gets wrong because the prose left out the example or table row that backs it, or a page's top anchor that prints the whole page where one subsection would do
+- **Probe:** `phase-owner: bash /grammar-rows -- --summary-only/` or `bash /outline -- --prose/`
+- **Status:** trial
+- **Runs:**
