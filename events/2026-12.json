@@ -153494,5 +153494,399 @@
       "id": "tsx-cache-per-checkout",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T16:41:21.556Z",
+    "by": "runner",
+    "command": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7900,
+    "subject": {
+      "id": "tsx-cache-per-checkout",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:41:23.083Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:41:23.072Z",
+      "id": "unused-results-signature-first",
+      "kind": "taken-up"
+    },
+    "seq": 7901,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:41:24.089Z",
+    "by": "runner",
+    "command": {
+      "id": "unused-results-signature-first",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7902,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:41:24.140Z",
+    "by": "runner",
+    "command": {
+      "id": "unused-results-signature-first",
+      "kind": "run-started"
+    },
+    "seq": 7903,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:54:49.041Z",
+    "by": "runner",
+    "command": {
+      "id": "unused-results-signature-first",
+      "kind": "phase-started",
+      "session": "7ee32c82-403f-4c8c-b560-28ea9a28c526"
+    },
+    "seq": 7904,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:54:50.929Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.24
+      },
+      "finished": "1",
+      "id": "unused-results-signature-first",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "cells": {
+          "opus/process": 1.24
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.24
+      }
+    },
+    "seq": 7905,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:54:51.178Z",
+    "by": "runner",
+    "command": {
+      "id": "unused-results-signature-first",
+      "kind": "finishing"
+    },
+    "seq": 7906,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:54:51.256Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:54:51.224Z",
+      "id": "unused-results-signature-first",
+      "kind": "step-begun",
+      "main": "79fe90d455c7259f0f222970a7b61f66f45775ba",
+      "step": "retro",
+      "tip": "70e5d4a60a2556bd47a9aa23898f3d412226827c"
+    },
+    "seq": 7907,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:57:39.416Z",
+    "by": "runner",
+    "command": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "phase-started",
+      "session": "9527a820-eb64-4891-a152-1710d739e6ae"
+    },
+    "seq": 7908,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:57:40.980Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 3.85
+      },
+      "finished": "2",
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "cells": {
+          "opus/process": 3.85
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 3.85
+      }
+    },
+    "seq": 7909,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:57:41.173Z",
+    "by": "runner",
+    "command": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "finishing"
+    },
+    "seq": 7910,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:57:41.212Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:57:41.200Z",
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "79fe90d455c7259f0f222970a7b61f66f45775ba",
+      "step": "retro",
+      "tip": "df393017fea14225c38a947a88823b8ab29fccb5"
+    },
+    "seq": 7911,
+    "subject": {
+      "id": "conversation-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:59:01.426Z",
+    "by": "runner",
+    "command": {
+      "id": "unused-results-signature-first",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 15
+        },
+        "cells": {
+          "opus/process": 0.56
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.56
+      }
+    },
+    "seq": 7912,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:59:01.452Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:59:01.441Z",
+      "id": "unused-results-signature-first",
+      "kind": "step-begun",
+      "main": "79fe90d455c7259f0f222970a7b61f66f45775ba",
+      "step": "rebase",
+      "tip": "c2f8a0f3f47c99a8dbc58abd79f59a4854cf2015"
+    },
+    "seq": 7913,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:59:01.566Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:59:01.552Z",
+      "id": "unused-results-signature-first",
+      "kind": "step-begun",
+      "main": "79fe90d455c7259f0f222970a7b61f66f45775ba",
+      "step": "merge",
+      "tip": "18915c46132a3c706868d32f404455d189014fc0"
+    },
+    "seq": 7914,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:59:01.690Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:59:01.679Z",
+      "id": "unused-results-signature-first",
+      "kind": "step-begun",
+      "main": "e8d2bda0d439aaa686a10b6e7265648c7b6a2495",
+      "step": "fold",
+      "tip": "18915c46132a3c706868d32f404455d189014fc0"
+    },
+    "seq": 7915,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:59:02.106Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T16:59:02.094Z",
+      "id": "unused-results-signature-first",
+      "kind": "step-begun",
+      "main": "e8d2bda0d439aaa686a10b6e7265648c7b6a2495",
+      "step": "cleanup",
+      "tip": "18915c46132a3c706868d32f404455d189014fc0"
+    },
+    "seq": 7916,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T16:59:02.473Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 6,
+        "lines": {
+          "backlog": {
+            "added": 89,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 58,
+            "moved": 2,
+            "removed": 8
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 42,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 190,
+        "lines_modified": 8,
+        "lines_removed": 10
+      },
+      "id": "unused-results-signature-first",
+      "kind": "done"
+    },
+    "seq": 7917,
+    "subject": {
+      "id": "unused-results-signature-first",
+      "kind": "story"
+    }
   }
 ]
