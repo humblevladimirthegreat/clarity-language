@@ -128,14 +128,14 @@ export const grammar = {
       reject: [],
       members: {
         before: {
-          cite: { anchor: "same-role-words.md#before-and-after", quote: "`abam` = A comes before B, in time or in a moving line (*before*, *ahead of*)" },
+          cite: { anchor: "same-role-words.md#before-and-after", quote: "Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B." },
           agentText: [
             { anchor: "same-role-words.md#before-and-after", says: "`abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*)." },
           ],
           accept: [{ text: "zazozon abam zahelan vowurol.", teach: true }, { text: "zazozon vowurol abam vazuvol.", teach: true }],
         },
         sameRoleBefore: {
-          cite: { anchor: "same-role-words.md#before-and-after", quote: "`-l`: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`)" },
+          cite: { anchor: "same-role-words.md#before-and-after", quote: "With `-l`, Ahelan is the only one:" },
           agentText: [
             { anchor: "same-role-words.md#before-and-after", says: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: B may not be the only one; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`)." },
           ],
@@ -156,7 +156,7 @@ export const grammar = {
       reject: [],
       members: {
         after: {
-          cite: { anchor: "same-role-words.md#before-and-after", quote: "`alam` = A comes after B (*after*, *behind*)" },
+          cite: { anchor: "same-role-words.md#before-and-after", quote: "Use `abam` when A comes before B, in time or in a moving line, and `alam` when A comes after B." },
           agentText: [
             { anchor: "same-role-words.md#before-and-after", saidBy: "overlay.before.cite" },
           ],
@@ -186,7 +186,7 @@ export const grammar = {
           accept: [{ text: "zazozon vowurol erom vozuyel.", teach: true }, { text: "zazozon erom zahelan vozuyel.", teach: true }, { text: "zazozon vezuyol erom vowurol.", teach: true }],
         },
         whileOnly: {
-          cite: { anchor: "same-role-words.md#same-role-while", quote: "`erol` keeps *while* and adds that B is the whole of it: A happens during B and at no other time = *only while*" },
+          cite: { anchor: "same-role-words.md#same-role-while", quote: "With `-l`, `erol` keeps the reading of *while* and adds that B is the whole of it: A happens during B and at no other time." },
           agentText: [
             { anchor: "same-role-words.md#same-role-while", says: "`erol` keeps *while* and adds that B is the whole of it: A happens during B and at no other time = *only while* (`zazozon vezuyol erol vowurol.` = talks only while walking; `zazozon vezuyol erom vowurol.` = talks while walking, and B may not be the only time)." },
           ],

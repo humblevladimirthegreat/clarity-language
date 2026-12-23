@@ -24,7 +24,7 @@ export const grammar = {
           traits: { owner: "speaker" },
           feeling: true,
           escapes: ["carried"],
-          insideCarried: { kinds: ["notional"], cite: { anchor: "notional.md#follow-up-endings-notional", quote: "Under a NOTIONAL carried from an earlier sentence, a feeling word is inside the scene" } },
+          insideCarried: { kinds: ["notional"], cite: { anchor: "notional.md#follow-up-endings-notional", quote: "A NOTIONAL carried from an earlier sentence comes before everything in the later one, so it covers a feeling word there too." } },
           anchor: "how-you-feel.md#feeling-word",
         },
         // #whose-stake teaches the sake word on the clause and on `/w/` as well as on `/ɡ/`: its badge shares the
