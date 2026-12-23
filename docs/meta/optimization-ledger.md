@@ -5847,3 +5847,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /test-cost-allow\.tsv|test-times .*--alone/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-140 Nudge a phase owner whose cat Bash would save
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `b75f43a5b`, `tips-from_forms-opaque-codes.md` #4
+- **Cause:** in `forms-opaque-codes` the seven owners printed several files in one `cat`, or a long `sed -n`, past the 30,000 characters Bash shows; Bash saved the output and showed a 2 KB preview, so they read the files again in the next turn at 60k to 150k of context (about 16 outputs beside the expected `own-phase` prints)
+- **Change:** `scripts/hooks/guard-long-output.mjs` (one line of context, once per agent, when the files a `phase-owner`'s `cat`s print add up to over 30,000 characters), `scripts/hooks/guard-long-output.test.ts`
+- **Expected:** about 100k weighted tokens per run of seven phases (low confidence)
+- **Watch:** phase owners the `guard-long-output` hook nudged: whether their later `cat` calls stay under 30,000 characters, by parallel calls or ranges, and how many of their outputs Bash still saves
+- **Harm:** an owner that splits a read into turns one after another, or that skips a file it needed
+- **Probe:** `hook guard-long-output`
+- **Status:** trial
+- **Runs:**
