@@ -11,7 +11,7 @@ import { invariant } from "../assert.js";
 import type { Turn } from "../interpret/log.js";
 import { spell } from "../interpret/reply.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { ROLE } from "../parse/role-jobs.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { nameLeaf } from "../realize/words.js";
 import { loadManifest, type BindingFile, type Manifest } from "./manifest.js";
 import { connectMcp, type McpAdapter } from "./mcp.js";
