@@ -25,7 +25,7 @@ describe("readActions on the wizard's verbs", () => {
   const table: [string, string, string[], string[], string[], number][] = [
     ["see", "ayebe", ["z=a:anoza", "d=o"], [], ["see.gives"], 2],
     ["find", "umewe", ["z=a:anoza", "d=o"], ["find.needs-known", "find.needs-magnifier"], ["find.gives-known", "find.gives-seen"], 1],
-    ["tell", "ezuyo", ["z=a", "b=e:anoza", "d"], ["tell.needs-awake"], ["tell.gives"], 1],
+    ["tell", "ezuyo", ["z=a", "b=e:anoza", "d", "d=o"], ["tell.needs-awake", "tell.needs-talk", "tell.needs-known"], ["tell.gives", "tell.gives-known"], 1],
     ["pay", "ara", ["z=a", "d:ara", "b=e:anoza"], ["pay.needs-money", "pay.needs-animate"], ["pay.gives"], 1],
     ["carry", "eloba", ["z=a", "d=o"], ["carry.needs-inanimate", "carry.needs-size", "carry.needs-able", "carry.needs-free"], ["carry.gives"], 0],
     ["go", "avobo", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["go.needs", "go.needs-elsewhere"], ["go.gives"], 1],

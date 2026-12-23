@@ -209,6 +209,21 @@ describe("an act with no typed line", () => {
     assert.deepEqual(english(asked!.lines).slice(1), ["Yes."]);
   });
 
+  it("a word said to someone asks where the thing is: they say so if they know, and otherwise only that they can't", () => {
+    const engine = fresh();
+    const say = (recipient: string, sense: string) => {
+      const { outcome, lines } = engine.act({ verb: lex.root("speech"), recipient, topic: lex.root(sense) });
+      return [outcome, ...english(lines)];
+    };
+    // The seedling is in the next room and there is no cat at all: the guard knows of neither, and says the same.
+    for (const sense of ["seedling", "cat"]) assert.deepEqual(say("guard", sense), ["refused", "Alazun cannot say."]);
+    assert.deepEqual(say("dog", "book"), ["refused", "A dog cannot answer."]);
+    assert.ok(!engine.known().some((e) => e.id === "book"));
+    assert.deepEqual(say("guard", "book"), ["ok", "You talk to Alazun.", "A book is in a room."]);
+    assert.ok(engine.known().some((e) => e.id === "book"));
+    assert.deepEqual(engine.world.entities["book"]!.state, ["hidden"]);
+  });
+
   it("reaches only what is here, whatever the player was told of", () => {
     const engine = fresh();
     entity(engine.world, engine.world.player).knows = ["book"];

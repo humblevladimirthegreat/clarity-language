@@ -58,7 +58,8 @@ zwal dwol vayebel thewom thohem blarl zwar dwor vumewel.
 yel el blar zwal dwol vumewel.
 = Where does A find O?
 
-# tell: the speech root (the talk handler). A thing told as an object is refused by the handler today.
+# tell: the speech root (the talk handler). Said to someone, a thing's word asks where the thing is: only a tool call says one,
+# since a typed line asks with a question, and there a thing told as an object is refused.
 @ tell.call
 theyul zwal vezuyol banozal bwel.
 = Suppose A talks to an animal, E.
@@ -71,13 +72,29 @@ theyul zwal vezuyol bwel darl zazozon vowurol.
 theyul zwal vezuyol bwel dorl vehohel.
 = Suppose A tells E to sit.
 
+@ tell.call-word
+theyul zwal dwol vezuyol bwel.
+= Suppose A says O to E.
+
 @ tell.needs-awake
 zwal vezuyol bwel thebem blarl zwer gezuvel gul.
 = A talks to E only if E is not asleep.
 
+@ tell.needs-talk
+zwal dwol vezuyol bwel thebem blarl zwer vezuyoxal.
+= A says O to E only if E can talk.
+
+@ tell.needs-known
+zwal dwol vezuyol bwel thebem blarl zwer dwor vanam.
+= A says O to E only if E knows O.
+
 @ tell.gives
 zwel dwal vebal thewom thohem blarl zwar vezuyol bwer.
 = If A talks to E, that makes E hear A.
+
+@ tell.gives-known
+zwal dwol vanam thewom thohem blarl zwar dwor vezuyol bwel.
+= If A says O to E, that makes A know O.
 
 @ tell.yields
 yel dar zwel vezuyol bwal.
