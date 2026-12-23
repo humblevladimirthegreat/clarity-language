@@ -47,7 +47,7 @@ A call's `kind` is a noun by the same rule, the concrete sense of a published ro
 |------|------|-------|
 | file | `avona` | *file-box* |
 | folder | `ovona` | *folder* |
-| command | `uloweludaho` | *command*: *laptop* on *traffic-light*, read as *directive* |
+| command | `uloweludaho` | *computer-command*: *laptop* on *traffic-light*, read as *directive* |
 
 ## The command
 <a id="the-command"></a>

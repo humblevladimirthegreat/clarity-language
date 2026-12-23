@@ -23,7 +23,7 @@ export const ACTION_SENSES: Readonly<Record<ActionClass, string>> = { read: "rea
 export type ResourceKind = "file" | "folder" | "command";
 
 /** Each resource kind's noun, by the concrete sense of its published root or dictionary compound. */
-export const KIND_SENSES: Readonly<Record<ResourceKind, string>> = { file: "file-box", folder: "folder", command: "command" };
+export const KIND_SENSES: Readonly<Record<ResourceKind, string>> = { file: "file-box", folder: "folder", command: "computer-command" };
 
 /**
  * One tool call: its action class, the exact command or path, and the agent's name, a name word such as `azozon`. The
