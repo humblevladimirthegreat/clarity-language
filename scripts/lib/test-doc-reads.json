@@ -2489,7 +2489,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-status.test.ts": {
-    "hash": "eb1a6887884c",
+    "hash": "0919dfcac34e",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3875,6 +3875,47 @@
   "scripts/runner-ui-live.test.ts": {
     "hash": "5c6b18123f1d",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/runner-ui-marks.test.ts": {
+    "hash": "0c54d6bceeb0",
+    "reads": [
+      "scripts/lib/agent-words.ts",
+      "scripts/lib/block-kinds.ts",
+      "scripts/lib/calculated-points.ts",
+      "scripts/lib/models/models.json",
+      "scripts/lib/models/names.ts",
+      "scripts/lib/runner-stops.ts",
+      "scripts/lib/story-stage.ts",
+      "scripts/runner-ui/advice-view.ts",
+      "scripts/runner-ui/agent-selects.ts",
+      "scripts/runner-ui/backlog-panel.ts",
+      "scripts/runner-ui/card-row.ts",
+      "scripts/runner-ui/cards.ts",
+      "scripts/runner-ui/cloud-view.ts",
+      "scripts/runner-ui/controls.ts",
+      "scripts/runner-ui/dom.ts",
+      "scripts/runner-ui/done-view.ts",
+      "scripts/runner-ui/index.html",
+      "scripts/runner-ui/live-log-panel.ts",
+      "scripts/runner-ui/live-log-view.ts",
+      "scripts/runner-ui/live-stats-view.ts",
+      "scripts/runner-ui/live-stories.ts",
+      "scripts/runner-ui/parks.ts",
+      "scripts/runner-ui/read-only.ts",
+      "scripts/runner-ui/server.ts",
+      "scripts/runner-ui/session-build-view.ts",
+      "scripts/runner-ui/settings-form.ts",
+      "scripts/runner-ui/stage-view.ts",
+      "scripts/runner-ui/status-panel.ts",
+      "scripts/runner-ui/stop-controls.ts",
+      "scripts/runner-ui/story-marks.ts",
+      "scripts/runner-ui/story-menu-view.ts",
+      "scripts/runner-ui/story-menu.ts",
+      "scripts/runner-ui/story-viewer.ts",
+      "scripts/runner-ui/times.ts",
       "tsconfig.json"
     ],
     "tracked": true
