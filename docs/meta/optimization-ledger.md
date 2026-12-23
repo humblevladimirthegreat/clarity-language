@@ -1132,6 +1132,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1246,6 +1247,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1355,6 +1357,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1715,6 +1718,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1807,6 +1811,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, the one `git worktree add --detach` (P7 call 74) was for a forms drill at the fork, with no round-trip comparison
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -1898,6 +1903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2057,6 +2063,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2144,6 +2151,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2296,6 +2304,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, no `deny-stdin-read` or `diagnose-background` fire; none of the owner's heredoc calls ran to its timeout
   - generic-ui-mcp 2026-12-22: not exercised, many heredoc calls by the owner, none ran to its timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - generic-ui-filesystem 2026-12-22: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 9 heredoc calls matched, none ran to its timeout
+  - forms-opaque-codes 2026-12-22: not exercised, about 128 heredoc calls matched the probe; 0 `deny-stdin-read` and 0 `diagnose-background` fires, and no call flagged as a timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2596,6 +2605,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, no follow-ups refill; the probe matched a look at the end of `follow-ups.md` before one item was added
   - generic-ui-filesystem 2026-12-22: not exercised, no follow-ups refill; the owner read `follow-ups.md` to add three items
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -2708,6 +2718,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -2855,6 +2866,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: helped, 1 fire in P1 after call 15 (three one-lookup turns, calls 13 to 15); the next lookups came as parallel calls (16 and 17, 18 and 19, 20 to 22), and no one-lookup chain followed
+  - forms-opaque-codes 2026-12-22: helped, 1 fire (P4, 23:27:59) after three one-lookup turns (calls 44 to 46, about 108k); no such chain followed in calls 47 to 54, and call 51's lookup went out beside the full verify
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -2932,6 +2944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3092,6 +3105,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3191,6 +3205,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, 1 fire in P1 and no later chain for a second fire to catch
+  - forms-opaque-codes 2026-12-22: not exercised, P4's single fire had no later chain for a second fire to catch
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3264,6 +3279,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3337,6 +3353,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -3409,6 +3426,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -3481,6 +3499,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -3648,6 +3667,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -3717,6 +3737,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -3786,6 +3807,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, P7 call 19 looked for the committed `test-times.tsv`; no owner met the missing-times message of `test-times`
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -3855,6 +3877,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -3922,6 +3945,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -3989,6 +4013,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4056,6 +4081,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4122,6 +4148,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4189,6 +4216,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -4255,6 +4283,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -4320,6 +4349,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -4439,6 +4469,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -4497,6 +4528,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, the one `guard-long-read` fire was a nudge to an owner (P7, 00:44:56), and no subagent ran
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -4554,6 +4586,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -4610,6 +4643,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -4662,6 +4696,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -4713,6 +4748,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -4764,6 +4800,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -4826,6 +4863,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, the preflight did not park; the matched `git log` (call 30) looked up an earlier story's handoff for an ordinary one
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, no phase parked; P1 calls 10 and 42 looked up earlier stories' handoffs for an ordinary one
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -4886,6 +4924,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -4929,6 +4968,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -5011,6 +5051,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -5051,6 +5092,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, the phase ran no leaves; the match is the owner's wrong fixture path in its own new test
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -5113,6 +5155,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -5152,6 +5195,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -5191,6 +5235,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -5338,6 +5383,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -5373,6 +5419,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -5407,6 +5454,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-121 Session build starts the closing full verify with an hour's timeout
 
@@ -5440,6 +5488,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -5488,6 +5537,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, P1 passed 150k context at call 24 and made no run of one-search turns after it
+  - forms-opaque-codes 2026-12-22: not exercised, no owner past 150k of context was seen making 10 one-search turns in a row; the one chain the hook caught was 3 (P4 calls 44 to 46)
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -5518,6 +5568,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -5529,7 +5580,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that delete a test file: whether they run `test-doc-reads -- --write` with the changed test files named, or with none
 - **Harm:** a session that names only some changed tests and leaves another changed test's record stale, so its result cache runs it every time or a scoped verify misses it
 - **Probe:** `bash /test-doc-reads -- --write\s*(2>|\||&|;|$)/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
@@ -5548,6 +5599,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: helped, P6 deleted three test files in C10 and then recorded only the changed tests that still exist, by name (call 61); P4's bare `--write` (call 48) followed no deleted test
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -5578,6 +5630,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -5607,6 +5660,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-128 One confirm line naming every stale section in grammar-rows --render
 
@@ -5632,6 +5686,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -5657,6 +5712,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -5682,6 +5738,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, the one `guard-long-read` fire was a nudge to an owner, with no refusal and so no outline
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -5706,6 +5763,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -5727,6 +5785,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -5784,6 +5843,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -5801,6 +5861,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -5818,6 +5879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -5834,6 +5896,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: no effect, P6 ran the row check ahead of its tests in one command (call 35), but P3 ran `grammar-rows -- --render --write` with no `--check` before its scoped verify (call 49); that verify passed
 
 ### OPT-139 Time one test file alone against its budget
 
@@ -5872,4 +5935,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a full `verify` that fails on an error a scoped check would have shown sooner, costing more than the scoped run saved, or an earlier cluster committed without its scoped check
 - **Probe:** `phase-owner: bash /verify -- --changed/`
 - **Status:** trial
+- **Runs:**
+
+### OPT-142 Fail test-doc-reads when a test failed while recording
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `ea1194afc`, `tips-from_forms-opaque-codes.md` #5
+- **Cause:** in `forms-opaque-codes` P6 the owner sent `test-doc-reads -- --write` (call 61) and the full verify (call 62) in one message; the recording step named a failing test, `src/parse/lookahead-cache.test.ts`, but exits 0 on one, and the full verify then failed on the same test
+- **Change:** `scripts/test-doc-reads.ts` (exit 1 when a test failed while recording, its line ending with `run npm test -- FILE before the full verify`), so an owner can chain it as `test-doc-reads -- --write FILE… && npm run verify`
+- **Expected:** about 70k weighted tokens and 2 critical-path minutes per run whose recording step names a failing test before a full verify
+- **Watch:** phase owners that run `test-doc-reads -- --write` before a full verify: whether that verify fails on a test the recording step had named
+- **Harm:** a recording step whose non-zero exit stops a chained command that did not depend on the failing test
+- **Probe:** `phase-owner: bash /test-doc-reads -- --write/`
+- **Status:** deferred: a later retro finds a full verify that failed on a test the recording step had named
 - **Runs:**
