@@ -7812,3 +7812,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /forms -- --drill --compare/` or `phase-owner: bash /engine-diff -- --diff/` or `phase-owner: bash /verify -- --since origin\/main/`
 - **Status:** superseded by OPT-149
 - **Runs:**
+
+### OPT-164 Name the two pinned tests at a parser, reader or realizer edit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `97e306de0`, `tips-from_engine-follow-ups-2026-12-23.md` #1
+- **Cause:** in `engine-follow-ups-2026-12-23` two tests that pin parsed or written lines failed late, because `verify -- --changed` does not select them: C1 was committed with `src/game/pack.test.ts` failing, found at C2's scoped verify, and C2's order change failed `src/round-trip/round-trip.test.ts` only in the full `verify`
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the warning `pinned-lines`, on an edit under `src/parse/`, `src/realize/` or of `src/interpret/read*.ts`, not tests or generated tables), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 75k weighted tokens and 1.5 critical-path minutes per run that changes how a line is grouped or ordered
+- **Watch:** phase owners that edit the parser, the realizer or the reader: whether they run the two pinned tests before the cluster's commit, and whether either test still fails first in a later cluster or the full `verify`
+- **Harm:** the two tests run after edits that change no line, again and again, or a wizard pack rewritten to hide a wrong gloss
+- **Probe:** `edit src/parse/**` or `edit src/realize/**` or `edit src/interpret/read*.ts` or `bash /npm test -- .*src\/round-trip\/round-trip\.test\.ts/`
+- **Status:** trial
+- **Runs:**
