@@ -706,7 +706,7 @@ describe("grammar row fields", () => {
 
   it("reads a slot's reading, answer, overlay and holder kinds, family and notSet, and a body's groupCount", () => {
     const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
-    assert.deepEqual(slotted({ reading: ["sake"], answer: ["a"], overlayKind: ["plan"], holderKind: ["evidential"], family: ["say"], notSet: "parser.LINKER_ENGLISH", body: { groupCount: { max: 0 } } }), []);
+    assert.deepEqual(slotted({ reading: ["sake"], answer: ["open"], overlayKind: ["plan"], holderKind: ["evidential"], family: ["say"], notSet: "parser.LINKER_ENGLISH", body: { groupCount: { max: 0 } } }), []);
     assert.deepEqual(slotted({ answer: [] }), ["partner slot answer names nothing; omit it"]);
     assert.deepEqual(slotted({ overlayKind: ["plans"] }), ["partner slot overlay kind plans is not in OVERLAY_KINDS"]);
     assert.deepEqual(slotted({ set: "parser.LINKER_ENGLISH", notSet: "parser.LINKER_ENGLISH" }), ["partner slot names parser.LINKER_ENGLISH in both set and notSet; no word is both"]);
@@ -716,7 +716,7 @@ describe("grammar row fields", () => {
 
   it("reads a slot's x-family parts and bl: lists that name one at least, a count of 0 to 2, and bl not beside notBl", () => {
     const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
-    assert.deepEqual(slotted({ stanceVowel: ["a"], horizon: false, leftRoots: ["uwe"], rightRoots: ["eye"], bl: true }), []);
+    assert.deepEqual(slotted({ stanceVowel: ["open"], horizon: false, leftRoots: ["uwe"], rightRoots: ["eye"], bl: true }), []);
     assert.deepEqual(slotted({ stanceVowel: 2 }), []);
     assert.deepEqual(slotted({ stanceVowel: [] }), ["partner slot stanceVowel names no vowel; omit it"]);
     assert.deepEqual(slotted({ stanceVowel: 3 }), ["partner slot stanceVowel count 3 is not 0, 1 or 2"]);
@@ -726,7 +726,7 @@ describe("grammar row fields", () => {
 
   it("reads a slot's pointer vowel, part and tag count: lists that name one at least, and a count of 1 or 2", () => {
     const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
-    assert.deepEqual(slotted({ pointerVowel: ["o"], part: ["adjective", "nextDescriber"], tagVowels: 2 }), []);
+    assert.deepEqual(slotted({ pointerVowel: ["back"], part: ["adjective", "nextDescriber"], tagVowels: 2 }), []);
     assert.deepEqual(slotted({ pointerVowel: [], part: [] }), ["partner slot pointerVowel names no vowel; omit it", "partner slot part names no part; omit it"]);
     assert.deepEqual(slotted({ tagVowels: 3 }), ["partner slot tagVowels 3 is not 1 or 2"]);
     assert.deepEqual(slotted({ unit: ["predicate", "adverb"], hosts: false }), []);

@@ -33,6 +33,7 @@ import { headingSummaries } from "../lint/agent-summaries.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { isMemberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
 import type { Pos } from "../parse/types.js";
+import type { VowelJob } from "../forms/vowel-parts.js";
 import { ROLE } from "./jobs.generated.js";
 import { atomSpellings } from "../forms/word-shape.js";
 import { citesOf, compareList, memberKey, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
@@ -106,6 +107,9 @@ export const roleSpellings = (roles: readonly Pos[]): string[] => roles.map((rol
 /** A row's unit kinds, the `adverb` unit spelled as its role is (`unit h|hook`). */
 const unitSpellings = (kinds: readonly UnitKind[]): string[] => kinds.map((kind) => (kind === ROLE.adverb ? memberSpelling("form.roleLetter", kind, defaultFormInventory()) : kind)); // default inventory: the tree's spelling, as the row's text shows it
 
+/** A row's seam vowels as the default inventory spells them (`a|o`). */
+const vowelSpellings = (vowels: readonly VowelJob[]): string[] => vowels.map((vowel) => memberSpelling("form.vowelSeries", vowel, defaultFormInventory())); // default inventory: the tree's spelling, as the row's text shows it
+
 /** A slot as one string: a unit's kind, roles, root, set, endings, seam (`g -n {overlay.joinRelation}`, `th -l|m|r +x`, `unit predicate !hosts`). */
 export function slotString(slot: Slot): string {
   const parts: string[] = [];
@@ -124,7 +128,7 @@ export function slotString(slot: Slot): string {
   if (slot.reading?.length) parts.push(`reading ${slot.reading.join("|")}`);
   if (slot.overlayKind?.length) parts.push(`overlay ${slot.overlayKind.join("|")}`);
   if (slot.holderKind?.length) parts.push(`holder on ${slot.holderKind.join("|")}`);
-  if (slot.answer?.length) parts.push(`answer ${slot.answer.join("|")}`);
+  if (slot.answer?.length) parts.push(`answer ${vowelSpellings(slot.answer).join("|")}`);
   if (slot.endings?.length) parts.push(`-${endingSpellings(slot.endings).join("|")}`);
   if (slot.notEndings?.length) parts.push(`!-${endingSpellings(slot.notEndings).join("|")}`);
   if (slot.plural !== undefined) parts.push(slot.plural ? "plural" : "!plural");
@@ -133,9 +137,9 @@ export function slotString(slot: Slot): string {
   if (slot.leftRoots?.length) parts.push(`left ${slot.leftRoots.join("|")}`);
   if (slot.rightRoots?.length) parts.push(`right ${slot.rightRoots.join("|")}`);
   if (typeof slot.stanceVowel === "number") parts.push(`stance ${slot.stanceVowel} letters`);
-  else if (slot.stanceVowel?.length) parts.push(`stance ${slot.stanceVowel.join("|")}`);
+  else if (slot.stanceVowel?.length) parts.push(`stance ${vowelSpellings(slot.stanceVowel).join("|")}`);
   if (slot.horizon !== undefined) parts.push(slot.horizon ? "horizon" : "!horizon");
-  if (slot.pointerVowel?.length) parts.push(`pointer ${slot.pointerVowel.join("|")}`);
+  if (slot.pointerVowel?.length) parts.push(`pointer ${vowelSpellings(slot.pointerVowel).join("|")}`);
   if (slot.part?.length) parts.push(`part ${roleSpellings(slot.part).join("|")}`);
   if (slot.tagVowels !== undefined) parts.push(`${slot.tagVowels} tag${slot.tagVowels === 1 ? "" : "s"}`);
   if (slot.body) parts.push(bodyString(slot.body));

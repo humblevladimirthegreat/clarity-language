@@ -4,6 +4,7 @@
  * how many it holds, asks here, never of the letters an inventory spells it with. Uses no Node API, since the site
  * bundles the parser.
  */
+import { invariant } from "../assert.js";
 import type { MemberJob } from "./set-jobs.js";
 
 /** A member of the vowel series, by its job. */
@@ -25,6 +26,19 @@ export const VOWEL_PARTS: Readonly<Record<VowelJob, readonly SingleVowelJob[]>> 
   closeFront: ["close", "front"],
   closeBack: ["close", "back"],
 };
+
+/** Whether `vowel` is one of the four single vowels, not a stack. */
+export function isSingleVowel(vowel: VowelJob | undefined): vowel is SingleVowelJob {
+  return vowel !== undefined && VOWEL_PARTS[vowel].length === 1;
+}
+
+/** The member of the series made of `parts`, in written order (a tag's vowels). */
+export function vowelOfParts(parts: readonly SingleVowelJob[]): VowelJob {
+  const key = parts.join();
+  const found = (Object.keys(VOWEL_PARTS) as VowelJob[]).find((job) => VOWEL_PARTS[job].join() === key);
+  invariant(found, () => `no member of form.vowelSeries is made of ${key}`);
+  return found;
+}
 
 /** Whether `vowel` is `part`, or a stack that holds it. */
 export function hasVowel(vowel: VowelJob, part: SingleVowelJob): boolean {

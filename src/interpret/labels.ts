@@ -10,6 +10,8 @@ import { FAMILY_TERMS } from "./inspect-notes.js";
 import type { Frame, FrameFamily } from "./types.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { isMemberJob } from "../forms/set-jobs.js";
+import { isSingleVowel, type SingleVowelJob, type VowelJob } from "../forms/vowel-parts.js";
+import { seamVowelOf } from "./translate-helpers.js";
 
 /** Lowercase, with a gloss's `-` and `.` joins as spaces: `only-if` → *only if*. */
 const words = (s: string): string => s.toLowerCase().replace(/[-.]+/g, " ").trim();
@@ -66,6 +68,11 @@ function forceName(series: string, ending: string | undefined): string | undefin
   return ending === ENDING.abstract ? name.soft : ending === ENDING.resume ? name.forNow : name.firm;
 }
 
+/** The label `table` gives a frame's seam vowel; undefined for a frame with none, or a stack, which no such table names. */
+function vowelLabel(table: Readonly<Record<SingleVowelJob, string>>, vowel: VowelJob | undefined): string | undefined {
+  return isSingleVowel(vowel) ? table[vowel] : undefined;
+}
+
 /** The finer name a family's values give, or undefined for the family's own name; `series` and `ending` are spelled in `inventory`. */
 function fromValues(frame: Frame, inventory: FormInventory): string | undefined {
   const v = frame.values;
@@ -75,15 +82,15 @@ function fromValues(frame: Frame, inventory: FormInventory): string | undefined 
       return v["series"] ? forceName(v["series"], v["ending"]) : undefined;
     }
     case "say":
-      return v["answer"] && SAY_ANSWER[v["answer"]] ? SAY_ANSWER[v["answer"]] : undefined;
+      return vowelLabel(SAY_ANSWER, seamVowelOf(frame, "answer"));
     case "stance":
       if (v["gloss"]) return head(v["gloss"]);
       if (frame.member === "number") return { "#": "hand number", _: "source number", "+": "likelihood" }[v["marker"] ?? ""] ?? "stance number";
       return isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", v["series"]) ? standaloneJoinGloss(v["series"]) : undefined;
     case "ability":
-      return v["stanceVowel"] ? ABILITY_STANCE[v["stanceVowel"]]?.split("-")[0] : undefined;
+      return vowelLabel(ABILITY_STANCE, seamVowelOf(frame, "stanceVowel"))?.split("-")[0];
     case "sake":
-      return v["stanceVowel"] ? SAKE_STANCE[v["stanceVowel"]] : undefined;
+      return vowelLabel(SAKE_STANCE, seamVowelOf(frame, "stanceVowel"));
     case "quote":
       return v["bracket"] ? WRITTEN_SPAN[v["bracket"]] : undefined;
     case "attitude":

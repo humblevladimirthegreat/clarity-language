@@ -2,7 +2,7 @@
 import { nameLabelStem } from "../forms/name-labels.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { memberCode, memberText } from "../forms/set-jobs.js";
-import { ROLE_PART, REACH_VOWEL, POINTER_VOWEL } from "./morph-gloss-tables.js";
+import { jobsByLabel, ROLE_PART, REACH_VOWEL, POINTER_VOWEL } from "./morph-gloss-tables.js";
 import type { RolePart } from "./types.js";
 import type { Code } from "../forms/spelling.js";
 
@@ -16,20 +16,16 @@ export function partCode(label: string): Code {
   return memberCode("form.roleLetter", part);
 }
 
-/** Label reach label → its vowel (`episode` → `u`), the inverse of `REACH_VOWEL`. */
-export const REACH_BY_LABEL: Record<string, string> = Object.fromEntries(
-  Object.entries(REACH_VOWEL).map(([vowel, label]) => [label, vowel]),
-);
+/** Label reach label → its vowel (`episode` → `close`), the inverse of `REACH_VOWEL`. */
+export const REACH_BY_LABEL = jobsByLabel(REACH_VOWEL);
 
 /** A role word's front, `REACH-PART` (`episode-agent`), then the rest. */
 export const ROLE_FRONT = new RegExp(
-  `^(${Object.keys(REACH_BY_LABEL).join("|")})-(${[...PART_BY_LABEL.keys()].join("|")})(.*)$`,
+  `^(${[...REACH_BY_LABEL.keys()].join("|")})-(${[...PART_BY_LABEL.keys()].join("|")})(.*)$`,
 );
 
-/** Role pointer label → its vowel (`same` → `e`), the inverse of `POINTER_VOWEL`. */
-export const POINTER_BY_LABEL: Record<string, string> = Object.fromEntries(
-  Object.entries(POINTER_VOWEL).map(([vowel, label]) => [label, vowel]),
-);
+/** Role pointer label → its vowel (`same` → `front`), the inverse of `POINTER_VOWEL`. */
+export const POINTER_BY_LABEL = jobsByLabel(POINTER_VOWEL);
 
 /**
  * The root of a name gloss (`Azozon` → `azozo`, `-x-` pieces joined by `x`), or undefined when the label is not a

@@ -207,22 +207,33 @@ export function overlayKinds(word: LexWord): string[] {
   return kinds;
 }
 
+/**
+ * A seam vowel as its letters: the tree's spelling of its job, or the letters themselves from a parser at an older
+ * commit (`--from`), which read the vowels by their letters.
+ */
+export function vowelLetters(vowel: string): string {
+  // fallback: a parser from before the seam vowels were read by job (`find --from`) holds the vowels' letters
+  return isMemberJob("form.vowelSeries", vowel) ? memberText("form.vowelSeries", vowel) : vowel;
+}
+
+const lettersOf = (vowel: string | undefined): string | undefined => (vowel === undefined ? undefined : vowelLetters(vowel));
+
 export function locusValue(word: LexWord): string | undefined {
-  return word.family.kind === "x" ? word.family.locus : undefined;
+  return word.family.kind === "x" ? lettersOf(word.family.locus) : undefined;
 }
 
 export function scopeValue(word: LexWord): string | undefined {
   const { family } = word;
-  if (family.kind === "say") return family.reach;
+  if (family.kind === "say") return vowelLetters(family.reach);
   if (family.kind !== "x") return undefined;
-  if (family.xFamily === "scope") return family.stanceVowel;
-  return family.reachVowel;
+  if (family.xFamily === "scope") return lettersOf(family.stanceVowel);
+  return lettersOf(family.reachVowel);
 }
 
 export function stanceValue(word: LexWord): string | undefined {
   const { family } = word;
   if (family.kind !== "x" || family.xFamily === "scope") return undefined;
-  return family.stanceVowel;
+  return lettersOf(family.stanceVowel);
 }
 
 export function seriesValue(word: LexWord): string | undefined {
@@ -239,7 +250,11 @@ export function seriesLetters(series: string): string {
 }
 
 export function pointerValue(word: LexWord): string | undefined {
-  return word.family.kind === "x" ? word.family.pointerVowel : undefined;
+  return word.family.kind === "x" ? lettersOf(word.family.pointerVowel) : undefined;
+}
+
+export function answerValue(word: LexWord): string | undefined {
+  return word.family.kind === "say" ? vowelLetters(word.family.answer) : undefined;
 }
 
 /** The reach of each frame the word carries, each once. */
@@ -266,7 +281,7 @@ export function hitWord(item: FoundWord): HitWord {
     xFamily: family.kind === "x" ? family.xFamily : null,
     reading: word.reading,
     scope: scopeValue(word) ?? null,
-    answer: family.kind === "say" ? family.answer : null,
+    answer: answerValue(word) ?? null,
     stance: stanceValue(word) ?? null,
     pointer: pointerValue(word) ?? null,
     locus: locusValue(word) ?? null,
@@ -322,7 +337,7 @@ export function fieldValues(item: FoundWord, key: TermKey): string[] {
     case "scope":
       return scopeValue(word) ? [scopeValue(word)!] : [];
     case "answer":
-      return family.kind === "say" ? [family.answer] : [];
+      return answerValue(word) ? [answerValue(word)!] : [];
     case "stance":
       return stanceValue(word) ? [stanceValue(word)!] : [];
     case "pointer":

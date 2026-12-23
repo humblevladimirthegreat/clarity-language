@@ -16,7 +16,7 @@
  */
 
 import { CLOSED } from "../closed-roots.js";
-import { built, builtText, endingPart, frontParts, frontPartsOf, memberParts, codePart, part, PLURAL, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord } from "../forms/built.js";
+import { built, builtText, endingPart, frontParts, frontPartsOf, memberParts, codePart, part, PLURAL, vowelPart, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord } from "../forms/built.js";
 import { codeTables, spellBuilt } from "../forms/code-respell.js";
 import { defaultFormInventory, type FormInventory, codesByJob, codesIn } from "../forms/inventory.js";
 import { parseWholeWord, senseKey } from "../forms/word-reads.js";
@@ -29,6 +29,7 @@ import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { memberCode, memberJobs, memberOfText, membersIn, membersOfCode } from "../forms/set-jobs.js";
+import { isSingleVowel } from "../forms/vowel-parts.js";
 import type { Ending, ParseResult, Pos, Series } from "./types.js";
 import { GlossLabelError, type MorphGlossContext, UnknownWordError } from "./morph-gloss-tables.js";
 import { codeOfText, codeSets, distinctlySpelled, hookedJoinHookCodes, overlayCode } from "../forms/word-codes.js";
@@ -737,11 +738,11 @@ function hookedJoinGroups(codes: ClassifyTables): HookedJoinGroup[] {
 
 /** Say words (permission-consent.md#say-words): every reach × whose say × answer × ending on `/h/`, in codes. */
 function indexSayForms(index: GlossIndex, codes: ClassifyTables): void {
-  for (const reach of ["a", "e", "o", "u", "ao", "ae", "oe", "ua", "uo", "ue"]) {
+  for (const reach of memberJobs("form.vowelSeries")) {
     for (const whose of [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb]) {
-      for (const answer of ["a", "e", "o", "u"]) {
+      for (const answer of memberJobs("form.vowelSeries").filter(isSingleVowel)) {
         for (const ending of [ENDING.concrete, ENDING.abstract, ENDING.resume]) {
-          const surface = built(frontParts(ROLE.adverb), W_SEAM, part("reach", reach), codePart("part", memberCode("form.roleLetter", whose)), part("answer", answer), endingPart(ending));
+          const surface = built(frontParts(ROLE.adverb), W_SEAM, vowelPart("reach", reach), codePart("part", memberCode("form.roleLetter", whose)), vowelPart("answer", answer), endingPart(ending));
           const gloss = glossOne(surface, codes, {});
           if (gloss) add(index.forms, gloss, surface);
         }

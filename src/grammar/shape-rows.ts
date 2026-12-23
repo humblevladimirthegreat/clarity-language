@@ -107,7 +107,7 @@ export const grammar = {
       id: "tagWord.1",
       shape: {
         parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "vowels", set: "form.vowelSeries" }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "tag" }, "family.vowels": { letters: "vowels" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "tag" }, "family.vowels": { vowels: "vowels" } },
       },
     },
     // Say words (feelings.md#say-words): `w` + label reach + whose say (`z` / `d` / `b` / `v`) + answer vowel + **-l** /
@@ -116,8 +116,8 @@ export const grammar = {
     {
       id: "sayWord.1",
       shape: {
-        parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "verb"] }, { name: "answer", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "say" }, "family.reach": { given: "reach" }, "family.part": { job: "part" }, "family.answer": { text: "answer" } },
+        parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["subject", "object", "extraNoun", "verb"] }, { name: "answer", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "say" }, "family.reach": { given: "reach" }, "family.part": { job: "part" }, "family.answer": { job: "answer" } },
       },
     },
 
@@ -140,8 +140,8 @@ export const grammar = {
     {
       id: "RolePointer.1",
       shape: {
-        parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["stance", "subject", "object", "extraNoun", "adverb", "adjective", "act", "nextDescriber", "joiner", "verb"] }, { name: "pointer", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["resume", "concrete", "abstract"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "pointer" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { job: "part" }, "family.pointerVowel": { text: "pointer" } },
+        parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["stance", "subject", "object", "extraNoun", "adverb", "adjective", "act", "nextDescriber", "joiner", "verb"] }, { name: "pointer", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["resume", "concrete", "abstract"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "pointer" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { job: "part" }, "family.pointerVowel": { job: "pointer" } },
       },
     },
     // Role compound: `w` + label reach + part consonant + stem + ending (`zwazuduyel`, roles.md#role-compounds). The stem
@@ -152,8 +152,8 @@ export const grammar = {
     {
       id: "RoleCompound.1",
       shape: {
-        parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["stance", "subject", "object", "extraNoun", "adverb", "adjective", "act", "nextDescriber", "joiner"] }, { name: "roots", repeat: { shape: "ContentRoot" }, separator: { set: "form.wordMark", jobs: ["compoundSeam"] } }, { optional: { seq: [{ set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "stance", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }] } }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "role" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { job: "part" }, "family.rightRoots": { list: "roots" }, "family.stanceVowel": { text: "stance" } },
+        parts: [{ set: "form.wordMark", jobs: ["roleMarker"] }, { name: "reach", shape: "SeamVowel" }, { name: "part", set: "form.roleLetter", jobs: ["stance", "subject", "object", "extraNoun", "adverb", "adjective", "act", "nextDescriber", "joiner"] }, { name: "roots", repeat: { shape: "ContentRoot" }, separator: { set: "form.wordMark", jobs: ["compoundSeam"] } }, { optional: { seq: [{ set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "stance", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] }] } }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "role" }, "family.leftRoots": { constant: [] }, "family.reachVowel": { given: "reach" }, "family.part": { job: "part" }, "family.rightRoots": { list: "roots" }, "family.stanceVowel": { job: "stance" } },
       },
     },
     // Hook prefix: extra-noun hook vowel(s) + seam + stem + ending (`guexavuvul` *anti-fighting*, hooks.md#hook-prefixes).
@@ -171,7 +171,7 @@ export const grammar = {
     // The extra-noun hooks' vowels (hooks.md#extra-noun-intermediate); other pairs (`ea`, `ou`, …) have no hook.
     { id: "HookPrefixVowels.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { text: "vowels" } } },
     // Simplex or stacked seam after mid-word `th` (sakes.md; label-seams.md#label-reach).
-    { id: "SeamVowel.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { text: "vowels" } } },
+    { id: "SeamVowel.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { job: "vowels" } } },
     // Sakes: sake root + `th` + stance vowel (sakes.md); optional emotion tail = horizon letter + urge hook vowel(s)
     // (field `locus`), then the duration ending (how-you-feel.md#feeling-word). On a non-sake host the tailed shape is a
     // viewpoint lateral (classify.ts).
@@ -179,7 +179,7 @@ export const grammar = {
       id: "ValueCompound.1",
       shape: {
         parts: [{ name: "host", shape: "CompoundHost" }, { set: "form.wordMark", jobs: ["reachSeam"] }, { name: "stance", shape: "SeamVowel" }, { optional: { seq: [{ name: "horizon", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract", "resume"] }, { name: "locus", set: "form.vowelSeries" }] } }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "sake" }, "family.leftRoots": { given: "host" }, "family.stanceVowel": { given: "stance" }, "family.horizon": { job: "horizon" }, "family.locus": { text: "locus" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "sake" }, "family.leftRoots": { given: "host" }, "family.stanceVowel": { given: "stance" }, "family.horizon": { job: "horizon" }, "family.locus": { job: "locus" } },
       },
     },
     // Viewpoint lateral: direction + `th` + whose facing counts (viewpoint.md#a-side-of-a-facing-person).
@@ -195,8 +195,8 @@ export const grammar = {
     {
       id: "AbilityCompound.1",
       shape: {
-        parts: [{ name: "host", shape: "CompoundHost" }, { set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "stance", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "ability" }, "family.leftRoots": { given: "host" }, "family.stanceVowel": { text: "stance" } },
+        parts: [{ name: "host", shape: "CompoundHost" }, { set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "stance", set: "form.vowelSeries", jobs: ["open", "front", "back", "close"] }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "ability" }, "family.leftRoots": { given: "host" }, "family.stanceVowel": { job: "stance" } },
       },
     },
     { id: "CompoundHost.1", shape: { parts: [{ name: "roots", repeat: { shape: "ContentRoot" }, separator: { set: "form.wordMark", jobs: ["compoundSeam"] } }], value: { list: "roots" } } },

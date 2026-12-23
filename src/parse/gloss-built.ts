@@ -1,5 +1,5 @@
 /** Built words spelled from their glosses ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): hook, numeric and role prefixes before an `x` seam. */
-import { built, frontPartsOf, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, codePart, endingPart } from "../forms/built.js";
+import { built, frontPartsOf, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, codePart, endingPart, vowelPart } from "../forms/built.js";
 import { type GlossIndex, stemOn } from "./gloss-inverse.js";
 import { REACH_BY_LABEL, ROLE_FRONT, partCode } from "./gloss-labels.js";
 import { abilityTail } from "./gloss-leaf-ability.js";
@@ -89,7 +89,7 @@ function numericStem(label: string, inventory: FormInventory): BuiltPart | undef
   return spokenPart({ marker: number.marker, body: number.digits }, inventory);
 }
 
-const REACH_LABELS = Object.keys(REACH_BY_LABEL).join("|");
+const REACH_LABELS = [...REACH_BY_LABEL.keys()].join("|");
 
 const LABEL_SEAM = new RegExp(`^(.+)-th-(${REACH_LABELS})$`);
 
@@ -103,15 +103,15 @@ export function builtStems(body: string, index: GlossIndex): BuiltWord[] {
   const seam = body.match(LABEL_SEAM);
   if (seam) {
     const bases = [...chainStems(seam[1]!, index), ...builtStems(seam[1]!, index)];
-    return bases.map((base) => [...base, TH_SEAM, part("reach", REACH_BY_LABEL[seam[2]!]!)]);
+    return bases.map((base) => [...base, TH_SEAM, vowelPart("reach", REACH_BY_LABEL.get(seam[2]!)!)]);
   }
   const role = body.match(ROLE_FRONT);
   if (role?.[3]!.startsWith("-")) {
     // A role word with an ability tail keeps it after its own `x` seam (`episode-agent-authorship-able` → `wuzaruyoxa`).
     const ability = abilityTail(role[3]!.slice(1));
-    const tail = ability ? [X_SEAM, part("stance", ability.vowel)] : [];
+    const tail = ability ? [X_SEAM, vowelPart("stance", ability.vowel)] : [];
     return chainStems(ability?.host ?? role[3]!.slice(1), index).map(
-      (stem) => [W_SEAM, part("reach", REACH_BY_LABEL[role[1]!]!), codePart("part", partCode(role[2]!)), ...stem, ...tail],
+      (stem) => [W_SEAM, vowelPart("reach", REACH_BY_LABEL.get(role[1]!)!), codePart("part", partCode(role[2]!)), ...stem, ...tail],
     );
   }
   const at = body.indexOf("-x-");

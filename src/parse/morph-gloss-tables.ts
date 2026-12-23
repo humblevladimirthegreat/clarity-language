@@ -4,9 +4,10 @@ import { type HookJob } from "./hook-jobs.js";
 import { jobOfCodeIn } from "../forms/inventory.js";
 import type { ParserHookInClauseJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import type { Ending, LexWord, NumberGroup, Pos, RolePart, SayPart, Series } from "./types.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import type { Ending, LexWord, NumberGroup, Pos, ReachVowel, RolePart, SayPart, Series } from "./types.js";
 import { frontLeaf } from "../forms/leaf-front.js";
+import type { SingleVowelJob, VowelJob } from "../forms/vowel-parts.js";
 import { isMemberJob, memberCode, type MemberJob } from "../forms/set-jobs.js";
 
 /** A closed gloss table has no row for a key; the gloss index, which tries every spelling in every context, skips these. */
@@ -22,6 +23,11 @@ export function labelOf(table: Readonly<Record<string, string>>, key: string | u
   const label = key !== undefined && Object.hasOwn(table, key) ? table[key] : undefined;
   if (label === undefined) throw new GlossLabelError(`no ${what} gloss label for ${JSON.stringify(key)}`);
   return label;
+}
+
+/** A label table read backward: each label's job (`episode` → `close`), as a gloss's word is built from its labels. */
+export function jobsByLabel<J extends string>(table: Readonly<Record<J, string>>): ReadonlyMap<string, J> {
+  return new Map((Object.keys(table) as J[]).map((job) => [table[job], job]));
 }
 
 /** House-cast root → the given name it glosses as (glosses.md § House-cast given names). */
@@ -301,72 +307,75 @@ export const POLAR_JOB_GLOSS: Record<string, string> = {
 export const ABIL_ABSTRACT = ".abstract";
 
 /** Ability stance vowel → gloss: able, or unable for now, changeably, or for good ([can-and-cant.md](../../docs/grammar/beginner/can-and-cant.md#ability)). */
-export const ABILITY_STANCE: Record<string, string> = {
-  a: "able",
-  o: "unable-temporary",
-  e: "unable-modifiable",
-  u: "unable-irreversible",
+export const ABILITY_STANCE: Readonly<Record<SingleVowelJob, string>> = {
+  [VOWEL.open]: "able",
+  [VOWEL.back]: "unable-temporary",
+  [VOWEL.front]: "unable-modifiable",
+  [VOWEL.close]: "unable-irreversible",
 };
 
 /** Label reach seam vowels (label-seams.md#reach-vowels). */
-export const REACH_VOWEL: Record<string, string> = {
-  a: "type",
-  e: "pair",
-  o: "role",
-  u: "episode",
-  ae: "situation",
-  ao: "using",
-  oe: "toward-role",
-  ua: "except-episode",
-  ue: "except-pair",
-  uo: "outside-role",
+export const REACH_VOWEL: Readonly<Record<VowelJob, string>> = {
+  [VOWEL.open]: "type",
+  [VOWEL.front]: "pair",
+  [VOWEL.back]: "role",
+  [VOWEL.close]: "episode",
+  [VOWEL.openFront]: "situation",
+  [VOWEL.openBack]: "using",
+  [VOWEL.backFront]: "toward-role",
+  [VOWEL.closeOpen]: "except-episode",
+  [VOWEL.closeFront]: "except-pair",
+  [VOWEL.closeBack]: "outside-role",
 };
+
+/** A tag's name: its vowel's letter name (tag-pronouns.md#naming-with-a-tag). */
+export const TAG_NAME: Readonly<Record<SingleVowelJob, string>> = { [VOWEL.open]: "A", [VOWEL.front]: "E", [VOWEL.back]: "O", [VOWEL.close]: "U" };
 
 /** Say word parts, answers, and endings (permission-consent.md#say-words). */
 export const SAY_PART: Readonly<Record<SayPart, string>> = { subject: "agent", object: "patient", extraNoun: "recipient", verb: "event" };
 /** Say word answer vowel → gloss (permission-consent.md#say-words). */
-export const SAY_ANSWER: Record<string, string> = { a: "ALLOW", u: "FORBID", o: "REQUIRE", e: "CHOICE" };
+export const SAY_ANSWER: Readonly<Record<SingleVowelJob, string>> = { [VOWEL.open]: "ALLOW", [VOWEL.close]: "FORBID", [VOWEL.back]: "REQUIRE", [VOWEL.front]: "CHOICE" };
 /** Say word ending → gloss: a rule, something said, or tacit (permission-consent.md#say-words). */
 export const SAY_ENDING: Partial<Record<Ending, string>> = { [ENDING.concrete]: "rule", [ENDING.abstract]: "said", [ENDING.resume]: "tacit" };
 
 /** Sake word stance vowel → gloss ([sakes.md](../../docs/grammar/beginner/sakes.md#sakes)). */
-export const SAKE_STANCE: Record<string, string> = {
-  a: "met",
-  e: "ought",
-  o: "motive",
-  u: "unmet",
+export const SAKE_STANCE: Readonly<Record<SingleVowelJob, string>> = {
+  [VOWEL.open]: "met",
+  [VOWEL.front]: "ought",
+  [VOWEL.back]: "motive",
+  [VOWEL.close]: "unmet",
 };
 
 /** Ending grain on values (time horizon / prescription warrant / time horizon / changeability). */
-export const SAKE_GRAIN: Record<string, Partial<Record<Ending, string>>> = {
-  a: { [ENDING.concrete]: "lasting", [ENDING.abstract]: "for-a-while", [ENDING.resume]: "immediate" },
-  e: { [ENDING.concrete]: "invited", [ENDING.abstract]: "unasked", [ENDING.resume]: "tryout" },
-  o: { [ENDING.concrete]: "lasting", [ENDING.abstract]: "for-a-while", [ENDING.resume]: "immediate" },
-  u: { [ENDING.concrete]: "irreversible", [ENDING.abstract]: "modifiable", [ENDING.resume]: "passing" },
+export const SAKE_GRAIN: Readonly<Record<SingleVowelJob, Partial<Record<Ending, string>>>> = {
+  [VOWEL.open]: { [ENDING.concrete]: "lasting", [ENDING.abstract]: "for-a-while", [ENDING.resume]: "immediate" },
+  [VOWEL.front]: { [ENDING.concrete]: "invited", [ENDING.abstract]: "unasked", [ENDING.resume]: "tryout" },
+  [VOWEL.back]: { [ENDING.concrete]: "lasting", [ENDING.abstract]: "for-a-while", [ENDING.resume]: "immediate" },
+  [VOWEL.close]: { [ENDING.concrete]: "irreversible", [ENDING.abstract]: "modifiable", [ENDING.resume]: "passing" },
 };
 
 /** Emotion tail (how-you-feel.md#feeling-word): urge hook vowel(s), then duration ending. */
-export const EMOTION_URGE: Record<string, string> = {
-  a: "STAYING",
-  ae: "HELD",
-  ue: "UNPLACED",
-  e: "AIMED",
-  oe: "TOWARD",
-  uo: "RESISTING",
-  o: "GIVING",
-  u: "AWAY",
-  ua: "RELEASING",
-  ao: "PLACATING",
+export const EMOTION_URGE: Readonly<Record<VowelJob, string>> = {
+  [VOWEL.open]: "STAYING",
+  [VOWEL.openFront]: "HELD",
+  [VOWEL.closeFront]: "UNPLACED",
+  [VOWEL.front]: "AIMED",
+  [VOWEL.backFront]: "TOWARD",
+  [VOWEL.closeBack]: "RESISTING",
+  [VOWEL.back]: "GIVING",
+  [VOWEL.close]: "AWAY",
+  [VOWEL.closeOpen]: "RELEASING",
+  [VOWEL.openBack]: "PLACATING",
 };
 /** Feeling word duration ending → gloss (how-you-feel.md#feeling-word). */
 export const EMOTION_DURATION: Partial<Record<Ending, string>> = { [ENDING.resume]: "FLEETING", [ENDING.abstract]: "LINGERING", [ENDING.concrete]: "SETTLED" };
 
 /** Greeting word stance vowel → gloss ([word-endings.md § Greeting](../../docs/grammar/beginner/word-endings.md#greeting)). */
-export const GREETING_STANCE: Record<string, string> = {
-  a: "presence",
-  o: "minutes",
-  e: "ask",
-  u: "passing",
+export const GREETING_STANCE: Readonly<Record<SingleVowelJob, string>> = {
+  [VOWEL.open]: "presence",
+  [VOWEL.back]: "minutes",
+  [VOWEL.front]: "ask",
+  [VOWEL.close]: "passing",
 };
 
 /** Role word part consonants (roles.md#role-compounds, role-parts.md#content-of-the-event), by the role whose letter each is. */
@@ -384,12 +393,12 @@ export const ROLE_PART: Readonly<Record<RolePart, string>> = {
 };
 
 /** A role word's front: its label reach, then its part (`episode-agent`; glosses.md § Round trip). */
-export function roleFront(reach: string | undefined, part: RolePart | undefined): string {
+export function roleFront(reach: ReachVowel | undefined, part: RolePart | undefined): string {
   return `${labelOf(REACH_VOWEL, reach, "label reach")}-${labelOf(ROLE_PART, part, "role part")}`;
 }
 
 /** A role pointer's front: its label reach, then its part, spelled as `roleFront` spells a role word's (pronouns.md#role-pointers). */
-export function pointerFront(reach: string | undefined, part: RolePart | undefined): string {
+export function pointerFront(reach: ReachVowel | undefined, part: RolePart | undefined): string {
   return roleFront(reach, part);
 }
 
@@ -397,7 +406,7 @@ export function pointerFront(reach: string | undefined, part: RolePart | undefin
 export const POINTER_ENDING: Partial<Record<Ending, string>> = { [ENDING.concrete]: ".new", [ENDING.abstract]: ".part" };
 
 /** Role pointer vowel: which event the pointer reads (pronouns.md#role-pointers). */
-export const POINTER_VOWEL: Record<string, string> = { e: "same", a: "other", o: "self", u: "unsaid" };
+export const POINTER_VOWEL: Readonly<Record<SingleVowelJob, string>> = { [VOWEL.front]: "same", [VOWEL.open]: "other", [VOWEL.back]: "self", [VOWEL.close]: "unsaid" };
 
 const CARDINALS = [
   "zero",

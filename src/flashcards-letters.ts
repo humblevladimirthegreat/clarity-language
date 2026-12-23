@@ -5,7 +5,8 @@
  * only keeps it apart from its neighbors, and a letter that breaks the rule it should follow (an onset or
  * size vowel given up in a full cell) is not explained wrongly: each such letter gets a filler line.
  */
-import { ENDING } from "./grammar/jobs.generated.js";
+import { ENDING, VOWEL } from "./grammar/jobs.generated.js";
+import { isSingleVowel, type SingleVowelJob } from "./forms/vowel-parts.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -175,9 +176,9 @@ const POINT_BACK_GLOSSES: readonly [MemberJob<"closed.pointBackHook">, string][]
 ];
 const POINT_BACK_VOWELS: Readonly<Record<string, string>> = Object.fromEntries(POINT_BACK_GLOSSES.map(([member, gloss]) => [hookVowels("closed.pointBackHook", member, ENDING.resume), gloss]));
 /** Mid-word letter + stance vowel after a host (vowels cheat sheet; sakes.md#word-shape, can-and-cant.md#ability). */
-const STANCE_SERIES: Readonly<Record<string, { name: string; vowels: Readonly<Record<string, string>> }>> = {
-  sake: { name: "sake stance", vowels: { a: "met / serves", o: "motive", e: "prescription", u: "unmet / detracts" } },
-  ability: { name: "ability", vowels: { a: "can", o: "can't right now", e: "can't yet", u: "never" } },
+const STANCE_SERIES: Readonly<Record<string, { name: string; vowels: Readonly<Record<SingleVowelJob, string>> }>> = {
+  sake: { name: "sake stance", vowels: { [VOWEL.open]: "met / serves", [VOWEL.back]: "motive", [VOWEL.front]: "prescription", [VOWEL.close]: "unmet / detracts" } },
+  ability: { name: "ability", vowels: { [VOWEL.open]: "can", [VOWEL.back]: "can't right now", [VOWEL.front]: "can't yet", [VOWEL.close]: "never" } },
 };
 const STANCE_LETTER: Readonly<Record<string, string>> = { sake: "th", ability: "x" };
 /** The settled-to-passing scale (knowing.md#settled-to-passing). */
@@ -263,11 +264,11 @@ export function wordLetters(word: string, published: ReadonlyMap<string, Publish
     lines.push({ letters: vowels, text: `hook: ${vowelGloss(HOOK_VOWELS, vowels, "hook")}` }, { letters: shown(parsed.ending), text: HOOK_ENDINGS[parsed.ending]! });
     return lines;
   }
-  else if (family.kind === "x" && family.leftRoots.length === 1 && family.stanceVowel && STANCE_SERIES[family.xFamily]) {
+  else if (family.kind === "x" && family.leftRoots.length === 1 && isSingleVowel(family.stanceVowel) && STANCE_SERIES[family.xFamily]) {
     // A stance word's ending comes from its stance's own table, so only the host and the stance are explained.
     const series = STANCE_SERIES[family.xFamily]!;
     hostLines(family.leftRoots[0]!);
-    lines.push({ letters: `${STANCE_LETTER[family.xFamily]}${family.stanceVowel}`, text: `${series.name}: ${series.vowels[family.stanceVowel] ?? ""}` });
+    lines.push({ letters: `${STANCE_LETTER[family.xFamily]}${memberText("form.vowelSeries", family.stanceVowel)}`, text: `${series.name}: ${vowelGloss(series.vowels, family.stanceVowel, series.name)}` });
     stanceEnding = true;
   }
   const ending = parsed.ending && !stanceEnding ? endingLine(parsed.ending, pos, host, context) : undefined;

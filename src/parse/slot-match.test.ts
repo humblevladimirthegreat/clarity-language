@@ -106,10 +106,10 @@ describe("slot-match: slotMatches", () => {
 describe("slot-match: the x-family parts and the bl- word", () => {
   // Families as the parser gives them (classify): a stacked sake, a feeling with a horizon, a label reach, a holder.
   const x = (raw: string, pos: string, ending: string, family: object) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending), family: { kind: "x", ...family } }) as never;
-  const guwathaol = x("guwathaol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "ao" });
-  const guwathal = x("guwathal", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "a" });
-  const guwathemol = x("guwathemol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "e", horizon: "abstract", locus: "o" });
-  const zuwethan = x("zuwethan", "z", "n", { xFamily: "scope", leftRoots: ["uwe"], stanceVowel: "a" });
+  const guwathaol = x("guwathaol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "openBack" });
+  const guwathal = x("guwathal", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "open" });
+  const guwathemol = x("guwathemol", "g", "l", { xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "front", horizon: "abstract", locus: "back" });
+  const zuwethan = x("zuwethan", "z", "n", { xFamily: "scope", leftRoots: ["uwe"], stanceVowel: "open" });
   const theyomeyenx = x("theyomeyenx", "th", "n", { xFamily: "holder", leftRoots: ["eyo"], rightRoots: ["eye"], grade: "abstract" });
   const noun = { raw: "zazozon", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["azozo"] } } as never;
 
@@ -117,13 +117,13 @@ describe("slot-match: the x-family parts and the bl- word", () => {
     assert.equal(slotMatches({ stanceVowel: 2 }, guwathaol), true);
     assert.equal(slotMatches({ stanceVowel: 2 }, guwathal), false);
     assert.equal(slotMatches({ stanceVowel: 0 }, theyomeyenx), true);
-    assert.equal(slotMatches({ stanceVowel: ["a"] }, guwathal), true);
-    assert.equal(slotMatches({ stanceVowel: ["a"] }, guwathemol), false);
+    assert.equal(slotMatches({ stanceVowel: ["open"] }, guwathal), true);
+    assert.equal(slotMatches({ stanceVowel: ["open"] }, guwathemol), false);
     assert.equal(slotMatches({ stanceVowel: 0 }, noun), false);
   });
 
   it("reads whether the word has a horizon", () => {
-    assert.equal(slotMatches({ horizon: true, stanceVowel: ["e"] }, guwathemol), true);
+    assert.equal(slotMatches({ horizon: true, stanceVowel: ["front"] }, guwathemol), true);
     assert.equal(slotMatches({ horizon: true }, guwathal), false);
     assert.equal(slotMatches({ horizon: false }, noun), false);
   });
@@ -171,22 +171,22 @@ describe("slot-match: a join's series", () => {
 
 describe("slot-match: a pointer's event vowel, a part and a tag's count", () => {
   // A role pointer and a role compound as classify gives them, a say word, and a tag and a tag pair.
-  const zwuzor = { raw: "zwuzor", pos: ROLE.subject, ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: ROLE.subject, pointerVowel: "o" } } as never;
+  const zwuzor = { raw: "zwuzor", pos: ROLE.subject, ending: "resume", family: { kind: "x", xFamily: "role", leftRoots: [], part: ROLE.subject, pointerVowel: "back" } } as never;
   const hwuhowurol = { raw: "hwuhowurol", pos: ROLE.adverb, ending: "concrete", family: { kind: "x", xFamily: "role", leftRoots: [], part: ROLE.adverb } } as never;
-  const hwudum = { raw: "hwudum", pos: ROLE.adverb, ending: "abstract", family: { kind: "say", reach: "u", part: ROLE.object, answer: "u" } } as never;
-  const zwal = { raw: "zwal", pos: ROLE.subject, ending: "concrete", family: { kind: "tag", vowels: ["a"] } } as never;
-  const zwael = { raw: "zwael", pos: ROLE.subject, ending: "concrete", family: { kind: "tag", vowels: ["a", "e"] } } as never;
+  const hwudum = { raw: "hwudum", pos: ROLE.adverb, ending: "abstract", family: { kind: "say", reach: "close", part: ROLE.object, answer: "close" } } as never;
+  const zwal = { raw: "zwal", pos: ROLE.subject, ending: "concrete", family: { kind: "tag", vowels: ["open"] } } as never;
+  const zwael = { raw: "zwael", pos: ROLE.subject, ending: "concrete", family: { kind: "tag", vowels: ["open", "front"] } } as never;
   const noun = { raw: "zazozon", pos: ROLE.subject, ending: "named", family: { kind: "content", roots: ["azozo"] } } as never;
 
   it("reads a pointer's event vowel from the binding where the site passes one, else from the word", () => {
-    assert.equal(slotMatches({ pointerVowel: ["o"] }, zwuzor), true);
-    assert.equal(slotMatches({ pointerVowel: ["a", "u"] }, zwuzor), false);
-    assert.equal(slotMatches({ pointerVowel: ["u"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: ROLE.subject, pointerVowel: "u" }), true);
-    assert.equal(slotMatches({ pointerVowel: ["o"] }, noun), false);
+    assert.equal(slotMatches({ pointerVowel: ["back"] }, zwuzor), true);
+    assert.equal(slotMatches({ pointerVowel: ["open", "close"] }, zwuzor), false);
+    assert.equal(slotMatches({ pointerVowel: ["close"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: ROLE.subject, pointerVowel: "close" }), true);
+    assert.equal(slotMatches({ pointerVowel: ["back"] }, noun), false);
   });
 
   it("reads a part from the binding, a role compound or pointer, or a say word; a word with none never matches", () => {
-    assert.equal(slotMatches({ part: ["adjective", "nextDescriber"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: ROLE.adjective, pointerVowel: "a" }), true);
+    assert.equal(slotMatches({ part: ["adjective", "nextDescriber"] }, zwuzor, undefined, { pronoun: zwuzor, kind: "pointer", part: ROLE.adjective, pointerVowel: "open" }), true);
     assert.equal(slotMatches({ part: ["adjective", "nextDescriber"] }, zwuzor), false);
     assert.equal(slotMatches({ roles: ["adverb"], part: ["adverb", "adjective"] }, hwuhowurol), true);
     assert.equal(slotMatches({ part: ["object"] }, hwudum), true);
@@ -243,9 +243,9 @@ describe("slot-match: the reading, a say word's answer, the overlay and holder k
   });
 
   it("reads a say word's answer; a word that is no say word never matches", () => {
-    assert.equal(slotMatches({ answer: ["u", "o"] }, lex("hwudum")), true);
-    assert.equal(slotMatches({ answer: ["a", "o"] }, lex("hwudum")), false);
-    assert.equal(slotMatches({ answer: ["a", "e", "o", "u"] }, lex("thagom")), false);
+    assert.equal(slotMatches({ answer: ["close", "back"] }, lex("hwudum")), true);
+    assert.equal(slotMatches({ answer: ["open", "back"] }, lex("hwudum")), false);
+    assert.equal(slotMatches({ answer: ["open", "front", "back", "close"] }, lex("thagom")), false);
   });
 
   it("reads a closed overlay's kind; a word with no overlay never matches", () => {

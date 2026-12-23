@@ -15,6 +15,8 @@ import { takesParty } from "../interpret/read-context.js";
 import { EMOTION_URGE } from "../parse/morph-gloss-tables.js";
 import { sakeTakesParty } from "./frames-sake.js";
 import type { Detail, Frame, Link, LinkKind, Reading, Term } from "../interpret/types.js";
+import { memberText } from "../forms/set-jobs.js";
+import type { VowelJob } from "../forms/vowel-parts.js";
 import { Projector, project, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
 import { type CorpusEntry, corpus } from "../round-trip/corpus.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
@@ -392,7 +394,7 @@ describe("meaning view", () => {
   });
 
   it("puts a sake word's bl- word where the reader does, for each urge (how-you-feel.md#urge-landmark)", () => {
-    const cases: Frame["values"][] = [{}, ...Object.keys(EMOTION_URGE).map((locus) => ({ horizon: "u", locus }))];
+    const cases: Frame["values"][] = [{}, ...(Object.keys(EMOTION_URGE) as VowelJob[]).map((urge) => ({ horizon: "u", locus: memberText("form.vowelSeries", urge) }))];
     for (const values of cases) assert.equal(sakeTakesParty({ values }), takesParty({ family: "sake", values }), `urge ${values["locus"] ?? "none"}`);
   });
 });

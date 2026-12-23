@@ -12,6 +12,7 @@
 import type { FormInventory } from "./inventory.js";
 import { grammar as shapeRowsFile } from "../grammar/shape-rows.js";
 import type { GlyphClass, ShapeAtom, ShapePart, ShapeRow, ShapeValue } from "../grammar/types.js";
+import { VOWEL_PARTS, type VowelJob } from "./vowel-parts.js";
 import { jobsOf, longestFirst, returned } from "./word-members.js";
 
 /** The rule a row's id names: the id less its place. */
@@ -131,7 +132,7 @@ function sequence(parts: readonly ShapePart[], inventory: FormInventory, at: Alt
   return { text: texts.join(" "), names };
 }
 
-/** What a named function or a part's letters read of a bound part: its value, or a capture's text. */
+/** What a named function reads of a bound part: its value, or a capture's text. */
 const argJs = ({ js, part }: Bound): string => ("capture" in part ? `shapeText(${js})` : js);
 
 /** A part that binds no name: one that does fails, since nothing could read it. */
@@ -201,7 +202,7 @@ function compile(part: ShapePart, inventory: FormInventory, at: Alternative, sco
 }
 
 /** A value by the text a set part returned: the JS of a lookup, a text no entry names giving `undefined`. */
-const byText = (entries: readonly [text: string, value: string | true][], js: string): string => `(${JSON.stringify(Object.fromEntries(entries))})[${js}]`;
+const byText = (entries: readonly [text: string, value: string | true | readonly string[]][], js: string): string => `(${JSON.stringify(Object.fromEntries(entries))})[${js}]`;
 
 /** What a field value reads, as JS over the names bound. */
 function valueJs(value: ShapeValue, names: ReadonlyMap<string, Bound>, inventory: FormInventory, at: Alternative): string {
@@ -224,7 +225,11 @@ function valueJs(value: ShapeValue, names: ReadonlyMap<string, Bound>, inventory
     return value.field === undefined ? js : `shapeGiven(${js}, ${lit(value.field)})`;
   }
   if ("unset" in value) return "shapeUnset";
-  if ("letters" in value) return `shapeLetters(${argJs(bound(value.letters))})`;
+  if ("vowels" in value) {
+    const { js, part } = bound(value.vowels);
+    if (!("set" in part) || part.set !== "form.vowelSeries") return unsupported(at, `the vowels of ${value.vowels}, which reads no member of form.vowelSeries`);
+    return byText(textsByJob(part, inventory).map(([job, text]) => [text, VOWEL_PARTS[job as VowelJob]]), js);
+  }
   if ("fn" in value) return `${value.fn}(${(value.of ?? []).map((name) => argJs(bound(name))).join(", ")})`;
   if ("job" in value) {
     const { js, part } = bound(value.job);

@@ -11,6 +11,7 @@ import type { StanceGrade } from "./overlay-grade.js";
 import type { SetJobs } from "../grammar/jobs.generated.js";
 import type { JobSet, MemberJob } from "../forms/set-jobs.js";
 import type { HookMembers } from "../forms/hook-members.js";
+import type { SingleVowelJob, VowelJob } from "../forms/vowel-parts.js";
 
 /** An extra-noun hook, by its job in `parser.HOOK_EXTRA_NOUN` (`in` for `al`): a hook prefix's, a hook compound's. */
 export type ExtraNounMember = MemberJob<"parser.HOOK_EXTRA_NOUN">;
@@ -23,11 +24,14 @@ export type ExtraNounMember = MemberJob<"parser.HOOK_EXTRA_NOUN">;
  */
 export type RolePart = Pos;
 
-/** Role pointer vowel: `e` same, `a` other, `o` self, `u` unsaid (pronouns.md#role-pointers). */
-export type PointerVowel = "a" | "e" | "o" | "u";
+/**
+ * Role pointer vowel, by its job in `form.vowelSeries`: `front` same, `open` other, `back` self, `close` unsaid
+ * (pronouns.md#role-pointers). Compare with `VOWEL.front`, never with letters, as for every seam vowel below.
+ */
+export type PointerVowel = SingleVowelJob;
 
-/** Label-reach seam: simplex or the six stacks (label-seams.md#reach-vowels). */
-export type ReachVowel = "a" | "e" | "o" | "u" | "ae" | "ao" | "oe" | "ua" | "ue" | "uo";
+/** Label-reach seam, by its job in `form.vowelSeries`: simplex or the six stacks (label-seams.md#reach-vowels). */
+export type ReachVowel = VowelJob;
 
 /** A word's role, by its job in `form.roleLetter` (the role stamp; its letters come from the lookups of `src/forms/set-jobs.ts`). */
 export type Pos = SetJobs["form.roleLetter"];
@@ -111,7 +115,7 @@ export type MorphWordFamily =
       landmark?: boolean;
       /** Role compound or role pointer: the part consonant. */
       part?: RolePart;
-      /** Role pointer: which event (`e` same, `a` other, `o` self, `u` unsaid; pronouns.md#role-pointers). */
+      /** Role pointer: which event (same, other, self, unsaid; pronouns.md#role-pointers). */
       pointerVowel?: PointerVowel;
       /** Values / label-reach / ability stance vowel (also role + ability on `/ɡ/`, `gwezuduyexal`). */
       stanceVowel?: ReachVowel;
@@ -119,8 +123,8 @@ export type MorphWordFamily =
       reachVowel?: ReachVowel;
       /** Emotion compose: sake horizon letter moved mid-word (how-you-feel.md#feeling-word). */
       horizon?: Extract<Ending, "concrete" | "abstract" | "resume">;
-      /** Emotion compose urge: hook vowel(s) for what the feeling pulls toward (how-you-feel.md#feeling-word). */
-      locus?: "a" | "e" | "o" | "u" | "ao" | "ae" | "oe" | "ua" | "uo" | "ue";
+      /** Emotion compose urge, by its job in `form.vowelSeries`: hook vowel(s) for what the feeling pulls toward (how-you-feel.md#feeling-word). */
+      locus?: VowelJob;
       /** Numeric prefix: the number body left of the seam (numeric-derivation.md). */
       numberStem?: NumberStem;
       /** Numeric prefix: the `mx` seam, approximately that number (`zragemxezuyel`). */
@@ -173,11 +177,11 @@ export type MorphWordFamily =
 
 /** Whose say a say word gives, by its role's job (permission-consent.md#say-words). */
 export type SayPart = Extract<Pos, "subject" | "object" | "extraNoun" | "verb">;
-/** What they said: `a` allow, `u` forbid, `o` require, `e` their call (permission-consent.md#say-words). */
-export type SayAnswer = "a" | "e" | "o" | "u";
+/** What they said, by its job in `form.vowelSeries`: `open` allow, `close` forbid, `back` require, `front` their call (permission-consent.md#say-words). */
+export type SayAnswer = SingleVowelJob;
 
-/** Tag pronoun vowel, named by its letter name: A, E, O, U (tag-pronouns.md#naming-with-a-tag). */
-export type TagVowel = "a" | "e" | "o" | "u";
+/** Tag pronoun vowel, by its job in `form.vowelSeries`: the tag A, E, O or U (tag-pronouns.md#naming-with-a-tag). */
+export type TagVowel = SingleVowelJob;
 
 /**
  * Stage-1 morphological word (characters → structure).

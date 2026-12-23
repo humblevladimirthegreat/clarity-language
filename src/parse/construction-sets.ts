@@ -34,9 +34,9 @@ export const NUMBER_FEATURE_CONSTRUCTIONS = [
 
 /** The sake stances, each stance's endings, and the emotion reading: the `sake.*` ids. */
 export const SAKE_FEATURE_CONSTRUCTIONS = [
-  "stance.a", "stance.u", "stance.e", "stance.o", "ending.a.concrete", "ending.a.abstract", "ending.a.resume",
-  "ending.u.concrete", "ending.u.abstract", "ending.u.resume", "ending.e.concrete", "ending.e.abstract", "ending.e.resume",
-  "ending.o.concrete", "ending.o.abstract", "ending.o.resume", "emotion",
+  "stance.open", "stance.close", "stance.front", "stance.back", "ending.open.concrete", "ending.open.abstract", "ending.open.resume",
+  "ending.close.concrete", "ending.close.abstract", "ending.close.resume", "ending.front.concrete", "ending.front.abstract", "ending.front.resume",
+  "ending.back.concrete", "ending.back.abstract", "ending.back.resume", "emotion",
 ] as const;
 
 /** The plural join: `join.plural`, which a join word with the plural carries besides its series. */

@@ -25,6 +25,8 @@ import { itemHookJob } from "../parse/hook-jobs.js";
 import { personTopicTerm } from "./read-topic-person.js";
 import type { ClosedDiscourseHookJob } from "../grammar/sets.generated.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
+import { vowelOfParts } from "../forms/vowel-parts.js";
 import type { Pos } from "../parse/types.js";
 
 /**
@@ -55,10 +57,10 @@ export function pronoun(word: LexWord, here: Here): Term {
   // the participant it is (`names` `part`: pronouns.md#whoever-it-was, "points at whoever filled it, without saying
   // who"; role-parts.md#content-of-the-event, "`dwuher` is the event's own manner").
   const family = word.family;
-  const pointerReach: Record<string, string> = family.kind === "x" && family.reachVowel ? { reach: family.reachVowel } : {};
+  const pointerReach: Record<string, string> = family.kind === "x" && family.reachVowel ? { reach: memberText("form.vowelSeries", family.reachVowel) } : {};
   const pointer: Record<string, string> =
     bind?.kind === "pointer" && bind.part && bind.pointerVowel
-      ? { part: bind.part, pointer: bind.pointerVowel, ...pointerReach, ...(bind.namesPart ? { names: "part" } : {}) }
+      ? { part: bind.part, pointer: memberText("form.vowelSeries", bind.pointerVowel), ...pointerReach, ...(bind.namesPart ? { names: "part" } : {}) }
       : {};
   // A pointer with `-x` over a part that held a joined list names the whole list as one group, with no associates
   // (plurality.md#associative: "the pointer with `-x` means the whole list, taken as one group"). So does a name's `-x`
@@ -70,7 +72,7 @@ export function pronoun(word: LexWord, here: Here): Term {
   // A role compound on -r keeps its part and reach vowel, since they say which party of the event it names and in
   // what capacity (roles.md#role-compounds, role-parts.md#reach).
   const role: Record<string, string> =
-    bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: family.part, reach: family.reachVowel } : {};
+    bind?.kind === "role" && family.kind === "x" && family.part && family.reachVowel ? { part: family.part, reach: memberText("form.vowelSeries", family.reachVowel) } : {};
   // A `-r` that reaches nothing earlier is the one you both already know (pronouns.md#resume-r): its root says which,
   // and a built word's whole stem, beside how it was built (hook-compounds.md#hook-prefixes: `zuoxuvuvur`); so does an
   // unbound role compound (`zwuzoguyor`, roles.md#role-compounds), the party of the event its stem names.
@@ -82,7 +84,7 @@ export function pronoun(word: LexWord, here: Here): Term {
         ? { root: stemOf(word) }
         : {};
   // A tag pronoun's vowels are the tags it names (tag-pronouns.md#naming-with-a-tag; two stacked, #tag-pairs).
-  const tag: Record<string, string> = family.kind === "tag" ? { tag: family.vowels.join("") } : {};
+  const tag: Record<string, string> = family.kind === "tag" ? { tag: memberText("form.vowelSeries", vowelOfParts(family.vowels)) } : {};
   // A resume of a degree word is that degree again, by its job (`resumedDegree`: `delazer` after `welazem`).
   const resumed = resumedDegree(word, here.ctx);
   const degree: Record<string, string> = resumed ? { degree: resumed } : {};

@@ -24,7 +24,8 @@ import {
   readHookCompound,
   type HookCompoundParts,
 } from "../forms/hook-compounds.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import { isSingleVowel } from "../forms/vowel-parts.js";
 import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet, Pos, Series } from "./types.js";
 import { isMemberJob, memberJob, memberOfText, memberOfTextIn } from "../forms/set-jobs.js";
 import { type PronounParts, pronounParts } from "./pronoun-parts.js";
@@ -574,8 +575,8 @@ export function isBarStance(word: LexWord, tables: ClassifyTables): boolean {
   if (word.pos !== ROLE.stance && !isClauseAdverb(word)) return false;
   const family = word.family;
   // A say word sets a value when it allows or requires (permission-consent.md#say-words); a no or *their call* sets none.
-  if (family.kind === "say") return family.answer === "a" || family.answer === "o";
-  if (word.reading === "sake") return family.kind === "x" && family.stanceVowel === "a" && !family.horizon;
+  if (family.kind === "say") return family.answer === VOWEL.open || family.answer === VOWEL.back;
+  if (word.reading === "sake") return family.kind === "x" && family.stanceVowel === VOWEL.open && !family.horizon;
   if (word.reading === "ability") return true;
   const row =
     family.kind === "x" && family.xFamily === "holder"
@@ -600,7 +601,7 @@ export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
   if (word.pos !== ROLE.stance && !isClauseAdverb(word)) return false;
   const family = word.family;
   // A ban or a requirement can be gone against; a yes lifts a restriction, and *their call* sets none (D-49).
-  if (family.kind === "say") return family.answer === "u" || family.answer === "o";
+  if (family.kind === "say") return family.answer === VOWEL.close || family.answer === VOWEL.back;
   const row =
     family.kind === "x" && family.xFamily === "holder"
       ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade))
@@ -635,7 +636,7 @@ export const arrowRoots = closedDerived(
 /** `DIR th e` parses as a sake shape; on an arrow root it is the landmark's own facing (pair reach). */
 function landmarkLateral(word: MorphWord): MorphWord | undefined {
   const family = word.family;
-  if (family.kind !== "x" || family.xFamily !== "sake" || family.stanceVowel !== "e" || family.horizon) return undefined;
+  if (family.kind !== "x" || family.xFamily !== "sake" || family.stanceVowel !== VOWEL.front || family.horizon) return undefined;
   if (family.leftRoots.length !== 1 || !arrowRoots().has(family.leftRoots[0]!)) return undefined;
   return {
     ...word,
@@ -666,7 +667,7 @@ function tailLateral(word: MorphWord, tables: ClassifyTables): MorphWord | undef
   const family = word.family;
   if (family.kind !== "x" || family.xFamily !== "sake" || !family.horizon) return undefined;
   if (family.leftRoots.every((root) => tables.sakeRoots.has(root))) return undefined;
-  if (family.leftRoots.length !== 1 || (family.locus?.length ?? 0) !== 1) return undefined;
+  if (family.leftRoots.length !== 1 || !isSingleVowel(family.locus)) return undefined;
   invariant(family.stanceVowel && family.locus, () => `a stance tail has a stance vowel and a locus: ${word.raw}`);
   const anchor = tailRoot(family.stanceVowel, family.horizon, family.locus);
   return { ...word, family: { kind: "x", xFamily: "lateral", leftRoots: family.leftRoots, rightRoots: [anchor] } };

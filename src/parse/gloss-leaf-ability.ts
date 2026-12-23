@@ -1,17 +1,18 @@
 /** Leaf family: ability words ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { built, frontPartsOf, part, X_SEAM, type BuiltWord, endingPart } from "../forms/built.js";
+import { built, frontPartsOf, part, X_SEAM, type BuiltWord, endingPart, vowelPart } from "../forms/built.js";
 import type { GlossIndex } from "./gloss-inverse.js";
-import { ABIL_ABSTRACT, ABILITY_STANCE } from "./morph-gloss-tables.js";
+import { ABIL_ABSTRACT, ABILITY_STANCE, jobsByLabel } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { membersIn } from "../forms/set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { leafPattern } from "../forms/leaf-front.js";
+import type { SingleVowelJob } from "../forms/vowel-parts.js";
 
 /** Ability stance label → its vowel after the `x` seam (can-and-cant.md#ability), reversed from `ABILITY_STANCE`. */
-const ABILITY_VOWEL = new Map(Object.entries(ABILITY_STANCE).map(([vowel, label]) => [label, vowel]));
+const ABILITY_VOWEL = jobsByLabel(ABILITY_STANCE);
 
-/** An ability label at the end of a gloss body: the body before it and the stance vowel (`sing-unable-temporary` → `sing`, `o`). */
-export function abilityTail(body: string): { host: string; vowel: string } | undefined {
+/** An ability label at the end of a gloss body: the body before it and the stance vowel (`sing-unable-temporary` → `sing`, `back`). */
+export function abilityTail(body: string): { host: string; vowel: SingleVowelJob } | undefined {
   for (const [label, vowel] of ABILITY_VOWEL) {
     if (body.endsWith(`-${label}`)) return { host: body.slice(0, -label.length - 1), vowel };
   }
@@ -34,7 +35,7 @@ export function abilityCandidates(core: string, index: GlossIndex): BuiltWord[] 
   const roots = tail.host === "ABIL" ? (index.ability ? [index.ability] : []) : [...(index.roots.get(tail.host) ?? [])];
   const plain = tail.host === "ABIL" ? membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS").filter((ending) => ending !== ENDING.abstract) : membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS");
   const endings = leaf[2] ? [ENDING.resume] : abstract ? [ENDING.abstract] : plain;
-  return roots.flatMap((root) => endings.map((ending) => built(front, part("root", root), X_SEAM, part("stance", tail.vowel), endingPart(ending))));
+  return roots.flatMap((root) => endings.map((ending) => built(front, part("root", root), X_SEAM, vowelPart("stance", tail.vowel), endingPart(ending))));
 }
 
 /** The family's leaf entry: tried at order 130 among the leaf families (gloss-leaf.ts). */

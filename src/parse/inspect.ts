@@ -13,7 +13,8 @@ import { visitResult, type Visitor } from "./ast-walk.js";
 import { parseWithTables } from "./parse-core.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { firstMemberText, memberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
-import { ENDING } from "../grammar/jobs.generated.js";
+import { ENDING, VOWEL } from "../grammar/jobs.generated.js";
+import type { SingleVowelJob } from "../forms/vowel-parts.js";
 import type { AnaphorBind, Ending, LexWord, MorphWordFamily, ParseResult, Pos, PunctKind, Series, SharedRecord, SharedRole } from "./types.js";
 import { scanChunks } from "../forms/span-scan.js";
 import { parseWord, WordParseError } from "../forms/word.js";
@@ -157,11 +158,11 @@ const JOIN_ENDING_SENSE: Record<Ending, string> = {
   standInBack: "stand-in backward",
 };
 
-const GREETING_BID_GLOSS: Record<"a" | "e" | "o" | "u", string> = {
-  a: "presence",
-  o: "a few minutes",
-  e: "one ask",
-  u: "passing",
+const GREETING_BID_GLOSS: Record<SingleVowelJob, string> = {
+  [VOWEL.open]: "presence",
+  [VOWEL.back]: "a few minutes",
+  [VOWEL.front]: "one ask",
+  [VOWEL.close]: "passing",
 };
 
 /**
@@ -289,10 +290,10 @@ function familyChips(family: MorphWordFamily): string[] {
       const chips = [`x ${family.xFamily}`];
       if (family.leftRoots.length) chips.push(`host ${family.leftRoots.join("+")}`);
       if (family.rightRoots?.length) chips.push(`right ${family.rightRoots.join("+")}`);
-      if (family.reachVowel) chips.push(`reach ${family.reachVowel}`);
+      if (family.reachVowel) chips.push(`reach ${memberText("form.vowelSeries", family.reachVowel)}`);
       if (family.part) chips.push(`part ${shownRole(family.part)}`);
       if (family.hook) chips.push(`hook ${memberText("parser.HOOK_EXTRA_NOUN", family.hook)}`);
-      if (family.stanceVowel) chips.push(`stance ${family.stanceVowel}`);
+      if (family.stanceVowel) chips.push(`stance ${memberText("form.vowelSeries", family.stanceVowel)}`);
       if (family.numberStem) chips.push(`num ${family.numberStem.marker}${family.approx ? " mx" : ""}`);
       return chips;
     }
@@ -380,10 +381,10 @@ export function morphDetails(word: LexWord): { label: string; value: string }[] 
     if (family.rightRoots?.length) {
       rows.push({ label: "right", value: family.rightRoots.join(" · ") });
     }
-    if (family.reachVowel) rows.push({ label: "reach", value: family.reachVowel });
+    if (family.reachVowel) rows.push({ label: "reach", value: memberText("form.vowelSeries", family.reachVowel) });
     if (family.part) rows.push({ label: "part", value: shownRole(family.part) });
     if (family.hook) rows.push({ label: "hook", value: memberText("parser.HOOK_EXTRA_NOUN", family.hook) });
-    if (family.stanceVowel) rows.push({ label: "stance", value: family.stanceVowel });
+    if (family.stanceVowel) rows.push({ label: "stance", value: memberText("form.vowelSeries", family.stanceVowel) });
   } else if (family.kind === "number") {
     rows.push({ label: "marker", value: String(family.stem.marker) });
     if (family.stem.digitlessExp) rows.push({ label: "exponent", value: family.stem.digitlessExp });
