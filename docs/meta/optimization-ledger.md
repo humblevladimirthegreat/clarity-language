@@ -9711,3 +9711,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - store-hash 2026-12-23: not exercised, probe matched nothing
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
+
+### OPT-176 Name the backlog test when a story or an epic is edited
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `4585b3616`, `tips-from_forms-subsets-as-job-lists.md` #3
+- **Cause:** in `forms-subsets-as-job-lists` the owner cited a decision in the wrong form in the story's Definition of Done (session `b2b6c140`, call 48), and only the 244 s scoped check ran `scripts/backlog-data.test.ts`, which failed on it; `--changed --lints` had passed, since it runs no tests, and the fix took two turns at 301k of context (calls 53 to 55, 65k weighted)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the warning `backlog-data`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 65k weighted tokens per run whose story-file edit breaks the form of a decision or a citation
+- **Watch:** phase owners that edit a story or an epic: whether they run `scripts/backlog-data.test.ts` after the edit and before a scoped verify, and whether a verify still fails on that test
+- **Harm:** the test run after every small edit, or in a turn of its own at a high context, in runs where it finds nothing
+- **Probe:** `phase-owner: edit docs/backlog/stories/*.md` or `phase-owner: edit docs/backlog/epics/*.md`
+- **Status:** trial
+- **Runs:**
