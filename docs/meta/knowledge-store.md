@@ -57,6 +57,7 @@ A **pack** is a folder, `data/packs/<name>/`. `loadPack` (`src/knowledge/pack.ts
 - **One log.** A pack loads as one interpreter log, one turn for each entry, all said by `store`. So the matcher, standing and structural search take it as any other log.
 - **The sidecar holds no more than that.** Whatever a sentence can say stays in the sentence, and any other field is refused.
 - **Loading refuses a pack whole**, with every problem at once: a line that does not spell, parse or read, an entry with no type, a tool with no binding.
+- **The first pack** is the [wizard game](wizard-game.md#pack), written from its engine.
 - **Nothing is deleted.** `liveEntries` gives the entries that [`inForce`](interpreter.md#in-force) says stand. `entryById` finds a withdrawn one too.
 
 ## Index

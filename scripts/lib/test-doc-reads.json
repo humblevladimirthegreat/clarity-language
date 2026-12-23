@@ -6261,6 +6261,20 @@
     ],
     "tracked": true
   },
+  "src/game/pack.test.ts": {
+    "hash": "00d837237b83",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/wizard/",
+      "package.json",
+      "src/game/application.json",
+      "src/interpret/fixtures/actions-wizard.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/game/quest-model.test.ts": {
     "hash": "c1c6fba4c118",
     "reads": [
