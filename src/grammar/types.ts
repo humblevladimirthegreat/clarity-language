@@ -642,15 +642,15 @@ export type ShapePart =
 /**
  * The value of one field of a word's analysis, read off the parts it names by their `name`:
  * - `text`: the letters the part read, a set's member as the tree spells it; `job`: the job of the set member it read;
- *   `written`: the set member it read as the inventory spells it, for letters another set spells whole (a hook prefix's
- *   vowels, which the hook sets hold inside each hook);
  * - `constant`: a value the shape gives whatever it read (`gl: true`, the family `kind`, an empty `leftRoots`);
+ *   `member`: the text of a set's member, named by its `SET.JOB`, whatever the shape read (a hook prefix's **-l**, which
+ *   the seam stands for);
  * - `present`: whether the part read anything (an optional `plural`);
  * - `list`: what each time of a `repeat` read, in order (`rightRoots`), or a list of the one thing a part that is no
  *   repeat read (a lateral's `leftRoots`); `vowels`: the vowels of the vowel-series member the part read, each by its
  *   job, in written order (a tag's `vowels`);
  * - `concat`: the values joined, with a `default` when every one is missing (a hook prefix's hook: its vowels, then its
- *   zone, else `l`);
+ *   zone, else **-l**);
  * - `carried`: a value the member the part read carries: the text of the member of `from` with its job, or with the
  *   job `twin` gives it (a spoken marker's written twin, the calendar ordinal's the label's), or the value `values`
  *   gives its job (a digit syllable's digit, `true` for the calendar ordinal), a job it names none for giving no value;
@@ -664,9 +664,9 @@ export type ShapePart =
  */
 export type ShapeValue =
   | { text: string }
-  | { written: string }
   | { job: string }
   | { constant: string | number | boolean | readonly [] }
+  | { member: string }
   | { present: string }
   | { list: string }
   | { vowels: string }

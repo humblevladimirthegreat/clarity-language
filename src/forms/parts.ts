@@ -329,7 +329,7 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
       const stem = family.numberStem ?? layout.fail("no number stem");
       layout.take("marker", markerAt(layout.raw, layout.at, stem) ?? layout.fail("no number marker"));
       // Number syllables hold no `x`, so the first `x` after the marker is the seam.
-      const seam = family.approx ? "mx" : "x";
+      const seam = memberText("form.wordMark", family.approx ? "approximateSeam" : "compoundSeam");
       const x = layout.raw.indexOf("x", layout.at);
       if (x < 0) layout.fail("no numeric seam");
       const seamAt = x + 1 - seam.length;

@@ -9,7 +9,7 @@ import { numberOfLabel, chainStems } from "./gloss-numbers.js";
 import { type FormInventory } from "../forms/inventory.js";
 import { leafPattern } from "../forms/leaf-front.js";
 import { HOOK_EXTRA_NOUN_GLOSS } from "./morph-gloss-tables.js";
-import { memberCode, type MemberJob, membersIn } from "../forms/set-jobs.js";
+import { memberCode, type MemberJob, membersIn, memberText } from "../forms/set-jobs.js";
 
 /** Hook prefix label → the hooks it labels, by job (`contrary-to` → `contraryTo`). */
 const HOOKS_BY_LABEL: ReadonlyMap<string, readonly MemberJob<"parser.HOOK_EXTRA_NOUN">[]> = Map.groupBy(
@@ -121,7 +121,7 @@ export function builtStems(body: string, index: GlossIndex): BuiltWord[] {
   const hooks = (HOOKS_BY_LABEL.get(front) ?? []).map((hook): BuiltWord => [codePart("hook", memberCode("parser.HOOK_EXTRA_NOUN", hook)), X_SEAM]);
   const about = front.endsWith(".about");
   const number = numericStem(about ? front.slice(0, -".about".length) : front, index.inventory);
-  const fronts: BuiltWord[] = [...hooks, ...(number ? [[number, about ? part("seam", "mx") : X_SEAM]] : [])];
+  const fronts: BuiltWord[] = [...hooks, ...(number ? [[number, about ? part("seam", memberText("form.wordMark", "approximateSeam")) : X_SEAM]] : [])];
   return fronts.flatMap((head) => stems.map((stem) => [...head, ...stem]));
 }
 

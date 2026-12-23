@@ -5,8 +5,9 @@
  * from its set's row.
  */
 import { invariant } from "../assert.js";
-import { codeOfJob, codesByJob, codeText, defaultSpelling, type FormInventory, formOfJob, heldSpelling, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText } from "./inventory.js";
+import { codeOfJob, codesByJob, codeText, defaultFormInventory, defaultSpelling, type FormInventory, formOfJob, heldSpelling, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText } from "./inventory.js";
 import { asSpelling, type Code, type Spelling } from "./spelling.js";
+import { hookSpellingParts } from "./hook-members.js";
 import { memberCode, memberOfText, memberText } from "./set-jobs.js";
 import type { VowelJob } from "./vowel-parts.js";
 import { ENDING } from "../grammar/jobs.generated.js";
@@ -223,12 +224,16 @@ export function distinctlySpelled(codes: Iterable<Code>): Code[] {
   return [...byText.values()];
 }
 
+/** The endings a hooked join's hook takes (hooked-joins.md#hooked-joins): **-l**, which its seam stands for, **-m** and **-r**. */
+export const JOINED_HOOK_ENDINGS: ReadonlySet<Ending> = new Set([ENDING.concrete, ENDING.abstract, ENDING.resume]);
+
 /**
- * The codes of every hook a hooked join can be written with: each member of the `hook` sets that the tree spells on
- * **-l**, **-m** or **-r** (`HookedJoinHook`, word.peggy), in the sets' order, one for each spelling.
+ * The codes of every hook a hooked join can be written with: each member of the `hook` sets on one of
+ * {@link JOINED_HOOK_ENDINGS} (`HookedJoinHook`, word.peggy), in the sets' order, one for each spelling.
  */
 export function hookedJoinHookCodes(): Code[] {
-  return distinctlySpelled(codeSets("hook").flatMap((set) => Object.values(codesByJob(set)))).filter((code) => /[lmr]$/.test(codeText(code)));
+  // default inventory: a code's text is the tree's spelling of it
+  return distinctlySpelled(codeSets("hook").flatMap((set) => Object.values(codesByJob(set)))).filter((code) => JOINED_HOOK_ENDINGS.has(hookSpellingParts(defaultSpelling(code), defaultFormInventory()).ending));
 }
 
 /** The code of the member that the tree's own data or a reading writes as `text` (`codeText`), in the first of `sets` that holds it; undefined when none does. */

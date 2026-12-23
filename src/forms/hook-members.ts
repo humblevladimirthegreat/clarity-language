@@ -8,10 +8,12 @@
  * the site bundles the parser.
  */
 import { invariant } from "../assert.js";
-import { codesIn, perInventory } from "./inventory.js";
+import { codesIn, type FormInventory, perInventory } from "./inventory.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { ParserSpanVowelsJob } from "../grammar/sets.generated.js";
-import { firstMemberKey, type GroupMembers, memberCode, memberCodeAt, type MemberJob, memberOfTextIn, membersOfCode, memberText } from "./set-jobs.js";
+import { firstMemberKey, type GroupMembers, memberCode, memberCodeAt, type MemberJob, memberJobs, memberOfTextIn, membersOfCode, memberSpelling, memberText } from "./set-jobs.js";
+import type { Spelling } from "./spelling.js";
+import type { VowelJob } from "./vowel-parts.js";
 import type { Ending } from "../parse/types.js";
 
 /** Each key of `HookMembers` and the `hook` set it holds the member of, in the code table's order. */
@@ -198,6 +200,26 @@ export function hookVowelsText(column: HookColumn): string {
 export function hookColumnOfText(vowels: string): HookColumn | undefined {
   const job = memberOfTextIn("parser.HOOK_EXTRA_NOUN", `${vowels}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)}`);
   return job && hookPartsIn({ extraNoun: job }, "extraNoun")!.column;
+}
+
+/** Each hook an inventory can spell, by its spelling: a member of the vowel series, then an ending a hook word takes (`HookForm`, shape-rows.ts). */
+const partsBySpelling = perInventory((inventory): ReadonlyMap<string, { readonly vowels: VowelJob; readonly ending: Ending }> => {
+  const endings = [ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.resume];
+  return new Map(
+    memberJobs("form.vowelSeries").flatMap((vowels) =>
+      endings.map((ending) => [memberSpelling("form.vowelSeries", vowels, inventory) + memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory), { vowels, ending }] as const),
+    ),
+  );
+});
+
+/**
+ * The vowels and the ending of a hook spelled `form` in `inventory`, by job: the parse of the hook, which a trade of
+ * whole hooks gives the parts of the hook whose spelling it takes. Throws on a spelling that is no hook's.
+ */
+export function hookSpellingParts(form: Spelling, inventory: FormInventory): { readonly vowels: VowelJob; readonly ending: Ending } {
+  const found = partsBySpelling(inventory).get(form);
+  invariant(found, () => `inventory ${inventory.name}: ${form} is no vowels of the series and an ending, as a hook is`);
+  return found;
 }
 
 /** A hook table's label by its hook's parts; undefined for a hook the table does not list. */

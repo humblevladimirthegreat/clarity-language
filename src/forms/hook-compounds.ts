@@ -73,7 +73,7 @@ export function derivedHookGloss(hook: ExtraNounMember): string {
 /**
  * The word ending a hook compound takes: its hook's own **-l** / **-m** (hook-compounds.md#hook-compounds: *the hook
  * keeps its own ending*), by the hook's job, never the ending the inventory reads off the hook's last letter, so a
- * trade of the word endings, which leaves the hooks as written, changes no reading (`owurolul` *leave* is concrete).
+ * trade of whole hooks changes no reading (`owurolul` *leave* is concrete, however its hook is spelled).
  */
 export function hookCompoundEnding(hook: ExtraNounMember): Ending {
   const parts = hookPartsIn({ extraNoun: hook }, "extraNoun");

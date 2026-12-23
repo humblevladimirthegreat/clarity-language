@@ -9,8 +9,13 @@
  * inventory's blocks into the file; `wordGrammarFor` (word-grammar.ts) fills them for another in memory. The site
  * bundles the parser, so this module uses no Node API.
  */
+import { ENDING } from "../grammar/jobs.generated.js";
+import { writtenHookForm } from "../parse/written-forms.js";
+import { hookSpellingParts } from "./hook-members.js";
 import { defaultFormInventory, formOfJob, type FormInventory } from "./inventory.js";
-import { codeSets } from "./word-codes.js";
+import { memberSpelling } from "./set-jobs.js";
+import { asSpelling } from "./spelling.js";
+import { codeSets, JOINED_HOOK_ENDINGS } from "./word-codes.js";
 import { longestFirst, returned } from "./word-members.js";
 import { renderShapeRules } from "./word-shape-rules.js";
 
@@ -56,17 +61,21 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
   },
   {
     // A hooked join's hook before the seam, each written form to its text, longest first: every hook the hook sets
-    // hold whose text or spelling ends in -l, -m or -r, an -l spelling written without its l (hooked-joins.md#hooked-joins),
-    // so a named hook an inventory spells on -l reads as its text, which no join takes. A hook no set holds falls
-    // through to the composed rule after the block.
+    // hold whose ending, as the tree or the inventory spells the hook, is one a hooked join's hook takes
+    // (JOINED_HOOK_ENDINGS), the seam standing for the concrete one (hooked-joins.md#hooked-joins), so a named hook an
+    // inventory spells as the concrete one reads as its text, which no join takes. A hook no set holds falls through to
+    // the composed rule after the block.
     name: "HookedJoinHook",
     render: (inventory) => {
       const hooks = new Map<string, string>();
+      const concrete = memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete, inventory);
       for (const table of codeSets("hook")) {
         for (const { spelling, job } of longestFirst(inventory, table)) {
           const text = returned(table, job, "text");
-          if (!/[lmr]$/.test(text) && !/[lmr]$/.test(spelling)) continue;
-          const written = spelling.endsWith("l") ? spelling.slice(0, -1) : spelling;
+          // default inventory: the text is the tree's spelling of the hook
+          const endings = [hookSpellingParts(asSpelling(text), defaultFormInventory()).ending, hookSpellingParts(asSpelling(spelling), inventory).ending];
+          if (!endings.some((ending) => JOINED_HOOK_ENDINGS.has(ending))) continue;
+          const written = writtenHookForm(spelling, concrete);
           const was = hooks.get(written);
           if (was !== undefined && was !== text) throw new Error(`word grammar: the hooks ${was} and ${text} are both written ${written}`);
           hooks.set(written, text);

@@ -215,12 +215,9 @@ function valueJs(value: ShapeValue, names: ReadonlyMap<string, Bound>, inventory
     if ("set" in part || "glyph" in part || "joined" in part || ("letters" in part && Object.hasOwn(GLYPH_CLASS_TEXT, part.letters))) return js;
     return unsupported(at, `the text of ${value.text}, which is no set, glyph, glyph class, joined or capture`);
   }
-  if ("written" in value) {
-    const { js, part } = bound(value.written);
-    if (!("set" in part)) return unsupported(at, `the spelling of ${value.written}, which is no set part`);
-    const spellings = longestFirst(inventory, part.set, atomJobs(inventory, part)).map(({ spelling, job }): [string, string] => [returned(part.set, job, "text"), spelling]);
-    // An inventory that writes each member as the tree does needs no lookup.
-    return spellings.every(([text, spelling]) => text === spelling) ? js : byText(spellings, js);
+  if ("member" in value) {
+    const dot = value.member.lastIndexOf(".");
+    return lit(returned(value.member.slice(0, dot), value.member.slice(dot + 1), "text"));
   }
   if ("present" in value) return `(${bound(value.present).js} != null)`;
   if ("list" in value) {

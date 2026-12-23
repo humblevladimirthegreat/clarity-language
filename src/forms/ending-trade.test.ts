@@ -3,7 +3,7 @@
  * A trade of two word endings committed to the tree (grammar-tables.md#code-table): `concrete` and `named` of
  * `parser.WORD_ENDING_CONSTRUCTIONS` trade spellings in the form table itself, before anything reads it, so the default
  * inventory is the traded one, as after a committed trade, and the word parser is built from it, as
- * `npm run generate:word` would write it. Every reading and row key stays as it was: a word's ending is its job, and
+ * `npm run generate:word` would write it, and the closed hooks are respelled with it (test-trades.ts). Every reading and row key stays as it was: a word's ending is its job, and
  * only its spelling moved. A name's gloss label is the name as written, so it takes the traded ending (`zazozol` is
  * `z-Azozol`), and the glosser reads it back to the traded word. The file runs in a process of its own, since the trade
  * is the process's default.
@@ -12,7 +12,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { WORD_ENDING_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-ending-constructions.js";
-
+import { commitPartTrade } from "./test-trades.js";
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
 const members: { job: string; form?: string }[] = WORD_ENDING_CONSTRUCTIONS_FORMS.members;
@@ -20,6 +20,7 @@ const concrete = members.find((member) => member.job === "concrete")!;
 const named = members.find((member) => member.job === "named")!;
 assert.deepEqual([concrete.form, named.form], ["l", "n"], "the test trades the tree's -l and -n");
 [concrete.form, named.form] = [named.form!, concrete.form!];
+await commitPartTrade({ endings: { l: "n", n: "l" } });
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -75,6 +76,28 @@ const CASES = [
     words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.family.say", "word.reading.ordinary"],
     readings: ["t:0.0", 'frame say wordFamily:say "hwuvan"', "claim verb vowuron | z zazozol (named)"],
   },
+  // A hook word, a hooked join's hook, whose concrete ending the seam stands for, and a hook prefix's.
+  {
+    text: "zazozol vehohen aen blehohen.",
+    endings: ["named", "concrete", "concrete", "concrete"],
+    gloss: "z-Azozol | v-sit | [on | bl-chair]",
+    words: ["word.bl", "word.ending.concrete", "word.ending.named", "word.family.content", "word.family.hook", "word.reading.ordinary"],
+    readings: ["t:0.0", 'frame binder slot:newMember "blehohen" hosted blehohen', "claim verb vehohen | z zazozol (named)", "detail place hookJob:extraNoun aen of blehohen"],
+  },
+  {
+    text: "zexuan bledohen vehohen.",
+    endings: ["concrete", "concrete"],
+    gloss: "[z-at-x-everything | bl-table] | v-sit",
+    words: ["word.bl", "word.ending.concrete", "word.family.content", "word.family.joinMarker", "word.hookedJoin", "word.reading.join", "word.reading.ordinary"],
+    readings: ["t:0.0", 'frame binder joinSeries:everythingBut "zexuan" hosted list zexuan() {bound word:hookedJoin zexuan bledohen of bledohen}', "claim verb vehohen | z list zexuan() {bound word:hookedJoin zexuan bledohen of bledohen}"],
+  },
+  {
+    text: "zalazul guexuvuvun.",
+    endings: ["named", "concrete"],
+    gloss: "z-Alazul | g-through-x-fight",
+    words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.family.x", "word.reading.ordinary", "word.xFamily.hookPrefix"],
+    readings: ["t:0.0", "claim verb - | z zalazul (named) | pred guexuvuvun {adjective slot:adj guexuvuvun}"],
+  },
 ];
 
 describe("a trade of -l and -n committed to the tree", () => {
@@ -87,6 +110,12 @@ describe("a trade of -l and -n committed to the tree", () => {
     const endings = ["nameInstance", "standInLocked", "standInOpen", "standInNamed", "standInBack"] as const;
     assert.deepEqual(endings.map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job)), ["nl", "rn", "rm", "rl", "rth"]);
     assert.deepEqual([memberText("parser.DEGREE_WORDS", "extremely"), memberText("parser.DEGREE_WORDS", "very")], ["wohalan", "welazem"]);
+  });
+
+  it("spells each hook from its column's vowels and its ending, and the seam that ends in -m from its parts", () => {
+    const hooks = ["in", "inNamed", "amid", "inThere", "toward", "towardNamed"] as const;
+    assert.deepEqual(hooks.map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)), ["an", "al", "am", "ar", "oen", "oel"]);
+    assert.deepEqual([memberText("parser.RANGE_MEMBER_CONSTRUCTIONS", "outOfThere"), memberText("form.wordMark", "approximateSeam")], ["uar", "mx"]);
   });
 
   for (const { text, ...expected } of CASES) {

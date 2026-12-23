@@ -142,9 +142,11 @@ function spellsOwn(set: string): boolean {
  * Whether a slot set holds its letters in a slot another set owns: both spell their members themselves, a row slot
  * names the owner and none names this one, so the letters in that slot are the owner's (`parser.SPAN_VOWELS`, the
  * vowels inside a range hook word other sets spell whole, against `parser.JOIN_SERIES`), and no word part is this set's.
+ * A set a word part is read by (`CODE_TABLE`: `parser.HOOK_EXTRA_NOUN`, whose hooks the closed hook sets spell too) holds
+ * its own letters there.
  */
 function slotOwnedElsewhere(one: Omit<MadeOf, "sharedWith">, measured: ReadonlyMap<string, Omit<MadeOf, "sharedWith">>, files: readonly GrammarFile[] = GRAMMAR_FILES): boolean {
-  if (one.kind !== "slot" || !spellsOwn(one.set)) return false;
+  if (one.kind !== "slot" || !spellsOwn(one.set) || CODE_TABLE.some((row) => row.set === one.set)) return false;
   const named = new Set<string | undefined>(files.flatMap((file) => (file.constructions ?? []).flatMap((row) => (row.slots ?? []).map((slot) => slot.set))));
   if (named.has(one.set)) return false;
   return [...measured.values()].some((other) => other.set !== one.set && other.kind === "slot" && other.slot === one.slot && named.has(other.set) && spellsOwn(other.set));

@@ -2,22 +2,24 @@
 /**
  * Hook compounds under a trade of `concrete` and `named` committed to the tree (hook-compounds.md#hook-compounds), as
  * in ending-trade.test.ts: the form table traded before anything reads it, the word parser built from it. A trade of
- * the endings respells a hook compound's cited ending and leaves its hook as written (`owurolul` → `owuronul`), so the
- * hook's last letter can spell another ending than the hook's own (`l` is the named ending here). The word takes its
- * hook's own ending and splits by its parts, and each traded word reads as its untraded spelling does on the tree as it
- * stands. The dictionary compounds are respelled as the retie respells them (`respellCompoundsCsv`, which parses under
- * the tree's grammar and so cannot run in this process): a hook row's `join` by the trade, its stem from its parts.
+ * the endings respells a hook compound's cited ending and its hook's (`owurolul` → `owuronun`), since a hook is its
+ * column's vowels and an ending. The word splits by its parts, and each traded word reads as its untraded spelling does
+ * on the tree as it stands. The closed hooks and the dictionary compounds are respelled as the retie respells them
+ * (`respellCompoundsCsv`, which parses under the tree's grammar and so cannot run in this process): a hook row's `join`
+ * and its hook `right` by the trade, its stem from its parts.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { WORD_ENDING_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-ending-constructions.js";
+import { commitPartTrade } from "./test-trades.js";
 
 const members: { job: string; form?: string }[] = WORD_ENDING_CONSTRUCTIONS_FORMS.members;
 const concrete = members.find((member) => member.job === "concrete")!;
 const named = members.find((member) => member.job === "named")!;
 assert.deepEqual([concrete.form, named.form], ["l", "n"], "the test trades the tree's -l and -n");
 [concrete.form, named.form] = [named.form!, concrete.form!];
+await commitPartTrade({ endings: { l: "n", n: "l" } });
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -30,7 +32,7 @@ const { readData } = await import("../repo-paths.js");
 const { visitResult } = await import("../parse/ast-walk.js");
 const { parseCsv, serializeCsv } = await import("../csv.js");
 
-/** The trade's map of a hook row's cited ending (`join`): **-l** is written **-n**; **-m** stays. */
+/** The trade's map of a hook row's cited ending (`join`), and of its hook's: **-l** is written **-n**; **-m** stays. */
 const JOIN_TRADE: Readonly<Record<string, string>> = { l: "n", m: "m" };
 
 function tradedCompounds(text: string): string {
@@ -38,7 +40,8 @@ function tradedCompounds(text: string): string {
   const traded = rows.map((row) => {
     const join = JOIN_TRADE[row["join"]!];
     if (!row["right"] || join === undefined) return row;
-    return { ...row, join, stem: `${row["left"]}${join}${row["right"]}` };
+    const right = row["right"].slice(0, -1) + JOIN_TRADE[row["right"].slice(-1)]!;
+    return { ...row, join, right, stem: `${row["left"]}${join}${right}` };
   });
   return serializeCsv(headers, traded);
 }
@@ -67,16 +70,16 @@ function valuesOf(text: string) {
 // its readings spelled as the trade spells their words.
 const CASES = [
   {
-    text: "zazozol dezahon vowuronul.",
+    text: "zazozol dezahon vowuronun.",
     endings: ["named", "concrete", "concrete (hook compound)"],
     gloss: "z-Azozol | d-station | v-leave",
-    readings: ["t:0.0", 'frame binder slot:newMember "dezahon" hosted dezahon', "claim verb vowuronul | z zazozol (named) | d dezahon"],
+    readings: ["t:0.0", 'frame binder slot:newMember "dezahon" hosted dezahon', "claim verb vowuronun | z zazozol (named) | d dezahon"],
   },
   {
-    text: "zazozol dabowum vowuronuel.",
+    text: "zazozol dabowum vowuronuen.",
     endings: ["named", "abstract", "concrete (hook compound)"],
     gloss: "z-Azozol | d-catastrophe | v-traverse",
-    readings: ["t:0.0", 'frame binder slot:newMember "dabowum" hosted dabowum', "claim verb vowuronuel | z zazozol (named) | d dabowum"],
+    readings: ["t:0.0", 'frame binder slot:newMember "dabowum" hosted dabowum', "claim verb vowuronuen | z zazozol (named) | d dabowum"],
   },
   {
     text: "zazozol dezahon vowuronum.",
@@ -85,10 +88,10 @@ const CASES = [
     readings: ["t:0.0", 'frame binder slot:newMember "dezahon" hosted dezahon', "claim verb vowuronum | z zazozol (named) | d dezahon"],
   },
   {
-    text: "zalazul guoxowuronul.",
+    text: "zalazul guoxowuronun.",
     endings: ["named", "concrete"],
     gloss: "z-Alazul | g-against-x-leave",
-    readings: ["t:0.0", "claim verb - | z zalazul (named) | pred guoxowuronul {adjective slot:adj guoxowuronul}"],
+    readings: ["t:0.0", "claim verb - | z zalazul (named) | pred guoxowuronun {adjective slot:adj guoxowuronun}"],
   },
 ];
 

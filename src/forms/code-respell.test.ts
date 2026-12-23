@@ -76,12 +76,13 @@ describe("code respell", () => {
   });
   it("spells a listed hook compound by the root, ending and hook its builder gives, and finds none in a root's letters", () => {
     const swap = (inventory: FormInventory, set: string, a: string, b: string) => movedFormInventory(inventory, set, spellingMoves([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
-    const moved = { ...tables, inventory: swap(swap(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "l", "m"), "parser.HOOK_EXTRA_NOUN", "ul", "em") };
+    const moved = { ...tables, inventory: swap(swap(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "l", "m"), "parser.HOOK_EXTRA_NOUN", "um", "el") };
     const [stem, ending] = [part("root", "owurolu"), endingPart(ENDING.concrete)];
     const leave = stemOn([stem], ending, tables);
     assert.deepEqual(leave.map(({ slot, text }) => `${slot}:${text}`), ["root:owuro", "leftEnding:l", "hook:ul"]);
     assert.deepEqual(stemOn([stem], endingPart(ENDING.resume), tables).map(({ slot }) => slot), ["root", "ending"]);
-    assert.equal(spellBuilt(built(frontParts(ROLE.verb), leave), moved), "vowuromem");
+    // The endings' trade spells *from* `um` and *near* `el`, and the hooks' then trades the two.
+    assert.equal(spellBuilt(built(frontParts(ROLE.verb), leave), moved), "vowuromel");
     assert.equal(spellBuilt(built(frontParts(ROLE.verb), stem, ending), moved), "vowurolum");
   });
   it("reads an overlay row's traded sense form back to its code in the code tables", () => {

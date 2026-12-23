@@ -105,15 +105,18 @@ describe("respell", () => {
     const endings: Inventory = { name: "l:n n:l", words: new Map(), senses: new Map(), slots: { ending: new Map([["l", "n"], ["n", "l"]]) } };
     // Read as a root on the hook's last letter (`owurolu` + `l`), a hook compound is laid out as its root, cited ending and hook.
     assert.equal(respellerParts(parseWord("vowurolul")).map((part) => `${part.slot}:${part.letters}`).join(" "), "pos:v root:owuro leftEnding:l hook:ul");
-    assert.equal(respellWord("owurolul", DEFAULT_INVENTORY, endings), "owuronul");
-    assert.equal(respellText("zazozon dezahol vowurolul.", DEFAULT_INVENTORY, endings), "zazozol dezahon vowuronul.");
-    assert.equal(respellText("zazozon dabowum vowuroluel.", DEFAULT_INVENTORY, endings), "zazozol dabowum vowuronuel.");
-    assert.equal(respellText("zalazun guoxowurolul.", DEFAULT_INVENTORY, endings), "zalazul guoxowuronul.");
+    assert.equal(respellWord("owurolul", DEFAULT_INVENTORY, endings), "owuronun");
+    assert.equal(respellText("zazozon dezahol vowurolul.", DEFAULT_INVENTORY, endings), "zazozol dezahon vowuronun.");
+    assert.equal(respellText("zazozon dabowum vowuroluel.", DEFAULT_INVENTORY, endings), "zazozol dabowum vowuronuen.");
+    assert.equal(respellText("zalazun guoxowurolul.", DEFAULT_INVENTORY, endings), "zalazul guoxowuronun.");
     // With the tree's roots, only a stem whose left root is one splits: `theyomalel` (*CLUES-star*) has the shape of
     // `eyoma` + `l` + `el`, but `eyoma` is no root, so its ending is traded as any word's is.
     const withRoots: Inventory = { ...endings, isRoot: isTreeRoot };
-    assert.equal(respellWord("vowurolul", DEFAULT_INVENTORY, withRoots), "vowuronul");
+    assert.equal(respellWord("vowurolul", DEFAULT_INVENTORY, withRoots), "vowuronun");
     assert.equal(respellWord("theyomalel", DEFAULT_INVENTORY, withRoots), "theyomalen");
+    // A hook prefix is its vowels and its zone, each spelled by its own map, and the seam stands for the concrete ending.
+    const parts: Inventory = { name: "parts", words: new Map(), senses: new Map(), slots: { ending: new Map([["l", "m"], ["m", "l"]]), seamVowel: new Map([["e", "uo"], ["uo", "e"]]) } };
+    assert.deepEqual(["guoxavuvul", "gemxohahal", "vowuroluol"].map((word) => respellWord(word, DEFAULT_INVENTORY, parts)), ["gexavuvum", "guolxohaham", "vowuromem"]);
     // A hook the hook map moves takes its new spelling, the cited ending its own.
     const hooks: Inventory = { name: "ul:um", words: new Map(), senses: new Map(), slots: { hook: new Map([["ul", "um"], ["um", "ul"]]) } };
     assert.equal(respellWord("vowurolul", DEFAULT_INVENTORY, hooks), "vowurolum");

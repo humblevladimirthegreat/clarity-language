@@ -4,13 +4,15 @@
  * trade spellings (`a` and `e`, `o` and `ue`, `u` and `ae`) in the form table itself, before anything reads it, so the
  * default inventory is the traded one, as after a committed trade, and the word parser is built from it, as
  * `npm run generate:word` would write it. Every reading, construction id and gloss stays as it was: a seam vowel is its
- * job in the word tree, and only its spelling moved. The roots, the join series and the hooks keep their spellings, so
- * a hook prefix keeps its vowels. The file runs in a process of its own, since the trade is the process's default.
+ * job in the word tree, and only its spelling moved. A hook takes its column's vowels, the closed hooks respelled with
+ * them (test-trades.ts), and the roots and the join series keep their spellings. The file runs in a process of its own,
+ * since the trade is the process's default.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { VOWEL_SERIES_FORMS } from "../grammar/forms/vowel-series.js";
+import { commitPartTrade } from "./test-trades.js";
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it. A single vowel
 // names its letter (`same`), so its traded member is written out.
@@ -19,6 +21,7 @@ const members: { job: string; form?: string; same?: string }[] = VOWEL_SERIES_FO
 members.forEach(({ job }, i) => {
   if (Object.hasOwn(TRADED, job)) members[i] = { job, form: TRADED[job]! };
 });
+await commitPartTrade({ vowels: { a: "e", e: "a", o: "ue", ue: "o", u: "ae", ae: "u" } });
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -99,12 +102,31 @@ const CASES = [
     ids: "word.xFamily.lateral",
     readings: ["t:0.0", 'frame binder slot:newMember "zodozel" hosted zodozel', "claim verb vehohel | z zodozel | pred gazuhothal {adjective slot:adj gazuhothal of blohahal}"],
   },
-  // A label reach after a hook prefix, whose own vowels stay.
+  // A label reach after a hook prefix on a column the trade leaves.
   {
     text: "zalazun guoxuvuvuthael.",
     gloss: "z-Alazun | g-against-x-fight-th-episode",
     ids: "scope.vowel.close word.xFamily.hookPrefix",
     readings: ["t:0.0", "claim verb - | z zalazun (named) | pred guoxuvuvuthael {adjective slot:adj guoxuvuvuthael}"],
+  },
+  // A hook prefix and a hooked join on traded columns, and a hook word on another.
+  {
+    text: "zalazun goxuvuvul.",
+    gloss: "z-Alazun | g-through-x-fight",
+    ids: "word.xFamily.hookPrefix",
+    readings: ["t:0.0", "claim verb - | z zalazun (named) | pred goxuvuvul {adjective slot:adj goxuvuvul}"],
+  },
+  {
+    text: "zaxual bledohel vehohel.",
+    gloss: "[z-at-x-everything | bl-table] | v-sit",
+    ids: "",
+    readings: ["t:0.0", 'frame binder joinSeries:everythingBut "zaxual" hosted list zaxual() {bound word:hookedJoin zaxual bledohel of bledohel}', "claim verb vehohel | z list zaxual() {bound word:hookedJoin zaxual bledohel of bledohel}"],
+  },
+  {
+    text: "zazozon vehohel ul blehohel.",
+    gloss: "z-Azozon | v-sit | [on | bl-chair]",
+    ids: "",
+    readings: ["t:0.0", 'frame binder slot:newMember "blehohel" hosted blehohel', "claim verb vehohel | z zazozon (named)", "detail place hookJob:extraNoun ul of blehohel"],
   },
 ];
 

@@ -110,6 +110,9 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
       if (set === "closed.linker" && from !== undefined && to !== undefined && from !== to) put(words, from, to, set);
     }
   }
+  // The marks inside a word (`form.wordMark`) are no code table row, since no reader asks for one by code; the
+  // approximate seam moves with the ending it is made of.
+  for (const [code, written] of movedMembers({ set: "form.wordMark", part: "word" } as unknown as CodeSetRow, inventory)) put(slot("seam"), code, written, "form.wordMark");
   return { name: `${inventory.name} by the code table`, words, senses, hosts, slots };
 }
 

@@ -12,11 +12,12 @@ import { readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { codeTables, respellerInventory } from "./code-respell.js";
 import { composedMembers, cutStartMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
-import { compareLines, drillContext, drillSet, forward, movedTables, resultLine, resultLines, verdictOf, wordTrade } from "./drill.js";
+import { brokenPrefixStem, compareLines, drillContext, drillSet, forward, movedTables, resultLine, resultLines, verdictOf, wordTrade } from "./drill.js";
 import { jobOfFormIn } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellText, type Inventory } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
 import { asSpelling } from "./spelling.js";
+import { tryParseWord } from "../parse/try-parse.js";
 
 describe("forms drill sets", () => {
   it("holds back the resume hooks, whose row gives them a second job", () => {
@@ -160,10 +161,30 @@ describe("forms drill", () => {
     }
   });
 
-  it("keeps a hook word whole and moves a degree word's ending under an ending trade", async () => {
+  it("moves a hook with its column's vowels, and leaves out a hook prefix on a hook compound whose hook the trade gives two", async () => {
     const ctx = drillContext([
-      // A hook word, spelled whole by the hook sets: the trade's parser reads its ending as a code, which the hook's
-      // job is not read from again (`al` stays `in`, not the hook written `ar`).
+      { kind: "doc", text: "zazozon vehohel al blohahal.", page: "p.md", line: 1 },
+      { kind: "doc", text: "zazozon zalazun er. zexual bledohel vehohel.", page: "p.md", line: 2 },
+      { kind: "doc", text: "zalazun guexuvuvul.", page: "p.md", line: 3 },
+      { kind: "doc", text: "zazozon dezahol vowurolul.", page: "p.md", line: 4 },
+      // `ul` as `ual` closes no root-shaped stem, as `guoxowuroluel` is no word in the tree.
+      { kind: "doc", text: "zalazun guoxowurolul.", page: "p.md", line: 5 },
+      // Every vowel of the series, so that the trade cycles them all.
+      { kind: "doc", text: "zazozon ael aol oel ual uel uol ol ul.", page: "p.md", line: 6 },
+      { kind: "doc", text: "zalazun gonumuthal gonumuthel gonumuthol gonumuthul gonumuthael gonumuthaol gonumuthoel gonumuthual gonumuthuel gonumuthuol.", page: "p.md", line: 7 },
+    ]);
+    const madeOf = ctx.madeOf.get("form.vowelSeries")!;
+    const to = tradedInventory(madeOf, [], ctx.index, ctx.overlays)!;
+    assert.deepEqual(ctx.corpus.map(({ text }) => text).filter((text) => brokenPrefixStem(text, to)), ["zalazun guoxowurolul."]);
+    assert.equal(tryParseWord("guoxowuroluel"), undefined);
+    const result = await drillSet("form.vowelSeries", ctx);
+    assert.ok(result.texts >= 4);
+    assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+  });
+
+  it("moves a hook word and a degree word with its ending under an ending trade", async () => {
+    const ctx = drillContext([
+      // A hook word, whose ending the trade moves in every hook set (`al` → `am`, still `in`).
       { kind: "doc", text: "zazozon vehohel al blohahal.", page: "p.md", line: 1 },
       { kind: "doc", text: "zalazun vowurol el bl_#22,7.", page: "p.md", line: 2 },
       // A degree word before a restrictor, whose ending the trade moves (`welazem` → `welazen`), still a degree word.

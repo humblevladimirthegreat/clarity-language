@@ -7,7 +7,7 @@
  * `no` of `closed.polar` (`yaol`, `yuol`), `clues` and `deduced` of `overlay.evidential` (`eyom`, `anam`), `include` and `startWith` of `overlay.joinRelation`
  * and `includes` and `startsWith` of `overlay.listVerb` (`an`, `aon`), and
  * `speaker` and `listener` of `closed.pronoun` (`uwen`, `awan`); and of the hook sets, `add` and `instance` of
- * `closed.discourseHook` (`al`, `ael`, with the `parser.HOOK_EXTRA_NOUN` members `in` and `on` that share them),
+ * `closed.discourseHook` (`al`, `ael`, with the `parser.HOOK_EXTRA_NOUN` members `in` and `on` spelled alike),
  * `inThere` and `there` of `closed.pointBackHook` (`ar`, `er`), `toward` and `through` of `parser.HOOK_EXTRA_NOUN`
  * (`oel`, `uel`) and `towardThere` and `againstThere` of `parser.RANGE_MEMBER_CONSTRUCTIONS` (`oer`, `uor`). Every
  * reading, row key, classification key, gloss and rejection stays as it was: each word holds its member's job, a hook
@@ -34,10 +34,13 @@ const TRADES: readonly { set: keyof typeof DATA_FORMS; pair: readonly [string, s
   { set: "closed.pointBackHook", pair: ["inThere", "there"], before: ["ar", "er"] },
 ];
 
-/** The traded pairs of the hook sets held in a form table of their own, by their table. */
+const hook = (vowels: string, ending: string) => [`form.vowelSeries.${vowels}`, `parser.WORD_ENDING_CONSTRUCTIONS.${ending}`];
+
+/** The traded pairs of the hook sets held in a form table of their own, by their table, with the parts the tree spells each by. */
 const TABLE_TRADES = [
-  { table: HOOK_EXTRA_NOUN_FORMS, pair: ["toward", "through"], before: ["oel", "uel"] },
-  { table: RANGE_MEMBER_CONSTRUCTIONS_FORMS, pair: ["towardThere", "againstThere"], before: ["oer", "uor"] },
+  { table: HOOK_EXTRA_NOUN_FORMS, pair: ["in", "on"], before: [hook("open", "concrete"), hook("openFront", "concrete")] },
+  { table: HOOK_EXTRA_NOUN_FORMS, pair: ["toward", "through"], before: [hook("backFront", "concrete"), hook("closeFront", "concrete")] },
+  { table: RANGE_MEMBER_CONSTRUCTIONS_FORMS, pair: ["towardThere", "againstThere"], before: [hook("backFront", "resume"), hook("closeBack", "resume")] },
 ] as const;
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
@@ -47,10 +50,10 @@ for (const { set, pair: [a, b], before } of TRADES) {
   [forms[a], forms[b]] = [forms[b]!, forms[a]!];
 }
 for (const { table, pair, before } of TABLE_TRADES) {
-  const members = table.members as unknown as { job: string; form: string }[];
+  const members = table.members as unknown as { job: string; parts: readonly string[] }[];
   const [a, b] = pair.map((job) => members.find((member) => member.job === job)!);
-  assert.deepEqual([a!.form, b!.form], before, "the test trades the tree's spellings");
-  [a!.form, b!.form] = [b!.form, a!.form];
+  assert.deepEqual([a!.parts, b!.parts], before, "the test trades the tree's parts");
+  [a!.parts, b!.parts] = [b!.parts, a!.parts];
 }
 
 const { defaultFormInventory } = await import("./inventory.js");
@@ -148,7 +151,7 @@ describe("a trade of two members of each closed-word, overlay-sense, pronoun and
   it("spells each traded hook member of a form table with the other's spelling", () => {
     assert.deepEqual(
       TABLE_TRADES.map(({ table, pair }) => pair.map((job) => formOfJob(inventory, table.name, job))),
-      TABLE_TRADES.map(({ before }) => [before[1], before[0]]),
+      [["ael", "al"], ["uel", "oel"], ["uor", "oer"]],
     );
   });
 

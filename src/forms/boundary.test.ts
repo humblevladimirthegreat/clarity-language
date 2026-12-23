@@ -28,7 +28,7 @@ import { parseOverlayCsv } from "../lexicon-search.js";
 import { spellBuilt } from "./code-respell.js";
 import { drillContext, tradedTables } from "./drill.js";
 import { cycleOf, tradedInventory } from "./drill-sets.js";
-import { defaultFormInventory, holdsCodes, membersByJob, spellingRoot } from "./inventory.js";
+import { defaultFormInventory, holdsCodes, membersByJob } from "./inventory.js";
 import { spokenOfWritten } from "./number-marker.js";
 import { UnspelledWord } from "./parts.js";
 import { DEFAULT_INVENTORY, respellerParts, respellWordAlone } from "./respell.js";
@@ -137,11 +137,6 @@ function readingOf(text: string, tables: ClassifyTables): unknown {
 }
 
 const UNTRADED = new Map(WORDS.map((word) => [word, readingOf(word, ctx.tables)]));
-const HOOK_SETS: readonly string[] = codeSets("hook");
-const isHookPrefix = (word: string): boolean => {
-  const { family } = parseWord(word);
-  return family.kind === "x" && family.xFamily === "hookPrefix";
-};
 
 describe("the boundary under each set's trade", () => {
   it("covers every member of every set that spells one, every rule of the word grammar, and every set the drill trades", () => {
@@ -175,13 +170,10 @@ describe("the boundary under each set's trade", () => {
       assert.deepEqual(faults, []);
 
       // A number marker is no part of the code table: a number's builder spells it (spoken-number.ts), so the word is
-      // traded by the respeller's slot rule. A hook prefix is its column's vowels and its own ending, which a trade
-      // of whole hooks leaves as they are.
+      // traded by the respeller's slot rule.
       const markers = set === "parser.SPAN_ENDPOINT_KIND" ? tradedInventory(ctx.madeOf.get(set)!, ctx.held.filter((one) => one.set === set), ctx.index, ctx.overlays)! : undefined;
-      const hooks = memberJobs(set).every((job) => HOOK_SETS.includes(spellingRoot(base, set, job).set));
       const spell = (word: string): string =>
         markers ? respellWordAlone(word, DEFAULT_INVENTORY, markers)
-        : hooks && isHookPrefix(word) ? word
         : spellBuilt([{ slot: "written", text: word }], tables);
       // A trade that leaves the word grammar as it is moves whole words alone, and the other words parse as before.
       for (const word of tables.wordParser.grammar === DEFAULT_WORD_GRAMMAR ? WHOLE_WORDS : WORDS) {
