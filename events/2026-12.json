@@ -141010,5 +141010,317 @@
       "id": "reserved-placement-by-page",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T05:28:39.946Z",
+    "by": "runner",
+    "command": {
+      "id": "reserved-placement-by-page",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7309,
+    "subject": {
+      "id": "reserved-placement-by-page",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:28:41.908Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:28:41.892Z",
+      "id": "runner-ui-refuses-sessions",
+      "kind": "taken-up"
+    },
+    "seq": 7310,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:28:42.988Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7311,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:28:43.066Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "run-started"
+    },
+    "seq": 7312,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:41:34.122Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "phase-started",
+      "session": "25b476b7-a232-495e-a30b-c95fbd543df0"
+    },
+    "seq": 7313,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:41:36.217Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.07
+      },
+      "finished": "1",
+      "id": "runner-ui-refuses-sessions",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 1.07
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.07
+      }
+    },
+    "seq": 7314,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:41:36.460Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "finishing"
+    },
+    "seq": 7315,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:41:36.524Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:41:36.503Z",
+      "id": "runner-ui-refuses-sessions",
+      "kind": "step-begun",
+      "main": "9f4647ccd733d53cbd661f65733de92f576c31e1",
+      "step": "retro",
+      "tip": "db58f1c7ed7899bb4a477c9f9b60ce93703e126f"
+    },
+    "seq": 7316,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:43:08.915Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 0.54
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.54
+      }
+    },
+    "seq": 7317,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:43:08.978Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:43:08.959Z",
+      "id": "runner-ui-refuses-sessions",
+      "kind": "step-begun",
+      "main": "9f4647ccd733d53cbd661f65733de92f576c31e1",
+      "step": "rebase",
+      "tip": "34fa4f2462166120121a394d141ceff14eec27f9"
+    },
+    "seq": 7318,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:43:09.189Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:43:09.167Z",
+      "id": "runner-ui-refuses-sessions",
+      "kind": "step-begun",
+      "main": "9f4647ccd733d53cbd661f65733de92f576c31e1",
+      "step": "merge",
+      "tip": "fb3c66b109402b2f728935c0cad22c8ded9fb4c8"
+    },
+    "seq": 7319,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:43:09.513Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:43:09.489Z",
+      "id": "runner-ui-refuses-sessions",
+      "kind": "step-begun",
+      "main": "0651dddcdf8cfb8ad1841ccb3b78c9fbeb2ca05b",
+      "step": "fold",
+      "tip": "fb3c66b109402b2f728935c0cad22c8ded9fb4c8"
+    },
+    "seq": 7320,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:43:10.376Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:43:10.355Z",
+      "id": "runner-ui-refuses-sessions",
+      "kind": "step-begun",
+      "main": "0651dddcdf8cfb8ad1841ccb3b78c9fbeb2ca05b",
+      "step": "cleanup",
+      "tip": "fb3c66b109402b2f728935c0cad22c8ded9fb4c8"
+    },
+    "seq": 7321,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:43:11.023Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 7,
+        "lines": {
+          "backlog": {
+            "added": 2,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 12,
+            "moved": 0,
+            "removed": 3
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 1,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 34,
+            "moved": 0,
+            "removed": 5
+          }
+        },
+        "lines_added": 50,
+        "lines_modified": 10,
+        "lines_removed": 11
+      },
+      "id": "runner-ui-refuses-sessions",
+      "kind": "done"
+    },
+    "seq": 7322,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
   }
 ]
