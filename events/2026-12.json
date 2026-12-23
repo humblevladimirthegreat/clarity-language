@@ -157004,5 +157004,412 @@
       "id": "lint-scan-indexes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T19:07:03.360Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:07:03.346Z",
+      "id": "build-jobs-seed-lookahead",
+      "kind": "taken-up"
+    },
+    "seq": 8060,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:07:04.161Z",
+    "by": "runner",
+    "command": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8061,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:07:04.311Z",
+    "by": "runner",
+    "command": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "run-started"
+    },
+    "seq": 8062,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:21:13.576Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-reading-rulings",
+      "kind": "phase-started",
+      "session": "8c5c95e6-773e-45ae-b8e8-5ef5ed8575f0"
+    },
+    "seq": 8063,
+    "subject": {
+      "id": "solver-reading-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:21:23.485Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.14
+      },
+      "finished": "1",
+      "id": "solver-reading-rulings",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 5.14
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.14
+      }
+    },
+    "seq": 8064,
+    "subject": {
+      "id": "solver-reading-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:21:26.653Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-reading-rulings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 8065,
+    "subject": {
+      "id": "solver-reading-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:32:16.347Z",
+    "by": "runner",
+    "command": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "phase-started",
+      "session": "e532b267-d4d2-4b75-9712-4350d36f7311"
+    },
+    "seq": 8066,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:32:17.854Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.56
+      },
+      "finished": "1",
+      "id": "build-jobs-seed-lookahead",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 1.56
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.56
+      }
+    },
+    "seq": 8067,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:32:18.062Z",
+    "by": "runner",
+    "command": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "finishing"
+    },
+    "seq": 8068,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:32:18.096Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:32:18.084Z",
+      "id": "build-jobs-seed-lookahead",
+      "kind": "step-begun",
+      "main": "6dc1431c1126dc90e7e4fadf5113bb188ed21dff",
+      "step": "retro",
+      "tip": "8beeb2d213dc119eefeeeb9b31188dfc8ef2740a"
+    },
+    "seq": 8069,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:37:44.262Z",
+    "by": "runner",
+    "command": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 1.07
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.07
+      }
+    },
+    "seq": 8070,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:37:44.291Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:37:44.279Z",
+      "id": "build-jobs-seed-lookahead",
+      "kind": "step-begun",
+      "main": "6dc1431c1126dc90e7e4fadf5113bb188ed21dff",
+      "step": "rebase",
+      "tip": "1851f8fd41115782156eecbb6b9a81c4de2083e3"
+    },
+    "seq": 8071,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:37:44.381Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:37:44.369Z",
+      "id": "build-jobs-seed-lookahead",
+      "kind": "step-begun",
+      "main": "6dc1431c1126dc90e7e4fadf5113bb188ed21dff",
+      "step": "rebase",
+      "tip": "1742d29acb413b0ef6ab2a636a72792c7ba40fab"
+    },
+    "seq": 8072,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:37:47.312Z",
+    "by": "runner",
+    "command": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8073,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:37:47.415Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:37:47.397Z",
+      "id": "build-jobs-seed-lookahead",
+      "kind": "step-begun",
+      "main": "6dc1431c1126dc90e7e4fadf5113bb188ed21dff",
+      "step": "merge",
+      "tip": "427b75a88251bbbf70931dd2903bdfcd5245738f"
+    },
+    "seq": 8074,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:37:47.598Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:37:47.587Z",
+      "id": "build-jobs-seed-lookahead",
+      "kind": "step-begun",
+      "main": "30b8fe7dc3e36676f56ea6a809011f494d88d34b",
+      "step": "fold",
+      "tip": "427b75a88251bbbf70931dd2903bdfcd5245738f"
+    },
+    "seq": 8075,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:37:48.029Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T19:37:48.018Z",
+      "id": "build-jobs-seed-lookahead",
+      "kind": "step-begun",
+      "main": "30b8fe7dc3e36676f56ea6a809011f494d88d34b",
+      "step": "cleanup",
+      "tip": "427b75a88251bbbf70931dd2903bdfcd5245738f"
+    },
+    "seq": 8076,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T19:37:48.361Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 9,
+        "lines": {
+          "backlog": {
+            "added": 124,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 17,
+            "moved": 0,
+            "removed": 5
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 9,
+            "moved": 1,
+            "removed": 5
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 151,
+        "lines_modified": 10,
+        "lines_removed": 11
+      },
+      "id": "build-jobs-seed-lookahead",
+      "kind": "done"
+    },
+    "seq": 8077,
+    "subject": {
+      "id": "build-jobs-seed-lookahead",
+      "kind": "story"
+    }
   }
 ]
