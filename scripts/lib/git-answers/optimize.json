@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "cda3556f4bd5d9b0",
+  "sceneHash": "cff2cb82fc2bc323",
   "scenes": {
     "lands": {
       "tree": {
@@ -26,7 +26,7 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cc1624a base",
+          "out": "HEAD is now at cf30780 base",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -65,7 +65,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -76,7 +76,7 @@
             "main"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -92,6 +92,19 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge",
@@ -99,7 +112,7 @@
             "opt/alpha"
           ],
           "ok": true,
-          "out": "Updating cc1624a..52bdcd5\nFast-forward",
+          "out": "Updating cf30780..b7061e8\nFast-forward",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -123,7 +136,7 @@
             "opt/alpha"
           ],
           "ok": true,
-          "out": "Deleted branch opt/alpha (was 52bdcd5).",
+          "out": "Deleted branch opt/alpha (was b7061e8).",
           "tree": "8687fc2e30110dd6"
         }
       ]
@@ -152,7 +165,7 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cc1624a base",
+          "out": "HEAD is now at cf30780 base",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -191,7 +204,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -202,7 +215,7 @@
             "main"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -218,6 +231,19 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge",
@@ -225,7 +251,7 @@
             "opt/alpha"
           ],
           "ok": true,
-          "out": "Updating cc1624a..52bdcd5\nFast-forward",
+          "out": "Updating cf30780..b7061e8\nFast-forward",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -249,7 +275,7 @@
             "opt/alpha"
           ],
           "ok": true,
-          "out": "Deleted branch opt/alpha (was 52bdcd5).",
+          "out": "Deleted branch opt/alpha (was b7061e8).",
           "tree": "8687fc2e30110dd6"
         }
       ]
@@ -298,7 +324,7 @@
             "main"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -314,7 +340,7 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cc1624a base",
+          "out": "HEAD is now at cf30780 base",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -355,7 +381,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "578f7fc7b448750a3596e4f1b6d096edd334a5f8",
+          "out": "5a7d1ba7dd0e36c3e0f23eb18cbe11463047e00d",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -379,7 +405,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -390,7 +416,7 @@
             "main"
           ],
           "ok": true,
-          "out": "578f7fc7b448750a3596e4f1b6d096edd334a5f8",
+          "out": "5a7d1ba7dd0e36c3e0f23eb18cbe11463047e00d",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -399,6 +425,19 @@
           "args": [
             "rebase",
             "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
           ],
           "ok": true,
           "out": "",
@@ -427,7 +466,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "c2ae205017e310afad63a7d4e3c0944a3de685e3",
+          "out": "654a420719f33ff658702ee464a0217522bd2988",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -466,7 +505,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "578f7fc7b448750a3596e4f1b6d096edd334a5f8",
+          "out": "5a7d1ba7dd0e36c3e0f23eb18cbe11463047e00d",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -477,7 +516,7 @@
             "main"
           ],
           "ok": true,
-          "out": "c2ae205017e310afad63a7d4e3c0944a3de685e3",
+          "out": "654a420719f33ff658702ee464a0217522bd2988",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -493,6 +532,19 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "merge",
@@ -500,7 +552,7 @@
             "opt/alpha"
           ],
           "ok": true,
-          "out": "Updating c2ae205..d03cc01\nFast-forward",
+          "out": "Updating 654a420..d58e29c\nFast-forward",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -524,7 +576,7 @@
             "opt/alpha"
           ],
           "ok": true,
-          "out": "Deleted branch opt/alpha (was d03cc01).",
+          "out": "Deleted branch opt/alpha (was d58e29c).",
           "tree": "8687fc2e30110dd6"
         }
       ]
@@ -553,7 +605,7 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cc1624a base",
+          "out": "HEAD is now at cf30780 base",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -594,7 +646,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "bcbb83a7bad4ef24f9a8acd9476f90256707faca",
+          "out": "d055d48e421bd5c9465b4d75c22287f2cc7c96c7",
           "tree": "10c4a8125069b9a0"
         },
         {
@@ -618,7 +670,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "10c4a8125069b9a0"
         },
         {
@@ -629,7 +681,7 @@
             "main"
           ],
           "ok": true,
-          "out": "bcbb83a7bad4ef24f9a8acd9476f90256707faca",
+          "out": "d055d48e421bd5c9465b4d75c22287f2cc7c96c7",
           "tree": "10c4a8125069b9a0"
         },
         {
@@ -640,7 +692,7 @@
             "main"
           ],
           "ok": false,
-          "out": "Rebasing (1/1)\rerror: could not apply 98b2a0b... the applier's tips\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply 98b2a0b... # the applier's tips",
+          "out": "Rebasing (1/1)\rerror: could not apply d9ac313... the applier's tips\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply d9ac313... # the applier's tips",
           "reason": "conflict",
           "tree": "10c4a8125069b9a0"
         },
@@ -676,7 +728,7 @@
             "main"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -692,7 +744,7 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cc1624a base",
+          "out": "HEAD is now at cf30780 base",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -733,7 +785,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "578f7fc7b448750a3596e4f1b6d096edd334a5f8",
+          "out": "5a7d1ba7dd0e36c3e0f23eb18cbe11463047e00d",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -757,7 +809,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -768,7 +820,7 @@
             "main"
           ],
           "ok": true,
-          "out": "578f7fc7b448750a3596e4f1b6d096edd334a5f8",
+          "out": "5a7d1ba7dd0e36c3e0f23eb18cbe11463047e00d",
           "tree": "8687fc2e30110dd6"
         },
         {
@@ -777,6 +829,19 @@
           "args": [
             "rebase",
             "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
           ],
           "ok": true,
           "out": "",
@@ -808,7 +873,7 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cc1624a base",
+          "out": "HEAD is now at cf30780 base",
           "tree": "5e0b912c8620b331"
         },
         {
@@ -847,7 +912,7 @@
             "HEAD"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "5e0b912c8620b331"
         },
         {
@@ -858,7 +923,7 @@
             "main"
           ],
           "ok": true,
-          "out": "cc1624aeae07230e8175b12bf8c1bf6bdd3eb304",
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
           "tree": "5e0b912c8620b331"
         },
         {
@@ -870,6 +935,58 @@
           ],
           "ok": true,
           "out": "Current branch opt/alpha is up to date.",
+          "tree": "5e0b912c8620b331"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "5e0b912c8620b331"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "opt/alpha"
+          ],
+          "ok": false,
+          "out": "error: Your local changes to the following files would be overwritten by merge:\n\tpage.md\nPlease commit your changes or stash them before you merge.\nAborting",
+          "reason": "busy",
+          "tree": "5e0b912c8620b331"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "opt/alpha"
+          ],
+          "ok": false,
+          "out": "error: Your local changes to the following files would be overwritten by merge:\n\tpage.md\nPlease commit your changes or stash them before you merge.\nAborting",
+          "reason": "busy",
+          "tree": "5e0b912c8620b331"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "opt/alpha"
+          ],
+          "ok": false,
+          "out": "error: Your local changes to the following files would be overwritten by merge:\n\tpage.md\nPlease commit your changes or stash them before you merge.\nAborting",
+          "reason": "busy",
           "tree": "5e0b912c8620b331"
         },
         {
@@ -900,6 +1017,312 @@
         }
       ]
     },
+    "indexLock": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "docs/backlog/ideas/optimization/tips-from_alpha-2.md": "tips\n",
+          "docs/backlog/ideas/optimization/tips-from_alpha.md": "tips\n",
+          "page.md": "main's page\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "--no-track",
+            "-b",
+            "opt/alpha",
+            "<root>/.claude/worktrees/opt-alpha",
+            "main"
+          ],
+          "ok": true,
+          "out": "HEAD is now at cf30780 base",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "commit",
+            "-q",
+            "--all",
+            "--allow-empty",
+            "-m",
+            "the applier's tips"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": true,
+          "out": "Current branch opt/alpha is up to date.",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "opt/alpha"
+          ],
+          "ok": false,
+          "out": "error: Unable to create '<root>/.git/index.lock': File exists.\n\nAnother git process seems to be running in this repository, or the lock file may be stale",
+          "reason": "busy",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "opt/alpha"
+          ],
+          "ok": true,
+          "out": "Updating cf30780..b7061e8\nFast-forward",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/.claude/worktrees/opt-alpha"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-d",
+            "opt/alpha"
+          ],
+          "ok": true,
+          "out": "Deleted branch opt/alpha (was b7061e8).",
+          "tree": "8687fc2e30110dd6"
+        }
+      ]
+    },
+    "recordsReads": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "docs/backlog/ideas/optimization/tips-from_alpha-2.md": "tips\n",
+          "docs/backlog/ideas/optimization/tips-from_alpha.md": "tips\n",
+          "page.md": "main's page\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "add",
+            "--no-track",
+            "-b",
+            "opt/alpha",
+            "<root>/.claude/worktrees/opt-alpha",
+            "main"
+          ],
+          "ok": true,
+          "out": "HEAD is now at cf30780 base",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "commit",
+            "-q",
+            "--all",
+            "--allow-empty",
+            "-m",
+            "the applier's tips"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "cf3078022e40cfb52a38accfd8d2b96dafdab69c",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": true,
+          "out": "Current branch opt/alpha is up to date.",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "M scripts/lib/test-doc-reads.json",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/opt-alpha",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "optimization: record the changed tests' doc reads",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "opt/alpha"
+          ],
+          "ok": true,
+          "out": "Updating cf30780..339a91a\nFast-forward\n scripts/lib/test-doc-reads.json | 2 +-\n 1 file changed, 1 insertion(+), 1 deletion(-)",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/.claude/worktrees/opt-alpha"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "8687fc2e30110dd6"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "branch",
+            "-d",
+            "opt/alpha"
+          ],
+          "ok": true,
+          "out": "Deleted branch opt/alpha (was 339a91a).",
+          "tree": "8687fc2e30110dd6"
+        }
+      ]
+    },
     "noResult": {
       "tree": {
         "dotGit": "folder",
@@ -924,7 +1347,7 @@
             "main"
           ],
           "ok": true,
-          "out": "HEAD is now at cc1624a base",
+          "out": "HEAD is now at cf30780 base",
           "tree": "8687fc2e30110dd6"
         }
       ]

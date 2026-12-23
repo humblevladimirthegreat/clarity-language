@@ -3699,7 +3699,7 @@
     "tracked": true
   },
   "scripts/optimize.test.ts": {
-    "hash": "4a56f9f19728",
+    "hash": "74747898af24",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3853,7 +3853,7 @@
     "tracked": true
   },
   "scripts/run-queue.test.ts": {
-    "hash": "e36ad35c2942",
+    "hash": "06ab2063e115",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

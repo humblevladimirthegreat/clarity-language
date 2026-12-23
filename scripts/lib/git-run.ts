@@ -45,7 +45,7 @@ const NO_SUCH_REF = [
 /**
  * Why a git command failed: `exit` is null when git did not start, and the message is read from stderr, with stdout
  * for the conflict lines a merge or rebase prints there. "would be overwritten by merge" reads as busy, not dirty: in
- * the main checkout it is another process's staged change before its commit, which `gitMain` waits out.
+ * the main checkout it is another process's staged change before its commit, which `gitPatient` waits out.
  */
 export function classifyGit(exit: number | null, stderr: string, stdout = ""): GitFailure {
   if (exit === null) return "spawn";
@@ -54,6 +54,24 @@ export function classifyGit(exit: number | null, stderr: string, stdout = ""): G
   if (DIRTY.some((re) => re.test(stderr))) return "dirty";
   if (NO_SUCH_REF.some((re) => re.test(stderr))) return "no-such-ref";
   return "other";
+}
+
+/** How often a git write in the main checkout is retried while another process holds its index.lock, and how far apart. */
+export const INDEX_LOCK_RETRIES = 3;
+export const INDEX_LOCK_PAUSE_MS = 2000;
+
+/**
+ * Runs a git command that writes in the main checkout, retried while git reports it busy: another process holds its
+ * index.lock (the runner, `npm run optimize` and a hand session all commit there). A merge refused for changes in the
+ * index is retried the same way, since another process may be between its `git add` and its `git commit`; changes that
+ * stay there still refuse the merge after the retries.
+ */
+export function gitPatient(run: () => GitResult, pause: (ms: number) => void): GitResult {
+  for (let retry = 0; ; retry++) {
+    const r = run();
+    if (r.ok || r.reason !== "busy" || retry === INDEX_LOCK_RETRIES) return r;
+    pause(INDEX_LOCK_PAUSE_MS);
+  }
 }
 
 /**

@@ -241,8 +241,9 @@ The applier marks an opportunity to notify when it first passes the bar. It mark
 4. **Applier.** Runs the `optimization-applier` agent there (on `--model`, at effort `medium`, with `AGENTS.md` off), as a `claude -p` process, or with `--transport session` as a subagent of [the driver session](queues.md#the-driver-session), where its agent file's `omitClaudeMd` turns `AGENTS.md` off. Its prompt names the tips file, the worktree and its branch, the ledger, and the result file.
 5. **Landing.** The main checkout must be on `main`. Holding the merge lock that the runner's merges and the cloud landings hold (`withMergeLock`, `scripts/lib/runner-lock.ts`), and waiting for it while a live pid holds it, so that nothing of theirs lands between its rebase and its merge and it lands during none of their rebases or verifies, up to five tries of:
    - rebase onto `main`
+   - `npm run test-doc-reads -- --write --since main`, its record committed when it changed
    - when `main` moved, `npm run verify -- --since <the old base>`
-   - `git merge --ff-only opt/<name>` in the main checkout
+   - `git merge --ff-only opt/<name>` in the main checkout, retried while git reports another process writing there (`gitPatient`, `scripts/lib/git-run.ts`)
 6. **Cleanup.** Runs `npm run fold-run-state` on the worktree, then removes the worktree and the branch.
 7. **Output.** Its summary line, then one line per opportunity marked to notify.
 

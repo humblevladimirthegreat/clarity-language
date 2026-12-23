@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { replayAsync } from "./lib/git-replay.ts";
-import type { GitRun } from "./lib/git-run.ts";
+import { INDEX_LOCK_PAUSE_MS, INDEX_LOCK_RETRIES, type GitRun } from "./lib/git-run.ts";
 import { Fake, SCENES, SESSION, tipsIn, worktreeOf } from "./lib/git-scenes/optimize.ts";
 import { type Deps, TIPS_DIR, findTips, optimize } from "./optimize.ts";
 
@@ -76,11 +76,12 @@ describe("optimize", () => {
       "wt: merge-base main HEAD",
       "root: rev-parse main",
       "wt: rebase main",
+      "wt: status --porcelain -- scripts/lib/test-doc-reads.json",
       "root: merge --ff-only opt/alpha",
       `root: worktree remove ${wt}`,
       "root: branch -d opt/alpha",
     ]);
-    assert.deepEqual(fake.npmCalls, ["root: fold-run-state .claude/worktrees/opt-alpha"]);
+    assert.deepEqual(fake.npmCalls, ["wt: test-doc-reads --write --since main", "root: fold-run-state .claude/worktrees/opt-alpha"]);
     const [launch] = fake.launches;
     assert.deepEqual([launch!.role, launch!.model, launch!.effort, launch!.cwd], ["optimization-applier", "opus", "medium", wt]);
     for (const named of [`${TIPS_DIR}/tips-from_alpha-2.md`, wt, "docs/meta/optimization-ledger.md", join(wt, "tmp", "state", "queues", "opt-alpha-optimization-applier.json")]) {
@@ -115,7 +116,7 @@ describe("optimize", () => {
     const { code, fake, bases } = (await replayAsync(SCENES, "mainMoves")).result;
     assert.equal(code, 0);
     const [first, second] = bases;
-    assert.deepEqual(fake.npmCalls, [`wt: verify --since ${first}`, `wt: verify --since ${second}`, "root: fold-run-state .claude/worktrees/opt-alpha"]);
+    assert.deepEqual(fake.npmCalls, ["wt: test-doc-reads --write --since main", `wt: verify --since ${first}`, "wt: test-doc-reads --write --since main", `wt: verify --since ${second}`, "root: fold-run-state .claude/worktrees/opt-alpha"]);
     assert.equal(fake.gitCalls.filter((c) => c === "wt: rebase main").length, 2);
     assert.ok(fake.lines.includes("optimize: main moved after the rebase (try 1 of 5)"));
     assert.match(fake.lines.at(-3)!, /^optimize: docs\/.*tips-from_alpha-2\.md applied 2/);
@@ -142,6 +143,22 @@ describe("optimize", () => {
       "optimize: FAIL git merge --ff-only opt/alpha refused: error: Your local changes to the following files would be overwritten by merge:\n\tpage.md\n" +
         "Please commit your changes or stash them before you merge.\nAborting; left branch opt/alpha, worktree .claude/worktrees/opt-alpha",
     ]);
+  });
+
+  it("records the changed tests' doc reads and commits the record alone before it merges", async () => {
+    const { code, fake } = (await replayAsync(SCENES, "recordsReads")).result;
+    assert.equal(code, 0);
+    const commit = fake.gitCalls.indexOf("wt: commit -q -m optimization: record the changed tests' doc reads -- scripts/lib/test-doc-reads.json");
+    assert.ok(commit > 0 && commit < fake.gitCalls.indexOf("root: merge --ff-only opt/alpha"), fake.gitCalls.join("\n"));
+  });
+
+  it("retries the merge while another process holds index.lock, and gives up on a change that stays", async () => {
+    const { code, fake } = (await replayAsync(SCENES, "indexLock")).result;
+    assert.equal(code, 0, fake.lines.join("\n"));
+    assert.deepEqual(fake.pauses, [INDEX_LOCK_PAUSE_MS]);
+    const dirty = (await replayAsync(SCENES, "dirty")).result;
+    assert.equal(dirty.code, 1);
+    assert.equal(dirty.fake.pauses.length, INDEX_LOCK_RETRIES);
   });
 
   it("waits while a live process holds the lock", async () => {

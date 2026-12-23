@@ -18,7 +18,8 @@ import { pendingReload, sendSettings, settingsStatusLines, storedSettings } from
 import { askReload, askStop, launchRefusal, lockPath, readLock, takeLock, thisHost, writeLock } from "./lib/runner-lock.ts";
 import { QueueRun, statusLines } from "./run-queue.ts";
 import { RELOAD_EXIT } from "./lib/run-queue-modes.ts";
-import { INDEX_LOCK_PAUSE_MS, seqOf, spend } from "./lib/run-queue-taken-up.ts";
+import { INDEX_LOCK_PAUSE_MS } from "./lib/git-run.ts";
+import { seqOf, spend } from "./lib/run-queue-taken-up.ts";
 import { parseArgs } from "./lib/run-queue-args.ts";
 import { forgetStore, storeFor } from "./lib/backlog-store-for.ts";
 import { seedRoot, seedSettings, seedState } from "./lib/backlog-store-seed.ts";

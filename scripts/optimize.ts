@@ -5,8 +5,8 @@
 // gone is taken); finds the tips file; makes the worktree .claude/worktrees/opt-<name> on branch opt/<name> from
 // main; runs the optimization-applier agent there; lands the branch, holding the merge lock the runner's merges and
 // the cloud landings hold (`withMergeLock`), so nothing lands on main between its rebase and its merge (up to five
-// tries of: rebase onto main, `npm run verify -- --since <old base>` when main moved, `git merge --ff-only opt/<name>`
-// in the main checkout);
+// tries of: rebase onto main, record the doc reads of the tests the branch changed, `npm run verify -- --since <old
+// base>` when main moved, `git merge --ff-only opt/<name>` in the main checkout, retried while git is busy there);
 // folds the worktree's run state into the main checkout's and removes the worktree and the branch. Run in place, in
 // a run worktree, it takes the same lock in the main checkout, so no two appliers ever work at once, and the applier
 // works on that checkout's branch, with no worktree of its own, landing or cleanup; the run's merge lands the
@@ -20,9 +20,9 @@ import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { resolveAlias } from "./lib/models/registry.ts";
 import { IDEAS_DIR } from "./lib/plan-paths.ts";
-import { killActive, makeWorktree, npmRun, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun } from "./lib/run-queue-procs.ts";
+import { killActive, makeWorktree, npmRun, pause, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun } from "./lib/run-queue-procs.ts";
 import { DRIVER_EXIT } from "./lib/launch-requests.ts";
-import { git, type GitResult } from "./lib/git-run.ts";
+import { git, gitPatient, type GitResult } from "./lib/git-run.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
 import { withMergeLock } from "./lib/runner-lock.ts";
 
@@ -30,6 +30,8 @@ import { withMergeLock } from "./lib/runner-lock.ts";
 export const TIPS_DIR = `${IDEAS_DIR}/optimization`;
 /** The ledger the applier keeps. */
 export const LEDGER = "docs/meta/optimization-ledger.md";
+/** The record of the files each test reads, which `verify --since` wants current for each test file a branch changed. */
+const DOC_READS = "scripts/lib/test-doc-reads.json";
 /** How many times the landing rebases and merges before it gives up on a main that keeps moving. */
 export const LANDING_TRIES = 5;
 /** How long a launcher waiting for the lock sleeps between looks. */
@@ -64,6 +66,8 @@ export type Deps = {
   /** Whether a process with this pid is running. */
   alive(pid: number): boolean;
   sleep(ms: number): Promise<void>;
+  /** Blocks for `ms`, between the tries of a merge git reports busy (`gitPatient`). */
+  pause(ms: number): void;
 };
 
 /** The applier's result file (`docs/meta/procedures/optimizations.md#applier-result`). */
@@ -115,6 +119,18 @@ export function findTips(root: string, arg: string): TipsLookup {
   const name = arg.replace(/\.md$/, "");
   const file = latestTips(root, name);
   return file ? { file, name } : { missing: `${TIPS_DIR}/tips-from_${name}*.md`, path: false };
+}
+
+/**
+ * Records the doc reads of each test file the branch in `cwd` changed that has no current record, and commits the
+ * record alone; returns why it failed, or null. The applier often leaves this out, and `verify --since` fails on it.
+ */
+async function recordReads(cwd: string, deps: Deps): Promise<string | null> {
+  if (!(await deps.npm(cwd, "test-doc-reads", "--write", "--since", "main"))) return "npm run test-doc-reads -- --write --since main failed";
+  const changed = deps.git(cwd, "status", "--porcelain", "--", DOC_READS);
+  if (changed.ok && changed.out.trim() === "") return null;
+  const commit = changed.ok ? deps.git(cwd, "commit", "-q", "-m", "optimization: record the changed tests' doc reads", "--", DOC_READS) : changed;
+  return commit.ok ? null : `the commit of ${DOC_READS} was refused: ${commit.out}`;
 }
 
 /** The applier's prompt: it names the tips file, the worktree, the ledger and the result file. */
@@ -239,8 +255,10 @@ async function apply(arg: string, deps: Deps): Promise<number> {
         void deps.git(cwd, "rebase", "--abort");
         return "the rebase onto main conflicts";
       }
+      const unrecorded = await recordReads(cwd, deps);
+      if (unrecorded !== null) return unrecorded;
       if (base !== tip && !(await deps.npm(cwd, "verify", "--since", base))) return `npm run verify -- --since ${base} failed after the rebase onto main; see tmp/logs/verify-last.log in the worktree`;
-      const merge = deps.git(root, "merge", "--ff-only", branch);
+      const merge = gitPatient(() => deps.git(root, "merge", "--ff-only", branch), deps.pause);
       if (merge.ok) return null;
       if (deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) return `git merge --ff-only ${branch} refused: ${merge.out}`;
       log(`optimize: main moved after the rebase (try ${attempt} of ${LANDING_TRIES})`);
@@ -327,7 +345,8 @@ export const cli = defineCli({
       "the main checkout is not on main",
       "the rebase onto main conflicts",
       "`npm run verify -- --since <old base>` failed after the rebase onto main",
-      "`git merge --ff-only opt/<name>` refused",
+      "`npm run test-doc-reads -- --write --since main` failed, or the commit of its record was refused",
+      "`git merge --ff-only opt/<name>` refused, after 3 retries while git reports another process writing",
       "main moved after each of the five rebases",
       "`npm run fold-run-state` failed",
       "`git worktree remove` or `git branch -d` refused",
@@ -386,6 +405,7 @@ async function main(): Promise<void> {
     npm: npmRun,
     alive,
     sleep: (ms) => new Promise((done) => setTimeout(done, ms)),
+    pause,
   };
   process.exit(await optimize(args.tips, deps));
 }

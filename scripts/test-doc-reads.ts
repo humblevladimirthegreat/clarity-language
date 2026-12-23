@@ -16,6 +16,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath } from "../src/tmp-paths.js";
 import { normalizeReads, recorded, sourceHash, type DocReads } from "./lib/doc-reads.ts";
+import { git } from "./lib/git-run.ts";
 import { readTree } from "./lib/test-cache.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
@@ -39,6 +40,16 @@ function recordOne(test: string, dir: string): Promise<{ test: string; reads: st
   });
 }
 
+/** The paths changed since the fork from `ref`, in commits or in the working tree. */
+function changedSince(ref: string): string[] {
+  const ask = (...args: string[]): string => {
+    const r = git(REPO_ROOT, ...args);
+    if (!r.ok) throw new Error(`test-doc-reads: git ${args.join(" ")}: ${r.out}`);
+    return r.out.trim();
+  };
+  return ask("diff", "--name-only", ask("merge-base", ref, "HEAD")).split("\n");
+}
+
 const cli = defineCli({
   summary:
     "Record which files each test file reads, for `npm run verify -- --changed` and the result cache of `npm test`, in\n" +
@@ -46,6 +57,7 @@ const cli = defineCli({
     "current entry (none, one made before the file last changed, or one that records the docs alone).",
   flags: {
     write: { type: "boolean", help: "record the test files named, or every test file when none is named (about 4 minutes at 3 jobs); every write drops the entries of test files that no longer exist, so naming the changed tests is enough after a test is deleted" },
+    since: { type: "string", value: "REF", help: "with --write: record only the test files changed since the fork from REF (`git merge-base REF HEAD`) that have no current entry; with none, nothing is written" },
     jobs: { type: "string", value: "N", default: "3", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number", help: "how many test files to record at once; 1 on a machine short of memory" },
   },
   args: [
@@ -57,13 +69,17 @@ const cli = defineCli({
       help: "with --write: record only these test files (paths from the repo root)",
     },
   ],
-  exits: { 0: "the list printed, or the files recorded (a test that fails is still recorded, and named)" },
+  exits: {
+    0: "the list printed, or the files recorded (a test that fails is still recorded, and named)",
+    2: "--since without --write, or beside a FILE",
+  },
 });
 
 async function main(): Promise<void> {
   const { flags, args } = cli.parse(process.argv.slice(2));
   const write = flags.write;
   const named = args.FILE;
+  if (flags.since !== undefined && (!write || named.length)) cli.refuse("--since goes with --write and no FILE");
   const all = globSync(TEST_PATTERNS, { cwd: REPO_ROOT }).sort();
   const map: DocReads = existsSync(DOC_READS_FILE) ? (JSON.parse(readFileSync(DOC_READS_FILE, "utf8")) as DocReads) : {};
   const hashOf = (test: string) => sourceHash(readFileSync(join(REPO_ROOT, test), "utf8"));
@@ -76,7 +92,15 @@ async function main(): Promise<void> {
     return;
   }
 
-  const todo = named.length ? named : all;
+  let todo = named.length ? named : all;
+  if (flags.since !== undefined) {
+    const changed = new Set(changedSince(flags.since));
+    todo = all.filter((t) => changed.has(t) && !recorded(map, t, hashOf(t)));
+    if (!todo.length) {
+      console.log(`test-doc-reads: every test file changed since ${flags.since} is recorded`);
+      return;
+    }
+  }
   const tree = readTree(REPO_ROOT);
   if ("error" in tree) throw new Error(`test-doc-reads: ${tree.error}`);
   const paths = [...tree.tree.keys()];

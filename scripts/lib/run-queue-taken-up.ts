@@ -8,7 +8,7 @@ import { assertNever } from "../../src/assert.ts";
 import type { QueueRun } from "../run-queue.ts";
 import type { NewPark } from "./backlog-schemas.ts";
 import { loadBacklog, type StoryStatus } from "./backlog.ts";
-import type { GitResult } from "./git-run.ts";
+import { gitPatient, type GitResult } from "./git-run.ts";
 import { notePending } from "./missing-prices.ts";
 import { annotateStep, stepMissingPrices } from "./run-queue-lines.ts";
 import { type StopScope, SlotEnd } from "./run-queue-modes.ts";
@@ -294,20 +294,7 @@ export function skip(tr: QueueRun, id: string, reason: string): never {
   throw new SlotEnd("skipped", reason);
 }
 
-/**
- * A git command that writes in the main checkout, retried while another process holds its index.lock: the
- * `npm run optimize` a retro started may be landing on main at the same moment. A merge refused for changes in the
- * index is retried the same way, since another process (the runner beside a landing) may be between its `git add`
- * and its `git commit`; changes that stay there still stop the merge after the retries.
- */
+/** A git command that writes in the main checkout, retried while another process is writing there (`gitPatient`). */
 export function gitMain(tr: QueueRun, ...args: string[]): GitResult {
-  for (let retry = 0; ; retry++) {
-    const r = tr.deps.git(tr.deps.root, ...args);
-    if (r.ok || r.reason !== "busy" || retry === INDEX_LOCK_RETRIES) return r;
-    tr.deps.pause(INDEX_LOCK_PAUSE_MS);
-  }
+  return gitPatient(() => tr.deps.git(tr.deps.root, ...args), tr.deps.pause);
 }
-
-/** How often a git write in the main checkout is retried while another process holds its index.lock, and how far apart. */
-export const INDEX_LOCK_RETRIES = 3;
-export const INDEX_LOCK_PAUSE_MS = 2000;

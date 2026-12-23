@@ -41,6 +41,8 @@ export class Fake {
   readonly npmCalls: string[] = [];
   readonly launches: AgentLaunch[] = [];
   sleeps = 0;
+  readonly pauses: number[] = [];
+  onPause: () => void = () => {};
   npmOk: (args: string[]) => boolean = () => true;
   live = new Set<number>();
   onSleep: (n: number) => void = () => {};
@@ -91,6 +93,10 @@ export class Fake {
         this.sleeps++;
         this.onSleep(this.sleeps);
       },
+      pause: (ms) => {
+        this.pauses.push(ms);
+        this.onPause();
+      },
     };
   }
 }
@@ -108,11 +114,13 @@ const BASE = {
     [`${TIPS_DIR}/tips-from_alpha.md`]: "tips\n",
     [`${TIPS_DIR}/tips-from_alpha-2.md`]: "tips\n",
     "page.md": "main's page\n",
+    "scripts/lib/test-doc-reads.json": "{ }\n",
   },
 };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the launcher's lock, which holds its pid while it runs" },
+  { path: "scripts/lib/test-doc-reads.json", why: "the record a landing's merge brings to main's checkout, which replay does not merge" },
   { path: ".claude", why: "the launcher's worktree, which git checks out, rebases and removes when recording and replay neither makes nor removes" },
 ];
 
@@ -216,7 +224,7 @@ export const SCENES = defineScenes("optimize", {
         commitApplied(c, l.cwd);
         commitMain(c, "main moves during the applier");
       };
-      f.npmOk = () => false;
+      f.npmOk = (args) => args[0] !== "verify";
     });
     return { ...landed, base };
   }),
@@ -224,6 +232,31 @@ export const SCENES = defineScenes("optimize", {
   dirty: scene(
     (c) => launch(c, (f) => (f.onAgent = (l) => commitApplied(c, l.cwd, "the applier's page\n"))),
     (s) => s.write({ "page.md": "an edit in the main checkout\n" }),
+  ),
+  /** Another process holds the main checkout's index.lock at the merge, and lets it go at the first pause. */
+  indexLock: scene((c) =>
+    launch(c, (f) => {
+      const lock = join(c.root, ".git", "index.lock");
+      f.onAgent = (l) => {
+        commitApplied(c, l.cwd);
+        mkdirSync(dirname(lock), { recursive: true });
+        writeFileSync(lock, "");
+      };
+      f.onPause = () => rmSync(lock, { force: true });
+    }),
+  ),
+  /** The applier changed a test with no doc-reads record: the launcher's recording changes the record, which it commits. */
+  recordsReads: scene((c) =>
+    launch(c, (f) => {
+      f.onAgent = (l) => commitApplied(c, l.cwd);
+      f.npmOk = (args) => {
+        if (args[0] === "test-doc-reads") {
+          mkdirSync(join(worktreeOf(c.root), "scripts", "lib"), { recursive: true });
+          writeFileSync(join(worktreeOf(c.root), "scripts", "lib", "test-doc-reads.json"), "{}\n");
+        }
+        return true;
+      };
+    }),
   ),
   /** The applier writes no result: the worktree and the branch stay. */
   noResult: scene((c) => launch(c, (f) => (f.result = null))),
