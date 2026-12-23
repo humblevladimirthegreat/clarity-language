@@ -3,6 +3,9 @@
 // prose and agent summary as they stood at the last stamp. `grammar-rows --render` fails a block whose rows hash to
 // something else (`staleStamps`, `stampReport`); `grammar-rows --confirm PAGE#ID` writes a new stamp (`stampBlocks`).
 //
+// On a page whose summaries are rendered (summary-text.ts) the summary is row content: `prose` leaves its line out, as
+// it leaves out the blocks, and `rows` takes in the sentences the block's rows own.
+//
 // Stamp line, one of:
 //   stamp: #ID | rows HASH | prose HASH | first stamp by WHO DATE
 //   stamp: #ID | rows HASH | prose HASH | confirmed by WHO DATE, prose changed
@@ -50,6 +53,7 @@ export const WORDS_ONLY: ReadonlySet<string> = new Set([
   "why",
   "title",
   "noTeaching",
+  "agentText",
 ]);
 
 /** The block lines whose fact is only words (`note: …`), which a comparison leaves out (see {@link WORDS_ONLY}). */
@@ -69,10 +73,11 @@ function canon(value: unknown, key?: string): unknown {
 /**
  * The canonical dump of a block's rows: each row, family and pair exception in file order, every field but the
  * {@link WORDS_ONLY} ones, keys sorted, as one JSON string. It reads the rows, never the rendered block, so a change to
- * the block's format changes no dump.
+ * the block's format changes no dump. On a page whose summaries are rendered, the sentences the rows own come after it.
  */
 export function rowsDump(content: Block["content"]): string {
-  return JSON.stringify(canon({ rows: content.rows, families: content.families, pairs: content.pairs }));
+  const rows = JSON.stringify(canon({ rows: content.rows, families: content.families, pairs: content.pairs }));
+  return content.texts?.length ? `${rows}\n${JSON.stringify(content.texts)}` : rows;
 }
 
 const hash = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, 12);
@@ -163,10 +168,10 @@ export function sectionLines(markdown: string, id: string): string[] | undefined
   return lines.slice(at, next);
 }
 
-/** The hash of a section's prose and agent summary: its lines, blocks and badges out, each trimmed, blank ones dropped. */
-export function proseHash(markdown: string, id: string): string {
+/** The hash of a section's prose and agent summary: its lines, blocks and badges out, each trimmed, blank ones dropped. `rendered`: the page's summaries are, so the summary line is out too. */
+export function proseHash(markdown: string, id: string, rendered = false): string {
   // fallback: a block under no heading is reported as unplaced by the render; its section is empty
-  const lines = sectionLines(markdown, id) ?? [];
+  const lines = (sectionLines(markdown, id) ?? []).filter((l) => !(rendered && SUMMARY_LINE.test(l)));
   return hash(lines.map((l) => stripFormTags(l).trim()).filter(Boolean).join("\n"));
 }
 
@@ -192,7 +197,7 @@ export function stampBlocks(markdown: string, blocks: readonly Block[], ctx: Sta
     let line: string;
     if (prior?.stampLine && !confirm(b)) line = prior.stampLine;
     else {
-      const prose = proseHash(markdown, id);
+      const prose = proseHash(markdown, id, b.content.texts !== undefined);
       const kind: StampKind = !prior?.stamp ? "first" : prior.stamp.prose === prose ? "proseUnchanged" : "proseChanged";
       line = stampLine({ id, rows: rowsHash(b.content), prose, kind, ...ctx });
     }
@@ -293,7 +298,7 @@ export function stampReport(page: string, markdown: string, stale: Pick<StaleSta
       out.push(
         reordered(old, block.lines)
           ? "  the same rows in another order: a fold or a move changed their place"
-          : "  no field the block shows differs: a field it leaves out changed (a later witness, a same or differ pair)",
+          : `  no field the block shows differs: a field it leaves out changed (a later witness, a same or differ pair${block.content.texts ? ", or a summary sentence a row owns" : ""})`,
       );
     }
     for (const head of changed) if (head.startsWith("row ")) ids.add(head.slice(4));

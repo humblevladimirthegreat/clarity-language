@@ -10,6 +10,7 @@ The grammar tables are typed rows under `src/grammar/` that state, for one famil
 A grammar file holds literals only (`GrammarFile`, `src/grammar/types.ts`), with no function, no call and no computed value, which `npm run grammar-rows -- --lint` checks. Where no field can state a rule, the row names a function by id and the code stays with its engine ([functions that stay](#functions-that-stay)); a rule no field holds is reported as a missing field, never worked around with code in the file.
 
 - **Witnesses:** the example sentences that prove a row: `accept`, `reject`, and the pairs `same` and `differ`, which must read alike or differently.
+- **Agent text:** the sentences of its sections' agent summaries that the row owns, on pages whose summaries are written from the rows: `agentText` ([owned summary text](#owned-text)).
 
 A reject witness must fail with its row's rejection (`src/grammar/check.test.ts`).
 
@@ -113,6 +114,8 @@ Two checks hold the rows to the grammar: the rows check (`src/grammar/check-shap
 
 A cite is `{ anchor: "page.md#id", quote }`, and the quote must stand in the anchor's section, compared with whitespace, `*` and `_` removed, so the check fails when a page loses the sentence. A row's first cite is where the row sits, and its generated block goes beside that section's agent summary.
 
+A row quotes what a learner reads: the section's prose sentence that states the rule, or where none does, the example or table row that shows it. Where the section has none of the three, the cite is **bare**: `{ anchor, noQuote: "<reason>" }`. The check fails a row's cite with no quote and no reason, and a reason beside a quote.
+
 Every sentence with an absolute (*always*, *never*, *only*, *every*, *no*) on a judged page has a verdict:
 
 - **backed:** a row's cite quotes the sentence.
@@ -121,10 +124,23 @@ Every sentence with an absolute (*always*, *never*, *only*, *every*, *no*) on a 
 
 A noise or pending quote is checked like a cite, so a reworded sentence loses its verdict and fails until someone judges it again.
 
-**Agent summary sentences** get the same three verdicts. A summary is split into sentences at a sentence end outside code spans, so `→`, `≈` and a semicolon list split nothing. A row backs a summary sentence when one of its cites quotes it, by the comparison above, and only while the engine rejects each of the row's reject witnesses. A noise or pending entry goes in the file's `summaries.noise` or `summaries.pending`, and its quote must lie in the agent summary under its anchor's heading. The pages whose summaries a file judges are its `summaries.judged`, apart from `prose.judged`. On such a page a summary sentence with no verdict fails the build, and so does an entry whose quote the summary no longer holds, so a reworded summary sentence is judged again.
+**Agent summary sentences** get the same three verdicts. A summary is split into sentences at a sentence end outside code spans, so `→`, `≈` and a semicolon list split nothing. A row backs a summary sentence when one of its cites quotes it, by the comparison above, and only while the engine rejects each of the row's reject witnesses. A noise or pending entry goes in the file's `summaries.noise` or `summaries.pending`, and its quote must lie in the agent summary under its anchor's heading. The pages whose summaries a file judges are its `summaries.judged`, apart from `prose.judged`. On such a page a summary sentence with no verdict fails the build, and so does an entry whose quote the summary no longer holds, so a reworded summary sentence is judged again. On a page whose summaries are [rendered](#owned-text), no summary sentence is judged, and the check fails a cite whose quote only an agent summary holds.
 
 - `npm run grammar-rows -- --summaries [PAGE|BAND…]` reports each summary sentence with its verdict or none, counted per page and per band (every stage page with no name). It fails only on a judged page.
 - `npm run grammar-rows -- --form-triggers [PAGE|BAND…]` is a report and never fails. It lists the prose sentences that hold a backticked form or letter and one of *before*, *after*, *must*, *cannot*, *instead*, *default*, and have no verdict. With no name it lists those on the pages whose summaries a file judges, and counts the other stage pages per band.
+
+### Owned summary text
+<a id="owned-text"></a>
+
+A page that a grammar file lists in `summaries.rendered` has its agent summaries written from the grammar files, and nobody edits a summary line on it. Each sentence has one owner (`src/grammar/summary-text.ts`):
+
+- **A row** (a construction row, a member of a `members` group, a word rule, a family row or a pair exception) owns a sentence in its `agentText`: `{ anchor, says }`, where `says` is the sentence as the page prints it, with each fragment's `{data-form=…}` tag. A second sentence of one owner in one section gives both a `name`.
+- **A row that shares the sentence** names its owner instead: `{ anchor, saidBy }`.
+- **A sentence no row states** is owned by its `summaries.noise` or `summaries.pending` entry, which has `says` in place of `quote` and keeps its `why`.
+
+The file that lists the page also orders each section's sentences in `summaries.order`: `{ anchor, order }`. A sentence is named there, and in a `saidBy`, by its owner (a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`), then `#NAME` when it has a name, then ` (FILE)` when another file holds it. One list names every sentence of a section, whichever files own them, and the check fails one that leaves a sentence out.
+
+`npm run grammar-rows -- --render --write` writes the lines. Without `--write` it fails a line that differs from its render and shows the sentences that differ.
 
 ## Section stamps
 <a id="stamps"></a>
@@ -135,6 +151,7 @@ Each generated row block on a grammar page carries one **stamp** line, right aft
 
 - **rows** is a hash of the rule-bearing content of every row, family and pair exception the block shows: every field but those that are only words about the row (cites and their quotes, notes, decisions, advice, the registry's lines; `WORDS_ONLY`), witnesses included. It reads a [teaching witness](#teaching-witnesses) as its text, so marking or unmarking a witness changes no stamp. It is taken from a canonical dump of the rows, never from the rendered block, so a change to the block's format changes no stamp.
 - **prose** is a hash of the section's prose and agent summary when the stamp was written: the heading's lines up to the next heading, with every generated block and badge left out.
+- **On a page whose summaries are [rendered](#owned-text)**, the summary is row content. *rows* takes in the sentences the block's rows own, their fragment tags left out, and *prose* leaves the summary line out.
 - **The rest** says how the stamp was written: `first stamp by WHO DATE`, or `confirmed by WHO DATE` with `prose changed` or `prose unchanged`, against the prose hash of the stamp it replaced. WHO is `agent` in a Claude Code session and `user` otherwise.
 
 `npm run grammar-rows -- --render` fails a block whose rows no longer hash to its stamp, with or without `--write`, and shows what changed. `--render --write` keeps a stamp line as it finds it and rewrites the rest of the block. It gives a new block its first stamp, since the new block's rows quote the section already.

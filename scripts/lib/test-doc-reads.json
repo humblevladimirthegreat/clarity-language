@@ -6183,6 +6183,17 @@
     ],
     "tracked": true
   },
+  "src/grammar/summary-text.test.ts": {
+    "hash": "d08784df0853",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/teaching.test.ts": {
     "hash": "bf003623c700",
     "reads": [

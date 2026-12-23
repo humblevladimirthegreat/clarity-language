@@ -105,12 +105,13 @@ export function rowCites(files: readonly GrammarFile[]): RowCite[] {
   return out;
 }
 
-/** Every noise and pending entry of the files (`prose`, or the summary entries under `summaries`). */
+/** Every noise and pending entry of the files (`prose`, or the summary entries under `summaries`) that quotes its page; one that owns its sentence (`says`, summary-text.ts) is no verdict. */
 export function proseVerdicts(files: readonly GrammarFile[], key: VerdictKey = "prose"): VerdictEntry[] {
-  return files.flatMap((f) => [
-    ...(f[key]?.noise ?? []).map((v): VerdictEntry => ({ ...v, file: f.file, kind: "noise" })),
-    ...(f[key]?.pending ?? []).map((v): VerdictEntry => ({ ...v, file: f.file, kind: "pending" })),
-  ]);
+  return files.flatMap((f) => {
+    const held = f[key];
+    if (!held) return [];
+    return (["noise", "pending"] as const).flatMap((kind) => held[kind].flatMap((v): VerdictEntry[] => ("quote" in v ? [{ ...v, file: f.file, kind }] : [])));
+  });
 }
 
 /** The pages the files judge (`prose`, or their summaries under `summaries`), each with the files that judge it, in page order. */
@@ -226,6 +227,11 @@ const maskItalics = (text: string) => text.replace(ITALIC, (m) => m.replace(/[.?
  * mark sits inside italics (`*A trace remains!* Next.`) therefore joins the next one.
  */
 export function splitSentences(raw: string): { start: number; text: string }[] {
+  return splitTagged(raw).map((s) => ({ start: s.start, text: stripFormTags(s.text) }));
+}
+
+/** The sentences of {@link splitSentences} with their fragment tags kept, as a grammar file owns them. */
+export function splitTagged(raw: string): { start: number; text: string }[] {
   const out: { start: number; text: string }[] = [];
   const masked = maskItalics(maskCode(raw));
   let from = 0;
@@ -233,7 +239,7 @@ export function splitSentences(raw: string): { start: number; text: string }[] {
   for (let m = cut.exec(masked); ; m = cut.exec(masked)) {
     const to = m ? m.index + m[0].length : raw.length;
     const text = raw.slice(from, to).trim();
-    if (text) out.push({ start: from + (raw.slice(from, to).length - raw.slice(from, to).trimStart().length), text: stripFormTags(text) });
+    if (text) out.push({ start: from + (raw.slice(from, to).length - raw.slice(from, to).trimStart().length), text });
     if (!m) break;
     from = to;
   }
