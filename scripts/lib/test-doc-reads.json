@@ -2825,7 +2825,7 @@
     "tracked": true
   },
   "scripts/lib/script-specs.test.ts": {
-    "hash": "bf77180c849f",
+    "hash": "9ad24cee33d4",
     "reads": [
       "package.json",
       "tsconfig.json"
