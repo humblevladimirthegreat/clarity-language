@@ -24,6 +24,7 @@ import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { isSceneFile } from "./lib/git-scene.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
+import { holdRunTmp } from "./lib/test-tmpdir.ts";
 import { holdHeavyLock, LOW_MEMORY, waitForMemory } from "./lib/heavy-lock.mjs";
 import { guardJob, noteGuardedJob } from "./lib/mem-guard.mjs";
 // The line that opens the full list of new keys at the end of the log, which `--last` prints and the runner's gate reads.
@@ -932,6 +933,9 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
     // A scoped check's peak is logged too, with its size (noteGuardedJob in runChanged), to size checks run side by side.
     if (!options.last) guardJob(scoped ? "npm run verify --changed" : "npm run verify", { peaks: !options.wait });
     if (scoped || options.wait) await holdHeavyLock(REPO_ROOT, { shared: true });
+    // Every job inherits TMPDIR. --last and --wait start none, and the verify that --snapshot starts makes its own
+    // folder, for the snapshot's checkout (scripts/lib/test-tmpdir.ts).
+    if (!options.last && !options.wait && !options.snapshot) holdRunTmp(REPO_ROOT);
     await main(options);
   } catch (err) {
     console.error(err instanceof Error ? err.message : err);
