@@ -2,6 +2,7 @@
 
 **Status:** READY, 2026-12-19. Written at the user's request; decided 2026-12-19: each idea a story takes is deleted from the folder, a ruling or decision story carries the refill's recommendation, a big new feature is one story of its own, and a refill may write more than 5 stories; decided 2026-12-22: the refill takes the root-cause ideas too, as stories of the kind `root-cause`.
 **Standing:** stories 12
+**Parallel:** yes
 **Related:** [ideas.md](../../meta/procedures/ideas.md), [backlog.md](../../meta/procedures/backlog.md), [standing-epics.md](../../meta/procedures/standing-epics.md), [planning.md](../../meta/procedures/planning.md)
 **Design authority:** the grammar rows and the page that teaches each (`docs/grammar/`, `src/grammar/`); a story of this epic settles no reading the user has not ruled
 
