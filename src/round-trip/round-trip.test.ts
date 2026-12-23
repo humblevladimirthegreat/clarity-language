@@ -272,8 +272,9 @@ describe("round trip", () => {
       ["hual zazozon vowurol thomam.", ["hual zazozon thomam vowurol."]],
       ["zazozon vowurol hoexual blozulul.", ["zazozon vowurol hoexual blozulul."]],
       ["zazozon werulal wal guzemel.", ["zazozon werulal wal guzemel."]],
-      // The restrictor's occasions right before it, the adjective's own degree word before them.
-      ["zazozon welazem werulal wal guzemel.", ["zazozon welazem werulal wal guzemel."]],
+      // The restrictor's occasions right before it, the adjective's own degree word after it, right before the adjective it grades.
+      ["zazozon welazem werulal wal guzemel.", ["zazozon werulal wal welazem guzemel."]],
+      ["zazozon werulal wal welazem guzemel.", ["zazozon werulal wal welazem guzemel."]],
       ["zalazun wual guzemel.", ["zalazun wual guzemel."]],
       // Realizes tone marks: one word's in front of it, the rest of the sentence's free-standing before the first word it colors.
       ["! zazozon vowurol.", ["! zazozon vowurol."]],

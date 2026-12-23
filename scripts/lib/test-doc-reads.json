@@ -9570,7 +9570,7 @@
     "tracked": true
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "b2a3be65b48b",
+    "hash": "2883de945f4b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
