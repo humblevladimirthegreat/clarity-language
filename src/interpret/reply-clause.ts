@@ -268,6 +268,128 @@ function denied(build: Build, coord: VpCoord, vul: LexWord): VpCoord {
   return last.join ? { parts: [...coord.parts, { items: [], join: vul, shared: [] }] } : { parts: [...rest, { ...last, join: vul }] };
 }
 
+/** What a lone `/w/` reply grades (`hostOf`, read-reply.ts). */
+type Host = NonNullable<ReturnType<typeof hostOf>>;
+
+/**
+ * A reply of `vul` alone, put on the verb list of the last main clause of `src`: the chain to that clause, or undefined
+ * for a claim with no verb, where the reply denies its predicate, with a join word the reply never said (the splice).
+ */
+function denyVerb(build: Build, src: Clause, vul: LexWord | undefined): Clause[] | undefined {
+  const chain = mainChain(src);
+  const verb = chain.at(-1)!.units.filter((unit) => unit.kind === "vp").at(-1);
+  if (verb?.kind !== "vp" || !vul) return undefined;
+  build.puts.set(verb, { ...verb, coord: denied(build, verb.coord, vul) });
+  return chain;
+}
+
+/**
+ * A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose), put on the one `om` + `bl-` of `src`; false with no single one
+ * (`genitiveHost`), since the reader never picks one.
+ */
+function replaceWhose(build: Build, src: Clause, units: readonly Unit[]): boolean {
+  const [hook, noun, ...more] = units;
+  const slots = nodesWhere(src, (node): node is { units: Unit[] } => Array.isArray((node as { units?: unknown }).units)).flatMap((list) =>
+    list.units.flatMap((unit, i) => (unit.kind === "hook" && unit.job === "genitive" && list.units[i + 1]?.kind === "np" ? [{ hook: unit, noun: list.units[i + 1]! }] : [])),
+  );
+  const [slot, ...others] = slots;
+  if (!slot || others.length || hook?.kind !== "hook" || noun?.kind !== "np" || more.length) return false;
+  build.puts.set(slot.hook, { ...slot.hook, word: hook.word, modifiers: hook.modifiers });
+  build.puts.set(slot.noun, noun);
+  const here = slot.hook.word.at ?? 0;
+  place(build, spoken(units), here - 0.5, here + 0.5);
+  build.units.push({ words: spoken(units), how: "replaced", into: spoken([slot.hook, slot.noun]) });
+  return true;
+}
+
+/**
+ * Put each of a reply's `units` that fills one of `blanks` in its place under `src` (D8), all of them in the one blank a
+ * citation answers (`cited`): the units left over, which are added first in the clause, or undefined when a filler has
+ * no place.
+ */
+function fillBlanks(build: Build, src: Clause, units: readonly Unit[], blanks: readonly LexWord[], cited: boolean): Unit[] | undefined {
+  const lead: Unit[] = [];
+  const fillers = new Map<LexWord, Unit[]>();
+  let last: LexWord | undefined;
+  let between: Unit[] = [];
+  for (const group of groupsOf(units)) {
+    const blank = cited ? blanks[0] : blanks.find((b) => group.role !== undefined && b.pos === group.role);
+    // A word with no role between two fillers of one blank is part of the answer (`zazozon ewem zahelan.`).
+    if (!blank && last && group.role === undefined) {
+      between.push(...group.units);
+      continue;
+    }
+    if (blank) fillers.set(blank, [...(fillers.get(blank) ?? []), ...(blank === last ? between : []), ...group.units]);
+    if (!blank || blank !== last) lead.push(...between);
+    if (!blank) lead.push(...group.units);
+    between = [];
+    last = blank;
+  }
+  lead.push(...between);
+  for (const [blank, group] of fillers) {
+    if (!fill(build, src, blank, group)) return undefined;
+    build.units.push({ words: spoken(group), how: "filled", into: [blank] });
+  }
+  return lead;
+}
+
+/**
+ * Put a reply's `/w/` words (`said`) on their host (D6), a word or predicate of `src` or the host of the `/w/` blank it
+ * asks: a degree word replaces the one its host has (very-and-slightly.md), and a restrictor the restrictor, as in a
+ * clause. False when the host has no place for them.
+ */
+function gradeHost(build: Build, blanks: Ctx["blanks"], src: Clause, main: Clause, host: Host, said: LexWord[]): boolean {
+  const asked = [...wordsUnder(src)].find((word) => word.pos === ROLE.nextDescriber && blanks.has(word));
+  const target: Graded | undefined =
+    host.kind === "word"
+      ? nodesWhere(src, (node): node is Graded => isGraded(node) && node.word === host.word)[0]
+      : host.kind === "predicate"
+        ? (main.units.flatMap((unit) => (unit.kind === "predicate" ? [unit.adj] : []))[0] ?? main.predicateAdj)
+        : asked && nodesWhere(src, (node): node is Graded => isGraded(node) && node.modifiers.includes(asked))[0];
+  // A `/w/` word before a `/th/` word has no place in a clause, so that reply keeps the splice.
+  const graded = host.kind === "word" && host.word.pos === ROLE.stance ? undefined : target;
+  if (!graded) return false;
+  const kinds = new Set<string>(said.map(gradeKind).filter((k) => k === "degree" || k === "restrictor"));
+  const modifiers = [...graded.modifiers.filter((word) => word !== asked && !kinds.has(gradeKind(word))), ...said];
+  const gone = graded.modifiers.filter((word) => word !== asked && kinds.has(gradeKind(word)));
+  const fills = asked !== undefined && graded.modifiers.includes(asked);
+  build.units.push({ words: said, how: fills ? "filled" : gone.length ? "replaced" : "added", into: fills ? [asked] : gone.length ? gone : [graded.word] });
+  build.puts.set(graded, { ...graded, modifiers });
+  const here = graded.word.at ?? 0;
+  place(build, said, here - 0.5, here - 0.1);
+  return true;
+}
+
+/**
+ * The clause rebuilt from the last clause of `chain`: what does not carry (D3) and what the reply's `lead` units replace
+ * (D5) taken out, `lead` put first, and the reply's own `dependent` with it. Undefined for a reply that keeps the splice.
+ */
+function rebuiltClause(build: Build, chain: readonly Clause[], lead: readonly Unit[], dependent: Clause["dependent"], hostWord: LexWord | undefined): Clause | undefined {
+  const main = chain.at(-1)!;
+  for (const clause of chain) {
+    for (const unit of clause.units) if (!carries(unit) && !(unit.kind === ROLE.adverb && hostWord && unit.unit.word === hostWord) && !build.puts.has(unit)) build.puts.set(unit, []);
+  }
+  for (const unit of replacedBy(main, lead)) if (!build.puts.has(unit)) build.puts.set(unit, []);
+  for (const { units: group } of groupsOf(lead)) {
+    const into = replacedBy(main, group).flatMap(spoken);
+    build.units.push({ words: spoken(group), how: into.length ? "replaced" : "added", into });
+  }
+  // The frames over the whole join carry too: the `/h/` words of the clauses that hold the main clause.
+  const above = chain.slice(0, -1).flatMap((clause) => clause.units.filter((unit) => unit.kind === ROLE.adverb));
+  const first = spoken(main)[0]?.at ?? 0;
+  place(build, lead.flatMap(spoken), first - 0.9, first - 0.1);
+  const edited = edit(main, build.puts);
+  // The reply's own dependent, the sentence that fills its stand-in, comes with it; a clause holds one.
+  if (dependent && edited.dependent) return undefined;
+  if (dependent) place(build, spoken(dependent), 1e9, 1e9 + 1);
+  const units = [...edit(above, build.puts), ...lead, ...edited.units];
+  // An `/h/` word right before a restrictor is its occasion (restrictors.md#only-when-never-hal): a reply's word put
+  // first must not join the earlier sentence's restrictor, nor an earlier word the reply's, so that reply keeps the splice.
+  const added = new Set(lead.flatMap(spoken));
+  for (const [restrictor, occasions] of restrictorOccasions(units)) if (occasions.some((word) => added.has(word) !== added.has(restrictor))) return undefined;
+  return { ...edited, units, ...(dependent ? { dependent } : {}) };
+}
+
 /** Each body's words by the sentence that said them: a turn's edge words are its first sentence's. */
 function homes(result: ParseResult, text: string): Map<LexWord, ReadingId> {
   const out = new Map<LexWord, ReadingId>();
@@ -316,109 +438,32 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     const src = rebuilt.get(base.id) ?? result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause;
     const build: Build = { puts: new Map(), keys: new Map(), units: [] };
     const units = body.clause.units;
-    const lead: Unit[] = [];
-    let chain = [src];
     const host = body.wReply ? hostOf(result, context, ui, bi, body.wReply) : undefined;
-
+    const hostWord = host?.kind === "word" ? host.word : undefined;
+    let lead: readonly Unit[] = [];
+    let chain: Clause[] = [src];
     if (vul) {
-      chain = mainChain(src);
-      const verb = chain.at(-1)!.units.filter((unit) => unit.kind === "vp").at(-1);
-      // A claim with no verb: the reply denies its predicate, with a join word the reply never said (the splice).
-      if (verb?.kind !== "vp" || !vul.join) return undefined;
-      build.puts.set(verb, { ...verb, coord: denied(build, verb.coord, vul.join) });
+      const verbChain = denyVerb(build, src, vul.join);
+      if (!verbChain) return undefined;
+      chain = verbChain;
     } else if (kind === "shortReply" && userReply(reply)) {
-      const [hook, noun, ...more] = units;
-      const slots = nodesWhere(src, (node): node is { units: Unit[] } => Array.isArray((node as { units?: unknown }).units)).flatMap((list) =>
-        list.units.flatMap((unit, i) => (unit.kind === "hook" && unit.job === "genitive" && list.units[i + 1]?.kind === "np" ? [{ hook: unit, noun: list.units[i + 1]! }] : [])),
-      );
-      // With no single `om` + `bl-` before it (`genitiveHost`), the reply stays as it was read; the reader never picks one.
-      const [slot, ...others] = slots;
-      if (!slot || others.length || hook?.kind !== "hook" || noun?.kind !== "np" || more.length) return undefined;
-      build.puts.set(slot.hook, { ...slot.hook, word: hook.word, modifiers: hook.modifiers });
-      build.puts.set(slot.noun, noun);
-      const here = slot.hook.word.at ?? 0;
-      place(build, spoken(units), here - 0.5, here + 0.5);
-      build.units.push({ words: spoken(units), how: "replaced", into: spoken([slot.hook, slot.noun]) });
+      if (!replaceWhose(build, src, units)) return undefined;
     } else {
-      const blanks = cited ? cited.blanks : (answer?.blanks ?? []);
       // D-80: a `/w/` reply with no single host stays as it was read; the reader never picks one.
       if (body.wReply && !host) return undefined;
-      const hostWord = host?.kind === "word" ? host.word : undefined;
+      const blanks = cited ? cited.blanks : (answer?.blanks ?? []);
       if (blanks[0] && unitOf(src, blanks[0])) {
-        const roles = new Set(blanks.map((blank) => blank.pos));
-        const fillers = new Map<LexWord, Unit[]>();
-        let last: LexWord | undefined;
-        let between: Unit[] = [];
-        for (const group of groupsOf(units)) {
-          const blank = cited ? blanks[0] : blanks.find((b) => group.role !== undefined && b.pos === group.role && roles.has(b.pos));
-          // A word with no role between two fillers of one blank is part of the answer (`zazozon ewem zahelan.`).
-          if (!blank && last && group.role === undefined) {
-            between.push(...group.units);
-            continue;
-          }
-          if (blank) fillers.set(blank, [...(fillers.get(blank) ?? []), ...(blank === last ? between : []), ...group.units]);
-          if (!blank || blank !== last) lead.push(...between);
-          if (!blank) lead.push(...group.units);
-          between = [];
-          last = blank;
-        }
-        lead.push(...between);
-        for (const [blank, group] of fillers) {
-          if (!fill(build, src, blank, group)) return undefined;
-          build.units.push({ words: spoken(group), how: "filled", into: [blank] });
-        }
+        const left = fillBlanks(build, src, units, blanks, !!cited);
+        if (!left) return undefined;
+        lead = left;
       } else {
         chain = mainChain(src, hostWord);
-        lead.push(...units);
+        lead = units;
       }
-      if (body.wReply && host) {
-        const main = chain.at(-1)!;
-        const asked = [...wordsUnder(src)].find((word) => word.pos === ROLE.nextDescriber && ctx.blanks.has(word));
-        const target: Graded | undefined =
-          host.kind === "word"
-            ? nodesWhere(src, (node): node is Graded => isGraded(node) && node.word === host.word)[0]
-            : host.kind === "predicate"
-              ? (main.units.flatMap((unit) => (unit.kind === "predicate" ? [unit.adj] : []))[0] ?? main.predicateAdj)
-              : asked && nodesWhere(src, (node): node is Graded => isGraded(node) && node.modifiers.includes(asked))[0];
-        // A `/w/` word before a `/th/` word has no place in a clause, so that reply keeps the splice.
-        const graded = hostWord?.pos === ROLE.stance ? undefined : target;
-        if (!graded) return undefined;
-        // A degree word replaces the one its host has (very-and-slightly.md), and a restrictor the restrictor, as in a clause.
-        const kinds = new Set<string>(body.wReply.map(gradeKind).filter((k) => k === "degree" || k === "restrictor"));
-        const modifiers = [...graded.modifiers.filter((word) => word !== asked && !kinds.has(gradeKind(word))), ...body.wReply];
-        const gone = graded.modifiers.filter((word) => word !== asked && kinds.has(gradeKind(word)));
-        const fills = asked !== undefined && graded.modifiers.includes(asked);
-        build.units.push({ words: body.wReply, how: fills ? "filled" : gone.length ? "replaced" : "added", into: fills ? [asked] : gone.length ? gone : [graded.word] });
-        build.puts.set(graded, { ...graded, modifiers });
-        const here = graded.word.at ?? 0;
-        place(build, body.wReply, here - 0.5, here - 0.1);
-      }
+      if (body.wReply && host && !gradeHost(build, ctx.blanks, src, chain.at(-1)!, host, body.wReply)) return undefined;
     }
-
-    const main = chain.at(-1)!;
-    for (const clause of chain) {
-      for (const unit of clause.units) if (!carries(unit) && !(unit.kind === ROLE.adverb && host?.kind === "word" && unit.unit.word === host.word) && !build.puts.has(unit)) build.puts.set(unit, []);
-    }
-    for (const unit of replacedBy(main, lead)) if (!build.puts.has(unit)) build.puts.set(unit, []);
-    for (const { units: group } of groupsOf(lead)) {
-      const into = replacedBy(main, group).flatMap(spoken);
-      build.units.push({ words: spoken(group), how: into.length ? "replaced" : "added", into });
-    }
-    // The frames over the whole join carry too: the `/h/` words of the clauses that hold the main clause.
-    const above = chain.slice(0, -1).flatMap((clause) => clause.units.filter((unit) => unit.kind === ROLE.adverb));
-    const first = spoken(main)[0]?.at ?? 0;
-    place(build, lead.flatMap(spoken), first - 0.9, first - 0.1);
-    const edited = edit(main, build.puts);
-    // The reply's own dependent, the sentence that fills its stand-in, comes with it; a clause holds one.
-    const dependent = body.clause.dependent;
-    if (dependent && edited.dependent) return undefined;
-    if (dependent) place(build, spoken(dependent), 1e9, 1e9 + 1);
-    const rootUnits = [...edit(above, build.puts), ...lead, ...edited.units];
-    // An `/h/` word right before a restrictor is its occasion (restrictors.md#only-when-never-hal): a reply's word put
-    // first must not join the earlier sentence's restrictor, nor an earlier word the reply's, so that reply keeps the splice.
-    const added = new Set(lead.flatMap(spoken));
-    for (const [restrictor, occasions] of restrictorOccasions(rootUnits)) if (occasions.some((word) => added.has(word) !== added.has(restrictor))) return undefined;
-    return { root: { ...edited, units: rootUnits, ...(dependent ? { dependent } : {}) }, build, base };
+    const root = rebuiltClause(build, chain, lead, body.clause.dependent, hostWord);
+    return root && { root, build, base };
   };
 
   return (ui, bi, reply, marks) => {
