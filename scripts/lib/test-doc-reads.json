@@ -13,6 +13,13 @@
     ],
     "tracked": true
   },
+  "docs/grammar/.vitepress/composables/afterMount.test.ts": {
+    "hash": "dcc8974cbc29",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "docs/grammar/.vitepress/composables/useMapSize.test.ts": {
     "hash": "2411809ea6cd",
     "reads": [

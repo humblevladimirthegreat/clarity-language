@@ -3,12 +3,17 @@ import publishedCsv from '@data/lexicon-published.csv?raw'
 import overlayCsv from '@data/lexicon-overlays.csv?raw'
 import compoundCsv from '@data/lexicon-compounds.csv?raw'
 import { createClassifyTables, type ClassifyTables } from '@parse-browser'
+import { afterMount } from './afterMount'
 
 const tables: ShallowRef<ClassifyTables | null> = shallowRef(null)
 const status = ref<'loading' | 'ready' | 'error'>('loading')
 const errorMessage = ref('')
 let started = false
 
+/**
+ * The parser's tables, built once for the page by the first component that mounts. Each component sees them, read-only,
+ * from its own mount on (`afterMount`), so its first render is the built page's whichever component hydrates first.
+ */
 export function useClassifyTables() {
   onMounted(() => {
     if (started) {
@@ -25,5 +30,5 @@ export function useClassifyTables() {
     }
   })
 
-  return { tables, status, errorMessage }
+  return { tables: afterMount(tables, null), status: afterMount(status, 'loading'), errorMessage: afterMount(errorMessage, '') }
 }
