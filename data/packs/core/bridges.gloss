@@ -1,0 +1,29 @@
+# Bridging rules: a domain's own root, and the core root that says what follows from it.
+
+@ walk.goes
+[z-everything | g-animal] | v-go | [th-if | bl-that-clause] | z-←animal | v-walk
+= Every animal goes somewhere if it walks.
+
+@ run.goes
+[z-everything | g-animal] | v-go | [th-if | bl-that-clause] | z-←animal | v-run
+= Every animal goes somewhere if it runs.
+
+@ walk.goes-to-room
+[z-everything | g-animal] | v-go | [toward | bl-room] | [th-if | bl-that-clause] | z-←animal | v-walk | [toward | bl-room]
+= Every animal goes to a room if it walks to a room.
+
+@ run.goes-to-room
+[z-everything | g-animal] | v-go | [toward | bl-room] | [th-if | bl-that-clause] | z-←animal | v-run | [toward | bl-room]
+= Every animal goes to a room if it runs to a room.
+
+@ payer.gives-money
+[z-everything | g-animal] | d-money | v-give | [th-if | bl-that-clause] | z-←animal | d-money | v-pay
+= Every animal gives money if it pays money.
+
+@ peek.sees
+[z-everything | g-animal] | v-see | [th-if | bl-that-clause] | z-←animal | v-peek
+= Every animal sees something if it peeks at something.
+
+@ find.sees
+[z-everything | g-animal] | v-see | [th-if | bl-that-clause] | z-←animal | v-find
+= Every animal sees something if it finds something.

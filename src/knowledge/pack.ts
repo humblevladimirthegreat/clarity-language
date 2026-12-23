@@ -154,10 +154,10 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
 }
 
 /** The entry an `@ id` names, live or withdrawn. */
-export const entryById = (pack: Pack, id: string): Entry | undefined => pack.entries.find((e) => e.id === id);
+export const entryById = (pack: Pick<Pack, "entries">, id: string): Entry | undefined => pack.entries.find((e) => e.id === id);
 
 /** The entries that stand: those with no reading a later entry withdraws ({@link inForce}). */
-export function liveEntries(pack: Pack): Entry[] {
+export function liveEntries(pack: Pick<Pack, "entries" | "log">): Entry[] {
   const standing = new Set(inForce(pack.log, () => true));
   return pack.entries.filter((e) => e.readings.every((r) => standing.has(r)));
 }

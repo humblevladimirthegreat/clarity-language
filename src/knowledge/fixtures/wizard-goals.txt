@@ -1,0 +1,6 @@
+yes z-{lion} | d-money | v-hold
+unknown z-{lion} | d-book | v-hold
+yes d-book | v-carry-able
+yes z-{lion} | [in | bl-room]
+no z-dog | v-go
+no z-door | g-openness

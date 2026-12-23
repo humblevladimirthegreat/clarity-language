@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the taxonomy and the root index  
+**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the core pack, the taxonomy, the root index, candidates, the rule map and slices  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every tool from its [manifest](generic-ui.md#manifests); this page says how entries are kept and teaches no form.
 
 The knowledge store keeps facts, rules, tools, methods and policies as text under git, in Ageben. Everything else made from them is rebuilt from the text. The store has no schema language: the grammar says what each entry is.
@@ -60,6 +60,28 @@ A **pack** is a folder, `data/packs/<name>/`. `loadPack` (`src/knowledge/pack.ts
 - **The first pack** is the [wizard game](wizard-game.md#pack), written from its engine.
 - **Nothing is deleted.** `liveEntries` gives the entries that [`inForce`](interpreter.md#in-force) says stand. `entryById` finds a withdrawn one too.
 
+## Core pack
+<a id="core-pack"></a>
+
+The `core` pack, `data/packs/core/`, holds rules that belong to no one domain. They cover holding, giving and paying, going, boxes, and telling. The rules are written by hand, a few for each root.
+
+- **A rule is an *if* or *only if* sentence about every one of a kind**: `[z-everything | g-animal] | v-hold | [th-if | bl-that-clause] | z-←animal | v-carry`, *every animal holds something if it carries something*. The solver has a row for this form, and `npm test` fails on a rule that it has none for.
+- **A rule follows one participant.** *If A gives O to E, E holds O* follows three. The solver has no row for that form yet, so the core says only that someone who is given something holds something.
+- **The kinds are the ones that packs state.** Each actor of the wizard world is said to be an animal, so the rules are about animals.
+
+### Shared roots
+<a id="shared-roots"></a>
+
+Two packs that use different roots for one idea do not find each other's entries. So each pack is reviewed against the core. `reviewRoots` (`src/knowledge/root-review.ts`) sorts the roots a pack declares into three groups:
+
+| Group | Meaning | What to do |
+|-------|---------|------------|
+| `core` | the core declares the root too | nothing |
+| `bridge` | only a **bridging rule** of `data/packs/core/bridges.gloss` uses the root: *every animal goes somewhere if it walks* | nothing |
+| `own` | the core never uses the root | check whether the core has another root for the idea |
+
+When the core has another root for the idea, use that root in the pack. When the two roots really mean different things, as *walk* and *go* do, write a bridging rule. `src/knowledge/core-pack.test.ts` lists each root of the wizard pack by its group, so a new root fails the test until someone has reviewed it.
+
 ## Taxonomy
 <a id="taxonomy"></a>
 
@@ -79,8 +101,61 @@ The `taxonomy` pack, `data/packs/taxonomy/`, says which published root is a kind
 The matcher reads every entry for each query, so a search over a large pack is slow. The **root index** (`src/knowledge/index-roots.ts`) maps each root to the entries whose readings use it. A search then asks the matcher only about the entries that hold every root its query names.
 
 - **`rootIndex(pack, tables)`** builds the index from the pack's readings. It is a cache: it is never written to a file, and never edited.
-- **`narrowLog(pack, index, query, { tables, widen })`** gives the pack's log with only those entries. The matcher and structural search take it as any other log.
+- **`narrowLog(pack, index, query, { tables, widen, generalize })`** gives the pack's log with only those entries. The matcher and structural search take it as any other log.
 - **The index drops no match.** A search finds the same matches in the narrowed log as in the whole one. An entry that withdraws one of the entries kept comes along, so a withdrawn match is still marked *former*.
-- **`widen` must be on when the search widens**, as [structural search](structural-search.md) always does. An entry then also counts by the heads of its compounds: a query about a bell keeps the doorbell's entries.
+- **`widen` must be on when the search widens**, as [structural search](structural-search.md) always does. An entry then also counts by the heads of its compounds: a query about a bell keeps the doorbell's entries. `generalize` must be on in the same way when the search [generalizes](interpreter.md#matching).
 - **A query may name fewer roots than it has words.** A number, a quoted text, an adjective beside a noun and a blank narrow nothing. A query with no root at all keeps every entry.
 - **Compare matches by turn.** A turn keeps its place in the pack (`at`), but a match's sentence number counts the log it was found in.
+
+## Candidates
+<a id="candidates"></a>
+
+`candidates(store, index, query, tables)` (`src/knowledge/candidates.ts`) finds every entry that fits a query, such as *who holds a textbook?* The store never ranks them and never picks one. Whoever asked does that.
+
+- **`fit` says how specific the match is.** It is `exact` when the words match as said, and `head` when a compound matched by its head. A question about a book finds a textbook, and a question about a textbook finds the tools for books.
+- **`standing` says who stands behind the claim**, as an entry's own [commitment and owner](#types) do. Use the claim as a fact only when the commitment is `yes` and the fit is `exact`: what is true of a book may not be true of a textbook.
+- **The order is the store's.** A withdrawn entry is still a candidate, with `live` false.
+- **A match can sit inside an entry**, in a rule's condition or in the act of a tool's line. `match.path` says where.
+- **To find a tool by its result, ask with a blank in place of each name.** A tool's roles are tags, and a tag matches no name. So *who holds a textbook?* finds the tools that make someone hold a book, and *does Hibiscus hold a textbook?* finds none.
+
+`src/knowledge/worked-example.test.ts` takes one goal through its candidates and its slice.
+
+## Slice
+<a id="slice"></a>
+
+The solver never gets the whole store, since its cost grows with every entry it grounds. It gets a goal's **slice**: the entries that could bear on the goal.
+
+- **`joinPacks(packs)`** (`src/knowledge/store.ts`) puts several packs in one log. It refuses an id that two of them use.
+- **`ruleMap(store, tables)`** (`src/knowledge/rule-map.ts`) builds the [rule map](#rule-map).
+- **`sliceFor(store, map, goal, tables)`** (`src/knowledge/slice.ts`) returns the slice's `entries`, and the `log` to give a [solver job](solver-jobs.md).
+- **A source's claims are in the entries and not in the log.** The solver takes *Lion holds a book, Hibiscus says* as a plain claim, so in its log the claim would become the store's own.
+
+### The rule map
+<a id="rule-map"></a>
+
+The rule map records which rule's result feeds which rule's condition. It is a cache, rebuilt from the readings like the [index](#index).
+
+| Unit | Gives | Needs |
+|------|-------|-------|
+| a fact | its claim, and that each noun in it is of its kind | nothing |
+| a rule | each of its claims | each of its claims, and its kinds |
+| a tool, all its lines together | its act and its results | its conditions and its roles' kinds |
+
+- **A rule works both ways** because the solver runs it both ways: *every animal goes somewhere if it walks* also says that an animal that goes nowhere doesn't walk.
+- **A tool works one way.** Its roles are tags, which name no one in the store, so the solver concludes nothing about the world from a tool's line. The tools are in the slice for whoever plans with them.
+- **Claims are compared by their roots**, with no sign and no details, and a compound counts as its heads too. So the map may link two claims that the matcher keeps apart, and it never misses two that the matcher fits.
+
+A slice starts from the goal's claims. It takes each unit that gives one of them, then looks for what that unit needs, and so on. Each step keeps who and what the goal names: a goal about money leads to who was paid money, and not to who carries a bell.
+
+### What a slice saves
+<a id="slice-measure"></a>
+
+`src/knowledge/slice.test.ts` asks the goals of `src/knowledge/fixtures/wizard-goals.txt` over the core pack, the wizard pack and a short log of events. `follows` and `clashes` answer the same on each slice as on the whole store. Of the store's 229 entries, these slices hold:
+
+| Goals about | Entries in the slice |
+|-------------|----------------------|
+| whether the door is open | 15 |
+| holding and carrying | 62 |
+| going, and being in a room | 161 |
+
+The large slices are the usual case. Over 119 goals, each an actor or a thing with one of 17 claims, every slice gave the store's answer, and the median slice held 161 entries. They are large because their rules lead on to the tools for seeing, finding and telling, and those tools need one another's results.

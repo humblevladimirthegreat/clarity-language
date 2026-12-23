@@ -1,0 +1,9 @@
+# Going and being somewhere.
+
+@ go.in-room
+[z-everything | g-animal] | v-exist | [in | bl-room] | [th-if | bl-that-clause] | z-←animal | v-go | [toward | bl-room]
+= Every animal is in a room if it goes to a room.
+
+@ sleep.stays
+[z-everything | g-animal] | [v-go | v-not] | [th-if | bl-that-clause] | z-←animal | g-sleep
+= Every animal goes nowhere if it is asleep.

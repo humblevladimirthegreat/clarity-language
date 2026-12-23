@@ -370,7 +370,7 @@ export const HINGE_KEYS = new Set(["overlay:clause_hinge:stance", "overlay:claus
 export const CONDITIONAL: Record<string, Conditional["name"]> = { if: "if", "only-if": "onlyif", iff: "iff", "iff.enough": "iff", "iff.needed": "iff" };
 
 /** The existence verb `vuzuvem` (predication.md#existence): `uzuve` on `v` with `-m`. */
-function isExistenceVerb(term: Term | undefined): boolean {
+export function isExistenceVerb(term: Term | undefined): boolean {
   if (term?.kind !== "thing") return false;
   const w = term.head;
   return w.pos === ROLE.verb && w.ending === ENDING.abstract && w.family.kind === "content" && w.family.roots.join("") === "uzuve";

@@ -34,6 +34,8 @@ export { throughAntecedent };
  * - `widen`: a compound in the target matches on its head, the last root (compounds.md#two-roots-one-word): a query
  *   about a bell finds a doorbell. Dictionary compounds take their head from the lexicon's compound rows
  *   ({@link MatchOptions.lexicon}); a compound whose right part is a tail suffix or a hook has no root head.
+ * - `generalize`: a compound in the query matches on its head, so a query about a textbook finds what is said of a book.
+ *   What holds of a book need not hold of a textbook, so this finds candidates and answers nothing.
  * - `infer`: membership in a stated list, a universal to an instance, and a stated value to a range it lies in.
  *   - Membership:a query term matches one member of a target `a` (*and*) list (joins.md, set-joins.md). Only where the
  *     claim says who goes with what: the target claim has that one list, or its lists are paired by *respectively*
@@ -49,9 +51,9 @@ export { throughAntecedent };
  * The conditions for membership and instances live in `steps.ts`, and a range's ends and hooks in `value.ts`, shared with
  * any engine that reads them; this file only applies them.
  */
-export type Switch = "widen" | "infer";
+export type Switch = "widen" | "generalize" | "infer";
 
-const SWITCH_ORDER: Switch[] = ["widen", "infer"];
+const SWITCH_ORDER: Switch[] = ["widen", "generalize", "infer"];
 
 /**
  * Where a term sits: the reading it is in, for the host's referent; and the person who speaks and the person addressed in
@@ -82,7 +84,7 @@ export type MatchOptions = {
   /** Where the target's terms sit. */
   targetSite?: TermSite;
   switches?: Partial<Record<Switch, boolean>>;
-  /** The parser's lexicon tables: `widen` reads dictionary compound heads from them. Required when `widen` is on. */
+  /** The parser's lexicon tables: `widen` and `generalize` read dictionary compound heads from them. Required when either is on. */
   lexicon?: StepLexicon | undefined;
 };
 
@@ -333,6 +335,7 @@ function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string):
   if (tryIn(state, () => structural(query, target, state, at) && detailsSubset(termDetails(query), termDetails(target), state, at))) return true;
   if (tryIn(state, () => deniedMember(query, target, state, at))) return true;
   if (switchOn(state, "widen") && tryIn(state, () => widened(query, target, state, at))) return true;
+  if (switchOn(state, "generalize") && tryIn(state, () => generalized(query, target, state, at))) return true;
   if (switchOn(state, "infer") && tryIn(state, () => inferred(query, target, state, at))) return true;
   return false;
 }
@@ -470,22 +473,37 @@ function deniedMember(query: Term, target: Term, state: State, at: string): bool
 
 // ── Widening ────────────────────────────────────────────────────────────────
 
-function widened(query: Term, target: Term, state: State, at: string): boolean {
+/** A narrow term as the broader things it is one of, to compare with `broad`: its compound's heads, and its root without a numeric prefix. */
+function broader(narrow: Term, broad: Term, state: State): Term[] {
   const lexicon = state.options.lexicon;
-  if (!lexicon) throw new Error("match: the widen switch needs options.lexicon (the parser's tables)");
-  if (target.kind !== "thing") return false;
-  const heads = compoundHeads(target, lexicon).map((root) => ({ ...target, root }));
+  if (!lexicon) throw new Error("match: the widen and generalize switches need options.lexicon (the parser's tables)");
+  if (narrow.kind !== "thing") return [];
+  const heads = compoundHeads(narrow, lexicon).map((root) => ({ ...narrow, root }));
   // A numeric prefix whose body keeps the kind is a thing of its root's kind (`numeric-kind.ts`): with the prefix off,
-  // the target fits a bare query on its root, and on that root's heads. A bare target never fits a prefixed query.
-  if (query.kind === "thing" && !isNumericPrefix(query.values) && keepsKind(target.values)) {
-    const { built: _built, number: _number, approx: _approx, ...values } = target.values ?? {};
-    const bare = { ...target, values };
+  // it fits a bare term on its root, and on that root's heads. A bare term is never one of a prefixed kind.
+  if (broad.kind === "thing" && !isNumericPrefix(broad.values) && keepsKind(narrow.values)) {
+    const { built: _built, number: _number, approx: _approx, ...values } = narrow.values ?? {};
+    const bare = { ...narrow, values };
     heads.push(bare, ...compoundHeads(bare, lexicon).map((root) => ({ ...bare, root })));
   }
-  return heads.some((head) =>
+  return heads;
+}
+
+function widened(query: Term, target: Term, state: State, at: string): boolean {
+  return broader(target, query, state).some((head) =>
     tryIn(state, () => {
-      if (!(structural(query, head, state, at) && detailsSubset(termDetails(query), target.details, state, at))) return false;
+      if (!(structural(query, head, state, at) && detailsSubset(termDetails(query), termDetails(target), state, at))) return false;
       state.switches.push("widen");
+      return true;
+    }),
+  );
+}
+
+function generalized(query: Term, target: Term, state: State, at: string): boolean {
+  return broader(query, target, state).some((head) =>
+    tryIn(state, () => {
+      if (!(structural(head, target, state, at) && detailsSubset(termDetails(query), termDetails(target), state, at))) return false;
+      state.switches.push("generalize");
       return true;
     }),
   );

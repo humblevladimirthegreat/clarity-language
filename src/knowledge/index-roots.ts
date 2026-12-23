@@ -9,9 +9,10 @@ import { compoundHeads, throughAntecedent, type StepLexicon } from "../interpret
 import type { Claim, Detail, Reading, Term } from "../interpret/types.js";
 import { detailNumber, termNumber } from "../interpret/value.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import type { Pack } from "./pack.js";
+import type { Store } from "./store.js";
 
 type Turns = ReadonlyMap<string, ReadonlySet<number>>;
+type Thing = Extract<Term, { kind: "thing" }>;
 
 /** Turns of the pack's log by root: `roots` as the readings say them, `heads` the heads their compounds widen to. */
 export type RootIndex = {
@@ -33,7 +34,7 @@ function rootsOf(readings: readonly Reading[], lexicon: StepLexicon): { roots: S
     if (!value || typeof value !== "object" || seen.has(value)) return;
     seen.add(value);
     if ("kind" in value && value.kind === "thing" && "root" in value) {
-      const term = value as Extract<Term, { kind: "thing" }>;
+      const term = value as Thing;
       roots.add(term.root);
       for (const head of compoundHeads(term, lexicon)) heads.add(head);
     }
@@ -48,7 +49,7 @@ function rootsOf(readings: readonly Reading[], lexicon: StepLexicon): { roots: S
   return { roots, heads };
 }
 
-export function rootIndex(pack: Pack, lexicon: StepLexicon): RootIndex {
+export function rootIndex(pack: Pick<Store, "entries" | "log">, lexicon: StepLexicon): RootIndex {
   const roots = new Map<string, Set<number>>();
   const heads = new Map<string, Set<number>>();
   const add = (to: Map<string, Set<number>>, root: string, turn: number): void => void (to.get(root) ?? to.set(root, new Set()).get(root)!).add(turn);
@@ -61,12 +62,12 @@ export function rootIndex(pack: Pack, lexicon: StepLexicon): RootIndex {
 }
 
 /**
- * The roots a claim must hold to match a query's, as the matcher compares them (match.ts): each thing in the verb, the
+ * The things a claim must hold to match a query's, as the matcher compares them (match.ts): each thing in the verb, the
  * roles, the predicate, the clauses and a list's members, and what their details host. What can match with no root of its
  * own is left out: a blank, a turn person, a number and a detail that carries one, a quote, a part of an event, an aside.
  */
-function neededRoots(claim: Claim): Set<string> {
-  const out = new Set<string>();
+function neededThings(claim: Claim): Thing[] {
+  const out: Thing[] = [];
   const inDetails = (details: readonly Detail[] | undefined): void => {
     for (const d of details ?? []) {
       if (d.kind === "aside" || detailNumber(d)) continue;
@@ -77,7 +78,7 @@ function neededRoots(claim: Claim): Set<string> {
   const inTerm = (said: Term): void => {
     const term = throughAntecedent(said);
     if (term.kind === "thing" && !termNumber(term)) {
-      out.add(term.root);
+      out.push(term);
       inDetails(term.details);
     } else if (term.kind === "list") term.members.forEach(inTerm);
     else if (term.kind === "clause") inClaim(term.reading.claim);
@@ -90,20 +91,28 @@ function neededRoots(claim: Claim): Set<string> {
   return out;
 }
 
-export type NarrowOptions = { tables: ClassifyTables; /** The search widens: an entry also counts by the heads of its compounds. */ widen: boolean };
+export type NarrowOptions = {
+  tables: ClassifyTables;
+  /** The search widens: an entry also counts by the heads of its compounds. */
+  widen: boolean;
+  /** The search generalizes: an entry with the head of a compound in the query counts too. */
+  generalize?: boolean;
+};
 
 /**
  * The pack's log with only the entries the matcher could match `query` on, each turn's `at` kept. An entry that
  * withdraws one of them comes along, so a match is in force here when it is in the whole log. Throws when the query does
  * not parse.
  */
-export function narrowLog(pack: Pack, index: RootIndex, query: string, { tables, widen }: NarrowOptions): Log {
+export function narrowLog(pack: Pick<Store, "entries" | "log">, index: RootIndex, query: string, { tables, widen, generalize }: NarrowOptions): Log {
   const { log } = pack;
-  const fits = (root: string, turn: number): boolean => !!index.roots.get(root)?.has(turn) || (widen && !!index.heads.get(root)?.has(turn));
+  const holds = (at: Turns, root: string, turn: number): boolean => !!at.get(root)?.has(turn);
+  const fits = (thing: Thing, turn: number): boolean =>
+    holds(index.roots, thing.root, turn) || (widen && holds(index.heads, thing.root, turn)) || (!!generalize && compoundHeads(thing, tables).some((head) => holds(index.roots, head, turn)));
   const keep = new Set<number>();
   for (const { claim } of readQuestion(log, query, tables)) {
-    const needed = [...neededRoots(claim)];
-    for (const { turn } of pack.entries) if (needed.every((root) => fits(root, turn))) keep.add(turn);
+    const needed = neededThings(claim);
+    for (const { turn } of pack.entries) if (needed.every((thing) => fits(thing, turn))) keep.add(turn);
   }
   // A set visits what is added while it is walked, so a withdrawer's own withdrawer comes too.
   for (const turn of keep) {

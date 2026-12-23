@@ -1,0 +1,17 @@
+# Giving and paying: who must hold a thing before, and who holds it after.
+
+@ give.needs-hold
+[z-everything | g-animal] | v-give | [th-only-if | bl-that-clause] | z-←animal | v-hold
+= Every animal gives something only if it holds something.
+
+@ given.holds
+[z-everything | g-animal] | v-hold | [th-if | bl-that-clause] | b-←animal | v-give
+= Every animal holds something if someone gives it something.
+
+@ payer.holds-money
+[z-everything | g-animal] | d-money | v-pay | [th-only-if | bl-that-clause] | z-←animal | d-money | v-hold
+= Every animal pays money only if it holds money.
+
+@ paid.holds-money
+[z-everything | g-animal] | d-money | v-hold | [th-if | bl-that-clause] | b-←animal | d-money | v-pay
+= Every animal holds money if someone pays it money.

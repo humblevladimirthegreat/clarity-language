@@ -1,0 +1,9 @@
+# Telling and hearing.
+
+@ tell.hears
+[z-everything | g-animal] | v-hear | [th-if | bl-that-clause] | b-←animal | v-tell
+= Every animal hears something if someone tells it something.
+
+@ sleep.hears-nothing
+[z-everything | g-animal] | [v-hear | v-not] | [th-if | bl-that-clause] | z-←animal | g-sleep
+= Every animal hears nothing if it is asleep.
