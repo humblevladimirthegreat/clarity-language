@@ -453,6 +453,12 @@ export type HostedJob = (typeof HOSTED_JOBS)[number];
 /** The jobs of the words `when` picks out, in place of the row's slots: on a row whose words differ in their jobs (a holder, by the kind of its host), or whose slot the parser does not read. */
 export type HostedWhen = { when: Slot; jobs: HostedJob[] };
 
+/** A kind of `/b/` (`HOSTED_KINDS`): the slot that picks out the word, or, with `amountOn`, a word that slot picks out with such a number after it; `thing` on a kind that names a thing, not a time. */
+export type HostedKindEntry = { slot: Slot; amountOn?: Slot; english: string; thing?: true };
+
+/** What a job of a `/b/` takes (`JOB_KINDS`): kinds by name, or `thing` for every kind that names one. */
+export type HostedJobEntry = { kinds: ("offset" | "date" | "thing")[]; english: string };
+
 /** What a rule depends on beyond the word and its neighbor. */
 export type DependsOn = "none" | "antecedent" | "clause" | "fence" | "priorSentence";
 

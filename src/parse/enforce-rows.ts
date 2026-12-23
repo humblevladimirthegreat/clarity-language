@@ -8,8 +8,8 @@ import { expandFiles } from "../grammar/expand.js";
 import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
-import type { AtPosition, ConstructionRow, Count, HostedJob, Partner, Position, Scope, Slot, WordRule } from "../grammar/types.js";
-import { HOSTED_KINDS, type HostedKind, type HostedKindEntry, JOB_KINDS } from "../grammar/hosted-kinds.js";
+import type { AtPosition, ConstructionRow, Count, HostedJob, HostedJobEntry, HostedKindEntry, Partner, Position, Scope, Slot, WordRule } from "../grammar/types.js";
+import { HOSTED_KINDS, JOB_KINDS } from "../grammar/hosted-kinds.js";
 import { islandClauseGroup, SKIP, visitClause, visitUnit } from "./ast-walk.js";
 import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isStandIn, isZoneStance } from "./classify.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
@@ -341,6 +341,8 @@ export function hostedJobsOf(word: LexWord, tables: ClassifyTables): readonly Ho
   return rule.jobs;
 }
 
+type HostedKind = keyof typeof HOSTED_KINDS;
+
 /** What kind of `/b/` a word hosts: the first of `HOSTED_KINDS` whose slot picks it out, alone or with the amount after it. */
 function hostedKindOf(bound: LexWord, amount: LexWord | undefined, tables: ClassifyTables): HostedKind {
   const matches = (slot: Slot, word: LexWord): boolean => slotMatches(slot, word, undefined, undefined, tables);
@@ -361,10 +363,11 @@ export function enforceHosted(placed: Placed, tables: ClassifyTables): void {
   if (!after || (word.pos !== ROLE.stance && word.pos !== ROLE.adverb) || isStandIn(after)) return;
   const jobs = hostedJobsOf(word, tables);
   const kind = hostedKindOf(after, amount, tables);
-  if (jobs.some((job) => JOB_KINDS[job].kinds.includes(kind))) return;
+  const { thing, english }: HostedKindEntry = HOSTED_KINDS[kind];
+  if (jobs.some((job) => (JOB_KINDS[job] as HostedJobEntry).kinds.some((taken) => (taken === "thing" ? thing : taken === kind)))) return;
   if (unruledThing(word, kind)) return;
   const takes = jobs.length ? `takes ${jobs.map((job) => JOB_KINDS[job].english).join(" or ")}, and nothing else` : "takes nothing there";
-  throw new ConstructionError("hostedJob", `${placed.detail ?? writtenBeside(word, after)} (${HOSTED_KINDS[kind].english} in /b/; ${word.raw} ${takes})`);
+  throw new ConstructionError("hostedJob", `${placed.detail ?? writtenBeside(word, after)} (${english} in /b/; ${word.raw} ${takes})`);
 }
 
 /** A thing no page rules on yet after a word with no job for it, so it stands with no reading: not a counted noun, and after DECISION, WANT and PLAN not a noun or a name either. */
