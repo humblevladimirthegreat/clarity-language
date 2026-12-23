@@ -147,8 +147,18 @@
     ],
     "tracked": true
   },
+  "scripts/backlog-done.test.ts": {
+    "hash": "bc27929bb30e",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/cli-backlog.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/backlog.test.ts": {
-    "hash": "9e2bf4e52f29",
+    "hash": "f01da63834f3",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4004,6 +4014,13 @@
     ],
     "tracked": true
   },
+  "scripts/runner-ui-page.test.ts": {
+    "hash": "88556b2fded9",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/runner-ui-park.test.ts": {
     "hash": "a8fd4df46539",
     "reads": [
@@ -4126,7 +4143,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "75c35a1ba6d6",
+    "hash": "7a9196c5b35e",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
