@@ -289,6 +289,10 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     }
     const acts = ctx.side || !ctx.reading || !ctx.session ? [] : actsFor(ctx.reading, {}, ctx.session, ctx.sentence);
     if (acts.length) found = telling(found, (v) => acts.some((fn) => takes(fn, slotAt(ctx), v)));
+    // In a question, what its query can take comes before what it cannot, as in a command.
+    const fits = ctx.side === "query" && ctx.reading && ctx.session && forceOf(ctx.reading) === "question" ? queriesOf(ctx.reading, ctx.session) : [];
+    const slots = fits.flatMap((f) => [...f.inputs].flatMap(([slot, role]) => (role === ctx.role ? [{ fn: f.fn, slot }] : [])));
+    if (slots.length) found = telling(found, (v) => slots.some(({ fn, slot }) => takes(fn, slot, v)));
     return referentOf(found);
   }
 
@@ -576,7 +580,10 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
   /** What a query's inputs refer to, each by itself and never by another query. */
   async function inputsBound(claimed: Reading, fit: QueryFit, session: Session<Entity>): Promise<Bound<Entity>> {
     const bound: Bound<Entity> = {};
-    for (const role of fit.inputs.values()) bound[role] = await lookedUp(claimed.claim.roles[role]!, { reading: claimed, role, side: "query", session });
+    for (const [slot, role] of fit.inputs) {
+      const r = await lookedUp(claimed.claim.roles[role]!, { reading: claimed, role, side: "query", session });
+      bound[role] = r.kind === "several" ? referentOf(telling(r.entities, (v) => takes(fit.fn, slot, v))) : r;
+    }
     return bound;
   }
 

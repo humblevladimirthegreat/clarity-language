@@ -42,7 +42,7 @@ A role finds its value so:
 - An opaque span is a string, and a number is a number.
 - *You* is the host, and *I* is the person, when the host was given the person's name word.
 - A word that resumes a noun which an earlier sentence describes is found by a query ([a described role](#described)).
-- Any other name, or noun with plain adjectives, is looked up in every application, or only in the one that the word [names](#two-applications). What the command's own tool can take comes first; several give *which one?*, and none refuses the turn.
+- Any other name, or noun with plain adjectives, is looked up in every application, or only in the one that the word [names](#two-applications). What the command's own tool can take, or the query of a question or a description, comes first; several give *which one?*, and none refuses the turn.
 
 Anything else on the command that no parameter takes is `beyond`, by name: another role, a place with another hook, an adverb, a description the lookup cannot use. So are a command whose doer, or whose call, is someone other than the host.
 
@@ -144,3 +144,13 @@ An `Adapter` (`src/generic-ui/adapter.ts`) is one protocol's way to one applicat
 | `text` | the string that any application may be given for it; without it, its URI is a [handle](#handles) of this application |
 
 A server that says none of this still works: its things are named by an opaque span or found by [a query](#described). A server that cannot list its resources, or that describes one wrongly, is an error and not a turn's answer, since the person would otherwise hear that nothing has that name.
+
+### The stub servers
+<a id="stubs"></a>
+
+Two applications behind stub MCP servers show the whole path from a sentence to a call with nothing real at stake (`src/generic-ui/stub-apps.ts`, tests in `mcp-apps.test.ts`):
+
+- **The wizard**, `eguyen`: a [game](wizard-game.md) of its own, whose ten tools are the verbs of the pilot manifest (`src/interpret/fixtures/actions-wizard.txt`), with its binding file in `src/generic-ui/fixtures/wizard.json`. The host acts as the player. The server's resources are what the player sees or knows of, so opening a box adds what is in it. All ten are actions, since each has a gives line, so the game answers no question here.
+- **The file store**, `avonan`: the in-process files stub over the protocol. It shares the root of *burn* with the wizard, and its *give* is the one query.
+
+`stubServer` (`src/generic-ui/stub-server.ts`) writes the protocol's messages by hand, because only the adapter may import the SDK. The SDK's client checks each of its answers.
