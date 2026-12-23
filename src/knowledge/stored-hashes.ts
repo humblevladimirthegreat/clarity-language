@@ -5,27 +5,36 @@
  */
 import { readText } from "../interpret/read.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { digest, hashOf, HASH_VERSION, type Hash } from "./hash.js";
+import { digest, hashOf, HASH_VERSION, hexOf, type Hash } from "./hash.js";
+import { toolHash } from "./names.js";
 import type { Entry } from "./pack.js";
 import { spellGloss } from "./spell.js";
 
-/** `senses`: each `concrete` sense the packs' hashes name a root by. A pack's row is an entry's hash and a digest of its gloss line. */
+/** An entry's hash and a digest of its gloss line, or a tool's and a digest of all its lines. */
+type Row = readonly [hash: Hash, gloss: string];
+
+/** Rows by pack, then by the `@ id` or the tool's name. */
+type Rows = Readonly<Record<string, Readonly<Record<string, Row>>>>;
+
+/** `senses`: each `concrete` sense the packs' hashes name a root by. */
 export type StoredHashes = {
   version: number;
   senses: readonly string[];
   /** Hashes of a few glosses no pack needs, so a change to the canonical form shows in constructions the packs lack. */
   samples: Readonly<Record<string, Hash>>;
-  packs: Readonly<Record<string, Readonly<Record<string, readonly [hash: Hash, gloss: string]>>>>;
+  packs: Rows;
+  tools: Rows;
   /** From each hash of an earlier version that changed, to what it is now. */
   moved: Readonly<Record<Hash, Hash>>;
 };
 
-export type HashedPack = { name: string; entries: readonly Pick<Entry, "id" | "gloss" | "readings">[] };
+type HashedEntry = Pick<Entry, "id" | "gloss" | "readings" | "tool">;
 
-/** `edited`: entries that say something else now. `equal`: groups of entries whose hashes were apart and are one now, for a person to review. */
-export type Rehash = { next: StoredHashes; edited: string[]; equal: string[][]; problems: string[] };
+export type HashedPack = { name: string; entries: readonly HashedEntry[] };
 
-const hexOf = (hash: Hash): string => hash.slice(hash.indexOf(".") + 1);
+/** `edited`: entries that say something else now. `tools`: the tools whose description does. `equal`: groups of entries whose hashes were apart and are one now, for a person to review. */
+export type Rehash = { next: StoredHashes; edited: string[]; tools: string[]; equal: string[][]; problems: string[] };
+
 const at = (version: number, hash: Hash): Hash => `${version}.${hexOf(hash)}`;
 
 /** What a hash recorded under this version or an earlier one is now. */
@@ -46,6 +55,19 @@ function sensesIn(packs: readonly HashedPack[], tables: ClassifyTables): string[
   return [...new Set(words.flatMap((word) => word.split("-").map((_, i, parts) => parts.slice(i).join("-"))))].filter((word) => all.has(word)).sort();
 }
 
+/** What has a row: an entry, or a tool's lines together. */
+type Hashed = { id: string; lines: readonly HashedEntry[]; tool: boolean };
+
+const hashIn = ({ lines, tool }: Hashed, tables: ClassifyTables): Promise<Hash> => (tool ? toolHash(lines, tables) : hashOf(lines[0]!.readings, tables));
+
+/** The same with copies of its readings, since `hashOf` keeps one hash for each list. */
+const copied = (of: Hashed): Hashed => ({ ...of, lines: of.lines.map((line) => ({ ...line, readings: [...line.readings] })) });
+
+function hashedIn(entries: readonly HashedEntry[]): Hashed[] {
+  const tools = Map.groupBy(entries.filter((e) => e.tool !== undefined), (e) => e.tool!);
+  return [...entries.map((e) => ({ id: e.id, lines: [e], tool: false })), ...[...tools].map(([id, lines]) => ({ id, lines, tool: true }))];
+}
+
 /**
  * The packs' hashes as the file should hold them. An entry whose hash changed with its text as it was, or with only a
  * sense renamed, is the same claim: its old hash moves to the new one, which takes a new version. Any other change is an
@@ -55,24 +77,25 @@ export async function rehash(stored: StoredHashes, packs: readonly HashedPack[],
   const problems: string[] = [];
   const became = new Map<string, Hash>();
   const edited: string[] = [];
+  const tools: string[] = [];
   const groups = new Map<Hash, { label: string; before?: Hash }[]>();
   const old = renamedBack(tables, renamed);
-  const next: Record<string, Record<string, readonly [Hash, string]>> = {};
-  for (const { name, entries } of packs) {
-    const rows: Record<string, readonly [Hash, string]> = (next[name] = {});
-    for (const { id, gloss, readings } of entries) {
-      const hash = at(version, await hashOf(readings, tables));
-      const text = (await digest(gloss)).slice(0, 8);
-      const before = stored.packs[name]?.[id];
-      rows[id] = [hash, text];
+  const next: Record<"packs" | "tools", Record<string, Record<string, Row>>> = { packs: {}, tools: {} };
+  for (const { name, entries } of packs)
+    for (const of of hashedIn(entries)) {
+      const { id, lines, tool } = of;
+      const kind = tool ? "tools" : "packs";
+      const hash = at(version, await hashIn(of, tables));
+      const text = (await digest(tool ? lines.map((l) => `${l.id} ${l.gloss}`).sort().join("\n") : lines[0]!.gloss)).slice(0, 8);
+      const before = stored[kind][name]?.[id];
+      (next[kind][name] ??= {})[id] = [hash, text];
       groups.set(hash, [...(groups.get(hash) ?? []), { label: `${name}: ${id}`, ...(before && { before: before[0] }) }]);
       if (!before || hexOf(before[0]) === hexOf(hash)) continue;
-      // A copy of the readings, since `hashOf` keeps one hash for each list.
-      const same = before[1] === text || (renamed.size > 0 && hexOf(await hashOf([...readings], old)) === hexOf(before[0]));
+      const same = before[1] === text || (renamed.size > 0 && hexOf(await hashIn(copied(of), old)) === hexOf(before[0]));
       if (same) became.set(hexOf(before[0]), hash);
+      else if (tool) tools.push(id);
       else edited.push(`${name}: ${id}`);
     }
-  }
   const samples: Record<string, Hash> = {};
   for (const [gloss, before] of Object.entries(stored.samples)) {
     const spelled = spellGloss(gloss, tables);
@@ -93,7 +116,7 @@ export async function rehash(stored: StoredHashes, packs: readonly HashedPack[],
   if (version > stored.version)
     for (const [hex, hash] of became) for (let v = 1; v <= stored.version; v++) moved[`${v}.${hex}`] ??= hash;
   const equal = [...groups.values()].filter((g) => new Set(g.map((e) => e.before)).size > 1 && g.every((e) => e.before)).map((g) => g.map((e) => e.label));
-  return { next: { version, senses, samples, packs: next, moved }, edited, equal, problems };
+  return { next: { version, senses, samples, ...next, moved }, edited, tools, equal, problems };
 }
 
 /** The file's text: JSON, with each entry's row on one line. */

@@ -3,7 +3,7 @@
  * entry. A tool's name labels all its lines together. Browser-safe: no Node APIs.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { digest, hashOf, HASH_VERSION, type Hash } from "./hash.js";
+import { digest, hashOf, HASH_VERSION, hexOf, type Hash } from "./hash.js";
 import { namesOf, type Entry, type Source } from "./pack.js";
 import type { Store } from "./store.js";
 
@@ -13,9 +13,9 @@ export const nameOf = (entry: Pick<Entry, "id" | "tool">): string => entry.tool 
 /** The part of a description a tool's line gives, as its label says it: `needs` in `give.needs-2`. */
 const partOf = (id: string): string => id.replace(/^[^.]*\./, "").replace(/-.*$/, "");
 
-/** The hash of a tool: of its lines' hashes, each with its part, in any order. */
-export async function toolHash(lines: readonly Entry[], tables: ClassifyTables): Promise<Hash> {
-  const parts = await Promise.all(lines.map(async (line) => `${partOf(line.id)} ${await hashOf(line.readings, tables)}`));
+/** The hash of a tool: of its lines' hashes, each with its part, in any order. It leaves out their version, so a new one changes no tool whose lines keep their hashes. */
+export async function toolHash(lines: readonly Pick<Entry, "id" | "readings">[], tables: ClassifyTables): Promise<Hash> {
+  const parts = await Promise.all(lines.map(async (line) => `${partOf(line.id)} ${hexOf(await hashOf(line.readings, tables))}`));
   return `${HASH_VERSION}.${await digest(JSON.stringify(parts.sort()))}`;
 }
 

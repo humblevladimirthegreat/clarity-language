@@ -15,6 +15,9 @@ export const HASH_VERSION = 1;
 /** `<version>.<SHA-256 in hex>`. */
 export type Hash = string;
 
+/** A hash without its version. */
+export const hexOf = (hash: Hash): string => hash.slice(hash.indexOf(".") + 1);
+
 /** The values that hold a root's spelling, or several joined by `x`. */
 const ROOT_VALUES = ["root", "anchor"] as const;
 

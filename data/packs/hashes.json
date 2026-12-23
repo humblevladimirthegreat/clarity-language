@@ -525,5 +525,32 @@
       "point.yields": ["1.1fbb78a95c92ef39ed2fcedfb78de78a7f8636398f040aa64a1431bd5d2cf67a", "c769a8f6"]
     }
   },
+  "tools": {
+    "wizard": {
+      "see": ["1.0fd64bf9ecf9168bfd170c4dc369e477451e421a0f80222cd7b5ab1c11cd1b75", "054571cb"],
+      "find": ["1.43ab7b080220e6733cce6a71402fa30033f0cfeadfe5abafed83b452c331fda8", "3062f0f7"],
+      "tell": ["1.81a7db1a6b3551988780cdd2cf5a4d77edbda633eea59490278db268657d19eb", "77960947"],
+      "pay": ["1.7221145397e3e708cb9be85a0aac57ed96ab9fb7fdbf816a683f3686e7c11770", "41f8baee"],
+      "carry": ["1.f32aea4aced9b98db9955f9d204b4da0fe1694c9d86b06b6f3792071a6ae9046", "ef378e3d"],
+      "go": ["1.4d2881bec7d1fb742b5a16a879e76827af47b05ebc27ab20b74ef45f3f1e230c", "ecc0ebde"],
+      "open": ["1.e08ac5dd1e1296dd2f9355181da47b6143a8ed8abd75a28e06c99fc5cc5d6b96", "674440a9"],
+      "eat": ["1.4b66a04aa9871ccdfa5c317a34cd038694f551c667132327f84049690e0b8e99", "0204775c"],
+      "burn": ["1.775a356320fca1044a9aed20cf48e1cf58ccd24ae98e414211b607732d7a6535", "8bacc54b"],
+      "give": ["1.ad56d9f01c5f0e12b738df9ca67a6b307519f76298aaf13134591534d8405db8", "e5f64a14"],
+      "sit": ["1.b722b22681d27c31b0ff1f9c13cb8b01b9d9f31be75e398c464638daca077205", "49edf953"],
+      "walk": ["1.19f75f09ece07934d1622eb96623da9e5f5d80375d3caac0d38df6434969abb4", "e83dbf85"],
+      "run": ["1.5f9fce99334c1d048a17faddb3a6a83a4df7b42f7f0781fb2533d8f7f5437c54", "97d49e64"],
+      "write": ["1.9e68e84d2f6b8e4dd7e6292e99cb88a4ee3cd13db10f7d425b74e72d91147013", "11c67d81"],
+      "peek": ["1.efae0c06198e425318cc32b4de5fda88a48084b589fb79ce1099ceb7345665c1", "494942d2"],
+      "sleep": ["1.d30950008a14e0dcde16f3d5ef9be3671258f65f1020d770227737b257aa7689", "6cfe22ce"],
+      "drink": ["1.d7e3f6717b6e89177ad70b1c61bbac0de696c68b39f0c6278cd109e616907b66", "109fe0c7"],
+      "pour": ["1.ab7f816a1709019e4053945b80dc61e7552a1242a3a157191b9f77535cab8a5f", "a806ff3b"],
+      "grow": ["1.be7ca98f89a51b8a7e83cf3dcee7d9dd2036e9c25e1c200eb8ae3ce94de96f63", "036751ff"],
+      "make": ["1.4f54de85086fe8f60346dca699a68921c4e77caeb59e640424e4fb58a48bdfe0", "6e086a9a"],
+      "unmake": ["1.fc1713461b0145ce3160ddf1198a8228f60bf1121a2d8ba0228f9bb17be9980e", "08dd1bf1"],
+      "hold": ["1.5e9fe3529018b42dbaf51e121cc624cd1a5d2cfa84b99d59d8467cd155e5e1b4", "03423a93"],
+      "point": ["1.0164df764ee6d38d661ca7cff13c5896f9dad369faef2f23fdfc3aedf2cf6e1f", "4ba431a0"]
+    }
+  },
   "moved": {}
 }

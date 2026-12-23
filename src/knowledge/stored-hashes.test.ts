@@ -6,13 +6,14 @@ import { describe, it } from "node:test";
 import { readRequired } from "../fs-required.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { hashOf, HASH_VERSION } from "./hash.js";
+import { toolHash } from "./names.js";
 import { loadPack } from "./pack.js";
 import { packFolder, readPack } from "./read-pack.js";
 import { currentHash, rehash, storedHashesText, type HashedPack, type StoredHashes } from "./stored-hashes.js";
 
 const tables = loadDefaultTables();
 const pack = (gloss: string, of = tables): HashedPack => ({ name: "p", entries: loadPack({ "pack.json": '{"name":"p","layer":"domain","roots":[],"closed":false}', "e.gloss": gloss }, of).entries });
-const none: StoredHashes = { version: 1, senses: [], samples: {}, packs: {}, moved: {} };
+const none: StoredHashes = { version: 1, senses: [], samples: {}, packs: {}, tools: {}, moved: {} };
 const DOG = "@ dog\nz-dog | g-animal\n";
 const [hex, other] = ["a".repeat(64), "b".repeat(64)];
 
@@ -60,6 +61,26 @@ describe("rehashing", () => {
     assert.deepEqual([edited, problems], [[], []]);
     assert.equal(currentHash(before.packs["p"]!["dog"]![0], next), next.packs["p"]!["dog"]![0]);
     assert.notEqual(await hashOf(packs[0]!.entries[0]!.readings, later), before.packs["p"]!["dog"]![0]);
+  });
+
+  it("keeps a tool's own hash, follows it through a new version, and names a tool whose description changed", async () => {
+    const binding = JSON.stringify({ application: "eguyen", functions: { open: { protocol: "game", tool: "open", params: { what: { from: "d", as: "handle" } } } } });
+    const tool = (result: string): HashedPack => {
+      const lines = `@ open.call\nth-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open\n\n@ open.gives\nz-tag.O | ${result} | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-open\n`;
+      return { name: "p", entries: loadPack({ "pack.json": '{"name":"p","layer":"domain","roots":[],"closed":false}', "t.gloss": lines, "t.binding.json": binding }, tables).entries };
+    };
+    const open = tool("g-openness");
+    const { next: now } = await rehash(none, [open], tables, { version: 1 });
+    const { open: row } = now.tools["p"]!;
+    assert.equal(row![0], await toolHash(open.entries, tables));
+    // The canonical form before this one gave a line, and so the tool, another hash.
+    const stored: StoredHashes = { ...now, packs: { p: { ...now.packs["p"], "open.call": [`1.${other}`, now.packs["p"]!["open.call"]![1]] } }, tools: { p: { open: [`1.${hex}`, row![1]] } } };
+    const { next, tools } = await rehash(stored, [open], tables, { version: 2 });
+    assert.deepEqual([tools, currentHash(`1.${hex}`, next)], [[], row![0].replace("1.", "2.")]);
+    // A new version alone changes no tool.
+    assert.equal(currentHash(row![0], (await rehash(now, [open], tables, { version: 2 })).next), row![0].replace("1.", "2."));
+    const changed = await rehash(now, [tool("g-big")], tables, { version: 1 });
+    assert.deepEqual([changed.edited, changed.tools, changed.next.moved], [["p: open.gives"], ["open"], {}]);
   });
 
   it("shows two entries whose hashes are one now", async () => {
