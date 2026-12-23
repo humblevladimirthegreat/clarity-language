@@ -3,7 +3,8 @@ import { describe, it } from "node:test";
 
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { tryParse } from "../../../src/parse/index.js";
-import { treeDesign, type Design } from "./cost.js";
+import { treeDesign } from "./cost.js";
+import { fixtureDesign } from "./fixture-design.js";
 import { CELL_STATES, familySpace, splitForm } from "./form-space.js";
 import { treeRates } from "./frequency.js";
 
@@ -28,7 +29,7 @@ describe("the form space", () => {
         row({ id: "fixture.em", status: "open", note: "no reading yet", rejection: "sentenceEndMark", accept: [], reject: ["em"] }),
       ],
     } as GrammarFile;
-    const design: Design = { files: [file], sets: new Map([["closed.fixture", new Map([["in", "al"], ["amid", "am"], ["at", "el"]])]]) };
+    const design = fixtureDesign([file], { "closed.fixture": { in: "al", amid: "am", at: "el" } });
     const parses = (t: string) => /^(al|am|el|ol) /.test(t);
     const space = familySpace(design, "fixture", { parses, table, stems: new Map([["aol", "root aol (fixture)"]]), keys: { keys: new Map(), bands: new Map() } });
     const state = new Map(space[0]!.cells.map((c) => [c.spelling, c]));

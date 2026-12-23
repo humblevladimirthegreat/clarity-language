@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 import { invariant } from "../../../src/assert.js";
+import { formOfJob } from "../../../src/forms/inventory.js";
 import { decisionLink } from "../../../src/grammar/render-reserved.js";
 import type { Reject } from "../../../src/grammar/types.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
@@ -44,9 +45,7 @@ const rowIds = (c: Candidate): string[] => [...(c.rows?.remove ?? []), ...(c.row
 
 /** A traded member's spelling in the base design: a candidate trades only members the design has. */
 function baseSpelling(design: Design, set: string, job: string): string {
-  const form = design.sets.get(set)?.get(job);
-  invariant(form !== undefined, () => `design search: the design has no member ${set}.${job}`);
-  return form;
+  return formOfJob(design.inventory, set, job);
 }
 
 /** The spellings a candidate moves: each traded member's spelling in the base design and the one it takes. */

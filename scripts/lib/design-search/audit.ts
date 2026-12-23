@@ -18,7 +18,7 @@ import { passedBuilds } from "./build-record.js";
 import { designCost, frequencyNote, RANKED_TERMS, treeDesign, verdictOf, type Candidate, type Cost, type Design, type RankedTerm, type Terms } from "./cost.js";
 import { familyDimensions, type FamilyDimensions } from "./dimensions.js";
 import { changeLine, exceptionsPass, keptLine, type CountedException, type ExceptionsResult } from "./exceptions.js";
-import { familySpace } from "./form-space.js";
+import { familySpace, searchedSets } from "./form-space.js";
 import { treeRates, type RateTable } from "./frequency.js";
 import { gapLine, treeGaps, type Gap } from "./gaps.js";
 import { findHoles, holeLine, type Hole } from "./holes.js";
@@ -285,7 +285,7 @@ export async function runAudit(options: AuditOptions): Promise<AuditReport> {
   const costs = cost.families.filter((c) => !options.families.length || names.includes(c.name));
   const report: AuditReport = {
     agreement: agreementLine(entries, scoreBacktest(design, entries, table)),
-    note: frequencyNote(table, design.sets.keys()),
+    note: frequencyNote(table, searchedSets(design)),
     audited: names,
     skipped,
     ranking,

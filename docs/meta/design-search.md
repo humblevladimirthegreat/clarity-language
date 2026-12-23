@@ -28,6 +28,8 @@ A design's cost is a list of terms, compared in a fixed order and never summed. 
 | — | Listener cost (reported) | pairs of members of one set whose spellings are one letter apart (`th` is one letter), each pair weighed by the sum of its two members' rates |
 | — | Singability (reported) | consonant clusters in the members' spellings |
 
+The design carries the engines' whole inventory (`treeDesign`, `defaultFormInventory()`), the `form.*` parts included. The sets the search searches and the inventory term counts are one filter over it (`searchedSets`), which keeps those parts out.
+
 Terms 1 to 3 are the learner's cost and term 4 the speaker's. The report's first line says what the speaker and listener cost are weighed by: how many keys the frequency file estimates, how many take their band's median, and how many forms no keyed row names. Its second line lists the keys *estimated by band*. A family line counts the members of each set its rows name, so the family lines need not add up to the whole-language line.
 
 ### Not searchable
@@ -60,6 +62,8 @@ A candidate is compared with its base term by term, in order, and the first rank
 
 `trade` respells inventory members by set and job; `rows` removes written rows by id and adds rows to a grammar file. The candidate is counted by the same function as its base, and a set, job, row or file that does not exist fails the run.
 
+A trade moves what the engines move (`inventoryMovedBy`, `src/forms/drill.ts`): every member of any set that takes its spelling from the same place as a traded one, the closed words on a traded role letter, and the same hook in another hook set. So the swap above moves nine sets, and each of them counts. Two traded sets that name one member move it once, and a trade that spells it two ways fails the run. Only the [build](#building) also respells the sets that hold whole words made of parts, such as `parser.TIME_JOINS`.
+
 ## Frequency
 <a id="frequency"></a>
 
@@ -80,7 +84,7 @@ Frequency is a model's estimate, held in `data/job-frequency.csv`, one row per k
 ## The form space
 <a id="form-space"></a>
 
-The search reads a generated model of the closed forms, never the parser's code. The model comes from three things only: the inventories ([inventories](grammar-tables.md#inventories)), the reservation rows (status `open` or `closed`), and the base parser's verdict on each spelling. `scripts/lib/design-search/form-space.ts` builds it family by family (`familySpace`).
+The search reads a generated model of the closed forms, never the parser's code. The model comes from three things only: the design's [searched sets](#cost) ([inventories](grammar-tables.md#inventories)), the reservation rows (status `open` or `closed`), and the base parser's verdict on each spelling. `scripts/lib/design-search/form-space.ts` builds it family by family (`familySpace`).
 
 - **A cell** is one spelling of one set in one position. A family's sets are the sets its rows name anywhere: a slot, a partner, a count, a template position or an exception.
 - **The exponents.** A spelling splits into its **letter** (the consonants before its first vowel), its **ending** (the consonants after its last) and its **vowels** (what lies between, an inside consonant included, as in an overlay's `uge`). A set whose members are not spelled with letters (the written number markers) has no cells.
@@ -131,7 +135,7 @@ What never moves is data, in `data/design-search-pins.json`, so adding or liftin
 ### The program
 <a id="program"></a>
 
-`scripts/lib/design-search/program.ts` writes the form space as a Clingo program: each cell as `cell(Family, Set, Position, Spelling, Letter, Vowels, Ending, State)`, each live cell's `job`, each closed cell's `decision`, every member of the sets, the letters, vowels, vowel stacks and word closes (the endings of `parser.WORD_ENDING_CONSTRUCTIONS`, with and without the plural `x`) from the form tables, and the pins. A candidate respells members by set and job, as a [candidate file](#candidate) does, and becomes `cand(Set, Job, Spelling)` with its letters.
+`scripts/lib/design-search/program.ts` writes the form space as a Clingo program: each cell as `cell(Family, Set, Position, Spelling, Letter, Vowels, Ending, State)`, each live cell's `job`, each closed cell's `decision`, every member of the sets, the letters, vowels, vowel stacks and word closes (the endings of `parser.WORD_ENDING_CONSTRUCTIONS`, with and without the plural `x`) from the design's inventory, and the pins. A candidate respells members by set and job, as a [candidate file](#candidate) does, and becomes `cand(Set, Job, Spelling)` with its letters.
 
 Each hard constraint derives `refused(Kind, Set, Job, Detail)`, and one integrity constraint, `:- refused(_,_,_,_).`, leaves a breaking candidate no world:
 
@@ -139,12 +143,12 @@ Each hard constraint derives `refused(Kind, Set, Job, Detail)`, and one integrit
 |------|---------|
 | `orthography` | a letter outside the alphabet |
 | `phonotactics` | three vowels in a row, two that are not a vowel stack, consonants side by side inside the vowels, more than one letter before the first vowel, an ending that closes no word |
-| `taken` | a spelling whose cell is *taken*, with what took it: the base parser accepting its probe, or the root or compound it is |
+| `taken` | a spelling whose cell is *taken*, with what took it: the base parser accepting its probe, or the root or compound it is. A spelling the parser accepts is not taken when a member leaves it in the same move and no other keeps it in the cell's place |
 | `collision` | a spelling another member keeps, or two members given one spelling |
 | `pin` | a pinned member respelled, or a pinned spelling given to another job |
 | `blocked` | a spelling whose cell is *closed*, with its decision: *blocked by D-38* |
 
-`checkCandidate` runs the program over the spaces of the families that name a traded set, each new spelling added to its set's space, without the integrity constraint, and returns every refusal.
+`checkCandidate` runs the program over the spaces of every searched set the trade [moves](#candidate), each new spelling added to its set's space, without the integrity constraint, and returns every refusal.
 
 ### Holes
 <a id="holes"></a>
@@ -173,13 +177,14 @@ Each line gives the cell, its state (an *open* cell with its row) and position, 
 
 - **The facts:** each set's cells, each member's spelling, each paradigm's sets, its rule variants as the base rules and what each variant changes, each spelling's key on each dimension, and the tuple each job's name holds; each spelling's syllables and whether it is taught; each counted member's rate in thousandths, so the speaker term is exact.
 - **The move:** one kind is chosen, then its set, its jobs and its cell, each a choice of its own, so the solver refutes a whole slice of the neighbourhood at once; `move/1` names it, `at/3` is each job's cell after it and `cand/3` each new spelling, from which the hard constraints derive their refusals. A spelling new to a set that a member of another set at the same position holds is a `collision` too. The parts are split because one choice over whole moves, with a `#sum` over their totals, made a hooks solve take 10 to 200 s where the split takes 3 s: a later change keeps the split, and changes the program's shape before Clingo's strategy.
-- **The description:** one rule variant is chosen for each paradigm the move touches, and each other keeps its fewest-departures variant. A move that respells two members changes a variant's departures by at most two each way, so it chooses among the variants within four of the fewest; an exponent swap chooses among all. The departure rule of [dimensions](#dimensions) gives each departing member.
+- **The followers:** each member the engines move with a member that can move (`follows/4`, or `follows_as/6` when it takes another spelling), so a swap in one set counts, and is refused, in every set it moves. Two moves that respell the same members through different sets are listed once.
+- **The description:** one rule variant is chosen for each paradigm the move touches, and each other keeps its fewest-departures variant. A move that respells two members changes a variant's departures by at most two each way, so it chooses among the variants within four of the fewest; for an exponent swap, `xbest/6` states the variant each paradigm has the fewest departures under after it. The departure rule of [dimensions](#dimensions) gives each departing member.
 - **The levels:** every cost is an atom `cost(Level, Weight, Term)` under one `#minimize`: exceptions at level 4, rules at 3, inventory at 2, speaker cost at 1, which is Clingo's own lexicographic order. Each departure, closed word and pairing weighs 1; a member's speaker cost is its syllables times its rate.
 - **The constants:** what no move changes is one atom per term: the listed exceptions, trait differences and unpredicted cells, the rules, and the inventory, speaker cost and departures of the sets and paradigms outside the run.
 
 A test holds the program's terms for each searchable family's current assignment to what `--cost` prints for that family, and every listed move's terms are checked against `--cost`'s for the families after it, so a mismatch stops the run.
 
-**The neighbourhood.** A run searches one family, or two families that share a position, with every other cell fixed. `clingo-wasm` fails on a program over about 1 MiB (`MAX_PROGRAM_BYTES`), so a run whose program would pass it is split (`splitRuns`): its sets are grouped so that every set of a paradigm stays together, the groups are packed into runs that each fit, each run holds the rest as constants, and the report's line after its count says so. A group that alone passes the limit stops the run.
+**The neighbourhood.** A run searches one family, or two families that share a position, with every other cell fixed. `clingo-wasm` fails on a program over about 1 MiB (`MAX_PROGRAM_BYTES`), so a run whose program would pass it is split (`splitRuns`): its sets are grouped so that every set of a paradigm, and every set that moves with another, stays together, the groups are packed into runs that each fit, each run holds the rest as constants, and the report's line after its count says so. A group that alone passes the limit stops the run.
 
 **The loop** (`searchMoves`). Each list is solved for its optimum again and again. Each optimum goes to the oracle's check before any build (`checkCandidate`): a refusal goes back to the solver as a constraint on that spelling of that job, and a pin or closed-cell refusal also lists the move as blocked; a move that stands is kept and ruled out, until no move is left or the list is full. The lists:
 
@@ -197,7 +202,7 @@ The oracle judges one candidate on the real engines. Its command is `npm run eng
 
 1. **Before any build** it runs `checkCandidate` ([the program](#program)), which needs no engine run on the candidate. A new spelling whose cell is *taken* is refused with what took it, and one that a `closed` reservation row names is *blocked by* its decision. The search calls this step on every candidate.
 2. **Built** ([who builds a candidate](#building)), each sentence that `npm run engine-diff` records is respelled from the base inventory to the candidate's by the respeller (`src/forms/respell.ts`). The engines run on it under the candidate's tables, and its value is compared with its own record carried through the respelling, as the forms drill carries it. The base is recorded in the same run with every value kept whole, since a hashed value cannot be respelled. A text with a word the base word parser rejects, or one the move respells onto an act, stance or polar word, is counted as *skipped*, as the drill leaves it out.
-3. **The sweep** (`scripts/lib/design-search/sweep.ts`) puts each moved member into every accept witness of each family whose rows name its set, wherever a member of the set stands. It judges the witness with the member's old spelling there against its respelling, by their parse. It runs to a time budget (`--budget SECONDS`, 60 by default) and prints how many of its placements ran, so a cut-short sweep never reads as a full one.
+3. **The sweep** (`scripts/lib/design-search/sweep.ts`) puts each moved member into every accept witness of each family whose rows name its set, wherever a member of the set stands. The moved sets are those the engines moved, a `form.*` set included; a role letter stands at the front of a word. It judges the witness with the member's old spelling there against its respelling, by their parse. It runs to a time budget (`--budget SECONDS`, 60 by default) and prints how many of its placements ran, so a cut-short sweep never reads as a full one.
 
 | Verdict | Means |
 |---------|-------|
@@ -211,7 +216,7 @@ A candidate passes with no *changed*, *lost* or *gained* line it did not declare
 ### Who builds a candidate
 <a id="building"></a>
 
-- **A searched move** (a cell swap, an exponent swap, an eviction) changes only spellings. `buildCandidate` (`scripts/lib/design-search/build.ts`) turns its trade into the moves of the forms drill and makes the engines' tables and the respeller's inventory in memory, with no worktree and no model, so the search builds and judges as many as it needs in one process. A move on a set that the drill does not report as row-driven (`src/forms/drill-baseline.json`), or on a member that the drill holds back from its trade, is refused as *not buildable*, with the set's name and why.
+- **A searched move** (a cell swap, an exponent swap, an eviction) changes only spellings. `buildCandidate` (`scripts/lib/design-search/build.ts`) turns its trade into the moves of the forms drill, which move every set [the trade takes along](#candidate), and makes the engines' tables and the respeller's inventory in memory, with no worktree and no model, so the search builds and judges as many as it needs in one process. A move on a set that the drill does not report as row-driven (`src/forms/drill-baseline.json`), or on a member that the drill holds back from its trade, is refused as *not buildable*, with the set's name and why.
 - **A structural move** changes code. A `worker` agent builds it in a unit worktree from the proposal, and the oracle runs there.
 
 Either way the oracle judges the result, and the search never trusts a build it did not check.

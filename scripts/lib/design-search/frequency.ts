@@ -13,8 +13,7 @@ import { GRAMMAR_FILES } from "../../../src/grammar/index.js";
 import { CLASSES } from "../../../src/interpret/classes.js";
 import { MEMBER_JOBS } from "../../../src/interpret/read-rows.js";
 import type { Band } from "../../../src/lint/learning-order.js";
-import { DATA_FORMS } from "../../../src/grammar/data-forms.generated.js";
-import { FORM_TABLES, formsByJob } from "../../../src/forms/tables.js";
+import { defaultFormInventory } from "../../../src/forms/inventory.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
 
 export const FREQUENCY_FILE = "data/job-frequency.csv";
@@ -107,10 +106,8 @@ let memo: Map<string, Map<string, string[]>> | undefined;
 export function memberKeys(): ReadonlyMap<string, ReadonlyMap<string, string[]>> {
   if (memo) return memo;
   const rows = expandFiles(GRAMMAR_FILES, MEMBER_JOBS).flatMap((f) => f.constructions ?? []);
-  const sets = new Map<string, Record<string, string>>(Object.entries(DATA_FORMS));
-  for (const table of FORM_TABLES) if (!sets.has(table.name)) sets.set(table.name, formsByJob(table));
   memo = new Map();
-  for (const [set, byJob] of sets) {
+  for (const [set, byJob] of Object.entries(defaultFormInventory().sets)) {
     const out = new Map<string, string[]>();
     for (const [job, form] of Object.entries(byJob)) {
       const keys = new Set<string>();

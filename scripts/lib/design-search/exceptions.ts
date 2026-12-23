@@ -8,11 +8,12 @@
  * the oracle's check before a build refuses is left out, or listed as blocked when a pin or a *closed* cell refused it.
  * An exception whose row is `closed`, or whose pair names a decision, is kept by that decision and is never a change.
  */
+import { formOfJob, membersByJob } from "../../../src/forms/inventory.js";
 import { familyOf } from "../../../src/grammar/render-reserved.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { applyCandidate, designCost, listedExceptions, traitDiffs, unpredictedCells, type Candidate, type Design, type Terms } from "./cost.js";
 import { departures, keyOf, tupleOf, valueId, type FamilyDimensions, type Paradigm } from "./dimensions.js";
-import { EXPONENTS, splitForm, type Exponents } from "./form-space.js";
+import { EXPONENTS, searchedSets, splitForm, type Exponents } from "./form-space.js";
 import type { RateTable } from "./frequency.js";
 import type { Found } from "./moves.js";
 import { refusalLine, type Refusal } from "./program.js";
@@ -146,9 +147,9 @@ export function predictedSpelling(p: Paradigm, design: Design, job: string, form
 
 /** Whether `p` predicts `set.job` as `design` spells it. */
 const predicts = (p: Paradigm, design: Design, set: string, job: string): boolean => {
-  const form = design.sets.get(set)?.get(job);
-  const parts = form === undefined ? undefined : splitForm(form);
-  if (!parts || !p.sets.includes(set)) return false;
+  if (!p.sets.includes(set)) return false;
+  const parts = splitForm(formOfJob(design.inventory, set, job));
+  if (!parts) return false;
   const rules = departures(p, design).variant.rules;
   const vals = p.dimensions.map((d, i) => rules[i]![keyOf(parts, d.exponents)]);
   return vals.every((v) => v !== undefined) && p.names[tupleOf(vals.map((v) => valueId(v!)))] === job;
@@ -207,10 +208,10 @@ export async function exceptionsPass(design: Design, dims: readonly FamilyDimens
       const [name, member] = [e.key.slice(0, e.key.indexOf(":")), e.key.slice(e.key.indexOf(":") + 1)];
       const p = paradigms.get(name)!;
       const { set, job } = splitMember(member);
-      const form = design.sets.get(set)!.get(job)!;
+      const form = formOfJob(design.inventory, set, job);
       const spelled = predictedSpelling(p, design, job, form);
       if (spelled !== undefined) {
-        const holder = [...design.sets.get(set)!].find(([, f]) => f === spelled)?.[0];
+        const holder = Object.entries(membersByJob(design.inventory, set)).find(([, f]) => f === spelled)?.[0];
         const trade = { [set]: { [job]: spelled, ...(holder ? { [holder]: form } : {}) } };
         const text = holder ? `swap ${set}.${job} (${form}) with ${set}.${holder} (${spelled}), so ${name} predicts ${job}` : `respell ${set}.${job} from ${form} to ${spelled}, which ${name} predicts`;
         const c = await scored(e, "move", text, { name: `move ${member}`, trade });
@@ -220,13 +221,15 @@ export async function exceptionsPass(design: Design, dims: readonly FamilyDimens
         if (afterMove(f).has(e.key) || f.after.exceptions >= f.before.exceptions) continue;
         found.push({ exception: e, change: "move", text: `${f.name}, after which ${name} predicts ${job}`, before, after: designCost(applyCandidate(design, f.candidate), options.table, base).whole.terms, candidate: f.candidate, move: f.move, ...(f.why ? { blocked: f.why } : {}) });
       }
-      for (const [other, byJob] of design.sets) {
-        if (other === set || !byJob.has(job)) continue;
+      for (const other of searchedSets(design)) {
+        const byJob = membersByJob(design.inventory, other);
+        if (other === set || !Object.hasOwn(byJob, job)) continue;
         const route = [...paradigms.values()].find((q) => q.family === e.family && predicts(q, design, other, job));
         if (!route) continue;
-        const sets = new Map([...design.sets].map(([s, m]) => [s, s === set ? new Map([...m].filter(([j]) => j !== job)) : m]));
-        const after = designCost({ ...design, sets }, options.table, base).whole.terms;
-        if (after.exceptions < before.exceptions) found.push({ exception: e, change: "drop", text: `drop ${member}: ${other}.${job} (${byJob.get(job)}) says the same, and ${route.name} predicts it`, before, after });
+        const kept = Object.fromEntries(Object.entries(membersByJob(design.inventory, set)).filter(([j]) => j !== job));
+        const inventory = { name: `${design.inventory.name} without ${member}`, sets: { ...design.inventory.sets, [set]: kept } };
+        const after = designCost({ ...design, inventory }, options.table, base).whole.terms;
+        if (after.exceptions < before.exceptions) found.push({ exception: e, change: "drop", text: `drop ${member}: ${other}.${job} (${byJob[job]}) says the same, and ${route.name} predicts it`, before, after });
       }
     } else {
       const text = e.kind === "listed" ? "remove the exception, so its rule holds there" : e.kind === "trait" ? `give ${e.key.replace(/\.[^.]+$/, "")} its family's ${e.key.replace(/^.*\./, "")}` : `let ${e.key} read as its set row predicts`;

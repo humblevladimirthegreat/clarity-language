@@ -1290,7 +1290,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/cost.test.ts": {
-    "hash": "06dc3e87a0f7",
+    "hash": "b3da0528850a",
     "reads": [
       "data/job-frequency.csv",
       "data/lexicon-compounds.csv",
@@ -1299,12 +1299,13 @@
       "docs/grammar/",
       "docs/meta/grammar-exceptions.md",
       "package.json",
+      "src/forms/drill-baseline.json",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "scripts/lib/design-search/dimensions.test.ts": {
-    "hash": "034635ed9438",
+    "hash": "a7c6ddd03f4b",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1312,7 +1313,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/dossier.test.ts": {
-    "hash": "3986dc6ac18d",
+    "hash": "5e259a571faa",
     "reads": [
       "docs/meta/design-decisions.md",
       "docs/meta/design-search.md",
@@ -1336,7 +1337,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/exceptions.test.ts": {
-    "hash": "6b526aa6c025",
+    "hash": "12a8bb82cd91",
     "reads": [
       "data/job-frequency.csv",
       "data/lexicon-compounds.csv",
@@ -1361,7 +1362,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/form-space.test.ts": {
-    "hash": "56be0c905ce7",
+    "hash": "75c0584c8723",
     "reads": [
       "data/job-frequency.csv",
       "data/lexicon-compounds.csv",
@@ -1392,7 +1393,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/holes.test.ts": {
-    "hash": "579392efe566",
+    "hash": "725e0f9b9ea2",
     "reads": [
       "data/job-frequency.csv",
       "docs/grammar/",
@@ -1402,7 +1403,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/learner.test.ts": {
-    "hash": "57a24cd24cc1",
+    "hash": "8b6d850bca63",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -1410,14 +1411,13 @@
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/lib/design-search/learner-reply.json",
-      "scripts/lib/models/models.json",
       "src/forms/drill-baseline.json",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "scripts/lib/design-search/moves.test.ts": {
-    "hash": "112e35b56580",
+    "hash": "9ce59a1d06f0",
     "reads": [
       "data/claritish-keywords.csv",
       "data/design-search-pins.json",
@@ -1443,11 +1443,13 @@
     "tracked": true
   },
   "scripts/lib/design-search/program.test.ts": {
-    "hash": "18464c0451fc",
+    "hash": "9536c082fc7c",
     "reads": [
       "data/claritish-keywords.csv",
       "data/design-search-pins.json",
       "data/job-frequency.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
@@ -1477,9 +1479,10 @@
     "tracked": true
   },
   "scripts/lib/design-search/sweep.test.ts": {
-    "hash": "59e2d9603021",
+    "hash": "a5da18dc6181",
     "reads": [
       "package.json",
+      "src/forms/drill-baseline.json",
       "tsconfig.json"
     ],
     "tracked": true

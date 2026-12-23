@@ -8,13 +8,13 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { parseCsv } from "../../../src/csv.js";
-import { FORM_TABLES, formsOf } from "../../../src/forms/tables.js";
+import { membersByJob, spellingRoot } from "../../../src/forms/inventory.js";
 import { memberText } from "../../../src/forms/set-jobs.js";
 import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import { parsePublishedCsv } from "../../../src/lexicon-search.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
 import type { Design } from "./cost.js";
-import { PLACES, placeIn } from "./form-space.js";
+import { PLACES, placeIn, searchedSets } from "./form-space.js";
 
 export const PINS_FILE = "data/design-search-pins.json";
 
@@ -54,10 +54,8 @@ export function resolvePins(design: Design, pins: readonly Pin[]): Pinned {
         out.rules.add(p.pin);
         break;
       case "roleLetters": {
-        const letters = FORM_TABLES.find((t) => t.name === "form.roleLetter");
-        if (!letters) throw new Error("no form table form.roleLetter");
-        for (const form of formsOf(letters)) out.forms.push({ form, why: p.why });
-        for (const t of FORM_TABLES) for (const m of t.members) if ("same" in m && m.same.startsWith("form.roleLetter.") && design.sets.has(t.name)) out.jobs.push({ set: t.name, job: m.job, why: p.why });
+        for (const form of Object.values(membersByJob(design.inventory, "form.roleLetter"))) out.forms.push({ form, why: p.why });
+        for (const set of searchedSets(design)) for (const job of Object.keys(membersByJob(design.inventory, set))) if (spellingRoot(design.inventory, set, job).set === "form.roleLetter") out.jobs.push({ set, job, why: p.why });
         break;
       }
       case "nameRoot": {
@@ -70,8 +68,8 @@ export function resolvePins(design: Design, pins: readonly Pin[]): Pinned {
         const { rows } = parseCsv(readFileSync(join(REPO_ROOT, p.file), "utf8"), p.file, { requireCols: [p.column] });
         const words = rows.flatMap((r) => r[p.column]!.split(/[\s,/]+/).filter(Boolean));
         for (const form of words) out.forms.push({ form, why: `${p.why}: ${form}` });
-        for (const [set, byJob] of design.sets) {
-          for (const [job, form] of byJob) {
+        for (const set of searchedSets(design)) {
+          for (const [job, form] of Object.entries(membersByJob(design.inventory, set))) {
             const word = words.find((w) => PLACES.some((place) => placeIn(w, form, place)));
             if (word) out.jobs.push({ set, job, why: `${p.why}: ${word}` });
           }
