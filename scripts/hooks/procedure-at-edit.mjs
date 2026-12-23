@@ -90,6 +90,13 @@ export const WARNINGS = [
       "(`scripts/lib/*.json`).",
   },
   {
+    id: "test-doc-reads",
+    applies: (path) => /^(?:src|scripts)\/.*\.test\.ts$/.test(path),
+    text:
+      "test-doc-reads: before the commit, run `npm run test-doc-reads -- --write FILE…` on each test file you edited, and commit the record " +
+      "(`scripts/lib/test-doc-reads.json`) with it: `verify -- --since` fails on a changed test with no current record, in other stories' branches too.",
+  },
+  {
     id: "grammar-markdown",
     applies: grammarMarkdown,
     text:

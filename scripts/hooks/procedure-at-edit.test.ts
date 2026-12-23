@@ -175,6 +175,15 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /stops a test at 60 s by default/);
   });
 
+  it("warns an edit of a test file under src/ or scripts/ to record its doc reads before the commit", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "test-doc-reads");
+    assert.ok(warning.applies("scripts/hooks/procedure-at-edit.test.ts"));
+    assert.ok(warning.applies("src/grammar/expand-rows.test.ts"));
+    assert.ok(!warning.applies("scripts/hooks/procedure-at-edit.mjs"));
+    assert.ok(!warning.applies("docs/grammar/.vitepress/lib/a.test.ts"));
+    assert.match(warning.text, /`npm run test-doc-reads -- --write FILE…`/);
+  });
+
   it("warns a grammar page edit to check its agent summaries' verdicts before the scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "grammar-markdown");
     assert.match(warning.text, /`npm run -s grammar-rows -- --summaries <pages>`/);
