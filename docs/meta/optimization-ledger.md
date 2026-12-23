@@ -6004,7 +6004,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run several runner test files: whether the first run carries `--test-timeout`, and whether a test run still sits until its Bash timeout or is bisected file by file
 - **Harm:** a per-test timeout that fails a slow but healthy test, so the owner reruns or chases a false failure
 - **Probe:** `phase-owner: bash /npm test -- .*run-queue/` or `hook diagnose-background`
-- **Status:** dormant (was trial)
+- **Status:** superseded by OPT-148
 - **Runs:**
   - gloss-index-lazy-roots 2026-12-19: not exercised, probe matched nothing
   - forms-word-gen-compounds 2026-12-19: not exercised, probe matched nothing
@@ -6830,3 +6830,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - realizer-new-member-walk 2026-12-23: not exercised, probe matched nothing
+
+### OPT-148 Bound a run of several test files with timeout 300
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `cf6338e4e`, `tips-from_forms-composed-members.md` #3
+- **Cause:** refines OPT-120, whose `--test-timeout` did not stop the hang: in `forms-composed-members` P3 call 42 ran several test folders with `--test-timeout=60000`, and `src/forms/hook-compound-trade.test.ts` hung with its `esbuild` child dead until Bash's 10-minute limit, 10.5 critical-path minutes where under 2 would have done; the file does its trade in top-level `await`s, before any test starts, so probably no test was running for the limit to end (medium confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `npm-test-file` warning: several files run as `timeout 300 npm test -- --test-timeout=20000 FILE…`, since a hang in a file's top-level `await` can outlast `--test-timeout`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 5 critical-path minutes per run with such a hang (it halves the hang, and does not end it)
+- **Watch:** phase owners that run several test files in one call: whether the call carries `timeout 300` and `--test-timeout`, and whether a hung run still sits until its Bash limit
+- **Harm:** a slow but healthy run of several files cut off at 300 s, so the owner reruns it or chases a false hang
+- **Probe:** `hook diagnose-background` or `phase-owner: bash /timeout \d+ npm test -- --test-timeout/`
+- **Status:** trial
+- **Runs:**
