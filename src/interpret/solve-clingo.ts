@@ -27,6 +27,8 @@ const clingo = (): Promise<Clingo> => (loading ??= load());
 /** About 1 MiB: `clingo-wasm` copies the program text onto a fixed WebAssembly stack, and a larger text fails (Research, S1). */
 export const MAX_PROGRAM_BYTES = 1024 * 1024;
 
+const NO_WORLD = "The solver found no world.";
+
 type Run = { ok: true; atoms: string[] } | { ok: false; why: string };
 
 const bytes = (program: string): number => new TextEncoder().encode(program).length;
@@ -42,7 +44,12 @@ export type Raw =
   | { ok: false; why: string };
 
 /** How many solved calls {@link call} keeps: a job asks the same program again (a question's worlds, then its consequences). */
-const SOLVED_KEPT = 512;
+let solvedKept = 512;
+
+/** Keeps the last `count` solved calls from here on, for a run that asks the same programs again far apart (the forms drill). */
+export function keepSolved(count: number): void {
+  solvedKept = count;
+}
 
 /** Solved calls by models, arguments and program, oldest first: Clingo gives one program the same answer every time. */
 const solved = new Map<string, Raw & { ok: true }>();
@@ -57,7 +64,7 @@ export async function call(program: string, models: number, args: string[]): Pro
   if (kept) return { ...kept, witnesses: kept.witnesses.map((w) => [...w]), costs: kept.costs.map((c) => [...c]) };
   const raw = await solve(program, models, args);
   if (raw.ok) {
-    if (solved.size >= SOLVED_KEPT) solved.delete(solved.keys().next().value!);
+    if (solved.size >= solvedKept) solved.delete(solved.keys().next().value!);
     solved.set(key, { ...raw, witnesses: raw.witnesses.map((w) => [...w]), costs: raw.costs.map((c) => [...c]) });
   }
   return raw;
@@ -87,7 +94,7 @@ async function solve(program: string, models: number, args: string[]): Promise<R
 export async function consequences(program: string, mode: "cautious" | "brave"): Promise<Run> {
   const r = await call(program, 0, [`--enum-mode=${mode}`, "--quiet=1"]);
   if (!r.ok) return r;
-  if (r.unsat) return { ok: false, why: "The solver found no world." };
+  if (r.unsat) return { ok: false, why: NO_WORLD };
   return { ok: true, atoms: r.witnesses.at(-1) ?? [] };
 }
 
@@ -102,11 +109,16 @@ export async function worlds(program: string): Promise<string | { why: string }>
   return r.unsat ? program : free;
 }
 
-/** Whether the program has more than one world: the choices (row 9's open rules, the closed world's loops) matter. */
-export async function severalWorlds(program: string): Promise<boolean | string> {
+/**
+ * The atoms of the program's one world, or `several` when it has more than one: the choices (row 9's open rules, the
+ * closed world's loops) matter. One call: the atoms true in every world of a one-world program are that world's.
+ */
+export async function oneWorld(program: string): Promise<Run | "several"> {
   const r = await call(program, 2, []);
-  if (!r.ok) return r.why;
-  return r.witnesses.length > 1;
+  if (!r.ok) return r;
+  if (r.witnesses.length > 1) return "several";
+  if (r.unsat) return { ok: false, why: NO_WORLD };
+  return { ok: true, atoms: r.witnesses[0] ?? [] };
 }
 
 /** Split `f(a,g(b),"c,d")` into its name and top-level arguments. */

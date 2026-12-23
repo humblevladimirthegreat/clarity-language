@@ -9,8 +9,15 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 
 import { formsCorpus } from "../../src/forms/corpus.js";
 import { drillContext, drillSet } from "../../src/forms/drill.js";
+import { keepSolved } from "../../src/interpret/solve-clingo.js";
 import { childExecArgv } from "./engine-diff-shard.js";
 import { drillOne, type SetOutcome, type SetWorker } from "./forms-drill-run.js";
+
+/**
+ * How many solved programs a drill's process keeps: sets that trade the same spellings ask the solver the same programs,
+ * thousands of calls apart.
+ */
+export const DRILL_SOLVED_KEPT = 8192;
 
 /** One set to drill; `all` as `drillSet` takes it. */
 type DrillJob = { set: string; all: boolean | undefined };
@@ -47,6 +54,7 @@ export function startDrillShards(jobs: number, all: boolean | undefined): { work
 }
 
 if (process.send && import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  keepSolved(DRILL_SOLVED_KEPT);
   const ctx = drillContext(formsCorpus());
   process.on("message", (job: DrillJob) => {
     void drillOne(job.set, ctx, job.all, drillSet).then((outcome) => process.send!(outcome));

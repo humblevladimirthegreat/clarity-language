@@ -27,7 +27,7 @@ import { match, throughAntecedent, type TermSite } from "./match.js";
 import { type StepLexicon } from "./steps.js";
 import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
-import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, severalWorlds } from "./solve-clingo.js";
+import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, oneWorld } from "./solve-clingo.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
@@ -559,11 +559,9 @@ function sortClashes(out: Clash[], order: readonly string[]): Clash[] {
   });
 }
 
-/** One world: each `clash` atom true in it, with the readings the `fired` walk names, shrunk by one removal pass. */
-async function clashesOneWorld(p: Extract<Prepared, { ok: true }>): Promise<ClashResult> {
-  const run = await consequences(p.program, "cautious");
-  if (!run.ok) return { clashes: [], left: p.translation.left, refused: run.why };
-  const model = new Model(run.atoms);
+/** One world, whose atoms are `atoms`: each `clash` atom true in it, with the readings the `fired` walk names, shrunk by one removal pass. */
+async function clashesOneWorld(p: Extract<Prepared, { ok: true }>, atoms: readonly string[]): Promise<ClashResult> {
+  const model = new Model(atoms);
   const out: Clash[] = [];
   const sets = new Set<string>();
   for (const atom of model.clash) {
@@ -613,9 +611,9 @@ export async function clashes(log: Pick<Log, "readings">, options: SolveOptions 
   if (!p.ok) return { clashes: [], left: p.answer.left, refused: p.answer.english };
   const big = tooLarge(p.program, options);
   if (big) return { clashes: [], left: p.translation.left, refused: big };
-  const several = await severalWorlds(p.program);
-  if (typeof several === "string") return { clashes: [], left: p.translation.left, refused: several };
-  return several ? clashesUnderChoices(p) : clashesOneWorld(p);
+  const world = await oneWorld(p.program);
+  if (world === "several") return clashesUnderChoices(p);
+  return world.ok ? clashesOneWorld(p, world.atoms) : { clashes: [], left: p.translation.left, refused: world.why };
 }
 
 export type GiveUpResult = {
