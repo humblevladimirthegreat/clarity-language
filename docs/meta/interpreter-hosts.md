@@ -35,7 +35,7 @@ With no host `verdict`, the loop's `defaultVerdict` counts a match only when it 
 4. **Give `holds`** for live state the log does not hold, or a refusal when it cannot check the question. Key a fill answer by its blank's `at`, from `blankSites`.
 5. **Give a `verdict`** only to count framed matches. It picks no order for an unsettled pair.
 6. **Give `accepts`** to refuse parts the host cannot act on yet; it cannot make a command run that the loop holds `beyond`. It gets the session and the turn, so it can `plan` a command and refuse it before anything runs.
-7. **Set `window`** when the transcript grows long, and `switches` when a match may widen or infer.
+7. **Set `window`** when the transcript grows long: it is read again with each turn, and starts earlier when its first turn needs the one before it (*yes*, a short reply). Set `switches` when a match may widen or infer.
 8. **Walk no parse tree** for meaning: [parse or reading](interpreter.md#parse-or-reading).
 
 The wizard's engine is a host: `createGameHost` in `src/game/host.ts`.

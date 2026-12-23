@@ -91,6 +91,15 @@ describe("log", () => {
     assert.equal(log.entries[0]!.text, TURNS[0]!.text);
   });
 
+  it("a window never starts on a turn that leans on the one before it", () => {
+    const asked = { speaker: "A", text: spell("y-question | z-Azozon | v-walk") };
+    const turns = [asked, { speaker: "B", text: "yaol." }, asked, { speaker: "B", text: "yuol." }, { speaker: "A", text: spell("z-Ahelan | v-sing") }].map((t, at) => ({ ...t, at }));
+    const log = buildLog(turns, tables, { window: 1 });
+    assert.deepEqual([log.rejected, log.entries.map((e) => !!e.leans)], [[], [false, true, false, true, false]]);
+    // The last turn is read after *no*, and so after the question it answers.
+    assert.deepEqual(log.entries.map((e) => e.readings.length), [0, 0, 1, 1, 1]);
+  });
+
   it("a turn that left the window has no sentence range; the parse's speakers and a question skip it", () => {
     const log = buildLog([...TURNS, { speaker: "A", at: 2, text: spell("z-Ahelan | v-sing") }], tables, { window: 1 });
     assert.equal(log.entries[0]!.sentences, undefined);

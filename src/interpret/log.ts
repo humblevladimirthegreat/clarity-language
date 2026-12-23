@@ -81,6 +81,8 @@ export type LogEntry = Turn & {
   words?: { first: number; count: number };
   /** Its sentences' readings (top level; nested readings sit inside them). Empty outside the window. */
   readings: Reading[];
+  /** It does not parse without the turn before it (*yes*, a short reply), so the window never starts at it. Set when the log has a window. */
+  leans?: true;
   /** Who the turn is for; absent when the log names no one. Kept as it was when the turn leaves the window. */
   addressees?: Addressed;
 };
@@ -101,7 +103,7 @@ export function ruleBroken(error: unknown): RuleBroken {
 }
 
 export type LogOptions = {
-  /** How many earlier turns the host parses with each new one. Unset: the whole transcript. */
+  /** How many earlier turns are parsed with each new one, and more while the first of them leans on the one before it. Unset: the whole transcript. */
   window?: number;
   /** The text id that starts every reading id. */
   text?: string;
@@ -162,9 +164,23 @@ function sentencesOf(entry: LogEntry): { first: number; count: number } {
   return entry.sentences;
 }
 
-/** The turns read together with the next one. */
+/** The turns read together with the next one: the last `window`, and before them as far back as the first of them leans. */
 function windowOf(entries: readonly LogEntry[], window: number | undefined): LogEntry[] {
-  return window === undefined ? [...entries] : entries.slice(Math.max(0, entries.length - window));
+  let from = window === undefined ? 0 : Math.max(0, entries.length - window);
+  while (from > 0 && entries[from]?.leans) from -= 1;
+  return entries.slice(from);
+}
+
+/** Whether a turn parses only after another one. */
+function leans(log: Log, turn: Turn, tables: ClassifyTables): boolean {
+  try {
+    (log.options.parse ?? parseWithTables)(transcript([turn]), tables);
+    return false;
+  } catch (error) {
+    // fallback: the turn parsed after the one before it, so its refusal alone is the answer
+    if (!isParseRejection(error)) throw error;
+    return true;
+  }
 }
 
 /**
@@ -189,7 +205,7 @@ function handOn(context: readonly LogEntry[]): LogEntry[] {
 
 /** The turns the log's parse covers: the window before the last turn, and that turn. A turn before them has no sentence range. */
 function parsedTurns(entries: readonly LogEntry[], window: number | undefined): LogEntry[] {
-  return window === undefined ? [...entries] : entries.slice(Math.max(0, entries.length - window - 1));
+  return [...windowOf(entries.slice(0, -1), window), ...entries.slice(-1)];
 }
 
 /** Add one turn: parse it with the window before it; a turn that does not parse, or holds no sentence, is rejected. */
@@ -211,7 +227,8 @@ export function appendTurn(log: Log, turn: Turn, tables: ClassifyTables): Log {
   const before = context.reduce((n, e) => n + sentencesOf(e).count, 0);
   const count = (turn.text.trim() ? sentenceIndex(parsed).size : 0) - before;
   if (count < 1) return { ...log, rejected: [...log.rejected, { ...turn, error: "the turn holds no sentence" }] };
-  return reread(log, [...entries, { ...turn, readings: [] }], count, tables);
+  const lean = log.options.window !== undefined && log.entries.length > 0 && leans(log, turn, tables);
+  return reread(log, [...entries, { ...turn, ...(lean ? { leans: true } : {}), readings: [] }], count, tables);
 }
 
 /** Name who said each person term a short reply carries (`Reading.saidBy`), from the parse's readings and their speakers. */
