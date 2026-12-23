@@ -2,11 +2,15 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
+import { sameReadings } from "../interpret/equal.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { admit, type Admission, type Outcome } from "./admission.js";
+import { derivedResults } from "./derived.js";
 import { dropBatch, layerOver, propose, say, type Layer } from "./layer.js";
-import { loadPack, PackError, type Pack, type PackFiles } from "./pack.js";
+import { hashOf } from "./hash.js";
+import { byHash, hashesOf } from "./names.js";
+import { entryById, liveEntries, loadPack, PackError, type Pack, type PackFiles } from "./pack.js";
 import { readPack } from "./read-pack.js";
 import { spellGloss } from "./spell.js";
 import { joinPacks } from "./store.js";
@@ -104,6 +108,82 @@ describe("the proposed layer", () => {
   });
 });
 
+describe("names and hashes", () => {
+  const DOG = "@ dog\nz-dog | g-animal\n";
+  const again = (id: string, from?: string[]): PackFiles => ({ "e.gloss": `@ ${id}\ng-animal | z-dog\n`, ...(from && { "sidecar.json": JSON.stringify({ [id]: { from } }) }) });
+  const from = (layer: Layer, name: string, files: PackFiles, at = 0): Layer => propose(layer, { name, into: "notes", at, pack: packOf(name, files) });
+  const TOOL = (need: string): PackFiles => ({
+    "t.gloss": `@ open.call\nth-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open\n\n@ open.gives\nz-tag.O | ${need} | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-open\n`,
+    "t.binding.json": JSON.stringify({ application: "eguyen", functions: { open: { protocol: "game", tool: "open", params: { what: { from: "d", as: "handle" } } } } }),
+  });
+
+  it("move only when the caller says so and the confirmer agrees, and the old entry is still found by its hash", async () => {
+    const { store } = await admitted(batch(empty, "a", `${DOG}\n@ lion\nz-{lion} | g-guard\n`));
+    const old = await hashOf(entryById(store, "dog")!.readings, tables);
+    const pack = packOf("b", { "e.gloss": "@ dog\nz-dog | g-big\n" });
+    assert.throws(() => propose(layerOver(store), { name: "b", into: "notes", at: 0, pack }), PackError);
+    const asked = propose(layerOver(store), { name: "b", into: "notes", at: 0, pack, moves: ["dog"] });
+    const waiting = await admitted(asked);
+    assert.deepEqual([outcomes(waiting), waiting.entries[0]!.gate.moves, entryById(waiting.store, "dog")!.gloss], [{ dog: "waits" }, ["dog"], "z-dog | g-animal"]);
+    const { store: moved } = await admitted(over(asked, "dog", ALLOW, 1));
+    assert.deepEqual(liveEntries(moved).map((e) => [e.id, e.gloss]), [["lion", "z-{lion} | g-guard"], ["dog", "z-dog | g-big"]]);
+    assert.deepEqual((await byHash(moved, old, tables)).map((e) => e.gloss), ["z-dog | g-animal"]);
+    assert.deepEqual((await byHash(moved, await hashOf(entryById(moved, "dog")!.readings, tables), tables)).map((e) => e.gloss), ["z-dog | g-big"]);
+    assert.deepEqual(await byHash(moved, "1.none", tables), []);
+    // Every turn is still one entry's own.
+    assert.equal(new Set(moved.entries.map((e) => e.turn)).size, moved.log.entries.length);
+  });
+
+  it("move a tool with all its lines and its function", async () => {
+    const { store } = await admitted(over(over(from(empty, "a", TOOL("g-openness")), "open.call", ALLOW, 1), "open.gives", ALLOW, 1));
+    const [old] = await hashesOf(store.entries, tables);
+    const layer = propose(layerOver(store), { name: "b", into: "wizard", at: 0, pack: packOf("b", TOOL("g-big")), moves: ["open"] });
+    const { store: moved } = await admitted(over(over(layer, "open.call", ALLOW, 1), "open.gives", ALLOW, 1));
+    assert.deepEqual([moved.entries.length, moved.manifests.flatMap((m) => m.functions.map((f) => f.name))], [2, ["open"]]);
+    assert.deepEqual((await byHash(moved, old!, tables)).map((e) => e.id), ["open.call", "open.gives"]);
+    assert.notEqual((await hashesOf(moved.entries, tables))[0], old);
+  });
+
+  it("report what uses a tool whose description changes, before anyone confirms it", async () => {
+    const HOW = "@ know.how\nz-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-←tag.O | v-open | x-and-then | z-←tag.A | d-←tag.O | v-see]\n";
+    const { store } = await admitted(propose(empty, { name: "a", into: "wizard", at: 0, pack: packOf("a", { ...TOOL("g-openness"), "e.gloss": `${HOW}\n${DOG}` }) }));
+    const changed = (need: string, moves: string[]) => admitted(propose(layerOver(store), { name: "b", into: "notes", at: 0, pack: packOf("b", TOOL(need)), moves }));
+    assert.deepEqual((await changed("g-big", ["open"])).entries.map((e) => [e.outcome, e.gate.usedBy]), [["waits", ["know.how"]], ["waits", ["know.how"]]]);
+    // The same description again changes nothing.
+    assert.deepEqual((await changed("g-openness", ["open"])).entries.map((e) => [e.outcome, e.gate.usedBy]), [["duplicate", undefined], ["duplicate", undefined]]);
+  });
+
+  it("are looked up before anything is compared", async () => {
+    let compared = 0;
+    const layer = batch(batch(empty, "a", DOG), "b", "@ dog-too\ng-animal | z-dog\n\n@ lion\nz-{lion} | g-guard\n");
+    const compare: typeof sameReadings = (...texts) => (compared++, sameReadings(...texts));
+    const { entries } = await admit(layer, { tables, confirmer: "Ana", agent: "azozon", compare });
+    assert.deepEqual([entries.map((e) => e.outcome), compared], [["stored", "duplicate", "stored"], 1]);
+  });
+
+  it("keep one entry for a claim, which stands while one of its sources holds", async () => {
+    const layer = from(from(batch(empty, "a", DOG), "b", again("dog-too")), "c", again("dog-more", ["lion"]));
+    const { store } = await admitted(layer);
+    assert.deepEqual(store.entries.map((e) => [e.id, e.batch, e.joined]), [["dog", "a", [{ id: "dog-too", batch: "b" }, { id: "dog-more", batch: "c", from: ["lion"] }]]]);
+    assert.equal(entryById(store, "dog-too"), store.entries[0]);
+    assert.deepEqual((await admitted(dropBatch(layer, "a"))).store.entries.map((e) => e.id), ["dog-too"]);
+    // What is left was derived from an entry that is not there.
+    const rest = await admitted(dropBatch(dropBatch(layer, "a"), "b"));
+    assert.deepEqual([rest.entries.map((e) => [e.outcome, e.gate.unsupported]), rest.store.entries.length], [[["waits", ["lion"]]], 0]);
+  });
+
+  it("carry what the confirmer said of a claim to the other batches that gave it, and to no later one", async () => {
+    const rule = (id: string): string => RULE.replace("guards-walk", id);
+    const both = over(batch(batch(empty, "a", RULE), "b", rule("they-walk")), "guards-walk", ALLOW, 1);
+    assert.deepEqual(outcomes(await admitted(both)), { "guards-walk": "stored", "they-walk": "duplicate" });
+    const dropped = dropBatch(both, "a");
+    assert.deepEqual(outcomes(await admitted(dropped)), { "they-walk": "stored" });
+    assert.deepEqual(outcomes(await admitted(batch(dropBatch(dropped, "b"), "c", RULE, "notes", 2))), { "guards-walk": "waits" });
+    // A ban holds for the claim, whatever its name.
+    assert.deepEqual(new Set(Object.values(outcomes(await admitted(over(both, "they-walk", FORBID, 2))))), new Set(["forbidden"]));
+  });
+});
+
 describe("the gate, on the wizard pack", () => {
   const reports = async (gloss: string) => {
     const { entries, store } = await admitted(batch(wizard, "b", gloss, "wizard"));
@@ -130,6 +210,15 @@ describe("the gate, on the wizard pack", () => {
     const { entries, store } = await admitted(layer);
     assert.deepEqual(entries.map((e) => [e.outcome, e.gate.follows]), [["stored", undefined], ["follows", ["paid.holds-money", "guard.animal", "paid"]]]);
     assert.equal(store.entries.at(-1)?.id, "paid");
+  });
+
+  it("works no slice out again when it is asked again with the results it kept", async () => {
+    const derived = derivedResults(tables);
+    const layer = batch(wizard, "b", "@ dog-walks\nz-dog | v-walk\n\n@ lion-walks\nz-{lion} | v-walk\n");
+    const first = await admit(layer, { tables, confirmer: "Ana", agent: "azozon", derived });
+    const made = { ...derived.made };
+    assert.deepEqual(await admit(layer, { tables, confirmer: "Ana", agent: "azozon", derived }), first);
+    assert.deepEqual([made, derived.made], [{ slice: 2, rules: 2, run: 0 }, made]);
   });
 
   it("flags a denial and reports a clash with its core, and leaves both to the confirmer", async () => {

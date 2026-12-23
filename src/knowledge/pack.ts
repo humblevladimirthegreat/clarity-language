@@ -23,8 +23,14 @@ export type PackDeclaration = { name: string; layer: "core" | "domain"; roots: r
 /** What the sidecar may say of an entry: the ids it was derived from, and the import batch it came in. */
 export type SidecarRow = { from?: readonly string[]; batch?: string };
 
-/** One entry, loaded. `turn` is its place in the pack's log; `tool` names the manifest function a tool's line describes. */
-export type Entry = EntryText & EntryStanding & SidecarRow & { type: EntryType; text: string; turn: number; readings: Reading[]; tool?: string };
+/** What gave an entry's claim: the name it came under, and that entry's sidecar row. */
+export type Source = SidecarRow & { id: string };
+
+/**
+ * One entry, loaded. `turn` is its place in the pack's log; `tool` names the manifest function a tool's line describes;
+ * `joined` is each other source of the same claim, whose entry the gate did not store again.
+ */
+export type Entry = EntryText & EntryStanding & SidecarRow & { type: EntryType; text: string; turn: number; readings: Reading[]; tool?: string; joined?: readonly Source[] };
 
 export type Pack = { declaration: PackDeclaration; entries: Entry[]; log: Log; manifests: Manifest[] };
 
@@ -153,11 +159,28 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
   return { declaration: JSON.parse(files["pack.json"]!) as PackDeclaration, entries, log, manifests };
 }
 
-/** The entry an `@ id` names, live or withdrawn. */
-export const entryById = (pack: Pick<Pack, "entries">, id: string): Entry | undefined => pack.entries.find((e) => e.id === id);
+/** Each name of an entry: its own, and those its claim came under again. */
+export const namesOf = (entry: Pick<Entry, "id" | "joined">): string[] => [entry.id, ...(entry.joined ?? []).map((s) => s.id)];
 
-/** The entries that stand: those with no reading a later entry withdraws ({@link inForce}). */
+/** The entry an `@ id` names, live or withdrawn. */
+export const entryById = (pack: Pick<Pack, "entries">, id: string): Entry | undefined => pack.entries.find((e) => namesOf(e).includes(id));
+
+/**
+ * The entries that stand: those with no reading a later entry withdraws ({@link inForce}), and with a source that still
+ * holds. A source holds while everything it was derived from stands, so two entries derived only from each other do not.
+ */
 export function liveEntries(pack: Pick<Pack, "entries" | "log">): Entry[] {
   const standing = new Set(inForce(pack.log, () => true));
-  return pack.entries.filter((e) => e.readings.every((r) => standing.has(r)));
+  const kept = pack.entries.filter((e) => e.readings.every((r) => standing.has(r)));
+  const live = new Set<Entry>();
+  const names = new Set<string>();
+  for (let before = -1; before < live.size; ) {
+    before = live.size;
+    for (const entry of kept) {
+      if (live.has(entry) || ![entry, ...(entry.joined ?? [])].some(({ from }) => (from ?? []).every((id) => names.has(id)))) continue;
+      live.add(entry);
+      for (const name of namesOf(entry)) names.add(name);
+    }
+  }
+  return kept.filter((e) => live.has(e));
 }

@@ -121,6 +121,7 @@ describe("unit-worktree merge --generate", () => {
       { script: "realizer-tables", result: "nothing" },
       { script: "english-helper-wordnet", result: "skipped" },
       { script: "taxonomy-pack", result: "skipped" },
+      { script: "pack-hashes", result: "skipped" },
     ]);
     assert.deepEqual(first.scripts, ["grammar-sets", "grammar-rows", "grammar-exceptions", "unassigned-rows", "page-readers", "cheat-sheet-blocks", "realizer-tables"]);
     assert.deepEqual(first.ran, [

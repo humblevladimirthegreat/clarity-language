@@ -9,6 +9,7 @@ import type * as Questions from "./solve-questions.js";
 import type * as Say from "./solve-say.js";
 
 export type { Answer, BlankSite, Clash, ClashResult, FillAnswer, Filler, FillOptions, FillVerdict, GiveUpResult, Label, Semantics, SolveOptions, SolveSwitch, SolveVerdict, Standing, StandsOptions, StandsResult, WhyNotResult } from "./solve.js";
+export type { Prepared } from "./solve-questions.js";
 export type { SayEntry, SayStanding, SayTest, SayVerdict } from "./solve-say.js";
 
 let loading: Promise<typeof Solve> | undefined;
@@ -25,6 +26,11 @@ let loadingSay: Promise<typeof Say> | undefined;
 
 /** The say-precedence module, imported once. */
 const say = (): Promise<typeof Say> => (loadingSay ??= import("./solve-say.js"));
+
+/** {@link Questions.prepare}: the program {@link follows} and {@link couldBe} ask a question of, for a caller that keeps it. */
+export async function prepare(...args: Parameters<typeof Questions.prepare>): Promise<Questions.Prepared> {
+  return (await questions()).prepare(...args);
+}
 
 /** {@link Questions.follows}: does the question follow from the log? */
 export async function follows(...args: Parameters<typeof Questions.follows>): ReturnType<typeof Questions.follows> {

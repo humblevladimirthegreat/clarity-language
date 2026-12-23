@@ -44,8 +44,11 @@ export function readingStanding(reading: Reading): EntryStanding & { type?: "fac
   return { ...standing, ...(type ? { type } : {}) };
 }
 
-/** Whether a text says how a task is done: a result, and as its cause a sequence of acts. */
-export function isMethod(text: string, tables: ClassifyTables): boolean {
+/** What a method's text says to do: the sequence of acts that is the cause of its result; nothing when the text is no method. */
+export function methodAct(text: string, tables: ClassifyTables): Reading | undefined {
   const act = readActions(`@ task.gives\n${text}`, tables)[0]?.gives[0]?.act;
-  return act?.claim.clauses?.kind === "list" && act.claim.clauses.values["series"] === SERIES.and;
+  return act?.claim.clauses?.kind === "list" && act.claim.clauses.values["series"] === SERIES.and ? act : undefined;
 }
+
+/** Whether a text says how a task is done: a result, and as its cause a sequence of acts. */
+export const isMethod = (text: string, tables: ClassifyTables): boolean => methodAct(text, tables) !== undefined;

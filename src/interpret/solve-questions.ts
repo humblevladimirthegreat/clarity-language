@@ -617,16 +617,17 @@ function fillQuestion(question: Reading | Claim): Answer | undefined {
 /**
  * Does the question follow from the log? *yes* when every part of its goal holds in every world (cautious
  * consequences; the clash-free worlds when there are any, R3-4), *no* when a part is ruled out there or the goal
- * clashes with the log ({@link ruledOut}), *unknown* otherwise.
+ * clashes with the log ({@link ruledOut}), *unknown* otherwise. `prepared` is what {@link prepare} gives for the same
+ * arguments, from a caller that keeps it.
  */
-export async function follows(log: Pick<Log, "readings">, question: Reading | Claim, options: SolveOptions = {}): Promise<Answer> {
+export async function follows(log: Pick<Log, "readings">, question: Reading | Claim, options: SolveOptions = {}, prepared?: Prepared): Promise<Answer> {
   const fill = fillQuestion(question);
   if (fill) return fill;
   if (mayQuestion(question)) {
-    const a = await couldBe(log, question, options);
+    const a = await couldBe(log, question, options, prepared);
     return a.verdict === "beyond" || a.verdict === "refused" ? a : { ...a, switches: [...a.switches, "couldBe"] };
   }
-  const p = prepare(log, question, options);
+  const p = prepared ?? prepare(log, question, options);
   if (!p.ok) return p.answer;
   const big = tooLarge(p.program, options);
   if (big) return refused(big, p.translation.left);
@@ -651,12 +652,12 @@ export async function follows(log: Pick<Log, "readings">, question: Reading | Cl
 /**
  * Could the question be so? *yes* when its goal holds in some world (brave consequences; the clash-free worlds when
  * there are any, R3-4), *no* when a part of it is ruled out in every world or the goal clashes with the log
- * ({@link ruledOut}), *unknown* otherwise.
+ * ({@link ruledOut}), *unknown* otherwise. `prepared` is as in {@link follows}.
  */
-export async function couldBe(log: Pick<Log, "readings">, question: Reading | Claim, options: SolveOptions = {}): Promise<Answer> {
+export async function couldBe(log: Pick<Log, "readings">, question: Reading | Claim, options: SolveOptions = {}, prepared?: Prepared): Promise<Answer> {
   const fill = fillQuestion(question);
   if (fill) return fill;
-  const p = prepare(log, question, options);
+  const p = prepared ?? prepare(log, question, options);
   if (!p.ok) return p.answer;
   const big = tooLarge(p.program, options);
   if (big) return refused(big, p.translation.left);
