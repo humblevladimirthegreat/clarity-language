@@ -29,7 +29,7 @@ z-tag.A | d-tag.O | v-find | [th-only-if | bl-that-clause] | z-←tag.A | d-←t
 = If O is hidden, A finds O only if A knows O.
 
 @ find.needs-magnifier
-z-tag.A | d-tag.O | v-find | [th-only-if | bl-that-clause] | z-←tag.A | d-magnify | v-carry | [th-if | bl-that-clause] | [z-←tag.O | [g-concealment | g-small | g-and]]
+z-tag.A | d-tag.O | v-find | [th-only-if | bl-that-clause] | z-←tag.A | d-magnify | v-carry | [th-if | bl-that-clause] | z-←tag.O | [g-concealment | g-small | g-and]
 = If O is hidden and small, A finds O only if A carries a magnifier.
 
 @ find.gives-known
@@ -61,7 +61,7 @@ th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-tell | b-tag.E
 = Suppose A says O to E.
 
 @ tell.needs-awake
-z-tag.A | v-tell | b-tag.E | [th-only-if | bl-that-clause] | [z-←tag.E | [g-sleep | g-not]]
+z-tag.A | v-tell | b-tag.E | [th-only-if | bl-that-clause] | z-←tag.E | [g-sleep | g-not]
 = A talks to E only if E is not asleep.
 
 @ tell.needs-talk
@@ -109,11 +109,11 @@ th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-carry
 = Suppose A carries O.
 
 @ carry.needs-inanimate
-z-tag.A | d-tag.O | v-carry | [th-only-if | bl-that-clause] | [z-←tag.O | [g-animal | g-not]]
+z-tag.A | d-tag.O | v-carry | [th-only-if | bl-that-clause] | z-←tag.O | [g-animal | g-not]
 = A carries O only if O is not an animal.
 
 @ carry.needs-size
-z-tag.A | d-tag.O | v-carry | [th-only-if | bl-that-clause] | [z-←tag.O | [g-big | g-not]]
+z-tag.A | d-tag.O | v-carry | [th-only-if | bl-that-clause] | z-←tag.O | [g-big | g-not]
 = A carries O only if O is not big.
 
 @ carry.needs-able
@@ -161,7 +161,7 @@ z-tag.A | d-tag.O | v-open | [th-only-if | bl-that-clause] | d-←tag.O | v-open
 = A opens O only if O can open.
 
 @ open.needs-shut
-z-tag.A | d-tag.O | v-open | [th-only-if | bl-that-clause] | [z-←tag.O | [g-openness | g-not]]
+z-tag.A | d-tag.O | v-open | [th-only-if | bl-that-clause] | z-←tag.O | [g-openness | g-not]
 = A opens O only if O is not open.
 
 @ open.gives
@@ -181,7 +181,7 @@ z-tag.A | d-tag.O | v-eat | [th-only-if | bl-that-clause] | d-←tag.O | v-eat-a
 = A eats O only if O can be eaten.
 
 @ eat.needs-spare
-z-tag.A | d-tag.O | v-eat | [th-only-if | bl-that-clause] | [z-←tag.O | [g-importance | g-not]]
+z-tag.A | d-tag.O | v-eat | [th-only-if | bl-that-clause] | z-←tag.O | [g-importance | g-not]
 = A eats O only if O is not important.
 
 @ eat.gives
@@ -201,7 +201,7 @@ z-tag.A | d-tag.O | v-burn | [th-only-if | bl-that-clause] | d-←tag.O | v-burn
 = A burns O only if O can burn.
 
 @ burn.needs-inanimate
-z-tag.A | d-tag.O | v-burn | [th-only-if | bl-that-clause] | [z-←tag.O | [g-animal | g-not]]
+z-tag.A | d-tag.O | v-burn | [th-only-if | bl-that-clause] | z-←tag.O | [g-animal | g-not]
 = A burns O only if O is not an animal.
 
 @ burn.needs-unburnt
@@ -397,7 +397,7 @@ z-tag.A | d-tag.O | v-eraser | [th-only-if | bl-that-clause] | z-←tag.O | [v-t
 = A unmakes O only if O cannot talk.
 
 @ unmake.needs-spare
-z-tag.A | d-tag.O | v-eraser | [th-only-if | bl-that-clause] | [z-←tag.O | [g-importance | g-not]]
+z-tag.A | d-tag.O | v-eraser | [th-only-if | bl-that-clause] | z-←tag.O | [g-importance | g-not]
 = A unmakes O only if O is not important.
 
 @ unmake.gives

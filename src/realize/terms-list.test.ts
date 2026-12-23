@@ -78,7 +78,7 @@ describe("realizer: the list term entry", () => {
   });
 
   it("keeps `bl-` on a landmark's `u` join, the other joins after `bl-` items plain (hooks.md#extra-noun)", () => {
-    for (const text of ["zazozon el blohahal blezahol blul.", "zazozon el blohahal blul.", "zazozon el blohahal blur.", "zazozon el blohahal blezahol bal."]) {
+    for (const text of ["zazozon el blohahal blezahol blul.", "zazozon el blohahal blul.", "zazozon el blohahal blur.", "zazozon el blohahal blezahol bal.", "zazozon vowurol el blodozel blogozel bal el blohahal."]) {
       assert.deepEqual(realized(text).out, [text], text);
     }
   });

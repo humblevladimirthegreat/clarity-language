@@ -69,6 +69,11 @@ describe("realizer: short replies", () => {
       ["zodozer welazem gelazem. wamezem."],
       ["zazozon guzemel. wal."],
       ["zazozon gonumul. welazem."],
+      // Two /w/ words in their order: a degree word before a restrictor grades it, after it the adjective.
+      ["zodozel guzemel vowurol. wal welazem."],
+      ["zodozel guzemel vowurol. welazem wal."],
+      ["zodozel guzemel vowurol. werulal wal."],
+      ["zodozel guzemel vowurol. werulal wal welazem."],
       // Its host inside a carried noun, a carried landmark, or the hook before one; a number degree word stays on /w/.
       ["zodozel guzemel vowurol. welazem."],
       ["zodozel gonumul vowurol. wohalal."],

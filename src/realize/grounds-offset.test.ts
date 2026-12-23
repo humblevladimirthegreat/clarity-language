@@ -33,6 +33,10 @@ describe("realizer: a forecast channel with grounds, and a date on a channel", (
       "zuwen thagom bl_#22,7 vudurul.",
       "zuwen thagom h_#22,7 vudurul.",
       "zazozon thebamalazun bl_#22,7 vowurol.",
+      // On MAY and NOTIONAL the same.
+      "zazozon thomam bl_#22,7 vowurol.",
+      "zazozon theyum bl_#22,7 vowurol.",
+      "zazozon thomam h_#22,7 vowurol.",
       "zazozon thebam bl_#22,7 thagom bl_#23,7 vowurol.",
       "zazozon thebam bl_#22,7 thagom bl_#22,7 vowurol.",
       // A forecast channel's date and its grounds both (dated-channel.md#counting-from-now).

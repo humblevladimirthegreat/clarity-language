@@ -12,7 +12,7 @@ import { type ClassifyTables } from "../parse/classify.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { crosses, type NestedKind } from "../parse/boundaries.js";
 import { endsAt, eventSentenceReads, perSpeaker, reachesQuote, type SlotId } from "../parse/discourse-slots.js";
-import { hostlessAbilityVerb, titledPhrases } from "../parse/scope.js";
+import { hostlessAbilityVerb, sharedHookJoin, titledPhrases } from "../parse/scope.js";
 import { clauseIslandGroup, SKIP, visitClause, visitUnit } from "../parse/ast-walk.js";
 import { covaryingScales } from "../parse/construction-trace.js";
 import { carriedFrames } from "../parse/carry.js";
@@ -239,9 +239,10 @@ export function holderParty(word: LexWord, here: Here): Term | undefined {
 const DATED_CHANNEL = "dated-channel.md#counting-from-now";
 /**
  * The frame keys outside the channels whose hosted date dates the event (design-decisions D-10): PLAN, the one stance
- * outside the channels that takes an offset, and MAY and NOTIONAL, whose act is still placed in time.
+ * outside the channels that takes an offset, and MAY and NOTIONAL, whose act is still placed in time. The
+ * realizer writes the date on them by the same list (grounds-offset.ts).
  */
-const DATED_STANCE_KEYS = new Set(["overlay:plan:stance", "overlay:may:stance", "overlay:notional:stance"]);
+export const DATED_STANCE_KEYS: ReadonlySet<string> = new Set(["overlay:plan:stance", "overlay:may:stance", "overlay:notional:stance"]);
 
 /**
  * A date hosted on a channel word dates the event (dated-channel.md#counting-from-now: "`bl_#22,7` dates the event on
@@ -432,10 +433,13 @@ function readHook(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Cla
       const titled = word.ending === ENDING.named ? titleLeft(unit, clause) : undefined;
       if (titled) detail.values["titleLeft"] = titled;
       for (const w of unit.modifiers) modifier(w, here, detail);
-      const list = unit.job === "span" ? undefined : sharedHookList(word, here);
+      const list = unit.job === "span" ? undefined : sharedHookList(unit, here, clause);
       if (list) {
         detail.values["role"] = "distribute";
         list.sharedDetails = [...(list.sharedDetails ?? []), detail];
+        // The hook is right after the last part's join, so it is that part's SHARED word too.
+        const part = list.parts.at(-1);
+        if (part && list.parts.some((p) => p.shared)) part.shared = [...(part.shared ?? []), detail];
       } else (unit.onLeft ? leftDetails(unit, here, clause) : undefined)?.push(detail) ?? here.reading.claim.details.push(detail);
       here.pendingHook = detail;
       return;
@@ -467,14 +471,19 @@ function sameRoleMember(hook: Detail): void {
 /**
  * The noun list a hook right after its join word belongs to (list-structure.md#a-word-for-the-whole-list): "A hook right
  * after the join word is SHARED, like an adjective there: it belongs to every item." The parser keeps it a clause unit,
- * so the reader puts its detail with the list's SHARED details, each item's (`distribute`).
+ * so the reader puts its detail with the list's SHARED details, each item's (`distribute`). The list fills a role, or a
+ * word or an earlier hook hosts it (`el blodozel blogozel bal om blazozon`), where only a hook that describes a noun is
+ * its own: the end of a from-to range is the range's. A join with no items names the range it covers, its kind
+ * included, so a genitive after the kind and its adjectives is SHARED too (`zal godozel om blazozon`, *no dog of
+ * Azozon's*).
  */
-function sharedHookList(word: LexWord, here: Here): Extract<Term, { kind: "list" }> | undefined {
-  if (word.at === undefined) return undefined;
-  for (const term of Object.values(here.reading.claim.roles)) {
-    if (term?.kind === "list" && term.join?.at !== undefined && term.join.at === word.at - 1) return term;
-  }
-  return undefined;
+function sharedHookList(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Clause): Extract<Term, { kind: "list" }> | undefined {
+  const before = clause.units[clause.units.indexOf(unit) - 1];
+  const join = before && sharedHookJoin(before, unit.job);
+  const list = join && here.ctx.lists.get(join);
+  if (list?.kind !== "list" || list.join !== join) return undefined;
+  const inRole = Object.values(here.reading.claim.roles).includes(list);
+  return inRole || unit.job === "genitive" || (unit.job === "extraNoun" && !unit.fromTo) ? list : undefined;
 }
 
 /** The hosted relations on `/h/` (relations.md): likeness, exchange and proxy. */
@@ -984,15 +993,17 @@ function edgeLinks(left: LeftEdge, here: Here): void {
 
 /**
  * A reply of `/w/` words alone (`wal.`, `welazem.`, fill-ask-jobs.md#short-replies): each word as its lexical reading
- * gives it, a degree detail of the reply's own claim or a frame with adjective reach, since the reply has no clause.
+ * gives it, a degree detail of the reply's own claim or a frame with adjective reach, since the reply has no clause. The words
+ * share one holder, as an adjective's do, so each finds the word before it: `welazem wal` grades the restrictor, and
+ * `werulal wal` gives it its occasion.
  */
 function readWReply(words: LexWord[], here: Here): void {
-  for (const word of words) {
-    const holder: Detail = detailOf("slot:nextDescriber", word, "degree", here.ctx.options.tables);
-    modifier(word, here, holder);
-    here.reading.frames.push(...(holder.frames ?? []));
-    here.reading.claim.details.push(...(holder.details ?? []));
-  }
+  const [first] = words;
+  if (!first) return;
+  const holder: Detail = detailOf("slot:nextDescriber", first, "degree", here.ctx.options.tables);
+  for (const word of words) modifier(word, here, holder);
+  here.reading.frames.push(...(holder.frames ?? []));
+  here.reading.claim.details.push(...(holder.details ?? []));
 }
 
 /**

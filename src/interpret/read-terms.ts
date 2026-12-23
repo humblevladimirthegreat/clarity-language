@@ -485,8 +485,11 @@ export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Claus
         parts: [],
       }
     : headTerm(bound, here, clause);
-  // The binder frame on an item list's join word (`gaen blazozon blual`) hosts the list, as a hook landmark's does.
-  if (hosted.boundJoin) hostOnJoin(term, here);
+  if (hosted.boundJoin) {
+    // The binder frame on an item list's join word (`gaen blazozon blual`) hosts the list, as a hook landmark's does.
+    hostOnJoin(term, here);
+    here.ctx.lists.set(hosted.boundJoin.join, term);
+  }
   const details: Detail[] = [];
   if (hosted.amount) details.push(detailOf("slot:hosted", hosted.amount, "amount", here.ctx.options.tables));
   for (const adj of hosted.adjs ?? []) details.push(adjDetail(adj, here, clause));

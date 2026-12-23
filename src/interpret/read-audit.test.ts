@@ -276,6 +276,22 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     assert.deepEqual(clause.claim.details.map((d) => d.key), ["hookJob:genitive"]);
   });
 
+  it("list-structure.md#a-word-for-the-whole-list: a hook after a hosted list's join, or after a join with no items and its kind, is SHARED", () => {
+    const sharedOn = (term: Term | undefined) => (term?.kind === "list" ? (term.sharedDetails ?? []).map((d) => [d.key, d.values["role"]]) : undefined);
+    const genitive = ["hookJob:genitive", "distribute"];
+    const place = readText("zazozon vowurol el blodozel blogozel bal om blazozon.", tables)[0]!;
+    assert.deepEqual(place.claim.details.map((d) => [d.key, sharedOn(d.hosted)]), [["hookJob:extraNoun", [genitive]]]);
+    const relation = readText("zazozon hedam bledavol blezahol bal om blazozon vehohel.", tables)[0]!;
+    assert.deepEqual(relation.claim.details.map((d) => [d.key, sharedOn(d.hosted)]), [["overlay:locative:adverb", [genitive]]]);
+    const adjective = readText("zodozel gewem blodozel blogozel bal om blazozon vowurol.", tables)[0]!.claim.roles.subject;
+    assert.ok(adjective?.kind === "thing");
+    assert.deepEqual(adjective.details.map((d) => sharedOn(d.hosted)), [[genitive]]);
+    for (const text of ["zal godozel om blazozon vowurol.", "zual godozel om blazozon vowurol."]) {
+      const { claim } = readText(text, tables)[0]!;
+      assert.deepEqual([sharedOn(claim.roles.subject)?.at(-1), claim.details], [genitive, []], text);
+    }
+  });
+
   it("holder.md:84: a topic-pronoun holder carries the topic it is bound to", () => {
     const reading = readText("xazozon theyomalen zalazun vudurul.", tables)[0]!;
     const party = frame(reading, "holder").party;
@@ -335,6 +351,25 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
       assert.ok(pred?.kind === "thing" && pred.root === "elaze" && !more, text);
       assert.ok(claim.roles.subject?.kind === "thing" && claim.roles.subject.details.map((d) => d.words[0]?.raw).join() === "gonumul", text);
     }
+  });
+
+  it("predication.md#property-is-adj: a denied or listed adjective is the predicate inside a dependent and before one", () => {
+    const listOf = ({ claim }: Reading) => {
+      const [only, ...more] = claim.predicate;
+      assert.ok(only?.kind === "list" && !more.length);
+      const { subject } = claim.roles;
+      assert.ok(subject && !("details" in subject && subject.details?.length));
+      return [only.values["series"], only.members.map((m) => (m.kind === "thing" ? m.root : m.kind))];
+    };
+    const inside = (text: string): Reading => {
+      const hosted = readText(text, tables)[0]!.frames.find((f) => f.hosted?.kind === "clause")?.hosted;
+      assert.ok(hosted?.kind === "clause", text);
+      return hosted.reading;
+    };
+    assert.deepEqual(listOf(inside("zazozon vowurol thebem blarl zalazun gelazem gul.")), ["not", ["elaze"]]);
+    assert.deepEqual(listOf(readText("zazozon gohovam gul thebem blarl zalazun vowurol.", tables)[0]!), ["not", ["ohova"]]);
+    assert.deepEqual(listOf(inside("zwal dwol velobal thebem blarl zwor gelazem gul.")), ["not", ["elaze"]]);
+    assert.deepEqual(listOf(inside("zazozon vowurol thebem blarl zalazun gelazem guzemel gal.")), ["and", ["elaze", "uzeme"]]);
   });
 
   it("list-structure.md:113: *respectively* names its partner list", () => {

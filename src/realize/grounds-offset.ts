@@ -6,9 +6,10 @@
  *
  * A date on a channel (dated-channel.md#counting-from-now: "`bl_#22,7` dates the event on 22 July, as `h_#22,7` does")
  * is the same kind of claim detail: the reader gives the claim the detail `h_#22,7` gives and keeps the label as the
- * channel's hosted term, so the channel writes the label and the claim leaves the detail out. PLAN takes the date the
- * same way, and so does a holder's seam word, whose host channel holds the label.
+ * channel's hosted term, so the channel writes the label and the claim leaves the detail out. PLAN, MAY and NOTIONAL
+ * take the date the same way, and so does a holder's seam word, whose host channel holds the label.
  */
+import { DATED_STANCE_KEYS } from "../interpret/read.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading } from "./meaning.js";
 import type { ClauseTerm } from "./frames-hinge.js";
 
@@ -46,11 +47,12 @@ function datedFrames(view: MeaningReading): MeaningFrame[] {
 }
 
 /**
- * The claim's date details that channels and PLAN write as their hosted labels (`thebam bl_#22,7`, `thagom bl_#22,7`):
+ * The claim's date details that channels, PLAN, MAY and NOTIONAL (the reader's {@link DATED_STANCE_KEYS}) write as their
+ * hosted labels (`thebam bl_#22,7`, `thagom bl_#22,7`, `thomam bl_#22,7`, `theyum bl_#22,7`):
  * one detail for each label, so two dated words (`thebam bl_#22,7 thagom bl_#23,7`) each write their own.
  */
 function channelDateDetails(view: MeaningReading): MeaningDetail[] {
-  const dated = (frame: MeaningFrame): boolean => frame.member === "channel" || frame.key === "overlay:evidential:stance" || frame.key === "overlay:plan:stance";
+  const dated = (frame: MeaningFrame): boolean => frame.member === "channel" || frame.key === "overlay:evidential:stance" || DATED_STANCE_KEYS.has(frame.key);
   const labels = datedFrames(view).flatMap((frame) => (dated(frame) && frame.hosted?.kind === "number" && frame.hosted.stem.marker === "_" ? [JSON.stringify(frame.hosted.values ?? {})] : []));
   const dates = view.claim.details.filter((detail) => detail.kind === "adverb" && detail.key === "lexReading:number" && !detail.hosted && !detail.details?.length);
   return labels.flatMap((label) => {

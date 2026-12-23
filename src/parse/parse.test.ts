@@ -5,6 +5,7 @@ import { isGreeting } from "./ast-walk.js";
 import { parse, SentenceParseError } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { ROLE } from "../grammar/jobs.generated.js";
+import type { Unit } from "./types.js";
 
 const tables = loadDefaultTables();
 
@@ -459,6 +460,13 @@ describe("parse — /ɡ/ join fences", () => {
 
   it("keeps a predicative /ɡ/ join as one list (zazozon godozel gul)", () => {
     assert.deepEqual(gCoordOf("zazozon godozel gul."), [{ items: ["godozel"], join: "gul", shared: [] }]);
+  });
+
+  it("splits a verbless clause's /ɡ/ list off its noun in a dependent and before one (predication.md#property-is-adj)", () => {
+    const listIn = (units: Unit[] | undefined) => units?.flatMap((u) => (u.kind === "gCoord" ? u.coord.parts.map((part) => part.join?.raw) : []));
+    const inside = parseText("zazozon vowurol thebem blarl zalazun gelazem gul.").utterances[0]!.bodies[0]!.clause;
+    assert.deepEqual(listIn(inside.dependent?.clause.units), ["gul"]);
+    assert.deepEqual(gCoordOf("zazozon gohovam gul thebem blarl zalazun vowurol."), [{ items: ["gohovam"], join: "gul", shared: [] }]);
   });
 
   it("starts a new /ɡ/ part after a closed /ɡ/ join (g+3 g+5 gal godurom)", () => {

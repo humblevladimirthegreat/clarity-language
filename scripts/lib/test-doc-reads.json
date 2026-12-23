@@ -5878,7 +5878,7 @@
     "tracked": true
   },
   "src/game/engine.test.ts": {
-    "hash": "db9ae1796d6b",
+    "hash": "fc5ac2b84aea",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7095,7 +7095,7 @@
     "tracked": true
   },
   "src/interpret/labels.test.ts": {
-    "hash": "7e2df4e4a913",
+    "hash": "b3457d871394",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7156,7 +7156,7 @@
     "tracked": true
   },
   "src/interpret/read-audit.test.ts": {
-    "hash": "9bfbacbc55a1",
+    "hash": "8d8511b07be9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8580,7 +8580,7 @@
     "tracked": true
   },
   "src/parse/morph-gloss.test.ts": {
-    "hash": "a2a0fa4e289a",
+    "hash": "4fbc6b99fc04",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8610,7 +8610,7 @@
     "tracked": true
   },
   "src/parse/parse.test.ts": {
-    "hash": "54437c0e0e57",
+    "hash": "c6fa2a0dec89",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8905,7 +8905,7 @@
     "tracked": true
   },
   "src/realize/frames-occasion.test.ts": {
-    "hash": "252a3092f974",
+    "hash": "7f0a73cffffc",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8985,7 +8985,7 @@
     "tracked": true
   },
   "src/realize/grounds-offset.test.ts": {
-    "hash": "d199015f46fe",
+    "hash": "9962bfa1e42d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9131,7 +9131,7 @@
     "tracked": true
   },
   "src/realize/replies.test.ts": {
-    "hash": "e1c8c929327e",
+    "hash": "1211a78cf510",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9284,7 +9284,7 @@
     "tracked": true
   },
   "src/realize/terms-list.test.ts": {
-    "hash": "a1a4865cc0c2",
+    "hash": "2035efbdcc02",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9406,7 +9406,7 @@
     "tracked": true
   },
   "src/realize/variants-genitive.test.ts": {
-    "hash": "3d6a8daa72d7",
+    "hash": "0eeb2f721da6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9570,7 +9570,7 @@
     "tracked": true
   },
   "src/round-trip/round-trip.test.ts": {
-    "hash": "b2a3be65b48b",
+    "hash": "2883de945f4b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

@@ -19,7 +19,7 @@ import { worldManifest, type ApplicationData } from "./application.js";
 import { createGenerator, placeHook } from "./generate.js";
 import { gameLexicon, type GameLexicon } from "./lexicon.js";
 import { ABSTRACT_STATES, CAN_BE, KNOWS, NEEDED, SIZES, STATE_ADJECTIVES, WIDE_KINDS } from "./live.js";
-import { buildWorld, SANDBOX } from "./scene.js";
+import { buildWorld, PLAYER_KIND, SANDBOX } from "./scene.js";
 import type { Entity, EntityId, EntityState, World } from "./types.js";
 import { HANDLERS } from "./verbs.js";
 import { createVoice } from "./voice.js";
@@ -28,8 +28,6 @@ import { isRoom, traits } from "./world.js";
 /** The pack's name, and its folder under data/packs/. */
 export const WIZARD_PACK = "wizard";
 
-/** What the player is: a wizard (the conjure root), whatever name they play under. */
-const PLAYER_KIND = "conjure";
 
 type Line = { id: string; gloss: string; english: string };
 /** The two senses of a root a fact is said in. */
