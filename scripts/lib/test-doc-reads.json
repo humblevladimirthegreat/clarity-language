@@ -1452,7 +1452,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/oracle.test.ts": {
-    "hash": "a1597881d0f4",
+    "hash": "1f363bf30f0a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4987,7 +4987,7 @@
     "tracked": true
   },
   "src/forms/closed-trade.test.ts": {
-    "hash": "9d3b9a90a6ba",
+    "hash": "b931b7863db9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5022,7 +5022,7 @@
     "tracked": true
   },
   "src/forms/ending-trade.test.ts": {
-    "hash": "541fa211f664",
+    "hash": "3a01bd471fca",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5050,7 +5050,7 @@
     "tracked": true
   },
   "src/forms/hook-compound-trade.test.ts": {
-    "hash": "babb02374e78",
+    "hash": "7d8b740bab71",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5074,7 +5074,7 @@
     "tracked": true
   },
   "src/forms/inventory.test.ts": {
-    "hash": "bd9a73501e8f",
+    "hash": "6e86b4e2598d",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5089,7 +5089,7 @@
     "tracked": true
   },
   "src/forms/map.test.ts": {
-    "hash": "2c5d10e13b1a",
+    "hash": "a0e08e452f69",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5123,7 +5123,7 @@
     "tracked": true
   },
   "src/forms/retie-data.test.ts": {
-    "hash": "468a7f21aee1",
+    "hash": "2d7ee191c1fe",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5157,14 +5157,14 @@
     "tracked": true
   },
   "src/forms/series-parts.test.ts": {
-    "hash": "3e7e44677b97",
+    "hash": "bf1a6a8edf47",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/series-trade.test.ts": {
-    "hash": "4bd2053d44e4",
+    "hash": "8eff75719b17",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5190,7 +5190,7 @@
     "tracked": true
   },
   "src/forms/tables.test.ts": {
-    "hash": "5be278f1c2a9",
+    "hash": "3496fc166426",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5217,7 +5217,7 @@
     "tracked": true
   },
   "src/forms/vowel-trade.test.ts": {
-    "hash": "ebd169ead864",
+    "hash": "221204567faa",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
