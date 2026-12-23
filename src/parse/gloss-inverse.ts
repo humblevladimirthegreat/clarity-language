@@ -18,17 +18,17 @@
 import { CLOSED } from "../closed-roots.js";
 import { built, builtText, endingPart, frontParts, frontPartsOf, memberParts, codePart, part, PLURAL, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord } from "../forms/built.js";
 import { codeTables, spellBuilt } from "../forms/code-respell.js";
-import { defaultFormInventory, type FormInventory, codesByJob, codesIn, heldSpelling } from "../forms/inventory.js";
+import { defaultFormInventory, type FormInventory, codesByJob, codesIn } from "../forms/inventory.js";
+import { parseWholeWord, senseKey } from "../forms/word-reads.js";
 import { namesClosedForm, onEnding, pronounStem } from "../forms/closed-stems.js";
 import { codeNameLabels, spelledNameLabels } from "../forms/name-labels.js";
 import type { ClassifyTables } from "./classify.js";
-import { classify, overlayKey, SAME_ROLE_POS } from "./classify.js";
+import { classify, SAME_ROLE_POS } from "./classify.js";
 import { hookedJoinHookLabel, hyphenEnglish, rootSense, sameRoleLabel } from "./morph-gloss-labels.js";
 import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import type { Ending, ParseResult, Pos } from "./types.js";
 import { GlossLabelError, type MorphGlossContext, UnknownWordError } from "./morph-gloss-tables.js";
-import { parseWords } from "./word.js";
 import { codeOfText, codeSets, distinctlySpelled, hookedJoinHookCodes, overlayCode } from "./word-codes.js";
 import { parseHookCompoundCite } from "./hook-compounds.js";
 import { extraNounCode, type HookColumn, hookMemberOfParts, hookMembersOfCode } from "./hook-members.js";
@@ -102,11 +102,8 @@ function glossOne(word: BuiltWord, codes: ClassifyTables, ctx: MorphGlossContext
 /** The gloss of one word as text, as the inventory of `tables` spells it. */
 function glossText(surface: string, tables: ClassifyTables, ctx: MorphGlossContext): string | undefined {
   try {
-    const words = parseWords(surface, tables.wordParser, tables.inventory);
-    if (words.length !== 1) return undefined;
-    const read = classify(words[0]!, tables);
-    if (read.raw !== surface) return undefined;
-    return morphGlossFor(read, tables, ctx);
+    const word = parseWholeWord(surface, tables.wordParser, tables.inventory);
+    return word && morphGlossFor(classify(word, tables), tables, ctx);
   } catch (error) {
     // The index tries every spelling in every context: a rejected word, or one with no label in that context, adds nothing.
     if (isParseRejection(error) || error instanceof GlossLabelError) return undefined;
@@ -911,7 +908,7 @@ function builtFrontClashes(
     if (front) senses.set(front, compound);
     for (const ending of endingsIn("parser.ENDINGS")) {
       for (const front of NAME_FRONTS) {
-        if (tables.overlays.has(overlayKey(front === LEFT_BOUND ? ROLE.adjective : front, heldSpelling(root, endingCode(ending))))) continue;
+        if (tables.overlays.has(senseKey(front === LEFT_BOUND ? ROLE.adjective : front, root, ending))) continue;
         const surface = built(frontParts(front), part("root", root), endingPart(ending));
         const gloss = glosses.get(builtText(surface));
         const body = gloss && leafLabel(gloss);

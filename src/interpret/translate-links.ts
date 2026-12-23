@@ -22,9 +22,9 @@ import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
-import { hookMemberOfParts, hookMembersOfCode, hookParts, extraNounCode } from "../parse/hook-members.js";
+import { extraNounMembers, extraNounText, hookMemberOfParts, hookParts } from "../parse/hook-members.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { defaultSpelling } from "../forms/inventory.js";
+import { writtenAs } from "../forms/word-reads.js";
 
 /** R4d-5: the discourse hooks, by job, that add (`al`, `aol`, `ael`), reword (`ol`) or return (`ar`, `or`, `er`) and keep the clause. */
 const KEPT_HOOKS = hookJobs("kept");
@@ -118,8 +118,7 @@ export function resumedDetails(tr: Translator, claim: Claim, reading: Reading): 
     const ending = resumed === own ? ENDING.concrete : hookParts(resumed.family.members).ending;
     const job = hookMemberOfParts("extraNoun", { column: hookParts(own.family.members).column, ending });
     invariant(job !== undefined, `no extra-noun hook in the column of ${own.raw} on ${ending}`);
-    const form = extraNounCode(job);
-    return [{ ...l.resumed, words: [{ ...resumed, raw: defaultSpelling(form), family: { kind: "hook", members: hookMembersOfCode(form) } }], details: undefined, frames: undefined }];
+    return [{ ...l.resumed, words: [{ ...writtenAs(resumed, extraNounText(job)), family: { kind: "hook", members: extraNounMembers(job) } }], details: undefined, frames: undefined }];
   });
 }
 

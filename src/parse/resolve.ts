@@ -12,7 +12,6 @@ import type {
   BodyClause,
   CoordShared,
   LexWord,
-  MorphWord,
   NpCoord,
   NumberMarker,
   NumberStem,
@@ -29,8 +28,9 @@ import type {
   Utterance,
 } from "./types.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { frontOf, frontSpelling, HOSTED } from "./leaf-front.js";
-import { actWord, isDigitless, joinHook, timeHooks } from "./series.js";
+import { wholeStem } from "../forms/word-reads.js";
+import { frontSpelling, HOSTED } from "./leaf-front.js";
+import { actWord, isDigitless, joinHook } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
@@ -42,12 +42,12 @@ import { crosses } from "./boundaries.js";
 import { type EndEvent, endsAt, type SlotId, SLOT_IDS, slotEnd, slotRow } from "./discourse-slots.js";
 import { linkerEnglish, topicEffect } from "./linkers.js";
 import { bindLatest, bindContent } from "./resolve-anaphor.js";
-import { markerJob, type NumberMarkerJob } from "./number-marker.js";
+import { writtenMarkerJob, type NumberMarkerJob } from "./number-marker.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
-import { ENDING, endingSpelling, writtenEndingOf } from "./ending-jobs.js";
+import { ENDING } from "./ending-jobs.js";
 import { SERIES, type Series, seriesIn } from "./series-jobs.js";
-import { STACKED_COLUMNS, hookParts, type HookColumn } from "./hook-members.js";
+import { STACKED_COLUMNS, hookParts, isTimeHook, type HookColumn } from "./hook-members.js";
 import { ROLE, roleSpelling } from "./role-jobs.js";
 import type { NpLevel, Pos } from "./types.js";
 
@@ -209,8 +209,8 @@ const MARKER_IDENTITY: Readonly<Record<NumberMarkerJob, string>> = {
 };
 
 /** Writing / speech number markers that share referential identity. */
-export function numberMarkerIdentity(marker: NumberMarker, inventory: FormInventory): string {
-  const job = markerJob(marker, inventory);
+export function numberMarkerIdentity(marker: NumberMarker): string {
+  const job = writtenMarkerJob(marker);
   return job ? MARKER_IDENTITY[job] : "label";
 }
 
@@ -222,38 +222,6 @@ export function numberMarkerIdentity(marker: NumberMarker, inventory: FormInvent
 export function numberBodyKey(stem: NumberStem): string {
   const groups = stem.groups.map((g) => [g.exponentSign, g.exponentDigits, g.mantissa, g.percent, g.code].map((part) => part ?? "").join(":"));
   return [groups.join(","), stem.digitlessExp ?? "", stem.calendarOrdinal ? "#" : ""].join("|");
-}
-
-/** An overlay word's body less the sense ending it is written with in `inventory` (-l, -m, -n, -r as it spells them); as it is when none. */
-function withoutWrittenEnding(body: string, inventory: FormInventory): string {
-  const written = [ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.resume].map((ending) => endingSpelling(ending, inventory));
-  const longest = written.filter((form) => body.length > form.length && body.endsWith(form)).sort((a, b) => b.length - a.length)[0];
-  return longest === undefined ? body : body.slice(0, -longest.length);
-}
-
-/**
- * The whole stem of a word: its letters between the role letter and the ending (`odoga` of
- * `zodogal`, `owogala` of *enter* `vowogalal`, `owogaxa` of *can walk* `vowogaxal`). A content
- * **-r** resumes only a word with the identical stem ([pronouns.md](docs/grammar/pronouns.md#resume-r)). The word
- * parser gives the role letter and the ending as their codes, so the front and the ending cut off are those codes as
- * `inventory` writes them (`frontSpelling`, `endingSpelling`).
- */
-export function wholeStem(word: MorphWord, inventory: FormInventory): string {
-  let body: string = word.raw;
-  const front = frontOf(word);
-  const prefix = front === undefined ? "" : frontSpelling(front, inventory);
-  if (body.startsWith(prefix)) body = body.slice(prefix.length);
-  if (word.plural && body.endsWith("x")) body = body.slice(0, -1);
-  const written = writtenEndingOf(word);
-  const ending = written && endingSpelling(written, inventory);
-  if (ending && body.endsWith(ending)) body = body.slice(0, -ending.length);
-  // An overlay word read as its job's code (`overlayCodeShape`, classify.ts) keeps the letters it is written with, so a
-  // later resume, written on those letters, finds it: its stem is the letters before its written ending (`thoval`, `ova`).
-  else if ("overlay" in word && word.overlay) body = withoutWrittenEnding(body, inventory);
-  // So does a pronoun read as its job's code (`pronounShape`, classify.ts): a written `-x` its code lacks comes off with
-  // its written ending (`zawanx` read as `awan`, `awa`).
-  else if (word.family.kind === "content" && /[mn]x$/.test(body)) body = body.slice(0, -2);
-  return body;
 }
 
 function contentRoots(word: LexWord): string[] {
@@ -394,7 +362,7 @@ function isContentAnaphor(word: LexWord): boolean {
 function bindNumber(ctx: Ctx, pronoun: LexWord): void {
   const family = pronoun.family;
   if (family.kind !== "number") return;
-  const identity = numberMarkerIdentity(family.stem.marker, ctx.inventory);
+  const identity = numberMarkerIdentity(family.stem.marker);
   const body = numberBodyKey(family.stem);
   const antecedent = bindLatest(
     ctx.antecedents,
@@ -742,7 +710,7 @@ function harvest(ctx: Ctx, word: LexWord): void {
     ctx.antecedents.push({
       kind: "number",
       word,
-      identity: numberMarkerIdentity(word.family.stem.marker, ctx.inventory),
+      identity: numberMarkerIdentity(word.family.stem.marker),
       body: numberBodyKey(word.family.stem),
     });
   }
@@ -781,7 +749,7 @@ function noteHookLandmarks(ctx: Ctx, units: Unit[]): void {
     if (unit.kind === "hook" && unit.job === "resume") ctx.resumeHooks.add(unit.word);
     const next = units[i + 1];
     if (unit.kind !== "hook" || unit.job !== "extraNoun" || next?.kind !== "np" || next.coord.level !== ROLE.extraNoun) return;
-    const timeHook = unit.word.family.kind === "hook" && timeHooks(ctx.inventory).has(unit.word.raw);
+    const timeHook = unit.word.family.kind === "hook" && isTimeHook(unit.word.family.members);
     for (const head of landmarkWords(next.coord)) ctx.hookLandmarks.set(head, { time: timeHook && isStandIn(head), vowels: hookVowels(unit.word) });
   });
 }
@@ -1250,8 +1218,7 @@ function hookMismatch(pair: { question: Utterance; index: number; blanks: readon
   const wanted = blanks.flatMap((blank) => (blank.bl && asked.has(blank) ? [{ blank, hook: asked.get(blank)! }] : []));
   const said = [...hookedBl((v) => units.forEach((unit) => visitUnit(unit, v)))];
   if (wanted.length === 0 || said.length === 0 || said.some(([, hook]) => wanted.some((want) => want.hook.raw === hook.raw))) return undefined;
-  const genitive = (hook: LexWord) => isGenitiveHookWord(hook, inventory);
-  if (said.some(([, hook]) => genitive(hook)) && ![...asked.values()].some(genitive)) return undefined;
+  if (said.some(([, hook]) => isGenitiveHookWord(hook)) && ![...asked.values()].some(isGenitiveHookWord)) return undefined;
   const reply = said.map(([word, hook]) => `${hook.raw} ${word.raw}`).join(" ");
   return `${reply} (${wanted.map(({ blank, hook }) => `${hook.raw} ${blank.raw}`).join(" ")} takes ${[...new Set(wanted.map(({ hook }) => hook.raw))].join(" or ")} + a ${frontSpelling(HOSTED, inventory)}- word)`;
 }

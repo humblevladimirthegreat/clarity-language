@@ -731,7 +731,7 @@ export type Sides = { before: readonly LexWord[]; after: readonly LexWord[]; aft
 const AGREE: Record<NonNullable<Partner["agree"]>, { has: (word: LexWord) => boolean; same: (a: LexWord, b: LexWord, tables: ClassifyTables) => boolean }> = {
   letter: { has: (word) => !!word.pos, same: (a, b) => a.pos === b.pos },
   // A non-number end pairs with any number (parser.SPAN_ENDPOINT_KIND).
-  endpointKind: { has: () => true, same: (a, b, tables) => !mixedSpanEnds(a, b, tables.inventory) },
+  endpointKind: { has: () => true, same: (a, b) => !mixedSpanEnds(a, b) },
 };
 
 /** A rule no partner field holds on a both-sides row, by the row's `predicate`: whether the row runs here. */

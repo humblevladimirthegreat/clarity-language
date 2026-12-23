@@ -7,11 +7,11 @@ import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, 
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
 import { isGenitiveHookWord, itemHookJob, nextUnit } from "./hook-jobs.js";
-import type { FormInventory } from "../forms/inventory.js";
+import { codeOfJob, codesIn } from "../forms/inventory.js";
 import { bodySign } from "./number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
-import { formSet, joinHook, actWord } from "./series.js";
+import { joinHook, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import type { LexWord, Unit, CoordShared, HUnit, Hosted, NpCoord, ParseResult, Clause, LeftEdge, IslandUnit, Pos, TurnWordMods } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
@@ -20,6 +20,7 @@ import { unitWord } from "./slot-match.js";
 import { ENDING, endingIn } from "./ending-jobs.js";
 import { SERIES, type Series, seriesIn } from "./series-jobs.js";
 import { jobOfParts } from "./series-parts.js";
+import { actJobOf } from "./word-codes.js";
 import { memberSpelling } from "./set-jobs.js";
 import { HOSTED, frontSpelling } from "./leaf-front.js";
 import { ROLE } from "./role-jobs.js";
@@ -64,7 +65,7 @@ function isRespectively(word: LexWord): boolean {
 }
 
 /** A marked list is an and-list paired with another and-list of the same length (list-structure.md#respectively). */
-export function enforceRespectively(units: Unit[], inventory: FormInventory): void {
+export function enforceRespectively(units: Unit[]): void {
   const lists: { length: number; marker?: string | undefined; raw: string }[] = [];
   for (const part of joinParts(units)) {
     // The unpicked marker `wohevem` before a tie or hooked join on `-m` is `enforceUnpicked`'s, not a list marker.
@@ -200,13 +201,6 @@ function isPlan(word: LexWord): boolean {
   return word.pos === ROLE.stance && word.overlay?.kind === "plan";
 }
 
-/** The `overlay.evidential` forms of each channel, as their glosses' base splits them; the checks below still read the gloss base. */
-export const memoryChannels = formSet("parser.MEMORY_CHANNELS");
-/** The `overlay.evidential` forms of the live channel (see {@link memoryChannels}). */
-export const liveChannels = formSet("parser.LIVE_CHANNELS");
-/** The `overlay.evidential` forms of the reported channel (see {@link memoryChannels}). */
-export const reportedChannels = formSet("parser.REPORTED_CHANNELS");
-
 /** A word and what it hosts, as a partner row reads them: the `/b/` after it and the amount after that. */
 function hostedPlaced(word: LexWord, hosted: HUnit["hosted"]): Placed {
   return { word, after: hosted?.bound, amount: hosted?.amount };
@@ -303,7 +297,7 @@ export function enforceSayHost(unit: HUnit): void {
  */
 export function enforceSaySpeaker(result: ParseResult, tables: ClassifyTables): void {
   for (const utterance of result.utterances) {
-    if (isAskingAct(actWord(utterance.left), tables.inventory)) continue;
+    if (isAskingAct(actWord(utterance.left))) continue;
     for (const { clause } of utterance.bodies) {
       if (!clause.units.some(isSpeakerParticipant)) continue;
       for (const unit of clause.units) {
@@ -546,7 +540,7 @@ export function citesOneWord(result: ParseResult): boolean {
 export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
   const doubled = doubledVerbSlot(units);
   if (doubled) throw new ConstructionError("verbSharedOwn", doubled.slot === ROLE.object ? "two objects for one verb" : "two recipients for one verb");
-  enforceRespectively(units, tables.inventory);
+  enforceRespectively(units);
   let hAsOf = 0;
   let thAsOf = 0;
   units.forEach((unit, i) => {
@@ -801,17 +795,20 @@ function enforceTagCount(tag: LexWord, at: string): void {
 }
 
 /** A command, request or prohibition act word (`yol`, `yom`, `yor`, `yul`, `yum`, `yur`), not an answer word such as `yuol`. */
-export const directiveActs = formSet("parser.DIRECTIVE_ACTS");
+export function isDirectiveAct(act: LexWord): boolean {
+  const found = actJobOf(act);
+  return found !== undefined && codesIn("parser.DIRECTIVE_ACTS").has(codeOfJob(found.set, found.job));
+}
 
 /**
  * A command, request or prohibition is not a claim or news, so on its own clause MIRATIVE (mirative.md#mirative), MAY
  * (knowing.md#may) and every channel but REPORTED, a relayed order (evidentiality.md#carry-forward), have no reading.
  */
-export function enforceDirectiveRemarks(result: ParseResult, inventory: FormInventory): void {
+export function enforceDirectiveRemarks(result: ParseResult): void {
   for (const scope of result.resolve?.scope ?? []) {
     const utterance = result.utterances[scope.utteranceIndex];
     const act = utterance && actWord(utterance.left);
-    if (!utterance || !act || !directiveActs(inventory).has(act.raw)) continue;
+    if (!utterance || !act || !isDirectiveAct(act)) continue;
     if (!utterance.bodies.some((body) => body.clause === scope.clause)) continue;
     // A holder's stance is someone else's word on the command (holder.md#what-the-holder-covers), not the speaker's remark.
     for (const { key, word, holderHost } of scope.frames) {
@@ -947,8 +944,8 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
       if (!before) throw new ConstructionError("shortReplyNoSentence", clauseText(body.clause));
-      if (isUserReply(body.clause, tables.inventory)) {
-        const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex }, tables.inventory);
+      if (isUserReply(body.clause)) {
+        const users = before.bodyIndex === undefined ? [] : rebuiltUsers(result, context, { utteranceIndex: before.utteranceIndex, bodyIndex: before.bodyIndex });
         // The genitive hook and the hosted front as this inventory spells them (hook-jobs.ts `isGenitiveHookWord`), so a trade respells the message.
         const pair = `${memberSpelling("closed.discourseHook", "rewordOpen", tables.inventory)} + ${frontSpelling(HOSTED, tables.inventory)}-`;
         const found = users.length === 0 ? `no ${pair}` : `${users.length} ${pair} pairs`;
@@ -1028,10 +1025,10 @@ function userHooks(clause: Clause): Set<LexWord> {
  * A reply of `om` + `bl-` alone (fill-ask-jobs.md#whose): its hook has no noun to follow, so `hookJob` gives it the job
  * `extraNoun`.
  */
-function isUserReply(clause: Clause, inventory: FormInventory): boolean {
+function isUserReply(clause: Clause): boolean {
   const [hook, user, ...rest] = clause.units;
   if (rest.length || clause.dependent || hook?.kind !== "hook" || user?.kind !== "np") return false;
-  return hook.job === "extraNoun" && isGenitiveHookWord(hook.word, inventory);
+  return hook.job === "extraNoun" && isGenitiveHookWord(hook.word);
 }
 
 /**
@@ -1060,7 +1057,7 @@ function rebuiltGradable(result: ParseResult, context: VerblessContext, before: 
  * chain starts at, less each one on a noun a later reply replaced, plus those a later reply brought. A reply of `om` +
  * `bl-` alone in the chain took the place of the one pair before it, so the count stands.
  */
-function rebuiltUsers(result: ParseResult, context: VerblessContext, before: BodyAt, inventory: FormInventory): LexWord[] {
+function rebuiltUsers(result: ParseResult, context: VerblessContext, before: BodyAt): LexWord[] {
   const chain = replyChain(result, context, before);
   const clauseAt = (at: BodyAt): Clause => result.utterances[at.utteranceIndex]!.bodies[at.bodyIndex]!.clause;
   const usersOf = (clause: Clause, tag: string): Map<string, LexWord[]> => {
@@ -1070,7 +1067,7 @@ function rebuiltUsers(result: ParseResult, context: VerblessContext, before: Bod
   const parts = usersOf(clauseAt(chain[0]!), "0");
   chain.slice(1).forEach((at, i) => {
     const clause = clauseAt(at);
-    if (isUserReply(clause, inventory)) return;
+    if (isUserReply(clause)) return;
     replacedParts(clause).forEach((key) => parts.delete(key));
     for (const [key, words] of usersOf(clause, `${i + 1}`)) parts.set(key, words);
   });

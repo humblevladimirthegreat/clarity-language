@@ -263,7 +263,7 @@ export function wordSpanConstructions(text: string, tables: ClassifyTables): str
   // A word that does not parse exercises nothing here: the per-word lint reports it.
   const word = unlessRejected(() => classify(parseWord(core, tables.wordParser), tables));
   if (!word) return [];
-  return [`token.${classifyTokenBranch(word, tables.inventory).branch}`, ...wordConstructions(word)];
+  return [`token.${classifyTokenBranch(word).branch}`, ...wordConstructions(word)];
 }
 
 function addWordSpanConstructions(text: string, index: number, tables: ClassifyTables, used: ConstructionSink): void {

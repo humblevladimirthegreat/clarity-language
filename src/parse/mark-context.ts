@@ -84,9 +84,10 @@ import {
   isLexWordPayload,
   type TokenPayload,
 } from "./tokens.js";
-import { formSet, isScaleStem } from "./series.js";
-import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
-import { markerJob } from "./number-marker.js";
+import { isScaleStem } from "./series.js";
+import type { FormInventory } from "../forms/inventory.js";
+import { writtenJob } from "../forms/word-reads.js";
+import { writtenMarkerJob } from "./number-marker.js";
 import type { LexWord, NumberMarker } from "./types.js";
 import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
 import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs } from "./sentence-shapes.js";
@@ -133,9 +134,9 @@ function isIntentionStance(token: IToken): boolean {
 }
 
 /** `uom` *contrary to*: a `/th/` stance right after it is its opposing zone (contrary-to.md#contrary-to-stance). */
-function isZoneHook(token: IToken, inventory: FormInventory): boolean {
+function isZoneHook(token: IToken): boolean {
   const word = token.payload as LexWord | undefined;
-  return tokenIs(token, Hook) && word?.family.kind === "hook" && jobOfFormIn(inventory, "parser.HOOK_EXTRA_NOUN", word.raw) === "contraryTo";
+  return tokenIs(token, Hook) && word?.family.kind === "hook" && word.family.members.extraNoun === "contraryTo";
 }
 
 
@@ -201,14 +202,14 @@ function factorAhead(tok: IToken): boolean {
 }
 
 /** A place in a series (`#` from the start, `#-` from the end), including kin generations. */
-function isOrdinalMarker(marker: NumberMarker, inventory: FormInventory): boolean {
-  const job = markerJob(marker, inventory);
+function isOrdinalMarker(marker: NumberMarker): boolean {
+  const job = writtenMarkerJob(marker);
   return job === "rank" || job === "rankFromEnd";
 }
 
 /** A code or label, a negative one, or a date (number-markers.md#writing-preferred-shorthand). */
-function isLabelMarker(marker: NumberMarker, inventory: FormInventory): boolean {
-  const job = markerJob(marker, inventory);
+function isLabelMarker(marker: NumberMarker): boolean {
+  const job = writtenMarkerJob(marker);
   return job === "label" || job === "negativeLabel" || job === "labelRank";
 }
 
@@ -480,16 +481,13 @@ const W_TARGET_HEADS: [WTarget, TokenType[]][] = [
   ["GlCitation", [GGlBefore.Citation]],
 ];
 
-/** The degree words (very-and-slightly.md#grading-a-quality): the `/w/` words on a lexicon root that an `/h/` restrictor hosts. */
-export const degreeWords = formSet("parser.DEGREE_WORDS");
-
 /**
- * A degree word's job in `parser.DEGREE_WORDS` (`very`, `sortOf`), by its spelling in `inventory`; undefined for any
- * other word. The job is what the word means: the gloss, the reader and the realizer take it from here, never from the
+ * A degree word's job in `parser.DEGREE_WORDS` (`very`, `sortOf`; very-and-slightly.md#grading-a-quality): a `/w/` word on
+ * a lexicon root that an `/h/` restrictor hosts, as `inventory` spells it; undefined for any other word. The job is what the word means: the gloss, the reader and the realizer take it from here, never from the
  * root the word is spelled on (`wohalal` is *extremely*, though its root is *ocean*).
  */
 export function degreeJob(word: LexWord, inventory: FormInventory): string | undefined {
-  return word.pos === ROLE.nextDescriber && word.family.kind === "content" ? jobOfFormIn(inventory, "parser.DEGREE_WORDS", word.raw) : undefined;
+  return word.pos === ROLE.nextDescriber && word.family.kind === "content" ? writtenJob("parser.DEGREE_WORDS", word, inventory) : undefined;
 }
 
 /**
@@ -498,7 +496,7 @@ export function degreeJob(word: LexWord, inventory: FormInventory): string | und
  * there is an occasion word of a `/w/` restrictor.
  */
 export function gradesRestrictor(word: LexWord, inventory: FormInventory): boolean {
-  return word.pos === ROLE.nextDescriber && (word.family.kind === "number" || degreeWords(inventory).has(word.raw));
+  return word.pos === ROLE.nextDescriber && (word.family.kind === "number" || degreeJob(word, inventory) !== undefined);
 }
 
 /**
@@ -510,7 +508,7 @@ function isOccasionBeforeH(token: IToken, head: IToken, inventory: FormInventory
   const word = token.payload as LexWord | undefined;
   const restrictor = head.payload as LexWord | undefined;
   if (restrictor?.pos !== ROLE.adverb || restrictor.reading !== "restrictor") return false;
-  return tokenIs(token, W) && word?.family.kind === "content" && !degreeWords(inventory).has(word.raw);
+  return tokenIs(token, W) && word?.family.kind === "content" && degreeJob(word, inventory) === undefined;
 }
 
 /**
@@ -567,7 +565,7 @@ function hostedType(token: IToken, before: IToken[], after: IToken[], inventory:
   if (tokenIs(token, Hook)) return hostsAhead(token, after, inventory) ? HookHosting : undefined;
   const host = before.at(-1);
   if (!host) return undefined;
-  if (isStanceWord(token) && isZoneHook(host, inventory)) return HZone;
+  if (isStanceWord(token) && isZoneHook(host)) return HZone;
   if (host.tokenType === HZone && isHolderWord(host) && isIntentionStance(token)) return HZoneHeld;
   if (tokenIs(token, H) && isRankNounJoin(before[skipWBack(before, before.length - 1)], inventory)) return HScale;
   if (tokenIs(token, B) && isRankNounJoin(host, inventory) && scaleNumberAhead(token)) return BScale;
@@ -636,7 +634,7 @@ function hostsAhead(hook: IToken, after: IToken[], inventory: FormInventory): bo
   if (!next) return false;
   const payload = next.payload as TokenPayload | undefined;
   if (partnerHolds("token.hookHosting", hook.payload as LexWord, payload && isLexWordPayload(payload) ? payload : undefined, { inventory })) return true;
-  return isZoneHook(hook, inventory) && isStanceWord(next);
+  return isZoneHook(hook) && isStanceWord(next);
 }
 
 /**
@@ -671,7 +669,7 @@ function isLateOdoAt(before: IToken[]): boolean {
 function isAmountAt(token: IToken, before: IToken[], inventory: FormInventory): boolean {
   const family = (token.payload as LexWord | undefined)?.family;
   if (!tokenIs(token, G) || family?.kind !== "number") return false;
-  if (isOrdinalMarker(family.stem.marker, inventory) || isLabelMarker(family.stem.marker, inventory)) return false;
+  if (isOrdinalMarker(family.stem.marker) || isLabelMarker(family.stem.marker)) return false;
   let i = before.length - 1;
   if (before[i]?.tokenType === JoinB) {
     i -= 1;

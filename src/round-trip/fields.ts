@@ -16,8 +16,6 @@ import { endingText } from "../parse/ending-jobs.js";
 import type { LexWord } from "../parse/types.js";
 import { formValues, locusValue, numberStem, pointerValue, scopeValue, seriesValue, stanceValue } from "../find/query.js";
 import { Projector } from "../realize/meaning.js";
-import type { FormInventory } from "../forms/inventory.js";
-import { spokenMarker } from "../parse/number-marker.js";
 import { extraNounText } from "../parse/hook-members.js";
 
 /**
@@ -56,20 +54,22 @@ type Pair = {
 /** Fields whose value is only `x` (set): never taken as renamed, since any two of them agree. */
 const FLAGS = new Set(["plural", "gl", "bl", "landmark", "approx"]);
 
+/** The written marker of a calendar ordinal (number-markers.md#writing-preferred-shorthand), whose stem holds the label's. */
+const CALENDAR_MARKER = "_#";
+
 /**
  * The word's typed fields as strings: the `rewrite.ts` letter slots (`MAP_FIELDS`, read with the same `query.ts`
  * helpers), the ending, plural and the rest of its morph structure. A boolean is `x` when set; an unset field is left out.
- * `pos` is left out on a term, whose role is its slot in the claim. A calendar ordinal's marker is its spoken
- * `labelRank` marker in `inventory`.
+ * `pos` is left out on a term, whose role is its slot in the claim. A calendar ordinal's marker is {@link CALENDAR_MARKER}.
  */
-export function wordFields(word: LexWord, inventory: FormInventory, onTerm = false): Record<string, string> {
+export function wordFields(word: LexWord, onTerm = false): Record<string, string> {
   const { family } = word;
   const stem = numberStem(word);
   const x = family.kind === "x" ? family : undefined;
   const out: Record<string, string | undefined> = {
     series: seriesValue(word),
     form: formValues(word).join(",") || undefined,
-    marker: stem ? (stem.calendarOrdinal ? spokenMarker("labelRank", inventory) : stem.marker) : undefined,
+    marker: stem ? (stem.calendarOrdinal ? CALENDAR_MARKER : stem.marker) : undefined,
     scope: scopeValue(word),
     answer: family.kind === "say" ? family.answer : undefined,
     stance: stanceValue(word),
@@ -101,16 +101,16 @@ export function wordFields(word: LexWord, inventory: FormInventory, onTerm = fal
 
 /**
  * A view part as one flat record: its `values`, and its own string fields (`member`, `name`, `sort`, `bind`). A number
- * term's stem marker is `marker` (the spoken `labelRank` marker for a calendar ordinal, as `wordFields` writes it); a thing term's `stem` (its roots, named by sense) carries the head's `root`.
+ * term's stem marker is `marker` (`CALENDAR_MARKER` for a calendar ordinal, as `wordFields` writes it); a thing term's `stem` (its roots, named by sense) carries the head's `root`.
  */
-function flatView(view: object, inventory: FormInventory, head?: LexWord): Record<string, string> {
+function flatView(view: object, head?: LexWord): Record<string, string> {
   const out: Record<string, string> = {};
   const record = view as Record<string, unknown>;
   for (const name of ["member", "name", "sort", "bind"]) if (typeof record[name] === "string") out[name] = record[name] as string;
   const values = record["values"] as Record<string, string> | undefined;
   for (const [name, value] of Object.entries(values ?? {})) out[name] = value;
   const stem = record["stem"] as { marker?: string; calendarOrdinal?: boolean } | unknown[] | undefined;
-  if (stem && !Array.isArray(stem) && stem.marker) out["marker"] = stem.calendarOrdinal ? spokenMarker("labelRank", inventory) : stem.marker;
+  if (stem && !Array.isArray(stem) && stem.marker) out["marker"] = stem.calendarOrdinal ? CALENDAR_MARKER : stem.marker;
   if (Array.isArray(stem) && head?.family.kind === "content") out["root"] = head.family.roots.join("");
   return out;
 }
@@ -124,14 +124,14 @@ function pairs(input: FieldInput, tables: ClassifyTables): Pair[] {
   const add = (key: string, words: (LexWord | undefined)[], view: object, onTerm = false, head?: LexWord): void => {
     for (const word of words) {
       if (!word) continue;
-      const flat = flatView(view, tables.inventory, head);
+      const flat = flatView(view, head);
       // An overlay word's `values.gloss` names its lexicon row, so it carries the root that spells the row.
       const glosses = [word.overlay?.gloss, word.hostOverlay?.gloss];
       if (flat["gloss"] !== undefined && glosses.includes(flat["gloss"]) && word.family.kind === "content") flat["root"] = word.family.roots.join("");
       out.push({
         key,
         word,
-        fields: wordFields(word, tables.inventory, onTerm),
+        fields: wordFields(word, onTerm),
         view: flat,
         text: input.ageben,
       });

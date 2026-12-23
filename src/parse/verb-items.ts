@@ -23,7 +23,7 @@ function isNp(unit: Unit | undefined, level: NpLevel): boolean {
 }
 
 function isGenitiveHook(unit: Unit | undefined, tables: ClassifyTables): boolean {
-  return unit?.kind === "hook" && isGenitiveHookWord(unit.word, tables.inventory);
+  return unit?.kind === "hook" && isGenitiveHookWord(unit.word);
 }
 
 function verbCount(coord: VpCoord): number {
@@ -126,7 +126,7 @@ function sharedAfter(units: Unit[], at: number, tables: ClassifyTables): Unit[] 
 function joinAdverb(units: Unit[], at: number, tables: ClassifyTables): Unit[] {
   const vp = units[at];
   const next = units[at + 1];
-  if (vp?.kind !== "vp" || next?.kind !== ROLE.adverb || classifyToTokenType(next.unit.word, tables.inventory) !== HPlain) return units;
+  if (vp?.kind !== "vp" || next?.kind !== ROLE.adverb || classifyToTokenType(next.unit.word) !== HPlain) return units;
   const last = vp.coord.parts.at(-1)!;
   if (!last.join) return units;
   last.shared = [...last.shared, next.unit];

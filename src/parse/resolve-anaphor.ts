@@ -1,6 +1,7 @@
 /** Binding a resume (**-r**) to its antecedent: the latest earlier word that matches (pronouns.md#resume-r). */
 
-import { type Antecedent, type Ctx, holderRoots, wholeStem } from "./resolve.js";
+import { type Antecedent, type Ctx, holderRoots } from "./resolve.js";
+import { wholeStem } from "../forms/word-reads.js";
 import type { LexWord, Pos } from "./types.js";
 import { ENDING } from "./ending-jobs.js";
 import { ROLE } from "./role-jobs.js";

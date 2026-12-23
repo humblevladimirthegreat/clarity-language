@@ -1,0 +1,144 @@
+/**
+ * What a word's letters say, for the engines' interior, which reads none (grammar-tables.md#code-table): the job of a
+ * word as written in a set, the key of its overlay row, its pronoun, its whole stem, and a word's text cut or compared.
+ * Each takes a parsed word and the inventory its text is spelled in, where one is needed, and gives a job, a word's
+ * parts, or text no set is asked for. Uses no Node API, since the site bundles the parser.
+ */
+import type { ClosedPronounJob } from "../grammar/sets.generated.js";
+import { senseFormRoot } from "../lexicon-search.js";
+import { ENDING, endingCode, endingSpelling, writtenEndingOf } from "../parse/ending-jobs.js";
+import { frontOf, frontSpelling } from "../parse/leaf-front.js";
+import { roleSpelling, ROLE } from "../parse/role-jobs.js";
+import { SERIES, type Series, seriesSpelling, seriesText } from "../parse/series-jobs.js";
+import type { SeriesParts } from "../parse/series-parts.js";
+import { memberOfCode } from "../parse/set-jobs.js";
+import type { Ending, LexWord, MorphWord, Pos } from "../parse/types.js";
+import { codeSets, overlayKey, type OverlayRole, readCode, wholeWordParts } from "../parse/word-codes.js";
+import { parseWords, type WordParser } from "../parse/word.js";
+import { type FormInventory, heldSpelling, jobOfFormIn } from "./inventory.js";
+import { asSpelling, type Spelling } from "./spelling.js";
+
+/** The job of the member of `set` a word is written as, its role letter and ending with it (`wewem`); undefined when it is none. */
+export function writtenJob(set: string, word: { readonly raw: Spelling }, inventory: FormInventory): string | undefined {
+  return jobOfFormIn(inventory, set, word.raw);
+}
+
+/** The job of the member of `set` a one-root content word's root and ending spell (`odum` for a `parser.LINKER_ENGLISH` word); undefined when they spell none. */
+export function rootEndingJob(set: string, word: MorphWord, inventory: FormInventory): string | undefined {
+  if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
+  return jobOfFormIn(inventory, set, heldSpelling(word.family.roots[0]!, word.ending && endingCode(word.ending)));
+}
+
+/** The key of the overlay row on `stem` and `ending` under a role (`ClassifyTables.overlays`). */
+export function senseKey(role: OverlayRole, stem: string, ending: Ending): string {
+  return overlayKey(role, heldSpelling(stem, endingCode(ending)));
+}
+
+/**
+ * The key of the overlay row that would list a word under a role: its root, or its join series' letters, and its ending.
+ * Undefined for a word no row can list: one with no ending, or with more than one root.
+ */
+export function wordSenseKey(role: OverlayRole, word: MorphWord): string | undefined {
+  const { family, ending } = word;
+  if (!ending) return undefined;
+  if (family.kind === "content" && family.roots.length === 1) return senseKey(role, family.roots[0]!, ending);
+  if (family.kind === "joinMarker") return senseKey(role, seriesText(family.series), ending);
+  return undefined;
+}
+
+/** The root an overlay row sits on: its sense form less the ending. */
+export function overlayRoot(row: { readonly senseForm: string }): string {
+  return senseFormRoot(row.senseForm);
+}
+
+/** The job of the pronoun `root`, `ending` and a plural `-x` spell in `inventory`; undefined when they spell none. */
+export function pronounOn(root: string, ending: Ending | undefined, plural: boolean, inventory: FormInventory): ClosedPronounJob | undefined {
+  const code = readCode(codeSets("rootEnding"), heldSpelling(root, ending && endingCode(ending), plural), inventory);
+  return code === undefined ? undefined : memberOfCode("closed.pronoun", code);
+}
+
+/** The series and ending of the act word a word is written as (`wholeWordParts`), by its job; undefined for any other word. */
+export function actWordParts(word: MorphWord, inventory: FormInventory): SeriesParts | undefined {
+  return word.pos === undefined ? undefined : wholeWordParts(codeSets("word"), word.raw, inventory, { pos: word.pos });
+}
+
+/** The series and ending of the bare restrictor a join's written series and ending spell on `pos` (`wholeWordParts`), by its job; undefined when they spell none. */
+export function restrictorParts(series: Series, ending: Ending, pos: Pos, inventory: FormInventory): SeriesParts | undefined {
+  const written = asSpelling(`${seriesSpelling(series, inventory)}${endingSpelling(ending, inventory)}`);
+  return wholeWordParts(codeSets("seriesEnding"), written, inventory, { pos });
+}
+
+/** An overlay word's body less the sense ending it is written with in `inventory` (-l, -m, -n, -r as it spells them); as it is when none. */
+function withoutWrittenEnding(body: string, inventory: FormInventory): string {
+  const written = [ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.resume].map((ending) => endingSpelling(ending, inventory));
+  const longest = written.filter((form) => body.length > form.length && body.endsWith(form)).sort((a, b) => b.length - a.length)[0];
+  return longest === undefined ? body : body.slice(0, -longest.length);
+}
+
+/**
+ * The whole stem of a word: its letters between the role letter and the ending (`odoga` of
+ * `zodogal`, `owogala` of *enter* `vowogalal`, `owogaxa` of *can walk* `vowogaxal`). A content
+ * **-r** resumes only a word with the identical stem ([pronouns.md](docs/grammar/pronouns.md#resume-r)). The word
+ * parser gives the role letter and the ending as their codes, so the front and the ending cut off are those codes as
+ * `inventory` writes them (`frontSpelling`, `endingSpelling`).
+ */
+export function wholeStem(word: MorphWord, inventory: FormInventory): string {
+  let body: string = word.raw;
+  const front = frontOf(word);
+  const prefix = front === undefined ? "" : frontSpelling(front, inventory);
+  if (body.startsWith(prefix)) body = body.slice(prefix.length);
+  if (word.plural && body.endsWith("x")) body = body.slice(0, -1);
+  const written = writtenEndingOf(word);
+  const ending = written && endingSpelling(written, inventory);
+  if (ending && body.endsWith(ending)) body = body.slice(0, -ending.length);
+  // An overlay word read as its job's code (`overlayCodeShape`, classify.ts) keeps the letters it is written with, so a
+  // later resume, written on those letters, finds it: its stem is the letters before its written ending (`thoval`, `ova`).
+  else if ("overlay" in word && word.overlay) body = withoutWrittenEnding(body, inventory);
+  // So does a pronoun read as its job's code (`pronounShape`, classify.ts): a written `-x` its code lacks comes off with
+  // its written ending (`zawanx` read as `awan`, `awa`).
+  else if (word.family.kind === "content" && /[mn]x$/.test(body)) body = body.slice(0, -2);
+  return body;
+}
+
+/** The one word `text` spells, as `parser` reads it; undefined when it spells several, or not all of it is the word. Throws on text that is no word. */
+export function parseWholeWord(text: string, parser: WordParser, inventory: FormInventory): MorphWord | undefined {
+  const words = parseWords(text, parser, inventory);
+  return words.length === 1 && words[0]!.raw === text ? words[0] : undefined;
+}
+
+/** How many letters a word is written with: where its token ends. */
+export function writtenLength(word: { readonly raw: Spelling }): number {
+  return word.raw.length;
+}
+
+/** A word written as `text`, its reading kept: a word the solver writes an atom of, for one the text never spelled. */
+export function writtenAs(word: LexWord, text: string): LexWord {
+  return { ...word, raw: asSpelling(text) };
+}
+
+/**
+ * Words as written, less the ability vowel built into the last one (`guzemexal` is `guzemel`; can-and-cant.md#ability-fallback):
+ * the `x` and the vowel come out from before its ending. As written when the last word has no such vowel.
+ */
+export function withoutBuiltVowel(words: readonly LexWord[], vowel: string): string {
+  const raw = words.map((word) => word.raw).join(" ");
+  const at = raw.lastIndexOf(`x${vowel}`);
+  const ending = at < 0 ? "" : raw.slice(at + 1 + vowel.length);
+  return /^[a-wyz]+$/.test(ending) ? `${raw.slice(0, at)}${ending}` : raw;
+}
+
+/** Whether two texts are one but for the last letter, the ending (`guzemel` and `guzemer`). */
+export function sameButEnding(a: string, b: string): boolean {
+  return a.slice(0, -1) === b.slice(0, -1);
+}
+
+/** A text with the verb denial (*not* on `/v/`, joins.md#negation-u) put after `word`; undefined when `word` is not in it exactly once. */
+export function withDenialAfter(text: string, word: { readonly raw: Spelling }, inventory: FormInventory): string | undefined {
+  const words = text.trim().split(/\s+/);
+  const at = words.flatMap((w, i) => (w.replace(/[.!?,]+$/, "") === word.raw ? [i] : []));
+  if (at.length !== 1) return undefined;
+  const denial = `${roleSpelling(ROLE.verb, inventory)}${seriesSpelling(SERIES.not, inventory)}${endingSpelling(ENDING.concrete, inventory)}`;
+  const mark = words[at[0]!]!.slice(word.raw.length);
+  words.splice(at[0]!, 1, word.raw, `${denial}${mark}`);
+  return words.join(" ");
+}

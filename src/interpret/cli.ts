@@ -404,7 +404,7 @@ function solveFlags(line: CommandLine<SolveCommand>): SolveFlags {
 export function answerReply(answer: Answer, tables: ClassifyTables): Reply | undefined {
   if (answer.verdict === "yes") return firstReply("yes", [yesDraft()], tables);
   if (answer.verdict === "no") return firstReply("no", [noDraft()], tables);
-  if (answer.verdict === "unknown") return firstReply("cannotSay", [cannotSayDraft(tables)], tables);
+  if (answer.verdict === "unknown") return firstReply("cannotSay", [cannotSayDraft()], tables);
   if (answer.verdict === "both") return clashReply(answer.because);
   return undefined;
 }

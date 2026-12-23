@@ -486,7 +486,7 @@ async function question<E>(reading: Reading, text: string, session: Session<E>):
   }
   if (verdict.kind === "yes") push(firstReply("yes", [yesDraft()], tables));
   else if (verdict.kind === "no") push(firstReply("no", [noDraft()], tables));
-  else if (verdict.kind === "unknown") push(firstReply("cannotSay", [cannotSayDraft(tables)], tables));
+  else if (verdict.kind === "unknown") push(firstReply("cannotSay", [cannotSayDraft()], tables));
   else if (verdict.kind === "fill") {
     // A where blank (a detail's, from blankSites) answers with the question's hook, and is found in its line by its at.
     const sites = blankSites(reading.claim);
@@ -505,7 +505,7 @@ async function question<E>(reading: Reading, text: string, session: Session<E>):
       const clause = fillClauseDraft(text, unique[0]!.at, unique[0]!, tables, unique[0]!.place);
       if (clause) push(firstReply("fillClause", [clause], tables));
     }
-    if (!replies.length) push(firstReply("cannotSay", [cannotSayDraft(tables)], tables));
+    if (!replies.length) push(firstReply("cannotSay", [cannotSayDraft()], tables));
   }
   if (verdict.because.length) replies.push(whyReply(verdict.because));
   return { ...base, outcome: "ok", replies };

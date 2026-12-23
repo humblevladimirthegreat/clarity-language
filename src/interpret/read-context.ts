@@ -134,9 +134,6 @@ export const SAY_VALUES = (word: LexWord): Record<string, string> => {
   return { reach: family.reach, part: family.part, answer: family.answer, ...(word.ending ? { ending: word.ending } : {}) };
 };
 
-/** The shorthand symbol of each speech marker (number-markers.md#writing-preferred-shorthand). */
-const MARKER_SYMBOL: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "_", ruo: "#-", rue: "_-", rua: "+-" };
-
 /**
  * A number stem as its shorthand body, with no role letter or ending mark (`+3`, `#2`, `+5e3,860`): the marker symbol,
  * then the digit groups, a digitless exponent after them (`+3e`, hyperbole three-gazillion, special-values.md#hyperbole), or
@@ -144,7 +141,7 @@ const MARKER_SYMBOL: Record<string, string> = { ra: "+", ru: "-", ro: "#", re: "
  * (number-markers.md#writing-preferred-shorthand: "Both writings name the same word").
  */
 export function numberBody(stem: NumberStem): string {
-  const marker = stem.calendarOrdinal ? "_#" : (MARKER_SYMBOL[stem.marker] ?? stem.marker);
+  const marker = stem.calendarOrdinal ? "_#" : stem.marker;
   const groups = stem.groups.map(formatNumberGroup).join(",");
   return `${marker}${groups}${stem.digitlessExp ?? ""}`;
 }
@@ -158,7 +155,7 @@ function numberValues(word: LexWord): Record<string, string> {
   const family = word.family;
   if (family.kind !== "number") return {};
   const stem = family.stem;
-  return { number: numberBody(stem), marker: stem.calendarOrdinal ? "_#" : (MARKER_SYMBOL[stem.marker] ?? stem.marker) };
+  return { number: numberBody(stem), marker: stem.calendarOrdinal ? "_#" : stem.marker };
 }
 
 /**

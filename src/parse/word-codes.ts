@@ -12,7 +12,7 @@ import type { SetName } from "../grammar/sets.generated.js";
 import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./code-table.js";
 import type { Series } from "./series-jobs.js";
 import { isPartsSet, jobOfParts, partsOf, type SeriesParts } from "./series-parts.js";
-import type { Ending, Pos } from "./types.js";
+import type { Ending, LexWord, Pos } from "./types.js";
 
 /** One set of the code table, or several tried in order. */
 export type CodeSets = CodeSetName | readonly CodeSetName[];
@@ -139,6 +139,15 @@ export function wholeWordParts(sets: CodeSets, form: Spelling, inventory: FormIn
 /** The set and job of the act word whose parts are `series` and `ending` (series-parts.ts); undefined for parts no act word has. */
 export function actPartsJob(series: Series, ending: Ending): { set: CodeSetName; job: string } | undefined {
   return jobOfParts(codeSets("word").filter(isPartsSet), series, ending);
+}
+
+/**
+ * The set and job of an act word (`closed.turn`, `closed.stance`, `closed.polar`), by the series and ending `classify`
+ * gives it by its job (`actWordShape`), never by its letters; undefined for any other word, one with a plural or a hook among them.
+ */
+export function actJobOf(word: LexWord): { set: CodeSetName; job: string } | undefined {
+  const { family, ending, plural, pos } = word;
+  return pos === "act" && family.kind === "joinMarker" && !family.hook && !plural && ending !== undefined ? actPartsJob(family.series, ending) : undefined;
 }
 
 /** The code of the act word whose parts are `series` and `ending`; undefined for parts no act word has. */

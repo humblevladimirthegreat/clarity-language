@@ -16,12 +16,20 @@ import { slotMatches } from "./slot-match.js";
 import { isSeries, seriesText } from "./series-jobs.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { parse } from "./index.js";
+import { jobOfText } from "../forms/inventory.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWord } from "./word.js";
-import type { IslandUnit, Unit } from "./types.js";
+import type { IslandUnit, LexWord, Unit } from "./types.js";
 import { ROLE, roleText, roleOfText } from "./role-jobs.js";
 import { hookMembersOfText } from "./hook-members.js";
 const tables = loadDefaultTables();
+
+/** The overlay whose row's sense form the tree writes as `form`: of the first of `sets` that holds it. */
+const overlayOf = (form: string, sets: readonly string[] = OVERLAY_SETS) => {
+  const set = [...sets, ...OVERLAY_SETS].find((s) => jobOfText(s, form) !== undefined)!;
+  return { senseForm: form, kind: set.slice("overlay.".length), job: jobOfText(set, form) };
+};
+const OVERLAY_SETS = Object.keys(GRAMMAR_SETS).filter((set) => set.startsWith("overlay."));
 
 /** The rows the parser reads: the `word` rows by id (enforce-word.ts), the others by their `at` or their partner's `scope`. */
 const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "retiredChannelRoot", "retiredNotYet", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides", "stackedPointBackBeforeVerb"];
@@ -469,7 +477,7 @@ describe("enforce-rows: the unit-list hook rows", () => {
 });
 
 describe("enforce-rows: the rows on the word after", () => {
-  const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(senseForm.at(-1)!), family: { kind: "content", roots: [] }, overlay: { senseForm } }) as never;
+  const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(senseForm.at(-1)!), family: { kind: "content", roots: [] }, overlay: overlayOf(senseForm) }) as never;
   const word = (raw: string, pos: string, ending: string) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(ending), family: { kind: "content", roots: [raw] } }) as never;
 
   it("rejects a forbidden partner right after the word its slots pick out, and reads no other word", () => {
@@ -527,7 +535,7 @@ describe("enforce-rows: the rows on the word after", () => {
   const slotRow = (slot: Slot, partner: Partial<Partner> = {}): ConstructionRow =>
     ({ id: "test.slot", shape: "partner", rejection: "asOfIntroduceBound", slots: [slot], partner: { side: "after", need: "required", adjacent: true, slot: {}, ...partner }, status: "open", note: "a test row", accept: [], reject: [] }) satisfies ConstructionRow;
   const picks = (slot: Slot, picked: unknown): boolean => raised(() => readAfterRow(slotRow(slot), { word: picked as never }, tables)) === "asOfIntroduceBound";
-  const hinge = (raw: string, pos: string, root: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(senseForm.at(-1)!), family: { kind: "content", roots: [root] }, overlay: { senseForm } }) as never;
+  const hinge = (raw: string, pos: string, root: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(senseForm.at(-1)!), family: { kind: "content", roots: [root] }, overlay: overlayOf(senseForm) }) as never;
 
   it("reads the as-of hinges and the likeness overlays by their sets (overlay.clauseHinge, overlay.likeness)", () => {
     const asOf = { roles: ["adverb", "adjective", "nextDescriber", "stance"], set: "overlay.clauseHinge", root: "asOfLedger" } satisfies Slot as Slot;
@@ -629,7 +637,8 @@ describe("enforce-rows: the rows on the word after", () => {
     const misread = sets.flatMap((set) => {
       const members = membersOf(set);
       const outside = sets.flatMap(membersOf).find((form) => !members.includes(form))!;
-      const picksForm = (form: string) => picks({ set }, hinge(`th${form}`, "th", form.slice(0, -1), form));
+      const own = [set.startsWith("overlay.") ? set : "overlay.evidential"];
+      const picksForm = (form: string) => picks({ set }, { ...(hinge(`th${form}`, "th", form.slice(0, -1), form) as LexWord), overlay: overlayOf(form, own) } as unknown as LexWord);
       return [
         ...members.filter((form) => !picksForm(form)).map((form) => `${set} does not pick ${form}`),
         ...(picksForm(outside) ? [`${set} picks ${outside}`] : []),

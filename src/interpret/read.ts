@@ -676,7 +676,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       const terms: Term[] = readings.map((reading, i) => (clauseIslandGroup(members[i]!) ? islandGroupTerm(reading) : { kind: "clause", reading }));
       // A later clause's hook that points back links to the clause before it in the list (discourse-hooks.md#discourse-placements).
       readings.forEach((r, i) => {
-        if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0], here.ctx.options.tables)) l.to = readings[i - 1]!.id;
+        if (i > 0) for (const l of r.links) if (l.key === "hookJob:discourse" && pointsBack(l.words[0])) l.to = readings[i - 1]!.id;
       });
       // `xun` denies the clause after it (clause-sequence.md#clause-sequence).
       for (const l of coord.links) if (l.clause && isThenNot(l.join)) denyThenNot(readings[members.indexOf(l.clause)]!, l.join, here);

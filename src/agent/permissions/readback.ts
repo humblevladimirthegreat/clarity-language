@@ -59,7 +59,7 @@ function spelled(reply: Reply | undefined, what: string): Reply {
 }
 
 const polarReply = (answer: "yes" | "no" | "cannotSay", tables: ClassifyTables): Reply =>
-  spelled(answer === "yes" ? firstReply("yes", [yesDraft()], tables) : answer === "no" ? firstReply("no", [noDraft()], tables) : firstReply("cannotSay", [cannotSayDraft(tables)], tables), answer);
+  spelled(answer === "yes" ? firstReply("yes", [yesDraft()], tables) : answer === "no" ? firstReply("no", [noDraft()], tables) : firstReply("cannotSay", [cannotSayDraft()], tables), answer);
 
 /** The roles a fill question may ask for: the name in the subject, or the span in the object. */
 type Asked = typeof ROLE.subject | typeof ROLE.object;

@@ -5,9 +5,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { rankSeries } from "../parse/series.js";
 import { readCode, spellCode } from "../parse/word-codes.js";
-import { codeOfJob, codesByJob, defaultFormInventory, formOfJob, jobOfCodeIn, jobOfFormIn, movedFormInventory, defaultSpelling, heldSpelling, codeText, codesIn, jobOfText } from "./inventory.js";
+import { codeOfJob, codesByJob, defaultFormInventory, formOfJob, membersByJob, jobOfCodeIn, jobOfFormIn, movedFormInventory, defaultSpelling, heldSpelling, codeText, codesIn, jobOfText } from "./inventory.js";
 import { asSpelling, spellingMoves, type Code, type Spelling } from "./spelling.js";
 
 const SET = "overlay.joinRelation";
@@ -85,7 +84,7 @@ describe("a spelling and a code", () => {
     const code = codeOfJob("parser.JOIN_SERIES", "rank/more");
     assert.ok(codesIn("parser.RANK_SERIES").has(code));
     // @ts-expect-error a table of an inventory's spellings holds no code
-    rankSeries(traded).has(code);
+    new Set(Object.values(membersByJob(traded, "parser.RANK_SERIES"))).has(code);
     // @ts-expect-error a table of codes holds no spelling
     codesIn("parser.RANK_SERIES").has(asSpelling("o"));
   });

@@ -32,20 +32,21 @@ describe("checkAmbiguity", () => {
       [],
       [
         {
-          job: "clues",
+          // A join relation written as a restrictor is: no row of the tree is, so the clash is planted.
+          job: "include",
           senseForm: asSpelling("al"),
           pos: "h",
           emoji: "",
-          kind: "evidential",
+          kind: "join_relation",
           gloss: "planted",
           definition: "planted overlay",
           mnemonic: "",
-          anchor: "evidentiality.md#evidentiality",
+          anchor: "join-relations.md#join-relations",
         },
       ], [],
     );
     assert.deepEqual(parse("hal", planted, { checkAmbiguity: true }).ambiguity, [
-      { surface: "hal", stage: "classify", sources: ["overlay", "restrictor"], detail: "overlay:overlay vs restrictor:restrictor" },
+      { surface: "hal", stage: "classify", sources: ["overlay", "restrictor"], detail: "overlay:joinRelation vs restrictor:restrictor" },
     ]);
   });
 });

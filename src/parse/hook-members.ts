@@ -7,7 +7,7 @@
  * the site bundles the parser.
  */
 import { invariant } from "../assert.js";
-import { codeText, jobOfText, perInventory, type FormInventory } from "../forms/inventory.js";
+import { codesIn, codeText, jobOfText, perInventory, type FormInventory } from "../forms/inventory.js";
 import { type Code, type CodeText, type Spelling } from "../forms/spelling.js";
 import type { ParserSpanVowelsJob } from "../grammar/sets.generated.js";
 import { ENDING, endingText } from "./ending-jobs.js";
@@ -215,6 +215,12 @@ const HOOK_PARTS: { readonly [K in HookMemberKey]: Readonly<Record<MemberJob<Hoo
     withIt: parts("using", ENDING.resume),
   },
 };
+
+/** Whether a hook gives its landmark a time reading (*since*, *while*; hooks.md#since): its extra-noun member is in `parser.TIME_HOOKS`. */
+export function isTimeHook(members: HookMembers): boolean {
+  const code = hookCodeIn(members, "extraNoun");
+  return code !== undefined && codesIn("parser.TIME_HOOKS").has(code);
+}
 
 /** The parts of `members`' member in the set `key` names, or undefined when it has none there. */
 export function hookPartsIn(members: HookMembers, key: HookMemberKey): HookParts | undefined {

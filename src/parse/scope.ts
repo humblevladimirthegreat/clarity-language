@@ -12,8 +12,7 @@
  * row states one, nothing where the pair commutes, and an `unordered` entry where the pair is still unsettled.
  */
 import { invariant } from "../assert.js";
-import { jobOfFormIn, type FormInventory } from "../forms/inventory.js";
-import { markerJob } from "./number-marker.js";
+import { writtenMarkerJob } from "./number-marker.js";
 import { fillsStandIn, isAsOfOverlay, isSoftWe, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
@@ -25,7 +24,7 @@ import type { BodyClause, Clause, Ending, GPackage, Hosted, HUnit, IslandUnit, L
 import { ENDING } from "./ending-jobs.js";
 import { SERIES, type Series, seriesIn } from "./series-jobs.js";
 import { ROLE } from "./role-jobs.js";
-import { hostKey } from "./word-codes.js";
+import { actJobOf, hostKey } from "./word-codes.js";
 
 /**
  * The family a whole-clause frame belongs to: what kind of frame it is (force, stance, holder, hinge, …), as the
@@ -317,7 +316,7 @@ export function hostlessAbilityVerb(coord: VpCoord): LexWord | undefined {
 /** Whole-clause frames carried by one `/h/` or `/th/` word. */
 /** A stance number with the rank marker (`th#N`), the hand count; with no tables, never. */
 function isHandCount(word: LexWord, tables: ClassifyTables | undefined): boolean {
-  return !!tables && word.family.kind === "number" && markerJob(word.family.stem.marker, tables.inventory) === "rank";
+  return !!tables && word.family.kind === "number" && writtenMarkerJob(word.family.stem.marker) === "rank";
 }
 
 function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: ReadonlySet<LexWord>): ScopeFrame[] {
@@ -677,14 +676,13 @@ export function turnEnded(utterance: Utterance, cite = false): boolean {
  * or the polar *I wonder* word, each a bare question with no body and no polar word (questions.md#question), and a turn
  * under which the speaker's own say asks the listener.
  */
-export function isAskingAct(word: LexWord | undefined, inventory: FormInventory): boolean {
-  if (!word) return false;
-  return (
-    jobOfFormIn(inventory, "closed.turn", word.raw) === "question" ||
-    jobOfFormIn(inventory, "closed.stance", word.raw) === "justChecking" ||
-    jobOfFormIn(inventory, "closed.polar", word.raw) === "wonder"
-  );
+export function isAskingAct(word: LexWord | undefined): boolean {
+  const act = word && actJobOf(word);
+  return act !== undefined && ASKING_ACTS[act.set] === act.job;
 }
+
+/** The act word of each act set that asks (`isAskingAct`). */
+const ASKING_ACTS: Partial<Record<string, string>> = { "closed.turn": "question", "closed.stance": "justChecking", "closed.polar": "wonder" };
 
 /**
  * `bodiless`: the turn has no body, so a question or *I wonder* act with no polar word is a bare question
@@ -710,7 +708,7 @@ function edgeFrames(left: LeftEdge, bodiless: boolean, ended: boolean, tables: C
   const act = actWord(left);
   const asks = (): boolean => {
     invariant(tables, "a bodiless turn's frames need the tables, to name its act word");
-    return isAskingAct(act, tables.inventory);
+    return isAskingAct(act);
   };
   const bare = bodiless && left.polars.length === 0 && act && asks() ? act : undefined;
   for (const word of [left.leadForce, left.force]) {

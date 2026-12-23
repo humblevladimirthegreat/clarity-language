@@ -188,7 +188,7 @@ export function listMoveOf(text: string): Candidate | undefined {
 export function contextCandidates(entry: CorpusEntry, tables: ClassifyTables): Candidate[] {
   const [reading, ...more] = entry.readings;
   if (isPhrase(entry.ageben) || !reading || more.length || !isStatement(reading)) return [];
-  const denial = denialOf(entry.ageben, reading);
+  const denial = denialOf(entry.ageben, reading, tables);
   const moved = listMoveOf(entry.ageben);
   return [
     { text: questionOf(entry.ageben, reading, tables), change: "question" },

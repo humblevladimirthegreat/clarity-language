@@ -16,7 +16,7 @@ import { ENDING } from "../parse/ending-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { roleText } from "../parse/role-jobs.js";
-import { asSpelling } from "../forms/spelling.js";
+import { writtenAs } from "../forms/word-reads.js";
 
 /**
  * The claim's denial lists, the first as `denial` and a second as `second`, and whether `denial` denies its whole
@@ -147,7 +147,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
  */
 function boundClaim(tr: Translator, bound: UniversalBound, list: Term, ctx: Ctx): string {
   // The detail's word is the join, spelled as the free hook of its relation, the one word a place detail writes.
-  const hook = { ...bound.join, raw: asSpelling(bound.relation) };
+  const hook = writtenAs(bound.join, bound.relation);
   const detail: Detail = { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor: bound.anchor, words: [hook], values: {}, hosted: bound.landmark };
   return tr.claim({ roles: { subject: list }, predicate: [], details: [detail] }, { ...ctx, asserted: false });
 }

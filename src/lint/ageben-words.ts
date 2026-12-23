@@ -4,7 +4,7 @@ import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { type ClassifyTables, knownLexiconRoots, classifiedShape, unknownLexiconContentRoots, missingAbstractSense, classify, lexiconContentRoots } from "../parse/classify.js";
 import { peelWordChunk } from "../parse/peel.js";
-import { wholeStem } from "../parse/resolve.js";
+import { wholeStem } from "../forms/word-reads.js";
 import { tryParseWord, isParseRejection } from "../parse/try-parse.js";
 import { parseWord, WordParseError } from "../parse/word.js";
 import { forEachMarkdownCodeToken } from "../retie/tokens.js";

@@ -6,10 +6,12 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { isAskingAct, type ClauseScope } from "./scope.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
-import { formOfJob, movedFormInventory } from "../forms/inventory.js";
+import { type FormInventory, formOfJob, movedFormInventory } from "../forms/inventory.js";
 import type { LexWord } from "./types.js";
 import { addReadingConstructions } from "./construction-trace.js";
-import { hookMembersOfText } from "./hook-members.js";
+import { classify } from "./classify.js";
+import { parseWord } from "./word.js";
+import { wordParserFor } from "./word-grammar.js";
 import { ROLE } from "./role-jobs.js";
 import { spellingMoves } from "../forms/spelling.js";
 
@@ -355,27 +357,28 @@ describe("scope order (clause.md#which-covers-which)", () => {
 
 describe("act and hook words are named by job in the given inventory (forms-from-rows.md#by-id)", () => {
   const inventory = tables.inventory;
-  const word = (raw: string): LexWord => ({ raw, family: { kind: "hook", members: hookMembersOfText(raw) } }) as unknown as LexWord;
+  /** The word `raw` as `of` reads it. */
+  const word = (raw: string, of: FormInventory = inventory): LexWord => classify(parseWord(raw, wordParserFor(of)), { ...tables, inventory: of });
   const question = formOfJob(inventory, "closed.turn", "question");
   const statement = formOfJob(inventory, "closed.turn", "statement");
   const reword = formOfJob(inventory, "closed.discourseHook", "rewordOpen");
   const add = formOfJob(inventory, "closed.discourseHook", "add");
 
   it("the question and *I wonder* words ask, whatever they are spelled", () => {
-    assert.equal(isAskingAct(word(question), inventory), true);
-    assert.equal(isAskingAct(word(formOfJob(inventory, "closed.polar", "wonder")), inventory), true);
-    assert.equal(isAskingAct(word(statement), inventory), false);
-    assert.equal(isAskingAct(undefined, inventory), false);
+    assert.equal(isAskingAct(word(question)), true);
+    assert.equal(isAskingAct(word(formOfJob(inventory, "closed.polar", "wonder"))), true);
+    assert.equal(isAskingAct(word(statement)), false);
+    assert.equal(isAskingAct(undefined), false);
     const traded = movedFormInventory(inventory, "closed.turn", spellingMoves([[question, statement], [statement, question]]), "traded");
-    assert.equal(isAskingAct(word(statement), traded), true);
-    assert.equal(isAskingAct(word(question), traded), false);
+    assert.equal(isAskingAct(word(statement, traded)), true);
+    assert.equal(isAskingAct(word(question, traded)), false);
   });
 
   it("the genitive hook is the discourse hook of the job `rewordOpen`", () => {
-    assert.equal(isGenitiveHookWord(word(reword), inventory), true);
-    assert.equal(isGenitiveHookWord(word(add), inventory), false);
+    assert.equal(isGenitiveHookWord(word(reword)), true);
+    assert.equal(isGenitiveHookWord(word(add)), false);
     const traded = movedFormInventory(inventory, "closed.discourseHook", spellingMoves([[reword, add], [add, reword]]), "traded");
-    assert.equal(isGenitiveHookWord(word(add), traded), true);
-    assert.equal(isGenitiveHookWord(word(reword), traded), false);
+    assert.equal(isGenitiveHookWord(word(add, traded)), true);
+    assert.equal(isGenitiveHookWord(word(reword, traded)), false);
   });
 });

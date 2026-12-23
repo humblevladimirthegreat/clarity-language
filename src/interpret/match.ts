@@ -15,12 +15,13 @@
  * - Widening and inference are switches, off by default ({@link Switch}); every match found through one names it.
  */
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
-import type { Ending, LexWord } from "../parse/types.js";
+import type { LexWord } from "../parse/types.js";
 import { detailNumber, inRange, numberRange, marginOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
-import { ENDING, endingText } from "../parse/ending-jobs.js";
+import { sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
+import { ENDING } from "../parse/ending-jobs.js";
 import { isSeries, SERIES, type Series } from "../parse/series-jobs.js";
 import { roleText } from "../parse/role-jobs.js";
 
@@ -151,7 +152,7 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
 function pointerFits(pointer: Detail, plain: Detail): boolean {
   const root = pointer.values["root"];
   if (pointer.values["ending"] !== ENDING.resume || plain.values["ending"] !== ENDING.concrete || !root || plain.values["root"] !== root) return false;
-  return plainWords(pointer).slice(0, -1) === plainWords(plain).slice(0, -1);
+  return sameButEnding(plainWords(pointer), plainWords(plain));
 }
 
 /**
@@ -161,13 +162,9 @@ function pointerFits(pointer: Detail, plain: Detail): boolean {
  * plain word (`wodaxal guzemel`) the same detail and frame, so the two spell one word.
  */
 export function plainWords(d: Detail): string {
-  const raw = raws(d.words);
   const f = d.frames?.find((x) => x.key === "xFamily:ability");
-  if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raw;
-  const value = d.values["ending"];
-  const ending = value === undefined ? "" : endingText(value as Ending);
-  const built = `x${f.values["stanceVowel"] ?? ""}${ending}`;
-  return raw.endsWith(built) ? `${raw.slice(0, -built.length)}${ending}` : raw;
+  if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raws(d.words);
+  return withoutBuiltVowel(d.words, f.values["stanceVowel"] ?? "");
 }
 
 /** An adjective graded by `wewem`: it names the scale and claims only the match (relations.md#likeness). */

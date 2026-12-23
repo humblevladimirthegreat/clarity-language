@@ -144,7 +144,7 @@ export function tokenizeUtterance(text: string, tables: ClassifyTables): IToken[
     if (segment.kind === "word") {
       const word = classified[morphIndex++];
       if (!word) throw new Error(`Missing classified word for ${segment.text}`);
-      tokens.push(lexWordToToken(word, offset, tables.inventory));
+      tokens.push(lexWordToToken(word, offset));
       offset += word.raw.length;
       continue;
     }
@@ -172,10 +172,10 @@ export function tokenizeUtterance(text: string, tables: ClassifyTables): IToken[
 }
 
 /** Tokens for already classified words, with offsets as if one space separated each word. */
-export function tokensFromLexWords(words: LexWord[], inventory: FormInventory): IToken[] {
+export function tokensFromLexWords(words: LexWord[]): IToken[] {
   let offset = 0;
   return words.map((word) => {
-    const token = lexWordToToken(word, offset, inventory);
+    const token = lexWordToToken(word, offset);
     offset += word.raw.length + 1;
     return token;
   });

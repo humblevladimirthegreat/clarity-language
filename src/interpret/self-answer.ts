@@ -3,10 +3,11 @@
  * should answer *yes*, and its denial followed by the same question *no*. The examples come from the translation
  * accounting walk (`accounting-walk.ts`), which keeps those the translator takes whole.
  */
-import { formOfJob } from "../forms/inventory.js";
+import { withDenialAfter } from "../forms/word-reads.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { SERIES } from "../parse/series-jobs.js";
+import { memberSpelling } from "../parse/set-jobs.js";
 import { blankSites } from "./host.js";
 import { buildLog, readQuestion } from "./log.js";
 import type { SolveVerdict } from "./solve.js";
@@ -57,7 +58,7 @@ export function isStatement(reading: Reading): boolean {
  * (`yalazun yel zazozon veruvol.`).
  */
 export function questionOf(text: string, reading: Reading, tables: ClassifyTables): string {
-  return beforeBody(text, reading, formOfJob(tables.inventory, "closed.turn", "question"));
+  return beforeBody(text, reading, memberSpelling("closed.turn", "question", tables.inventory));
 }
 
 /**
@@ -98,16 +99,9 @@ function denialUndecided(reading: Reading): boolean {
  * standing (`zazozon vowurol vul.`). Undefined when the verb is not one word, or its word is not once in the text: a
  * verb list closed with `u` reads *neither*, not the denial. The round trip's variants take it as it is.
  */
-export function denialOf(text: string, reading: Reading): string | undefined {
+export function denialOf(text: string, reading: Reading, tables: ClassifyTables): string | undefined {
   const verb = reading.claim.verb;
-  if (verb?.kind !== "thing") return undefined;
-  const words = text.trim().split(/\s+/);
-  const at = words.flatMap((w, i) => (w.replace(/[.!?,]+$/, "") === verb.head.raw ? [i] : []));
-  if (at.length !== 1) return undefined;
-  const word = words[at[0]!]!;
-  const mark = word.slice(verb.head.raw.length);
-  words.splice(at[0]!, 1, verb.head.raw, `vul${mark}`);
-  return words.join(" ");
+  return verb?.kind === "thing" ? withDenialAfter(text, verb.head, tables.inventory) : undefined;
 }
 
 /**
@@ -115,8 +109,8 @@ export function denialOf(text: string, reading: Reading): string | undefined {
  * under (`denialUndecided`). The check skips the half there rather than expect `unknown`, which would pin the answers
  * of rows it is not about.
  */
-export function checkedDenialOf(text: string, reading: Reading): string | undefined {
-  return denialUndecided(reading) ? undefined : denialOf(text, reading);
+export function checkedDenialOf(text: string, reading: Reading, tables: ClassifyTables): string | undefined {
+  return denialUndecided(reading) ? undefined : denialOf(text, reading, tables);
 }
 
 /**
@@ -156,7 +150,7 @@ export async function checkSelfAnswer(examples: readonly WholeExample[], tables:
     if (asserted === undefined) continue;
     out.tried.asserted++;
     if (asserted !== "yes") out.misses.push({ file, text, check: "asserted", verdict: asserted, key });
-    const denial = checkedDenialOf(text, reading);
+    const denial = checkedDenialOf(text, reading, tables);
     const denied = denial === undefined ? undefined : await ask(denial, question, "no", tables);
     if (denied === undefined) continue;
     out.tried.denied++;

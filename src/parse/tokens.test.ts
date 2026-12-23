@@ -47,7 +47,7 @@ describe("classifyToTokenType", () => {
       ["darl", OdoD.name],
     ];
     assert.deepEqual(
-      cases.map(([word]) => [word, classifyToTokenType(lex(word), tables.inventory).name]),
+      cases.map(([word]) => [word, classifyToTokenType(lex(word)).name]),
       cases,
     );
   });

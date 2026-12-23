@@ -4,7 +4,6 @@
  * `parseWithTables` fills `ParseResult.constructions` from these collectors when asked.
  */
 
-import { defaultFormInventory } from "../forms/inventory.js";
 import type { CstElement, CstNode, IToken } from "chevrotain";
 
 import type { FormInventory } from "../forms/inventory.js";
@@ -78,8 +77,7 @@ function digitlessExpClass(stem: NumberStem, exp: string): string {
 
 /** `number.*` features of one stem (numbers.md lessons). */
 function numberFeatures(stem: NumberStem): string[] {
-  // default inventory: a parsed marker is its written twin under every inventory
-  const ids = [`number.marker.${numberMarkerIdentity(stem.marker, defaultFormInventory())}`];
+  const ids = [`number.marker.${numberMarkerIdentity(stem.marker)}`];
   if (isDigitless(stem)) ids.push("number.digitless");
   if (stem.groups.length > 1) ids.push("number.groups");
   if (stem.calendarOrdinal) ids.push("number.calendar");
@@ -190,10 +188,10 @@ function featureConstructions(word: LexWord): string[] {
   return [];
 }
 
-function addToken(token: IToken, out: Set<string>, inventory: FormInventory): void {
+function addToken(token: IToken, out: Set<string>): void {
   const payload = token.payload as TokenPayload | undefined;
   if (!payload || !isLexWordPayload(payload)) return;
-  out.add(`token.${classifyTokenBranch(payload, inventory).branch}`);
+  out.add(`token.${classifyTokenBranch(payload).branch}`);
   for (const id of wordConstructions(payload)) out.add(id);
 }
 
@@ -330,7 +328,7 @@ function firstHUnit(node: CstNode): CstNode | undefined {
  * (`joinAdverb` in verb-items.ts), so they trace as the join's shared slot (`vJoinClose.sharedAfterJoin`,
  * `sharedAfterJoin.hUnitRule`), not as a phrase of their own.
  */
-function joinAdverbUnits(root: CstNode, inventory: FormInventory): Set<CstNode> {
+function joinAdverbUnits(root: CstNode): Set<CstNode> {
   const joins = new Set<number>();
   const starts: { unit: CstNode; offset: number }[] = [];
   const tokens = cstTokens(root).sort((a, b) => a.startOffset - b.startOffset);
@@ -354,7 +352,7 @@ function joinAdverbUnits(root: CstNode, inventory: FormInventory): Set<CstNode> 
   for (const { unit, offset } of starts) {
     const before = tokens[tokens.findIndex((token) => token.startOffset === offset) - 1];
     const word = tokenWord(unit.children["H"]?.[0]);
-    if (before && joins.has(before.startOffset) && word && classifyToTokenType(word, inventory) === HPlain) moved.add(unit);
+    if (before && joins.has(before.startOffset) && word && classifyToTokenType(word) === HPlain) moved.add(unit);
   }
   return moved;
 }
@@ -387,7 +385,7 @@ function closingGJoins(root: CstNode): Set<CstNode> {
 
 /** Collect `sentence.*` / `token.*` / `word.*` IDs from one sentence CST. */
 export function addCstConstructions(node: CstNode, out: Set<string>, inventory: FormInventory): void {
-  addCstNode(node, out, node.name, { moved: joinAdverbUnits(node, inventory), closes: closingGJoins(node), inventory });
+  addCstNode(node, out, node.name, { moved: joinAdverbUnits(node), closes: closingGJoins(node), inventory });
 }
 
 /** What every node of one trace reads: the moved adverbs, the closing `/ɡ/` joins, and the inventory its words are spelled in. */
@@ -428,7 +426,7 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, sites: TraceS
     } else if (!(key === "G" && GL_PACKAGE.test(rule))) out.add(traceId(rule, key));
     for (const element of elements) {
       if (isCstNode(element)) addCstNode(element, out, TRANSPARENT_RULES.has(element.name) ? rule : nodeRule(element), sites);
-      else addToken(element, out, sites.inventory);
+      else addToken(element, out);
     }
   }
 }
@@ -565,7 +563,7 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
     // (polar-inventory.md#check-backs); an asking act word first (`isAskingAct`: a question word, or *I wonder*) with
     // neither a body nor a polar word is a bare question.
     if (utterance.bodies.length === 0 && force && utterance.left.polars.length > 0) out.add("reading.checkBack");
-    else if (utterance.bodies.length === 0 && isAskingAct(force, tables.inventory)) out.add("reading.bareQuestion");
+    else if (utterance.bodies.length === 0 && isAskingAct(force)) out.add("reading.bareQuestion");
     // Two polar words side by side (questions.md#polar-particle): the same word twice insists, two different ones are
     // the answer and a qualifier. Enforce allows no third.
     const [answer, qualifier] = utterance.left.polars;

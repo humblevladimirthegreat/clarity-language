@@ -298,7 +298,7 @@ function landmarkTail(units: readonly Unit[], tables: ClassifyTables): boolean {
   return i > 0 && units.slice(i).every((unit) => unit.kind === ROLE.adverb);
 }
 
-const isGenitiveForm = (unit: Unit | undefined, tables: ClassifyTables): boolean => unit?.kind === "hook" && isGenitiveHookWord(unit.word, tables.inventory);
+const isGenitiveForm = (unit: Unit | undefined, tables: ClassifyTables): boolean => unit?.kind === "hook" && isGenitiveHookWord(unit.word);
 
 /**
  * A verbless clause of one noun with `/ɡ/` words, then only `/h/` words and point-back hooks: the last `/ɡ/` is the clause's predicate (a

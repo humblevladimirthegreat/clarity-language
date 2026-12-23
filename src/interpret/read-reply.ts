@@ -41,7 +41,6 @@
  * fills is copied along the path to it, so the earlier sentence's reading stays as it was said.
  */
 import { assertNever, invariant } from "../assert.js";
-import { jobOfFormIn } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { ConstructionError } from "../parse/enforce.js";
@@ -560,16 +559,15 @@ function thFrame(readings: readonly Reading[], host: WReplyHost | undefined): Fr
 
 /**
  * A reply of the *used by* hook (`parser.HOOK_EXTRA_NOUN`, `om`) + `bl-` alone (fill-ask-jobs.md#whose): its one detail,
- * which the parser reads with no noun to follow. The hook's job comes from the inventory of `tables`.
+ * which the parser reads with no noun to follow.
  */
-export function userReply(reply: Reading, tables: ClassifyTables | undefined): Detail | undefined {
+export function userReply(reply: Reading): Detail | undefined {
   const { claim } = reply;
   const [only, ...rest] = claim.details;
   if (!only || rest.length || claim.verb || claim.predicate.length || Object.keys(claim.roles).length) return undefined;
   const hook = only.words[0];
-  // fallback: optional data: a read with no tables (ReadOptions.tables) has no inventory to name the hook's job by
-  if (only.key !== "hookJob:extraNoun" || !only.hosted || hook?.family.kind !== "hook" || !tables) return undefined;
-  return jobOfFormIn(tables.inventory, "parser.HOOK_EXTRA_NOUN", hook.raw) === "usedBy" ? only : undefined;
+  if (only.key !== "hookJob:extraNoun" || !only.hosted || hook?.family.kind !== "hook") return undefined;
+  return hook.family.members.extraNoun === "usedBy" ? only : undefined;
 }
 
 /**
@@ -656,7 +654,7 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       }
       // A reply of `om` + `bl-` alone goes to the one `om` + `bl-` of the clause it rebuilds (`replyReader`); one the
       // rebuild leaves (none or two or more before it, `genitiveHost`, or after a reply the splice rebuilt) stays as it was read.
-      if (kind === "shortReply" && userReply(reply, tables)) return;
+      if (kind === "shortReply" && userReply(reply)) return;
       const blanks = answer?.blanks ?? [];
       const host = body.wReply && hostOf(result, context, ui, bi, body.wReply);
       // D-80: a `/w/` reply with no single host stays as it was read; the reader never picks one.

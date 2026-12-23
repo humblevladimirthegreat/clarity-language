@@ -574,7 +574,7 @@ function pushIndex(into: number[], index: number | undefined) {
   if (index !== undefined) into.push(index);
 }
 
-function joinLabel(joins: LexWord[], shared: Map<string, SharedRole>): string {
+function joinLabel(joins: LexWord[], shared: Map<LexWord["raw"], SharedRole>): string {
   const first = joins[0];
   const series = first?.family.kind === "joinMarker" ? spellSeries(first.family.series) : "join";
   const role = first ? shared.get(first.raw) : undefined;
@@ -590,7 +590,7 @@ type ConstructionFrame = { indices: number[]; triggers: number[]; joins: LexWord
 function constructionVisitor(
   cursor: Cursor,
   constructions: InspectConstruction[],
-  sharedRoles: Map<string, SharedRole>,
+  sharedRoles: Map<LexWord["raw"], SharedRole>,
 ): Visitor {
   const newFrame = (): ConstructionFrame => ({ indices: [], triggers: [], joins: [] });
   const stack: ConstructionFrame[] = [newFrame()];
@@ -703,7 +703,7 @@ function attachRelated(
 }
 
 function attachWhy(tokens: InspectToken[], sharedRecords: SharedRecord[]) {
-  const roleByRaw = new Map<string, SharedRole>();
+  const roleByRaw = new Map<LexWord["raw"], SharedRole>();
   for (const rec of sharedRecords) roleByRaw.set(rec.join.raw, rec.role);
 
   for (const token of tokens) {
@@ -719,7 +719,7 @@ function constructionsFromParse(
   parsed: ParseResult,
 ): InspectConstruction[] {
   const constructions: InspectConstruction[] = [];
-  const sharedRoles = new Map<string, SharedRole>();
+  const sharedRoles = new Map<LexWord["raw"], SharedRole>();
   for (const rec of parsed.resolve?.shared ?? []) sharedRoles.set(rec.join.raw, rec.role);
   visitResult(parsed, constructionVisitor(makeCursor(tokens), constructions, sharedRoles));
   return constructions;

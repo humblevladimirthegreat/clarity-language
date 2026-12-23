@@ -8,9 +8,18 @@ import { seriesOfText } from "./series-jobs.js";
 import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
 import { tokenizeUtterance } from "./tokenize.js";
 import type { LexWord } from "./types.js";
+import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
+import { jobOfText } from "../forms/inventory.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { hookMembersOfText } from "./hook-members.js";
 import { ROLE, roleOfText } from "./role-jobs.js";
+
+/** The overlay whose row's sense form the tree writes as `form`: of the first of `sets` that holds it. */
+const overlayOf = (form: string, sets: readonly string[] = OVERLAY_SETS) => {
+  const set = [...sets, ...OVERLAY_SETS].find((s) => jobOfText(s, form) !== undefined)!;
+  return { senseForm: form, kind: set.slice("overlay.".length), job: jobOfText(set, form) };
+};
+const OVERLAY_SETS = Object.keys(GRAMMAR_SETS).filter((set) => set.startsWith("overlay."));
 
 
 describe("slot-match: slotMatches", () => {
@@ -62,7 +71,7 @@ describe("slot-match: slotMatches", () => {
   });
 
   it("reads an overlay set by the overlay's sense form, and a number body by its marker spelled", () => {
-    const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(senseForm.at(-1)!), family: { kind: "content", roots: [] }, overlay: { senseForm } }) as never;
+    const overlay = (raw: string, pos: string, senseForm: string) => ({ raw, pos: pos === undefined ? undefined : roleOfText(pos), ending: endingOfText(senseForm.at(-1)!), family: { kind: "content", roots: [] }, overlay: overlayOf(senseForm) }) as never;
     const number = (raw: string, marker: string) => ({ raw, pos: ROLE.extraNoun, ending: "concrete", bl: true, family: { kind: "number", stem: { marker, groups: [] } } }) as never;
     assert.equal(slotMatches({ roles: ["stance"], set: "overlay.evidential" }, overlay("thevum", "th", "evum")), true);
     assert.equal(slotMatches({ roles: ["stance"], set: "overlay.evidential" }, overlay("thagom", "th", "agom")), false);

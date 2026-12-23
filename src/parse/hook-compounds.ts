@@ -3,11 +3,10 @@
  * hook into one event word. The hook spellings, the event each derives, and splitting a word into its parts.
  */
 
-import { type FormInventory, jobOfForm, jobOfFormIn } from "../forms/inventory.js";
+import { type FormInventory, jobOfFormIn, membersByJob } from "../forms/inventory.js";
 import type { ParserExtraNounHooksJob } from "../grammar/sets.generated.js";
 import { isAgebenRootShape } from "../root-shape.js";
 
-import { formSet } from "./series.js";
 import { ENDING, endingSpelling, endingText } from "./ending-jobs.js";
 import { hookPartsIn, extraNounText } from "./hook-members.js";
 import type { Ending, ExtraNounMember, MorphWord, MorphWordFamily } from "./types.js";
@@ -17,9 +16,6 @@ import type { Spelling } from "../forms/spelling.js";
 
 /** A hook compound's left ending, **-l** or **-m**: the type its family gives it. */
 type LeftEnding = Extract<MorphWordFamily, { kind: "hookCompound" }>["leftEnding"];
-
-/** The extra-noun hook spellings in the given inventory (stacked vowels before simplex), from their form table. */
-export const extraNounHooks = formSet("parser.EXTRA_NOUN_HOOKS");
 
 /** Derived event kind for a fused extra-noun hook (**-l** exact / **-m** zone), by the hook's job. */
 const HOOK_DERIVED_GLOSS: Readonly<Record<ParserExtraNounHooksJob, string>> = {
@@ -96,7 +92,8 @@ export function parseHookCompoundCite(cite: string, inventory: FormInventory): H
     cite = cite.slice(0, -1);
   }
   const lefts: readonly LeftEnding[] = [ENDING.concrete, ENDING.abstract];
-  for (const hook of extraNounHooks(inventory)) {
+  // The stacked vowels stand before the simplex ones in the form table, so a stacked hook is tried first.
+  for (const [job, hook] of Object.entries(membersByJob(inventory, "parser.EXTRA_NOUN_HOOKS"))) {
     if (!cite.endsWith(hook) || cite.length < hook.length + 4) continue;
     const leftCite = cite.slice(0, -hook.length);
     const leftEnding = lefts.find((ending) => leftCite.endsWith(endingSpelling(ending, inventory)));
@@ -104,7 +101,7 @@ export function parseHookCompoundCite(cite: string, inventory: FormInventory): H
     const left = endingSpelling(leftEnding, inventory);
     const leftRoot = leftCite.slice(0, -left.length);
     if (!isAgebenRootShape(leftRoot) || leftRoot.length !== 5) continue;
-    return { leftRoot, leftEnding, hook: jobOfForm(inventory, "parser.EXTRA_NOUN_HOOKS", hook) as ParserExtraNounHooksJob, stem: `${leftRoot}${left}${hook}` };
+    return { leftRoot, leftEnding, hook: job as ParserExtraNounHooksJob, stem: `${leftRoot}${left}${hook}` };
   }
   return null;
 }
