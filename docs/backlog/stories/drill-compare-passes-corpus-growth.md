@@ -72,6 +72,8 @@ The retros put the cost at about 14 critical-path minutes and 150k weighted toke
    **Class:** blocking, Weaker checks.
    **Recommendation (medium):** (a). It keeps the one signal that growth cannot give, no fall has happened yet, and a story that removes examples can name them in its commit. (c) would pass a set that lost a text while an unrelated page lost another.
 
+   **User decision (2026-12-23):** (a). It keeps the one signal that growth cannot give, no fall has happened yet, and a story that removes examples can name them in its commit. (c) would pass a set that lost a text while an unrelated page lost another.
+
 3. **Growth that also covers a new member.** `madeOf` depends on the corpus too. Three sets are not fully covered today (`closed.linker` 8 of 9, `closed.polar` 18 of 19, `overlay.clauseHinge` 22 of 24), so a new example of an uncovered member changes `madeOf` and the members traded.
    - (a) It still fails: the drill now trades another set of members, which is a new result to look at.
    - (b) It passes when the coverage only rose.
