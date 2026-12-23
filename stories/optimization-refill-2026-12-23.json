@@ -78,23 +78,6 @@
     "takenUp": "2026-12-23T12:37:07.331Z"
   },
   "priority": null,
-  "sessionBuild": {
-    "claimed": "2026-12-23T12:37:07.331Z",
-    "landingBegun": {
-      "at": "2026-12-23T13:55:43.583Z",
-      "main": "03752194fe31a36df0e908395f25944278693ccb",
-      "step": "merged",
-      "tip": "065234642f46faf3420ace894332ef338fd89d4c"
-    },
-    "reading": {
-      "resets_at": "2026-12-29T03:00:00.000Z",
-      "used": 14
-    },
-    "sessions": [
-      "3eaad15b-c178-43ad-8555-89198cadca06"
-    ],
-    "worktree": ".claude/worktrees/optimization-refill-2026-12-23"
-  },
   "sizes": [
     {
       "after": null,
