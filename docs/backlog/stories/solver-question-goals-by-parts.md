@@ -61,6 +61,8 @@ They touched 4 to 13 files each. `gap-classes-question-goals` was a story of its
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). A learner who asks back a sentence the log just took is told *unknown* today. The idea proposed an epic with a story a kind; the kinds all edit `solve-questions.ts`, so one story keeps them in one context.
 
+   **User decision (2026-12-23):** (a). A learner who asks back a sentence the log just took is told *unknown* today. The idea proposed an epic with a story a kind; the kinds all edit `solve-questions.ts`, so one story keeps them in one context.
+
 2. **Which list questions their members answer.** After `zazozon vowurol.` and `zalazun vowurol.`, the question `zazozon zalazun zal vowurol.` is *unknown*. Each series needs its own rule.
    - (a) *And* lists only: *yes* when each member's claim holds.
    - (b) *And* lists, and *and/or* (`zael`): *yes* when any one member's claim holds.
@@ -68,6 +70,8 @@ They touched 4 to 13 files each. `gap-classes-question-goals` was a story of its
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (b). `set-joins.md` reads `ae` as *at least one is true*, so one member's claim answers it. `zel` also needs the other members denied, so it waits for its own row.
+
+   **User decision (2026-12-23):** (b). `set-joins.md` reads `ae` as *at least one is true*, so one member's claim answers it. `zel` also needs the other members denied, so it waits for its own row.
 
 ## The change
 
