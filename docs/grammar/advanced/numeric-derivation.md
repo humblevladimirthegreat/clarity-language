@@ -74,14 +74,13 @@ row word.xFamily.numeric | word | allowed
   template: [word] PoS:z|d|b|v|g|w|h|th|y|x NUM:body(markers ra|ru|ro|re|rue|ruo, digits 0.., tails mowa|mowu|bawa|bawu|wa|wu) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
   reads: label | key xFamily:numeric
   solve: fn prefixedKind
-  also cites: numeric-derivation.md#numeric-derivation, numeric-derivation.md#numeric-derivation, numeric-derivation.md#numeric-derivation, numeric-derivation.md#numeric-derivation
   accept: zrawaxolamal vayebel.
   teach: zazozon dragemxezuyol vayebel.
   reject: zragexal vayebel.
 row numeric.approx | word | allowed
   slot: +mx
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#numeric-derivation, numeric-derivation.md#numeric-derivation
+  also cites: numeric-derivation.md#numeric-derivation
   accept: zazozon dragemxezuyol vayebel.
   teach: zazozon dragemxezuyol vayebel.
   reject: zragelxezuyel vayebel.
@@ -149,50 +148,46 @@ rows: 8 (src/grammar/numeric-prefixes.ts)
 row numeric.body.infinity | word | allowed
   slot: family x body(markers ra, digits 0, tails wa)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#hyperbole-sense
+  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#hyperbole-sense
   accept: zrawaxolamal vayebel.
   teach: zazozon drawaxolamal vayebel. ; zazozon drawaxazulam vayebel.
 row numeric.body.grain | word | allowed
   slot: family x body(markers ra, digits 0, tails wu)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage
   accept: zrawuxolamal vayebel.
   teach: zazozon drawuxolamal vayebel.
 row numeric.body.void | word | allowed
   slot: family x body(markers ru, digits 0, tails wa)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage
   accept: zruwaxevemul vayebel.
   teach: zruwaxevemul
 row numeric.body.quasi | word | allowed
   slot: family x body(markers ru, digits 0, tails wu)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind
+  also cites: numeric-derivation.md#quasi-the-shape-of-a-kind
   accept: zruwuxahuyayel vayebel.
   teach: zruwuxahuyayel ; zahelan gruwuxahuyayel.
 row numeric.body.origin | word | allowed
   slot: family x body(markers ro, digits 0, tails wu)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage
   accept: zrowuxolamal vayebel.
   teach: zalazun drowuxonom varuyol.
 row numeric.body.telos | word | allowed
   slot: family x body(markers ro, digits 0, tails wa)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage
   accept: zrowaxonom vayebel.
   teach: zalazun drowaxonom varuyol.
   reject: zrowoxolamal vayebel.
 row numeric.body.poly | word | allowed
   slot: family x body(markers ra, digits 0, tails none)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage
+  also cites: numeric-derivation.md#limit-polarity-stage
   accept: zraxehaham vayebel.
   teach: zraxehaham
 row numeric.body.de | word | allowed
   slot: family x body(markers ru, digits 0, tails none)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage, numeric-derivation.md#limit-polarity-stage
+  also cites: numeric-derivation.md#limit-polarity-stage
   accept: zazozon vruxonom.
   teach: vruxonom
 -->
@@ -253,7 +248,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.quasiN | word | allowed
   slot: family x body(markers ru, groups ..0, exponent sign - value 1..2)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#quasi-with-a-number-of-parts, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind, numeric-derivation.md#quasi-the-shape-of-a-kind
+  also cites: numeric-derivation.md#quasi-with-a-number-of-parts, numeric-derivation.md#quasi-the-shape-of-a-kind
   accept: zruwudoxewum vayebel.
   teach: zazozon druwudoxabewom vayebel.
 -->
@@ -264,7 +259,6 @@ row numeric.reserved.quasiZero | word | open
   slot: family x body(markers ru, tails wu)
   shape: [word] PoS:z|d|b|v|g|w|h|th|x|y NUM:body(markers ru, groups ..0, exponent sign - value ..0) seam:x|mx ((ROOT:root x:x))* ROOT:root ending:l|m|n|r plural:x?
   note: Two guesses compete: anti-null (`-0xROOT`) and micro-residue (`-0e-xROOT`)
-  also cites: numeric-derivation.md#quasi-the-shape-of-a-kind
   accept: zrumoxaram vayebel.
   reject: zruwumoxaram vayebel.
 -->
@@ -337,7 +331,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.parts | word | allowed
   slot: family x body(markers ra|ru, digits 1, tails none, plain)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n, numeric-derivation.md#scalar-digit-morphs-n-n
+  also cites: numeric-derivation.md#null-anti-null-by-pos-0-0, numeric-derivation.md#null-anti-null-by-pos-0-0
   accept: zragexezuyol vayebel.
   teach: zazozon dramoxaram vayebel. ; zazozon dradoxabewom vayebel. ; zazozon drumoxaram vayebel.
 -->
@@ -420,26 +414,23 @@ rows: 4 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsLong | word | allowed
   slot: family x body(markers ra, digits 2.., tails none)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#longer-part-count, numeric-derivation.md#longer-part-count
   accept: zragegexezuyol vayebel.
   teach: zazozon drabadoxezuyol vayebel.
 row numeric.body.decimal | word | allowed
   slot: family x body(markers ra, decimal)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#longer-part-count
   accept: zrabayebaxezuyol vayebel.
   teach: zalazun dradoyezaxonom varuyol.
 row numeric.body.groups | word | allowed
   slot: family x body(groups)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#longer-part-count
   accept: zragethemomomoxezuyol vayebel.
   teach: zalazun dragethemomomoxobeval vayebel.
   reject: zragethegexezuyol vayebel. (thousandsGroup)
 row numeric.body.privativeLong | word | allowed
   slot: family x body(markers ru, digits 2.., tails none) ; family x body(markers ru, digit 1.., exponent value 1..)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent
+  also cites: numeric-derivation.md#longer-part-count, numeric-derivation.md#part-count-with-exponent
   accept: zrudodoxezuyol vayebel.
   teach: zazozon drubadoxezuyol vayebel. ; zruwageyagexobeval
 -->
@@ -511,7 +502,6 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.partsExponent | word | allowed
   slot: family x body(markers ra, digit 1.., exponent value 1..)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent, numeric-derivation.md#part-count-with-exponent
   accept: zrawubayazaxaram vayebel.
   teach: zalazun drawageyagexobeval vayebel.
 -->
@@ -538,7 +528,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.magnitude | word | allowed
   slot: family x body(markers ra, groups ..0, exponent sign + value 1..)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind
+  also cites: numeric-derivation.md#thousands-of-a-kind, numeric-derivation.md#thousands-of-a-kind
   accept: zrawagexolamal vayebel.
   teach: zazozon drawagexadowem vebal.
   reject: zrawamoxolamal vayebel.
@@ -568,7 +558,6 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.percent | word | allowed
   slot: family x body(markers ra, percent)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#portion-of-a-kind, numeric-derivation.md#portion-of-a-kind, numeric-derivation.md#portion-of-a-kind, numeric-derivation.md#portion-of-a-kind
   accept: zrageyoxezuyol vayebel.
   teach: zemunam grazamoyoxunugem.
   reject: zrazayomoxunugem vayebel.
@@ -606,7 +595,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.zeroExponent | word | allowed
   slot: family x body(markers ra|ru, !plain, digit ..0)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue
+  also cites: numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue
   accept: zazozon vramowaxodoram.
   teach: zazozon dramowaxaram vayebel.
   reject: zrumowadoxaram vayebel.
@@ -681,7 +670,7 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankWiped | word | allowed
   slot: family x body(markers ro, tails mowa)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue, numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue
+  also cites: numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue
   accept: zromowaxamahum vayebel.
   teach: zromowaxamahum
 -->
@@ -705,13 +694,11 @@ rows: 3 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rank | word | allowed
   slot: family x body(markers ro, digits 1, tails none)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#ordinal-digit-morphs-n, numeric-derivation.md#ordinal-digit-morphs-n, numeric-derivation.md#ordinal-digit-morphs-n, numeric-derivation.md#ordinal-digit-morphs-n
   accept: zazozon drobaxobewom vayebel.
   teach: zalazun drobaxobewom varuyol.
 row numeric.body.rankLong | word | allowed
   slot: family x body(markers ro, digits 2.., tails none)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#ordinal-digit-morphs-n
   accept: zrobadoxobewom vayebel.
   teach: zrobadoxobewom
 row numeric.body.rankGroups | word | allowed
@@ -787,7 +774,6 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.rankFromEnd | word | allowed
   slot: family x body(markers ruo, digits 1.., tails none)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#rank-from-the-end, numeric-derivation.md#rank-from-the-end
   accept: zruobaxezuyol vayebel.
   teach: zalazun druobaxobewom varuyol.
 -->
@@ -820,13 +806,12 @@ rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.code | word | allowed
   slot: family x body(markers re, digits 0..)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense
+  also cites: numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense, numeric-derivation.md#label-code-sense
   accept: zrexubewal vayebel.
   teach: zazozon drebaxubewal vayebel.
 row numeric.body.codeLetters | word | allowed
   slot: family x body(markers re)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#label-code-sense
   accept: zrebawaxazulam vayebel.
   teach: zrebubadoxurahal
 -->
@@ -876,7 +861,6 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.body.codeBelowZero | word | allowed
   slot: family x body(markers rue, digits 1.., tails none)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#label-below-zero, numeric-derivation.md#label-below-zero
   accept: zruebaxezuyol vayebel.
   teach: zazozon druebaxurahal vayebel.
 -->
@@ -907,13 +891,13 @@ rows: 2 (src/grammar/numeric-prefixes.ts)
 row numeric.body.hyperbole | word | allowed
   slot: family x body(markers ra|ro, tails bawa|bawu) ; family x body(markers ra|ro, digits 1.., tails wa|wu)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense
+  also cites: numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense
   accept: zrabawaxazulam vayebel.
   teach: zazozon drabawaxazulam vayebel.
 row numeric.body.hyperboleMinus | word | allowed
   slot: family x body(markers ru, tails bawa|bawu) ; family x body(markers ru, digits 1.., tails wa|wu)
   reads: label | key xFamily:numeric
-  also cites: numeric-derivation.md#hyperbole-sense, numeric-derivation.md#hyperbole-sense
+  also cites: numeric-derivation.md#hyperbole-sense
   accept: zrubawaxazulam vayebel.
   teach: zrubawaxazulam
 -->

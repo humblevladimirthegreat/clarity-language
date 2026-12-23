@@ -39,13 +39,13 @@ row overlay.cause.stance | word | allowed
   reads: frame:hinge | family hinge | reach clause | key overlay:cause:stance
   solve: fn causeOf
   solve: fn causeOf
-  also cites: cause.md#make, cause.md#cause-sitting, cause.md#mechanism, cause.md#mechanism, cause.md#mechanism, cause.md#make, cause.md#make, cause.md#make, cause.md#make, cause.md#mechanism, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work
+  also cites: cause.md#make, cause.md#cause-sitting, usually-vs-must.md#how-things-work
   accept: zalazun vobuvul thewom thahum blavulul.
   teach: zalazun vobuvul thewom thahum blavulul. ; zazozon vowurol thewom thohem blerulal. ; zalazun vezuyol thewom blazozon. ; zuwovol vezohul thewom thahum blalazun. ; zazozon vowurol thewom thahum blerulal. ; zalazun vezuyol thewom thohem blarl zazozon vezuyol. ; zual gogozel vezuvel thewom thohem blarl zogozer guzemel.
 row overlay.cause.nextDescriber | word | allowed
   slot: w root cause {overlay.cause}
   reads: frame:hinge | family hinge | reach adjective | key overlay:cause:nextDescriber
-  also cites: cause.md#mechanism, cause.md#mechanism
+  also cites: cause.md#mechanism
   accept: zazozon wewom gelunem vowurol.
   teach: zazozon wewom gelunem vowurol.
 -->

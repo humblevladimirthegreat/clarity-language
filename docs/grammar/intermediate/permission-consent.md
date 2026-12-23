@@ -42,7 +42,7 @@ row word.family.say | word | allowed
   slot: h root say {parser.WORD_FAMILY_CONSTRUCTIONS} -l|m|r
   reads: frame:say | family say | reach clause | key wordFamily:say
   prefer: slot says | implied when absent: speaker
-  also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#say-words, permission-consent.md#permission, permission-consent.md#permission, permission-consent.md#permission, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#permission
+  also cites: permission-consent.md#say-words, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#say-reach, permission-consent.md#permission
   accept: zazozon vowurol hwuvam.
   teach: zazozon vowurol hwuvam. ; zalazun vezuvel hwuzam. ; zazozon dalazun vayebel hwudam. ; yem zazozon vayebel dalazun hwudam. ; zazozon vowurol hwovam hwuvum. ; zuwen dodozel om blalazun vowurol hwudar hwevam blalazun. ; zazozon vowurol hwuvum. ; zahelan vehohel hwuval. ; zahelan vehohel hwuvar. ; zahelan vehohel hwuvul. ; zalazun vezuvel hwuvor. ; zahelan vehohel hwuvel. ; zazozon vowurol hwuvam blalazun. ; zuwen vowurol hwuvom blalazun. ; zazozon dalazun vayebel hwuvam. ; yem zuwen vezuyol bawan hwubam. ; zawan dugaval vageral buwen hwuzem. ; zazozon dalazun vayebel hwodam. ; zazozon zalazun zal vowurol hwuvul. ; zazozon zalazun zal zul vowurol hwuvol. ; hwuvam zazozon vowurol thohem blerulal. ; zazozon vowurol thohem blerulal hwuvam. ; zazozon thomam vowurol hwuvam.
 row retiredDeonticRoot | word | closed | rejects retiredDeonticRoot
@@ -106,7 +106,6 @@ row saySpeaker | predicate | closed | rejects saySpeaker
   predicate: enforceSaySpeaker (kept as code)
   decision: D-46
   advice: The speaker's own say is their part (`hwuzom`); else name whose say it is: the rules (`hwuvol`), a person (`hwuvom` with a `bl-` word), or custom (`hwuvor`).
-  also cites: permission-consent.md#permission, permission-consent.md#permission
   accept: zazozon vowurol hwuvam.
   teach: zazozon vowurol hwuvam. ; zuwen vowurol hwuzom. ; zuwen vowurol hwuvol. ; yem zuwen vehohel hwuvam.
   reject: zuwen vowurol hwuvam.
@@ -197,14 +196,13 @@ row sayHost | predicate | closed | rejects sayHost
   predicate: enforceSayHost (kept as code)
   decision: D-78
   advice: The yes of someone who holds no role is `v` with a `bl-` word (`hwevam blalazun`).
-  also cites: permission-consent.md#say-reach, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach, permission-consent.md#consent, permission-consent.md#say-reach
+  also cites: permission-consent.md#say-reach, permission-consent.md#consent, permission-consent.md#consent, permission-consent.md#say-reach
   accept: zazozon vowurol hwevam blalazun.
   teach: zazozon vowurol hwuvam blalazun. ; zahelan dalazun vayebel hwedam blazozon. ; zazozon dalazun vayebel hwudam. ; zuwen danal om blawan vanalayebel hwevar blawan. ; zuwen dodozel om blalazun vowurol hwudar hwevam blalazun.
   reject: zazozon vowurol hwudam blalazun.
 row reserved.sayPlural | word | open | rejects pluralOnPos
   slot: h
   note: A group's say comes from a group in the clause, and no other reading is guessable.
-  also cites: permission-consent.md#consent
   reject: zazozon vowurol hwuvamx.
 -->
 

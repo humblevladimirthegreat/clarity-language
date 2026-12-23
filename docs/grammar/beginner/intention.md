@@ -49,14 +49,13 @@ row overlay.plan.stance | word | allowed | each member of overlay.plan
   reads: frame:intention | family intention | reach clause | key overlay:plan:stance
   prefer: slot late
   solve: fn wrapOf | holds(W(T)) :- on(Id).
-  also cites: intention.md#endings-how-much-of-the-plan-is-worked-out, review.md#beginner-what-changes, intention.md#plan, intention.md#plan, intention.md#plan, intention.md#plan, intention.md#plan, try.md#trying, try.md#fallback, try.md#trying, try.md#fallback
+  also cites: intention.md#endings-how-much-of-the-plan-is-worked-out, review.md#beginner-what-changes, try.md#trying, try.md#fallback
   accept: zuwen th{member} vowurol.
   teach: zuwen thagor vazuvol. ; zuwen thagor vowurol. ; zuwen thagom vowurol. ; zazozon thagom vowurol. ; zuwen thagol vowurol xen zuwen thagol vozuyel xen zuwen thagol vezuvel.
 row retiredIntentionRoot | word | closed | rejects retiredIntentionRoot
   slot: h root ago !-n ; h root oge !-n
   decision: D-48
   advice: PLAN and DECISION are `/th/` stances: `thagom`, `thogem` (`zazozon thagom vowurol.`); someone else's goes through a holder.
-  also cites: intention.md#plan
   accept: zazozon thagom vowurol.
   teach: zazozon thagom vowurol.
   reject: zazozon hagom vowurol. (retiredIntentionRoot)

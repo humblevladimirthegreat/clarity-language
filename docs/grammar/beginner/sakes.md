@@ -102,12 +102,12 @@ form stance.open / ending.open.abstract | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.open | word | allowed
   slot: root stance.open {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn sakeRow
-  also cites: sakes.md#met, sakes.md#word-shape, sakes.md#word-shape
+  also cites: sakes.md#word-shape
   accept: zohahal guwatham.
   teach: zohahal guwatham. ; zazozon vezuyol thuwatham.
 row sake.ending.open.abstract | word | allowed
   slot: root ending.open.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: sakes.md#met, sakes.md#met
+  also cites: sakes.md#met
   accept: zohahal guwatham.
   teach: zohahal guwatham.
 -->
@@ -139,12 +139,10 @@ rows: 2 (src/grammar/sakes/core.ts)
 form ending.open.concrete / ending.open.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.ending.open.concrete | word | allowed
   slot: root ending.open.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: sakes.md#time-horizon-endings-on-met, sakes.md#time-horizon-endings-on-met
   accept: zanal guwathal.
   teach: zanal guwathal. ; zewal gawethal.
 row sake.ending.open.resume | word | allowed
   slot: root ending.open.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: sakes.md#time-horizon-endings-on-met
   accept: zanal guwathar.
   teach: zanal guwathar. ; zodel godethar.
 -->
@@ -197,12 +195,11 @@ rows: 4 (src/grammar/sakes/core.ts)
 form stance.close / ending.close.concrete / ending.close.abstract / ending.close.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.close | word | allowed
   slot: root stance.close {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathum.
   teach: zanal guwathum. ; zanal godethur guwathal gal.
 row sake.ending.close.concrete | word | allowed
   slot: root ending.close.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake
+  also cites: sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathul.
   teach: zanal guwathul.
 row sake.ending.close.abstract | word | allowed
@@ -275,7 +272,7 @@ family sake | seat body | order text | forms lexReading:sake/clause, lexReading:
   boundary: outerFrames
 row sakeSlot | word | allowed | rejects sakeSlot
   slot: g|th|w
-  also cites: sakes.md#personal-possession, sakes.md#word-shape, sakes.md#personal-possession, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites
+  also cites: sakes.md#personal-possession, for-a-sake.md#attachment-sites
   accept: zewal gawethal.
   teach: zewal gawethal. ; zazozon vezuyol thuwatham. ; zanal wuwatham goyom.
   reject: zuwatham vezuyol.
@@ -283,19 +280,18 @@ row sakeStackedVowel | word | open | rejects sakeStackedVowel
   slot: stance 2 letters
   note: A sake stance is one vowel, and two vowels after `th` have no reading as a stance.
   advice: Write one stance vowel after `th`: `a` for serves, `u` for detracts from.
-  also cites: sakes.md#word-shape, sakes.md#word-shape
+  also cites: sakes.md#word-shape
   accept: zazozon guwatham.
   reject: zazozon guwathaol.
 row sakeEnding | word | allowed | rejects sakeEnding
   slot: -n|rl|rm|rn
-  also cites: sakes.md#word-shape
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham.
   reject: zazozon vezuyol thuwathan.
 row word.xFamily.sake | word | allowed
   slot: root sake {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: frame:sake | family sake | reach clause | key xFamily:sake
-  also cites: sakes.md#sake-inventory, sakes.md#sake-inventory, sakes.md#met, sakes.md#word-shape, can-and-cant.md#ability, can-and-cant.md#ability, sakes.md#met
+  also cites: sakes.md#sake-inventory, can-and-cant.md#ability, sakes.md#met
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham. ; zohahal gobatham. ; thuwathum.
 row word.reading.sake | word | allowed
@@ -303,13 +299,12 @@ row word.reading.sake | word | allowed
   reads: frame:sake | family sake | reach clause | key lexReading:sake
   prefer: slot late
   solve: fn motiveRow
-  also cites: sakes.md#sake-inventory, sakes.md#personal-possession, sakes.md#sake-inventory, sakes.md#met, sakes.md#word-shape, sakes.md#word-shape, sakes.md#personal-possession, social-ties.md#genitive, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake, sakes.md#met, social-ties.md#genitive, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake
+  also cites: sakes.md#sake-inventory, sakes.md#personal-possession, sakes.md#met, social-ties.md#genitive, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham. ; zuwen vudurol thunatham thodethar. ; zanal guwatham. ; zohahal guwatham. ; zuwen vezuyol thuwathal thawethom. ; yel zazozon vowurol thobatham.
 row overlay.sake.stance | word | allowed | each member of overlay.sake
   slot: th {overlay.sake}
   reads: frame:sake | family sake | reach clause | key overlay:sake:stance
-  also cites: sakes.md#word-shape
   accept: zuwen vudurol thunatham thodethar.
   teach: zuwen vudurol thunatham thodethar. ; zuwen varuyol thurotham. ; zazozon vahuyal buwen thawetham. ; zuwen veduyol balazun thewatham. ; zuwen vazuvol thobathal. ; zuwen veluyol thowetham. ; zazozon vozuyel thudatham. ; zazozon vezuyol thuwatham.
 row reserved.sakeSlot | word | open | rejects sakeSlot
@@ -398,13 +393,13 @@ form goyom = stimulus | job stimulus | set overlay.stimulus
 row overlay.sake.nextDescriber | word | allowed | each member of overlay.sake
   slot: w {overlay.sake}
   reads: frame:sake | family sake | reach adjective | key overlay:sake:nextDescriber
-  also cites: sakes.md#personal-possession, sakes.md#personal-possession, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites, for-a-sake.md#attachment-sites
+  also cites: for-a-sake.md#attachment-sites
   accept: zobeval wuwatham goyom.
   teach: zobeval wuwatham goyom. ; zehahal wurotham goyom. ; zabowam wawetham goyom. ; zuzahal wewatham goyom. ; zerulal wobathum goyom. ; zalel wowetham goyom. ; zobahal wudatham goyom. ; zabowam wunathur goyom. ; zedudal wodetham goyom. ; zedudal wodetham gohamul.
 row overlay.stimulus.adjective | word | allowed
   slot: g root stimulus {overlay.stimulus}
   reads: frame:sake | family sake | reach noun | key overlay:stimulus:adjective
-  also cites: sakes.md#personal-possession, sakes.md#personal-possession, sakes.md#personal-possession
+  also cites: sakes.md#personal-possession
   accept: zewal goyom.
   teach: zanal wuwatham goyom.
 -->

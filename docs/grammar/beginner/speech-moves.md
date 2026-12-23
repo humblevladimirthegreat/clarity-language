@@ -47,13 +47,13 @@ rows: 2 (src/grammar/speech/turns.ts)
 row turnMidSentence | predicate | allowed | rejects turnMidSentence
   slot: y
   on failure: at Force|Polar|Vocative|Interjection after !Force|Polar|Vocative|Interjection
-  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-y, speech-moves.md#turn-edge, speech-moves.md#continue-x, speech-moves.md#continue-x, clause-sequence.md#clause-sequence, clause-sequence.md#clause-sequence, dependents.md#dependent-clauses, speech-moves.md#vocative, speech-moves.md#vocative, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, dependents.md#dependent-clauses, speech-moves.md#turn-edge, speech-moves.md#continue-x
+  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, clause-sequence.md#clause-sequence, speech-moves.md#vocative, more-turn-words.md#doubled-act, dependents.md#dependent-clauses, speech-moves.md#turn-edge, speech-moves.md#continue-x
   accept: yel zodozel vowurol.
   teach: zodozel vowurol. yel zogozel veruvol. ; yol vehohel xan vowurol.
   reject: zodozel yel vowurol.
 row finalPeriod | predicate | allowed | rejects finalPeriod
   predicate: enforceResult (kept as code)
-  also cites: speech-moves.md#turn-y, speech-moves.md#turn-y, questions.md#question, questions.md#question
+  also cites: speech-moves.md#turn-y, questions.md#question
   accept: zodozel vowurol.
   teach: zodozel vowurol. ; yel zazozon vowurol.
   reject: zazozon vowurol. yel zazozon vowurol
@@ -80,7 +80,7 @@ row sentence.turnWord.glAdj | placement | allowed
   template: [sentence] adjectives:g+ call:y
   at: turn
   reads: frame:call | key edge:vocative
-  also cites: left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives
+  also cites: left-bound-adjectives.md#left-bound-adjectives
   accept: glonumul yalazun.
   teach: glonumul yalazun.
 -->
@@ -94,20 +94,20 @@ row sentence.leftEdge.turnWord | placement | allowed
   at: turn
   reads: frame:call | key edge:vocative
   prefer: slot opening
-  also cites: speech-moves.md#vocative, speech-moves.md#vocative
+  also cites: speech-moves.md#vocative
   accept: yalazun.
   teach: yalazun.
 row sentence.turnWord.Vocative | placement | allowed
   template: [sentence] call:(y -n)
   at: turn
   reads: frame:call | key edge:vocative
-  also cites: speech-moves.md#vocative, speech-moves.md#vocative, speech-moves.md#vocative, speech-moves.md#vocative
+  also cites: speech-moves.md#vocative, speech-moves.md#vocative
   accept: yalazun.
   teach: yalazun. ; yalon golowon. ; yagayun.
 row token.yVocative | word | allowed
   slot: y -n
   reads: frame:call | key edge:vocative
-  also cites: speech-moves.md#vocative, speech-moves.md#vocative
+  also cites: speech-moves.md#vocative
   accept: yalazun.
   teach: yalazun.
 row sentence.turnWord.gPackage | placement | allowed
@@ -115,14 +115,14 @@ row sentence.turnWord.gPackage | placement | allowed
   at: turn
   reads: frame:call | key edge:vocative
   prefer: slot afterHost
-  also cites: speech-moves.md#vocative, speech-moves.md#vocative
+  also cites: speech-moves.md#vocative
   accept: yalon golowon.
   teach: yalon golowon. ; yalazun guzemel.
 row turnSeriesCall | word | closed | rejects turnSeriesCall
   slot: y {parser.JOIN_SERIES} -n
   decision: design-decisions.md#closed-root-endings
   advice: On `/y/`, `-n` calls someone: give the act word `-l`, `-m` or `-r`.
-  also cites: speech-moves.md#vocative, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act
+  also cites: firm-soft.md#firm-or-soft-act
   accept: yalazun.
   teach: yalazun.
   reject: yan.
@@ -130,7 +130,7 @@ row link.listener | predicate | allowed
   slot: root listener {closed.pronoun}
   reads: link | key slot:listener
   predicate: buildHeadTerm (kept as code)
-  also cites: speech-moves.md#vocative, word-reach.md#past-the-period, word-reach.md#past-the-period, speech-moves.md#vocative, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, sentence-linkers.md#past-a-period
+  also cites: speech-moves.md#vocative, word-reach.md#past-the-period, word-reach.md#past-the-period, sentence-linkers.md#past-a-period
   accept: yalazun. zawan vowurol.
   teach: yalazun. zawan vowurol.
 -->
@@ -197,14 +197,14 @@ row sentence.leftEdge.reaction | placement | allowed
   at: turn
   reads: frame:attitude | key edge:interjection
   prefer: slot opening
-  also cites: speech-moves.md#interjections-reactions, speech-moves.md#interjections-reactions
+  also cites: speech-moves.md#interjections-reactions
   accept: yemel.
   teach: yemel. ; yemel gelazem.
 row sentence.reaction.Interjection | placement | allowed
   template: [sentence] reaction:(y -l|m)
   at: turn
   reads: frame:attitude | key edge:interjection
-  also cites: speech-moves.md#interjections-reactions, speech-moves.md#interjections-reactions
+  also cites: speech-moves.md#interjections-reactions
   accept: yemel.
   teach: yemel. ; yemem. ; yagayul.
 row sentence.reaction.gPackage | placement | allowed
@@ -212,13 +212,13 @@ row sentence.reaction.gPackage | placement | allowed
   at: turn
   reads: frame:attitude | key edge:interjection
   prefer: slot afterHost
-  also cites: speech-moves.md#interjections-reactions, speech-moves.md#interjections-reactions
+  also cites: speech-moves.md#interjections-reactions
   accept: yemel gelazem.
   teach: yemel gelazem.
 row token.yInterjection | word | allowed
   slot: y -l|m
   reads: frame:attitude | key edge:interjection
-  also cites: speech-moves.md#interjections-reactions, speech-moves.md#interjections-reactions
+  also cites: speech-moves.md#interjections-reactions
   accept: yagayul.
   teach: yagayul.
 -->
@@ -264,7 +264,7 @@ row sentence.leftEdge.Force | placement | allowed
   at: turn
   reads: frame:force | key edge:force
   prefer: slot actWords | realizer actOrder
-  also cites: speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, speech-moves.md#speech-act-statement-question-command, speech-moves.md#speech-act-statement-question-command, speech-moves.md#turn-edge, speech-moves.md#act-word-order, speech-moves.md#act-word-order, speech-moves.md#act-word-order, speech-moves.md#act-word-order, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, questions.md#question, firm-soft.md#act-for-now, questions.md#question, speech-moves.md#act-word-order, speech-moves.md#turn-edge
+  also cites: speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, questions.md#question, speech-moves.md#act-word-order, speech-moves.md#turn-edge
   accept: yol vowurol.
   teach: yol vowurol. ; yalazun yol vowurol. ; yam zazozon vowurol. ; yur vowurol. ; yalazun yemel yol vowurol. ; yel zazozon vabuvul dubogal. ; yol vabuvul dubogal. ; yul dubogal vabuvul. ; yel dubogal vabuvul. ; yel zazozon vayebel dogozel.
   reject: yol yalazun vowurol.
@@ -277,7 +277,7 @@ row actNoBody | predicate | open | rejects actNoBody
 row token.force | word | allowed
   slot: act
   reads: frame:force | key edge:force
-  also cites: speech-moves.md#speech-act-statement-question-command, speech-moves.md#speech-act-statement-question-command
+  also cites: speech-moves.md#speech-act-statement-question-command
   accept: yol vowurol.
   teach: yol vowurol.
 row force.and | word | allowed
@@ -285,25 +285,25 @@ row force.and | word | allowed
   reads: frame:force | key edge:force
   prefer: implied when absent: statementAct
   solve: takes edge:force | no rule of its own
-  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now, singability.md#voice-and-certainty, singability.md#audible-start, singability.md#voice-and-certainty, singability.md#audible-start
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, singability.md#voice-and-certainty, singability.md#audible-start
   accept: yal zodozel vowurol.
   teach: yal zodozel vowurol. ; yam zazozon vowurol. ; yar zazozon vowurol. ; yam zazozon thomam vowurol. ; zazozon vowurol. yal zalazun veruvol.
 row force.orExactlyOne | word | allowed
   slot: root orExactlyOne {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
-  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
   accept: yel zodozel vowurol.
   teach: yel zodozel vowurol. ; yer zazozon vowurol. ; yem zalazun vowurol.
 row force.rankMore | word | allowed
   slot: root rankMore {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
-  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now, firm-soft.md#act-for-now
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
   accept: yol vowurol.
   teach: yol vowurol. ; yom vowurol. ; yor vowurol. ; yom vowurol zayan.
 row force.not | word | allowed
   slot: root not {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
-  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now, firm-soft.md#act-for-now
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
   accept: yul vowurol.
   teach: yul vowurol. ; yum vowurol. ; yur vowurol. ; yum zayan vezuvel.
 -->

@@ -47,7 +47,6 @@ rows: 1 (src/grammar/questions/polar.ts)
 form fuller | set parser.POLAR_CONSTRUCTIONS
 row polar.fuller | word | allowed
   slot: root fuller {parser.POLAR_CONSTRUCTIONS}
-  also cites: polar-inventory.md#the-six-polar-words
   accept: yom vowurol zayan. yuel.
   teach: yom vowurol zayan. yuel. ; yol vowurol zawan. yual. ; yel zalazun vezuvel. yoel. ; yel zazozon vowurol ul blohahal. yuar. ; yoem
 -->

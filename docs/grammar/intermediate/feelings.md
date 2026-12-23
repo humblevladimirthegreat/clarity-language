@@ -46,7 +46,7 @@ stamp: #emotion-compose | rows 05c3ee789665 | prose a448d3f04be1 | confirmed by 
 rows: 1 (src/grammar/feelings/core.ts)
 row emotionTail | word | allowed | rejects emotionTail
   slot: stance e horizon ; -n horizon
-  also cites: sakes.md#word-shape, feelings.md#emotion-compose
+  also cites: sakes.md#word-shape
   accept: zobewom guwathamel.
   teach: zobewom guwathamoem.
   reject: zobewom guwathemol.
@@ -175,7 +175,6 @@ row reserved.feelingSecondBl | predicate | closed | rejects blNoHost
   note: The one `bl-` is the landmark or whose stake.
   decision: design-decisions.md#feeling-words
   advice: Say someone else's stake in a sentence of its own, on a plain sake word, then your feeling (`thunathul blazozon. thudathumoem blazozon.`).
-  also cites: feelings.md#feeling-whose-stake
   accept: thunathul blazozon. thudathumoem blazozon.
   reject: thudathumem blazozon blalazun.
 -->
@@ -187,7 +186,7 @@ row reading.feelingStake | predicate | allowed
   slot: root emotion {parser.SAKE_FEATURE_CONSTRUCTIONS}
   reads: structure | key reading:feelingStake
   predicate: addFeelingHost (kept as code)
-  also cites: feelings.md#emotion-compose, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urges, how-you-feel.md#urge-landmark, feelings.md#emotion-compose, feelings.md#feeling-whose-stake, how-you-feel.md#urges
+  also cites: feelings.md#emotion-compose, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urges
   accept: thunathulam blazozon.
   teach: thunathulam blazozon. ; zonal wawethumam goyom blazozon.
 row reading.feelingLandmark | predicate | allowed
@@ -196,7 +195,7 @@ row reading.feelingLandmark | predicate | allowed
   predicate: addFeelingHost (kept as code)
   solve: takes slot:stance | no rule of its own
   solve: takes slot:stance, xFamily:holder | no rule of its own
-  also cites: how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose, feelings.md#feeling-whose-stake, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose
+  also cites: how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose
   accept: thunathulem blazozon.
   teach: thunathulem blazozon. ; thewathumum blalazun. ; thunathumuom blalazun. ; thunathumuam blalazun. ; thewathumom blalazun. ; thawethamem blalazun. ; zonal wawethumem goyom blalazun.
   reject: zonal wawethumem blalazun goyom. (blNoHost)

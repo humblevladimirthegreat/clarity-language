@@ -54,14 +54,12 @@ form ahol / ahom / avedam / evewom / ezel / ezem / ugohul / ugohum / ugorom | se
 row resolve.group.bound | word | allowed
   slot: z|d|b -n plural
   reads: link | key anaphor:group
-  also cites: collectives.md#associate-set-resolution
   accept: zazozon zalazun zal vowurol. zazozonx veruvol.
   teach: zazozon zalazun zal vowurol. zazozonx veruvol.
 row reserved.pluralOnPos | word | open | rejects pluralOnPos
   slot: h|w ; x {parser.LINKER_ENGLISH}
   note: An adverb, a degree word, or a linker names no group.
   advice: Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.
-  also cites: collectives.md#associate-set-resolution
   accept: xazozonx zazozon vowurol.
   reject: zazozon vowurol hurolx.
 -->
@@ -125,7 +123,7 @@ rows: 1 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural.verb | word | allowed
   slot: v {parser.JOIN_SERIES}
-  also cites: collectives.md#verbs-v, join-limits.md#allowed-joins-by-pos, join-limits.md#allowed-joins-by-pos
+  also cites: join-limits.md#allowed-joins-by-pos
   accept: zayan varx.
   teach: zayan varx. ; zayan valx.
 -->
@@ -221,7 +219,7 @@ row reciprocal.each | word | allowed
   slot: h root ewu -m|l !plural !bl
   reads: detail:adverb | key reading:reciprocal
   solve: fn reciprocalOf | holds(M) :- holds(T), on(Id).
-  also cites: collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal
+  also cites: collectives.md#reciprocal, collectives.md#reciprocal, collectives.md#reciprocal
   accept: zazozon zalazun zal vayebel hewum.
   teach: zazozon zalazun zal vayebel hewum. ; zazozon zalazun zahelan zal vayebel hewum. ; zazozon zalazun zahelan zal vayebel hewul.
 -->
@@ -268,7 +266,7 @@ row shared.collective | partner | allowed
   prefer: slot afterHost
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.asOne | heads isa(ls(Id, z), K) over one
-  also cites: collectives.md#intermediate-pick-one, collectives.md#adjectives-g, collectives.md#adjectives-g
+  also cites: collectives.md#intermediate-pick-one, collectives.md#adjectives-g
   accept: zavonal zuwal zal garolemx.
   teach: zavonal zuwal zal garolemx. ; zadorol zehorol zal garolemx.
 -->
@@ -354,14 +352,14 @@ row link.addressees | predicate | allowed
   slot: root youAll {closed.pronoun}
   reads: link | key slot:addressees
   predicate: buildHeadTerm (kept as code)
-  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#addressing-several-people
+  also cites: collectives.md#addressing-several-people, plurality.md#person-role-x, collectives.md#vocatives-y
   accept: zawanx vehohel.
   teach: zawanx vehohel. ; yazozon yalazun zawanx vehohel. ; yazozon. zawan vowurol. yalazun. zawanx vehohel. ; zawanx vowurol. ; yawanx.
 row word.softWe | word | allowed
   slot: z|d|b root softWe {closed.pronoun}
   reads: label | key word:softWe
   solve: fn softWeRows | holds(may(T)) :- on(Id).
-  also cites: collectives.md#addressing-several-people, collectives.md#addressing-several-people, collectives.md#addressing-several-people
+  also cites: collectives.md#addressing-several-people
   accept: zayam vowurol.
   teach: zayam vowurol.
 -->
@@ -419,7 +417,6 @@ row pluralInterjection | word | open | rejects pluralInterjection
   slot: y -l|m plural
   note: An interjection addresses no one.
   advice: Turn the kind into a title in `-n` and call it (`yogozenx`).
-  also cites: collectives.md#vocatives-y, collectives.md#vocatives-y
   accept: yogozenx.
   teach: yogozenx.
   reject: yogozelx.
@@ -472,7 +469,7 @@ stamp: #where-x-sits | rows 26d2eaa0216a | prose 04f3a1efa6fc | confirmed by age
 rows: 1 (src/grammar/plurality.ts)
 row pluralOnPos | word | allowed | rejects pluralOnPos
   slot: z|d|b|v|g|y
-  also cites: collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits, collectives.md#where-x-sits
+  also cites: collectives.md#where-x-sits
   accept: zazozonx vowurol.
   teach: yogozenx.
   reject: zazozon vowurol hurolx.

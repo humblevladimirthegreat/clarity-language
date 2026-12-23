@@ -41,12 +41,11 @@ rows: 2 (src/grammar/relations/same-role.ts)
 row reserved.sameRoleSides | word | closed | rejects sameRoleSides
   decision: D-66
   advice: Put a phrase of B's role on each side of the word, A right before it and B right after it; a lone listed word is the root's own citation (`abam.`).
-  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-while, same-role-words.md#same-role-while
+  also cites: same-role-words.md#same-role-while
   accept: zazozon abam zahelan vowurol.
   reject: zazozon abam vowurol.
 row reserved.sameRoleOtherRelation | word | closed | rejects citationInClause
   decision: D-67
-  also cites: same-role-words.md#same-role-words
   reject: zazozon vowurol ahom vezuvel. (citationInClause)
 -->
 
@@ -105,7 +104,7 @@ form citealal = after | job sameRoleAfter | set overlay.clauseHinge
 row sentence.unit.sameRolePair | placement | allowed
   template: [clause] word:* blank:*
   reads: detail:time | key lexReading:sameRole
-  also cites: same-role-words.md#before-and-after, same-role-words.md#before-and-after
+  also cites: same-role-words.md#before-and-after
   accept: yel abam zar zazozon vowurol.
   teach: yel abam zar zazozon vowurol.
 row sentence.sameRolePair.Hook | placement | allowed
@@ -121,7 +120,7 @@ row sentence.sameRolePair.Blank | placement | allowed
 row token.sameRole | word | allowed
   reads: detail:time | key lexReading:sameRole
   solve: fn memberClaimsOf | [plain] holds(M) :- holds(T), on(Id). [view] holds(view(H, M)) :- holds(view(H, T)), on(Id).
-  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#before-and-after, same-role-words.md#before-and-after, same-role-words.md#before-and-after, same-role-words.md#before-and-after, hooks.md#closed-open, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#before-and-after, same-role-words.md#before-and-after, same-role-words.md#before-and-after, same-role-words.md#before-and-after
+  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#before-and-after, same-role-words.md#before-and-after, hooks.md#closed-open, same-role-words.md#same-role-words
   accept: zazozon abam zahelan vowurol.
   teach: zazozon abam zahelan vowurol. ; zazozon vowurol alam vazuvol. ; zazozon abam zahelan theyomalazun vowurol.
 row overlay.before.cite | word | allowed
@@ -249,7 +248,6 @@ form citeerol = while | job whileOnly | set overlay.clauseHinge
 row overlay.while.cite | word | allowed
   slot: root while {overlay.clauseHinge}
   reads: detail:time
-  also cites: same-role-words.md#same-role-while, same-role-words.md#same-role-while
   accept: zazozon vowurol erom vozuyel.
   teach: zazozon vowurol erom vozuyel. ; zazozon erom zahelan vozuyel. ; zazozon vezuyol erom vowurol.
 row overlay.whileOnly.cite | word | allowed
@@ -301,13 +299,13 @@ form citeewel = like | job likeClosed | set overlay.likeness
 row overlay.like.cite | word | allowed
   slot: root like {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:cite
-  also cites: same-role-words.md#same-role-like, same-role-words.md#same-role-like, same-role-words.md#same-role-like, same-role-words.md#same-role-like
+  also cites: same-role-words.md#same-role-like
   accept: zazozon ewem zahelan vowurol.
   teach: zazozon ewem zahelan vowurol. ; yel zar vowurol. zazozon ewem zahelan.
 row overlay.likeClosed.cite | word | allowed
   slot: root likeClosed {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:cite
-  also cites: same-role-words.md#same-role-like, same-role-words.md#same-role-like
+  also cites: same-role-words.md#same-role-like
   accept: zazozon ewel zahelan vowurol.
   teach: zazozon ewel zahelan vowurol.
 -->

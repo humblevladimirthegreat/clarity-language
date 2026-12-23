@@ -50,7 +50,7 @@ row hookJob.clause | word | allowed
   slot: hook job clause
   reads: detail:hook | key hookJob:clause
   prefer: slot afterFirstPhrase | realizer rangeDetail
-  also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges, hooks.md#including-am-al, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#instead-el, hooks.md#instead-el, hooks.md#except-ul, hooks.md#except-ul, hooks.md#closed-open, hooks.md#closed-open, in-clause-hooks.md#in-clause, in-clause-hooks.md#in-clause, in-clause-hooks.md#in-clause, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, in-clause-hooks.md#parallel-chains, ranges.md#number-ranges, hooks.md#instead-el, hooks.md#except-ul, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#closed-open, hooks.md#closed-open
+  also cites: in-clause-hooks.md#in-clause, ranges.md#number-ranges, in-clause-hooks.md#parallel-chains, hooks.md#instead-el, hooks.md#except-ul, hooks.md#including-am-al, hooks.md#rather-ol, hooks.md#closed-open, hooks.md#closed-open
   accept: zalazun al zazozon vowurol.
   teach: zuvayal ul zazozon vuguyol. ; zazozon gadamul el guzemel. ; zuvayal al zazozon vowurol. ; zragel al zrazal ; zazozon gadamul ol guzemel. ; zuvayal um zazozon ; zuvayal am zazozon vowurol. ; zuvayal am zazozon ul zalazun ; zuvayal ul zazozon ul zalazun vowurol. ; zuvayal al zazozon al zalazun vowurol. ; zuvayal al zazozon zalazun zal vowurol. ; zodozel el zogozel zebezel zam
 -->
@@ -150,14 +150,13 @@ rows: 2 (src/grammar/hooks/in-clause.ts)
 row sentence.leftEdge.W | placement | allowed
   slot: w
   template: [sentence] detail:w+ hook:{closed.discourseHook} body:…*
-  also cites: in-clause-hooks.md#hook-w
   accept: welazem al zazozon vowurol
   teach: welazem al zazozon vowurol
 row sentence.hookUnit.W | placement | allowed
   slot: w
   template: [clause] detail:w+ hook:hook body:…*
   prefer: slot beforeHost
-  also cites: in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, ranges.md#ranges, ranges.md#ranges
+  also cites: in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, ranges.md#ranges
   accept: zuvayal wuzugom ul zazozon vuguyol.
   teach: zuvayal wuzugom ul zazozon vuguyol. ; zalazun wemem al zazozon vowurol. ; zodozel vezuvel wal al blohahal. ; wal al blohahal zodozel vezuvel. ; zazozon wemem oel zahelan vowurol.
 -->
@@ -232,7 +231,7 @@ row hookJob.resume | word | allowed
   reads: link | edge hookJob:resume
   prefer: slot resumes
   solve: fn resumedDetails
-  also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back, in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
+  also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back, in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back, in-clause-hooks.md#hook-resume
   accept: zazozon vowurol al blohahal. zalazun guzemel ar.
   teach: zazozon vowurol al blohahal. zalazun guzemel ar. ; zazozon vehohel el blohahal. zalazun vehohel er. ; zodozel vezuvel al blohahal. zodozer veruvol ur. ; zodozel vezuvel al blohahal. zogozel vezuvel ar. ; zazozon vuguyol ol bluvayal. zalazun vuguyol or. ; zazozon vehohel el blohahal. zalazun vehohel el bledohel. zahelan vehohel er. ; zalazun vehohel er.
 row hook.onIt | word | allowed
@@ -251,7 +250,6 @@ row hookResumeNoun | partner | open | rejects hookResumeNoun
   slot: hook -r job resume
   partner: after z|d|b [forbidden, adjacent]
   note: A hook with `-r` points back to a landmark already named; with a noun on its right it has no reading.
-  also cites: in-clause-hooks.md#hook-resume
   accept: zodozel vezuvel al blohahal. zodozer veruvol ur.
   teach: zodozel vezuvel al blohahal. zodozer veruvol ur.
   reject: ur blazozon zalazun vezuvel.
@@ -260,7 +258,7 @@ row stackedPointBackBeforeVerb | placement | open | rejects stackedPointBackBefo
   at: beforeVerb (when before not hook|linker [required, adjacent])
   note: A point-back hook comes after the verb with no phrase on its left, and only a range hook with `-r` stands for one value between two phrases; `aer` there would be *somewhere on*, *on some …*, or a point-back before the verb, with no guess between them.
   advice: Say it after the verb (`zazozon grazal vayebel aer.`).
-  also cites: in-clause-hooks.md#hook-resume, in-clause-hooks.md#hook-resume
+  also cites: in-clause-hooks.md#hook-resume
   accept: zazozon grazal vayebel aer.
   teach: zazozon vehohel ael blehohel. zalazun vehohel aer.
   reject: zazozon aer grazal vayebel.

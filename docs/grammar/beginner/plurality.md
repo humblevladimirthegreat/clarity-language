@@ -37,43 +37,43 @@ rows: 9 (src/grammar/plurality.ts)
 row word.plural.subject | word | allowed
   slot: z
   reads: label | key word:plural
-  also cites: plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#associative, plurality.md#person-role-x, plurality.md#person-role-x, plurality.md#person-role-x, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#associate-set-resolution, collectives.md#adjectives-g, collectives.md#where-x-sits, plurality.md#person-role-x, collectives.md#associate-set-resolution, collectives.md#adjectives-g
+  also cites: plurality.md#associative, plurality.md#associative, collectives.md#where-x-sits, plurality.md#person-role-x, collectives.md#associate-set-resolution, collectives.md#adjectives-g
   accept: zazozonx vowurol.
   teach: zazozonx vowurol. ; zogozelx vehohel. ; zazozorx vehohel. ; zazozon vowurol. zwuzerx vehohel. ; zuwenx vehohel. ; zayanx vowurol. ; zanalx gerulol. ; zogozelx gragel
 row word.plural.object | word | allowed
   slot: d
   reads: label | key word:plural
-  also cites: plurality.md#associative, plurality.md#person-role-x, plurality.md#person-role-x
+  also cites: plurality.md#associative, plurality.md#person-role-x
   accept: zazozon dodozelx vayebel.
   teach: zazozon dodozelx vayebel. ; zazozon dobevamx vayebel. ; zazozon duwenx vayebel. ; zazozon dawanx vayebel.
 row word.plural.extraNoun | word | allowed
   slot: b
   reads: label | key word:plural
-  also cites: plurality.md#associative, plurality.md#associative
+  also cites: plurality.md#associative
   accept: zazozon vezuyol balazunx.
   teach: zazozon vezuyol balazunx.
 row word.plural.verb | word | allowed
   slot: v
   reads: label | key word:plural
-  also cites: collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#intermediate-fix-it, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, universals-domains.md#universals-domains-generics, universals-domains.md#universals-domains-generics
+  also cites: collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#verbs-v, collectives.md#intermediate-fix-it, universals-domains.md#universals-domains-generics
   accept: zazozonx vozuyelx.
   teach: zazozonx vozuyelx. ; zazozon vozuyelx. ; zuvayal vowurolx. ; zahelan vozuyelx. ; zazozon zalazun zal dogozelx gragel vayebel. ; zazozon zalazun zal dogozelx gragel vayebelx. ; zual gogozel vehohelx.
 row word.plural.adjective | word | allowed
   slot: g
   reads: label | key word:plural
-  also cites: collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g, collectives.md#adjectives-g
+  also cites: collectives.md#adjectives-g, collectives.md#adjectives-g
   accept: zavonalx garolemx.
   teach: zavonalx garolemx.
 row word.plural.act | word | allowed
   slot: y
   reads: label | key word:plural
-  also cites: collectives.md#vocatives-y, collectives.md#vocatives-y, collectives.md#vocatives-y, collectives.md#vocatives-y
+  also cites: collectives.md#vocatives-y, collectives.md#vocatives-y
   accept: yazozonx.
   teach: yazozonx. ; yogozenx. ; yawanx. ; yazozon. yazozorx.
 row word.plural.joiner | word | allowed
   slot: x
   reads: label | key word:plural
-  also cites: topic.md#topic-groups, topic.md#topic-groups
+  also cites: topic.md#topic-groups
   accept: xazozonx zazozon vowurol.
   teach: xodozelx zazozon dalen vayebel.
 row word.plural.stance | word | allowed

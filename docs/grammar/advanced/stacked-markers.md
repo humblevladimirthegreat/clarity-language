@@ -35,7 +35,6 @@ rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.reserved.rankFromEndSpecial | word | open | rejects specialValueMarker
   slot: family x body(markers ruo, tails mowa|mowu|bawa|bawu|wa|wu)
   note: The prefix rule gives no reading yet: a free special value on `#-` (`gruowal`) has none, so a kind in front of a root takes none from it
-  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo
   accept: zruobaxezuyol vayebel.
   reject: zruowaxobewom vayebel.
 -->
@@ -45,7 +44,7 @@ rows: 1 (src/grammar/numbers/roles.ts)
 form marker.ordinalEnd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalEnd | word | allowed
   slot: root marker.ordinalEnd {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, phonotactics.md#number-word-exception, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, phonotactics.md#number-word-exception
+  also cites: stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, phonotactics.md#number-word-exception
   accept: zanal gruodol vuzuvem.
   teach: zanal gruodol vuzuvem. ; zazozon hruodol vowurol. ; yruodol.
 -->
@@ -113,25 +112,23 @@ rows: 7 (src/grammar/numbers/roles.ts)
 form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.negativeLabel | word | allowed
   slot: root marker.negativeLabel {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#stacked-markers
   accept: zazozon al blurahal gruebal vehohel.
   teach: zazozon al blurahal gruebal vehohel.
 row number.marker.errorBound | word | allowed
   slot: root marker.errorBound {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
+  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel. ; zazozon bozerom wruabal gradol vowurol. ; zogozelx wruadoyul g+40% vehohel.
 row number.errorBoundHost | partner | allowed | rejects degreeNumber
   slot: w family number body(markers rua)
   partner: after g|h family number body(markers ra|ru, digits 1..) [required, adjacent]
-  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
+  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel.
   reject: zazozon zol wruabal gelazem.
 row number.errorBoundPoints | partner | allowed | rejects boundPointsHost
   slot: w family number body(markers rua, percentPoints)
   partner: after family number body(percent) [required, adjacent, except w family number body(markers rua, percentPoints) + family number body(percentPoints)]
-  also cites: stacked-markers.md#stacked-markers
   accept: zogozelx wruadoyul g+40% vehohel.
   teach: zogozelx wruadoyul g+40% vehohel.
   reject: zazozon dogozelx w+-2%* g+5 vayebel.
@@ -139,7 +136,6 @@ row number.reserved.boundOnG | word | closed | rejects boundOnG
   slot: g family number body(markers rua)
   decision: D-99
   advice: Put the bound on `/w/`, right before the figure it bounds (`wruabal grazal`).
-  also cites: stacked-markers.md#stacked-markers
   accept: zazozon dogozelx wruabal grazal vayebel.
   teach: zazozon dogozelx wruabal grazal vayebel.
   reject: zazozon dogozelx grazal gruabal vayebel.
@@ -148,14 +144,14 @@ row number.reserved.stackRao | word | open
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? ((marker:rao body:…+) | (mark:~|@|=? marker:+#|#+ body:…*))
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
-  also cites: stacked-markers.md#stacked-markers, number-markers.md#marker-vowel-referential-identity, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, number-markers.md#marker-vowel-referential-identity
+  also cites: stacked-markers.md#stacked-markers, number-markers.md#marker-vowel-referential-identity
   reject: zazozon dogozelx grazal graobal vayebel.
 row number.reserved.stackRae | word | open
   slot: family number body(markers rae)
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? marker:rae body:…+
   note: No reading composes: labels carry no sign, and a count and a rank are separate markers on separate words.
   advice: Write a count and a rank as two number words.
-  also cites: stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers, stacked-markers.md#stacked-markers
+  also cites: stacked-markers.md#stacked-markers
   reject: zazozon dogozelx grazal graebal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
@@ -166,7 +162,6 @@ row number.reserved.labelStackReversed | word | closed
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? mark:~|@|=? marker:#_ body:…*
   decision: D-92
   advice: The label below zero is written `_-` (`g_-1`).
-  also cites: stacked-markers.md#stacked-markers
   accept: zazozon debebul g_-1 vozedal.
   reject: zazozon debebul g#_1 vozedal.
 -->

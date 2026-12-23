@@ -49,7 +49,7 @@ row joinSeries.equalRank | word | allowed
   slot: root equalRank {parser.JOIN_SERIES}
   reads: structure | key joinSeries:equalRank
   solve: fn Translator.ranked | heads tie(S, A, B, E) over orderedPair; ratio(S, A, B, V) over one
-  also cites: rank-joins.md#rank-joins, comparatives.md#equatives-oe-shared-scale, comparatives.md#equatives-oe-shared-scale, rank-joins.md#rank-joins, rank-joins.md#rank-joins, rank-joins.md#rank-joins, comparatives.md#equatives-oe-shared-scale
+  also cites: rank-joins.md#rank-joins, comparatives.md#equatives-oe-shared-scale
   accept: zazozon zalazun zoel gamahum.
   teach: zazozon zalazun zoel gamahum. ; zazozon zalazun zoem gamahum. ; zoel
 -->
@@ -97,14 +97,14 @@ form uo / ue | set parser.JOIN_SERIES
 row joinSeries.rankLess | word | allowed
   slot: root rankLess {parser.JOIN_SERIES}
   reads: frame:binder | family binder | reach clause | key joinSeries:rankLess
-  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity
+  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity
   accept: zazozon zalazun zahelan zuol
   teach: zazozon zalazun zahelan zuol ; zazozon zalazun zuol gamahum. ; zazozon zuol gamahum. ; zazozon zuom
 row joinSeries.anythingBut | word | allowed
   slot: root anythingBut {parser.JOIN_SERIES}
   reads: frame:polarity | family polarity | reach list | key joinSeries:anythingBut
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
-  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks
+  also cites: rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks
   accept: zedudal zogudal zuel
   teach: zedudal zogudal zuel ; zedudal zogudal zuem
   reject: zedudal zogudal zuer (stackedJoinResume)
@@ -173,7 +173,7 @@ form ao | set parser.JOIN_SERIES
 row joinSeries.inOrder | word | allowed
   slot: root inOrder {parser.JOIN_SERIES}
   reads: structure | key joinSeries:inOrder
-  also cites: rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao, rank-joins.md#route-ao
+  also cites: rank-joins.md#route-ao
   accept: zazozon zalazun zahelan zaol
   teach: zazozon zalazun zahelan zaol ; zazozon zalazun zaom ; zragel zrazal zaol ; zazozon zaol ; zaol ; zazozon zalazun zahelan zaol gamahum.
 -->

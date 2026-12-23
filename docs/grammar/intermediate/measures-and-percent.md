@@ -47,7 +47,6 @@ row slotlessHost | predicate | closed | rejects slotlessHost
   on failure: at HostedB|HostedOdo after any
   decision: D-45
   advice: A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).
-  also cites: measures-and-percent.md#measure-phrases
   accept: zazozon thevum blugorum grugel vowurol bahelan.
   teach: zazozon duberem grazal balazun varal.
   reject: zazozon thevum blugorum grugel blahelan vowurol.
@@ -56,7 +55,6 @@ row slotlessHost.unit | predicate | closed | rejects slotlessHost
   predicate: enforceLocks (kept as code)
   decision: D-45
   advice: A plain `/b/` word after the amount is the recipient (`zazozon duberem grazal balazun varal.`).
-  also cites: measures-and-percent.md#measure-phrases
   accept: zazozon duberem grazal balazun varal.
   teach: zazozon duberem grazal balazun varal.
   reject: zazozon duberem grazal blalazun varal.
@@ -157,19 +155,18 @@ rows: 5 (src/grammar/numbers/measures.ts)
 form percent | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.percent | word | allowed
   slot: root percent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#exponents, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, digitless-exponents.md#exponents
+  also cites: digitless-exponents.md#exponents
   accept: zogozelx g+25% vehohel.
   teach: zogozelx g+25% vehohel.
   reject: zogozelx gradoyoyezal vehohel.
 row number.percentMarker | word | allowed | rejects percentMarker
   slot: family number|x body(markers ro|ruo|rue|re, percent) ; family number|x body(markers ro|ruo|rue|re, percentPoints) ; z|d|b|v|g|h|th|y|x family number|x body(markers rua, percent) ; z|d|b|v|g|h|th|y|x family number|x body(markers rua, percentPoints)
-  also cites: stacked-markers.md#stacked-markers, measures-and-percent.md#percent-and-percentage-points
+  also cites: stacked-markers.md#stacked-markers
   accept: zogozelx g+25% vehohel.
   teach: zogozelx g+25% vehohel. ; zogozelx wruadoyul g+40% vehohel.
   reject: zogozelx g#25% vehohel.
 row number.percentGroups | word | allowed | rejects percentGroups
   slot: family number|x body(percentGroups 2..)
-  also cites: measures-and-percent.md#percent-and-percentage-points
   accept: zogozelx g+2,300% vehohel.
   teach: zogozelx g+25% vehohel.
   reject: zogozelx g+2%,300% vehohel.
@@ -180,7 +177,6 @@ row number.percentNotLast | word | allowed | rejects percentNotLast
   reject: zogozelx g+2%,300 vehohel.
 row number.percentExponent | word | allowed | rejects percentExponent
   slot: family number|x body(percent, exponent) ; family number|x body(percentPoints, exponent)
-  also cites: measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points
   accept: zogozelx g+2000% vehohel.
   teach: g+100%
   reject: zogozelx g+2e3% vehohel.

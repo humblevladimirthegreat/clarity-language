@@ -38,7 +38,7 @@ rows: 2 (src/grammar/endings.ts)
 row word.family.content | word | allowed
   slot: -l|m|n|ln|r|rl|rm|rn
   reads: structure | key wordFamily:content
-  also cites: phonology.md#word-edges, word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, knowing.md#ending-traits, phonotactics.md#phonotactics, phonotactics.md#phonotactics, phonotactics.md#phonotactics, phonotactics.md#phonotactics, proper-names.md#countries-traditions, proper-names.md#countries-traditions, place-name-roots.md#place-name-roots, singability.md#word-shapes-that-are-easy-to-sing, knowing.md#ending-traits, phonology.md#word-edges, word-endings.md#named-n-beginner, phonotactics.md#phonotactics, proper-names.md#countries-traditions, place-name-roots.md#place-name-roots, singability.md#word-shapes-that-are-easy-to-sing
+  also cites: knowing.md#ending-traits, phonology.md#word-edges, word-endings.md#named-n-beginner, phonotactics.md#phonotactics, proper-names.md#countries-traditions, place-name-roots.md#place-name-roots, singability.md#word-shapes-that-are-easy-to-sing
   accept: azozol
   teach: azozol ; azozom ; azozon ; zazozon ; zazozon dazabanal vayebel. ; zazozon gavranzam.
   reject: zazozob vowurol.
@@ -62,7 +62,6 @@ rows: 1 (src/grammar/endings.ts)
 row word.ending.concrete | word | allowed
   slot: -l
   reads: label | key ending:concrete
-  also cites: word-endings.md#concrete-l, word-endings.md#concrete-l
   accept: azozol
   teach: azozol
 -->
@@ -82,7 +81,7 @@ rows: 1 (src/grammar/endings.ts)
 row word.ending.abstract | word | allowed
   slot: -m
   reads: label | key ending:abstract
-  also cites: word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, predication.md#property-is-adj, proper-names.md#countries-traditions, proper-names.md#countries-traditions, predication.md#property-is-adj, proper-names.md#countries-traditions
+  also cites: word-endings.md#abstract-m, word-endings.md#abstract-m, predication.md#property-is-adj, proper-names.md#countries-traditions
   accept: azozom
   teach: azozom ; anam ; zazozon gazabanam.
   reject: ovemem
@@ -116,7 +115,7 @@ stamp: #named-n-beginner | rows 7de141c9b4b2 | prose a0742e88ee69 | confirmed by
 rows: 1 (src/grammar/endings.ts)
 row word.ending.named | word | allowed
   slot: -n
-  also cites: word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, pronouns.md#special-pronouns, proper-names.md#proper-name--n, proper-names.md#proper-name--n, proper-names.md#titled-phrases, proper-names.md#multipart-names, pronouns.md#special-pronouns, proper-names.md#multipart-names, proper-names.md#proper-name--n
+  also cites: proper-names.md#titled-phrases, pronouns.md#special-pronouns, proper-names.md#multipart-names, proper-names.md#proper-name--n
   accept: azozon
   teach: azozon ; zahelan vozuyen. ; zuwen vowurol. ; zalon golowon vowurol.
 -->
@@ -158,7 +157,7 @@ row sentence.sentence.bodyClause | placement | allowed
 row sentence.sentence.fragment | placement | allowed
   template: [sentence] (citation:* | details:w+)
   reads: structure | key body:fragment
-  also cites: proper-names.md#multipart-names, proper-names.md#multipart-names
+  also cites: proper-names.md#multipart-names
   accept: azozon.
   teach: azozon. ; alon golowon. ; alon golowon
 row sentence.bodyClause.clause | placement | allowed
@@ -185,14 +184,14 @@ row reading.greeting | predicate | allowed
   reads: frame:force | reach clause | key reading:greeting
   prefer: realizer isGreeting
   predicate: greetingHead (kept as code)
-  also cites: word-endings.md#greeting, word-endings.md#greeting, word-endings.md#greeting, word-endings.md#greeting, word-endings.md#greeting, word-endings.md#citation-forms, word-endings.md#citation-forms
+  also cites: word-endings.md#greeting, word-endings.md#greeting, word-endings.md#citation-forms
   accept: azozon.
   teach: azozon.
   reject: zazozon.
 row word.reading.greeting | word | allowed
   slot: -n
   reads: frame:force | key lexReading:greeting
-  also cites: conversation-length.md#conversation-length, conversation-length.md#conversation-length
+  also cites: conversation-length.md#conversation-length
   accept: azozon.
   teach: azozon. ; aloxon golowon.
 -->
@@ -230,7 +229,6 @@ stamp: #citation-forms | rows 372a18eaef9b | prose b72e8d8ca8b0 | first stamp by
 rows: 1 (src/grammar/endings.ts)
 row token.citationFallback | word | allowed
   slot: *
-  also cites: word-endings.md#citation-forms
   accept: azozol
   teach: azozol ; azozom ; azozon.
 -->

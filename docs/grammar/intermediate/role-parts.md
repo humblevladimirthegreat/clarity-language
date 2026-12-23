@@ -40,7 +40,6 @@ row reserved.roleReachAfterStem | word | closed
   shape: [word] PoS:z|d|b|g|h w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|g|w|h|th|x|y ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo ending:l|m|n|r|rl|rm|rn plural:x?
   decision: design-decisions.md#role-reach-at-the-front
   advice: Write the reach once, right after `w` (`zwuzeduyol`).
-  also cites: role-parts.md#reach
   reject: zwazuduyethel vezuvel.
 -->
 
@@ -86,7 +85,7 @@ rows: 1 (src/grammar/roles/parts.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.actingAs | word | allowed
   slot: h root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#acting-as, role-parts.md#acting-as, role-parts.md#acting-as, role-parts.md#acting-as
+  also cites: role-parts.md#acting-as
   accept: zazozon vezuyol hwozeduyol.
   teach: zazozon vezuyol hwozeduyol. ; zalazun vezuyol hwodebebul.
 -->
@@ -192,7 +191,7 @@ stamp: #content-of-the-event | rows bc199b277380 | prose ddab017d43b0 | confirme
 rows: 1 (src/grammar/roles/core.ts)
 row roleCompoundEventPart | word | allowed
   shape: [word] PoS:z|d|b|g|h w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:v ROOT:root ((x:x ROOT:root))* ending:l|m|n|r|rl|rm|rn plural:x?
-  also cites: roles.md#the-event-itself, role-parts.md#content-of-the-event, roles.md#the-event-itself
+  also cites: roles.md#the-event-itself
   accept: zazozon dowurol vayebel.
   teach: dowurol ; zazozon duvuvul vayebel.
   reject: zwavowurel vezuvel.
@@ -203,7 +202,7 @@ rows: 16 (src/grammar/roles/parts.ts)
 form role / pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.adverb | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event, role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: dwuhowurol vayebel.
   teach: dwuhowurol vayebel.
 row role.part.adjective | word | allowed
@@ -234,35 +233,35 @@ row role.part.joiner | word | allowed
 row pointer.part.adverb | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol hadurom. zahelan dwuher vayebel.
   teach: zazozon vowurol hadurom. zahelan dwuher vayebel.
 row pointer.part.adjective | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: zazozon dalazun vabuvul. zahelan dwuger vayebel.
   teach: zazozon dalazun vabuvul. zahelan dwuger vayebel. ; zazozon veruvol. zahelan dwuger vayebel.
 row pointer.part.stance | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuther vayebel.
   teach: zazozon vowurol. zahelan dwuther vayebel.
 row pointer.part.nextDescriber | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuwer vayebel.
   teach: zazozon vowurol. zahelan dwuwer vayebel.
 row pointer.part.act | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: yel zazozon vowurol. zahelan dwuyer vayebel.
   teach: zazozon vowurol. zahelan dwuyer vayebel.
 row pointer.part.joiner | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
+  also cites: role-parts.md#content-of-the-event
   accept: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
   teach: zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.
 row pointer.part.verb | word | allowed
@@ -272,13 +271,11 @@ row pointer.part.verb | word | allowed
   teach: zazozon vowurol. zahelan dwuver vayebel.
 row pointerOtherState | word | allowed | rejects pointerOtherState
   slot: pointer a part g
-  also cites: role-parts.md#content-of-the-event
   accept: zazozon dodozel vowurol. zahelan dwuger vayebel.
   teach: zazozon veruvol. zahelan dwuger vayebel.
   reject: zazozon vowurol. zahelan dwugar vayebel.
 row pointerOtherExtent | word | allowed | rejects pointerOtherExtent
   slot: pointer a part w
-  also cites: role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuwer vayebel.
   teach: zazozon vowurol. zahelan dwuwer vayebel.
   reject: zazozon dodozel vowurol. zahelan dwuwar vayebel.

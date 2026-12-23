@@ -59,14 +59,14 @@ row shared.kind | partner | allowed
   at: afterListJoin
   reads: link | key shared:kind
   solve: fn Translator.body | holds(T[X]) :- holds(C[X]), on(Id).
-  also cites: set-joins.md#set-joins-with-one-item-or-none, universals-domains.md#universals-domains-generics, universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#kind-domains, universals-domains.md#kind-domains, universals-domains.md#kind-domains, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, universals-domains.md#not-every, universals-domains.md#kind-domains
+  also cites: set-joins.md#set-joins-with-one-item-or-none, rank-joins.md#invert-u-stacks, universals-domains.md#not-every, universals-domains.md#kind-domains
   accept: zual gogozel vezuvel.
   teach: yol duel gogozel vohurol. ; zual gogozel vehohel. ; zual gwuzowurol vozuyel. ; zual gwedanam blayan vezuvel. ; zual gwedanam bluwen vezuvel. ; zual gogozel
 row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
   slot: g plural
   partner: before {parser.KIND_SERIES} [forbidden, adjacent]
   at: afterListJoin
-  also cites: set-joins.md#set-joins-with-one-item-or-none, universals-domains.md#universals-domains-generics
+  also cites: set-joins.md#set-joins-with-one-item-or-none
   accept: zual gogozel vezuvel.
   teach: zual gogozel vehohel. ; yol duel gogozel vohurol.
   reject: zual gogozelx vezuvel.
@@ -75,7 +75,7 @@ row scope.joinSeries.not.kind | partner | allowed
   partner: after g [required, adjacent]
   reads: frame:binder | family binder | reach clause | key joinSeries:not:kind
   solve: fn Translator.body | clash(none(Id)) :- holds(isa(X, K)), on(Id).
-  also cites: universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every, universals-domains.md#not-every
+  also cites: universals-domains.md#not-every
   accept: zul gogozel vehohel.
   teach: zul gogozel vehohel. ; zul godozel vuzuvem. ; zul gogozel vezuvel. ; zul godozel gubulel.
 -->
@@ -228,13 +228,11 @@ row reading.kind | partner | allowed
   slot: root everythingBut -n
   partner: after g [required, adjacent]
   reads: structure | key reading:kind
-  also cites: universals-domains.md#kind-reference, universals-domains.md#kind-reference, universals-domains.md#kind-reference
   accept: zuan gedozel gedozem.
   teach: zuan gedozel gedozem. ; zar duan gamowol vebuyom. ; zuan guwozul guyazum.
 row pluralKindReference | predicate | closed | rejects pluralKindReference
   predicate: enforceKindSingular (kept as code)
   decision: design-decisions.md#general-claims
-  also cites: universals-domains.md#kind-reference
   accept: zuan gogozel vezuvel.
   reject: zuan gogozel vezuvelx.
 -->
@@ -359,7 +357,6 @@ row tagConstantBound | partner | closed | rejects tagConstantBound
   predicate: enforceFenceTag (kept as code)
   decision: D-71
   advice: Use `-l` (`zual gogozel zwal`).
-  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags
   accept: zual gogozel zwal vezuvel.
   teach: zual gogozel zwal vezuvel.
   reject: zual gogozel zwan vezuvel.
@@ -370,7 +367,7 @@ row tagNegatedEvery | partner | closed | rejects tagNegatedEvery
   predicate: enforceFenceTag (kept as code)
   decision: D-73
   advice: For *some cat A does not …*, write `zogozel zwal … vul`.
-  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags
+  also cites: universals-domains.md#bound-tags
   accept: zogozel zwal vezuvel vul.
   teach: zogozel zwal vezuvel vul.
   reject: zual gogozel zul zwal vezuvel.
@@ -379,7 +376,7 @@ row tagBoundExpired | binding | closed | rejects tagBoundExpired
   bind: tag expired
   decision: D-72
   advice: Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`).
-  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#past-the-period
+  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period
   accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
   teach: zual gogozel zwal vezuvel thohem blarl zwar guzemel. ; zogozel zwal vezuvel. zwar guzemel. ; zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel.
   reject: zual gogozel zwal vezuvel. zwar guzemel.
@@ -388,7 +385,6 @@ row tagBoundRebind | binding | closed | rejects tagBoundRebind
   bind: tag rebind
   decision: D-72
   advice: Use another tag (`zual gogozel zwal dual gogozel dwol vayebel`).
-  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags
   accept: zual gogozel zwal dual gogozel dwol vayebel.
   teach: zual gogozel zwal dual gogozel dwol vayebel.
   reject: zual gogozel zwal dogozel dwal vayebel.

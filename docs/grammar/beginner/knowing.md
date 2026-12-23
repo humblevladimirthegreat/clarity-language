@@ -72,7 +72,6 @@ form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.may.stance | word | allowed
   slot: th root may {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:stance
-  also cites: knowing.md#may, knowing.md#may
   accept: zahelan thomam vagamul.
   teach: zalazun thomam dahelan vudurul.
 row directiveMay | predicate | closed | rejects directiveMay
@@ -80,7 +79,7 @@ row directiveMay | predicate | closed | rejects directiveMay
   predicate: enforceDirectiveRemarks (kept as code)
   decision: D-77
   advice: Leave MAY off a command and give the command as it is (`yol vowurol.`).
-  also cites: knowing.md#may, knowing.md#may
+  also cites: knowing.md#may
   accept: yol vowurol.
   teach: yol vowurol.
   reject: yol thomam vowurol.
@@ -129,7 +128,7 @@ form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.may.stance | word | allowed | each member of overlay.may
   slot: th {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:stance
-  also cites: knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause
+  also cites: knowing.md#follow-up-endings-may, evidentiality.md#evidence-clause
   accept: zahelan th{member} vagamul.
   teach: zahelan thomal vagamul.
 -->
@@ -198,14 +197,14 @@ form wohevem = UNPICKED | job unpicked | set overlay.unpicked
 row overlay.unpicked.nextDescriber | word | allowed
   slot: w {overlay.unpicked}
   reads: detail:unpicked | key overlay:unpicked:nextDescriber | attaches to the word
-  also cites: knowing.md#when-unsure, knowing.md#when-unsure
+  also cites: knowing.md#when-unsure
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul.
 row unpickedEnding | partner | closed | rejects unpickedEnding
   slot: w {overlay.unpicked}
   partner: after th|h|g|w !-m [forbidden, adjacent]
   decision: D-87
-  also cites: stand-in-vowels.md#stand-in, knowing.md#when-unsure
+  also cites: stand-in-vowels.md#stand-in
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul. ; zazozon vezuyol darm gohevem zalazun vehohel.
   reject: zahelan wohevem thomal vagamul.
@@ -213,7 +212,6 @@ row unpickedContent | partner | closed | rejects unpickedContent
   slot: w {overlay.unpicked}
   partner: after reading ordinary [forbidden, adjacent]
   decision: D-86
-  also cites: knowing.md#when-unsure
   accept: zahelan wohevem thomam vagamul.
   teach: zahelan wohevem thomam vagamul.
   reject: zalazun wohevem welazem gonumul.
@@ -296,7 +294,6 @@ form evul / evum / evur | set parser.MEMORY_CHANNELS
 row liveWithMemory | partner | allowed | rejects liveWithMemory
   slot: th {parser.MEMORY_CHANNELS}
   partner: both th {parser.LIVE_CHANNELS} [forbidden, not adjacent] in clause
-  also cites: knowing.md#live-vs-memory
   accept: zazozon thugem vowurol.
   teach: zazozon thugem vowurol. ; zazozon thevum vowurol.
   reject: zazozon thevum thugem vowurol.

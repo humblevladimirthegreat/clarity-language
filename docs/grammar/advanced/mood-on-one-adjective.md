@@ -65,32 +65,29 @@ form weyul = NOTIONAL-rehearse | job notionalRehearse | set overlay.notional
 row overlay.evidential.nextDescriber | word | allowed | each member of overlay.evidential
   slot: w {overlay.evidential}
   reads: frame:stance | family stance | reach adjective | key overlay:evidential:nextDescriber
-  also cites: mood-on-one-adjective.md#mood-on-one-adjective, review-advanced.md#advanced-pick-one, mood-on-one-adjective.md#mood-on-one-adjective, mood-on-one-adjective.md#mood-on-one-adjective, mood-on-one-adjective.md#mood-on-one-adjective
+  also cites: mood-on-one-adjective.md#mood-on-one-adjective, review-advanced.md#advanced-pick-one
   accept: zazozon dahobal w{member} gerulol vayebel.
   teach: zazozon wevum guzemel vezuvel. ; zazozon dahobal wevum gerulol vayebel.
 row overlay.residue.nextDescriber | word | allowed
   slot: w root residue {overlay.residue}
   reads: frame:residue | family residue | reach adjective | key overlay:residue:nextDescriber
-  also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon waram gadamul vowurol.
   teach: zazozon waram gadamul vowurol.
 row overlay.former.nextDescriber | word | allowed
   slot: w root former {overlay.formerClimate}
   reads: frame:residue | family residue | reach adjective | key overlay:former_climate:nextDescriber
-  also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal welam gerulol vayebel.
   teach: zazozon dahobal welam gerulol vayebel.
 row overlay.may.nextDescriber | word | allowed | each member of overlay.may
   slot: w {overlay.may}
   reads: frame:stance | family stance | reach adjective | key overlay:may:nextDescriber
-  also cites: mood-on-one-adjective.md#mood-on-one-adjective, mood-on-one-adjective.md#mood-on-one-adjective, mood-on-one-adjective.md#mood-on-one-adjective
+  also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal w{member} gerulol vayebel.
   teach: zazozon dahobal wohevem womam gerulol vayebel.
   reject: zazozon dahobal wohevem womal gerulol vayebel. (unpickedEnding)
 row overlay.notional.nextDescriber | word | allowed | each member of overlay.notional
   slot: w {overlay.notional}
   reads: frame:notional | family notional | reach adjective | key overlay:notional:nextDescriber
-  also cites: mood-on-one-adjective.md#mood-on-one-adjective
   accept: zazozon dahobal w{member} gerulol vayebel.
   teach: zazozon dahobal weyum gerulol vayebel.
 -->

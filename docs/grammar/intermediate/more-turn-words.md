@@ -67,7 +67,7 @@ row sentence.leftEdge.ForceEcho | placement | allowed
   template: [sentence] act:y echo:y
   act: agree word
   reads: frame:force | family force | key edge:force
-  also cites: more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#insisting, more-turn-words.md#insisting
+  also cites: more-turn-words.md#doubled-act, more-turn-words.md#insisting
   accept: yul yul vozuyul.
   teach: yul yul vozuyul. ; yol yol vabuvul dubogal. ; yel yel zazozon vowurol. ; yal yal zazozon vowurol.
 -->
@@ -138,21 +138,21 @@ row sentence.leftEdge.ForceStack | placement | allowed
   template: [sentence] act:y sound:y
   reads: frame:force | family force | key edge:force
   predicate: stackKind (kept as code)
-  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, word-reach.md#earlier-covers-later, word-reach.md#doubling, word-reach.md#earlier-covers-later, word-reach.md#doubling
+  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, word-reach.md#earlier-covers-later, word-reach.md#doubling
   accept: yol yel vabuvul dubogal zawan.
   teach: yol yel vabuvul dubogal zawan. ; yol yul vabuvul dubogal. ; yul yol dubogal vabuvul. ; yul yal zayan dubogal vabuvul. ; yom yel vabuvul dubogal zawan. ; yel yol ? zawan vudurul. ; yul yel ? zawan vudurul.
 row sentence.leftEdge.ForceAnswer | placement | allowed
   template: [sentence] statement:y question:y
   act: when act root and, inner root orExactlyOne
   reads: frame:force | family force | key edge:force
-  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
+  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
   accept: yal yel ?zar vegemal.
   teach: yal yel ?zar vegemal. ; yal yel ? zazozon vowurol. ; yam yel ?zar vegemal.
 row sentence.leftEdge.ForceQuiz | placement | allowed
   template: [sentence] question:y statement:y
   act: when act root orExactlyOne, inner root and
   reads: frame:force | family force | key edge:force
-  also cites: more-turn-words.md#stacked-acts, more-turn-words.md#stacked-acts
+  also cites: more-turn-words.md#stacked-acts
   accept: yel yal ?zar dubogal vabuvul.
   teach: yel yal ?zar dubogal vabuvul. ; yel yal ? zazozon vowurol.
 row force.ask.rhetorical | predicate | allowed
@@ -166,14 +166,12 @@ row reserved.betweenStackedActs | predicate | closed | rejects turnMidSentence
   predicate: diagnoseParseError (kept as code)
   decision: D-59
   advice: Put nothing between the two act words; a call, a reaction or a hook goes before the first.
-  also cites: more-turn-words.md#stacked-acts
   reject: yel al yol zazozon vowurol.
 row actStackThird | predicate | closed | rejects actStackThird
   slot: y ; y ; y
   on failure: at Force after Force, Force
   decision: D-59
   advice: Keep two act words: the real act, then how it sounds (`yul yul vowurol.`).
-  also cites: more-turn-words.md#stacked-acts
   accept: yul yul vowurol.
   teach: yol yel vabuvul dubogal zawan.
   reject: yul yul yul vowurol.
@@ -392,14 +390,14 @@ row sentence.reaction.W | partner | allowed
   reads: frame:attitude | key edge:interjection
   prefer: slot beforeHost | realizer thingLeaf
   predicate: turnWord (kept as code)
-  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#describe-turn-word, more-turn-words.md#describe-turn-word, more-turn-words.md#insisting, more-turn-words.md#insisting
+  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#insisting
   accept: welazem yemem.
   teach: welazem yemem. ; yemem. ; welazem glugomam yuburol.
 row sentence.reaction.glAdj | placement | allowed
   template: [sentence] adjectives:g+ reaction:y
   at: turn
   reads: frame:attitude | key edge:interjection
-  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#describe-turn-word
+  also cites: more-turn-words.md#describe-turn-word
   accept: glugomam yuburol.
   teach: glugomam yuburol. ; welazem glugomam yuburol.
 row turnWordModifier | partner | open | rejects turnWordModifier
@@ -407,7 +405,7 @@ row turnWordModifier | partner | open | rejects turnWordModifier
   partner: after y -n [forbidden, adjacent]
   note: The person called is not more or less called.
   advice: Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).
-  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#insisting, more-turn-words.md#insisting
+  also cites: more-turn-words.md#insisting
   accept: welazem glolamam yalazun.
   teach: welazem yemem.
   reject: welazem yalazun.
@@ -428,7 +426,6 @@ row reserved.bOnTurnWord | predicate | closed | rejects shortReplyNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-43
   advice: Say who or what you react to with a hook and `/b/` (`yohumal ol blazozon.`); a `/b/` right after a call or a reaction starts the body as the one who receives (`yalazun bazozon vezuyol.`).
-  also cites: more-turn-words.md#describe-turn-word
   reject: yohumal bazozon.
 -->
 

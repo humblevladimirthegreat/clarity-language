@@ -63,14 +63,14 @@ form gohevem / wohevem = UNPICKED | job unpicked | set overlay.unpicked
 row word.ending.standInOpen | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rm
   reads: link | key ending:standInOpen
-  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
+  also cites: stand-in-vowels.md#stand-in
   accept: zazozon vezuyol balazun dorm vehohel.
   teach: zazozon vezuyol balazun dorm vehohel.
 row standInClause | word | closed | rejects standInClause
   slot: x {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   decision: D-82
   advice: For clause *and*, use the clause join `xal` or `xan` (`zazozon vowurol xal zalazun vehohel.`).
-  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
+  also cites: stand-in-vowels.md#stand-in
   accept: zazozon vowurol xal zalazun vehohel.
   teach: zazozon vowurol xal zalazun vehohel.
   reject: xarl
@@ -85,7 +85,7 @@ row reserved.standInSeries | word | open | rejects standInSeries
 row standInHostUndo | partner | allowed | rejects standInHostUndo
   slot: {overlay.clauseHinge}
   partner: after b standIn root not bl [forbidden, adjacent, except root soThat|soThatOnly {overlay.clauseHinge} + b standIn root not bl, except root if {overlay.clauseHinge} + b standIn root not bl]
-  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
+  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in
   accept: zazozon vowurol thovam blurl zalazun vezuvel.
   teach: zazozon vowurol thohem blurl zalazun vezuvel. ; zuwen vowurol thovam blurl zuwen vehohel.
   reject: zazozon vowurol thahum blurl zalazun vezuvel.
@@ -281,7 +281,7 @@ row standInRole | word | closed | rejects standInRole
   slot: g {parser.STAND_IN_CONSTRUCTIONS} -rl|rm|rth|rn ; g root inOrder {parser.JOIN_SERIES} -rn ; g root everythingBut {parser.JOIN_SERIES} -rn ; g root rankLess {parser.JOIN_SERIES} -rn ; g root andOr {parser.JOIN_SERIES} -rn ; g root anythingBut {parser.JOIN_SERIES} -rn
   decision: D-32
   advice: For *such*, use whole-stem `-r`; for *like that*, `hewem blarth`.
-  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in-back
+  also cites: stand-in-vowels.md#stand-in
   accept: zazozon vowurol. zalazun vowurol hewem blarth.
   teach: zazozon vowurol. zalazun vowurol hewem blarth.
   reject: garl
@@ -302,7 +302,6 @@ row reserved.standInRole.yx | word | closed | rejects standInRole
   slot: y {parser.JOIN_SERIES} -rl|rm|rth|rn ; x {parser.JOIN_SERIES} -rth|rn
   decision: D-82
   advice: To open a sentence, use the act word (`yal`) or the clause join (`xal`); to point back at what was said, a stand-in on `/z/` `/d/` `/b/` (`zazozon vezuyol darth.`).
-  also cites: stand-in-vowels.md#stand-in-back
   accept: yal zazozon vowurol.
   teach: zazozon vezuyol darth.
   reject: yarl
@@ -310,7 +309,7 @@ row word.reading.standInBack | word | allowed
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
   reads: link | key lexReading:standInBack
   solve: fn Translator.term
-  also cites: stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back
+  also cites: stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back
   accept: zalazun vehohel. zazozon vezuyol darth.
   teach: zalazun vehohel. zazozon vezuyol darth. ; zazozon vowurol. zarth gunugem. ; zalazun vezuyol. zazozon vowurol thahum blarth. ; zazozon vezuyol darth. ; zalazun vezuyol. thahum blarth thagom zazozon vowurol.
 row word.ending.standInBack | word | allowed
@@ -321,7 +320,7 @@ row word.ending.standInBack | word | allowed
 row standInBack | word | allowed | each member of parser.STAND_IN_CONSTRUCTIONS
   slot: z|d|b {parser.STAND_IN_CONSTRUCTIONS} -rth
   reads: link | key lexReading:standInBack
-  also cites: stand-in-vowels.md#stand-in-back, stand-in-vowels.md#stand-in-back
+  also cites: stand-in-vowels.md#stand-in-back
   accept: zazozon vezuyol balazun d{member}rl zalazun vehohel. zalazun valom d{member}rth.
   teach: zalazun vehohel. zazozon vezuyol darth.
 -->

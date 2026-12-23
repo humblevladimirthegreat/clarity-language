@@ -62,7 +62,6 @@ row sentence.asOfWPair.W | placement | allowed
   template: [clause] asOf:(w {overlay.clauseHinge}) snapshot:b?
   reads: detail:time | key slot:asOf
   prefer: slot beforeHost
-  also cites: as-of.md#as-of
   accept: zalazun wenam b_#22,7 gamahum vudurul.
   teach: zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.
 row sentence.asOfWPair.B | placement | allowed
@@ -79,14 +78,14 @@ row sentence.gPackage.asOfWPair | placement | allowed
 row overlay.asOfLedger.adverb | word | allowed
   slot: h root asOfLedger {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#as-of
+  also cites: as-of.md#as-of, as-of.md#as-of, as-of.md#as-of
   accept: zazozon henam bl_#22,7 vehohel al blohahal.
   teach: zazozon henam bl_#22,7 vehohel al blohahal. ; zazozon henam blalazun vehohel. ; zazozon henam bl_#22,7 h_#22,7 vehohel.
 row overlay.asOfLedger.adjective | word | allowed
   slot: g root asOfLedger {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
   prefer: slot afterHost
-  also cites: as-of.md#as-of, as-of.md#as-of
+  also cites: as-of.md#as-of
   accept: zalazun dohahal genam bl_#22,7 vudurul.
   teach: zazozon dohahal genam bl_#22,7 vayebel.
 row overlay.asOfLedger.nextDescriber | word | allowed
@@ -98,7 +97,7 @@ row overlay.asOfLedger.nextDescriber | word | allowed
 row overlay.asOfLedger.stance | word | allowed
   slot: th root asOfLedger {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.ledger
-  also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of
+  also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#as-of
   accept: zalazun thenam bl_#22,7 thomam vudurul.
   teach: zalazun thenam bl_#22,7 thomam vudurul. ; zalazun thevum thenam bl_#22,7 thomam vudurul.
 row overlay.asOfLedgerResume.adverb | word | allowed
@@ -127,7 +126,7 @@ row overlay.asOfLedgerResume.stance | word | allowed
 row overlay.asOfBookmark.adverb | word | allowed
   slot: h root asOfBookmark {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
-  also cites: as-of.md#as-of, as-of.md#as-of
+  also cites: as-of.md#as-of
   accept: zazozon hunom bl_#22,7 vehohel al blohahal.
   teach: zazozon hunom bl_#22,7 vehohel al blohahal.
 row overlay.asOfBookmark.adjective | word | allowed
@@ -145,7 +144,7 @@ row overlay.asOfBookmark.nextDescriber | word | allowed
 row overlay.asOfBookmark.stance | word | allowed
   slot: th root asOfBookmark {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:as-of.bookmark
-  also cites: as-of.md#stance-as-of, as-of.md#stance-as-of, as-of.md#stance-as-of
+  also cites: as-of.md#stance-as-of
   accept: zalazun thunom bl_#22,7 thomam vudurul.
   teach: zalazun thunom bl_#22,7 thomam vudurul.
 row overlay.asOfBookmarkResume.adverb | word | allowed
@@ -174,20 +173,19 @@ row overlay.asOfBookmarkResume.stance | word | allowed
 row asOfIntroduceBound | partner | allowed | rejects asOfIntroduceBound
   slot: h|g|w|th root asOfLedger|asOfBookmark {overlay.clauseHinge}
   partner: after * [required, adjacent]
-  also cites: as-of.md#as-of, as-of.md#as-of
   accept: zazozon henam bl_#22,7 vehohel al blohahal.
   teach: zazozon henam bl_#22,7 vehohel al blohahal. ; zaral haram henam bludurul vuzuvem. ; zalazun haram vudurul henam blarl zalazun vezuyol. ; zalazun vowurol el bl_#22,7. xalazun haram henam bl=_#22,7 vudurul.
   reject: zazozon henam vehohel al blohahal. (asOfIntroduceBound)
 row asOfResumeBound | partner | allowed | rejects asOfResumeBound
   slot: h|g|w|th root asOfLedgerResume|asOfBookmarkResume {overlay.clauseHinge}
   partner: after * [forbidden, adjacent]
-  also cites: as-of.md#as-of, as-of.md#stance-as-of, as-of.md#as-of, as-of.md#stance-as-of
+  also cites: as-of.md#as-of, as-of.md#stance-as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   teach: zalazun thenam bl_#22,7 thomam vudurul. xazozon thenar thomam vowurol. ; zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.
   reject: zazozon henar bl_#22,7 vowurol. (asOfResumeBound)
 row asOfResumeUnbound | predicate | allowed | rejects asOfResumeUnbound
   bind: asOf unbound
-  also cites: as-of.md#as-of, as-of.md#as-of, as-of.md#as-of
+  also cites: as-of.md#as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   teach: zalazun haram henam bl_#22,7 vudurul. zazozon vowurol. zahelan haram henar vehohel.
   reject: zazozon henar vowurol.
@@ -195,20 +193,20 @@ row resolve.asOf.bound | binding | allowed
   slot: h|g|w|th root asOfLedgerResume|asOfBookmarkResume {overlay.clauseHinge}
   depends on: antecedent
   reads: link | key anaphor:asOf
-  also cites: as-of.md#as-of, as-of.md#as-of
+  also cites: as-of.md#as-of
   accept: zalazun henam bl_#22,7 vudurul. xazozon henar vowurol.
   teach: zalazun haram henam bl_#22,7 vudurul. xazozon haram henar vowurol.
 row asOfPerHost | predicate | allowed | rejects asOfPerHost
   slot: h|th {overlay.clauseHinge} ; g root asOfLedger|asOfLedgerResume|asOfBookmark|asOfBookmarkResume {overlay.clauseHinge}
   predicate: enforceUnitList (kept as code)
-  also cites: as-of.md#stance-as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#as-of, as-of.md#stance-as-of
+  also cites: as-of.md#stance-as-of
   accept: zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.
   teach: zalazun thenam bl_#22,7 thomam henam bl_#22,7 vudurul.
   reject: zalazun dohahal genam bl_#22,7 gunom bl_#23,7 vudurul. (asOfPerHost)
 row asOfOffset | partner | allowed | rejects asOfOffset
   slot: h|g|w root ena|uno -m|r
   partner: after family number body(sign +|-) [forbidden, adjacent, or amount family number body(sign +|-)]
-  also cites: as-of.md#stance-as-of, as-of.md#as-of, as-of.md#stance-as-of
+  also cites: as-of.md#stance-as-of
   accept: zalazun thenam blazurom grugel thomam vudurul.
   teach: zalazun thenam blrul thomam vudurul. ; zazozon henam bl_#22,7 vehohel al blohahal. ; zazozon zalazun zol wenam b_#22,7 gamahum.
   reject: zalazun henam blazurom grugel vudurul. (asOfOffset)

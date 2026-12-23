@@ -56,7 +56,7 @@ row overlay.if.stance | word | allowed
   prefer: slot hinges | realizer hingeGloss
   solve: fn hinge | holds(if(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).
   solve: fn hinge | holds(T[X]) :- holds(T), holds(isa(X, K)), on(Id).
-  also cites: causation.md#if, causation.md#if, causation.md#if, causation.md#if, universals-domains.md#not-every, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, because-and-iff.md#unless-and-even-if, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work, universals-domains.md#not-every, because-and-iff.md#unless-and-even-if, because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work
+  also cites: causation.md#if, causation.md#if, causation.md#if, causation.md#if, universals-domains.md#not-every, because-and-iff.md#unless-and-even-if, because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work
   accept: zazozon vowurol thohem blerulal.
   teach: zazozon vowurol thohem blerulal. ; thohem blerulal zazozon vowurol. ; zalazun vehohel thohem blarl zazozon vowurol. ; thomam zalazun vehohel thohem blarl zazozon vowurol. ; zalazun vehohel thohem blarl zazozon thomam vowurol. ; yol vowurol thohem blarl zalazun vehohel. ; yel zazozon vowurol thohem blerulal. ; thohem ; zual gogozel vezuvel thohem blarl zogozer guzemel. ; zazozon vowurol thohem blarl zalazun vezuvel. ; zazozon vowurol thohem blurl zalazun vezuvel. ; zual geyel gwozeduyol thohem blarl zeyer veduyol. ; thubol zual gogozel vezuvel thohem blarl zogozer guzemel.
 row overlay.if.adjective | word | allowed
@@ -163,7 +163,7 @@ row overlay.onlyIf.stance | word | allowed
   slot: th root onlyIf {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn hinge | holds(onlyif(c(Id), o(Id))) :- on(Id). holds(neg(Out)) :- holds(onlyif(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(onlyif(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
-  also cites: because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge
+  also cites: because-and-iff.md#choosing-a-hinge
   accept: zazozon vowurol thebem blerulal.
   teach: zazozon vowurol thebem blerulal.
 row overlay.onlyIf.adjective | word | allowed
@@ -176,7 +176,7 @@ row overlay.iff.stance | word | allowed
   slot: th root iff {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn hinge | holds(iff(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(iff(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(iff(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id). holds(neg(Out)) :- holds(iff(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(iff(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
-  also cites: because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work, because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work
+  also cites: because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work
   accept: zazozon vowurol thewum blerulal.
   teach: zazozon vowurol thewum blerulal. ; zazozon vowurol thewum blarl zalazun vezuvel. ; zual geyel gwozeduyol thewum blarl zeyer veduyol.
 -->

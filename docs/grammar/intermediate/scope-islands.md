@@ -32,7 +32,7 @@ rows: 13 (src/grammar/spans/islands.ts)
 row sentence.unit.islandUnit | placement | allowed
   reads: structure | key unit:island
   prefer: slot detailsBefore | realizer islandGloss
-  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, word-reach.md#reach-sizes, word-reach.md#boxes, scope-islands.md#scope-islands, review-intermediate.md#intermediate-pick-one, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, word-reach.md#reach-sizes, word-reach.md#boxes
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, word-reach.md#reach-sizes, word-reach.md#boxes, scope-islands.md#scope-islands, review-intermediate.md#intermediate-pick-one, scope-islands.md#scope-islands
   accept: zazozon { hogugem zodozel gerulol } vayebel.
   teach: zazozon { hogugem zodozel gerulol } vayebel. ; zazozon { hogugem dodozel } vayebel. ; zazozon { zalazun zal } zam vowurol. ; zazozon { hogugem balazun } vezuyol. ; zazozon { hogugem dedal } vayebel.
 row sentence.islandUnit.IslandOpen | placement | allowed
@@ -47,41 +47,37 @@ row sentence.islandUnit.IslandClose | placement | allowed
   teach: zazozon { hogugem dodozel } vayebel.
 row sentence.islandUnit.unit | placement | allowed
   reads: structure | key unit:island
-  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands
   accept: zodozel gerulol { gamezem gul } gal vowurol.
   teach: zodozel gerulol { gamezem gul } gal vowurol. ; zazozon { hogugem balazun } vezuyol.
 row tone.scope.island | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: scope-islands.md#scope-islands
   accept: zazozon !{ hogugem zodozel gerulol } vayebel.
   teach: !{ hogugem zodozel gerulol }
 row emptyIsland | placement | allowed | rejects emptyIsland
   count: 1 or more of * in island
-  also cites: scope-islands.md#scope-islands
   accept: zazozon { hogugem dodozel } vayebel.
   teach: zazozon { hogugem dodozel } vayebel.
   reject: zazozon { } vayebel.
 row islandBinder | predicate | allowed | rejects islandBinder
   predicate: islandHasBinder (kept as code)
-  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands
+  also cites: scope-islands.md#scope-islands
   accept: zazozon { hogugem dodozel } vayebel.
   teach: zazozon { hogugem dodozel } vayebel. ; zazozon { zalazun zal } zam vowurol.
   reject: zazozon { dodozel } vayebel.
 row islandSlotRole | placement | allowed | rejects islandSlotRole
   count: 1 or more of * distinctRoles in island
-  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands, scope-islands.md#scope-islands
+  also cites: scope-islands.md#scope-islands, scope-islands.md#scope-islands
   accept: zazozon { hogugem dodozel } vayebel.
   teach: zazozon { hogugem dodozel } vayebel. ; zodozel gerulol { gamezem gul } gal vowurol.
   reject: zazozon { hogugem } vayebel.
 row islandOneSlot | placement | allowed | rejects islandOneSlot
   count: 0 to 1 of * distinctRoles in island
-  also cites: scope-islands.md#scope-islands
   accept: zazozon { hogugem balazun } vezuyol.
   teach: zazozon { hogugem balazun } vezuyol.
   reject: zazozon { hogugem dodozel vayebel }.
 row islandPerClause | predicate | allowed | rejects islandPerClause
   predicate: clauseHasOneIsland (kept as code)
-  also cites: scope-islands.md#scope-islands
   accept: zazozon { hogugem dodozel } vayebel.
   teach: zazozon { hogugem dodozel } vayebel.
   reject: { hogugem zazozon } { hogugem dodozel } vayebel.
@@ -201,7 +197,7 @@ rows: 5 (src/grammar/spans/islands.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row sentence.islandUnit.midJoin | placement | allowed
   slot: x {parser.JOIN_SERIES}
-  also cites: scope-islands.md#clause-groups, scope-islands.md#clause-groups, scope-islands.md#clause-groups, scope-islands.md#clause-groups
+  also cites: scope-islands.md#clause-groups, scope-islands.md#clause-groups
   accept: zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.
   teach: zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }. ; zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.
 row sentence.islandUnit.clauseItem | placement | allowed
@@ -210,19 +206,16 @@ row sentence.islandUnit.clauseItem | placement | allowed
   teach: zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.
 row islandClauseWhole | predicate | allowed | rejects islandClauseWhole
   predicate: islandGroupIsWholeClause (kept as code)
-  also cites: scope-islands.md#clause-groups
   accept: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.
   teach: zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.
   reject: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel } zazozon.
 row islandClauseStandIn | predicate | allowed | rejects islandClauseStandIn
   predicate: islandGroupHasNoDependent (kept as code)
-  also cites: scope-islands.md#clause-groups
   accept: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.
   teach: zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.
   reject: zazozon vowurol xol { zahelan vayebel derl zalazun vowurol xel zahelan veruvol }.
 row islandClauseNested | predicate | allowed | rejects islandClauseNested
   predicate: islandGroupHasNoIsland (kept as code)
-  also cites: scope-islands.md#clause-groups
   accept: zazozon vowurol xol { zalazun veruvol xel zahelan vezuvel }.
   teach: zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.
   reject: zazozon vowurol xol { zalazun { hogugem dodozel } vayebel xel zahelan vezuvel }.

@@ -45,7 +45,7 @@ row discourseHookCall | placement | open | rejects discourseHookCall
   slot: hook -n job discourse
   at: leftEdge, afterJoin, afterLinker
   note: A discourse hook takes `-l`, `-m` or `-r` (*in fact* and *for example* take `-l` or `-m`); on `-n` it gives no guessable sentence-to-sentence glue.
-  also cites: discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse
+  also cites: discourse-hooks.md#stacked-discourse
   reject: an zalazun vezuvel.
 -->
 
@@ -200,7 +200,7 @@ row hookBeforeJoin | placement | allowed | rejects hookBeforeJoin
   slot: !-r job clause
   template: [clause] body:…+ hook:{closed.discourseHook} join:x
   at: beforeJoin, clauseEnd
-  also cites: hooks.md#including, discourse-hooks.md#discourse-placements
+  also cites: hooks.md#including
   accept: zazozon vowurol xam al zalazun vezuvel.
   teach: zazozon vowurol xam al zalazun vezuvel.
   reject: zazozon vowurol al xam zalazun vezuvel.

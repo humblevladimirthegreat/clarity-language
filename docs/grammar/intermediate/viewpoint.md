@@ -49,7 +49,7 @@ form lateral | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.lateral | word | allowed
   slot: root lateral {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:lateral
-  also cites: viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#the-eight-arrow-roots, viewpoint.md#the-eight-arrow-roots, viewpoint.md#gravity, viewpoint.md#gravity, viewpoint.md#viewpoint-vs-landmark, viewpoint.md#endings-and-resume, viewpoint.md#endings-and-resume, viewpoint.md#endings-and-resume, compound-families.md#families-by-shape, compound-families.md#which-family-is-this, compound-families.md#which-family-is-this, viewpoint.md#viewpoint-vs-landmark, viewpoint.md#the-eight-arrow-roots, viewpoint.md#gravity, viewpoint.md#endings-and-resume, compound-families.md#families-by-shape, compound-families.md#which-family-is-this
+  also cites: viewpoint.md#a-side-of-a-facing-person, viewpoint.md#a-side-of-a-facing-person, viewpoint.md#viewpoint-vs-landmark, viewpoint.md#the-eight-arrow-roots, viewpoint.md#gravity, viewpoint.md#endings-and-resume, compound-families.md#families-by-shape, compound-families.md#which-family-is-this
   accept: gewuhothazozon
   teach: gewuhothazozon ; yol vowurol hewuhothazozon. ; zanal gewuhothazozon. ; yol vowurol hewuhothuwen. ; zazozon vowurol. zalazun vehohel hewuhothazozor. ; yol vowurol honuhothawan. ; yol vowurol habuhothazozon. ; zanal gewuhothazozon bledalol. ; zalazun vehohel hewuhothodozel. ; zalazun vehohel hewuhothazozon. zahelan vehohel hahothazozor.
   reject: zanal gurothazozon. (sakeEnding)
@@ -306,14 +306,12 @@ stamp: #landmark-facing | rows 49c7c2a8654a | prose 1402d3560088 | first stamp b
 rows: 2 (src/grammar/roles/core.ts)
 row labelReachArrow | word | allowed | rejects labelReachArrow
   slot: left onuho|unuho|aho|ozuho|azuho|uzuho|ewuho|anuho
-  also cites: viewpoint.md#landmark-facing
   accept: zodozel vehohel gewuhothel blohahal.
   teach: zodozel vehohel gewuhothel blohahal.
   reject: zodozel vehohel gewuhothul blohahal.
 row landmarkLateralBound | partner | allowed | rejects landmarkLateralBound
   slot: landmark
   partner: after * [required, adjacent]
-  also cites: viewpoint.md#landmark-facing, viewpoint.md#landmark-facing
   accept: zazozon vowurol honuhothel blohel.
   teach: zazozon vowurol honuhothel blohel. ; zodozel vehohel gewuhothel blohahal.
   reject: zodozel vehohel gewuhothel.

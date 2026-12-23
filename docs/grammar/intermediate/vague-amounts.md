@@ -33,7 +33,7 @@ row reading.amountScale | partner | allowed
   at: afterListJoin
   reads: detail:degree | key reading:amountScale
   prefer: slot afterHost | realizer sharedNumberLeaf
-  also cites: comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, vague-amounts.md#vague-amounts
+  also cites: comparative-arity.md#amount-scale, comparative-arity.md#amount-scale, comparative-arity.md#amount-scale
   accept: zogozelx zodozelx zol gral vuzuvem.
   teach: zogozelx zodozelx zol gral vuzuvem. ; zogozelx zodozelx zol gral blragel vuzuvem. ; zogozelx thubom zol gral vuzuvem. ; zedudal zogudal zol gral vuzuvem. ; zogozelx zodozelx zol gram vuzuvem.
 -->

@@ -32,12 +32,11 @@ rows: 2 (src/grammar/numbers/core.ts)
 form marker.label / groups | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.label | word | allowed
   slot: root marker.label {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings, digit-strings.md#digit-strings, digit-strings.md#digit-strings
   accept: zazozon d_555,123,4567 vayebel.
   teach: zazozon d_555,123,4567 vayebel. ; zazozon danal g_3 vayebel.
 row number.groups | word | allowed
   slot: root groups {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator, digitless-exponents.md#group-separator
+  also cites: digitless-exponents.md#group-separator
   accept: zazozon d_555,123,4567 vayebel.
   teach: zazozon d_555,123,4567 vayebel. ; zuzohel g#2,3 vuzuvem.
   reject: zogozelx gratheluvomol vuzuvem.
@@ -102,7 +101,7 @@ stamp: #plural-labels | rows 9abab80a7afa | prose 9b38d8d6da02 | confirmed by ag
 rows: 1 (src/grammar/numbers/core.ts)
 row numberPlural | word | allowed | rejects numberPlural
   slot: z|d|b family number body(markers re, groups 1..)
-  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings
+  also cites: digit-strings.md#digit-strings
   accept: zazozon vowurol herom bl_90x.
   teach: zazozon vowurol herom bl_90x.
   reject: zazozon danalx gragelx vayebel.
@@ -128,7 +127,6 @@ rows: 4 (src/grammar/numbers/core.ts)
 form calendar / pos.adverb | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.calendar | word | allowed
   slot: root calendar {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digit-strings.md#time
   accept: h_#22,7 zazozon vowurol.
   teach: h_#22,7 zazozon vowurol. ; h_#9 zazozon vowurol.
   reject: h_#22,7,2,026 zazozon vowurol. (dateFields)
@@ -136,17 +134,15 @@ row number.reserved.dateFields | word | closed | rejects dateFields
   slot: family number body(markers roe, groups 4..)
   decision: D-101
   advice: Write the year as one digit group (`h_#22,7,2026`).
-  also cites: digit-strings.md#time
   accept: h_#22,7,2026 zazozon vowurol.
   reject: h_#22,7,2,026 zazozon vowurol.
 row number.pos.adverb | word | allowed
   slot: root pos.adverb {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digit-strings.md#time, digit-strings.md#time
   accept: h_15,30 zazozon vowurol.
   teach: h_15,30 zazozon vowurol. ; h_9 zazozon vowurol.
 row reading.fromTo | word | allowed
   slot: hook job extraNoun
-  also cites: digit-strings.md#time, digit-strings.md#time
+  also cites: digit-strings.md#time
   accept: zazozon ul bl_9 oel bl_17 vowurol.
   teach: zazozon ul bl_9 oel bl_17 vowurol.
 -->

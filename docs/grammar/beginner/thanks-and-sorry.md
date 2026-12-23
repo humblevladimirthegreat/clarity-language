@@ -37,7 +37,7 @@ row link.sakeAct | predicate | allowed
   slot: th reading sake
   reads: link | key link:sakeAct
   predicate: sakeActLink (kept as code)
-  also cites: thanks-and-sorry.md#saying-sorry, thanks-and-sorry.md#saying-sorry, thanks-and-sorry.md#saying-sorry, thanks-and-sorry.md#saying-thanks, thanks-and-sorry.md#saying-sorry
+  also cites: thanks-and-sorry.md#saying-sorry
   accept: thawetham.
   teach: thawetham. ; thawethum. ; thawethum blawan. ; thawethum blalazun. ; thawetham blalazun.
 -->

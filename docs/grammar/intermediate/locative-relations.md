@@ -36,7 +36,7 @@ row sentence.hUnitRule.boundJoinTail | placement | allowed
   slot: h|th
   template: [list] host:h|th first:b members:b* join:(b {parser.JOIN_SERIES})
   at: hosted
-  also cites: join-relations.md#join-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, join-relations.md#join-relations
+  also cites: join-relations.md#join-relations
   accept: zazozon han blalazun blahelan bal vowurol.
   teach: zazozon han blalazun blahelan bal vowurol. ; zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun blahelan vowurol. (blNoHost)
@@ -50,7 +50,6 @@ row sentence.gPackage.boundJoinTail | placement | allowed
 row sentence.boundJoinTail.B | placement | allowed
   template: [list] members:b*
   at: hosted
-  also cites: locative-relations.md#locative-relations
   accept: zugedal gan bluwedal blugedam bal.
   teach: zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun bahelan bal vowurol. (blListItem)
@@ -68,7 +67,7 @@ form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row slot.boundJoin | word | allowed
   slot: b {parser.JOIN_SERIES}
   reads: structure | key slot:boundJoin
-  also cites: list-structure.md#a-word-for-the-whole-list, joins.md#standalone-phrase, joins.md#standalone-phrase
+  also cites: list-structure.md#a-word-for-the-whole-list, joins.md#standalone-phrase
   accept: zazozon vowurol hewem blal.
   teach: zazozon vowurol hewem blal. ; zazozon vowurol hewem blual godozel. ; hewem blal
 -->
@@ -86,14 +85,14 @@ row overlay.locative.adverb | word | allowed | each member of overlay.locative
   slot: h {overlay.locative}
   reads: detail:place | key overlay:locative:adverb
   prefer: slot detailsBefore | realizer landmark
-  also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#locative-relations, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side
+  also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#locative-relations
   accept: zalazun vehohel hedam bledavol blezahol bal.
   teach: zalazun vehohel hedam bledavol blezahol bal. ; zogozelx vehohel hevam bledavol. ; zazozon vowurol hegalom blohahal. ; zalazun veruvol herahom bledavol. ; zahelan vehohel havunam blazozon. ; zalazun vehohel huzurum blezahol. ; zalazun hedam bledavol blezahol bal vehohel.
 row overlay.locative.adjective | word | allowed | each member of overlay.locative
   slot: g {overlay.locative}
   reads: detail:place | key overlay:locative:adjective
   prefer: slot afterHost | realizer relationWord
-  also cites: locative-relations.md#path-and-far-side, locative-relations.md#locative-relations, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side, locative-relations.md#path-and-far-side
+  also cites: locative-relations.md#path-and-far-side
   accept: zazozon gedam bledavol blezahol bal vehohel.
   teach: zazozon gedam bledavol blezahol bal vehohel. ; zogozelx gevam bledavol ; zohahalx gerahom bledavol ; zohahal gavunam blezahol ; zohahal guzurum blezahol
 -->

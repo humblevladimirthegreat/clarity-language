@@ -56,7 +56,7 @@ rows: 4 (src/grammar/hooks/core.ts)
 row word.family.hook | word | allowed
   slot: hook
   reads: structure | key wordFamily:hook
-  also cites: hooks.md#hooks, hooks.md#including-am-al, join-limits.md#constraints, join-limits.md#constraints
+  also cites: hooks.md#hooks, join-limits.md#constraints
   accept: zuvayal al zazozon vowurol.
   teach: zuvayal al zazozon vowurol. ; zuvayal ul zazozon
 row token.hook | word | allowed
@@ -77,7 +77,7 @@ row hookSameRole | partner | open | rejects hookSameRole
   partner: both * [optional, adjacent, skipping w, sides agree in letter] in unitList
   predicate: enforceSameRole (kept as code)
   note: A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.
-  also cites: hooks.md#closed-open, hooks.md#including-am-al, hooks.md#instead-el, hooks.md#except-ul, hooks.md#closed-open, hooks.md#extra-noun, hooks.md#instead-el, hooks.md#except-ul, hooks.md#extra-noun
+  also cites: hooks.md#closed-open, hooks.md#instead-el, hooks.md#except-ul, hooks.md#extra-noun
   accept: zuvayal al zazozon vowurol.
   teach: zuvayal al zazozon vowurol.
   reject: zazozon al gadamul vowurol.
@@ -277,7 +277,7 @@ row sentence.leftEdge.Hook | placement | allowed
   reads: link | edge edge:hook | job from the word's row
   prefer: slot front
   same-as: HOOK yal BODY = yal HOOK BODY
-  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, hooks.md#discourse-hooks, firm-soft.md#firm-or-soft-act, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, firm-soft.md#firm-or-soft-act
+  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, firm-soft.md#firm-or-soft-act
   accept: al zalazun vowurol
   teach: al zalazun vowurol ; al ; al yal zalazun vowurol ; yal al zalazun vowurol ; zahelan vowurol. yazozon al zalazun vowurol. ; al yazozon zalazun vowurol ; zazozon vezuvel. er al zalazun vowurol. ; al xahom zalazun vezuvel
   reject: yaol yal zalazun vowurol.
@@ -288,7 +288,7 @@ row sentence.hookUnit.Hook | placement | allowed
   reads: link | edge hookJob:discourse | job from the word's row
   predicate: hookJob (kept as code)
   solve: fn clauseList
-  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
+  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al zalazun vezuvel.
   teach: zazozon vowurol xam al zalazun vezuvel. ; zazozon vowurol xam al el zalazun vezuvel. ; xahom al zalazun vezuvel ; al blohahal zazozon vowurol.
 row sentence.hookUnit.SecondHook | placement | allowed
@@ -296,7 +296,7 @@ row sentence.hookUnit.SecondHook | placement | allowed
   template: [clause] join:x hook:{closed.discourseHook} secondHook:{closed.discourseHook} body:…*
   reads: link | edge hookJob:discourse | job from the word's row
   predicate: hookJob (kept as code)
-  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
+  also cites: discourse-hooks.md#discourse-placements
   accept: zazozon vowurol xam al el zalazun vezuvel.
   teach: zazozon vowurol xam al el zalazun vezuvel.
 row hook | word | allowed | each member of closed.discourseHook
@@ -305,7 +305,7 @@ row hook | word | allowed | each member of closed.discourseHook
   reads: link | edge edge:hook | job from the word's row | to by member addToEarlier:sentenceBefore, restate:sentenceBefore, backToMain:sentenceBefore
   compare: bySpelling
   solve: takes edge:hook | no rule of its own
-  also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, hooks.md#discourse-hooks, hooks.md#discourse-hooks, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse
+  also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#stacked-discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse, discourse-hooks.md#discourse
   accept: zahelan veruvol. {member} zalazun vowurol.
   teach: zazozon vezuvel. aol zalazun vezuvel. ; zalazun vezuvel. al zazozon vowurol. ; zalazun vowurol. al zazozon vowurol.
 row hook.replace | word | allowed
@@ -314,7 +314,7 @@ row hook.replace | word | allowed
   reads: link | edge edge:hook | job:replace | to sentenceBefore
   compare: bySpelling
   solve: takes edge:hook | no rule of its own | withdraws on(@to)
-  also cites: discourse-hooks.md#discourse, discourse-hooks.md#discourse
+  also cites: discourse-hooks.md#discourse
   accept: zalazun vezuvel. el zazozon vowurol.
   teach: zalazun vezuvel. el zazozon vowurol. ; zazozon vowurol. el zalazun vezuvel.
 row hook.replaceOpen | word | allowed
@@ -332,7 +332,7 @@ row hook.except | word | allowed
   reads: link | edge edge:hook | job:except | to sentenceBefore
   compare: bySpelling
   solve: fn excepted
-  also cites: discourse-hooks.md#discourse, hooks.md#discourse-hooks
+  also cites: discourse-hooks.md#discourse
   accept: zahelan veruvol. ul zazozon vowurol.
   teach: zuvayal vowurol. ul zalazun vowurol vul.
 row hook.exceptOpen | word | allowed
@@ -360,7 +360,7 @@ rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook
   partner: after b bl [required, adjacent]
-  also cites: hooks.md#extra-noun, hooks.md#discourse-hooks, hooks.md#extra-noun, fill-ask-jobs.md#where, fill-ask-jobs.md#where
+  also cites: hooks.md#extra-noun, fill-ask-jobs.md#where
   accept: zodozel vezuvel al blohahal.
   teach: zodozel vezuvel al blohahal. ; al blohahal zazozon vowurol. ; yel el blar zahelan vowurol.
 -->
@@ -427,13 +427,13 @@ row hookPlainLandmark | placement | closed | rejects hookPlainLandmark
   reads: structure | key hookJob:plainLandmark
   decision: D-22
   advice: Spell the landmark with `bl-` (`al blohahal`).
-  also cites: hooks.md#extra-noun, longer-chains.md#complex-chaining, hooks.md#extra-noun, longer-chains.md#complex-chaining
+  also cites: longer-chains.md#complex-chaining
   reject: zazozon vowurol al bohahal.
 row reading.placeDenial | placement | allowed
   template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root not {parser.JOIN_SERIES})
   reads: frame:polarity | family polarity | reach list | key joinSeries:not
   solve: fn Translator.body | holds(neg(T[k])) :- on(Id).
-  also cites: hooks.md#extra-noun, hooks.md#extra-noun, hooks.md#extra-noun
+  also cites: hooks.md#extra-noun, hooks.md#extra-noun
   accept: zazozon el blohahal blul.
   teach: zazozon el blohahal blul. ; zazozon el blohahal blezahol blul.
 -->
@@ -562,7 +562,7 @@ row hookStandIn | partner | open | rejects hookStandIn
   partner: after standIn [forbidden, adjacent, except hook vowels open|closeFront|front|close|backFront -l + standIn root and, except hook vowels open|front|backFront -m + standIn root and]
   note: A hook with no time reading on the `/h/` hooked join (`ol`, `om`, `ael`, `um` …) has no guess with `blarl` (*to that…*), and no job has turned up for `uom blarl`.
   advice: Use a hook with a time reading (`el blarl` at the moment when, `ul blarl` since); for *contrary to* an event, use `thezem blarl`.
-  also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time, hooks.md#since, hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time
+  also cites: hooks.md#since, hooks.md#since, hooked-joins.md#hooked-joins-time
   accept: zazozon vowurol ul blarl zalazun vezuvel.
   teach: zazozon vowurol ul blarl zalazun vezuvel. ; yel zazozon vowurol ul blar. ul blarl zalazun vezuvel. ; zazozon vowurol oel blarl zalazun vezuvel.
   reject: zazozon vowurol ol blarl zalazun vezuvel.

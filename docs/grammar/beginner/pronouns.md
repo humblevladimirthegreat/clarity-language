@@ -50,7 +50,7 @@ rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.resume | word | allowed
   slot: -r
   reads: link | key ending:resume
-  also cites: pronouns.md#resume-r, pronouns.md#resume-r, universals-domains.md#not-every, universals-domains.md#not-every
+  also cites: pronouns.md#resume-r, universals-domains.md#not-every
   accept: zazozon vowurol. zazozor vehohel.
   teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zodozer vowurol. ; zogozel vowurol. zogozer guzemel.
 row resolve.content.bound | binding | allowed
@@ -60,7 +60,7 @@ row resolve.content.bound | binding | allowed
   prefer: realizer pronounLeaf
   solve: fn recastActionOf | holds(involving(T, E)) :- holds(T), on(Id).
   solve: fn recastUnderwayOf | holds(sameevent(T, E)) :- holds(T), on(Id).
-  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resume-sense, resume-sense.md#resume-sense, resume-sense.md#resume-sense, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, proper-names.md#multipart-names, collectives.md#reciprocal, proper-names.md#multipart-names, resume-sense.md#resume-sense, resume-sense.md#resume-sense, collectives.md#reciprocal
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, proper-names.md#multipart-names, resume-sense.md#resume-sense, resume-sense.md#resume-sense, collectives.md#reciprocal
   accept: zazozon vowurol. zazozor vehohel.
   teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zazozon dodozel vayebel. zodozer veruvol. ; zazozon debahehal vayebel. zalazun debahehar vayebel. ; zazozon welazem gugowul. zalazun welazer gerulol. ; zazozon welazem gelazem. zalazun welazer gugowul. ; zalazun vowurol thohem blerulal. zazozon vowurol thoher. ; zazozon vehohel. zalazun vazozor. ; zagayul vehohel. zazozon vezuyol bagayur. ; zalazun vowurol. zazozon vowuror. ; zazozon dogozel vayebel. zazozon dodozel vayeber. ; zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozerm vayebel. ; zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel. ; zalazun vowurol. zazozon dowuror vayebel. ; zalazun vowurol. zalazur dodozel vayebel howuror. ; zazozon gugowul. zalazun dugowur vayebel. ; zazozon zalazun zal dazozor vayebel.
 row resolve.content.unbound | binding | allowed
@@ -68,7 +68,7 @@ row resolve.content.unbound | binding | allowed
   depends on: none
   reads: link | key anaphor:content
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#resume-sense
   accept: zodozer vowurol.
   teach: zodozer vowurol. ; zazozon debahehal vayebel. zalazun debaher vayebel. ; zazozon vowurol. zazozor dodozerm vayebel.
 row resolve.number.bound | binding | allowed
@@ -93,7 +93,7 @@ row resolve.role.unbound | binding | allowed
   slot: -r
   depends on: none
   reads: link | key anaphor:role
-  also cites: roles.md#this-instance-r, roles.md#the-extra-b-party-b, roles.md#beginner-english-to-ageben, roles.md#this-instance-r, roles.md#the-extra-b-party-b
+  also cites: roles.md#this-instance-r, roles.md#the-extra-b-party-b, roles.md#beginner-english-to-ageben
   accept: zwuzeduyor vezuvel.
   teach: zwuzeduyor vezuvel. ; zwuzoguyor vezuvel. ; zwubezuyor veruvol.
 -->
@@ -183,14 +183,14 @@ form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
   template: [word] PoS:z|d|b scope:wu part:z|d|b|h|g|th|w|y|x|v vowel:e|a|o|u ending:r|l|m plural:x?
   reads: link | key xFamily:pointer
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers
   accept: zazozon vowurol. zwuzer vehohel.
   teach: zazozon vowurol. zwuzer vehohel.
 row resolve.pointer.bound | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: link | key anaphor:pointer
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers
+  also cites: pronouns.md#role-pointers
   accept: zazozon dalazun vayebel. zwuder veruvol.
   teach: zazozon dalazun vayebel. zwuder veruvol. ; zazozon dalazun vayebel. zahelan dwuder vayebel.
 row pointer.scope.close | word | allowed
@@ -214,7 +214,7 @@ row pointer.part.extraNoun | word | allowed
   teach: zazozon vezuyol balazun. zwuber veruvol.
 row pointer.vowel.front | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers
+  also cites: pronouns.md#role-pointers
   accept: zazozon vowurol. verulal. zwuzer vehohel.
   teach: zazozon vowurol. verulal. zwuzer vehohel.
 row pointerSlot | word | allowed | rejects pointerSlot
@@ -225,7 +225,7 @@ row pointerSlot | word | allowed | rejects pointerSlot
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   depends on: antecedent
   bind: pointer unbound
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, topic.md#topic-resets, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun, topic.md#topic-resets
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, spans-as-words.md#span-noun, spans-as-words.md#span-noun, topic.md#topic-resets
   accept: zazozon vowurol. zwuzer vehohel.
   teach: zazozon vowurol. zwuzer vehohel. ; xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol.
   reject: zazozon vowurol th(zalazun dodozel vayebel). zahelan dwuder vayebel.
@@ -233,7 +233,6 @@ row reserved.pointerSlot | word | open | rejects pointerSlot
   slot: v|g|w|th
   note: No participant in these slots; *does so* and *such* are whole-stem **-r**.
   advice: For *does so* or *such*, resume the whole stem with **-r**.
-  also cites: pronouns.md#role-pointers
   reject: zazozon vowurol. vwuzer.
 row reserved.pointerSlot.turn | word | closed | rejects pointerSlot
   slot: y|x
@@ -324,13 +323,11 @@ rows: 2 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.back | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: pronouns.md#themself, pronouns.md#themself
   accept: zazozon dwuzor vayebel.
   teach: zazozon dwuzor vayebel. ; zalazun vowurol. zazozon dwuzor vayebel. ; zazozon vezuyol bwuzor.
 row pointerOwnSlot | predicate | allowed | rejects pointerOwnSlot
   depends on: antecedent
   bind: pointer ownSlot
-  also cites: pronouns.md#themself
   accept: zazozon dwuzor vayebel.
   teach: zazozon dwuzor vayebel.
   reject: zwuzor dazozon vayebel.
@@ -376,7 +373,7 @@ rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.open | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: pronouns.md#the-other-one, pronouns.md#the-other-one, pronouns.md#the-other-one, pronouns.md#the-other-one
+  also cites: pronouns.md#the-other-one
   accept: zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel.
   teach: zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzar vezuvel. ; zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.
 -->
@@ -414,7 +411,7 @@ form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.close | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
   solve: fn Translator.term
-  also cites: pronouns.md#whoever-it-was, pronouns.md#whoever-it-was, pronouns.md#whoever-it-was, pronouns.md#whoever-it-was, pronouns.md#whoever-it-was
+  also cites: pronouns.md#whoever-it-was
   accept: dugedel vayebel. zwuzur veruvol.
   teach: dugedel vayebel. zwuzur veruvol. ; zazozon vowurol. dugedel vayebel. zwuzur veruvol. ; zazozon vayebel. zwudur veruvol.
 -->
@@ -470,7 +467,7 @@ form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.new | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, spans-as-words.md#span-noun, role-parts.md#reach, spans-as-words.md#span-noun
+  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach, pronouns.md#a-new-one, pronouns.md#a-new-one, spans-as-words.md#span-noun
   accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
   teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol. ; zodozel vowurol. zwozel veruvol. ; zazozon dodozel gerulol vayebel. zalazun dwudel gerulol vayebel. ; zazozon d<kimchi> vayebel. zalazun dwudel vayebel.
 row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid
@@ -485,7 +482,6 @@ row reserved.pointerNewSpecial | word | open | rejects pointerNewSpecial
   predicate: enforcePointer (kept as code)
   note: A new-one pointer copies a kind, and a conversation role or the generic pronoun has none.
   advice: Write the noun out (`dugedel`).
-  also cites: pronouns.md#a-new-one
   reject: zuwen vowurol. zwuzel veruvol.
 -->
 
@@ -550,7 +546,7 @@ form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.share | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -m
   solve: fn Translator.term
-  also cites: pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, role-parts.md#reach, role-parts.md#reach
+  also cites: pronouns.md#share, pronouns.md#share, role-parts.md#reach
   accept: zazozon dalazun vabuvul. zahelan dwuzem vayebel.
   teach: zazozon dalazun vabuvul. zahelan dwuzem vayebel. ; zazozon dalazun vabuvul. zahelan dwudem vayebel. ; zazozon veduyol. zahelan dwuzem vayebel. ; zazozon veduyol. zahelan dwozem vayebel.
 row reserved.pointerShareSelf | word | open | rejects pointerShareSelf
@@ -563,7 +559,6 @@ row reserved.pointerSharePlural | word | open | rejects pointerSharePlural
   slot: -m plural
   note: A share is a part, not a set.
   advice: For the group, use **-r** (`zwuzerx`).
-  also cites: pronouns.md#share
   accept: zazozon dalazun vabuvul. zwuzerx vehohel.
   reject: zazozon dalazun vabuvul. zahelan dwuzemx vayebel.
 -->
@@ -652,7 +647,6 @@ rows: 1 (src/grammar/pronouns/resume.ts)
 form eye
 row genericPlural | word | allowed | rejects genericPlural
   slot: z|d|b root eye -n plural ; -n plural +x right eye
-  also cites: pronouns.md#generic-pronoun, pronouns.md#generic-pronoun
   accept: zeyen vezuvel.
   teach: zeyen vezuvel.
   reject: zeyenx vezuvel.

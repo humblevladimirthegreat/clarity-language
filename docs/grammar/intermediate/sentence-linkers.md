@@ -49,7 +49,7 @@ row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
   at: sentenceStart
   decision: D-90
   advice: Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
-  also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, joins.md#clause-joins, sentence-linkers.md#continue-x-overview, stand-in-vowels.md#stand-in, list-verbs.md#list-verbs, scope-islands.md#clause-groups, stand-in-vowels.md#stand-in, scope-islands.md#clause-groups
+  also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, list-verbs.md#list-verbs, stand-in-vowels.md#stand-in, scope-islands.md#clause-groups
   accept: zazozon vowurol xen zazozor veruvol.
   teach: zazozon vowurol xen zazozor veruvol. ; zazozon vehohel. xan zazozor vowurol.
   reject: zazozon vowurol. xel zalazun veruvol.
@@ -101,7 +101,7 @@ row linkerNoSentence | predicate | closed | rejects linkerNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-81
   advice: Say the sentence it reads first (`zalazun veruvol. yaol.`), or leave the word out.
-  also cites: sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, word-reach.md#past-the-period
+  also cites: sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, word-reach.md#past-the-period
   accept: zalazun veruvol. yaol.
   reject: yaol.
 -->
@@ -200,7 +200,7 @@ row sentence.bodyClause.Linker | placement | allowed
   at: sentenceStart
   reads: link | key unit:linker
   prefer: slot linker | realizer linkerDenial
-  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#past-a-period, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#past-a-period
+  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, sentence-linkers.md#past-a-period
   accept: zodozel vowurol. xahom zogozel veruvol.
   teach: zodozel vowurol. xahom zogozel veruvol. ; xazozon. xezem zalazun veruvol. ; yel zodozel vowurol. xezem zogozel veruvol. ; zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.
   reject: zazozon vowurol. xavedam xodozel zalen vowurol.
@@ -209,7 +209,7 @@ row token.linker | word | allowed
   reads: link | key unit:linker
   prefer: slot linker | realizer topicLeaf
   solve: fn talkRules | holds(cause(Prior, Next)) :- on(Id).
-  also cites: speech-moves.md#continue-x, sentence-linkers.md#continue-x-overview, sentence-linkers.md#continue-x-overview, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, phonotactics.md#phonotactics, phonotactics.md#phonotactics, sentence-linkers.md#continue-x-overview, sentence-linkers.md#continue-x-overview
+  also cites: speech-moves.md#continue-x, phonotactics.md#phonotactics, sentence-linkers.md#continue-x-overview, sentence-linkers.md#continue-x-overview
   accept: zodozel vowurol. xahom zogozel veruvol.
   teach: zodozel vowurol. xahom zogozel veruvol. ; zazozon dedavol vayebel. xezem zazozon vehohel. ; xodozel. zazozon vowurol. ; zalazun vuvuvul. xahol zazozon veruvol.
 -->
@@ -219,7 +219,7 @@ rows: 3 (src/grammar/dependents/linkers.ts)
 row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
   slot: linker
   predicate: enforceTokens (kept as code)
-  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, more-hinges.md#result-hinge, topic.md#topic, topic.md#topic, topic.md#topic-dependents, topic.md#topic-dependents, more-hinges.md#result-hinge, topic.md#topic-dependents
+  also cites: sentence-linkers.md#sentence-linkers, sentence-linkers.md#sentence-linkers, topic.md#topic, more-hinges.md#result-hinge, topic.md#topic-dependents
   accept: zalazun veruvol. xezem zazozon vowurol.
   teach: zalazun veruvol. yel xavedam zawan vebal. ; xazozon. xezem zalazun veruvol. ; zazozon welazem hadurom vowurol. xahom zalazun veruvol. ; xazozon zazozon vowurol. ; xalazun zazozon vezuyol darl zalen vowurol.
   reject: zazozon xezem vowurol.

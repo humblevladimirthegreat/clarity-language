@@ -45,7 +45,7 @@ form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.role | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:role | -n / -ln marks no name
-  also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#role-compounds, roles.md#one-time-or-a-practice, roles.md#the-extra-b-party-b, roles.md#the-event-itself, role-parts.md#reach, role-parts.md#reach, compound-families.md#families-by-shape, roles.md#one-time-or-a-practice, roles.md#the-event-itself, compound-families.md#families-by-shape
+  also cites: roles.md#role-compounds, roles.md#role-compounds, roles.md#the-extra-b-party-b, role-parts.md#reach, roles.md#one-time-or-a-practice, roles.md#the-event-itself, compound-families.md#families-by-shape
   accept: zwuzeduyol
   teach: zwuzeduyol ; zwuzeduyol veruvol. ; zazozon dwuzeduyol vayebel. ; zazozon vezuyol. zwubezuyor veruvol. ; zwuzuvuvul veruvol. ; zwuzuvuvum veruvol. ; zwuzuvuvul vezuvel. ; zazozon dwuzuvuvul vayebel. ; zwuzeduyol
   reject: zodozwuzeduyol vezuvel.
@@ -55,7 +55,7 @@ row role.part.subject | word | allowed
   teach: zwuzeduyol veruvol.
 row role.scope.close | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, roles.md#one-time-or-a-practice, roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, role-parts.md#reach, role-parts.md#reach
+  also cites: roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, role-parts.md#reach
   accept: zwuzuvuvul vezuvel.
   teach: zwuzuvuvul vezuvel. ; zazozon gwuzeduyol. ; zwuzeduyol veruvol. ; zazozon gwuzuvuvum. ; zwuzeduyol
 -->
@@ -106,7 +106,7 @@ rows: 1 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.back | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: roles.md#one-time-or-a-practice, roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, roles.md#saying-someone-does-it
+  also cites: roles.md#saying-someone-does-it
   accept: zwozeduyol veruvol.
   teach: zwozeduyol veruvol. ; zwozuvuvul vezuvel. ; zazozon gwozeduyol.
 -->
@@ -151,7 +151,7 @@ form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.instance | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS} -r
   prefer: realizer plainWord
-  also cites: roles.md#this-instance-r, roles.md#this-instance-r, roles.md#this-instance-r, roles.md#the-extra-b-party-b, roles.md#saying-someone-does-it, roles.md#the-extra-b-party-b, roles.md#saying-someone-does-it
+  also cites: roles.md#the-extra-b-party-b, roles.md#saying-someone-does-it
   accept: zazozon veduyol. zwuzeduyor vezuvel.
   teach: zazozon veduyol. zwuzeduyor vezuvel. ; zazozon vehohel. zwuzehoher vowurol. ; zazozon daral varal balazun. zwubarar veruvol. ; zahelan duvuvul vayebel. zazozon gwuzuvuvur.
 -->
@@ -193,7 +193,7 @@ rows: 1 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.object | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-undergoer-d, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b
+  also cites: roles.md#the-extra-b-party-b
   accept: zazozon dogozel vayebel. zwudayeber veruvol.
   teach: zazozon dogozel vayebel. zwudayeber veruvol. ; zalazun voguyol. zazozon dwudoguyor vayebel. ; zazozon daral varal balazun. zahelan dwudarar vayebel.
 -->
@@ -237,14 +237,14 @@ rows: 2 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.extraNoun | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b
+  also cites: roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b
   accept: zazozon vezuyol. zwubezuyor veruvol.
   teach: zazozon vezuyol. zwubezuyor veruvol. ; zazozon daral varal balazun. zwubarar veruvol. ; zazozon gawem blalazun. zwubawer veruvol.
 row roleCompoundStem | word | open | rejects roleCompoundStem
   slot: -n right uwe|awa|aya
   note: It is neither an event nor a label.
   advice: Use the root on `-l` as the stem (`zwuzuwel`).
-  also cites: roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b
+  also cites: roles.md#the-extra-b-party-b
   accept: zwuzuwel vezuvel.
   reject: zwuzuwen vezuvel.
 -->
@@ -339,7 +339,7 @@ rows: 3 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row roleCompoundSlot | word | allowed | rejects roleCompoundSlot
   slot: z|d|b|g|x ; y -n|r ; h
-  also cites: roles.md#saying-someone-does-it, roles.md#saying-someone-does-it, roles.md#the-extra-b-party-b, roles.md#the-extra-b-party-b, roles.md#saying-someone-does-it, roles.md#saying-someone-does-it, roles.md#saying-someone-does-it
+  also cites: roles.md#saying-someone-does-it, roles.md#saying-someone-does-it, roles.md#the-extra-b-party-b
   accept: zazozon gwozeduyol.
   teach: zazozon gwozeduyol. ; zazozon daral varal bwozeduyol. ; ywozebebun. ; zazozon dagayul gwuzuvuvul vayebel.
   reject: ywozebebul.

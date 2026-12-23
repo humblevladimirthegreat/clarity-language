@@ -53,7 +53,7 @@ row overlay.like.adjective | word | allowed
   slot: g root like {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:adjective
   prefer: slot afterHost | realizer relationWord
-  also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#exactly-like, relations.md#exactly-like, relations.md#exactly-like, relations.md#exactly-like
+  also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#exactly-like
   accept: zohahal gewem blazozon
   teach: zohahal gewem blazozon ; zazozon gewem bladozal. ; zodozel gewem blohahal vowurol. ; zazozon zalazun zal gewem. ; zohahal wuhuram gewem blazozon
 row overlay.like.nextDescriber | word | allowed
@@ -64,7 +64,7 @@ row overlay.like.nextDescriber | word | allowed
 row sentence.gPackage.likenessWPair | placement | allowed
   template: [clause] likeness:(w {overlay.likeness}) model:(b bl) adjective:g
   reads: detail:likeness | key slot:likeness
-  also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness
+  also cites: relations.md#likeness, relations.md#likeness
   accept: zodozel wewem blohahal gelazem vowurol.
   teach: zodozel wewem blohahal gelazem vowurol. ; zodozel wuhuram wewem bladozal gelazem vowurol.
 row sentence.likenessWPair.W | placement | allowed
@@ -75,13 +75,12 @@ row sentence.likenessWPair.W | placement | allowed
 row sentence.likenessWPair.B | placement | allowed
   template: [clause] likeness:(w {overlay.likeness}) model:(b bl)
   reads: detail:likeness | key slot:likeness
-  also cites: relations.md#exactly-like, relations.md#exactly-like
+  also cites: relations.md#exactly-like
   accept: zodozel wewem blohahal gelazem vowurol.
   teach: zodozel wewem blohahal gelazem vowurol. ; zodozel wuhuram wewem bladozal gelazem vowurol.
 row likenessIntroduceModel | partner | allowed | rejects likenessIntroduceModel
   slot: w {overlay.likeness}
   partner: after bl [required, adjacent]
-  also cites: relations.md#likeness
   accept: zodozel wewem blohahal gelazem vowurol.
   teach: zodozel wewem blohahal gelazem vowurol.
   reject: zodozel wewem gelazem vowurol. (likenessIntroduceModel)
@@ -251,7 +250,7 @@ row likenessDegreeClosed | word | open | rejects likenessDegreeClosed
   slot: w root ewe -l
   note: A match of degree with B is a match with everything of that degree, so leaving the other models out says nothing.
   advice: For *exactly as … as*, use `wuhuram wewem`.
-  also cites: relations.md#like-nothing-else, relations.md#like-nothing-else
+  also cites: relations.md#like-nothing-else
   accept: zodozel wuhuram wewem bladozal gelazem vowurol.
   reject: zodozel wewel bladozal gelazem vowurol.
 -->
@@ -283,13 +282,13 @@ row overlay.inExchangeFor.adverb | word | allowed
   slot: h root inExchangeFor {overlay.exchange}
   reads: detail:relation | key overlay:exchange:adverb
   prefer: slot detailsBefore
-  also cites: relations.md#likeness, relations.md#exchange, relations.md#exchange
+  also cites: relations.md#likeness
   accept: zazozon danal heham blohowel veham.
   teach: zazozon danal heham blohowel veham. ; zazozon daral heham blanal varal balazun.
 row overlay.inExchangeFor.adjective | word | allowed
   slot: g root inExchangeFor {overlay.exchange}
   reads: detail:relation | key overlay:exchange:adjective
-  also cites: relations.md#likeness, relations.md#exchange
+  also cites: relations.md#likeness
   accept: danal geham blohowel
   teach: danal geham blohowel
 -->
@@ -337,13 +336,12 @@ row overlay.onBehalfOf.adverb | word | allowed
   slot: h root onBehalfOf {overlay.proxy}
   reads: detail:relation | key overlay:proxy:adverb
   prefer: slot detailsBefore
-  also cites: relations.md#proxy, relations.md#likeness, relations.md#proxy, relations.md#proxy, relations.md#proxy, relations.md#proxy
+  also cites: relations.md#proxy, relations.md#likeness
   accept: zazozon hanem blalazun vezuyol.
   teach: zazozon hanem blalazun vezuyol. ; zazozon hanem blalazun vezuyol bahelan.
 row overlay.onBehalfOf.adjective | word | allowed
   slot: g root onBehalfOf {overlay.proxy}
   reads: detail:relation | key overlay:proxy:adjective
-  also cites: relations.md#proxy
   accept: danal ganem blalazun
   teach: danal ganem blalazun
 -->

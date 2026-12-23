@@ -55,7 +55,7 @@ row overlay.residue.adverb | word | allowed
   slot: h root residue {overlay.residue}
   reads: frame:residue | family residue | reach clause | key overlay:residue:adverb
   solve: fn climateOf | holds(residue(T)) :- on(Id). % trace Id
-  also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#residue, residue-and-former.md#residue, residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
+  also cites: residue-and-former.md#residue, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zalazun haram vudurul.
   teach: zalazun haram vudurul. ; zalazun thevum haram vudurul. ; zalazun thugem haram vudurul. ; zalazun vudurul haram.
   reject: zazozon vowurol uom haram. (zoneKind)
@@ -137,7 +137,7 @@ row countHost | partner | open | rejects countHost
   partner: after family number body(markers ra|ru) [forbidden, adjacent, or amount family number body(markers ra|ru)]
   note: The count has no job in this word's `/b/`: no page gives it one, and no reading is guessable (*formerly five grams' worth* would be a guess).
   advice: Give the counted noun a role of its own (`zazozon helam dodozel grazal vayebel.`).
-  also cites: residue-and-former.md#former-climate, knowing.md#may, knowing.md#may, notional.md#notional-as-if-framing, notional.md#notional-as-if-framing, mirative.md#mirative, mirative.md#mirative, feelings.md#speaker-attitude, feelings.md#speaker-attitude, already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change, try.md#trying, try.md#trying, can-and-cant.md#ability-fallback, can-and-cant.md#ability-fallback
+  also cites: knowing.md#may, notional.md#notional-as-if-framing, mirative.md#mirative, feelings.md#speaker-attitude, already-still-yet.md#stage-of-change, try.md#trying, can-and-cant.md#ability-fallback
   accept: zazozon helam dodozel grazal vayebel.
   reject: zazozon danal helam bluberem grazal veham.
 -->
@@ -150,7 +150,7 @@ row overlay.former.adverb | word | allowed
   reads: frame:residue | family residue | reach clause | key overlay:former_climate:adverb
   solve: fn climateOf | holds(former(T)) :- on(Id). % trace Id
   solve: fn Translator.ranked | heads more(S, A, former(A)) over one
-  also cites: residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate
+  also cites: residue-and-former.md#former-climate, residue-and-former.md#former-climate, residue-and-former.md#former-climate
   accept: zazozon hual vozuyel helam.
   teach: zazozon hual vozuyel helam. ; zazozon helam hual vozuyel. ; thevum zazozon hual vozuyel helam. ; thubom blral zazozon hual vozuyel helam. ; zazozon helam zol guzemel.
   reject: zazozon vowurol uom helam. (zoneKind)

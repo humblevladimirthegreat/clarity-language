@@ -63,7 +63,7 @@ row overlay.already.adverb | word | allowed
   slot: h root already {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:adverb
   solve: fn phaseOf | [already] holds(already(T)) :- on(Id). % trace Id [still] holds(still(T)) :- on(Id). % trace Id [nolonger] holds(nolonger(T)) :- on(Id). % trace Id [notyet] holds(notyet(T)) :- on(Id). % trace Id
-  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#ever-never, already-still-yet.md#ever-never, already-still-yet.md#stage-of-change, already-still-yet.md#ever-never, already-still-yet.md#ever-never
+  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#ever-never, already-still-yet.md#ever-never
   accept: zazozon havem vowurol.
   teach: zazozon havem vowurol. ; zalazun havem vudurul. ; zazozon havem vazuvol har. ; zazozon havem vazuvol hal.
 row overlay.alreadyForNow.adverb | word | allowed
@@ -81,7 +81,6 @@ row overlay.stillLasting.adverb | word | allowed
 row overlay.still.adverb | word | allowed
   slot: h root still {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:adverb
-  also cites: already-still-yet.md#stage-of-change
   accept: zazozon hawum vowurol.
   teach: zazozon hawum vowurol. ; zazozon hawum dogozel guzemel vayebel.
 row overlay.stillForNow.adverb | word | allowed
@@ -99,7 +98,6 @@ row overlay.noLongerLasting.adverb | word | allowed
 row overlay.noLonger.adverb | word | allowed
   slot: h root noLonger {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:adverb
-  also cites: already-still-yet.md#stage-of-change
   accept: zazozon huvum vowurol.
   teach: zazozon huvum vowurol el blohahal.
 row overlay.noLongerForNow.adverb | word | allowed
@@ -111,32 +109,31 @@ row overlay.noLongerForNow.adverb | word | allowed
 row overlay.notYetSure.stance | word | allowed
   slot: th root notYetSure {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:stance
-  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change
   accept: zazozon thelol vowurol.
   teach: zalazun thelol vudurul.
 row overlay.notYet.stance | word | allowed
   slot: th root notYet {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:stance
-  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change
   accept: zazozon thelom vowurol.
   teach: zazozon thelom vowurol. ; zalazun thomam thelom vudurul.
 row overlay.notYetMaybeNever.stance | word | allowed
   slot: th root notYetMaybeNever {overlay.phasal}
   reads: frame:phase | family phase | reach clause | key overlay:phasal:stance
-  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change
   accept: zazozon thelor vowurol.
   teach: zazozon thelor vowurol.
 row overlay.phasal.nextDescriber | word | allowed | each member of overlay.phasal
   slot: w {overlay.phasal}
   reads: frame:phase | family phase | reach adjective | key overlay:phasal:nextDescriber
-  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
+  also cites: already-still-yet.md#stage-of-change, already-still-yet.md#stage-of-change
   accept: zazozon dogozel w{member} guzemel vayebel.
   teach: zazozon dogozel wawum guzemel vayebel.
 row retiredNotYet | word | closed | rejects retiredNotYet
   slot: h root elo !-n
   decision: D-76
   advice: NOT YET is `/th/`: `thelom` (`zazozon thelom vowurol.`).
-  also cites: already-still-yet.md#stage-of-change
   accept: zazozon thelom vowurol.
   teach: zazozon thelom vowurol.
   reject: zazozon helom vowurol.

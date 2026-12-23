@@ -52,7 +52,7 @@ row sentence.subjectCoordPart.bar | placement | allowed
   at: beforeJoin
   reads: frame:bar | family bar | reach nested | key slot:bar
   prefer: realizer barLeaf
-  also cites: bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, bars.md#channel-bars, bars.md#channel-bars, bars.md#sake-bars, bars.md#sake-bars, vague-amounts.md#vague-amounts, vague-amounts.md#vague-amounts, stance-bars.md#which-bar, stance-bars.md#which-bar, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, stance-bars.md#ranking-a-kind, bars.md#channel-bars, bars.md#sake-bars, vague-amounts.md#vague-amounts, stance-bars.md#ranking-a-kind, stance-bars.md#who-sets-the-bar, stance-bars.md#which-bar, stance-bars.md#which-bar
+  also cites: bars.md#bars, bars.md#bars, bars.md#bars, bars.md#channel-bars, bars.md#sake-bars, vague-amounts.md#vague-amounts, stance-bars.md#ranking-a-kind, stance-bars.md#who-sets-the-bar, stance-bars.md#which-bar, stance-bars.md#which-bar
   accept: zazozon thagom zol bral vavurol.
   teach: zazozon thagom zol bral vavurol. ; zazozon thagom zuol bral vavurol. ; zazozon thabem zol guzemel. ; zazozon thabemalazun zol guzemel. ; zazozon theyomalazun thagom zol bral vavurol. ; zanal em bluwen thagom zol garolem. ; zedudal thobatham blalazun zol gohamul. ; zedudal hwuvam blalazun zol gral. ; zazozon thubom bleyelx zol hral vowurol. ; zuam gwuzunuvem thubom bleyelx gadamum zol hemebom vuzubal. ; zohahal hwuvom blalazun zoel gabobem.
   reject: zanal thagom em bluwen zol garolem. (joinlessRun)
@@ -61,7 +61,7 @@ row sentence.objectCoordPart.bar | placement | allowed
   template: [list] item:d bar:th|h join:(d {parser.BAR_SERIES} -l|m)
   at: beforeJoin
   reads: frame:bar | family bar | reach nested | key slot:bar
-  also cites: bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars
+  also cites: bars.md#bars, bars.md#bars
   accept: zazozon dodelx thagom dol gral vozedal.
   teach: zazozon dodelx thagom dol gral vozedal. ; zazozon dodelx thagom doel gral vozedal. ; zazozon dodelx hodaxal doel gral vozedal.
 row sentence.extraNounCoordPart.bar | placement | allowed
@@ -69,12 +69,11 @@ row sentence.extraNounCoordPart.bar | placement | allowed
   template: [list] item:b bar:th|h join:(b {parser.BAR_SERIES} -l|m)
   at: beforeJoin
   reads: frame:bar | family bar | reach nested | key slot:bar
-  also cites: bars.md#bars
   accept: zazozon vezuyol balazun thagom bol hral.
   teach: zazozon vezuyol balazun thagom bol hral.
 row barKind | predicate | allowed | rejects barKind
   predicate: isBarStance (kept as code)
-  also cites: bars.md#bars, bars.md#bars, bars.md#channel-bars, bars.md#sake-bars, bars.md#bars, bars.md#channel-bars, bars.md#channel-bars, bars.md#channel-bars, bars.md#sake-bars, bars.md#sake-bars, bars.md#sake-bars, bars.md#sake-bars, bars.md#sake-bars, vague-amounts.md#vague-amounts, vague-amounts.md#vague-amounts, stance-bars.md#which-bar, stance-bars.md#which-bar, stance-bars.md#which-bar, stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes, vague-amounts.md#vague-amounts, stance-bars.md#which-bar, stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes
+  also cites: bars.md#bars, bars.md#bars, bars.md#channel-bars, bars.md#sake-bars, vague-amounts.md#vague-amounts, stance-bars.md#which-bar, stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes
   accept: zazozon thagom zol bral vavurol.
   teach: zazozon thagom zol bral vavurol. ; zazozon thabem zol guzemel. ; zazozon dodelx hodaxal doel gral vozedal. ; zedudal thudatham zoel gral vuzuvem. ; zazozon thubom zol guzemel. ; zanal thugem zol garolem. ; zanal thebam zol garolem. ; zedudal thudatham zol gral vuzuvem. ; zedudal thudatham zuol gral vuzuvem. ; zedudal thudathal zoel gral vuzuvem. ; zedudal thudathar zoel gral vuzuvem. ; zedudal thudatham zoel gohamul. ; zedudal thudatham zol gohamul. ; zogozelx thubom zuol gral vuzuvem. ; zazozon thubom zol hral vowurol. ; zazozon thubom zol bral vavurol. ; zazozon thudatham zuol bral vavurol. ; zubobal hodaxul zol gral. ; zubobal hodaxol zol gral. ; zalazun hodaxal zoel hadurom vowurol. ; zanal thewemum zuol gagebem. ; zanal theguyom zol gagebem. ; zedudal hwudam zol gral. ; zedudal hwuval zol gral. ; zohahal hwuvor zoel gabobem. ; zohahal hwuvol zoel gabobem. ; zazozon thubol zol guzemel.
   reject: zazozon thomal zol bral vavurol. (barKind)
@@ -82,12 +81,12 @@ row reserved.barKind | predicate | open | rejects barKind
   predicate: isBarStance (kept as code)
   note: A stance that sets no value as a bar: clause hinges, MAY, MIRATIVE, DECISION, ATTEMPT, RESIDUE, CAUSE, a say word's no or *their call*, and an unmet, prescription or motive sake word. None sets a level to rank against: a decision or an attempt commits to an act, a ban or a refusal only says no, *their call* sets nothing, and of the sake words only a met one stands for what the sake needs.
   advice: *Than decided* is PLAN (`thagom`).
-  also cites: stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes, bars.md#bars
+  also cites: stance-bars.md#limits-and-hopes, stance-bars.md#limits-and-hopes
   accept: zazozon thagom zol bral vavurol.
   reject: zazozon hwuvul zol bral vavurol. (barKind)
 row barCount | predicate | allowed | rejects barCount
   predicate: enforceBars (kept as code)
-  also cites: bars.md#bars, bars.md#bars, bars.md#bars, bars.md#bars, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, stance-bars.md#ranking-a-kind
+  also cites: bars.md#bars, bars.md#bars, stance-bars.md#who-sets-the-bar, stance-bars.md#ranking-a-kind
   accept: zazozon thagom zol bral vavurol.
   teach: zazozon thagom zol bral vavurol. ; zazozon theyomalazun thagom zol bral vavurol. ; zuam gwuzadamul thubom zol hral vabezum. ; zanal theyomalazun thalom zuol garolem.
   reject: zazozon thagom thubom zol bral vavurol. (barCount)

@@ -38,13 +38,12 @@ row overlay.mirative.stance | word | allowed | each member of overlay.mirative
   slot: th {overlay.mirative}
   reads: frame:mirative | family mirative | reach clause | key overlay:mirative:stance
   solve: takes overlay:mirative:stance, carry:channel | no rule of its own
-  also cites: mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative, mirative.md#mirative
+  also cites: mirative.md#mirative, mirative.md#mirative, mirative.md#mirative
   accept: zalazun th{member} vudurul.
   teach: zalazun themem vudurul. ; zalazun thebam vudurul. zazozon themem vowurol. ; zewal wawethamar goyom themem.
   reject: zazozon th{member} zol bral vavurol. (barKind)
 row directiveMirative | predicate | allowed | rejects directiveMirative
   predicate: enforceDirectiveRemarks (kept as code)
-  also cites: mirative.md#mirative
   accept: yel themem vowurol zazozon.
   teach: yel themem vowurol zazozon. ; zalazun themem vudurul.
   reject: yol themem vowurol.

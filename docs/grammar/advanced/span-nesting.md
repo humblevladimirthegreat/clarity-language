@@ -34,13 +34,12 @@ stamp: #close-forms-complete-editorial-close-all | rows 4d2fddcf2610 | prose 7a3
 rows: 4 (src/grammar/spans/core.ts)
 row closedSpanBracket | predicate | allowed | rejects closedSpanBracket
   predicate: enforceSpanClosers (kept as code)
-  also cites: span-nesting.md#closing-and-nesting-spans, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#nesting, span-nesting.md#nesting, span-nesting.md#nesting, span-nesting.md#nesting
+  also cites: span-nesting.md#closing-and-nesting-spans, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#nesting, span-nesting.md#nesting
   accept: zazozon d[azozon th(hugowul |] vezuyol.
   teach: zazozon d[abezum#|] vezuyol. ; zazozon d[abezum#] vezuyol. ; zazozon d[ th(hugowul) azozon ] vezuyol. ; zazozon d[ azozon th(hugowul |] vezuyol.
   reject: zazozon d[azozon th(hugowul |]) vezuyol.
 row closeMarkOrder | predicate | allowed | rejects closeMarkOrder
   predicate: enforceSpanClosers (kept as code)
-  also cites: span-nesting.md#close-forms-complete-editorial-close-all
   accept: zazozon d[abezum#|] vezuyol.
   teach: zazozon d[abezum#|] vezuyol.
   reject: zazozon d[abezum|#] vezuyol.
@@ -48,7 +47,6 @@ row closeMarkStray | predicate | closed | rejects closeMarkStray
   predicate: enforceCiteInsides (kept as code)
   decision: design-decisions.md#cite-wording
   advice: Write each close mark once, just inside the closing bracket (`d[abezum#]`), and quote a foreign word in `<…>`.
-  also cites: span-nesting.md#close-forms-complete-editorial-close-all
   accept: zazozon d[abezum#] vezuyol.
   teach: zazozon d[abezum#] vezuyol.
   reject: zazozon d[abezum##] vezuyol.
@@ -56,7 +54,7 @@ row citeNotAgeben | predicate | closed | rejects citeNotAgeben
   predicate: enforceCiteInsides (kept as code)
   decision: design-decisions.md#cite-wording
   advice: Mark faulty or cut-off wording `#` (`d[tree#]`), or quote a foreign word in `<…>` (`d<tree>`).
-  also cites: spans.md#y-spans, spans.md#y-spans
+  also cites: spans.md#y-spans
   accept: zazozon d[tree#] vezuyol.
   reject: zazozon d[tree] vezuyol.
 -->

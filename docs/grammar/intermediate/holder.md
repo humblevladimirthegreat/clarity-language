@@ -54,7 +54,7 @@ row word.xFamily.holder | word | allowed
   solve: takes xFamily:holder, carry:holder | holds(view(H, T)) :- on(Id). % trace Id
   solve: fn wrapOf | via(Id, Channel) :- on(Id).
   solve: fn wrapOf
-  also cites: holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#what-the-holder-covers, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#holder-plans-and-motives, holder.md#holder-plans-and-motives, holder.md#holder-plans-and-motives, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, holder.md#what-the-holder-covers
+  also cites: holder.md#naming-a-holder, holder.md#naming-a-holder, holder.md#what-the-holder-covers, holder.md#holder-plans-and-motives, holder.md#what-the-holder-covers
   accept: zalazun theyomazozon vudurul.
   teach: zalazun theyomazozon vudurul. ; zalazun thebamazozon vudurul. ; zalazun thomamazozon vudurul. ; zalazun theyolazozon vudurul. ; zalazun thebarazozon vudurul. ; zalazun thomarazozon vudurul. ; zazozon vowurol. zalazun theyomazozor vudurul. ; zalazun theyomazozonx vudurul. ; zalazun theyomeyelx vudurul. ; zalazun theyomeyel vudurul. ; xazozon theyomalen zalazun vudurul. ; theyomeyen zalazun vudurul. ; zalazun theyomazozon vudurul. zalazun vezuvel. ; zazozon vowurol theyomalazun thezem blerulal. ; zazozon thebamazozon thagom vowurol. ; zalazun thebamazozon blral vudurul.
   reject: theyomeyenx zalazun vudurul.
@@ -62,13 +62,11 @@ row resolve.carry.holder | binding | allowed
   slot: th {parser.HOLDER_HOST_KINDS} +x
   depends on: priorSentence
   reads: link | key carry:holder
-  also cites: holder.md#naming-a-holder
   accept: zalazun theyomazozon vudurul. zalazun vehohel.
   teach: zalazun theyomazozon vudurul. zalazun vezuvel.
 row holderSeamW | word | allowed | rejects holderSeamW
   slot: th {parser.HOLDER_HOST_KINDS}
   predicate: isHolderSeamW (kept as code)
-  also cites: holder.md#naming-a-holder
   accept: zalazun theyomeyel vudurul.
   teach: zalazun theyomeyel vudurul.
   reject: zalazun theyomwar vudurul.
@@ -256,7 +254,7 @@ rows: 15 (src/grammar/knowing/holder.ts)
 form evidential / may | set parser.HOLDER_HOST_KINDS
 row holderSeamSpeaker | word | allowed | rejects holderSeamSpeaker
   slot: th {parser.HOLDER_HOST_KINDS} +x
-  also cites: holder.md#what-the-holder-covers, holder.md#what-the-holder-covers, want-and-decide.md#whose-intention
+  also cites: want-and-decide.md#whose-intention
   accept: zalazun theyomazozonx vudurul.
   teach: zayan theyomayan thagom vowurol. ; zayan theyomayan thalom vowurol.
   reject: zalazun theyomuwen vudurul.
@@ -271,7 +269,6 @@ row holderTwice | partner | allowed | rejects holderTwice
   slot: th +x
   partner: both th +x [forbidden, not adjacent] in clause
   depends on: clause
-  also cites: holder.md#what-the-holder-covers
   accept: zalazun theyomazozon vudurul.
   teach: wawethum goyom zarl zalazun wawethum goyom theyomazozon.
   reject: zalazun theyomazozon thebamalazun vudurul. (holderTwice)

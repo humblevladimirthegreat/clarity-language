@@ -145,7 +145,7 @@ stamp: #resume-sense | rows f8419c5a3dc5 | prose e67d5079191d | confirmed by age
 rows: 1 (src/grammar/pronouns/resume.ts)
 row resumeSenseName | predicate | allowed | rejects resumeSenseName
   bind: content pinnedName
-  also cites: resume-sense.md#resume-sense, resume-sense.md#resume-sense, resume-sense.md#resume-sense
+  also cites: resume-sense.md#resume-sense
   accept: zazozon vowurol. zazozor vayebel.
   teach: zazozon vowurol. zazozor dodozerm vayebel.
   reject: zazozon vowurol. zazozorl vayebel.
@@ -181,7 +181,7 @@ row recastPlaceOnH | predicate | closed | rejects recastPlaceOnH
   predicate: enforceRecastPlace (kept as code)
   decision: D-102
   advice: To say *there* of a place already named, write the hook that says where and resume the place in `/b/` (`al blohahar`).
-  also cites: resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role
+  also cites: resume-sense.md#resuming-in-a-different-role
   accept: zanurul gugowul. zazozon vowurol hanurur.
   teach: zanurul gugowul. zazozon vowurol hanurur.
   reject: zazozon dohahal vayebel. zalazun vowurol hohahar.

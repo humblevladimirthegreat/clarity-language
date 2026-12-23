@@ -45,22 +45,20 @@ form stance.back / ending.back.concrete / ending.back.abstract / ending.back.res
 row sake.stance.back | word | allowed
   slot: root stance.back {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn motiveRow | always(sake(T, Who, S, back, E)) :- on(Id).
-  also cites: for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon
+  also cites: for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethom.
   teach: zuwen vezuyol thawethom. ; zazozon vezuyol thawethom. ; zewal gawethom.
 row sake.ending.back.concrete | word | allowed
   slot: root ending.back.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#which-ending-table, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#which-ending-table, for-a-sake.md#which-ending-table
+  also cites: for-a-sake.md#which-ending-table
   accept: zuwen vezuyol thawethol.
   teach: zuwen vezuyol thawethol. ; thawethol
 row sake.ending.back.abstract | word | allowed
   slot: root ending.back.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethom.
   teach: zuwen vezuyol thawethom. ; zewal gawethom.
 row sake.ending.back.resume | word | allowed
   slot: root ending.back.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
-  also cites: for-a-sake.md#motive-tho-time-horizon
   accept: zuwen vezuyol thawethor.
   teach: zuwen vezuyol thawethor.
 -->
@@ -179,7 +177,7 @@ stamp: #attachment-sites | rows 8c51b6d144e0 | prose a33183c65334 | confirmed by
 rows: 1 (src/grammar/sakes/stances.ts)
 row prescriptionSlot | word | allowed | rejects prescriptionSlot
   slot: th
-  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#attachment-sites, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
+  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zazozon vezuyol thawethem.
   reject: zewal gawethel.

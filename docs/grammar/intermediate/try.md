@@ -47,7 +47,7 @@ row overlay.attempt.adverb | word | allowed | each member of overlay.attempt
   slot: h {overlay.attempt}
   reads: frame:intention | family intention | reach clause | key overlay:attempt:adverb
   prefer: slot late
-  also cites: try.md#fallback, try.md#trying, try.md#trying, try.md#trying, try.md#trying, try.md#fallback
+  also cites: try.md#fallback
   accept: zazozon h{member} varuyol.
   teach: zazozon howar vowurol xen zazozor vozuyel. ; zazozon howam varuyol. ; zazozon thomam howam varuyol.
 -->

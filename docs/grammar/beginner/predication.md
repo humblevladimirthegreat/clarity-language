@@ -45,7 +45,6 @@ row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
   at: afterVerb (skip hook job resume)
   decision: D-33
   advice: Say the state in its own sentence (`zalazun gadamul. zalazur vudurul.`), with `herom blarl`, or with the adjective as a verb under `thewom`.
-  also cites: predication.md#property-is-adj
   accept: zalazun gadamul. zalazur vudurul.
   teach: zalazun gadamul. zalazur vudurul.
   reject: zalazun vudurul gadamul.
@@ -177,7 +176,7 @@ row reading.existence | word | allowed
   slot: v root uzuve -m
   reads: structure | key reading:existence
   prefer: spelling vuzuvem
-  also cites: predication.md#existence, predication.md#existence, predication.md#existence, predication.md#existence, predication.md#existence, predication.md#existence
+  also cites: predication.md#existence, predication.md#existence, predication.md#existence
   accept: zodozel vuzuvem.
   teach: zodozel vuzuvem. ; yel zodozel vuzuvem.
   reject: zodozel. (shortReplyNoSentence)
@@ -185,7 +184,6 @@ row reserved.feelingNounNoVerb | predicate | open | rejects feelingNounNoVerb
   predicate: enforceVerbless (kept as code)
   note: No claim and no short reply.
   advice: Give the clause a verb: existence is `zalazun vuzuvem thudathumum.`
-  also cites: predication.md#existence
   accept: zalazun vuzuvem thudathumum.
   reject: zalazun thudathumum.
 -->
@@ -236,14 +234,14 @@ row sentence.unit.predicate | placement | allowed
   template: [clause] subject:z predicate:g
   reads: structure | key unit:predicate
   prefer: slot predicate
-  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#identity, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds
+  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds
   accept: zazozon gebayol.
   teach: zazozon gebayol. ; zazozon gamahum. ; zazozon godozel. ; zodozel gonumul gelazem. ; zazozon godozel gelazem. ; zodozel gelazem. ; zodozer gelazem. ; zogozelx gragel.
 row overlay.identity.adjective | word | allowed
   slot: g {overlay.identity}
   reads: structure | key overlay:identity:adjective
   prefer: slot afterHost | realizer beforeNounRelations
-  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, predication.md#identity, predication.md#identity, predication.md#identity, label-reach.md#identity-endings, collectives.md#adjectives-g, universals-domains.md#not-every, label-reach.md#identity-endings, universals-domains.md#not-every
+  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, label-reach.md#identity-endings, universals-domains.md#not-every
   accept: zalazun gorel blazozon.
   teach: zalazun gorel blazozon. ; zagayul gorel blazozon. ; zagayul gorel blebayol. ; zagayul gorel bluwen. ; zalazun danal gorel varuyol. ; zalazun zazozon zal gorelx blagayulx. ; zazozon zalazun zal danal gorel varuyol.
 row reserved.identityEnding | word | closed

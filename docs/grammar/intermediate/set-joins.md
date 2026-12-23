@@ -63,7 +63,6 @@ row landmarkListDenial | word | allowed
   slot: b root not {parser.JOIN_SERIES} bl
   reads: structure | key wordFamily:joinMarker
   predicate: enforceLocks (kept as code)
-  also cites: set-joins.md#and-or-and-denying-a-whole-list
   accept: zazozon el blohahal blezahol bal blul.
   teach: zazozon el blohahal blezahol bal blul.
 -->
@@ -141,7 +140,7 @@ form ae | set parser.JOIN_SERIES
 row joinSeries.andOr | word | allowed
   slot: root andOr {parser.JOIN_SERIES}
   reads: structure | key joinSeries:andOr
-  also cites: set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#and-or-and-denying-a-whole-list, set-joins.md#set-joins-with-one-item-or-none
+  also cites: set-joins.md#and-or-and-denying-a-whole-list
   accept: zazozon vowurol veruvol vael.
   teach: zazozon vowurol veruvol vael. ; zedudal zogudal zaem ; zedudal zael ; zedudal zaem
 -->
@@ -274,7 +273,7 @@ form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row reading.namedList | word | allowed
   slot: z|d|b {parser.JOIN_SERIES} -n
   reads: structure | key reading:namedList
-  also cites: set-joins.md#named-phrase-n, set-joins.md#named-phrase-n, proper-names.md#titled-phrases, proper-names.md#titled-phrases, proper-names.md#titled-phrases, set-joins.md#named-phrase-n
+  also cites: proper-names.md#titled-phrases
   accept: zobodel zubudal zan
   teach: zobodel zubudal zan ; zalazun zahelan zan ; zalazun dogudal dedudal dan vayebel.
 -->

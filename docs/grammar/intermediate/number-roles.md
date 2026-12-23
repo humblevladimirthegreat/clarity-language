@@ -56,12 +56,12 @@ row word.reading.number | word | allowed
   slot: *
   reads: structure | key lexReading:number
   prefer: slot detailsBefore | realizer prefersNumberShorthand
-  also cites: numbers.md#counts, number-markers.md#parts-of-speech-on-numbers, number-markers.md#parts-of-speech-on-numbers, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-roles.md#number-as-adverb-by-marker, number-markers.md#parts-of-speech-on-numbers, number-roles.md#number-as-adverb-by-marker
+  also cites: numbers.md#counts, number-markers.md#parts-of-speech-on-numbers, number-roles.md#number-as-adverb-by-marker
   accept: zalazun dodoram vradol.
   teach: zalazun dodoram vradol. ; zogozelx gragel vuzuvem. ; zogozelx vehohel. zogozerx gragel veruvol. ; zragel vezuvel. ; zalazun vowurol hrogel. ; zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.
 row number.pos.verb | word | allowed
   slot: root pos.verb {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker
+  also cites: number-roles.md#number-as-verb-by-marker, number-roles.md#number-as-verb-by-marker
   accept: zalazun dodoram vradol.
   teach: zalazun dodoram vradol. ; zahelan vrogel. ; zazozon v_12. ; zazozon dahelan vrogel.
 -->
@@ -144,7 +144,6 @@ rows: 1 (src/grammar/numbers/roles.ts)
 form pos.act | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.act | word | allowed
   slot: root pos.act {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-roles.md#number-as-interjection-by-marker, number-roles.md#number-as-interjection-by-marker, number-roles.md#number-as-interjection-by-marker, number-roles.md#number-as-interjection-by-marker
   accept: yrobal zahelan vrobal.
   teach: yrobal zahelan vrobal. ; yrobal yel zahelan vrobal.
 -->
@@ -185,7 +184,6 @@ rows: 1 (src/grammar/numbers/roles.ts)
 form pos.joiner | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.joiner | word | allowed
   slot: root pos.joiner {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-roles.md#number-as-discourse-marker-by-marker, number-roles.md#number-as-discourse-marker-by-marker, number-roles.md#number-as-discourse-marker-by-marker
   accept: xrobal zalazun vowurol. xrodol zazozon veruvol.
   teach: xrobal zalazun vowurol. xrodol zazozon veruvol. ; xradol zazozon veruvol. ; xrudol zazozon veruvol.
 -->
@@ -231,7 +229,7 @@ row number.reserved.degreeCount | word | open | rejects degreeNumber
   slot: w family number body(markers ro) ; w family number -r body(markers ra, tails none, groups ..0) ; w family number body(markers ra|ru, digits 0, tails wu, groups ..0) ; w family number body(markers rua, digits 1.., tails none)
   note: Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable; a blank on another marker, or a labelled degree, asks for nothing a learner would reach for.
   advice: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative; *how much?* is `wrar`, and *which place?* is `wror` after `zol` or `zuol`.
-  also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, stacked-markers.md#stacked-markers, number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, comparative-arity.md#place-on-a-scale, special-values.md#special-values, comparative-arity.md#place-on-a-scale, special-values.md#special-values
+  also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, stacked-markers.md#stacked-markers, comparative-arity.md#place-on-a-scale, special-values.md#special-values
   accept: zazozon zol wrodol gelazem.
   teach: zazozon zol wrodol gelazem. ; yel zodozel zol wror gelazem.
   reject: zazozon zol wragel gelazem.
@@ -239,7 +237,7 @@ row number.reserved.degreeRank | word | open | rejects degreeNumber
   slot: w family number body(markers ro, value ..1) ; w family number body(markers ro, digits 1.., !plain) ; w family number body(markers ruo, digits 1..) ; w family number !-r body(markers ro|ruo, digits 0, !special) ; w family number body(markers ro|ruo, special)
   note: No learner reaches for these: English never says *the first biggest* or counts a scale from the end.
   advice: First place is the plain superlative (`zazozon zol gelazem.`); *second smallest* is `zuol` with `w#2`.
-  also cites: number-roles.md#number-as-degree, comparative-arity.md#place-on-a-scale, comparative-arity.md#place-on-a-scale
+  also cites: comparative-arity.md#place-on-a-scale
   accept: zazozon zol wrodol gelazem.
   teach: zazozon zol wrodol gelazem. ; zazozon zol gelazem.
   reject: zazozon zol wruodol gelazem.
@@ -276,14 +274,13 @@ rows: 4 (src/grammar/numbers/roles.ts)
 form pos.stance | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.stance | word | allowed
   slot: root pos.stance {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
+  also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
   accept: zalazun vowurol th+70.
   teach: zalazun vowurol th+70. ; zalazun vowurol thral. ; zalazun vowurol th_3. ; zalazun vowurol throgel.
 row number.reserved.stanceMinus | word | open | rejects stanceNumber
   slot: th family number body(markers ru, digits 1..)
   note: A minus on a likelihood (*30% unlikely*, or *30 points less likely*?) has no guessable reading.
   advice: Give the likelihood of the claim itself (`th+70`), or `thrul` with no figure.
-  also cites: number-roles.md#number-as-stance-by-marker, number-roles.md#number-as-stance-by-marker
   accept: zalazun vowurol thrul.
   teach: zalazun vowurol thrul. ; zalazun vowurol th+70.
   reject: zalazun vowurol thrudol.
@@ -292,7 +289,7 @@ row number.reserved.stanceLikelihoodRange | word | open | rejects stanceLikeliho
   predicate: stanceLikelihoodRange (kept as code)
   note: A likelihood is already a percent: `%` would say it twice, and a figure over 100 (*150% likely*) has no guessable reading.
   advice: Write the percent from 0 to 100 with no `%` (`th+70`); for *certain*, `thrawal` (`th+e`).
-  also cites: number-roles.md#number-as-stance-by-marker, special-values.md#special-number-as-stance, special-values.md#special-number-as-stance, special-values.md#special-number-as-stance, special-values.md#special-number-as-stance
+  also cites: special-values.md#special-number-as-stance, special-values.md#special-number-as-stance
   accept: zalazun vowurol th+70.
   teach: zalazun vowurol th+70.
   reject: zalazun vowurol th+70%.
@@ -300,7 +297,6 @@ row number.reserved.stanceFromEnd | word | open | rejects stanceNumber
   slot: th family number body(markers ruo)
   note: An end-relative count of tellers has no guessable reading.
   advice: Count the hands from 2 (`throdol`).
-  also cites: number-roles.md#number-as-stance-by-marker
   accept: zalazun vowurol throdol.
   reject: zalazun vowurol thruodol.
 -->

@@ -67,7 +67,7 @@ row channelOffsetSign | partner | closed | rejects channelOffsetSign
   slot: th {parser.MEMORY_CHANNELS}
   partner: after family number body(sign +) [forbidden, adjacent, or amount family number body(sign +)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, dated-channel.md#counting-from-now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
   accept: zazozon thevum blugorum grugel vowurol.
   teach: zazozon thevum blugorum grugel vowurol. ; zazozon thevum blazurom gramol vowurol.
   reject: zazozon thevum blugorum gragel vowurol.
@@ -75,7 +75,7 @@ row channelOffsetSign.live | partner | closed | rejects channelOffsetSign
   slot: th {parser.LIVE_CHANNELS}
   partner: after family number body(sign +|-) [forbidden, adjacent, or amount family number body(sign +|-)]
   decision: D-10
-  also cites: dated-channel.md#now, dated-channel.md#counting-from-now, knowing.md#live-vs-memory, knowing.md#live-vs-memory, evidentiality.md#evidentiality, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
+  also cites: dated-channel.md#now, dated-channel.md#counting-from-now, knowing.md#live-vs-memory, evidentiality.md#evidentiality
   accept: zazozon thugem vowurol.
   teach: zazozon thugem vowurol. ; zazozon thugem bl_#22,7 vowurol. ; zazozon thugem blugorum gramol vowurol.
   reject: zazozon thugem blugorum grugel vowurol.
@@ -83,7 +83,7 @@ row channelOffsetSign.plan | partner | closed | rejects channelOffsetSign
   slot: th {overlay.plan}
   partner: after family number body(sign -) [forbidden, adjacent, or amount family number body(sign -)]
   decision: D-10
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now
+  also cites: dated-channel.md#counting-from-now
   accept: zuwen thagom blazurom grabal vudurul.
   teach: zuwen thagom blazurom grabal vudurul. ; zuwen thagom bl_#22,7 vudurul.
   reject: zuwen thagom blazurom grubal vudurul.
@@ -92,7 +92,7 @@ row offsetHost | partner | closed | rejects offsetHost
   partner: after family number body(markers ra|ru) [forbidden, adjacent, or amount family number body(markers ra|ru) on b root azero|umuro|ugoru|azuro|ogoro|amalo|ovuva -m, except overlay evidential + family number body(markers ra|ru) or amount family number body(markers ra|ru), except holder on evidential|plan + family number body(markers ra|ru) or amount family number body(markers ra|ru), except overlay plan + family number body(markers ra|ru) or amount family number body(markers ra|ru), except root ena|uno -m|r + family number body(markers ra|ru) or amount family number body(markers ra|ru), except h root aru|uvahu|aba|ala|ero + family number body(markers ra|ru) or amount family number body(markers ra|ru), except overlay want + family number body(markers ra|ru) or amount family number body(markers ra|ru), except overlay exchange + family number body(markers ra|ru) or amount family number body(markers ra|ru)]
   decision: D-10
   advice: Put the offset on a channel word, and keep the other word beside it (`zazozon thomam thebam blugorum grugel vowurol.`); a forecast takes a channel too (`verulal thabem blral.`).
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, evidentiality.md#evidentiality, evidentiality.md#forecast, evidentiality.md#forecast, feelings.md#speaker-attitude, for-a-sake.md#whose-stake, for-a-sake.md#whose-stake, permission-consent.md#permission, permission-consent.md#permission, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, dependents.md#hinges, dependents.md#hinges, dependents.md#so-that, dependents.md#so-that, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#now, feelings.md#speaker-attitude, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#now
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#dated-channel-sitting, evidentiality.md#forecast, evidentiality.md#evidentiality, for-a-sake.md#whose-stake, permission-consent.md#permission, because-and-iff.md#choosing-a-hinge, dependents.md#hinges, dependents.md#so-that, feelings.md#speaker-attitude, digitless-exponents.md#a-number-with-no-digits, dated-channel.md#now
   accept: zazozon thomam thebam blugorum grugel vowurol.
   teach: zazozon thomam thebam blugorum grugel vowurol.
   reject: zazozon haram blugorum grugel vowurol.
@@ -101,7 +101,7 @@ row dateHost | partner | closed | rejects dateHost
   partner: after family number body(markers roe) [forbidden, adjacent, except overlay evidential + family number body(markers roe), except holder on evidential|plan + family number body(markers roe), except overlay plan + family number body(markers roe), except overlay may + family number body(markers roe), except overlay notional + family number body(markers roe), except h root aru|uvahu|aba|ala|ero + family number body(markers roe), except root ena|uno -m|r + family number body(markers roe), except overlay want + family number body(markers roe)]
   decision: D-10
   advice: Date the event with a time hinge or `/h/` (`h_#22,7 zazozon vowurol.`, `zazozon vowurol harum bl_#22,7.`).
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now
+  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now
   accept: zuwen thagom bl_#22,7 vudurul.
   teach: zuwen thagom bl_#22,7 vudurul. ; zazozon vowurol harum bl_#22,7. ; zazozon thomam bl_#22,7 vowurol.
   reject: zazozon haram bl_#22,7 vowurol.
@@ -110,7 +110,7 @@ row channelRankOffset | partner | open | rejects channelRankOffset
   partner: after b family number body(markers ro|ruo) [forbidden, adjacent]
   note: After a channel the number is the offset, a signed time measure; a rank counts no time from now.
   advice: Use a signed time measure (`blugorum grugel`); a label (`blrel`, `bl_#22,7`) or a measure stays, and so does any number after an as-of word (`henam blrogel`).
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now, dated-channel.md#counting-from-now
+  also cites: dated-channel.md#counting-from-now
   accept: zalazun thebam blazozon vudurul.
   teach: zazozon thebam bl_#22,7 vowurol. ; zazozon thevum blugorum grugel vowurol.
   reject: zazozon thebam blrol vowurol.
@@ -126,7 +126,7 @@ row hingeOffsetWarrant | predicate | closed | rejects hingeOffsetWarrant
   slot: h {parser.ENFORCE_TIME_HINGES}
   predicate: enforceOffsets (kept as code)
   decision: D-10
-  also cites: dated-channel.md#counting-from-now, dated-channel.md#counting-from-now
+  also cites: dated-channel.md#counting-from-now
   accept: yol vuhamum zawan harum blazurom grabal.
   teach: yol vuhamum zawan harum blazurom grabal. ; zazozon thebam vowurol harum blazurom grabal.
   reject: zazozon vowurol harum blazurom grabal.
