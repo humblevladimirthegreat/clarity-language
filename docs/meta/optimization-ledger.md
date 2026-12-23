@@ -6143,3 +6143,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /python3 \S+\.py;[^\n]*\b(npm|npx) /`
 - **Status:** trial
 - **Runs:**
+
+### OPT-143 Keep a false failure's logs and repeat the verify once
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `cba9c194a`, `tips-from_summaries-rehome-intermediate-1.md` #1
+- **Cause:** in `summaries-rehome-intermediate-1` P1's `verify -- --since origin/main` (call 38) failed with 1,891 new test keys right after the full `verify` passed on the same commit; the owner diagnosed it over seven turns at 253k to 265k context, two later runs overwrote both logs, and the same command passed with no edit at call 50; about 224k weighted tokens where about 30k would do
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: after such a failure, copy both last logs to `tmp/scratch/`, repeat the command once, diagnose from the copies only if it fails again, and report it)
+- **Expected:** about 190k weighted tokens per run that meets such a failure
+- **Watch:** phase owners whose scoped verify fails on hundreds of tests right after a full `verify` passed on the same commit: whether they copy the logs and repeat the command once before any diagnosis, and report the incident
+- **Harm:** a real failure repeated in place of being read, or an intermittent fault that passes on the repeat and goes unreported
+- **Probe:** `phase-owner: bash /cp [^;&|]*tmp\/logs\/(?:verify|test)-last\.log/`
+- **Status:** trial
+- **Runs:**
