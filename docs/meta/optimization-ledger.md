@@ -8610,3 +8610,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
   - tooling-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - although-beside-frames 2026-12-23: not exercised, probe matched nothing
+
+### OPT-168 outline --cluster names the open follow-ups on its files
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `6a43c8681`, `tips-from_resume-antecedent-label.md` #2
+- **Cause:** in `resume-antecedent-label` P1 the owner rewrote `linkerLink` in `src/interpret/read.ts` without knowing that `docs/backlog/follow-ups.md` held an item on it, met the item only after the full `verify` had passed, and then added a test and ran a second scoped check (calls 39 and 40, about 63k weighted, about 55k of it avoidable; medium confidence)
+- **Change:** `scripts/lib/cluster-size.ts` (`followUpLines`: after the size, one line per item under `## Items` that names a given file by its repo-relative path, at most 5, then a count), `scripts/outline.ts` (the flag's help), `scripts/lib/cluster-size.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 55k weighted tokens and 1.5 critical-path minutes per run whose cluster touches a file with an open follow-up
+- **Watch:** phase owners whose `outline --cluster` call printed an `open follow-up` line: whether they settle an item their change fixes within the cluster, and whether an owner still meets an item on its files only after the full `verify`
+- **Harm:** an owner that widens its story to fix a listed item its work does not touch, or follow-up lines carried in context and never used, run after run
+- **Probe:** `phase-owner: bash /outline -- --cluster/`
+- **Status:** trial
+- **Runs:**
