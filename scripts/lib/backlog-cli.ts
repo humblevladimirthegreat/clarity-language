@@ -512,7 +512,8 @@ export const cli = defineCli({
       summary:
         "Sets a story's or an epic's priority in the store, or takes it away with `none`.\n" +
         "See `backlog.md#who-sets-a-priority`. Only the user sets an epic's: the store refuses it from any writer but\n" +
-        "`user` and `ui`, so from every Claude Code session.\n" +
+        "`user` and `ui`, so from every Claude Code session. With no terminal, the user sends `authorize backlog priority\n" +
+        "<epic file> <n|none>` as a message of its own.\n" +
         "A story whose file `main` does not have yet, set from the run branch `run/<parent>` that wrote it, has it staged\n" +
         "on `<parent>`'s record until `<parent>` is done.",
       args: [

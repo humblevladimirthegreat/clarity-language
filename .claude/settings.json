@@ -121,7 +121,7 @@
         ]
       },
       {
-        "matcher": "ScheduleWakeup|CronCreate|RemoteTrigger|SendMessage|SendToProject|SendToProjectContext",
+        "matcher": "ScheduleWakeup|CronCreate|RemoteTrigger|SendMessage|SendToProject|SendToProjectContext|mcp__ccd_session__start_session|mcp__ccd_session__hand_off_to_session|mcp__ccd_session_mgmt__send_message",
         "hooks": [
           {
             "type": "command",

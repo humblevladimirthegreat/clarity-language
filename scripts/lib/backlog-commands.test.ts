@@ -224,7 +224,7 @@ describe("each command", () => {
     const set = apply(NONE, { kind: "priority-set", subject, value: 2 }, "user");
     for (const by of WHOS.filter((who) => who !== "user" && who !== "ui")) {
       const why = (value: string): string =>
-        `epic e.md: priority-set refused: ${by} may not set an epic's priority, only the user may: ask them to run \`npm run backlog -- priority e.md ${value}\` in their own terminal, or to set it in the runner UI`;
+        `epic e.md: priority-set refused: ${by} may not set an epic's priority, only the user may: ask them to send \`authorize backlog priority e.md ${value}\` as a message of its own, to run \`npm run backlog -- priority e.md ${value}\` in their own terminal, or to set it in the runner UI`;
       assert.equal(refusal(set, { kind: "priority-set", subject, value: 1.5 }, by), why("1.5"));
       assert.equal(refusal(set, { kind: "priority-set", subject, value: null }, by), why("none"));
     }

@@ -292,12 +292,12 @@ function withEpic(records: BacklogRecords, name: string, record: EpicRecord): Ba
   return { ...records, epics: { ...records.epics, [epicFile(name)]: record } };
 }
 
-/** Who may set an epic's priority or take it away: the user, at the CLI or in the runner UI (`backlog.md#who-sets-a-priority`). */
+/** Who may set an epic's priority or take it away: the user, by a message, at the CLI or in the runner UI (`backlog.md#who-sets-a-priority`). */
 export const EPIC_PRIORITY_WRITERS: readonly Who[] = ["user", "ui"];
 
-/** Why `by` may not set epic `name`'s priority to `value`, with the command the user runs instead. */
+/** Why `by` may not set epic `name`'s priority to `value`, with what the user does instead. */
 function epicPriorityRefusal(by: Who, name: string, value: number | null): string {
-  return `${by} may not set an epic's priority, only the user may: ask them to run \`npm run backlog -- priority ${name} ${value ?? "none"}\` in their own terminal, or to set it in the runner UI`;
+  return `${by} may not set an epic's priority, only the user may: ask them to send \`authorize backlog priority ${name} ${value ?? "none"}\` as a message of its own, to run \`npm run backlog -- priority ${name} ${value ?? "none"}\` in their own terminal, or to set it in the runner UI`;
 }
 
 /**

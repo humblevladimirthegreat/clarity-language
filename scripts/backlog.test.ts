@@ -904,7 +904,7 @@ describe("backlog: priority", () => {
       5,
     ]);
     const epicRefusal = (who: string, value: string) =>
-      refused([`backlog: epic e.md: priority-set refused: ${who} may not set an epic's priority, only the user may: ask them to run \`npm run backlog -- priority e.md ${value}\` in their own terminal, or to set it in the runner UI`], 2);
+      refused([`backlog: epic e.md: priority-set refused: ${who} may not set an epic's priority, only the user may: ask them to send \`authorize backlog priority e.md ${value}\` as a message of its own, to run \`npm run backlog -- priority e.md ${value}\` in their own terminal, or to set it in the runner UI`], 2);
     assert.deepEqual(epicRefused, { refused: [epicRefusal("agent", "7"), epicRefusal("agent", "none"), epicRefusal("auditor", "7")], written: [], kept: true });
     const refusal = (who: string) => refused([`backlog: \`--by ${who}\` is refused in a Claude Code session (\`CLAUDECODE\` is set): an agent sets a priority as \`agent\``], 2);
     assert.deepEqual(agentRefused, { asAgent: [refusal("user"), refusal("user"), refusal("ui"), refusal("ui")], written: [], value: 1 });

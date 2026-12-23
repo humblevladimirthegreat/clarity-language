@@ -1,14 +1,15 @@
-// Tests for the grant hook (`grant-run-queue.mjs`): which messages grant a runner command, what blocks one, and the
-// sent or scheduled prompts and child sessions it denies.
+// Tests for the grant hook (`grant-run-queue.mjs`): which messages grant a runner command or a priority, what blocks
+// one, and the sent or scheduled prompts, child sessions and hand runs of the hook it denies.
 import assert from "node:assert/strict";
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, it } from "node:test";
 
+import type { PrioritySet } from "../lib/backlog-priority-grant.ts";
 import { beat, resultPath } from "../lib/run-queue-grant.ts";
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { CHILD_REASON, promptOutcome, SENT_REASON, toolDenial } from "./grant-run-queue.mjs";
+import { BY_HAND_REASON, CHILD_REASON, promptOutcome, SENT_REASON, toolDenial } from "./grant-run-queue.mjs";
 
 process.env["HOOK_FIRE_LOG"] = devNull;
 
@@ -49,6 +50,47 @@ describe("grant-run-queue", () => {
     assert.match(promptOutcome({ prompt: "authorize run-queue --stories 3" }, { CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }, root, at).block, /entry point is sdk-cli/);
     assert.match(promptOutcome({ prompt: "authorize run-queue --stories 3" }, {}, root, at).block, /entry point is unknown/);
     assert.match(promptOutcome({ prompt: "authorize run-queue --stories 3" }, typed, root, new Date(Date.now() + 120_000)).block, /launcher is not running/);
+  });
+
+  it("sets the priority a message grants, whatever its capitals, and says what the backlog answered", () => {
+    const calls: string[][] = [];
+    const answer = (status: PrioritySet["status"], output: string) => (_root: string, subject: string, value: string) => (calls.push([subject, value]), { status, output });
+    const send = (prompt: string, set = answer("set", "set epic e.md to p10, by user")) => promptOutcome({ prompt }, typed, "/r", now, set);
+    const done = send(" Authorize backlog priority e.md 10\n");
+    assert.equal(done.message, "Granted: set epic e.md to p10, by user");
+    assert.match(done.context, /It is set; do not run it again/);
+    send("authorize backlog priority a-story none");
+    assert.deepEqual(calls, [["e.md", "10"], ["a-story", "none"]]);
+    const refused = send("authorize backlog priority zz.md 1.5", answer("refused", "backlog: no epic `zz.md` in an epic folder"));
+    assert.match(refused.message, /the backlog refused it: backlog: no epic `zz\.md`/);
+    assert.match(refused.context, /nothing was set/);
+    assert.match(send("authorize backlog priority e.md 10", answer("unknown", "ETIMEDOUT")).context, /may be set or not/);
+  });
+
+  it("sets nothing for a message that is not the grant alone, holds a flag, or comes from an untyped entry point", () => {
+    const set = () => assert.fail("nothing may be set");
+    const send = (prompt: string, env: Record<string, string> = typed) => promptOutcome({ prompt }, env, "/r", now, set);
+    assert.equal(send("please authorize backlog priority e.md 10"), null, "the grant is the whole message");
+    for (const prompt of ["authorize backlog priority", "authorize backlog priority e.md", "authorize backlog priority e.md 10 --by ui", "authorize backlog priority e.md 10\nand more"]) {
+      assert.match(send(prompt).block, /a message of one line/, prompt);
+    }
+    assert.match(send("authorize backlog priority --by 10").block, /not a story id or an epic's file name/);
+    assert.match(send("authorize backlog priority ../e.md 10").block, /not a story id or an epic's file name/);
+    assert.match(send("authorize backlog priority e.md ten").block, /not a priority/);
+    assert.match(send("authorize backlog priority e.md 10", { CLAUDE_CODE_ENTRYPOINT: "sdk-cli" }).block, /entry point is sdk-cli/);
+  });
+
+  it("denies a priority grant in a sent prompt, a new session's or a child's, and a hand run of the hook", () => {
+    for (const tool_name of ["ScheduleWakeup", "mcp__ccd_session__start_session", "mcp__ccd_session__hand_off_to_session", "mcp__ccd_session_mgmt__send_message"]) {
+      assert.equal(toolDenial({ tool_name, tool_input: { prompt: "Authorize backlog priority e.md 1" } }), SENT_REASON, tool_name);
+    }
+    assert.equal(toolDenial({ tool_name: "Bash", tool_input: { command: 'claude -p "Authorize backlog priority e.md 1"' } }), CHILD_REASON);
+    for (const command of ["echo '{}' | node scripts/hooks/grant-run-queue.mjs", "node --import tsx /r/scripts/hooks/grant-run-queue.mjs < in.json"]) {
+      assert.equal(toolDenial({ tool_name: "Bash", tool_input: { command } }), BY_HAND_REASON, command);
+    }
+    for (const command of ["npm test -- scripts/hooks/grant-run-queue.test.ts", "cat scripts/hooks/grant-run-queue.mjs", "npm run backlog -- show e"]) {
+      assert.equal(toolDenial({ tool_name: "Bash", tool_input: { command } }), null, command);
+    }
   });
 
   it("denies a sent or scheduled prompt that holds the grant, and a child session given it, and lets the rest through", () => {

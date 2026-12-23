@@ -154,7 +154,7 @@ An epic or a story with no priority is not ready to run yet. That is never an er
 
 ## Who sets a priority
 <a id="who-sets-a-priority"></a>
-<!-- when: task=set-priority, write-story, refine, plan-story, audit-story; edits=docs/backlog/stories/** -->
+<!-- when: task=set-priority, write-story, refine, plan-story, audit-story; edits=docs/backlog/stories/**, scripts/lib/backlog-priority-grant.ts -->
 
 A story is ready only with a priority, and the priority is the user's word that the story is to be built. It stands in for the user asking for the story ([Definition of Ready](planning.md#definition-of-ready)), so its phase owners build it with no one there to ask. Only these set one:
 
@@ -164,7 +164,9 @@ A story is ready only with a priority, and the priority is the user's word that 
 
 `npm run backlog -- priority <id|epic file> <n|none>` is the one way to set a story's or an epic's priority, and `new --priority` sets it the same way. The record keeps who set it, from `--by`. With none, a Claude Code session (`CLAUDECODE` set) writes as `agent` and any other shell as `user`, and such a session is refused `--by user` and `--by ui`.
 
-**An epic's priority is the user's alone**, to set or to take away: the store refuses it from every writer but `user` and `ui`, so no Claude Code session, auditor or runner changes one. An agent asked to change one gives the user the command to run in their own terminal, which the refusal prints, or points to the runner UI.
+**An epic's priority is the user's alone**, to set or to take away: the store refuses it from every writer but `user` and `ui`, so no Claude Code session, auditor or runner changes one. An agent asked to change one gives the user the message that grants it or the command to run in their own terminal, both of which the refusal prints, or points to the runner UI.
+
+**A granted priority.** With no terminal at hand, the user sets a story's or an epic's priority by sending, as a whole message of one line, `authorize backlog priority <id|epic file> <n|none>`. The UserPromptSubmit hook `scripts/hooks/grant-run-queue.mjs` reads it (`priorityGrantOf`, `scripts/lib/backlog-priority-grant.ts`) and sets it at once as `user`, with no launcher, and its note on the message says what the backlog answered. The entry points that may grant one, and the guards against a forged one, are those of a [granted runner command](queues.md#granted-commands).
 
 `skip-retro <id> on|off` sets `skipRetro`, and `last <id> on|off` the [last](queues.md#last-stories) mark, with the writer named as for a story's priority.
 
