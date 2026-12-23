@@ -6,6 +6,7 @@ import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { parse } from "../parse/index.js";
 import { warmSolver } from "./solve-warm.js";
 
 // The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
@@ -120,7 +121,7 @@ describe("translate: what may stand beside *although*, read from the pair rows (
       ["a holder with a channel besides its seam word", "zazozon theyomalazun thugem vowurol thezem blerulal.", "left"],
       ["MAY before it", "zazozon thomam vowurol thezem blerulal.", "decided"],
       ["MAY right before it", "zazozon vowurol thomam thezem blerulal.", "decided"],
-      ["MAY after it", "zazozon vowurol thezem thomam blerulal.", "left"],
+      ["MAY after it", "zazozon vowurol thezem blerulal thomam.", "left"],
       ["a stance number", "zazozon th+70 vowurol thezem blerulal.", "left"],
       ["a say word before it", "zazozon vowurol hwovol thezem blerulal.", "decided"],
       ["a say word after it", "zazozon vowurol thezem hwovol blerulal.", "left"],
@@ -134,6 +135,8 @@ describe("translate: what may stand beside *although*, read from the pair rows (
       ["a kind denied with `zul`", "zul gazozon vowurol thezem blerulal.", "left"],
       ["`thul`, a standalone stance list", "zazozon thul vowurol thezem blerulal.", "left"],
     ];
+    // A refused sentence leaves nothing either, so each must parse.
+    for (const [frame, text] of beside) assert.doesNotThrow(() => parse(text, tables), frame);
     const got = beside.map(([frame, text]) => [frame, translate(logOf(text), { lexicon: tables }).left.length ? "left" : "decided"]);
     assert.deepEqual(got, beside.map(([frame, , want]) => [frame, want]));
   });
