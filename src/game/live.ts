@@ -22,12 +22,12 @@ export type Live = Pick<Ctx, "world" | "lex"> & { gameView?: boolean };
 type Thing = Extract<Term, { kind: "thing" }>;
 
 /** Adjectives that read as a state while it lasts (predication.md#in-progress). */
-const STATE_ADJECTIVES: Record<string, EntityState> = { sleep: "asleep", fire: "burning" };
+export const STATE_ADJECTIVES: Record<string, EntityState> = { sleep: "asleep", fire: "burning" };
 /** Adjectives whose abstract sense is a state; the concrete one is a kind (`gowobal`, *is open hands*). */
-const ABSTRACT_STATES: Record<string, EntityState> = { "open-hands": "open", "jack-o-lantern": "hidden" };
-const SIZES: Record<string, SizeClass> = { elephant: "big", mouse: "small" };
+export const ABSTRACT_STATES: Record<string, EntityState> = { "open-hands": "open", "jack-o-lantern": "hidden" };
+export const SIZES: Record<string, SizeClass> = { elephant: "big", mouse: "small" };
 /** *Important*, which no one in the game can say of a thing: which ones a quest needs is the game's own mark. */
-const NEEDED = "exclamation";
+export const NEEDED = "exclamation";
 /** Verbs whose truth is a standing state of the doer (`sleep`, `chair` as *sit*) or of the thing (`door` as *open*, `fire` as *burn*). */
 export const DOER_STATES: Record<string, EntityState> = { sleep: "asleep", chair: "sitting" };
 export const THING_STATES: Record<string, EntityState> = { door: "open", fire: "burning" };
@@ -38,10 +38,10 @@ export const KNOWS = "book";
 /** The verb that, in its abstract sense, is *exist*. */
 export const EXISTS = "stand";
 /** Kinds wider than one root. */
-const WIDE_KINDS: Record<string, (of: Traits) => boolean> = { animal: (t) => t.animate, person: (t) => t.person };
+export const WIDE_KINDS: Record<string, (of: Traits) => boolean> = { animal: (t) => t.animate, person: (t) => t.person };
 
 /** What an act needs of the thing it is done to (*O can open*), by the verb's concrete sense. */
-const CAN_BE: Record<string, (of: Traits) => boolean> = {
+export const CAN_BE: Record<string, (of: Traits) => boolean> = {
   door: (t) => t.openable,
   silverware: (t) => t.edible,
   drink: (t) => t.drinkable,

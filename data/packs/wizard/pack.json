@@ -1,0 +1,30 @@
+{
+  "name": "wizard",
+  "layer": "domain",
+  "roots": [
+    "chair",
+    "construct",
+    "door",
+    "drink",
+    "eraser",
+    "eye",
+    "fire",
+    "footprints",
+    "hold",
+    "luggage",
+    "magnify",
+    "money",
+    "peek",
+    "point",
+    "pour",
+    "present",
+    "run",
+    "seedling",
+    "silverware",
+    "sleep",
+    "speech",
+    "walk",
+    "write"
+  ],
+  "closed": true
+}

@@ -44,6 +44,9 @@ export const SAMPLE_KEEP_DAYS = 7;
  */
 export const MEMORY_POLL_MS = 2000;
 
+/** Seconds between two samples of one sampler above which the machine probably stopped (the host slept), some ten missed samples. */
+export const STOP_INTERVAL_S = 300;
+
 /** How often the sampler trims the log, after the trim at start. */
 const TRIM_EVERY_MS = 60 * 60 * 1000;
 
@@ -244,6 +247,23 @@ export function readSamples(file: string, since?: Date | string): LoadSample[] {
   return readJsonl(file)
     .map((record) => asSample(record, file))
     .filter((sample) => Date.parse(sample.t) >= from);
+}
+
+/** A stretch in which a running sampler took no sample: its start and end, in epoch milliseconds. */
+export type MachineStop = { from: number; to: number };
+
+/**
+ * The machine's probable stops that overlap `from` to `to` (epoch milliseconds): each sample whose `intervalS` is over
+ * `STOP_INTERVAL_S`. It reads no distance between lines: a restarted sampler's first line has no `intervalS`, so a time
+ * with no runner is not taken for a stop.
+ */
+export function machineStops(samples: LoadSample[], from: number, to: number): MachineStop[] {
+  return samples.flatMap((s) => {
+    if (s.intervalS === undefined || s.intervalS <= STOP_INTERVAL_S) return [];
+    const end = Date.parse(s.t);
+    const start = end - s.intervalS * 1000;
+    return start < to && end > from ? [{ from: start, to: end }] : [];
+  });
 }
 
 /** The log's last sample, read from the file's tail; null when there is none. */

@@ -1985,7 +1985,7 @@
     "tracked": true
   },
   "scripts/lib/machine-load.test.ts": {
-    "hash": "641c15571c6d",
+    "hash": "88b7a2ac9716",
     "reads": [
       "tsconfig.json"
     ],
@@ -3005,7 +3005,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-retro.test.ts": {
-    "hash": "bd31ca7af8e7",
+    "hash": "fb9e63d9efd0",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4194,7 +4194,7 @@
     "tracked": true
   },
   "src/browser-entries.test.ts": {
-    "hash": "fe11a580f1c4",
+    "hash": "e9bb22072afc",
     "reads": [
       "docs/grammar/.vitepress/config.ts",
       "tsconfig.json"
@@ -6261,6 +6261,20 @@
     ],
     "tracked": true
   },
+  "src/game/pack.test.ts": {
+    "hash": "00d837237b83",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/wizard/",
+      "package.json",
+      "src/game/application.json",
+      "src/interpret/fixtures/actions-wizard.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/game/quest-model.test.ts": {
     "hash": "c1c6fba4c118",
     "reads": [
@@ -7777,6 +7791,28 @@
       "data/lexicon-published.csv",
       "package.json",
       "src/interpret/fixtures/actions-wizard.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/knowledge/index-roots.test.ts": {
+    "hash": "076f808aaa28",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/knowledge/pack.test.ts": {
+    "hash": "0fac9a05858a",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true

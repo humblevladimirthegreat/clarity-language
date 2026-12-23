@@ -67,6 +67,8 @@ What the pair table says beside `hinge.although` today:
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). The one reading added since the idea took both exceptions, and a restrictor or a universal beside *although* parses today and has no reading. The gain is smaller than the idea says: the holder's exception is gone, three combinations stay by hand (step 4), and no example on the grammar pages puts a restrictor or a universal beside *although*, so nothing asks for the next reading yet. (b) is defensible.
 
+   **User decision (2026-12-23):** (a). The one reading added since the idea took both exceptions, and a restrictor or a universal beside *although* parses today and has no reading. The gain is smaller than the idea says: the holder's exception is gone, three combinations stay by hand (step 4), and no example on the grammar pages puts a restrictor or a universal beside *although*, so nothing asks for the next reading yet. (b) is defensible.
+
 ## The change
 
 Written for the recommended pick. Under (b), steps 1, 6 and 7 alone.

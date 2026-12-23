@@ -64,6 +64,8 @@ The 12 corpus texts that hold a hook compound are skipped under six hook trades,
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). The drill is the check that a respelling breaks no reading, and today it skips 12 texts without saying so. They read right once the slot is filled, so nothing is broken yet, but a break there would not show. (b) leaves the next slot to be found the same way.
 
+   **User decision (2026-12-23):** (a). The drill is the check that a respelling breaks no reading, and today it skips 12 texts without saying so. They read right once the slot is filled, so nothing is broken yet, but a break there would not show. (b) leaves the next slot to be found the same way.
+
 ## The change
 
 Written for the recommended pick. Under (b), steps 1 to 5 alone.

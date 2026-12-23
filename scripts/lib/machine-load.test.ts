@@ -8,6 +8,7 @@ import {
   latestSample,
   loadStatusLine,
   machineLoadLog,
+  machineStops,
   overloadSignals,
   parseLoadavg,
   parseMeminfo,
@@ -157,6 +158,17 @@ describe("the log", () => {
     assert.deepEqual([readHeavyRuns(join(dir, "missing.jsonl")), readHeavyRuns(null)], [[], []]);
     writeFileSync(file, `${JSON.stringify({ ...heavy, kind: "lint" })}\n${JSON.stringify(heavy)}\n`);
     assert.throws(() => readHeavyRuns(file), /heavy-runs\.jsonl:1: not a heavy run/);
+  });
+
+  it("takes a late sample for a machine stop, and a restarted sampler's first sample for none", () => {
+    const from = Date.parse("2026-12-23T10:06:00Z");
+    const to = Date.parse("2026-12-23T12:26:00Z");
+    const late = { ...calm, t: "2026-12-23T12:25:34.335Z", intervalS: 7189.3 };
+    const stop = { from: Date.parse("2026-12-23T10:25:45.035Z"), to: Date.parse(late.t) };
+    assert.deepEqual(machineStops([{ ...calm, t: "2026-12-23T10:25:45.035Z", intervalS: 31 }, late], from, to), [stop]);
+    assert.deepEqual(machineStops([{ ...late, intervalS: undefined }], from, to), []);
+    assert.deepEqual(machineStops([late], Date.parse(late.t), to + 1), []);
+    assert.deepEqual(machineStops([late], from - 1, stop.from), []);
   });
 
   it("the status line names memory, swap and load, and any tripped signal", () => {

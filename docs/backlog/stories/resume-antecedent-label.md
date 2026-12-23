@@ -57,6 +57,8 @@ No check sees any of this. The wrong label still spells the same word, and the r
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). The realizer's gloss is what `npm run realize` prints and what the permissions check returns with a question it writes (`src/agent/permissions/question.ts`), and there *that memory* reads as *that fishing*. No grammar page shows it, and the Ageben beside it is right. (b) costs as much and leaves the plain words, two thirds of the wrong labels in the page examples, to be found one at a time.
 
+   **User decision (2026-12-23):** (a). The realizer's gloss is what `npm run realize` prints and what the permissions check returns with a question it writes (`src/agent/permissions/question.ts`), and there *that memory* reads as *that fishing*. No grammar page shows it, and the Ageben beside it is right. (b) costs as much and leaves the plain words, two thirds of the wrong labels in the page examples, to be found one at a time.
+
 ## The change
 
 Written for the recommended pick. Under (b), a branch for each row of the table.

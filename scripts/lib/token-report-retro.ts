@@ -1,4 +1,4 @@
-// The compact view `token-report --story <id> --retro` prints for the retro: Steps, Phases, the long gaps, the costliest
+// The compact view `token-report --story <id> --retro` prints for the retro: Steps, Phases, Machine stops (when there is one), the long gaps, the costliest
 // transcripts and their costliest calls, Flags, Recurring shapes, Hook fires, Procedure misses, File closure, Shared reads, Cluster growth, the phase reports'
 // Outcome, Inefficient and Same fix again lines, and the epic's stories that skipped their retro since its last one. Each capped section keeps its
 // costliest rows and says how many it left out. It imports run-queue-state.ts, which plain node cannot load:
@@ -6,7 +6,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { PHASE_OWNER } from "./full-runs-line.ts";
+import { PHASE_OWNER, phaseLabel } from "./full-runs-line.ts";
+import { machineStops, type LoadSample } from "./machine-load.ts";
 import { reportInefficient, reportOutcome, reportSameFix } from "./run-queue-state.ts";
 import type { ProcedurePage } from "./procedure-sections.ts";
 import { closureLines, runClosurePhases, sharedReadLines } from "./token-report-closure.ts";
@@ -14,7 +15,7 @@ import { clusterGrowthLines, gitTextAt, storyGrowthSessions } from "./token-repo
 import { transcriptMisses } from "./token-report-misses.ts";
 import type { Analysis, HookFire } from "./token-report-parse.ts";
 import { callLines, flagLines, gapLines, hookLines, shapeLines, sum } from "./token-report-sections.ts";
-import { phaseLines, resolveStory, sessionGapLines, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
+import { phaseLines, resolveStory, sessionGapLines, sessionSpan, stepLines, storyAnalyses, type HeavyRun, type StoryAnalysis, type StoryRun } from "./token-report-story.ts";
 import type { Reading } from "./usage-window-deltas.ts";
 import type { Checkout } from "./checkouts.ts";
 import type { GitRun } from "./git-run.ts";
@@ -30,6 +31,22 @@ export function keepCostliest<T>(rows: T[], cap: number, rank: (row: T) => numbe
   if (rows.length <= cap) return { kept: rows, left: 0 };
   const keep = new Set([...rows].sort((a, b) => rank(b) - rank(a)).slice(0, cap));
   return { kept: rows.filter((r) => keep.has(r)), left: rows.length - cap };
+}
+
+/** The *Machine stops* section: each probable stop (`machineStops`) during the story's sessions, with the phases it fell in; [] when there is none. */
+export function machineStopLines(run: StoryRun, analyses: StoryAnalysis[], samples: LoadSample[]): string[] {
+  const spans = run.sessions.flatMap((s) => {
+    const { start, end } = sessionSpan(s, analyses);
+    return start !== null && end !== null ? [{ s, start, end }] : [];
+  });
+  const stops = machineStops(samples, Math.min(...spans.map((x) => x.start)), Math.max(...spans.map((x) => x.end)));
+  const rows = stops.map(({ from, to }) => {
+    const phases = [...new Set(spans.flatMap(({ s, start, end }) => (s.role === PHASE_OWNER && start < to && end > from ? (phaseLabel(s.phase) ?? []) : [])))];
+    const at = new Date(from).toISOString().slice(0, 16).replace("T", " ");
+    const where = phases.length ? `inside phase ${phases.join(", ")}: the machine probably stopped; the phase's minutes and lock waits include it` : "inside no phase: the machine probably stopped";
+    return `  no load sample for ${((to - from) / 60_000).toFixed(1)} min from ${at}, ${where}`;
+  });
+  return rows.length ? ["\n## Machine stops", ...rows] : [];
 }
 
 /** The gaps over `RETRO_CAPS.gapMinutes` minutes, the `cap` longest. */
@@ -198,7 +215,7 @@ function retroGrowthLines(run: StoryRun, analyses: StoryAnalysis[], mainRoot: st
 }
 
 /** What `retroLines` prints from. */
-export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; /** Unit worktrees' waits on their parent's lock (`readParentWaits`). */ parentWaits: HeavyRun[]; /** Scoped checks' shared holds (`readSharedRuns`). */ sharedRuns: HeavyRun[]; fires: HookFire[]; skipped: SkippedStory[]; root: string; mainRoot: string; /** Untrimmed git (`gitRaw`), the real one when left out. */ git?: GitRun };
+export type RetroInput = { run: StoryRun; analyses: StoryAnalysis[]; readings: Reading[]; heavyRuns: HeavyRun[]; /** Unit worktrees' waits on their parent's lock (`readParentWaits`). */ parentWaits: HeavyRun[]; /** Scoped checks' shared holds (`readSharedRuns`). */ sharedRuns: HeavyRun[]; /** The machine-load samples (`readSamples`), none when left out. */ samples?: LoadSample[]; fires: HookFire[]; skipped: SkippedStory[]; root: string; mainRoot: string; /** Untrimmed git (`gitRaw`), the real one when left out. */ git?: GitRun };
 
 /** The whole `--retro` view, in its order. */
 export function retroLines(input: RetroInput): string[] {
@@ -208,6 +225,7 @@ export function retroLines(input: RetroInput): string[] {
     ...stepLines(run, all, input.readings),
     "",
     ...phaseLines(run, all, input.heavyRuns, input.parentWaits, input.sharedRuns),
+    ...machineStopLines(run, all, input.samples ?? []),
     ...retroGapLines(all),
     ...sessionGapLines(run, all, RETRO_CAPS.gapMinutes),
     ...retroCallLines(all, input.root),

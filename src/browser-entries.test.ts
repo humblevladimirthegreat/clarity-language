@@ -22,7 +22,11 @@ const aliases = [...config.matchAll(/'(@[\w-]+)':\s*`\$\{srcDir\}\/([\w./-]+\.ts
 );
 
 /** Browser-safe modules that no page loads yet, held to the same rule. */
-const NO_ALIAS_YET = [["the world's application", join(root, "src/game/application.ts")]] as const;
+const NO_ALIAS_YET = [
+  ["the world's application", join(root, "src/game/application.ts")],
+  ["the knowledge store", join(root, "src/knowledge/pack.ts")],
+  ["the knowledge store's index", join(root, "src/knowledge/index-roots.ts")],
+] as const;
 
 /** What no entry may reach: the word grammar built by `peggy` in memory, for tools and tests only, and the MCP adapter, for Node only. */
 const NOT_IN_BROWSER = ["src/forms/word-grammar.ts", "src/generic-ui/mcp.ts"];

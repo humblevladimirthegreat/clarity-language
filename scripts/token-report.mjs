@@ -196,7 +196,7 @@ export const cli = defineCli({
       type: "boolean",
       help:
         "with --story only: the compact view the retro reads, of the whole story (it ignores --agent, --calls,\n" +
-        "--gaps and --show), each capped section keeping its costliest rows: Steps; Phases; gaps over 2 minutes;\n" +
+        "--gaps and --show), each capped section keeping its costliest rows: Steps; Phases; Machine stops, when a load sample is late; gaps over 2 minutes;\n" +
         "the 5 costliest transcripts with their 10 costliest calls; Flags; Recurring shapes; Hook fires;\n" +
         "Procedure misses (each meta page section read after its brief left it out); File closure (each read\n" +
         "by a later phase of a file an earlier handoff closed); Shared reads and Cluster growth; each phase\n" +
@@ -491,6 +491,7 @@ export async function tokenReport(argv, io = {}) {
   if (opts.retro) {
     // Loaded here, not at the top: no other view needs it.
     const { retroLines, skippedStories } = await import("./lib/token-report-retro.ts");
+    const { machineLoadLog, readSamples } = await import("./lib/machine-load.ts");
     print(
       retroLines({
         run,
@@ -499,6 +500,7 @@ export async function tokenReport(argv, io = {}) {
         heavyRuns: readHeavyRuns(mainRoot),
         parentWaits: readParentWaits(mainRoot),
         sharedRuns: readSharedRuns(mainRoot),
+        samples: readSamples(machineLoadLog(mainRoot)),
         fires: hookFiresIn(hookFireLogList, storySessions),
         skipped: skippedStories(mainRoot, run),
         root,
