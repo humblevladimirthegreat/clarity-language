@@ -33,18 +33,20 @@ export const grammar = {
         { anchor: "dependents.md#hinges", quote: "The pair goes last in the main sentence for the same reason [`darl` does](#dependent-clauses): the sentence `blarl` stands for comes right after it." },
         { anchor: "dependents.md#hinges", quote: "A hinge takes its place in the order from the sentence it links, and that sentence comes right after `blarl`, so the pair counts as last and any other word about the whole claim comes before it." },
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "A name right after the hinge is a named event or place (a storm, a city), so `thahum blalazun` never means the person Alazun." },
-        { anchor: "fill-ask-jobs.md#why", quote: "*why?* = a condition word + the blank `blar`; the word says the kind of reason: `thahum blar` because of what, `thovam blar` what for (an aim), `thohem blar` under what condition / in what case." },
-        { anchor: "dependents.md#hinges", quote: "pair last in the main sentence for the same reason as `darl`" },
-        { anchor: "dependents.md#hinges", quote: "Hinge letter: `/th/` = speaker's stance" },
-        { anchor: "dependents.md#hinges", quote: "Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it" },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thahum` *because* = enough, claimed as the reason." },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Contrast: `zazozon vowurol thohem blarl zalazun vezuvel.` (sleep not claimed) vs `zazozon vowurol thahum blarl zalazun vezuvel.` (sleep stated as fact and as the reason)." },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Noun after a condition hinge = an act or a thing, not a person: *because of Alazun* → `thahum blarl` + what Alazun did (`zazozon vowurol thahum blarl zalazun vezuyol.`); a name there = a named event or place." },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "A stance word or a whose-view word inside the sentence after `blarl` belongs to that sentence (clause#which-covers-which): `zazozon vowurol thahum blarl zalazun thomam vezuvel.` = the guess is the reason." },
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "MAY right before the hinge [hedges only the link](/fault#fault), so the outcome would stay a fact." },
         { anchor: "word-reach.md#earlier-covers-later", quote: "MAY right before a *because* or *although* hinge covers less than *text* order gives it: only the link, and not the two claims the hinge joins." },
-        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Fact as the reason, outcome only possible → a *because* clause stays last, so MAY early in the sentence would cover the reason too (clause#which-covers-which), and MAY right before the hinge would hedge only the link (fault#fault), so hinge first with `blarth`, then MAY (`zalazun vezuvel. thahum blarth thomam zazozon vowurol.`)." },
         { anchor: "fill-ask-jobs.md#why", quote: "To ask *why?*, write a [condition word](causation.md) (*because*, *so that*, *in case*), then the blank `blar`." },
+      ],
+      agentText: [
+        { anchor: "dependents.md#hinges", saidBy: "standInHost (src/grammar/dependents/stand-ins.ts)" },
+        { anchor: "dependents.md#hinges", says: "Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after).", name: "hinge-letter-speaker" },
+        { anchor: "dependents.md#hinges", says: "Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*).", name: "hinge-orders-at" },
+        { anchor: "fill-ask-jobs.md#why", says: "*why?* = a condition word + the blank `blar`; the word says the kind of reason: `thahum blar` because of what, `thovam blar` what for (an aim), `thohem blar` under what condition / in what case." },
+        { anchor: "because-and-iff.md#choosing-a-hinge", says: "`thahum` *because* = enough, claimed as the reason.", name: "because-enough-claimed" },
+        { anchor: "because-and-iff.md#choosing-a-hinge", says: "Contrast: `zazozon vowurol thohem blarl zalazun vezuvel.` (sleep not claimed) vs `zazozon vowurol thahum blarl zalazun vezuvel.` (sleep stated as fact and as the reason).", name: "contrast-sleep-not" },
+        { anchor: "because-and-iff.md#choosing-a-hinge", says: "Noun after a condition hinge = an act or a thing, not a person: *because of Alazun* → `thahum blarl` + what Alazun did (`zazozon vowurol thahum blarl zalazun vezuyol.`); a name there = a named event or place.", name: "noun-after-condition" },
+        { anchor: "because-and-iff.md#choosing-a-hinge", says: "A stance word or a whose-view word inside the sentence after `blarl` belongs to that sentence (clause#which-covers-which): `zazozon vowurol thahum blarl zalazun thomam vezuvel.` = the guess is the reason.", name: "stance-word-or" },
+        { anchor: "because-and-iff.md#choosing-a-hinge", says: "Fact as the reason, outcome only possible → a *because* clause stays last, so MAY early in the sentence would cover the reason too (clause#which-covers-which), and MAY right before the hinge would hedge only the link (fault#fault), so hinge first with `blarth`, then MAY (`zalazun vezuvel. thahum blarth thomam zazozon vowurol.`).", name: "fact-as-reason" },
       ],
       accept: [
         { text: "zazozon vozuyel thahum blarl zalazun vowurol.", teach: true },
@@ -86,14 +88,15 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "Use the same `thezem` hinge and put that noun in a `bl-` word where `blarl` would go." },
         { anchor: "dependents.md#hinges", quote: "As with *although*, the obstacle is taken as fact, and you add no second word for it." },
-        { anchor: "dependents.md#hinges", quote: "*Despite* + noun = `thezem` + `bl-` noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word." },
-        { anchor: "because-and-iff.md#unless-and-even-if", quote: "`thezem blarl` alone = *although*, the obstacle taken as fact (`zazozon vowurol thezem blarl zalazun vezuvel.`)." },
-        { anchor: "contrary-to.md#contrary-to-holder", quote: "MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.`" },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "Place matters for [MAY](/knowing#may): right before `thezem` it hedges only the expectation." },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "Earlier in the sentence, MAY hedges everything together: the walk, the rain, and the expectation." },
-        { anchor: "contrary-to.md#contrary-to-holder", quote: "MAY earlier hedges the event, the obstacle and the expectation together: `thomam zazozon vowurol thezem blerulal.`" },
-        { anchor: "because-and-iff.md#unless-and-even-if", quote: "*Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`)." },
         { anchor: "because-and-iff.md#unless-and-even-if", quote: "On its own, `thezem blarl` is *although*, and it takes the obstacle as a fact:" },
+      ],
+      agentText: [
+        { anchor: "dependents.md#hinges", says: "*Despite* + noun = `thezem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word." },
+        { anchor: "because-and-iff.md#unless-and-even-if", says: "*Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`).", name: "even-if-although" },
+        { anchor: "because-and-iff.md#unless-and-even-if", says: "`thezem blarl` alone = *although*, the obstacle taken as fact (`zazozon vowurol thezem blarl zalazun vezuvel.`).", name: "alone-although-obstacle" },
+        { anchor: "contrary-to.md#contrary-to-holder", says: "MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` MAY earlier hedges the event, the obstacle and the expectation together: `thomam zazozon vowurol thezem blerulal.`" },
       ],
       accept: [{ text: "zazozon vozuyel thezem blarl zalazun vowurol.", teach: true }, { text: "zazozon vowurol thezem blalazun.", teach: true }, "zazozon vowurol thezem blozulul.", { text: "zazozon vowurol thezem blarl zalazun vezuvel.", teach: true }, "zazozon vowurol thezem thohem blarl zalazun vezuvel.", { text: "zazozon vowurol thomam thezem blerulal.", teach: true }, { text: "thomam zazozon vowurol thezem blerulal.", teach: true }],
       reject: [],
@@ -120,13 +123,15 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "*so that* is your own aim for the event" },
         { anchor: "dependents.md#so-that", quote: "Use the hinge `thovam` with `blarl`, the same pair shape as *because*, and put the outcome in the sentence after `blarl`." },
-        { anchor: "fill-ask-jobs.md#why", quote: "In a statement the aim `thovam` names is the speaker's, even when someone else does the act (dependents.md#so-that); in a question it is the listener's." },
-        { anchor: "fill-ask-jobs.md#why", quote: "With another subject the aim is still the listener's: `yel thovam blar zazozon vowurol.` asks what the listener wants from Azozon's walk, not what Azozon walks for." },
-        { anchor: "dependents.md#so-that", quote: "*so that* = hinge `thovam` + `blarl`, same pair shape as *because*; the outcome goes in the sentence after `blarl`." },
-        { anchor: "dependents.md#so-that", quote: "Unlike `thahum`, it does not claim the outcome happened." },
-        { anchor: "dependents.md#so-that", quote: "*In order to*: English drops who does the inner verb; the inner `/z/` still names them" },
-        { anchor: "dependents.md#so-that", quote: "`/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act" },
         { anchor: "fill-ask-jobs.md#why", quote: "In a statement, the aim `thovam` names is yours, even when someone else does the act ([so that](/dependents#so-that))." },
+      ],
+      agentText: [
+        { anchor: "dependents.md#so-that", says: "*so that* = hinge `thovam` + `blarl`, same pair shape as *because*; the outcome goes in the sentence after `blarl`.", name: "so-that-hinge" },
+        { anchor: "dependents.md#so-that", says: "Unlike `thahum`, it does not claim the outcome happened.", name: "unlike-it-does" },
+        { anchor: "dependents.md#so-that", says: "*In order to*: English drops who does the inner verb; the inner `/z/` still names them (`zuwen vowurol thovam blarl zuwen vehohel.` = I walk in order to sit).", name: "in-order-to" },
+        { anchor: "dependents.md#so-that", says: "`/th/` stance → the aim is the speaker's: with another subject it is the speaker's aim for their act (`zazozon vowurol thovam blarl zalazun vehohel.` = Azozon walks, and my aim is for Alazun to sit), never *Azozon wants* / *intends*.", name: "stance-aim-is" },
+        { anchor: "fill-ask-jobs.md#why", says: "In a statement the aim `thovam` names is the speaker's, even when someone else does the act (dependents.md#so-that); in a question it is the listener's.", name: "in-statement-aim" },
+        { anchor: "fill-ask-jobs.md#why", says: "With another subject the aim is still the listener's: `yel thovam blar zazozon vowurol.` asks what the listener wants from Azozon's walk, not what Azozon walks for.", name: "with-another-subject" },
       ],
       accept: [{ text: "zuwen vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "zuwen vowurol thovam blarl zuwen vehohel.", teach: true }, { text: "zazozon vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "thovam blarl", teach: true }, { text: "yel thovam blar zawan vowurol.", teach: true }, { text: "yel thovam blar zazozon vowurol.", teach: true }],
       reject: [],
@@ -149,7 +154,10 @@ export const grammar = {
         },
       },
       status: "allowed",
-      cite: [{ anchor: "dependents.md#hinges", quote: "*whereas* sets two facts side by side and expects nothing either way." }, { anchor: "dependents.md#hinges", quote: "*Whereas* = `hezem blarl`: two facts side by side, no expectation" }],
+      cite: [{ anchor: "dependents.md#hinges", quote: "*whereas* sets two facts side by side and expects nothing either way." }],
+      agentText: [
+        { anchor: "dependents.md#hinges", saidBy: "retiredDespiteHinge" },
+      ],
       accept: [{ text: "zalazun vehohel hezem blarl zagayul veruvol.", teach: true }, "zazozon vowurol hezem blarl zalazun veruvol."],
       reject: [],
     },
@@ -176,8 +184,10 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
         { anchor: "dependents.md#time-hinges", quote: "The time hinges take a noun the same way as *despite*" },
-        { anchor: "dependents.md#hinges", quote: "`/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after)" },
-        { anchor: "dependents.md#time-hinges", quote: "time hinges take a noun like *despite*: event or period in a `bl-` word right after `herom` during, `habam` before, `halam` after, `harum` until, `huvahum` by (`halam blozulul` = after the thunderstorm) → no second sentence needed." },
+      ],
+      agentText: [
+        { anchor: "dependents.md#hinges", saidBy: "overlay.because.stance#hinge-letter-speaker" },
+        { anchor: "dependents.md#time-hinges", says: "time hinges take a noun like *despite*: event or period in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `herom` during, `habam` before, `halam` after, `harum` until, `huvahum` by (`halam blozulul` = after the thunderstorm) → no second sentence needed." },
       ],
       accept: [{ text: "zazozon vozuyel herom blarl zalazun vowurol.", teach: true }, { text: "zazozon vowurol herom blozulul.", teach: true }],
       reject: [],
@@ -192,7 +202,9 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
         { anchor: "dependents.md#time-hinges", quote: "`harum` *until* says this event lasts up to the endpoint." },
-        { anchor: "dependents.md#time-hinges", quote: "`harum` = the event lasts up to the endpoint" },
+      ],
+      agentText: [
+        { anchor: "dependents.md#time-hinges", says: "`harum` = the event lasts up to the endpoint; `huvahum` = the event is done at the endpoint or sooner." },
       ],
       accept: [{ text: "zazozon vowurol harum blozulul.", teach: true }, "zazozon vowurol harum blarl zalazun vehohel.", { text: "harum blarl", teach: true }],
       reject: [],
@@ -207,7 +219,9 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
         { anchor: "dependents.md#time-hinges", quote: "`huvahum` *by* says this event is done at the endpoint or sooner." },
-        { anchor: "dependents.md#time-hinges", quote: "`huvahum` = the event is done at the endpoint or sooner." },
+      ],
+      agentText: [
+        { anchor: "dependents.md#time-hinges", saidBy: "overlay.until.adverb" },
       ],
       accept: [{ text: "zazozon vowurol huvahum blozulul.", teach: true }, "zazozon vowurol huvahum blarl zalazun vehohel.", { text: "huvahum blarl", teach: true }],
       reject: [],
@@ -236,9 +250,11 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "*While*, *until*, *by the time*, *before*, and *after* describe the event itself, so they're adverbs on `/h/`." },
         { anchor: "dependents.md#time-hinges", quote: "For *as soon as* / *once*, keep `halam` *after* and put the haste word **`wadurom`** in front of it." },
-        { anchor: "dependents.md#time-hinges", quote: "*As soon as* / *once* = `wadurom` (haste, `/w/`) in front of `halam`: `wadurom halam blarl`, the gap as short as it can be." },
-        { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "once the other event is over → `halam blarl` (`zahelan vozuyel halam blarl zazozon vowurol.`)" },
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "With `halam` *after* in the same place, `zahelan vozuyel halam blarl zazozon vowurol.` is *Ahelan sings after Azozon walks*, the *when* that means the walk is over first." },
+      ],
+      agentText: [
+        { anchor: "dependents.md#time-hinges", says: "*As soon as* / *once* = `wadurom` (haste, `/w/`) in front of `halam`: `wadurom halam blarl`, the gap as short as it can be." },
+        { anchor: "more-occasions.md#occasions-vs-a-dependent-when", says: "English *when* + a sentence = one of three, by meaning: at the same time → `herom blarl`; once the other event is over → `halam blarl` (`zahelan vozuyel halam blarl zazozon vowurol.`); *whenever* / *in the case that* → `thohem blarl`." },
       ],
       accept: [
         { text: "zazozon vehohel halam blozulul.", teach: true },
@@ -267,12 +283,14 @@ export const grammar = {
       },
       status: "allowed",
       cite: [
-        { anchor: "more-hinges.md#result-hinge", quote: "The result really happened." },
         { anchor: "more-hinges.md#result-hinge", quote: "Without one, `hahom` is a plain result in the same sentence: the first event led to the second, and the degree word, when you add it, says only that it did so by being *so much*." },
         { anchor: "more-hinges.md#result-hinge", quote: "A `bl-` noun in place of `blarl` names the result as one event, with no second clause, the way `thezem blalazun` names the obstacle:" },
-        { anchor: "more-hinges.md#result-hinge", quote: "*so … that* (a result tied to how much of a quality there is, in one sentence) = hinge `hahom` + stand-in `blarl`" },
-        { anchor: "more-hinges.md#result-hinge", quote: "No degree word needed: without one `hahom` = a plain result in the same sentence (`zazozon vowurol hahom blarl zalazun veruvol.`" },
-        { anchor: "more-hinges.md#result-hinge", quote: "A `bl-` noun in place of `blarl` names the result as one event (`zazozon welazem gadamul hahom blezuvel.` = so tired that sleep follows)." },
+      ],
+      agentText: [
+        { anchor: "more-hinges.md#result-hinge", says: "*so … that* (a result tied to how much of a quality there is, in one sentence) = hinge `hahom` + stand-in `blarl`, same pair shape as *because*, last because the result follows (dependents.md#dependent-clauses); the main sentence says how much (`welazem` on an adjective or an adverb) and the result is the sentence after `blarl`: `zazozon welazem hadurom vowurol hahom blarl zalazun veruvol.` = Azozon walks so hastily that Alazun runs.", name: "so-that-result" },
+        { anchor: "more-hinges.md#result-hinge", says: "The result really happened.", name: "result-really-happened" },
+        { anchor: "more-hinges.md#result-hinge", says: "No degree word needed: without one `hahom` = a plain result in the same sentence (`zazozon vowurol hahom blarl zalazun veruvol.` = Azozon walks, so that Alazun runs; the running is claimed).", name: "no-degree-word" },
+        { anchor: "more-hinges.md#result-hinge", says: "A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` names the result as one event (`zazozon welazem gadamul hahom blezuvel.` = so tired that sleep follows).", name: "noun-in-place" },
       ],
       accept: [
         { text: "zazozon welazem gadamul hahom blarl zazozor vezuvel.", teach: true },
@@ -293,7 +311,9 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`g` is the letter adjectives start with, and like an adjective the hinge now describes the noun right before it:" },
-        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "a time hinge with `g` in place of `h`, right after a noun, + `bl-` event or period = places that one thing in time (says which thing), not the main event" },
+      ],
+      agentText: [
+        { anchor: "more-hinges.md#time-hinge-on-noun", says: "a time hinge with `g`{data-form=form.roleLetter.adjective} in place of `h`{data-form=form.roleLetter.adverb}, right after a noun, + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} event or period = places that one thing in time (says which thing), not the main event: `gerom` during, `gabam` before, `galam` after, `garum` until (lasts up to the endpoint), `guvahum` by (done at the endpoint or sooner)." },
       ],
       noTeaching: {
         "dependents.md#hinges": "the hinge on a noun (g) is taught later (more-hinges.md#time-hinge-on-noun); dependents.md#hinges names the hinge family, which it shows on /th/ and /h/",
@@ -363,7 +383,9 @@ export const grammar = {
       cite: [
         { anchor: "dependents.md#hinges", quote: "Words like *because* and *although* attach a dependent clause as a reason, a contrast, or a time." },
         { anchor: "more-hinges.md#time-hinge-on-noun", quote: "The next two sentences have the same words, apart from the hinge's first letter." },
-        { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`zalazun dowurol galam blozulul vayebel.` = sees the walk after the thunderstorm (which walk) ≠ `zalazun dowurol halam blozulul vayebel.` = after the thunderstorm, sees the walk (when)." },
+      ],
+      agentText: [
+        { anchor: "more-hinges.md#time-hinge-on-noun", says: "`zalazun dowurol galam blozulul vayebel.` = sees the walk after the thunderstorm (which walk) ≠ `zalazun dowurol halam blozulul vayebel.` = after the thunderstorm, sees the walk (when)." },
       ],
       noTeaching: {
         "dependents.md#hinges": "the hinge on a noun (g) is taught later (more-hinges.md#time-hinge-on-noun); dependents.md#hinges names the hinge family, which it shows on /th/ and /h/",
@@ -386,7 +408,9 @@ export const grammar = {
         although: {
           cite: [
             { anchor: "more-hinges.md#time-hinge-on-noun", quote: "For an obstacle to the seeing itself, use `thezem` as in Beginner." },
-            { anchor: "more-hinges.md#time-hinge-on-noun", quote: "Same shape with `g` in place of `th`: `gezem` despite (obstacle in the `bl-` word), `govam` for (goal in the `bl-` word" },
+          ],
+          agentText: [
+            { anchor: "more-hinges.md#time-hinge-on-noun", says: "Same shape with `g`{data-form=form.roleLetter.adjective} in place of `th`{data-form=form.roleLetter.stance}: `gezem` despite (obstacle in the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word), `govam` for (goal in the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word; `zalazun dowurol govam bluvodal vayebel.` = sees the walk for fruit; the thing's own purpose, held by no one's mind, vs `thovam` = your aim); both describe the noun, and an obstacle to the main event stays `thezem`." },
           ],
           accept: [{ text: "zalazun dowurol gezem blozulul vayebel.", teach: true }],
           differ: [["zalazun dowurol gezem blozulul vayebel.", "zalazun dowurol galam blozulul vayebel."]],
@@ -450,7 +474,10 @@ export const grammar = {
       decision: "D-76",
       advice: "*Despite* + a noun is `thezem` + a `bl-` noun (`zazozon vowurol thezem blalazun.`); `hezem blarl` is *whereas*.",
       message: "`hezem` (whereas) takes no `bl-` noun: despite weighs a thing against an expectation, which is in a mind, so it is `thezem` + a `bl-` noun",
-      cite: [{ anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }, { anchor: "dependents.md#hinges", quote: "*Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence." }],
+      cite: [{ anchor: "dependents.md#hinges", quote: "It describes the events themselves, so it's the same root on `/h/`: **`hezem blarl`**, always with a sentence after it." }],
+      agentText: [
+        { anchor: "dependents.md#hinges", says: "*Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence." },
+      ],
       accept: ["zazozon vowurol hezem blarl zalazun veruvol.", { text: "zazozon vowurol thezem blalazun.", teach: true }, "zazozon vowurol hezel blalazun."],
       reject: ["zazozon vowurol hezem blalazun.", "zazozon vowurol hezem blozulul.", "zazozon vowurol hezem blrubaxezuyol."],
     },
@@ -468,13 +495,18 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["more-hinges.md"],
+    judged: [],
     noise: [
-      { anchor: "more-hinges.md#result-hinge", quote: "Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun.", why: "a pointer to the Beginner hinges, whose rows dependents.md's sections state; no form is ruled out here" },
-      { anchor: "more-hinges.md#time-hinge-on-noun", quote: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack.", why: "a memory cue and the root's noun reading; no form is ruled out" },
+      { anchor: "more-hinges.md#result-hinge", says: "Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun.", why: "a pointer to the Beginner hinges, whose rows dependents.md's sections state; no form is ruled out here" },
+      { anchor: "more-hinges.md#time-hinge-on-noun", says: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack.", why: "a memory cue and the root's noun reading; no form is ruled out" },
     ],
     pending: [
-      { anchor: "more-hinges.md#result-hinge", quote: "`hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence.", why: "the reader does so (a front `thevemem` orders over the hinge, `slot:stance > overlay:clause_hinge:adverb`, and after `xahom` stays on the first sentence), but by the stance and hinge families' `order: text`, family row fields whose cites back no sentence; no construction row states it" },
+      { anchor: "more-hinges.md#result-hinge", says: "`hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence.", why: "the reader does so (a front `thevemem` orders over the hinge, `slot:stance > overlay:clause_hinge:adverb`, and after `xahom` stays on the first sentence), but by the stance and hinge families' `order: text`, family row fields whose cites back no sentence; no construction row states it" },
+    ],
+    rendered: ["more-hinges.md"],
+    order: [
+      { anchor: "more-hinges.md#result-hinge", order: ["overlay.soResult.adverb#so-that-result", "overlay.soResult.adverb#result-really-happened", "overlay.soResult.adverb#no-degree-word", "overlay.soResult.adverb#noun-in-place", "pending", "linkerMidSentence (src/grammar/dependents/linkers.ts)", "noise"] },
+      { anchor: "more-hinges.md#time-hinge-on-noun", order: ["overlay.while.adjective", "overlay.after.adjective", "overlay.although.adjective", "noise"] },
     ],
   },
 } satisfies GrammarFile;

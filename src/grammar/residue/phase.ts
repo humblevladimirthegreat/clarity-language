@@ -96,9 +96,12 @@ export const grammar = {
         // (the plain *has never* is `hal` alone).
         { anchor: "already-still-yet.md#ever-never", quote: "For *has ever*, use *already* `havem` with *sometimes* `har`" },
         { anchor: "already-still-yet.md#ever-never", quote: "`havem` with `hal` also works, and adds *so far*" },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "`/h/`: `havem` *already* (the change has happened)" },
-        { anchor: "already-still-yet.md#ever-never", quote: "*has ever* = `havem` *already* + `har` *sometimes*" },
-        { anchor: "already-still-yet.md#ever-never", quote: "`havem` + `hal` also works and adds *so far*" },
+      ],
+      agentText: [
+        { anchor: "already-still-yet.md#stage-of-change", says: "`/h/`: `havem` *already* (the change has happened), `hawum` *still* (the state goes on), `huvum` *no longer* (the state has stopped).", name: "already-change-has" },
+        { anchor: "already-still-yet.md#stage-of-change", says: "Contrast set: `zazozon havem vowurol.`, `zazozon hawum vowurol.`, `zazozon thelom vowurol.` Ending = how settled the stage is, on the settled-to-passing scale: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} could change back, or you do not know (default); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} not expected to change back (`havel`, `hawul`, `huvul` *never again*); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} only for now, likely to change back soon (`haver`, `hawur`, `huvur` *paused*).", name: "contrast-set-ending" },
+        { anchor: "already-still-yet.md#ever-never", says: "*has ever* = `havem` *already* + `har` *sometimes*: the change has come, on some unnamed occasion (`zazozon havem vazuvol har.`).", name: "has-ever-already" },
+        { anchor: "already-still-yet.md#ever-never", says: "`havem` + `hal` also works and adds *so far*: no occasion has come by now (`zazozon havem vazuvol hal.`).", name: "also-works-and" },
       ],
       accept: [{ text: "zazozon havem vowurol.", teach: true }, { text: "zalazun havem vudurul.", teach: true }, { text: "zazozon havem vazuvol har.", teach: true }, { text: "zazozon havem vazuvol hal.", teach: true }],
       reject: [],
@@ -128,7 +131,10 @@ export const grammar = {
           differ: [["zazozon hawul vowurol.", "zazozon hawum vowurol."], ["zazozon hawul vowurol.", "zazozon huvul vowurol."]],
         },
         still: {
-          cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "`hawum` *still* (the state goes on)" }],
+          cite: [],
+          agentText: [
+            { anchor: "already-still-yet.md#stage-of-change", saidBy: "overlay.already.adverb#already-change-has" },
+          ],
           accept: [{ text: "zazozon hawum vowurol.", teach: true }, { text: "zazozon hawum dogozel guzemel vayebel.", teach: true }],
           differ: [["zazozon hawum vowurol.", "zazozon hawur vowurol."], ["zazozon hawum vowurol.", "zazozon huvum vowurol."]],
         },
@@ -143,7 +149,10 @@ export const grammar = {
           differ: [["zazozon huvul vowurol.", "zazozon huvum vowurol."], ["zazozon huvul vowurol.", "zazozon huvur vowurol."]],
         },
         noLonger: {
-          cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "`huvum` *no longer* (the state has stopped)" }],
+          cite: [],
+          agentText: [
+            { anchor: "already-still-yet.md#stage-of-change", saidBy: "overlay.already.adverb#already-change-has" },
+          ],
           accept: ["zazozon huvum vowurol.", { text: "zazozon huvum vowurol el blohahal.", teach: true }],
           differ: [["zazozon huvum vowurol.", "zazozon huvur vowurol."]],
         },
@@ -168,7 +177,9 @@ export const grammar = {
         notYetSure: {
           cite: [
             { anchor: "already-still-yet.md#stage-of-change", quote: "`-l` is sure to come" },
-            { anchor: "already-still-yet.md#stage-of-change", quote: "`thelol` sure to come" },
+          ],
+          agentText: [
+            { anchor: "already-still-yet.md#stage-of-change", says: "On *not yet* the ending = how firmly you expect the change: `thelom` expected, or firmness unsaid; `thelol` sure to come; `thelor` may never come." },
           ],
           accept: ["zazozon thelol vowurol.", { text: "zalazun thelol vudurul.", teach: true }],
           differ: [["zazozon thelol vowurol.", "zazozon thelom vowurol."], ["zazozon thelol vowurol.", "zazozon thelor vowurol."]],
@@ -176,9 +187,11 @@ export const grammar = {
         notYet: {
           cite: [
             { anchor: "already-still-yet.md#stage-of-change", quote: "`-m` is expected" },
-            { anchor: "already-still-yet.md#stage-of-change", quote: "`/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come)" },
-            { anchor: "already-still-yet.md#stage-of-change", quote: "`thelom` expected, or firmness unsaid" },
-            { anchor: "already-still-yet.md#stage-of-change", quote: "MAY in front of *not yet* = not sure the change has still not come" },
+          ],
+          agentText: [
+            { anchor: "already-still-yet.md#stage-of-change", says: "`/th/` stance word, like MAY: `thelom` *not yet* (the change is expected but has not come).", name: "stance-word-like" },
+            { anchor: "already-still-yet.md#stage-of-change", saidBy: "overlay.notYetSure.stance" },
+            { anchor: "already-still-yet.md#stage-of-change", says: "MAY in front of *not yet* = not sure the change has still not come (`zalazun thomam thelom vudurul.`).", name: "may-in-front" },
           ],
           accept: [{ text: "zazozon thelom vowurol.", teach: true }, { text: "zalazun thomam thelom vudurul.", teach: true }],
           differ: [["zazozon thelom vowurol.", "zazozon thelor vowurol."], ["zazozon thelom vowurol.", "zazozon havem vowurol."]],
@@ -186,7 +199,9 @@ export const grammar = {
         notYetMaybeNever: {
           cite: [
             { anchor: "already-still-yet.md#stage-of-change", quote: "`-r` may never come" },
-            { anchor: "already-still-yet.md#stage-of-change", quote: "`thelor` may never come" },
+          ],
+          agentText: [
+            { anchor: "already-still-yet.md#stage-of-change", saidBy: "overlay.notYetSure.stance" },
           ],
           accept: [{ text: "zazozon thelor vowurol.", teach: true }],
           differ: [["zazozon thelor vowurol.", "zazozon huvum vowurol."]],
@@ -207,7 +222,9 @@ export const grammar = {
         { anchor: "already-still-yet.md#stage-of-change", quote: "When only one `/ɡ/` adjective is still or no longer so, write the same word under `/w/` immediately before that adjective." },
         { anchor: "already-still-yet.md#stage-of-change", quote: "The other three words, *already*, *not yet*, and *no longer*, work the same way." },
         { anchor: "already-still-yet.md#stage-of-change", quote: "On its own role letter a mood word covers the whole clause; on `/w/` right before one `/ɡ/` adjective, it covers only that adjective." },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w` in place of the word's own role letter" },
+      ],
+      agentText: [
+        { anchor: "already-still-yet.md#stage-of-change", says: "Only one `/ɡ/` adjective is still / no longer so → the same word on `/w/` immediately before it, `w`{data-form=form.roleLetter.nextDescriber} in place of the word's own role letter; this is the general rule for mood words (how things stand, how you know): on their own letter they cover the clause, on `/w/` only the next adjective: `wavem`, `wawum`, `welom`, `wuvum` (`zazozon dogozel wawum guzemel vayebel.` = a cat that is still sleepy; `zazozon hawum dogozel guzemel vayebel.` = still sees a sleepy cat)." },
       ],
       accept: ["zazozon dogozel w{member} guzemel vayebel.", { text: "zazozon dogozel wawum guzemel vayebel.", teach: true }],
       reject: [],
@@ -224,7 +241,10 @@ export const grammar = {
       status: "closed",
       decision: "D-76",
       advice: "NOT YET is `/th/`: `thelom` (`zazozon thelom vowurol.`).",
-      cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "*Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind." }, { anchor: "already-still-yet.md#stage-of-change", quote: "`/th/` stance word, like MAY: `thelom` *not yet*" }],
+      cite: [{ anchor: "already-still-yet.md#stage-of-change", quote: "*Not yet* is a `/th/` [stance](clause.md#stance-th) word, like MAY: with it, the change is one that someone expects, and an expectation is in a mind." }],
+      agentText: [
+        { anchor: "already-still-yet.md#stage-of-change", saidBy: "overlay.notYet.stance#stance-word-like" },
+      ],
       accept: [{ text: "zazozon thelom vowurol.", teach: true }, "zazozon helon vowurol."],
       reject: ["zazozon helom vowurol.", "zazozon helol vowurol.", "zazozon helor vowurol."],
     },
@@ -244,15 +264,20 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["already-still-yet.md"],
+    judged: [],
     noise: [
-      { anchor: "already-still-yet.md#stage-of-change", quote: "four words compare now with a change; no tense.", why: "what the four words mean (now against a change, not a time); no form is ruled out" },
-      { anchor: "already-still-yet.md#stage-of-change", quote: "Cue: each root pictures the stage the change is at.", why: "a memory cue for the roots; no form is ruled out" },
-      { anchor: "already-still-yet.md#ever-never", quote: "*Has never* = bare `hal` *never* alone, the plain form", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.already.adverb` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
-      { anchor: "already-still-yet.md#ever-never", quote: "Without `havem`, `har` = plain *sometimes*", why: "the plain reading of `har` (restrictors.md) and two readings compared (`huvul` against `hal`); no form is ruled out" },
+      { anchor: "already-still-yet.md#stage-of-change", says: "four words compare now with a change; no tense.", name: "four-words-compare", why: "what the four words mean (now against a change, not a time); no form is ruled out" },
+      { anchor: "already-still-yet.md#stage-of-change", says: "Cue: each root pictures the stage the change is at.", name: "cue-each-root", why: "a memory cue for the roots; no form is ruled out" },
+      { anchor: "already-still-yet.md#ever-never", says: "*Has never* = bare `hal` *never* alone, the plain form (`zazozon vazuvol hal.`).", name: "has-never-bare", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.already.adverb` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
+      { anchor: "already-still-yet.md#ever-never", says: "Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). vs `huvul` *never again* (`zazozon huvul vowurol.` = walked until a change and won't again) against `hal` *never* (`zazozon vowurol hal.` = no time, before or after).", name: "without-plain-sometimes", why: "the plain reading of `har` (restrictors.md) and two readings compared (`huvul` against `hal`); no form is ruled out" },
     ],
     pending: [
-      { anchor: "already-still-yet.md#stage-of-change", quote: "The same act commanded again with `huvum` ends a standing order", why: "the interpreter ends the order (host.ts `COMPOSES`: `withdraws` on a command's *no longer* frame), but no grammar row field states a standing order or its withdrawal" },
+      { anchor: "already-still-yet.md#stage-of-change", says: "The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`).", why: "the interpreter ends the order (host.ts `COMPOSES`: `withdraws` on a command's *no longer* frame), but no grammar row field states a standing order or its withdrawal" },
+    ],
+    rendered: ["already-still-yet.md"],
+    order: [
+      { anchor: "already-still-yet.md#stage-of-change", order: ["noise#four-words-compare", "overlay.already.adverb#already-change-has", "overlay.notYet.stance#stance-word-like", "overlay.already.adverb#contrast-set-ending", "overlay.notYetSure.stance", "overlay.notYet.stance#may-in-front", "overlay.phasal.nextDescriber", "noise#cue-each-root", "pending", "countHost (src/grammar/knowing/core.ts)"] },
+      { anchor: "already-still-yet.md#ever-never", order: ["overlay.already.adverb#has-ever-already", "noise#has-never-bare", "overlay.already.adverb#also-works-and", "noise#without-plain-sometimes"] },
     ],
   },
 } satisfies GrammarFile;

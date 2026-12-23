@@ -37,14 +37,16 @@ export const grammar = {
         { anchor: "can-and-cant.md#ability", quote: "It says whether someone can, or whether they can't just for now, not yet, or never, which English *can't* leaves unsaid." },
         { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "`u` is the settled end, *never*; `e` is the middle, *not yet*; and `o` is the passing end, *just for now*." },
         { anchor: "can-and-cant.md#can-xa", quote: "As a quality, the same word goes on `/ɡ/`: `zazozon gozuyexal` (*Azozon is able to sing*)." },
-        { anchor: "can-and-cant.md#ability", quote: "can / can't goes inside the verb or adjective: root + `x` + ability vowel + the word's usual ending (`-l` concrete, `-m` abstract, `-n` name, `-r` resume; the ending does not change the kind of can)." },
-        { anchor: "can-and-cant.md#ability", quote: "Vowels: `xa` can; *can't* = the settled-to-passing scale on the vowel (knowing.md#settled-to-passing), in the order of `huvul` / `huvum` / `huvur`: `xu` can never / impossible (`-l` end); `xe` can't yet (the middle, the one to pick when unsure how lasting, knowing.md#when-unsure); `xo` can't just for now, usually can (`-r` end)." },
-        { anchor: "can-and-cant.md#ability", quote: "Contrast: `zazozon vozuyexal.` (can sing) vs `zazozon vozuyel.` (sings); `zalazun vozuyexol.` (can't right now) vs `zalazun vozuyexel.` (can't yet) vs `zalazun vozuyexul.` (can never)." },
-        { anchor: "can-and-cant.md#ability", quote: "*So can I*: resume the verb and keep `x` + vowel: `zazozon vowuroxal. zalazun vowuroxar.`; a plain resume drops the can." },
         // The user's decision 4 of 2026-12-23 (story solver-reading-rulings): a denied *can* never clashes with the act (row 61).
         { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "The *not* denies being able, so the sentence says no more than the weakest *can't*: it may be just for now." },
         { anchor: "can-and-cant.md#can-t-xe-xo-xu", quote: "It doesn't clash with *Azozon sings*, and neither do *can't right now* and *can't yet*. *Can never* does clash with it." },
-        { anchor: "can-and-cant.md#ability", quote: "Denied, `zazozon vozuyexal vul.` = isn't able to sing, not saying which can't: no clash with a stated act (`zazozon vozuyel.`), as with `xo` and `xe`; `xu` clashes with the act." },
+      ],
+      agentText: [
+        { anchor: "can-and-cant.md#ability", says: "can / can't goes inside the verb or adjective: root + `x`{data-form=form.wordMark.compoundSeam} + ability vowel + the word's usual ending (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} concrete, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume; the ending does not change the kind of can).", name: "can-can-t" },
+        { anchor: "can-and-cant.md#ability", says: "Vowels: `xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel} can; *can't* = the settled-to-passing scale on the vowel (knowing.md#settled-to-passing), in the order of `huvul` / `huvum` / `huvur`: `xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel} can never / impossible (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} end); `xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel} can't yet (the middle, the one to pick when unsure how lasting, knowing.md#when-unsure); `xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel} can't just for now, usually can (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} end).", name: "vowels-can-can" },
+        { anchor: "can-and-cant.md#ability", says: "Contrast: `zazozon vozuyexal.` (can sing) vs `zazozon vozuyel.` (sings); `zalazun vozuyexol.` (can't right now) vs `zalazun vozuyexel.` (can't yet) vs `zalazun vozuyexul.` (can never).", name: "contrast-can-sing" },
+        { anchor: "can-and-cant.md#ability", says: "*So can I*: resume the verb and keep `x`{data-form=form.wordMark.compoundSeam} + vowel: `zazozon vowuroxal. zalazun vowuroxar.`; a plain resume drops the can.", name: "so-can-i" },
+        { anchor: "can-and-cant.md#ability", says: "Denied, `zazozon vozuyexal vul.` = isn't able to sing, not saying which can't: no clash with a stated act (`zazozon vozuyel.`), as with `xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel} and `xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel}; `xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel} clashes with the act.", name: "denied-isn-t" },
       ],
       accept: [{ text: "zazozon vozuyexal.", teach: true }, { text: "zazozon gozuyexal.", teach: true }, "zazozon gayebexul.", { text: "zalazun vozuyexol.", teach: true }, { text: "zalazun vozuyexel.", teach: true }, { text: "zalazun vozuyexul.", teach: true }, { text: "zazozon vowuroxal. zalazun vowuroxar.", teach: true }, { text: "zalazun vozuyexam.", teach: true }, { text: "zazozon vozuyexal vul.", teach: true }],
       reject: [],
@@ -96,7 +98,9 @@ export const grammar = {
       cite: [
         { anchor: "can-and-cant.md#ability", quote: "That vowel is the **ability vowel**." },
         { anchor: "can-and-cant.md#can-be-role-ability", quote: "This works only on `/ɡ/`, the same first letter that says *is a teacher* ([classification](predication.md#classification))." },
-        { anchor: "can-and-cant.md#ability", quote: "*Can be* a role: role compound on `/ɡ/` + `x` + vowel + ending (`zalazun gwuzaruyoxam.`), `/ɡ/` only; reach `u` this once, `o` as a practice; `veduyoxal` can teach (the act) vs `gwozeduyoxal` can be a teacher (the role)." },
+      ],
+      agentText: [
+        { anchor: "can-and-cant.md#ability", says: "*Can be* a role: role compound on `/ɡ/` + `x`{data-form=form.wordMark.compoundSeam} + vowel + ending (`zalazun gwuzaruyoxam.`), `/ɡ/` only; reach `u`{data-form=form.vowelSeries.close} this once, `o`{data-form=form.vowelSeries.back} as a practice; `veduyoxal` can teach (the act) vs `gwozeduyoxal` can be a teacher (the role)." },
       ],
       accept: [{ text: "zalazun gwuzaruyoxam.", teach: true }, { text: "zazozon gwozeduyoxul.", teach: true }, "zalazun wodaxam gwuzaruyom."],
       reject: ["zazozon zwozeduyoxul vowurol.", "zazozon dwozeduyoxul vayebel."],
@@ -120,10 +124,12 @@ export const grammar = {
         { anchor: "can-and-cant.md#can-xa", quote: "The first letter stays `/v/` for an action or `/ɡ/` for a quality, and no separate word for *can* is needed." },
         { anchor: "can-and-cant.md#can-xa", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not, apart from the special word in *When there is no single verb*." },
         { anchor: "conversation-length.md#conversation-length", quote: "A bid goes only on a named citation or a `/y/` call, with `-n`." },
-        { anchor: "can-and-cant.md#ability", quote: "`/v/` for an action, `/ɡ/` for a quality; no separate word for can." },
-        { anchor: "can-and-cant.md#ability", quote: "Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`)." },
-        { anchor: "conversation-length.md#conversation-length", quote: "on a verb or adjective `x` + vowel is ability" },
         { anchor: "can-and-cant.md#ability", quote: "Only a verb or an adjective takes the ability vowel; a noun, a name, or an `/h/` word does not" },
+      ],
+      agentText: [
+        { anchor: "can-and-cant.md#ability", says: "`/v/` for an action, `/ɡ/` for a quality; no separate word for can.", name: "for-action-for" },
+        { anchor: "can-and-cant.md#ability", says: "Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`).", name: "only-verb-or" },
+        { anchor: "conversation-length.md#conversation-length", saidBy: "compounds.bidInClause (src/grammar/compounds.ts)" },
       ],
       accept: [{ text: "zazozon vozuyexal.", teach: true }, { text: "zazozon gozuyexal.", teach: true }, "zazozon hodaxol.", "zazozon dogozel wodaxam guzemel vayebel.", { text: "yalazuxon.", teach: true }],
       reject: [
@@ -183,8 +189,10 @@ export const grammar = {
         // A ruling of story rulings-realizer-gaps (agent-rulings.tsv): `-r` on the hostless root is the resume it is on a
         // verb, and the gloss marks it (`h-←ABIL-unable-temporary`, `abilityReadingPieces`).
         { anchor: "can-and-cant.md#ability-fallback", quote: "With `-r`, the special word [resumes](pronouns.md#resume-r) an earlier one, as `vowuroxar` resumes a verb: it is the same activity, still not named." },
-        { anchor: "can-and-cant.md#ability-fallback", quote: "special word `oda` (ABIL) + `x` + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now)" },
-        { anchor: "can-and-cant.md#ability-fallback", quote: "Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none." },
+      ],
+      agentText: [
+        { anchor: "can-and-cant.md#ability-fallback", says: "no single root to carry the can / can't (the activity takes more than one root, a bare can't, or the can covers the whole sentence) → special word `oda` (ABIL) + `x`{data-form=form.wordMark.compoundSeam} + ability vowel + ending, as on a verb: on `/h/` when it is about the whole clause (`zazozon hodaxol.` = Azozon can't right now; a multi-root activity and a whole-sentence can't are the same construction, `hodaxol` over the clause: `zazozon hodaxol dodozel vowurol.` = Azozon can't walk the dog right now), or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat); or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`).", name: "no-single-root" },
+        { anchor: "can-and-cant.md#ability-fallback", says: "Contrast: `zazozon vozuyexol.` names the activity (can't sing right now); `hodaxol` names none.", name: "contrast-names-activity" },
       ],
       accept: [
         { text: "zazozon hodaxol.", teach: true },
@@ -204,7 +212,10 @@ export const grammar = {
       slots: [{ roles: ["nextDescriber"], set: "overlay.ability", root: "ability" }],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:nextDescriber", reach: "adjective" },
       status: "allowed",
-      cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "Like a [mood word on `/w/`](/already-still-yet#stage-of-change), `wodaxam` immediately before `guzemel` (*sleepy*) covers only that adjective:" }, { anchor: "can-and-cant.md#ability-fallback", quote: "or on `/w/` immediately before the adjective it grades (`zazozon dogozel wodaxam guzemel vayebel.` = sees a cat that can be sleepy; without it, `zazozon dogozel guzemel vayebel.` = sees a sleepy cat)" }],
+      cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "Like a [mood word on `/w/`](/already-still-yet#stage-of-change), `wodaxam` immediately before `guzemel` (*sleepy*) covers only that adjective:" }],
+      agentText: [
+        { anchor: "can-and-cant.md#ability-fallback", saidBy: "overlay.ability.adverb#no-single-root" },
+      ],
       accept: [{ text: "zazozon dogozel wodaxam guzemel vayebel.", teach: true }],
       reject: [],
       differ: [["zazozon dogozel wodaxam guzemel vayebel.", "zazozon dogozel guzemel vayebel."]],
@@ -221,8 +232,10 @@ export const grammar = {
       cite: [
         { anchor: "can-and-cant.md#ability-fallback", quote: "On `/v/`, in the verb's place, `oda` says the same as on `/h/`:" },
         { anchor: "can-and-cant.md#ability-fallback", quote: "With `-r`, the special word [resumes](pronouns.md#resume-r) an earlier one, as `vowuroxar` resumes a verb: it is the same activity, still not named." },
-        { anchor: "can-and-cant.md#ability-fallback", quote: "or on `/v/` in the verb's place, the same as `/h/` (`zazozon vodaxol.` = `zazozon hodaxol.`)." },
-        { anchor: "can-and-cant.md#ability-fallback", quote: "With `-r` it resumes an earlier `oda` word, as `vowuroxar` resumes a verb: the same activity, still not named (`zazozon vodaxol. zalazun vodaxor.` = Azozon can't right now, and neither can Alazun)." },
+      ],
+      agentText: [
+        { anchor: "can-and-cant.md#ability-fallback", saidBy: "overlay.ability.adverb#no-single-root" },
+        { anchor: "can-and-cant.md#ability-fallback", says: "With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} it resumes an earlier `oda` word, as `vowuroxar` resumes a verb: the same activity, still not named (`zazozon vodaxol. zalazun vodaxor.` = Azozon can't right now, and neither can Alazun)." },
       ],
       accept: [{ text: "zazozon vodaxol.", teach: true }, { text: "zazozon vodaxol. zalazun vodaxor.", teach: true }],
       reject: [],
@@ -242,7 +255,10 @@ export const grammar = {
       status: "allowed",
       message: "the special word oda (ABIL) goes on /h/, /w/ or /v/ only, never as a name",
       messageAt: "can-and-cant.md#ability-fallback",
-      cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "The special word takes only these three letters, `/h/`, `/w/` and `/v/`." }, { anchor: "can-and-cant.md#ability-fallback", quote: "Only these three letters take `oda`." }],
+      cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "The special word takes only these three letters, `/h/`, `/w/` and `/v/`." }],
+      agentText: [
+        { anchor: "can-and-cant.md#ability-fallback", says: "Only these three letters take `oda`." },
+      ],
       accept: [{ text: "zazozon hodaxol.", teach: true }, { text: "zazozon dogozel wodaxam guzemel vayebel.", teach: true }, { text: "zazozon vodaxol.", teach: true }],
       reject: ["zodaxol vowurol.", "zazozon dodaxol vayebel.", "zazozon thodaxol vowurol.", "zazozon godaxal.", "odaxon.", "yodaxon."],
     },
@@ -258,7 +274,10 @@ export const grammar = {
       status: "allowed",
       message: "the special word oda (ABIL) ends in -l, -m or -r, never -n",
       messageAt: "can-and-cant.md#ability-fallback",
-      cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "Its ending is `-l`, `-m` or `-r`, and works as a verb's does." }, { anchor: "can-and-cant.md#ability-fallback", quote: "Its ending is `-l`, `-m` or `-r`." }],
+      cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "Its ending is `-l`, `-m` or `-r`, and works as a verb's does." }],
+      agentText: [
+        { anchor: "can-and-cant.md#ability-fallback", says: "Its ending is `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}." },
+      ],
       accept: ["zazozon hodaxal.", "zazozon dogozel wodaxam guzemel vayebel.", { text: "zazozon vodaxol. zalazun vodaxor.", teach: true }],
       reject: [
         "zazozon hodaxan.",
@@ -288,9 +307,11 @@ export const grammar = {
         { anchor: "can-and-cant.md#ability-fallback", quote: "Sometimes English *can* / *can't* is not about one named verb or quality: the activity takes more than one root, you want a bare *can't*, or the *can* covers the whole sentence." },
         { anchor: "can-and-cant.md#intention-adverbs", quote: "Some `/h/` words are about the whole claim instead, as a [stance](clause.md#stance-th) is, and these are called **intention adverbs**." },
         { anchor: "can-and-cant.md#intention-adverbs", quote: "You may put an intention adverb anywhere in the sentence, and here it comes first:" },
-        { anchor: "can-and-cant.md#intention-adverbs", quote: "intention adverb = an `/h/` word about the whole claim, as a stance is" },
-        { anchor: "can-and-cant.md#intention-adverbs", quote: "`hodaxol` is an intention adverb: Azozon can't, no verb named." },
-        { anchor: "can-and-cant.md#intention-adverbs", quote: "It may sit anywhere in the sentence: alone, its place changes nothing (`hodaxol zazozon.` = `zazozon hodaxol.`)" },
+      ],
+      agentText: [
+        { anchor: "can-and-cant.md#intention-adverbs", says: "intention adverb = an `/h/` word about the whole claim, as a stance is; an ordinary adverb tells how, when or where the action happens (`zazozon hadurom vowurol.` = Azozon walks hastily).", name: "intention-adverb-word" },
+        { anchor: "can-and-cant.md#intention-adverbs", says: "`hodaxol` is an intention adverb: Azozon can't, no verb named.", name: "is-intention-adverb" },
+        { anchor: "can-and-cant.md#intention-adverbs", says: "It may sit anywhere in the sentence: alone, its place changes nothing (`hodaxol zazozon.` = `zazozon hodaxol.`); next to another word about the whole claim, the earlier of the two covers the later.", name: "it-may-sit" },
       ],
       accept: [{ text: "zazozon hodaxol.", teach: true }, { text: "hodaxol zazozon.", teach: true }, "zalazun haram vudurul."],
       reject: [],
@@ -385,10 +406,16 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["can-and-cant.md"],
+    judged: [],
     noise: [
-      { anchor: "can-and-cant.md#ability-fallback", quote: "Prefer the verb itself whenever one root is enough.", why: "advice on which form to write; `zazozon hodaxol vozuyel.` is accepted too, so no form is ruled out" },
+      { anchor: "can-and-cant.md#ability-fallback", says: "Prefer the verb itself whenever one root is enough.", why: "advice on which form to write; `zazozon hodaxol vozuyel.` is accepted too, so no form is ruled out" },
     ],
     pending: [],
+    rendered: ["can-and-cant.md"],
+    order: [
+      { anchor: "can-and-cant.md#ability", order: ["word.xFamily.ability#can-can-t", "abilitySlot#for-action-for", "abilitySlot#only-verb-or", "word.xFamily.ability#vowels-can-can", "word.xFamily.ability#contrast-can-sing", "word.xFamily.ability#so-can-i", "word.xFamily.ability#denied-isn-t", "role.ability", "word.xFamily.sake (src/grammar/sakes/core.ts)"] },
+      { anchor: "can-and-cant.md#ability-fallback", order: ["overlay.ability.adverb#no-single-root", "odaSlot", "odaEnding", "overlay.ability.verb", "overlay.ability.adverb#contrast-names-activity", "noise", "countHost (src/grammar/knowing/core.ts)"] },
+      { anchor: "can-and-cant.md#intention-adverbs", order: ["token.clauseAdverb#intention-adverb-word", "token.clauseAdverb#is-intention-adverb", "token.clauseAdverb#it-may-sit"] },
+    ],
   },
 } satisfies GrammarFile;

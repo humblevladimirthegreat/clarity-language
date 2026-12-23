@@ -22,8 +22,10 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "A free-standing mark at the start applies to the whole sentence, because every word comes after it:" },
         { anchor: "tone-marks.md#showing-your-tone", quote: "A mark can go on any word, including an act word, and the act stays the same: `!yel zazozon vowurol.` is still that question, with the louder voice on `yel`." },
-        { anchor: "tone-marks.md#showing-your-tone", quote: "tone mark = `!` strong feeling, `?` rising voice, open and not settled (unsure on a claim; in a question, how asking sounds), `%` joking, `&` contrast, `;` warm." },
-        { anchor: "tone-marks.md#showing-your-tone", quote: "Voice only: never changes the speech act (`yel` asks; `?` only raises the voice), and the sentence still ends in a period." },
+      ],
+      agentText: [
+        { anchor: "tone-marks.md#showing-your-tone", says: "tone mark = `!` strong feeling, `?` rising voice, open and not settled (unsure on a claim; in a question, how asking sounds), `%` joking, `&` contrast, `;` warm.", name: "tone-mark-strong" },
+        { anchor: "tone-marks.md#showing-your-tone", says: "Voice only: never changes the speech act (`yel` asks; `?` only raises the voice), and the sentence still ends in a period.", name: "voice-only-never" },
       ],
       accept: [{ text: "! zazozon vowurol.", teach: true }, { text: "!yel zazozon vowurol.", teach: true }, { text: "! zazozon ?vowurol.", teach: true }],
       reject: [],
@@ -50,8 +52,10 @@ export const grammar = {
       cite: [
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Doubling a mark makes it stronger, and combining two marks mixes their tones:" },
-        { anchor: "word-reach.md#doubling", quote: "a tone mark (`zazozon ??dodozel vayebel.` = very unsure about the dog)" },
         { anchor: "word-reach.md#doubling", quote: "A doubled tone mark is a stronger tone, so `??` in `zazozon ??dodozel vayebel.` is very unsure about the dog" },
+      ],
+      agentText: [
+        { anchor: "word-reach.md#doubling", says: "**intensify**: the same word twice is stronger, and the two commute: an act word (`yul yul vozuyul.` = don't sneak, I mean it; still forbids), a tone mark (`zazozon ??dodozel vayebel.` = very unsure about the dog)." },
       ],
       accept: [{ text: "zazozon ??dodozel vayebel.", teach: true }],
       reject: [],
@@ -65,7 +69,9 @@ export const grammar = {
       cite: [
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "A later one applies only to the words after it, so two of them divide the sentence into two stretches:" },
-        { anchor: "tone-marks.md#showing-your-tone", quote: "tone mark = `!` strong feeling, `?` rising voice, open and not settled (unsure on a claim; in a question, how asking sounds), `%` joking, `&` contrast, `;` warm." },
+      ],
+      agentText: [
+        { anchor: "tone-marks.md#showing-your-tone", saidBy: "tone.mark.strong#tone-mark-strong" },
       ],
       accept: [{ text: "% zazozon vowurol.", teach: true }, { text: "! zazozon % dodozel vayebel.", teach: true }],
       reject: [],
@@ -92,10 +98,12 @@ export const grammar = {
       cite: [
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Moving a word adds no stress, so `&` is the only way to single out one word." },
-        { anchor: "tone-marks.md#showing-your-tone", quote: "tone mark = `!` strong feeling, `?` rising voice, open and not settled (unsure on a claim; in a question, how asking sounds), `%` joking, `&` contrast, `;` warm." },
-        { anchor: "tone-marks.md#showing-your-tone", quote: "`&` = the only way to single out a word." },
-        { anchor: "tone-marks.md#emphasis-and-clefts", quote: "English emphasis that sets one person or thing against others → `&` on that word: subject `&zazozon dogozel vayebel.`, object `zazozon &dogozel vayebel.`, act `zazozon dogozel &vayebel.`" },
         { anchor: "tone-marks.md#emphasis-and-clefts", quote: "If it sets one person or thing against others (*Azozon, not someone else*), put `&` on that word." },
+      ],
+      agentText: [
+        { anchor: "tone-marks.md#showing-your-tone", saidBy: "tone.mark.strong#tone-mark-strong" },
+        { anchor: "tone-marks.md#showing-your-tone", says: "`&` = the only way to single out a word." },
+        { anchor: "tone-marks.md#emphasis-and-clefts", says: "English emphasis that sets one person or thing against others → `&` on that word: subject `&zazozon dogozel vayebel.`, object `zazozon &dogozel vayebel.`, act `zazozon dogozel &vayebel.` English emphasis that only puts the new part first (answering *what?*) → the plain sentence `zazozon dogozel vayebel.`; what came before shows which part is new." },
       ],
       accept: [{ text: "zazozon &dodozel vayebel.", teach: true }, { text: "&zazozon dogozel vayebel.", teach: true }, { text: "zazozon &dogozel vayebel.", teach: true }, { text: "zazozon dogozel &vayebel.", teach: true }],
       reject: [],
@@ -122,7 +130,9 @@ export const grammar = {
       cite: [
         { anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "The last two marks, `%` and `;`, go in the same places:" },
-        { anchor: "tone-marks.md#showing-your-tone", quote: "tone mark = `!` strong feeling, `?` rising voice, open and not settled (unsure on a claim; in a question, how asking sounds), `%` joking, `&` contrast, `;` warm." },
+      ],
+      agentText: [
+        { anchor: "tone-marks.md#showing-your-tone", saidBy: "tone.mark.strong#tone-mark-strong" },
       ],
       accept: [{ text: ";zalazun dodozel vayebel.", teach: true }],
       reject: [],
@@ -153,7 +163,9 @@ export const grammar = {
         { anchor: "tone-marks.md#showing-your-tone", quote: "Doubling a mark makes it stronger, and combining two marks mixes their tones:" },
         { anchor: "tone-marks.md#showing-your-tone", quote: "To mix tones on one word, stack them there: `! zazozon ?!vowurol.` makes the walking both strong and unsure." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Marks written together with no space between them are a stack, and their order doesn't matter: `?!` and `!?` sound the same." },
-        { anchor: "tone-marks.md#showing-your-tone", quote: "Stack = marks with no space, any order (`?!` = `!?`), each at most twice: doubled → stronger, two marks → mixed; `!!!` and marks separated by a space are rejected." },
+      ],
+      agentText: [
+        { anchor: "tone-marks.md#showing-your-tone", says: "Stack = marks with no space, any order (`?!` = `!?`), each at most twice: doubled → stronger, two marks → mixed; `!!!` and marks separated by a space are rejected." },
       ],
       accept: [{ text: "?! zalazun dodozel vayebel.", teach: true }, { text: "%;zalazun vowurol.", teach: true }, { text: "&!zalazun vowurol.", teach: true }, { text: "! zazozon ?!vowurol.", teach: true }, "!?zalazun dodozel vayebel."],
       reject: [],
@@ -183,7 +195,15 @@ export const grammar = {
       predicate: "enforceTokens",
       status: "allowed",
       message: "a sentence ends in `.`; `?` / `!` are tone-mark prefixes",
-      cite: [{ anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." }, { anchor: "questions.md#question", quote: "A written question ends in a period, like any sentence; only one alone in its text may leave it off." }, { anchor: "questions.md#question-tone", quote: "The sentence still ends in a period." }, { anchor: "dependents.md#dependent-clauses", quote: "Outer sentence stays a statement → period, also after `derl`." }, { anchor: "tone-marks.md#showing-your-tone", quote: "Voice only: never changes the speech act (`yel` asks; `?` only raises the voice), and the sentence still ends in a period." }, { anchor: "sentence-linkers.md#past-a-period", quote: "period `.` closes the sentence body whatever the speech act" }, { anchor: "sentence-linkers.md#past-a-period", quote: "The act word sets question / command, not the punctuation; `?` and `!` = tone marks" }, { anchor: "dependents.md#dependent-clauses", quote: "The outer sentence is still a statement, so the whole stretch ends with a period." }, { anchor: "questions.md#question", quote: "End a written question with a period, like any sentence." }, { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." }, { anchor: "sentence-linkers.md#past-a-period", quote: "In writing, a **period** closes the sentence body, whatever the speech act." }],
+      cite: [{ anchor: "tone-marks.md#showing-your-tone", quote: "It never changes the speech act, because the act word sets that, and the sentence still ends in a period." }, { anchor: "dependents.md#dependent-clauses", quote: "The outer sentence is still a statement, so the whole stretch ends with a period." }, { anchor: "questions.md#question", quote: "End a written question with a period, like any sentence." }, { anchor: "questions.md#question-tone", quote: "Here it comes before the words it applies to, and the sentence still ends in a period." }, { anchor: "sentence-linkers.md#past-a-period", quote: "In writing, a **period** closes the sentence body, whatever the speech act." }],
+      agentText: [
+        { anchor: "dependents.md#dependent-clauses", says: "Outer sentence stays a statement → period, also after `derl`." },
+        { anchor: "questions.md#question", saidBy: "finalPeriod (src/grammar/speech/turns.ts)" },
+        { anchor: "questions.md#question-tone", says: "The sentence still ends in a period." },
+        { anchor: "sentence-linkers.md#past-a-period", says: "period `.` closes the sentence body whatever the speech act; spoken = a rest, one silent beat.", name: "period-closes-sentence" },
+        { anchor: "sentence-linkers.md#past-a-period", says: "The act word sets question / command, not the punctuation; `?` and `!` = tone marks, before the words they apply to.", name: "act-word-sets" },
+        { anchor: "tone-marks.md#showing-your-tone", saidBy: "tone.mark.strong#voice-only-never" },
+      ],
       accept: [{ text: "zazozon vowurol.", teach: true }, { text: "! zazozon vowurol.", teach: true }, { text: "zazozon vayebel derl zalazun vowurol.", teach: true }, { text: "yel zodozel vowurol. zogozel veruvol.", teach: true }],
       reject: ["zazozon vowurol!", "yel zazozon vowurol?", "zazozon vayebel derl zalazun vowurol?"],
     },
@@ -195,7 +215,10 @@ export const grammar = {
       predicate: "enforceTones",
       status: "allowed",
       message: "a tone mark goes before a word, an island open {, or a span",
-      cite: [{ anchor: "tone-marks.md#showing-your-tone", quote: "Write the mark *before* what it applies to, so you see the tone before you say the words." }, { anchor: "tone-marks.md#showing-your-tone", quote: "Written before what it applies to." }],
+      cite: [{ anchor: "tone-marks.md#showing-your-tone", quote: "Write the mark *before* what it applies to, so you see the tone before you say the words." }],
+      agentText: [
+        { anchor: "tone-marks.md#showing-your-tone", says: "Written before what it applies to." },
+      ],
       accept: ["zazozon !vowurol.", { text: "! zazozon vowurol.", teach: true }],
       reject: ["zazozon vowurol !.", "zazozon vowurol ?."],
       prefer: { preferSlot: "beforeHost" },
@@ -214,7 +237,9 @@ export const grammar = {
       cite: [
         { anchor: "tone-marks.md#showing-your-tone", quote: "Each mark can appear at most twice, so `!!!` isn't a mark." },
         { anchor: "tone-marks.md#showing-your-tone", quote: "Marks in a row with a space between them (`! !`) aren't one either." },
-        { anchor: "tone-marks.md#showing-your-tone", quote: "Stack = marks with no space, any order (`?!` = `!?`), each at most twice: doubled → stronger, two marks → mixed; `!!!` and marks separated by a space are rejected." },
+      ],
+      agentText: [
+        { anchor: "tone-marks.md#showing-your-tone", saidBy: "tone.mark.stack" },
       ],
       accept: [{ text: "zazozon !!vowurol.", teach: true }, { text: "?! zalazun dodozel vayebel.", teach: true }],
       reject: ["!!! zazozon vowurol.", "zazozon ???dodozel vayebel.", "! ! zazozon vowurol."],
@@ -271,13 +296,19 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["tone-marks.md"],
+    judged: [],
     noise: [
-      { anchor: "tone-marks.md#showing-your-tone", quote: "Never required; adds nothing when the words already say the tone.", why: "a sentence with no mark is plain; no form is ruled out" },
-      { anchor: "tone-marks.md#showing-your-tone", quote: "Speech: no added syllables; `?` raises the whole word's pitch and its vowel pitches keep their order; `!` louder, `;` soft, `&` stressed and slowed, `%` voice quality.", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
-      { anchor: "tone-marks.md#emphasis-and-clefts", quote: "Ageben in an unusual order → a plain English sentence.", why: "advice on translating into English; no form is ruled out" },
-      { anchor: "tone-marks.md#speech-manner", quote: "A tone mark changes only your voice.", why: "restates #showing-your-tone's rule that a mark is voice only, as the contrast for the stance word" },
+      { anchor: "tone-marks.md#showing-your-tone", says: "Never required; adds nothing when the words already say the tone.", name: "never-required-adds", why: "a sentence with no mark is plain; no form is ruled out" },
+      { anchor: "tone-marks.md#showing-your-tone", says: "Speech: no added syllables; `?` raises the whole word's pitch and its vowel pitches keep their order; `!` louder, `;` soft, `&` stressed and slowed, `%` voice quality.", name: "speech-no-added", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
+      { anchor: "tone-marks.md#emphasis-and-clefts", says: "Ageben in an unusual order → a plain English sentence.", why: "advice on translating into English; no form is ruled out" },
+      { anchor: "tone-marks.md#speech-manner", says: "A tone mark changes only your voice.", why: "restates #showing-your-tone's rule that a mark is voice only, as the contrast for the stance word" },
     ],
     pending: [],
+    rendered: ["tone-marks.md"],
+    order: [
+      { anchor: "tone-marks.md#showing-your-tone", order: ["tone.mark.strong#tone-mark-strong", "tone.mark.strong#voice-only-never", "noise#never-required-adds", "toneTarget", "tone.scope.rest (src/grammar/questions/core.ts)", "tone.scope.word (src/grammar/questions/core.ts)", "tone.mark.stack", "tone.mark.contrast", "noise#speech-no-added"] },
+      { anchor: "tone-marks.md#emphasis-and-clefts", order: ["sentence.unit.objectCoord (src/grammar/clause/core.ts)", "tone.mark.contrast", "noise"] },
+      { anchor: "tone-marks.md#speech-manner", order: ["sentence.hUnitRule.H#speech-manner-stance (src/grammar/clause/modifiers.ts)", "noise", "sentence.unit.hCoord (src/grammar/clause/modifiers.ts)", "sentence.hUnitRule.H#your-way-of (src/grammar/clause/modifiers.ts)"] },
+    ],
   },
 } satisfies GrammarFile;

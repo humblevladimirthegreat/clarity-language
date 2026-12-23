@@ -22,12 +22,14 @@ export const grammar = {
           anchor: "stand-in-vowels.md#stand-in",
           quote: "In every other case, an inner sentence with no `/z/` word [says nothing about who does it](/no-subject#no-subject), like any sentence: after `darl` / `derl`, after any hinge (`blarl` / `blurl`), and when the outer sentence has no plain `/b/`.",
         },
-        { anchor: "stand-in-vowels.md#stand-in", quote: "a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a` statement (`darl` *that …*), `o` instruction (`dorl` *to …*), `e` question (`derl` *whether …*), `u` something to avoid (`durl` *that not / lest …*)." },
-        { anchor: "stand-in-vowels.md#stand-in", quote: "In every other case (after `darl` / `derl`, after any hinge, with no plain `/b/`) an inner sentence with no `/z/` says nothing about who does it, like any sentence" },
-        { anchor: "stand-in-vowels.md#stand-in", quote: "To say who, write the inner `/z/` (`zazozon valom dorl zazozon vehohel.` *wishes to sit*)" },
-        { anchor: "stand-in-vowels.md#stand-in", quote: "*tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl`" },
-        { anchor: "cause.md#make", quote: "*Ask* / *tell someone to* ≠ *make*: tell + a *to* stand-in (`zazozon vezuyol balazun dorl vezuyol.` = Azozon tells Alazun to speak)." },
         { anchor: "cause.md#make", quote: "*Ask* or *tell someone to* is *tell* with a *to* [stand-in](stand-in-vowels.md#stand-in): `dorl`, the word that holds a place for the instruction in the next sentence." },
+      ],
+      agentText: [
+        { anchor: "cause.md#make", says: "*Ask* / *tell someone to* ≠ *make*: tell + a *to* stand-in (`zazozon vezuyol balazun dorl vezuyol.` = Azozon tells Alazun to speak)." },
+        { anchor: "stand-in-vowels.md#stand-in", says: "a stand-in's vowel = the kind of content the next sentence is, same four vowels as the act words: `a`{data-form=parser.JOIN_SERIES.and} statement (`darl` *that …*), `o`{data-form=parser.JOIN_SERIES.rankMore} instruction (`dorl` *to …*), `e`{data-form=parser.JOIN_SERIES.orExactlyOne} question (`derl` *whether …*), `u`{data-form=parser.JOIN_SERIES.not} something to avoid (`durl` *that not / lest …*).", name: "stand-in-s" },
+        { anchor: "stand-in-vowels.md#stand-in", says: "In every other case (after `darl` / `derl`, after any hinge, with no plain `/b/`) an inner sentence with no `/z/` says nothing about who does it, like any sentence (no-subject.md#no-subject): `zazozon vowurol thahum blarl dalazun vayebel.` = *because Alazun is seen*, `zazozon valom dorl vehohel.` = wishes for sitting, whoever sits.", name: "in-every-other" },
+        { anchor: "stand-in-vowels.md#stand-in", says: "To say who, write the inner `/z/` (`zazozon valom dorl zazozon vehohel.` *wishes to sit*), also when the doer is someone other than the person told (resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} if the name would repeat).", name: "to-say-who" },
+        { anchor: "stand-in-vowels.md#stand-in", says: "Near misses: *Don't sit!* as the whole move = `yul`, not `durl`; exact words = a span; *tells that Alazun sits* `darl` ≠ *tells Alazun to sit* `dorl` ≠ *so that Azozon sits* `thovam blarl`.", name: "near-misses-don" },
       ],
       // With no `/z/` the dependent says nothing about who does it, in the told-to shape or out of it (no-subject.md).
       noTeaching: {
@@ -70,7 +72,9 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "The ending says how much the next sentence covers, read by its [ending traits](/knowing#ending-traits): pinned `-rl` says it is the whole content, and open `-rm` says it gives only the gist or is not the only thing." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "With `-rm`, sitting is the gist of it, or not the only thing Azozon said:" },
-        { anchor: "stand-in-vowels.md#stand-in", quote: "Ending = how much the next sentence covers, read by the ending traits (knowing.md#ending-traits): pinned `-rl` the whole content, open `-rm` only the gist or not the only thing: `darm`, `dorm`, `derm`, `durm`" },
+      ],
+      agentText: [
+        { anchor: "stand-in-vowels.md#stand-in", says: "Ending = how much the next sentence covers, read by the ending traits (knowing.md#ending-traits): pinned `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} the whole content, open `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} only the gist or not the only thing: `darm`, `dorm`, `derm`, `durm`; unsure whether it is the whole content → `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} (knowing.md#when-unsure)." },
       ],
       accept: [{ text: "zazozon vezuyol balazun dorm vehohel.", teach: true }, "zazozon vezuyol darm zalazun vehohel."],
       reject: [],
@@ -104,7 +108,9 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "A stand-in fills a participant's place, so it takes only the letters that [hold a participant](/pronouns#role-pointers) (`/z/`, `/d/`, `/b/`), for the same reason as a pointer." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in fills a role in the main sentence, either the subject, the object, or the `bl-` word after a hinge." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "a stand-in fills a participant's place → only the letters that hold one, `/z/` `/d/` `/b/`, same reason as a pointer (pronouns.md#role-pointers)" },
+      ],
+      agentText: [
+        { anchor: "stand-in-vowels.md#stand-in-back", says: "Other role letters: `blarth` after a hinge (*because of that*) or after `hewem` (*like that*), `zarth` as the subject; a stand-in fills a participant's place → only the letters that hold one, `/z/` `/d/` `/b/`, same reason as a pointer (pronouns.md#role-pointers); a verb holds none → `/v/` takes no `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} / `-rth`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInBack} (`varl`, `varm`, `varth` are not words); `/y/` and `/x/` words fill no role → no stand-in ending on them either (`yarl`, `yarth`, `xarth` are not words)." },
       ],
       accept: [{ text: "zazozon vowurol. zalazun vowurol hewem blarth.", teach: true }],
       reject: ["garl", "garth", "garm", "garn", "gaern", "zazozon gaorn vowurol."],
@@ -159,7 +165,10 @@ export const grammar = {
       status: "closed",
       decision: "D-82",
       advice: "To open a sentence, use the act word (`yal`) or the clause join (`xal`); to point back at what was said, a stand-in on `/z/` `/d/` `/b/` (`zazozon vezuyol darth.`).",
-      cite: [{ anchor: "stand-in-vowels.md#stand-in-back", quote: "`/y/` and `/x/` words fill no role in a sentence, so they take no stand-in ending either: `yarl`, `yarth` and `xarth` are not words." }, { anchor: "stand-in-vowels.md#stand-in-back", quote: "`/y/` and `/x/` words fill no role → no stand-in ending on them either (`yarl`, `yarth`, `xarth` are not words)." }],
+      cite: [{ anchor: "stand-in-vowels.md#stand-in-back", quote: "`/y/` and `/x/` words fill no role in a sentence, so they take no stand-in ending either: `yarl`, `yarth` and `xarth` are not words." }],
+      agentText: [
+        { anchor: "stand-in-vowels.md#stand-in-back", saidBy: "standInRole" },
+      ],
       accept: ["yal zazozon vowurol.", "zazozon vowurol xal zalazun vehohel.", { text: "zazozon vezuyol darth.", teach: true }],
       reject: ["yarl", "yarth", "yarn", "xarth", "xarn", "xurth", "yarm", "yorl", "xaorn", "xaerth", "yaerth", "yarl zazozon vowurol.", "zazozon vowurol. xarth zalazun vehohel."],
     },
@@ -177,7 +186,9 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in is not a join, so it never takes `/x/`: there is no `xarl` for *and that*." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "`/x/` marks no role, so the sentence after it would have no role to fill." },
-        { anchor: "stand-in-vowels.md#stand-in", quote: "it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-` after a hinge) and `/x/` marks no role, so `xarl` (and any `/x/` stand-in) has no reading" },
+      ],
+      agentText: [
+        { anchor: "stand-in-vowels.md#stand-in", says: "A stand-in does not itself state, ask or command → the outer sentence stays a statement; it is not a join and never takes `/x/`: a stand-in fills a role (subject, object, or `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} after a hinge) and `/x/` marks no role, so `xarl` (and any `/x/` stand-in) has no reading (clause *and* = `xal` / `xan`; `zazozon vowurol xal zalazun vehohel.`)." },
       ],
       accept: [{ text: "zazozon vowurol xal zalazun vehohel.", teach: true }],
       reject: ["xarl", "xorl", "xerl", "xurl", "xarm", "xorm", "xerm", "xurm"],
@@ -230,7 +241,9 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", quote: "There are two exceptions, both with **`blurl`**: `thovam blurl` (*so that … not*) and `thohem blurl` (*unless*)." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "English *unless* is *if … not*: keep the *if* hinge `thohem` and use `blurl` after it in the same way." },
         { anchor: "stand-in-vowels.md#stand-in", quote: "The sentence after `blurl` is the condition that must not hold:" },
-        { anchor: "stand-in-vowels.md#stand-in", quote: "After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold)." },
+      ],
+      agentText: [
+        { anchor: "stand-in-vowels.md#stand-in", says: "After a hinge: `blarl` (`blarm` for gist) for *because* / *if* / *although* / *so that*; two exceptions, both `blurl`: `thovam blurl` = *so that … not*, `thohem blurl` = *unless* (the next sentence is the condition that must not hold)." },
       ],
       // After the if hinge the solver writes the condition negated, `if(neg(c(Id)), o(Id))` (translation row 5, `hinge`).
       differ: [["zazozon vowurol thohem blurl zalazun vezuvel.", "zazozon vowurol thohem blarl zalazun vezuvel."]],
@@ -319,14 +332,16 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "Nothing follows it, so the sentence ends as usual and the content is not said again." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "With nothing of its kind said before it, `-rth` stands for content you both already know, the way [resume](/pronouns#resume-r) `-r` with no earlier word means the one you both know." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "In short, `-rth` looks for content of its vowel's kind, takes the latest, looks back as far as the last goodbye, and with nothing there means the content you both know." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "`-rth` on a stand-in points back at content already said: nothing follows it, and the content is not said again (`zalazun vehohel. zazozon vezuyol darth.` = Alazun sits." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "The content can be anything a sentence says: a verbless sentence, a denied event, several sentences chained with `/x/`." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "The word stands for all of it as it was said, the denial and the whole chain included." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "Resume `-r` picks up one word ≠ `-rth` picks up what was said." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "Nothing of its kind before it → the content you both already know, as resume `-r` with no earlier word (`zazozon vezuyol darth.` as a first sentence)." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "One line: key = the vowel's kind of content, selector = the latest, window = the conversation since the last goodbye (a quote its own), fallback = the content you both know." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "*then* / *so* = a hinge + `blarth`." },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "`-rth` sits anywhere since its content came before → a `blarth` pair may come first." },
+      ],
+      agentText: [
+        { anchor: "stand-in-vowels.md#stand-in-back", says: "`-rth`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInBack} on a stand-in points back at content already said: nothing follows it, and the content is not said again (`zalazun vehohel. zazozon vezuyol darth.` = Alazun sits.", name: "on-stand-in" },
+        { anchor: "stand-in-vowels.md#stand-in-back", says: "The content can be anything a sentence says: a verbless sentence, a denied event, several sentences chained with `/x/`.", name: "content-can-be" },
+        { anchor: "stand-in-vowels.md#stand-in-back", says: "The word stands for all of it as it was said, the denial and the whole chain included.", name: "word-stands-for" },
+        { anchor: "stand-in-vowels.md#stand-in-back", says: "Resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} picks up one word ≠ `-rth`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInBack} picks up what was said.", name: "resume-picks-up" },
+        { anchor: "stand-in-vowels.md#stand-in-back", says: "Nothing of its kind before it → the content you both already know, as resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with no earlier word (`zazozon vezuyol darth.` as a first sentence).", name: "nothing-of-its" },
+        { anchor: "stand-in-vowels.md#stand-in-back", says: "One line: key = the vowel's kind of content, selector = the latest, window = the conversation since the last goodbye (a quote its own), fallback = the content you both know.", name: "one-line-key" },
+        { anchor: "stand-in-vowels.md#stand-in-back", says: "*Such* = whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; *then* / *so* = a hinge + `blarth`.", name: "such-whole-stem" },
+        { anchor: "stand-in-vowels.md#stand-in-back", says: "Order: `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} stand-in ends its sentence because its content follows (dependents.md#dependent-clauses); `-rth`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInBack} sits anywhere since its content came before → a `blarth` pair may come first.", name: "order-stand-in" },
       ],
       accept: [
         { text: "zalazun vehohel. zazozon vezuyol darth.", teach: true },
@@ -366,7 +381,9 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "To point back instead, end the stand-in in `-rth`." },
         { anchor: "stand-in-vowels.md#stand-in-back", quote: "The vowel still says what kind of content it is, and the word stands for the most recent content of that kind:" },
-        { anchor: "stand-in-vowels.md#stand-in-back", quote: "The vowel says the kind, and the word stands for the most recent content of that kind: `darth` the last statement (*so* / *that*), `derth` the last question, `dorth` the last instruction, `durth` the last *not* / *lest* content (*I hope not*)." },
+      ],
+      agentText: [
+        { anchor: "stand-in-vowels.md#stand-in-back", says: "The vowel says the kind, and the word stands for the most recent content of that kind: `darth` the last statement (*so* / *that*), `derth` the last question, `dorth` the last instruction, `durth` the last *not* / *lest* content (*I hope not*)." },
       ],
       accept: ["zazozon vezuyol balazun d{member}rl zalazun vehohel. zalazun valom d{member}rth.", { text: "zalazun vehohel. zazozon vezuyol darth.", teach: true }],
       reject: [],
@@ -419,9 +436,11 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "What's new is the ending `-rn`." },
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "As objects, the four one-vowel words are **`darn`** *a statement*, **`dern`** *a question*, **`dorn`** *a command* and **`durn`** *a prohibition*." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Another role letter (`/z/` subject, `/d/` object, `/b/` recipient) → the following sentence fills that role: one vowel `darn` a statement, `dern` a question, `dorn` a command, `durn` a prohibition (`zazozon vayebel darn zahelan vehohel.` = Azozon sees the statement that Ahelan sits); two vowels `daorn` a confirmation, `duorn` a denial, `daern` an agreement, `duern` a refusal, `duarn` a disputed premise (`zazozon vayebel daorn zahelan vehohel.` = Azozon sees the confirmation that Ahelan sits)." },
-        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "`zarn` in place of `zarl` = the statement itself is the subject (`gagugom zarn zalazun vehohel.` = the statement that Alazun sits is important)." },
         { anchor: "stand-in-roles.md#sentence-as-subject", quote: "With **`zarn`** in place of `zarl`, the subject is the statement itself, and the following sentence is what it states:" },
+      ],
+      agentText: [
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "Another role letter (`/z/` subject, `/d/` object, `/b/` recipient) → the following sentence fills that role: one vowel `darn` a statement, `dern` a question, `dorn` a command, `durn` a prohibition (`zazozon vayebel darn zahelan vehohel.` = Azozon sees the statement that Ahelan sits); two vowels `daorn` a confirmation, `duorn` a denial, `daern` an agreement, `duern` a refusal, `duarn` a disputed premise (`zazozon vayebel daorn zahelan vehohel.` = Azozon sees the confirmation that Ahelan sits)." },
+        { anchor: "stand-in-roles.md#sentence-as-subject", says: "`zarn` in place of `zarl` = the statement itself is the subject (`gagugom zarn zalazun vehohel.` = the statement that Alazun sits is important)." },
       ],
       accept: [
         { text: "zazozon varn zalazun vehohel.", teach: true },
@@ -472,16 +491,18 @@ export const grammar = {
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "With yourself as the subject (`zuwen`), three of these verbs make the act as you say them: `varn` and `vaorn` also claim the sentence after them, and `vuorn` claims that it is false." },
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "That sentence starts right after the verb and opens with any word a sentence opens with, as after `darl`." },
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The sentence after the verb is the verb's object, the role `darth` fills here, so a second `/d/` word cannot go beside the verb." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "speech-act verb (*state*, *confirm*, *deny*, *agree*) = stand-in with the ending `-rn` on `/v/`; the following sentence is its content, so you make that speech act or report it." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "One vowel = the kind of content, as on a stand-in: `varn` state, `vern` question, `vorn` command, `vurn` prohibit." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Two vowels accept or reject: `vaorn` confirm / `vuorn` deny a statement, `vaern` agree to / `vuern` decline a proposed action, `vuarn` dispute the premise behind a question or claim." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Subject `zuwen` → `varn` / `vaorn` also claim the sentence and `vuorn` claims it is false (`zuwen vuorn zalazun vehohel.` = I deny that Alazun sits, so a later `zalazun vehohel.` from you clashes); another subject, or none (`varn zalazun vehohel.` = it is stated that Alazun sits) → a reported act, nothing claimed about the sentence; the other six verbs claim nothing about it." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "That sentence is the verb's `/d/` → a second `/d/` beside the verb is rejected." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Content as the next sentence → a period right after the verb, as after `darl` (`zuwen vuorn. zalazun vehohel.` = I deny that Alazun sits, the same claim as with no period)." },
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "End the first sentence with the verb, and the sentence after the [rest](/sentence-linkers#past-a-period) is what you deny." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Content already said → `darth` after the verb (`zazozon vaorn darth.` = Azozon confirms it)." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The following sentence has its own subject when the content type requires one, as after `darl` / `derl`." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "the fixed word = the act (confirming, denying) is the event." },
+      ],
+      agentText: [
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "speech-act verb (*state*, *confirm*, *deny*, *agree*) = stand-in with the ending `-rn`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInNamed} on `/v/`; the following sentence is its content, so you make that speech act or report it.", name: "speech-act-verb" },
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "One vowel = the kind of content, as on a stand-in: `varn` state, `vern` question, `vorn` command, `vurn` prohibit.", name: "one-vowel-kind" },
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "Two vowels accept or reject: `vaorn` confirm / `vuorn` deny a statement, `vaern` agree to / `vuern` decline a proposed action, `vuarn` dispute the premise behind a question or claim.", name: "two-vowels-accept" },
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "Subject `zuwen` → `varn` / `vaorn` also claim the sentence and `vuorn` claims it is false (`zuwen vuorn zalazun vehohel.` = I deny that Alazun sits, so a later `zalazun vehohel.` from you clashes); another subject, or none (`varn zalazun vehohel.` = it is stated that Alazun sits) → a reported act, nothing claimed about the sentence; the other six verbs claim nothing about it.", name: "subject-also-claim" },
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "That sentence is the verb's `/d/` → a second `/d/` beside the verb is rejected.", name: "that-sentence-is" },
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "Content as the next sentence → a period right after the verb, as after `darl` (`zuwen vuorn. zalazun vehohel.` = I deny that Alazun sits, the same claim as with no period).", name: "content-as-next" },
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "Content already said → `darth` after the verb (`zazozon vaorn darth.` = Azozon confirms it).", name: "content-already-said" },
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "The following sentence has its own subject when the content type requires one, as after `darl` / `derl`.", name: "following-sentence-has" },
+        { anchor: "stand-in-roles.md#speech-act-verbs", saidBy: "sentence.npPackage.Odo (src/grammar/dependents/stand-ins.ts)" },
       ],
       // The verb holds its sentence as a stand-in does (`VStandIn`, mark-context.ts): a sentence follows when a subject
       // comes right after the verb or a verb comes later in the clause, and it then starts right after the verb. The
@@ -529,7 +550,9 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "On `/v/`, that ending makes a verb that takes the following sentence as its content, so you can make that speech act or report it." },
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "That sentence starts right after the verb and opens with any word a sentence opens with, as after `darl`." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The sentence starts right after the verb and opens with any word a sentence opens with, with or without a `/z/` (`zazozon varn varal balazun.` = Azozon states that Alazun is paid)." },
+      ],
+      agentText: [
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "The sentence starts right after the verb and opens with any word a sentence opens with, with or without a `/z/` (`zazozon varn varal balazun.` = Azozon states that Alazun is paid)." },
       ],
       accept: [{ text: "zazozon varn zalazun vehohel.", teach: true }, { text: "zazozon varn varal balazun.", teach: true }, "zazozon varn hual zalazun vehohel."],
       reject: [],
@@ -559,7 +582,9 @@ export const grammar = {
       cite: [
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The person told is a plain `/b/` word, and it goes before the verb, not after it." },
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The verb ends its sentence as a [stand-in](/dependents#dependent-clauses) does, so the content starts right after the verb, and a `/b/` word cannot go there." },
-        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "The person told = a plain `/b/` before the verb (`zazozon balazun varn zalazun vehohel.` = Azozon states to Alazun that Alazun sits); a `/b/` right after the verb with a sentence following is rejected." },
+      ],
+      agentText: [
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "The person told = a plain `/b/` before the verb (`zazozon balazun varn zalazun vehohel.` = Azozon states to Alazun that Alazun sits); a `/b/` right after the verb with a sentence following is rejected." },
       ],
       accept: [{ text: "zazozon balazun varn zalazun vehohel.", teach: true }, "zazozon varn balazun.", "zazozon varn varal balazun.", "zazozon varn hual balazun varal."],
       reject: ["zazozon varn balazun zalazun vehohel.", "zazozon varn balazun varal.", "zazozon balazun varn bahelan zalazun vehohel."],
@@ -586,21 +611,28 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: ["stand-in-vowels.md", "stand-in-roles.md"],
+    judged: [],
     noise: [
-      { anchor: "stand-in-vowels.md#stand-in-back", quote: "Azozon says so).", why: "the second sentence of the example's English gloss; no rule" },
-      { anchor: "stand-in-vowels.md#stand-in-back", quote: "`-rl` / `-rm` hold a place for the next sentence instead.", why: "recalls the forward stand-ins of #stand-in and dependents.md, whose rows state them; no form is ruled out here" },
-      { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Two-vowel verbs = the vowel pairs of the polar words `yaol` / `yuol` / `yael` / `yuel` / `yual`: each verb names the act of giving that answer.", why: "a pattern to learn the five verbs by, tying their vowels to the polar words; the spellings and readings are the sentence before's, and no form is ruled out" },
-      { anchor: "stand-in-roles.md#speech-act-verbs", quote: "One fixed form per content type, no locked / open pair.", why: "says the `-rn` words have no open form beside them; it names no spelling to rule out (`varl` and `varm` are reserved by `reserved.standInRole.verb`, for another reason)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", says: "Azozon says so).", name: "azozon-says-so", why: "the second sentence of the example's English gloss; no rule" },
+      { anchor: "stand-in-vowels.md#stand-in-back", says: "`-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} hold a place for the next sentence instead.", name: "hold-place-for", why: "recalls the forward stand-ins of #stand-in and dependents.md, whose rows state them; no form is ruled out here" },
+      { anchor: "stand-in-roles.md#speech-act-verbs", says: "Two-vowel verbs = the vowel pairs of the polar words `yaol` / `yuol` / `yael` / `yuel` / `yual`: each verb names the act of giving that answer.", name: "two-vowel-verbs", why: "a pattern to learn the five verbs by, tying their vowels to the polar words; the spellings and readings are the sentence before's, and no form is ruled out" },
+      { anchor: "stand-in-roles.md#speech-act-verbs", says: "One fixed form per content type, no locked / open pair.", name: "one-fixed-form", why: "says the `-rn` words have no open form beside them; it names no spelling to rule out (`varl` and `varm` are reserved by `reserved.standInRole.verb`, for another reason)" },
     ],
     pending: [
-      { anchor: "stand-in-vowels.md#stand-in", quote: "One control rule: an instruction stand-in's dropped subject is the one told → the inner `/z/` may be left out, and the missing subject is the outer `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`).", why: "the reading leaves the dependent's subject empty (`zazozon vezuyol balazun dorl vehohel.`: `claim verb vehohel` with no `/z/`), and no field states which role fills it (run-state R8, Differences 1)" },
-      { anchor: "stand-in-vowels.md#stand-in", quote: "A stand-in is an instruction to the one told only when all three hold: it is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told).", why: "the reading leaves the dependent's subject empty whether or not the three hold, so no row states when the one told fills it (run-state R8, Differences 1)" },
-      { anchor: "stand-in-vowels.md#stand-in-back", quote: "Inside a quote: only within the quoted words, never what was said before the quote.", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
-      { anchor: "stand-in-vowels.md#stand-in-back", quote: "Otherwise over everything said, by either speaker; a written `yal` or a *by the way* in between does not clear what was said before it.", why: "the reader looks back over everything said (`earlierFor`, read.ts: `derth` after a *by the way* still finds the question), a scope rule that no row field states (run-state R8, Fields)" },
-      { anchor: "stand-in-vowels.md#stand-in-back", quote: "After a goodbye: never the goodbye or anything said before it; in the goodbye sentence itself it still points back.", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
-      { anchor: "stand-in-vowels.md#stand-in-back", quote: "A greeting claims nothing → a hello is skipped; a bare name that answers a question is content.", why: "the reader passes over a greeting (`zalazun vehohel. ahelan. zazozon vezuyol darth.`: `darth` to the first sentence), by `earlierFor` (read.ts), a scope rule that no row field states (run-state R8, Fields)" },
-      { anchor: "stand-in-vowels.md#stand-in-back", quote: "A hinge orders where it is written; with `blarl` it comes last (its sentence follows) → an earlier whole-claim word covers it (`thagom zazozon vowurol thahum blarl zalazun vezuyol.` = the reason is part of the plan); with `blarth` it may sit at either end: first, it covers the words after it (`zalazun vezuyol. thahum blarth thagom zazozon vowurol.` = the reason is for the plan); last, an earlier whole-claim word covers it (`zalazun vezuyol. thagom zazozon vowurol thahum blarth.` = the reason is part of the plan).", why: "the reader orders so (`thahum blarth` first: `overlay:clause_hinge:stance > overlay:plan:stance`; last: the reverse), by the hinge family's `order: text`, whose `textCites` name this section; a family row's cite backs no sentence, and no construction row states it" },
+      { anchor: "stand-in-vowels.md#stand-in", says: "One control rule: an instruction stand-in's dropped subject is the one told → the inner `/z/` may be left out, and the missing subject is the outer `/b/`, never the listener, never the outer `/z/` (`zazozon vezuyol balazun dorl vehohel.`).", name: "one-control-rule", why: "the reading leaves the dependent's subject empty (`zazozon vezuyol balazun dorl vehohel.`: `claim verb vehohel` with no `/z/`), and no field states which role fills it (run-state R8, Differences 1)" },
+      { anchor: "stand-in-vowels.md#stand-in", says: "A stand-in is an instruction to the one told only when all three hold: it is `dorl` / `dorm`, or `durl` / `durm` telling someone *not to*; it fills the outer `/d/`; the outer sentence has one plain `/b/` (the person told).", name: "stand-in-is", why: "the reading leaves the dependent's subject empty whether or not the three hold, so no row states when the one told fills it (run-state R8, Differences 1)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", says: "Inside a quote: only within the quoted words, never what was said before the quote.", name: "inside-quote-only", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", says: "Otherwise over everything said, by either speaker; a written `yal` or a *by the way* in between does not clear what was said before it.", name: "otherwise-over-everything", why: "the reader looks back over everything said (`earlierFor`, read.ts: `derth` after a *by the way* still finds the question), a scope rule that no row field states (run-state R8, Fields)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", says: "After a goodbye: never the goodbye or anything said before it; in the goodbye sentence itself it still points back.", name: "after-goodbye-never", why: "a reader scope rule (`earlierFor`, read.ts) that no row field states (run-state R8, Fields)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", says: "A greeting claims nothing → a hello is skipped; a bare name that answers a question is content.", name: "greeting-claims-nothing", why: "the reader passes over a greeting (`zalazun vehohel. ahelan. zazozon vezuyol darth.`: `darth` to the first sentence), by `earlierFor` (read.ts), a scope rule that no row field states (run-state R8, Fields)" },
+      { anchor: "stand-in-vowels.md#stand-in-back", says: "A hinge orders where it is written; with `blarl` it comes last (its sentence follows) → an earlier whole-claim word covers it (`thagom zazozon vowurol thahum blarl zalazun vezuyol.` = the reason is part of the plan); with `blarth` it may sit at either end: first, it covers the words after it (`zalazun vezuyol. thahum blarth thagom zazozon vowurol.` = the reason is for the plan); last, an earlier whole-claim word covers it (`zalazun vezuyol. thagom zazozon vowurol thahum blarth.` = the reason is part of the plan).", name: "hinge-orders-where", why: "the reader orders so (`thahum blarth` first: `overlay:clause_hinge:stance > overlay:plan:stance`; last: the reverse), by the hinge family's `order: text`, whose `textCites` name this section; a family row's cite backs no sentence, and no construction row states it" },
+    ],
+    rendered: ["stand-in-vowels.md", "stand-in-roles.md"],
+    order: [
+      { anchor: "stand-in-vowels.md#stand-in", order: ["standIn.to#stand-in-s", "word.ending.standInOpen", "standInClause", "joinPlural (src/grammar/joins/clauses.ts)", "pending#one-control-rule", "pending#stand-in-is", "standIn.to#in-every-other", "standIn.to#to-say-who", "standInHostUndo", "choiceJoinOpens (src/grammar/dependents/linkers.ts)", "standIn.to#near-misses-don"] },
+      { anchor: "stand-in-vowels.md#stand-in-back", order: ["word.reading.standInBack#on-stand-in", "noise#azozon-says-so", "noise#hold-place-for", "standInBack", "word.reading.standInBack#content-can-be", "word.reading.standInBack#word-stands-for", "word.reading.standInBack#resume-picks-up", "pending#inside-quote-only", "pending#otherwise-over-everything", "pending#after-goodbye-never", "pending#greeting-claims-nothing", "word.reading.standInBack#nothing-of-its", "word.reading.standInBack#one-line-key", "standInRole", "word.reading.standInBack#such-whole-stem", "word.reading.standInBack#order-stand-in", "pending#hinge-orders-where"] },
+      { anchor: "stand-in-roles.md#speech-act-verbs", order: ["word.ending.standInNamed#speech-act-verb", "word.ending.standInNamed#one-vowel-kind", "word.ending.standInNamed#two-vowels-accept", "noise#two-vowel-verbs", "word.ending.standInNamed#subject-also-claim", "sentence.vpStandIn.V", "word.ending.standInNamed#that-sentence-is", "standInVerbRecipient", "word.ending.standInNamed#content-as-next", "word.ending.standInNamed#content-already-said", "noise#one-fixed-form", "word.reading.standInNamed", "word.ending.standInNamed#following-sentence-has", "sentence.npPackage.Odo (src/grammar/dependents/stand-ins.ts)"] },
+      { anchor: "stand-in-roles.md#sentence-as-subject", order: ["sentence.npPackage.Odo#stand-in-whole (src/grammar/dependents/stand-ins.ts)", "sentence.npPackage.Odo#word-describing-that (src/grammar/dependents/stand-ins.ts)", "sentence.npPackage.Odo#word-comes-before (src/grammar/dependents/stand-ins.ts)", "word.reading.standInNamed"] },
     ],
   },
 } satisfies GrammarFile;

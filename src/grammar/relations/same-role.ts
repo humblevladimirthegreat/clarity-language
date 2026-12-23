@@ -25,7 +25,9 @@ export const grammar = {
       cite: [
         { anchor: "same-role-words.md#before-and-after", quote: "To ask for B, put the word and the [fill-ask](/questions#fill-ask) blank first." },
         { anchor: "same-role-words.md#before-and-after", quote: "A is then the nearest phrase with the blank's role letter after the pair:" },
-        { anchor: "same-role-words.md#before-and-after", quote: "Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?)." },
+      ],
+      agentText: [
+        { anchor: "same-role-words.md#before-and-after", says: "Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?)." },
       ],
       accept: [{ text: "yel abam zar zazozon vowurol.", teach: true }],
       reject: [],
@@ -84,21 +86,23 @@ export const grammar = {
         { anchor: "same-role-words.md#same-role-words", quote: "B is a second member of A's role, in the same event: in *Azozon walks ahead of Ahelan*, Ahelan walks too." },
         { anchor: "same-role-words.md#before-and-after", quote: "When B is a new noun, it brings its own thing in" },
         { anchor: "same-role-words.md#before-and-after", quote: "When the sentence gives someone else's view, B's part is [in that view](/holder#what-the-holder-covers) too" },
-        { anchor: "same-role-words.md#before-and-after", quote: "A new noun as B brings its own thing in (predication#existence: `zodozel abam zogozel vowurol.` = a dog and a cat, and `zogozer` resumes the cat)." },
-        { anchor: "same-role-words.md#before-and-after", quote: "Under a holder, B's part is the holder's too (`zazozon abam zahelan theyomalazun vowurol.` = Alazun thinks Ahelan walks too)." },
         // The one A rule of a word between two phrases, a hook or a same-role word (`hookSameRole`, hooks/core.ts, cites the same sentence).
         { anchor: "hooks.md#closed-open", quote: "A is the phrase right before the hook, and it plays the same role as B." },
         { anchor: "same-role-words.md#same-role-words", quote: "In a chain `A WORD₁ B WORD₂ C`, each later word still relates its phrase to A, as each later hook does in a chain of hooks" },
-        { anchor: "same-role-words.md#same-role-words", quote: "same-role word = a relation word with its role letter dropped (`habam` → `abam`), put between two phrases of one role (two subjects, two objects, two verbs): A WORD B." },
-        { anchor: "same-role-words.md#same-role-words", quote: "no role letter on the word; B, right after it, keeps A's role letter and is a second member of A's role in the same event" },
-        { anchor: "same-role-words.md#same-role-words", quote: "The part the two share is said once" },
-        { anchor: "same-role-words.md#same-role-words", quote: "Four words, open `-m` / closed `-l`: `abam` / `abal` *before*, *ahead of*; `alam` / `alal` *after*, *behind*; `erom` / `erol` *while*, *at the same time as*; `ewem` / `ewel` *like*." },
-        { anchor: "same-role-words.md#same-role-words", quote: "a same-role word keeps both members and says how B relates to A" },
-        { anchor: "same-role-words.md#same-role-words", quote: "in a chain `A WORD₁ B WORD₂ C` each later word relates its phrase to the first A, as each later hook does (in-clause-hooks#parallel-chains), never to the B before it" },
-        { anchor: "same-role-words.md#before-and-after", quote: "B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan)." },
-        { anchor: "same-role-words.md#before-and-after", quote: "A chain relates each B to the first A (`zazozon abam zahelan abam zalazun vowurol.` = Azozon walks ahead of Ahelan and ahead of Alazun; nothing on Ahelan and Alazun's order)" },
-        { anchor: "same-role-words.md#before-and-after", quote: "Between two verbs = two acts of the same doer in order, A = the verb right before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming)." },
-        { anchor: "same-role-words.md#before-and-after", quote: "Blank as A → nothing moves (`yel zar abam zazozon vowurol.`)." },
+      ],
+      agentText: [
+        { anchor: "same-role-words.md#same-role-words", says: "same-role word = a relation word with its role letter dropped (`habam` → `abam`), put between two phrases of one role (two subjects, two objects, two verbs): A WORD B.", name: "same-role-word" },
+        { anchor: "same-role-words.md#same-role-words", says: "Shares the box of hooks#closed-open: no role letter on the word; B, right after it, keeps A's role letter and is a second member of A's role in the same event; the ending reads as on that box (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} B the whole of it, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} maybe more; unsure → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}).", name: "shares-box-of" },
+        { anchor: "same-role-words.md#same-role-words", says: "The part the two share is said once; a hinge (`habam blarl`) relates two whole events instead.", name: "part-two-share" },
+        { anchor: "same-role-words.md#same-role-words", says: "Four words, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `abam` / `abal` *before*, *ahead of*; `alam` / `alal` *after*, *behind*; `erom` / `erol` *while*, *at the same time as*; `ewem` / `ewel` *like*.", name: "four-words-open" },
+        { anchor: "same-role-words.md#same-role-words", says: "A same-role hook sits in the same place (`zuvayal am zazozon`) but changes who fills the role; a same-role word keeps both members and says how B relates to A.", name: "same-role-hook" },
+        { anchor: "same-role-words.md#same-role-words", says: "One A rule for both: in a chain `A WORD₁ B WORD₂ C` each later word relates its phrase to the first A, as each later hook does (in-clause-hooks#parallel-chains), never to the B before it; a chain is no line (A to B, B to C).", name: "one-rule-for" },
+        { anchor: "same-role-words.md#before-and-after", says: "B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan).", name: "b-fills-same" },
+        { anchor: "same-role-words.md#before-and-after", says: "A new noun as B brings its own thing in (predication#existence: `zodozel abam zogozel vowurol.` = a dog and a cat, and `zogozer` resumes the cat).", name: "new-noun-as" },
+        { anchor: "same-role-words.md#before-and-after", says: "Under a holder, B's part is the holder's too (`zazozon abam zahelan theyomalazun vowurol.` = Alazun thinks Ahelan walks too).", name: "under-holder-b" },
+        { anchor: "same-role-words.md#before-and-after", says: "A chain relates each B to the first A (`zazozon abam zahelan abam zalazun vowurol.` = Azozon walks ahead of Ahelan and ahead of Alazun; nothing on Ahelan and Alazun's order); three in a line → the route join `zazozon zahelan zalazun zaol`.", name: "chain-relates-each" },
+        { anchor: "same-role-words.md#before-and-after", says: "Between two verbs = two acts of the same doer in order, A = the verb right before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming).", name: "between-two-verbs" },
+        { anchor: "same-role-words.md#before-and-after", says: "Blank as A → nothing moves (`yel zar abam zazozon vowurol.`).", name: "blank-as-nothing" },
       ],
       noTeaching: {
         "hooks.md#closed-open": "hooks.md#closed-open and same-role-words.md#same-role-words come before the first same-role word is taught (same-role-words.md#before-and-after, which shows it); they state the A rule it shares with hooks",
@@ -125,10 +129,16 @@ export const grammar = {
       members: {
         before: {
           cite: { anchor: "same-role-words.md#before-and-after", quote: "`abam` = A comes before B, in time or in a moving line (*before*, *ahead of*)" },
+          agentText: [
+            { anchor: "same-role-words.md#before-and-after", says: "`abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*)." },
+          ],
           accept: [{ text: "zazozon abam zahelan vowurol.", teach: true }, { text: "zazozon vowurol abam vazuvol.", teach: true }],
         },
         sameRoleBefore: {
           cite: { anchor: "same-role-words.md#before-and-after", quote: "`-l`: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`)" },
+          agentText: [
+            { anchor: "same-role-words.md#before-and-after", says: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: B may not be the only one; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`)." },
+          ],
           accept: [{ text: "zazozon abal zahelan vowurol.", teach: true }],
         },
       },
@@ -147,6 +157,9 @@ export const grammar = {
       members: {
         after: {
           cite: { anchor: "same-role-words.md#before-and-after", quote: "`alam` = A comes after B (*after*, *behind*)" },
+          agentText: [
+            { anchor: "same-role-words.md#before-and-after", saidBy: "overlay.before.cite" },
+          ],
           accept: [{ text: "zazozon alam zahelan vowurol.", teach: true }, { text: "zazozon vowurol alam vazuvol.", teach: true }],
         },
         sameRoleAfter: { accept: [{ text: "zazozon alal zahelan vowurol.", teach: true }] },
@@ -165,11 +178,18 @@ export const grammar = {
       reject: [],
       members: {
         while: {
-          cite: [{ anchor: "same-role-words.md#same-role-while", quote: "`erom` = A and B happen at the same time." }, { anchor: "same-role-words.md#same-role-while", quote: "Most often B is a second verb of the same doer (`zazozon vowurol erom vozuyel.` = Azozon walks while singing); between two subjects = *at the same time as* (`zazozon erom zahelan vozuyel.`)." }],
+          cite: [],
+          agentText: [
+            { anchor: "same-role-words.md#same-role-while", says: "`erom` = A and B happen at the same time.", name: "and-b-happen" },
+            { anchor: "same-role-words.md#same-role-while", says: "Most often B is a second verb of the same doer (`zazozon vowurol erom vozuyel.` = Azozon walks while singing); between two subjects = *at the same time as* (`zazozon erom zahelan vozuyel.`).", name: "most-often-b" },
+          ],
           accept: [{ text: "zazozon vowurol erom vozuyel.", teach: true }, { text: "zazozon erom zahelan vozuyel.", teach: true }, { text: "zazozon vezuyol erom vowurol.", teach: true }],
         },
         whileOnly: {
           cite: { anchor: "same-role-words.md#same-role-while", quote: "`erol` keeps *while* and adds that B is the whole of it: A happens during B and at no other time = *only while*" },
+          agentText: [
+            { anchor: "same-role-words.md#same-role-while", says: "`erol` keeps *while* and adds that B is the whole of it: A happens during B and at no other time = *only while* (`zazozon vezuyol erol vowurol.` = talks only while walking; `zazozon vezuyol erom vowurol.` = talks while walking, and B may not be the only time)." },
+          ],
           accept: [{ text: "zazozon vezuyol erol vowurol.", teach: true }],
         },
       },
@@ -187,9 +207,11 @@ export const grammar = {
       cite: [
         { anchor: "same-role-words.md#same-role-like", quote: "Use `ewem` between the two, with the case to match as B." },
         { anchor: "same-role-words.md#same-role-like", quote: "B is a second member of the same role, so Ahelan walks too." },
-        { anchor: "same-role-words.md#same-role-like", quote: "`ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks)." },
-        { anchor: "same-role-words.md#same-role-like", quote: "A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`)." },
-        { anchor: "same-role-words.md#same-role-like", quote: "`ewem` limits nothing and relates two members" },
+      ],
+      agentText: [
+        { anchor: "same-role-words.md#same-role-like", says: "`ewem` between two phrases of one role = A, like B: B is a second member of the same role (B does it too) and the case held up for A to match (`zazozon ewem zahelan vowurol.` = Azozon, like Ahelan, walks).", name: "between-two-phrases" },
+        { anchor: "same-role-words.md#same-role-like", says: "A fill-ask reply may use the word; as in any reply of more than one noun, both members keep the blank's role letter (`yel zar vowurol. zazozon ewem zahelan.`).", name: "fill-ask-reply" },
+        { anchor: "same-role-words.md#same-role-like", says: "A `/ɡ/` likeness word limits who counts (`zual gewem blazozon vowurol.` = everyone like Azozon walks); `ewem` limits nothing and relates two members.", name: "likeness-word-limits" },
       ],
       accept: [{ text: "zazozon ewem zahelan vowurol.", teach: true }, { text: "yel zar vowurol. zazozon ewem zahelan.", teach: true }],
       reject: [],
@@ -203,7 +225,9 @@ export const grammar = {
       cite: [
         { anchor: "same-role-words.md#same-role-like", quote: "Use `ewem` between the two, with the case to match as B." },
         { anchor: "same-role-words.md#same-role-like", quote: "`ewel` has no role letter, and the phrase after it keeps A's role letter, here `z`." },
-        { anchor: "same-role-words.md#same-role-like", quote: "`ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`)." },
+      ],
+      agentText: [
+        { anchor: "same-role-words.md#same-role-like", says: "`ewel` = like B, and B alone (`zazozon ewel zahelan vowurol.`)." },
       ],
       accept: [{ text: "zazozon ewel zahelan vowurol.", teach: true }],
       reject: [],
@@ -219,7 +243,12 @@ export const grammar = {
       decision: "D-66",
       advice: "Put a phrase of B's role on each side of the word, A right before it and B right after it; a lone listed word is the root's own citation (`abam.`).",
       site: "same-role-words.md#before-and-after",
-      cite: [{ anchor: "same-role-words.md#same-role-words", quote: "A phrase in another role can't stand between A and the word." }, { anchor: "same-role-words.md#same-role-words", quote: "A = the phrase right before the word, in B's role, the box's A rule: a phrase of another role between A and the word is an error" }, { anchor: "same-role-words.md#same-role-words", quote: "Alone as a one-word reply the word is its root's citation (`abal` = *backpack*)." }, { anchor: "same-role-words.md#same-role-while", quote: "Two events with their own doers and verbs → the hinge, each event its own sentence after `blarl` (`zazozon vowurol herom blarl zahelan vozuyel.`); `erom` when the two share the rest of the sentence." }, { anchor: "same-role-words.md#same-role-while", quote: "Use `erom` when the two share the rest of the sentence, so it is said once." }],
+      cite: [{ anchor: "same-role-words.md#same-role-words", quote: "A phrase in another role can't stand between A and the word." }, { anchor: "same-role-words.md#same-role-while", quote: "Use `erom` when the two share the rest of the sentence, so it is said once." }],
+      agentText: [
+        { anchor: "same-role-words.md#same-role-words", says: "A = the phrase right before the word, in B's role, the box's A rule: a phrase of another role between A and the word is an error; B a verb → A is the verb right before the word, not the subject.", name: "phrase-right-before" },
+        { anchor: "same-role-words.md#same-role-words", says: "Alone as a one-word reply the word is its root's citation (`abal` = *backpack*).", name: "alone-as-one" },
+        { anchor: "same-role-words.md#same-role-while", says: "Two events with their own doers and verbs → the hinge, each event its own sentence after `blarl` (`zazozon vowurol herom blarl zahelan vozuyel.`); `erom` when the two share the rest of the sentence." },
+      ],
       accept: ["zazozon abam zahelan vowurol.", "abam.", "abal.", "zazozon abam zahelan dodozel vayebel.", "zahelan davogel vowuyal erom vowurol."],
       reject: [
         "zazozon abam vowurol.",
@@ -265,7 +294,7 @@ export const grammar = {
     },
     // A same-role form of a relation word other than the four: the root's citation in a clause, a questions-family id.
     {
-      id: "reserved.sameRoleOtherRelation", cite: [{ anchor: "same-role-words.md#same-role-words", quote: "Four words, open `-m` / closed `-l`" }, { anchor: "same-role-words.md#same-role-words", quote: "Four relation words have a same-role form." }],
+      id: "reserved.sameRoleOtherRelation", cite: [{ anchor: "same-role-words.md#same-role-words", quote: "Four relation words have a same-role form." }], agentText: [{ anchor: "same-role-words.md#same-role-words", saidBy: "token.sameRole#four-words-open" }],
       shape: "word",
       rejection: "citationInClause",
       status: "closed",
@@ -324,14 +353,21 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["same-role-words.md"],
+    judged: [],
     noise: [
-      { anchor: "same-role-words.md#same-role-words", quote: "Tell from a hook by length: a whole root + ending (four letters or more).", why: "a way to tell the two apart by sight; the hooks and the same-role words are listed words, so their length rules out no form" },
-      { anchor: "same-role-words.md#before-and-after", quote: "Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background.", why: "a compare-with on the route join and the ordered range, taught on their own pages; it rules out no form" },
-      { anchor: "same-role-words.md#before-and-after", quote: "Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too.", why: "advice on choosing the landmark's front (viewpoint.md#landmark-facing) or `alam`; both parse, so no form is ruled out" },
-      { anchor: "same-role-words.md#same-role-while", quote: "Closed hinges close the same way: `herol` = during B and at no other time (`zazozon vowurol herol blozulul.`); closing *if* keeps *enough* and adds *no other route* → `thohel` = *if and only if*; a condition that is only needed, *only if* = `thebem`.", why: "a compare-with on closed hinges, words of another family taught at because-and-iff.md#closed-hinges" },
-      { anchor: "same-role-words.md#same-role-like", quote: "B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A.", why: "advice on choosing the hook `am` or `ewem` by whether B is part of A; both parse, so no form is ruled out" },
+      { anchor: "same-role-words.md#same-role-words", says: "Tell from a hook by length: a whole root + ending (four letters or more).", why: "a way to tell the two apart by sight; the hooks and the same-role words are listed words, so their length rules out no form" },
+      { anchor: "same-role-words.md#before-and-after", says: "Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background.", name: "route-join-lists", why: "a compare-with on the route join and the ordered range, taught on their own pages; it rules out no form" },
+      { anchor: "same-role-words.md#before-and-after", says: "Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too.", name: "landmark-that-stays", why: "advice on choosing the landmark's front (viewpoint.md#landmark-facing) or `alam`; both parse, so no form is ruled out" },
+      { anchor: "same-role-words.md#same-role-while", says: "Closed hinges close the same way: `herol` = during B and at no other time (`zazozon vowurol herol blozulul.`); closing *if* keeps *enough* and adds *no other route* → `thohel` = *if and only if*; a condition that is only needed, *only if* = `thebem`.", why: "a compare-with on closed hinges, words of another family taught at because-and-iff.md#closed-hinges" },
+      { anchor: "same-role-words.md#same-role-like", says: "B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A.", why: "advice on choosing the hook `am` or `ewem` by whether B is part of A; both parse, so no form is ruled out" },
     ],
     pending: [],
+    rendered: ["same-role-words.md"],
+    order: [
+      { anchor: "same-role-words.md#same-role-words", order: ["token.sameRole#same-role-word", "token.sameRole#shares-box-of", "reserved.sameRoleSides#phrase-right-before", "token.sameRole#part-two-share", "noise", "token.sameRole#four-words-open", "reserved.sameRoleSides#alone-as-one", "token.sameRole#same-role-hook", "token.sameRole#one-rule-for"] },
+      { anchor: "same-role-words.md#before-and-after", order: ["overlay.before.cite", "token.sameRole#b-fills-same", "token.sameRole#new-noun-as", "token.sameRole#under-holder-b", "overlay.sameRoleBefore.cite", "token.sameRole#chain-relates-each", "token.sameRole#between-two-verbs", "sentence.unit.sameRolePair", "token.sameRole#blank-as-nothing", "noise#route-join-lists", "noise#landmark-that-stays"] },
+      { anchor: "same-role-words.md#same-role-while", order: ["overlay.while.cite#and-b-happen", "overlay.while.cite#most-often-b", "overlay.whileOnly.cite", "reserved.sameRoleSides", "noise"] },
+      { anchor: "same-role-words.md#same-role-like", order: ["overlay.like.cite#between-two-phrases", "overlay.likeClosed.cite", "overlay.likeClosed.adverb#model-has-same (src/grammar/relations/core.ts)", "overlay.likeClosed.adverb#neither-is-exactly (src/grammar/relations/core.ts)", "overlay.like.cite#fill-ask-reply", "noise", "overlay.like.cite#likeness-word-limits"] },
+    ],
   },
 } satisfies GrammarFile;

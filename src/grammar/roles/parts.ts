@@ -16,9 +16,11 @@ export const grammar = {
       cite: [
         { anchor: "role-parts.md#acting-as", quote: "Write the same role compound, with a part consonant for a participant (`z`, `d`, or `b`), on `/h/`." },
         { anchor: "role-parts.md#acting-as", quote: "English *as a teacher, I …* names the role the act is done in, and adds no person to the event." },
-        { anchor: "role-parts.md#acting-as", quote: "a role compound with a participant part (`z`, `d`, `b`) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher." },
-        { anchor: "role-parts.md#acting-as", quote: "Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e` takes its `bl-` party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty)." },
-        { anchor: "role-parts.md#acting-as", quote: "Other parts: `hwodebebul` as a patient (`d`), `hwobezuyol` as a confidant (`b`)." },
+      ],
+      agentText: [
+        { anchor: "role-parts.md#acting-as", says: "a role compound with a participant part (`z`{data-form=form.roleLetter.subject}, `d`{data-form=form.roleLetter.object}, `b`{data-form=form.roleLetter.extraNoun}) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher.", name: "role-compound-with" },
+        { anchor: "role-parts.md#acting-as", says: "Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e`{data-form=form.vowelSeries.front} takes its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty).", name: "reach-as-usual" },
+        { anchor: "role-parts.md#acting-as", says: "Other parts: `hwodebebul` as a patient (`d`{data-form=form.roleLetter.object}), `hwobezuyol` as a confidant (`b`{data-form=form.roleLetter.extraNoun}).", name: "other-parts-as" },
       ],
       accept: [{ text: "zazozon vezuyol hwozeduyol.", teach: true }, "zazozon vezuyol hwuzeduyol.", "zazozon vezuyol hwezeduyol blalazun.", "zazozon vezuyol hwuozeduyol.", { text: "zalazun vezuyol hwodebebul.", teach: true }, "zazozon vezuyol hwobezuyol."],
       reject: [],
@@ -34,9 +36,11 @@ export const grammar = {
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Write the same role-word shape, and put a part consonant for that quality after the reach vowel." },
         { anchor: "role-parts.md#content-of-the-event", quote: "Six of the parts build a compound on a stem, as `h` does in `dwuhowurol`: `dwuguguyol` is *how cooked it is*, `dwuthowurol` *a reason to walk*, `dwuwowurol` *the amount of walking*, `dwuyowurol` *a remark about walking*, and `dwuxowurol` *what comes of walking*." },
-        { anchor: "role-parts.md#content-of-the-event", quote: "the role-word shape with a quality part after the reach vowel = a quality of the event, as a thing you can talk about, resume, or point to: `dwuhowurol` a way of walking; a participant part on the same stem still names a participant (`dwuzowurol` someone who walks)." },
-        { anchor: "role-parts.md#content-of-the-event", quote: "Parts (compound, pointer): `h` how, when, or where it happened (`dwuhowurol`, `dwuher`)" },
-        { anchor: "role-parts.md#content-of-the-event", quote: "Reach still applies (`dwohowurol` someone's usual way of walking, `dwahowurol` a walking style)." },
+      ],
+      agentText: [
+        { anchor: "role-parts.md#content-of-the-event", says: "the role-word shape with a quality part after the reach vowel = a quality of the event, as a thing you can talk about, resume, or point to: `dwuhowurol` a way of walking; a participant part on the same stem still names a participant (`dwuzowurol` someone who walks).", name: "role-word-shape" },
+        { anchor: "role-parts.md#content-of-the-event", saidBy: "roleCompoundEventPart (src/grammar/roles/core.ts)" },
+        { anchor: "role-parts.md#content-of-the-event", says: "Reach still applies (`dwohowurol` someone's usual way of walking, `dwahowurol` a walking style).", name: "reach-still-applies" },
       ],
       accept: [{ text: "dwuhowurol vayebel.", teach: true }, "dwohowurol vayebel.", "dwahowurol vayebel."],
       reject: [],
@@ -132,7 +136,9 @@ export const grammar = {
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "If that clause named no manner word, `dwuher` is the event's own manner: how walking went, unnamed." },
-        { anchor: "role-parts.md#content-of-the-event", quote: "A pointer drops the stem and reads the latest matching event: `zazozon vowurol hadurom. zahelan dwuher vayebel.` = Ahelan sees the way it was done; `h` pointer reads the event's manner, state, reason or extent words on `/h/`; no manner word → the event's own manner, unnamed." },
+      ],
+      agentText: [
+        { anchor: "role-parts.md#content-of-the-event", says: "A pointer drops the stem and reads the latest matching event: `zazozon vowurol hadurom. zahelan dwuher vayebel.` = Ahelan sees the way it was done; `h`{data-form=form.roleLetter.adverb} pointer reads the event's manner, state, reason or extent words on `/h/`; no manner word → the event's own manner, unnamed." },
       ],
       accept: [{ text: "zazozon vowurol hadurom. zahelan dwuher vayebel.", teach: true }],
       reject: [],
@@ -150,7 +156,9 @@ export const grammar = {
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "A `g` pointer is the `/d/` participant's state when the event has one, and the `/z/` participant's otherwise." },
-        { anchor: "role-parts.md#content-of-the-event", quote: "`g` pointer = the `/d/` participant's state when the event has one, else the `/z/` participant's." },
+      ],
+      agentText: [
+        { anchor: "role-parts.md#content-of-the-event", says: "`g`{data-form=form.roleLetter.adjective} pointer = the `/d/` participant's state when the event has one, else the `/z/` participant's." },
       ],
       accept: [{ text: "zazozon dalazun vabuvul. zahelan dwuger vayebel.", teach: true }, { text: "zazozon veruvol. zahelan dwuger vayebel.", teach: true }],
       reject: [],
@@ -168,7 +176,9 @@ export const grammar = {
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "With no such word, `dwuther` is still *the reason for it*, with the reason left unnamed." },
-        { anchor: "role-parts.md#content-of-the-event", quote: "`th` pointer reads sake words, feeling roots, causation hinges on `/th/`; with none, still the reason for it." },
+      ],
+      agentText: [
+        { anchor: "role-parts.md#content-of-the-event", says: "`th`{data-form=form.roleLetter.stance} pointer reads sake words, feeling roots, causation hinges on `/th/`; with none, still the reason for it." },
       ],
       accept: [{ text: "zazozon vowurol. zahelan dwuther vayebel.", teach: true }],
       reject: [],
@@ -185,7 +195,9 @@ export const grammar = {
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "`w` always reads the event's own extent: a `/w/` word grades the next adjective, never the event, so `dwuwer` is *that much*." },
-        { anchor: "role-parts.md#content-of-the-event", quote: "`w` pointer = the event's own extent (a `/w/` word grades the next adjective, never the event)." },
+      ],
+      agentText: [
+        { anchor: "role-parts.md#content-of-the-event", says: "`w`{data-form=form.roleLetter.nextDescriber} pointer = the event's own extent (a `/w/` word grades the next adjective, never the event)." },
       ],
       accept: [{ text: "zazozon vowurol. zahelan dwuwer vayebel.", teach: true }],
       reject: [],
@@ -201,7 +213,9 @@ export const grammar = {
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "A `y` pointer reaches turns, where the other pointers reach events: `dwuyer` is the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, and `dwuyur` whatever was said." },
-        { anchor: "role-parts.md#content-of-the-event", quote: "`y` pointers reach turns: `dwuyer` the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, `dwuyur` whatever was said; a statement with no act word is a turn too (`zazozon vowurol. zahelan dwuyer vayebel.`); `dwuyem` what the saying did." },
+      ],
+      agentText: [
+        { anchor: "role-parts.md#content-of-the-event", says: "`y`{data-form=form.roleLetter.act} pointers reach turns: `dwuyer` the latest turn, `dwuyar` the one before it, `dwuyor` this very turn, `dwuyur` whatever was said; a statement with no act word is a turn too (`zazozon vowurol. zahelan dwuyer vayebel.`); `dwuyem` what the saying did." },
       ],
       accept: [
         "yel zazozon vowurol. zahelan dwuyer vayebel.",
@@ -225,7 +239,9 @@ export const grammar = {
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
         { anchor: "role-parts.md#content-of-the-event", quote: "If the next sentence after an event opened with a [consequence linker](sentence-linkers.md#sentence-linkers) (`xahom` *therefore*, `xahol` *it follows that*), an `x` pointer is that sentence's event:" },
-        { anchor: "role-parts.md#content-of-the-event", quote: "`x` pointer = the event of the next sentence when it opened with a consequence linker (`xahom`, `xahol`)." },
+      ],
+      agentText: [
+        { anchor: "role-parts.md#content-of-the-event", says: "`x`{data-form=form.roleLetter.joiner} pointer = the event of the next sentence when it opened with a consequence linker (`xahom`, `xahol`)." },
       ],
       accept: [{ text: "zazozon vabuvul. xahom zalazun vozumul. zahelan dwuxer vayebel.", teach: true }],
       reject: [],
@@ -256,7 +272,10 @@ export const grammar = {
       slotsList: "rejected",
       status: "allowed",
       message: "a state pointer takes no other vowel (a): no clause names a resulting state for the other to differ from",
-      cite: [{ anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." }, { anchor: "role-parts.md#content-of-the-event", quote: "No `a` pointer on `g` or `w`." }],
+      cite: [{ anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." }],
+      agentText: [
+        { anchor: "role-parts.md#content-of-the-event", says: "No `a`{data-form=form.letter.openVowel} pointer on `g`{data-form=form.roleLetter.adjective} or `w`{data-form=form.roleLetter.nextDescriber}." },
+      ],
       accept: ["zazozon dodozel vowurol. zahelan dwuger vayebel.", { text: "zazozon veruvol. zahelan dwuger vayebel.", teach: true }],
       reject: ["zazozon vowurol. zahelan dwugar vayebel."],
     },
@@ -268,7 +287,10 @@ export const grammar = {
       slotsList: "rejected",
       status: "allowed",
       message: "an extent pointer takes no other vowel (a): no clause names an amount for the other to differ from",
-      cite: [{ anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." }, { anchor: "role-parts.md#content-of-the-event", quote: "No `a` pointer on `g` or `w`." }],
+      cite: [{ anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." }],
+      agentText: [
+        { anchor: "role-parts.md#content-of-the-event", saidBy: "pointerOtherState" },
+      ],
       accept: [{ text: "zazozon vowurol. zahelan dwuwer vayebel.", teach: true }],
       reject: ["zazozon dodozel vowurol. zahelan dwuwar vayebel."],
     },
@@ -308,17 +330,24 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: ["role-parts.md"],
+    judged: [],
     noise: [
-      { anchor: "role-parts.md#acting-as", quote: "Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`).", why: "advice on English *like a teacher* and *is a teacher*, pointing to forms other rows state (likeness, the `/ɡ/` predicate, a plain adverb); no form is ruled out" },
-      { anchor: "role-parts.md#places-tools-times", quote: "a role compound names participants only (the doer, what the event acts on or makes, the extra `/b/` party); a place, tool, or time = a landmark on an extra-noun hook (`al blohahal`, `aol blanewul`), no role compound.", why: "says what the participant parts name and that a landmark goes on a hook; the hooked parts are retired on roles/core.ts's rows with no spelling, so no form is ruled out" },
-      { anchor: "role-parts.md#places-tools-times", quote: "A kind of tool, place, or time → an ordinary compound with a head root (`daruyoxuwal` a writing tool, `dezuvexodurol` bedtime).", why: "advice on saying *a writing tool* or *bedtime*: the ordinary compound, whose rule compounds.md states" },
-      { anchor: "role-parts.md#places-tools-times", quote: "The landmark a clause named, as a thing → resume its noun (`zazozon vuguyol aol blanewul. zahelan danewur vayebel.`).", why: "advice on saying *that knife*: the ordinary noun resume, whose rule pronouns.md#resume-r states" },
-      { anchor: "role-parts.md#places-tools-times", quote: "That landmark as a place or means → the hook's own pointer: `ar` in there, `er` there, `ur` from there, `aor` with it (`zazozon vuguyol aol blanewul. zahelan vuguyol aor.`).", why: "advice on saying *there* or *with it*: restates the hook pointer, whose rule in-clause-hooks.md#hook-resume states" },
-      { anchor: "role-parts.md#places-tools-times", quote: "A landmark nobody named → say it as *somewhere* with `el blar`, then the pointer (`zazozon vezuvel el blar. zahelan vezuvel er.`).", why: "advice on giving a hook pointer a landmark: the place indefinite of here-there.md, then the hook pointer; no form is ruled out" },
-      { anchor: "role-parts.md#places-tools-times", quote: "Who pays, who it is for → the hook in a clause (`uol` against, `ol` for, plus `/b/`), then a resume.", why: "advice on saying *the one it was stolen from*: a hook and a resume, whose rules other pages state" },
-      { anchor: "role-parts.md#content-of-the-event", quote: "A landmark is a thing (resume, or a hook pointer); an `h` part is a quality of the event.", why: "a compare-with contrasting a landmark with the `h` part; each form's rule is stated by its own sentence" },
+      { anchor: "role-parts.md#acting-as", says: "Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`).", why: "advice on English *like a teacher* and *is a teacher*, pointing to forms other rows state (likeness, the `/ɡ/` predicate, a plain adverb); no form is ruled out" },
+      { anchor: "role-parts.md#places-tools-times", says: "a role compound names participants only (the doer, what the event acts on or makes, the extra `/b/` party); a place, tool, or time = a landmark on an extra-noun hook (`al blohahal`, `aol blanewul`), no role compound.", name: "role-compound-names", why: "says what the participant parts name and that a landmark goes on a hook; the hooked parts are retired on roles/core.ts's rows with no spelling, so no form is ruled out" },
+      { anchor: "role-parts.md#places-tools-times", says: "A kind of tool, place, or time → an ordinary compound with a head root (`daruyoxuwal` a writing tool, `dezuvexodurol` bedtime).", name: "kind-of-tool", why: "advice on saying *a writing tool* or *bedtime*: the ordinary compound, whose rule compounds.md states" },
+      { anchor: "role-parts.md#places-tools-times", says: "The landmark a clause named, as a thing → resume its noun (`zazozon vuguyol aol blanewul. zahelan danewur vayebel.`).", name: "landmark-clause-named", why: "advice on saying *that knife*: the ordinary noun resume, whose rule pronouns.md#resume-r states" },
+      { anchor: "role-parts.md#places-tools-times", says: "That landmark as a place or means → the hook's own pointer: `ar` in there, `er` there, `ur` from there, `aor` with it (`zazozon vuguyol aol blanewul. zahelan vuguyol aor.`).", name: "that-landmark-as", why: "advice on saying *there* or *with it*: restates the hook pointer, whose rule in-clause-hooks.md#hook-resume states" },
+      { anchor: "role-parts.md#places-tools-times", says: "A landmark nobody named → say it as *somewhere* with `el blar`, then the pointer (`zazozon vezuvel el blar. zahelan vezuvel er.`).", name: "landmark-nobody-named", why: "advice on giving a hook pointer a landmark: the place indefinite of here-there.md, then the hook pointer; no form is ruled out" },
+      { anchor: "role-parts.md#places-tools-times", says: "Who pays, who it is for → the hook in a clause (`uol` against, `ol` for, plus `/b/`), then a resume.", name: "who-pays-who", why: "advice on saying *the one it was stolen from*: a hook and a resume, whose rules other pages state" },
+      { anchor: "role-parts.md#content-of-the-event", says: "A landmark is a thing (resume, or a hook pointer); an `h`{data-form=form.roleLetter.adverb} part is a quality of the event.", why: "a compare-with contrasting a landmark with the `h` part; each form's rule is stated by its own sentence" },
     ],
     pending: [],
+    rendered: ["role-parts.md"],
+    order: [
+      { anchor: "role-parts.md#reach", order: ["role.scope.open (src/grammar/predication/reach.ts)", "reserved.roleReachAfterStem (src/grammar/roles/core.ts)", "role.scope.close (src/grammar/roles/core.ts)", "pointer.share (src/grammar/pronouns/pointers.ts)", "pointer.new (src/grammar/pronouns/pointers.ts)"] },
+      { anchor: "role-parts.md#acting-as", order: ["role.actingAs#role-compound-with", "role.actingAs#reach-as-usual", "role.actingAs#other-parts-as", "noise"] },
+      { anchor: "role-parts.md#places-tools-times", order: ["noise#role-compound-names", "noise#kind-of-tool", "noise#landmark-clause-named", "noise#that-landmark-as", "noise#landmark-nobody-named", "noise#who-pays-who"] },
+      { anchor: "role-parts.md#content-of-the-event", order: ["role.part.adverb#role-word-shape", "roleCompoundEventPart (src/grammar/roles/core.ts)", "pointer.part.adverb", "role.part.adverb#reach-still-applies", "pointer.part.adjective", "pointer.part.nextDescriber", "pointerOtherState", "pointer.part.stance", "pointer.part.act", "pointer.part.joiner", "noise"] },
+    ],
   },
 } satisfies GrammarFile;
