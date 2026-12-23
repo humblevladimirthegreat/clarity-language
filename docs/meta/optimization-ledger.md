@@ -1246,6 +1246,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1402,6 +1403,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1553,6 +1555,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1955,6 +1958,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2089,6 +2093,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2222,6 +2227,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2423,6 +2429,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2552,6 +2559,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2746,6 +2754,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 17 matched heredoc calls, none flagged as a timeout
   - store-slice 2026-12-23: helped, 1 `diagnose-background` fire on a real 300 s timeout (P1 call 49); it named pid 983354 as using CPU, and the next call killed it with no `ps` or poll; 0 `deny-stdin-read` fires, no heredoc call hung on stdin
   - stance-word-b-jobs 2026-12-23: harm, 1 `deny-stdin-read` fire (P2, 21:52:58) on a `grep … $f` whose `f=$(grep -ln … | head -1)` in the same command names an existing file (`translate-although.ts`), so it would not have blocked; 1 retry, about 30k weighted; 0 `diagnose-background` fires, no heredoc call hung
+  - store-admission 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; none of the 12 matched heredoc calls ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3088,6 +3097,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, no follow-ups refill; the owner read the end of `follow-ups.md` only to append two items
   - stance-word-b-jobs 2026-12-23: not exercised, no follow-ups refill; the probe matched P2 adding one item to `follow-ups.md`
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3242,6 +3252,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3431,6 +3442,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3550,6 +3562,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3752,6 +3765,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3893,6 +3907,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4008,6 +4023,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4123,6 +4139,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4237,6 +4254,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -4351,6 +4369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4560,6 +4579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -4671,6 +4691,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4782,6 +4803,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -4893,6 +4915,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -5002,6 +5025,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -5111,6 +5135,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -5220,6 +5245,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -5328,6 +5354,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -5437,6 +5464,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -5545,6 +5573,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5652,6 +5681,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -5813,6 +5843,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -5913,6 +5944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -6012,6 +6044,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -6110,6 +6143,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -6204,6 +6238,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -6297,6 +6332,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -6390,6 +6426,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -6494,6 +6531,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, no preflight parked; P1 listed deleted handoffs once (call 31) and opened none
+  - store-admission 2026-12-23: not exercised, the owner wrote no parked handoff; the probe matched two `git log` lookups of removed handoffs (P1 calls 24 and 41)
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -6596,6 +6634,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -6681,6 +6720,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -6805,6 +6845,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -6887,6 +6928,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -6991,6 +7033,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -7072,6 +7115,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -7153,6 +7197,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -7345,6 +7390,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -7422,6 +7468,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -7552,6 +7599,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -7642,6 +7690,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -7714,6 +7763,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -7786,6 +7836,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -7858,6 +7909,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -7980,6 +8032,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -8047,6 +8100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -8114,6 +8168,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -8180,6 +8235,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -8241,6 +8297,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -8340,6 +8397,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -8396,6 +8454,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -8452,6 +8511,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -8567,6 +8627,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: helped, the owner read the three sections of the 5 quotes to rehome with one `outline -- --prose` (call 28, about 5k tokens with the handoff check and two greps, 27k of carry) and wrote no section printer
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -8631,6 +8692,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -8675,6 +8737,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, `--summary-only` ran only for its closing counts (calls 10 and 15), which were 0 pairs, so there was nothing to lay out
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -8718,6 +8781,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -8774,6 +8838,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-148 Bound a run of several test files with timeout 300
 
@@ -8854,6 +8919,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -8887,6 +8953,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -8919,6 +8986,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, the pack names no machine stop, and the heavy lock was waited on for 0.0 min
   - store-slice 2026-12-23: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for both lock waits (108 s and 69 s, beside builds of `stance-word-b-jobs`)
   - stance-word-b-jobs 2026-12-23: not exercised, no *Machine stops* section; the heavy-run log accounts for the long waits (110 s behind `store-slice`, 191 s behind `store-admission`)
+  - store-admission 2026-12-23: not exercised, no *Machine stops* section, and the heavy lock was waited on for 0.0 min
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -8952,6 +9020,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, no foreign-word fence was written; P2 ran `lint-md-balance.mjs` once among other lints (call 41), and no check failed on `lint md balance`
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8985,6 +9054,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: no effect, C4 edited docs, but its scoped check (call 60) ran with no `--lints` before it and failed only on `lint fallbacks`, after 67 s; the next one (call 62, 52 s) passed
   - store-slice 2026-12-23: harm, by its **Harm:** line: in C2 (P1 call 59, 34 s) and C3+C4 (P2 call 31, 29 s) `--changed --lints` passed first time and the scoped check then passed at once (113 s and 68 s), so the lint rounds caught nothing, about 1 min in all; in C1 the owner ran no `--lints`, and its full scoped check failed only on a meta-docs lint (P1 call 44, 69 s) and ran again (46 s); still `regressed`, since the revert of `dcff54227` already conflicted once
   - stance-word-b-jobs 2026-12-23: no effect, P1's C1 added a file and edited docs, but no `--lints` run came before its full `verify`, which failed on the `grammar rows` job and two tests (233 s)
+  - store-admission 2026-12-23: harm, by its **Harm:** line: `--changed --lints` passed first time (P1 call 39, 46 s) and the scoped check then passed at once (call 40, 73 s), so the lint round caught nothing; still `regressed`, since the revert of `dcff54227` already conflicted once
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -9035,6 +9105,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -9068,6 +9139,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-158 Time one test file alone against its budget
 
@@ -9101,6 +9173,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, no test file was over its budget in a full run; the owner ran `test-times -- --alone` on its new `admission.test.ts` (P1 call 37), 1.7 s against 5 s
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -9178,6 +9251,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, trigger not met: the one full `verify` (call 65) passed
   - store-slice 2026-12-23: not exercised, trigger not met: the recording steps (P1 calls 44 and 59, P2 call 31) named no failing test, and both full `verify` runs passed
   - stance-word-b-jobs 2026-12-23: not exercised, trigger not met: the full `verify` failed on `translate-although.test.ts`, which no recording step had run
+  - store-admission 2026-12-23: not exercised, trigger not met: the recording step (P1 call 39) named no failing test, and the full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -9211,6 +9285,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9277,6 +9352,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -9323,6 +9399,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-168 outline --cluster names the open follow-ups on its files
 
@@ -9343,6 +9420,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, the one `outline --cluster` call (call 8) printed no `open follow-up` line
   - store-slice 2026-12-23: not exercised, `outline --cluster` (P2 call 19) printed one open follow-up on `match.ts` (line 15, a blank with an adjective), which the change did not fix; the owner neither widened the story nor met an item later
   - stance-word-b-jobs 2026-12-23: not exercised, `outline --cluster` printed open follow-ups in P1 (calls 28 and 36; `follow-ups.md` lines 12 and 47), none of which the change fixed, and no owner widened the story
+  - store-admission 2026-12-23: not exercised, `outline --cluster` (P1 call 28) printed an open follow-up (`follow-ups.md` line 49, on `allReadings` and `loadPack`), which the change did not fix; the owner neither widened the story nor met an item later
 
 ### OPT-169 Warn when a saved search is cut by head
 
@@ -9363,6 +9441,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -9400,6 +9479,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: helped, the `cli-entry` note was shown, the owner ran `lint:cli-entries` once (call 60, after C3's commit of `scripts/grammar-rows.ts` but before the full `verify`), and the full `verify` passed
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: helped, P2 edited `scripts/grammar-exceptions.ts`, ran `lint:cli-entries` once before the commit (call 41), and no `verify` failed on it
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-172 Name the round trip before the first scoped verify
 
@@ -9417,6 +9497,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: helped, P2 ran both pinned tests before its first scoped verify (call 42, seconds, passed) and `round-trip -- --check` once, as a Done item; neither test failed in a full `verify`
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-173 Say how a question asks with we in the reading-probe warning
 
@@ -9434,6 +9515,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
   - store-slice 2026-12-23: not exercised, probe matched nothing
   - stance-word-b-jobs 2026-12-23: not exercised, probe matched nothing
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -9447,6 +9529,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /\bsleep \d{3,}/`
 - **Status:** trial
 - **Runs:**
+  - store-admission 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
