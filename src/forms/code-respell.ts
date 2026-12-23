@@ -9,7 +9,7 @@
 import { invariant } from "../assert.js";
 import type { CompoundRow } from "../lexicon-compounds.js";
 import type { OverlayRow, PublishedRow } from "../lexicon-search.js";
-import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
+import { createClassifyTablesFromRows, overlayPrefix, type ClassifyTables } from "../parse/classify.js";
 import { CODE_TABLE, type CodeSetRow } from "./code-table.js";
 import { memberText } from "./set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
@@ -51,7 +51,8 @@ function put(map: Map<string, string>, from: string, to: string, set: string): v
 /**
  * The respeller's inventory that `inventory` gives, by each code table row's part (code-table.ts): a `word` or `hook`
  * member by the whole-word rule (a hook also in the `hook` slot, as a hook prefix writes it); a `sense` member by the
- * sense rule on each role letter an overlay row of `overlays` (the code tables') puts it after, a `rootEnding` member
+ * sense rule on each role letter an overlay row of `overlays` (the code tables') puts it after, or alone for a
+ * same-role row, a `rootEnding` member
  * on every role letter, a `seriesEnding` member on each letter its row's `after` names; a `series`, `ending` or
  * `roleLetter` member by the per-slot rule (`series`, `ending`, `pos`). A row with `same` reads another row's members
  * and adds nothing. A `/th/` sense member is also a holder compound's host (`hosts`), as the member is spelled, its
@@ -67,7 +68,8 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
   const rolesOf = new Map<string, Set<string>>();
   for (const row of overlays) {
     const key = `${overlaySetOf(row.kind)}\0${row.senseForm}`;
-    (rolesOf.get(key) ?? rolesOf.set(key, new Set()).get(key)!).add(row.pos === "gl" || row.pos === "bl" ? row.pos[0]! : row.pos);
+    // A same-role word (`abam`, same-role-words.md#before-after-while) is its sense form with no role letter before it.
+    (rolesOf.get(key) ?? rolesOf.set(key, new Set()).get(key)!).add(row.pos === "gl" || row.pos === "bl" ? row.pos[0]! : overlayPrefix(row.pos));
   }
   for (const row of CODE_TABLE) {
     if (row.same !== undefined) continue;

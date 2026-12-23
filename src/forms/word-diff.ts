@@ -10,6 +10,7 @@ import peggy from "peggy";
 import { defaultFormInventory } from "./inventory.js";
 import { shownExpected } from "../parse/expected-list.js";
 import { drawAlternatives, grammarCharacters, type GrammarRules } from "../parse/grammar-walk.js";
+import { DROP_ACTION_PLACES } from "./word-grammar.js";
 
 export type WordDiffOptions = {
   /** Every string over the whole word alphabet up to this length. */
@@ -58,7 +59,7 @@ function compile(source: string, startRules: readonly string[]): Compiled {
   const key = `${startRules.join(",")}\n${source}`;
   let grammar = compiled.get(key);
   if (!grammar) {
-    grammar = { parser: peggy.generate(source, { output: "parser", allowedStartRules: [...startRules] }) };
+    grammar = { parser: peggy.generate(source, { output: "parser", allowedStartRules: [...startRules], plugins: [DROP_ACTION_PLACES] }) };
     compiled.set(key, grammar);
   }
   return grammar;

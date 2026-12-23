@@ -1,7 +1,7 @@
 /**
  * Every spelling set by job (grammar-tables.md#code-table): a member of one is named by its set and job (`closed.turn`
  * `question`, `form.roleLetter` `subject`) through these lookups, never by the letters an inventory spells it with, so
- * a trade of the set's form table moves spellings and no reading. One family serves every set, typed by the set's job
+ * a trade of the set's form table moves spellings and never a job. One family serves every set, typed by the set's job
  * union (`SetJobs`), so a test against letters does not compile, and a new set adds no lookup of its own. A lookup ending in `In` gives
  * undefined on a miss where its plain one throws. `membersOf…` and `firstMember…` do the same for a word that can be a
  * member of several sets at once (a hook word, hook-members.ts). Uses no Node API, since the site bundles the parser.

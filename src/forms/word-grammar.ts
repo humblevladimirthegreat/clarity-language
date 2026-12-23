@@ -28,6 +28,28 @@ export function wordGrammarFor(inventory: FormInventory): string {
   return fillWordGrammar(readRequired(join(REPO_ROOT, "src/forms/word.peggy")), inventory);
 }
 
+/**
+ * Drops where each action of the grammar stands in its text, before `peggy` writes the parser. It looks every action up
+ * among the ones before it by its code and that place, most of a build's time, and only a source map reads the place,
+ * which a parser built in memory has none of; without it, actions of the same code and labels are one function.
+ */
+export const DROP_ACTION_PLACES: peggy.Plugin = {
+  use(config) {
+    const drop = (node: { codeLocation?: unknown }) => {
+      node.codeLocation = undefined;
+    };
+    const visit = peggy.compiler.visitor.build({
+      action(node: peggy.ast.Action) {
+        drop(node);
+        visit(node.expression);
+      },
+      semantic_and: drop,
+      semantic_not: drop,
+    });
+    config.passes.transform.push((ast) => visit(ast));
+  },
+};
+
 // The grammars generated in this process, by the blocks their inventory writes: two inventories with the same blocks share
 // one, and `wordParserOf` keeps a parser, with its memos, for each way they spell the hook sets.
 const generated = new Map<string, WordGrammar>();
@@ -49,6 +71,6 @@ export function wordParserFor(inventory: FormInventory): WordParser {
 export function builtWordParser(inventory: FormInventory): WordParser {
   const key = wordBlocksText(inventory);
   let grammar = generated.get(key);
-  if (!grammar) generated.set(key, (grammar = peggy.generate(wordGrammarFor(inventory), { output: "parser", allowedStartRules: startRules() })));
+  if (!grammar) generated.set(key, (grammar = peggy.generate(wordGrammarFor(inventory), { output: "parser", allowedStartRules: startRules(), plugins: [DROP_ACTION_PLACES] })));
   return wordParserOf(grammar, inventory);
 }

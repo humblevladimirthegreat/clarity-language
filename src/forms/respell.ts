@@ -25,7 +25,7 @@ export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign">;
  * An inventory: how it spells each member. `words` is the whole-word rule, checked first: a whole word (`uwen`, `yal`)
  * to the spelling this inventory gives it. `senses` is the sense rule, checked next: a word's role letter and sense
  * form, less a `gl-` / `bl-` word's `l` (`habal`), to the sense form this inventory gives it (`abam`), the role letter
- * kept. `slots` is the per-slot rule, checked last: for one slot, a part's value (`ua` in the `series` slot) to the
+ * kept; a same-role word has no role letter, so its key is its sense form alone. `slots` is the per-slot rule, checked last: for one slot, a part's value (`ua` in the `series` slot) to the
  * value this inventory gives it. A spelling the maps leave out stays as it is, so empty maps are the default inventory.
  * `hosts`, when given, is what a holder compound's host reads in place of `senses` (`spellHolder`): a `/th/` word's role
  * letter and sense form to the sense form this inventory gives the member, its ending as the member writes it, since a
@@ -151,7 +151,8 @@ function spelledPieces(parts: readonly WordPart[], to: Inventory): [front: strin
   const found = parts.findIndex((part) => !PREFIX_SLOTS.has(part.slot));
   const at = found < 0 ? parts.length : found;
   const front = parts.slice(0, at).map((part) => spellPart(part, to, { seamHook: false, joinHook })).join("");
-  if (at > 0 && at < parts.length) {
+  if (at < parts.length) {
+    // A same-role word has no role letter (`abam`), so its key is its sense form alone.
     const sense = to.senses.get(roleLetters(parts) + lettersOf(parts.slice(at)));
     if (sense !== undefined) return [front, sense];
   }
