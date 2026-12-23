@@ -77,15 +77,35 @@ Scope order: a word that does not follow text order (the earlier word covers the
 | [residue-and-former.md#former-climate](../grammar/intermediate/residue-and-former.md#former-climate) | `residue.former` | occasion covers it, wherever each sits |
 | [speech-moves.md#vocative](../grammar/beginner/speech-moves.md#vocative) | `call` | commutes with every frame |
 
-### Frame pairs (39)
+### Frame pairs (3)
 
-Frame pairs: two frames that do not compose by their wraps.
+Frame pairs: a word that covers only the link when it is right before a hinge, not the claims the hinge joins.
+
+| Where | Row | Exception |
+|-------|-----|-----------|
+| [contrary-to.md#contrary-to-holder](../grammar/intermediate/contrary-to.md#contrary-to-holder) | `pair` | stance.may over hinge.although (right before it): 5 rules of its own |
+| [fault.md#fault](../grammar/beginner/fault.md#fault) | `pair` | stance.may over hinge.because (right before it): 5 rules of its own |
+| [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over hinge.although (right before it): 1 rule of its own |
+
+### Fixed phrases (4)
+
+Fixed phrases: a join grid cell whose reading the vowel and the ending do not give.
+
+| Where | Row | Exception |
+|-------|-----|-----------|
+| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `a` + `-n`, no item before: named empty add, *null* / *void* (with items, `-n` instead names the bundle) |
+| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `ae` + `-l`, no item before: closed empty inclusive, *all set* / *nothing more needed* |
+| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `ao` + `-l`, no item before: closed empty route, *in no particular order* / *any order* |
+| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `u` + `-n`, no item before: fixed empty deny, *No* (fixed phrase) |
+
+### Solver pairs (37)
+
+Solver pairs: two frames whose claims the solver writes by rules of their own, or not at all. No page teaches one as an exception, so the design search does not count them.
 
 | Where | Row | Exception |
 |-------|-----|-----------|
 | [because-and-iff.md#unless-and-even-if](../grammar/intermediate/because-and-iff.md#unless-and-even-if) | `pair` | hinge.although over hinge.if: 2 rules of its own |
 | [causation.md#if](../grammar/beginner/causation.md#if) | `pair` | hinge.if over stance.may (in the condition): 3 rules of its own |
-| [contrary-to.md#contrary-to-holder](../grammar/intermediate/contrary-to.md#contrary-to-holder) | `pair` | stance.may over hinge.although: 5 rules of its own |
 | [contrary-to.md#contrary-to-say](../grammar/intermediate/contrary-to.md#contrary-to-say) | `pair` | say over contrary: data-driven |
 | [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | attitude over sake: data-driven |
 | [holder.md#holder-plans-and-motives](../grammar/intermediate/holder.md#holder-plans-and-motives) | `pair` | holder over intention: 1 rule of its own |
@@ -93,7 +113,6 @@ Frame pairs: two frames that do not compose by their wraps.
 | [holder.md#naming-a-holder](../grammar/intermediate/holder.md#naming-a-holder) | `pair` | stance.channel (seam) over polarity\|occasion\|binder\|stance.channel\|intention\|sake\|notional: data-driven |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over ability: no solver row yet |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over contrary: no solver row yet |
-| [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over hinge.although: 1 rule of its own |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over mirative: no solver row yet |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over phase: no solver row yet |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over residue: no solver row yet |
@@ -107,7 +126,7 @@ Frame pairs: two frames that do not compose by their wraps.
 | [notional.md#follow-up-endings-notional](../grammar/intermediate/notional.md#follow-up-endings-notional) | `pair` | holder over notional: 1 rule of its own |
 | [solver.md#because-fault-and-contrary-to](solver.md#because-fault-and-contrary-to) | `pair` | hinge.because over stance.may (in the condition): 4 rules of its own |
 | [solver.md#because-fault-and-contrary-to](solver.md#because-fault-and-contrary-to) | `pair` | hinge.only-if over hinge.because: 6 rules of its own |
-| [solver.md#because-fault-and-contrary-to](solver.md#because-fault-and-contrary-to) | `pair` | stance.may over hinge.because: 5 rules of its own |
+| [solver.md#because-fault-and-contrary-to](solver.md#because-fault-and-contrary-to) | `pair` | stance.may over hinge.because: 7 rules of its own |
 | [solver.md#holders-and-say-words](solver.md#holders-and-say-words) | `pair` | hinge.because over say (in the outcome): no solver row yet |
 | [solver.md#holders-and-say-words](solver.md#holders-and-say-words) | `pair` | hinge.if over say (in the outcome): 2 rules of its own |
 | [solver.md#holders-and-say-words](solver.md#holders-and-say-words) | `pair` | hinge.iff over say (in the outcome): 4 rules of its own |
@@ -122,16 +141,5 @@ Frame pairs: two frames that do not compose by their wraps.
 | [solver.md#may-and-or-worlds](solver.md#may-and-or-worlds) | `pair` | hinge.only-if over stance.may (in the condition): 5 rules of its own |
 | [solver.md#may-and-or-worlds](solver.md#may-and-or-worlds) | `pair` | hinge.only-if over stance.may (in the outcome): 3 rules of its own |
 | [want-and-decide.md#whose-intention](../grammar/intermediate/want-and-decide.md#whose-intention) | `pair` | force over intention: no solver row yet |
-
-### Fixed phrases (4)
-
-Fixed phrases: a join grid cell whose reading the vowel and the ending do not give.
-
-| Where | Row | Exception |
-|-------|-----|-----------|
-| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `a` + `-n`, no item before: named empty add, *null* / *void* (with items, `-n` instead names the bundle) |
-| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `ae` + `-l`, no item before: closed empty inclusive, *all set* / *nothing more needed* |
-| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `ao` + `-l`, no item before: closed empty route, *in no particular order* / *any order* |
-| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `u` + `-n`, no item before: fixed empty deny, *No* (fixed phrase) |
 
 <!-- /generated -->

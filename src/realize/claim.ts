@@ -152,7 +152,7 @@ function frameSlots(view: MeaningReading, tables: ClassifyTables, listClauses: C
   const written = new Set([...holders.values(), ...listed]);
   // The opening `/y/` words (speech-moves.md): calls and reactions, then the act words, in the reading's order.
   const acts = view.frames.filter((frame) => isActKey(frame.key));
-  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], beforeAlthough: [], stanceList, grounds: [], occasions: new Set(), restrictors: [], listRestrictors: [], detailsBefore: [], early: [], writers };
+  return { view, tables, acts, written, holders, opening: [], actWords: [], framed: new Map(), endings: new Map(), hostedEndings: new Map(), stances: [], says: [], zones: [], hinges: [], beforeHinge: [], stanceList, grounds: [], occasions: new Set(), restrictors: [], listRestrictors: [], detailsBefore: [], early: [], writers };
 }
 
 let linkTable: Readonly<Partial<Record<LinkKind, LinkRealizer>>> | undefined;

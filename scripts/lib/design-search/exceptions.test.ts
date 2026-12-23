@@ -28,6 +28,11 @@ describe("the exceptions pass", () => {
   it("keeps a closed row's exception by its decision, and allows every other listed one", async () => {
     const r = await exceptionsPass(tree, dims, { table, check: async () => [] });
     assert.ok(r.kept.length > 0 && r.kept.every((k) => k.closed?.decision));
+    // A pair with a decision is kept by it, and a solver pair is no exception at all.
+    const pairs = countedExceptions(tree, dims).filter((e) => e.key.startsWith("pair:"));
+    assert.ok(pairs.length > 0 && pairs.every((e) => e.what.includes("(right before it)")));
+    assert.ok(r.kept.some((k) => k.key.startsWith("pair:")));
+    assert.ok(!countedExceptions(tree, dims).some((e) => e.key.startsWith("solverPair:")));
     const kept = new Set(r.kept.map((k) => k.key));
     assert.ok(r.changes.every((c) => !kept.has(c.exception.key) && c.after.exceptions < c.before.exceptions));
     assert.ok(r.changes.some((c) => c.exception.kind === "listed" && c.change === "allow"));

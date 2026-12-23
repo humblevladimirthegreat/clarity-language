@@ -78,9 +78,12 @@ export const grammar = {
   ],
   pairExceptions: [
     {
-      // R4b-5: MAY right before *because* hedges only the link and its marker; the outcome and the condition stay claimed.
+      // R4b-5: MAY right before *because* (marked `values.reach: "link"` when the reading copies its scope) hedges only the
+      // link and its marker; the outcome and the condition stay claimed.
       over: "stance.may",
       under: "hinge.because",
+      rightBefore: true,
+      decision: "#may-right-before-a-hinge",
       rules: [
         { head: "holds(Out)", body: ["on(Id)"], kind: "holds" },
         { head: "holds(Cond)", body: ["on(Id)"], kind: "holds" },
@@ -88,7 +91,26 @@ export const grammar = {
         { head: "holds(cause(Cond, Out))", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
         { head: "holds(may(cause(Cond, Out)))", body: ["on(Id)"], kind: "holds" },
       ],
-      cite: { anchor: "solver.md#because-fault-and-contrary-to", quote: "`holds(Out)` and `holds(Cond)` stay claimed" },
+      cite: [
+        { anchor: "fault.md#fault", quote: "Right before the hinge, MAY hedges only the link: the reason and any fault." },
+        { anchor: "solver.md#because-fault-and-contrary-to", quote: "`holds(Out)` and `holds(Cond)` stay claimed" },
+      ],
+    },
+    {
+      // MAY earlier in the clause than a *because* hinge covers it by text order: one gate takes the outcome, the
+      // condition, the link and its marker together.
+      over: "stance.may",
+      under: "hinge.because",
+      rules: [
+        { head: "holds(may(Out))", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(may(Cond))", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(may(cause(Cond, Out)))", body: ["on(Id)"], kind: "holds" },
+        { head: "{ maybe(Id) }", body: ["on(Id)"], kind: "gate" },
+        { head: "holds(Out)", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
+        { head: "holds(Cond)", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
+        { head: "holds(cause(Cond, Out))", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
+      ],
+      cite: { anchor: "solver.md#because-fault-and-contrary-to", quote: "MAY earlier in the clause covers the whole" },
     },
     {
       // Row 59: MAY right before `thezem` (marked `values.reach: "expectation"` when the reading copies its scope) hedges
@@ -96,6 +118,8 @@ export const grammar = {
       // claimed. MAY elsewhere in the clause beside `thezem` has no row (`althoughAlone`, translate-although.ts).
       over: "stance.may",
       under: "hinge.although",
+      rightBefore: true,
+      decision: "#may-right-before-a-hinge",
       rules: [
         { head: "holds(Out)", body: ["on(Id)"], kind: "holds" },
         { head: "holds(Cond)", body: ["on(Id)"], kind: "holds" },

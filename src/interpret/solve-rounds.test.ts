@@ -159,6 +159,17 @@ describe("solve: because with a holder, MAY, a restrictor or or; the /ɡ/ stack 
     assert.match(program, /^holds\(fault\(ezuyo\(z\(alazu\)\),owuro\(z\(azozo\)\)\)\) :- maybe\("t:0.0"\), on\("t:0.0"\)\.$/m);
   });
 
+  it("MAY earlier than because hedges the whole claim: the outcome, the condition and the link (fault.md#fault)", async () => {
+    for (const q of ["zazozon vowurol.", "zalazun vezuyol."]) {
+      assert.equal(await verdict(["bc52"], q), "unknown");
+      assert.equal(await could(["bc52"], q), "yes");
+    }
+    const program = translate(b(["bc52"]), { lexicon: tables }).program;
+    assert.match(program, /^holds\(may\(owuro\(z\(azozo\)\)\)\) :- on\("t:0.0"\)\.$/m);
+    assert.match(program, /^holds\(owuro\(z\(azozo\)\)\) :- maybe\("t:0.0"\), on\("t:0.0"\)\.$/m);
+    assert.match(program, /^holds\(ezuyo\(z\(alazu\)\)\) :- maybe\("t:0.0"\), on\("t:0.0"\)\.$/m);
+  });
+
   it("R4b-6 (D11): because over MAY: the condition claimed, the outcome possible", async () => {
     assert.equal(await verdict(["bc14"], "zazozon vowurol."), "unknown");
     assert.equal(await could(["bc14"], "zazozon vowurol."), "yes");

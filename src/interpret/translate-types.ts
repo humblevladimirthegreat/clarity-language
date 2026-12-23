@@ -185,6 +185,9 @@ export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolea
 /** R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M. */
 export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: Term[]; out: Claim; list: Term; kind: string; member: string; conditional: Omit<Conditional, "id"> };
 export type Why = { construction: string; key?: string | undefined; reason: string };
-/** Where MAY sits against a hinge: over it (a gate), under it (the outcome), or right before *because* (only the link). */
-export type MayOver = "gate" | "outcome" | "link";
+/**
+ * Where MAY sits against a hinge: over it (a gate), under it (the outcome), right before *because* or *although* (only
+ * the link), or earlier than a *because* hinge (the whole: the outcome, the condition and the link).
+ */
+export type MayOver = "gate" | "outcome" | "link" | "whole";
 export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; cause?: Frame; result?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; mirative?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; climate?: Frame; phase?: Frame; standalone: Frame[]; other?: Frame | undefined };

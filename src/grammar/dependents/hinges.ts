@@ -41,6 +41,9 @@ export const grammar = {
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Contrast: `zazozon vowurol thohem blarl zalazun vezuvel.` (sleep not claimed) vs `zazozon vowurol thahum blarl zalazun vezuvel.` (sleep stated as fact and as the reason)." },
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Noun after a condition hinge = an act or a thing, not a person: *because of Alazun* → `thahum blarl` + what Alazun did (`zazozon vowurol thahum blarl zalazun vezuyol.`); a name there = a named event or place." },
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "A stance word or a whose-view word inside the sentence after `blarl` belongs to that sentence (clause#which-covers-which): `zazozon vowurol thahum blarl zalazun thomam vezuvel.` = the guess is the reason." },
+        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "MAY right before the hinge [hedges only the link](/fault#fault), so the outcome would stay a fact." },
+        { anchor: "word-reach.md#earlier-covers-later", quote: "MAY right before a *because* or *although* hinge covers less than *text* order gives it: only the link, and not the two claims the hinge joins." },
+        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Fact as the reason, outcome only possible → a *because* clause stays last, so MAY early in the sentence would cover the reason too (clause#which-covers-which), and MAY right before the hinge would hedge only the link (fault#fault), so hinge first with `blarth`, then MAY (`zalazun vezuvel. thahum blarth thomam zazozon vowurol.`)." },
       ],
       accept: [
         { text: "zazozon vozuyel thahum blarl zalazun vowurol.", teach: true },
@@ -53,6 +56,8 @@ export const grammar = {
         { text: "yel thahum blar zazozon vowurol.", teach: true },
         { text: "zazozon vowurol thahum blarl zalazun vezuyol.", teach: true },
         { text: "zazozon vowurol thahum blarl zalazun thomam vezuvel.", teach: true },
+        { text: "zalazun vezuvel. thahum blarth thomam zazozon vowurol.", teach: true },
+        { text: "zazozon vowurol thomam thahum blerulal.", teach: true },
       ],
       reject: [],
       differ: [

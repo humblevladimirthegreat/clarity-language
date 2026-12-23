@@ -101,8 +101,8 @@ export function isStanceWord(marked: MeaningFrame): boolean {
   // A number on `/th/` (number-roles.md, special-values.md) is its number, marker and ending.
   if (isStanceNumber(frame)) return !frame.hosted && !frame.holderHost && Object.keys(frame.values).every((key) => key === "number" || key === "marker" || key === "ending");
   if (frame.family === "ability") return !frame.hosted && !frame.holderHost && frame.values["pos"] === ROLE.adverb && Object.keys(frame.values).every((key) => key === "pos" || key === "stanceVowel" || key === "ending");
-  // MAY right before `thezem` is marked as taking only its expectation (`placeStanceWords` writes it there).
-  return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost) || (key === "reach" && frame.values[key] === "expectation"));
+  // MAY right before `thezem` or `thahum` is marked as taking only the link (`placeStanceWords` writes it there).
+  return Object.keys(frame.values).every((key) => key === "gloss" || key === "ending" || (key === "plural" && frame.holderHost) || (key === "reach" && onLink(frame)));
 }
 
 /**
@@ -354,6 +354,12 @@ export function standaloneJoinFrame(frame: MeaningFrame, index: number, slots: F
   return true;
 }
 
+/** Whether a frame takes only the link of the hinge right after it (`values.reach`, read-context.ts). */
+function onLink(frame: MeaningFrame | undefined): boolean {
+  const reach = frame?.values["reach"];
+  return reach === "expectation" || reach === "link";
+}
+
 /**
  * The stance words, each first in the body (`early`, into the slots' early frames) or after the framed nouns that cover
  * it (`late`, clause.md#which-covers-which, returned), in the order they cover each other; a failed one leaves a
@@ -374,11 +380,12 @@ export function placeStanceWords(slots: FrameSlots): string[] {
       const place = stancePlace(view, index, framedNouns, verbFirst);
       // A holder that takes only the *although* hinge's expectation sits right before `thezem`
       // (holder.md#what-the-holder-covers), so its seam word, with nothing after it, goes there; so does MAY as its own
-      // word that hedges only that expectation (contrary-to.md#contrary-to-holder), marked the same way.
-      const expectation = (i: number | undefined): boolean => view.frames[i ?? -1]?.values["reach"] === "expectation";
-      if (expectation(holders.get(index)) || expectation(index)) {
-        if (view.frames[index]!.hosted || grounds) throw new Unrealized("noRule", "a holder before the although hinge on a word with a source");
-        slots.beforeAlthough.push(word);
+      // word that hedges only that expectation (contrary-to.md#contrary-to-holder) or a *because* hinge's link
+      // (fault.md#fault), marked the same way.
+      const linkOnly = (i: number | undefined): boolean => onLink(view.frames[i ?? -1]);
+      if (linkOnly(holders.get(index)) || linkOnly(index)) {
+        if (view.frames[index]!.hosted || grounds) throw new Unrealized("noRule", "a stance word on a hinge's link with a source");
+        slots.beforeHinge.push(word);
       } else if (hostsClause(view.frames[index]!) || grounds) {
         if (place === "early") throw new Unrealized("noRule", "an evidence clause on a stance word that covers a framed noun");
         positionWords(slots, GROUNDS_ROW).push(word);

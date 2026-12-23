@@ -1068,6 +1068,13 @@ export type PairException = {
   rules: SolverRule[] | "noRow" | "data";
   /** Where `under` sits in `over`, when `over` has parts (a hinge's condition or outcome); omit for anywhere. */
   in?: "condition" | "outcome";
+  /**
+   * The pair is `over` right before `under`, where it covers only the link and not the two claims it joins: a departure
+   * from text order that a learner is taught. Every other pair exception is the solver's own, and no page teaches one.
+   */
+  rightBefore?: true;
+  /** The `design-decisions.md` entry that keeps a `rightBefore` pair, written as a rejection row's `decision` is. */
+  decision?: string;
   cite: AnchorCites;
 };
 

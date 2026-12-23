@@ -43,12 +43,13 @@ export const KINDS = {
   partner: "Partners: a word's partner rule that does not hold on an ending, or for a host and partner pair.",
   template: "Templates: a position that takes what its item takes, except the words a slot picks out.",
   order: "Scope order: a word that does not follow text order (the earlier word covers the later one).",
-  pair: "Frame pairs: two frames that do not compose by their wraps.",
+  pair: "Frame pairs: a word that covers only the link when it is right before a hinge, not the claims the hinge joins.",
   idiom: "Fixed phrases: a join grid cell whose reading the vowel and the ending do not give.",
+  solverPair: "Solver pairs: two frames whose claims the solver writes by rules of their own, or not at all. No page teaches one as an exception, so the design search does not count them.",
 } as const;
 
 export type Kind = keyof typeof KINDS;
-export type GrammarException = { kind: Kind; row: string; what: string; site: string | undefined; file: string };
+export type GrammarException = { kind: Kind; row: string; what: string; site: string | undefined; file: string; decision?: string };
 
 /** A series root as the page shows it: spelled as the tree spells its job (`standIn root a`), as a learner reads it. */
 const rootShown = (root: string): string => (isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", root) ? memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", root, defaultFormInventory()) : root);
@@ -101,7 +102,7 @@ function familyExceptions(f: DerivedFamilyRow, push: (e: Omit<GrammarException, 
 
 function pairWhat(p: PairException): string {
   const rules = p.rules === "noRow" ? "no solver row yet" : p.rules === "data" ? "data-driven" : `${p.rules.length} rule${p.rules.length === 1 ? "" : "s"} of its own`;
-  return `${sideString(p.over)} over ${sideString(p.under)}${p.in ? ` (in the ${p.in})` : ""}: ${rules}`;
+  return `${sideString(p.over)} over ${sideString(p.under)}${p.in ? ` (in the ${p.in})` : ""}${p.rightBefore ? " (right before it)" : ""}: ${rules}`;
 }
 
 /** Every exception the grammar files and the join grid state. */
@@ -118,7 +119,7 @@ export function grammarExceptions(files: readonly GrammarFile[]): GrammarExcepti
       nestedExceptions(row, (kind, what) => add({ kind, row: row.id, what, site }));
     }
     for (const f of file.families ?? []) familyExceptions(deriveFamilyRow(f, families), add);
-    for (const p of file.pairExceptions ?? []) add({ kind: "pair", row: "pair", what: pairWhat(p), site: rowSite(p) });
+    for (const p of file.pairExceptions ?? []) add({ kind: p.rightBefore ? "pair" : "solverPair", row: "pair", what: pairWhat(p), site: rowSite(p), ...(p.decision ? { decision: p.decision } : {}) });
   }
   for (const c of JOIN_ARITY) {
     if (!c.idiom) continue;

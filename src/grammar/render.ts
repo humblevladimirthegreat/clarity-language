@@ -18,7 +18,7 @@
 //     accept: …  teach: …  reject: …                  teach: each teaching witness, ` ; ` between (src/grammar/teaching.ts)
 //   family F | seat S | order O | forms KEY/REACH, …  then: covers, composes with, carries, short reply, asks,
 //                                                     boundary (with its cells: `member blocks, grounds passes (link)`)
-//   pair OVER over UNDER: RULES                       a pair exception; a side is `a|b` for an or list, `(seam)` after it
+//   pair OVER over UNDER: RULES                       a pair exception (`right before` for `over` where it covers only the link); a side is `a|b` for an or list, `(seam)` after it
 //   -->
 // A slot: `LETTERS KIND root R vowels V {SET} -ENDINGS !-NOT +SEAM job J !bl`, `*` for any word. A partner or a
 // count ends `in SCOPE`. `at`: the positions, each with what holds there only (`afterJoin (run max 1)`). A template position: `name:slot` with
@@ -495,7 +495,7 @@ function familyLines(f: DerivedFamilyRow): string[] {
 
 function pairLine(p: PairException): string {
   const rules = typeof p.rules === "string" ? (p.rules === "noRow" ? "no solver row" : "data-driven") : p.rules.map(ruleString).join(" ");
-  return `pair ${sideString(p.over)} over ${sideString(p.under)}: ${rules}`;
+  return `pair ${sideString(p.over)}${p.rightBefore ? " right before" : " over"} ${sideString(p.under)}: ${rules}`;
 }
 
 // ---------------------------------------------------------------- blocks

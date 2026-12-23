@@ -14,9 +14,11 @@ const cost = designCost(base);
 const terms = (over: Partial<Terms>): Terms => ({ exceptions: 10, rules: 10, inventory: 10, speaker: 10, listener: 10, singability: 10, ...over });
 
 describe("design-search cost", () => {
-  it("counts each exception grammar-exceptions.md lists, once", () => {
+  it("counts each exception grammar-exceptions.md lists, once, and no solver pair", () => {
     const page = readFileSync(join(REPO_ROOT, "docs/meta/grammar-exceptions.md"), "utf8");
-    const block = page.slice(page.indexOf("<!-- generated:grammar-exceptions"), page.indexOf("<!-- /generated -->"));
+    const solverPairs = page.indexOf("### Solver pairs");
+    assert.ok(solverPairs > 0);
+    const block = page.slice(page.indexOf("<!-- generated:grammar-exceptions"), solverPairs);
     const rows = block.split("\n").filter((line) => line.startsWith("| ") && !line.startsWith("| Where |"));
     assert.equal(cost.whole.parts.listed, rows.length);
     assert.equal(

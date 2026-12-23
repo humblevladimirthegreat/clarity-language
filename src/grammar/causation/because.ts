@@ -240,18 +240,23 @@ export const grammar = {
             { anchor: "fault.md#fault", quote: "Contrast set: `zazozon vudurul thahul blarl zalazun vezuyol.`, `zazozon vudurul thahum blarl zalazun vezuyol.`, `zazozon vudurul thahur blarl zalazun vezuyol.`" },
             { anchor: "fault.md#fault", quote: "after `thahul` a thing noun is self-defeating (`zazozon vudurul thahul blerulal.` claims a broken rule nobody could have kept) → `-m` or `-r`." },
             { anchor: "fault.md#fault", quote: "Cause is something a person did → the act goes in the `bl-` word (`blarl` + clause), not the person; a name right after the hinge reads as a named event or place, not the person (`zazozon vudurul thahul blalazun.` = a storm called Alazun, say); fault belongs to the act (*did a wrong thing* ≠ *is bad*)." },
+            { anchor: "fault.md#fault", quote: "Right before the hinge, MAY hedges only the link: the reason and any fault." },
+            { anchor: "fault.md#fault", quote: "Fault is a claim → hedge it with MAY: right before the hinge it hedges only the link, the reason and any fault, and both events stay claimed (`zazozon vudurul thomam thahul blarl zalazun vezuyol.` = Azozon left, maybe through Alazun's fault for speaking); earlier it covers the whole claim (clause#which-covers-which), both events included (`thomam zazozon vudurul thahul blarl zalazun vezuyol.`)." },
             { anchor: "because-and-iff.md#closed-hinges", quote: "Exception: on the *because* hinge the endings grade the claim about the reason, so `thahul` keeps its fault reading, so *only because* stays `thebem thahum`." },
           ],
           // A name or a thing noun after `thahul` parses: what the noun means is not the parser's to tell (a person, a storm).
           accept: [
             { text: "zazozon vudurul thahul blarl zalazun vezuyol.", teach: true },
             { text: "zazozon vudurul thomam thahul blarl zalazun vezuyol.", teach: true },
+            { text: "thomam zazozon vudurul thahul blarl zalazun vezuyol.", teach: true },
             { text: "zazozon vudurul thahul blalazun.", teach: true },
             { text: "zazozon vudurul thahul blerulal.", teach: true },
           ],
           differ: [
             ["zazozon vudurul thahul blarl zalazun vezuyol.", "zazozon vudurul thahum blarl zalazun vezuyol."],
             ["zazozon vudurul thahul blarl zalazun vezuyol.", "zazozon vudurul thahur blarl zalazun vezuyol."],
+            // MAY right before the hinge hedges only the link; MAY earlier covers the whole claim.
+            ["zazozon vudurul thomam thahul blarl zalazun vezuyol.", "thomam zazozon vudurul thahul blarl zalazun vezuyol."],
           ],
         },
         becauseShare: {
@@ -318,8 +323,6 @@ export const grammar = {
       { anchor: "because-and-iff.md#closed-hinges", quote: "Pick `thohel` starting from *B is enough*, `thebel` from *B is needed*, `thewum` when neither comes first.", why: "advice on choosing among three forms that read alike (the `same` pairs of `overlay.iffEnough.stance` and `overlay.iffNeeded.stance` with `thewum`); each parses" },
     ],
     pending: [
-      { anchor: "fault.md#fault", quote: "Fault is a claim → hedge with MAY right before the hinge, covering the whole claim (clause#which-covers-which) (`zazozon vudurul thomam thahul blarl zalazun vezuyol.`).", why: "the solver keeps the outcome and the condition claimed under MAY right before *because* (ruling R4b-5, the `stance.may` over `hinge.because` pair in knowing/may.ts): after `zazozon vudurul thomam thahul blarl zalazun vezuyol.`, `yel zazozon vudurul.` and `yel zalazun vezuyol.` answer yes; only the cause link and its fault marker are hedged" },
-      { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Fact as the reason, outcome only possible → a *because* clause stays last and MAY before it would cover the reason too (clause#which-covers-which), so hinge first with `blarth`, then MAY (`zalazun vezuvel. thahum blarth thomam zazozon vowurol.`).", why: "the solver keeps the reason claimed under a MAY that covers the *because* hinge (ruling R4b-5, the `stance.may` over `hinge.because` pair in knowing/may.ts): after `thomam zazozon vowurol thahum blarl zalazun vezuvel.`, `yel zalazun vezuvel.` answers yes, so MAY there does not cover the reason; the `blarth` form reads as the sentence says (the reason yes, the walk unknown)" },
       { anchor: "because-and-iff.md#closed-hinges", quote: "No closed form: *until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, the *as of* hinges.", why: "no field states that a spelling has no closed reading while it parses: the engine reads `thezel`, `hezel` and `harul` before a `bl-` noun as plain words (`th-zebra`, `h-zebra`, `h-timer`) and rejects them before `blarl` under `standInHost`, never as closed hinges; the open hand bullet on clause-hinge `-l` in § Closed-root endings (unassigned-reserved.md) keeps them, with no row" },
     ],
   },

@@ -79,7 +79,7 @@ function writtenBefore(view: MeaningReading, index: number): boolean {
  * covering the later (clause.md#which-covers-which). Written after the outcome, a hinge is covered by every word before
  * it; a stack with a hinge over another frame goes first in the body (frames-order.ts), in `early`.
  */
-function hingePieces(view: MeaningReading, hinges: readonly number[], tables: ClassifyTables, early: EarlyFrame[], beforeAlthough: readonly string[], writers: HostedWriters): string[] {
+function hingePieces(view: MeaningReading, hinges: readonly number[], tables: ClassifyTables, early: EarlyFrame[], beforeHinge: readonly string[], writers: HostedWriters): string[] {
   const own = new Set(hinges);
   const pairs = [...view.order.map((p) => [p.over, p.under] as const), ...view.unordered.map(([a, b]) => [a, b] as const)];
   if (pairs.some(([a, b]) => own.has(b) && !own.has(a) && !writtenBefore(view, a))) throw noRule("a hinge ordered against another frame");
@@ -111,15 +111,15 @@ function hingePieces(view: MeaningReading, hinges: readonly number[], tables: Cl
     if (next < 0) throw noRule("hinges that cover each other");
     ordered.push(...left.splice(next, 1));
   }
-  // A stance word whose holder takes only the *although* hinge's expectation goes right before that hinge
-  // (holder.md#what-the-holder-covers), the only *although* in the clause, at the top of its stack.
-  const although = hinges.filter((i) => view.frames[i]!.values["gloss"] === "although");
-  if (beforeAlthough.length && (although.length !== 1 || !stacks.has(although[0]!))) throw noRule("a holder before the although hinge with no lone although hinge");
+  // A stance word that takes only a hinge's link goes right before that hinge (holder.md#what-the-holder-covers,
+  // fault.md#fault), the only *although* or *because* in the clause, at the top of its stack.
+  const linked = hinges.filter((i) => ["although", "because"].includes((view.frames[i]!.values["gloss"] ?? "").split(".")[0]!));
+  if (beforeHinge.length && (linked.length !== 1 || !stacks.has(linked[0]!))) throw noRule("a stance word on a hinge's link with no lone although or because hinge");
   const pieces: string[] = [];
   const first: EarlyFrame[] = [];
   for (const top of ordered) {
     const stack = stacks.get(top)!;
-    const held = top === although[0] ? beforeAlthough : [];
+    const held = top === linked[0] ? beforeHinge : [];
     const words = [...held, ...stack.slice(0, -1).map((i) => hingeWord(view.frames[i]!)), hingeGloss(view.frames[stack.at(-1)!]!, tables, writers)];
     if (stack.some((i) => coversLater(view, i))) first.push({ index: top, pieces: words });
     else pieces.push(...words);
@@ -156,11 +156,11 @@ export function hingeFrame(frame: MeaningFrame, index: number, slots: FrameSlots
  */
 export function placeHinges(slots: FrameSlots): string[] {
   if (!slots.hinges.length) {
-    if (slots.beforeAlthough.length) throw noRule("a holder before the although hinge with no hinge");
+    if (slots.beforeHinge.length) throw noRule("a stance word on a hinge's link with no hinge");
     return [];
   }
   const key = slots.view.frames[slots.hinges[0]!]!.key;
-  return attempt(key, () => hingePieces(slots.view, slots.hinges, slots.tables, slots.early, slots.beforeAlthough, slots.writers), [PLACEHOLDER]);
+  return attempt(key, () => hingePieces(slots.view, slots.hinges, slots.tables, slots.early, slots.beforeHinge, slots.writers), [PLACEHOLDER]);
 }
 
 /** Frame hinges, written after the outcome. */

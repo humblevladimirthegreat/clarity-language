@@ -385,6 +385,7 @@ export const grammar = {
       // elsewhere in the clause wraps all three, as the holder's view over a hinge does.
       over: "holder",
       under: "hinge.although",
+      rightBefore: true,
       rules: [{ head: "holds(view(H, although(Cond, Out)))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
       cite: {
         anchor: "holder.md#what-the-holder-covers",

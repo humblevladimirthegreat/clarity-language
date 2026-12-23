@@ -124,6 +124,12 @@ zazozon vowurol vul.
 zazozon vowurol thomam thahul blarl zalazun vezuyol.
 = Azozon walks, maybe Alazun's fault for talking.
 
+# MAY earlier than the hinge covers the whole claim: bc52, ? zazozon vowurol. -> unknown, ?~ -> yes,
+# ? zalazun vezuyol. -> unknown.
+@ bc52
+thomam zazozon vowurol thahul blarl zalazun vezuyol.
+= Maybe Azozon walks because Alazun talked, and Alazun was wrong to.
+
 # R4b-6 (D11): because over MAY. bc14 (two sentences), ? zazozon vowurol. -> unknown; ?~ -> yes.
 @ bc14
 zalazun vezuvel. thahum blarth thomam zazozon vowurol.

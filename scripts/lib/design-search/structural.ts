@@ -12,10 +12,9 @@ import { familyOf } from "../../../src/grammar/render-reserved.js";
 import { slotString } from "../../../src/grammar/render.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { tmpPath } from "../../../src/tmp-paths.js";
-import { grammarExceptions } from "../../grammar-exceptions.js";
 import { withRetry, type CompleteResult } from "../models/provider.js";
 import { modelCaller, resolveModelName } from "../models/registry.js";
-import { RANKED_TERMS, REPORTED_TERMS, type Cost, type Design, type RankedTerm, type Terms } from "./cost.js";
+import { listedExceptions, RANKED_TERMS, REPORTED_TERMS, type Cost, type Design, type RankedTerm, type Terms } from "./cost.js";
 import { callTokens, estimateCallUsd, guardSpend, logCall, replyCost, spentLine } from "./spending.js";
 
 /** The model that proposes, a tier, as the frequency run's. */
@@ -56,7 +55,7 @@ const famOf = (path: string): string => familyOf({ file: path } as GrammarFile);
 /** A family's brief: its terms, its construction rows trimmed (`trimRow`) as compact JSON, and each exception it states once. */
 export function familyBrief(design: Design, cost: Cost): FamilyBrief {
   const rows = design.files.filter((f) => famOf(f.file) === cost.name).flatMap((f) => (f.constructions ?? []).map(trimRow));
-  const exceptions = [...new Set(grammarExceptions(design.files).filter((e) => famOf(e.file) === cost.name).map((e) => `${e.kind} ${e.row}: ${e.what}`))];
+  const exceptions = [...new Set(listedExceptions(design.files).filter((e) => famOf(e.file) === cost.name).map((e) => `${e.kind} ${e.row}: ${e.what}`))];
   return { family: cost.name, terms: cost.terms, rows: JSON.stringify(rows), exceptions };
 }
 

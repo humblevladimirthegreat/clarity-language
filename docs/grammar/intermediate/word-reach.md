@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #word-reach: 1 grammar row cite (src/grammar/)
 - #reach-sizes: 16 grammar row cites (src/grammar/)
-- #earlier-covers-later: 17 grammar row cites (src/grammar/)
+- #earlier-covers-later: 18 grammar row cites (src/grammar/)
 - #layer: 5 grammar row cites (src/grammar/)
 - #boxes: 15 grammar row cites (src/grammar/)
 - #whose-it-is: 9 grammar row cites (src/grammar/)
@@ -142,6 +142,8 @@ Of two different act words, the first is the act you really do and covers the se
 The seam word of a holder covers its whole clause, wherever it sits: in `zalazun theyomazozon thugem vudurul.` *I gather Azozon is watching Alazun leave*, it comes after `zalazun` and still covers it ([what belongs to the holder](holder.md#what-the-holder-covers)). A call changes nothing claimed, so it may sit before or after a stance word, as in `yalazun.` *Alazun!* ([call someone](/speech-moves#vocative)).
 
 A *because* or *if* hinge takes its place in the order from the clause it links. In `zazozon vowurol thohem blerulal.` *Azozon walks if it rains*, that clause comes after the hinge, so the hinge counts as last, and the words before it cover it ([if](/causation#if)). When the hinge links an earlier sentence through `blarth`, it counts as first instead ([pointing back](stand-in-vowels.md#stand-in-back)).
+
+MAY right before a *because* or *although* hinge covers less than *text* order gives it: only the link, and not the two claims the hinge joins. `zazozon vowurol thomam thahum blerulal.` is *Azozon walks, maybe because of the rain*: the walk and the rain are facts, and the reason is a guess ([fault](/fault#fault), [*although*](contrary-to.md#contrary-to-holder)). Earlier in the clause, MAY covers the whole as usual.
 
 A few pairs keep one order wherever they sit, under one rule: when only one order makes sense, place doesn't matter.
 

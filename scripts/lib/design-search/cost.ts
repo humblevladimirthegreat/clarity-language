@@ -197,10 +197,11 @@ export function traitDiffs(file: GrammarFile): TraitDiff[] {
 
 const ZERO_PARTS: Parts = { listed: 0, traitDiffs: 0, unpredicted: 0, departures: 0, rows: 0, wordRules: 0, predicates: 0, closedWords: 0, pairings: 0 };
 
-/** The entries of grammar exceptions the cost counts: an exception the list writes twice (the same row, place and words) is one line of the page, and counts once. */
+/** The entries of grammar exceptions the cost counts: an exception the list writes twice (the same row, place and words) is one line of the page, and counts once. A solver pair is no rule a learner is taught, so it counts nowhere. */
 export function listedExceptions(files: readonly GrammarFile[]): GrammarException[] {
   const seen = new Set<string>();
   return grammarExceptions(files).filter((e) => {
+    if (e.kind === "solverPair") return false;
     const key = [e.kind, e.site, e.file, e.row, e.what].join("\u0000");
     return seen.has(key) ? false : (seen.add(key), true);
   });

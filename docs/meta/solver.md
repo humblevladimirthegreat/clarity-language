@@ -79,7 +79,7 @@ Code and rows name these items by number (*Holders row 4*, *say row 6*).
 
 ### Because, fault and contrary-to
 
-With MAY right before a *because* hinge, `holds(Out)` and `holds(Cond)` stay claimed; a gate `{ maybe(Id) } :- on(Id).` takes the link and its `fault` / `share` marker.
+With MAY right before a *because* hinge, `holds(Out)` and `holds(Cond)` stay claimed; a gate `{ maybe(Id) } :- on(Id).` takes the link and its `fault` / `share` marker. The reader marks that MAY `values.reach: "link"`. MAY earlier in the clause covers the whole: the same gate takes the outcome, the condition, the link and the marker, and each but the marker is also claimed as `may(..)`.
 
 ### MAY and *or*: worlds
 

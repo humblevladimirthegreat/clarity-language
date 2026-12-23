@@ -374,6 +374,7 @@ A few words keep a rule of their own, which their pages give:
 |------|--------------|
 | A speech-act word, such as the one that makes a question | Comes first in its turn, so it covers the rest |
 | A *because* or *if* word | Keeps its clause last, so the words before it cover it. To put it over them, say its clause first and point back to it |
+| The *maybe* word right before a *because* or *although* word | Covers only the link between the two things you say, not the things themselves |
 | A word that only gives your own feeling, your surprise, whose good the act serves, or the plan or expectation the event goes against | Stays outside what a question asks: the question asks only about the claim |
 | A word naming whose view the clause gives | Covers the whole clause, wherever it sits |
 | A join word (a word that closes a list, such as *and* or *not*) right after stance words | Works only on those stance words, so it covers nothing else |

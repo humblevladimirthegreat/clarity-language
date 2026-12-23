@@ -358,6 +358,10 @@ A sake word on `/ɡ/` also says the noun is yours, and a noun that is not yours 
 - **`thahul` as *only because***, with fault said another way (a stance on the reason plus a could-have-done-otherwise marker, which would need its own design). It makes the hinge's endings match the other hinges', but it moves fault from one ending away from the plain cause to a longer form, which makes the two-part fault test, the guard against hindsight and blaming the person, harder to apply; and *only because* gains nothing the stack lacks.
 - **`thahul` as a listed exception to the ending grades.** The grade reading already covers it, so a learner keeps one rule for the ending.
 
+### MAY right before a hinge {#may-right-before-a-hinge}
+
+MAY right before a *because* or *although* hinge hedges only the link, and both claims stay yours ([fault](../grammar/beginner/fault.md#fault), [contrary to](../grammar/intermediate/contrary-to.md#contrary-to-holder)): `zazozon vudurul thomam thahul blarl zalazun vezuyol.` is a guess about the reason and the fault alone. MAY earlier covers the whole claim. Rejected: **MAY right before *because* covering the whole claim**, as text order gives every other word there. It keeps one rule with no exception, but both places would then say the same, and doubting a reason while keeping the facts, the more useful guard against a hasty blame, would take a second sentence.
+
 ### *Make* with a person
 
 CAUSE with no hinge takes the causer, a person, as its own `bl-` word (`zalazun vezuyol thewom blazozon.`, [make](../grammar/intermediate/cause.md#make)), although after a *because* hinge the cause is the act, not the person. Rejected: ***make* only as `thewom thahum blarl`** + what the causer did, with no person after `thewom`. Naming who makes someone act is honest about agency and claims no fault; the act-not-person guard belongs to the *because* hinge and fault, which keep it.

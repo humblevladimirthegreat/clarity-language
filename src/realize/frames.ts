@@ -45,10 +45,11 @@ export type FrameSlots = {
   /** Hinges, by frame index, written after the outcome once the hinges they stack with are known. */
   hinges: number[];
   /**
-   * A stance word whose holder takes only the *although* hinge's expectation (`values.reach` `expectation`,
-   * holder.md#what-the-holder-covers), written right before that hinge.
+   * A stance word that takes only the link of the hinge right after it, written right before that hinge: one whose holder
+   * takes only the *although* hinge's expectation (`values.reach` `expectation`, holder.md#what-the-holder-covers), and
+   * MAY before *although* or *because* (`expectation`, `link`; fault.md#fault).
    */
-  beforeAlthough: string[];
+  beforeHinge: string[];
   /** The stance list, or a standalone stance join, written last in the body. */
   stanceList: string[];
   /** A channel with grounds and its `blarl`, which ends the body (evidentiality.md#evidence-clause). */

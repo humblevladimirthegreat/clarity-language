@@ -37,7 +37,8 @@ export function condition(tr: Translator, reading: Reading, frame: Frame): Readi
  *
  * R4b-2: inside a holder's view each term is wrapped. R4b-4 (D2): a condition with its own MAY, holder or say word is
  * that clause's own term, `may(T)` (with row 15's choice on T), `view(H, T)` or `say(.., T)`. R4b-5 (D3): MAY right
- * before the hinge gates only the link and its marker, and claims `may(cause(C, O))`. R4b-6 (D11): the hinge over MAY
+ * before the hinge gates only the link and its marker, and claims `may(cause(C, O))`; MAY earlier in the clause covers
+ * the whole, so one gate takes the outcome, the condition and the link, and each is claimed as `may(..)`. R4b-6 (D11): the hinge over MAY
  * makes the outcome a choice, `may(O)`, and links `cause(C, may(O))`. R4b-7 (D12): under `hual` every atom also takes
  * the marker `always(..)`; under `huam` one gate covers all three (held with `switch(defaults)`); an *or* list in the
  * condition or the outcome is row 20's choice per item, each item linked in the worlds where it holds.
@@ -153,6 +154,12 @@ export function because(tr: Translator, reading: Reading, frames: Frames, claim:
     ctx.gate = `maybe(${ctx.id})`;
   }
   const link = `cause(${condText},${out})`;
+  if (mayOver === "whole") {
+    // fault.md#fault: MAY earlier than the hinge covers the outcome, the condition and the link, one choice together.
+    for (const t of named ? [out, link] : [out, condText, link]) tr.rule(ctx, `may(${t})`, []);
+    tr.rule(ctx, `maybe(${ctx.id})`, [], "gate");
+    ctx.gate = `maybe(${ctx.id})`;
+  }
   const atoms: string[] = [out];
   tr.rule(ctx, w(out), body);
   if (!denied && !named) {

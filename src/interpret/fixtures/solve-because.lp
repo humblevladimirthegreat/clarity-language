@@ -23,19 +23,20 @@
 % t:0.22 = bc11
 % t:0.23 = bc12
 % t:0.24 = bc13
-% t:0.25 = bc14
+% t:0.25 = bc52
 % t:0.26 = bc14
-% t:0.27 = bc15
-% t:0.28 = bc16
-% t:0.29 = bc17
-% t:0.30 = bc18
-% t:0.31 = bc19
-% t:0.32 = bc21
-% t:0.33 = bc22
-% t:0.34 = bc23
-% t:0.35 = bc24
-% t:0.36 = bc25
-% t:0.37 = bc26
+% t:0.27 = bc14
+% t:0.28 = bc15
+% t:0.29 = bc16
+% t:0.30 = bc17
+% t:0.31 = bc18
+% t:0.32 = bc19
+% t:0.33 = bc21
+% t:0.34 = bc22
+% t:0.35 = bc23
+% t:0.36 = bc24
+% t:0.37 = bc25
+% t:0.38 = bc26
 % t:1.0 = bc27
 % t:1.1 = bc28
 % t:1.2 = bc29
@@ -346,167 +347,185 @@ holds(fault(ezuyo(z(alazu)),owuro(z(azozo)))) :- maybe("t:0.24"), on("t:0.24").
 fired("t:0.24",fault(ezuyo(z(alazu)),owuro(z(azozo)))) :- maybe("t:0.24"), on("t:0.24").
 % t:0.25
 on("t:0.25").
-holds(ezuve(z(alazu))) :- on("t:0.25").
-fired("t:0.25",ezuve(z(alazu))) :- on("t:0.25").
+holds(may(owuro(z(azozo)))) :- on("t:0.25").
+fired("t:0.25",may(owuro(z(azozo)))) :- on("t:0.25").
+holds(may(ezuyo(z(alazu)))) :- on("t:0.25").
+fired("t:0.25",may(ezuyo(z(alazu)))) :- on("t:0.25").
+holds(may(cause(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.25").
+fired("t:0.25",may(cause(ezuyo(z(alazu)),owuro(z(azozo))))) :- on("t:0.25").
+{ maybe("t:0.25") } :- on("t:0.25").
+fired("t:0.25",maybe("t:0.25")) :- maybe("t:0.25"), on("t:0.25").
+holds(owuro(z(azozo))) :- maybe("t:0.25"), on("t:0.25").
+fired("t:0.25",owuro(z(azozo))) :- maybe("t:0.25"), on("t:0.25").
+holds(ezuyo(z(alazu))) :- maybe("t:0.25"), on("t:0.25").
+fired("t:0.25",ezuyo(z(alazu))) :- maybe("t:0.25"), on("t:0.25").
+holds(cause(ezuyo(z(alazu)),owuro(z(azozo)))) :- maybe("t:0.25"), on("t:0.25").
+fired("t:0.25",cause(ezuyo(z(alazu)),owuro(z(azozo)))) :- maybe("t:0.25"), on("t:0.25").
+holds(fault(ezuyo(z(alazu)),owuro(z(azozo)))) :- maybe("t:0.25"), on("t:0.25").
+fired("t:0.25",fault(ezuyo(z(alazu)),owuro(z(azozo)))) :- maybe("t:0.25"), on("t:0.25").
 % t:0.26
 on("t:0.26").
 holds(ezuve(z(alazu))) :- on("t:0.26").
 fired("t:0.26",ezuve(z(alazu))) :- on("t:0.26").
-{ holds(owuro(z(azozo))) } :- on("t:0.26").
-fired("t:0.26",owuro(z(azozo))) :- holds(owuro(z(azozo))), on("t:0.26").
-holds(may(owuro(z(azozo)))) :- on("t:0.26").
-fired("t:0.26",may(owuro(z(azozo)))) :- on("t:0.26").
-holds(cause(ezuve(z(alazu)),may(owuro(z(azozo))))) :- on("t:0.26").
-fired("t:0.26",cause(ezuve(z(alazu)),may(owuro(z(azozo))))) :- on("t:0.26").
 % t:0.27
 on("t:0.27").
-holds(owuro(z(azozo))) :- on("t:0.27").
-fired("t:0.27",owuro(z(azozo))) :- on("t:0.27").
-holds(erula) :- on("t:0.27").
-fired("t:0.27",erula) :- on("t:0.27").
-holds(cause(erula,owuro(z(azozo)))) :- on("t:0.27").
-fired("t:0.27",cause(erula,owuro(z(azozo)))) :- on("t:0.27").
-always(owuro(z(azozo))) :- on("t:0.27").
-fired("t:0.27",always(owuro(z(azozo)))) :- on("t:0.27").
-always(erula) :- on("t:0.27").
-fired("t:0.27",always(erula)) :- on("t:0.27").
-always(cause(erula,owuro(z(azozo)))) :- on("t:0.27").
-fired("t:0.27",always(cause(erula,owuro(z(azozo))))) :- on("t:0.27").
+holds(ezuve(z(alazu))) :- on("t:0.27").
+fired("t:0.27",ezuve(z(alazu))) :- on("t:0.27").
+{ holds(owuro(z(azozo))) } :- on("t:0.27").
+fired("t:0.27",owuro(z(azozo))) :- holds(owuro(z(azozo))), on("t:0.27").
+holds(may(owuro(z(azozo)))) :- on("t:0.27").
+fired("t:0.27",may(owuro(z(azozo)))) :- on("t:0.27").
+holds(cause(ezuve(z(alazu)),may(owuro(z(azozo))))) :- on("t:0.27").
+fired("t:0.27",cause(ezuve(z(alazu)),may(owuro(z(azozo))))) :- on("t:0.27").
 % t:0.28
 on("t:0.28").
-holds(neg(owuro(z(azozo)))) :- on("t:0.28").
-fired("t:0.28",neg(owuro(z(azozo)))) :- on("t:0.28").
-never(owuro(z(azozo))) :- on("t:0.28").
-fired("t:0.28",never(owuro(z(azozo)))) :- on("t:0.28").
+holds(owuro(z(azozo))) :- on("t:0.28").
+fired("t:0.28",owuro(z(azozo))) :- on("t:0.28").
+holds(erula) :- on("t:0.28").
+fired("t:0.28",erula) :- on("t:0.28").
+holds(cause(erula,owuro(z(azozo)))) :- on("t:0.28").
+fired("t:0.28",cause(erula,owuro(z(azozo)))) :- on("t:0.28").
+always(owuro(z(azozo))) :- on("t:0.28").
+fired("t:0.28",always(owuro(z(azozo)))) :- on("t:0.28").
+always(erula) :- on("t:0.28").
+fired("t:0.28",always(erula)) :- on("t:0.28").
+always(cause(erula,owuro(z(azozo)))) :- on("t:0.28").
+fired("t:0.28",always(cause(erula,owuro(z(azozo))))) :- on("t:0.28").
 % t:0.29
 on("t:0.29").
-{ maybe("t:0.29") } :- on("t:0.29").
-fired("t:0.29",maybe("t:0.29")) :- maybe("t:0.29"), on("t:0.29").
-maybe("t:0.29") :- switch(defaults), on("t:0.29").
-fired("t:0.29",maybe("t:0.29")) :- switch(defaults), on("t:0.29").
-holds(owuro(z(azozo))) :- maybe("t:0.29"), on("t:0.29").
-fired("t:0.29",owuro(z(azozo))) :- maybe("t:0.29"), on("t:0.29").
-holds(erula) :- maybe("t:0.29"), on("t:0.29").
-fired("t:0.29",erula) :- maybe("t:0.29"), on("t:0.29").
-holds(cause(erula,owuro(z(azozo)))) :- maybe("t:0.29"), on("t:0.29").
-fired("t:0.29",cause(erula,owuro(z(azozo)))) :- maybe("t:0.29"), on("t:0.29").
+holds(neg(owuro(z(azozo)))) :- on("t:0.29").
+fired("t:0.29",neg(owuro(z(azozo)))) :- on("t:0.29").
+never(owuro(z(azozo))) :- on("t:0.29").
+fired("t:0.29",never(owuro(z(azozo)))) :- on("t:0.29").
 % t:0.30
 on("t:0.30").
-{ holds(erula) } :- on("t:0.30").
-fired("t:0.30",erula) :- holds(erula), on("t:0.30").
-{ holds(ugala) } :- on("t:0.30").
-fired("t:0.30",ugala) :- holds(ugala), on("t:0.30").
-some("t:0.30") :- fits(i("t:0.30",1),P1), holds(P1), on("t:0.30").
-fired("t:0.30",some("t:0.30")) :- fits(i("t:0.30",1),P1), holds(P1), on("t:0.30").
-used("t:0.30",some("t:0.30"),P1) :- fits(i("t:0.30",1),P1), holds(P1), on("t:0.30").
-some("t:0.30") :- fits(i("t:0.30",2),P2), holds(P2), on("t:0.30").
-fired("t:0.30",some("t:0.30")) :- fits(i("t:0.30",2),P2), holds(P2), on("t:0.30").
-used("t:0.30",some("t:0.30"),P2) :- fits(i("t:0.30",2),P2), holds(P2), on("t:0.30").
-clash(noneof("t:0.30")) :- not some("t:0.30"), on("t:0.30").
-fired("t:0.30",noneof("t:0.30")) :- not some("t:0.30"), on("t:0.30").
-holds(erula) :- fits(N2,i("t:0.30",2)), holds(neg(N2)), on("t:0.30").
-fired("t:0.30",erula) :- fits(N2,i("t:0.30",2)), holds(neg(N2)), on("t:0.30").
-used("t:0.30",erula,neg(N2)) :- fits(N2,i("t:0.30",2)), holds(neg(N2)), on("t:0.30").
-holds(ugala) :- fits(N1,i("t:0.30",1)), holds(neg(N1)), on("t:0.30").
-fired("t:0.30",ugala) :- fits(N1,i("t:0.30",1)), holds(neg(N1)), on("t:0.30").
-used("t:0.30",ugala,neg(N1)) :- fits(N1,i("t:0.30",1)), holds(neg(N1)), on("t:0.30").
-holds(neg(ugala)) :- fits(i("t:0.30",1),P1), holds(P1), on("t:0.30").
-fired("t:0.30",neg(ugala)) :- fits(i("t:0.30",1),P1), holds(P1), on("t:0.30").
-used("t:0.30",neg(ugala),P1) :- fits(i("t:0.30",1),P1), holds(P1), on("t:0.30").
-holds(neg(erula)) :- fits(i("t:0.30",2),P2), holds(P2), on("t:0.30").
-fired("t:0.30",neg(erula)) :- fits(i("t:0.30",2),P2), holds(P2), on("t:0.30").
-used("t:0.30",neg(erula),P2) :- fits(i("t:0.30",2),P2), holds(P2), on("t:0.30").
-holds(owuro(z(azozo))) :- on("t:0.30").
-fired("t:0.30",owuro(z(azozo))) :- on("t:0.30").
-holds(cause(erula,owuro(z(azozo)))) :- holds(erula), on("t:0.30").
-fired("t:0.30",cause(erula,owuro(z(azozo)))) :- holds(erula), on("t:0.30").
-used("t:0.30",cause(erula,owuro(z(azozo))),erula) :- holds(erula), on("t:0.30").
-holds(cause(ugala,owuro(z(azozo)))) :- holds(ugala), on("t:0.30").
-fired("t:0.30",cause(ugala,owuro(z(azozo)))) :- holds(ugala), on("t:0.30").
-used("t:0.30",cause(ugala,owuro(z(azozo))),ugala) :- holds(ugala), on("t:0.30").
+{ maybe("t:0.30") } :- on("t:0.30").
+fired("t:0.30",maybe("t:0.30")) :- maybe("t:0.30"), on("t:0.30").
+maybe("t:0.30") :- switch(defaults), on("t:0.30").
+fired("t:0.30",maybe("t:0.30")) :- switch(defaults), on("t:0.30").
+holds(owuro(z(azozo))) :- maybe("t:0.30"), on("t:0.30").
+fired("t:0.30",owuro(z(azozo))) :- maybe("t:0.30"), on("t:0.30").
+holds(erula) :- maybe("t:0.30"), on("t:0.30").
+fired("t:0.30",erula) :- maybe("t:0.30"), on("t:0.30").
+holds(cause(erula,owuro(z(azozo)))) :- maybe("t:0.30"), on("t:0.30").
+fired("t:0.30",cause(erula,owuro(z(azozo)))) :- maybe("t:0.30"), on("t:0.30").
 % t:0.31
 on("t:0.31").
-{ maybe("t:0.31") } :- on("t:0.31").
-fired("t:0.31",maybe("t:0.31")) :- maybe("t:0.31"), on("t:0.31").
-maybe("t:0.31") :- switch(defaults), on("t:0.31").
-fired("t:0.31",maybe("t:0.31")) :- switch(defaults), on("t:0.31").
-holds(isa(alazu,enemu)) :- maybe("t:0.31"), on("t:0.31").
-fired("t:0.31",isa(alazu,enemu)) :- maybe("t:0.31"), on("t:0.31").
-holds(ezuyo(z(azozo))) :- maybe("t:0.31"), on("t:0.31").
-fired("t:0.31",ezuyo(z(azozo))) :- maybe("t:0.31"), on("t:0.31").
-holds(cause(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.31"), on("t:0.31").
-fired("t:0.31",cause(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.31"), on("t:0.31").
-holds(fault(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.31"), on("t:0.31").
-fired("t:0.31",fault(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.31"), on("t:0.31").
+{ holds(erula) } :- on("t:0.31").
+fired("t:0.31",erula) :- holds(erula), on("t:0.31").
+{ holds(ugala) } :- on("t:0.31").
+fired("t:0.31",ugala) :- holds(ugala), on("t:0.31").
+some("t:0.31") :- fits(i("t:0.31",1),P1), holds(P1), on("t:0.31").
+fired("t:0.31",some("t:0.31")) :- fits(i("t:0.31",1),P1), holds(P1), on("t:0.31").
+used("t:0.31",some("t:0.31"),P1) :- fits(i("t:0.31",1),P1), holds(P1), on("t:0.31").
+some("t:0.31") :- fits(i("t:0.31",2),P2), holds(P2), on("t:0.31").
+fired("t:0.31",some("t:0.31")) :- fits(i("t:0.31",2),P2), holds(P2), on("t:0.31").
+used("t:0.31",some("t:0.31"),P2) :- fits(i("t:0.31",2),P2), holds(P2), on("t:0.31").
+clash(noneof("t:0.31")) :- not some("t:0.31"), on("t:0.31").
+fired("t:0.31",noneof("t:0.31")) :- not some("t:0.31"), on("t:0.31").
+holds(erula) :- fits(N2,i("t:0.31",2)), holds(neg(N2)), on("t:0.31").
+fired("t:0.31",erula) :- fits(N2,i("t:0.31",2)), holds(neg(N2)), on("t:0.31").
+used("t:0.31",erula,neg(N2)) :- fits(N2,i("t:0.31",2)), holds(neg(N2)), on("t:0.31").
+holds(ugala) :- fits(N1,i("t:0.31",1)), holds(neg(N1)), on("t:0.31").
+fired("t:0.31",ugala) :- fits(N1,i("t:0.31",1)), holds(neg(N1)), on("t:0.31").
+used("t:0.31",ugala,neg(N1)) :- fits(N1,i("t:0.31",1)), holds(neg(N1)), on("t:0.31").
+holds(neg(ugala)) :- fits(i("t:0.31",1),P1), holds(P1), on("t:0.31").
+fired("t:0.31",neg(ugala)) :- fits(i("t:0.31",1),P1), holds(P1), on("t:0.31").
+used("t:0.31",neg(ugala),P1) :- fits(i("t:0.31",1),P1), holds(P1), on("t:0.31").
+holds(neg(erula)) :- fits(i("t:0.31",2),P2), holds(P2), on("t:0.31").
+fired("t:0.31",neg(erula)) :- fits(i("t:0.31",2),P2), holds(P2), on("t:0.31").
+used("t:0.31",neg(erula),P2) :- fits(i("t:0.31",2),P2), holds(P2), on("t:0.31").
+holds(owuro(z(azozo))) :- on("t:0.31").
+fired("t:0.31",owuro(z(azozo))) :- on("t:0.31").
+holds(cause(erula,owuro(z(azozo)))) :- holds(erula), on("t:0.31").
+fired("t:0.31",cause(erula,owuro(z(azozo)))) :- holds(erula), on("t:0.31").
+used("t:0.31",cause(erula,owuro(z(azozo))),erula) :- holds(erula), on("t:0.31").
+holds(cause(ugala,owuro(z(azozo)))) :- holds(ugala), on("t:0.31").
+fired("t:0.31",cause(ugala,owuro(z(azozo)))) :- holds(ugala), on("t:0.31").
+used("t:0.31",cause(ugala,owuro(z(azozo))),ugala) :- holds(ugala), on("t:0.31").
 % t:0.32
 on("t:0.32").
-{ holds(px(v(3),erula)) } :- on("t:0.32").
-fired("t:0.32",px(v(3),erula)) :- holds(px(v(3),erula)), on("t:0.32").
-{ holds(ugala) } :- on("t:0.32").
-fired("t:0.32",ugala) :- holds(ugala), on("t:0.32").
-some("t:0.32") :- fits(i("t:0.32",1),P1), holds(P1), on("t:0.32").
-fired("t:0.32",some("t:0.32")) :- fits(i("t:0.32",1),P1), holds(P1), on("t:0.32").
-used("t:0.32",some("t:0.32"),P1) :- fits(i("t:0.32",1),P1), holds(P1), on("t:0.32").
-some("t:0.32") :- fits(i("t:0.32",2),P2), holds(P2), on("t:0.32").
-fired("t:0.32",some("t:0.32")) :- fits(i("t:0.32",2),P2), holds(P2), on("t:0.32").
-used("t:0.32",some("t:0.32"),P2) :- fits(i("t:0.32",2),P2), holds(P2), on("t:0.32").
-clash(noneof("t:0.32")) :- not some("t:0.32"), on("t:0.32").
-fired("t:0.32",noneof("t:0.32")) :- not some("t:0.32"), on("t:0.32").
-holds(px(v(3),erula)) :- fits(N2,i("t:0.32",2)), holds(neg(N2)), on("t:0.32").
-fired("t:0.32",px(v(3),erula)) :- fits(N2,i("t:0.32",2)), holds(neg(N2)), on("t:0.32").
-used("t:0.32",px(v(3),erula),neg(N2)) :- fits(N2,i("t:0.32",2)), holds(neg(N2)), on("t:0.32").
-holds(ugala) :- fits(N1,i("t:0.32",1)), holds(neg(N1)), on("t:0.32").
-fired("t:0.32",ugala) :- fits(N1,i("t:0.32",1)), holds(neg(N1)), on("t:0.32").
-used("t:0.32",ugala,neg(N1)) :- fits(N1,i("t:0.32",1)), holds(neg(N1)), on("t:0.32").
-holds(neg(ugala)) :- fits(i("t:0.32",1),P1), holds(P1), on("t:0.32").
-fired("t:0.32",neg(ugala)) :- fits(i("t:0.32",1),P1), holds(P1), on("t:0.32").
-used("t:0.32",neg(ugala),P1) :- fits(i("t:0.32",1),P1), holds(P1), on("t:0.32").
-holds(neg(px(v(3),erula))) :- fits(i("t:0.32",2),P2), holds(P2), on("t:0.32").
-fired("t:0.32",neg(px(v(3),erula))) :- fits(i("t:0.32",2),P2), holds(P2), on("t:0.32").
-used("t:0.32",neg(px(v(3),erula)),P2) :- fits(i("t:0.32",2),P2), holds(P2), on("t:0.32").
-holds(owuro(z(azozo))) :- on("t:0.32").
-fired("t:0.32",owuro(z(azozo))) :- on("t:0.32").
-holds(cause(px(v(3),erula),owuro(z(azozo)))) :- holds(px(v(3),erula)), on("t:0.32").
-fired("t:0.32",cause(px(v(3),erula),owuro(z(azozo)))) :- holds(px(v(3),erula)), on("t:0.32").
-used("t:0.32",cause(px(v(3),erula),owuro(z(azozo))),px(v(3),erula)) :- holds(px(v(3),erula)), on("t:0.32").
-holds(cause(ugala,owuro(z(azozo)))) :- holds(ugala), on("t:0.32").
-fired("t:0.32",cause(ugala,owuro(z(azozo)))) :- holds(ugala), on("t:0.32").
-used("t:0.32",cause(ugala,owuro(z(azozo))),ugala) :- holds(ugala), on("t:0.32").
+{ maybe("t:0.32") } :- on("t:0.32").
+fired("t:0.32",maybe("t:0.32")) :- maybe("t:0.32"), on("t:0.32").
+maybe("t:0.32") :- switch(defaults), on("t:0.32").
+fired("t:0.32",maybe("t:0.32")) :- switch(defaults), on("t:0.32").
+holds(isa(alazu,enemu)) :- maybe("t:0.32"), on("t:0.32").
+fired("t:0.32",isa(alazu,enemu)) :- maybe("t:0.32"), on("t:0.32").
+holds(ezuyo(z(azozo))) :- maybe("t:0.32"), on("t:0.32").
+fired("t:0.32",ezuyo(z(azozo))) :- maybe("t:0.32"), on("t:0.32").
+holds(cause(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.32"), on("t:0.32").
+fired("t:0.32",cause(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.32"), on("t:0.32").
+holds(fault(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.32"), on("t:0.32").
+fired("t:0.32",fault(ezuyo(z(azozo)),isa(alazu,enemu))) :- maybe("t:0.32"), on("t:0.32").
 % t:0.33
 on("t:0.33").
-{ holds(owuro(z(azozo))) } :- on("t:0.33").
-fired("t:0.33",owuro(z(azozo))) :- holds(owuro(z(azozo))), on("t:0.33").
-holds(against(owuro(z(azozo)),plan(sp("a")))) :- holds(owuro(z(azozo))), on("t:0.33").
-fired("t:0.33",against(owuro(z(azozo)),plan(sp("a")))) :- holds(owuro(z(azozo))), on("t:0.33").
-used("t:0.33",against(owuro(z(azozo)),plan(sp("a"))),owuro(z(azozo))) :- holds(owuro(z(azozo))), on("t:0.33").
-holds(may(owuro(z(azozo)))) :- on("t:0.33").
-fired("t:0.33",may(owuro(z(azozo)))) :- on("t:0.33").
+{ holds(px(v(3),erula)) } :- on("t:0.33").
+fired("t:0.33",px(v(3),erula)) :- holds(px(v(3),erula)), on("t:0.33").
+{ holds(ugala) } :- on("t:0.33").
+fired("t:0.33",ugala) :- holds(ugala), on("t:0.33").
+some("t:0.33") :- fits(i("t:0.33",1),P1), holds(P1), on("t:0.33").
+fired("t:0.33",some("t:0.33")) :- fits(i("t:0.33",1),P1), holds(P1), on("t:0.33").
+used("t:0.33",some("t:0.33"),P1) :- fits(i("t:0.33",1),P1), holds(P1), on("t:0.33").
+some("t:0.33") :- fits(i("t:0.33",2),P2), holds(P2), on("t:0.33").
+fired("t:0.33",some("t:0.33")) :- fits(i("t:0.33",2),P2), holds(P2), on("t:0.33").
+used("t:0.33",some("t:0.33"),P2) :- fits(i("t:0.33",2),P2), holds(P2), on("t:0.33").
+clash(noneof("t:0.33")) :- not some("t:0.33"), on("t:0.33").
+fired("t:0.33",noneof("t:0.33")) :- not some("t:0.33"), on("t:0.33").
+holds(px(v(3),erula)) :- fits(N2,i("t:0.33",2)), holds(neg(N2)), on("t:0.33").
+fired("t:0.33",px(v(3),erula)) :- fits(N2,i("t:0.33",2)), holds(neg(N2)), on("t:0.33").
+used("t:0.33",px(v(3),erula),neg(N2)) :- fits(N2,i("t:0.33",2)), holds(neg(N2)), on("t:0.33").
+holds(ugala) :- fits(N1,i("t:0.33",1)), holds(neg(N1)), on("t:0.33").
+fired("t:0.33",ugala) :- fits(N1,i("t:0.33",1)), holds(neg(N1)), on("t:0.33").
+used("t:0.33",ugala,neg(N1)) :- fits(N1,i("t:0.33",1)), holds(neg(N1)), on("t:0.33").
+holds(neg(ugala)) :- fits(i("t:0.33",1),P1), holds(P1), on("t:0.33").
+fired("t:0.33",neg(ugala)) :- fits(i("t:0.33",1),P1), holds(P1), on("t:0.33").
+used("t:0.33",neg(ugala),P1) :- fits(i("t:0.33",1),P1), holds(P1), on("t:0.33").
+holds(neg(px(v(3),erula))) :- fits(i("t:0.33",2),P2), holds(P2), on("t:0.33").
+fired("t:0.33",neg(px(v(3),erula))) :- fits(i("t:0.33",2),P2), holds(P2), on("t:0.33").
+used("t:0.33",neg(px(v(3),erula)),P2) :- fits(i("t:0.33",2),P2), holds(P2), on("t:0.33").
+holds(owuro(z(azozo))) :- on("t:0.33").
+fired("t:0.33",owuro(z(azozo))) :- on("t:0.33").
+holds(cause(px(v(3),erula),owuro(z(azozo)))) :- holds(px(v(3),erula)), on("t:0.33").
+fired("t:0.33",cause(px(v(3),erula),owuro(z(azozo)))) :- holds(px(v(3),erula)), on("t:0.33").
+used("t:0.33",cause(px(v(3),erula),owuro(z(azozo))),px(v(3),erula)) :- holds(px(v(3),erula)), on("t:0.33").
+holds(cause(ugala,owuro(z(azozo)))) :- holds(ugala), on("t:0.33").
+fired("t:0.33",cause(ugala,owuro(z(azozo)))) :- holds(ugala), on("t:0.33").
+used("t:0.33",cause(ugala,owuro(z(azozo))),ugala) :- holds(ugala), on("t:0.33").
 % t:0.34
 on("t:0.34").
-holds(owuro(z(azozo))) :- on("t:0.34").
-fired("t:0.34",owuro(z(azozo))) :- on("t:0.34").
-holds(against(owuro(z(azozo)),plan(alazu))) :- on("t:0.34").
-fired("t:0.34",against(owuro(z(azozo)),plan(alazu))) :- on("t:0.34").
+{ holds(owuro(z(azozo))) } :- on("t:0.34").
+fired("t:0.34",owuro(z(azozo))) :- holds(owuro(z(azozo))), on("t:0.34").
+holds(against(owuro(z(azozo)),plan(sp("a")))) :- holds(owuro(z(azozo))), on("t:0.34").
+fired("t:0.34",against(owuro(z(azozo)),plan(sp("a")))) :- holds(owuro(z(azozo))), on("t:0.34").
+used("t:0.34",against(owuro(z(azozo)),plan(sp("a"))),owuro(z(azozo))) :- holds(owuro(z(azozo))), on("t:0.34").
+holds(may(owuro(z(azozo)))) :- on("t:0.34").
+fired("t:0.34",may(owuro(z(azozo)))) :- on("t:0.34").
 % t:0.35
 on("t:0.35").
 holds(owuro(z(azozo))) :- on("t:0.35").
 fired("t:0.35",owuro(z(azozo))) :- on("t:0.35").
-holds(against(owuro(z(azozo)),channel(reported,alazu))) :- on("t:0.35").
-fired("t:0.35",against(owuro(z(azozo)),channel(reported,alazu))) :- on("t:0.35").
+holds(against(owuro(z(azozo)),plan(alazu))) :- on("t:0.35").
+fired("t:0.35",against(owuro(z(azozo)),plan(alazu))) :- on("t:0.35").
 % t:0.36
 on("t:0.36").
 holds(owuro(z(azozo))) :- on("t:0.36").
 fired("t:0.36",owuro(z(azozo))) :- on("t:0.36").
-holds(against(owuro(z(azozo)),channel(reported,sp("a")))) :- on("t:0.36").
-fired("t:0.36",against(owuro(z(azozo)),channel(reported,sp("a")))) :- on("t:0.36").
+holds(against(owuro(z(azozo)),channel(reported,alazu))) :- on("t:0.36").
+fired("t:0.36",against(owuro(z(azozo)),channel(reported,alazu))) :- on("t:0.36").
 % t:0.37
 on("t:0.37").
-holds(owuro(z(X))) :- holds(isa(X,odoze)), on("t:0.37").
-fired("t:0.37",owuro(z(X))) :- holds(isa(X,odoze)), on("t:0.37").
-used("t:0.37",owuro(z(X)),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.37").
-holds(against(owuro(z(X)),plan(sp("a")))) :- holds(isa(X,odoze)), on("t:0.37").
-fired("t:0.37",against(owuro(z(X)),plan(sp("a")))) :- holds(isa(X,odoze)), on("t:0.37").
-used("t:0.37",against(owuro(z(X)),plan(sp("a"))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.37").
+holds(owuro(z(azozo))) :- on("t:0.37").
+fired("t:0.37",owuro(z(azozo))) :- on("t:0.37").
+holds(against(owuro(z(azozo)),channel(reported,sp("a")))) :- on("t:0.37").
+fired("t:0.37",against(owuro(z(azozo)),channel(reported,sp("a")))) :- on("t:0.37").
+% t:0.38
+on("t:0.38").
+holds(owuro(z(X))) :- holds(isa(X,odoze)), on("t:0.38").
+fired("t:0.38",owuro(z(X))) :- holds(isa(X,odoze)), on("t:0.38").
+used("t:0.38",owuro(z(X)),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.38").
+holds(against(owuro(z(X)),plan(sp("a")))) :- holds(isa(X,odoze)), on("t:0.38").
+fired("t:0.38",against(owuro(z(X)),plan(sp("a")))) :- holds(isa(X,odoze)), on("t:0.38").
+used("t:0.38",against(owuro(z(X)),plan(sp("a"))),isa(X,odoze)) :- holds(isa(X,odoze)), on("t:0.38").
 % t:1.0
 on("t:1.0").
 holds(owuro(z(X))) :- holds(isa(X,odoze)), on("t:1.0").
@@ -627,32 +646,32 @@ fits(o("t:0.18"),erula).
 fits(erula,o("t:0.18")).
 fits(o("t:0.18"),isa(nm("t:0.18",z),erula)).
 fits(isa(nm("t:0.18",z),erula),o("t:0.18")).
-fits(i("t:0.30",1),isa(nm("t:0.13",z),erula)).
-fits(isa(nm("t:0.13",z),erula),i("t:0.30",1)).
-fits(i("t:0.30",1),isa(nm("t:0.14",z),erula)).
-fits(isa(nm("t:0.14",z),erula),i("t:0.30",1)).
-fits(i("t:0.30",1),erula).
-fits(erula,i("t:0.30",1)).
-fits(i("t:0.30",1),isa(nm("t:0.18",z),erula)).
-fits(isa(nm("t:0.18",z),erula),i("t:0.30",1)).
-fits(i("t:0.30",2),isa(nm("t:0.13",bl),ugala)).
-fits(isa(nm("t:0.13",bl),ugala),i("t:0.30",2)).
-fits(i("t:0.30",2),isa(nm("t:0.14",bl),ugala)).
-fits(isa(nm("t:0.14",bl),ugala),i("t:0.30",2)).
-fits(i("t:0.30",2),isa(nm("t:0.18",bl),ugala)).
-fits(isa(nm("t:0.18",bl),ugala),i("t:0.30",2)).
-fits(i("t:0.30",2),ugala).
-fits(ugala,i("t:0.30",2)).
-fits(i("t:0.32",1),px(v(3),erula)).
-fits(px(v(3),erula),i("t:0.32",1)).
-fits(i("t:0.32",2),isa(nm("t:0.13",bl),ugala)).
-fits(isa(nm("t:0.13",bl),ugala),i("t:0.32",2)).
-fits(i("t:0.32",2),isa(nm("t:0.14",bl),ugala)).
-fits(isa(nm("t:0.14",bl),ugala),i("t:0.32",2)).
-fits(i("t:0.32",2),isa(nm("t:0.18",bl),ugala)).
-fits(isa(nm("t:0.18",bl),ugala),i("t:0.32",2)).
-fits(i("t:0.32",2),ugala).
-fits(ugala,i("t:0.32",2)).
+fits(i("t:0.31",1),isa(nm("t:0.13",z),erula)).
+fits(isa(nm("t:0.13",z),erula),i("t:0.31",1)).
+fits(i("t:0.31",1),isa(nm("t:0.14",z),erula)).
+fits(isa(nm("t:0.14",z),erula),i("t:0.31",1)).
+fits(i("t:0.31",1),erula).
+fits(erula,i("t:0.31",1)).
+fits(i("t:0.31",1),isa(nm("t:0.18",z),erula)).
+fits(isa(nm("t:0.18",z),erula),i("t:0.31",1)).
+fits(i("t:0.31",2),isa(nm("t:0.13",bl),ugala)).
+fits(isa(nm("t:0.13",bl),ugala),i("t:0.31",2)).
+fits(i("t:0.31",2),isa(nm("t:0.14",bl),ugala)).
+fits(isa(nm("t:0.14",bl),ugala),i("t:0.31",2)).
+fits(i("t:0.31",2),isa(nm("t:0.18",bl),ugala)).
+fits(isa(nm("t:0.18",bl),ugala),i("t:0.31",2)).
+fits(i("t:0.31",2),ugala).
+fits(ugala,i("t:0.31",2)).
+fits(i("t:0.33",1),px(v(3),erula)).
+fits(px(v(3),erula),i("t:0.33",1)).
+fits(i("t:0.33",2),isa(nm("t:0.13",bl),ugala)).
+fits(isa(nm("t:0.13",bl),ugala),i("t:0.33",2)).
+fits(i("t:0.33",2),isa(nm("t:0.14",bl),ugala)).
+fits(isa(nm("t:0.14",bl),ugala),i("t:0.33",2)).
+fits(i("t:0.33",2),isa(nm("t:0.18",bl),ugala)).
+fits(isa(nm("t:0.18",bl),ugala),i("t:0.33",2)).
+fits(i("t:0.33",2),ugala).
+fits(ugala,i("t:0.33",2)).
 fits(c("t:1.4"),ezuyo(z(alazu))).
 fits(ezuyo(z(alazu)),c("t:1.4")).
 fits(o("t:1.4"),owuro(z(azozo))).

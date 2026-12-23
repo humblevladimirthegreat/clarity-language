@@ -6,7 +6,7 @@
  * family's trait, a set row's member reads as the row does. *Drop it* removes a departing member when another member of
  * the family holds the same job and its paradigm predicts it, which names the route that says the same. Each change
  * the oracle's check before a build refuses is left out, or listed as blocked when a pin or a *closed* cell refused it.
- * An exception whose row is `closed` is kept by its decision and is never a change.
+ * An exception whose row is `closed`, or whose pair names a decision, is kept by that decision and is never a change.
  */
 import { familyOf } from "../../../src/grammar/render-reserved.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
@@ -34,7 +34,7 @@ export type CountedException = {
   key: string;
   what: string;
   site?: string;
-  /** The row that states it, when the row is `closed`: the decision that keeps it. */
+  /** The row that states it, when the row is `closed` or is a pair with a decision: the decision that keeps it. */
   closed?: { row: string; decision: string };
 };
 
@@ -96,8 +96,8 @@ export function countedExceptions(design: Design, dims: readonly FamilyDimension
   const closed = closedRows(design.files);
   const out: CountedException[] = [];
   for (const e of listedExceptions(design.files)) {
-    const decision = closed.get(e.row);
-    out.push({ family: fam(e.file), kind: "listed", key: `${e.kind}:${e.row}:${e.what}`, what: `${e.kind} exception of ${e.row}: ${e.what}`, ...(e.site ? { site: e.site } : {}), ...(decision ? { closed: { row: e.row, decision } } : {}) });
+    const decision = e.decision ?? closed.get(e.row);
+    out.push({ family: fam(e.file), kind: "listed", key: `${e.kind}:${e.row}:${e.what}`, what: `${e.kind} exception of ${e.row}: ${e.what}`, ...(e.site ? { site: e.site } : {}), ...(decision ? { closed: { row: e.decision ? `${e.row} ${e.what.split(":")[0]}` : e.row, decision } } : {}) });
   }
   for (const file of design.files) {
     const family = fam(file.file);

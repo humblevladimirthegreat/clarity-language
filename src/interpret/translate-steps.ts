@@ -102,11 +102,11 @@ export function mayOverOf(reading: Reading, frames: Frames): MayOver | undefined
   // before *because* hedges only the link (the `stance.may` over `hinge.although` pair's own rules).
   if (expectationMay(frames) && !frames.hinge && readingPair(reading, frames, frames.may!, frames.although!).rule === "rules") return "link";
   if (frames.may && (frames.because || frames.hinge)) {
-    // R4b-5 (D3): MAY right before *because* hedges only the link; R4b-6 (D11): *because* over MAY makes the outcome
-    // possible. R4e-6: MAY over a hinge gates the term; a hinge over MAY makes the outcome possible.
+    // R4b-5 (D3): MAY right before *because* (marked `values.reach: "link"`) hedges only the link, and MAY earlier hedges
+    // the whole claim (fault.md#fault); R4b-6 (D11): *because* over MAY makes the outcome possible. R4e-6: MAY over a hinge gates the term; a hinge over MAY makes the outcome possible.
     const p = readingPair(reading, frames, frames.may, (frames.because ?? frames.hinge)!);
     if (p.rule === "noRow" || p.rule === "data") return false;
-    return p.over !== frames.may ? "outcome" : frames.because ? "link" : "gate";
+    return p.over !== frames.may ? "outcome" : frames.because ? (frames.may.values["reach"] === "link" ? "link" : "whole") : "gate";
   }
   if (frames.may && (frames.universal || frames.restrictor)) {
     // R4b-21: MAY first gates the whole generalization; the binder first is a choice per member (no `mayOver`).
