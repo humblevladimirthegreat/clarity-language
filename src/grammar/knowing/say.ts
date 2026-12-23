@@ -13,6 +13,7 @@ export const grammar = {
       shape: "word",
       summary: "say word (h + w + reach + whose say + answer + ending): permission, a ban, a requirement, consent",
       slots: [{ roles: ["adverb"], set: "parser.WORD_FAMILY_CONSTRUCTIONS", root: "say", endings: ["concrete", "abstract", "resume"] }],
+      hosted: [{ when: { family: ["say"] }, jobs: ["sayer"] }],
       reads: { class: "frame:say", family: "say", classKey: "wordFamily:say", reach: "clause" },
       // The realizer writes the say words after the outcome, in the order they cover each other (`placeSays`,
       // frames-say.ts), and leaves out the speaker a bare `v` on `-m` stands for (`hwuvam`).
@@ -339,7 +340,7 @@ export const grammar = {
     ],
     order: [
       { anchor: "permission-consent.md#say-words", order: ["word.family.say#say-word-one", "word.family.say#shape-in-order", "word.family.say#azozon-may-walk", "word.family.say#say-word-states", "noise", "word.family.say#needs-no-channel", "word.family.say#beside-if-because", "word.family.say#say-word-first", "word.family.say#say-word-after"] },
-      { anchor: "permission-consent.md#permission", order: ["word.family.say#say-of-someone", "word.family.say#on-that-person", "word.family.say#answers-endings-allow", "pending", "saySpeaker#speaker-in-clause", "saySpeaker#ask-permission-under", "noise", "offsetHost (src/grammar/knowing/core.ts)"] },
+      { anchor: "permission-consent.md#permission", order: ["word.family.say#say-of-someone", "word.family.say#on-that-person", "word.family.say#answers-endings-allow", "pending", "saySpeaker#speaker-in-clause", "saySpeaker#ask-permission-under", "noise", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "permission-consent.md#consent", order: ["sayHost", "word.family.say#alazun-agreed-to", "word.family.say#say-word-states", "word.family.say#up-to-them", "noise", "word.family.say#check-in-letter", "word.family.say#verb-that-puts", "reserved.sayPlural"] },
       { anchor: "permission-consent.md#say-reach", order: ["word.family.say#reach-vowel-after", "word.family.say#this-act-yes", "noise", "word.family.say#standing-generally-fine", "sayHost#toward-one-party", "word.family.say#type-across-scenes", "word.family.say#pairs-compose-as", "sayHost#only-and-pair", "word.family.say#two-say-words", "pending#which-one-holds", "pending#then-either-order", "pending#over-list-or", "word.family.say#not-both-requirement"] },
     ],

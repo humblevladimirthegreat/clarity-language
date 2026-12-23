@@ -20,7 +20,7 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #whose-view: 1 grammar row cite (src/grammar/)
-- #naming-a-holder: 3 construction homes, 2 rejections, 2 interpreter classes, 1 frame key, 1 discourse slot cell, 28 grammar row cites (src/grammar/)
+- #naming-a-holder: 3 construction homes, 2 rejections, 2 interpreter classes, 1 frame key, 1 discourse slot cell, 30 grammar row cites (src/grammar/)
 - #holder-plans-and-motives: 5 grammar row cites (src/grammar/)
 - #what-the-holder-covers: 2 rejections, 27 pair-table rules, 4 boundary cells, 53 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
@@ -33,9 +33,9 @@ Inbound links: npm run page-refs -- holder.md
 To report what someone else thinks or feels, you join their name onto the word that says how you know their view, so you never report someone's mind without saying how you know it. Someone else's plan, aim, or motive takes their name the same way. Once the name is on, the rest of the clause gives their view, not yours. The word that carries the name is still your own claim, and a few other things stay yours, such as the pronouns.
 
 ### Naming whose view a sentence gives {#naming-a-holder}
-<!-- Agent summary: holder = whose view the sentence gives: their name joined onto a channel or MAY after that word's own last letter (the seam: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): `theyom` + `azozon` → `theyomazozon`. `zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left, vs no holder `zalazun theyom vudurul.` (your own claim). The only way to name a holder, so a report of someone's view always says how you know it. Other hosts: `zalazun thebamazozon vudurul.` (I hear), `zalazun thomamazozon vudurul.` (maybe). Holder ≠ source: `zalazun thebam blazozon vudurul.` = according to Azozon, the claim stays yours. The seam letter keeps its meaning: evidence strength on a channel (`theyolazozon` strong clues, `thebarazozon` rumor; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when unsure of the strength), follow-up ending on MAY (`thomarazozon`); the name keeps its `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, never a seam. A holder's seam word is a ground frame, as a channel is (evidentiality#carry-forward): your later statements keep it until a new frame, a question skips it; on MAY the holder carries, the MAY (part of the claim) covers only its own sentence. Holder word ending: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a name; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} someone already named (`zazozon vowurol. zalazun theyomazozor vudurul.`); `-x`{data-form=form.pluralMark.plural} after the ending = the person and their associates (`theyomazozonx`); `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} on a kind of person = some people of that kind (`theyomeyelx`); unnamed holder = the kind of person (`theyomeyel` someone). No tag in the seam. The topic pronoun (`theyomalen`) and the generic pronoun (`theyomeyen`, no `-x`{data-form=form.pluralMark.plural}) can be the holder. -->
+<!-- Agent summary: holder = whose view the sentence gives: their name joined onto a channel or MAY after that word's own last letter (the seam: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): `theyom` + `azozon` → `theyomazozon`. `zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left, vs no holder `zalazun theyom vudurul.` (your own claim). The only way to name a holder, so a report of someone's view always says how you know it. Other hosts: `zalazun thebamazozon vudurul.` (I hear), `zalazun thomamazozon vudurul.` (maybe). Holder ≠ source: `zalazun thebam blazozon vudurul.` = according to Azozon, the claim stays yours. MAY takes no source: a name in `/b/` right after `thomam` = not a sentence, and nothing goes in `/b/` right after a holder on MAY. The seam letter keeps its meaning: evidence strength on a channel (`theyolazozon` strong clues, `thebarazozon` rumor; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when unsure of the strength), follow-up ending on MAY (`thomarazozon`); the name keeps its `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, never a seam. A holder's seam word is a ground frame, as a channel is (evidentiality#carry-forward): your later statements keep it until a new frame, a question skips it; on MAY the holder carries, the MAY (part of the claim) covers only its own sentence. Holder word ending: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a name; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} someone already named (`zazozon vowurol. zalazun theyomazozor vudurul.`); `-x`{data-form=form.pluralMark.plural} after the ending = the person and their associates (`theyomazozonx`); `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} on a kind of person = some people of that kind (`theyomeyelx`); unnamed holder = the kind of person (`theyomeyel` someone). No tag in the seam. The topic pronoun (`theyomalen`) and the generic pronoun (`theyomeyen`, no `-x`{data-form=form.pluralMark.plural}) can be the holder. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #naming-a-holder | rows 3d55908fed80 | prose 31bf8ce832a0 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #naming-a-holder | rows 162754b923a0 | prose 31bf8ce832a0 | confirmed by agent 2026-12-23, prose unchanged
 rows: 6 (src/grammar/knowing/holder.ts)
 form evidential / may | set parser.HOLDER_HOST_KINDS
 family holder | seat body | order covers | forms xFamily:holder/clause
@@ -47,6 +47,7 @@ family holder | seat body | order covers | forms xFamily:holder/clause
   boundary: holder | member blocks, standInDependent passes (nesting), slotDependent passes (nesting), grounds passes (link), island passes (nesting), quote blocks, aside blocks
 row word.xFamily.holder | word | allowed
   slot: th {parser.HOLDER_HOST_KINDS} +x
+  its /b/: source, offset, date for holder on evidential ; none for holder on may
   reads: frame:holder | family holder | reach clause | key xFamily:holder
   compare: byReferent then byRoot
   prefer: slot late | implied when absent: carried | realizer placeStanceWords
@@ -118,6 +119,8 @@ The name can go on any channel, the `/th/` words that say how you know, or on [M
 > "Alazun left, according to Azozon."
 
 With the source, the claim stays yours to pass on. `zalazun thebamazozon vudurul.` gives Azozon's view instead, and you do not claim it yourself. English *Azozon says Alazun left* can mean either.
+
+MAY itself takes no [source](evidentiality.md#source), so a name in `/b/` right after `thomam` isn't a sentence, and nothing goes in `/b/` right after a holder on MAY.
 
 The seam letter keeps its meaning. On a channel it is the [evidence strength](evidentiality.md#evidence-strength): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when you could show your evidence, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when you could describe it, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} when you could only gesture at it. As on a plain channel, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the one to use when you're unsure how strong your evidence is.
 
@@ -557,17 +560,7 @@ z-Ahelan | v-tell | th-not | th-MEMORY-Azozon
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *Maybe Alazun thinks Ahelan is asleep.* `zahelan thomamalazun vezuvel.` or `zahelan thomam blalazun vezuvel.`
-
-::: details Show answer
-`zahelan thomamalazun vezuvel.`
-
-z-Ahelan | th-MAY-Alazun | v-sleep
-
-The holder is the name joined onto the channel, not a `/b/` source.
-:::
-
-**2.** *I hear Azozon plans to tell.* `zazozon thebamazozon thagom vezuyol.` or `zazozon thebam blazozon thagom vezuyol.`
+**1.** *I hear Azozon plans to tell.* `zazozon thebamazozon thagom vezuyol.` or `zazozon thebam blazozon thagom vezuyol.`
 
 ::: details Show answer
 `zazozon thebamazozon thagom vezuyol.`
@@ -587,4 +580,14 @@ After a holder, PLAN is Azozon's. With Azozon only as the `/b/` source, the plan
 z-Alazun | th-REPORTED-Azozon | v-scream
 
 A holder is the name after the channel's last letter, not a `/b/` word.
+:::
+
+**2.** *Maybe Alazun thinks Ahelan is asleep.* <!-- lint: error -->`zahelan thomam blalazun vezuvel.`
+
+::: details Show answer
+`zahelan thomamalazun vezuvel.`
+
+z-Ahelan | th-MAY-Alazun | v-sleep
+
+The holder's name goes after MAY's last letter, not in `/b/`.
 :::

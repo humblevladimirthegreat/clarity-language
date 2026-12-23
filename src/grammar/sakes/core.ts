@@ -146,6 +146,7 @@ export const grammar = {
       // The same sake word on `/th/` (the event) and on `/ɡ/` (a noun you keep), by its lexicon reading: no overlay row
       // spells a sake word on `/ɡ/`.
       slots: [{ roles: ["adjective", "stance"], reading: ["sake"] }],
+      hosted: ["stake"],
       reads: { class: "frame:sake", family: "sake", classKey: "lexReading:sake", reach: "clause" },
       // The realizer writes it as MAY or a channel, after the roles and before the verb, in the order the words cover each
       // other (`placeStanceWords`, frames-stance.ts).
@@ -363,6 +364,7 @@ export const grammar = {
       id: "overlay.sake.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.sake" }],
+      hosted: ["stake"],
       eachMember: true,
       memberId: "overlay.{member}.stance",
       reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:stance", reach: "clause" },

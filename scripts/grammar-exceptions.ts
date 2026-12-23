@@ -63,7 +63,7 @@ function partnerExceptions(p: Partner): string[] {
   const head = `${p.need} partner ${p.side} ${shownSlot(p.slot)}`;
   const out: string[] = [];
   if (p.unlessEnding?.length) out.push(`${head}: not on -${endingSpellings(p.unlessEnding).join(" / -")}`);
-  for (const e of p.except ?? []) out.push(`${head}: not for ${shownSlot(e.host)} + ${shownSlot(e.partner)}${e.amount ? ` (amount ${shownSlot(e.amount)})` : ""}`);
+  for (const e of p.except ?? []) out.push(`${head}: not for ${shownSlot(e.host)} + ${shownSlot(e.partner)}`);
   return out;
 }
 

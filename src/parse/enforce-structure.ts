@@ -4,7 +4,7 @@ import { pronounRoot } from "./pronoun-parts.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
-import { enforceAfterRow, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
+import { enforceAfterRow, enforceHosted, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
 import { isGenitiveHookWord, itemHookJob, nextUnit } from "./hook-jobs.js";
@@ -221,20 +221,6 @@ function enforceChannelSign(word: LexWord, hosted: HUnit["hosted"], tables: Clas
   for (const id of ["channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan"]) enforceAfterRow(id, placed, tables);
 }
 
-/**
- * An offset from now, zero included, goes only on a channel word, PLAN, a stance as-of or a time hinge (and on WANT and
- * exchange, whose `/b/` says when or what it costs), and a date only on those that place an event in time
- * (dated-channel.md#counting-from-now, D-10): the rows `offsetHost` and `dateHost`, on every clause's `/h/` units and on
- * a bar. A counted noun goes on none of the words whose `/b/` has no job for one: the row `countHost`, after `offsetHost`,
- * so a time measure keeps that row's reason.
- */
-function enforceOffsetHost(word: LexWord, hosted: HUnit["hosted"], tables: ClassifyTables): void {
-  if (!hosted) return;
-  enforceAfterRow("offsetHost", { ...hostedPlaced(word, hosted), detail: offsetDetail(word, hosted) }, tables);
-  enforceAfterRow("dateHost", hostedPlaced(word, hosted), tables);
-  enforceAfterRow("countHost", { ...hostedPlaced(word, hosted), detail: offsetDetail(word, hosted) }, tables);
-}
-
 /** Offsets from now (D-10): channel sign, stance-only as-of offsets, and time hinges that need a warrant. */
 export function enforceOffsets(units: Unit[], directive: boolean, tables: ClassifyTables): void {
   let warranted = directive;
@@ -268,7 +254,6 @@ export function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
     for (const bar of bars) {
       if (!isBarStance(bar.word, tables)) throw new ConstructionError("barKind", writtenBeside(bar.word, part.join));
       enforceChannelSign(bar.word, bar.hosted, tables);
-      enforceOffsetHost(bar.word, bar.hosted, tables);
       enforceAfterRow("channelRankOffset", { word: bar.word, after: bar.hosted?.bound }, tables);
       enforceAfterRow("channelRankOffset.plan", { word: bar.word, after: bar.hosted?.bound }, tables);
       if (bar.hosted && (isStandIn(bar.hosted.bound) || (bar.hosted.grounds && isStandIn(bar.hosted.grounds)))) {
@@ -319,15 +304,6 @@ function isSpeakerParticipant(unit: Unit): boolean {
       return head.ending === ENDING.named && head.family.kind === "content" && (head.family.roots[0] === pronounRoot("speaker") || head.family.roots[0] === pronounRoot("youAndMe"));
     }),
   );
-}
-
-/**
- * WANT, PLAN and DECISION host no person: with no holder they are the speaker's own, and someone else's goes through a
- * holder seam, so a `/b/` cannot slip in another person's wish, plan or choice with no grounds (want-and-decide.md#whose-intention).
- * WANT and PLAN take a time offset; DECISION carries no time, so it takes no `/b/` at all.
- */
-function enforceIntentionHost(unit: HUnit, tables: ClassifyTables): void {
-  enforceAfterRow("intentionHost", hostedPlaced(unit.word, unit.hosted), tables);
 }
 
 /**
@@ -683,8 +659,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           enforceHookedJoinLandmark(node.unit.word, node.unit.hosted?.bound);
           enforceAfterRow("hookedJoinClause", { word: node.unit.word, after: node.unit.hosted?.bound }, tables);
           enforceBoundRows({ word: node.unit.word, after: node.unit.hosted?.bound }, tables);
-          enforceIntentionHost(node.unit, tables);
-          enforceOffsetHost(node.unit.word, node.unit.hosted, tables);
+          if (node.unit.hosted) enforceHosted({ ...hostedPlaced(node.unit.word, node.unit.hosted), detail: offsetDetail(node.unit.word, node.unit.hosted) }, tables);
           // Code, not `retiredDespiteHinge`'s row: its partner kind `standIn` is the forward stand-ins only, where the code
           // also lets a back stand-in (`hezem blarth`) pass (run-state E13, Fields).
           enforceRetiredHUnit(node.unit);

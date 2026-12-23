@@ -37,11 +37,12 @@ In Beginner a hinge word tied a dependent clause to the whole main sentence. Thi
 ### Result (*so … that*) {#result-hinge}
 <!-- Agent summary: *so … that* (a result tied to how much of a quality there is, in one sentence) = hinge `hahom` + stand-in `blarl`, same pair shape as *because*, last because the result follows (dependents.md#dependent-clauses); the main sentence says how much (`welazem` on an adjective or an adverb) and the result is the sentence after `blarl`: `zazozon welazem hadurom vowurol hahom blarl zalazun veruvol.` = Azozon walks so hastily that Alazun runs. The result really happened. No degree word needed: without one `hahom` = a plain result in the same sentence (`zazozon vowurol hahom blarl zalazun veruvol.` = Azozon walks, so that Alazun runs; the running is claimed). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` names the result as one event (`zazozon welazem gadamul hahom blezuvel.` = so tired that sleep follows). `hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence. Near misses: `thovam` *so that* = only your aim, outcome not claimed (`zazozon welazem hadurom vowurol thovam blarl zalazun veruvol.`); `xahom` *therefore* = same root, a linker that starts a new sentence after a finished one (`zazozon welazem hadurom vowurol. xahom zalazun veruvol.`). Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #result-hinge | rows a8f1ec6cd3de | prose 2ad6beef6c50 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #result-hinge | rows 453d69304d5a | prose 2ad6beef6c50 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/dependents/hinges.ts)
 form hahom = so-result | job soResult | set overlay.clauseHinge
 row overlay.soResult.adverb | word | allowed
   slot: h root soResult {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:adverb
   solve: fn soResult
   also cites: more-hinges.md#result-hinge

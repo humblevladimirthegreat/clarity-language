@@ -412,11 +412,11 @@ export type Partner = {
   skipSide?: "before" | "after";
   /**
    * Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner`
-   * does (`ul` + `barl`). A pair's `amount` is read as the partner's: the pair's partner is the hosted `/b/` its
-   * `partner` picks out, or, on a `/b/` that is no number, the amount `amount` picks out (after a `/b/` its `amountOn`
-   * picks out, when it has one).
+   * does (`ul` + `barl`).
    */
-  except?: { host: Slot; partner: Slot; amount?: Slot; amountOn?: Slot; offset?: true }[];
+  except?: { host: Slot; partner: Slot }[];
+  /** The rule does not hold when the partner, a hosted `/b/`, is of a kind a job of the host word takes (`ConstructionRow.hosted`, `JOB_KINDS`). */
+  unlessHosted?: true;
   /** With `side: "both"`: the word before and the word after agree in their part-of-speech letter, or in the kind of range endpoint they are. */
   agree?: PartnerAgree;
   /**
@@ -426,17 +426,30 @@ export type Partner = {
    */
   amount?: Slot;
   /**
-   * With `amount` (or `offset`): the `/b/` the amount follows must be one this slot picks out, or the number after it
-   * is no partner (`blugorum` in `thomam blugorum grugel`, a time unit; a count's `blodozel grazal` is not one). A
-   * number `/b/` the partner's slot picks out is read alone, as before.
-   */
-  amountOn?: Slot;
-  /**
    * The partner is an offset from now (design-decisions D-10; grammar-tables.md#rows): `writeTraitRows` writes `amount`
-   * as the partner's `slot`, so the offset is the number partner itself. On an `except` entry, its `amount` as its `partner`.
+   * as the partner's `slot`, so the offset is the number partner itself.
    */
   offset?: true;
 };
+
+/**
+ * The jobs a `/b/` may have right after a `/th/` or `/h/` word (`ConstructionRow.hosted`; grammar-tables.md#rows): a
+ * channel's `source`; an `offset` from now, or a `laterOffset` alone (PLAN); a `date`; whose `stake` a sake is; the
+ * `sayer` of a say word; what CAUSE names (`causer`); a hinge's or a relation's `partner`; a `price`; the `person` an act
+ * is for; the `model` a likeness names; an as-of `snapshot`; an ordinary `/h/` word's `landmark`. A forward stand-in
+ * (`blarl`) is no job here: `standInHost` and `groundsChannel` say where it goes.
+ */
+export const HOSTED_JOBS = ["source", "offset", "laterOffset", "date", "stake", "sayer", "causer", "partner", "price", "person", "model", "snapshot", "landmark"] as const;
+export type HostedJob = (typeof HOSTED_JOBS)[number];
+
+/** The jobs of the words `when` picks out, in place of the row's slots: on a row whose words differ in their jobs (a holder, by the kind of its host), or whose slot the parser does not read. */
+export type HostedWhen = { when: Slot; jobs: HostedJob[] };
+
+/** A kind of `/b/` (`HOSTED_KINDS`): the slot that picks out the word, or, with `amountOn`, a word that slot picks out with such a number after it; `thing` on a kind that names a thing, not a time. */
+export type HostedKindEntry = { slot: Slot; amountOn?: Slot; english: string; thing?: true };
+
+/** What a job of a `/b/` takes (`JOB_KINDS`): kinds by name, or `thing` for every kind that names one. */
+export type HostedJobEntry = { kinds: ("offset" | "date" | "thing")[]; english: string };
 
 /** What a rule depends on beyond the word and its neighbor. */
 export type DependsOn = "none" | "antecedent" | "clause" | "fence" | "priorSentence";
@@ -899,6 +912,12 @@ export type ConstructionRow = {
   idKey?: string;
   /** The partner the row's word needs, forbids or may take (shape `partner`). */
   partner?: Partner;
+  /**
+   * The jobs the row's `/th/` or `/h/` word has for a `/b/` right after it ({@link HOSTED_JOBS}), `[]` for none, or the
+   * jobs by kind of word where the row's words differ. Every `/th/` or `/h/` overlay row states it; a word with no such row
+   * (an attitude, a number word, an ordinary `/h/` word) has it from the row of its family.
+   */
+  hosted?: HostedJob[] | HostedWhen[];
   /** Where the row's words may stand, as a slot template. */
   placement?: SlotTemplate;
   /** The positions the rule runs at ({@link POSITIONS}), on a row of shape `placement` or `partner`; omit for `anywhere`. */

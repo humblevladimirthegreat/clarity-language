@@ -39,7 +39,7 @@ Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
 - #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 56 grammar row cites (src/grammar/)
 - #emphasis-and-clefts: 8 grammar row cites (src/grammar/)
-- #speech-manner: 8 grammar row cites (src/grammar/)
+- #speech-manner: 10 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- tone-marks.md
 -->
@@ -351,7 +351,7 @@ The English sentence *It's a cat that Azozon sees* can be either case, so it app
 Going the other way, an Ageben sentence in an unusual order (a line fitted to a tune, say) becomes a plain English sentence. <!-- lint: moved -->`dogozel zazozon vayebel.` has the cat first, and it's still *Azozon sees a cat.*
 
 ### Saying your tone in words {#speech-manner}
-<!-- Agent summary: speech manner = a stance word (`/th/`) built on an ordinary root, saying in words how you are speaking: `thagebem` to be clear / to put it plainly (root *clarity*), `thavewom` frankly / honestly / to tell the truth (root *revelation*). A tone mark changes only your voice. Like any stance word it may sit anywhere in the sentence; the start is usual (`thagebem zazozon vowurol.` = `zazozon thagebem vowurol.`). `/th/` = your way of saying the claim, not the action; `/h/` on the same root = how the action itself is done: `thagebem zazozon vowurol.` = To be clear, Azozon walks vs `zazozon vowurol hagebem.` = Azozon walks clearly. -->
+<!-- Agent summary: speech manner = a stance word (`/th/`) built on an ordinary root, saying in words how you are speaking: `thagebem` to be clear / to put it plainly (root *clarity*), `thavewom` frankly / honestly / to tell the truth (root *revelation*). A tone mark changes only your voice. Like any stance word it may sit anywhere in the sentence; the start is usual (`thagebem zazozon vowurol.` = `zazozon thagebem vowurol.`). Nothing goes in `/b/` right after either word: a noun or a name there (*Alazun*) = not a sentence. `/th/` = your way of saying the claim, not the action; `/h/` on the same root = how the action itself is done: `thagebem zazozon vowurol.` = To be clear, Azozon walks vs `zazozon vowurol hagebem.` = Azozon walks clearly. -->
 
 English *frankly* and *to be clear* say in words how you are speaking. A tone mark cannot do that, because it changes only your voice. Instead, use a stance word (`/th/`, [clause](/clause#stance-th)) built on an ordinary root. A stance word says how you stand toward the whole claim, and the two in the table below say how you are speaking as you make that claim.
 
@@ -374,6 +374,8 @@ English *frankly* and *to be clear* say in words how you are speaking. A tone ma
 > "Honestly, Alazun is sleeping."
 
 Like any stance word, each one may go anywhere in the sentence, and the start is the usual place. `zazozon thagebem vowurol.` says the same as the first example.
+
+Nothing goes in `/b/` right after either word, so a noun or a name there, such as *Alazun*, isn't a sentence.
 
 **Compare with:** the stance word describes your way of saying the claim, not the action. `/h/` on the same root (`hagebem`) would describe how the action itself is done. Here's the first example again with the root on `/h/`:
 

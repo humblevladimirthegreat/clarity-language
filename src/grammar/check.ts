@@ -51,6 +51,7 @@ import {
   BIND_STATES,
   COUNT_KEYS,
   HEAD_OVER,
+  HOSTED_JOBS,
   HOST_SLOTS,
   PLACEHOLDERS,
   POSITIONS,
@@ -372,8 +373,8 @@ function overlayMember(row: ConstructionRow): { member: string; suffix: string; 
 /**
  * The shared tables' traits, on the rows as written (grammar-tables.md#rows): a row a trait would write field for field
  * uses the trait, so it cannot drift from its table. An anaphor kind's reading or rejected unbound row (`ANAPHORS`)
- * states `anaphor`; a partner of an item shared after a list join states `sharedAfter`; a partner (or an `except`
- * entry) whose amount is its own slot (partner) states `offset`; two or more overlay rows next to each other that
+ * states `anaphor`; a partner of an item shared after a list join states `sharedAfter`; a partner whose amount is its
+ * own slot states `offset`; two or more overlay rows next to each other that
  * differ only in their member fold into one row with `members`, whose keys are members of its slot's set, two or more.
  * A row that differs from what the trait writes (a `fence` reach, a rejection with no bind, a lone overlay row) is none.
  */
@@ -399,9 +400,6 @@ function checkSharedRows(rows: readonly ConstructionRow[], add: (row: string, me
         add(row.id, `an item shared after a list join: write \`sharedAfter: { series: "${slot.set}"${slot.root === undefined ? "" : `, root: "${slot.root}"`} }\`, not its partner and at`);
     }
     if (partner && !partner.offset && partner.amount && isDeepStrictEqual(partner.amount, partner.slot)) add(row.id, "a partner whose amount is its slot is an offset: write `offset: true`, not its amount");
-    (partner?.except ?? []).forEach((pair, i) => {
-      if (!pair.offset && pair.amount && isDeepStrictEqual(pair.amount, pair.partner)) add(row.id, `except entry ${i + 1}'s amount is its partner, an offset: write \`offset: true\`, not its amount`);
-    });
     if (row.members) {
       const slot = (row.slots ?? []).find((s) => s.set !== undefined && s.root === undefined);
       const keys = Object.keys(row.members);
@@ -550,6 +548,7 @@ function checkFields(row: ConstructionRow, add: Add): void {
     }
   }
   if (row.partner) checkPartner(row.partner, "partner", inList, field);
+  checkHosted(row, inList, field);
   if (row.count) {
     inList(SCOPES, "SCOPES", "count scope", row.count.scope);
     if (row.count.key !== undefined) inList(COUNT_KEYS, "COUNT_KEYS", "count key", row.count.key);
@@ -637,6 +636,33 @@ function checkAct(row: ConstructionRow, inList: InList, field: (message: string)
   if (agree !== undefined) inList(ACT_AGREES, "ACT_AGREES", "whenAct agree", agree);
 }
 
+/** The roles whose words host a `/b/` with a job of its own (`ConstructionRow.hosted`). */
+const HOSTED_ROLES: readonly string[] = ["stance", "adverb"];
+
+/**
+ * A row's `hosted` jobs against their list, each named once, on a `/th/` or `/h/` row only; and the row of each `/th/` or
+ * `/h/` overlay word states them, so no such word leaves open what its `/b/` may hold.
+ */
+function checkHosted(row: ConstructionRow, inList: InList, field: (message: string) => void): void {
+  const roles = (row.slots ?? []).flatMap((slot) => slot.roles ?? []);
+  if (row.hosted === undefined) {
+    if (row.status === "allowed" && row.shape === "word" && row.id.startsWith(OVERLAY_PREFIX) && roles.some((role) => HOSTED_ROLES.includes(role))) {
+      field("a /th/ or /h/ overlay row states the jobs of its /b/ (hosted), [] for none");
+    }
+    return;
+  }
+  if (row.slots && !roles.some((role) => HOSTED_ROLES.includes(role))) field("hosted goes on a row of /th/ or /h/ words");
+  const byKind = row.hosted.some((entry) => typeof entry !== "string");
+  if (byKind && row.hosted.some((entry) => typeof entry === "string")) field("hosted lists jobs, or jobs by kind of word, not both");
+  const jobLists = byKind ? row.hosted.flatMap((entry) => (typeof entry === "string" ? [] : [entry.jobs])) : [row.hosted as string[]];
+  for (const jobs of jobLists) {
+    for (const job of jobs) inList(HOSTED_JOBS, "HOSTED_JOBS", "hosted job", job);
+    if (new Set(jobs).size < jobs.length) field("hosted names a job twice");
+  }
+  if (!row.slots && !byKind) field("hosted on a row with no slots names its words by when");
+  for (const entry of row.hosted) if (typeof entry !== "string") checkSlot(entry.when, "hosted when", inList, field);
+}
+
 /** The token names a failed parse's pattern may give: every token type of the lexer and the context pass (tokens.ts). */
 const TOKEN_NAMES: readonly string[] = allTokens.map((token) => token.name);
 
@@ -678,11 +704,6 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
     for (const pair of p.except) {
       checkSlot(pair.host, `${what} except host`, inList, field);
       checkSlot(pair.partner, `${what} except partner`, inList, field);
-      if (pair.amount) checkSlot(pair.amount, `${what} except amount`, inList, field);
-      if (pair.amountOn) {
-        if (!pair.amount && !pair.offset) field(`${what} except amountOn goes on a pair with an amount or an offset`);
-        checkSlot(pair.amountOn, `${what} except amountOn`, inList, field);
-      }
     }
   }
   // The amount after a hosted `/b/` is read on the word after the host only.
@@ -690,13 +711,8 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
     field(`${what} amount goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
   }
   if (p.amount) checkSlot(p.amount, `${what} amount`, inList, field);
-  // The `/b/` an amount follows is read only where the amount is.
-  if (p.amountOn !== undefined) {
-    if (!p.amount && !p.offset) field(`${what} amountOn goes on a partner with an amount or an offset`);
-    if (!own || p.side !== "after" || !p.adjacent || p.need === "optional" || p.scope !== undefined) {
-      field(`${what} amountOn goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
-    }
-    checkSlot(p.amountOn, `${what} amountOn`, inList, field);
+  if (p.unlessHosted && (!own || p.side !== "after" || !p.adjacent || p.need !== "forbidden" || p.scope !== undefined)) {
+    field(`${what} unlessHosted goes on a row's adjacent partner after the word, forbidden, with no scope`);
   }
 }
 

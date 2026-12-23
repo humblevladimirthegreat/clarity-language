@@ -38,7 +38,7 @@ English *if*, *only if*, and *if and only if* each tie a condition to an outcome
 ### If {#if}
 <!-- Agent summary: *if* = hinge root `ohe`: usually outcome first, then the hinge + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (the condition), kept together; a pair with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun may also come first, same reading (`thohem blerulal zazozon vowurol.`); only `thohem blarl` stays last, its sentence following. Condition is enough for the outcome; not claimed true; no claim how it leads there; other routes stay open. Hinge letter follows the outcome: `/th/` `thohem` after a verb (`zazozon vowurol thohem blerulal.`); `/ɡ/` `gohem` when the outcome is a noun (as with no verb) = a claim about that noun, *there is X if there is Y* (`zerulal gohem blugalal.`). Whole-sentence condition → `thohem blarl` + the next sentence (`zalazun vehohel thohem blarl zazozon vowurol.`). MAY first covers the whole sentence, since the *if* pair stays last (clause#which-covers-which): neither part claimed, only that the outcome could follow (`thomam zalazun vehohel thohem blarl zazozon vowurol.`); MAY inside the condition = the outcome holds whenever the condition could be so. Command or request + *if* limits the instruction to that case; the pair stays last (`yol vowurol thohem blarl zalazun vehohel.`). Question + *if* asks whether the condition is enough, not whether either part holds (`yel zazozon vowurol thohem blerulal.`). Noun `zohel` = a door. Near misses: *if* meaning *whether* → `derl` (`zalazun vayebel derl zazozon vowurol.`); test: swap *whether* for *if*, same meaning → `derl`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #if | rows 2a869bee842f | prose ed6e0a668a7e | confirmed by agent 2026-12-23, prose changed
+stamp: #if | rows 2a869bee842f | prose ed6e0a668a7e | confirmed by agent 2026-12-23, prose unchanged
 rows: 2 (src/grammar/hinge.ts)
 family hinge | seat body | order text | forms overlay:clause_hinge:stance/clause, overlay:clause_hinge:adjective/noun, overlay:clause_hinge:adverb/clause, overlay:cause:stance/clause, overlay:cause:nextDescriber/adjective
   composes with: holder, stance.may
@@ -47,11 +47,12 @@ family hinge | seat body | order text | forms overlay:clause_hinge:stance/clause
 pair hinge.if over stance.may: holds(if(may(c(Id)), o(Id))) :- on(Id). holds(may(P)) :- fits(c(Id), P), holds(P), on(Id). holds(Out) :- holds(if(may(c(Id)), o(Id))), fits(c(Id), P), holds(may(P)), on(Id).
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #if | rows 0980849ac727 | prose ed6e0a668a7e | confirmed by agent 2026-12-23, prose changed
+stamp: #if | rows 331a8e6f13ff | prose ed6e0a668a7e | confirmed by agent 2026-12-23, prose unchanged
 rows: 2 (src/grammar/causation/core.ts)
 form thohem / gohem = if | job if | set overlay.clauseHinge
 row overlay.if.stance | word | allowed
   slot: th root if {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   prefer: slot hinges | realizer hingeGloss
   solve: fn hinge | holds(if(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).
@@ -155,12 +156,13 @@ To check which one you mean, put *whether* in place of *if*, the test from [depe
 ### Only if, and if and only if {#only-if}
 <!-- Agent summary: *only if* / *needs* = hinge root `ebe`, same shape as *if*: `thebem` after a verb, `gebem` after a noun (`zerulal gebem blugalal.` = there is rain only if there are clouds), `thebem blarl` + the next sentence for a whole-sentence condition. The outcome cannot hold without the condition; other things may also be required; condition not claimed true. Contrast, hinge alone changed: `zazozon vowurol thohem blerulal.` (rain is enough; other routes open) vs `zazozon vowurol thebem blerulal.` (no walk without rain; rain alone may not be enough) vs `zazozon vowurol thewum blerulal.` (both). *If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true. Command + `thebem blarl` reads as `thohem blarl` does: the condition is checked once, when the command is carried out, and nothing is done if it doesn't hold or can't be told; the two give the same instruction there, so either may be used (`yol vowurol thebem blarl zalazun vehohel.`). Choose by two questions: is the condition enough, and does the outcome need it. Noun `zebel` = a paper-roll. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #only-if | rows 8194c2d9c8b7 | prose 70873ba82a19 | confirmed by agent 2026-12-23, prose changed
+stamp: #only-if | rows 3cd20f3ed9cc | prose 70873ba82a19 | confirmed by agent 2026-12-23, prose unchanged
 rows: 3 (src/grammar/causation/core.ts)
 form thebem / gebem = only-if | job onlyIf | set overlay.clauseHinge
 form thewum = iff | job iff | set overlay.clauseHinge
 row overlay.onlyIf.stance | word | allowed
   slot: th root onlyIf {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn hinge | holds(onlyif(c(Id), o(Id))) :- on(Id). holds(neg(Out)) :- holds(onlyif(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(onlyif(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
   also cites: because-and-iff.md#choosing-a-hinge
@@ -174,6 +176,7 @@ row overlay.onlyIf.adjective | word | allowed
   teach: zerulal gebem blugalal.
 row overlay.iff.stance | word | allowed
   slot: th root iff {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn hinge | holds(iff(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(iff(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(iff(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id). holds(neg(Out)) :- holds(iff(c(Id), o(Id))), fits(P, c(Id)), holds(neg(P)), on(Id). holds(Cond) :- holds(iff(c(Id), o(Id))), fits(o(Id), P), holds(P), on(Id).
   also cites: because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work

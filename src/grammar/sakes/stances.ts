@@ -248,7 +248,7 @@ export const grammar = {
       { anchor: "for-a-sake.md#motive-tho-time-horizon", order: ["sake.stance.back#motive-doing-it", "sake.ending.back.concrete", "sake.stance.back#usual-reason-add", "sake.stance.front", "sake.stance.back#on-after-noun", "noise#other-jobs-of", "noise#situation-prompts-reason"] },
       { anchor: "for-a-sake.md#which-ending-table", order: ["sake.ending.front.abstract#sake-words-have", "noise#both-are-glosses", "sake.ending.front.concrete", "noise#memory-aid-how", "sake.ending.front.abstract#on-invitation-unasked", "noise#on-and-open"] },
       { anchor: "for-a-sake.md#attachment-sites", order: ["noise", "sakeSlot#after-noun-of (src/grammar/sakes/core.ts)", "overlay.sake.nextDescriber (src/grammar/sakes/core.ts)", "sakeSlot#on-clause-event (src/grammar/sakes/core.ts)", "sentence.gPackage.W (src/grammar/clause/modifiers.ts)", "prescriptionSlot", "word.reading.sake (src/grammar/sakes/core.ts)"] },
-      { anchor: "for-a-sake.md#whose-stake", order: ["sake.stance.front#sake-word-with", "sake.stance.front#someone-else-s", "word.reading.sake (src/grammar/sakes/core.ts)", "noise#that-would-be", "noise#asking-whether-act", "offsetHost (src/grammar/knowing/core.ts)"] },
+      { anchor: "for-a-sake.md#whose-stake", order: ["sake.stance.front#sake-word-with", "sake.stance.front#someone-else-s", "word.reading.sake (src/grammar/sakes/core.ts)", "noise#that-would-be", "noise#asking-whether-act", "hostedJob (src/grammar/knowing/core.ts)"] },
     ],
   },
 } satisfies GrammarFile;

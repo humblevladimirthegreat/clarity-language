@@ -192,10 +192,8 @@ describe("word-kind traits", () => {
 
   it("gives the readers of GRAMMAR_FILES no trait left to write", () => {
     for (const file of GRAMMAR_FILES)
-      for (const row of file.constructions ?? []) {
+      for (const row of file.constructions ?? [])
         assert.equal(row.seats ?? row.endings ?? row.complementOf ?? row.retired ?? row.members ?? row.anaphor ?? row.sharedAfter ?? row.partner?.offset, undefined, row.id);
-        assert.equal(row.partner?.except?.some((pair) => pair.offset), row.partner?.except ? false : undefined, row.id);
-      }
   });
 });
 
@@ -221,11 +219,10 @@ describe("shared tables", () => {
     const [shared] = expandRows([{ id: "shared.kind", shape: "partner", slots: [{ roles: ["adjective"] }], sharedAfter: { series: "parser.JOIN_SERIES", root: "and" }, status: "allowed", cite, accept: [], reject: [] }]);
     assert.deepEqual([shared!.partner, shared!.at], [{ side: "before", need: "required", adjacent: true, slot: { set: "parser.JOIN_SERIES", root: "and" } }, ["afterListJoin"]]);
     const number = { family: ["number" as const], body: { sign: ["+" as const] } };
-    const host = { roles: ["stance" as const] };
     const [offset] = expandRows([
-      { id: "offsetSign", shape: "partner", partner: { side: "after", need: "forbidden", adjacent: true, slot: number, offset: true, except: [{ host, partner: number, offset: true }] }, status: "allowed", cite, accept: [], reject: [] },
+      { id: "offsetSign", shape: "partner", partner: { side: "after", need: "forbidden", adjacent: true, slot: number, offset: true }, status: "allowed", cite, accept: [], reject: [] },
     ]);
-    assert.deepEqual(offset!.partner, { side: "after", need: "forbidden", adjacent: true, slot: number, amount: number, except: [{ host, partner: number, amount: number }] });
+    assert.deepEqual(offset!.partner, { side: "after", need: "forbidden", adjacent: true, slot: number, amount: number });
   });
 
   it("writes a members row as its member rows in key order, each member's lists after the row's", () => {

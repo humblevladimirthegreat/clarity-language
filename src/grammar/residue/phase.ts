@@ -55,6 +55,7 @@ export const grammar = {
       id: "overlay.alreadyLasting.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.phasal", root: "alreadyLasting" }],
+      hosted: [],
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:adverb", reach: "clause" },
       status: "allowed",
       cite: [
@@ -69,6 +70,7 @@ export const grammar = {
       id: "overlay.already.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.phasal", root: "already" }],
+      hosted: [],
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:adverb", reach: "clause" },
       // Row 72 serves every phase word: the nine `/h/` rows, the three `/th/` rows and the word on `/w/`
       // (`overlay.phasal.nextDescriber`), whose adjective detail takes the stage's term.
@@ -113,6 +115,7 @@ export const grammar = {
       id: "overlay.phasal.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.phasal" }],
+      hosted: [],
       memberId: "overlay.{member}.adverb",
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:adverb", reach: "clause" },
       status: "allowed",
@@ -167,6 +170,7 @@ export const grammar = {
       id: "overlay.phasal.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.phasal" }],
+      hosted: [],
       memberId: "overlay.{member}.stance",
       reads: { class: "frame:phase", family: "phase", classKey: "overlay:phasal:stance", reach: "clause" },
       status: "allowed",
@@ -272,7 +276,7 @@ export const grammar = {
       { anchor: "already-still-yet.md#stage-of-change", says: "The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`).", kind: "pending", why: "the interpreter ends the order (host.ts `COMPOSES`: `withdraws` on a command's *no longer* frame), but no grammar row field states a standing order or its withdrawal" },
     ],
     order: [
-      { anchor: "already-still-yet.md#stage-of-change", order: ["noise#four-words-compare", "overlay.already.adverb#already-change-has", "overlay.notYet.stance#stance-word-like", "overlay.already.adverb#contrast-set-ending", "overlay.notYetSure.stance", "overlay.notYet.stance#may-in-front", "overlay.phasal.nextDescriber", "noise#cue-each-root", "pending", "countHost (src/grammar/knowing/core.ts)"] },
+      { anchor: "already-still-yet.md#stage-of-change", order: ["noise#four-words-compare", "overlay.already.adverb#already-change-has", "overlay.notYet.stance#stance-word-like", "overlay.already.adverb#contrast-set-ending", "overlay.notYetSure.stance", "overlay.notYet.stance#may-in-front", "overlay.phasal.nextDescriber", "noise#cue-each-root", "pending", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "already-still-yet.md#ever-never", order: ["overlay.already.adverb#has-ever-already", "noise#has-never-bare", "overlay.already.adverb#also-works-and", "noise#without-plain-sometimes"] },
     ],
   },

@@ -150,6 +150,7 @@ export const grammar = {
       id: "overlay.ability.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.ability", root: "ability" }],
+      hosted: [],
       reads: { class: "frame:ability", family: "ability", classKey: "overlay:ability:adverb", reach: "clause" },
       // Row 61 serves all four forms: this word, the vowel in the verb or in a `/ɡ/` quality (`word.xFamily.ability`) and
       // `oda` on `/w/` (`overlay.ability.nextDescriber`), which the normal reading (normalize.ts) gives the vowel built into its
@@ -411,7 +412,7 @@ export const grammar = {
     ],
     order: [
       { anchor: "can-and-cant.md#ability", order: ["word.xFamily.ability#can-can-t", "abilitySlot#for-action-for", "abilitySlot#only-verb-or", "word.xFamily.ability#vowels-can-can", "word.xFamily.ability#contrast-can-sing", "word.xFamily.ability#so-can-i", "word.xFamily.ability#denied-isn-t", "role.ability", "word.xFamily.sake (src/grammar/sakes/core.ts)"] },
-      { anchor: "can-and-cant.md#ability-fallback", order: ["overlay.ability.adverb#no-single-root", "odaSlot", "odaEnding", "overlay.ability.verb", "overlay.ability.adverb#contrast-names-activity", "noise", "countHost (src/grammar/knowing/core.ts)"] },
+      { anchor: "can-and-cant.md#ability-fallback", order: ["overlay.ability.adverb#no-single-root", "odaSlot", "odaEnding", "overlay.ability.verb", "overlay.ability.adverb#contrast-names-activity", "noise", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "can-and-cant.md#intention-adverbs", order: ["token.clauseAdverb#intention-adverb-word", "token.clauseAdverb#is-intention-adverb", "token.clauseAdverb#it-may-sit"] },
     ],
   },

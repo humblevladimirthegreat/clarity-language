@@ -123,7 +123,7 @@ function traitsOf(row: ConstructionRow): string[] {
   if (row.members) out.push(`members (${Object.keys(row.members).length})`);
   if (row.anaphor) out.push(`anaphor ${row.anaphor.kind} ${row.anaphor.side} (ANAPHORS)`);
   if (row.sharedAfter) out.push(`sharedAfter ${row.sharedAfter.series}`);
-  if (row.partner?.offset !== undefined || row.partner?.except?.some((p) => p.offset !== undefined)) out.push("partner offset");
+  if (row.partner?.offset !== undefined) out.push("partner offset");
   return out;
 }
 

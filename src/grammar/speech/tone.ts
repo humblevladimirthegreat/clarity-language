@@ -305,7 +305,7 @@ export const grammar = {
     order: [
       { anchor: "tone-marks.md#showing-your-tone", order: ["tone.mark.strong#tone-mark-strong", "tone.mark.strong#voice-only-never", "noise#never-required-adds", "toneTarget", "tone.scope.rest (src/grammar/questions/core.ts)", "tone.scope.word (src/grammar/questions/core.ts)", "tone.mark.stack", "tone.mark.contrast", "noise#speech-no-added"] },
       { anchor: "tone-marks.md#emphasis-and-clefts", order: ["sentence.unit.objectCoord (src/grammar/clause/core.ts)", "tone.mark.contrast", "noise"] },
-      { anchor: "tone-marks.md#speech-manner", order: ["sentence.hUnitRule.H#speech-manner-stance (src/grammar/clause/modifiers.ts)", "noise", "sentence.unit.hCoord (src/grammar/clause/modifiers.ts)", "sentence.hUnitRule.H#your-way-of (src/grammar/clause/modifiers.ts)"] },
+      { anchor: "tone-marks.md#speech-manner", order: ["sentence.hUnitRule.H#speech-manner-stance (src/grammar/clause/modifiers.ts)", "noise", "sentence.unit.hCoord (src/grammar/clause/modifiers.ts)", "hostedJob (src/grammar/knowing/core.ts)", "sentence.hUnitRule.H#your-way-of (src/grammar/clause/modifiers.ts)"] },
     ],
   },
 } satisfies GrammarFile;

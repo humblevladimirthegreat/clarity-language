@@ -13,6 +13,11 @@ export const grammar = {
       summary: "holder seam",
       reader: "`th-TAG-X` (a stance tag joined to a person X, or `←X`, one already named): the sentence gives that person's view, and the tag says how the speaker knows it. `th-CLUES-X` = I gather X thinks …; `th-MAY-X` = maybe X thinks …. Every other `th-` word in that sentence (a want, plan, decision, or feeling) is then X's, not the speaker's: `th-WANT-these-days | th-CLUES-X` = I gather X wants …; a feeling word with `th-CLUES-listener` = it sounds like you feel that. With `th-CLUES-interlocutors` the view is one the speaker claims you both share: `z-interlocutors | th-CLUES-interlocutors | th-WANT-these-days | v-walk` = I gather we both want to walk. In a question, the holder asks how the listener can tell: `y-question | z-X | v-walk | th-CLUES-X | th-WANT-these-days` = can you tell whether X wants to walk? A speaker attitude (`th-hope`) stays the speaker's after a holder.",
       slots: [{ roles: ["stance"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }],
+      // The seam keeps its host's `/b/`: a channel's source, offset and date. A holder on MAY has no job for one.
+      hosted: [
+        { when: { holderKind: ["evidential"] }, jobs: ["source", "offset", "date"] },
+        { when: { holderKind: ["may"] }, jobs: [] },
+      ],
       predicate: "orderPair",
       reads: { class: "frame:holder", family: "holder", classKey: "xFamily:holder", reach: "clause" },
       // The matcher fits a holder filter to a path frame by its party, as any term: through the antecedent, by the
@@ -514,7 +519,7 @@ export const grammar = {
       { anchor: "holder.md#what-the-holder-covers", says: "Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word.", name: "near-misses-upset", kind: "noise", why: "glosses near misses against a holder; each form is its own family's row, and none is a holder" },
     ],
     order: [
-      { anchor: "holder.md#naming-a-holder", order: ["word.xFamily.holder#holder-whose-view", "word.xFamily.holder#i-gather-azozon", "noise", "word.xFamily.holder#other-hosts-i", "word.xFamily.holder#holder-source-according", "word.xFamily.holder#seam-letter-keeps", "resolve.carry.holder", "word.xFamily.holder#holder-word-ending", "holderSeamW", "word.xFamily.holder#topic-pronoun-and"] },
+      { anchor: "holder.md#naming-a-holder", order: ["word.xFamily.holder#holder-whose-view", "word.xFamily.holder#i-gather-azozon", "noise", "word.xFamily.holder#other-hosts-i", "word.xFamily.holder#holder-source-according", "hostedJob (src/grammar/knowing/core.ts)", "word.xFamily.holder#seam-letter-keeps", "resolve.carry.holder", "word.xFamily.holder#holder-word-ending", "holderSeamW", "word.xFamily.holder#topic-pronoun-and"] },
       { anchor: "holder.md#holder-plans-and-motives", order: ["word.xFamily.holder#someone-else-s", "word.xFamily.holder#seam-word-keeps"] },
       { anchor: "holder.md#what-the-holder-covers", order: ["word.xFamily.holder#seam-word-is", "word.xFamily.holder#rest-of-clause", "stance.channel.grounds (src/grammar/knowing/channels.ts)", "word.xFamily.holder#may-joined-to", "word.xFamily.holder#seam-word-right", "holderSeamSpeaker#interlocutors-as-holder", "word.xFamily.holder#stay-yours-pronouns", "holderSeamSpeaker#you-are-never", "noise#holder-s-view", "word.xFamily.holder#channel-with-holder", "holderTwice", "reading.shortReply (src/grammar/fill-ask.ts)", "holderHost", "noise#near-misses-upset"] },
     ],

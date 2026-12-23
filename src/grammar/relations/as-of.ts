@@ -75,6 +75,7 @@ export const grammar = {
       id: "overlay.asOfLedger.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfLedger" }],
+      hosted: ["snapshot", "date"],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
       status: "allowed",
       cite: [
@@ -132,6 +133,7 @@ export const grammar = {
       id: "overlay.asOfLedger.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfLedger" }],
+      hosted: ["snapshot", "offset", "date"],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: [
@@ -161,6 +163,7 @@ export const grammar = {
       id: "overlay.asOfLedgerResume.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
+      hosted: [],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
@@ -197,6 +200,7 @@ export const grammar = {
       id: "overlay.asOfLedgerResume.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfLedgerResume" }],
+      hosted: [],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.ledger" },
       status: "allowed",
       cite: [
@@ -213,6 +217,7 @@ export const grammar = {
       id: "overlay.asOfBookmark.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
+      hosted: ["snapshot", "date"],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark", classNote: "as-of, any PoS; on `/th/` it dates the stance" },
       status: "allowed",
       cite: [
@@ -256,6 +261,7 @@ export const grammar = {
       id: "overlay.asOfBookmark.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfBookmark" }],
+      hosted: ["snapshot", "offset", "date"],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [
@@ -276,6 +282,7 @@ export const grammar = {
       id: "overlay.asOfBookmarkResume.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
+      hosted: [],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: { anchor: "as-of.md#as-of", quote: "To keep the same whose-now in a later clause, repeat the same word with `-r` and no `/b/` (`henar` / `hunor`)." },
@@ -312,6 +319,7 @@ export const grammar = {
       id: "overlay.asOfBookmarkResume.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "asOfBookmarkResume" }],
+      hosted: [],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:as-of.bookmark" },
       status: "allowed",
       cite: [

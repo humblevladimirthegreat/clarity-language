@@ -36,6 +36,7 @@ export const grammar = {
       id: "overlay.plan.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.plan" }],
+      hosted: ["laterOffset", "date"],
       eachMember: true,
       memberId: "overlay.{member}.stance",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:plan:stance", reach: "clause" },
@@ -88,6 +89,7 @@ export const grammar = {
       id: "overlay.attempt.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.attempt" }],
+      hosted: [],
       eachMember: true,
       memberId: "overlay.{member}.adverb",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:attempt:adverb", reach: "clause" },
@@ -119,6 +121,7 @@ export const grammar = {
       id: "overlay.want.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.want" }],
+      hosted: ["offset", "date"],
       eachMember: true,
       memberId: "overlay.{member}.stance",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:want:stance", reach: "clause" },
@@ -166,6 +169,7 @@ export const grammar = {
       id: "overlay.decision.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.decision" }],
+      hosted: [],
       eachMember: true,
       memberId: "overlay.{member}.stance",
       reads: { class: "frame:intention", family: "intention", classKey: "overlay:decision:stance", reach: "clause" },
@@ -206,77 +210,6 @@ export const grammar = {
     },
 
     // ---- reservation (§ Role-letter structure) ----
-    {
-      // WANT, PLAN or DECISION hosting a `/b/`, but a number offset on WANT or PLAN: the hosted `/b/`, or the amount after
-      // a time unit (`amountOn`, the units of measures-and-percent.md#stock-units): a counted noun (`blodozel grazal`) names
-      // whose it is, as the noun alone does. The offset is a number word (`family`): a noun with a numeric prefix is a noun.
-      // Its site, `enforceIntentionHost` (enforce-structure.ts, every `hUnit`), runs this row.
-      id: "intentionHost",
-      shape: "partner",
-      rejection: "intentionHost",
-      slots: [
-        { roles: ["stance"], set: "overlay.want" },
-        { roles: ["stance"], set: "overlay.plan" },
-        { roles: ["stance"], set: "overlay.decision" },
-      ],
-      partner: {
-        side: "after",
-        need: "forbidden",
-        adjacent: true,
-        slot: {},
-        except: [
-          { host: { roles: ["stance"], set: "overlay.want" }, partner: { family: ["number"] }, offset: true, amountOn: { roles: ["extraNoun"], endings: ["abstract"], roots: ["azero", "umuro", "ugoru", "azuro", "ogoro", "amalo", "ovuva"] } },
-          { host: { roles: ["stance"], set: "overlay.plan" }, partner: { family: ["number"] }, offset: true, amountOn: { roles: ["extraNoun"], endings: ["abstract"], roots: ["azero", "umuro", "ugoru", "azuro", "ogoro", "amalo", "ovuva"] } },
-        ],
-      },
-      status: "closed",
-      decision: "D-46",
-      advice: "Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`).",
-      message: "WANT and PLAN take no /b/ person and DECISION no /b/ at all: with no holder it is your own; someone else's goes through a holder seam (`theyomazozon thagom`)",
-      cite: [
-        { anchor: "want-and-decide.md#whose-intention", quote: "In Ageben, WANT and DECISION with nothing else marked are yours, and neither takes a `/b/` for whose it is." },
-        { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." },
-        { anchor: "stance-bars.md#who-sets-the-bar", quote: "WANT takes no `/b/` for a person." },
-        // The user's decision 7 of grammar-rulings (2026-12-15): a time offset names when, not whose.
-        { anchor: "stance-bars.md#who-sets-the-bar", quote: "A time offset in a `/b/` after WANT is no person: it says when, not whose, so WANT takes it, and it dates the bar as it [dates a channel](/dated-channel#counting-from-now):" },
-        { anchor: "want-and-decide.md#decision-revisability", quote: "takes no `/b/`, not even a time offset" },
-        { anchor: "want-and-decide.md#whose-intention", quote: "A count changes nothing: *five dogs* in `/b/` right after WANT or PLAN would still say whose it is, so it isn't a sentence there." },
-        { anchor: "want-and-decide.md#want", quote: "WANT alone can't say that: you give it with a [holder](holder.md#naming-a-holder), the person whose view a sentence gives, with their name joined onto a channel or MAY." },
-      ],
-      agentText: [
-        { anchor: "want-and-decide.md#want", says: "With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it." },
-        { anchor: "want-and-decide.md#decision-revisability", says: "DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see)." },
-        { anchor: "want-and-decide.md#whose-intention", says: "bare WANT / DECISION = the speaker's (`zazozon thalom vowurol.` = I want Azozon to walk); neither takes a `/b/` for whose it is.", name: "bare-want-decision" },
-        { anchor: "want-and-decide.md#whose-intention", says: "Someone else's want or decision = their view → a holder (their name joined onto a channel or MAY; a channel says how you know) before the stance: `zazozon thebamazozon thalom vowurol.` (I hear Azozon wants to walk), `zazozon theyomazozon thogem vowurol.` (I gather Azozon has decided to walk).", name: "someone-else-s" },
-        { anchor: "want-and-decide.md#whose-intention", says: "*We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`), the others' wants → them as holder (`theyomazozonx`); the speaker is never a holder.", name: "we-stance-alone" },
-        { anchor: "want-and-decide.md#whose-intention", says: "A counted noun (*five dogs*) in `/b/` right after WANT or PLAN = whose it is, so not a sentence.", name: "counted-noun-five" },
-        { anchor: "stance-bars.md#who-sets-the-bar", saidBy: "barCount (src/grammar/sakes/bars.ts)" },
-        { anchor: "stance-bars.md#who-sets-the-bar", says: "A time offset in WANT's `/b/` says when, not whose, and is allowed: it dates the bar (`zanal thalom blugorum gragel zuol garolem.` = lighter than I'll want it three hours from now)." },
-      ],
-      accept: [
-        "zazozon thalom blugorum grugel vowurol.",
-        "zazozon thagom blugorum gragel vowurol.",
-        { text: "zazozon theyomazozon thogem vowurol.", teach: true },
-        { text: "zanal thalom blugorum gragel zuol garolem.", teach: true },
-        // Someone else's want through a holder; with *we*, the stance alone stays the speaker's (#whose-intention).
-        "zazozon thebamazozon thalom vowurol.",
-        "zayan thalom vowurol.",
-        "zayan theyomayan thalom vowurol.",
-        "zuwenx thalom vowurol.",
-      ],
-      reject: [
-        { text: "zazozon thalom blalazun vowurol.", rejection: "intentionHost" },
-        { text: "zazozon thalom blodozel grazal vowurol.", rejection: "intentionHost" },
-        { text: "zazozon thagom blodozel grazal vowurol.", rejection: "intentionHost" },
-        { text: "zazozon thagom blalazun vowurol.", rejection: "intentionHost" },
-        { text: "zazozon thogem blalazun vowurol.", rejection: "intentionHost" },
-        { text: "zazozon thogem blral vowurol.", rejection: "intentionHost" },
-        { text: "zazozon thogem blugorum grugel vowurol.", rejection: "intentionHost" },
-        { text: "zanal thalom blalazun zuol garolem.", rejection: "intentionHost" },
-        { text: "zanal thagom blalazun zuol garolem.", rejection: "intentionHost" },
-        { text: "zanal thalom blrubaxezuyol zuol garolem.", rejection: "intentionHost" },
-      ],
-    },
     {
       // `/h/` on the map root and the check root (`CLOSED.map`, `CLOSED.check`, closed-roots.ts), any ending but `-n`
       // (`hagon` and `hogen` are names). One slot per root: a slot names one root.
@@ -327,7 +260,7 @@ export const grammar = {
       { anchor: "try.md#fallback", quote: "which has no first choice and no backup.", why: "a comparison with `xel`; no form is ruled out" },
       { anchor: "try.md#intermediate-pick-one", quote: "commits to the attempt; **-r** is only a trial run.", why: "a practice answer's explanation; no form is ruled out" },
       { anchor: "want-and-decide.md#want-endings", quote: "After `uom`, the stance word says what the event goes against and no longer applies to the claim.", why: "the reading of `uom` (the contrary family, residue/contrary.ts); no form is ruled out here" },
-      { anchor: "want-and-decide.md#decision-revisability", quote: "DECISION says how readily you may change a choice, and it carries no time.", why: "the reading of DECISION; the `/b/` it rules out is the next sentence, backed by `intentionHost`" },
+      { anchor: "want-and-decide.md#decision-revisability", quote: "DECISION says how readily you may change a choice, and it carries no time.", why: "the reading of DECISION; the `/b/` it rules out is the next sentence, backed by `hostedJob`" },
       { anchor: "want-and-decide.md#decision-revisability", quote: "`zuwen vowurol hwuzal.` is *I promise to walk*, which others can hold you to", why: "a comparison of two readings; no form is ruled out" },
       { anchor: "want-and-decide.md#endings-changeability", quote: "Use `-m` when you don't know whether the decision is final", why: "when to pick the `-m` ending (knowing.md#when-unsure); no form is ruled out" },
       { anchor: "want-and-decide.md#endings-changeability", quote: "This is a hint, not a claim, like *no backups yet* on your own", why: "what a listener infers from the ending; no form is ruled out" },
@@ -348,11 +281,11 @@ export const grammar = {
     ],
     order: [
       { anchor: "intention.md#plan", order: ["overlay.plan.stance#plan-ending-as", "noise#default", "overlay.plan.stance#contrast-i-plan", "joinlessRun (src/grammar/joins/lists.ts)", "overlay.plan.stance#plan-is-speaker", "retiredIntentionRoot", "overlay.plan.stance#whole-sentence-scope", "overlay.plan.stance#endings-how-fully", "noise#no-level-is", "noise#from-speaker-is"] },
-      { anchor: "try.md#trying", order: ["overlay.attempt.adverb#attempt-ending-word", "overlay.attempt.adverb#says-attempt-happens", "overlay.attempt.adverb#intention-adverb-about", "overlay.plan.stance", "joinlessRun (src/grammar/joins/lists.ts)", "noise", "overlay.attempt.adverb#endings-commitment-on", "countHost (src/grammar/knowing/core.ts)"] },
+      { anchor: "try.md#trying", order: ["overlay.attempt.adverb#attempt-ending-word", "overlay.attempt.adverb#says-attempt-happens", "overlay.attempt.adverb#intention-adverb-about", "overlay.plan.stance", "joinlessRun (src/grammar/joins/lists.ts)", "noise", "overlay.attempt.adverb#endings-commitment-on", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "try.md#fallback", order: ["sentence.clause.midJoin (src/grammar/joins/clauses.ts)", "overlay.attempt.adverb", "overlay.plan.stance"] },
-      { anchor: "want-and-decide.md#want", order: ["overlay.want.stance#want-ending-as", "overlay.want.stance#azozon-walks-vs", "intentionHost", "overlay.want.stance#wanting-person-or", "overlay.want.stance#contrast-set-want", "noise"] },
-      { anchor: "want-and-decide.md#decision-revisability", order: ["overlay.decision.stance#decision-ending-as", "overlay.decision.stance#i-ve-decided", "noise", "intentionHost", "overlay.decision.stance#ending-how-final", "overlay.decision.stance#contrast-vs-stacked"] },
-      { anchor: "want-and-decide.md#whose-intention", order: ["intentionHost#bare-want-decision", "intentionHost#someone-else-s", "overlay.want.stance", "intentionHost#we-stance-alone", "noise", "intentionHost#counted-noun-five"] },
+      { anchor: "want-and-decide.md#want", order: ["overlay.want.stance#want-ending-as", "overlay.want.stance#azozon-walks-vs", "hostedJob (src/grammar/knowing/core.ts)", "overlay.want.stance#wanting-person-or", "overlay.want.stance#contrast-set-want", "noise"] },
+      { anchor: "want-and-decide.md#decision-revisability", order: ["overlay.decision.stance#decision-ending-as", "overlay.decision.stance#i-ve-decided", "noise", "hostedJob (src/grammar/knowing/core.ts)", "overlay.decision.stance#ending-how-final", "overlay.decision.stance#contrast-vs-stacked"] },
+      { anchor: "want-and-decide.md#whose-intention", order: ["hostedJob#bare-want-decision (src/grammar/knowing/core.ts)", "hostedJob#someone-else-s (src/grammar/knowing/core.ts)", "overlay.want.stance", "hostedJob#we-stance-alone (src/grammar/knowing/core.ts)", "noise", "hostedJob#count-or-label (src/grammar/knowing/core.ts)"] },
     ],
   },
 } satisfies GrammarFile;

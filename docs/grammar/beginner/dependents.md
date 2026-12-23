@@ -212,7 +212,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 29c90842dc7a | prose 86a591eeef7c | confirmed by agent 2026-12-23, prose unchanged
+stamp: #hinges | rows 1134921316c9 | prose 86a591eeef7c | confirmed by agent 2026-12-23, prose unchanged
 rows: 15 (src/grammar/dependents/hinges.ts)
 form thahum = because | job because | set overlay.clauseHinge
 form thezem = although | job although | set overlay.clauseHinge
@@ -226,6 +226,7 @@ form halam / galam = after | job after | set overlay.clauseHinge
 form eze
 row overlay.because.stance | word | allowed
   slot: th root because {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn nounCondition
   also cites: dependents.md#hinges, because-and-iff.md#choosing-a-hinge, because-and-iff.md#choosing-a-hinge, word-reach.md#earlier-covers-later, fill-ask-jobs.md#why
@@ -233,6 +234,7 @@ row overlay.because.stance | word | allowed
   teach: zazozon vozuyel thahum blarl zalazun vowurol. ; thevemem zazozon vozuyel thahum blarl zalazun vowurol. ; zalazun vehohel thahum blarl thevemem zazozon vowurol. ; zazozon vowurol thahum blarl zalazun vezuvel. ; yel thahum blar zazozon vowurol. ; zazozon vowurol thahum blarl zalazun vezuyol. ; zazozon vowurol thahum blarl zalazun thomam vezuvel. ; zalazun vezuvel. thahum blarth thomam zazozon vowurol. ; zazozon vowurol thomam thahum blerulal.
 row overlay.although.stance | word | allowed
   slot: th root although {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn although
   also cites: dependents.md#hinges, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, because-and-iff.md#unless-and-even-if
@@ -240,6 +242,7 @@ row overlay.although.stance | word | allowed
   teach: zazozon vozuyel thezem blarl zalazun vowurol. ; zazozon vowurol thezem blalazun. ; zazozon vowurol thezem blarl zalazun vezuvel. ; zazozon vowurol thomam thezem blerulal. ; thomam zazozon vowurol thezem blerulal.
 row overlay.soThat.stance | word | allowed
   slot: th root soThat {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn soResult
   also cites: dependents.md#so-that, fill-ask-jobs.md#why
@@ -247,12 +250,14 @@ row overlay.soThat.stance | word | allowed
   teach: zuwen vowurol thovam blarl zalazun vehohel. ; zuwen vowurol thovam blarl zuwen vehohel. ; zazozon vowurol thovam blarl zalazun vehohel. ; thovam blarl ; yel thovam blar zawan vowurol. ; yel thovam blar zazozon vowurol.
 row overlay.although.adverb | word | allowed
   slot: h root although {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:adverb
   solve: fn soResult
   accept: zalazun vehohel hezem blarl zagayul veruvol.
   teach: zalazun vehohel hezem blarl zagayul veruvol.
 row overlay.while.adverb | word | allowed
   slot: h root while {overlay.clauseHinge}
+  its /b/: partner, offset, date
   reads: detail:time | key overlay:clause_hinge:*:while
   solve: fn duringRules
   also cites: dependents.md#time-hinges
@@ -260,24 +265,28 @@ row overlay.while.adverb | word | allowed
   teach: zazozon vozuyel herom blarl zalazun vowurol. ; zazozon vowurol herom blozulul.
 row overlay.until.adverb | word | allowed
   slot: h root until {overlay.clauseHinge}
+  its /b/: partner, offset, date
   reads: detail:time | key overlay:clause_hinge:*:until
   also cites: dependents.md#time-hinges
   accept: zazozon vowurol harum blozulul.
   teach: zazozon vowurol harum blozulul. ; harum blarl
 row overlay.by.adverb | word | allowed
   slot: h root by {overlay.clauseHinge}
+  its /b/: partner, offset, date
   reads: detail:time | key overlay:clause_hinge:*:by
   also cites: dependents.md#time-hinges
   accept: zazozon vowurol huvahum blozulul.
   teach: zazozon vowurol huvahum blozulul. ; huvahum blarl
 row overlay.before.adverb | word | allowed
   slot: h root before {overlay.clauseHinge}
+  its /b/: partner, offset, date
   reads: detail:time | key overlay:clause_hinge:*:before
   also cites: dependents.md#time-hinges
   accept: zazozon vehohel habam blozulul.
   teach: zazozon vehohel habam blozulul. ; habam blarl
 row overlay.after.adverb | word | allowed
   slot: h root after {overlay.clauseHinge}
+  its /b/: partner, offset, date
   reads: detail:time | key overlay:clause_hinge:*:after
   also cites: dependents.md#time-hinges, more-occasions.md#occasions-vs-a-dependent-when
   accept: zazozon vehohel halam blozulul.

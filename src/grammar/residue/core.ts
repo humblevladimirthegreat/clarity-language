@@ -11,6 +11,7 @@ export const grammar = {
       id: "overlay.residue.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.residue", root: "residue" }],
+      hosted: [],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:residue:adverb", reach: "clause" },
       // Row 67 writes `residue(T)` beside row 1's `holds(T)`: the event is claimed, and the word adds that its outcome is
       // still in effect (the agent's ruling of 2026-12-16, rulings-knowing-frames item 11).
@@ -53,6 +54,7 @@ export const grammar = {
       id: "overlay.former.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.formerClimate", root: "former" }],
+      hosted: [],
       reads: { class: "frame:residue", family: "residue", classKey: "overlay:former_climate:adverb", reach: "clause" },
       // Rows 68 and 69: `former(T)` with no `holds(T)`, and the bar `more(S, A, former(A))` (the agent's ruling of
       // 2026-12-16, rulings-knowing-frames item 13).
@@ -114,6 +116,7 @@ export const grammar = {
       id: "overlay.notional.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.notional" }],
+      hosted: ["date"],
       eachMember: true,
       memberId: "overlay.{member}.stance",
       reads: { class: "frame:notional", family: "notional", classKey: "overlay:notional:stance", reach: "clause" },
@@ -322,10 +325,10 @@ export const grammar = {
       { anchor: "notional.md#notional-as-if-framing", says: "A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`).", name: "legend-passed-on", kind: "noise", why: "advice on which word fits a legend, and contrasts with likeness and proxy, whose own pages teach them; no form is ruled out" },
     ],
     order: [
-      { anchor: "notional.md#notional-as-if-framing", order: ["overlay.notional.stance", "noise#could-be-may", "resolve.carry.notional", "resolve.supposition", "noise#legend-passed-on", "countHost (src/grammar/knowing/core.ts)"] },
+      { anchor: "notional.md#notional-as-if-framing", order: ["overlay.notional.stance", "noise#could-be-may", "resolve.carry.notional", "resolve.supposition", "noise#legend-passed-on", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "notional.md#follow-up-endings-notional", order: ["overlay.notional.stance#ending-on-notional", "overlay.notional.stance#ordinary-name", "resolve.carry.notional", "overlay.notional.stance#beside-holder-word", "sake.emotion (src/grammar/feelings/core.ts)", "noise", "overlay.notional.stance#as-comparison-bar"] },
       { anchor: "residue-and-former.md#residue", order: ["overlay.residue.adverb#residue-root-outcome", "overlay.residue.adverb#no-no-claim", "overlay.residue.adverb#it-does-not", "noise#result-as-property", "noise#after-norm-breaking"] },
-      { anchor: "residue-and-former.md#former-climate", order: ["overlay.former.adverb#former-root-usual", "overlay.former.adverb#azozon-always-sings", "overlay.former.adverb#not-past-tense", "overlay.former.adverb#before-also-works", "overlay.former.adverb#as-comparison-bar", "overlay.residue.adverb#both-and-on", "noise", "overlay.residue.adverb#neither-follows", "countHost (src/grammar/knowing/core.ts)"] },
+      { anchor: "residue-and-former.md#former-climate", order: ["overlay.former.adverb#former-root-usual", "overlay.former.adverb#azozon-always-sings", "overlay.former.adverb#not-past-tense", "overlay.former.adverb#before-also-works", "overlay.former.adverb#as-comparison-bar", "overlay.residue.adverb#both-and-on", "noise", "overlay.residue.adverb#neither-follows", "hostedJob (src/grammar/knowing/core.ts)"] },
     ],
   },
 } satisfies GrammarFile;

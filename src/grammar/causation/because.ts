@@ -98,6 +98,7 @@ export const grammar = {
       id: "overlay.iffEnough.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "iffEnough" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       status: "allowed",
       cite: [
@@ -143,6 +144,7 @@ export const grammar = {
       id: "overlay.iffNeeded.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "iffNeeded" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       status: "allowed",
       cite: [
@@ -180,6 +182,7 @@ export const grammar = {
       id: "overlay.soThatOnly.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "soThatOnly" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       status: "allowed",
       cite: [
@@ -211,6 +214,7 @@ export const grammar = {
       id: "overlay.whileOnly.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "whileOnly" }],
+      hosted: ["partner", "offset", "date"],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:while.only", classNote: "closed time hinge (*only while*), `/h/` or `/ɡ/`" },
       status: "allowed",
       cite: [
@@ -246,6 +250,7 @@ export const grammar = {
       id: "overlay.clauseHinge.stance.fault",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge" }],
+      hosted: ["partner"],
       memberId: "overlay.{member}.stance",
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       status: "allowed",
@@ -356,7 +361,7 @@ export const grammar = {
     ],
     order: [
       { anchor: "fault.md#fault", order: ["overlay.becauseFault.stance#ending-on-because", "overlay.becauseFault.stance#plain-cause-no", "overlay.becauseFault.stance#fault-reason-broke", "overlay.becauseShare.stance", "overlay.becauseFault.stance#contrast-set-endings", "overlay.becauseFault.stance#thing-or-circumstance", "overlay.becauseFault.stance#cause-is-something", "noise#could-not-have", "noise#hindsight-makes-outcome", "noise#unsure-whether-there", "overlay.becauseFault.stance#fault-is-claim"] },
-      { anchor: "because-and-iff.md#choosing-a-hinge", order: ["noise#choose-condition-hinge", "overlay.if.stance#if-enough-not (src/grammar/causation/core.ts)", "overlay.because.stance#because-enough-claimed (src/grammar/dependents/hinges.ts)", "overlay.onlyIf.stance (src/grammar/causation/core.ts)", "hingeStack", "overlay.iff.stance (src/grammar/causation/core.ts)", "overlay.because.adjective#all-end-open", "overlay.because.adjective#is-one-hinge", "overlay.because.stance#contrast-sleep-not (src/grammar/dependents/hinges.ts)", "overlay.if.stance#several-conditions-join (src/grammar/causation/core.ts)", "noise#plain-words-keep", "overlay.because.stance#noun-after-condition (src/grammar/dependents/hinges.ts)", "overlay.because.stance#stance-word-or (src/grammar/dependents/hinges.ts)", "overlay.because.stance#fact-as-reason (src/grammar/dependents/hinges.ts)", "overlay.iffEnough.stance", "offsetHost (src/grammar/knowing/core.ts)"] },
+      { anchor: "because-and-iff.md#choosing-a-hinge", order: ["noise#choose-condition-hinge", "overlay.if.stance#if-enough-not (src/grammar/causation/core.ts)", "overlay.because.stance#because-enough-claimed (src/grammar/dependents/hinges.ts)", "overlay.onlyIf.stance (src/grammar/causation/core.ts)", "hingeStack", "overlay.iff.stance (src/grammar/causation/core.ts)", "overlay.because.adjective#all-end-open", "overlay.because.adjective#is-one-hinge", "overlay.because.stance#contrast-sleep-not (src/grammar/dependents/hinges.ts)", "overlay.if.stance#several-conditions-join (src/grammar/causation/core.ts)", "noise#plain-words-keep", "overlay.because.stance#noun-after-condition (src/grammar/dependents/hinges.ts)", "overlay.because.stance#stance-word-or (src/grammar/dependents/hinges.ts)", "overlay.because.stance#fact-as-reason (src/grammar/dependents/hinges.ts)", "overlay.iffEnough.stance", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "because-and-iff.md#unless-and-even-if", order: ["overlay.if.stance (src/grammar/causation/core.ts)", "overlay.although.stance#even-if-although (src/grammar/dependents/hinges.ts)", "overlay.although.stance#alone-although-obstacle (src/grammar/dependents/hinges.ts)"] },
       { anchor: "because-and-iff.md#closed-hinges", order: ["overlay.iffEnough.stance#hinge-takes-b", "overlay.iffEnough.stance#closed-hinge-keeps", "overlay.iffEnough.stance#b-is-enough", "overlay.whileOnly.adverb", "overlay.iffNeeded.stance", "overlay.soThatOnly.stance", "overlay.iffEnough.adjective", "overlay.iffEnough.stance#closing-if-if", "noise", "overlay.becauseFault.stance", "pending"] },
     ],

@@ -23,7 +23,7 @@ Sections named by data:
 - #number-as-interjection-by-marker: 1 construction home, 7 grammar row cites (src/grammar/)
 - #number-as-discourse-marker-by-marker: 1 construction home, 6 grammar row cites (src/grammar/)
 - #number-as-degree: 1 rejection, 15 grammar row cites (src/grammar/)
-- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 21 grammar row cites (src/grammar/)
+- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 23 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
 -->
@@ -267,7 +267,7 @@ No other blank is used on `/w/` (`wrer`, `wrur`).
 
 ### A number as how likely {#number-as-stance-by-marker}
 <a id="likelihood"></a>
-<!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra`{data-form=form.numberMarker.plus} + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-`{data-form=form.roleLetter.stance+form.writtenMarker.minus} (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re`{data-form=form.numberMarker.label} (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro`{data-form=form.numberMarker.rank} (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`th~+70`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named level (`th@+95`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
+<!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra`{data-form=form.numberMarker.plus} + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-`{data-form=form.roleLetter.stance+form.writtenMarker.minus} (spelled `thral` / `thrul`) = likely / unlikely with no figure. `re`{data-form=form.numberMarker.label} (`th_N`) = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `ro`{data-form=form.numberMarker.rank} (`th#N`, N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Nothing goes in `/b/` right after a number on `/th/`: a noun, a name or a date there = not a sentence. Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`th~+70`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named level (`th@+95`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #number-as-stance-by-marker | rows 24ac32f46522 | prose f599cd6434d4 | confirmed by agent 2026-12-22, prose unchanged
 rows: 4 (src/grammar/numbers/roles.ts)
@@ -347,6 +347,8 @@ The source can also be a reference or an exhibit label: `th_3` reads *per [3]*.
 > "Alazun is walking, as I have it third-hand." (from a tertiary source)
 
 `th#1` is not used, because first-hand is a live look or a memory, and each has its own channel word (`thugem`, `thevum`). So the hands count from 2, as a rank does on any role with its own word for first place ([place on a scale](#number-as-degree)).
+
+Nothing goes in `/b/` right after a number on `/th/`, so a noun, a name or a date there isn't a sentence.
 
 The endings still apply. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is *about* that likelihood (`th~+70` *roughly 70%*), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is a named level (`th@+95` *at the 95% confidence level*), and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is *the same likelihood as before* (`th=+70`). With no digits, `thrar` asks *how likely?* in a question, and `thror` asks *how many hands?*
 

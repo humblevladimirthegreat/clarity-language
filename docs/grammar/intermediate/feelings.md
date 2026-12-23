@@ -31,7 +31,7 @@ Sections named by data:
 - #feeling-whose-stake: 1 construction home, 2 interpreter classes, 9 grammar row cites (src/grammar/)
 - #feeling-strength: 6 grammar row cites (src/grammar/)
 - #feeling-suggests: 11 grammar row cites (src/grammar/)
-- #speaker-attitude: 1 interpreter class, 1 frame key, 7 pair-table rules, 19 grammar row cites (src/grammar/)
+- #speaker-attitude: 1 interpreter class, 1 frame key, 7 pair-table rules, 18 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- feelings.md
 -->
 
@@ -302,7 +302,7 @@ Read these whole words part by part. The parentheses give the reading of each pa
 | `zezuyol wuwathumuor guzezam` | *the dialogue is frustratingly slow* (unmet competence at the slowness; pushing back; a wave) |
 
 ### Hopefully and other attitudes {#speaker-attitude}
-<!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one). Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Why it stays yours: an attitude is a remark on the whole claim, like a speech move, not part of what is claimed. So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim; the listener's hope → hope as the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope is their want, a view in their mind, not a remark of yours: not `theguyom`. A counted noun (*five dogs*) in `/b/` right after an attitude = not a sentence. -->
+<!-- Agent summary: speaker attitude = a feeling's content root on `/th/` with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: how the speaker feels about the whole claim. A stance word: the speaker's feeling now, and the claim is unchanged. `theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`). Never the subject's feeling: the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`). Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one). Label `zuwen gonumul.` = a claim about you; `zazozon thonumum vowurol.` = the claim is the walking, the anger is how you feel about it; a feeling word on a clause also says which need and which urge. Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.` Why it stays yours: an attitude is a remark on the whole claim, like a speech move, not part of what is claimed. So it stays the speaker's in a question: `yel theguyom vowurol zazozon.` asks only about the claim; the listener's hope → hope as the verb: `yel zawan veguyom darl zazozon vowurol.` Someone else's hope is their want, a view in their mind, not a remark of yours: not `theguyom`. Nothing goes in `/b/` right after an attitude: a noun or a name there (*five dogs*, *Alazun*) = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #speaker-attitude | rows 01a26930594d | prose c757dbd89979 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/feelings/more.ts)
@@ -383,7 +383,7 @@ To ask what the listener hopes, use hope as the verb: `yel zawan veguyom darl za
 
 **Compare with:** *Azozon hopes Alazun walks* is not your remark on a claim. Azozon's hope is Azozon's want, a view in Azozon's mind, so `theguyom` cannot say it.
 
-A counted noun such as *five dogs* has no job in `/b/` right after an attitude, so it isn't a sentence there.
+Nothing goes in `/b/` right after an attitude, so a noun or a name there, such as *five dogs* or *Alazun*, isn't a sentence.
 
 ### Practice {#intermediate-practice}
 
