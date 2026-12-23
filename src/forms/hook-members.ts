@@ -3,8 +3,8 @@
  * A hook spelling can be a member of several sets (`al` is the *add* discourse hook and the *in* extra-noun hook), and
  * a trade of one set alone respells only that set's member, so a hook word holds each set's member apart and a reader
  * asks for the set its position reads. Its code, its text and its members by spelling are the lookups of set-jobs.ts over
- * `HOOK_MEMBER_SETS` (`firstMemberText(HOOK_MEMBER_SETS, members)`). The sets that share `parser.HOOK_EXTRA_NOUN`'s members
- * (`parser.POINT_BACK_HOOKS`, `parser.TIME_HOOKS`, `parser.EXTRA_NOUN_HOOKS`) read `extraNoun`. Uses no Node API, since
+ * `HOOK_MEMBER_SETS` (`firstMemberText(HOOK_MEMBER_SETS, members)`). The job lists of
+ * `parser.HOOK_EXTRA_NOUN` (`parser.POINT_BACK_HOOKS`, `parser.TIME_HOOKS`) read `extraNoun`. Uses no Node API, since
  * the site bundles the parser.
  */
 import { invariant } from "../assert.js";

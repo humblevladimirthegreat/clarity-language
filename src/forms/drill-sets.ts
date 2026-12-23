@@ -83,8 +83,7 @@ const SLOT_ORDER: readonly PartSlot[] = [
  * The role letters the rows place a `parser.*` set's members after, when the set spells each member itself (no
  * `same`) and every row slot that names it gives roles and nothing else of the word (no endings, no root): the
  * default inventory's spelling of those roles, as the drill's words spell them; `parser.TIME_JOINS` after `h` (the
- * `adverb` role), whose `al` is also a hook word. Undefined for any other set: `parser.TIME_HOOKS`
- * names the hooks' members, and a hooked join's hook is no sense.
+ * `adverb` role), whose `al` is also a hook word. Undefined for any other set.
  */
 export function placedAfter(set: string, files: readonly GrammarFile[] = GRAMMAR_FILES): string[] | undefined {
   // default inventory: the drill plans its trades from the tree's spellings
