@@ -34,6 +34,7 @@ A row touches these places:
 - **One predicate.** A claim is `holds(T)` with every claim term inside it, and a classification is `holds(isa(X, K))`, so a step rule can name the kind as a variable; one `holds/1` keeps the rules one line each, and a predicate per root, which grounds faster, waits until a consumer needs the speed.
 - **Denial is `holds(neg(T))`**, not `-holds(T)`: Clingo's strong negation forbids `holds(P), -holds(P)` in every world, so no `clash` atom could be derived.
 - **Readings.** Every translated reading gets a fact `on(Id)` and every rule carries its `on(Id)`, so a job re-solves without a reading by swapping the fact for a choice.
+- **A speaker is who their label names.** A turn's speaker whose label spells a name word (`ahelan`) is written as that name in a role is (`ahela`), so `ahelan: zuwen vowurol.` answers *does Ahelan walk?*, clashes with a later *Ahelan doesn't walk*, and a rule about *me* covers Ahelan. Any other label (`policy`, `a`, `Bea`) names no one and only keeps speakers apart, `sp("a")` (`speakerId`, `src/interpret/log.ts`).
 - **Provenance.** Each rule has a twin `fired(Id, C)` with the same body, and a `used(Id, C, Premise)` for each `holds` literal in its body, so *why* is a walk over the answer set from a conclusion back to the readings.
 - **Size.** The jobs refuse a program text too large for `clingo-wasm`, whose fixed WebAssembly stack the text is copied onto (`src/interpret/solve.test.ts`).
 

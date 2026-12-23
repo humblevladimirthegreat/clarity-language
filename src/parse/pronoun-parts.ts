@@ -34,3 +34,6 @@ export function pronounParts(job: ClosedPronounJob): PronounParts {
 
 /** The lexicon root of the pronoun whose job is `job` (`uwe` for `speaker`): for a reader of the root, whatever its ending. */
 export const pronounRoot = (job: ClosedPronounJob): string => pronounParts(job).root;
+
+/** Whether `root` is a pronoun's, so a word on it names no one of its own. */
+export const isPronounRoot = (root: string): boolean => [...partsByJob().values()].some((parts) => parts.root === root);

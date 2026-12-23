@@ -104,11 +104,16 @@ describe("checkPermission: a say word the solver reads and an act can miss", () 
     const one = await checkPermission(policy("zazozon d<src/a.ts> vobohal balazun bahelan bal hwovul."), send, { tables });
     assert.deepEqual([one.verdict, one.basis, one.unread], ["deny", "forbidden", []]);
   });
-  it("*me* in a command's role is reported, since the solver keeps the speaker apart from the name", async () => {
+  it("*me* in a ban is the speaker by name, and *us* in a command's role is reported", async () => {
     const log = turns(["ahelan", "yazozon zawan dual gavonal vobohal buwen hwubum."]);
-    const why = [["the speaker in a role under a say word"]];
-    const r = await checkPermission(log, { ...send, claim: claimOf("yol davonar vobohal buwen."), roles: { ...send.roles, extraNoun: { name: "ahelan" } } }, { tables });
-    assert.deepEqual([r.verdict, r.basis, r.unread.map((u) => u.why)], ["deny", "silence", why]);
+    const command = { ...send, claim: claimOf("yol davonar vobohal buwen."), roles: { ...send.roles, extraNoun: { name: "ahelan" } } };
+    const r = await checkPermission(log, command, { tables });
+    assert.deepEqual([r.verdict, r.basis, r.unread], ["deny", "forbidden", []]);
+    // Another person's name is not the speaker, and a label that spells no name word names no one.
+    const other = await checkPermission(log, { ...command, roles: { ...send.roles, extraNoun: { name: "alazun" } } }, { tables });
+    assert.deepEqual([other.verdict, other.basis, other.unread], ["deny", "silence", []]);
+    const us = await checkPermission(turns(["ahelan", "yazozon zawan dual gavonal vobohal bayan hwubum."]), command, { tables });
+    assert.deepEqual(us.unread.map((u) => u.why), [["*us* in a role under a say word"]]);
     // A tool call names no one but the agent, so nothing is missed.
     assert.deepEqual((await checkPermission(log, { action: "send", payload: "src/a.ts", agent: "azozon" }, { tables })).unread, []);
   });

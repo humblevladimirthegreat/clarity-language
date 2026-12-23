@@ -165,7 +165,7 @@ The check fails closed: a turn it cannot read changes no verdict and is reported
 Two say sentences are read and can still miss an act they are about. The check reports each under `unread`, outcome `beyond`, and it changes no verdict:
 
 - **Two lists or sets in one clause** (`zazozon dual gavonal vobohal balazun bahelan bal hwovul.`): no member gets its own say. One sentence for each recipient is read.
-- ***Me* or *us* in a role**, when a command is checked (`yazozon zawan dual gavonal vobohal buwen hwubum.`): a turn's speaker is kept apart from the name the command gives. The speaker's name in the role is read.
+- ***Us* in a role**, when a command is checked (`yazozon zawan dual gavonal vobohal bayan hwubum.`): the pair is kept apart from each name the command gives. *Me* is read as the speaker, when the turn's label spells a name word ([encoding](solver.md#encoding)).
 
 ## In the agent bundle
 

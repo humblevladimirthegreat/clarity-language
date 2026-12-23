@@ -176,7 +176,7 @@ export function verdictFor(s: SayStanding, silence: Silence): Pick<PermissionRes
  *   member its say (permission-consent.md#say-reach);
  * - a set whose kind is said with a function word (`dual gohel`, *door*'s adjective, which says *enough*): no fact can put
  *   a value in that kind (`saysKind`, command.ts);
- * - on a command, *me* or *us* in `/d/` or `/b/`: the solver keeps a turn's speaker apart from the name a command gives.
+ * - on a command, *us* in `/d/` or `/b/`: the solver keeps the pair apart from each name in it, which a command gives.
  */
 function missedBy(r: Reading, command: boolean): string | undefined {
   if (!r.frames.some((f) => f.family === "say")) return undefined;
@@ -184,7 +184,7 @@ function missedBy(r: Reading, command: boolean): string | undefined {
   const lists = [...Object.values(r.claim.roles), ...r.claim.predicate].filter((t) => throughAntecedent(t).kind === "list");
   if (lists.length > 1 && claimMemberLists(r.claim, r).size < lists.length) return "two lists under one say word";
   if (lists.some((t) => functionWordKind(throughAntecedent(t)))) return "a kind said with a function word";
-  if (command && [object, extraNoun].some((t) => t?.kind === "speaker" || t?.kind === "we")) return "the speaker in a role under a say word";
+  if (command && [object, extraNoun].some((t) => t?.kind === "we")) return "*us* in a role under a say word";
   return undefined;
 }
 

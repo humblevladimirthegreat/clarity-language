@@ -2,7 +2,10 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { antecedentTurns, appendTurn, buildLog, readQuestion, sentenceSpeakers, type Log } from "./log.js";
+import { antecedentTurns, appendTurn, buildLog, readQuestion, sentenceSpeakers, speakerId, turnPersons, type Log } from "./log.js";
+import { readText } from "./read.js";
+import { clashes } from "./solve.js";
+import { follows } from "./solve-questions.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 
@@ -17,6 +20,29 @@ const TURNS = [
 
 const summary = (log: Log): unknown =>
   log.entries.map((e) => ({ speaker: e.speaker, sentences: e.sentences, ids: e.readings.map((r) => r.id) }));
+
+describe("speakerId: a label that spells a name word is that person (solver.md#encoding)", () => {
+  it("the word is tested, not its last letter", () => {
+    assert.deepEqual(["ahelan", "azozon"].map(speakerId), ["ahela", "azozo"]);
+    // No name word, a plural, one of a name, a stand-in, and the pronouns' own words.
+    for (const label of ["a", "policy", "Bea", "admin", "ahelanx", "odozeln", "warn", "uwen", "awan"]) assert.equal(speakerId(label), `sp(${JSON.stringify(label)})`);
+  });
+
+  it("the speaker, the listener and *we* are the names their labels spell", () => {
+    const log = buildLog([{ speaker: "ahelan", at: 0, text: "zazozon vowurol." }, { speaker: "azozon", at: 1, text: "zuwen veruvol." }], tables);
+    assert.deepEqual(turnPersons(log.entries[1], 1), { speaker: "azozo", listener: "ahela", we: "we(ahela,azozo)" });
+  });
+
+  it("*I walk* is the speaker's own walking, by name", async () => {
+    const said = [{ speaker: "ahelan", at: 0, text: "zuwen vowurol." }];
+    const ask = async (turns: typeof said, question: string) => (await follows(buildLog(turns, tables), readText(question, tables)[0]!, { lexicon: tables })).verdict;
+    assert.equal(await ask(said, "zahelan vowurol."), "yes");
+    assert.equal(await ask(said, "zalazun vowurol."), "unknown");
+    assert.equal(await ask([{ ...said[0]!, speaker: "policy" }], "zahelan vowurol."), "unknown");
+    const denied = buildLog([...said, { speaker: "bea", at: 1, text: "zahelan vowurol vul." }], tables);
+    assert.deepEqual((await clashes(denied, { lexicon: tables })).clashes.map((c) => c.readings), [["t:0.0", "t:0.1"]]);
+  });
+});
 
 describe("log", () => {
   it("holds each turn's readings with its speaker; a turn's range counts sentences", () => {

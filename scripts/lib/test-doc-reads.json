@@ -4215,7 +4215,7 @@
     "tracked": true
   },
   "src/agent/permissions/command.test.ts": {
-    "hash": "e4f6096aa7c3",
+    "hash": "deedf509fd0f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7145,7 +7145,7 @@
     "tracked": true
   },
   "src/interpret/log.test.ts": {
-    "hash": "496f54f263d8",
+    "hash": "42fd410d890c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

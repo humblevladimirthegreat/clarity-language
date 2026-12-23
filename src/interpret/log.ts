@@ -26,7 +26,10 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { segmentUtterance } from "../forms/tokenize.js";
-import { isParseRejection } from "../parse/try-parse.js";
+import { isParseRejection, tryParseWord } from "../parse/try-parse.js";
+import { isPronounRoot } from "../parse/pronoun-parts.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { ParseOptions, ParseResult } from "../parse/types.js";
 import { allReadings, readParse } from "./read.js";
 import { link } from "./read-context.js";
@@ -454,8 +457,27 @@ export function buildLog(turns: readonly Turn[], tables: ClassifyTables, options
  */
 export type TurnPersons = { speaker: string; listener: string; we: string };
 
-/** A log speaker as the solver writes one: `sp("a")`. */
-export const speakerId = (speaker: string): string => `sp(${str(speaker)})`;
+/** Each speaker label's id, so a label is parsed once. */
+const SPEAKER_IDS = new Map<string, string>();
+
+/**
+ * A log speaker as the solver writes one: a label that spells a name word (`ahelan`) is that person, written as the name
+ * in a role is (`ahela`), so *I walk*, said by `ahelan`, is *Ahelan walks* (solver.md#encoding); any other label
+ * (`policy`, `a`, `Bea`) only keeps speakers apart, `sp("a")`.
+ */
+export function speakerId(speaker: string): string {
+  let id = SPEAKER_IDS.get(speaker);
+  if (id === undefined) SPEAKER_IDS.set(speaker, (id = nameOfLabel(speaker) ?? `sp(${str(speaker)})`));
+  return id;
+}
+
+/** The name a speaker label spells, as `nameKey` (view.ts) spells a name's label: one root on the name ending, no pronoun. */
+function nameOfLabel(speaker: string): string | undefined {
+  const word = tryParseWord(`${memberText("form.roleLetter", ROLE.subject)}${speaker}`);
+  if (word?.family.kind !== "content" || word.family.roots.length !== 1 || word.ending !== ENDING.named || word.plural) return undefined;
+  const root = word.family.roots[0]!;
+  return speaker.startsWith(root) && !isPronounRoot(root) ? name(root) : undefined;
+}
 
 /** A call's party as the solver writes it: a name in a role is written (through `-r`'s antecedent); none for any other term. */
 export function callParty(term: Term, party?: (term: Term) => string | undefined): string | undefined {
@@ -468,9 +490,9 @@ export function callParty(term: Term, party?: (term: Term) => string | undefined
  * The persons of the turn at place `turn` in the log (`entry`; undefined for a turn the log does not hold, such as a
  * question: the constants `speaker`, `listener`, `we`).
  *
- * - **speaker**: `sp("…")`.
+ * - **speaker**: the name its label spells, else `sp("…")` ({@link speakerId}).
  * - **listener** (R4a-8, D16): from `LogEntry.addressees`, never the call frames on a reading. With exactly one
- *   addressee, that addressee's id: another speaker `sp("…")`, a call's party as a name in a role is written (through
+ *   addressee, that addressee's id: another speaker as {@link speakerId} writes one, a call's party as a name in a role is written (through
  *   `-r`'s antecedent); with none or several (R4a decision 1), `listener(N)`, which fits no other turn's.
  * - **we** (R4a-7): `we(S, A1, …, Ak)`, the speaker and the addressees sorted by text, so one pair of people is one id
  *   whoever speaks; `we(N)` when the turn has no addressees.
