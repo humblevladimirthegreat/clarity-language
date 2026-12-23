@@ -142100,5 +142100,337 @@
       "id": "forms-vowel-series-codes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T06:04:50.059Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7359,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:04:50.079Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "run-started"
+    },
+    "seq": 7360,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:08:37.859Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-whole-inventory",
+      "kind": "phase-started",
+      "session": "7420ea27-0573-42d4-ae26-0d8ebd14a7fd"
+    },
+    "seq": 7361,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:08:39.488Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.77
+      },
+      "finished": "1",
+      "id": "design-search-whole-inventory",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 4.77
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.77
+      }
+    },
+    "seq": 7362,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:08:39.660Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-whole-inventory",
+      "kind": "finishing"
+    },
+    "seq": 7363,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:08:39.698Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:08:39.687Z",
+      "id": "design-search-whole-inventory",
+      "kind": "step-begun",
+      "main": "a9a6beb7b9b296c04484cd08cc1d8e11a9ec2e58",
+      "step": "retro",
+      "tip": "1d79848101448d80efc11576db429a2b23888d85"
+    },
+    "seq": 7364,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:10:31.107Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-whole-inventory",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 0.92
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.92
+      }
+    },
+    "seq": 7365,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:10:31.150Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:10:31.132Z",
+      "id": "design-search-whole-inventory",
+      "kind": "step-begun",
+      "main": "a9a6beb7b9b296c04484cd08cc1d8e11a9ec2e58",
+      "step": "rebase",
+      "tip": "c87a23ddd3954910d4bc3c10d982a3e21b512d80"
+    },
+    "seq": 7366,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:10:31.253Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:10:31.239Z",
+      "id": "design-search-whole-inventory",
+      "kind": "step-begun",
+      "main": "a9a6beb7b9b296c04484cd08cc1d8e11a9ec2e58",
+      "step": "rebase",
+      "tip": "bf5adb5d6de3af27c572b7ee8a551d1cb888f4e4"
+    },
+    "seq": 7367,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:10:33.092Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:10:33.079Z",
+      "id": "design-search-whole-inventory",
+      "kind": "step-begun",
+      "main": "a9a6beb7b9b296c04484cd08cc1d8e11a9ec2e58",
+      "step": "verify",
+      "tip": "99f29c8446e844e1ddd4d19c49984fbe342e1657"
+    },
+    "seq": 7368,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:19:04.776Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-whole-inventory",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7369,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:19:04.833Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:19:04.821Z",
+      "id": "design-search-whole-inventory",
+      "kind": "step-begun",
+      "main": "a9a6beb7b9b296c04484cd08cc1d8e11a9ec2e58",
+      "step": "merge",
+      "tip": "99f29c8446e844e1ddd4d19c49984fbe342e1657"
+    },
+    "seq": 7370,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:19:05.058Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:19:05.045Z",
+      "id": "design-search-whole-inventory",
+      "kind": "step-begun",
+      "main": "3fac0e24ab4eef9402d23eebcac26df0d69c50ba",
+      "step": "fold",
+      "tip": "99f29c8446e844e1ddd4d19c49984fbe342e1657"
+    },
+    "seq": 7371,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:19:05.490Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:19:05.476Z",
+      "id": "design-search-whole-inventory",
+      "kind": "step-begun",
+      "main": "3fac0e24ab4eef9402d23eebcac26df0d69c50ba",
+      "step": "cleanup",
+      "tip": "99f29c8446e844e1ddd4d19c49984fbe342e1657"
+    },
+    "seq": 7372,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:19:05.885Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 8,
+        "files_changed": 31,
+        "lines": {
+          "backlog": {
+            "added": 91,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 385,
+            "moved": 6,
+            "removed": 174
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 14,
+            "moved": 0,
+            "removed": 9
+          },
+          "other": {
+            "added": 14,
+            "moved": 0,
+            "removed": 11
+          },
+          "test": {
+            "added": 109,
+            "moved": 1,
+            "removed": 29
+          }
+        },
+        "lines_added": 613,
+        "lines_modified": 181,
+        "lines_removed": 223
+      },
+      "id": "design-search-whole-inventory",
+      "kind": "done"
+    },
+    "seq": 7373,
+    "subject": {
+      "id": "design-search-whole-inventory",
+      "kind": "story"
+    }
   }
 ]
