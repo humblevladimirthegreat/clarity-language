@@ -51,3 +51,14 @@ A table that spells nothing and keeps its base set's jobs becomes a list of jobs
 - `docs/meta/grammar-tables.md` states the list of jobs and the filter, and when a member is `same`.
 - `npm run forms -- --drill --compare` passes, and `src/forms/drill-baseline.json` changes only by the entries of the sets this story turns into lists, and where another entry's `madeOf` names or counts one of them; the commit names each set.
 - `npm run engine-diff -- --diff` reports no reading changed on the untraded tree.
+
+## Open decisions
+
+1. **How the drill goes on trading the role letters.** The forms drill trades each set's spellings and checks that every example still reads the same. It trades the role letters only through `parser.JOIN_BY_POS`, `parser.STACKED_JOIN_R_POS` and `parser.WORD_PLURAL_CONSTRUCTIONS`, and so does `src/forms/boundary.test.ts`. The story turns all three into lists with no drill entry, so both checks would stop trading role letters. The story says no other baseline entry changes, so it leaves no room for one that takes their place. Two tests would still trade role letters, on sample sentences: `z` with `d` and `b` with `g`. In a trial, since undone, `form.roleLetter` drilled as a set of its own read every one of 8,369 texts the same, with all ten letters traded, `x` included.
+   - (a) Drill `form.roleLetter` as a set of its own: add it to `FORM_SETS`, let `closedWordMoves` move the closed words for it, and point the role-letter tests at it. The baseline gains that one entry, which the story's Done item on the baseline would then allow.
+   - (b) Keep the story as written: the baseline gains no entry, the role-letter cases in `src/forms/drill.test.ts` and `src/forms/inventory.test.ts` go, and only the two sample trades still cover role letters.
+
+   **Class:** blocking, Weaker checks.
+   **Recommendation (medium):** (a). The epic's goal is a drill that proves each set can be respelled with every example reading as before, and the role letters start nearly every word. Under (b), a later change could make a role letter's respelling alter a reading without the drill showing it, and `forms-drill-moves-by-parts`, which rewrites the drill's move rule next, would have no role-letter result to compare with. It is not high because (a) changes a Done item you set.
+
+   **User decision (2026-12-23):** (a). The epic's goal is a drill that proves each set can be respelled with every example reading as before, and the role letters start nearly every word. Under (b), a later change could make a role letter's respelling alter a reading without the drill showing it, and `forms-drill-moves-by-parts`, which rewrites the drill's move rule next, would have no role-letter result to compare with. It is not high because (a) changes a Done item you set.
