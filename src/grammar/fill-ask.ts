@@ -326,20 +326,16 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "fill-ask-jobs.md#what-kind", says: "`hewem blar` (*like what?*) is the likeness blank: it asks for a model to resemble, not a property.", why: "a compare-with gloss of what `hewem blar` asks, set against `gar`; the form is taught and backed at fill-ask-jobs.md#how" },
-      { anchor: "fill-ask-jobs.md#where", says: "A place never goes on `/h/`: `har` is *when?*", why: "says why *where* is not asked with `har`: an `/h/` word reads as an occasion whatever its root, so no spelling is ruled out" },
-      { anchor: "fill-ask-jobs.md#whose", says: "`om` says the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun uses the thing, so the question asks who uses it.", why: "glosses what `om` means and so what the question asks; no form rule" },
-      { anchor: "fill-ask-jobs.md#how", says: "*how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank.", why: "an overview of the shape; its two forms, `hewem blar` and `aol blar`, are the next sentences' and backed there" },
-      { anchor: "fill-ask-jobs.md#why", says: "*What for?* asks about an aim.", name: "what-for-asks", why: "glosses what *what for?* asks; the form `thovam blar` is in the sentence before" },
-      { anchor: "fill-ask-jobs.md#why", says: "People can report only their own aims, so make the listener the subject (`yel thovam blar zawan vowurol.`).", name: "people-can-report", why: "advice on what to ask, from the meaning of `thovam`; the parser checks no subject" },
+    texts: [
+      { anchor: "fill-ask-jobs.md#what-kind", says: "`hewem blar` (*like what?*) is the likeness blank: it asks for a model to resemble, not a property.", kind: "noise", why: "a compare-with gloss of what `hewem blar` asks, set against `gar`; the form is taught and backed at fill-ask-jobs.md#how" },
+      { anchor: "fill-ask-jobs.md#where", says: "A place never goes on `/h/`: `har` is *when?*", kind: "noise", why: "says why *where* is not asked with `har`: an `/h/` word reads as an occasion whatever its root, so no spelling is ruled out" },
+      { anchor: "fill-ask-jobs.md#whose", says: "`om` says the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun uses the thing, so the question asks who uses it.", kind: "noise", why: "glosses what `om` means and so what the question asks; no form rule" },
+      { anchor: "fill-ask-jobs.md#how", says: "*how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank.", kind: "noise", why: "an overview of the shape; its two forms, `hewem blar` and `aol blar`, are the next sentences' and backed there" },
+      { anchor: "fill-ask-jobs.md#why", says: "*What for?* asks about an aim.", name: "what-for-asks", kind: "noise", why: "glosses what *what for?* asks; the form `thovam blar` is in the sentence before" },
+      { anchor: "fill-ask-jobs.md#why", says: "People can report only their own aims, so make the listener the subject (`yel thovam blar zawan vowurol.`).", name: "people-can-report", kind: "noise", why: "advice on what to ask, from the meaning of `thovam`; the parser checks no subject" },
+      { anchor: "fill-ask-jobs.md#short-replies", says: "A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role, the degree word on the word a `/w/` reply describes: `zodozer welazem gelazem. wamezem.` = The dog is very big.", name: "reply-word-replaces", kind: "pending", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`) and the parser's `rebuiltGradable`; no field states it" },
+      { anchor: "fill-ask-jobs.md#short-replies", says: "No, slightly.), which is how to correct; every other word is added and covers the whole sentence.", name: "no-slightly-which", kind: "pending", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
     ],
-    pending: [
-      { anchor: "fill-ask-jobs.md#short-replies", says: "A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role, the degree word on the word a `/w/` reply describes: `zodozer welazem gelazem. wamezem.` = The dog is very big.", name: "reply-word-replaces", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`) and the parser's `rebuiltGradable`; no field states it" },
-      { anchor: "fill-ask-jobs.md#short-replies", says: "No, slightly.), which is how to correct; every other word is added and covers the whole sentence.", name: "no-slightly-which", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
-    ],
-    rendered: ["fill-ask-jobs.md", "fill-ask-roles.md"],
     order: [
       { anchor: "fill-ask-jobs.md#what-kind", order: ["sentence.gCoordPart.standaloneJoin#what-kind-what", "link.answer (src/grammar/questions/core.ts)", "sentence.gCoordPart.standaloneJoin#what-else-is", "noise"] },
       { anchor: "fill-ask-jobs.md#when", order: ["restrictor.sometimes#when-in-what (src/grammar/restrictors/core.ts)", "replyLetterMismatch", "restrictor.sometimes#bare-sometimes-in (src/grammar/restrictors/core.ts)", "word.reading.restrictor (src/grammar/restrictors/core.ts)"] },

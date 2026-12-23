@@ -107,9 +107,9 @@ describe("grammar-rows arguments", () => {
     assert.deepEqual(parseArgs(["--render", "--write", "a.md", "b.md"]), { render: ["a.md", "b.md"], write: true });
   });
 
-  it("takes --write with --own-summaries, but not beside a render that would read the files as they were, and --base only with it", () => {
-    assert.deepEqual(parseArgs(["--own-summaries", "a.md", "--write", "--base", "HEAD"]), { ownSummaries: ["a.md"], write: true, base: "HEAD" });
-    assert.throws(() => parseArgs(["--own-summaries", "--render", "--write"]), ArgError);
+  it("takes --base only with --own-summaries, a report that --write does not go with", () => {
+    assert.deepEqual(parseArgs(["--own-summaries", "a.md", "--base", "HEAD"]), { ownSummaries: ["a.md"], base: "HEAD" });
+    assert.throws(() => parseArgs(["--own-summaries", "--write"]), ArgError);
     assert.throws(() => parseArgs(["--render", "--base", "HEAD"]), ArgError);
     assert.throws(() => parseArgs(["--summary-only", "--write"]), ArgError);
   });

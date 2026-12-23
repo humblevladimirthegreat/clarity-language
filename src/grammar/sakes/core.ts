@@ -480,18 +480,15 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "sakes.md#sake-inventory", says: "Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`.", why: "a memory aid grouping the nine sakes by what they are about; no form rule" },
-      { anchor: "sakes.md#which-sake", says: "Pick the sake by what pays off: autonomy *I chose it*; competence *it worked, I can do this*; understanding *it makes sense, I learned something*; purpose *it matters*; relatedness *we're connected*; beneficence *someone is better off because of me*; pleasure *it feels good*; physical *my body is cared for and safe*.", name: "pick-sake-by", why: "a gloss of what pays off for each sake, for picking one; no form rule" },
-      { anchor: "sakes.md#which-sake", says: "No pick among the eight → `uda`.", name: "no-pick-among", why: "restates the inventory's gloss of `uda`, the unspecified sake, as advice on picking; no form rule" },
-      { anchor: "sakes.md#which-sake", says: "An act that serves two sakes: name both.", name: "act-that-serves", why: "advice on what to say; that two sake words stand on one clause is #word-shape's sentence (overlay.sake.stance)" },
-      { anchor: "sakes.md#which-sake", says: "Near pairs: competence (how well it goes; whether it works) vs purpose (worth doing) vs understanding (makes sense); novelty for its own sake → pleasure, novelty that fits → understanding; relatedness (the bond, both ways) vs beneficence (the effect of your act on someone, bond or not); being helped is not your beneficence, it serves whichever sake of yours the help met; purpose (an aim that matters to you) vs beneficence (someone actually better off); autonomy (chose it) vs purpose (it matters).", name: "near-pairs-competence", why: "glosses telling easily mixed sakes apart by meaning; no form rule" },
-      { anchor: "sakes.md#time-horizon-endings-on-met", says: "Horizon unsure → `…tham`, the open ending (knowing.md#when-unsure).", name: "horizon-unsure-open", why: "advice on choosing an ending when unsure (knowing.md#when-unsure); every ending parses, so no form is ruled out" },
-      { anchor: "sakes.md#time-horizon-endings-on-met", says: "Neither end is better.", name: "neither-end-is", why: "a remark on the endings' worth; no form rule" },
+    texts: [
+      { anchor: "sakes.md#sake-inventory", says: "Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`.", kind: "noise", why: "a memory aid grouping the nine sakes by what they are about; no form rule" },
+      { anchor: "sakes.md#which-sake", says: "Pick the sake by what pays off: autonomy *I chose it*; competence *it worked, I can do this*; understanding *it makes sense, I learned something*; purpose *it matters*; relatedness *we're connected*; beneficence *someone is better off because of me*; pleasure *it feels good*; physical *my body is cared for and safe*.", name: "pick-sake-by", kind: "noise", why: "a gloss of what pays off for each sake, for picking one; no form rule" },
+      { anchor: "sakes.md#which-sake", says: "No pick among the eight → `uda`.", name: "no-pick-among", kind: "noise", why: "restates the inventory's gloss of `uda`, the unspecified sake, as advice on picking; no form rule" },
+      { anchor: "sakes.md#which-sake", says: "An act that serves two sakes: name both.", name: "act-that-serves", kind: "noise", why: "advice on what to say; that two sake words stand on one clause is #word-shape's sentence (overlay.sake.stance)" },
+      { anchor: "sakes.md#which-sake", says: "Near pairs: competence (how well it goes; whether it works) vs purpose (worth doing) vs understanding (makes sense); novelty for its own sake → pleasure, novelty that fits → understanding; relatedness (the bond, both ways) vs beneficence (the effect of your act on someone, bond or not); being helped is not your beneficence, it serves whichever sake of yours the help met; purpose (an aim that matters to you) vs beneficence (someone actually better off); autonomy (chose it) vs purpose (it matters).", name: "near-pairs-competence", kind: "noise", why: "glosses telling easily mixed sakes apart by meaning; no form rule" },
+      { anchor: "sakes.md#time-horizon-endings-on-met", says: "Horizon unsure → `…tham`, the open ending (knowing.md#when-unsure).", name: "horizon-unsure-open", kind: "noise", why: "advice on choosing an ending when unsure (knowing.md#when-unsure); every ending parses, so no form is ruled out" },
+      { anchor: "sakes.md#time-horizon-endings-on-met", says: "Neither end is better.", name: "neither-end-is", kind: "noise", why: "a remark on the endings' worth; no form rule" },
     ],
-    pending: [],
-    rendered: ["sakes.md"],
     order: [
       { anchor: "sakes.md#sake-inventory", order: ["word.xFamily.sake", "word.reading.sake", "noise"] },
       { anchor: "sakes.md#which-sake", order: ["noise#pick-sake-by", "noise#no-pick-among", "noise#act-that-serves", "noise#near-pairs-competence"] },

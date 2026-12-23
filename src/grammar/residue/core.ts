@@ -313,17 +313,14 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "notional.md#follow-up-endings-notional", says: "Under a NOTIONAL carried from an earlier sentence, a feeling word is inside the scene (`zalazun theyum vudurul. zazozon vowurol thawethumam.`); a feeling felt now goes before a `theyum` of its own (`zalazun theyum vudurul. thawethumam zazozon theyum vowurol.`).", why: "a reading claim the sake row's `feeling` member states (`insideCarried`, read by carry.ts); no form is ruled out" },
-      { anchor: "residue-and-former.md#residue", says: "A result as a property → ordinary `/ɡ/` adjective, no residue word.", name: "result-as-property", why: "advice on what to write for a result as a property; no form is ruled out" },
-      { anchor: "residue-and-former.md#residue", says: "After a norm-breaking act, `haram` = the outcome is still in effect, nothing more; that the act still counts against the person = fault + a feeling.", name: "after-norm-breaking", why: "a reading claim on what `haram` leaves unsaid, with fault and a feeling as other pages' words; no form is ruled out" },
-      { anchor: "residue-and-former.md#former-climate", says: "Both always end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.", why: "the other endings spell other roots' words (`haral` money, `helal` empty-nest); no form is ruled out" },
-      { anchor: "notional.md#notional-as-if-framing", says: "*Could be* → MAY, a guess (`zazozon thomam vowurol.`).", name: "could-be-may", why: "advice on what to write for *could be*; MAY's own rows state its form" },
-      { anchor: "notional.md#notional-as-if-framing", says: "A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`).", name: "legend-passed-on", why: "advice on which word fits a legend, and contrasts with likeness and proxy, whose own pages teach them; no form is ruled out" },
+    texts: [
+      { anchor: "notional.md#follow-up-endings-notional", says: "Under a NOTIONAL carried from an earlier sentence, a feeling word is inside the scene (`zalazun theyum vudurul. zazozon vowurol thawethumam.`); a feeling felt now goes before a `theyum` of its own (`zalazun theyum vudurul. thawethumam zazozon theyum vowurol.`).", kind: "noise", why: "a reading claim the sake row's `feeling` member states (`insideCarried`, read by carry.ts); no form is ruled out" },
+      { anchor: "residue-and-former.md#residue", says: "A result as a property → ordinary `/ɡ/` adjective, no residue word.", name: "result-as-property", kind: "noise", why: "advice on what to write for a result as a property; no form is ruled out" },
+      { anchor: "residue-and-former.md#residue", says: "After a norm-breaking act, `haram` = the outcome is still in effect, nothing more; that the act still counts against the person = fault + a feeling.", name: "after-norm-breaking", kind: "noise", why: "a reading claim on what `haram` leaves unsaid, with fault and a feeling as other pages' words; no form is ruled out" },
+      { anchor: "residue-and-former.md#former-climate", says: "Both always end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.", kind: "noise", why: "the other endings spell other roots' words (`haral` money, `helal` empty-nest); no form is ruled out" },
+      { anchor: "notional.md#notional-as-if-framing", says: "*Could be* → MAY, a guess (`zazozon thomam vowurol.`).", name: "could-be-may", kind: "noise", why: "advice on what to write for *could be*; MAY's own rows state its form" },
+      { anchor: "notional.md#notional-as-if-framing", says: "A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`).", name: "legend-passed-on", kind: "noise", why: "advice on which word fits a legend, and contrasts with likeness and proxy, whose own pages teach them; no form is ruled out" },
     ],
-    pending: [],
-    rendered: ["notional.md", "residue-and-former.md"],
     order: [
       { anchor: "notional.md#notional-as-if-framing", order: ["overlay.notional.stance", "noise#could-be-may", "resolve.carry.notional", "resolve.supposition", "noise#legend-passed-on", "countHost (src/grammar/knowing/core.ts)"] },
       { anchor: "notional.md#follow-up-endings-notional", order: ["overlay.notional.stance#ending-on-notional", "overlay.notional.stance#ordinary-name", "resolve.carry.notional", "overlay.notional.stance#beside-holder-word", "sake.emotion (src/grammar/feelings/core.ts)", "noise", "overlay.notional.stance#as-comparison-bar"] },

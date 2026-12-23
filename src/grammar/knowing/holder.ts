@@ -508,14 +508,11 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "holder.md#naming-a-holder", says: "The only way to name a holder, so a report of someone's view always says how you know it.", why: "a design remark: it rules out no form beyond `holderHost`'s, which the section's *Only the seven channels and MAY* sentence states" },
-      { anchor: "holder.md#what-the-holder-covers", says: "The holder's view is their view now.", name: "holder-s-view", why: "a reading claim about when the view holds, which no form marks; the next sentence states the form (a channel's own `/b/` beside a holder)" },
-      { anchor: "holder.md#what-the-holder-covers", says: "Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word.", name: "near-misses-upset", why: "glosses near misses against a holder; each form is its own family's row, and none is a holder" },
+    texts: [
+      { anchor: "holder.md#naming-a-holder", says: "The only way to name a holder, so a report of someone's view always says how you know it.", kind: "noise", why: "a design remark: it rules out no form beyond `holderHost`'s, which the section's *Only the seven channels and MAY* sentence states" },
+      { anchor: "holder.md#what-the-holder-covers", says: "The holder's view is their view now.", name: "holder-s-view", kind: "noise", why: "a reading claim about when the view holds, which no form marks; the next sentence states the form (a channel's own `/b/` beside a holder)" },
+      { anchor: "holder.md#what-the-holder-covers", says: "Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word.", name: "near-misses-upset", kind: "noise", why: "glosses near misses against a holder; each form is its own family's row, and none is a holder" },
     ],
-    pending: [],
-    rendered: ["holder.md"],
     order: [
       { anchor: "holder.md#naming-a-holder", order: ["word.xFamily.holder#holder-whose-view", "word.xFamily.holder#i-gather-azozon", "noise", "word.xFamily.holder#other-hosts-i", "word.xFamily.holder#holder-source-according", "word.xFamily.holder#seam-letter-keeps", "resolve.carry.holder", "word.xFamily.holder#holder-word-ending", "holderSeamW", "word.xFamily.holder#topic-pronoun-and"] },
       { anchor: "holder.md#holder-plans-and-motives", order: ["word.xFamily.holder#someone-else-s", "word.xFamily.holder#seam-word-keeps"] },

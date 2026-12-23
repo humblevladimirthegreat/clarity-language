@@ -289,19 +289,15 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "predication.md#classification", says: "Called classification: it puts someone in a category.", why: "the name of the construction; it rules out no form" },
-      { anchor: "predication.md#in-progress", says: "event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it (`zazozon gowurol.` = Azozon is walking).", name: "event-root-walk", why: "what an event root means as the predicate, whose form `sentence.unit.predicate` backs; it rules out no form" },
-      { anchor: "predication.md#in-progress", says: "The same root as the verb reports the event without saying it is under way (`zazozon vowurol.` = Azozon walks).", name: "same-root-as", why: "what the plain verb means against the `/ɡ/` form; it rules out no form" },
-      { anchor: "predication.md#in-progress", says: "Ending picks the sense as always: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday event, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its abstract sense (`guvuvum` = struggling).", name: "ending-picks-sense", why: "*as always* recaps the ending rule of word-endings.md#abstract-m (`word.ending.abstract`), backed there; no form is ruled out" },
-      { anchor: "label-reach.md#identity-endings", says: "Claim the match outright → `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}; only *basically* → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.", why: "advice on choosing the ending; both the `gorel` and the `gorem` pair are accepted" },
+    texts: [
+      { anchor: "predication.md#classification", says: "Called classification: it puts someone in a category.", kind: "noise", why: "the name of the construction; it rules out no form" },
+      { anchor: "predication.md#in-progress", says: "event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it (`zazozon gowurol.` = Azozon is walking).", name: "event-root-walk", kind: "noise", why: "what an event root means as the predicate, whose form `sentence.unit.predicate` backs; it rules out no form" },
+      { anchor: "predication.md#in-progress", says: "The same root as the verb reports the event without saying it is under way (`zazozon vowurol.` = Azozon walks).", name: "same-root-as", kind: "noise", why: "what the plain verb means against the `/ɡ/` form; it rules out no form" },
+      { anchor: "predication.md#in-progress", says: "Ending picks the sense as always: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday event, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its abstract sense (`guvuvum` = struggling).", name: "ending-picks-sense", kind: "noise", why: "*as always* recaps the ending rule of word-endings.md#abstract-m (`word.ending.abstract`), backed there; no form is ruled out" },
+      { anchor: "label-reach.md#identity-endings", says: "Claim the match outright → `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}; only *basically* → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.", kind: "noise", why: "advice on choosing the ending; both the `gorel` and the `gorem` pair are accepted" },
+      { anchor: "predication.md#in-progress", says: "A thing root on `/ɡ/` stays a kind (`godozel` = is a dog).", name: "thing-root-on", kind: "pending", why: "a reading rule (only an event sense reads as under way): the predicate reads every `/ɡ/` root alike, as `isa`, and no field can state a root's sense as an event" },
+      { anchor: "predication.md#in-progress", says: "One way: *is walking* gives *walks* and clashes with *doesn't walk*; *walks* does not give *is walking*.", name: "one-way-is", kind: "pending", why: "what follows from an event root (the user's decision 3 of story solver-reading-rulings): no solver row gives it yet, since no field states a root's sense as an event" },
     ],
-    pending: [
-      { anchor: "predication.md#in-progress", says: "A thing root on `/ɡ/` stays a kind (`godozel` = is a dog).", name: "thing-root-on", why: "a reading rule (only an event sense reads as under way): the predicate reads every `/ɡ/` root alike, as `isa`, and no field can state a root's sense as an event" },
-      { anchor: "predication.md#in-progress", says: "One way: *is walking* gives *walks* and clashes with *doesn't walk*; *walks* does not give *is walking*.", name: "one-way-is", why: "what follows from an event root (the user's decision 3 of story solver-reading-rulings): no solver row gives it yet, since no field states a root's sense as an event" },
-    ],
-    rendered: ["predication.md", "label-reach.md"],
     order: [
       { anchor: "predication.md#property-is-adj", order: ["sentence.unit.predicate#x-is-adj", "sentence.npPackage.gPackage (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#several-bare-words", "predicateAfterVerb", "word.ending.abstract (src/grammar/endings.ts)"] },
       { anchor: "predication.md#classification", order: ["sentence.unit.predicate#x-is-kind", "sentence.unit.predicate#with-quality-after", "noise", "sentence.npPackage.Z (src/grammar/clause/core.ts)"] },

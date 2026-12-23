@@ -661,18 +661,15 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "here-there.md#place-indefinites", says: "Contrast set: `zodozel vezuvel el blar.`, `zodozel vezuvel el blur.`, `zodozel vezuvel el blal.`; `zazozon vowurol el blual.`; `zazozon vehohel el bler.`", why: "lists the section's examples; it states no rule of its own" },
-      { anchor: "here-there.md#deixis", says: "Prefer a name as the landmark when known (`em blazozon`); speaker / listener when the conversation role matters or there is no name. vs `el blar` *somewhere*: which place is left unsaid.", name: "prefer-name-as", why: "advice on choosing a landmark, and a gloss of `el blar`; both forms parse" },
-      { anchor: "here-there.md#deixis", says: "Near miss: *that dog* already mentioned = resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zodozer vezuvel.`), no place phrase (`zodozel em blawan vezuvel.` = the dog by you).", name: "near-miss-that", why: "a pointer to resume `-r`, which pronouns.md teaches; no form is ruled out" },
-      { anchor: "discourse-hooks.md#discourse", says: "Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`).", why: "a pointer to topic return, which topic.md teaches; no form is ruled out" },
-      { anchor: "discourse-hooks.md#stacked-discourse", says: "Inside a clause, *such as* = `am`.", why: "a pointer to the in-clause `am` *including*, which hooks.md teaches; no form is ruled out" },
-      { anchor: "discourse-hooks.md#discourse-placements", says: "One connective enough → plain `al …` or plain `xahom …`.", name: "one-connective-enough", why: "advice on style; the forms with both connectives parse too" },
-      { anchor: "discourse-hooks.md#discourse-placements", says: "Packaging a list = prefixed joins (`zal` / `zam` / `val`).", name: "packaging-list-prefixed", why: "a pointer to the prefixed joins, which joins.md teaches; no form is ruled out" },
+    texts: [
+      { anchor: "here-there.md#place-indefinites", says: "Contrast set: `zodozel vezuvel el blar.`, `zodozel vezuvel el blur.`, `zodozel vezuvel el blal.`; `zazozon vowurol el blual.`; `zazozon vehohel el bler.`", kind: "noise", why: "lists the section's examples; it states no rule of its own" },
+      { anchor: "here-there.md#deixis", says: "Prefer a name as the landmark when known (`em blazozon`); speaker / listener when the conversation role matters or there is no name. vs `el blar` *somewhere*: which place is left unsaid.", name: "prefer-name-as", kind: "noise", why: "advice on choosing a landmark, and a gloss of `el blar`; both forms parse" },
+      { anchor: "here-there.md#deixis", says: "Near miss: *that dog* already mentioned = resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zodozer vezuvel.`), no place phrase (`zodozel em blawan vezuvel.` = the dog by you).", name: "near-miss-that", kind: "noise", why: "a pointer to resume `-r`, which pronouns.md teaches; no form is ruled out" },
+      { anchor: "discourse-hooks.md#discourse", says: "Back to a person or thing, not a line of talk → return to it as the topic (`xazozor`).", kind: "noise", why: "a pointer to topic return, which topic.md teaches; no form is ruled out" },
+      { anchor: "discourse-hooks.md#stacked-discourse", says: "Inside a clause, *such as* = `am`.", kind: "noise", why: "a pointer to the in-clause `am` *including*, which hooks.md teaches; no form is ruled out" },
+      { anchor: "discourse-hooks.md#discourse-placements", says: "One connective enough → plain `al …` or plain `xahom …`.", name: "one-connective-enough", kind: "noise", why: "advice on style; the forms with both connectives parse too" },
+      { anchor: "discourse-hooks.md#discourse-placements", says: "Packaging a list = prefixed joins (`zal` / `zam` / `val`).", name: "packaging-list-prefixed", kind: "noise", why: "a pointer to the prefixed joins, which joins.md teaches; no form is ruled out" },
     ],
-    pending: [],
-    rendered: ["here-there.md", "discourse-hooks.md"],
     order: [
       { anchor: "here-there.md#place-indefinites", order: ["sentence.hookUnit.ExtraNoun#somewhere-nowhere-everywhere (src/grammar/hooks/core.ts)", "sentence.hookUnit.ExtraNoun#somewhere-some-unnamed (src/grammar/hooks/core.ts)", "noise"] },
       { anchor: "here-there.md#deixis", order: ["sentence.hookUnit.ExtraNoun#here-there-this (src/grammar/hooks/core.ts)", "sentence.hookUnit.ExtraNoun#near-speaker-here (src/grammar/hooks/core.ts)", "sentence.hookUnit.ExtraNoun#in-place-of (src/grammar/hooks/core.ts)", "noise#prefer-name-as", "sentence.hookUnit.ExtraNoun#come-go-plain (src/grammar/hooks/core.ts)", "link.speaker (src/grammar/pronouns/resume.ts)", "noise#near-miss-that"] },

@@ -373,14 +373,11 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "bars.md#bars", says: "A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`).", why: "It contrasts the ordinary comparison of two names, which comparatives.md teaches; no form is ruled out." },
-      { anchor: "bars.md#channel-bars", says: "*Than scheduled* = the PLAN bar `thagom`.", why: "It maps an English phrasing onto the PLAN bar, a form the bar rows accept; no form is ruled out." },
-      { anchor: "bars.md#sake-bars", says: "Sake not named → the unspecified sake `uda` (`thudatham`).", why: "It says which sake word to write when no sake is named; every met sake word is accepted as a bar, so no form is ruled out." },
+    texts: [
+      { anchor: "bars.md#bars", says: "A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`).", kind: "noise", why: "It contrasts the ordinary comparison of two names, which comparatives.md teaches; no form is ruled out." },
+      { anchor: "bars.md#channel-bars", says: "*Than scheduled* = the PLAN bar `thagom`.", kind: "noise", why: "It maps an English phrasing onto the PLAN bar, a form the bar rows accept; no form is ruled out." },
+      { anchor: "bars.md#sake-bars", says: "Sake not named → the unspecified sake `uda` (`thudatham`).", kind: "noise", why: "It says which sake word to write when no sake is named; every met sake word is accepted as a bar, so no form is ruled out." },
     ],
-    pending: [],
-    rendered: ["bars.md"],
     order: [
       { anchor: "bars.md#bars", order: ["sentence.subjectCoordPart.bar#bar-stance-word", "sentence.subjectCoordPart.bar#later-than-planned", "sentence.subjectCoordPart.bar#same-word-after", "barKind", "reserved.barKind", "sentence.subjectCoordPart.bar#owner-rule-bar", "barCount", "sentence.objectCoordPart.bar", "sentence.subjectCoordPart.bar#hook-and-its", "noise"] },
       { anchor: "bars.md#channel-bars", order: ["barKind#channel-right-before", "sentence.subjectCoordPart.bar#after-comparison-same", "barKind#bars-live-than", "barKind#may-gives-no", "noise", "sentence.subjectCoordPart.bar#holder-on-bar"] },

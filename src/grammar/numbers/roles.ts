@@ -544,18 +544,15 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "number-roles.md#number-as-verb-by-marker", says: "Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`.", why: "translation advice: which ordinary verb and number word render *set*, *multiply* and *divide*; no form is ruled out" },
-      { anchor: "number-roles.md#number-as-adverb-by-marker", says: "`zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time.", name: "three-times-vs", why: "an example pair glossing a count against a rank; the sentence before states the markers" },
-      { anchor: "number-roles.md#number-as-adverb-by-marker", says: "Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun).", name: "channel-frequency-other", why: "translation advice: where a channel or another code goes; an `h_` word is read as a clock time, which number.pos.adverb states" },
-      { anchor: "number-roles.md#number-as-interjection-by-marker", says: "English *Three!* as a score or count = `re`{data-form=form.numberMarker.label} (`y_3`); *Three more!* = `ra`{data-form=form.numberMarker.plus} (`yragel`).", why: "translation advice: which marker renders English *Three!* and *Three more!*; the markers sentence states each reading" },
-      { anchor: "number-roles.md#number-as-discourse-marker-by-marker", says: "Marker never says for or against: say that in ordinary words or with evidentiality on the claim.", why: "a gloss of what the marker leaves out, and advice on saying it; no form is ruled out" },
-      { anchor: "number-roles.md#number-as-degree", says: "*Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor).", why: "a pointer to the equative's factor, which a later page teaches; number.reserved.degreeCount's advice names it" },
-      { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", says: "`g#-1` = the last one, framed as counting from the end.", why: "a gloss of what `g#-1` names; no form is ruled out" },
+    texts: [
+      { anchor: "number-roles.md#number-as-verb-by-marker", says: "Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`.", kind: "noise", why: "translation advice: which ordinary verb and number word render *set*, *multiply* and *divide*; no form is ruled out" },
+      { anchor: "number-roles.md#number-as-adverb-by-marker", says: "`zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time.", name: "three-times-vs", kind: "noise", why: "an example pair glossing a count against a rank; the sentence before states the markers" },
+      { anchor: "number-roles.md#number-as-adverb-by-marker", says: "Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun).", name: "channel-frequency-other", kind: "noise", why: "translation advice: where a channel or another code goes; an `h_` word is read as a clock time, which number.pos.adverb states" },
+      { anchor: "number-roles.md#number-as-interjection-by-marker", says: "English *Three!* as a score or count = `re`{data-form=form.numberMarker.label} (`y_3`); *Three more!* = `ra`{data-form=form.numberMarker.plus} (`yragel`).", kind: "noise", why: "translation advice: which marker renders English *Three!* and *Three more!*; the markers sentence states each reading" },
+      { anchor: "number-roles.md#number-as-discourse-marker-by-marker", says: "Marker never says for or against: say that in ordinary words or with evidentiality on the claim.", kind: "noise", why: "a gloss of what the marker leaves out, and advice on saying it; no form is ruled out" },
+      { anchor: "number-roles.md#number-as-degree", says: "*Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor).", kind: "noise", why: "a pointer to the equative's factor, which a later page teaches; number.reserved.degreeCount's advice names it" },
+      { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", says: "`g#-1` = the last one, framed as counting from the end.", kind: "noise", why: "a gloss of what `g#-1` names; no form is ruled out" },
     ],
-    pending: [],
-    rendered: ["number-roles.md", "stacked-markers.md"],
     order: [
       { anchor: "number-roles.md#number-as-verb-by-marker", order: ["number.pos.verb#number-on-verb", "number.pos.verb#object-what-is", "number.pos.verb#no-object-grow", "noise", "number.pos.verb#endings-about-that"] },
       { anchor: "number-roles.md#number-as-adverb-by-marker", order: ["word.reading.number#number-on-adverb", "noise#three-times-vs", "word.reading.number#stand-alone-or", "word.reading.number#apiece-per-person", "noise#channel-frequency-other", "word.reading.number#endings-about-that"] },

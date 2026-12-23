@@ -352,7 +352,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "6b4a1f4eee6e",
+    "hash": "dd7bd81100cb",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -6756,7 +6756,7 @@
     "tracked": true
   },
   "src/grammar/add-verdicts.test.ts": {
-    "hash": "c5e4e5f58c4d",
+    "hash": "c2f6fb82de72",
     "reads": [
       "tsconfig.json"
     ],
@@ -6821,7 +6821,7 @@
     "tracked": true
   },
   "src/grammar/own-summaries.test.ts": {
-    "hash": "aa86df14a607",
+    "hash": "565645608023",
     "reads": [
       "tsconfig.json"
     ],
@@ -6903,11 +6903,14 @@
     "tracked": true
   },
   "src/grammar/summary-text.test.ts": {
-    "hash": "d08784df0853",
+    "hash": "b2043b89c742",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
+      "docs/grammar/advanced/",
+      "docs/grammar/beginner/",
+      "docs/grammar/intermediate/",
       "package.json",
       "tsconfig.json"
     ],
@@ -7974,7 +7977,7 @@
     "tracked": true
   },
   "src/lint/agent-summaries.test.ts": {
-    "hash": "9048e74f2b9c",
+    "hash": "f9027ebd718f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8202,13 +8205,6 @@
   },
   "src/lint/stale-names.test.ts": {
     "hash": "d571d0bfc57b",
-    "reads": [
-      "tsconfig.json"
-    ],
-    "tracked": true
-  },
-  "src/lint/summary-verdicts.test.ts": {
-    "hash": "455b81a8fe95",
     "reads": [
       "tsconfig.json"
     ],

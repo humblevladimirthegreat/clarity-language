@@ -119,6 +119,13 @@ describe("lintAgentSummaries", () => {
       ],
     );
   });
+  it("holds a recipe page, whose summaries are written by hand, to the format, the placement, the coverage and the forms", () => {
+    const md = ["# R", "### Say A", S("`xom`."), "", "Use `oda`.", "### Say B", "", "Text.", S("loose."), "### Say C", "<!-- agent summary: small -->", "", "Prose."].join("\n");
+    assert.deepEqual(
+      lintAgentSummaries("say-things.md", md).map((f) => `${f.kind} ${f.line + 1}`).sort(),
+      ["coverage 10", "coverage 6", "form 3", "format 11", "placement 9"],
+    );
+  });
   it("fails a summary form its section does not hold, on any page", () => {
     const md = stagePage.replace("Use `oda`.", "Use the fallback.");
     const findings = lintAgentSummaries("beginner/can.md", md);

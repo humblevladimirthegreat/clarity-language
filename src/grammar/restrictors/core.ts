@@ -320,21 +320,17 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "restrictors.md#only-when-never-hal", says: "Cue: `a`{data-form=form.forceVowel.and} ≈ add.", why: "a mnemonic for the vowel `a`; no form rule" },
-      { anchor: "restrictors.md#sometimes-anytime-some-other-time", says: "Table: `har` / `her` / `hur`.", why: "a pointer to the section's table; the three words are backed by the sentences before" },
-      { anchor: "restrictors.md#on-the-following-adjective-w", says: "Table: `/h/` vs `/w/`.", why: "a pointer to the section's table; the two letters are backed by the sentences before" },
-      { anchor: "restrictors.md#listed-occasions-open", says: "Same ending choice as on a join or a hook (hooks#closed-open).", name: "same-ending-choice", why: "a pointer to the join and hook endings; the `hal` / `ham` choice is the sentence before's" },
-      { anchor: "restrictors.md#listed-occasions-open", says: "Table: `hal` / `ham`, `hual` / `huam`.", name: "table", why: "a pointer to the section's table; its four words are backed by the sentences before" },
+    texts: [
+      { anchor: "restrictors.md#only-when-never-hal", says: "Cue: `a`{data-form=form.forceVowel.and} ≈ add.", kind: "noise", why: "a mnemonic for the vowel `a`; no form rule" },
+      { anchor: "restrictors.md#sometimes-anytime-some-other-time", says: "Table: `har` / `her` / `hur`.", kind: "noise", why: "a pointer to the section's table; the three words are backed by the sentences before" },
+      { anchor: "restrictors.md#on-the-following-adjective-w", says: "Table: `/h/` vs `/w/`.", kind: "noise", why: "a pointer to the section's table; the two letters are backed by the sentences before" },
+      { anchor: "restrictors.md#listed-occasions-open", says: "Same ending choice as on a join or a hook (hooks#closed-open).", name: "same-ending-choice", kind: "noise", why: "a pointer to the join and hook endings; the `hal` / `ham` choice is the sentence before's" },
+      { anchor: "restrictors.md#listed-occasions-open", says: "Table: `hal` / `ham`, `hual` / `huam`.", name: "table", kind: "noise", why: "a pointer to the section's table; its four words are backed by the sentences before" },
+      { anchor: "restrictors.md#always-hual", says: "Command + `hual` (bare or with exceptions) = standing order: stays in force, done again after each turn (`yol vowurol hual.`); a later *don't* of the same act ends it (`yul vowurol.`).", kind: "pending", why: "the interpreter keeps the order and a later prohibition withdraws it (standing-orders.ts `isStanding`, `withdraws`), but no grammar row field states a standing order or its withdrawal" },
+      { anchor: "restrictors.md#sometimes-anytime-some-other-time", says: "Bare `hur` says only that some such occasion exists, not that the claim holds at other times in general.", kind: "pending", why: "the solver leaves an `-r` restrictor unread (`noRow lexReading:restrictor`, translate.ts), so no row states what bare `hur` claims" },
+      { anchor: "restrictors.md#listed-occasions-open", says: "Each listed occasion = one simple content word with the restrictor's role letter (`/h/`, or `/w/` before an adjective).", name: "each-listed-occasion", kind: "pending", why: "the scope stage takes the occasions as the run of words from a lexicon root right before the restrictor (`restrictorOccasions`, scope.ts), and no row field states what an occasion is or a run that a frame word ends (run-state R4, Fields)" },
+      { anchor: "restrictors.md#listed-occasions-open", says: "Command + listed occasions = standing order, done each time an occasion comes (`yol vowurol herulal hal.`); a later *don't* of the same act ends it.", name: "command-listed-occasions", kind: "pending", why: "the interpreter runs the order at each listed occasion and a later prohibition withdraws it (standing-orders.ts `triggerOf`, `withdraws`), but no grammar row field states a standing order or its withdrawal" },
     ],
-    pending: [
-      { anchor: "restrictors.md#always-hual", says: "Command + `hual` (bare or with exceptions) = standing order: stays in force, done again after each turn (`yol vowurol hual.`); a later *don't* of the same act ends it (`yul vowurol.`).", why: "the interpreter keeps the order and a later prohibition withdraws it (standing-orders.ts `isStanding`, `withdraws`), but no grammar row field states a standing order or its withdrawal" },
-      { anchor: "restrictors.md#sometimes-anytime-some-other-time", says: "Bare `hur` says only that some such occasion exists, not that the claim holds at other times in general.", why: "the solver leaves an `-r` restrictor unread (`noRow lexReading:restrictor`, translate.ts), so no row states what bare `hur` claims" },
-      { anchor: "restrictors.md#listed-occasions-open", says: "Each listed occasion = one simple content word with the restrictor's role letter (`/h/`, or `/w/` before an adjective).", name: "each-listed-occasion", why: "the scope stage takes the occasions as the run of words from a lexicon root right before the restrictor (`restrictorOccasions`, scope.ts), and no row field states what an occasion is or a run that a frame word ends (run-state R4, Fields)" },
-      { anchor: "restrictors.md#listed-occasions-open", says: "Command + listed occasions = standing order, done each time an occasion comes (`yol vowurol herulal hal.`); a later *don't* of the same act ends it.", name: "command-listed-occasions", why: "the interpreter runs the order at each listed occasion and a later prohibition withdraws it (standing-orders.ts `triggerOf`, `withdraws`), but no grammar row field states a standing order or its withdrawal" },
-    ],
-    rendered: ["restrictors.md"],
     order: [
       { anchor: "restrictors.md#only-when-never-hal", order: ["restrictor.onlyWhen#only-when-x", "restrictor.onlyWhen#no-occasion-empty", "joinSeries.and (src/grammar/joins/lists.ts)", "noise"] },
       { anchor: "restrictors.md#always-hual", order: ["restrictor.always#always-bare-vowels", "word.reading.restrictor#occasion-words-before", "restrictor.always#listed-exception-one", "restrictor.always#open-leaves-room", "word.reading.restrictor#bare-covers-time", "word.reading.restrictor#before-may-possible", "pending"] },

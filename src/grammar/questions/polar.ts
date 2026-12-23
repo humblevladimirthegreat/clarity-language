@@ -342,13 +342,10 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "polar-inventory.md#the-six-polar-words", says: "Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle.", name: "thinking-aloud-correction", why: "glosses what three polar words mark when you think aloud on your own; no form is ruled out" },
-      { anchor: "polar-inventory.md#the-six-polar-words", says: "*not* inside the clause = `zul` / `vul`.", name: "not-inside-clause", why: "a contrast that points to the in-clause denial, whose own rows (joins') state its form; no polar form is read or ruled out here" },
+    texts: [
+      { anchor: "polar-inventory.md#the-six-polar-words", says: "Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle.", name: "thinking-aloud-correction", kind: "noise", why: "glosses what three polar words mark when you think aloud on your own; no form is ruled out" },
+      { anchor: "polar-inventory.md#the-six-polar-words", says: "*not* inside the clause = `zul` / `vul`.", name: "not-inside-clause", kind: "noise", why: "a contrast that points to the in-clause denial, whose own rows (joins') state its form; no polar form is read or ruled out here" },
     ],
-    pending: [],
-    rendered: ["polar-inventory.md"],
     order: [
       { anchor: "polar-inventory.md#the-six-polar-words", order: ["token.polar#six-polar-words", "token.polar#first-vowel-family", "polar.fuller", "token.polar#endings-on-settled", "polar.starter", "tone.scope.word (src/grammar/questions/core.ts)", "sentence.leftEdge.Polar", "noise#thinking-aloud-correction", "noise#not-inside-clause", "polarOrder#turn-edge-slot", "token.polar#endings-closed-vowel", "polarOrder#two-polar-words"] },
       { anchor: "polar-inventory.md#check-backs", order: ["reading.checkBack#check-back-act", "reading.checkBack#after-claim-right", "reading.checkBack#after-two-stacked", "polar.pair", "reading.checkBack#polar-word-alone", "reading.checkBack#any-act-word"] },

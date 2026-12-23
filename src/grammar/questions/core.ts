@@ -439,10 +439,7 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [],
-    pending: [],
-    rendered: ["questions.md"],
+    texts: [],
     order: [
       { anchor: "questions.md#question", order: ["ask.none", "sentence.leftEdge.Force (src/grammar/speech/turns.ts)", "ask.fillAsk", "finalPeriod (src/grammar/speech/turns.ts)", "reading.bareQuestion"] },
       { anchor: "questions.md#fill-ask", order: ["ask.fillAsk#fill-ask-join", "ask.fillAsk#blank-first-in", "link.answer#one-noun-reply", "reading.blankAnswer", "citationTurn#as-its-own", "citationTurn#one-citation-is", "link.answer#only-sentence-right", "link.answer#reply-of-more", "ask.fillAsk#join-vowel-who", "ask.fillAsk#resume-and-role"] },

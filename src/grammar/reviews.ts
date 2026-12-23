@@ -34,10 +34,7 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [],
-    pending: [],
-    rendered: ["review-advanced.md"],
+    texts: [],
     order: [
 
     ],

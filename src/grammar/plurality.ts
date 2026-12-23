@@ -509,18 +509,15 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "plurality.md#associative", says: "Cue: `-x`{data-form=form.pluralMark.plural} ≈ the set built on the word.", why: "a memory cue restating the first sentence's rule" },
-      { anchor: "plurality.md#person-role-x", says: "English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`.", why: "advice on rendering English *we*; the readings of these forms are the rules of the sentences before it" },
-      { anchor: "collectives.md#verbs-v", says: "*Three times* = a number under `/h/`; *always* = `hual`.", why: "points to other pages' forms (a count under `/h/` on numbers.md, `hual` on restrictors.md); no `-x` form is ruled out" },
-      { anchor: "collectives.md#reciprocal", says: "`thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*.", why: "a compare-with pointer to causation.md#only-if; the `/h/` reading is this section's first sentence" },
-      { anchor: "collectives.md#adjectives-g", says: "`zuvayal gagalam` = the family is vast, group-level size with no `-x`{data-form=form.pluralMark.plural}.", name: "family-is-vast", why: "the plain predicate rule (`sentence.unit.predicate`) on a noun that names one group; it rules out no form" },
-      { anchor: "collectives.md#adjectives-g", says: "*Red books* = `-x`{data-form=form.pluralMark.plural} on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x`{data-form=form.pluralMark.plural} (`zazozon gugowul hual.` = Azozon is always quiet).", name: "red-books-on", why: "advice on rendering *red books* and a character trait with the plain noun `-x` and adjective forms; it rules out no form" },
-      { anchor: "collectives.md#addressing-several-people", says: "*You and I* = `aya`; *Azozon and associates* = name + `-x`{data-form=form.pluralMark.plural}.", why: "a compare-with pointer: `aya` and name + `-x` are the rules of plurality.md#person-role-x and plurality.md#associative, which `word.plural.subject` backs" },
+    texts: [
+      { anchor: "plurality.md#associative", says: "Cue: `-x`{data-form=form.pluralMark.plural} ≈ the set built on the word.", kind: "noise", why: "a memory cue restating the first sentence's rule" },
+      { anchor: "plurality.md#person-role-x", says: "English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`.", kind: "noise", why: "advice on rendering English *we*; the readings of these forms are the rules of the sentences before it" },
+      { anchor: "collectives.md#verbs-v", says: "*Three times* = a number under `/h/`; *always* = `hual`.", kind: "noise", why: "points to other pages' forms (a count under `/h/` on numbers.md, `hual` on restrictors.md); no `-x` form is ruled out" },
+      { anchor: "collectives.md#reciprocal", says: "`thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*.", kind: "noise", why: "a compare-with pointer to causation.md#only-if; the `/h/` reading is this section's first sentence" },
+      { anchor: "collectives.md#adjectives-g", says: "`zuvayal gagalam` = the family is vast, group-level size with no `-x`{data-form=form.pluralMark.plural}.", name: "family-is-vast", kind: "noise", why: "the plain predicate rule (`sentence.unit.predicate`) on a noun that names one group; it rules out no form" },
+      { anchor: "collectives.md#adjectives-g", says: "*Red books* = `-x`{data-form=form.pluralMark.plural} on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x`{data-form=form.pluralMark.plural} (`zazozon gugowul hual.` = Azozon is always quiet).", name: "red-books-on", kind: "noise", why: "advice on rendering *red books* and a character trait with the plain noun `-x` and adjective forms; it rules out no form" },
+      { anchor: "collectives.md#addressing-several-people", says: "*You and I* = `aya`; *Azozon and associates* = name + `-x`{data-form=form.pluralMark.plural}.", kind: "noise", why: "a compare-with pointer: `aya` and name + `-x` are the rules of plurality.md#person-role-x and plurality.md#associative, which `word.plural.subject` backs" },
     ],
-    pending: [],
-    rendered: ["plurality.md", "collectives.md"],
     order: [
       { anchor: "plurality.md#associative", order: ["word.plural.subject#no-one-person", "word.plural.subject#on-referent-name", "word.plural.subject#name-anchor-nearby", "word.plural.subject#group-with-its", "word.plural.subject#resume-earlier-one", "word.plural.subject#exception-pointer-over", "word.plural.subject#kind-indefinite-group", "word.plural.extraNoun", "noise"] },
       { anchor: "plurality.md#person-role-x", order: ["word.plural.subject#on-speaker-and", "link.addressees#exception-to-set", "word.plural.subject#follows-rule-speaker", "word.plural.subject#listener-in-you", "word.plural.object", "noise", "link.addressees#you-and-yours"] },

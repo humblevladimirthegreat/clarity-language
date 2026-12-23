@@ -37,10 +37,10 @@ import type { VowelJob } from "../forms/vowel-parts.js";
 import { ROLE } from "./jobs.generated.js";
 import { atomSpellings } from "../forms/word-shape.js";
 import { citesOf, compareList, memberKey, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
-import { GRAMMAR_FILES, GRAMMAR_SOURCES } from "./index.js";
+import { GRAMMAR_FILES } from "./index.js";
 import { teachingTexts } from "./teaching.js";
 import { deriveFamilyRow } from "./traits.js";
-import { pairName, renderedPages, stampedTexts } from "./summary-text.js";
+import { pairName, stampedTexts, STAGE_PAGES } from "./summary-text.js";
 import { membersOf } from "./sets.generated.js";
 import type {
   ActCondition,
@@ -510,11 +510,8 @@ function pairLine(p: PairException): string {
 /** The block of the rows with no cite and no decision (an open rejection row with only a note). */
 export const NO_CITE = "(no cite)";
 
-/** The pages whose agent summaries are rendered, over every grammar file. */
-const listedPages = (): ReadonlyMap<string, unknown> => renderedPages(GRAMMAR_SOURCES);
-
-/** The blocks of one grammar file, one per anchor its rows rest on (each row's first cite), in first-row order; `listed`: the pages whose summaries are rendered. */
-export function renderBlocks(file: GrammarFile, inventory: Inventory, listed: ReadonlyMap<string, unknown> = listedPages()): Block[] {
+/** The blocks of one grammar file, one per anchor its rows rest on (each row's first cite), in first-row order; `stagePages`: the pages whose summaries are rendered. */
+export function renderBlocks(file: GrammarFile, inventory: Inventory, stagePages: ReadonlySet<string> = STAGE_PAGES): Block[] {
   type Group = { rows: ConstructionRow[]; families: DerivedFamilyRow[]; pairs: PairException[] };
   const groups = new Map<string, Group>();
   const group = (anchor: string | undefined): Group => {
@@ -539,21 +536,21 @@ export function renderBlocks(file: GrammarFile, inventory: Inventory, listed: Re
     const bad = lines.slice(1).find((l) => l.includes("-->") || l.includes("<!--"));
     if (bad) throw new Error(`${file.file}: a block line would end or open the HTML comment: ${bad}`);
     lines.push(BLOCK_END);
-    if (!listed.has(blockSite(anchor).page)) return { anchor, file: file.file, rows: n, lines, content: g };
+    if (!stagePages.has(blockSite(anchor).page)) return { anchor, file: file.file, rows: n, lines, content: g };
     const texts = [
-      ...g.rows.flatMap((r) => stampedTexts(`row ${r.id}`, r.agentText, listed)),
-      ...g.families.flatMap((r) => stampedTexts(`family ${r.family}`, r.agentText, listed)),
-      ...g.pairs.flatMap((r) => stampedTexts(pairName(r), r.agentText, listed)),
+      ...g.rows.flatMap((r) => stampedTexts(`row ${r.id}`, r.agentText)),
+      ...g.families.flatMap((r) => stampedTexts(`family ${r.family}`, r.agentText)),
+      ...g.pairs.flatMap((r) => stampedTexts(pairName(r), r.agentText)),
     ];
     return { anchor, file: file.file, rows: n, lines, content: { ...g, texts } };
   });
 }
 
 /** Every file's blocks by the page their anchor names; a block whose anchor names no page is under `""`. */
-export function pageBlocks(files: readonly GrammarFile[], inventory: Inventory, listed: ReadonlyMap<string, unknown> = listedPages()): Map<string, Block[]> {
+export function pageBlocks(files: readonly GrammarFile[], inventory: Inventory): Map<string, Block[]> {
   const out = new Map<string, Block[]>();
   for (const file of files)
-    for (const b of renderBlocks(file, inventory, listed)) {
+    for (const b of renderBlocks(file, inventory)) {
       const { page } = blockSite(b.anchor);
       out.set(page, [...(out.get(page) ?? []), b]);
     }

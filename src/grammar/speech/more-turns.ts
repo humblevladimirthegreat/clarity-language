@@ -339,19 +339,15 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "more-turn-words.md#doubled-act", says: "Use it most where a missed *don't* would be dangerous.", name: "use-it-most", why: "advice on when to double the word; no form is ruled out" },
-      { anchor: "more-turn-words.md#doubled-act", says: "`yal` alone is usually left out; `yal yal` is always written.", name: "alone-is-usually", why: "a style note: a bare body is a plain statement, so leaving out the doubled `yal` gives another sentence, not an error" },
-      { anchor: "more-turn-words.md#doubled-act", says: "A doubled act word = a more insistent act, also in a calm voice.", name: "doubled-act-word", why: "restates the first sentence's reading; a calm voice is how it is said, and no written form is ruled out" },
-      { anchor: "more-turn-words.md#command-property", says: "For the doing, use the verb root: `yol vuyulom` = take care.", why: "advice on choosing the verb root for the doing; `yol vuyulom` is an ordinary command, and no form is ruled out" },
+    texts: [
+      { anchor: "more-turn-words.md#doubled-act", says: "Use it most where a missed *don't* would be dangerous.", name: "use-it-most", kind: "noise", why: "advice on when to double the word; no form is ruled out" },
+      { anchor: "more-turn-words.md#doubled-act", says: "`yal` alone is usually left out; `yal yal` is always written.", name: "alone-is-usually", kind: "noise", why: "a style note: a bare body is a plain statement, so leaving out the doubled `yal` gives another sentence, not an error" },
+      { anchor: "more-turn-words.md#doubled-act", says: "A doubled act word = a more insistent act, also in a calm voice.", name: "doubled-act-word", kind: "noise", why: "restates the first sentence's reading; a calm voice is how it is said, and no written form is ruled out" },
+      { anchor: "more-turn-words.md#command-property", says: "For the doing, use the verb root: `yol vuyulom` = take care.", kind: "noise", why: "advice on choosing the verb root for the doing; `yol vuyulom` is an ordinary command, and no form is ruled out" },
+      { anchor: "more-turn-words.md#command-property", says: "`yol` + a `/ɡ/` word with no verb = *be ADJ!*; the listener is the unstated subject, read as a verbless statement is (`zawan guyulom.` = You are careful → `yol guyulom.` = Be careful!).", name: "word-with-no", kind: "pending", why: "the verbless command (`yol guyulom.`) is accepted and has no construction id of its own for a row to name" },
+      { anchor: "more-turn-words.md#command-property", says: "The `/ɡ/` word takes the verb's place in the default order, so it comes first; name the listener after it to address one person (`yol guyulom zawan`).", name: "word-takes-verb", kind: "pending", why: "the engine accepts `yol guyulom zawan.`, but the verbless command has no construction id of its own for a row to name" },
+      { anchor: "more-turn-words.md#command-property", says: "`yul` + the `/ɡ/` word = *don't be ADJ* (`yul gonumul.` = Don't be angry!).", name: "word-don-t", kind: "pending", why: "the verbless prohibition (`yul gonumul.`) is accepted and, like the verbless command, has no construction id of its own for a row to name" },
     ],
-    pending: [
-      { anchor: "more-turn-words.md#command-property", says: "`yol` + a `/ɡ/` word with no verb = *be ADJ!*; the listener is the unstated subject, read as a verbless statement is (`zawan guyulom.` = You are careful → `yol guyulom.` = Be careful!).", name: "word-with-no", why: "the verbless command (`yol guyulom.`) is accepted and has no construction id of its own for a row to name" },
-      { anchor: "more-turn-words.md#command-property", says: "The `/ɡ/` word takes the verb's place in the default order, so it comes first; name the listener after it to address one person (`yol guyulom zawan`).", name: "word-takes-verb", why: "the engine accepts `yol guyulom zawan.`, but the verbless command has no construction id of its own for a row to name" },
-      { anchor: "more-turn-words.md#command-property", says: "`yul` + the `/ɡ/` word = *don't be ADJ* (`yul gonumul.` = Don't be angry!).", name: "word-don-t", why: "the verbless prohibition (`yul gonumul.`) is accepted and, like the verbless command, has no construction id of its own for a row to name" },
-    ],
-    rendered: ["more-turn-words.md"],
     order: [
       { anchor: "more-turn-words.md#doubled-act", order: ["sentence.leftEdge.ForceEcho#act-word-said", "sentence.leftEdge.ForceEcho#insisted-statement-pressing", "sentence.leftEdge.ForceEcho#both-words-take", "sentence.leftEdge.ForceEcho#contrast-don-t", "noise#use-it-most", "noise#alone-is-usually", "turnMidSentence (src/grammar/speech/turns.ts)", "reading.bareQuestion (src/grammar/questions/core.ts)", "noise#doubled-act-word"] },
       { anchor: "more-turn-words.md#stacked-acts", order: ["sentence.leftEdge.ForceStack#two-different-act", "reserved.betweenStackedActs", "reading.bareQuestion (src/grammar/questions/core.ts)", "sentence.leftEdge.ForceStack#verb-first-vs", "sentence.leftEdge.ForceStack#named-cells-rhetorical", "sentence.leftEdge.ForceStack#ending-pairs-soft"] },

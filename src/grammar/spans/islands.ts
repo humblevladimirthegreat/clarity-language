@@ -387,15 +387,11 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "scope-islands.md#scope-islands", says: "Quoting, asides, mentions and opaque text use spans, not islands.", why: "a contrast with spans (spans.md#writing); no form is ruled out" },
-      { anchor: "scope-islands.md#clause-groups", says: "Aloud: a break before the first clause and after the last.", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
+    texts: [
+      { anchor: "scope-islands.md#scope-islands", says: "Quoting, asides, mentions and opaque text use spans, not islands.", kind: "noise", why: "a contrast with spans (spans.md#writing); no form is ruled out" },
+      { anchor: "scope-islands.md#clause-groups", says: "Aloud: a break before the first clause and after the last.", kind: "noise", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
+      { anchor: "scope-islands.md#scope-islands", says: "Box: open, the opposite of a cite: whatever reaches the clause reaches inside; the binder alone stops at the braces.", kind: "pending", why: "the island box's traits (word-reach.md#boxes): the binder's stop is `sentence.unit.islandUnit`'s, but no row field states what a box lets in, such as an act or stance word outside reaching the words inside (run-state R2, Fields)" },
     ],
-    pending: [
-      { anchor: "scope-islands.md#scope-islands", says: "Box: open, the opposite of a cite: whatever reaches the clause reaches inside; the binder alone stops at the braces.", why: "the island box's traits (word-reach.md#boxes): the binder's stop is `sentence.unit.islandUnit`'s, but no row field states what a box lets in, such as an act or stance word outside reaching the words inside (run-state R2, Fields)" },
-    ],
-    rendered: ["scope-islands.md"],
     order: [
       { anchor: "scope-islands.md#scope-islands", order: ["sentence.unit.islandUnit#braces-group-chunk", "islandBinder", "sentence.unit.islandUnit#azozon-sees-what", "sentence.unit.islandUnit#join-inside-joins", "sentence.unit.islandUnit#and-join-may", "islandOneSlot", "sentence.islandUnit.unit", "islandEdgeLetter", "reserved.blNoHost (src/grammar/clause/core.ts)", "emptyIsland", "sentence.unit.islandUnit#prefer-scope-taking", "tone.scope.island", "pending", "noise"] },
       { anchor: "scope-islands.md#clause-groups", order: ["sentence.islandUnit.midJoin#island-may-also", "sentence.islandUnit.midJoin#one-sentence-where", "islandClauseWhole", "islandClauseNested", "islandClauseStandIn", "noise"] },

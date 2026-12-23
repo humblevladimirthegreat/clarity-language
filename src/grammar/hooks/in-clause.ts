@@ -547,18 +547,14 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "in-clause-hooks.md#in-clause", says: "Role letters and what `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} say about B: the box, hooks#closed-open (linked, not restated).", why: "a pointer to hooks.md#closed-open, which states the rule; it states none here" },
-      { anchor: "ranges.md#ranges", says: "Memory aid, the stack rule of the join series (joins#join-series): `oel` for + at, `aol` in + for combine; `u`{data-form=form.vowelSeries.close}-first stacks invert (`uel` not stopping at B, `ual` not in the stretch); `uol` = the one cell to learn by heart, the reading left over.", name: "memory-aid-stack", why: "a memory aid for meanings learned per hook; no form is ruled out" },
-      { anchor: "ranges.md#ranges", says: "*Through* in a range = `oel`.", name: "through-in-range", why: "advice on translating English *through*; no form is ruled out" },
-      { anchor: "ranges.md#ranges", says: "`zal` join = the two ends only; `zaol` join = an order that names every member.", name: "join-two-ends", why: "a comparison with joins taught on joins.md; no form is ruled out" },
+    texts: [
+      { anchor: "in-clause-hooks.md#in-clause", says: "Role letters and what `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} say about B: the box, hooks#closed-open (linked, not restated).", kind: "noise", why: "a pointer to hooks.md#closed-open, which states the rule; it states none here" },
+      { anchor: "ranges.md#ranges", says: "Memory aid, the stack rule of the join series (joins#join-series): `oel` for + at, `aol` in + for combine; `u`{data-form=form.vowelSeries.close}-first stacks invert (`uel` not stopping at B, `ual` not in the stretch); `uol` = the one cell to learn by heart, the reading left over.", name: "memory-aid-stack", kind: "noise", why: "a memory aid for meanings learned per hook; no form is ruled out" },
+      { anchor: "ranges.md#ranges", says: "*Through* in a range = `oel`.", name: "through-in-range", kind: "noise", why: "advice on translating English *through*; no form is ruled out" },
+      { anchor: "ranges.md#ranges", says: "`zal` join = the two ends only; `zaol` join = an order that names every member.", name: "join-two-ends", kind: "noise", why: "a comparison with joins taught on joins.md; no form is ruled out" },
+      { anchor: "in-clause-hooks.md#hook-resume", says: "A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play).", name: "written-or-by", kind: "pending", why: "the reader follows it (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
+      { anchor: "in-clause-hooks.md#hook-resume", says: "Inside a quote: looks only within the quoted words.", name: "inside-quote-looks", kind: "pending", why: "the reader follows it (read.test.ts), but no field states how far back a point-back hook looks" },
     ],
-    pending: [
-      { anchor: "in-clause-hooks.md#hook-resume", says: "A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play).", name: "written-or-by", why: "the reader follows it (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
-      { anchor: "in-clause-hooks.md#hook-resume", says: "Inside a quote: looks only within the quoted words.", name: "inside-quote-looks", why: "the reader follows it (read.test.ts), but no field states how far back a point-back hook looks" },
-    ],
-    rendered: ["in-clause-hooks.md", "ranges.md"],
     order: [
       { anchor: "in-clause-hooks.md#in-clause", order: ["hookJob.clause#same-role-hooks", "noise", "hookJob.clause#hook-with-whole", "hookJob.clause#near-miss-no"] },
       { anchor: "in-clause-hooks.md#parallel-chains", order: ["hookJob.clause#more-than-one", "hookJob.clause#chain-case-of", "hookJob.clause#c-never-applies", "hookJob.clause#list-join-after"] },

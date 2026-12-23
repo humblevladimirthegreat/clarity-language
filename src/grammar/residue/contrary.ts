@@ -371,14 +371,11 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "contrary-to.md#contrary-to-say", says: "A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `thezem blarl` *although*: `zuwen vezuvel thezem blarl zuwen vowurol hwuzal.` = I sleep, although I promised to walk.", why: "advice on what to write for a yes taken back or a broken promise; the form rule is `zoneKind`'s, which the sentences before state" },
-      { anchor: "contrary-to.md#channel-zone", says: "*Off schedule* goes against a plan: `uom thagom`.", why: "an English phrase's rendering; the form `uom thagom` is the plan zone the first section states" },
-      { anchor: "mirative.md#mirative", says: "Against expectation, one table of three: MIRATIVE `themem` (you are surprised by the news: `zazozon themem vowurol.`), `uom` + stance (the event goes against that plan, source or rule, surprised or not: `zazozon vowurol uom thabem.`), `thezem` (against the expectation that what the hinge names would stop it: `zazozon vowurol thezem blerulal.`).", why: "a comparison of three forms, each backed in its own section; it states no rule of its own" },
+    texts: [
+      { anchor: "contrary-to.md#contrary-to-say", says: "A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `thezem blarl` *although*: `zuwen vezuvel thezem blarl zuwen vowurol hwuzal.` = I sleep, although I promised to walk.", kind: "noise", why: "advice on what to write for a yes taken back or a broken promise; the form rule is `zoneKind`'s, which the sentences before state" },
+      { anchor: "contrary-to.md#channel-zone", says: "*Off schedule* goes against a plan: `uom thagom`.", kind: "noise", why: "an English phrase's rendering; the form `uom thagom` is the plan zone the first section states" },
+      { anchor: "mirative.md#mirative", says: "Against expectation, one table of three: MIRATIVE `themem` (you are surprised by the news: `zazozon themem vowurol.`), `uom` + stance (the event goes against that plan, source or rule, surprised or not: `zazozon vowurol uom thabem.`), `thezem` (against the expectation that what the hinge names would stop it: `zazozon vowurol thezem blerulal.`).", kind: "noise", why: "a comparison of three forms, each backed in its own section; it states no rule of its own" },
     ],
-    pending: [],
-    rendered: ["contrary-to.md", "mirative.md"],
     order: [
       { anchor: "contrary-to.md#contrary-to-stance", order: ["sentence.hookUnit.zone#hook-contrary-to", "sentence.hookUnit.zone#stance-keeps-its", "sentence.hookUnit.zone#on-command-request", "sentence.hookUnit.zone#before-fence-pair", "sentence.hookUnit.zone#word-after-must", "sentence.hookUnit.zone#not-sake-word"] },
       { anchor: "contrary-to.md#contrary-to-say", order: ["sentence.hookUnit.zone#right-before-say", "sentence.hookUnit.zone#no-say-word", "sentence.hookUnit.zone#answer-their-call", "noise"] },

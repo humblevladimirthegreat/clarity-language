@@ -337,18 +337,15 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "intention.md#plan", says: "Default `thagom`.", name: "default", why: "the ending to pick when unsure (knowing.md#when-unsure); every ending is accepted, so no form is ruled out" },
-      { anchor: "intention.md#plan", says: "No level is better: match the detail to the plan.", name: "no-level-is", why: "usage advice; no form is ruled out" },
-      { anchor: "intention.md#plan", says: "From the speaker, `thagom` is taken as no backups yet (else `thagol`).", name: "from-speaker-is", why: "what a listener infers from the ending; no form is ruled out" },
-      { anchor: "try.md#trying", says: "As a plain noun the root keeps its meaning (`zowal` a tube).", why: "a gloss of the root's own lexicon sense (`owa`, tube); the attempt reading needs `/h/` (the overlay row's slot), and no form is ruled out" },
-      { anchor: "want-and-decide.md#want", says: "Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want.", why: "a comparison of WANT's reading with hope, motive and SEEKING; no form is ruled out" },
-      { anchor: "want-and-decide.md#decision-revisability", says: "As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick).", why: "a gloss of the root's own lexicon sense (`oge`, check); the DECISION reading needs `/th/` (the overlay row's slot), and no form is ruled out" },
-      { anchor: "want-and-decide.md#whose-intention", says: "Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon.", why: "a comparison of two readings (a requirement and DECISION); no form is ruled out" },
+    texts: [
+      { anchor: "intention.md#plan", says: "Default `thagom`.", name: "default", kind: "noise", why: "the ending to pick when unsure (knowing.md#when-unsure); every ending is accepted, so no form is ruled out" },
+      { anchor: "intention.md#plan", says: "No level is better: match the detail to the plan.", name: "no-level-is", kind: "noise", why: "usage advice; no form is ruled out" },
+      { anchor: "intention.md#plan", says: "From the speaker, `thagom` is taken as no backups yet (else `thagol`).", name: "from-speaker-is", kind: "noise", why: "what a listener infers from the ending; no form is ruled out" },
+      { anchor: "try.md#trying", says: "As a plain noun the root keeps its meaning (`zowal` a tube).", kind: "noise", why: "a gloss of the root's own lexicon sense (`owa`, tube); the attempt reading needs `/h/` (the overlay row's slot), and no form is ruled out" },
+      { anchor: "want-and-decide.md#want", says: "Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want.", kind: "noise", why: "a comparison of WANT's reading with hope, motive and SEEKING; no form is ruled out" },
+      { anchor: "want-and-decide.md#decision-revisability", says: "As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick).", kind: "noise", why: "a gloss of the root's own lexicon sense (`oge`, check); the DECISION reading needs `/th/` (the overlay row's slot), and no form is ruled out" },
+      { anchor: "want-and-decide.md#whose-intention", says: "Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon.", kind: "noise", why: "a comparison of two readings (a requirement and DECISION); no form is ruled out" },
     ],
-    pending: [],
-    rendered: ["intention.md", "try.md", "want-and-decide.md"],
     order: [
       { anchor: "intention.md#plan", order: ["overlay.plan.stance#plan-ending-as", "noise#default", "overlay.plan.stance#contrast-i-plan", "joinlessRun (src/grammar/joins/lists.ts)", "overlay.plan.stance#plan-is-speaker", "retiredIntentionRoot", "overlay.plan.stance#whole-sentence-scope", "overlay.plan.stance#endings-how-fully", "noise#no-level-is", "noise#from-speaker-is"] },
       { anchor: "try.md#trying", order: ["overlay.attempt.adverb#attempt-ending-word", "overlay.attempt.adverb#says-attempt-happens", "overlay.attempt.adverb#intention-adverb-about", "overlay.plan.stance", "joinlessRun (src/grammar/joins/lists.ts)", "noise", "overlay.attempt.adverb#endings-commitment-on", "countHost (src/grammar/knowing/core.ts)"] },

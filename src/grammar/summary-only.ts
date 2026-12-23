@@ -16,28 +16,24 @@ import type { ConstructionRow, GrammarFile, WordRule } from "./types.js";
 /**
  * Something in a grammar file that cites a page, by the name `summary-text.ts` gives an owner. `row`: a word rule, a
  * construction row or a folded group's member, whose cites back a sentence. `source`, the row as written, whose cites a
- * member (`within`) adds to. `ownsText`: false for a rule of every program, which has no `agentText`. `at` is its place
- * in the file ({@link holderAt}), since two holders may share a name (a set row and a member written out under its id).
+ * member (`within`) adds to.
  */
-export type Holder = { file: string; owner: string; at: string; value: object; row: boolean; ownsText: boolean; source?: ConstructionRow; within?: string; family?: string };
-
-/** A holder's place in its file: its list, its index there, and its key in a folded group's `members`. */
-export const holderAt = (list: string, index: number, member?: string): string => `${list}[${index}]${member === undefined ? "" : `.${member}`}`;
+export type Holder = { file: string; owner: string; value: object; row: boolean; source?: ConstructionRow; within?: string };
 
 /** Everything in a file that cites a page, in file order. */
 export function holders(f: GrammarFile): Holder[] {
   return [
-    ...(f.wordRules ?? []).map((r, i) => ({ file: f.file, owner: r.id, at: holderAt("wordRules", i), value: r, row: true, ownsText: true })),
-    ...(f.constructions ?? []).flatMap((source, i): Holder[] => {
+    ...(f.wordRules ?? []).map((r) => ({ file: f.file, owner: r.id, value: r, row: true })),
+    ...(f.constructions ?? []).flatMap((source): Holder[] => {
       const { members, ...own } = source;
       return [
-        { file: f.file, owner: source.id, at: holderAt("constructions", i), value: own, row: true, ownsText: true, source },
-        ...Object.entries(members ?? {}).map(([key, value]) => ({ file: f.file, owner: (source.memberId ?? source.id).split(MEMBER).join(key), at: holderAt("constructions", i, key), value, row: true, ownsText: true, source, within: source.id })),
+        { file: f.file, owner: source.id, value: own, row: true, source },
+        ...Object.entries(members ?? {}).map(([key, value]) => ({ file: f.file, owner: (source.memberId ?? source.id).split(MEMBER).join(key), value, row: true, source, within: source.id })),
       ];
     }),
-    ...(f.families ?? []).map((r, i) => ({ file: f.file, owner: `family ${r.family}`, at: holderAt("families", i), value: r, row: false, ownsText: true, family: r.family })),
-    ...(f.pairExceptions ?? []).map((r, i) => ({ file: f.file, owner: pairName(r), at: holderAt("pairExceptions", i), value: r, row: false, ownsText: true })),
-    ...(f.everyProgram ?? []).map((r, i) => ({ file: f.file, owner: `every ${r.id}`, at: holderAt("everyProgram", i), value: r, row: false, ownsText: false })),
+    ...(f.families ?? []).map((r) => ({ file: f.file, owner: `family ${r.family}`, value: r, row: false })),
+    ...(f.pairExceptions ?? []).map((r) => ({ file: f.file, owner: pairName(r), value: r, row: false })),
+    ...(f.everyProgram ?? []).map((r) => ({ file: f.file, owner: `every ${r.id}`, value: r, row: false })),
   ];
 }
 

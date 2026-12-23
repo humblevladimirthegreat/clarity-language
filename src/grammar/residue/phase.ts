@@ -264,17 +264,13 @@ export const grammar = {
     pending: [],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "already-still-yet.md#stage-of-change", says: "four words compare now with a change; no tense.", name: "four-words-compare", why: "what the four words mean (now against a change, not a time); no form is ruled out" },
-      { anchor: "already-still-yet.md#stage-of-change", says: "Cue: each root pictures the stage the change is at.", name: "cue-each-root", why: "a memory cue for the roots; no form is ruled out" },
-      { anchor: "already-still-yet.md#ever-never", says: "*Has never* = bare `hal` *never* alone, the plain form (`zazozon vazuvol hal.`).", name: "has-never-bare", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.already.adverb` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
-      { anchor: "already-still-yet.md#ever-never", says: "Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). vs `huvul` *never again* (`zazozon huvul vowurol.` = walked until a change and won't again) against `hal` *never* (`zazozon vowurol hal.` = no time, before or after).", name: "without-plain-sometimes", why: "the plain reading of `har` (restrictors.md) and two readings compared (`huvul` against `hal`); no form is ruled out" },
+    texts: [
+      { anchor: "already-still-yet.md#stage-of-change", says: "four words compare now with a change; no tense.", name: "four-words-compare", kind: "noise", why: "what the four words mean (now against a change, not a time); no form is ruled out" },
+      { anchor: "already-still-yet.md#stage-of-change", says: "Cue: each root pictures the stage the change is at.", name: "cue-each-root", kind: "noise", why: "a memory cue for the roots; no form is ruled out" },
+      { anchor: "already-still-yet.md#ever-never", says: "*Has never* = bare `hal` *never* alone, the plain form (`zazozon vazuvol hal.`).", name: "has-never-bare", kind: "noise", why: "advice on the plain form: `havem` with `hal` is allowed too (`overlay.already.adverb` accepts `zazozon havem vazuvol hal.`); no form is ruled out" },
+      { anchor: "already-still-yet.md#ever-never", says: "Without `havem`, `har` = plain *sometimes* (`zazozon vazuvol har.`). vs `huvul` *never again* (`zazozon huvul vowurol.` = walked until a change and won't again) against `hal` *never* (`zazozon vowurol hal.` = no time, before or after).", name: "without-plain-sometimes", kind: "noise", why: "the plain reading of `har` (restrictors.md) and two readings compared (`huvul` against `hal`); no form is ruled out" },
+      { anchor: "already-still-yet.md#stage-of-change", says: "The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`).", kind: "pending", why: "the interpreter ends the order (host.ts `COMPOSES`: `withdraws` on a command's *no longer* frame), but no grammar row field states a standing order or its withdrawal" },
     ],
-    pending: [
-      { anchor: "already-still-yet.md#stage-of-change", says: "The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`).", why: "the interpreter ends the order (host.ts `COMPOSES`: `withdraws` on a command's *no longer* frame), but no grammar row field states a standing order or its withdrawal" },
-    ],
-    rendered: ["already-still-yet.md"],
     order: [
       { anchor: "already-still-yet.md#stage-of-change", order: ["noise#four-words-compare", "overlay.already.adverb#already-change-has", "overlay.notYet.stance#stance-word-like", "overlay.already.adverb#contrast-set-ending", "overlay.notYetSure.stance", "overlay.notYet.stance#may-in-front", "overlay.phasal.nextDescriber", "noise#cue-each-root", "pending", "countHost (src/grammar/knowing/core.ts)"] },
       { anchor: "already-still-yet.md#ever-never", order: ["overlay.already.adverb#has-ever-already", "noise#has-never-bare", "overlay.already.adverb#also-works-and", "noise#without-plain-sometimes"] },

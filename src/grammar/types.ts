@@ -1288,7 +1288,7 @@ export type GrammarFile = {
   memberEnglish?: MemberEnglish[];
   /** The verdicts on the absolutes of the pages this file judges: a sentence a row's cite quotes is backed; the rest are noise or pending. */
   prose?: JudgedVerdicts;
-  /** The verdicts on the agent summary sentences of the pages this file judges, the same way: each entry's quote lies in its section's summary; and the pages whose summaries are rendered ({@link SummaryTexts}). */
+  /** The agent summary sentences no row states, and the order of the sections' sentences ({@link SummaryTexts}). */
   summaries?: SummaryTexts;
   /** The registry entries of rejection ids that no row carries yet ({@link UnruledMessage}). */
   unruledMessages?: UnruledMessage[];
@@ -1303,14 +1303,17 @@ export type GrammarFile = {
  */
 export type UnruledMessage = { id: string; message: string; messageAt: string };
 
-/** One page sentence (with an absolute, or of an agent summary) that no row backs: its anchor, its quote (checked like a cite), and why. */
+/** One page sentence with an absolute that no row backs: its anchor, its quote (checked like a cite), and why. */
 export type ProseVerdict = { anchor: string; quote: string; why: string };
 
 /** The pages a file judges (`page.md`), and its noise and pending entries on them. */
 export type JudgedVerdicts = { judged: string[]; noise: ProseVerdict[]; pending: ProseVerdict[] };
 
-/** A summary sentence no row states, owned by its entry on a page whose summaries are rendered: its text, and why no row states it. */
-export type OwnedVerdict = OwnedText & { why: string };
+/**
+ * A summary sentence no row states, which its file owns: `kind` says whether it states a rule no field can state yet
+ * (`pending`) or no rule of form (`noise`: a meaning, a cue, advice), and `why` how it is so.
+ */
+export type UnbackedText = OwnedText & { kind: "noise" | "pending"; why: string };
 
 /**
  * The order of a section's summary sentences, each named `OWNER`, with `#NAME` where the sentence has a `name` and
@@ -1320,17 +1323,10 @@ export type OwnedVerdict = OwnedText & { why: string };
 export type SummaryOrder = { anchor: string; order: string[] };
 
 /**
- * What a file says of agent summaries. `judged`, `noise` and `pending` are the verdicts on hand-written summaries
- * ({@link JudgedVerdicts}). `rendered` lists the pages whose summary lines are written from the rows' `agentText` and
- * the entries with `says`, and `order` holds the order list of each section of those pages.
+ * What a file says of the stage pages' agent summaries, beside its rows' `agentText`: `texts`, the sentences no row
+ * states, and `order`, the order list of each section of the pages it orders. One file orders a page.
  */
-export type SummaryTexts = {
-  judged: string[];
-  noise: (ProseVerdict | OwnedVerdict)[];
-  pending: (ProseVerdict | OwnedVerdict)[];
-  rendered?: string[];
-  order?: SummaryOrder[];
-};
+export type SummaryTexts = { texts: UnbackedText[]; order: SummaryOrder[] };
 
 /** One cell of the arity grid (`joins/arity.ts`): a phrase join word's reading with one item before it, or none. */
 export type ArityCell = {

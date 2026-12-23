@@ -225,13 +225,10 @@ export const grammar = {
     ],
   },
   summaries: {
-    judged: [],
-    noise: [
-      { anchor: "topic.md#topic-resets", says: "introduce, return, clear each start a new topic stretch = the sentences from that change to the next one; the change sets only the topic.", why: "defines the topic stretch; what a change leaves alone is the next sentence's rule" },
-      { anchor: "topic.md#topic-return", says: "Names: `xazozon` and `xazozor` pick the same person → choose by what the listener should hear, something new or a way back.", why: "advice on choosing between two forms that both parse and both read as the same person; no form is ruled out" },
+    texts: [
+      { anchor: "topic.md#topic-resets", says: "introduce, return, clear each start a new topic stretch = the sentences from that change to the next one; the change sets only the topic.", kind: "noise", why: "defines the topic stretch; what a change leaves alone is the next sentence's rule" },
+      { anchor: "topic.md#topic-return", says: "Names: `xazozon` and `xazozor` pick the same person → choose by what the listener should hear, something new or a way back.", kind: "noise", why: "advice on choosing between two forms that both parse and both read as the same person; no form is ruled out" },
     ],
-    pending: [],
-    rendered: ["topic.md"],
     order: [
       { anchor: "topic.md#topic", order: ["topicUnbound#topic-set-only", "topicUnbound#conversation-starts-with", "reserved.topicOnlyQuestion (src/grammar/questions/polar.ts)", "topicUnbound#return-whole-stem", "topicUnbound#clear-no-topic", "topicUnbound#persists-through-clause", "linkerMidSentence (src/grammar/dependents/linkers.ts)", "topicUnbound#one-topic-at", "resolve.topic.bound#person-topics-fixed", "resolve.topic.bound#topic-word-needs"] },
       { anchor: "topic.md#topic-pronoun", order: ["resolve.topic.bound#topic-pronoun-star", "resolve.topic.bound#topic-sees-itself", "resolve.topic.bound#after-both-speakers", "resolve.topic.bound#dropped-subject-is", "topicOfTopic#never-topic-word", "topicUnbound#no-topic-set", "topicUnbound#one-line-key", "topicOfTopic#keep-ordinary-senses", "topicUnbound#another-subject-leaves"] },
