@@ -421,6 +421,33 @@
         },
         {
           "runner": "git",
+          "cwd": "<root>/wt/alpha",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "--no-renames",
+            "main...HEAD"
+          ],
+          "ok": true,
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "tree": "22a7e06cf02a66a7"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "run/alpha"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "22a7e06cf02a66a7"
+        },
+        {
+          "runner": "git",
           "cwd": "<root>",
           "args": [
             "rev-parse",
