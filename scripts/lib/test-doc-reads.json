@@ -456,7 +456,7 @@
     "tracked": true
   },
   "scripts/hooks/guard-long-output.test.ts": {
-    "hash": "1fd0c09ee563",
+    "hash": "3a745892411e",
     "reads": [
       "docs/meta/design-decisions.md",
       "package.json",
@@ -546,7 +546,7 @@
     "tracked": true
   },
   "scripts/hooks/guard-wait-loop.test.ts": {
-    "hash": "cab1caddd976",
+    "hash": "30c2c54d8d76",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -669,7 +669,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "874d503681cd",
+    "hash": "377297c7fbc2",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -699,6 +699,7 @@
       "docs/meta/hygiene-checks.md",
       "docs/meta/interpreter-hosts.md",
       "docs/meta/interpreter.md",
+      "docs/meta/knowledge-store.md",
       "docs/meta/language-name.md",
       "docs/meta/learning-levels.md",
       "docs/meta/meta-docs.md",
@@ -1546,8 +1547,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/forms-drill-last.test.ts": {
+    "hash": "352c4cd9a4da",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/forms-drill-run.test.ts": {
-    "hash": "2168a8c7d6d3",
+    "hash": "a8359466cb01",
     "reads": [
       "tsconfig.json"
     ],
@@ -2883,7 +2891,7 @@
     "tracked": true
   },
   "scripts/lib/test-cost.test.ts": {
-    "hash": "b6b21e31ce2b",
+    "hash": "69acf0647397",
     "reads": [
       "tsconfig.json"
     ],
@@ -4112,7 +4120,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "79b31b9977a0",
+    "hash": "dfeaef959e8c",
     "reads": [
       "package.json",
       "tsconfig.json"
