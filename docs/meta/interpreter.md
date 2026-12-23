@@ -162,6 +162,8 @@ The `riders` option names frames and claim details that ride on a move without c
 
 A verb handler's behaviour is described in Ageben, so a tool can read what an act needs and does from readings. `readActions` (`src/interpret/actions.ts`) reads a description file into one `ActionRecord` per verb, by the convention rows of `ACTION_PARTS`. The wizard's verbs are described in `src/interpret/fixtures/actions-wizard.txt`, and each handler is tested against its record ([verb descriptions](wizard-game.md#descriptions)).
 
+A record goes by the one verb of its calls, so a call with no verb is a gap. A yields line may have another verb, or none, with its blank in a role or in the place: *where is O?* (`yel zwol el blar.`) is what pointing at O tells. A tag on that line stands for the call's role with the same tag.
+
 A part the grammar cannot say yet is left out of a description and not invented. A part the convention does not cover comes back in `gaps`, named and not guessed.
 
 ## Parse or reading

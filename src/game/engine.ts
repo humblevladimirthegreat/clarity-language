@@ -27,7 +27,7 @@ import { gameLexicon, type GameLexicon } from "./lexicon.js";
 import { QUESTS, type Quest } from "./quests.js";
 import { createGameHost, nameable, type GameHost } from "./host.js";
 import { invariant } from "../assert.js";
-import { addTurns, ASKER, naming, takeTold, type Told } from "./memory.js";
+import { addTurns, ASKER, naming, placeKnown, placesTold, takeTold, type Told } from "./memory.js";
 import { nearMisses, SEED_RULES, type RecastRule } from "./recast.js";
 import { buildWorld, SANDBOX, type SceneSpec } from "./scene.js";
 import { chase, handlerFor, lookAround, type Doing } from "./verbs.js";
@@ -66,6 +66,8 @@ export type Engine = {
   act(doing: Omit<Doing, "ctx" | "actor">): { outcome: Outcome; lines: Line[] };
   /** What the player may name now: themself, what they see or were told of, and the rooms here and through each door. */
   known(): Entity[];
+  /** What a thing is in, at or held by, as the player sees it or was told; undefined when they do not know, or it is a room. */
+  placeOf(id: EntityId): EntityId | undefined;
   /** Where the player starts and what they see. */
   opening(): Line[];
   reset(): Line[];
@@ -125,6 +127,14 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     turn: (input) => runTurn(input),
     act: (doing) => runAct(doing),
     known: () => nameable(ctxFor([])),
+    placeOf(id) {
+      const ctx = ctxFor([]);
+      const { player } = ctx.world;
+      const at = placeKnown(ctx, player, id)?.landmark;
+      // A thing they know of may be in one that is hidden from them.
+      const mayTell = placesTold(ctx, player).get(id) === at || nameable(ctx).some((e) => e.id === at);
+      return mayTell && at !== id ? at : undefined;
+    },
     opening: () => opening(),
     reset() {
       engine.world = buildWorld(scene, lex, playerRoot);

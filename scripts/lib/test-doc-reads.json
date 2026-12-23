@@ -5292,7 +5292,7 @@
     "tracked": true
   },
   "src/game/application.test.ts": {
-    "hash": "6f939434911f",
+    "hash": "f876138a62d7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6473,6 +6473,21 @@
     ],
     "tracked": true
   },
+  "src/generic-ui/place.test.ts": {
+    "hash": "542ab4015880",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/generic-ui/fixtures/files.json",
+      "src/generic-ui/fixtures/files.txt",
+      "src/generic-ui/fixtures/post.json",
+      "src/generic-ui/fixtures/post.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/generic-ui/two-applications.test.ts": {
     "hash": "e80771feeaad",
     "reads": [
@@ -6731,7 +6746,7 @@
     "tracked": true
   },
   "src/interpret/actions.test.ts": {
-    "hash": "49229e71af3b",
+    "hash": "36ef4d0b7dd2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

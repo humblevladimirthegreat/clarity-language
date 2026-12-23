@@ -21,9 +21,10 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { rootOf as publishedRoot } from "../realize/words.js";
 import type { Adapter, Look } from "./adapter.js";
 import { describedBy, isValue, type Described, type Entity, type Open } from "./described.js";
-import { requiredSlots, slotOf, type Manifest, type Slot, type UiFunction } from "./manifest.js";
-import { namesIn, namesOn, needDenied, preferred, whichApplication, withoutNamed, type Names } from "./narrow.js";
-import { kindFits, queryFit, type QueryFit } from "./query.js";
+import { requiredSlots, slotAt, slotOf, type Manifest, type Slot, type UiFunction } from "./manifest.js";
+import { holderIn, namesIn, namesOn, needDenied, preferred, whichApplication, withoutNamed, type Names } from "./narrow.js";
+import { claimAsCall, kindFits, queryFit, type QueryFit } from "./query.js";
+import { sameValues, sitesOf, termAt, type Site } from "./sites.js";
 import { soughtBy, unreadIn } from "./terms.js";
 import { answerLeaf, isNameWord, linesOf, nameTerm, roleValue, show, valueKey, valueOf, written, type Value } from "./values.js";
 
@@ -53,7 +54,10 @@ export type CallMade = { application: string; tool: string; args: Record<string,
  * One step of a dry run: the call it would make, and what each role refers to. A query that finds a described role is a
  * step before its act. `tied` stands in for the call when several applications could make it: running it would ask which.
  */
-export type RehearsedStep = { path: string; application?: string; tool?: string; tied?: string[]; roles: Partial<Record<ClaimRole, Referent<Entity>>> };
+export type RehearsedStep = { path: string; application?: string; tool?: string; tied?: string[]; roles: SiteReferents };
+
+/** What the terms of a claim refer to, by where each sits. */
+type SiteReferents = Partial<Record<Site, Referent<Entity>>>;
 
 type Slots = Partial<Record<Slot, Value>>;
 type Filled = Partial<Record<Slot, readonly Entity[]>>;
@@ -97,7 +101,6 @@ function stepsOf(node: PlanNode<Entity>): Step[] {
   return node.kind === "condition" ? stepsOf(node.yes) : node.members.flatMap(stepsOf);
 }
 
-const sameValues = (a: Record<string, string>, b: Record<string, string>): boolean => Object.keys({ ...a, ...b }).every((k) => a[k] === b[k]);
 const slotName = (slot: Slot): string => (slot === "place" ? "the place" : `/${slot}/`);
 /** What a referent may turn out to be: each value of a role that waits on the application, or the referent's own. */
 const entities = (r: Referent<Entity> | undefined): (Value | Described)[] => {
@@ -180,12 +183,12 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     left = telling(left, (fn) => fn.record.roles.every((role) => slotOf(role) === "z" || kindFits(role, given(slotOf(role)), tables)));
     left = telling(left, (fn) => (Object.entries(slots) as [Slot, readonly Entity[]][]).every(([slot, vs]) => !vs.length || vs.some((v) => takes(fn, slot, v))));
     left = telling(left, (fn) => !needDenied(fn, claim, hostTerm, session.log, session.speaker));
-    return wanted(left, root!, session);
+    return wanted(left, root, session);
   }
 
-  /** Of what is left, what the person said they want, when they did. */
-  const wanted = (left: UiFunction[], root: string, session: Session<Entity>): UiFunction[] => {
-    const want = left.length > 1 ? preferred(root, session.log, session.speaker, names) : undefined;
+  /** Of what is left, what the person said they want, when they did: of a question with no verb, nothing says it. */
+  const wanted = (left: UiFunction[], root: string | undefined, session: Session<Entity>): UiFunction[] => {
+    const want = left.length > 1 && root !== undefined ? preferred(root, session.log, session.speaker, names) : undefined;
     return telling(left, (fn) => fn.application === want);
   };
 
@@ -196,9 +199,9 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     if (named.length) return named;
     const { claim } = d.reading;
     let left = telling(d.fits, (f) => acts.some((a) => gives(f.fn, a, slot)));
-    left = telling(left, (f) => !needDenied(f.fn, claim, hostTerm, session.log, session.speaker));
+    left = telling(left, (f) => !needDenied(f.fn, claimAsCall(f, claim), hostTerm, session.log, session.speaker));
     left = telling(left, (f) => acts.some((a) => a.application === f.fn.application));
-    const want = wanted(left.map((f) => f.fn), rootOf(d.reading)!, session);
+    const want = wanted(left.map((f) => f.fn), rootOf(d.reading), session);
     return left.filter((f) => want.includes(f.fn));
   }
 
@@ -255,11 +258,11 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const fits = functions.flatMap((fn) => queryFit(fn, claim, d.role, tables) ?? []);
     const fit = fits[0];
     if (!fit) return no(`nothing yields ${slotName(memberText("form.roleLetter", d.role) as Slot)} of «${text}»`);
-    for (const role of fit.inputs.values()) {
-      const input = claim.roles[role]!;
+    for (const site of fit.inputs.values()) {
+      const input = termAt(claim, site)!;
       const sought = soughtBy(input, names);
       const why = describes(input, session) ? "is described too, and would need a query of its own" : "unread" in sought ? `is ${sought.unread}` : undefined;
-      if (why) return no(`${slotName(memberText("form.roleLetter", role) as Slot)} of «${text}» ${why}`);
+      if (why) return no(`${slotName(slotAt(site))} of «${text}» ${why}`);
     }
     return { type: "described", text, reading: d.reading, fits, named: new Set([...namesIn(claim, names), ...namesOn(term, names)]) };
   }
@@ -271,10 +274,10 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const r = await lookedUp(term, ctx);
     // An *every* runs over each thing; any other role that several things fit waits for the application first.
     if (r.kind !== "several" || ctx.side || !ctx.session || !ctx.reading || isEvery(term)) return r;
-    const tied = actsFor(ctx.reading, { [slotAt(ctx)]: r.entities }, ctx.session, ctx.sentence).length > 1;
+    const tied = actsFor(ctx.reading, { [slotAt(siteOf(ctx))]: r.entities }, ctx.session, ctx.sentence).length > 1;
     return tied ? { kind: "one", entity: { type: "open", term, values: r.entities } } : r;
   }
-  const slotAt = (ctx: ReferCtx<Entity>): Slot => (ctx.role ? (memberText("form.roleLetter", ctx.role) as Slot) : "place");
+  const siteOf = (ctx: ReferCtx<Entity>): Site => ctx.role ?? "place";
 
   /** What a term refers to by itself, with no query. */
   async function lookedUp(term: Term, ctx: ReferCtx<Entity>): Promise<Referent<Value>> {
@@ -289,10 +292,10 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
       if (person !== undefined && !found.length) found = [intern({ type: "string", value: person, name: person })];
     }
     const acts = ctx.side || !ctx.reading || !ctx.session ? [] : actsFor(ctx.reading, {}, ctx.session, ctx.sentence);
-    if (acts.length) found = telling(found, (v) => acts.some((fn) => takes(fn, slotAt(ctx), v)));
+    if (acts.length) found = telling(found, (v) => acts.some((fn) => takes(fn, slotAt(siteOf(ctx)), v)));
     // In a question, what its query can take comes before what it cannot, as in a command.
     const fits = ctx.side === "query" && ctx.reading && ctx.session && forceOf(ctx.reading) === "question" ? queriesOf(ctx.reading, ctx.session) : [];
-    const slots = fits.flatMap((f) => [...f.inputs].flatMap(([slot, role]) => (role === ctx.role ? [{ fn: f.fn, slot }] : [])));
+    const slots = fits.flatMap((f) => [...f.inputs].flatMap(([slot, site]) => (site === siteOf(ctx) ? [{ fn: f.fn, slot }] : [])));
     if (slots.length) found = telling(found, (v) => slots.some(({ fn, slot }) => takes(fn, slot, v)));
     return referentOf(found);
   }
@@ -394,7 +397,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const fit = queries[0]!;
     const { fn } = fit;
     const bound = await inputsBound(d.reading, fit, session);
-    for (const role of fit.inputs.values()) if (bound[role]!.kind !== "one") return { ok: false, reason: `${slotName(memberText("form.roleLetter", role) as Slot)} of «${text}»: ${bound[role]!.kind === "none" ? "no referent" : "several referents"}` };
+    for (const site of fit.inputs.values()) if (bound[site]!.kind !== "one") return { ok: false, reason: `${slotName(slotAt(site))} of «${text}»: ${bound[site]!.kind === "none" ? "no referent" : "several referents"}` };
     const slots = firstOf(inputsOf(fit, bound));
     const done = await callTool(fn, queryCall(fn, slots), slots, session, asked === "may" ? "agreed" : "host");
     if ("ok" in done) {
@@ -403,7 +406,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     }
     d.made = done.made;
     // The description's noun may name one kind of what the query lists: *a file*, of all that a folder holds.
-    const noun = d.reading.claim.roles[fit.role];
+    const noun = termAt(d.reading.claim, fit.site);
     const candidates = [...new Set(done.values)].filter(({ resource }) => {
       const kind = resource && publishedRoot({ sense: KIND_SENSES[resource] }, tables);
       return kind === undefined || kindFits({ kind }, noun, tables);
@@ -559,37 +562,41 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
   }
 
   /**
-   * The queries a question may be for: those that fit its blank, or for a yes / no question that list one of its roles.
+   * The queries a question may be for: those that fit its blank, or for a yes / no question that list one of its roles or its place.
    * Two that nothing tells apart (generic-ui.md#two-applications) are both here, and neither is called.
    */
   function queriesOf(question: Reading, session: Session<Entity>): QueryFit[] {
     const claim = withoutNamed(question.claim, names);
     // A query would drop the description, as it would a frame.
-    if (Object.values(claim.roles).some((t) => describes(t, session))) return [];
+    const sites = sitesOf(claim);
+    if (sites.some((s) => describes(termAt(claim, s)!, session))) return [];
     const frames = commandFrames(question);
     if (!frames.every((f) => passThrough(f, frames))) return [];
     const blanks = blankSites(claim);
     if (blanks.length > 1) return [];
-    const asked = (Object.keys(claim.roles) as ClaimRole[]).filter((r) => (blanks.length ? claim.roles[r] === blanks[0]!.blank : true));
-    const fits = functions.flatMap((fn) => asked.flatMap((r) => queryFit(fn, claim, r, tables) ?? []).slice(0, 1));
+    // What describes the blank (*at what red thing?*) would be dropped too, but for the application it names.
+    const blank = blanks[0]?.blank;
+    if (blank && "details" in blank && blank.details?.some((d) => holderIn(d, names) === undefined)) return [];
+    const asked = sites.filter((s) => !blank || termAt(claim, s) === blank);
+    const fits = functions.flatMap((fn) => asked.flatMap((s) => queryFit(fn, claim, s, tables) ?? []).slice(0, 1));
     if (fits.length < 2) return fits;
     const said = namesIn(question.claim, names);
     const named = fits.filter((f) => said.has(f.fn.application));
     if (named.length) return named;
-    const left = telling(fits, (f) => !needDenied(f.fn, claim, hostTerm, session.log, session.speaker));
-    const want = wanted(left.map((f) => f.fn), rootOf(question)!, session);
+    const left = telling(fits, (f) => !needDenied(f.fn, claimAsCall(f, claim), hostTerm, session.log, session.speaker));
+    const want = wanted(left.map((f) => f.fn), rootOf(question), session);
     return left.filter((f) => want.includes(f.fn));
   }
 
-  const inputsOf = (fit: QueryFit, bound: Bound<Entity>): Partial<Record<Slot, readonly Value[]>> => Object.fromEntries([...fit.inputs].map(([slot, r]) => [slot, entities(bound[r]).filter(isValue)]));
+  const inputsOf = (fit: QueryFit, bound: SiteReferents): Partial<Record<Slot, readonly Value[]>> => Object.fromEntries([...fit.inputs].map(([slot, s]) => [slot, entities(bound[s]).filter(isValue)]));
   const firstOf = (inputs: Partial<Record<Slot, readonly Value[]>>): Slots => Object.fromEntries(Object.entries(inputs).map(([slot, values]) => [slot, values[0]]));
 
   /** What a query's inputs refer to, each by itself and never by another query. */
-  async function inputsBound(claimed: Reading, fit: QueryFit, session: Session<Entity>): Promise<Bound<Entity>> {
-    const bound: Bound<Entity> = {};
-    for (const [slot, role] of fit.inputs) {
-      const r = await lookedUp(claimed.claim.roles[role]!, { reading: claimed, role, side: "query", session });
-      bound[role] = r.kind === "several" ? referentOf(telling(r.entities, (v) => takes(fit.fn, slot, v))) : r;
+  async function inputsBound(claimed: Reading, fit: QueryFit, session: Session<Entity>): Promise<SiteReferents> {
+    const bound: SiteReferents = {};
+    for (const [slot, site] of fit.inputs) {
+      const r = await lookedUp(termAt(claimed.claim, site)!, { reading: claimed, ...(site === "place" ? {} : { role: site }), side: "query", session });
+      bound[site] = r.kind === "several" ? referentOf(telling(r.entities, (v) => takes(fit.fn, slot, v))) : r;
     }
     return bound;
   }
@@ -600,7 +607,10 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     return missing.length && missing.every((m) => m) ? [missing[0]!] : [];
   }
 
-  /** A question, answered by a query's values: each fills the blank, or for yes / no the asked role's value is among them. */
+  /**
+   * A question, answered by a query's values: each fills the blank, or for yes / no the asked role's value is among them.
+   * A place that is not among them is left to the log: a thing on the table is in the room as well.
+   */
   async function holds(claim: Claim, bound: Bound<Entity>, question: Reading, session: Session<Entity>): Promise<Held[] | HeldRefusal> {
     const [fit, ...others] = queriesOf(question, session);
     if (!fit) return [];
@@ -608,21 +618,26 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
       const fns = [fit, ...others].map((f) => f.fn);
       return { ok: false, reason: twoHave("question", fns), ask: whichApplication(fns.map((f) => f.application), tables) };
     }
-    const { fn, role } = fit;
-    const blank = claim.roles[role]?.kind === "blank";
-    for (const r of [...fit.inputs.values(), ...(blank ? [] : [role])]) {
-      const to = bound[r];
-      if (!to || to.kind === "none") return { ok: false, reason: `${r}: no referent` };
-      if (to.kind === "several" && !(r === role && firstMention(claim.roles[r]))) return { ok: false, reason: `${r}: several referents`, which: r };
+    const { fn, site } = fit;
+    const asked = blankSites(claim).find((b) => b.blank === termAt(claim, site));
+    const landmark = termAt(claim, "place");
+    // The loop refers the roles, and leaves a question's landmark to the host.
+    const found: SiteReferents = { ...bound, ...(landmark && landmark.kind !== "blank" ? { place: await lookedUp(landmark, { reading: question, side: "query", session }) } : {}) };
+    for (const s of [...fit.inputs.values(), ...(asked ? [] : [site])]) {
+      const to = found[s];
+      if (!to || to.kind === "none") return { ok: false, reason: `${s}: no referent` };
+      if (to.kind === "several" && !(s === site && firstMention(termAt(claim, s)))) return { ok: false, reason: `${s}: several referents`, ...(s === "place" ? { ask: { english: "Which one?" } } : { which: s }) };
     }
-    const slots = firstOf(inputsOf(fit, bound));
+    const slots = firstOf(inputsOf(fit, found));
     const done = await callTool(fn, queryCall(fn, slots), slots, session);
     invariant(!("ask" in done), "a question the person asked is never held back to ask them");
     if ("ok" in done) return done;
     const source = `${done.made.application} ${done.made.tool}`;
-    if (!blank) return [{ holds: entities(bound[role]).some((v) => isValue(v) && done.values.includes(v)), source }];
-    const letter = memberText("form.roleLetter", role);
-    return done.values.map((v) => ({ holds: true, source, answers: { [letter]: answerLeaf(v, role, tables) } }));
+    if (!asked) {
+      const listed = entities(found[site]).some((v) => isValue(v) && done.values.includes(v));
+      return listed || !landmark ? [{ holds: listed, source }] : [];
+    }
+    return done.values.map((v) => ({ holds: true, source, answers: { [asked.at]: answerLeaf(v, site === "place" ? ROLE.extraNoun : site, tables) } }));
   }
 
   const onlyLogs = (reading: Reading): boolean => statementKind(reading)[0] === "norm";

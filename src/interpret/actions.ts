@@ -7,7 +7,8 @@
  * - needs: the act, then an only-if hinge (`thebem blarl` + the condition); a need that holds only in some cases has an
  *   if hinge (`thohem blarl`) on the condition.
  * - gives: the result, then CAUSE right before an if hinge (`thewom thohem blarl` + the act).
- * - yields: a fill question (`yel` + a blank), the question kind: what the act tells the doer.
+ * - yields: a fill question (`yel` + a blank), the question kind: what the act tells the doer. Its verb need not be the
+ *   call's, and *where is O?* (`yel zwol el blar`) has none.
  *
  * A description text is a list of entries: a label line `@ <verb>.<part>[-<what>]`, one Ageben line, and an optional
  * `= <English>` line; `#` lines are comments. A part the convention does not cover comes back in the record's `gaps`,
@@ -72,7 +73,7 @@ export type ActionGap = { part: string; why: string; entry?: ActionEntry };
 export type ActionRecord = {
   /** The labels' verb name (`see`). */
   name: string;
-  /** The verb root, from the calls' claim verb (`ayebe` for `vayebel`); absent when no call names one. */
+  /** The verb root, from the calls' claim verb (`ayebe` for `vayebel`); absent when no call names one, or two calls name two, each a gap. */
   verb?: string;
   /** Every role the calls give, by place and tag; one row per role across the call shapes. */
   roles: ActionRole[];
@@ -312,7 +313,9 @@ export function readActions(text: string, tables: ClassifyTables): ActionRecord[
 /** The record's verb root and roles from its calls, and the act of each need and result checked against that root. */
 function settle(record: ActionRecord): void {
   if (record.name === "") return;
-  const roots = new Set(record.calls.map((call) => verbRoot(call.reading)));
+  for (const call of record.calls)
+    if (verbRoot(call.reading) === undefined) record.gaps.push({ part: "call", why: "the call has no one verb, by which the act is named", entry: call.entry });
+  const roots = new Set(record.calls.flatMap((call) => verbRoot(call.reading) ?? []));
   if (roots.size > 1) record.gaps.push({ part: "call", why: `the calls name different verbs: ${[...roots].join(", ")}` });
   const root = roots.size === 1 ? [...roots][0] : undefined;
   if (root !== undefined) record.verb = root;

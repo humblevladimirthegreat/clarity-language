@@ -22,6 +22,7 @@
     "grow": { "protocol": "game", "tool": "grow", "params": { "what": { "from": "d", "as": "handle" } } },
     "make": { "protocol": "game", "tool": "make", "params": { "what": { "from": "d", "as": "string" } } },
     "unmake": { "protocol": "game", "tool": "unmake", "params": { "what": { "from": "d", "as": "handle" } } },
-    "hold": { "protocol": "game", "tool": "held", "params": { "who": { "from": "z", "as": "handle" } }, "returns": "handle" }
+    "hold": { "protocol": "game", "tool": "held", "params": { "who": { "from": "z", "as": "handle" } }, "returns": "handle" },
+    "point": { "protocol": "game", "tool": "where", "params": { "what": { "from": "d", "as": "handle" } }, "returns": "handle" }
   }
 }

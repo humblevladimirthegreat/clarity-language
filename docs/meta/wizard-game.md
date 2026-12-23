@@ -62,8 +62,8 @@ Every handler has an [action description](interpreter.md#action-descriptions) in
 - **Every described verb is a tool.** The adapter finds what to run by the verb's root, so a new verb needs its description and a binding, and no code here. The manifest does not load without both.
 - **A call is a turn** (`Engine.act`). The caller acts as the player. What happens is logged, time passes and quests are checked as after a typed line, so calls and typed lines may take turns in one game. An act reaches only what is here, and a refusal is in the game's own words.
 - **What a call may name** is what the player sees or was told of, themself, and the rooms here and through each door. Each has a handle. A kind to make and a word to say ([asking by a word](#log)) are strings, a concrete sense such as `book`.
-- **A query is no turn.** It has a yields line and no gives line in its description, a verb of its own that no handler has, and a row in `QUERIES`. There is one, *hold*: *what does the guard hold?*
-- **A query tells only what the player sees or knows of.** Someone out of sight is refused, a hidden thing in a hand is left out, and a hidden thing asked about gets the answer of a thing that is not there. A character's own knowledge is no query's to give: ask them, which is an act.
+- **A query is no turn.** It has a yields line and no gives line in its description, a verb of its own that no handler has, and a row in `QUERIES`. There are two: *hold* (*what does the guard hold?*) and *point* (*where is the book?*), whose question [has no verb](generic-ui.md#manifests).
+- **A query tells only what the player sees or knows of.** Someone out of sight is refused, a hidden thing in a hand is left out, and a hidden thing asked about gets the answer of a thing that is not there. *Where?* gives what the thing is at, in or held by when the player sees it, and otherwise the place they were told; a place hidden from them is left out too. A character's own knowledge is no query's to give: ask them, which is an act.
 
 ## Checks
 
