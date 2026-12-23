@@ -178,7 +178,9 @@ In priority order. Each cites its section above.
 | `drill-compare-passes-corpus-growth` | [The drill](#drill): its compare passes when only the count of doc examples grew, so the stories after it prove no spelling moved with one drill; area `tooling` |
 | `forms-vowel-series-codes` | [The drill](#drill): `form.vowelSeries` as a set with codes the drill trades, and the word tree's seam vowels read by job; areas `engine`, `tooling` |
 | `forms-composed-members` | [Inventories](#inventories): a form table member made of other sets' parts, so a trade of a part moves every member built from it; the vowel series as the one source of its vowels, and the hook grid read from the parts; areas `engine`, `tooling` |
-| `forms-drill-moves-by-parts` | [The drill](#drill): one rule moves every member and closed word that holds a traded part, in place of six; the tables that spell nothing as lists of jobs, and no table copying another; areas `engine`, `tooling` |
+| `forms-no-copied-tables` | [Inventories](#inventories): the join series' jobs in camelCase and its copy gone, the range ends' markers named by job; areas `engine`, `tooling` |
+| `forms-subsets-as-job-lists` | [Inventories](#inventories): the form tables that spell nothing and keep another set's jobs as lists of jobs or a filter on a part; areas `engine`, `tooling` |
+| `forms-drill-moves-by-parts` | [The drill](#drill): one rule moves every member and closed word that holds a traded part, in place of one a case; areas `engine`, `tooling` |
 | `forms-drill-at-boundary` | The merge runs the full drill only when a run branch changes the boundary of `forms-opaque-codes` ([the drill](#drill)); area `workflow` |
 | `forms-job-closed-sets` | The closed-word, overlay-sense, pronoun and hook sets named by their jobs, as `forms-fixed-codes` does the ending set; areas `engine`, `tooling` |
 | `forms-degree-words` | The degree words' meaning stated once: read by their form-table job, or held back from the drill's trade with the row that says why (its decision 1), so the drill's one set that differs is settled; areas `language`, `engine`, `tooling` |
