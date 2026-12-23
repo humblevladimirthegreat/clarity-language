@@ -191,9 +191,15 @@ function statusOf(api: StatusBody): RunnerStatus {
   return { ...api, stories: api.stories.map(slot), idle: api.idle.map(slot), cloud: api.cloud.map(withStory), sessionBuilds: api.sessionBuilds.map(withStory) };
 }
 
+/** The settings the backlog's buttons show as pressed: **Stop after**, **Next** and **Focus**, as one key to compare. */
+function markKey(status: RunnerStatus | null): string {
+  const settings = status?.settings;
+  return JSON.stringify([settings?.["stopAfter"] ?? null, settings?.["forceNext"] ?? null, settings?.["focusEpic"] ?? null]);
+}
+
 /**
  * Polls `/api/status`, sets the read-only mode it says (`setReadOnly`), draws the panel and the controls, and the backlog again when the stories under way or the
- * stop-after mark changed. A failure keeps the last status, and the banner says why: no answer, or the error status.
+ * stop-after, next or focus mark changed. A failure keeps the last status, and the banner says why: no answer, or the error status.
  */
 export async function pollStatus(): Promise<void> {
   const got = await getJson<StatusBody>("/api/status");
@@ -201,13 +207,12 @@ export async function pollStatus(): Promise<void> {
   if (!got.ok) return;
   const status = statusOf(got.body);
   const runningBefore = runningKey(lastStatus);
-  const markBefore = lastStatus?.settings?.["stopAfter"] ?? null;
+  const marksBefore = markKey(lastStatus);
   lastStatus = status;
   setReadOnly(status.readOnly);
   renderStatus(status);
   renderControls(status);
   // The backlog shows the story under way from this status: draw it again when that changes, not only on its own poll.
-  // So does its Stop after buttons' pressed state, from the settings.
-  const markMoved = (status.settings?.["stopAfter"] ?? null) !== markBefore;
-  if ((runningKey(status) !== runningBefore || markMoved) && lastBacklog) renderBacklog(lastBacklog);
+  // So does the pressed state of its Stop after, Next and Focus buttons, from the settings.
+  if ((runningKey(status) !== runningBefore || markKey(status) !== marksBefore) && lastBacklog) renderBacklog(lastBacklog);
 }

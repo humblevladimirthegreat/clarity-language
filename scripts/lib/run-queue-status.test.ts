@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { afterEach, describe, it } from "node:test";
+import { afterEach, describe, it, mock } from "node:test";
 import type { MainCheckout } from "./checkouts.ts";
 
 import { type Backlog, loadBacklog, type Story, type StoryState, STORY_STATUSES } from "./backlog.ts";
@@ -146,6 +146,22 @@ describe("run-queue status", () => {
     const e = view.items[1]!;
     assert.deepEqual([e.standing, e.refill, e.noPriority], [false, null, false]);
     assert.deepEqual(view.next, [{ ends: null, id: "z" }], "the runner's pick now, with nothing under way");
+  });
+
+  it("reads the store twice however many stories it checks, once for their states and once for the cloud and claim checks, and again for the next view", () => {
+    checkout();
+    put(lone("y", { cloud: true }));
+    put(lone("x", { cloud: true }));
+    const backlog = load();
+    const all = mock.method(storeFor(root), "all");
+    try {
+      const view = backlogView(backlog, noLedger());
+      assert.equal(all.mock.callCount(), 2);
+      assert.deepEqual(backlogView(backlog, noLedger()), view);
+      assert.equal(all.mock.callCount(), 4, "nothing is kept from one view to the next");
+    } finally {
+      all.mock.restore();
+    }
   });
 
   it("gives a standing epic's open refill, refusal and last outcome, in the view and on its `--status` head", () => {
