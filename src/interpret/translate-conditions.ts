@@ -224,8 +224,8 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   const every = universal ? ctx.every : undefined;
   if (universal && !every) return bad;
   // R4b-16 (usually-vs-must.md#how-things-work): a resume pronoun in the condition whose antecedent the universal binds
-  // is the member, `X`.
-  const bound = every && cond ? claimTerms(cond.claim).filter((t) => t.kind === "pronoun" && boundBy(tr, t)) : [];
+  // is the member, `X`, and so is any resume of its kind there, whichever earlier word of the kind the parser gave it.
+  const bound = every && cond ? claimTerms(cond.claim).filter((t) => t.kind === "pronoun" && (boundBy(tr, t) || resumesKind(t, every.kind))) : [];
   const condSubst = new Map(ctx.subst);
   bound.forEach((t) => condSubst.set(t, { text: "X" }));
   const condText = noun?.text ?? tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false, subst: condSubst });
@@ -274,7 +274,7 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: { t
   const may: Conditional["may"] = mayCond ? "cond" : mayOutcome ? "out" : undefined;
   const conditional = { reading: reading.id, name: termName, negOut: h.sign < 0, denied, ...(unless ? { negCond: true as const } : {}), ...(may ? { may } : {}) };
   if (termed && !universal) tr.conditionals.set(term, { ...conditional, id: ctx.id });
-  if (universal) tr.everyHinges.push({ reading, condSite, ctx, cond: condClaim, bound, out: h.claim, list: every!.list, kind: every!.kind, member, conditional });
+  if (universal) tr.everyHinges.push({ reading, condSite, ctx, cond: condClaim, bound, out: h.claim, list: every!.list, kind: every!.kind, member, template: term, conditional });
   if (denied) {
     // R4e-3 (say-reasons.md#arguments: "only that the link fails"): the link denied, nothing else claimed.
     // Row 18's rule, its conditional term the computed one (its name, MAY and the outcome's sign).
@@ -372,6 +372,12 @@ function write(tr: Translator, ctx: Ctx, r: RowRule): void {
 export function boundBy(tr: Translator, term: Term): boolean {
   const t = throughAntecedent(term);
   return t.kind === "thing" && tr.bound.has(t.head);
+}
+
+/** Whether a **-r** resume names a common noun of this kind (`zeyer` after an earlier *person*, under *every person*). */
+function resumesKind(term: Term, kind: string): boolean {
+  const t = throughAntecedent(term);
+  return term.kind === "pronoun" && term.bind?.kind === "content" && t.kind === "thing" && !t.named && name(t.root) === kind;
 }
 
 /** R4b-1: a `bl-` common noun as a hinge's condition (`thahum blerulal`) reads as its kind K, matched as *there is K*. */

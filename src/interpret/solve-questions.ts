@@ -202,7 +202,7 @@ export function hits(model: Model, p: Ready): GoalHits {
   const goal = p.goal ?? { atoms: [], rules: [] };
   // A wrapped question (a holder's view, a say word) is matched inside atoms with the same wrap; a plain one, outside any.
   const wrap = p.qid ? p.translation.wraps.get(p.qid) : undefined;
-  const at = { goal, wrap, lines: new Set(p.program.split("\n")) };
+  const at = { goal, brought: brought(goal), wrap, lines: new Set(p.program.split("\n")) };
   const members = goal.rules.flatMap((r) => memberRule(r) ?? []);
   const wholes = new Set(members.map((m) => m.whole));
   const denied = new Set(goal.rules.flatMap((r) => NOT_ALL.exec(r)?.[1] ?? []));
@@ -472,14 +472,31 @@ const NOT_ALL = /^clash\(notall\(("(?:[^"\\]|\\.)*")\)\) :- (.*)\.$/;
 const CHANNEL_DATA = ["via", "source", "at"];
 
 /** What a rule of the goal is asked beside: the goal, the question's wrap, and the log's program lines. */
-type RuleSite = { goal: Goal; wrap: Wrap | undefined; lines: ReadonlySet<string> };
+type RuleSite = { goal: Goal; /** The rules an atom of the goal brings ({@link brought}). */ brought: ReadonlySet<string>; wrap: Wrap | undefined; lines: ReadonlySet<string> };
+
+/**
+ * The rules of the goal that only say what one of its atoms brings: each reads the atom, or a term such a rule concludes
+ * (a hinge's rules read its conditional; a universal hinge's, each member's conditional, which its template brings).
+ */
+function brought(goal: Goal): Set<string> {
+  const terms = new Set(goal.atoms.map((a) => `holds(${a})`));
+  const out = new Set<string>();
+  for (let size = -1; size !== out.size; ) {
+    size = out.size;
+    for (const rule of goal.rules) {
+      if (out.has(rule) || !bodyOf(rule).some((b) => terms.has(b))) continue;
+      out.add(rule);
+      terms.add(rule.slice(0, rule.indexOf(" :- ")));
+    }
+  }
+  return out;
+}
 
 /**
  * One rule of the goal, as its parts; a list's rules are the list's ({@link andListHits}, {@link orListHits}).
  * - Row 4 (set-joins.md#and-or-and-denying-a-whole-list): a whole-list denial, `clash(notall(Qid)) :- …`, asks about
  *   each item ({@link notAllHits}).
- * - A rule that reads an atom of the goal (a hinge's rules over its conditional) is what that atom brings: no part of
- *   its own.
+ * - A rule that an atom of the goal brings (a hinge's rules over its conditional, {@link brought}) is no part of its own.
  * - Row 57's channel, `via(Qid, Channel)`, is data on the reading: the question asks inside the holder's view, whatever
  *   the channel. So are row 93's `source(Qid, S)` and `at(Qid, When)`, a channel's source and the event's date.
  * - Any other rule is held by a reading that is on and states the same rule, the same line but for the reading's id. A
@@ -489,7 +506,7 @@ type RuleSite = { goal: Goal; wrap: Wrap | undefined; lines: ReadonlySet<string>
 function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
   if (NOT_ALL.test(rule)) return [notAllHits(model, p, at.wrap)];
   if (CHANNEL_DATA.some((f) => rule.startsWith(`${f}(${JSON.stringify(p.qid)},`))) return [];
-  if (bodyOf(rule).some((b) => b.startsWith("holds(") && at.goal.atoms.includes(b.slice("holds(".length, -1)))) return [];
+  if (at.brought.has(rule)) return [];
   const qid = JSON.stringify(p.qid);
   const states = (id: string): boolean => {
     const name = JSON.stringify(id);

@@ -130,9 +130,13 @@ export function unwrapText(wrap: Wrap, atom: string): string | undefined {
 /**
  * R4e-1: a conditional term, `if(c(Id), o(Id))`, `onlyif(..)` or `iff(..)` (`neg(o(Id))` for a denied outcome, `neg(c(Id))` for *unless*, `negCond`), keyed by
  * its bare text. `denied`: the reading claims `neg(T)` (R4e-3). `may` (R4e-6): MAY on the condition, `if(may(c(Id)), o(Id))`,
- * or under the hinge, `if(c(Id), may(o(Id)))`; a conditional meets only one with the same wrapper.
+ * or under the hinge, `if(c(Id), may(o(Id)))`; a conditional meets only one with the same wrapper. `every`: a universal's
+ * template, which claims the conditional of each member of a kind; it meets only a template, never a member's own.
  */
-export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; negCond?: true; may?: "cond" | "out" };
+export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; negCond?: true; may?: "cond" | "out"; every?: EveryTemplate };
+
+/** A universal hinge's template: the kind it runs over, the members a hook leaves out, and its two claims, which have no slots of their own. */
+export type EveryTemplate = { kind: string; except: string[]; cond: TermSource; out: TermSource };
 
 /** What `translate` writes for a log: the Clingo program, the readings it switches, and what each reading put in or left out. */
 export type Translation = {
@@ -183,8 +187,8 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  */
 /** `says`: the clause's say words after the first, each wrapping the same claim with its own `say` term (permission-consent.md#say-reach). */
 export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: { list: Term; kind: string } };
-/** R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M. */
-export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: Term[]; out: Claim; list: Term; kind: string; member: string; conditional: Omit<Conditional, "id"> };
+/** R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M. `template`: its claimed term, `member`: a member's, with `X`. */
+export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: Term[]; out: Claim; list: Term; kind: string; member: string; template: string; conditional: Omit<Conditional, "id"> };
 export type Why = { construction: string; key?: string | undefined; reason: string };
 /**
  * Where MAY sits against a hinge: over it (a gate), under it (the outcome), right before *because* or *although* (only

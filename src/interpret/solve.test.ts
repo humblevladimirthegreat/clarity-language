@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { before, describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { buildLog, type Log } from "./log.js";
+import { buildLog, readQuestion, type Log } from "./log.js";
 import { match } from "./match.js";
 import { readText } from "./read.js";
 import { clashes, giveUp, stands, whyNot, type SolveOptions, type StandsResult } from "./solve.js";
@@ -740,6 +740,32 @@ describe("solve: a list asked by its parts (solver-jobs.md#how-a-question-is-ans
     for (const text of ["zazozon zalazun zal vowurol.", "zazozon vowurol xal zalazun vowurol."]) assert.equal((await couldBe(either, q(text), base)).verdict, "no", text);
     const any = log("or", [], ["zazozon zalazun zael vowurol."]);
     for (const text of ["zazozon zalazun zal vowurol.", "zazozon vowurol xal zalazun vowurol."]) assert.equal((await couldBe(any, q(text), base)).verdict, "yes", text);
+  });
+});
+
+describe("solve: a universal's hinge asked back (solver-jobs.md#how-a-question-is-answered)", () => {
+  const each = "zual geyel vowurol thohem blarl zeyer veduyol.";
+  const define = "zual geyel gwozeduyol thewum blarl zeyer veduyol.";
+  /** Read after the turns, as a host reads a question, so its resume may name an earlier word of the kind. */
+  const ask = async (turns: string[], text: string) => {
+    const l = log("because", [], turns);
+    return (await follows(l, readQuestion(l, text, tables)[0]!, base)).verdict;
+  };
+
+  it("its template fits one with the same kind, condition and outcome", async () => {
+    assert.equal(await ask([define], define), "yes");
+    assert.equal(await ask([each], each), "yes");
+    assert.equal(await ask(["zeyel vowurol.", each], each), "yes");
+    assert.equal(await ask([each.replace("thohem", "thewum")], each), "yes", "iff says if");
+    assert.equal(await ask([each], each.replace("thohem", "thewum")), "unknown", "if does not say iff");
+    for (const text of [define.replace("veduyol", "vowurol"), define.replace("geyel", "gahum")]) assert.equal(await ask([define], text), "unknown", text);
+    for (const text of [each.replace("vowurol", "veruvol"), each.replace("zeyer", "zazozon")]) assert.equal(await ask([each], text), "unknown", text);
+  });
+
+  it("one member's conditional never says the template, and the template gives each member's", async () => {
+    const member = "zazozon vowurol thohem blarl zazozor veduyol.";
+    assert.equal(await ask(["zazozon geyel.", member], each), "unknown");
+    assert.equal(await ask(["zazozon geyel.", each], member), "yes");
   });
 });
 
