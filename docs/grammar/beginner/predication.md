@@ -234,7 +234,7 @@ row sentence.unit.predicate | placement | allowed
   template: [clause] subject:z predicate:g
   reads: structure | key unit:predicate
   prefer: slot predicate
-  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#identity, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds
+  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#identity, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds, numbers.md#counts
   accept: zazozon gebayol.
   teach: zazozon gebayol. ; zazozon gamahum. ; zazozon godozel. ; zodozel gonumul gelazem. ; zazozon godozel gelazem. ; zodozel gelazem. ; zodozer gelazem. ; zogozelx gragel.
 row overlay.identity.adjective | word | allowed

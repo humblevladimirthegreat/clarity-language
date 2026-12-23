@@ -180,7 +180,7 @@ stamp: #loans | rows e1360bf6925f | prose 31cf2ce12ca3 | confirmed by agent 2026
 rows: 1 (src/grammar/spans/core.ts)
 row word.family.foreign | word | allowed
   reads: label | key wordFamily:foreign
-  also cites: spans.md#loans, spans.md#loans, spans.md#loans, spans.md#y-spans, spans-as-words.md#written-only
+  also cites: spans.md#loans, spans.md#loans, spans.md#loans, spans.md#y-spans, spans-as-words.md#written-only, spans.md#y-spans
   accept: zazozon d<kimchi> vayebel.
   teach: zazozon d<kimchi> vayebel. ; zazozon d@<Sam> vayebel. ; y<Wow>. ; zalazun d<kimchi> varuyol.
 -->

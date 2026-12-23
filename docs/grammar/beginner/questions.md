@@ -48,7 +48,7 @@ rows: 3 (src/grammar/questions/core.ts)
 row ask.none | predicate | allowed
   reads: structure | key ask:none
   predicate: resolveVisitor (kept as code)
-  also cites: questions.md#question, questions.md#question, questions.md#embedded-whether, questions.md#embedded-whether
+  also cites: questions.md#question, questions.md#question, questions.md#embedded-whether, questions.md#embedded-whether, questions.md#embedded-whether
   accept: zazozon vowurol.
   teach: zazozon vowurol. ; zazozon vayebel derl zalazun vowurol.
 row force.soft | word | allowed
@@ -133,7 +133,7 @@ rows: 6 (src/grammar/questions/core.ts)
 row ask.fillAsk | predicate | allowed
   prefer: slot lead
   predicate: resolveVisitor (kept as code)
-  also cites: questions.md#fill-all, questions.md#fill-all, fill-ask-roles.md#fill-ask-arity, questions.md#question, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, polar-inventory.md#yes-no-with-single-item-standalone, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity
+  also cites: questions.md#fill-all, questions.md#fill-all, fill-ask-roles.md#fill-ask-arity, questions.md#question, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-ask, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, questions.md#fill-all, polar-inventory.md#yes-no-with-single-item-standalone, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, fill-ask-roles.md#fill-ask-arity, questions.md#question, questions.md#question
   accept: yel dar zazozon vayebel.
   teach: yel dar zazozon vayebel. ; yel bar zazozon vezuyol. ; yel zazozon dar vayebel. ; yel dodozel dar zazozon vayebel. ; yel zar vowurol. ; yel var zazozon. ; yel hewem blar zazozon vowurol. ; yel zur vezuvel. ; yel zarx vowurol. ; yel zeyel zarx vowurol. ; yel zar dodozel vayebel. ; yel dodozel dogozel dar zazozon vayebel. ; yel der zazozon vayebel. ; zazozon dodozel vayebel. yel dodozel dar. ; zazozon dodozel vayebel. yel dodozel der. ; zazozon dodozel vayebel. yel dodozel dor. ; zazozon dodozel vayebel. yel dodozel dur. ; zazozon dodozel dogozel dal vayebel. yel dodozel dogozel dor. ; yel har zazozon vowurol.
 row link.answer | predicate | allowed
@@ -155,7 +155,7 @@ row citationInClause | predicate | closed | rejects citationInClause
   predicate: enforceCitationSentences (kept as code)
   decision: D-65
   advice: A word with no role letter stands only as a sentence of its own: give it its role letter in a clause (`zazozon vowurol zazozol.`) or write it alone (`azozon.`).
-  also cites: word-endings.md#citation-forms
+  also cites: word-endings.md#citation-forms, word-endings.md#citation-forms
   accept: azozon.
   teach: azozon. ; yal azozon. ; yel azozon. ; yul azozon. ; yalazun azozon.
   reject: zazozon vowurol azozol.
@@ -430,7 +430,7 @@ row token.polar | word | allowed
   reject: yel zazozon vowurol. yaal.
 row polar.starter | word | allowed
   slot: root starter {parser.POLAR_CONSTRUCTIONS}
-  also cites: questions.md#polar-particle, polar-inventory.md#the-six-polar-words, questions.md#polar-particle, firm-soft.md#firm-or-soft-act, polar-inventory.md#the-six-polar-words
+  also cites: questions.md#polar-particle, polar-inventory.md#the-six-polar-words, questions.md#polar-particle, firm-soft.md#firm-or-soft-act, polar-inventory.md#the-six-polar-words, firm-soft.md#firm-or-soft-act
   accept: zazozon vowurol. yaol.
   teach: zazozon vowurol. yaol. ; yol vowurol zawan. yuol. ; yom vowurol zayan. yael. ; yem zayan vowurol. yaem.
 row polarOrder | predicate | closed | rejects polarOrder

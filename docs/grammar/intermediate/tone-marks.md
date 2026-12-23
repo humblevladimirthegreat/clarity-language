@@ -110,7 +110,7 @@ row tone.scope.span | word | allowed
   teach: zazozon ?d[azozon] vezuyol.
 row sentenceEndMark | predicate | allowed | rejects sentenceEndMark
   predicate: enforceTokens (kept as code)
-  also cites: questions.md#question, questions.md#question-tone, dependents.md#dependent-clauses, tone-marks.md#showing-your-tone, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period
+  also cites: questions.md#question, questions.md#question-tone, dependents.md#dependent-clauses, tone-marks.md#showing-your-tone, sentence-linkers.md#past-a-period, sentence-linkers.md#past-a-period, dependents.md#dependent-clauses, questions.md#question, questions.md#question-tone
   accept: zazozon vowurol.
   teach: zazozon vowurol. ; ! zazozon vowurol. ; zazozon vayebel derl zalazun vowurol. ; yel zodozel vowurol. zogozel veruvol.
   reject: zazozon vowurol!

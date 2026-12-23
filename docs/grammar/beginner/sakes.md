@@ -102,7 +102,7 @@ form stance.a / ending.a.abstract | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.a | word | allowed
   slot: root stance.a {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn sakeRow
-  also cites: sakes.md#met, sakes.md#word-shape
+  also cites: sakes.md#met, sakes.md#word-shape, sakes.md#word-shape
   accept: zohahal guwatham.
   teach: zohahal guwatham. ; zazozon vezuyol thuwatham.
 row sake.ending.a.abstract | word | allowed
@@ -295,7 +295,7 @@ row sakeEnding | word | allowed | rejects sakeEnding
 row word.xFamily.sake | word | allowed
   slot: root sake {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: frame:sake | family sake | reach clause | key xFamily:sake
-  also cites: sakes.md#sake-inventory, sakes.md#sake-inventory, sakes.md#met, sakes.md#word-shape, can-and-cant.md#ability
+  also cites: sakes.md#sake-inventory, sakes.md#sake-inventory, sakes.md#met, sakes.md#word-shape, can-and-cant.md#ability, can-and-cant.md#ability, sakes.md#met
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham. ; zohahal gobatham. ; thuwathum.
 row word.reading.sake | word | allowed
@@ -303,7 +303,7 @@ row word.reading.sake | word | allowed
   reads: frame:sake | family sake | reach clause | key lexReading:sake
   prefer: slot late
   solve: fn motiveRow
-  also cites: sakes.md#sake-inventory, sakes.md#personal-possession, sakes.md#sake-inventory, sakes.md#met, sakes.md#word-shape, sakes.md#word-shape, sakes.md#personal-possession, social-ties.md#genitive, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake
+  also cites: sakes.md#sake-inventory, sakes.md#personal-possession, sakes.md#sake-inventory, sakes.md#met, sakes.md#word-shape, sakes.md#word-shape, sakes.md#personal-possession, social-ties.md#genitive, for-a-sake.md#attachment-sites, for-a-sake.md#whose-stake, sakes.md#met, social-ties.md#genitive
   accept: zazozon vezuyol thuwatham.
   teach: zazozon vezuyol thuwatham. ; zuwen vudurol thunatham thodethar. ; zanal guwatham. ; zohahal guwatham. ; zuwen vezuyol thuwathal thawethom. ; yel zazozon vowurol thobatham.
 row overlay.sake.stance | word | allowed | each member of overlay.sake

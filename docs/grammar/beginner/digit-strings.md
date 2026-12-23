@@ -102,7 +102,7 @@ stamp: #plural-labels | rows 9abab80a7afa | prose 9b38d8d6da02 | confirmed by ag
 rows: 1 (src/grammar/numbers/core.ts)
 row numberPlural | word | allowed | rejects numberPlural
   slot: z|d|b family number body(markers re, groups 1..)
-  also cites: digit-strings.md#digit-strings
+  also cites: digit-strings.md#digit-strings, digit-strings.md#digit-strings
   accept: zazozon vowurol herom bl_90x.
   teach: zazozon vowurol herom bl_90x.
   reject: zazozon danalx gragelx vayebel.

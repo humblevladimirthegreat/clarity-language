@@ -191,7 +191,7 @@ stamp: #content-of-the-event | rows bc199b277380 | prose ddab017d43b0 | confirme
 rows: 1 (src/grammar/roles/core.ts)
 row roleCompoundEventPart | word | allowed
   shape: [word] PoS:z|d|b|g|h w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:v ROOT:root ((x:x ROOT:root))* ending:l|m|n|r|rl|rm|rn plural:x?
-  also cites: roles.md#the-event-itself, role-parts.md#content-of-the-event
+  also cites: roles.md#the-event-itself, role-parts.md#content-of-the-event, roles.md#the-event-itself
   accept: zazozon dowurol vayebel.
   teach: dowurol ; zazozon duvuvul vayebel.
   reject: zwavowurel vezuvel.

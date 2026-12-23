@@ -77,7 +77,7 @@ row hookSameRole | partner | open | rejects hookSameRole
   partner: both * [optional, adjacent, skipping w, sides agree in letter] in unitList
   predicate: enforceSameRole (kept as code)
   note: A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.
-  also cites: hooks.md#closed-open, hooks.md#including-am-al, hooks.md#instead-el, hooks.md#except-ul, hooks.md#closed-open, hooks.md#extra-noun
+  also cites: hooks.md#closed-open, hooks.md#including-am-al, hooks.md#instead-el, hooks.md#except-ul, hooks.md#closed-open, hooks.md#extra-noun, hooks.md#instead-el, hooks.md#except-ul, hooks.md#extra-noun
   accept: zuvayal al zazozon vowurol.
   teach: zuvayal al zazozon vowurol.
   reject: zazozon al gadamul vowurol.
@@ -277,7 +277,7 @@ row sentence.leftEdge.Hook | placement | allowed
   reads: link | edge edge:hook | job from the word's row
   prefer: slot front
   same-as: HOOK yal BODY = yal HOOK BODY
-  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, hooks.md#discourse-hooks, firm-soft.md#firm-or-soft-act, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements
+  also cites: discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, hooks.md#discourse-hooks, firm-soft.md#firm-or-soft-act, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, discourse-hooks.md#discourse-placements, firm-soft.md#firm-or-soft-act
   accept: al zalazun vowurol
   teach: al zalazun vowurol ; al ; al yal zalazun vowurol ; yal al zalazun vowurol ; zahelan vowurol. yazozon al zalazun vowurol. ; al yazozon zalazun vowurol ; zazozon vezuvel. er al zalazun vowurol. ; al xahom zalazun vezuvel
   reject: yaol yal zalazun vowurol.
@@ -360,7 +360,7 @@ rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook
   partner: after b bl [required, adjacent]
-  also cites: hooks.md#extra-noun, hooks.md#discourse-hooks, hooks.md#extra-noun, fill-ask-jobs.md#where
+  also cites: hooks.md#extra-noun, hooks.md#discourse-hooks, hooks.md#extra-noun, fill-ask-jobs.md#where, fill-ask-jobs.md#where
   accept: zodozel vezuvel al blohahal.
   teach: zodozel vezuvel al blohahal. ; al blohahal zazozon vowurol. ; yel el blar zahelan vowurol.
 -->
@@ -427,7 +427,7 @@ row hookPlainLandmark | placement | closed | rejects hookPlainLandmark
   reads: structure | key hookJob:plainLandmark
   decision: D-22
   advice: Spell the landmark with `bl-` (`al blohahal`).
-  also cites: hooks.md#extra-noun, longer-chains.md#complex-chaining
+  also cites: hooks.md#extra-noun, longer-chains.md#complex-chaining, hooks.md#extra-noun
   reject: zazozon vowurol al bohahal.
 row reading.placeDenial | placement | allowed
   template: [clause] hook:({parser.EXTRA_NOUN_HOOKS} job extraNoun) landmark:b+ join:(b root not {parser.JOIN_SERIES})

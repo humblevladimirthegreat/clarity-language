@@ -53,7 +53,7 @@ row overlay.like.adjective | word | allowed
   slot: g root like {overlay.likeness}
   reads: detail:likeness | key overlay:likeness:adjective
   prefer: slot afterHost | realizer relationWord
-  also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#exactly-like, relations.md#exactly-like, relations.md#exactly-like
+  also cites: relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#likeness, relations.md#exactly-like, relations.md#exactly-like, relations.md#exactly-like, relations.md#exactly-like
   accept: zohahal gewem blazozon
   teach: zohahal gewem blazozon ; zazozon gewem bladozal. ; zodozel gewem blohahal vowurol. ; zazozon zalazun zal gewem. ; zohahal wuhuram gewem blazozon
 row overlay.like.nextDescriber | word | allowed

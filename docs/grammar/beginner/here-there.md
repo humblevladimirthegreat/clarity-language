@@ -87,6 +87,7 @@ row link.speaker | predicate | allowed
   slot: root speaker {closed.pronoun}
   reads: link | key slot:speaker
   predicate: buildHeadTerm (kept as code)
+  also cites: here-there.md#deixis
   accept: zalazun vezuyol darl zodozel vehohel em bluwen.
   teach: zalazun vezuyol darl zodozel vehohel em bluwen.
 -->

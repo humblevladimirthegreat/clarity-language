@@ -68,7 +68,7 @@ form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row slot.boundJoin | word | allowed
   slot: b {parser.JOIN_SERIES}
   reads: structure | key slot:boundJoin
-  also cites: list-structure.md#a-word-for-the-whole-list, joins.md#standalone-phrase
+  also cites: list-structure.md#a-word-for-the-whole-list, joins.md#standalone-phrase, joins.md#standalone-phrase
   accept: zazozon vowurol hewem blal.
   teach: zazozon vowurol hewem blal. ; zazozon vowurol hewem blual godozel. ; hewem blal
 -->

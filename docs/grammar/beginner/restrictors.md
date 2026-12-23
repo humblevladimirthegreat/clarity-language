@@ -58,7 +58,7 @@ row word.reading.restrictor | word | allowed
   prefer: slot restrictors
   solve: fn Translator.body | [hual] holds(T) :- on(Id). [hualMark] always(T) :- on(Id). [hal] holds(neg(T)) :- on(Id). [halMark] never(T) :- on(Id). [huam] { holds(T[X]) } :- holds(isa(X, K)), not holds(neg(T[X])), on(Id). [huam] holds(T[X]) :- holds(isa(X, K)), not holds(neg(T[X])), switch(defaults), on(Id). [hualMay] { holds(T) } :- on(Id). [hualMay] holds(may(T)) :- on(Id). [hualMay] always(may(T)) :- on(Id). [hualMay] clash(always(may(T))) :- never(T), on(Id). [hualMay] clash(always(may(T))) :- never(P), fits(P, T), on(Id).
   solve: fn Translator.body | [hualMark] always(T) :- on(Id). [halMark] never(T) :- on(Id).
-  also cites: restrictors.md#restrictors, restrictors.md#on-the-following-adjective-w, fill-ask-jobs.md#when, label-seams.md#reach-vowels, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#on-the-following-adjective-w
+  also cites: restrictors.md#restrictors, restrictors.md#on-the-following-adjective-w, fill-ask-jobs.md#when, label-seams.md#reach-vowels, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#always-hual, restrictors.md#on-the-following-adjective-w, fill-ask-jobs.md#when, label-seams.md#reach-vowels
   accept: zazozon vowurol herulal hal.
   teach: zazozon vowurol herulal hal. ; zahelan vozuyel hual. ; zalazun veruvol har. ; zazozon wal guzemel. ; zazozon werulal wal guzemel. ; zalazun wanurul wal gwozeduyol. ; yel war guzemel zahelan. ; hual zazozon vowurol thomam.
 row restrictor.onlyWhen | word | allowed
@@ -182,7 +182,7 @@ rows: 1 (src/grammar/restrictors/core.ts)
 form sometimes | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.sometimes | word | allowed
   slot: root sometimes {parser.RESTRICTOR_CONSTRUCTIONS}
-  also cites: restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, fill-ask-jobs.md#when, fill-ask-jobs.md#when, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#again, digitless-exponents.md#how-big, more-occasions.md#unspecified-member-r, more-occasions.md#unspecified-member-r, more-occasions.md#unspecified-member-r
+  also cites: restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, fill-ask-jobs.md#when, fill-ask-jobs.md#when, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#sometimes-anytime-some-other-time, restrictors.md#again, digitless-exponents.md#how-big, more-occasions.md#unspecified-member-r, more-occasions.md#unspecified-member-r, more-occasions.md#unspecified-member-r, fill-ask-jobs.md#when, restrictors.md#again
   accept: zalazun veruvol har.
   teach: zalazun veruvol har. ; zahelan vowurol her. ; zahelan vowurol hur. ; yel zahelan vowurol herulal. yuol. zahelan vowurol hur. ; zahelan vowurol herulal hur. ; zodozel hur veruvol. ; yel har zahelan vowurol. ; yel har zodozel veruvol.
 -->
