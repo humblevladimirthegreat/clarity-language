@@ -15,11 +15,11 @@
   "audit": "review"
 }
 ---
-Fixes seven follow-ups in what a run does at its merge and around its agents: when the merge runs the forms drill's compare, a dirty file it does not wait for, the stale word parser a leaf merge commits, two hook rules, and the test of the runner UI's model select.
+Fixes eight follow-ups in what a run does at its merge and around its agents: when the merge runs the forms drill's compare, a dirty file it does not wait for, the stale word parser a leaf merge commits, two hook rules, the test of the runner UI's model select, and a reused check that passes a changed test with no doc-reads record.
 
-Parts, in order: Part 1, The merge's drill compare and its dirty-file wait; Part 2, Word parser after a leaf merge; Part 3, Hook rules for a set variable and a closing call; Part 4, Runner UI: the agent selects' options.
+Parts, in order: Part 1, The merge's drill compare and its dirty-file wait; Part 2, Word parser after a leaf merge; Part 3, Hook rules for a set variable and a closing call; Part 4, Runner UI: the agent selects' options; Part 5, The reused check and the gate pass an unrecorded test.
 
-Part 2 is urgent: a leaf merge can commit a word parser that does not match its grammar, and no check says so.
+Part 2 is urgent: a leaf merge can commit a word parser that does not match its grammar, and no check says so. Part 5 is urgent too: the runner's gate passes a phase whose changed test has no current doc-reads record.
 
 It runs at `xhigh` for Part 1, which changes when the runner checks a merge: a mistake there passes every check until a merge goes wrong.
 
@@ -118,6 +118,28 @@ It runs at `xhigh` for Part 1, which changes when the runner checks a merge: a m
 
 **Files:** `scripts/runner-ui/agent-selects.ts`, `scripts/runner-ui/agent-options-view.ts`, `scripts/runner-ui/backlog-panel.ts`, `scripts/runner-ui-agent-options.test.ts`
 
+## Part 5: The reused check and the gate pass an unrecorded test
+
+**Group:** **Kind:** `other`. **Tier:** `review` (runner machinery and `.claude/`). **Cloud:** safe. **After:** none (`tsx-cache-per-checkout` also edits `scripts/verify.ts`, in other functions; the one built second rebases). **Areas:** workflow, tooling. **Effort:** `high`.
+
+**Items:**
+
+- 2026-12-23 (optimization-refill-2026-12-23, tips `tips-from_summaries-rehome-beginner.md` sketch 3): **urgent:** a check passes when it should fail. `npm run verify -- --since REV --reuse` prints PASS from a full run's keys before it looks for changed test files with no current doc-reads record: `reuseSince` in `scripts/verify.ts` returns before `unrecordedChanged` runs, so the same command without `--reuse` fails where this one passes, and the runner's gate (`phaseGate` in `scripts/lib/run-queue-phases.ts`) uses `--reuse`. Make `reuseSince` run that check first and give no PASS while a changed test has no record, with a case in `scripts/verify.test.ts`. Then say in `.claude/agents/phase-owner.md`, *Check a cluster scoped*, that a Done item naming `verify -- --since` is checked right after the full `verify` with `--reuse` added, which takes seconds where a second scoped run takes 2 to 3 minutes (three runs lost about 6 critical-path minutes each; `summaries-templates`, `summaries-data-homes`, `summaries-sound-lexicon` and `summaries-flip` name such an item). Sketch 3 of `tips-from_summaries-rehome-advanced.md` and sketch 4 of `tips-from_summaries-rehome-intermediate-1.md` are the same change. Needs-user reason: "it skips a check. --since REV --reuse returns before the check that each changed test file has a current doc-reads record (reuseSince and unrecordedChanged, scripts/verify.ts), the check that failed at call 47; reuseSince would have to make it first"; and "it replaces a check a Definition of Done names with a reused result, and changes what --reuse does".
+
+**State when added (2026-12-23, after the refill):**
+
+- The item holds. `main` (`scripts/verify.ts:788`) returns once `reuseSince` (`:696`) prints PASS, and `unrecordedChanged` (`:412`) is called only later, at `:842`.
+- The gate has a second hole, which the item does not name, so its fix alone changes nothing there. When `verify` fails only on an unrecorded test, its log lists 0 new keys, with the record's lines below them in no key's shape. `closedFileErrors` (`scripts/lib/phase-gate.ts:66`) then gives `{ failing: [], held: 0 }`, and `phaseGate` (`scripts/lib/run-queue-phases.ts:482`) reads an empty `failing` as no issue. Tried on such a log. The merge's own check (`:946`) goes by the exit code and is right.
+
+**The change.**
+
+1. In `scripts/verify.ts`, before `reuseSince` prints PASS, run `unrecordedChanged` over the paths changed since `since`, found as `runChanged` (`:487`) finds them. When it names a test, print `verify: no reuse: N changed test file(s) with no current doc-reads record; running the scoped check` and return false, as its other refusals do, so the scoped check runs and fails with the line that records them. Do it before `rerunReaders`, so no rerun is paid for first.
+2. In `phaseGate`, make a failed `verify` with an unrecorded test an issue, whatever else the log lists: a function in `scripts/lib/phase-gate.ts` reads the record's line from the log's closing list, and the issue names the tests and the `npm run test-doc-reads -- --write` command. Share the line's wording as a constant, as `NEW_KEYS_MARK` is. A failed `verify` that lists no key at all and no such line is an issue too, since nothing then explains the failure. Keys held for a cluster left, and `test` keys, stay as they are.
+3. Tests: in `scripts/verify.test.ts`, a reuse is refused while a changed test has no record and allowed once it has one, with the decision in a function that takes the paths, the map and the hashes; in `scripts/lib/phase-gate.test.ts`, the log with 0 keys and the record's line, with a held key and the line, and with neither; in `scripts/run-queue.test.ts`, beside the log written at line 243, a gate that fails on the line.
+4. In `.claude/agents/phase-owner.md`, *Check a cluster scoped* (line 15), say that a Done item naming `verify -- --since` is checked right after the full `verify` with `--reuse` added. Say in `docs/meta/procedures/queues.md` (line 400), where the gate's `verify` is described, that an unrecorded changed test fails the gate.
+
+**Files:** `scripts/verify.ts`, `scripts/verify.test.ts`, `scripts/lib/phase-gate.ts`, `scripts/lib/phase-gate.test.ts`, `scripts/lib/run-queue-phases.ts`, `scripts/run-queue.test.ts`, `.claude/agents/phase-owner.md`, `docs/meta/procedures/queues.md`
+
 ## Definition of Done
 
 - Part 1: `npm test -- scripts/lib/run-queue-merge.test.ts scripts/lib/run-queue-dirty.test.ts scripts/lib/run-queue-prompts.test.ts` passes, with the three new merge cases and the moved-file scene
@@ -126,4 +148,5 @@ It runs at `xhigh` for Part 1, which changes when the runner checks a merge: a m
 - Part 3: `npm test -- scripts/hooks/deny-stdin-read.test.ts scripts/hooks/context-threshold.test.ts` the quoted commands pass or end the chain, and the kept denials stay
 - Part 4: `npm test -- scripts/runner-ui-agent-options.test.ts scripts/runner-ui.test.ts` passes
 - Part 4: `npm run -s typecheck` passes (the page has its own `scripts/runner-ui/tsconfig.json`)
+- Part 5: `npm test -- scripts/verify.test.ts scripts/lib/phase-gate.test.ts scripts/run-queue.test.ts` a reuse is refused, and the gate fails, while a changed test has no current record
 - `npm run verify -- --changed`
