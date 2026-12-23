@@ -1,0 +1,15 @@
+{
+  "application": "eguyen",
+  "functions": {
+    "see": { "protocol": "mcp", "tool": "look", "params": { "what": { "from": "d", "as": "handle", "optional": true } } },
+    "find": { "protocol": "mcp", "tool": "find", "params": { "what": { "from": "d", "as": "handle" } } },
+    "tell": { "protocol": "mcp", "tool": "talk", "params": { "to": { "from": "b", "as": "handle" }, "what": { "from": "d", "as": "string", "optional": true } } },
+    "pay": { "protocol": "mcp", "tool": "pay", "params": { "to": { "from": "b", "as": "handle" }, "what": { "from": "d", "as": "handle", "optional": true } } },
+    "carry": { "protocol": "mcp", "tool": "take", "params": { "what": { "from": "d", "as": "handle" } } },
+    "go": { "protocol": "mcp", "tool": "go", "params": { "where": { "from": "place", "as": "handle" } } },
+    "open": { "protocol": "mcp", "tool": "open", "params": { "what": { "from": "d", "as": "handle" } } },
+    "eat": { "protocol": "mcp", "tool": "eat", "params": { "what": { "from": "d", "as": "handle" } } },
+    "burn": { "protocol": "mcp", "tool": "burn", "params": { "what": { "from": "d", "as": "handle" } } },
+    "give": { "protocol": "mcp", "tool": "give", "params": { "what": { "from": "d", "as": "handle" }, "to": { "from": "b", "as": "handle" } } }
+  }
+}

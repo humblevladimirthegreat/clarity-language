@@ -5,6 +5,9 @@
  */
 import type { ResourceKind } from "../agent/permissions/act.js";
 
+/** How a tool writes a value, in a parameter or a result: an id of its own, a string, or a number. */
+export type WrittenAs = "handle" | "string" | "number";
+
 /** What an adapter says of a value beside the value: its name word, a label to show, and what kind of resource it is. */
 export type About = { name?: string; label?: string; resource?: ResourceKind; folders?: readonly string[] };
 
@@ -19,11 +22,15 @@ export type Look = { name: string } | { noun: string; traits: readonly string[] 
 
 export type Args = Readonly<Record<string, string | number>>;
 
-export type CallResult = { ok: true; values?: readonly RawValue[] } | { ok: false; reason: string };
+/** What a call gave: a query's values, or what an action's tool said of it as `text`; or why it was refused. */
+export type CallResult = { ok: true; values?: readonly RawValue[]; text?: string } | { ok: false; reason: string };
 
-/** One protocol's way to an application. `find` answers from what the adapter already knows, and calls no tool. */
+/**
+ * One protocol's way to an application. `call` is told what a query's values are (`returns`), and nothing for an action.
+ * `find` answers from what the adapter already knows, and calls no tool.
+ */
 export type Adapter = {
-  call: (tool: string, args: Args) => CallResult | Promise<CallResult>;
+  call: (tool: string, args: Args, returns?: WrittenAs) => CallResult | Promise<CallResult>;
   find?: (look: Look) => readonly Found[] | Promise<readonly Found[]>;
 };
 

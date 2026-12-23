@@ -43,10 +43,10 @@ export type UiHostOptions = {
 
 /**
  * One call, as an effect's `data`: what ran, with what, the check's basis (`agreed` for the person's yes to its *may
- * I?*), and each rule (a norm or a requirement, or a
- * turn of the policy) that the check could not read, so that a ban it missed is never silent.
+ * I?*), what an action's tool said of it, and each rule (a norm or a requirement, or a turn of the policy) that the check
+ * could not read, so that a ban it missed is never silent.
  */
-export type CallMade = { application: string; tool: string; args: Record<string, string | number>; basis: string; unreadRules?: string[] };
+export type CallMade = { application: string; tool: string; args: Record<string, string | number>; basis: string; text?: string; unreadRules?: string[] };
 
 /**
  * One step of a dry run: the call it would make, and what each role refers to. A query that finds a described role is a
@@ -289,6 +289,10 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     }
     const acts = ctx.side || !ctx.reading || !ctx.session ? [] : actsFor(ctx.reading, {}, ctx.session, ctx.sentence);
     if (acts.length) found = telling(found, (v) => acts.some((fn) => takes(fn, slotAt(ctx), v)));
+    // In a question, what its query can take comes before what it cannot, as in a command.
+    const fits = ctx.side === "query" && ctx.reading && ctx.session && forceOf(ctx.reading) === "question" ? queriesOf(ctx.reading, ctx.session) : [];
+    const slots = fits.flatMap((f) => [...f.inputs].flatMap(([slot, role]) => (role === ctx.role ? [{ fn: f.fn, slot }] : [])));
+    if (slots.length) found = telling(found, (v) => slots.some(({ fn, slot }) => takes(fn, slot, v)));
     return referentOf(found);
   }
 
@@ -351,10 +355,10 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const gated = await gate(fn, claim, slots, session, asker);
     if ("ok" in gated) return gated;
     const { tool, returns } = fn.binding;
-    const result = await adapterOf(fn).call(tool, given.args);
+    const result = await adapterOf(fn).call(tool, given.args, returns);
     if (!result.ok) return { ok: false, reason: `${fn.application} ${tool}: ${result.reason}` };
     const values = returns ? (result.values ?? []).map((raw) => intern(valueOf(raw, returns, fn.application))) : [];
-    return { made: { application: fn.application, tool, args: given.args, ...gated }, values };
+    return { made: { application: fn.application, tool, args: given.args, ...gated, ...(result.text === undefined ? {} : { text: result.text }) }, values };
   }
 
   /** The candidate a short reply names in the asked slot of the step's clause: by the text it is shown by, or by what the word refers to. */
@@ -576,7 +580,10 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
   /** What a query's inputs refer to, each by itself and never by another query. */
   async function inputsBound(claimed: Reading, fit: QueryFit, session: Session<Entity>): Promise<Bound<Entity>> {
     const bound: Bound<Entity> = {};
-    for (const role of fit.inputs.values()) bound[role] = await lookedUp(claimed.claim.roles[role]!, { reading: claimed, role, side: "query", session });
+    for (const [slot, role] of fit.inputs) {
+      const r = await lookedUp(claimed.claim.roles[role]!, { reading: claimed, role, side: "query", session });
+      bound[role] = r.kind === "several" ? referentOf(telling(r.entities, (v) => takes(fit.fn, slot, v))) : r;
+    }
     return bound;
   }
 

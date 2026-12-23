@@ -2,7 +2,7 @@
  * The docs site bundles these `src/` files for the browser (the `${srcDir}/…` aliases in the VitePress
  * config): nothing they reach may import a Node API (`node:*`, or `src/repo-paths.ts`, which reads files).
  * Each entry is bundled with esbuild for the browser, which fails on any Node import, and reaches none of the
- * development-only modules (`peggy`'s in-memory word grammar). Rule:
+ * development-only modules (`peggy`'s in-memory word grammar), nor the MCP adapter with its SDK. Rule:
  * docs/meta/code-layout.md#browser-entries. `verify --changed` runs this test on any `src/` code change.
  */
 import assert from "node:assert/strict";
@@ -21,8 +21,8 @@ const aliases = [...config.matchAll(/'(@[\w-]+)':\s*`\$\{srcDir\}\/([\w./-]+\.ts
   ([, alias, file]) => [alias!, join(root, "src", file!)] as const,
 );
 
-/** Modules for tools and tests only, which no entry may reach: the word grammar built by `peggy` in memory. */
-const DEV_ONLY = ["src/parse/word-grammar.ts"];
+/** What no entry may reach: the word grammar built by `peggy` in memory, for tools and tests only, and the MCP adapter, for Node only. */
+const NOT_IN_BROWSER = ["src/parse/word-grammar.ts", "src/generic-ui/mcp.ts"];
 
 const where = (m: Message) => (m.location ? `${m.location.file}:${m.location.line}` : "?");
 
@@ -60,8 +60,8 @@ describe("browser entries", () => {
         0,
         `${relative(root, entry)} reaches code the browser cannot load. Pass data in through the entry's tables or a generated module, never a load*() helper that reads a file (docs/meta/code-layout.md#browser-entries):\n${lines.join("\n")}`,
       );
-      const devOnly = DEV_ONLY.filter((file) => inputs.some((input) => input.endsWith(file)));
-      assert.deepEqual(devOnly, [], `${relative(root, entry)} reaches a module for tools and tests only (docs/meta/code-layout.md#browser-entries)`);
+      const reached = NOT_IN_BROWSER.filter((file) => inputs.some((input) => input.endsWith(file)));
+      assert.deepEqual(reached, [], `${relative(root, entry)} reaches a module that no browser entry may hold (docs/meta/code-layout.md#browser-entries)`);
     });
   }
 });

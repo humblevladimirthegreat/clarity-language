@@ -51,6 +51,12 @@ describe("checkPermission on a command: grants and bans that name roles", () => 
     const folder: CommandCall = { ...send, claim: claimOf("yol dovonar vobohal balazun.") };
     assert.deepEqual(await verdict(policy("zazozon dual gavonal vobohal hwovul."), folder), ["deny silence"]);
   });
+  it("a noun whose adjective is a function word (*door*, *enough*) states no kind: other bans hold, and one over the kind is reported unread", async () => {
+    const open: CommandCall = { claim: claimOf("yol dohel vohel."), agent: "azozon", roles: { object: { payload: "the door" } } };
+    assert.deepEqual(await verdict(policy("zazozon d<the door> vohel hwovul."), open), ["deny forbidden", 0]);
+    const { basis, unread } = await checkPermission(policy("zazozon dual gohel vohel hwovul."), open, { tables });
+    assert.deepEqual([basis, unread.map((u) => [u.at, u.why])], ["silence", [[0, ["a kind said with a function word"]]]]);
+  });
   it("a person the command describes is in the set its noun names", async () => {
     const call: CommandCall = { claim: claimOf("yol d<src/a.ts> vobohal beyel."), agent: "azozon", roles: { extraNoun: { name: "alazun" } } };
     assert.deepEqual(await verdict(policy("zazozon d<src/a.ts> vobohal bual geyel hwoval."), call), ["allow allowed", 0]);

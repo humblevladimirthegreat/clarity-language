@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/generic-ui/`: the host, over an in-process adapter. Not built: an adapter for a protocol out of process  
+**Status:** `src/generic-ui/`: the host, with an in-process adapter and one for the [Model Context Protocol](#mcp). It has run only the tests' stub applications, no real one  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every permission from the [permissions check](agent-permissions.md); this page says what the host does with them and teaches no form.
 
 The generic UI turns Ageben sentences into calls to applications. It is an interpreter [host](interpreter-hosts.md#the-host) with no verbs of its own: each application describes its functions in a **manifest**, and the host's handlers and queries come from those descriptions. The same words in the same conversation make the same calls, and no language model is in the path.
@@ -42,7 +42,7 @@ A role finds its value so:
 - An opaque span is a string, and a number is a number.
 - *You* is the host, and *I* is the person, when the host was given the person's name word.
 - A word that resumes a noun which an earlier sentence describes is found by a query ([a described role](#described)).
-- Any other name, or noun with plain adjectives, is looked up in every application, or only in the one that the word [names](#two-applications). What the command's own tool can take comes first; several give *which one?*, and none refuses the turn.
+- Any other name, or noun with plain adjectives, is looked up in every application, or only in the one that the word [names](#two-applications). What the command's own tool can take, or the query of a question or a description, comes first; several give *which one?*, and none refuses the turn.
 
 Anything else on the command that no parameter takes is `beyond`, by name: another role, a place with another hook, an adverb, a description the lookup cannot use. So are a command whose doer, or whose call, is someone other than the host.
 
@@ -123,6 +123,34 @@ Every call goes through `checkPermission`, over the standing policy's turns and 
 ## Adapters
 <a id="adapters"></a>
 
-An `Adapter` (`src/generic-ui/adapter.ts`) is one protocol's way to one application. `call` makes a tool call and gives its values, or a refusal whose reason the person sees. `find` says what the application knows by a name or a noun; it answers from what the adapter already holds and calls no tool, since a lookup passes no gate.
+An `Adapter` (`src/generic-ui/adapter.ts`) is one protocol's way to one application. `call` makes a tool call. It gives a query's values, or what an action's tool said, which goes on the call's effect as `text`; or a refusal, whose reason the person sees. `find` says what the application knows by a name or a noun; it answers from what the adapter already holds and calls no tool, since a lookup passes no gate.
 
-`inProcessAdapter` calls plain functions. It serves the `pure` protocol and the two stub applications of the tests (`src/generic-ui/test-apps.ts`).
+`inProcessAdapter` calls plain functions. It serves the `pure` protocol and the two in-process stub applications of the tests (`src/generic-ui/test-apps.ts`).
+
+### The MCP adapter
+<a id="mcp"></a>
+
+`connectMcp` (`src/generic-ui/mcp.ts`) gives the adapter of one [Model Context Protocol](https://modelcontextprotocol.io/) server, which it starts as a program or reaches over a transport already made. A binding names it by the protocol `mcp`. It is the only code that imports the MCP SDK, which a lint rule holds, and it is for Node only: no [browser entry](code-layout.md#browser-entries) and not the agent bundle reaches it.
+
+- **A call.** The tool gets the binding's parameters by name. For a query, each text and each linked resource in the result is a value; a link's value is its URI. A result that the tool marks as an error is a refusal, with the tool's text as its reason.
+- **Time.** Each request has a time limit, `MCP_TIMEOUT_MS` unless the caller sets one. A call with no answer in time is `refused`, and the turn's reason names the application and the tool. It says that the act may still have happened, since the server may have done it and only answered late. A call lost in any other way, such as a server that has stopped, is `refused` too.
+- **A lookup.** `find` reads the server's list of resources, which is how the protocol says what exists, and calls no tool. The adapter keeps the list until the server says that it changed. A resource says what it is under `ageben` in its `_meta`:
+
+| Key | Holds |
+|-----|-------|
+| `noun` | the root of its noun |
+| `traits` | the roots of adjectives that hold of it |
+| `name` | its name word |
+| `text` | the string that any application may be given for it; without it, its URI is a [handle](#handles) of this application |
+
+A server that says none of this still works: its things are named by an opaque span or found by [a query](#described). A server that cannot list its resources, or that describes one wrongly, is an error and not a turn's answer, since the person would otherwise hear that nothing has that name.
+
+### The stub servers
+<a id="stubs"></a>
+
+Two applications behind stub MCP servers show the whole path from a sentence to a call with nothing real at stake (`src/generic-ui/stub-apps.ts`, tests in `mcp-apps.test.ts`):
+
+- **The wizard**, `eguyen`: a [game](wizard-game.md) of its own, whose ten tools are the verbs of the pilot manifest (`src/interpret/fixtures/actions-wizard.txt`), with its binding file in `src/generic-ui/fixtures/wizard.json`. The host acts as the player. The server's resources are what the player sees or knows of, so opening a box adds what is in it. All ten are actions, since each has a gives line, so the game answers no question here.
+- **The file store**, `avonan`: the in-process files stub over the protocol. It shares the root of *burn* with the wizard, and its *give* is the one query.
+
+`stubServer` (`src/generic-ui/stub-server.ts`) writes the protocol's messages by hand, because only the adapter may import the SDK. The SDK's client checks each of its answers.

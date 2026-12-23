@@ -67,4 +67,11 @@ export default [
       'no-unused-vars': 'off',
     },
   },
+  {
+    files: codeFiles,
+    ignores: ['src/generic-ui/mcp.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group: ['@modelcontextprotocol/*'], message: 'Only the MCP adapter, src/generic-ui/mcp.ts, imports the MCP SDK (docs/meta/generic-ui.md#mcp).' }] }],
+    },
+  },
 ]

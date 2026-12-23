@@ -134,6 +134,7 @@
   "license": "SEE LICENSE IN NOTICE",
   "private": true,
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "chevrotain": "^13.2.0",
     "clingo-wasm": "0.6.0",
     "compromise": "^14.18.0",
