@@ -2814,7 +2814,7 @@
     "tracked": true
   },
   "scripts/lib/sweep.test.ts": {
-    "hash": "bba0cbe5bdc7",
+    "hash": "ea57e9c93e05",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5096,7 +5096,7 @@
     "tracked": true
   },
   "src/forms/spelling.test.ts": {
-    "hash": "4270de32036f",
+    "hash": "28aec9ecfabb",
     "reads": [
       "tsconfig.json"
     ],
@@ -7314,7 +7314,7 @@
     "tracked": true
   },
   "src/parse/ambiguity.test.ts": {
-    "hash": "498c8e4116f8",
+    "hash": "c82fe7c577a4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7477,7 +7477,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "cb904266b89e",
+    "hash": "9db4bfb30ae6",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7684,7 +7684,7 @@
     "tracked": true
   },
   "src/parse/role-letter-readers.test.ts": {
-    "hash": "b7df6a3776eb",
+    "hash": "366b79fe76d8",
     "reads": [
       "package.json",
       "src/parse/word.peggy",
@@ -7707,18 +7707,19 @@
     "tracked": true
   },
   "src/parse/scope.test.ts": {
-    "hash": "feeac7ffe2fd",
+    "hash": "3aee60ad3cdb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/parse/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/parse/sentence-parser.test.ts": {
-    "hash": "68565bdd1aaf",
+    "hash": "905d5ef58dee",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7750,7 +7751,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "738047869f19",
+    "hash": "a3f844ad6aa9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7761,7 +7762,7 @@
     "tracked": true
   },
   "src/parse/tokens.test.ts": {
-    "hash": "5b747a56b8be",
+    "hash": "711bd03b836f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
