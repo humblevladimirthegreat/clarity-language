@@ -41,3 +41,4 @@ none
 ## Decisions settled
 
 - The two decisions of the story are the user's, 2026-12-23: one walk (1a), and the claim's own details first when two hosts hold one term (2a).
+- The relation and channel texts of the seven are held to the realizer's own word order and an `ok` round trip, not to their typed order (accepted at high confidence, ledger line `realizer-new-member-walk-1`).
