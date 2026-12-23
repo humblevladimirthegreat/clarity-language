@@ -6774,7 +6774,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "7f36eab4a689",
+    "hash": "227b3eb754f4",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6800,7 +6800,7 @@
     "tracked": true
   },
   "src/grammar/expand.test.ts": {
-    "hash": "cc2fa83a747d",
+    "hash": "1e4144405c2d",
     "reads": [
       "tsconfig.json"
     ],
@@ -6846,7 +6846,7 @@
     "tracked": true
   },
   "src/grammar/render.test.ts": {
-    "hash": "3e5be201a8ba",
+    "hash": "e161ee64ba3c",
     "reads": [
       "tsconfig.json"
     ],
@@ -8544,7 +8544,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "da90824d691e",
+    "hash": "7eb30f472ad9",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8620,7 +8620,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "733331edc19f",
+    "hash": "29584d205cac",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
