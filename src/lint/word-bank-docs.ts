@@ -4,7 +4,8 @@
  * English must be a lexicon / overlay / morph sense for that Ageben spelling, and a bank lists
  * exactly the content roots its drills use.
  */
-import { CLOSED, closedDerived } from "../closed-roots.js";
+import { closedDerived } from "../closed-roots.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
 import { classify, lexiconContentRoots, type ClassifyTables } from "../parse/classify.js";
 import { derivedHookGloss, hookCompoundCode, readHookCompound } from "../forms/hook-compounds.js";
 import { senseFormEnding, senseFormRoot, type OverlayKind } from "../lexicon-search.js";
@@ -113,8 +114,8 @@ function checkPair(
 // *speaker* / *listener* (translation-exercises.md#vocab-table).
 const specialBankEnglish = closedDerived(
   (): Record<string, string> => ({
-    [CLOSED.microphone]: "i",
-    [CLOSED.headphones]: "you",
+    [pronounRoot("speaker")]: "i",
+    [pronounRoot("listener")]: "you",
   }),
 );
 

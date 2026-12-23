@@ -4,6 +4,7 @@ import { type HookJob } from "./hook-jobs.js";
 import { jobOfCodeIn } from "../forms/inventory.js";
 import type { ParserHookInClauseJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
+import { pronounRoot } from "./pronoun-parts.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { Ending, LexWord, NumberGroup, Pos, ReachVowel, RolePart, SayPart, Series } from "./types.js";
 import { frontLeaf } from "../forms/leaf-front.js";
@@ -79,17 +80,17 @@ export function numberMarkSuffix(word: LexWord, ctx: MorphGlossContext): string 
 /** Special pronoun root → its gloss (`speaker`, `listener`, `interlocutors`; [pronouns.md § Special pronouns](../../docs/grammar/beginner/pronouns.md#special-pronouns)). */
 export const specialPronoun = closedDerived(
   (): Record<string, string> => ({
-    [CLOSED.microphone]: "speaker",
-    [CLOSED.headphones]: "listener",
-    [CLOSED.handshake]: "interlocutors",
+    [pronounRoot("speaker")]: "speaker",
+    [pronounRoot("listener")]: "listener",
+    [pronounRoot("youAndMe")]: "interlocutors",
   }),
 );
 
 /** The topic and generic pronouns gloss in capitals on `/z/` `/d/` `/b/` only (glosses.md § Senses are separate roots, *Special pronouns*). */
 export const markedPronoun = closedDerived(
   (): Record<string, string> => ({
-    [CLOSED.star]: "TOPIC",
-    [CLOSED.person]: "ONE",
+    [pronounRoot("topic")]: "TOPIC",
+    [pronounRoot("generic")]: "ONE",
   }),
 );
 

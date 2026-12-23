@@ -46,7 +46,7 @@ import { loadClosedWords } from "../src/closed-words.js";
 import { defaultFormInventory } from "../src/forms/inventory.js";
 import { memberSpelling, memberText } from "../src/forms/set-jobs.js";
 import { ENDING } from "../src/grammar/jobs.generated.js";
-import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.js";
+import { parseOverlayCsv, senseFormRoot, type OverlayRow } from "../src/lexicon-search.js";
 import { overlaySpelling } from "../src/parse/classify.js";
 import { pageSections, type Band, type PageSections } from "../src/lint/learning-order.js";
 import { lineNumberAt } from "../src/retie/tokens.js";
@@ -157,7 +157,7 @@ function overlayRows(params: Params): string {
 function sakeRows(): string {
   const byRoot = new Map<string, OverlayRow>();
   for (const o of overlays()) {
-    if (o.kind === "sake" && o.pos === "th") byRoot.set(o.senseForm.replace(/[lmnr]$/, ""), o);
+    if (o.kind === "sake" && o.pos === "th") byRoot.set(senseFormRoot(o.senseForm), o);
   }
   return table(
     ["Serves", "Detracts from", "Sake", "Taught in", "Stage"],

@@ -14,7 +14,8 @@ import { actWord, isDigitless, joinHook } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
-import { CLOSED, closedDerived } from "../closed-roots.js";
+import { closedDerived } from "../closed-roots.js";
+import { pronounRoot } from "./pronoun-parts.js";
 import { isAsOfOverlay, isStandIn, type ClassifyTables } from "./classify.js";
 import { clauseScopes, hingeSense, hostedJoin, hostedShared, isBareEdge, turnEnded } from "./scope.js";
 import { carriedFrames } from "./carry.js";
@@ -264,7 +265,7 @@ function isNumberAnaphor(word: LexWord): boolean {
 }
 
 /** Special pronouns name conversation roles, not people, so they take no number. */
-export const rolePronounRoots = closedDerived(() => new Set([CLOSED.microphone, CLOSED.headphones, CLOSED.handshake]));
+export const rolePronounRoots = closedDerived(() => new Set([pronounRoot("speaker"), pronounRoot("listener"), pronounRoot("youAndMe")]));
 
 export function isNounSlot(word: LexWord): boolean {
   return word.pos === ROLE.subject || word.pos === ROLE.object || word.pos === ROLE.extraNoun;
@@ -275,7 +276,7 @@ function singleRoot(word: LexWord): string | undefined {
 }
 
 /** The root a pronoun is built on: the noun's own, or the one a holder seam names (`thunemozan`, holder.md#naming-a-holder). */
-function pronounRoot(word: LexWord): string | undefined {
+function namedRoot(word: LexWord): string | undefined {
   if (word.ending !== ENDING.named) return undefined;
   if (isNounSlot(word)) return singleRoot(word);
   const { family } = word;
@@ -284,12 +285,12 @@ function pronounRoot(word: LexWord): string | undefined {
 
 /** The topic pronoun: the star root + **-n** on `/z/` `/d/` `/b/`, or as a holder (`zozan`, topic.md#topic-pronoun). */
 export function isTopicPronoun(word: LexWord): boolean {
-  return pronounRoot(word) === CLOSED.star;
+  return namedRoot(word) === pronounRoot("topic");
 }
 
 /** The generic pronoun: the person root + **-n** on `/z/` `/d/` `/b/`, or as a holder (`zoben`, pronouns.md#generic-pronoun). */
 export function isGenericPronoun(word: LexWord): boolean {
-  return pronounRoot(word) === CLOSED.person;
+  return namedRoot(word) === pronounRoot("generic");
 }
 
 /** Who a topic word or a name picks out: its whole stem, plus `-x` for a group. */

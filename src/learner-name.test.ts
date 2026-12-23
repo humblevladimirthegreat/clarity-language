@@ -14,6 +14,7 @@ import {
   hasSelfSlot,
   unfillSelfChange,
 } from "./learner-name.js";
+import { pronounRoot } from "./parse/pronoun-parts.js";
 import { CLOSED } from "./closed-roots.js";
 import { parseOverlayCsv, parsePublishedCsv } from "./lexicon-search.js";
 
@@ -32,7 +33,8 @@ describe("eligibleNames", () => {
 
   it("bans only confusing names, with a reason", () => {
     const reason = (root: string) => nameBanReason(rows.find((row) => row.root === root)!, overlays);
-    const roles = [CLOSED.microphone, CLOSED.headphones, CLOSED.handshake, CLOSED.neutral];
+    const roles = [pronounRoot("speaker"), pronounRoot("listener"), pronounRoot("youAndMe"), CLOSED.neutral];
+    assert.equal(DEFAULT_SELF_ROOT, pronounRoot("speaker"), "with no name chosen, the slot is the speaker pronoun's root");
     const cast = [CLOSED.swan, CLOSED.lion, CLOSED.hibiscus];
     for (const root of [...roles, ...cast, CLOSED.glasses]) {
       assert.equal(eligibleRoots.has(root), false, root);

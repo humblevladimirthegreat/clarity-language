@@ -3,6 +3,7 @@
 import { hookCompoundGloss, SAME_ROLE_POS, STAND_IN_SERIES, type ClassifyTables } from "./classify.js";
 import { type PublishedRow } from "../lexicon-search.js";
 import { CLOSED } from "../closed-roots.js";
+import { pronounRoot } from "./pronoun-parts.js";
 import { assertNever, invariant } from "../assert.js";
 import { linkerEnglish } from "./linkers.js";
 import { degreeJob } from "./mark-context.js";
@@ -882,9 +883,8 @@ export function rootSense(
     if (lemma) return hyphenEnglish(lemma);
   }
 
-  if (root === CLOSED.microphone && ending !== ENDING.abstract) {
-    return ending === ENDING.concrete ? "microphone" : "speaker";
-  }
+  if (root === CLOSED.microphone && ending === ENDING.concrete) return "microphone";
+  if (root === pronounRoot("speaker") && ending !== ENDING.concrete && ending !== ENDING.abstract) return "speaker";
 
   const nounSlot = opts.holder || opts.pos === undefined || opts.pos === ROLE.subject || opts.pos === ROLE.object || opts.pos === ROLE.extraNoun;
   if (ending === ENDING.named && nounSlot && markedPronoun()[root]) return markedPronoun()[root]!;

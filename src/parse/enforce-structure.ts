@@ -1,6 +1,6 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
 import { writtenBeside } from "../forms/word-reads.js";
-import { CLOSED } from "../closed-roots.js";
+import { pronounRoot } from "./pronoun-parts.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
@@ -316,7 +316,7 @@ function isSpeakerParticipant(unit: Unit): boolean {
     part.items.some((item) => {
       if (item.kind !== "package") return false;
       const head = item.package.head;
-      return head.ending === ENDING.named && head.family.kind === "content" && (head.family.roots[0] === CLOSED.microphone || head.family.roots[0] === CLOSED.handshake);
+      return head.ending === ENDING.named && head.family.kind === "content" && (head.family.roots[0] === pronounRoot("speaker") || head.family.roots[0] === pronounRoot("youAndMe"));
     }),
   );
 }

@@ -6,7 +6,8 @@
  * list of things, *which one?* about a scene noun, and the greeting and thanks chunks. Shapes any host can use (yes, no,
  * fill answers, *which one?*, a list as one role, and the one-tree check) are in src/interpret/reply.ts.
  */
-import { CLOSED, namedEnglish } from "../closed-roots.js";
+import { namedEnglish } from "../closed-roots.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
 import { listGroup, type Draft as ReplyDraft } from "../interpret/reply.js";
 import type { GameLexicon } from "./lexicon.js";
 import type { Voice } from "./voice.js";
@@ -98,8 +99,8 @@ export function createGenerator(voice: Voice, lex: GameLexicon): Generator {
       return MASS_NOUNS.has(lex.concrete(e.root)) ? `some ${noun}` : `${/^[aeiou]/.test(noun) ? "an" : "a"} ${noun}`;
     },
     mention(world, id, front, view, fresh = false) {
-      if (id === view.speaker) return voice.leaf(front, CLOSED.microphone, "n");
-      if (id === view.listener) return voice.leaf(front, CLOSED.headphones, "n");
+      if (id === view.speaker) return voice.leaf(front, pronounRoot("speaker"), "n");
+      if (id === view.listener) return voice.leaf(front, pronounRoot("listener"), "n");
       const e = entity(world, id);
       if (e.name) return voice.leaf(front, e.name, "n");
       return voice.leaf(front, e.root, !fresh && view.said?.has(id) ? "r" : "l");

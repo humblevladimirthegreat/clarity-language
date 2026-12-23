@@ -2,7 +2,8 @@
 
 import { invariant } from "../assert.js";
 import type { IToken } from "chevrotain";
-import { CLOSED, withLexiconClosedRoots } from "../closed-roots.js";
+import { withLexiconClosedRoots } from "../closed-roots.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
 import { isSoftWe, type ClassifyTables } from "../parse/classify.js";
 import { predicateAdjs, isKindReference, isNoKindFence } from "../parse/ast-walk.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
@@ -298,13 +299,13 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   if (family.kind === "foreign") return { kind: "literal", word, payload: family.payload };
   if (family.kind === "writingSpan") return spanTerm(word, here);
   if (family.kind === "content" && word.ending === ENDING.named && family.roots.length === 1) {
-    if (family.roots[0] === CLOSED.microphone) {
+    if (family.roots[0] === pronounRoot("speaker")) {
       // *I* is whoever says the words it is in (here-there.md#deixis): the link finds that reading once every
       // sentence is read (pointBackLinks).
       here.reading.links.push(link("speaker", "slot:speaker", [word]));
       return { kind: "speaker", word, values: termValues(word) };
     }
-    if (family.roots[0] === CLOSED.headphones) {
+    if (family.roots[0] === pronounRoot("listener")) {
       // Singular *you* is the one the speaker last called (speech-moves.md#vocative), plural `zawanx` everyone the
       // speaker's calls named (collectives.md#addressing-several-people): the links find those calls once every sentence
       // is read (pointBackLinks).
@@ -313,7 +314,7 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
       return { kind: "listener", word, values: termValues(word) };
     }
     // `zayan`, the turn's *we* (R4a-7); `zayanx` stays a group thing.
-    if (family.roots[0] === CLOSED.handshake && !word.plural) return { kind: "we", word };
+    if (family.roots[0] === pronounRoot("youAndMe") && !word.plural) return { kind: "we", word };
   }
   // Soft `zayam`: the turn's *we*, hedging whether the listener really shares the act (collectives.md#addressing-several-people).
   if (isSoftWe(word)) return { kind: "we", word, values: { ...termValues(word), hedge: "share" } };

@@ -3,8 +3,11 @@
  * so whether it begins or ends like a closed form is read here, inside the boundary (grammar-tables.md#code-table), and
  * the index gets an answer, never a form. Uses no Node API, since the site bundles the glosser.
  */
+import { invariant } from "../assert.js";
 import { ENDING } from "../grammar/jobs.generated.js";
-import { memberText } from "./set-jobs.js";
+import { stemParts } from "./series-parts.js";
+import { type MemberJob, memberJobs, memberText } from "./set-jobs.js";
+import { partsOfMember } from "./tables.js";
 import type { SenseEnding } from "../parse/types.js";
 import { codesByJob, codeText, defaultFormInventory, type FormInventory, formOfJob } from "./inventory.js";
 
@@ -26,9 +29,15 @@ function closedLetters(): ClosedLetters {
       for (let end = 3; end <= form.length; end++) begins.add(form.slice(0, end));
     }
   }
-  // A degree word is its one-letter role letter, its root and its one-letter ending.
-  const degreeRoots = new Set(Object.values(codesByJob("parser.DEGREE_WORDS")).map((code) => codeText(code).slice(1, -1)));
+  const degreeRoots = new Set(memberJobs("parser.DEGREE_WORDS").map(degreeRoot));
   return (letters = { whole, begins, degreeRoots });
+}
+
+/** A degree word's root: the one part of it that no spelling set owns (`'ohala'` of `wohalal`). */
+function degreeRoot(job: MemberJob<"parser.DEGREE_WORDS">): string {
+  const part = partsOfMember("parser.DEGREE_WORDS", job)?.find((its) => "literal" in its);
+  invariant(part, () => `parser.DEGREE_WORDS.${job} states no root among its parts`);
+  return part.literal;
 }
 
 /**
@@ -44,7 +53,11 @@ export function namesClosedForm(root: string): boolean {
 
 /** The stem a resume of a pronoun is written on: the pronoun as `inventory` spells it, less its ending and plural `-x` (`zawanx … dawar`). */
 export function pronounStem(job: string, inventory: FormInventory): string {
-  return formOfJob(inventory, "closed.pronoun", job).replace(/[mn]x?$/, "");
+  const form = formOfJob(inventory, "closed.pronoun", job);
+  // default inventory: a set holds the ending as the tree spells it
+  const parts = stemParts(form, defaultFormInventory());
+  invariant(parts, () => `closed.pronoun.${job} (${form}) is no stem and one-letter ending`);
+  return parts.stem;
 }
 
 /** A dictionary text on an ending as the tree writes it (`owurolu` on **-l**): what a listed hook compound's row holds. */

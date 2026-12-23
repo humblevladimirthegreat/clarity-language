@@ -3,8 +3,10 @@
  * A trade of an overlay-sense set and of the pronouns committed to the tree (grammar-tables.md#code-table): two members
  * of each trade spellings, in the data sets themselves and in the overlay rows of lexicon-overlays.csv, before anything
  * reads them, so the default inventory is the traded one, as after a committed trade: `clues` and `deduced` of
- * `overlay.evidential` (`eyom`, `anam`), and `speaker` and `listener` of `closed.pronoun` (`uwen`, `awan`). Every reading,
- * row key, classification key and gloss stays as it was: each word holds its member's job, and only its spelling moved.
+ * `overlay.evidential` (`eyom`, `anam`), and `speaker` and `listener` (`uwen`, `awan`), and `topic` and `generic` (`alen`,
+ * `eyen`), of `closed.pronoun`. Every reading, row key, classification key and gloss stays as it was: each word holds its
+ * member's job, and only its spelling moved. A pronoun's root moves with it (pronoun-parts.ts), so the readers that know
+ * a pronoun by its root, a holder's and a topic word's among them, follow the data file.
  * No word made of a series and an ending trades here (an act, stance or polar word, a list verb, a join relation;
  * series-parts.ts), nor a hook: given another's spelling it has that word's parts, so it moves by a trade of its parts
  * (series-trade.test.ts, vowel-trade.test.ts, ending-trade.test.ts). The file runs in a process of its own, since the
@@ -20,6 +22,7 @@ import { overlaysAsCommitted } from "./test-trades.js";
 const TRADES: readonly { set: keyof typeof DATA_FORMS; pair: readonly [string, string]; before: readonly [string, string] }[] = [
   { set: "overlay.evidential", pair: ["clues", "deduced"], before: ["eyom", "anam"] },
   { set: "closed.pronoun", pair: ["speaker", "listener"], before: ["uwen", "awan"] },
+  { set: "closed.pronoun", pair: ["topic", "generic"], before: ["alen", "eyen"] },
 ];
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
@@ -65,9 +68,14 @@ const CASES = [
   { text: "theyom zalazun vowurol.", gloss: "th-DEDUCED | z-Alazun | v-walk", ids: ["overlay.deduced.stance"], keys: [], readings: ["t:0.0", "frame stance overlay:evidential:stance \"theyom\" member channel", "claim verb vowurol | z zalazun (named)"] },
   { text: "zawan vayebel duwen.", gloss: "z-speaker | v-see | d-listener", ids: [], keys: [], readings: ["t:0.0", "claim verb vayebel | z speaker zawan | d listener duwen", "link speaker slot:speaker \"zawan\"", "link listener slot:listener \"duwen\""] },
   { text: "zuwen vowurol.", gloss: "z-listener | v-walk", ids: [], keys: [], readings: ["t:0.0", "claim verb vowurol | z listener zuwen", "link listener slot:listener \"zuwen\""] },
+  { text: "zalen vowurol.", gloss: "z-ONE | v-walk", ids: [], keys: [], readings: ["t:0.0", "claim verb vowurol | z pronoun zalen"] },
+  { text: "xuwen. zeyen vowurol.", gloss: "x-listener . z-TOPIC | v-walk", ids: [], keys: [], readings: ["t:0.0", "claim verb -", "link linker unit:linker \"xuwen\"", "t:0.1", "claim verb vowurol | z pronoun zeyen -> listener xuwen", "link anaphor anaphor:topic \"zeyen\""] },
+  { text: "thanamuwen zalazun vowurol.", gloss: "th-CLUES-listener | z-Alazun | v-walk", ids: [], keys: [], readings: ["t:0.0", "frame holder xFamily:holder \"thanamuwen\" party listener thanamuwen", "frame stance overlay:evidential:stance \"thanamuwen\" member channel holderHost", "order xFamily:holder > overlay:evidential:stance:channel (wordShape)", "claim verb vowurol | z zalazun (named)"] },
+  // The thing a root names is the lexicon's, whatever pronoun is built on the root.
+  { text: "zuwel vowurol.", gloss: "z-microphone | v-walk", ids: [], keys: [], readings: ["t:0.0", "frame binder slot:newMember \"zuwel\" hosted zuwel", "claim verb vowurol | z zuwel"] },
 ];
 
-describe("a trade of two evidential senses and of two pronouns committed to the tree", () => {
+describe("a trade of two evidential senses and of the pronouns committed to the tree", () => {
   it("spells each traded member with the other's spelling", () => {
     assert.deepEqual(TRADES.map(({ set, pair }) => pair.map((job) => formOfJob(inventory, set, job))), TRADES.map(({ before }) => [before[1], before[0]]));
   });

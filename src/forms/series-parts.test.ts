@@ -4,8 +4,8 @@ import { describe, it } from "node:test";
 import { jobOfParts, PARTS_SETS, partsOf, stemParts } from "./series-parts.js";
 import { membersByJob, defaultFormInventory, movedFormInventory } from "./inventory.js";
 import { spellingMoves } from "./spelling.js";
-import { memberJobs, memberSpelling } from "./set-jobs.js";
-import { pronounParts } from "../parse/pronoun-parts.js";
+import { CLOSED, withLexiconClosedRoots } from "../closed-roots.js";
+import { pronounParts, pronounRoot } from "../parse/pronoun-parts.js";
 
 describe("the parts of the closed words", () => {
   it("reads a word's series and ending from its parse, and a bare restrictor's from the vowels its table states", () => {
@@ -25,12 +25,13 @@ describe("the parts of the closed words", () => {
     assert.deepEqual(stemParts("uwenx", traded), { stem: "uwe", ending: "concrete", plural: true });
   });
 
-  it("parses each pronoun into the root, ending and plural its job names", () => {
-    const tree = defaultFormInventory();
-    for (const job of memberJobs("closed.pronoun")) {
-      const { root, ending, plural } = pronounParts(job);
-      assert.deepEqual(stemParts(memberSpelling("closed.pronoun", job, tree), tree), { stem: root, ending, plural }, job);
-    }
+  it("gives a pronoun's root, ending and plural by its job, its root as the lexicon being read spells it", () => {
+    assert.deepEqual(pronounParts("speaker"), { root: CLOSED.microphone, ending: "named", plural: false });
+    assert.deepEqual(pronounParts("allOfUs"), { root: CLOSED.handshake, ending: "named", plural: true });
+    assert.deepEqual(pronounParts("softWe"), { root: CLOSED.handshake, ending: "abstract", plural: false });
+    const older = new Map([["omo", { emoji: "🎤", root: "omo" }]]);
+    assert.deepEqual(withLexiconClosedRoots(older, () => [pronounRoot("speaker"), pronounRoot("listener")]), ["omo", CLOSED.headphones]);
+    assert.equal(pronounRoot("speaker"), CLOSED.microphone);
   });
 
   it("names parts for every member of each set, and finds each member back by its parts", () => {

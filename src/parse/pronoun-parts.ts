@@ -1,41 +1,41 @@
 /**
- * The root, ending and plural `-x` a pronoun of `closed.pronoun` carries, by its job (grammar-tables.md#code-table). A
- * pronoun is spelled whole (`uwen`, `awanx`), though its letters are a published root, an ending and a plural: the set
- * keeps its spellings when the endings trade, so a pronoun is never cut into parts by its letters. Its job, found by its
- * spelling, names its parts here; the root is named by its closed root (closed-roots.ts), which a lexicon retie keeps.
- * Uses no Node API, since the site bundles the parser.
+ * The root, ending and plural `-x` of a pronoun of `closed.pronoun`, by its job (grammar-tables.md#code-table): the parse
+ * of the spelling its data file gives (`uwen`, `awanx`; `stemParts`). A trade in memory moves a pronoun's spelling and
+ * never its parts, and a pronoun the data file gives another's spelling has that pronoun's parts. A reader that tests a
+ * word's root asks which pronoun's root it is (`pronounRoot("speaker")`), so it follows the data file too. Uses no Node
+ * API, since the site bundles the parser.
  */
-import { CLOSED, type ClosedName } from "../closed-roots.js";
+import { invariant } from "../assert.js";
+import { closedDerived, closedRootNow } from "../closed-roots.js";
+import { defaultFormInventory } from "../forms/inventory.js";
+import { stemParts } from "../forms/series-parts.js";
+import { memberJobs, memberSpelling } from "../forms/set-jobs.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
-import { ENDING } from "../grammar/jobs.generated.js";
 import type { Ending } from "./types.js";
 
-/** A pronoun's parts: its root's closed name, its ending and whether it is plural. */
-type Parts = { readonly root: ClosedName; readonly ending: typeof ENDING.abstract | typeof ENDING.named; readonly plural: boolean };
-
-/** A pronoun's parts, its root spelled as the lexicon spells it. */
+/** A pronoun's parts, its root spelled as the lexicon being read spells it. */
 export type PronounParts = { readonly root: string; readonly ending: Ending; readonly plural: boolean };
 
-const parts = (root: ClosedName, ending: Parts["ending"], plural = false): Parts => ({ root, ending, plural });
-
-/** Each pronoun's parts, by job: as the tree spelled them when the set was first read by job (pronouns.md#special-pronouns). */
-const PARTS = {
-  speaker: parts("microphone", ENDING.named),
-  meAndMine: parts("microphone", ENDING.named, true),
-  listener: parts("headphones", ENDING.named),
-  youAll: parts("headphones", ENDING.named, true),
-  youAndMe: parts("handshake", ENDING.named),
-  allOfUs: parts("handshake", ENDING.named, true),
-  softWe: parts("handshake", ENDING.abstract),
-  topic: parts("star", ENDING.named),
-  generic: parts("person", ENDING.named),
-} as const satisfies Record<ClosedPronounJob, Parts>;
+/** Each pronoun's parts, by job, read again when the closed roots are respelled for another lexicon. */
+const partsByJob = closedDerived((): ReadonlyMap<ClosedPronounJob, PronounParts> => {
+  // default inventory: a pronoun's parts are the tree's, and a traded inventory moves its spelling alone
+  const tree = defaultFormInventory();
+  return new Map(
+    memberJobs("closed.pronoun").map((job) => {
+      const form = memberSpelling("closed.pronoun", job, tree);
+      const parts = stemParts(form, tree);
+      invariant(parts, () => `closed.pronoun.${job} (${form}) is no root and one-letter ending`);
+      return [job, { root: closedRootNow(parts.stem), ending: parts.ending, plural: parts.plural }];
+    }),
+  );
+});
 
 /** The parts of the pronoun whose job is `job`, its root as the lexicon spells it. */
 export function pronounParts(job: ClosedPronounJob): PronounParts {
-  const found = PARTS[job];
-  return { root: CLOSED[found.root], ending: found.ending, plural: found.plural };
+  const found = partsByJob().get(job);
+  invariant(found, () => `no pronoun has the job ${job}`);
+  return found;
 }
 
 /** The lexicon root of the pronoun whose job is `job` (`uwe` for `speaker`): for a reader of the root, whatever its ending. */
-export const pronounRoot = (job: ClosedPronounJob): string => CLOSED[PARTS[job].root];
+export const pronounRoot = (job: ClosedPronounJob): string => pronounParts(job).root;
