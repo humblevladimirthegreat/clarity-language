@@ -110,7 +110,10 @@ export const WARNINGS = [
       "`confirm (N):` line, read those sections, then run that line. After each row edit, a fix after a failed verify included, start the verify as " +
       "`npm run -s grammar-rows -- --check --render --prose > tmp/scratch/grammar-rows.log && npm run -s verify -- --changed` (in a unit worktree " +
       "without `--render`, since stale blocks are expected there): the first command takes seconds and fails on a cite with no teaching witness, a " +
-      "stale stamp or a sentence with no verdict, so read its log when the verify does not start. Redirect it, never pipe it: a pipe hides its exit code.",
+      "stale stamp or a sentence with no verdict, so read its log when the verify does not start. Redirect it, never pipe it: a pipe hides its exit code. " +
+      "When the edit only adds cites or verdicts, refresh the generated views in one Bash call joined with `&&`, not one a turn: the golden update, " +
+      "`npm run -s grammar-rows -- --render --write` and `npm run -s page-readers -- --write` (in a unit worktree leave the last two to the merge), " +
+      "each followed by its own commit, and at the end of that call check that the golden differs only in `cite` and the pages only in generated comments.",
   },
   {
     id: "site-probe",
