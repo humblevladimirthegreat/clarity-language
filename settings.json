@@ -10,7 +10,7 @@
   "parallelNow": false,
   "phaseCap": 8,
   "prioritize": null,
-  "reload": false,
+  "reload": true,
   "skipRetro": false,
   "stopAfter": null,
   "stopAt": "2026-12-23T11:33:00.000Z",
