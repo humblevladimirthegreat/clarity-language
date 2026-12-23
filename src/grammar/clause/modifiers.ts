@@ -38,6 +38,7 @@ export const grammar = {
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "a plain `/ɡ/` word binds left and a `gl-` word binds right, to the noun after it." },
         { anchor: "predication.md#property-is-adj", quote: "With more of a sentence after them, they're a noun and its adjective:" },
         { anchor: "predication.md#in-progress", quote: "After a noun in a longer sentence, the word works like any adjective." },
+        { anchor: "label-reach.md#identity-endings", quote: "After a noun inside a longer sentence, the pair describes that noun, as any adjective does." },
       ],
       accept: [{ text: "zodozel gonumul vowurol.", teach: true }, { text: "zodozel dogozel gonumul vayebel.", teach: true }, "zodozel gadurom vowurol.", { text: "glonumul zodozel vowurol.", teach: true }, { text: "zodozel gobulol", teach: true }, { text: "zazozon gamahum dodozel vayebel.", teach: true }, { text: "zazozon dodozel gowurol vayebel.", teach: true }, { text: "zodozel gerulol zogozel zal", teach: true }, { text: "zazozon vezuyol bagayul gonumul.", teach: true }, { text: "zeyel gorel blazozon vehohel.", teach: true }],
       reject: [],
@@ -99,6 +100,9 @@ export const grammar = {
         { anchor: "comparatives.md#degree-much-slightly", quote: "In a comparison, the degree word goes between `zol` and the shared adjective." },
         { anchor: "restrictors.md#on-the-following-adjective-w", quote: "an ordinary `/w/` word adds detail to the adjective after it" },
         { anchor: "very-and-slightly.md#grading-a-quality", quote: "In Ageben such a degree word takes `/w/` and goes right before the adjective or adverb it grades." },
+        { anchor: "longer-chains.md#complex-chaining", quote: "A `/w/` word that grades the relation goes right before the relation word, as usual, so the pair stays together:" },
+        { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "To soften the kind (*sort of*), add a softening `/w/` word right before the kind word." },
+        { anchor: "for-a-sake.md#attachment-sites", quote: "A `/w/` word before a sake word on `/ɡ/` grades that adjective, as the [degree word](/clause#adjective-detail-w) `welazem` *very* does in `zewal welazem gawethal`." },
       ],
       accept: [
         { text: "zodozel welazem gonumul vowurol.", teach: true },
@@ -231,6 +235,9 @@ export const grammar = {
         { anchor: "word-reach.md#doubling", quote: "**nest**: the earlier covers the later, as in text order: stance words, intentions, binders (`thevemem thomam zazozon vowurol.` = the doubt covers the maybe)" },
         { anchor: "clause.md#stance-th", quote: "Mark it with `/th/` (`th` counts as one letter, [phonology](phonology.md#consonants)), and place it as freely as an `/h/` word." },
         { anchor: "restrictors.md#again", quote: "It's an ordinary adverb on `/h/`: it describes the action itself, so no occasion words come before it, and like any adverb it can go anywhere in the sentence." },
+        { anchor: "longer-chains.md#complex-chaining", quote: "A verb can take several `/h/` or `/th/` units. Each plain word counts as one unit, and so does a host with its `/b/` (plus any `/w/` before it)." },
+        { anchor: "tone-marks.md#speech-manner", quote: "Like any stance word, each one may go anywhere in the sentence, and the start is the usual place." },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "After nouns, any other `/h/` is an ordinary adverb on the verb, as `hahunom` is after `zal` here:" },
       ],
       accept: [
         { text: "thevemem thomam zazozon vowurol.", teach: true },
@@ -304,6 +311,8 @@ export const grammar = {
         { anchor: "feelings.md#speaker-attitude", quote: "`theguyom` hopefully (you want it, still open), `tholezem` luckily (went well by chance), `thewemum` worryingly, `thonumum` infuriatingly; any feeling root works, the plain labels' roots too (`thodebem`)." },
         { anchor: "feelings.md#speaker-attitude", quote: "the subject's manner → `/h/` (`zazozon theguyom vowurol.` vs `zazozon heguyom vowurol.`)" },
         { anchor: "clause.md#stance-th", quote: "So where English says *I doubt*, use `/th/`, and where it says *doubtfully*, use `/h/`." },
+        { anchor: "tone-marks.md#speech-manner", quote: "the stance word describes your way of saying the claim, not the action. `/h/` on the same root (`hagebem`) would describe how the action itself is done." },
+        { anchor: "feelings.md#speaker-attitude", quote: "In Ageben, put the content root for that feeling on `/th/` with `-m`." },
       ],
       accept: [
         { text: "zodozel hadurom vowurol.", teach: true },

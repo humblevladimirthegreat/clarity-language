@@ -65,6 +65,8 @@ export const grammar = {
         { anchor: "intention.md#plan", quote: "Endings = how fully planned, on the settled-to-passing scale: `thagol` (`-l`) atlas, backups ready; `thagom` (`-m`) itinerary, steps laid out" },
         { anchor: "try.md#trying", quote: "PLAN is the speaker's (`zazozon thagom vowurol.` = I plan for Azozon to walk)." },
         { anchor: "try.md#fallback", quote: "A fully prepared PLAN (`thagol`) already has backups; to name them, chain the clauses with `xen`, first choice first, PLAN on each" },
+        { anchor: "try.md#trying", quote: "[PLAN](/intention#plan-predict) goes before the verb too, but it is a stance: the plan is the speaker's, even when someone else does the act." },
+        { anchor: "try.md#fallback", quote: "A fully prepared [PLAN](/intention#plan-predict) (`thagol`) already has backups. To name them, chain the clauses with `xen`, first choice first, and put PLAN on each one:" },
       ],
       accept: [
         "zuwen th{member} vowurol.",

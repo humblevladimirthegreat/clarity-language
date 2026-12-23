@@ -69,6 +69,7 @@ export const grammar = {
         { anchor: "permission-consent.md#say-reach", quote: "Pairs compose as on a label: `hwuovam`." },
         { anchor: "permission-consent.md#say-reach", quote: "Two say words on one act contradict only when one allows or requires, the other forbids, and source, whose say, reach and ending all match: `hwuval` vs `hwuvul` clash; `zazozon vowurol hwovam hwuvum.` does not." },
         { anchor: "permission-consent.md#say-reach", quote: "*Not both* = a requirement over a whole-list denial: `zazozon zalazun zal zul vowurol hwuvol.`" },
+        { anchor: "permission-consent.md#permission", quote: "Ageben marks that say with `v`, and the ending says which of the three it is." },
       ],
       accept: [
         { text: "zazozon vowurol hwuvam.", teach: true },

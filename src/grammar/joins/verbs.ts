@@ -234,6 +234,8 @@ export const grammar = {
         { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Under a question a standalone `-r` stance join = fill-ask for the grounds, every vowel" },
         { anchor: "join-limits.md#allowed-joins-by-pos", quote: "`-r`: on a one-vowel join only (joins#join-endings); exception: a `/th/` stance join in a question (`thuar`)." },
         { anchor: "join-limits.md#constraints", quote: "`-r` on one vowel only, except a stance join in a question (`thuar`)" },
+        { anchor: "rank-joins.md#rank-single-standalone", quote: "In these tables, `-n` makes a fixed phrase on `o` and `oe`, and `-r` goes on `o`." },
+        { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Outside a question, only the single-vowel `-r` cells are words." },
       ],
       accept: ["yel thaer zazozon vowurol.", "yel thuor zazozon vowurol.", "yel thuar zazozon vowurol.", "zazozon vowurol veruvol var.", "zazozon vowurol har."],
       reject: [
@@ -283,7 +285,7 @@ export const grammar = {
       // The realizer writes a stance list last in the body, its join right after its stance words (`slots.stanceList`, src/realize/claim.ts bodyPieces).
       prefer: { preferSlot: "stanceList" },
       status: "allowed",
-      cite: [{ anchor: "verb-and-stance-joins.md#stance-join-reach", quote: "A `/th/` join attaches only to the stance words right before it, with nothing between them and the join, and that run is what it denies or weighs." }, { anchor: "verb-and-stance-joins.md#stance-joins", quote: "a join attaches to the stance words right before it with nothing between" }],
+      cite: [{ anchor: "verb-and-stance-joins.md#stance-join-reach", quote: "A `/th/` join attaches only to the stance words right before it, with nothing between them and the join, and that run is what it denies or weighs." }, { anchor: "verb-and-stance-joins.md#stance-joins", quote: "a join attaches to the stance words right before it with nothing between" }, { anchor: "verb-and-stance-joins.md#stance-joins", quote: "A `/th/` join attaches only to the stance words right before it, with nothing between them and the join, and that run is what it denies or weighs." }],
       accept: ["zazozon vowurol thahum blerulal thul.", { text: "zazozon vowurol thomam thul.", teach: true }],
       reject: [],
       differ: [
@@ -324,6 +326,7 @@ export const grammar = {
         { anchor: "verb-and-stance-joins.md#stance-join-before-barl", quote: "Only one join fits there, and only when the last stance word before it is a hinge with no `/b/` yet." },
         { anchor: "verb-and-stance-joins.md#stance-join-before-barl", quote: "The same works for every join vowel and every hinge." },
         { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Clause as grounds: the join goes between the hinge and `blarl` (`zazozon vowurol thahum thul blarl zalazun veruvol.`); one join only, and only when the last stance word before it is a hinge with no `/b/` yet; every join vowel, every hinge." },
+        { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Put the join word between the hinge and `blarl` instead." },
       ],
       accept: [{ text: "zazozon vowurol thahum thul blarl zalazun veruvol.", teach: true }, "zazozon vowurol thahum thal blarl zalazun veruvol.", "zazozon vowurol thohem thul blarl zalazun veruvol."],
       reject: [

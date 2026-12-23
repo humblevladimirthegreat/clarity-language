@@ -38,6 +38,7 @@ export const grammar = {
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "vs prescription `the`: `zazozon vezuyol thawethem.` = the act ought to serve the sake, not that it is happening." },
         { anchor: "for-a-sake.md#whose-stake", quote: "A sake word with no `/b/` = your sake, on someone else's act too" },
         { anchor: "for-a-sake.md#whose-stake", quote: "Someone else's sake → that person in a `bl-` word right after the sake word, on every stance and placement" },
+        { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "prescription `the`, which says the act *ought* to serve this sake." },
       ],
       accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }, { text: "zalazun vabuyol thawethem blazozon.", teach: true }],
       reject: [],

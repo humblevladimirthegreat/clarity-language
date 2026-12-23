@@ -23,6 +23,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Tag = only vowels after `w` (`zwur`); role pointer = `wu` + consonant (`zwuzer`)." },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "pair = role letter + `w` + two stacked tag vowels + ending: one word for two tagged people or things together." },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "Six stacks, one spelling each whichever tag you name first: `zwaor` A+O (the everyday pair), `zwaer` A+E, `zwoer` O+E, `zwuar` U+A, `zwuor` U+O, `zwuer` U+E (memory aid: `u` first, otherwise `a` before `o` before `e`)." },
+        { anchor: "tag-pronouns.md#tag-pairs", quote: "To refer to two tagged people or things together (*A and O*) in one word, stack their two tag vowels." },
       ],
       accept: [{ text: "zwal vowurol.", teach: true }, "zodozel zwal vowurol. zwar veruvol.", "zwal vowurol. bwul.", { text: "zeyel zwan deyel dwon vezuyol. zwaon vowurol.", teach: true }, "zwel vowurol. zwer veruvol."],
       // A pair has one spelling: `zwoar` is no word (word.peggy).
@@ -118,6 +119,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "A tag that brings in someone new goes first when it's listed with something else, because after an item it would name that item: `zwal zodozel zam` is *A and a dog*." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "Lists: inside a join fence a tag names the item right before it (`zodozel zwal zogozel zwol zam`); after an ordinary list's join word, the whole group (`zodozel zogozel zam zwal`); after a `zual`, `zuam`, or `zul` fence, each member in turn, lasting to the end of its sentence and the sentences its stand-ins point to; a new tag in a list goes first (`zwal zodozel zam`)." },
         { anchor: "universals-domains.md#bound-tags", quote: "After an ordinary list a tag names the whole group (`zodozel zogozel zam zwal`)" },
+        { anchor: "universals-domains.md#bound-tags", quote: "After an ordinary list, a tag still names the whole group (`zodozel zogozel zam zwal` is *a dog and a cat, call them A*)" },
       ],
       accept: ["zodozel zogozel zam zwal vowurol.", "zwal zodozel zam vowurol.", "zodozel zwal zogozel zwol zam vowurol.", { text: "zodozel zogozel zam zwal", teach: true }],
       reject: [],
@@ -181,6 +183,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#tag-pairs", quote: "On `-r` and `-m` both tags must already be assigned." },
         { anchor: "spans-as-words.md#span-noun", quote: "A tag assigned inside a cite or an aside does not hold outside it" },
         { anchor: "spans-as-words.md#span-noun", quote: "does not hold outside a cite or an aside it was assigned in" },
+        { anchor: "tag-pronouns.md#tag-pairs", quote: "On every ending, both tags must already be assigned." },
       ],
       noTeaching: {
         "spans-as-words.md#span-noun": "The section states in prose that a tag assigned inside a cite or an aside does not hold outside it, with no tag among its examples; tag-pronouns.md#naming-with-a-tag shows the row's witnesses.",
@@ -293,6 +296,7 @@ export const grammar = {
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "`-x` as on a noun, on every ending but `-m`: `zwarx`, `zwanx` = A and associates (plurality#associative; then `zwan`, `zwar` = that one person); bare `zwalx` = some new ones, call them A; after a phrase the tag takes no `-x` → tag the plural phrase (`zodozelx zwal`)." },
         { anchor: "tag-pronouns.md#naming-with-a-tag", quote: "`-m` takes no `-x` (a share is a part, not a set)." },
         { anchor: "tag-pronouns.md#tag-pairs", quote: "`zwaorx` = A, O, and associates." },
+        { anchor: "tag-pronouns.md#tag-pairs", quote: "With `-x` after `-r`, `zwaorx` is *A, O, and associates*." },
       ],
       accept: ["zodozelx zwal vowurol.", "zodozel zwal vowurol. zwarx veruvol.", "zeyel zwan vowurol. zwanx veruvol.", { text: "zwalx vowurol.", teach: true }, "zodozel zwal zogozel zwol zam vowurol. zwaorx veruvol."],
       reject: ["zazozon zwal vowurol. zahelan dwamx vayebel.", "zodozelx zwalx vowurol.", "zodozel zogozel zam zwalx vowurol."],

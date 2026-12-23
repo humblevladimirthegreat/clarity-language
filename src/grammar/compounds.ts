@@ -95,6 +95,7 @@ export const grammar = {
         { anchor: "compound-families.md#ordinary-compound-order", quote: "Name (a person or a shop): roots = labels in order, none is the kind (`zogudaxedudaxowulan`); hyphenated names use the same order, first piece first." },
         { anchor: "compound-families.md#which-family-is-this", quote: "`x` = combine, head on the right (the piece after `x` is what the word is): a full root → ordinary compound, the kind in a sense compound (`zuwedaxubudal`), labels in order in a name (`zogudaxedudaxowulan`)" },
         { anchor: "compounds.md#one-thing-or-two", quote: "Joined with `x` they name one person, and as two words with a join they name two people" },
+        { anchor: "proper-names.md#multipart-names", quote: "A **hyphenated name** (*Mary-Kate*, *Coffee-Tea*) is one word: roots join left to right with mid-word `x`, and `-n` names the whole." },
       ],
       accept: [
         { text: "zazozon dodozexohahal vayebel.", teach: true },

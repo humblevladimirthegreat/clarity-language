@@ -161,6 +161,7 @@ export const grammar = {
         { anchor: "restrictors.md#listed-occasions-open", quote: "Same ending choice on `hual` / `huam`." },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` after the kind word = the kind holds at every time (`zazozon godozel hual.` = always a dog)." },
         { anchor: "more-occasions.md#more-occasions", quote: "`ua` every time minus the listed exceptions: `hual` / `huam` *always except when…*, bare *always* / *usually* (`zazozon vowurol herulal hual.`)." },
+        { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "To say the kind holds at every time, add `hual` (*always*) after the kind word:" },
       ],
       accept: [{ text: "zahelan vozuyel hual.", teach: true }, { text: "zahelan vozuyel huam.", teach: true }, { text: "zazozon vowurol herulal hual.", teach: true }, { text: "zazozon vowurol herulal huam.", teach: true }, "zalazun wual guzemel.", { text: "zalazun vuvuvul hanurul hual.", teach: true }, { text: "zalazun vowurol hanurul huam.", teach: true }, { text: "zazozon godozel hual.", teach: true }],
       reject: [],

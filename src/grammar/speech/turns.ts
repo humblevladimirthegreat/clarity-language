@@ -215,6 +215,7 @@ export const grammar = {
         { anchor: "speech-moves.md#vocative", quote: "`zawan` = the one called, until the next call or a goodbye (`yalazun. zawan vowurol.`); turn with no call → whoever was last called" },
         { anchor: "sentence-linkers.md#past-a-period", quote: "`zawan` in the next sentence = the one called, until the next call or a goodbye" },
         { anchor: "word-reach.md#past-the-period", quote: "**address**: set by calls: who *you* is (`zawan` in a turn with no call; ends with the next call: `yalazun. zawan vowurol.` = *you* is Alazun)" },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "The call still settles who *you* is: `zawan` in the next sentence is Alazun, until you call someone else or someone says goodbye ([a call](/speech-moves#vocative))." },
       ],
       noTeaching: {
         "sentence-linkers.md#past-a-period": "sentence-linkers.md#past-a-period recalls in prose who `zawan` is after a closed call, with no example of it; speech-moves.md#vocative teaches it, where its teaching witness stands.",
@@ -577,6 +578,7 @@ export const grammar = {
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "A sentence starting with `xan` reads as one starting with `xevewom` (same link, topic cleared); with `xun`, as `xevewom` and the clause denied as `vul` denies it" },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`)." },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`)." },
+        { anchor: "sentence-linkers.md#past-a-period", quote: "A sentence linker after a rest keeps the act of the sentence before." },
       ],
       accept: [
         { text: "zodozel vowurol. xahom zogozel veruvol.", teach: true },
@@ -618,6 +620,9 @@ export const grammar = {
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "six sentence linkers = `/x/` + the root's abstract `-m`; each connects a finished sentence to the one after it and says how the next claim relates to the last." },
         { anchor: "sentence-linkers.md#sentence-linkers", quote: "Firm `-l` on three, when the link holds with no room for doubt" },
         { anchor: "phonotactics.md#phonotactics", quote: "`x` at the start of a word = the continue prefix, not a compound seam." },
+        { anchor: "phonotactics.md#phonotactics", quote: "That word carries the [continue](/speech-moves#continue-x) prefix, which adds a sentence to the speech move you already started, as in `xahom` *therefore*." },
+        { anchor: "sentence-linkers.md#continue-x-overview", quote: "Six roots make linkers, and the last section of this page teaches them." },
+        { anchor: "sentence-linkers.md#continue-x-overview", quote: "Any other content word under `/x/` is a topic word: it names what you're about to talk about." },
       ],
       noTeaching: {
         "phonotactics.md#phonotactics": "The section tells the continue prefix from a compound seam by position; its one form, `xahom`, stands alone in prose, and a linker alone is no sentence.",

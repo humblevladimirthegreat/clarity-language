@@ -45,6 +45,7 @@ export const grammar = {
         { anchor: "numbers.md#counts", quote: "without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three)" },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "the kind word stays on `/ɡ/` after the name, unchanged (`zazozon godozel.` = Azozon is a dog)" },
         { anchor: "numbers.md#counts", quote: "Without it, the count is what the sentence says about the set, as any `/ɡ/` word after a noun is:" },
+        { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "You already say what kind something is by putting the kind on `/ɡ/` after the name." },
       ],
       accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }, { text: "zogozelx gragel.", teach: true }],
       reject: [],
@@ -135,6 +136,8 @@ export const grammar = {
         { anchor: "label-reach.md#identity-endings", quote: "`-l` (`gorel`) = stand behind the match, closed (`zalazun gorel blazozon.` = Alazun is Azozon, the same person)." },
         { anchor: "collectives.md#adjectives-g", quote: "`gorelx` likewise: the group as one unit is the one the `bl-` word names (`zalazun zazozon zal gorelx blagayulx.` = Alazun and Azozon together are the guards)." },
         { anchor: "universals-domains.md#not-every", quote: "Joined subject + one thing marked `gorel` with no `bl-` label = *the same one* (`zazozon zalazun zal danal gorel varuyol.`)." },
+        { anchor: "label-reach.md#identity-endings", quote: "The ending of the *is the same as* word says how firmly you claim the match. With `-l` you stand behind it: the two names pick out one person." },
+        { anchor: "universals-domains.md#not-every", quote: "When a joined subject shares one thing marked `gorel` with no `bl-` label, the members are compared with each other: they all have *the same one*." },
       ],
       accept: [
         { text: "zalazun gorel blazozon.", teach: true },
@@ -186,6 +189,7 @@ export const grammar = {
         { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree." },
         { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`)." },
         { anchor: "social-ties.md#social-relations", quote: "Put the root for the tie on `/ɡ/` with `-m` (the abstract sense), and put the other person in a `bl-` word right after it." },
+        { anchor: "label-reach.md#identity-endings", quote: "Identity is `gorel` / `gorem` plus a following `/b/` label, kept next to each other." },
       ],
       noTeaching: {
         "clause.md#extra-nouns": "clause.md#extra-nouns names /ɡ/ as a host letter, but no /ɡ/ relation word is taught by then (gewem comes at relations.md#likeness), so no example here can show a bl- word after a /ɡ/ host.",

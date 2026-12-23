@@ -61,6 +61,9 @@ export const grammar = {
         { anchor: "usually-vs-must.md#how-things-work", quote: "Shape: general claim + hinge + `blarl`, condition in the next sentence; a `-r` resume of the kind there = that same one, each member in turn." },
         { anchor: "usually-vs-must.md#how-things-work", quote: "`thohem` there → one way only (`zual geyel gwozeduyol thohem blarl zeyer veduyol.`)." },
         { anchor: "usually-vs-must.md#how-things-work", quote: "first, before the fence and the hinge → the whole generalization (`thubol zual gogozel vezuvel thohem blarl zogozer guzemel.`)" },
+        { anchor: "universals-domains.md#not-every", quote: "In the sentence after a `blarl` on a general claim, a resume of the kind means the same member, one at a time: `zual gogozel vezuvel thohem blarl zogozer guzemel.` is *every cat sleeps if it is sleepy*" },
+        { anchor: "because-and-iff.md#unless-and-even-if", quote: "Keep `thohem`, and change the stand-in after it from `blarl` to `blurl`, the [stand-in](stand-in-vowels.md#stand-in) whose `u` marks the next sentence as something to avoid. The outcome then holds unless the next sentence is true." },
+        { anchor: "because-and-iff.md#choosing-a-hinge", quote: "With `thohem`, Alazun's sleep is enough for the walk, and you don't say whether Alazun sleeps:" },
       ],
       agentText: [
         { anchor: "causation.md#if", says: "*if* = hinge root `ohe`: usually outcome first, then the hinge + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (the condition), kept together; a pair with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun may also come first, same reading (`thohem blerulal zazozon vowurol.`); only `thohem blarl` stays last, its sentence following.", name: "if-hinge-root" },
@@ -145,7 +148,7 @@ export const grammar = {
         },
       },
       status: "allowed",
-      cite: [{ anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thebem` *only if* = needed, not claimed." }],
+      cite: [{ anchor: "causation.md#only-if", quote: "The shape is the same as for *if*, with the *only if* hinge (root **`ebe`**): **`thebem`** after a verb, **`gebem`** after a noun." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thebem` *only if* = needed, not claimed." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "Without `thahum`, `zazozon vowurol thebem blerulal.` is *Azozon walks only if it rains*, which leaves open whether it's raining." }],
       agentText: [
         { anchor: "causation.md#only-if", says: "*only if* / *needs* = hinge root `ebe`, same shape as *if*: `thebem` after a verb, `gebem` after a noun (`zerulal gebem blugalal.` = there is rain only if there are clouds), `thebem blarl` + the next sentence for a whole-sentence condition.", name: "only-if-needs" },
         { anchor: "causation.md#only-if", says: "The outcome cannot hold without the condition; other things may also be required; condition not claimed true.", name: "outcome-cannot-hold" },
@@ -195,7 +198,7 @@ export const grammar = {
         },
       },
       status: "allowed",
-      cite: [{ anchor: "causation.md#only-if", quote: "Use the hinge **`thewum`** (root **`ewu`**) in the same place." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thewum` *if and only if* = both ways, not claimed." }, { anchor: "usually-vs-must.md#how-things-work", quote: "Definition = closed fence + `thewum blarl` + the defining property → both ways (`zual geyel gwozeduyol thewum blarl zeyer veduyol.`)" }],
+      cite: [{ anchor: "causation.md#only-if", quote: "Use the hinge **`thewum`** (root **`ewu`**) in the same place." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thewum` *if and only if* = both ways, not claimed." }, { anchor: "usually-vs-must.md#how-things-work", quote: "Definition = closed fence + `thewum blarl` + the defining property → both ways (`zual geyel gwozeduyol thewum blarl zeyer veduyol.`)" }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thewum` goes in the same place as `thohem`. It says the link runs both ways, and it doesn't claim the condition either:" }],
       agentText: [
         { anchor: "causation.md#only-if", says: "*If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true." },
       ],

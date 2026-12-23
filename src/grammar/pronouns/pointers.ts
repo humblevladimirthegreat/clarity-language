@@ -322,6 +322,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#span-noun", quote: "a pointer outside never reaches a word inside one." },
         { anchor: "spans-as-words.md#span-noun", quote: "A pointer reaches the span as a whole, never a word inside (a span is a closed box); an aside fills no role, so it gives role pointers nothing to point back to." },
         { anchor: "spans-as-words.md#span-noun", quote: "a pointer outside never reaches a word inside one" },
+        { anchor: "topic.md#topic-resets", quote: "A role pointer such as `zwuder` names someone by the part they played in an earlier event, and a topic change doesn't stop it." },
       ],
       accept: [
         { text: "zazozon vowurol. zwuzer vehohel.", teach: true },

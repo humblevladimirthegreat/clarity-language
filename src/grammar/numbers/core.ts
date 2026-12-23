@@ -48,6 +48,7 @@ export const grammar = {
         { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "Role letter + `r` → a number, not the join word `uo`." },
         { anchor: "digit-strings.md#digit-strings", quote: "The word is built like a [count](numbers.md#counts) word, with `re` where a count has `ra`: the role letter `d`, the marker `re`, one syllable for each digit, and the ending `-l`." },
         { anchor: "digit-strings.md#time", quote: "The ending is the last letter of the spoken word, so *at 15:30* exactly is `hrebazathegemol`, and *around 15:30* is `hrebazathegemom`." },
+        { anchor: "phonotactics.md#number-word-exception", quote: "A number word puts `r` right after the role letter." },
       ],
       accept: [
         { text: "zazozon bozerom gradom vowurol.", teach: true },
@@ -81,7 +82,7 @@ export const grammar = {
       summary: "+ count",
       slots: [{ set: "parser.NUMBER_FEATURE_CONSTRUCTIONS", root: "marker.scalarPos" }],
       status: "allowed",
-      cite: [{ anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." }, { anchor: "numbers.md#counts", quote: "count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty)." }, { anchor: "phonotactics.md#number-word-exception", quote: "`gragel` = `g` + `ra` + digit `ge` + `-l`." }, { anchor: "measures-and-percent.md#measure-phrases", quote: "amount of a unit (*two meters*) = unit noun in abstract `-m` + `/ɡ/` number after it, like a count on a noun" }],
+      cite: [{ anchor: "numbers.md#counts", quote: "To say how many of a thing there are, put a number word after the noun, in the same place as other adjectives (`/ɡ/`)." }, { anchor: "numbers.md#counts", quote: "count = one word on `/ɡ/` after the noun: role letter `g` + count marker `ra` + one syllable per digit + `-l` (`gragel` three, `gradomol` twenty)." }, { anchor: "phonotactics.md#number-word-exception", quote: "`gragel` = `g` + `ra` + digit `ge` + `-l`." }, { anchor: "measures-and-percent.md#measure-phrases", quote: "amount of a unit (*two meters*) = unit noun in abstract `-m` + `/ɡ/` number after it, like a count on a noun" }, { anchor: "phonotactics.md#number-word-exception", quote: "You've used three of them: `ra` on a count (`gragel` *three*)" }],
       accept: [{ text: "zazozon bozerom gradol vowurol.", teach: true }, "zalazun dragel vayebel.", "hragel zazozon vowurol.", { text: "zogozelx gragel vuzuvem.", teach: true }],
       reject: [],
     },

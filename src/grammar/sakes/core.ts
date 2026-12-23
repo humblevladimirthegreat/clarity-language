@@ -63,6 +63,7 @@ export const grammar = {
         { anchor: "sakes.md#personal-possession", quote: "An event takes its sake word on `/th/`, yours or not." },
         { anchor: "for-a-sake.md#attachment-sites", quote: "`/ɡ/` after a noun of yours: `tha` praise (serves the sake), `thu` criticism (detracts from it), `tho` the noun's purpose" },
         { anchor: "for-a-sake.md#attachment-sites", quote: "`/th/` on the clause: `tha` the event serves the sake, `thu` the event detracts from it, `the` prescription, `tho` motive." },
+        { anchor: "for-a-sake.md#attachment-sites", quote: "In Beginner you put met and unmet words on `/ɡ/` after a noun and on `/th/` on the clause. This table lists every place a sake word can attach:" },
       ],
       accept: [{ text: "zewal gawethal.", teach: true }, { text: "zazozon vezuyol thuwatham.", teach: true }, "zewal wawethal goyom.", { text: "zanal wuwatham goyom.", teach: true }],
       reject: ["zuwatham vezuyol.", "zazozon vezuyol duwatham.", "zazozon vezuyol buwatham.", "zazozon vuwatham.", "zazozon vezuyol huwatham.", "xuwatham zazozon vezuyol.", "yawetham zazozon vowurol.", "zazozon vezuyol blawethal."],
@@ -165,6 +166,8 @@ export const grammar = {
         { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without `bl-`, is your own remark and stays yours: a question or command asks only about the act" },
         { anchor: "sakes.md#met", quote: "The sake word on `/ɡ/` already says the house is yours." },
         { anchor: "social-ties.md#genitive", quote: "A [sake](sakes.md) word on `/ɡ/` also marks the noun as yours, together with how it serves you" },
+        { anchor: "for-a-sake.md#attachment-sites", quote: "For several sakes, write several `/ɡ/` or `/th/` words (`guwathal gawethal`), one sake each." },
+        { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act." },
       ],
       noTeaching: {
         "sakes.md#sake-inventory": "Its sakes.md#sake-inventory cite lists the nine roots; the sake form is taught from sakes.md#met on, so the inventory can show no sake word.",
@@ -352,7 +355,7 @@ export const grammar = {
       memberId: "overlay.{member}.nextDescriber",
       reads: { class: "frame:sake", family: "sake", classKey: "overlay:sake:nextDescriber", reach: "adjective" },
       status: "allowed",
-      cite: [{ anchor: "sakes.md#personal-possession", quote: "Every sake root works the same way before `goyom`:" }, { anchor: "sakes.md#personal-possession", quote: "Any sake root and either stance vowel can go before `goyom`." }, { anchor: "sakes.md#personal-possession", quote: "The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself)." }, { anchor: "for-a-sake.md#attachment-sites", quote: "`/w/` sake word immediately before `goyom` = the same stances on a noun that is not yours" }, { anchor: "for-a-sake.md#attachment-sites", quote: "before another adjective = the stance on that one property, `zedudal wodetham gohamul` (pleasantly hot)." }],
+      cite: [{ anchor: "sakes.md#personal-possession", quote: "Every sake root works the same way before `goyom`:" }, { anchor: "sakes.md#personal-possession", quote: "Any sake root and either stance vowel can go before `goyom`." }, { anchor: "sakes.md#personal-possession", quote: "The `/w/` sake word before another adjective is about that property: `zedudal wodetham gohamul.` (the heat serves pleasure) vs `zedudal wodetham goyom.` (the tea itself)." }, { anchor: "for-a-sake.md#attachment-sites", quote: "`/w/` sake word immediately before `goyom` = the same stances on a noun that is not yours" }, { anchor: "for-a-sake.md#attachment-sites", quote: "before another adjective = the stance on that one property, `zedudal wodetham gohamul` (pleasantly hot)." }, { anchor: "for-a-sake.md#attachment-sites", quote: "On `/w/`, a sake word sits immediately before another adjective." }],
       accept: [
         { text: "zobeval wuwatham goyom.", teach: true },
         { text: "zehahal wurotham goyom.", teach: true },

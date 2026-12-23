@@ -49,6 +49,8 @@ export const grammar = {
         { anchor: "initials.md#initials", quote: "`z=_nl` (`zrenular`) resumes" },
         { anchor: "initials.md#initials", quote: "One syllable per initial → same first consonant twice = a doubled letter (`zanaxanomun` → `z@_nn`, `zrenunun`)" },
         { anchor: "initials.md#initials", quote: "say each root's first consonant by its letter name" },
+        { anchor: "phonotactics.md#number-word-exception", quote: "A code (marker `re`) may hold letters as well as digits, and you spell it aloud one letter name at a time." },
+        { anchor: "letter-names.md#letter-names", quote: "There the pause before a vowel is required, and you write it `'` (`zre'ebal`)." },
       ],
       accept: [
         "zrenulan vezuyol.",

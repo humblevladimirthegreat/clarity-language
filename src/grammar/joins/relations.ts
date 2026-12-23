@@ -140,7 +140,7 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: [{ anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" }, { anchor: "join-relations.md#join-relations", quote: "Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol`)" }, { anchor: "locative-relations.md#locative-relations", quote: "`hedam` / `gedam` between: both landmarks as one join, each item in `bl-`, join word bare or `bl-`" }, { anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark" }],
+      cite: [{ anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word counts as one landmark" }, { anchor: "join-relations.md#join-relations", quote: "Several members → a phrase join inside the `/b/` phrase (`zazozon han blalazun blahelan bal vowurol`)" }, { anchor: "locative-relations.md#locative-relations", quote: "`hedam` / `gedam` between: both landmarks as one join, each item in `bl-`, join word bare or `bl-`" }, { anchor: "locative-relations.md#locative-relations", quote: "Everything in `bl-` after the relation word = one landmark; a join or plural fills it whole, no relation word per landmark" }, { anchor: "join-relations.md#join-relations", quote: "For several members, put a [phrase join](/joins) inside the `/b/` phrase: the members, then one join word after the last of them" }],
       accept: [
         { text: "zazozon han blalazun blahelan bal vowurol.", teach: true },
         "zazozon hewem blalazun blahelan bal vozuyel.",
