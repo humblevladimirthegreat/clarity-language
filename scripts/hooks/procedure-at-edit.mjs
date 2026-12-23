@@ -10,7 +10,8 @@
  *   matching the briefs used);
  * - an edit of a path, or a Bash call that runs a script, that a warning is for gets that warning once (`WARNINGS`):
  *   `store` for the store's schemas, `realize` for the reader or the solver, and the rules that once went into a
- *   unit's brief (how to run one test file, the grammar-page checks, the realizer tables, `engine-diff`, `sweep` …).
+ *   unit's brief (how to run one test file, the grammar-page checks, the realizer tables, `engine-diff`, `sweep` …);
+ *   a Bash call whose text a warning tests for (`command`) gets it the same way.
  *
  * - a Bash call that runs an `npm run NAME` the checkout's package.json has no script for gets, on every such call, a
  *   note naming the nearest script (`missingScriptNotes`): `npm run -s` hides npm's own *Missing script* line.
@@ -41,9 +42,17 @@ const grammarMarkdown = (path) => path.startsWith("docs/grammar/") && path.endsW
 
 /**
  * The warnings: an id (its once-per-session key), what it is for (`applies`, a repo path the call edits, or `runs`,
- * an `npm run` script the call runs; either may be absent), and its text.
+ * an `npm run` script the call runs, or `command`, a Bash call's whole command; any may be absent), and its text.
  */
 export const WARNINGS = [
+  {
+    id: "script-then-check",
+    // Masked, so a heredoc's body or a quoted string that holds the shape is not a call of it.
+    command: (command) => /\bpython3\s+\S+\.py[^\S\n]*;[^\n]*\b(?:npm|npx)\s/.test(maskCommand(command)),
+    text:
+      "script-then-check: join an edit script to what checks it with `&&`, never `;`: when the script fails, the check runs on the old code " +
+      "and hides the error until it ends. Put `timeout 200` on the first run of a search or solver you just changed.",
+  },
   {
     id: "store",
     applies: (path) => path === STORE_SCHEMAS,
@@ -375,9 +384,12 @@ function checkoutOf(path, run) {
   return null; // git's exit when the folder is not inside a work tree
 }
 
+/** Whether a warning's `command` test matches Bash command `command`. */
+const commandWarned = (command) => typeof command === "string" && WARNINGS.some((w) => w.command?.(command));
+
 /**
  * What hook input `input` edits and runs, in which checkout: `{ root, edits, runs }`, with `edits` repo-relative;
- * null for any other call, or one outside a checkout. `run` runs git. A Bash call that writes by absolute path into
+ * null for any other call that no warning's `command` test matches, or one outside a checkout. `run` runs git. A Bash call that writes by absolute path into
  * another checkout (a worktree, with no leading `cd` into it) is reported against that checkout, since the sections go
  * with the file edited.
  */
@@ -389,7 +401,8 @@ export function callOf(input, run = git) {
     const runs = runNames(command);
     const cwd = commandDir(String(command), typeof input?.cwd === "string" ? input.cwd : process.cwd());
     const named = typeof command === "string" && /\b(?:docs|src|data|scripts)\//.test(command);
-    const root = runs.length || named ? checkoutOf(cwd, run) : null;
+    const warned = commandWarned(command);
+    const root = runs.length || named || warned ? checkoutOf(cwd, run) : null;
     const edits = root ? bashEdits(command, root) : [];
     const elsewhere = new Map();
     const tracked = /^(?:docs|src|data|scripts)\//;
@@ -406,7 +419,7 @@ export function callOf(input, run = git) {
     }
     const [other] = elsewhere;
     if (other) return { root: other[0], edits: other[1], runs };
-    return root && (runs.length || edits.length) ? { root, edits, runs } : null;
+    return root && (runs.length || edits.length || warned) ? { root, edits, runs } : null;
   }
   if (!["Edit", "Write", "MultiEdit"].includes(tool) || typeof args.file_path !== "string") return null;
   const file = isAbsolute(args.file_path) ? args.file_path : resolve(typeof input?.cwd === "string" ? input.cwd : process.cwd(), args.file_path);
@@ -489,10 +502,12 @@ export function sectionsFor(lib, call, delivered, budget = Infinity) {
   return { lines, keys };
 }
 
-/** The warnings due for `call` that `delivered` does not hold, with their keys. */
-export function warningsFor(call, delivered) {
+/** The warnings due for `call`, whose Bash command is `command` (none for an edit), that `delivered` does not hold, with their keys. */
+export function warningsFor(call, delivered, command) {
   const due = WARNINGS.filter(
-    (w) => !delivered.has(`warning:${w.id}`) && ((w.applies && call.edits.some(w.applies)) || (w.runs && call.runs.some(w.runs))),
+    (w) =>
+      !delivered.has(`warning:${w.id}`) &&
+      ((w.applies && call.edits.some(w.applies)) || (w.runs && call.runs.some(w.runs)) || (typeof command === "string" && w.command?.(command))),
   );
   return { lines: due.map((w) => w.text), keys: due.map((w) => `warning:${w.id}`) };
 }
@@ -564,7 +579,7 @@ export async function decide(input, dir, mode, lib = loadLib, run = git) {
   if (!call) return null;
   const file = stateFile(dir, input);
   const delivered = given(file);
-  const warnings = warningsFor(call, delivered);
+  const warnings = warningsFor(call, delivered, input.tool_input?.command);
   // Not once per session: each call to a missing script fails, and never holds a call in block mode.
   const notes = missingScriptNotes(call.runs, packageScripts(call.root));
   // The cap less what goes beside the sections: the notes, the warnings and the sections' header.

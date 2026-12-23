@@ -12,7 +12,7 @@ import { replay, replayAsync } from "../lib/git-replay.ts";
 import { edit, SCENES } from "../lib/git-scenes/procedure-at-edit.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { absoluteWrites, answer, bashEdits, callOf, commandDir, CONTEXT_CAP, missingScriptNotes, runNames, sectionsFor, stateFile, WARNINGS } from "./procedure-at-edit.mjs";
+import { absoluteWrites, answer, bashEdits, callOf, commandDir, CONTEXT_CAP, missingScriptNotes, runNames, sectionsFor, stateFile, warningsFor, WARNINGS } from "./procedure-at-edit.mjs";
 
 // test-git: real: one wiring test spawns the hook, which asks this checkout's git for its root and tracked meta pages.
 const hook = join(dirname(fileURLToPath(import.meta.url)), "procedure-at-edit.mjs");
@@ -216,6 +216,24 @@ describe("procedure-at-edit", () => {
     assert.ok(warning.runs(name));
     assert.ok(!warning.runs("verify"));
     assert.match(warning.text, /`npm run -s page-readers -- --write && npm run -s lint:fallbacks && npm run -s lint:meta-docs -- <changed files> && npm run -s verify -- --changed`/);
+  });
+
+  it("warns once a call that joins an edit script to an npm check with `;`, not one joined with `&&`", () => {
+    const due = (command: string, delivered = new Set<string>()): string[] => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys : [];
+    };
+    const key = "warning:script-then-check";
+    const hang =
+      "python3 tmp/scratch/dswi/c2d.py; npm run -s typecheck | grep moves; (time npm run -s design-search -- --moves hooks --limit 30) 2>&1 | cut -c1-330";
+    assert.deepEqual(due(hang), [key]);
+    assert.deepEqual(due(hang, new Set([key])), []);
+    assert.deepEqual(due("python3 tmp/scratch/x.py; npx tsc"), [key], "a call that runs no npm script is still seen");
+    const joined =
+      "python3 tmp/scratch/dswi/c1.py && grep -n '^import' scripts/lib/design-search/{exceptions,feature,dossier,audit,moves,sweep,dimensions}.ts scripts/design-search.ts | grep -E 'form-space|src/forms|invariant|dimensions.ts.*src|sweep.ts'; grep -n 'invariant' scripts/lib/design-search/dossier.ts | head -3";
+    assert.deepEqual(due(joined), []);
+    assert.deepEqual(due(hang.replace(";", " &&")), []);
+    assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\n${hang}\nEOF`), [], "a heredoc's body is no call");
   });
 
   it("warns a recall run that a baseline write needs --unchecked while --check is deferred", () => {
