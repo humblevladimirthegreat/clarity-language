@@ -198,47 +198,53 @@ export function reportOutcome(report: string): Outcome | null {
 }
 
 /**
- * A phase report's **Split:** field (`conducting.md#cap-cut`), bold or plain: the id of the story a final phase cut the
- * rest of its story into, every backtick dropped and trimmed; empty when the field names nothing, null when the report
- * has no such line.
+ * The value of one field of a phase report (`runs.md#phase-report`): the first line that starts, not indented, with an
+ * optional list marker and then the field's name, bold or plain, its colon inside the bold or after it. A mention of the
+ * field further into a line is prose, not the field. The value is trimmed, and loses a backtick pair around the whole of
+ * it only when it holds no other backtick, so two names in backticks keep theirs. Empty when the field has no value, null
+ * when the report has no such line.
+ */
+export function reportField(report: string, name: string): string | null {
+  const m = new RegExp(`^(?:[-*][ \\t]+)?(?:\\*\\*${name}(?::\\*\\*|\\*\\*:)|${name}:)(.*)$`, "m").exec(report);
+  return m ? m[1]!.trim().replace(/^`([^`]*)`$/, "$1").trim() : null;
+}
+
+/**
+ * A phase report's *Split* field (`conducting.md#cap-cut`): the id of the story a final phase cut the rest of its story
+ * into, every backtick dropped; empty when the field names nothing, null when the report has no such line.
  */
 export function reportSplit(report: string): string | null {
-  const m = /\*\*Split:?\*\*:?[ \t]*(.*)$/m.exec(report) ?? /^[-*]?[ \t]*Split:[ \t]*(.*)$/m.exec(report);
-  return m ? m[1]!.replaceAll("`", "").trim() : null;
+  return reportField(report, "Split")?.replaceAll("`", "").trim() ?? null;
 }
 
 /**
- * A phase report's **Incidents:** field, bold or plain, trimmed, a backtick pair around the whole of it dropped: the continuations, failed or restarted units and plan
- * changes it names, or `none`. Null when the report has no such line; the retro gate (`retro-gate.ts`) reads it.
+ * A phase report's *Incidents* field: the continuations, failed or restarted units and plan changes it names, or `none`.
+ * Null when the report has no such line; the retro gate (`retro-gate.ts`) reads it.
  */
 export function reportIncidents(report: string): string | null {
-  const m = /\*\*Incidents:?\*\*:?[ \t]*(.*)$/m.exec(report) ?? /^[-*]?[ \t]*Incidents:[ \t]*(.*)$/m.exec(report);
-  return m ? m[1]!.trim().replace(/^`(.*)`$/, "$1").trim() : null;
+  return reportField(report, "Incidents");
 }
 
-/** A phase report's *Inefficient* line, for the retro. */
+/** A phase report's *Inefficient* field, for the retro; `none` when it is missing or empty. */
 export function reportInefficient(report: string): string {
-  const m = /^.*Inefficient:?\**:?\s*(.*)$/m.exec(report);
-  return m?.[1]?.trim() || "none";
+  return reportField(report, "Inefficient") || "none";
 }
 
 /**
- * A phase report's *Same fix again* line (`conducting.md#same-fix-again`), the root-cause ideas its owner wrote, for the
- * retro; `none` when the report has no such line, as one written before the line was asked for.
+ * A phase report's *Same fix again* field (`conducting.md#same-fix-again`), the root-cause ideas its owner wrote, for the
+ * retro; `none` when it is missing, as in a report written before the line was asked for, or empty.
  */
 export function reportSameFix(report: string): string {
-  const m = /^[-*]?[ \t]*\**Same fix again:?\**:?[ \t]*(.*)$/m.exec(report);
-  return m?.[1]?.trim().replace(/^`(.*)`$/, "$1").trim() || "none";
+  return reportField(report, "Same fix again") || "none";
 }
 
 /**
- * A phase report's *Resized* line (`runs.md#phase-report`), phase 1's resize of its own story from its map: the old and
- * the new size, the cost the map found and the open stories like it, for the retro; `none` when the report has no such
- * line, as a later phase's or one written before the line was asked for.
+ * A phase report's *Resized* field (`runs.md#phase-report`), phase 1's resize of its own story from its map: the old and
+ * the new size, the cost the map found and the open stories like it, for the retro; `none` when it is missing, as in a
+ * later phase's report or one written before the line was asked for, or empty.
  */
 export function reportResized(report: string): string {
-  const m = /^[-*]?[ \t]*\**Resized:?\**:?[ \t]*(.*)$/m.exec(report);
-  return m?.[1]?.trim().replace(/^`(.*)`$/, "$1").trim() || "none";
+  return reportField(report, "Resized") || "none";
 }
 
 /**
