@@ -54,7 +54,7 @@ describe("form tables", () => {
 
   it("spells each degree word on a published root, so a root's respelling that leaves the table stale fails here", () => {
     const { published } = loadDefaultTables();
-    for (const { job, form } of DEGREE_WORDS_FORMS.members) {
+    for (const [job, form] of Object.entries(formsByJob(DEGREE_WORDS_FORMS))) {
       const word = tryParseWord(form);
       assert.equal(word?.pos, ROLE.nextDescriber, `${job}: ${form} is no /w/ word`);
       const roots = word.family.kind === "content" ? word.family.roots : [];

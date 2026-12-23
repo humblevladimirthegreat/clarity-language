@@ -4,7 +4,7 @@
  */
 import { assertNever } from "../assert.js";
 import { writtenEndingOf } from "./word-reads.js";
-import { firstMemberText, memberText } from "./set-jobs.js";
+import { firstMemberText, memberJobs, memberText } from "./set-jobs.js";
 import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
@@ -168,9 +168,10 @@ function numberParts(layout: Layout, word: MorphWord, stem: NumberStem, mark: st
   layout.take("marker", marker);
   const plural = word.plural ? 1 : 0;
   const bodyEnd = layout.raw.length - plural;
-  // A writing number may leave its **-l** unwritten, and a mark stands for the ending: then the body runs to the end.
+  // A writing number may leave its **-l** unwritten, and a mark stands for the ending: then the body runs to the end,
+  // but for a composed ending the word grammar also takes after a mark (`bl@reyevodozarm`).
   const endingWritten = !mark && endingIsWritten(layout.raw, word, stem, isWritingMarker(marker));
-  const ending = endingWritten && word.ending ? memberText("parser.WORD_ENDING_CONSTRUCTIONS", word.ending) : "";
+  const ending = mark ? endingAfterMark(layout.raw, word, stem, isWritingMarker(marker)) : endingWritten && word.ending ? memberText("parser.WORD_ENDING_CONSTRUCTIONS", word.ending) : "";
   if (bodyEnd - ending.length > layout.at) layout.takeTo("digits", bodyEnd - ending.length);
   if (ending) layout.take("ending", ending);
   if (word.plural) layout.take("plural", "x");
@@ -186,6 +187,17 @@ function endingIsWritten(raw: string, word: MorphWord, stem: NumberStem, writing
   const body = word.plural ? raw.slice(0, -1) : raw;
   if (!ending || !body.endsWith(ending)) return false;
   return stemDiffers(body.slice(0, -ending.length), stem) === false;
+}
+
+/**
+ * The ending a number word writes beside its ending mark, which names the word's ending itself: the longest its letters
+ * end in, which a speech number always writes, and a writing one only when the letters without it give the same stem
+ * (so a code's `rn` stays digits); empty when it writes none.
+ */
+function endingAfterMark(raw: string, word: MorphWord, stem: NumberStem, writing: boolean): string {
+  const body = word.plural ? raw.slice(0, -1) : raw;
+  const endings = memberJobs("parser.WORD_ENDING_CONSTRUCTIONS").map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job));
+  return endings.sort((a, b) => b.length - a.length).find((ending) => body.endsWith(ending) && (!writing || stemDiffers(body.slice(0, -ending.length), stem) === false)) ?? "";
 }
 
 /** Whether `raw` parses to a number with a stem other than `stem`; undefined when it is no word. */

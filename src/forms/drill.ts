@@ -40,7 +40,7 @@ import {
   type MadeOf,
   type PartIndex,
 } from "./drill-sets.js";
-import { defaultFormInventory, type FormInventory, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
+import { defaultFormInventory, type FormInventory, formOfJob, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
 import { respellNameLabels } from "./name-labels.js";
 import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, textWords, type Inventory } from "./respell.js";
 import { type Spelling, asSpelling, spellingMoves } from "./spelling.js";
@@ -296,11 +296,13 @@ function recomposedPlaced(inventory: FormInventory, hosts: ReadonlySet<string>, 
     const letters = placedAfter(placed);
     if (!letters && !contentWordSet(placed)) continue;
     const moves = new Map<Spelling, Spelling>();
-    for (const form of Object.values(membersByJob(inventory, placed))) {
+    // default inventory: the respeller reads the tree's spelling; a member made of a moved part has moved already
+    for (const [job, form] of Object.entries(membersByJob(defaultFormInventory(), placed))) {
       const next = letters ? new Set(letters.map((pos) => withoutFront(respellWord(pos + form, DEFAULT_INVENTORY, to), to.slots.pos?.get(pos) ?? pos))) : new Set([respellWord(form, DEFAULT_INVENTORY, to)]);
       invariant(next.size === 1, () => `forms drill: ${placed} member ${form} respells differently after ${letters?.join(", ")}`);
       const [spelled] = next;
-      if (spelled !== form) moves.set(form, asSpelling(spelled!));
+      const now = formOfJob(inventory, placed, job);
+      if (spelled !== now) moves.set(now, asSpelling(spelled!));
     }
     if (moves.size > 0) out = movedFormInventory(out, placed, moves, out.name);
   }

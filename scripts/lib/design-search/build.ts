@@ -7,8 +7,8 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { senseRoles } from "../../../src/forms/drill-sets.js";
-import { movedTables, type DrillContext } from "../../../src/forms/drill.js";
+import { partMoves, senseRoles, withPartMoves } from "../../../src/forms/drill-sets.js";
+import { inventoryMovedBy, movedTables, type DrillContext } from "../../../src/forms/drill.js";
 import { formOfJob, membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
 import { mapInventory, type FormsMap } from "../../../src/forms/map.js";
 import type { Inventory } from "../../../src/forms/respell.js";
@@ -111,6 +111,9 @@ export function buildCandidate(candidate: Candidate, ctx: DrillContext, verdicts
     const moved = [...setMoves].map(([from, to]) => ({ job: jobs.get(asSpelling(from))!, from, to, roles: [...roles(from)] }));
     map.sets.push({ set, madeOf: { kind: madeOf.kind, ...(madeOf.slot ? { slot: madeOf.slot } : {}) }, moved, added: [], removed: [] });
   }
-  const to = mapInventory(map);
-  return { tables: movedTables(moves, to, ctx, `candidate ${candidate.name}`), to, moves };
+  const name = `candidate ${candidate.name}`;
+  // The members made of a moved part follow it, in the words as in the tables.
+  const followed = partMoves(ctx.tables.inventory, inventoryMovedBy(ctx.tables.inventory, moves, name));
+  const to = withPartMoves(mapInventory(map), followed, ctx.index, ctx.overlays);
+  return { tables: movedTables(moves, to, ctx, name), to, moves };
 }

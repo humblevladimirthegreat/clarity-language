@@ -15,11 +15,11 @@ import { WORD_ENDING_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-ending-co
 
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
-const members: { job: string; form: string }[] = WORD_ENDING_CONSTRUCTIONS_FORMS.members;
+const members: { job: string; form?: string }[] = WORD_ENDING_CONSTRUCTIONS_FORMS.members;
 const concrete = members.find((member) => member.job === "concrete")!;
 const named = members.find((member) => member.job === "named")!;
 assert.deepEqual([concrete.form, named.form], ["l", "n"], "the test trades the tree's -l and -n");
-[concrete.form, named.form] = [named.form, concrete.form];
+[concrete.form, named.form] = [named.form!, concrete.form!];
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -83,6 +83,12 @@ describe("a trade of -l and -n committed to the tree", () => {
     assert.deepEqual([memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", "n"), memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", "l")], [ENDING.concrete, ENDING.named]);
   });
 
+  it("spells each composed ending and degree word from its parts, so none keeps the old letter", () => {
+    const endings = ["nameInstance", "standInLocked", "standInOpen", "standInNamed", "standInBack"] as const;
+    assert.deepEqual(endings.map((job) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job)), ["nl", "rn", "rm", "rl", "rth"]);
+    assert.deepEqual([memberText("parser.DEGREE_WORDS", "extremely"), memberText("parser.DEGREE_WORDS", "very")], ["wohalan", "welazem"]);
+  });
+
   for (const { text, ...expected } of CASES) {
     it(`reads ${text} as its untraded spelling reads, each word with its traded spelling's job`, () => {
       assert.deepEqual(valuesOf(text), expected);
@@ -94,11 +100,11 @@ describe("a trade of -l and -n committed to the tree", () => {
     assert.equal(nameLabel("azozo", inventory), "Azozol");
   });
 
-  // Each name label the glosser writes, read back to its words: a house-cast name, a name instance (**-ln**, untraded),
+  // Each name label the glosser writes, read back to its words: a house-cast name, a name instance (**-ln**, spelled `nl` as its parts trade),
   // a resumed name, a greeting, a name compound, and a name that is not house cast.
   const ROUND_TRIPS = [
     ["zazozol vowuron.", "z-Azozol | v-walk"],
-    ["zalazul dazozoln vayeben.", "z-Alazul | d-Azozol.instance | v-see"],
+    ["zalazul dazozonl vayeben.", "z-Alazul | d-Azozol.instance | v-see"],
     ["zalazul vowuron. zalazur vayeben.", "z-Alazul | v-walk . z-←Alazul | v-see"],
     ["yazozoxol.", "y-Azozol-minutes"],
     ["zazozoxalazul vowuron.", "z-Azozol-x-Alazul | v-walk"],

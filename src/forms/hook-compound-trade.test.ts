@@ -13,11 +13,11 @@ import { describe, it } from "node:test";
 
 import { WORD_ENDING_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-ending-constructions.js";
 
-const members: { job: string; form: string }[] = WORD_ENDING_CONSTRUCTIONS_FORMS.members;
+const members: { job: string; form?: string }[] = WORD_ENDING_CONSTRUCTIONS_FORMS.members;
 const concrete = members.find((member) => member.job === "concrete")!;
 const named = members.find((member) => member.job === "named")!;
 assert.deepEqual([concrete.form, named.form], ["l", "n"], "the test trades the tree's -l and -n");
-[concrete.form, named.form] = [named.form, concrete.form];
+[concrete.form, named.form] = [named.form!, concrete.form!];
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");

@@ -13,11 +13,11 @@ import { isTreeRoot } from "../parse/default-tables.js";
 import { CODE_TABLE } from "./code-table.js";
 import { isMemberJob, memberJob, memberText } from "./set-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { defaultFormInventory, jobOfForm, membersByJob, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
+import { defaultFormInventory, jobOfForm, membersByJob, movedFormInventory, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
-import { type Spelling, asSpelling } from "./spelling.js";
+import { type Spelling, asSpelling, spellingMoves } from "./spelling.js";
 
 /** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
 export type PartIndex = {
@@ -371,9 +371,58 @@ export function movedInventory(
   return { ...base, senses };
 }
 
+/** The sets some member of which is made of parts (`parts`, src/grammar/types.ts), with those members' jobs. */
+const PART_SETS: ReadonlyMap<string, readonly string[]> = new Map(
+  FORM_TABLES.map((table) => [table.name, table.members.flatMap((member) => ("parts" in member ? [member.job] : []))] as const).filter(([, jobs]) => jobs.length > 0),
+);
+
+/**
+ * What the members made of parts move by between two inventories, by set: each one's old spelling to its new, where a
+ * trade of a part moved it (`ln`, **-l** then **-n**, is `mr` once **-l** is `m` and **-n** is `r`).
+ */
+export function partMoves(before: FormInventory, after: FormInventory): Map<string, Map<Spelling, Spelling>> {
+  const out = new Map<string, Map<Spelling, Spelling>>();
+  for (const [set, jobs] of PART_SETS) {
+    if (!Object.hasOwn(before.sets, set)) continue;
+    const [was, now] = [membersByJob(before, set), membersByJob(after, set)];
+    const moves = jobs.flatMap((job): [Spelling, Spelling][] => (was[job] === now[job] ? [] : [[was[job]!, now[job]!]]));
+    if (moves.length > 0) out.set(set, new Map(moves));
+  }
+  return out;
+}
+
+/**
+ * A respeller inventory with the moves of members made of parts (`partMoves`) added, each set's in the place the corpus
+ * spells it (`measureSets`), so a text's words follow their parts as the traded tables spell them. Throws when a word
+ * or a part would move to two spellings.
+ */
+export function withPartMoves(base: Inventory, moves: ReadonlyMap<string, ReadonlyMap<string, string>>, index: PartIndex, overlays: readonly OverlayRow[]): Inventory {
+  if (moves.size === 0) return base;
+  const [words, senses] = [new Map(base.words), new Map(base.senses)];
+  const slots: Partial<Record<TradeSlot, Map<string, string>>> = Object.fromEntries(Object.entries(base.slots).map(([slot, map]) => [slot, new Map(map)]));
+  const add = (into: Map<string, string>, entries: ReadonlyMap<string, string>, set: string): void => {
+    for (const [from, to] of entries) {
+      const had = into.get(from);
+      invariant(had === undefined || had === to, () => `${base.name}: ${set} follows its parts from ${from} to ${to}, which another set moves to ${had}`);
+      into.set(from, to);
+    }
+  };
+  const measured = measureSets(index, Object.fromEntries([...PART_SETS.keys()].map((set) => [set, { members: Object.values(membersByJob(defaultFormInventory(), set)) }]))); // default inventory: the corpus is the tree's
+  for (const madeOf of measured) {
+    const its = moves.get(madeOf.set);
+    const one = its && movedInventory(base.name, madeOf, its, senseRoles(madeOf.set, index, overlays));
+    if (!one) continue;
+    add(words, one.words, madeOf.set);
+    add(senses, one.senses, madeOf.set);
+    for (const [slot, map] of Object.entries(one.slots) as [TradeSlot, ReadonlyMap<string, string>][]) add((slots[slot] ??= new Map()), map, madeOf.set);
+  }
+  return { ...base, words, senses, slots };
+}
+
 /**
  * The traded inventory of a set: its traded members cycled (`cycleOf`) in the place its made-of measured, a sense
- * set's keyed by `senseRoles`. Undefined below two traded members, or for a set no word spells.
+ * set's keyed by `senseRoles`, and every member made of a traded part with them (`withPartMoves`). Undefined below two
+ * traded members, or for a set no word spells.
  */
 export function tradedInventory(
   madeOf: MadeOf,
@@ -383,8 +432,13 @@ export function tradedInventory(
 ): Inventory | undefined {
   const cycle = cycleOf(tradedMembers(madeOf, held));
   const moved = movedInventory(`${madeOf.set} traded`, madeOf, cycle, senseRoles(madeOf.set, index, overlays));
-  const closed = [...closedWordMoves(madeOf.set, cycle).values()].flatMap((moves) => [...moves]);
-  return moved && closed.length > 0 ? { ...moved, words: new Map([...moved.words, ...closed]) } : moved;
+  if (!moved) return undefined;
+  const closedMoves = closedWordMoves(madeOf.set, cycle);
+  const closed = [...closedMoves.values()].flatMap((moves) => [...moves]);
+  // default inventory: the drill plans its trades from the tree's spellings
+  const tree = defaultFormInventory();
+  const followed = Object.hasOwn(tree.sets, madeOf.set) ? partMoves(tree, movedFormInventory(tree, madeOf.set, spellingMoves(cycle), moved.name, closedMoves)) : new Map();
+  return withPartMoves(closed.length > 0 ? { ...moved, words: new Map([...moved.words, ...closed]) } : moved, followed, index, overlays);
 }
 
 /** The role letters, the set every role-letter set names its members from. */
