@@ -22,16 +22,16 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #infinity-zero-and-hyperbole: 4 grammar row cites (src/grammar/)
-- #special-values: 1 construction home, 2 rejections, 22 grammar row cites (src/grammar/)
+- #special-values: 1 construction home, 2 rejections, 27 grammar row cites (src/grammar/)
 - #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
 - #special-number-as-verb-and-adverb: 7 grammar row cites (src/grammar/)
 - #special-number-as-discourse: 1 rejection, 3 grammar row cites (src/grammar/)
-- #zero-exponent: 1 construction home, 16 grammar row cites (src/grammar/)
+- #zero-exponent: 1 construction home, 17 grammar row cites (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
 - #ordinal-rank-annihilated-0e: 1 rejection, 1 grammar row cite (src/grammar/)
-- #hyperbole: 1 construction home, 9 grammar row cites (src/grammar/)
+- #hyperbole: 1 construction home, 10 grammar row cites (src/grammar/)
 - #the-umpteenth-place-toward-the-end-or-the-start: 2 grammar row cites (src/grammar/)
-- #special-number-as-stance: 5 grammar row cites (src/grammar/)
+- #special-number-as-stance: 7 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- special-values.md
 -->

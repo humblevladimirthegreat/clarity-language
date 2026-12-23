@@ -15,7 +15,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 11 grammar row cites (src/grammar/)
+- #from-the-end-end-relative-ordinal-marker-uo: 1 construction home, 15 grammar row cites (src/grammar/)
 - #stacked-markers: 2 construction homes, 2 rejections, 27 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- stacked-markers.md
 -->

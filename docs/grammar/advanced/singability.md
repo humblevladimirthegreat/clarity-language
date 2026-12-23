@@ -15,12 +15,12 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #word-shapes-that-are-easy-to-sing: 4 grammar row cites (src/grammar/)
+- #word-shapes-that-are-easy-to-sing: 6 grammar row cites (src/grammar/)
 - #vowel-pitch-values: 8 grammar row cites (src/grammar/)
 - #never-quiet: 1 grammar row cite (src/grammar/)
-- #voice-and-certainty: 5 grammar row cites (src/grammar/)
-- #speech-edges: 9 grammar row cites (src/grammar/)
-- #audible-start: 2 grammar row cites (src/grammar/)
+- #voice-and-certainty: 6 grammar row cites (src/grammar/)
+- #speech-edges: 10 grammar row cites (src/grammar/)
+- #audible-start: 3 grammar row cites (src/grammar/)
 - #one-note: 3 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- singability.md
 -->
