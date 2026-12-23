@@ -7825,3 +7825,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit src/parse/**` or `edit src/realize/**` or `edit src/interpret/read*.ts` or `bash /npm test -- .*src\/round-trip\/round-trip\.test\.ts/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-165 Give realize -- view a --short flag and - for stdin
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `fb5c13eda`, `tips-from_engine-follow-ups-2026-12-23.md` #2
+- **Cause:** in `engine-follow-ups-2026-12-23` `realize -- view` had no short print and read `-` as the text, so the owner wrote a wrapper script twice (calls 28, 29, 31), one of whose results was 7k tokens
+- **Change:** `scripts/realize.ts` (`view --short`: each text's parsed gloss and its trip's verdict and key, the detail clipped to 200 characters; `-` as the only text reads one text per line from stdin), `docs/meta/round-trip.md` (*Probes*)
+- **Expected:** about 65k weighted tokens per run that probes a batch of texts through the realizer
+- **Watch:** sessions that run `realize -- view` on several texts: whether they use `--short` or `-`, and whether any still writes a wrapper script or filters the print
+- **Harm:** a `--short` run repeated without the flag to see what it left out
+- **Probe:** `bash /realize -- view/`
+- **Status:** trial
+- **Runs:**
