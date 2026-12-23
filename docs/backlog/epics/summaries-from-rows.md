@@ -104,11 +104,15 @@ In priority order. Each cites its part above.
 
 | Story | Builds |
 |-------|--------|
-| `summaries-owned-text` | [Step 1](#step-1-the-grammar-files-own-the-text): the owned text field and the order list, the render, the bulk command, the build check on a summary quote, the stamp change; proven on one page at zero difference |
-| `summaries-flip` | Step 1 on every stage page: the bulk command's `--write`, the summary quotes dropped or rehomed (decision 5), the summary verdicts removed, the docs and the hook |
-| `summaries-data-homes` | [Step 3](#step-3-a-home-for-each-kind-of-noise-decision-2): readings, cues, choice advice and contrasts rendered from their homes, pointers dropped, the coverage report for each |
-| `summaries-sound-lexicon` | Step 3: the sound rows, and root shape from the lexicon's columns |
-| `summaries-templates` | [Step 2](#step-2-templates-over-the-structured-fields): the template engine and its first families, the per-source counts; later families as follow-on stories that the first sizes |
+| `summaries-owned-text` | [Step 1](#step-1-the-grammar-files-own-the-text): the owned text, the order lists, the render, the bulk command and its coverage report, the build check on a summary quote on a rendered page, the stamp rule, the bare cite with a reason and the summary-only report for decision 5; proven on one page at zero difference |
+| `summaries-rehome-beginner` | Decision 5 on the Beginner pages: each row-section pair backed only by a summary quote gets a cite a learner reads (about 140 pairs) |
+| `summaries-rehome-intermediate-1` | Decision 5 on the Intermediate units *Names and spelling* through *Feelings and choices* (about 170 pairs) |
+| `summaries-rehome-intermediate-2` | Decision 5 on the Intermediate units *Quoting and mentioning* through *Putting it together* (about 195 pairs) |
+| `summaries-rehome-advanced` | Decision 5 on the Advanced pages (about 63 pairs) |
+| `summaries-flip` | Step 1 on every stage page: the bulk command's `--write`, every summary quote dropped, the summary verdicts removed, the stamps rewritten, the docs and the hook |
+| `summaries-data-homes` | [Step 3](#step-3-a-home-for-each-kind-of-noise-decision-2): readings, cues, choice advice and contrasts rendered from their homes, pointers dropped, after the user's review of the coverage report |
+| `summaries-sound-lexicon` | Step 3: the sound rows, and root shape from the lexicon's columns and the tail rules, after the user's review |
+| `summaries-templates` | [Step 2](#step-2-templates-over-the-structured-fields): the template renderer and its first families, the per-source counts, after the user's review; a follow-on story for each family left |
 
 ## Open decisions
 
