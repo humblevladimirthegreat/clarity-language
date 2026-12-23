@@ -9,7 +9,11 @@
  * which the respeller reads whole and never moves), and on a row whose stem the respeller moves, `join` through the
  * ending map and an extra-noun hook in `right` through its set's moves. Each CSV is edited line by line: a changed row's
  * line is written again from its fields, every other byte is kept.
+ *
+ * A closed word or an overlay row that is itself a member the map moves is left alone: the inventory edit the map was
+ * made from spelled it, and a trade of two members, respelled again, would move both back.
  */
+import { camelKind } from "../../scripts/grammar-sets.ts";
 import { escapeCsvField, parseCsvLine } from "../csv.js";
 import { overlayPrefix } from "../parse/classify.js";
 import { respellWords, type FormsRetieContext, type FormsRetieLevel, type FormsRetieLine } from "./retie.js";
@@ -73,14 +77,20 @@ function respellCell(text: string, ctx: FormsRetieContext, lines: Omit<DataRetie
   return next;
 }
 
-/** `data/closed-words.csv`: each `form` respelled as a whole word. */
-export function respellClosedWordsCsv(text: string, ctx: FormsRetieContext): DataRetieResult {
-  return respellCsv(text, "closed-words.csv", ["form"], (row, lines) => ({ ...row, form: respellCell(row["form"]!, ctx, lines) }));
+/** Whether a row is a member the map moves: the edit the map was made from wrote its spelling. */
+function editedRow(source: "closed" | "overlay", row: Record<string, string>, ctx: FormsRetieContext): boolean {
+  return ctx.moved.has(`${source}.${camelKind(row["kind"]!)}.${row["job"]!}`);
 }
 
-/** `data/lexicon-overlays.csv`: each `sense_form` respelled as the word its PoS letter writes (`havel` → `haven`), less the letter. */
+/** `data/closed-words.csv`: each `form` respelled as a whole word, a row the edit moved left alone. */
+export function respellClosedWordsCsv(text: string, ctx: FormsRetieContext): DataRetieResult {
+  return respellCsv(text, "closed-words.csv", ["form", "kind", "job"], (row, lines) => (editedRow("closed", row, ctx) ? row : { ...row, form: respellCell(row["form"]!, ctx, lines) }));
+}
+
+/** `data/lexicon-overlays.csv`: each `sense_form` respelled as the word its PoS letter writes (`havel` → `haven`), less the letter; a row the edit moved is left alone. */
 export function respellOverlaysCsv(text: string, ctx: FormsRetieContext): DataRetieResult {
-  return respellCsv(text, "lexicon-overlays.csv", ["sense_form", "pos"], (row, lines) => {
+  return respellCsv(text, "lexicon-overlays.csv", ["sense_form", "pos", "kind", "job"], (row, lines) => {
+    if (editedRow("overlay", row, ctx)) return row;
     const prefix = overlayPrefix(row["pos"]!);
     const word = `${prefix}${row["sense_form"]!}`;
     const next = respellCell(word, ctx, lines);

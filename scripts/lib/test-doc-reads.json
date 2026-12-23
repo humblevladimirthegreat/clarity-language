@@ -295,7 +295,7 @@
     "tracked": true
   },
   "scripts/design-search.test.ts": {
-    "hash": "7896307c3e0c",
+    "hash": "42c286fbb261",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -1313,7 +1313,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/dossier.test.ts": {
-    "hash": "5e259a571faa",
+    "hash": "6cf96215e17b",
     "reads": [
       "docs/meta/design-decisions.md",
       "docs/meta/design-search.md",
@@ -1398,6 +1398,16 @@
       "data/job-frequency.csv",
       "docs/grammar/",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/design-search/landing.test.ts": {
+    "hash": "9e00eac60762",
+    "reads": [
+      "package.json",
+      "src/forms/drill-baseline.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5103,8 +5113,11 @@
     "tracked": true
   },
   "src/forms/retie-data.test.ts": {
-    "hash": "e1ca64599b81",
+    "hash": "468a7f21aee1",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "package.json",
       "tsconfig.json"
     ],

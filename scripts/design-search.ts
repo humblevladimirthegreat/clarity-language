@@ -37,9 +37,10 @@ import { docExamples, recordUnder, roundTripTexts } from "./engine-diff.js";
 import { parseOnly } from "./lib/engine-diff-record.js";
 import { readCandidates } from "./lib/design-search/audit.js";
 import { NotBuildableError, unbuildableLine } from "./lib/design-search/build.js";
-import { BuildMissingError, readBuild, writeBuild, type BuildRecord, type ExampleRewrite, type LearnerResult } from "./lib/design-search/build-record.js";
+import { BuildMissingError, readBuild, writeBuild, type BuildRecord, type Landing, type LearnerResult } from "./lib/design-search/build-record.js";
 import { BuildRefusal, buildLine, buildQueue, buildSearched, runStructuralBuilds, shell, treeScorer, unitWorktree, workerProcess } from "./lib/design-search/build-run.js";
 import { DossierExistsError, writeDossier } from "./lib/design-search/dossier.js";
+import { landingEdits, respelledBy } from "./lib/design-search/landing.js";
 import { candidateWitnesses, claudeCaller, LearnerRefusal, shareLine, simulatedLearner } from "./lib/design-search/learner.js";
 import { judgeCandidate } from "./lib/design-search/oracle.js";
 import { OverCapError } from "./lib/design-search/spending.js";
@@ -206,14 +207,6 @@ export function exampleQuery(set: string, position: string | undefined, form: st
   return `--word raw=${place === "afterLetter" ? letter : ""}${form}`;
 }
 
-/** The `find.mjs` command that rewrites the doc examples spelling a member's old form to its new one. */
-export function rewriteCommand(set: string, position: string | undefined, from: string, to: string): string {
-  const query = exampleQuery(set, position, from);
-  const [, field, old] = /^--word (\w+)=(.*)$/.exec(query)!;
-  const next = /^--word \w+=(.*)$/.exec(exampleQuery(set, position, to))![1]!;
-  return `node scripts/find.mjs ${query} --map ${field}=${old}:${next} --write`;
-}
-
 /** Each traded member's old and new form, with its set's position, as `--moves` input gives the positions. */
 function tradedMembers(input: MoveInput, candidate: { trade?: Record<string, Record<string, string>> }): { set: string; position: string | undefined; from: string; to: string }[] {
   const position = (set: string) => input.spaces.find((s) => s.set === set && s.position)?.position;
@@ -364,21 +357,15 @@ async function buildReport(nArgs: readonly string[], flags: { structural: boolea
   if (refused || records.some((r) => !r.oracle.passes)) process.exitCode = 1;
 }
 
-/**
- * The doc examples a built candidate respells and the commands that rewrite them: a searched move's `find.mjs` count
- * and `--map … --write` per traded member; a structural move's lines its worktree changes under `docs/grammar/`.
- */
-function exampleRewrite(record: BuildRecord, design: ReturnType<typeof treeDesign>): ExampleRewrite {
+/** How a built candidate lands: a searched move by its edits and the closed-form retie, a structural one by its worktree's diff. */
+async function landingOf(record: BuildRecord, design: ReturnType<typeof treeDesign>): Promise<Landing> {
   if (record.kind === "structural") {
     const wt = record.worktree!;
     const numstat = execFileSync("git", ["-C", wt.path, "diff", "--numstat", "main", "--", "docs/grammar"], { encoding: "utf8" });
     const count = numstat.trim().split("\n").filter(Boolean).reduce((n, l) => n + Number(l.split("\t")[0]), 0);
-    return { count, commands: [`git -C ${wt.path} diff main -- docs/grammar   # the worker's tree on ${wt.branch} holds the respelled examples; taking its change rewrites them`] };
+    return { kind: "structural", count, commands: [`git -C ${wt.path} diff main -- docs/grammar   # the worker's tree on ${wt.branch} holds the respelled examples; taking its change rewrites them`] };
   }
-  const members = tradedMembers(familyInput([record.family], { design }), record.candidate);
-  const counts = findCounts([...new Set(members.map((m) => exampleQuery(m.set, m.position, m.from)))]);
-  const count = members.reduce((n, m) => n + counts.get(exampleQuery(m.set, m.position, m.from))!, 0);
-  return { count, commands: members.map((m) => rewriteCommand(m.set, m.position, m.from, m.to)) };
+  return { kind: "searched", edits: landingEdits(record.candidate, design.inventory), respelled: await respelledBy(record.candidate, design) };
 }
 
 /** The `--dossier` mode: one built candidate written up as an idea file; with `--learner`, the paid simulated learner first. */
@@ -406,7 +393,7 @@ async function dossierReport(id: string, flags: { learner: boolean; overCap: boo
     }
   }
   try {
-    const path = writeDossier({ record, examples: exampleRewrite(record, design), learner, design, date: new Date().toISOString().slice(0, 10) });
+    const path = writeDossier({ record, landing: await landingOf(record, design), learner, design, date: new Date().toISOString().slice(0, 10) });
     console.log(`wrote the dossier of ${id} to ${relative(REPO_ROOT, path)}: an idea, with no priority; the feature criteria are left for you to answer`);
   } catch (error) {
     if (!(error instanceof DossierExistsError)) throw error;

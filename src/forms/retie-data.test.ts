@@ -76,6 +76,18 @@ describe("respellOverlaysCsv", () => {
   });
 });
 
+describe("a row the inventory edit moved", () => {
+  const edited = (set: string, moved: { job: string; from: string; to: string; roles?: string[] }[], kind: "words" | "senses") =>
+    formsRetieContext({ ...MAP, sets: [{ set, madeOf: { kind }, moved, added: [], removed: [] }] }, new Set());
+
+  it("keeps the spelling the edit gave it, where a second respelling would trade the two back", () => {
+    const words = edited("closed.pronoun", [{ job: "speaker", from: "awan", to: "uwen" }, { job: "listener", from: "uwen", to: "awan" }], "words");
+    assert.equal(respellClosedWordsCsv(CLOSED, words).text.split("\n").slice(0, 3).join("\n"), CLOSED.split("\n").slice(0, 3).join("\n"));
+    const senses = edited("overlay.phasal", [{ job: "alreadyLasting", from: "aver", to: "avel", roles: ["h"] }, { job: "alreadyForNow", from: "avel", to: "aver", roles: ["h"] }], "senses");
+    assert.equal(respellOverlaysCsv(OVERLAYS, senses).text, OVERLAYS);
+  });
+});
+
 describe("respellCompoundsCsv", () => {
   const result = respellCompoundsCsv(COMPOUNDS, CTX);
   const lines = result.text.split("\n");

@@ -84,6 +84,104 @@ export function respellMorphNameLabels(markdown: string, map: FormsMap): { text:
   return { text, changes, missed };
 }
 
+/** Where the walk prints its lines. */
+export type FormsRetieOut = { log: (line: string) => void; warn: (line: string) => void; error: (line: string) => void };
+
+/** What a map respells over some inputs, nothing written: each file's new text, the respellings in them, the heading ids they move, and the lines by weight. */
+export type FormsWalk = { written: { file: string; text: string }[]; respellings: number; idMoves: Map<string, string>; reviews: number; warnings: number; blocking: number };
+
+/**
+ * Reads every input under `map` and respells it, writing nothing: the pages and fixtures, the Claritish keyword forms,
+ * the inventories in `data/`, then the source literals. Prints each respelling and each line to weigh to `out`.
+ */
+export async function walkForms(map: FormsMap, inputs: FormsRetieInputs, out: FormsRetieOut): Promise<FormsWalk> {
+  const rel = (file: string) => relative(REPO_ROOT, file);
+  let blocking = 0;
+  let warnings = 0;
+  let reviews = 0;
+  let total = 0;
+  const block = (line: string) => {
+    blocking += 1;
+    out.error(line);
+  };
+  const ctx = formsRetieContext(map, await commonEnglish());
+  for (const problem of mapProblems(map, ctx)) block(`map  ${problem}`);
+
+  const written: { file: string; text: string }[] = [];
+  const weigh = (level: FormsRetieLevel, where: string, text: string, detail: string): void => {
+    const rendered = `${where}  ${level}  \`${text}\`  (${detail})`;
+    if (level === "blocking") block(rendered);
+    else if (level === "warning") {
+      warnings += 1;
+      out.warn(rendered);
+    } else {
+      reviews += 1;
+      out.log(rendered);
+    }
+  };
+  const report = (file: string, original: string, result: FormsRetieResult): void => {
+    for (const line of result.lines) weigh(line.level, `${rel(file)}:${lineNumberAt(original, line.index)}`, line.text, line.detail);
+    for (const change of result.changes) out.log(`${rel(file)}:${lineNumberAt(original, change.index)}  ${change.from} → ${change.to}`);
+    total += result.changes.length;
+  };
+
+  // Pages and fixtures (each fixture line a code span), every word they hold before the retie collected.
+  const wordsSeen = new Set<string>();
+  const fixtures = new Set(inputs.fixtureFiles);
+  const respelledPages: { file: string; before: string; after: string }[] = [];
+  for (const file of inputs.markdownFiles) {
+    const raw = readFileSync(file, "utf8");
+    const page = fixtures.has(file) ? fixtureToMarkdown(raw) : raw;
+    const result = respellMarkdownForms(page, ctx, wordsSeen);
+    report(file, page, result);
+    // A page's morph lines: their name labels follow the named ending (a fixture holds none).
+    const labels = fixtures.has(file) ? { text: result.text, changes: 0, missed: 0 } : respellMorphNameLabels(result.text, map);
+    if (labels.changes > 0) out.log(`${rel(file)}  ${labels.changes} morph lines with name labels respelled`);
+    if (labels.missed > 0) weigh("review", rel(file), "morph", `${labels.missed} morph lines with a name label the page does not hold as read`);
+    total += labels.changes;
+    const changed = result.changes.length > 0 || labels.changes > 0;
+    if (changed) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(result.text, raw) : labels.text });
+    if (changed && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: labels.text });
+  }
+  // Heading ids spelled from a moved form move with it; every link and `page.md#id` cite follows, as a heading move's do.
+  const idMoves = headingIdMoves(respelledPages);
+  for (const [from, to] of idMoves) out.log(`anchor  ${from} → ${to}`);
+  // A moved whole word whose new spelling a page already uses for a word that does not move.
+  for (const [from, to] of ctx.inventory.words) {
+    if (!ctx.inventory.words.has(to) && wordsSeen.has(to)) block(`collision  ${to}  ${from} moves to ${to}, which the pages already spell for a word that does not move`);
+  }
+
+  // Data that spells a form: the Claritish keyword forms, each read as a backtick span.
+  const keywordsPath = dataPath(CLARITISH_KEYWORDS_FILE);
+  const keywords = respellKeywordForms(readFileSync(keywordsPath, "utf8"), (form) => respellMarkdownForms(`\`${form}\``, ctx).text.slice(1, -1));
+  for (const change of keywords.changes) out.log(`${rel(keywordsPath)}:${change.line}  ${change.from} → ${change.to}`);
+  if (keywords.changes.length > 0) {
+    total += keywords.changes.length;
+    written.push({ file: keywordsPath, text: keywords.text });
+  }
+  // The inventories that spell words: a closed word, an overlay's sense form, a compound row by its parts.
+  for (const name of RETIE_DATA_FILES) {
+    const file = dataPath(name);
+    const original = readFileSync(file, "utf8");
+    const result = respellDataCsv(name, original, ctx);
+    for (const line of result.lines) weigh(line.level, `${rel(file)}:${line.line}`, line.text, line.detail);
+    for (const change of result.changes) out.log(`${rel(file)}:${change.line}  ${change.column}  ${change.from} → ${change.to}`);
+    total += result.changes.length;
+    if (result.changes.length > 0) written.push({ file, text: result.text });
+  }
+
+  // Source literals: row witnesses under src/grammar/, sample fillers, tests.
+  for (const file of inputs.sourceFiles) {
+    if (FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`))) continue;
+    const original = readFileSync(file, "utf8");
+    if (SOURCE_RETIE_SKIP_RE.test(original)) continue;
+    const result = respellSourceForms(original, file, ctx);
+    report(file, original, result);
+    if (result.text !== original) written.push({ file, text: result.text });
+  }
+  return { written, respellings: total, idMoves, reviews, warnings, blocking };
+}
+
 /** Runs the closed-form retie; throws (exit 1) on `--write` with a blocking line and no `--force`, or a map already applied. */
 export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieInputs): Promise<void> {
   const mapText = readFileSync(options.mapPath, "utf8");
@@ -91,9 +189,6 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
   const appliedAt = (JSON.parse(mapText) as { appliedAt?: string }).appliedAt;
   const rel = (file: string) => relative(REPO_ROOT, file);
   let blocking = 0;
-  let warnings = 0;
-  let reviews = 0;
-  let total = 0;
   const block = (line: string) => {
     blocking += 1;
     console.error(line);
@@ -113,85 +208,13 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
     return;
   }
 
-  const ctx = formsRetieContext(map, await commonEnglish());
-  for (const problem of mapProblems(map, ctx)) block(`map  ${problem}`);
-
-  const written: { file: string; text: string }[] = [];
-  const weigh = (level: FormsRetieLevel, where: string, text: string, detail: string): void => {
-    const rendered = `${where}  ${level}  \`${text}\`  (${detail})`;
-    if (level === "blocking") block(rendered);
-    else if (level === "warning") {
-      warnings += 1;
-      console.warn(rendered);
-    } else {
-      reviews += 1;
-      console.log(rendered);
-    }
-  };
-  const report = (file: string, original: string, result: FormsRetieResult): void => {
-    for (const line of result.lines) weigh(line.level, `${rel(file)}:${lineNumberAt(original, line.index)}`, line.text, line.detail);
-    for (const change of result.changes) console.log(`${rel(file)}:${lineNumberAt(original, change.index)}  ${change.from} → ${change.to}`);
-    total += result.changes.length;
-  };
-
-  // Pages and fixtures (each fixture line a code span), every word they hold before the retie collected.
-  const wordsSeen = new Set<string>();
-  const fixtures = new Set(inputs.fixtureFiles);
-  const respelledPages: { file: string; before: string; after: string }[] = [];
-  for (const file of inputs.markdownFiles) {
-    const raw = readFileSync(file, "utf8");
-    const page = fixtures.has(file) ? fixtureToMarkdown(raw) : raw;
-    const result = respellMarkdownForms(page, ctx, wordsSeen);
-    report(file, page, result);
-    // A page's morph lines: their name labels follow the named ending (a fixture holds none).
-    const labels = fixtures.has(file) ? { text: result.text, changes: 0, missed: 0 } : respellMorphNameLabels(result.text, map);
-    if (labels.changes > 0) console.log(`${rel(file)}  ${labels.changes} morph lines with name labels respelled`);
-    if (labels.missed > 0) weigh("review", rel(file), "morph", `${labels.missed} morph lines with a name label the page does not hold as read`);
-    total += labels.changes;
-    const changed = result.changes.length > 0 || labels.changes > 0;
-    if (changed) written.push({ file, text: fixtures.has(file) ? fixtureFromMarkdown(result.text, raw) : labels.text });
-    if (changed && !fixtures.has(file)) respelledPages.push({ file, before: raw, after: labels.text });
-  }
-  // Heading ids spelled from a moved form move with it; every link and `page.md#id` cite follows, as a heading move's do.
-  const idMoves = headingIdMoves(respelledPages);
-  for (const [from, to] of idMoves) console.log(`anchor  ${from} → ${to}`);
-  // A moved whole word whose new spelling a page already uses for a word that does not move.
-  for (const [from, to] of ctx.inventory.words) {
-    if (!ctx.inventory.words.has(to) && wordsSeen.has(to)) block(`collision  ${to}  ${from} moves to ${to}, which the pages already spell for a word that does not move`);
-  }
-
-  // Data that spells a form: the Claritish keyword forms, each read as a backtick span.
-  const keywordsPath = dataPath(CLARITISH_KEYWORDS_FILE);
-  const keywords = respellKeywordForms(readFileSync(keywordsPath, "utf8"), (form) => respellMarkdownForms(`\`${form}\``, ctx).text.slice(1, -1));
-  for (const change of keywords.changes) console.log(`${rel(keywordsPath)}:${change.line}  ${change.from} → ${change.to}`);
-  if (keywords.changes.length > 0) {
-    total += keywords.changes.length;
-    written.push({ file: keywordsPath, text: keywords.text });
-  }
-  // The inventories that spell words: a closed word, an overlay's sense form, a compound row by its parts.
-  for (const name of RETIE_DATA_FILES) {
-    const file = dataPath(name);
-    const original = readFileSync(file, "utf8");
-    const result = respellDataCsv(name, original, ctx);
-    for (const line of result.lines) weigh(line.level, `${rel(file)}:${line.line}`, line.text, line.detail);
-    for (const change of result.changes) console.log(`${rel(file)}:${change.line}  ${change.column}  ${change.from} → ${change.to}`);
-    total += result.changes.length;
-    if (result.changes.length > 0) written.push({ file, text: result.text });
-  }
-
-  // Source literals: row witnesses under src/grammar/, sample fillers, tests.
-  for (const file of inputs.sourceFiles) {
-    if (FORMS_SOURCE_SKIP.some((skip) => file === skip || file.startsWith(`${skip}/`))) continue;
-    const original = readFileSync(file, "utf8");
-    if (SOURCE_RETIE_SKIP_RE.test(original)) continue;
-    const result = respellSourceForms(original, file, ctx);
-    report(file, original, result);
-    if (result.text !== original) written.push({ file, text: result.text });
-  }
+  const walk = await walkForms(map, inputs, console);
+  const { written, idMoves } = walk;
+  blocking += walk.blocking;
 
   const relinks = (write: boolean) => (idMoves.size === 0 ? [] : rewriteRepo(idMoves, new Map(), { skip: new Set(), write }));
   const relinkCount = (files: ReturnType<typeof relinks>) => files.reduce((sum, { changes }) => sum + changes.length, 0);
-  const summary = `${total} respellings in ${written.length} files; ${idMoves.size} heading ids moved; ${reviews} to review; ${warnings} warning; ${blocking} blocking`;
+  const summary = `${walk.respellings} respellings in ${written.length} files; ${idMoves.size} heading ids moved; ${walk.reviews} to review; ${walk.warnings} warning; ${blocking} blocking`;
   if (!options.write) {
     const files = relinks(false);
     console.log(`Dry-run: ${summary}; ${relinkCount(files)} links to them in ${files.length} files. Pass --write to apply.`);

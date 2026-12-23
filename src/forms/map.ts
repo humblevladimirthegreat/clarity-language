@@ -31,6 +31,7 @@ import { memberForm } from "./tables.js";
 export type SpellingInventory = { sets: Record<string, Record<string, string>>; overlays: readonly OverlayRow[] };
 
 const TABLES_DIR = "src/grammar/forms";
+const isTableFile = (path: string): boolean => path.endsWith(".ts") && !path.endsWith(".test.ts");
 
 /** A literal's value: strings, booleans, arrays and plain objects only, through `satisfies`, `as` and parentheses. */
 function literalValue(node: ts.Expression, where: (node: ts.Node) => string): unknown {
@@ -118,6 +119,12 @@ export function commitOf(rev: string): string | undefined {
   return run.status === 0 ? run.stdout.trim() : undefined;
 }
 
+/** The file of each form table in the tree, from the repo root, by the set it spells. */
+export function formTableFiles(): Map<string, string> {
+  const paths = listDirRequired(join(REPO_ROOT, TABLES_DIR)).filter(isTableFile).sort().map((name) => `${TABLES_DIR}/${name}`);
+  return new Map(paths.map((path) => [formTableOfSource(readRequired(join(REPO_ROOT, path)), path).name, path]));
+}
+
 /** The inventory of git revision `rev`, read with `git show`, or of the working tree when `rev` is undefined. */
 export function readSpellingInventory(rev?: string): SpellingInventory {
   const read = (path: string): string => (rev === undefined ? readRequired(join(REPO_ROOT, path)) : gitOut("show", `${rev}:${path}`));
@@ -125,7 +132,7 @@ export function readSpellingInventory(rev?: string): SpellingInventory {
     ? listDirRequired(join(REPO_ROOT, TABLES_DIR)).map((name) => `${TABLES_DIR}/${name}`)
     : gitOut("ls-tree", "--name-only", rev, `${TABLES_DIR}/`).split("\n");
   const tables = paths
-    .filter((path) => path.endsWith(".ts") && !path.endsWith(".test.ts"))
+    .filter(isTableFile)
     .sort()
     .map((path) => formTableOfSource(read(path), path));
   return spellingInventory(tables, read("data/closed-words.csv"), read("data/lexicon-overlays.csv"));
