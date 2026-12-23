@@ -33,7 +33,7 @@ The adapters sit in `scripts/lib/models/adapters/`:
 
 A caller's default is a tier: `fast` for the evals' translators, `deep` for their judges, `standard` for `fresh-reader`, `job-frequency` and the design search. The LM Studio tools default to the alias `local`, whose id is `LM_STUDIO_MODEL` (else `METAPHOR_ASSIGN_MODEL`), since every tier is a paid model. A model flag takes a tier or an alias; any other name is refused with the known ones.
 
-To move a tier for every caller, edit its alias in `tiers`. To move it on one machine, set `MODEL_TIER_<TIER>=<alias>` (`MODEL_TIER_FAST=local`) in the environment or in the main checkout's `.env`, which a run or unit worktree reads too; the environment wins. To call another model, add an alias.
+To move a tier for every caller, edit its alias in `tiers`. To move it on one machine, set `MODEL_TIER_<TIER>=<alias>` (`MODEL_TIER_FAST=local`) in the environment or in the `.env` of the main checkout, which every worktree of the clone reads; the environment wins. To call another model, add an alias.
 
 ## The runner's model words
 <a id="runner-models"></a>
@@ -52,7 +52,7 @@ The runner's records (`owner_model` in `full-runs.jsonl`, the `model` of a phase
 ## Prices
 <a id="prices"></a>
 
-Each alias's `price` is USD per million tokens: `input` (uncached), `cacheRead`, `cacheWrite` and `output`. All `0` is a local model; `null` is a model with no price. The Claude prices are the token report's fitted input price (`INPUT_USD_PER_TOKEN`), with a cache read at 0.1 of it, a cache write at 2 (the 1 h write a cold `claude -p` makes) and output at 5.
+Each alias's `price` is USD per million tokens: `input` (uncached), `cacheRead`, `cacheWrite` and `output`. All `0` is a local model; `null` is a model with no price. The Claude prices are the token report's fitted input price (`INPUT_USD_PER_TOKEN`), with a cache read at 0.1 of it, a cache write at 2 (a cold `claude -p` call writes to the hour-long cache) and output at 5.
 
 A result's `cost` is the provider's reported cost, else the alias's price times its tokens (`costFrom`), else `null`. `costKnown` says before a call whether its cost will be known. A caller with a spending guard (the design search's, the evals' budgets) refuses to start on a model whose cost would be `null`.
 
