@@ -143453,5 +143453,192 @@
       "id": "design-search-letters-and-landing",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T07:08:52.226Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "merge-waited",
+      "ms": 349211
+    },
+    "seq": 7421,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:08:53.737Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T07:08:53.723Z",
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "step-begun",
+      "main": "6fd1f9e79665674004bf1cb88ee325f8a05812b3",
+      "step": "rebase",
+      "tip": "5c585051587533339762cc6842811715bc15eebf"
+    },
+    "seq": 7422,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:08:55.360Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T07:08:55.348Z",
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "step-begun",
+      "main": "6fd1f9e79665674004bf1cb88ee325f8a05812b3",
+      "step": "verify",
+      "tip": "6c690f0cb1aae85275733d32f6a5971060db52ce"
+    },
+    "seq": 7423,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:11:17.328Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7424,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:11:17.385Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T07:11:17.373Z",
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "step-begun",
+      "main": "6fd1f9e79665674004bf1cb88ee325f8a05812b3",
+      "step": "merge",
+      "tip": "6c690f0cb1aae85275733d32f6a5971060db52ce"
+    },
+    "seq": 7425,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:11:17.681Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T07:11:17.668Z",
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "step-begun",
+      "main": "047a76fcb1962e2c256219778b4d25a133cca200",
+      "step": "fold",
+      "tip": "6c690f0cb1aae85275733d32f6a5971060db52ce"
+    },
+    "seq": 7426,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:11:18.119Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T07:11:18.106Z",
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "step-begun",
+      "main": "047a76fcb1962e2c256219778b4d25a133cca200",
+      "step": "cleanup",
+      "tip": "6c690f0cb1aae85275733d32f6a5971060db52ce"
+    },
+    "seq": 7427,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:11:18.572Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 79,
+        "lines": {
+          "backlog": {
+            "added": 105,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 99,
+            "moved": 0,
+            "removed": 18
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 128,
+            "moved": 0,
+            "removed": 126
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 91,
+            "moved": 0,
+            "removed": 91
+          }
+        },
+        "lines_added": 423,
+        "lines_modified": 235,
+        "lines_removed": 235
+      },
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "done"
+    },
+    "seq": 7428,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
   }
 ]
