@@ -6,7 +6,7 @@ import { createSession, run, type TurnResult } from "../interpret/run.js";
 import { inProcessAdapter, type Args, type Look } from "./adapter.js";
 import { createUiHost } from "./host.js";
 import { loadManifest, type BindingFile } from "./manifest.js";
-import { tables } from "./test-apps.js";
+import { stubApplications, tables } from "./test-apps.js";
 
 /** One application that says where a thing is: the book (`ana`) is at the house (`ohaha`), and nothing else is told. */
 function places() {
@@ -29,5 +29,19 @@ describe("the generic UI host: two nouns said for the first time", () => {
     const t = places();
     const r = await t.say("yel zanal el blohahal.");
     assert.deepEqual([r.replies[0]?.english, t.calls], ["Yes.", [{ what: "book" }]]);
+  });
+});
+
+describe("the generic UI host: a reply to a question an earlier clause asked", () => {
+  it("a described file is picked in the first clause, though the last one has another verb", async () => {
+    const gifts = { azozon: [{ value: "f1", label: "notes" }, { value: "f2", label: "plan" }] };
+    const { files, post, calls } = stubApplications({ gifts });
+    const policy = [{ speaker: "policy", at: 0, text: "zezuyon vewal hwuval." }];
+    const session = createSession(createUiHost({ applications: [files, post], tables, name: "ezuyon", person: "ahelan", policy }), tables);
+    const asked = await run("zazozon davonal vewal buwen. yol davonar vavulul xan danal vobohal balazun.", session);
+    assert.deepEqual([asked.outcome, asked.asked?.question.kind], ["refused", "which"]);
+    const replied = await run("d<plan>.", session);
+    assert.deepEqual([replied.outcome, replied.resumed], ["ok", asked.asked!.reading]);
+    assert.deepEqual(calls.slice(1), [["delete_file", { file: "f2" }], ["post_text", { text: "the book's text", to: "alazun" }]]);
   });
 });

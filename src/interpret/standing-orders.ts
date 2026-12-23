@@ -188,7 +188,7 @@ async function dueOrders<E>(session: Session<E>, state: StandingState, first: bo
   };
   const due: StandingOrder[] = [];
   for (const order of standingOrders(session)) {
-    if (order.entry.at === given) continue;
+    if (given !== undefined && order.entry.at >= given) continue;
     const { trigger, key } = order;
     if (trigger.kind === "always" || trigger.kind === "except") {
       if (!first) continue;
@@ -234,7 +234,8 @@ async function fire<E>(order: StandingOrder, session: Session<E>, state: Standin
 
 /**
  * Check each standing order in force after a turn, and run the body of each that fires, in log order, round after
- * round until none fires. `given` is the `at` of the turn just logged: its orders are not checked until the next turn.
+ * round until none fires. `given` is the first `at` of the turn just logged: orders from there on are not checked until
+ * the next turn.
  * A stop (a repeated order and referents, or `MAX_FIRINGS`) ends the check before that firing, and its reply is added
  * to the last firing's `replies`; orders still due in that round do not run.
  */

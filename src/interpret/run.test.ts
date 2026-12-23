@@ -277,6 +277,12 @@ describe("run: questions and shared replies", () => {
     });
   }
 
+  it("a held answer that no line spells shows its English alone, not I can't say", async () => {
+    const holds: Host["holds"] = () => [{ holds: true, source: "files", answers: { object: { leaf: "d<a>b.txt>", english: "a>b.txt" }, d: { leaf: "d<a>b.txt>", english: "a>b.txt" } } }];
+    const [r] = await say(toy({ holds }), "y-question | z-Azozon | v-carry | d-wh");
+    assert.deepEqual([r!.outcome, r!.replies[0]], ["ok", { shape: "fillFragment", english: "a>b.txt." }]);
+  });
+
   it("the host's verdict can refuse", async () => {
     const [r] = await say(toy({ verdict: () => ({ kind: "refused", reason: "private" }) }), "y-question | z-wh | b-Azozon | v-pay");
     assert.equal(r!.outcome, "refused");

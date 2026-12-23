@@ -228,6 +228,122 @@ describe("run: an adjective in the reply to which one?", () => {
   });
 });
 
+describe("run: a short reply reaches the step that asked, whatever follows it", () => {
+  const RED = "red bell";
+  /** A host whose bare *bell* refers to two bells and *red bell* to one; `may` names a verb that asks *may I?*, and with `asks` a statement about a bell asks which. */
+  function bells(options: { may?: string; asks?: boolean; window?: number } = {}) {
+    const did: string[] = [];
+    const refer = (term: Term): Referent<string> => {
+      const t = throughAntecedent(term);
+      const adjective = "details" in term && term.details?.some((d) => d.kind === "adjective");
+      if (t.kind === "thing" && t.root === "ebora") return adjective ? { kind: "one", entity: RED } : { kind: "several", entities: [RED, "blue bell"] };
+      return t.kind === "thing" ? { kind: "one", entity: t.root } : { kind: "none" };
+    };
+    const host: Host = {
+      refer,
+      handler: (root) => (action) => {
+        if (root === options.may && !action.answer) return { ok: false, ask: MAY_I };
+        did.push([root, action.roles.object].join(" ").trim());
+        return { ok: true };
+      },
+      told: (reading, _session, answers) => {
+        const object = reading.claim.roles.object;
+        const to = object && refer(object);
+        if (options.asks && to?.kind === "several" && !answers.length) return { ok: false, ask: whichQuestion("object", to.entities) };
+        did.push(["told", ...answers.map((a) => (a.answer.kind === "which" ? a.answer.entity : ""))].join(" "));
+        return [];
+      },
+      ...(options.window ? { window: options.window } : {}),
+    };
+    const session = createSession(host, tables);
+    const say = async (...texts: string[]): Promise<TurnResult[]> => {
+      const out: TurnResult[] = [];
+      for (const text of texts) out.push(await run(text, session));
+      return out;
+    };
+    const logged = (): string[] => session.log.entries.map((e) => e.text);
+    return { did, session, say, logged };
+  }
+  const lines = (r: TurnResult): (string | undefined)[] => r.replies.map((x) => x.ageben);
+
+  it("in a clause join, from the last clause and from the first", async () => {
+    for (const [command, did] of [
+      ["yol dubogal vohel xan deboral velobal.", ["ohe uboga", `eloba ${RED}`]],
+      ["yol deboral velobal xan dubogal vohel.", [`eloba ${RED}`, "ohe uboga"]],
+    ] as const) {
+      const t = bells();
+      const [, replied] = await t.say(command, "deboral gerulol.");
+      assert.deepEqual([replied!.outcome, t.did, t.logged()], ["ok", did, [command, "deboral gerulol."]], command);
+    }
+  });
+
+  it("with a sentence after it: the question names its verb, and the rest is logged and run after the reply", async () => {
+    for (const [rest, after] of [
+      ["yol vehohel.", ["ehohe"]],
+      ["yol velobal dubogal.", ["eloba uboga"]],
+      ["yel zar vowurol.", []],
+    ] as const) {
+      const t = bells();
+      const [asked, replied] = await t.say(`yol velobal deboral. ${rest}`, "deboral gerulol.");
+      assert.deepEqual([asked!.outcome, lines(asked!), replied!.resumed], ["refused", ["yel velobal dar."], asked!.asked!.reading], rest);
+      assert.deepEqual([replied!.outcome, t.did], ["ok", [`eloba ${RED}`, ...after]], rest);
+      assert.deepEqual([t.logged(), t.session.log.entries.map((e) => e.at), t.session.at], [["yol velobal deboral.", "deboral gerulol.", rest], [0, 1, 2], 3], rest);
+      // What ran is named as the log reads it.
+      const ids = new Set(t.session.log.readings.map((r) => r.id));
+      assert.deepEqual(replied!.readings.filter((r) => !ids.has(r.reading.id)), [], rest);
+    }
+  });
+
+  it("a standing order after it stands unchanged, and is first checked after the next turn", async () => {
+    const t = bells();
+    const [, replied, next] = await t.say("yol velobal deboral. yol hual vowurol.", "deboral gerulol.", "yol varal.");
+    assert.deepEqual([replied!.outcome, replied!.firings], ["ok", []]);
+    assert.deepEqual([next!.firings.map((f) => f.steps.map((s) => s.verb)), t.did], [[["owuro"]], [`eloba ${RED}`, "ara", "owuro"]]);
+  });
+
+  it("a later pronoun takes the one picked, and one for a noun before the question its own; also past the log's window", async () => {
+    for (const window of [undefined, 1]) {
+      const t = bells(window ? { window } : {});
+      const [, replied] = await t.say("yol vohel dubogal. yol velobal deboral. yol vehohel dubogar. yol vehohel deborar.", "deboral gerulol.");
+      assert.deepEqual([replied!.outcome, replied!.asked], ["ok", undefined]);
+      assert.deepEqual(t.did, ["ohe uboga", `eloba ${RED}`, "ehohe uboga", `ehohe ${RED}`]);
+    }
+  });
+
+  it("two sentences ask in turn, each answered by its own reply", async () => {
+    const t = bells();
+    const [, first, second] = await t.say("yol velobal deboral. yol vehohel deboral. yol varal.", "deboral gerulol.", "gerulol.");
+    assert.deepEqual([first!.outcome, lines(first!), second!.outcome], ["refused", ["yel vehohel dar."], "ok"]);
+    assert.deepEqual(t.did, [`eloba ${RED}`, `ehohe ${RED}`, "ara"]);
+  });
+
+  it("a told statement with sentences after it, and a command before one that asks once it is told", async () => {
+    const t = bells({ asks: true });
+    const [asked, replied] = await t.say("zuwen velobal deboral. zazozon vowurol. yol vehohel deborar.", "deboral gerulol.");
+    assert.deepEqual([lines(asked!), replied!.outcome, t.did], [["yel velobal dar."], "ok", [`told ${RED}`, "told", `ehohe ${RED}`]]);
+    assert.deepEqual(t.logged(), ["zuwen velobal deboral.", "deboral gerulol.", "zazozon vowurol. yol vehohel deborar."]);
+
+    const both = bells({ asks: true });
+    const [, told, done] = await both.say("yol velobal deboral. zuwen vehohel deboral.", "deboral gerulol.", "deboral gerulol.");
+    assert.deepEqual([told!.outcome, told!.asked !== undefined, done!.outcome, both.did], ["refused", true, "ok", [`told ${RED}`, `eloba ${RED}`]]);
+    assert.deepEqual(both.logged(), ["yol velobal deboral.", "deboral gerulol.", "zuwen vehohel deboral.", "deboral gerulol."]);
+  });
+
+  it("a yes to may I? asked before the last sentence", async () => {
+    const t = bells({ may: "ohe" });
+    const [, replied] = await t.say("yol vohel dubogal. yol varal.", "yaol.");
+    assert.deepEqual([replied!.outcome, t.did], ["ok", ["ohe uboga", "ara"]]);
+  });
+
+  it("a reply with no noun and no adjective answers nothing: the command is dropped, and the rest logged and not run", async () => {
+    const t = bells();
+    const [asked, unparsed, other] = await t.say("yol velobal deboral. yol vehohel.", "xxq.", "hadurom.");
+    assert.deepEqual([unparsed!.outcome, unparsed!.dropped], ["parse", undefined]);
+    assert.deepEqual([other!.dropped, other!.resumed, t.did], [asked!.asked!.reading, undefined, ["told"]]);
+    assert.deepEqual(t.logged(), ["yol velobal deboral.", "yol vehohel.", "hadurom."]);
+  });
+});
+
 describe("run: a host whose other members answer later", () => {
   /** A host over one box (`uboga`), whose question, statement and check members wait; `calls` is what ran, in order. */
   function waiting(options: { stops?: string; rule?: boolean } = {}) {
