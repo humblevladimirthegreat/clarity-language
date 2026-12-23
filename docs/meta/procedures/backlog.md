@@ -316,7 +316,7 @@ When the runner lands an epic's last story, it closes the epic on the story's ru
 - epics and lone stories with no priority, which wait until they get one;
 - **no Definition of Done**: each `todo` story with no Done list ([ready and next](#ready-and-next)), with its epic's file name or `lone`, which waits until it gets one;
 - ready epics with no story, and old ideas with no epic;
-- **shared causes**: each idea under `docs/backlog/ideas/root-cause/` that no epic names, whatever its age, and each cluster `npm run backlog -- follow-ups-prune --clusters` finds ([the follow-ups refill](#follow-ups-refill)), with its item count and shared names, for the user to turn into an epic or drop;
+- **shared causes**: each idea under `docs/backlog/ideas/root-cause/` that no epic names, whatever its age, and each cluster `npm run backlog -- follow-ups-prune --clusters` finds ([the follow-ups refill](#follow-ups-refill)), with its item count and shared names, for the user to turn into an epic, leave to the next refill of `agent-ideas.md`, which writes the ideas as stories, or drop;
 - **finished epics**: each [finished epic](#finished-epics) the runner did not close, for `close-epic`;
 - **agent decisions to review**: how many lines of the [agent decisions](#agent-decisions) ledger are not yet reviewed, for `review`, and each line an agent marked reviewed, for the user to check;
 - stories blocked on what will never land (a rejected epic, a cycle), and epics whose open stories are all blocked;
