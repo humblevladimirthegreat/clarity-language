@@ -62,6 +62,19 @@ function requireDefault(from: Inventory): void {
   }
 }
 
+/** Each slot another slot's map trades (`slotSpelledAs`). */
+const SPELLED_AS: Partial<Record<TradeSlot, TradeSlot>> = {
+  horizon: "ending",
+  leftEnding: "ending",
+  part: "pos",
+  stance: "seamVowel",
+  reach: "seamVowel",
+  pointer: "seamVowel",
+  locus: "seamVowel",
+  answer: "seamVowel",
+  tag: "seamVowel",
+};
+
 /**
  * The slot whose map trades a slot's values: a feeling word's horizon is a word ending turned mid-word, which the word
  * grammar spells from the endings (the row `ValueCompound.1`, src/grammar/shape-rows.ts; how-you-feel.md#feeling-word),
@@ -71,22 +84,7 @@ function requireDefault(from: Inventory): void {
  * are each a member of the vowel series (`form.vowelSeries`), so the one map `seamVowel` trades them all.
  */
 export function slotSpelledAs(slot: TradeSlot): TradeSlot {
-  switch (slot) {
-    case "horizon":
-    case "leftEnding":
-      return "ending";
-    case "part":
-      return "pos";
-    case "stance":
-    case "reach":
-    case "pointer":
-    case "locus":
-    case "answer":
-    case "tag":
-      return "seamVowel";
-    default:
-      return slot;
-  }
+  return SPELLED_AS[slot] ?? slot;
 }
 
 /**
