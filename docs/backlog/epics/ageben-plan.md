@@ -1,6 +1,6 @@
 # Ageben Plan: what a plan and a method say, in Ageben
 
-**Status:** REFINING, 2026-12-23. Written from the idea of 2026-12-14 at the user's request. Decided 2026-12-14 (user): it stays apart from `ageben-agent.md`; an instantiated plan is a finite state machine; the executor (`plan-executor.md`) and the planner (`plan-planner.md`) are ideas of their own, built after it in that order. Decided 2026-12-15 (user): it is named **Ageben Plan**, the counterpart of Ageben Spec.  
+**Status:** READY, 2026-12-23. Written from the idea of 2026-12-14 at the user's request. Decided 2026-12-14 (user): it stays apart from `ageben-agent.md`; an instantiated plan is a finite state machine; the executor (`plan-executor.md`) and the planner (`plan-planner.md`) are ideas of their own, built after it in that order. Decided 2026-12-15 (user): it is named **Ageben Plan**, the counterpart of Ageben Spec. User decision (2026-12-23), ageben-plan.md, decision 1: (a), agreed: a later command that starts with `xan` stops too.
 **Related:** the [interpreter](../../meta/interpreter.md): `readActions` in [actions.ts](../../../src/interpret/actions.ts) ([action descriptions](../../meta/interpreter.md#action-descriptions)), the evaluator [evaluate.ts](../../../src/interpret/evaluate.ts) and the loop [run.ts](../../../src/interpret/run.ts) ([hosts](../../meta/interpreter-hosts.md#the-host)); the [knowledge store](../../meta/knowledge-store.md): `isMethod` in [entry-type.ts](../../../src/knowledge/entry-type.ts), the packs' check in [pack.ts](../../../src/knowledge/pack.ts); [Ageben Spec](../../meta/ageben-spec.md); the [realizer](../../meta/realizer.md); grammar pages [clause sequence](/clause-sequence#clause-sequence), [sentence linkers](/sentence-linkers#sentence-linkers), [scope islands](/scope-islands#scope-islands), [bound tags](/universals-domains#bound-tags), [if](/causation#if), [CAUSE](/cause). Ideas that build on it: `plan-executor.md`, `plan-planner.md`, `ageben-agent.md`, `tool-sandbox.md`.  
 **Areas:** `engine`, `tooling`  
 **Design authority:** one reading. When a command can't be done, a later command that starts with `xan` or `xun` isn't done either (decision 1). No spelling is added and no other reading changes.
@@ -300,6 +300,8 @@ y-command | [[d-file-box | d-tag.O] | v-find | x-and-then | SCOPE[d-←tag.O | v
 
    **Class:** blocking, Language goals.
    **Recommendation (medium):** (a). *And then* means the same inside a sentence and after a period, so a learner has one rule, and a plan never sends a file it did not find.
+
+   **User decision (2026-12-23):** (a), agreed: a later command that starts with `xan` stops too.
 
 ## Not checked
 
