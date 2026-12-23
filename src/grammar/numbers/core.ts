@@ -53,6 +53,7 @@ export const grammar = {
         { anchor: "number-markers.md#number-endings", quote: "A number word takes the same four ending letters as any other word, with the four traits you already know: pinned `-l`, open `-m`, designated `-n` and displaced `-r`." },
         { anchor: "measures-and-percent.md#measure-phrases", quote: "The amount is a number word like any other, so it takes the usual number endings." },
         { anchor: "number-markers.md#word-shape", quote: "In Beginner you built a number as one word: role letter, marker, digit syllables, ending. Every **free number** has those same four slots." },
+        { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "The join word `uo` has the same two vowels, but a number has `r` right after its role letter, so a listener can tell the two apart." },
       ],
       accept: [
         { text: "zazozon bozerom gradom vowurol.", teach: true },

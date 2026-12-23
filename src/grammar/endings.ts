@@ -64,6 +64,7 @@ export const grammar = {
         { anchor: "phonotactics.md#phonotactics", quote: "Every content word you met in Beginner had a role letter, a root, and one of the endings `-l` / `-m` / `-n` / `-r`" },
         { anchor: "proper-names.md#countries-traditions", quote: "So `-l` gives the symbol and `-m` belonging to its people, and `-n` and `-ln` stay the usual name endings:" },
         { anchor: "place-name-roots.md#place-name-roots", quote: "The endings are the ones any country root takes: `azabanan` is *Japan*, `gazabanam` is *Japanese* (belonging to its people), and `dazabanal` is *a Japanese flag*" },
+        { anchor: "singability.md#word-shapes-that-are-easy-to-sing", quote: "A content word or a stand-in ends in one of a short list of endings, so you can hear where it stops even when a song removes the pauses of speech." },
       ],
       accept: [
         { text: "azozol", teach: true },

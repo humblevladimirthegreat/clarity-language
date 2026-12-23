@@ -58,6 +58,10 @@ export const grammar = {
         { anchor: "bars.md#channel-bars", quote: "Right before the rank join, as a comparison's [bar](#bars), the channel stands for that expectation, not for how you know the claim." },
         { anchor: "bars.md#sake-bars", quote: "In Ageben the need is a sake, and you write a met sake word on `/th/` as the [bar](#bars) right before a rank join." },
         { anchor: "vague-amounts.md#vague-amounts", quote: "Ageben always names what you measure against. That is a [bar](bars.md#bars), right before the rank join." },
+        { anchor: "stance-bars.md#ranking-a-kind", quote: "To rank one kind against another, keep one kind as the item and put the other in the PATTERN bar's `/b/`." },
+        { anchor: "stance-bars.md#who-sets-the-bar", quote: "You name them with a `/b/` word after the bar, and by the [owner rule](/bars#bars) that `/b/` works as it does on the clause." },
+        { anchor: "stance-bars.md#which-bar", quote: "In Ageben each one is a [bar](/bars#bars), the stance word right before the rank join, and the bar rule you learned there says which stances can be one." },
+        { anchor: "stance-bars.md#which-bar", quote: "After the comparison, the same word is a stance on the whole claim again, as with [any bar](/bars#bars), and here that stance is how you know it." },
       ],
       accept: [
         { text: "zazozon thagom zol bral vavurol.", teach: true },
@@ -180,6 +184,9 @@ export const grammar = {
         { anchor: "stance-bars.md#limits-and-hopes", quote: "Consent `hwudam` = the agreed terms" },
         { anchor: "stance-bars.md#limits-and-hopes", quote: "Speaker attitude as the bar = the case hoped for or feared" },
         { anchor: "vague-amounts.md#vague-amounts", quote: "To choose the bar, ask what you measure against: `thubom` for more or less than usual, and a sake bar for more or less than is needed." },
+        { anchor: "stance-bars.md#which-bar", quote: "By that rule, any other stance that sets a value can be the bar too, with its own endings and meaning." },
+        { anchor: "stance-bars.md#limits-and-hopes", quote: "Only these stances set a value. A [cause or condition hinge](/causation), [MAY](/knowing#may), [MIRATIVE](/mirative#mirative), [DECISION](/want-and-decide#decision), and [ATTEMPT](/try#trying) do not, so none of them is a bar." },
+        { anchor: "stance-bars.md#limits-and-hopes", quote: "A requirement as the bar is the demand, and a tie meets it. A permission is the limit, and rank `zol` goes over it." },
       ],
       accept: [
         { text: "zazozon thagom zol bral vavurol.", teach: true },

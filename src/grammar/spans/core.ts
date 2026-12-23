@@ -38,6 +38,7 @@ export const grammar = {
         { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "An editorial span still counts as quoted: a role pointer can reach it as it reaches any cite." },
         { anchor: "spans-as-words.md#span-noun", quote: "A span fills a role like any noun, so a [role pointer](/pronouns#role-pointers) for that role can point back to it, as it would to a person." },
         { anchor: "quote-contents.md#quote-acts", quote: "So a quoted question or command keeps its own [act word](/speech-moves#speech-act-statement-question-command) inside the cite, `yel` for a question or `yol` for a command, the same way it keeps a tone mark. The outer sentence is still your claim (*said*), and the act word belongs to the quoted talk." },
+        { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "An editorial span still counts as quoted: a [role pointer](/pronouns#role-pointers), which points back by naming a part played in an earlier event, can reach it as it reaches any cite." },
       ],
       accept: [
         { text: "zazozon d[azozon] vezuyol.", teach: true },
@@ -422,6 +423,8 @@ export const grammar = {
         { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", quote: "`|` = closes every span still open around it at once, no closing bracket for each (`d[…|]`)." },
         { anchor: "span-nesting.md#nesting", quote: "each one closes with its own bracket (`zazozon d[ th(hugowul) azozon ] vezuyol.`: `)` closes the aside, `]` the cite)." },
         { anchor: "span-nesting.md#nesting", quote: "With `|` just inside the outer bracket, the inner bracket can be left out: `zazozon d[ azozon th(hugowul |] vezuyol.` (`|` closes the aside and the cite)." },
+        { anchor: "span-nesting.md#nesting", quote: "The spans nest, and each one closes with its own bracket." },
+        { anchor: "span-nesting.md#nesting", quote: "With `|` you can leave out the inner bracket." },
       ],
       accept: [
         "zazozon d[azozon th(hugowul |] vezuyol.",

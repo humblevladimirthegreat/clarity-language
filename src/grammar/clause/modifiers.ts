@@ -364,6 +364,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#gl-spans", quote: "Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks." },
         { anchor: "singability.md#word-shapes-that-are-easy-to-sing", quote: "Word-start clusters: `gl-` (`glonumul zodozel`)" },
         { anchor: "spans-as-words.md#gl-spans", quote: "It can also come before its noun, the way a [`gl-` adjective](/left-bound-adjectives#left-bound-adjectives) does: write **`gl`** before the bracket." },
+        { anchor: "singability.md#word-shapes-that-are-easy-to-sing", quote: "`gl-` | Left-hanging" },
       ],
       accept: [
         { text: "glonumul zodozel vowurol.", teach: true },
@@ -518,6 +519,7 @@ export const grammar = {
         { anchor: "longer-chains.md#complex-chaining", quote: "The same holds after an `/h/` or `/th/` host: an adjective after its `/b/` describes that extra noun." },
         { anchor: "longer-chains.md#complex-chaining", quote: "Same after an `/h/` or `/th/` host (`zazozon vezuvel hewem blodozel gadamul.` = sleeps like a tired dog); a label or rank on the `bl-` noun likewise (`zazozon vowurol herom blovuvam g_1962.` = during the year 1962; `zazozon vowurol herom blamalom grogel.` = during March)." },
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "An adjective after that `/b/` describes it and narrows the population" },
+        { anchor: "stance-bars.md#who-sets-the-bar", quote: "An adjective after that `/b/` describes it, as after any [host](/longer-chains#complex-chaining), so it narrows the population." },
       ],
       noTeaching: {
         "clause.md#adjectives-ɡ": "clause.md cites only the general /ɡ/ placement; an adjective on the bl- noun after an /h/ host needs a hosted bl- word, taught at longer-chains.md#complex-chaining, so no example at clause.md#adjectives-ɡ can show it.",

@@ -181,7 +181,7 @@ export const grammar = {
       reject: ["zoxuan blohahal vezuvel.", "zonxual blohahal vezuvel.", "zoxarl blohahal vezuvel."],
     },
     {
-      id: "reserved.hookedJoin.lx", cite: [{ anchor: "hooked-joins.md#hooked-joins-hooks", quote: "Spelling: the free hook minus `-l`, before `x`" }],
+      id: "reserved.hookedJoin.lx", cite: [{ anchor: "hooked-joins.md#hooked-joins-hooks", quote: "Spelling: the free hook minus `-l`, before `x`" }, { anchor: "hooked-joins.md#hooked-joins-hooks", quote: "To spell one, take the free hook, leave off its `-l`, and write what's left before the `x`: `el` *at* gives `zexual`." }],
       feature: "l before the seam of a hooked join",
       status: "closed",
       decision: "D-57",
@@ -269,6 +269,7 @@ export const grammar = {
         { anchor: "hook-compounds.md#hook-compounds", quote: "An abstract `/d/` keeps the hook's picture (`zazozon dabowum vowuroluel.` = gets through the crisis)." },
         { anchor: "hook-compounds.md#hook-compounds", quote: "Same-role *including* / *rather* / *instead* / *except* never fuse." },
         { anchor: "hook-compounds.md#hook-prefixes", quote: "or a hook-compound citation (`guoxowurolul`)." },
+        { anchor: "hook-compounds.md#hook-prefixes", quote: "The stem doesn't have to be a single root. It may be an ordinary compound (`guoxohahaxowurol` *against walking in houses*) or a [hook compound](#hook-compounds) citation:" },
       ],
       accept: [
         { text: "zazozon dezahol vowurolul.", teach: true },
@@ -445,6 +446,8 @@ export const grammar = {
         { anchor: "hooked-joins.md#hooked-joins", quote: "The hook bounds the join's own set (the members in that relation to the landmark); the join keeps its meaning and ending." },
         { anchor: "hooked-joins.md#hooked-joins", quote: "Landmark = any `bl-` word: name `blazozon`, content word `blohahal`, special pronoun `bluwen`, resume `blohahar`, standalone join; a SHARED `/ɡ/` comes after the landmark (`zexual blohahal gogozel` = every cat at the house)." },
         { anchor: "hooked-joins.md#hooked-joins-endings", quote: "Items before a closed or open hooked join → the whole set within the bound (`zazozon zexal blohahal vowurol.` = of everyone at the house, only Azozon walks); before `-r` → the join stands for one of the items, the one in that relation (`yel zodozel zogozel zexar blohahal vuzuvem.`)." },
+        { anchor: "hooked-joins.md#hooked-joins-endings", quote: "With a closed or open ending, the join then lists the whole set within the bound:" },
+        { anchor: "hooked-joins.md#hooked-joins-endings", quote: "On `-r`, the join stands for one of the items, and the hook says which one: the item in that relation to the landmark." },
       ],
       accept: [
         { text: "zexual blohahal vezuvel.", teach: true },
@@ -470,7 +473,7 @@ export const grammar = {
       status: "open",
       note: "An adjective, act, stance, clause, or call has no set a landmark could bound.",
       message: "a hooked join goes on /z/, /d/, /b/, or /h/; not on /ɡ/, /v/, /w/, /th/, /x/, or /y/, and never as a hosted bl- word other than a hook's landmark",
-      cite: [{ anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins-endings", quote: "Position: wherever a join of its role letter goes; a plain `/b/` one = recipient (`zazozon vezuyol bexar blohahal.`); right after an extra-noun hook = that hook's landmark, spelled `bl-` (`zodozel vezuvel al blaexar bledohel.`)." }],
+      cite: [{ anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins-endings", quote: "Position: wherever a join of its role letter goes; a plain `/b/` one = recipient (`zazozon vezuyol bexar blohahal.`); right after an extra-noun hook = that hook's landmark, spelled `bl-` (`zodozel vezuvel al blaexar bledohel.`)." }, { anchor: "hooked-joins.md#hooked-joins-endings", quote: "A hooked join goes wherever a join with its role letter goes." }, { anchor: "hooked-joins.md#hooked-joins-endings", quote: "Right after an extra-noun hook, it is that hook's landmark, so it takes `bl-` like any landmark:" }],
       accept: [{ text: "zexual blohahal vezuvel.", teach: true }, "zazozon vezuyol bexar blohahal.", "zodozel vezuvel al blaexar bledohel."],
       reject: ["zazozon gexual vezuvel.", "zazozon blexual vezuvel.", "zazozon vexual."],
     },
@@ -485,7 +488,7 @@ export const grammar = {
       status: "allowed",
       message: "a hooked join on hook -l or -m takes its landmark: the bl- word right after it",
       messageAt: "hooked-joins.md#hooked-joins",
-      cite: [{ anchor: "hooked-joins.md#hooked-joins-point-back", quote: "A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins", quote: "a SHARED `/ɡ/` comes after the landmark" }, { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "every other hooked join needs its `bl-` word." }],
+      cite: [{ anchor: "hooked-joins.md#hooked-joins-point-back", quote: "A hooked join with `r` needs a landmark that has already been named, and every other hooked join needs its `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins", quote: "a SHARED `/ɡ/` comes after the landmark" }, { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "every other hooked join needs its `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins", quote: "Write the role letter, then the vowels of an extra-noun hook, then `x`, then the join, and put the hook's landmark right after the word as a `bl-` word." }, { anchor: "hooked-joins.md#hooked-joins", quote: "A [SHARED](/list-structure#a-word-for-the-whole-list) `/ɡ/` word, such as *cat* in *every cat*, comes after the landmark: `zexual blohahal gogozel` is *every cat at the house*." }],
       accept: [{ text: "zexual blohahal vezuvel.", teach: true }, "zemxual blohahal vezuvel."],
       reject: ["zexual vezuvel.", "zemxual vezuvel.", "zexual gogozel blohahal vezuvel."],
     },

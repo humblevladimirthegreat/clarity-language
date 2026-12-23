@@ -133,6 +133,8 @@ export const grammar = {
         { anchor: "usually-vs-must.md#general-claims", quote: "Channel naming a holder → how you know the holder's view; the fence and the claim are the holder's wherever it sits" },
         { anchor: "universals-domains.md#universals-domains-generics", quote: "You know `zual` from [joins](/joins#everything-ua): on its own it's *everything* or *everyone*, and one item before it is the one thing left out." },
         { anchor: "universals-domains.md#not-every", quote: "Use closed `zual` plus kind when the claim allows no exceptions, and open `zuam` plus kind when you leave the exceptions open." },
+        { anchor: "usually-vs-must.md#general-claims", quote: "A [universal fence](/universals-domains#universals-domains-generics), `zual` or `zuam` before a kind word, says *who* the claim covers, and a [restrictor](/restrictors), `hual` or `huam` for *always* and `hal` for *never*, says *when* it holds." },
+        { anchor: "usually-vs-must.md#general-claims", quote: "The ending says how many exceptions the claim allows: closed `-l` allows none, and open `-m` leaves them open, as on any list." },
       ],
       accept: [
         { text: "zual", teach: true },
@@ -223,6 +225,7 @@ export const grammar = {
         { anchor: "collectives.md#verbs-v", quote: "A `/v/` join word is a verb too, so it takes the same `-x`: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*." },
         { anchor: "collectives.md#verbs-v", quote: "A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`)." },
         { anchor: "join-limits.md#allowed-joins-by-pos", quote: "after any ending on `/v/` = one shared act (`zayan varx.`, `zayan valx.`)" },
+        { anchor: "join-limits.md#allowed-joins-by-pos", quote: "On a `/v/` join it follows any ending and means one shared act: `zayan varx.` is *we do something together*, and `zayan valx.` is *we do nothing together*." },
       ],
       accept: [{ text: "zayan varx.", teach: true }, { text: "zayan valx.", teach: true }, "zazozon zalazun zal vezuvel vowurol valx.", "zazozon zalazun zal vezuvel vowurol varx."],
       reject: [],

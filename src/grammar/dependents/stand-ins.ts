@@ -133,6 +133,11 @@ export const grammar = {
         { anchor: "nested-dependents.md#nested-dependents", quote: "a clause has at most one stand-in, since a stand-in ends its clause (dependents.md#dependent-clauses)" },
         { anchor: "nested-dependents.md#nested-dependents", quote: "Any stand-in chains the same way (`… darl … darl …`)." },
         { anchor: "stand-in-roles.md#sentence-as-subject", quote: "The `/ɡ/` word comes before `zarl`, as before any stand-in (dependents.md#dependent-clauses), or right after it, as after any noun, with the same reading (`zarl gamahum zazozon vowurol.`); the following sentence names its own `/z/`." },
+        { anchor: "stand-in-roles.md#speech-act-verbs", quote: "**Compare with:** a speaking verb with [`darl`](/dependents#dependent-clauses) reports the act of speaking, and the content is its object, what was said." },
+        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "With the subject letter it is **`zarl`**, and the whole following sentence is the subject." },
+        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "Here `zarl` is the subject, and the `/ɡ/` word comes before it, as before any [stand-in](/dependents#dependent-clauses), or right after it, as after any noun: `zarl gamahum zazozon vowurol.` says the same thing." },
+        { anchor: "nested-dependents.md#nested-dependents", quote: "A clause has at most one stand-in, since a stand-in [ends its clause](/dependents#dependent-clauses)." },
+        { anchor: "nested-dependents.md#nested-dependents", quote: "A sentence that follows [`darl`](/dependents#dependent-clauses) may end in its own `darl`:" },
       ],
       // The dependent with no `/z/` is any sentence with none (no-subject.md#no-subject): nothing is said of who does it.
       // A stance word in the main sentence is a frame of the main reading; in the dependent it is the nested reading's.
@@ -181,6 +186,8 @@ export const grammar = {
         { anchor: "nested-dependents.md#nested-dependents", quote: "Each new dependent belongs to the clause just before it = a reason for a reason (`zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel.` = Ahelan's sleep is why Alazun walks)." },
         { anchor: "nested-dependents.md#nested-dependents", quote: "Every hinge in the chain needs its own `blarl`." },
         { anchor: "nested-dependents.md#nested-dependents", quote: "A clause joined on after the last dependent belongs to that dependent too (`zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.` = both are why Azozon is sleepy)." },
+        { anchor: "nested-dependents.md#nested-dependents", quote: "But the dependent clause is a clause too, so it may end in its own `blarl`, and a further sentence follows it on the right." },
+        { anchor: "nested-dependents.md#nested-dependents", quote: "The second `thahum` needs its own `blarl`, as the first one does, because `blarl` is the word that stands for the sentence after it." },
       ],
       noTeaching: {
         "dependents.md#dependent-clauses": "dependents.md#dependent-clauses only points ahead to the hinge and its blarl, which the next section teaches and shows",

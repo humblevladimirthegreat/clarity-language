@@ -146,6 +146,7 @@ export const grammar = {
         { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "Repeat a number already given → keep a digit (`drager`)." },
         { anchor: "special-values.md#special-values", quote: "`-r` resume (same marker + exponent polarity)" },
         { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "To repeat a number already given, keep at least one digit (`drager`), as in [number endings](number-markers.md#number-endings), where `-r` with a digit is a resume: it points back to a number already stated." },
+        { anchor: "special-values.md#special-values", quote: "`-r` resumes an earlier special value with the same marker and the same exponent mark, so `g=+e` is *that +∞ again* and `g=-e-` is *that same hair-short amount again*." },
       ],
       noTeaching: {
         "digitless-exponents.md#a-number-with-no-digits": "The section names the resume only in passing (`drager`) and sends the reader to number-markers.md#number-endings, where its examples stand.",
