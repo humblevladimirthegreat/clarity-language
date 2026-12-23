@@ -13,13 +13,11 @@ import { QueueRun } from "../../run-queue.ts";
 import type { Story } from "../backlog.ts";
 import { refillFileFront } from "../backlog-standing.ts";
 import { seedPriority } from "../backlog-store-seed.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { epicFile, EPICS_DIR, storyFile, storyId } from "../plan-paths.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { launchSettings, type RunnerSettings } from "../run-queue-settings.ts";
-import { limitsOf, putStory, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
+import { limitsOf, putStory, SEEDED_VERSION_FILE, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
 
 export const STOP_LIMITS = limitsOf({ ceiling: 98, stories: 0 });
 
@@ -54,7 +52,7 @@ export function onAgent(w: World, role: string, before: () => void): void {
 export const roles = (w: World, role: string): number => w.agents.filter((a) => a.role === role).length;
 
 /** Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), the store version file at this code's version, which each merge reads, and `scripts/x.ts`. */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n`, "scripts/x.ts": "x\n" } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE, "scripts/x.ts": "x\n" } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's merge lock holds its pid" },

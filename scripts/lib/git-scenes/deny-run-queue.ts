@@ -49,7 +49,7 @@ export const SCENES = defineScenes("deny-run-queue", {
       forgetStore(root);
       const file = storePath(root, git);
       mkdirSync(dirname(file), { recursive: true });
-      createStore(file, backlogRules, dump).close();
+      createStore(file, backlogRules, dump, { version: dump.version }).close();
       return {
         own: decide(git, root, "npm run run-story -- foo --session --stop"),
         other: decide(git, root, "npm run run-story -- foo --session --stop", "session_other"),

@@ -13,9 +13,9 @@ import { type Story, type StoryState, storyText } from "../backlog.ts";
 import { backlogRules } from "../backlog-commands.ts";
 import { type StoryFile, storyFileSchema, storyFileText } from "../backlog-files.ts";
 import { openClone } from "../backlog-store-clone.ts";
-import { createStore, openStore, STORE_VERSION, type StoreDump, storePath } from "../backlog-store.ts";
+import { createStore, openStore, type StoreDump, storePath } from "../backlog-store.ts";
 import { forgetStore, provideStore, storeFor } from "../backlog-store-for.ts";
-import { seedCloud, seedRoot } from "../backlog-store-seed.ts";
+import { SEED_VERSION, seedCloud, seedRoot } from "../backlog-store-seed.ts";
 import { type MainCheckout, mainCheckout } from "../checkouts.ts";
 import { defineScenes, type SceneContext } from "../git-scene.ts";
 import type { GitInputRun, GitRun } from "../git-run.ts";
@@ -111,7 +111,7 @@ function inClone<T>(c: SceneContext, body: (k: Clone) => T): T {
       storeFiles: () => (existsSync(dirname(database())) ? readdirSync(dirname(database())).sort() : []),
       backlogFiles: () =>
         Object.fromEntries(readdirSync(join(root, "docs", "backlog"), { recursive: true, withFileTypes: true }).filter((e) => e.isFile()).map((e) => [join(e.parentPath, e.name), readFileSync(join(e.parentPath, e.name), "utf8")])),
-      makeStore: (stories, states = {}, version = STORE_VERSION, cloud = []) => {
+      makeStore: (stories, states = {}, version = SEED_VERSION, cloud = []) => {
         const seeded = seedRoot(root, stories, states, EPICS);
         for (const id of cloud) seedCloud(root, id);
         const dump = { ...seeded.dump(), version };
@@ -129,7 +129,7 @@ function inClone<T>(c: SceneContext, body: (k: Clone) => T): T {
 }
 
 /** What the database at `file` holds, read through a connection of its own. */
-function held(file: string, version = STORE_VERSION): StoreDump {
+function held(file: string, version = SEED_VERSION): StoreDump {
   const store = openStore(file, backlogRules, { version });
   try {
     return store.dump();
@@ -165,7 +165,7 @@ export const SCENES = defineScenes("backlog-store-cli", {
       inClone(c, (k) => {
         k.makeStore(RESTORED, { c: { phases: ["P1", "P2"], phase: "P2", rest: true, finished: ["P1"] } });
         // The command line writes through this store, whose clock is the scene's: its events go into the snapshot.
-        const store = openClone(k.root, { git: { run: k.via, input: k.via.input }, now: AT });
+        const store = openClone(k.root, { git: { run: k.via, input: k.via.input }, now: AT, version: SEED_VERSION });
         provideStore(k.root, store);
         const views = () => ({ next: k.cli("next", "--explain"), refine: k.cli("refine"), log: k.cli("state-log") });
         const writes = [k.cli("priority", "u", "3").code, k.cli("skip-retro", "b", "on").code];
@@ -185,7 +185,7 @@ export const SCENES = defineScenes("backlog-store-cli", {
     run: (c) =>
       inClone(c, (k) => {
         const files = k.backlogFiles();
-        const dump = k.makeStore(TWO, {}, STORE_VERSION, ["a"]);
+        const dump = k.makeStore(TWO, {}, SEED_VERSION, ["a"]);
         // This process's store for the folder, found with the scene's git as `next` finds it: `turn-down` would find it with the real git.
         storeFor(k.root, { git: k.via });
         const turnDown = k.cli("turn-down", "a", "not worth it");
@@ -204,7 +204,7 @@ export const SCENES = defineScenes("backlog-store-cli", {
     run: (c) =>
       inClone(c, (k) => {
         const files = k.backlogFiles();
-        const newer = STORE_VERSION + 1;
+        const newer = SEED_VERSION + 1;
         const dump = k.makeStore(TWO, {}, newer);
         const bytes = readFileSync(k.database()).toString("base64");
         const commands = [["next"], ["next", "--explain"], ["ready"], ["show", "a"], ["refine"], ["state-log"], ["priority", "a", "3"], ["skip-retro", "a", "on"], ["new", "n", "--effort", "high", "--no-cloud", "--part", "The whole spec."], ["backup"]];

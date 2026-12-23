@@ -10,7 +10,8 @@ import { isDeepStrictEqual } from "node:util";
 import type { Deps } from "../../run-queue.ts";
 import type { StoryRecord } from "../backlog-record.ts";
 import { branchFileText, recordOfBranchFile } from "../backlog-store-branch.ts";
-import { storeFor } from "../backlog-store-for.ts";
+import { speakVersion, storeFor } from "../backlog-store-for.ts";
+import { SEED_VERSION } from "../backlog-store-seed.ts";
 import { type Checkout, mainCheckout } from "../checkouts.ts";
 import { defineScenes, must, type SceneContext } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
@@ -201,7 +202,7 @@ export const SCENES = defineScenes("run-story-deps", {
     origin: true,
     setup: ({ git, commit }) => {
       git("checkout", "-q", "-b", "seed");
-      commit({ "docs/plans/run-state/s/record.json": branchFileText("s", PLANNED) }, "record");
+      commit({ "docs/plans/run-state/s/record.json": branchFileText("s", PLANNED, SEED_VERSION) }, "record");
       git("push", "-q", "origin", "seed:run/s");
       git("checkout", "-q", "main");
       git("branch", "-q", "-D", "seed");
@@ -209,13 +210,14 @@ export const SCENES = defineScenes("run-story-deps", {
     run: (c) =>
       withNoDefaultStore(async () => {
         const root = mainCheckout(c.root);
+        speakVersion(root, SEED_VERSION);
         addStory(root, "s");
         mkdirSync(join(root, "node_modules"));
         const own = logged(c);
         // A replay checks nothing out: the record file the checkout brings is written as git would have.
         const git: GitRun = (cwd, ...args) => {
           const r = own.git(cwd, ...args);
-          if (args[0] === "checkout" && r.ok && !existsSync(runRecordFile(root, "s"))) addRecord(root, "s");
+          if (args[0] === "checkout" && r.ok && !existsSync(runRecordFile(root, "s"))) addRecord(root, "s", branchFileText("s", PLANNED, SEED_VERSION));
           return r;
         };
         const { deps } = recording({ git });

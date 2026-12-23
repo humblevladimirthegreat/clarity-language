@@ -8,14 +8,12 @@ import { lstatSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { seedState } from "../backlog-store-seed.ts";
 import { provideStore } from "../backlog-store-for.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { merge } from "../run-queue-phases.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
-import { world, type World, writeWorldFiles } from "../run-queue-world.ts";
+import { SEEDED_VERSION_FILE, world, type World, writeWorldFiles } from "../run-queue-world.ts";
 
 export type Packages = Record<string, { version: string }>;
 
@@ -47,7 +45,7 @@ export const isLink = (path: string): boolean => lstatSync(path, { throwIfNoEntr
  * Main's files: what git ignores (the world's run worktrees, the runner's `tmp/`, node_modules and the folder it
  * links to), the lockfile `BEFORE`, and the store version file at this code's version, which each merge reads.
  */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\nnode_modules\nshared-modules/\n", "package-lock.json": lockText(BEFORE), [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\nnode_modules\nshared-modules/\n", "package-lock.json": lockText(BEFORE), ...SEEDED_VERSION_FILE } };
 
 /** The runner's merge lock and logs, under `tmp/`. */
 const TMP: Ignore = { path: "tmp", why: "the runner's merge lock holds its pid" };

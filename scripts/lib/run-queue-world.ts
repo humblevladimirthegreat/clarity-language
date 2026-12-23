@@ -19,7 +19,7 @@ import { type Story, type StoryState, loadBacklog } from "./backlog.ts";
 import { type StoryFile, storyFileText, writeStoryFile } from "./backlog-files.ts";
 import { createBranchStore } from "./backlog-store-branch.ts";
 import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
-import { seedPriority, seedRoot, seedSettings, seedState } from "./backlog-store-seed.ts";
+import { SEED_VERSION, seedPriority, seedRoot, seedSettings, seedState } from "./backlog-store-seed.ts";
 import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, runRecordFile, STORIES_DIR, storyId } from "./plan-paths.ts";
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
@@ -42,6 +42,15 @@ export function handoffWith(id: string, phase: string): string {
   const body = (title: string): string => (title === "Clusters left" ? "1. D1, the rest" : "- none");
   return `# ${id}: handoff\n\nPhase ${phase} handed off.\n\n**Landable cut:** none (no cluster's commits are on the branch yet)\n\n${HANDOFF_SECTIONS.map((title) => `## ${title}\n\n${body(title)}\n`).join("\n")}`;
 }
+
+/** The store version file's text at `version`. */
+export const versionText = (version: number): string => `{ "version": ${version} }\n`;
+
+/**
+ * The store version file a scene's first commit holds, at the fixed version of a seeded store: below any runner's own,
+ * so it reads as not raised, and the same after a raise of `STORE_VERSION`, so the raise changes no recording.
+ */
+export const SEEDED_VERSION_FILE = { [STORE_VERSION_FILE]: versionText(SEED_VERSION) };
 
 /** The standing settings a test world's store holds. */
 export function settingsOf(extra: Partial<QueueSettings> = {}): QueueSettings {
@@ -481,7 +490,7 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
   if (opts.branchStore !== undefined) {
     const id = opts.branchStore;
     const { version, stories } = w.store.dump();
-    w.store = createBranchStore(runRecordFile(worktree(id), id), { version, stories: { [id]: stories[id] }, epics: {}, events: [] }, { now: worldNow });
+    w.store = createBranchStore(runRecordFile(worktree(id), id), { version, stories: { [id]: stories[id] }, epics: {}, events: [] }, { now: worldNow, version });
     provideStore(root, w.store);
   }
   const handoff = (cwd: string, id: string) => join(cwd, PLANS_ACTIVE_DIR, `${id}.md`);

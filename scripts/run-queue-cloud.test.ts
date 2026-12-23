@@ -6,6 +6,7 @@ import { dirname, join, relative } from "node:path";
 
 import { cloudReadiness, loadBacklog } from "./lib/backlog.ts";
 import { openBranchStore, recordOfBranchFile } from "./lib/backlog-store-branch.ts";
+import { SEED_VERSION } from "./lib/backlog-store-seed.ts";
 import { provideStore } from "./lib/backlog-store-for.ts";
 import { PLANS_ACTIVE_DIR, runLogFile, runRecordFile, storyId } from "./lib/plan-paths.ts";
 import { stopOf } from "./lib/run-queue-life.ts";
@@ -214,7 +215,7 @@ describe("run-queue single story on its branch file", () => {
     w.git.filter(({ args }) => args[0] === "commit" && args[2] === `${id}: the run's record`).map(({ args }) => args.slice(args.indexOf("--") + 1));
   /** The record the branch file holds on disk now. */
   const onFile = (w: World, id: string) => {
-    const read = recordOfBranchFile(readFileSync(runRecordFile(w.deps.worktree(id), id), "utf8"), id);
+    const read = recordOfBranchFile(readFileSync(runRecordFile(w.deps.worktree(id), id), "utf8"), id, SEED_VERSION);
     assert.ok(read.ok, read.ok ? "" : read.problem);
     return read.record;
   };
@@ -285,7 +286,7 @@ describe("run-queue single story on its branch file", () => {
     assert.equal(await new QueueRun(w.deps, { resume: true, single: "alpha" }).run(), 3);
     assert.deepEqual([onFile(w, "alpha").life.status, w.story("alpha").phase], ["running", "2"]);
     // A new session: it opens the file the first one left.
-    w.store = openBranchStore(runRecordFile(w.deps.worktree("alpha"), "alpha"), { now: w.deps.now });
+    w.store = openBranchStore(runRecordFile(w.deps.worktree("alpha"), "alpha"), { now: w.deps.now, version: SEED_VERSION });
     provideStore(w.root, w.store);
     provideStore(w.deps.worktree("alpha"), w.store);
     // The file as an earlier session left it, longer than it may be.

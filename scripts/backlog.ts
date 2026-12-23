@@ -31,7 +31,7 @@ import { resize } from "./lib/backlog-resize.ts";
 import { candidatesLines, sizeHintLines, storeSizeReader } from "./lib/backlog-sizes.ts";
 import { CLUSTER_MIN, epicKinds, FOLLOW_UPS_EPIC, followUpClusters, type Kind, pruneQuotedItems, REFILL_KIND, staleItems } from "./lib/backlog-standing.ts";
 import { type BackupOutcome, backupStore, restoreStore, storePath } from "./lib/backlog-store-backup.ts";
-import { openForReading, stateOf, storeFor } from "./lib/backlog-store-for.ts";
+import { openForReading, stateOf, storeFor, versionFor } from "./lib/backlog-store-for.ts";
 import { clip } from "./lib/build-output.ts";
 import { doctor, doctorText } from "./lib/backlog-doctor.ts";
 import { type Checkout, checkoutAt, mainCheckout } from "./lib/checkouts.ts";
@@ -886,7 +886,7 @@ function backup(root: Checkout, git: GitRun): { lines: string[]; code: number } 
 
 /** Builds the clone's store from its snapshot and says what it holds; exits 1 with the reason when none was built. */
 function restore(root: Checkout, git: GitRun): { lines: string[]; code: number } {
-  const r = restoreStore(root, storePath(root, git), snapshotGit(git));
+  const r = restoreStore(root, storePath(root, git), snapshotGit(git), versionFor(root));
   if (!r.ok) return { lines: [`backlog: ${r.message}`], code: 1 };
   return { lines: [`restored the store from the snapshot${r.fetched ? ", fetched from origin" : ""}: stories ${r.stories}, epics ${r.epics}, events ${r.events}`], code: 0 };
 }

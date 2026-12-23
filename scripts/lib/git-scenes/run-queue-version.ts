@@ -11,22 +11,23 @@ import { QueueRun } from "../../run-queue.ts";
 import { migrateToStore } from "../backlog-migration-views.ts";
 import { STORE_VERSION } from "../backlog-store.ts";
 import { forgetStore, storeFor } from "../backlog-store-for.ts";
+import { SEED_VERSION } from "../backlog-store-seed.ts";
 import { type PrepareDeps, prepareStore } from "../backlog-store-startup.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
-import { addLone, loneOf, pending, until, world, type World, writeStoryFileOf } from "../run-queue-world.ts";
+import { addLone, loneOf, pending, SEEDED_VERSION_FILE, until, versionText, world, type World, writeStoryFileOf } from "../run-queue-world.ts";
 import { storedSettings } from "../runner-settings-store.ts";
 import { snapshotGit } from "./backlog-snapshot.ts";
 
 /** The version the child's code speaks: one above the store's. */
 export const RAISED = STORE_VERSION + 1;
 
-/** The store version file's text at `version`. */
-const versionText = (version: number): string => `{ "version": ${version} }\n`;
+/** The version story one's merge raises main's file to: fixed, so the recording never changes, and above any this code will speak. */
+export const MERGED_RAISE = 1_000_000;
 
-/** Main's files: its `.gitignore` (the world's run worktrees and the runner's `tmp/`), and the store version file at this code's version. */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: versionText(STORE_VERSION) } };
+/** Main's files: its `.gitignore` (the world's run worktrees and the runner's `tmp/`), and the store version file at a version not above this code's. */
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE } };
 
 /** The runner's own files, its merge lock and logs, under `tmp/` (a lock holds the runner's pid), and the world's run worktrees, which git checks out and a replay holds only as the world makes them. */
 const IGNORE: Ignore[] = [
@@ -50,14 +51,14 @@ function raising(c: SceneContext): World {
   const w = world([], { phases: 1, settings: { parallel: 2 }, repo: { root: c.root, git: c.git, gitRaw: c.gitRaw } });
   ["one", "two", "three"].forEach((id, i) => addLone(w, id, i + 1));
   w.usage = [10];
-  w.workHook = (id) => (id === "one" ? { [STORE_VERSION_FILE]: versionText(RAISED) } : null);
+  w.workHook = (id) => (id === "one" ? { [STORE_VERSION_FILE]: versionText(MERGED_RAISE) } : null);
   return w;
 }
 
 export const SCENES = defineScenes("run-queue-version", {
   /**
    * The runner's side: one merges a raised version while two's phase is held, so no story starts beside two; two is
-   * released and merges, and the run ends to reload. Then main's version is set back to this code's, as for a runner
+   * released and merges, and the run ends to reload. Then main's version is set back to its first, as for a runner
    * whose code speaks main's, and a second run goes on with three. Gives the world, what held while two ran, the code
    * of each run, the stories' states after the first, one's merge commit, and three's state after the second.
    */
@@ -77,8 +78,8 @@ export const SCENES = defineScenes("run-queue-version", {
       const code = await run;
       const ended = { merges: [...w.merges], two: w.story("two").status, three: w.story("three").status, started: [...w.started], threeAgent: w.agents.some((launch) => launch.id === "three"), reload: storedSettings(w.root)?.reload };
       const oneMerge = c.git(c.root, "rev-parse", ":/one: merge run/one").out;
-      writeFileSync(join(c.root, STORE_VERSION_FILE), versionText(STORE_VERSION));
-      must(c.git(c.root, "commit", "-q", "-m", "main's version back at this code's", "--", STORE_VERSION_FILE));
+      writeFileSync(join(c.root, STORE_VERSION_FILE), versionText(SEED_VERSION));
+      must(c.git(c.root, "commit", "-q", "-m", "main's version back, not above this code's", "--", STORE_VERSION_FILE));
       const again = await new QueueRun(w.deps, { resume: false }).run();
       return { w, held, code, ended, oneMerge, again, three: w.story("three").status };
     },

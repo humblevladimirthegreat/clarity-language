@@ -8,20 +8,18 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { mainCheckout } from "../checkouts.ts";
 import type { GitResult } from "../git-run.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { MERGE_REBASES } from "../run-queue-phases.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
-import { putStory, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
+import { putStory, SEEDED_VERSION_FILE, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
 import { SINCE_REUSE_REL, type SinceReuse } from "../verify-reuse.ts";
 
 /**
  * Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), the store version file at this
  * code's version, which each merge reads, and a file main and the branch may both change.
  */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n`, "scripts/x.ts": "x\n", "docs/meta/doc-style.md": "style\n" } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE, "scripts/x.ts": "x\n", "docs/meta/doc-style.md": "style\n" } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's merge lock holds its pid" },

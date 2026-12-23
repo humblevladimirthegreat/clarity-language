@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from "node:test";
 import type { Story } from "./backlog.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
 import { forgetStore, storeFor } from "./backlog-store-for.ts";
-import { seedCloud } from "./backlog-store-seed.ts";
+import { SEED_VERSION, seedCloud } from "./backlog-store-seed.ts";
 import type { MainCheckout } from "./checkouts.ts";
 import type { GitRun } from "./git-run.ts";
 import { replayAsync } from "./git-replay.ts";
@@ -168,7 +168,7 @@ describe("run-story launch", () => {
       assert.equal(first.stopBefore, "the usage window", "the stop as the last copy left it");
       assert.equal(first.code, 0, first.lines.join("\n"));
       assert.deepEqual(first.seeds.map((s) => [s.base, s.path]), [[first.copied.tip, recordPath("a")]]);
-      const seeded = recordOfBranchFile(first.seeds[0]!.text, "a");
+      const seeded = recordOfBranchFile(first.seeds[0]!.text, "a", SEED_VERSION);
       assert.ok(seeded.ok);
       assert.deepEqual(seeded.record.life, { status: "todo" }, "no stop");
       assert.ok(!first.seeds[0]!.text.includes("the usage window"));
@@ -178,7 +178,7 @@ describe("run-story launch", () => {
       // The record goes whole, whatever its run has reached: a fire of a story the last copy left in its second phase.
       assert.equal(bare.outcome.ok, true);
       assert.equal(bare.seeds[0]!.base, bare.tip, "a branch whose tip holds no record file is built on all the same");
-      const later = recordOfBranchFile(bare.seeds[0]!.text, "a");
+      const later = recordOfBranchFile(bare.seeds[0]!.text, "a", SEED_VERSION);
       assert.ok(later.ok);
       assert.deepEqual([later.record.life.status, phaseOf(later.record.life)], ["running", "2"]);
       assert.deepEqual(later.record.life, storeFor(root).story(storyId("a"))!.life);
@@ -223,7 +223,7 @@ describe("run-story launch", () => {
       const marked = JSON.stringify({ session: null, url: null, fired: null });
       assert.deepEqual(w.steps, [`first git call: ${marked}, watcher the launch`, "push main", `push ${w.made[0]}:refs/heads/run/a`, `fire: ${marked}`]);
       assert.deepEqual(w.seeds.map((s) => [s.base, s.path]), [[w.main, recordPath("a")]]);
-      const seeded = recordOfBranchFile(w.seeds[0]!.text, "a");
+      const seeded = recordOfBranchFile(w.seeds[0]!.text, "a", SEED_VERSION);
       assert.ok(seeded.ok, "the branch file parses as the story's record");
       const { cloud: _cloud, ...record } = storeFor(root).story(storyId("a"))!;
       assert.deepEqual(seeded.record, record, "the store's record, without its cloud part");

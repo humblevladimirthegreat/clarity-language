@@ -9,13 +9,11 @@ import { mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitResult } from "../git-run.ts";
 import { EPICS_DIR, PLANS_ACTIVE_DIR, runStateDir } from "../plan-paths.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
-import { handoffWith, loneOf, putStory, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
+import { handoffWith, loneOf, putStory, SEEDED_VERSION_FILE, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
 
 /** The message of the runner's commit that removes the left handoff. */
 export const REMOVED = "alpha.md: removed by the runner; phase 2, the plan's last, left it in the tree";
@@ -27,7 +25,7 @@ export const ENTRY = "*Decided by agent* (`alpha.md`): 2026-12-02, a choice (hig
 export const EPIC = "# Epic\n\n**Status:** READY, 2026-12-01.\n**Priority:** 1\n\n## Problem\n";
 
 /** Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), and the store version file at this code's version, which each merge reads. */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's merge lock holds its pid" },

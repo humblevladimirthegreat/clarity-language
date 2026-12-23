@@ -7,14 +7,12 @@ import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node
 import { join } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { epicFile, epicPath, runStateDir } from "../plan-paths.ts";
 import { parkOf, stopOf } from "../run-queue-life.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { sendCommand } from "../run-queue-store.ts";
-import { world, type World, writeWorldFiles } from "../run-queue-world.ts";
+import { SEEDED_VERSION_FILE, world, type World, writeWorldFiles } from "../run-queue-world.ts";
 
 /** As `npm run backlog -- decide` does: answers decision `n` of story `id`'s park in the world's store. */
 export function decide(w: World, id: string, n: number): void {
@@ -33,7 +31,7 @@ const ONE = "\n## Open decisions\n\n1. **Which spelling.**\n   - (a) one\n   - (
 export const COMMIT_REFUSED = "commit-msg: the run state of alpha.md is refused";
 
 /** Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), and the store version file at this code's version, which each merge reads. */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's merge lock holds its pid" },

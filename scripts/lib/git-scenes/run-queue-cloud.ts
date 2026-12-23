@@ -8,11 +8,9 @@ import { chmodSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup } from "../git-scene.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
-import { world, type World, writeWorldFiles } from "../run-queue-world.ts";
+import { SEEDED_VERSION_FILE, world, type World, writeWorldFiles } from "../run-queue-world.ts";
 
 /** What the origin's `pre-receive` hook prints when it refuses a push. */
 export const REFUSAL = "origin is read-only";
@@ -24,7 +22,7 @@ export const MAIN_MOVES = "main moves";
  * Main's files: what git ignores (the world's run worktrees, the runner's `tmp/`, and `*.log` as the repo does, which
  * the branch's log file must be committed past), and the store version this runner loaded.
  */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n*.log\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n*.log\n", ...SEEDED_VERSION_FILE } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's own files: its lock, logs and run records" },

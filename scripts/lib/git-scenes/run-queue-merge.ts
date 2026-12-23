@@ -12,17 +12,15 @@ import { setTimeout as sleep } from "node:timers/promises";
 import { QueueRun } from "../../run-queue.ts";
 import type { StoryState } from "../backlog.ts";
 import { phaseStep } from "../backlog-schemas.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { seedState } from "../backlog-store-seed.ts";
 import { mainCheckout, type RunCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitResult } from "../git-run.ts";
 import { epicFile, epicPath, phaseName } from "../plan-paths.ts";
 import { narrow } from "../run-queue-life.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { merge, optimizeMerged, runPhases } from "../run-queue-phases.ts";
 import { sendCommand } from "../run-queue-store.ts";
-import { putStory, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
+import { putStory, SEEDED_VERSION_FILE, storyOf, world, type World, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
 import { mergeLockPath, mergeLockPoll } from "../runner-lock.ts";
 
 /** A pid no process has: above the kernel's largest (/proc/sys/kernel/pid_max), so a liveness check finds it dead with no process started to die. */
@@ -32,7 +30,7 @@ export const DEAD_PID = 2 ** 30;
  * Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), and the store version file at
  * this code's version, which each merge reads.
  */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's merge lock holds its pid" },

@@ -34,7 +34,7 @@ function makeStore(at: Checkout, file: string, stories: Story[], states: Record<
   seeded.close();
   forgetStore(at);
   mkdirSync(dirname(file), { recursive: true });
-  createStore(file, backlogRules, dump).close();
+  createStore(file, backlogRules, dump, { version: dump.version }).close();
 }
 
 /** What `storeFor` threw: a refusal's problem, or "opened". */
