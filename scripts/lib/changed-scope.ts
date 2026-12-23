@@ -1,8 +1,8 @@
 /**
  * Scope for `npm run verify -- --changed`: the checkout's uncommitted paths (modified, added and
  * untracked, from `git status --porcelain`), plus with `--since REV` the paths committed since REV,
- * mapped to the jobs that check them. The repo-wide lints always run, side by side, under
- * build.mjs's labels and commands so their keys compare against the phase baseline; `tsc` runs only
+ * mapped to the jobs that check them. The repo-wide lints always run, side by side, taken from the
+ * build's job table (scripts/lib/build-jobs.ts) so their keys compare against the phase baseline; `tsc` runs only
  * when something other than Markdown or plain text changed, and `tsc vitepress` and `tsc runner-ui`
  * only when a file under their project's folder changed. `lint ageben` runs on the changed grammar
  * pages and `test` on the changed test files, the `X.test.ts` beside each changed `X.ts` / `X.mjs`,
@@ -22,9 +22,8 @@
 import { posix } from "node:path";
 
 import { invariant } from "../../src/assert.ts";
+import { BUILD_JOBS, scopedJob, type ScopedJob } from "./build-jobs.ts";
 import { isTrackedDoc } from "./doc-reads.ts";
-
-export type ScopedJob = { label: string; cmd: string; args: string[]; env?: Record<string, string> };
 
 /**
  * `corpus`: the change touches checkpoint material, so `lint ageben` runs over every page.
@@ -34,8 +33,8 @@ export type ScopedJob = { label: string; cmd: string; args: string[]; env?: Reco
  */
 export type ChangedScope = { pages: string[]; tests: string[]; corpus: boolean; code: boolean; docs: string[]; projects: string[] };
 
-/** The TypeScript projects build.mjs checks beside the root one, each with its own `tsc -p` job (`vue-tsc -p` for the site, to check its Vue components). */
-export const TSC_PROJECTS: readonly string[] = ["docs/grammar/.vitepress", "scripts/runner-ui"];
+/** The TypeScript projects the build checks beside the root one, each with its own `tsc -p` job (`vue-tsc -p` for the site, to check its Vue components). */
+export const TSC_PROJECTS: readonly string[] = BUILD_JOBS.filter((job) => job.args[0] === "-p").map((job) => job.args[1]!);
 
 /** Files outside the grammar pages that the corpus-only checkpoint checks read: the recipe-track settings table and the `core` columns. */
 export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
@@ -45,41 +44,43 @@ export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
 ]);
 
 /**
- * The lint jobs of scripts/build.mjs that need no site build, in build order; labels and commands match its job table
- * (scripts/lib/build-jobs.ts), except that the build runs `lint fallbacks`, `lint unused results`, `lint load order` and
- * `lint inventory sides` as one job (scripts/lint-typed.ts) that reports each under its own label.
+ * The build's jobs the scoped check does not take from the table, by label, each with why; `verify --help` prints them.
+ * A job added to `BUILD_JOBS` (scripts/lib/build-jobs.ts) runs in every scoped check unless it is named here.
+ */
+export const NOT_SCOPED: Readonly<Record<string, string>> = {
+  test: "runs on the change's own test files, not the full suite",
+  "lint ageben": "runs on the changed grammar pages, or on every page for a change to checkpoint material",
+  "lint game": "checks only the wizard game's authored content, which the full verify covers",
+  "round-trip variants": "trips every variant of the corpus; --since runs it when the build job cache holds no pass of it",
+  eslint: "lints all of scripts, src and the site's components in one run",
+  "docs:publish": "builds the site",
+  flashcards: "packages every deck and runs the Anki import check",
+};
+
+/**
+ * The script that runs each part of a build job with `parts` alone, by the part's label. The scoped check runs the
+ * scripts side by side, which took less time than the build's one job over a shared program.
+ */
+const PART_SCRIPTS: Readonly<Record<string, string>> = {
+  "lint fallbacks": "scripts/lint-fallbacks.ts",
+  "lint unused results": "scripts/lint-unused-results.ts",
+  "lint load order": "scripts/lint-load-order.ts",
+  "lint inventory sides": "scripts/lint-inventory-sides.ts",
+};
+
+function partJob(label: string): ScopedJob {
+  const script = PART_SCRIPTS[label];
+  invariant(script, `build job part \`${label}\` has no entry in PART_SCRIPTS (scripts/lib/changed-scope.ts)`);
+  return scopedJob({ label, command: "tsx", args: [script] });
+}
+
+/**
+ * The scoped check's lints: root `tsc`, which the build has no job for, then every job of the build's table but those of
+ * {@link NOT_SCOPED}, in build order, under the labels the build reports.
  */
 export const LINT_JOBS: readonly ScopedJob[] = [
-  { label: "tsc", cmd: "node_modules/.bin/tsc", args: [] },
-  { label: "tsc vitepress", cmd: "node_modules/.bin/vue-tsc",args: ["-p", "docs/grammar/.vitepress"] },
-  { label: "tsc runner-ui", cmd: "node_modules/.bin/tsc", args: ["-p", "scripts/runner-ui"] },
-  { label: "lint md balance", cmd: "node", args: ["scripts/lint-md-balance.mjs"] },
-  ...[
-    ["lint sidebar", "scripts/lint-sidebar-pages.ts"],
-    ["lint forward links", "scripts/lint-forward-links.ts"],
-    ["lint form literals", "scripts/lint-form-literals.ts"],
-    ["lint anchors", "scripts/lint-anchors.ts"],
-    ["lint meta docs", "scripts/lint-meta-docs.ts"],
-    ["lint unused results", "scripts/lint-unused-results.ts"],
-    ["lint fallbacks", "scripts/lint-fallbacks.ts"],
-    ["lint load order", "scripts/lint-load-order.ts"],
-    ["lint inventory sides", "scripts/lint-inventory-sides.ts"],
-    ["lint test hooks", "scripts/lint-test-hooks.ts"],
-    ["lint test children", "scripts/lint-test-children.ts"],
-    ["lint prose style", "scripts/lint-prose-style.ts"],
-    ["lint agent summaries", "scripts/lint-agent-summaries.ts"],
-    ["lint cheat sheets", "scripts/lint-cheat-sheets.ts"],
-    ["lint table sources", "scripts/lint-table-sources.ts"],
-    ["lint claritish editor", "scripts/lint-claritish-editor.ts"],
-    ["lint claritish keywords", "scripts/lint-claritish-keywords.ts"],
-    ["lint json format", "scripts/format-json.ts", "--check"],
-    ["realizer tables", "scripts/realizer-tables.ts", "--check"],
-    // Check mode: without `--write` it only reports stale blocks.
-    ["cheat sheet blocks", "scripts/cheat-sheet-blocks.ts"],
-    ["page readers", "scripts/page-readers.ts"],
-    ["agent rules", "scripts/agent-rules.ts"],
-    ["grammar rows", "scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"],
-  ].map(([label, ...args]) => ({ label: label!, cmd: "node_modules/.bin/tsx", args })),
+  scopedJob({ label: "tsc", command: "tsc", args: [] }),
+  ...BUILD_JOBS.filter((job) => !Object.hasOwn(NOT_SCOPED, job.label)).flatMap((job) => (job.parts ? job.parts.map(partJob) : [scopedJob(job)])),
 ];
 
 /** Jobs that checked only part of the tree: their baseline keys count as not checked, never resolved. */

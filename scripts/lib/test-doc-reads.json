@@ -1180,7 +1180,7 @@
     "tracked": true
   },
   "scripts/lib/build-jobs.test.ts": {
-    "hash": "401216d0d2d3",
+    "hash": "e1796f965573",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -1203,7 +1203,7 @@
     "tracked": true
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "3f9eb3d9640e",
+    "hash": "35442fa68af1",
     "reads": [
       "./"
     ],

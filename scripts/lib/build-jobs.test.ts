@@ -1,6 +1,17 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { runBuildJobs } from "./build-jobs.ts";
+import { runBuildJobs, scopedJob } from "./build-jobs.ts";
+
+describe("scopedJob", () => {
+  it("runs a tool from node_modules/.bin and leaves node and npm to the PATH", () => {
+    const cmd = (command: string) => scopedJob({ label: "x", command, args: ["a"] }).cmd;
+    assert.deepEqual(["tsx", "vue-tsc", "node", "npm"].map(cmd), ["node_modules/.bin/tsx", "node_modules/.bin/vue-tsc", "node", "npm"]);
+  });
+
+  it("keeps the job's label, arguments and environment", () => {
+    assert.deepEqual(scopedJob({ label: "x", command: "npm", args: ["a", "--b"], env: { C: "1" } }), { label: "x", cmd: "npm", args: ["a", "--b"], env: { C: "1" } });
+  });
+});
 
 describe("runBuildJobs", () => {
   it("runs every job but test side by side, then the test job once they have all ended", async () => {

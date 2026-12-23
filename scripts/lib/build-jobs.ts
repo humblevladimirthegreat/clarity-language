@@ -45,6 +45,18 @@ export type BuildJob = {
   cache: JobCache;
 };
 
+/** A job as `npm run verify` starts it itself, outside the build: `cmd` is a path from the repo root, or a command on the PATH. */
+export type ScopedJob = { label: string; cmd: string; args: string[]; env?: Record<string, string> };
+
+/** The commands of {@link BuildJob.command} found on the PATH; every other is a tool under node_modules/.bin. */
+const PATH_COMMANDS: ReadonlySet<string> = new Set(["node", "npm"]);
+
+/** A build job as `verify` starts it: the build's PATH holds node_modules/.bin, `verify`'s may not. */
+export function scopedJob(job: Pick<BuildJob, "label" | "command" | "args" | "env">): ScopedJob {
+  const cmd = PATH_COMMANDS.has(job.command) ? job.command : `node_modules/.bin/${job.command}`;
+  return { label: job.label, cmd, args: [...job.args], ...(job.env ? { env: { ...job.env } } : {}) };
+}
+
 /** The line a job with {@link BuildJob.parts} prints after each part's output: `::part <label> <exit code>`. */
 export const PART_MARKER = /^::part (.+) (\d+)$/;
 
@@ -98,6 +110,7 @@ export function commandLine(job: BuildJob): string {
 const tsx = (script: string, ...args: string[]): Pick<BuildJob, "command" | "args"> => ({ command: "tsx", args: [script, ...args] });
 const cached = (entry: string, more: Omit<Extract<JobCache, { entry: string }>, "entry"> = {}): JobCache => ({ entry, ...more });
 
+/** `npm run verify -- --changed` runs each of these too, unless `NOT_SCOPED` (scripts/lib/changed-scope.ts) names it with a reason. */
 export const BUILD_JOBS: readonly BuildJob[] = [
   // Four test shards, packed by recorded file times (about 7.5 GB at their peak under the shards' heap cap, scripts/test.mjs;
   // about 80 s), run alone after every other job
