@@ -8,12 +8,12 @@ Two phases, each one phase owner with no subagents (`c9d4f66e`, `60a62cca`): 55 
 
 Tokens:
 
-1. **Both owners read code bodies wide before their first code edit**, all by `cat` and `sed -n` in Bash: about 325k of carry, where about 155k would do, so **about 170k weighted avoidable** (medium confidence).
+1. **Both owners read code bodies wide before their first code edit**, all by `cat` and `sed -n` in Bash: about 360k of carry, where about 190k would do, so **about 170k weighted avoidable** (medium confidence).
    - **P1, calls 11 to 16 and 23 (about 131k of carry):** nearly all of `src/game` and its tests. P1 edited none of it: its one cluster, C1, touched only `src/interpret/`. Outlines and the declarations its design rests on would have cost about 40k.
    - **P1, calls 19, 21 and 22 (about 46k):** long ranges of `run.ts` and `host.ts` in `src/interpret/`, also not edited. About 15k would do.
    - P1 reached 196k of context before its preflight commit. After C1 it had 68k left for C2, sized at 107k, so it handed off, and P2 read the same game files again.
    - **P2, calls 7, 9, 11 and 12 (about 104k):** `engine.ts`, `verbs.ts` and `host.ts` whole. The handoff said to read `host.ts` from line 300 and only parts of `verbs.ts`. Following it would have saved about 35k.
-   - **P2, calls 14, 16 and 17:** `log.ts`, a closed file, nearly whole, and 330 lines of the interpreter's `host.ts`. The handoff's *Facts* already described what C1 had added to the log. P2 did edit `log.ts` in the end, for a bug it found at call 44, so only about 15k of this counts as avoidable.
+   - **P2, calls 14, 16 and 17 (about 80k):** `log.ts`, a closed file, nearly whole, and 330 lines of the interpreter's `host.ts`. The handoff's *Facts* already described what C1 had added to the log. P2 did edit `log.ts` in the end, for a bug it found at call 44, so only about 15k of this counts as avoidable.
 
 Time:
 
