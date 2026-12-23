@@ -21,12 +21,12 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #word-endings: 3 grammar row cites (src/grammar/)
-- #concrete-l: 4 grammar row cites (src/grammar/)
-- #abstract-m: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #named-n: 2 grammar row cites (src/grammar/)
-- #named-n-beginner: 7 grammar row cites (src/grammar/)
-- #greeting: 11 construction homes, 3 interpreter classes, 2 frame keys, 22 grammar row cites (src/grammar/)
-- #citation-forms: 10 grammar row cites (src/grammar/)
+- #concrete-l: 5 grammar row cites (src/grammar/)
+- #abstract-m: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
+- #named-n: 7 grammar row cites (src/grammar/)
+- #named-n-beginner: 3 grammar row cites (src/grammar/)
+- #greeting: 11 construction homes, 3 interpreter classes, 2 frame keys, 23 grammar row cites (src/grammar/)
+- #citation-forms: 11 grammar row cites (src/grammar/)
 - #beginner-practice: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- word-endings.md
 -->

@@ -18,12 +18,12 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #number-as-verb-by-marker: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #number-as-adverb-by-marker: 9 grammar row cites (src/grammar/)
-- #number-as-interjection-by-marker: 1 construction home, 6 grammar row cites (src/grammar/)
-- #number-as-discourse-marker-by-marker: 1 construction home, 5 grammar row cites (src/grammar/)
-- #number-as-degree: 1 rejection, 12 grammar row cites (src/grammar/)
-- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 20 grammar row cites (src/grammar/)
+- #number-as-verb-by-marker: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
+- #number-as-adverb-by-marker: 10 grammar row cites (src/grammar/)
+- #number-as-interjection-by-marker: 1 construction home, 7 grammar row cites (src/grammar/)
+- #number-as-discourse-marker-by-marker: 1 construction home, 6 grammar row cites (src/grammar/)
+- #number-as-degree: 1 rejection, 15 grammar row cites (src/grammar/)
+- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 21 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
 -->

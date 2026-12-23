@@ -19,7 +19,7 @@ Page shape read by code:
 Sections named by data:
 - #cause-sitting: 1 grammar row cite (src/grammar/)
 - #mechanism: 2 overlay rows, 2 interpreter classes, 2 frame keys, 17 grammar row cites (src/grammar/)
-- #make: 9 grammar row cites (src/grammar/)
+- #make: 10 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- cause.md
 -->

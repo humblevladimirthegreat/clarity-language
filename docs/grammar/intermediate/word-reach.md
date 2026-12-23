@@ -19,13 +19,13 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #word-reach: 1 grammar row cite (src/grammar/)
-- #reach-sizes: 17 grammar row cites (src/grammar/)
-- #earlier-covers-later: 22 grammar row cites (src/grammar/)
-- #layer: 5 grammar row cites (src/grammar/)
-- #boxes: 15 grammar row cites (src/grammar/)
-- #whose-it-is: 9 grammar row cites (src/grammar/)
-- #past-the-period: 23 grammar row cites (src/grammar/)
-- #doubling: 8 grammar row cites (src/grammar/)
+- #reach-sizes: 18 grammar row cites (src/grammar/)
+- #earlier-covers-later: 23 grammar row cites (src/grammar/)
+- #layer: 6 grammar row cites (src/grammar/)
+- #boxes: 16 grammar row cites (src/grammar/)
+- #whose-it-is: 10 grammar row cites (src/grammar/)
+- #past-the-period: 24 grammar row cites (src/grammar/)
+- #doubling: 9 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- word-reach.md
 -->

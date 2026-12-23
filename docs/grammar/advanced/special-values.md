@@ -26,12 +26,12 @@ Sections named by data:
 - #special-referential: 1 construction home, 3 grammar row cites (src/grammar/)
 - #special-number-as-verb-and-adverb: 7 grammar row cites (src/grammar/)
 - #special-number-as-discourse: 1 rejection, 3 grammar row cites (src/grammar/)
-- #zero-exponent: 1 construction home, 17 grammar row cites (src/grammar/)
+- #zero-exponent: 1 construction home, 18 grammar row cites (src/grammar/)
 - #zero-exponent-number-as-verb-and-adverb: 1 grammar row cite (src/grammar/)
 - #ordinal-rank-annihilated-0e: 1 rejection, 1 grammar row cite (src/grammar/)
-- #hyperbole: 1 construction home, 10 grammar row cites (src/grammar/)
+- #hyperbole: 1 construction home, 11 grammar row cites (src/grammar/)
 - #the-umpteenth-place-toward-the-end-or-the-start: 2 grammar row cites (src/grammar/)
-- #special-number-as-stance: 7 grammar row cites (src/grammar/)
+- #special-number-as-stance: 8 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- special-values.md
 -->

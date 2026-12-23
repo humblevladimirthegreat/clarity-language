@@ -13,7 +13,7 @@ checkpoint:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #left-bound-adjectives: 2 construction homes, 2 rejections, 22 grammar row cites (src/grammar/)
+- #left-bound-adjectives: 2 construction homes, 2 rejections, 23 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- left-bound-adjectives.md
 -->
 

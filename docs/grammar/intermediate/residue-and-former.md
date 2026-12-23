@@ -28,8 +28,8 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #residue-and-former: 1 grammar row cite (src/grammar/)
-- #residue: 1 overlay row, 1 interpreter class, 1 frame key, 12 grammar row cites (src/grammar/)
-- #former-climate: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 1 pair-table rule, 24 grammar row cites (src/grammar/)
+- #residue: 1 overlay row, 1 interpreter class, 1 frame key, 13 grammar row cites (src/grammar/)
+- #former-climate: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 1 pair-table rule, 25 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 3 grammar row cites (src/grammar/)

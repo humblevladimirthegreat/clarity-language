@@ -30,10 +30,10 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #in-clause: 1 interpreter class, 7 grammar row cites (src/grammar/)
-- #parallel-chains: 5 grammar row cites (src/grammar/)
+- #in-clause: 1 interpreter class, 8 grammar row cites (src/grammar/)
+- #parallel-chains: 6 grammar row cites (src/grammar/)
 - #hook-w: 2 construction homes, 12 grammar row cites (src/grammar/)
-- #hook-resume: 7 construction homes, 2 rejections, 7 closed words, 1 interpreter class, 8 discourse slot cells, 30 grammar row cites (src/grammar/)
+- #hook-resume: 7 construction homes, 2 rejections, 7 closed words, 1 interpreter class, 8 discourse slot cells, 31 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- in-clause-hooks.md
 -->
 

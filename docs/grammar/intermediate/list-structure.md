@@ -30,9 +30,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 36 grammar row cites (src/grammar/)
-- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 22 grammar row cites (src/grammar/)
-- #fence-nesting: 11 grammar row cites (src/grammar/)
+- #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 37 grammar row cites (src/grammar/)
+- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 25 grammar row cites (src/grammar/)
+- #fence-nesting: 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 - #intermediate-what-changes: 1 grammar row cite (src/grammar/)

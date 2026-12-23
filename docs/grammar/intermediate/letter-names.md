@@ -11,8 +11,8 @@ Page shape read by code:
 - cheat-sheet markers (2): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #letter-names: 18 sound-name rows, 11 grammar row cites (src/grammar/)
-- #vowel-pitch-practice: 3 grammar row cites (src/grammar/)
+- #letter-names: 18 sound-name rows, 12 grammar row cites (src/grammar/)
+- #vowel-pitch-practice: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- letter-names.md
 -->
 

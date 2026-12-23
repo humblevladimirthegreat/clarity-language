@@ -29,11 +29,11 @@ Page shape read by code:
 - movedFrom entries (6): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #want: 3 overlay rows, 1 interpreter class, 1 frame key, 9 grammar row cites (src/grammar/)
+- #want: 3 overlay rows, 1 interpreter class, 1 frame key, 10 grammar row cites (src/grammar/)
 - #want-endings: 1 grammar row cite (src/grammar/)
-- #decision-revisability: 3 overlay rows, 1 interpreter class, 1 frame key, 11 grammar row cites (src/grammar/)
+- #decision-revisability: 3 overlay rows, 1 interpreter class, 1 frame key, 13 grammar row cites (src/grammar/)
 - #endings-changeability: 2 grammar row cites (src/grammar/)
-- #whose-intention: 1 rejection, 3 pair-table rules, 16 grammar row cites (src/grammar/)
+- #whose-intention: 1 rejection, 3 pair-table rules, 17 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- want-and-decide.md
 -->
 

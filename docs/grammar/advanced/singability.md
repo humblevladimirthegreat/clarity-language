@@ -16,12 +16,12 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #word-shapes-that-are-easy-to-sing: 6 grammar row cites (src/grammar/)
-- #vowel-pitch-values: 8 grammar row cites (src/grammar/)
-- #never-quiet: 1 grammar row cite (src/grammar/)
-- #voice-and-certainty: 6 grammar row cites (src/grammar/)
-- #speech-edges: 10 grammar row cites (src/grammar/)
-- #audible-start: 3 grammar row cites (src/grammar/)
-- #one-note: 3 grammar row cites (src/grammar/)
+- #vowel-pitch-values: 9 grammar row cites (src/grammar/)
+- #never-quiet: 2 grammar row cites (src/grammar/)
+- #voice-and-certainty: 7 grammar row cites (src/grammar/)
+- #speech-edges: 11 grammar row cites (src/grammar/)
+- #audible-start: 4 grammar row cites (src/grammar/)
+- #one-note: 4 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- singability.md
 -->
 

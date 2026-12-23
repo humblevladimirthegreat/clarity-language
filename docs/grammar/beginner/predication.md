@@ -18,11 +18,11 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #property-is-adj: 1 rejection, 11 grammar row cites (src/grammar/)
-- #classification: 7 grammar row cites (src/grammar/)
-- #in-progress: 9 grammar row cites (src/grammar/)
-- #existence: 1 construction home, 1 rejection, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #identity: 1 overlay row, 2 interpreter classes, 14 grammar row cites (src/grammar/)
+- #property-is-adj: 1 rejection, 12 grammar row cites (src/grammar/)
+- #classification: 8 grammar row cites (src/grammar/)
+- #in-progress: 10 grammar row cites (src/grammar/)
+- #existence: 1 construction home, 1 rejection, 1 interpreter class, 12 grammar row cites (src/grammar/)
+- #identity: 1 overlay row, 2 interpreter classes, 15 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- predication.md

@@ -19,8 +19,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #who-which-and-any: 1 grammar row cite (src/grammar/)
-- #fill-ask-arity: 9 grammar row cites (src/grammar/)
-- #blank-in-dependent: 9 grammar row cites (src/grammar/)
+- #fill-ask-arity: 6 grammar row cites (src/grammar/)
+- #blank-in-dependent: 10 grammar row cites (src/grammar/)
 - #intermediate-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- fill-ask-roles.md
 -->
