@@ -267,8 +267,8 @@ const isFirstMention = (frame: MeaningFrame): boolean =>
 /** What holds a `values` bag: a frame, a detail or a link by what it is, or any term. */
 type ValuesOf = { of: "frame"; family: string; key: string } | { of: "detail" | "link"; kind: string; key: string } | { of: "term" };
 
-/** A form-only value: `value`, on each holder that has the fields `on` names. */
-type FormOnlyValue = { on: { of: ValuesOf["of"]; family?: string; kind?: string; key?: string }; value: string };
+/** A form-only value: `value`, on each holder that has the fields `on` names and, where `beside` names one, that value too. */
+type FormOnlyValue = { on: { of: ValuesOf["of"]; family?: string; kind?: string; key?: string }; value: string; beside?: string };
 
 /**
  * The values that say only how a word was written, which no comparison reads (interpreter.md#equal-readings); the
@@ -292,12 +292,19 @@ const FORM_ONLY: readonly FormOnlyValue[] = [
   // other word carries a `side`.
   { on: { of: "detail", key: "unit:writingSpan" }, value: "side" },
   { on: { of: "frame", key: "unit:writingSpan" }, value: "side" },
+  // A sentence linker's ending beside its `gloss`, which names the linker its root and ending spell (`xahom` *therefore*,
+  // `xahol` *it follows that*), a resumed one's included: "An `/x/` resume is the same linker again, so `xezer` after
+  // `xezem` *however* is a second *however*" (resume-sense.md#how-english-approximates-r). A topic
+  // word has a `root` and no `gloss`, and its ending says whether it sets the topic or returns to it (topic.md#topic),
+  // so it keeps it.
+  { on: { of: "link", kind: "linker" }, value: "ending", beside: "gloss" },
 ];
 
 /** The `values` of `holder` as they compare: the form-only ones left out (`FORM_ONLY`), a count by its value (`countValues`). */
 function meantValues(holder: ValuesOf, values: Record<string, string>): Obj {
   const fields: Record<string, string> = holder;
-  const dropped = new Set(FORM_ONLY.filter(({ on }) => Object.entries(on).every(([field, want]) => fields[field] === want)).map(({ value }) => value));
+  const applies = ({ on, beside }: FormOnlyValue): boolean => Object.entries(on).every(([field, want]) => fields[field] === want) && (!beside || values[beside] !== undefined);
+  const dropped = new Set(FORM_ONLY.filter(applies).map(({ value }) => value));
   return { ...countValues(Object.fromEntries(Object.entries(values).filter(([name]) => !dropped.has(name)))) };
 }
 

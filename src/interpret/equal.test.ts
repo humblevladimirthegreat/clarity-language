@@ -157,6 +157,8 @@ describe("sameReadings: the default tables", () => {
     const tagged = "zodozel zwal zogozel zwol zam vowurol.";
     const second = "zazozon zalazun zal dogozel dodozel wubam dal vayebel.";
     const island = "z-Ahelan | SCOPE[h-possibility | d-untruth] | v-see";
+    const therefore = "zazozon vowurol. xahom zalazun vowurol.";
+    const follows = "zazozon vowurol. xahol zalazun vowurol.";
     const rows: Row[] = [
       // Frame order differing is `different` (universals-domains.md: *every dog sees a cat* and *a cat, every dog
       // sees*). Two first mentions by their nouns commute (clause.md#direct-object-d); an *every* phrase or *no dog*
@@ -268,6 +270,12 @@ describe("sameReadings: the default tables", () => {
       ["zodozel g(gerulol) vowurol.", "gl(gerulol) zodozel vowurol.", "same"],
       ["zodozel g<rouge> vowurol.", "gl<petit> zodozel vowurol.", "different"],
       ["zodozel dogozel g<rouge> vayebel.", "gl<rouge> zodozel dogozel vayebel.", "different"],
+      // A resumed linker is the same linker again (resume-sense.md#how-english-approximates-r), not the
+      // other linker of its root; a topic word on -r returns to the topic its -l sets (topic.md#topic).
+      [`${therefore} xahor zahelan vowurol.`, `${therefore} xahom zahelan vowurol.`, "same"],
+      [`${follows} xahor zahelan vowurol.`, `${follows} xahol zahelan vowurol.`, "same"],
+      [`${follows} xahor zahelan vowurol.`, `${follows} xahom zahelan vowurol.`, "different"],
+      ["xodozel. zazozon vowurol. xodozer zahelan vowurol.", "xodozel. zazozon vowurol. xodozel zahelan vowurol.", "different"],
       // A citation answer reads as the lettered one (fill-ask-jobs.md#short-replies); a citation said alone, or after
       // an adjective blank, does not.
       ["yel zar vowurol. azozon.", "yel zar vowurol. zazozon.", "same"],
