@@ -142874,5 +142874,584 @@
       "id": "summaries-rehome-intermediate-1",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T06:39:34.064Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7395,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:39:35.628Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:39:35.617Z",
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "taken-up"
+    },
+    "seq": 7396,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:39:36.405Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7397,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:39:36.434Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "run-started"
+    },
+    "seq": 7398,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:53:50.816Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-composed-members",
+      "kind": "phase-started",
+      "session": "c94db70f-7abc-420c-9e89-56413317acbf"
+    },
+    "seq": 7399,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:55:51.242Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-letters-and-landing",
+      "kind": "phase-started",
+      "session": "cd3e46d3-d5a5-4477-8f22-09e9910dbefb"
+    },
+    "seq": 7400,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:55:52.952Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.05
+      },
+      "finished": "1",
+      "id": "design-search-letters-and-landing",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 4.05
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.05
+      }
+    },
+    "seq": 7401,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:55:53.152Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-letters-and-landing",
+      "kind": "finishing"
+    },
+    "seq": 7402,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:55:53.194Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:55:53.182Z",
+      "id": "design-search-letters-and-landing",
+      "kind": "step-begun",
+      "main": "209b10cbb6cf563cc9df5530e476939ab36575c3",
+      "step": "retro",
+      "tip": "eb4cf84f543fecbff4a4954c71789c1d6e8c9304"
+    },
+    "seq": 7403,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:58:05.574Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-letters-and-landing",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/process": 1.06
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.06
+      }
+    },
+    "seq": 7404,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:58:05.643Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:58:05.618Z",
+      "id": "design-search-letters-and-landing",
+      "kind": "step-begun",
+      "main": "209b10cbb6cf563cc9df5530e476939ab36575c3",
+      "step": "rebase",
+      "tip": "c1c4d4a99e981fbd7c23c7db75120d4d44dfcfa2"
+    },
+    "seq": 7405,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:58:05.797Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:58:05.773Z",
+      "id": "design-search-letters-and-landing",
+      "kind": "step-begun",
+      "main": "209b10cbb6cf563cc9df5530e476939ab36575c3",
+      "step": "rebase",
+      "tip": "f769ebf5b96fc2483d348d5b8dcba1197e28d339"
+    },
+    "seq": 7406,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:58:08.087Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:58:08.070Z",
+      "id": "design-search-letters-and-landing",
+      "kind": "step-begun",
+      "main": "209b10cbb6cf563cc9df5530e476939ab36575c3",
+      "step": "verify",
+      "tip": "241a50c087daebcae818ba4565d3e9a321eaca39"
+    },
+    "seq": 7407,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:59:55.552Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "phase-started",
+      "session": "05e87a54-9fda-45a9-b77d-c1e566f37721"
+    },
+    "seq": 7408,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:59:57.268Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.29
+      },
+      "finished": "1",
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/process": 3.29
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.29
+      }
+    },
+    "seq": 7409,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:59:57.452Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "finishing"
+    },
+    "seq": 7410,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:59:57.497Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:59:57.483Z",
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "step-begun",
+      "main": "209b10cbb6cf563cc9df5530e476939ab36575c3",
+      "step": "retro",
+      "tip": "2e2809099daf12d05718d5d8b3decc7d6dc52919"
+    },
+    "seq": 7411,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:59:59.305Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.95
+      },
+      "finished": "1",
+      "id": "forms-composed-members",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 4.95
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.95
+      }
+    },
+    "seq": 7412,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:00:02.677Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-composed-members",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 7413,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:02:45.713Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "cells": {
+          "opus/process": 1.36
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.36
+      }
+    },
+    "seq": 7414,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:02:45.763Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T07:02:45.749Z",
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "step-begun",
+      "main": "209b10cbb6cf563cc9df5530e476939ab36575c3",
+      "step": "rebase",
+      "tip": "33dbe8526bcc9fb11cc0d8af53a8e667921502f0"
+    },
+    "seq": 7415,
+    "subject": {
+      "id": "summaries-rehome-intermediate-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:08:47.912Z",
+    "by": "runner",
+    "command": {
+      "id": "design-search-letters-and-landing",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 11
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7416,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:08:47.960Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T07:08:47.949Z",
+      "id": "design-search-letters-and-landing",
+      "kind": "step-begun",
+      "main": "209b10cbb6cf563cc9df5530e476939ab36575c3",
+      "step": "merge",
+      "tip": "241a50c087daebcae818ba4565d3e9a321eaca39"
+    },
+    "seq": 7417,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:08:48.143Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T07:08:48.132Z",
+      "id": "design-search-letters-and-landing",
+      "kind": "step-begun",
+      "main": "6fd1f9e79665674004bf1cb88ee325f8a05812b3",
+      "step": "fold",
+      "tip": "241a50c087daebcae818ba4565d3e9a321eaca39"
+    },
+    "seq": 7418,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:08:48.589Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T07:08:48.576Z",
+      "id": "design-search-letters-and-landing",
+      "kind": "step-begun",
+      "main": "6fd1f9e79665674004bf1cb88ee325f8a05812b3",
+      "step": "cleanup",
+      "tip": "241a50c087daebcae818ba4565d3e9a321eaca39"
+    },
+    "seq": 7419,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T07:08:48.937Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 31,
+        "lines": {
+          "backlog": {
+            "added": 94,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 421,
+            "moved": 71,
+            "removed": 203
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 6,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 25,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 139,
+            "moved": 0,
+            "removed": 14
+          }
+        },
+        "lines_added": 685,
+        "lines_modified": 93,
+        "lines_removed": 222
+      },
+      "id": "design-search-letters-and-landing",
+      "kind": "done"
+    },
+    "seq": 7420,
+    "subject": {
+      "id": "design-search-letters-and-landing",
+      "kind": "story"
+    }
   }
 ]
