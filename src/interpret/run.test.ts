@@ -489,6 +489,7 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["attitude", "y-command | th-revelation | v-walk"],
     ["attitude", "y-sleepy | y-command | v-walk"],
     ["binder", "y-command | d-door | v-open"],
+    ["binder", "y-command | b-cat | v-pay | d-box"],
     ["call", "y-Azozon | y-command | v-walk"],
     ["contrary", "y-command | v-walk | [contrary-to | th-plan-itinerary]"],
   ];
@@ -507,8 +508,8 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
     ["residue", "y-command | h-always | v-walk | h-FORMER"],
     ["notional", "y-command | th-NOTIONAL | v-walk"],
     ["occasion", "y-command | v-walk | h-never"],
-    ["binder", "y-command | b-cat | v-pay | d-box"],
     ["binder", "y-command | v-open | [d-door-x | g-three]"],
+    ["binder", "y-command | b-cat | v-pay | [d-door-x | g-three]"],
     ["bar", "y-command | [z-listener | th-plan-itinerary | z-rank/more | b-later] | v-departure"],
     ["quote", "y-command | d-CITE[flaw]# | v-tell"],
   ];
@@ -532,6 +533,14 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
       assert.ok(frames.some((f) => f.family === family), `${gloss}: ${frames.map((f) => f.family).join(", ")}`);
       for (const f of rest) assert.ok(passThrough(f, rest)?.anchors.length, `${gloss}: ${f.family}:${f.key}`);
     }
+  });
+
+  it("a clause join whose clauses each mention a new noun runs each clause", async () => {
+    const t = toy({ refer: anyOne });
+    const session = createSession(t.host, tables);
+    const r = await run("yol dubogal vohel xan dumewel velobal.", session);
+    assert.equal(r.outcome, "ok", r.beyond.map((p) => p.name).join(", "));
+    assert.equal(t.calls.length, 2);
   });
 
   it("a command under each COMMAND_BEYOND family is beyond and names it; no handler runs", async () => {
