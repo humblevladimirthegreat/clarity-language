@@ -102,7 +102,7 @@ export function rowCites(files: readonly GrammarFile[]): RowCite[] {
 
 /** Every noise and pending entry of the files. */
 export function proseVerdicts(files: readonly GrammarFile[]): VerdictEntry[] {
-  return files.flatMap((f) => (["noise", "pending"] as const).flatMap((kind) => (f.prose?.[kind] ?? []).map((v): VerdictEntry => ({ ...v, file: f.file, kind }))));
+  return files.flatMap(({ file, prose }) => (prose ? (["noise", "pending"] as const).flatMap((kind) => prose[kind].map((v): VerdictEntry => ({ ...v, file, kind }))) : []));
 }
 
 /** The pages the files judge, each with the files that judge it, in page order. */

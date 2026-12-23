@@ -23,7 +23,7 @@
  * "Per session" is per context: the session's id, and the subagent's `agent_id` when there is one. What a context
  * was given is kept under tmp/cache/procedure-at-edit/. A crash blocks the call (`failClosed`).
  */
-import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -130,8 +130,8 @@ export const WARNINGS = [
       "scoped verify, and fix each page whose line does not say `0 with no verdict` and each noise entry it lists; a new sentence with *always*, " +
       "*never*, *only*, *every* or *no* on a *(judged)* page needs a verdict or a rewording. Before the scoped verify, and before you commit (a " +
       "scoped verify checks only uncommitted pages), run `npm run -s lint:ageben -- <pages>` (seconds; it prints learning-order hits, which are " +
-      "forms used before the page teaches them) and, when you touched an agent summary, `npm run -s lint:agent-summaries` and `npm run -s grammar-rows -- --summaries <pages>` " +
-      "(each page's line must say `0 with no verdict`). When verify fails on `grammar rows`, grep `tmp/logs/verify-last.log` with `-A5` for `no verdict on a judged page`.",
+      "forms used before the page teaches them) and, when you touched an agent summary, `npm run -s lint:agent-summaries`. " +
+      "When verify fails on `grammar rows`, grep `tmp/logs/verify-last.log` with `-A5` for `no verdict on a judged page`.",
   },
   {
     id: "grammar-row-edit",
@@ -620,6 +620,57 @@ export function answer(text, mode) {
   return { hookSpecificOutput: { hookEventName: "PreToolUse", ...out } };
 }
 
+const STAGE_PAGE = /^docs\/grammar\/(?:beginner|intermediate|advanced)\/([^/]+\.md)$/;
+const summaryLines = (text) => text.split("\n").filter((l) => l.trimStart().startsWith("<!-- Agent summary:"));
+
+/** A file's text before and after an edit tool's call; null for a file that is not there yet. */
+function editedText(file, tool, args) {
+  if (!existsSync(file)) return null;
+  const before = readFileSync(file, "utf8");
+  if (tool === "Write") return { before, after: String(args.content ?? "") };
+  const edits = tool === "MultiEdit" ? (args.edits ?? []) : [args];
+  const after = edits.reduce((text, e) => {
+    const [old, now] = [String(e.old_string ?? ""), String(e.new_string ?? "")];
+    return old === "" ? text : e.replace_all ? text.split(old).join(now) : text.replace(old, () => now);
+  }, before);
+  return { before, after };
+}
+
+/** The summary sentences the grammar files under `root` own on `page`, each with its file (`says` literals, src/grammar/summary-text.ts). */
+function ownedOn(root, page) {
+  const out = [];
+  const dir = join(root, "src/grammar");
+  const sentence = new RegExp(`anchor: "${page.replace(/\./g, "\\.")}#[^"]*", (?:name: "[^"]*", )?says: ("(?:[^"\\\\]|\\\\.)*")`, "g");
+  for (const name of readdirSync(dir, { recursive: true })) {
+    if (!name.endsWith(".ts") || name.endsWith(".test.ts")) continue;
+    for (const m of readFileSync(join(dir, name), "utf8").matchAll(sentence)) out.push({ file: `src/grammar/${name.split("\\").join("/")}`, says: JSON.parse(m[1]) });
+  }
+  return out;
+}
+
+/**
+ * A note for each stage page whose agent summary lines a call changes by hand: the line is rendered from the grammar
+ * files, so the note names the file that owns each sentence changed, or each sentence of the line when none is lost.
+ */
+export function summaryNotes(call, input) {
+  const { tool_name: tool, tool_input: args = {} } = input;
+  return call.edits.flatMap((path) => {
+    const page = STAGE_PAGE.exec(path)?.[1];
+    if (!page) return [];
+    const note = (where) => `summary-line: an agent summary on ${path} is rendered from the grammar files, so the build fails a hand edit of it. ${where} Then run \`npm run grammar-rows -- --render --write ${page}\`.`;
+    if (tool === "Bash") return /Agent summary:/.test(String(args.command)) ? [note(`Edit the sentence where its owner states it: \`npm run -s grammar-rows -- --summaries ${page}\` lists each with its owner.`)] : [];
+    const text = editedText(join(call.root, path), tool, args);
+    if (!text) return [];
+    const [before, after] = [summaryLines(text.before), summaryLines(text.after)];
+    const gone = before.filter((l) => !after.includes(l));
+    if (!gone.length && after.every((l) => before.includes(l))) return [];
+    const held = ownedOn(call.root, page).filter((s) => gone.some((l) => l.includes(s.says)));
+    const lost = held.filter((s) => !after.some((l) => l.includes(s.says)));
+    const files = [...new Set((lost.length ? lost : held).map((s) => s.file))];
+    return [note(files.length ? `Edit the sentence where its owner states it, in ${files.join(" or ")}.` : "State a new sentence on the row it belongs to, and name it in the section's order list.")];
+  });
+}
+
 /** The TypeScript the hook needs, through tsx (scripts/lib imports `.js` paths that plain node does not map). */
 async function loadLib() {
   const { register } = await import("tsx/esm/api");
@@ -636,8 +687,8 @@ export async function decide(input, dir, mode, lib = loadLib, run = git) {
   const file = stateFile(dir, input);
   const delivered = given(file);
   const warnings = warningsFor(call, delivered, input.tool_input?.command);
-  // Not once per session: each call to a missing script fails, and never holds a call in block mode.
-  const notes = missingScriptNotes(call.runs, packageScripts(call.root));
+  // Not once per session: each call to a missing script fails, each hand edit of a summary is undone, and neither holds a call in block mode.
+  const notes = [...missingScriptNotes(call.runs, packageScripts(call.root)), ...summaryNotes(call, input)];
   // The cap less what goes beside the sections: the notes, the warnings and the sections' header.
   const beside = textFor(warnings, { lines: ["x"] }).length + notes.join("\n").length + 4;
   const sections = sectionsFor(await lib(), call, delivered, CONTEXT_CAP - beside);
