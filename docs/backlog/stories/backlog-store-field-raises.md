@@ -62,6 +62,8 @@ The code of a raise is under 20 lines. Its recordings are about 7,200 lines each
    **Class:** blocking, Weaker checks.
    **Recommendation (medium):** (a). The recordings are the larger cost by far, and nothing in the runner changes. (b) weakens the check that catches a misspelt field, to save a reload that already waits for the stories under way to finish.
 
+   **User decision (2026-12-23):** (a). The recordings are the larger cost by far, and nothing in the runner changes. (b) weakens the check that catches a misspelt field, to save a reload that already waits for the stories under way to finish.
+
 ## The change
 
 Written for the recommended pick.
