@@ -8,7 +8,7 @@
     "forms-composed-members"
   ],
   "effort": "xhigh",
-  "size": 2,
+  "size": 3,
   "defer_until": null,
   "cloud": true,
   "areas": [
