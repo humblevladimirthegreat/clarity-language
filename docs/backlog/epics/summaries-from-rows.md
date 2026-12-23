@@ -164,5 +164,6 @@ In priority order. Each cites its part above.
    **Class:** blocking, Weaker checks.
    **Recommendation (medium):** (c). A summary states only what its section teaches, so most of these rules are already in the prose, an example or a table, and quoting that keeps the check. A new prose sentence for each of the rest would lengthen the lessons with rules that examples already show. (b) loses the check that the page still teaches the row.
    **Settled by:** `summaries-owned-text`'s count of the 567 pairs by which of the three the section offers.
+   **Count (2026-12-23, `npm run grammar-rows -- --summary-only`):** 425 pairs over 231 rows, each row counted as written (a set row once, not once per member, as the 567 counted them). 347 have a prose sentence with one of the row's forms, 68 only an example, 2 only a table row, 8 none. By band: Beginner 126, Intermediate 243, Advanced 56. A sentence that shares a form may still state another rule, so the 347 is an upper bound.
 
    **User decision (2026-12-23):** (c). A cite must point at something a learner reads: only agents read summaries, so a rule backed only by a summary quote is not taught on the page at all. The row quotes the section's prose sentence that states the rule; where none does, the example or table row that shows it; a bare anchor with a reason only where neither exists.
