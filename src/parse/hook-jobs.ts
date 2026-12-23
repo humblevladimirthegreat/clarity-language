@@ -25,7 +25,7 @@ import type { MemberJob } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { SPAN_COLUMN_SET, hookParts } from "../forms/hook-members.js";
+import { hookParts, spanJobOfColumn } from "../forms/hook-members.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;
@@ -55,8 +55,7 @@ export function spanEndpointKind(word: LexWord | undefined): string | undefined 
 /** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
 export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined): boolean {
   if (word.family.kind !== "hook" || !prev || !next || prev.pos !== next.pos) return false;
-  // A hook's column (hook-members.ts `hookParts`): a member of a range hook's column is one wherever a trade puts it.
-  return SPAN_COLUMN_SET.has(hookParts(word.family.members).column);
+  return spanJobOfColumn(hookParts(word.family.members).column) !== undefined;
 }
 
 /** Two number ends of a range on different lines (an amount and a rank): no reading (ranges.md#ranges). */

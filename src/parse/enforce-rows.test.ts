@@ -201,9 +201,9 @@ describe("enforce-rows: the dispatcher", () => {
   });
 
   it("reads a hook's job only when the site gives one", () => {
-    assert.equal(slotMatches({ vowels: ["in"], job: ["discourse"] }, hook("an"), "discourse"), true);
-    assert.equal(slotMatches({ vowels: ["in"], job: ["discourse"] }, hook("an"), "clause"), false);
-    assert.equal(slotMatches({ vowels: ["in"], job: ["discourse"] }, hook("an")), false);
+    assert.equal(slotMatches({ vowels: ["open"], job: ["discourse"] }, hook("an"), "discourse"), true);
+    assert.equal(slotMatches({ vowels: ["open"], job: ["discourse"] }, hook("an"), "clause"), false);
+    assert.equal(slotMatches({ vowels: ["open"], job: ["discourse"] }, hook("an")), false);
   });
 
   it("runs a row at a sited position only where its atOnly when holds on the word before", () => {
@@ -429,7 +429,7 @@ describe("enforce-rows: the both-sides rows", () => {
       id: "stackedHookResume",
       shape: "partner",
       rejection: "stackedHookResume",
-      slots: [{ kind: "hook", vowels: ["toward"], endings: ["resume"] }],
+      slots: [{ kind: "hook", vowels: ["backFront"], endings: ["resume"] }],
       partner: { side: "both", need: "required", adjacent: true, skip: ["nextDescriber"], skipSide: "before", agree: "letter", slot: {} },
       status: "open",
       note: "a test row",
@@ -495,7 +495,7 @@ describe("enforce-rows: the rows on the word after", () => {
       shape: "partner",
       rejection: "hookStandIn",
       slots: [{ kind: "hook" }],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", vowels: ["from"], endings: ["concrete"] }, partner: { kind: "standIn", root: "and" } }] },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except: [{ host: { kind: "hook", vowels: ["close"], endings: ["concrete"] }, partner: { kind: "standIn", root: "and" } }] },
       status: "open",
       note: "a test row",
       accept: [],

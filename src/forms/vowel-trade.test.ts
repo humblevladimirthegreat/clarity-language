@@ -32,13 +32,14 @@ const { morphGlossLine } = await import("../parse/morph-gloss.js");
 const { buildGlossIndex, glossToAgeben } = await import("../parse/gloss-inverse.js");
 const { readText } = await import("../interpret/read.js");
 const { formatReadings } = await import("../interpret/cli.js");
+const { ConstructionError } = await import("../parse/enforce.js");
 const { readData } = await import("../repo-paths.js");
 
 const inventory = defaultFormInventory();
 const tables = createClassifyTables(readData("lexicon-published.csv"), readData("lexicon-overlays.csv"), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
 
-/** The construction ids of a word a seam vowel stands in, and those that name one by its job. */
-const VOWEL_IDS = /^(sake|pointer|scope|resolve)\.|^word\.(xFamily|family\.(say|tag))/;
+/** The construction ids of a word a seam vowel stands in, and those that name one or a hook by its job. */
+const VOWEL_IDS = /^(sake|pointer|scope|resolve|hook|rangeMember)\.|^word\.(xFamily|family\.(say|tag))/;
 
 /** What a text gives: its morph gloss, the ids of its seam vowels and its readings. */
 function valuesOf(text: string) {
@@ -106,14 +107,14 @@ const CASES = [
   {
     text: "zalazun guoxuvuvuthael.",
     gloss: "z-Alazun | g-against-x-fight-th-episode",
-    ids: "scope.vowel.close word.xFamily.hookPrefix",
+    ids: "hook.against scope.vowel.close word.xFamily.hookPrefix",
     readings: ["t:0.0", "claim verb - | z zalazun (named) | pred guoxuvuvuthael {adjective slot:adj guoxuvuvuthael}"],
   },
   // A hook prefix and a hooked join on traded columns, and a hook word on another.
   {
     text: "zalazun goxuvuvul.",
     gloss: "z-Alazun | g-through-x-fight",
-    ids: "word.xFamily.hookPrefix",
+    ids: "hook.through word.xFamily.hookPrefix",
     readings: ["t:0.0", "claim verb - | z zalazun (named) | pred goxuvuvul {adjective slot:adj goxuvuvul}"],
   },
   {
@@ -132,10 +133,61 @@ const CASES = [
   {
     text: "zazozon vehohel ul blehohel.",
     gloss: "z-Azozon | v-sit | [on | bl-chair]",
-    ids: "",
+    ids: "hook.instance",
     readings: ["t:0.0", 'frame binder slot:newMember "blehohel" hosted blehohel', "claim verb vehohel | z zazozon (named)", "detail place hookJob:extraNoun ul of blehohel"],
   },
+  // The plain hooks between same-role words.
+  {
+    text: "zuvayal el zazozon vowurol.",
+    gloss: "z-family | including | z-Azozon | v-walk",
+    ids: "hook.add",
+    readings: ["t:0.0", 'frame binder slot:newMember "zuvayal" hosted zuvayal', "claim verb vowurol | z zuvayal", "detail hook hookJob:clause el of zazozon (named)"],
+  },
+  // A hook with a time reading before a stand-in.
+  {
+    text: "zazozon vehohel el blerl zalazun vowurol.",
+    gloss: "z-Azozon | v-sit | [in | bl-that-clause] | z-Alazun | v-walk",
+    ids: "hook.add",
+    readings: ["t:0.0", "claim verb vehohel | z zazozon (named)", "detail place hookJob:extraNoun el of clause t:0.0/d", 'link standIn lexReading:standIn "blerl" -> t:0.0/d', "t:0.0/d", "claim verb vowurol | z zalazun (named)"],
+  },
+  // Range hooks, by the column of the range's vowels, one on **-r**, between numbers whose markers trade too.
+  {
+    text: "zahelan debodolx graewal ol grezal vayebel.",
+    gloss: "z-Ahelan | [d-baguette-x | g-minus-infinity] | through-excluding | g-five | v-see",
+    ids: "hook.through",
+    readings: ["t:0.0", 'frame binder slot:newMember "debodolx" hosted debodolx (indefinite group) {adjective lexReading:number graewal {range hookJob:span ol of number grezal}}', "claim verb vayebel | z zahelan (named) | d debodolx (indefinite group) {adjective lexReading:number graewal {range hookJob:span ol of number grezal}}"],
+  },
+  {
+    text: "zazozon dogozelx gregel or grezal vayebel.",
+    gloss: "z-Azozon | [d-cat-x | g-three] | some.through-excluding | g-five | v-see",
+    ids: "rangeMember.throughThere",
+    readings: ["t:0.0", 'frame binder slot:newMember "dogozelx" hosted dogozelx (indefinite group) {adjective lexReading:number gregel {range hookJob:span or of number grezal}}', "claim verb vayebel | z zazozon (named) | d dogozelx (indefinite group) {adjective lexReading:number gregel {range hookJob:span or of number grezal}}"],
+  },
+  // Point-back hooks.
+  {
+    text: "zahelan vezuvel ar.",
+    gloss: "z-Ahelan | v-sleep | there",
+    ids: "hook.backToMain",
+    readings: ["t:0.0", "claim verb vezuvel | z zahelan (named)", 'link hookResume hookJob:resume "ar"'],
+  },
+  {
+    text: "zazozon vowurol bazozon er.",
+    gloss: "z-Azozon | v-walk | b-Azozon | in.there",
+    ids: "hook.addToEarlier",
+    readings: ["t:0.0", "claim verb vowurol | z zazozon (named) | b bazozon (named)", 'link hookResume hookJob:resume "er"'],
+  },
+  // A stacked point-back, which takes the latest landmark its own column named before a later one.
+  {
+    text: "zazozon vowurol ol blohahal el blehohel. zalazun vowurol or.",
+    gloss: "z-Azozon | v-walk | [through | [bl-house | [in | bl-chair]]] . z-Alazun | v-walk | through.there",
+    ids: "hook.add hook.through hook.throughThere",
+    readings: ["t:0.0", 'frame binder slot:newMember "blohahal" hosted blohahal {place hookJob:extraNoun el of blehohel}', 'frame binder slot:newMember "blehohel" hosted blehohel', "order slot:newMember > slot:newMember (rule)", "claim verb vowurol | z zazozon (named)", "detail place hookJob:extraNoun ol of blohahal {place hookJob:extraNoun el of blehohel}", "t:0.1", "claim verb vowurol | z zalazun (named)", 'link hookResume hookJob:resume "or" -> t:0.0'],
+  },
 ];
+
+// A traded text a row rejects by its hook's column, and the rejection its untraded spelling (`zazozon ael zalazun
+// vowurol.`) gets.
+const REJECTED = [{ text: "zazozon ul zalazun vowurol.", rejection: "hookSameRoleStack" }];
 
 describe("a trade of three vowel series pairs committed to the tree", () => {
   it("spells each traded vowel and reads each spelling back as its job, the roots' letters as they were", () => {
@@ -154,6 +206,12 @@ describe("a trade of three vowel series pairs committed to the tree", () => {
     assert.deepEqual((["plus", "minus", "rank", "rankFromEnd"] as const).map((job) => memberText("form.numberMarker", job)), ["re", "rae", "rue", "ruo"]);
     assert.deepEqual((["in", "inNamed", "at"] as const).map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)), ["el", "en", "al"]);
   });
+
+  for (const { text, rejection } of REJECTED) {
+    it(`rejects ${text} as its untraded spelling is rejected`, () => {
+      assert.throws(() => parseWithTables(text, tables), (error) => error instanceof ConstructionError && error.rejection === rejection);
+    });
+  }
 
   const index = buildGlossIndex(tables);
   for (const { text, ...expected } of CASES) {

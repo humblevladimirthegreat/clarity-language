@@ -29,12 +29,12 @@ import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { memberCode, memberJobs, memberOfText, membersIn, membersOfCode } from "../forms/set-jobs.js";
-import { isSingleVowel } from "../forms/vowel-parts.js";
+import { isSingleVowel, type VowelJob } from "../forms/vowel-parts.js";
 import type { Ending, ParseResult, Pos, Series } from "./types.js";
 import { GlossLabelError, type MorphGlossContext, UnknownWordError } from "./morph-gloss-tables.js";
 import { codeOfText, codeSets, distinctlySpelled, hookedJoinHookCodes, overlayCode } from "../forms/word-codes.js";
 import { parseHookCompoundCite } from "../forms/hook-compounds.js";
-import { HOOK_MEMBER_SETS, type HookColumn, hookMemberOfParts } from "../forms/hook-members.js";
+import { HOOK_MEMBER_SETS, hookMemberOfParts } from "../forms/hook-members.js";
 import { GlossReader } from "./gloss-tree.js";
 import { assemble, resolve } from "../forms/gloss-assemble.js";
 import { isParseRejection } from "./try-parse.js";
@@ -678,7 +678,7 @@ function indexSeriesForms(index: GlossIndex, codes: ClassifyTables): void {
 }
 
 /** The columns of the extra-noun grid, in the order the index tries their hooks. */
-const HOOK_COLUMNS: readonly HookColumn[] = ["in", "using", "for", "toward", "from", "outOf", "against", "at", "on", "through"];
+const HOOK_COLUMNS: readonly VowelJob[] = ["open", "openBack", "back", "backFront", "close", "closeOpen", "closeBack", "front", "openFront", "closeFront"];
 
 /** The codes of the extra-noun hooks on `endings`, column by column; a column with no hook on an ending has none there. */
 function gridHooks(...endings: readonly Ending[]): Code[] {
