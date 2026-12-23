@@ -1,6 +1,6 @@
 # A knowledge store: one library of facts, rules, tools and methods, in Ageben
 
-**Status:** REFINING, 2026-12-22. Written from the idea of 2026-11-16 at the user's request. Decided 2026-11-18 in the solver's design (user): the conditions for each widening step stay TypeScript functions that the matcher and the solver's translator both call, so the two agree by construction ([matching](../../meta/interpreter.md#matching), [encoding](../../meta/solver.md#encoding)). Decided 2026-12-02 in `shared-interpretation.md` (user, decision 3): an entry is withdrawn by the same forms as an order or a grant. Added 2026-12-21 (user): identity by a hash of an entry's meaning, after Unison. Decided 2026-12-22 (user): tools are generic-UI manifests, policies are the permissions state, packs are written in the line format of action descriptions and specs, in morph gloss; use counts and solved tests come from run logs, not the sidecar; confirming an entry is a record the user says; the store keeps a root index as a cache; it returns candidates and never chooses among them; mass import is its own idea, `knowledge-import.md`.  
+**Status:** READY, 2026-12-23. Written from the idea of 2026-11-16 at the user's request. Decided 2026-11-18 in the solver's design (user): the conditions for each widening step stay TypeScript functions that the matcher and the solver's translator both call, so the two agree by construction ([matching](../../meta/interpreter.md#matching), [encoding](../../meta/solver.md#encoding)). Decided 2026-12-02 in `shared-interpretation.md` (user, decision 3): an entry is withdrawn by the same forms as an order or a grant. Added 2026-12-21 (user): identity by a hash of an entry's meaning, after Unison. Decided 2026-12-22 (user): tools are generic-UI manifests, policies are the permissions state, packs are written in the line format of action descriptions and specs, in morph gloss; use counts and solved tests come from run logs, not the sidecar; confirming an entry is a record the user says; the store keeps a root index as a cache; it returns candidates and never chooses among them; mass import is its own idea, `knowledge-import.md`. User decision (2026-12-23), knowledge-store.md, decision 1: (b), and in the wizard world everything passes on the gates alone, as `ageben-agent.md` (question 6) recommends for learned methods there. User decision (2026-12-23), knowledge-store.md, decision 2: (a), with (b) where two roots truly differ. User decision (2026-12-23), knowledge-store.md, decision 3: (a): rehashing is a rebuild like any cache's, and (b) gives a reordered sentence another hash, which loses identity by meaning. User decision (2026-12-23), knowledge-store.md, decision 4: (a): one claim is one entry, and its provenance says everything that supports it; (b) stores the same claim many times.
 **Related:** the interpreter's reader, log and matcher ([interpreter.md](../../meta/interpreter.md), `src/interpret/`): `statementKind` in [kinds.ts](../../../src/interpret/kinds.ts), `standingOf` and `commitment` in [standing.ts](../../../src/interpret/standing.ts), `inForce` in [in-force.ts](../../../src/interpret/in-force.ts), `sameReadings` and `canonicalReadings` in [equal.ts](../../../src/interpret/equal.ts) ([equal readings](../../meta/interpreter.md#equal-readings)), `readActions` in [actions.ts](../../../src/interpret/actions.ts) ([action descriptions](../../meta/interpreter.md#action-descriptions)) and its pilot [actions-wizard.txt](../../../src/interpret/fixtures/actions-wizard.txt); knowledge views ([interpreter-hosts.md](../../meta/interpreter-hosts.md#knowledge-views), `src/interpret/view.ts`); the [solver](../../meta/solver.md) and its [jobs](../../meta/solver-jobs.md); [structural search](../../meta/structural-search.md) (`src/search/`); manifests and binding files ([generic-ui.md](../../meta/generic-ui.md#manifests), `src/generic-ui/manifest.ts`); the permissions state and its canonical text ([agent-permissions.md](../../meta/agent-permissions.md#canonical-text)); the spec line format ([ageben-spec.md](../../meta/ageben-spec.md)); the realizer's [meaning view](../../meta/realizer.md#meaning-view); wizard content as morph gloss ([wizard-game.md](../../meta/wizard-game.md), `src/game/`); the WordNet link ([src/wordnet.ts](../../../src/wordnet.ts)) over the roots in [lexicon-published.csv](../../../data/lexicon-published.csv). Ideas that build on it: `ageben-agent.md` (the agent that reads and writes it), `ageben-plan.md` (what a method says), `plan-planner.md` (methods to plans), `plan-executor.md`, `tool-sandbox.md`, `asp-compile.md`, `argument-map.md`, `manifest-to-app.md` (question 4), and the graph store, memory server and calibration blurbs in `various-interpreter-applications.md`.  
 **Areas:** `engine`, `tooling`  
 **Parallel:** yes  
@@ -132,12 +132,16 @@ A store meta page, `docs/meta/knowledge-store.md`, owns the design above once it
    **Class:** blocking, Weaker checks.
    **Recommendation (medium):** (b), and in the wizard world everything passes on the gates alone, as `ageben-agent.md` (question 6) recommends for learned methods there.
 
+   **User decision (2026-12-23):** (b), and in the wizard world everything passes on the gates alone, as `ageben-agent.md` (question 6) recommends for learned methods there.
+
 2. **Bridging vocabularies.** Two packs that use different roots for one idea do not find each other's entries.
    - (a) Review each pack against the core pack's roots.
    - (b) Stated bridging rules.
 
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a), with (b) where two roots truly differ.
+
+   **User decision (2026-12-23):** (a), with (b) where two roots truly differ.
 
 3. **When the canonical form changes.** A new rewrite in `normalize`, a new comparison in `sameReadings`, or a lexicon row's `concrete` sense renamed (the hash keys each root by it) changes many hashes at once. Names, caches, and later the hashes a plan records and the grants approved for them are keyed by hash, so a silent change would leave an approved plan matching no tool.
    - (a) Store a version beside each hash, covering the canonical form and the `concrete` senses, and rehash the store when it changes, keeping a map from each old hash to its new one so plan records and grants carry over; two entries a new rewrite makes equal show as duplicates for review. A test pins sample hashes, so a change to the canonical form fails until the version is raised.
@@ -146,12 +150,16 @@ A store meta page, `docs/meta/knowledge-store.md`, owns the design above once it
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a): rehashing is a rebuild like any cache's, and (b) gives a reordered sentence another hash, which loses identity by meaning.
 
+   **User decision (2026-12-23):** (a): rehashing is a rebuild like any cache's, and (b) gives a reordered sentence another hash, which loses identity by meaning.
+
 4. **What a hash covers.** A source is a frame in the sentence, so *Lee says X* and *Kim says X* already hash apart; the question is provenance. The same bare claim can arrive from two import batches, or be derived from two sets of entries.
    - (a) The reading alone. A duplicate is not stored again: its batch and derived-from join the stored entry's provenance, and the entry stays while any of them still supports it, so dropping one bad batch never deletes a claim another batch gave too.
    - (b) The reading and the sidecar's derived-from and batch, so each batch keeps its own copy of the claim.
 
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a): one claim is one entry, and its provenance says everything that supports it; (b) stores the same claim many times.
+
+   **User decision (2026-12-23):** (a): one claim is one entry, and its provenance says everything that supports it; (b) stores the same claim many times.
 
 ## Not checked
 
