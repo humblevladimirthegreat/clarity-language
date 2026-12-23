@@ -351,6 +351,7 @@
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
       "package.json",
+      "src/grammar/forms/",
       "src/grammar/ids.generated.ts",
       "tsconfig.json"
     ],
@@ -3558,6 +3559,15 @@
     "reads": [
       "package.json",
       "scripts/lib/git-answers/wave-active.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/whole-members.test.ts": {
+    "hash": "56aa1468a2df",
+    "reads": [
+      "package.json",
+      "src/grammar/forms/",
       "tsconfig.json"
     ],
     "tracked": true
