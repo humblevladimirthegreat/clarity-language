@@ -12,7 +12,7 @@ import { classify } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import { isMemberJob, memberOfText, membersOfText, memberText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { enforceAfterRow, enforceAt, enforceMainClause, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
+import { enforceAfterRow, enforceHosted, hostedJobsOf, enforceAt, enforceMainClause, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
 import { slotMatches } from "./slot-match.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { parse } from "./index.js";
@@ -37,7 +37,9 @@ const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
 const SIDES_ROWS = ["hookSameRole", "stackedHookResume"];
 /** The partner rows on the word right after the host, run by id (`enforceAfterRow`): their sites hand over that word. */
-const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan", "channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan", "offsetHost", "dateHost", "countHost", "intentionHost", "asOfOffset", "standInHostUndo"];
+const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan", "channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan", "asOfOffset", "standInHostUndo"];
+/** The row that reads the jobs of a word's `/b/` (`enforceHosted`). */
+const HOSTED_ROWS = ["hostedJob"];
 /** The placement rows with no position, run by id where their site raised them (`enforcePlacementRow`). */
 const SITE_ROWS = ["genitiveHost"];
 /** The rows with no rejection of their own whose predicate a site reads by the row's id (`rowPredicate`). */
@@ -58,7 +60,7 @@ function rejectionOf(text: string): string | undefined {
 
 describe("enforce-rows: the rows' witnesses", () => {
   // One test a row: a test over every witness would run for seconds.
-  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS, ...AFTER_ROWS, ...SITE_ROWS, ...ISLAND_ROWS]) {
+  for (const id of [...PARSER_ROWS, ...UNIT_LIST_ROWS, ...SIDES_ROWS, ...AFTER_ROWS, ...HOSTED_ROWS, ...SITE_ROWS, ...ISLAND_ROWS]) {
     it(`${id}: the row exists with its rejection, its accept witnesses parse and its reject witnesses raise it`, () => {
       const row = rows.find((r) => r.id === id);
       // A second row on a rejection is its id and a suffix (`channelRankOffset.plan`).
@@ -920,37 +922,63 @@ describe("enforce-rows: a hosted partner's amount (Partner.amount)", () => {
     assert.equal(raised(() => readAfterRow({ ...row, partner: noAmount },{ word: thevum, after: word("blugorum"), amount: word("gragel") }, tables)), undefined);
   });
 
-  it("offsetHost as its row would state it: with amountOn, the amount counts only after a /b/ that slot picks out", () => {
+  it("an offset row: with amountOn, the amount counts only after a /b/ that slot picks out", () => {
     const signed = { family: ["number" as const], body: { markers: ["ra" as const, "ru" as const] } };
     const unit = { roles: ["extraNoun" as const], endings: ["abstract" as const], roots: ["ugoru"] };
-    const row = after("offsetHost", "offsetHost", [{ roles: ["stance", "adverb"] }], { ...forbidden, slot: signed, amount: signed, amountOn: unit });
+    const row = after("sayHost", "sayHost", [{ roles: ["stance", "adverb"] }], { ...forbidden, slot: signed, amount: signed, amountOn: unit });
     const thudathum = word("thudathum");
-    assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blugorum"), amount: word("grugel") }, tables)), "offsetHost");
+    assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blugorum"), amount: word("grugel") }, tables)), "sayHost");
     // A count after a noun that is no time unit is no offset (*for five dogs' sake*); a bare signed number still is.
     assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blodozel"), amount: word("grazal") }, tables)), undefined);
-    assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blral") }, tables)), "offsetHost");
+    assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blral") }, tables)), "sayHost");
     const { amountOn: _amountOn, ...anyNoun } = row.partner!;
-    assert.equal(raised(() => readAfterRow({ ...row, partner: anyNoun }, { word: thudathum, after: word("blodozel"), amount: word("grazal") }, tables)), "offsetHost");
+    assert.equal(raised(() => readAfterRow({ ...row, partner: anyNoun }, { word: thudathum, after: word("blodozel"), amount: word("grazal") }, tables)), "sayHost");
   });
 
-  it("intentionHost as its row would state it: an except pair's amount, a number after a /b/ that is none", () => {
+  it("a host row: an except pair's amount, a number after a /b/ that is none", () => {
     const offset = { partner: { family: ["number" as const] }, amount: { family: ["number" as const] } };
-    const row = after("intentionHost", "intentionHost", [{ roles: ["stance"], set: "overlay.plan" }, { roles: ["stance"], set: "overlay.decision" }], {
+    const row = after("sayHost", "sayHost", [{ roles: ["stance"], set: "overlay.plan" }, { roles: ["stance"], set: "overlay.decision" }], {
       ...forbidden,
       slot: {},
       except: [{ host: { roles: ["stance"], set: "overlay.plan" }, ...offset }],
     });
     assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
-    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum") }, tables)), "intentionHost");
+    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum") }, tables)), "sayHost");
     assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blral") }, tables)), undefined);
-    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blrubaxezuyol") }, tables)), "intentionHost");
-    assert.equal(raised(() => readAfterRow(row, { word: word("thogem"), after: word("blugorum"), amount: word("grugel") }, tables)), "intentionHost");
+    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blrubaxezuyol") }, tables)), "sayHost");
+    assert.equal(raised(() => readAfterRow(row, { word: word("thogem"), after: word("blugorum"), amount: word("grugel") }, tables)), "sayHost");
     // With the pair's amountOn, the amount counts only after a /b/ that slot picks out: a counted noun is refused.
     const count = { word: word("thagom"), after: word("blodozel"), amount: word("grazal") };
     assert.equal(raised(() => readAfterRow(row, count, tables)), undefined);
     const unit = { roles: ["extraNoun" as const], endings: ["abstract" as const], roots: ["ugoru"] };
     const narrowed = { ...row, partner: { ...row.partner!, except: row.partner!.except!.map((pair) => ({ ...pair, amountOn: unit })) } };
-    assert.equal(raised(() => readAfterRow(narrowed, count, tables)), "intentionHost");
+    assert.equal(raised(() => readAfterRow(narrowed, count, tables)), "sayHost");
     assert.equal(raised(() => readAfterRow(narrowed, { word: word("thagom"), after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
+  });
+});
+
+describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
+  const word = (raw: string) => classify(parseWord(raw), tables);
+  const run = (host: string, bound: string, amount?: string) => raised(() => enforceHosted({ word: word(host), after: word(bound), amount: amount === undefined ? undefined : word(amount) }, tables));
+
+  it("reads each word's jobs off its own row, then its family's", () => {
+    const jobs: Record<string, string[]> = {
+      thebam: ["source", "offset", "date"], thebamazozon: ["source", "offset", "date"], thomamazozon: [], thomam: ["date"], thagom: ["laterOffset", "date"],
+      thogem: [], hwuvam: ["sayer"], thudathum: ["stake"], heham: ["price"], thenam: ["snapshot", "offset", "date"], henam: ["snapshot", "date"],
+      theguyom: [], "th+70": [], hahelam: ["landmark"],
+    };
+    for (const [raw, want] of Object.entries(jobs)) assert.deepEqual(hostedJobsOf(word(raw), tables), want, raw);
+  });
+
+  it("refuses a kind no job of the word takes, and names the kind and the jobs", () => {
+    assert.equal(run("thomam", "blugorum", "grugel"), "hostedJob");
+    assert.equal(run("thudathum", "blodozel", "grazal"), undefined);
+    assert.equal(run("heham", "blugorum", "gradol"), undefined);
+    assert.equal(run("haram", "bl_#22,7"), "hostedJob");
+    assert.equal(run("thalom", "blalazun"), "hostedJob");
+    // A forward stand-in is `standInHost`'s to rule.
+    assert.equal(run("thomam", "blarl"), undefined);
+    assert.throws(() => enforceHosted({ word: word("thomam"), after: word("blral") }, tables), /an offset from now in \/b\/; thomam takes a date, and nothing else/);
+    assert.throws(() => enforceHosted({ word: word("helam"), after: word("bl_#22,7") }, tables), /a date in \/b\/; helam takes nothing there/);
   });
 });

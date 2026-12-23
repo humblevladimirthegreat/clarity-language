@@ -17,6 +17,7 @@ export const grammar = {
       id: "overlay.because.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "because" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       solve: {
         fn: "nounCondition",
@@ -73,6 +74,7 @@ export const grammar = {
       id: "overlay.although.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "although" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       solve: {
         fn: "although",
@@ -108,6 +110,7 @@ export const grammar = {
       shape: "word",
       reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "soThat" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       solve: {
         fn: "soResult",
@@ -142,6 +145,7 @@ export const grammar = {
       id: "overlay.although.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "although" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adverb", reach: "clause" },
       solve: {
         fn: "soResult",
@@ -165,6 +169,7 @@ export const grammar = {
       id: "overlay.while.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "while" }],
+      hosted: ["partner", "offset", "date"],
       reads: {
         class: "detail:time",
         classKey: "overlay:clause_hinge:*:while",
@@ -197,6 +202,7 @@ export const grammar = {
       id: "overlay.until.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "until" }],
+      hosted: ["partner", "offset", "date"],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:until", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -214,6 +220,7 @@ export const grammar = {
       id: "overlay.by.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "by" }],
+      hosted: ["partner", "offset", "date"],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:by", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -231,6 +238,7 @@ export const grammar = {
       id: "overlay.before.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "before" }],
+      hosted: ["partner", "offset", "date"],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:before", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -245,6 +253,7 @@ export const grammar = {
       id: "overlay.after.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "after" }],
+      hosted: ["partner", "offset", "date"],
       reads: { class: "detail:time", classKey: "overlay:clause_hinge:*:after", classNote: "time hinge, any PoS" },
       status: "allowed",
       cite: [
@@ -270,6 +279,7 @@ export const grammar = {
       id: "overlay.soResult.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.clauseHinge", root: "soResult" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:adverb", reach: "clause" },
       solve: {
         fn: "soResult",

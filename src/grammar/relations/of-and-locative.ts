@@ -49,6 +49,7 @@ export const grammar = {
       id: "overlay.partOf.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.ofRelation", root: "partOf" }],
+      hosted: ["partner"],
       reads: { class: "detail:relation", classKey: "overlay:of_relation:adverb" },
       // The realizer writes a hosted relation right before the verb (`out.before`, src/realize/details-relation.ts relationDetail).
       prefer: { preferSlot: "detailsBefore" },
@@ -67,6 +68,7 @@ export const grammar = {
       memberId: "overlay.{member}.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.ofRelation" }],
+      hosted: ["partner"],
       reads: { class: "detail:relation", classKey: "overlay:of_relation:adverb" },
       status: "allowed",
       cite: { anchor: "of-relations.md#of-relations", quote: "Start the relation word with `/h/`, and the pair goes with the act." },
@@ -88,6 +90,7 @@ export const grammar = {
       id: "overlay.locative.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.locative" }],
+      hosted: ["landmark"],
       eachMember: true,
       memberId: "overlay.{member}.adverb",
       reads: { class: "detail:place", classKey: "overlay:locative:adverb" },

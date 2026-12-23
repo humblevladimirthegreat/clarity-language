@@ -8,9 +8,10 @@ import { expandFiles } from "../grammar/expand.js";
 import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
-import type { AtPosition, ConstructionRow, Count, Partner, Position, Scope, Slot, WordRule } from "../grammar/types.js";
+import type { AtPosition, ConstructionRow, Count, HostedJob, Partner, Position, Scope, Slot, WordRule } from "../grammar/types.js";
+import { HOSTED_KINDS, type HostedKind, type HostedKindEntry, JOB_KINDS } from "../grammar/hosted-kinds.js";
 import { islandClauseGroup, SKIP, visitClause, visitUnit } from "./ast-walk.js";
-import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isZoneStance } from "./classify.js";
+import { type ClassifyTables, isHolderSeamW, isNonHostSeam, isStandIn, isZoneStance } from "./classify.js";
 import type { RejectionId } from "../grammar/ids.generated.js";
 import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
@@ -255,6 +256,7 @@ function checkAfterRow(row: RejectionRow): void {
   if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree) {
     refuse("the parser reads a partner after the word with no count, ending condition, skipped roles or agreement");
   }
+  if (partner.unlessHosted) refuse("a row that reads the word's hosted jobs is run by enforceHosted");
   for (const pair of partner.except ?? []) for (const slot of [pair.host, pair.partner, ...(pair.amount ? [pair.amount] : []), ...(pair.amountOn ? [pair.amountOn] : [])]) checkSlot(row.id, slot);
   if (partner.amount) checkSlot(row.id, partner.amount);
   if (partner.amountOn) checkSlot(row.id, partner.amountOn);
@@ -312,6 +314,64 @@ function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables):
   const after = placed.after;
   if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job, undefined, tables) && hostedFound(pair.partner, pair.amount, after, placed, tables, pair.amountOn))) return;
   if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? writtenBeside(placed.word, placed.after));
+}
+
+/** The words a slot of `slots` picks out, and the jobs their row gives a `/b/` right after them. */
+type HostedRule = { slots: readonly Slot[]; jobs: readonly HostedJob[] };
+
+let hostedRules: HostedRule[] | undefined;
+
+/** The rows' `hosted` jobs: a row's words by its slots, or by each `when`; the row of the words with none of their own (no slots) last. */
+function rulesOfHosted(): HostedRule[] {
+  if (hostedRules) return hostedRules;
+  const rows = [...ROWS.values()].filter((row) => row.hosted);
+  hostedRules = [...rows.filter((row) => row.slots), ...rows.filter((row) => !row.slots)].flatMap((row) => {
+    const byKind = row.hosted!.flatMap((entry) => (typeof entry === "string" ? [] : [{ slots: [entry.when], jobs: entry.jobs }]));
+    const rules = byKind.length ? byKind : [{ slots: row.slots!, jobs: row.hosted as HostedJob[] }];
+    for (const slot of rules.flatMap((rule) => rule.slots)) checkSlot(row.id, slot);
+    return rules;
+  });
+  return hostedRules;
+}
+
+/** The jobs a `/th/` or `/h/` word has for a `/b/` right after it, from its own row or its family's. */
+export function hostedJobsOf(word: LexWord, tables: ClassifyTables): readonly HostedJob[] {
+  const rule = rulesOfHosted().find(({ slots }) => slots.some((slot) => slotMatches(slot, word, undefined, undefined, tables)));
+  invariant(rule, `${word.raw}: no grammar row states the jobs of its /b/ (hosted)`);
+  return rule.jobs;
+}
+
+/** What kind of `/b/` a word hosts: the first of `HOSTED_KINDS` whose slot picks it out, alone or with the amount after it. */
+function hostedKindOf(bound: LexWord, amount: LexWord | undefined, tables: ClassifyTables): HostedKind {
+  const matches = (slot: Slot, word: LexWord): boolean => slotMatches(slot, word, undefined, undefined, tables);
+  const found = (Object.entries(HOSTED_KINDS) as [HostedKind, HostedKindEntry][]).find(([kind, { slot, amountOn }]) => {
+    if (kind !== "count" && matches(slot, bound)) return true;
+    return amountOn !== undefined && amount !== undefined && bound.family.kind !== "number" && matches(amountOn, bound) && matches(slot, amount);
+  });
+  invariant(found, `${bound.raw}: no kind of /b/`);
+  return found[0];
+}
+
+/**
+ * The row `hostedJob`: a `/b/` right after a `/th/` or `/h/` word is of a kind a job of that word takes, or the sentence
+ * fails, and the message names the kind and the word's jobs. A forward stand-in is `standInHost`'s to rule.
+ */
+export function enforceHosted(placed: Placed, tables: ClassifyTables): void {
+  const { word, after, amount } = placed;
+  if (!after || (word.pos !== ROLE.stance && word.pos !== ROLE.adverb) || isStandIn(after)) return;
+  const jobs = hostedJobsOf(word, tables);
+  const kind = hostedKindOf(after, amount, tables);
+  if (jobs.some((job) => JOB_KINDS[job].kinds.includes(kind))) return;
+  if (unruledThing(word, kind)) return;
+  const takes = jobs.length ? `takes ${jobs.map((job) => JOB_KINDS[job].english).join(" or ")}, and nothing else` : "takes nothing there";
+  throw new ConstructionError("hostedJob", `${placed.detail ?? writtenBeside(word, after)} (${HOSTED_KINDS[kind].english} in /b/; ${word.raw} ${takes})`);
+}
+
+/** A thing no page rules on yet after a word with no job for it, so it stands with no reading: not a counted noun, and after DECISION, WANT and PLAN not a noun or a name either. */
+function unruledThing(word: LexWord, kind: HostedKind): boolean {
+  if (word.overlay?.kind === "decision") return false;
+  if (word.overlay?.kind === "want" || word.overlay?.kind === "plan") return kind === "label" || kind === "number";
+  return kind === "label" || kind === "number" || kind === "name" || kind === "noun";
 }
 
 /** The row fields `partnerHolds` reads or lets pass: its slots and partner, and what only documents the row. */

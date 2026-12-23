@@ -313,6 +313,12 @@ export const grammar = {
       shape: "placement",
       summary: "/h/ or /th/ word",
       placement: { scope: "clause", positions: [{ name: "adverb", slot: { roles: ["adverb", "stance"] }, min: 1, max: 1 }] },
+      // The words with no row of their own: an attitude (any root on `/th/`) or a number word has no job for a `/b/`, and an
+      // ordinary `/h/` word's `/b/` is its landmark.
+      hosted: [
+        { when: { roles: ["stance"] }, jobs: [] },
+        { when: { roles: ["adverb"] }, jobs: ["landmark"] },
+      ],
       reads: { class: "detail:adverb", classKey: "unit:adverb" },
       // The realizer writes a plain `/h/` word by its read gloss, an `/h/` name as the name (`plainWord`, src/realize/terms.ts).
       prefer: { realize: "plainWord" },

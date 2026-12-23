@@ -14,6 +14,7 @@ export const grammar = {
       id: "overlay.if.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "if" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       // The realizer writes a hinge and its condition after the outcome (`placeHinges`, frames-hinge.ts); a hinge cited with
       // no condition (a table cell) is written bare (`hingeGloss`).
@@ -133,6 +134,7 @@ export const grammar = {
       id: "overlay.onlyIf.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "onlyIf" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       solve: {
         fn: "hinge",
@@ -182,6 +184,7 @@ export const grammar = {
       id: "overlay.iff.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "iff" }],
+      hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
       solve: {
         fn: "hinge",
@@ -216,6 +219,7 @@ export const grammar = {
       id: "overlay.cause.stance",
       shape: "word",
       slots: [{ roles: ["stance"], set: "overlay.cause", root: "cause" }],
+      hosted: ["causer"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:cause:stance", reach: "clause" },
       solve: [
         {

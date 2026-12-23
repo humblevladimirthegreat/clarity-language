@@ -222,8 +222,16 @@ export function partnerString(p: Partner): string {
   if (p.skip?.length) notes.push(`skipping ${roleSpellings(p.skip).join("|")}${p.skipSide ? ` ${p.skipSide} only` : ""}`);
   if (p.amount) notes.push(`or amount ${slotString(p.amount)}${p.amountOn ? ` on ${slotString(p.amountOn)}` : ""}`);
   for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}${pair.amount ? ` or amount ${slotString(pair.amount)}${pair.amountOn ? ` on ${slotString(pair.amountOn)}` : ""}` : ""}`);
+  if (p.unlessHosted) notes.push("unless the word has a job for it");
   if (p.agree) notes.push(`sides agree in ${p.agree}`);
   return `${p.side} ${slotString(p.slot)} [${notes.join(", ")}]${p.scope ? ` in ${p.scope}` : ""}`;
+}
+
+/** The jobs of a word's `/b/` as one string: `source, offset, date`, `none`, or by kind of word `none for th ; landmark for *`. */
+export function hostedString(hosted: NonNullable<ConstructionRow["hosted"]>): string {
+  const jobs = (list: readonly string[]) => list.join(", ") || "none";
+  const byKind = hosted.flatMap((entry) => (typeof entry === "string" ? [] : [`${jobs(entry.jobs)} for ${slotString(entry.when)}`]));
+  return byKind.length ? byKind.join(" ; ") : jobs(hosted as readonly string[]);
 }
 
 /** A count as one string: `0 to 1 of * perRole in unitList`. */
@@ -428,6 +436,7 @@ function rowLines(row: ConstructionRow): string[] {
   };
   fact("slot", row.slots?.map(slotString).join(" ; "));
   fact("partner", row.partner && partnerString(row.partner));
+  fact("its /b/", row.hosted && hostedString(row.hosted));
   fact("template", row.placement && templateString(row.placement));
   fact("shape", shapeString(row));
   fact("at", (row.at || row.atOnly) && atString(row.at ?? ["anywhere"], row.atOnly));

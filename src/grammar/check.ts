@@ -51,6 +51,7 @@ import {
   BIND_STATES,
   COUNT_KEYS,
   HEAD_OVER,
+  HOSTED_JOBS,
   HOST_SLOTS,
   PLACEHOLDERS,
   POSITIONS,
@@ -550,6 +551,7 @@ function checkFields(row: ConstructionRow, add: Add): void {
     }
   }
   if (row.partner) checkPartner(row.partner, "partner", inList, field);
+  checkHosted(row, inList, field);
   if (row.count) {
     inList(SCOPES, "SCOPES", "count scope", row.count.scope);
     if (row.count.key !== undefined) inList(COUNT_KEYS, "COUNT_KEYS", "count key", row.count.key);
@@ -637,6 +639,33 @@ function checkAct(row: ConstructionRow, inList: InList, field: (message: string)
   if (agree !== undefined) inList(ACT_AGREES, "ACT_AGREES", "whenAct agree", agree);
 }
 
+/** The roles whose words host a `/b/` with a job of its own (`ConstructionRow.hosted`). */
+const HOSTED_ROLES: readonly string[] = ["stance", "adverb"];
+
+/**
+ * A row's `hosted` jobs against their list, each named once, on a `/th/` or `/h/` row only; and the row of each `/th/` or
+ * `/h/` overlay word states them, so no such word leaves open what its `/b/` may hold.
+ */
+function checkHosted(row: ConstructionRow, inList: InList, field: (message: string) => void): void {
+  const roles = (row.slots ?? []).flatMap((slot) => slot.roles ?? []);
+  if (row.hosted === undefined) {
+    if (row.status === "allowed" && row.shape === "word" && row.id.startsWith(OVERLAY_PREFIX) && roles.some((role) => HOSTED_ROLES.includes(role))) {
+      field("a /th/ or /h/ overlay row states the jobs of its /b/ (hosted), [] for none");
+    }
+    return;
+  }
+  if (row.slots && !roles.some((role) => HOSTED_ROLES.includes(role))) field("hosted goes on a row of /th/ or /h/ words");
+  const byKind = row.hosted.some((entry) => typeof entry !== "string");
+  if (byKind && row.hosted.some((entry) => typeof entry === "string")) field("hosted lists jobs, or jobs by kind of word, not both");
+  const jobLists = byKind ? row.hosted.flatMap((entry) => (typeof entry === "string" ? [] : [entry.jobs])) : [row.hosted as string[]];
+  for (const jobs of jobLists) {
+    for (const job of jobs) inList(HOSTED_JOBS, "HOSTED_JOBS", "hosted job", job);
+    if (new Set(jobs).size < jobs.length) field("hosted names a job twice");
+  }
+  if (!row.slots && !byKind) field("hosted on a row with no slots names its words by when");
+  for (const entry of row.hosted) if (typeof entry !== "string") checkSlot(entry.when, "hosted when", inList, field);
+}
+
 /** The token names a failed parse's pattern may give: every token type of the lexer and the context pass (tokens.ts). */
 const TOKEN_NAMES: readonly string[] = allTokens.map((token) => token.name);
 
@@ -690,6 +719,9 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
     field(`${what} amount goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
   }
   if (p.amount) checkSlot(p.amount, `${what} amount`, inList, field);
+  if (p.unlessHosted && (!own || p.side !== "after" || !p.adjacent || p.need !== "forbidden" || p.scope !== undefined)) {
+    field(`${what} unlessHosted goes on a row's adjacent partner after the word, forbidden, with no scope`);
+  }
   // The `/b/` an amount follows is read only where the amount is.
   if (p.amountOn !== undefined) {
     if (!p.amount && !p.offset) field(`${what} amountOn goes on a partner with an amount or an offset`);

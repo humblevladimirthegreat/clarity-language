@@ -226,42 +226,21 @@ export const grammar = {
       reject: ["zuwen thagom blazurom grubal vudurul.", "zuwen thagom blazurom grugel vudurul."],
     },
     {
-      // An offset from now, zero included, goes only on the words of `except`, an allowlist: a channel word (or its
-      // holder), PLAN, a stance as-of (`asOfOffset` reads its sign), a time hinge (`hingeOffsetWarrant` asks its
-      // warrant), and WANT and exchange, whose own pages give a time measure in their `/b/` a reading (it dates WANT's
-      // bar, stance-bars.md#who-sets-the-bar; it is a price after `heham`, measures-and-percent.md). On any other `/th/`
-      // or `/h/` word (MAY, RESIDUE, a speaker attitude, MIRATIVE, a sake, say or condition word) the dated claim would
-      // not say how you know it. The offset is a `+` / `-` number in the hosted `/b/` (digitless `blral`, `blrul`), or a
-      // time unit with such an amount after it (`amountOn`); a count after another noun (`thudathum blodozel grazal`),
-      // a date (`bl_#22,7`, `dateHost`) and an unsigned measure are no offset. Its sites, the `hUnit` case of
-      // `structureVisitor` and `enforceBars` (src/parse/enforce-structure.ts), run this row on every clause's `/h/`
-      // units and on a bar.
-      id: "offsetHost",
+      // What a `/b/` right after a `/th/` or `/h/` word may hold: a thing its word has a job for (`hosted` on the word's own
+      // row, or its family's), and nothing else. The kinds of `/b/` and the jobs that take each are `HOSTED_KINDS` and
+      // `JOB_KINDS` (src/grammar/hosted-kinds.ts), the seven time units of an offset among them. A sign, a warrant or a rank
+      // on a word that takes an offset stays with `channelOffsetSign`, `hingeOffsetWarrant` and `channelRankOffset`, and a
+      // forward stand-in (`blarl`) with `standInHost`. Its site is the `hUnit` case of `structureVisitor`
+      // (src/parse/enforce-structure.ts), a bar's stance word included.
+      id: "hostedJob",
       shape: "partner",
-      rejection: "offsetHost",
+      rejection: "hostedJob",
       slots: [{ roles: ["stance", "adverb"] }],
-      partner: {
-        side: "after",
-        need: "forbidden",
-        adjacent: true,
-        slot: { family: ["number"], body: { markers: ["ra", "ru"] } },
-        offset: true,
-        // The time units of measures-and-percent.md#stock-units: second, minute, hour, day, week, month, year (`intentionHost` names them too).
-        amountOn: { roles: ["extraNoun"], endings: ["abstract"], roots: ["azero", "umuro", "ugoru", "azuro", "ogoro", "amalo", "ovuva"] },
-        except: [
-          { host: { overlayKind: ["evidential"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
-          { host: { holderKind: ["evidential", "plan"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
-          { host: { overlayKind: ["plan"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
-          { host: { roots: ["ena", "uno"], endings: ["abstract", "resume"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
-          { host: { roles: ["adverb"], roots: ["aru", "uvahu", "aba", "ala", "ero"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
-          { host: { overlayKind: ["want"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
-          { host: { overlayKind: ["exchange"] }, partner: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
-        ],
-      },
+      partner: { side: "after", need: "forbidden", adjacent: true, slot: {}, unlessHosted: true },
       status: "closed",
-      decision: "D-10",
-      advice: "Put the offset on a channel word, and keep the other word beside it (`zazozon thomam thebam blugorum grugel vowurol.`); a forecast takes a channel too (`verulal thabem blral.`).",
-      message: "an offset from now (`blugorum grugel`, `blral`) goes only on a channel word, PLAN, a stance as-of, or a time hinge with its warrant, so a dated claim says how you know it",
+      decision: "D-103",
+      advice: "Put the word where it has a job: an offset on a channel beside the stance word (`zazozon thomam thebam blugorum grugel vowurol.`), a date on a time hinge or `/h/` (`h_#22,7 zazozon vowurol.`), someone else's view, want or plan in a holder (`zazozon theyomazozon thogem vowurol.`), a counted noun in a role of its own (`zazozon helam dodozel grazal vayebel.`).",
+      message: "a /b/ right after a stance word or an /h/ word holds only what that word has a job for",
       cite: [
         { anchor: "dated-channel.md#counting-from-now", quote: "An offset from now goes only on a channel word, PLAN, a stance as-of, or a time hinge in a clause that allows one, as described above; on any other stance word it is not a sentence, since the claim would be dated without saying how you know it." },
         { anchor: "dated-channel.md#counting-from-now", quote: "There is no bare *ago* word, so a dated claim always says how you know it." },
@@ -277,6 +256,24 @@ export const grammar = {
         { anchor: "feelings.md#speaker-attitude", quote: "A counted noun such as *five dogs* has no job in `/b/` right after an attitude, so it isn't a sentence there." },
         { anchor: "digitless-exponents.md#a-number-with-no-digits", quote: "The example below hosts one on a word that says how you know something, there *from memory*. In that place the number is a time offset with no amount claimed:" },
         { anchor: "dated-channel.md#now", quote: "Ageben has no short *now* word: give the channel an offset of zero, with the number `gramol`, so the event is no time away from that moment." },
+        { anchor: "dated-channel.md#counting-from-now", quote: "After MAY `thomam`, and after NOTIONAL, a date dates the event too, since an absolute date needs no channel" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "RESIDUE, FORMER and the other stance words take no date; date the event with a time hinge or `h_#22,7` instead" },
+        { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act" },
+        { anchor: "residue-and-former.md#former-climate", quote: "A counted noun such as *five dogs* has no job in `/b/` right after either word, so it isn't a sentence there." },
+        { anchor: "knowing.md#may", quote: "A counted noun such as *five dogs* has no job in `/b/` right after MAY, so it isn't a sentence there." },
+        { anchor: "notional.md#notional-as-if-framing", quote: "A counted noun such as *five dogs* has no job in `/b/` right after NOTIONAL, so it isn't a sentence there." },
+        { anchor: "mirative.md#mirative", quote: "A counted noun such as *five dogs* has no job in `/b/` right after MIRATIVE, so it isn't a sentence there." },
+        { anchor: "already-still-yet.md#stage-of-change", quote: "A counted noun such as *five dogs* has no job in `/b/` right after any of these four words, so it isn't a sentence there." },
+        { anchor: "try.md#trying", quote: "A counted noun such as *five dogs* has no job in `/b/` right after `howam`, so it isn't a sentence there." },
+        { anchor: "can-and-cant.md#ability-fallback", quote: "A counted noun such as *five dogs* has no job in `/b/` right after the special word on `/h/`, so it isn't a sentence there." },
+        { anchor: "want-and-decide.md#whose-intention", quote: "In Ageben, WANT and DECISION with nothing else marked are yours, and neither takes a `/b/` for whose it is." },
+        { anchor: "want-and-decide.md#decision-revisability", quote: "Because it carries no time, DECISION takes no `/b/`, not even a time offset." },
+        { anchor: "stance-bars.md#who-sets-the-bar", quote: "WANT takes no `/b/` for a person." },
+        // The user's decision 7 of grammar-rulings (2026-12-15): a time offset names when, not whose.
+        { anchor: "stance-bars.md#who-sets-the-bar", quote: "A time offset in a `/b/` after WANT is no person: it says when, not whose, so WANT takes it, and it dates the bar as it [dates a channel](/dated-channel#counting-from-now):" },
+        { anchor: "want-and-decide.md#decision-revisability", quote: "takes no `/b/`, not even a time offset" },
+        { anchor: "want-and-decide.md#whose-intention", quote: "A count changes nothing: *five dogs* in `/b/` right after WANT or PLAN would still say whose it is, so it isn't a sentence there." },
+        { anchor: "want-and-decide.md#want", quote: "WANT alone can't say that: you give it with a [holder](holder.md#naming-a-holder), the person whose view a sentence gives, with their name joined onto a channel or MAY." },
       ],
       agentText: [
         { anchor: "dependents.md#hinges", says: "*Despite* + noun (`thezem blalazun`): the noun = the obstacle, an act or a thing; a time measure (an offset from now) or a date there = not a sentence." },
@@ -289,9 +286,26 @@ export const grammar = {
         { anchor: "evidentiality.md#evidentiality", saidBy: "channelOffsetSign" },
         { anchor: "evidentiality.md#forecast", says: "forecast = a claim that something will happen = channel + `blral` right after it in `/b/` (plus sign, no digits: some time after now); no *will* word.", name: "forecast-claim-that" },
         { anchor: "evidentiality.md#forecast", says: "Always names what it rests on; a hunch → INTUITION: `thubom blral verulal.`, `zalazun thaber blral vudurul.` *Hopefully … will* = `theguyom` (your feeling) + the channel (what the forecast rests on): `zazozon theguyom thubom blral vowurol.` Opposite `blrul` = some time before now, a past claim with no measured amount (`thubom blrul verulal.` = it rained, going by the pattern).", name: "always-names-what" },
-        { anchor: "feelings.md#speaker-attitude", says: "Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one)." },
+        { anchor: "feelings.md#speaker-attitude", says: "Hope is not a way of knowing: *hopefully … will* needs an evidence channel as well (the later section on forecasts shows one).", name: "hope-no-channel" },
         { anchor: "for-a-sake.md#whose-stake", says: "A time measure (an offset from now) or a date in a sake word's `/b/` = not a sentence; to say when → keep the sake word, add a time hinge on the clause (dependents#time-hinges)." },
         { anchor: "permission-consent.md#permission", says: "A say word's `/b/` = who says it, not when: a time measure (an offset from now) or a date there = not a sentence; to say when → keep the say word, add a time hinge on the clause (dependents#time-hinges)." },
+        { anchor: "dated-channel.md#counting-from-now", saidBy: "channelOffsetSign.live" },
+        { anchor: "already-still-yet.md#stage-of-change", says: "A counted noun (*five dogs*) in `/b/` right after any of the four = not a sentence." },
+        { anchor: "can-and-cant.md#ability-fallback", says: "A counted noun (*five dogs*) in `/b/` right after the word on `/h/` = not a sentence." },
+        { anchor: "knowing.md#may", says: "A counted noun (*five dogs*) in `/b/` right after MAY = not a sentence." },
+        { anchor: "feelings.md#speaker-attitude", says: "A counted noun (*five dogs*) in `/b/` right after an attitude = not a sentence.", name: "attitude-no-b" },
+        { anchor: "mirative.md#mirative", says: "A counted noun (*five dogs*) in `/b/` right after MIRATIVE = not a sentence." },
+        { anchor: "notional.md#notional-as-if-framing", says: "A counted noun (*five dogs*) in `/b/` right after NOTIONAL = not a sentence." },
+        { anchor: "residue-and-former.md#former-climate", says: "A counted noun (*five dogs*) in `/b/` right after RESIDUE or FORMER = not a sentence." },
+        { anchor: "try.md#trying", says: "A counted noun (*five dogs*) in `/b/` right after `howam` = not a sentence." },
+        { anchor: "want-and-decide.md#want", says: "With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it." },
+        { anchor: "want-and-decide.md#decision-revisability", says: "DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see)." },
+        { anchor: "want-and-decide.md#whose-intention", says: "bare WANT / DECISION = the speaker's (`zazozon thalom vowurol.` = I want Azozon to walk); neither takes a `/b/` for whose it is.", name: "bare-want-decision" },
+        { anchor: "want-and-decide.md#whose-intention", says: "Someone else's want or decision = their view → a holder (their name joined onto a channel or MAY; a channel says how you know) before the stance: `zazozon thebamazozon thalom vowurol.` (I hear Azozon wants to walk), `zazozon theyomazozon thogem vowurol.` (I gather Azozon has decided to walk).", name: "someone-else-s" },
+        { anchor: "want-and-decide.md#whose-intention", says: "*We*: the stance alone is still the speaker's, the group as subject (`zayan thalom vowurol.` = I want us to walk); to claim the listener shares it → the interlocutors as holder (`zayan theyomayan thalom vowurol.`); exclusive *we* → `uwenx` as subject (`zuwenx thalom vowurol.`), the others' wants → them as holder (`theyomazozonx`); the speaker is never a holder.", name: "we-stance-alone" },
+        { anchor: "want-and-decide.md#whose-intention", says: "A counted noun (*five dogs*) in `/b/` right after WANT or PLAN = whose it is, so not a sentence.", name: "counted-noun-five" },
+        { anchor: "stance-bars.md#who-sets-the-bar", saidBy: "barCount (src/grammar/sakes/bars.ts)" },
+        { anchor: "stance-bars.md#who-sets-the-bar", says: "A time offset in WANT's `/b/` says when, not whose, and is allowed: it dates the bar (`zanal thalom blugorum gragel zuol garolem.` = lighter than I'll want it three hours from now)." },
       ],
       accept: [
         { text: "zazozon thomam thebam blugorum grugel vowurol.", teach: true },
@@ -305,6 +319,27 @@ export const grammar = {
         "zanal thalom blugorum gragel zuol garolem.",
         "zazozon dubodal heham blugorum gradol varal.",
         "zazozon thebamazozon blral vowurol.",
+        { text: "zuwen thagom bl_#22,7 vudurul.", teach: true },
+        { text: "zazozon vowurol harum bl_#22,7.", teach: true },
+        "zazozon thenam bl_#22,7 vowurol.",
+        { text: "zazozon thomam bl_#22,7 vowurol.", teach: true },
+        "zazozon theyum bl_#22,7 vowurol.",
+        "h_#22,7 zazozon vowurol.",
+        "zazozon helam dodozel grazal vayebel.",
+        // the words whose `/b/` has a job for the count: whose stake, the source, the causer, the price, the condition
+        "zazozon vowurol thebam blodozel grazal.",
+        "zazozon vowurol thewom blodozel grazal.",
+        "zazozon danal heham bluberem grazal veham.",
+        "zazozon vowurol thahum blodozel grazal.",
+        "zazozon thalom blugorum grugel vowurol.",
+        "zazozon thagom blugorum gragel vowurol.",
+        { text: "zazozon theyomazozon thogem vowurol.", teach: true },
+        { text: "zanal thalom blugorum gragel zuol garolem.", teach: true },
+        // Someone else's want through a holder; with *we*, the stance alone stays the speaker's (#whose-intention).
+        "zazozon thebamazozon thalom vowurol.",
+        "zayan thalom vowurol.",
+        "zayan theyomayan thalom vowurol.",
+        "zuwenx thalom vowurol.",
       ],
       reject: [
         "zazozon haram blugorum grugel vowurol.",
@@ -327,123 +362,12 @@ export const grammar = {
         "zazozon vowurol thohem blugorum grugel.",
         "zazozon vowurol thoval blral.",
         "zazozon havem blral vowurol.",
-      ],
-    },
-    {
-      // A date (`bl_#22,7`, the `/b/` itself) dates the event, so it goes only on the words of `except`, an allowlist
-      // of the words that place an event in time: a channel word (or its holder), PLAN, MAY, NOTIONAL, a time hinge, a
-      // stance as-of, and WANT, whose `/b/` says when. RESIDUE and FORMER do not locate time, and the other `/th/` and
-      // `/h/` words name no time for a date to fill (exchange `heham`'s `/b/` is the price; *because* `thahum` reads a
-      // name there, and a date is no name). Its sites are `offsetHost`'s.
-      id: "dateHost",
-      shape: "partner",
-      rejection: "dateHost",
-      slots: [{ roles: ["stance", "adverb"] }],
-      partner: {
-        side: "after",
-        need: "forbidden",
-        adjacent: true,
-        slot: { family: ["number"], body: { markers: ["roe"] } },
-        except: [
-          { host: { overlayKind: ["evidential"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
-          { host: { holderKind: ["evidential", "plan"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
-          { host: { overlayKind: ["plan"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
-          { host: { overlayKind: ["may"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
-          { host: { overlayKind: ["notional"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
-          { host: { roles: ["adverb"], roots: ["aru", "uvahu", "aba", "ala", "ero"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
-          { host: { roots: ["ena", "uno"], endings: ["abstract", "resume"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
-          { host: { overlayKind: ["want"] }, partner: { family: ["number"], body: { markers: ["roe"] } } },
-        ],
-      },
-      status: "closed",
-      decision: "D-10",
-      advice: "Date the event with a time hinge or `/h/` (`h_#22,7 zazozon vowurol.`, `zazozon vowurol harum bl_#22,7.`).",
-      message: "a date in /b/ goes on a channel word, PLAN, MAY, NOTIONAL, a time hinge or an as-of word, where it dates the event; RESIDUE, FORMER and the other stance words take none",
-      cite: [
-        { anchor: "dated-channel.md#counting-from-now", quote: "After MAY `thomam`, and after NOTIONAL, a date dates the event too, since an absolute date needs no channel" },
-        { anchor: "dated-channel.md#counting-from-now", quote: "RESIDUE, FORMER and the other stance words take no date; date the event with a time hinge or `h_#22,7` instead" },
-        { anchor: "dated-channel.md#counting-from-now", quote: "A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act" },
-      ],
-      agentText: [
-        { anchor: "dated-channel.md#counting-from-now", saidBy: "channelOffsetSign.live" },
-      ],
-      accept: [
-        { text: "zuwen thagom bl_#22,7 vudurul.", teach: true },
-        { text: "zazozon vowurol harum bl_#22,7.", teach: true },
-        "zazozon thenam bl_#22,7 vowurol.",
-        { text: "zazozon thomam bl_#22,7 vowurol.", teach: true },
-        "zazozon theyum bl_#22,7 vowurol.",
-        "h_#22,7 zazozon vowurol.",
-      ],
-      reject: [
         "zazozon haram bl_#22,7 vowurol.",
         "zazozon helam bl_#22,7 vowurol.",
         "zazozon themem bl_#22,7 vowurol.",
         "zazozon havem bl_#22,7 vowurol.",
         "zazozon vowurol thudathum bl_#22,7.",
         "zazozon vowurol thohem bl_#22,7.",
-      ],
-    },
-    {
-      // A counted noun (`blodozel grazal`, *five dogs*) in the `/b/` of a word whose page gives it no job there. The words
-      // are the ones left once each owning section's jobs for a `/b/` are taken out: a channel's source or grounds,
-      // CAUSE's causer, a sake's stake, who says a say word, a hinge's or a relation's B, a price after exchange, an
-      // ordinary `/h/` word's landmark. WANT, PLAN and DECISION have their own row (`intentionHost`). A time measure
-      // (`blugorum grugel`) and a number that is itself the `/b/` raise `offsetHost` first, since the site
-      // (`enforceOffsetHost`, src/parse/enforce-structure.ts) runs this row after it, on every clause's `/h/` units and on a bar.
-      id: "countHost",
-      shape: "partner",
-      rejection: "countHost",
-      slots: [
-        { roles: ["adverb"], set: "overlay.residue" },
-        { roles: ["adverb"], set: "overlay.formerClimate" },
-        { roles: ["stance"], set: "overlay.may" },
-        { roles: ["stance"], holderKind: ["may"] },
-        { roles: ["stance"], set: "overlay.notional" },
-        { roles: ["stance"], set: "overlay.mirative" },
-        // a speaker attitude: a `/th/` word on an ordinary root, or a numeric `/th/` word (`th+70`)
-        { roles: ["stance"], family: ["content"], reading: ["ordinary"] },
-        { roles: ["stance"], family: ["number"] },
-        { roles: ["adverb"], set: "overlay.phasal" },
-        { roles: ["stance"], set: "overlay.phasal" },
-        { roles: ["adverb"], set: "overlay.attempt" },
-        { roles: ["adverb"], set: "overlay.ability" },
-      ],
-      partner: { side: "after", need: "forbidden", adjacent: true, slot: { family: ["number"], body: { markers: ["ra", "ru"] } }, offset: true },
-      status: "open",
-      note: "The count has no job in this word's `/b/`: no page gives it one, and no reading is guessable (*formerly five grams' worth* would be a guess).",
-      advice: "Give the counted noun a role of its own (`zazozon helam dodozel grazal vayebel.`).",
-      message: "a counted noun in /b/ goes only after a word whose page gives it a job there (a source, a stake, a price, a landmark); RESIDUE, FORMER, MAY, NOTIONAL, MIRATIVE, an attitude, a phase word, an attempt and the ability word give it none",
-      cite: [
-        { anchor: "residue-and-former.md#former-climate", quote: "A counted noun such as *five dogs* has no job in `/b/` right after either word, so it isn't a sentence there." },
-        { anchor: "knowing.md#may", quote: "A counted noun such as *five dogs* has no job in `/b/` right after MAY, so it isn't a sentence there." },
-        { anchor: "notional.md#notional-as-if-framing", quote: "A counted noun such as *five dogs* has no job in `/b/` right after NOTIONAL, so it isn't a sentence there." },
-        { anchor: "mirative.md#mirative", quote: "A counted noun such as *five dogs* has no job in `/b/` right after MIRATIVE, so it isn't a sentence there." },
-        { anchor: "feelings.md#speaker-attitude", quote: "A counted noun such as *five dogs* has no job in `/b/` right after an attitude, so it isn't a sentence there." },
-        { anchor: "already-still-yet.md#stage-of-change", quote: "A counted noun such as *five dogs* has no job in `/b/` right after any of these four words, so it isn't a sentence there." },
-        { anchor: "try.md#trying", quote: "A counted noun such as *five dogs* has no job in `/b/` right after `howam`, so it isn't a sentence there." },
-        { anchor: "can-and-cant.md#ability-fallback", quote: "A counted noun such as *five dogs* has no job in `/b/` right after the special word on `/h/`, so it isn't a sentence there." },
-      ],
-      agentText: [
-        { anchor: "already-still-yet.md#stage-of-change", says: "A counted noun (*five dogs*) in `/b/` right after any of the four = not a sentence." },
-        { anchor: "can-and-cant.md#ability-fallback", says: "A counted noun (*five dogs*) in `/b/` right after the word on `/h/` = not a sentence." },
-        { anchor: "knowing.md#may", says: "A counted noun (*five dogs*) in `/b/` right after MAY = not a sentence." },
-        { anchor: "feelings.md#speaker-attitude", says: "A counted noun (*five dogs*) in `/b/` right after an attitude = not a sentence." },
-        { anchor: "mirative.md#mirative", says: "A counted noun (*five dogs*) in `/b/` right after MIRATIVE = not a sentence." },
-        { anchor: "notional.md#notional-as-if-framing", says: "A counted noun (*five dogs*) in `/b/` right after NOTIONAL = not a sentence." },
-        { anchor: "residue-and-former.md#former-climate", says: "A counted noun (*five dogs*) in `/b/` right after RESIDUE or FORMER = not a sentence." },
-        { anchor: "try.md#trying", says: "A counted noun (*five dogs*) in `/b/` right after `howam` = not a sentence." },
-      ],
-      accept: [
-        "zazozon helam dodozel grazal vayebel.",
-        // the words whose `/b/` has a job for the count: whose stake, the source, the causer, the price, the condition
-        "zazozon vowurol thudathum blodozel grazal.",
-        "zazozon vowurol thebam blodozel grazal.",
-        "zazozon vowurol thewom blodozel grazal.",
-        "zazozon danal heham bluberem grazal veham.",
-        "zazozon vowurol thahum blodozel grazal.",
-      ],
-      reject: [
         "zazozon danal helam bluberem grazal veham.",
         "zazozon danal haram bluberem grazal veham.",
         "zazozon danal thomam bluberem grazal veham.",
@@ -456,6 +380,16 @@ export const grammar = {
         "zazozon danal thelom bluberem grazal veham.",
         "zazozon danal howam bluberem grazal veham.",
         "zazozon danal hodaxam bluberem grazal veham.",
+        "zazozon thalom blalazun vowurol.",
+        "zazozon thalom blodozel grazal vowurol.",
+        "zazozon thagom blodozel grazal vowurol.",
+        "zazozon thagom blalazun vowurol.",
+        "zazozon thogem blalazun vowurol.",
+        "zazozon thogem blral vowurol.",
+        "zazozon thogem blugorum grugel vowurol.",
+        "zanal thalom blalazun zuol garolem.",
+        "zanal thagom blalazun zuol garolem.",
+        "zanal thalom blrubaxezuyol zuol garolem.",
       ],
     },
     {
@@ -661,13 +595,13 @@ export const grammar = {
       { anchor: "knowing.md#may", says: "A later plain sentence settles the guess, never contradicts it.", kind: "pending", why: "the solver lets a later plain claim stand beside MAY (`zalazun thomam dahelan vudurul.` then `zalazun dahelan vudurul.`: no clash), but MAY's wrap (`mayChoice`) is solver code that no row field states, and no witness field checks that two claims stand together" },
     ],
     order: [
-      { anchor: "knowing.md#may", order: ["overlay.may.stance#may-ending-as (src/grammar/knowing/may.ts)", "noise#most-often-we", "overlay.may.stance#contrast-may-be (src/grammar/knowing/may.ts)", "noise#matters-most-for", "pending", "noise#i-think-as", "noise#noun-thought", "directiveMay (src/grammar/knowing/may.ts)", "countHost"] },
+      { anchor: "knowing.md#may", order: ["overlay.may.stance#may-ending-as (src/grammar/knowing/may.ts)", "noise#most-often-we", "overlay.may.stance#contrast-may-be (src/grammar/knowing/may.ts)", "noise#matters-most-for", "pending", "noise#i-think-as", "noise#noun-thought", "directiveMay (src/grammar/knowing/may.ts)", "hostedJob"] },
       { anchor: "knowing.md#follow-up-endings-may", order: ["overlay.may.stance#ending-on-may (src/grammar/knowing/may.ts)", "overlay.may.stance#you-will-find (src/grammar/knowing/may.ts)", "noise#none-is-better", "noise#order-is-settled", "overlay.may.stance#contrast-set-ordinary (src/grammar/knowing/may.ts)", "overlay.may.stance#yes-no-question (src/grammar/knowing/may.ts)"] },
       { anchor: "knowing.md#when-unsure", order: ["noise#what-to-say", "noise#optional-word-such", "noise#ending-chosen-from", "noise#on-scale-such", "noise#on-set-with", "noise#pages-that-own", "overlay.unpicked.nextDescriber", "unpickedHost", "noise#plain-stays-form"] },
       { anchor: "knowing.md#ending-traits", order: ["noise#on-grammar-words", "noise#pinned-fixed-and", "noise#open-loose-middle", "noise#displaced-two-rows", "noise#designated-one-fixed", "noise#both-rows-of", "noise#few-later-words", "word.family.content (src/grammar/endings.ts)"] },
       { anchor: "knowing.md#live-vs-memory", order: ["overlay.evidential.stance#evidential-stance-word (src/grammar/knowing/channels.ts)", "channelOffsetSign#live-in-your", "channelOffsetSign#verbs-have-no", "noise#nothing-behind-claim", "liveWithMemory", "noise#seeing-as-act", "overlay.evidential.stance#screen-or-recording (src/grammar/knowing/channels.ts)"] },
-      { anchor: "dated-channel.md#counting-from-now", order: ["channelRankOffset#offset-time-measure", "noise#signed-earlier-later", "noise#dates-event-not", "channelRankOffset#any-other-noun", "offsetHost#no-bare-ago", "channelOffsetSign#one-time-rule", "channelOffsetSign#sign-per-channel", "channelOffsetSign#wrong-sign-on", "noise#carried-channel-keeps", "hingeOffsetWarrant", "channelOffsetSign#channel-as-comparison", "offsetHost#absolute-clock-or", "channelOffsetSign#date-in-offset", "channelOffsetSign.live", "sentence.hookUnit.zone (src/grammar/residue/contrary.ts)", "noise#digitless-at-some", "channelRankOffset#weekday-or-month"] },
-      { anchor: "dated-channel.md#now", order: ["offsetHost", "noise", "channelOffsetSign.live", "channelOffsetSign"] },
+      { anchor: "dated-channel.md#counting-from-now", order: ["channelRankOffset#offset-time-measure", "noise#signed-earlier-later", "noise#dates-event-not", "channelRankOffset#any-other-noun", "hostedJob#no-bare-ago", "channelOffsetSign#one-time-rule", "channelOffsetSign#sign-per-channel", "channelOffsetSign#wrong-sign-on", "noise#carried-channel-keeps", "hingeOffsetWarrant", "channelOffsetSign#channel-as-comparison", "hostedJob#absolute-clock-or", "channelOffsetSign#date-in-offset", "channelOffsetSign.live", "sentence.hookUnit.zone (src/grammar/residue/contrary.ts)", "noise#digitless-at-some", "channelRankOffset#weekday-or-month"] },
+      { anchor: "dated-channel.md#now", order: ["hostedJob", "noise", "channelOffsetSign.live", "channelOffsetSign"] },
     ],
   },
 } satisfies GrammarFile;

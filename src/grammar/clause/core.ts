@@ -323,6 +323,7 @@ export const grammar = {
       id: "overlay.like.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.likeness", root: "like" }],
+      hosted: ["model"],
       reads: {
         class: "detail:likeness",
         classKey: "overlay:likeness:adverb",

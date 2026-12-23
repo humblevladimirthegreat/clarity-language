@@ -196,6 +196,7 @@ export const grammar = {
       id: "overlay.about.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.ofRelation", root: "about" }],
+      hosted: ["partner"],
       reads: { class: "detail:relation", classKey: "overlay:of_relation:adverb" },
       status: "allowed",
       cite: [

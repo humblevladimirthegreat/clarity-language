@@ -244,6 +244,7 @@ export const grammar = {
       id: "overlay.joinRelation.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.joinRelation" }],
+      hosted: ["partner"],
       eachMember: true,
       memberId: "overlay.{member}.adverb",
       reads: { class: "detail:relation", edge: "lexReading:joinRelation", job: "fromMember", classKey: "overlay:join_relation:adverb", attaches: "clause", named: false },

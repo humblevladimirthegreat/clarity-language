@@ -13,6 +13,11 @@ export const grammar = {
       summary: "holder seam",
       reader: "`th-TAG-X` (a stance tag joined to a person X, or `←X`, one already named): the sentence gives that person's view, and the tag says how the speaker knows it. `th-CLUES-X` = I gather X thinks …; `th-MAY-X` = maybe X thinks …. Every other `th-` word in that sentence (a want, plan, decision, or feeling) is then X's, not the speaker's: `th-WANT-these-days | th-CLUES-X` = I gather X wants …; a feeling word with `th-CLUES-listener` = it sounds like you feel that. With `th-CLUES-interlocutors` the view is one the speaker claims you both share: `z-interlocutors | th-CLUES-interlocutors | th-WANT-these-days | v-walk` = I gather we both want to walk. In a question, the holder asks how the listener can tell: `y-question | z-X | v-walk | th-CLUES-X | th-WANT-these-days` = can you tell whether X wants to walk? A speaker attitude (`th-hope`) stays the speaker's after a holder.",
       slots: [{ roles: ["stance"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }],
+      // The seam keeps its host's `/b/`: a channel's source, offset and date. A holder on MAY has no job for one.
+      hosted: [
+        { when: { holderKind: ["evidential"] }, jobs: ["source", "offset", "date"] },
+        { when: { holderKind: ["may"] }, jobs: [] },
+      ],
       predicate: "orderPair",
       reads: { class: "frame:holder", family: "holder", classKey: "xFamily:holder", reach: "clause" },
       // The matcher fits a holder filter to a path frame by its party, as any term: through the antecedent, by the

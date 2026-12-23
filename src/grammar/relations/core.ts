@@ -176,6 +176,7 @@ export const grammar = {
       id: "overlay.inExchangeFor.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.exchange", root: "inExchangeFor" }],
+      hosted: ["price"],
       reads: {
         class: "detail:relation",
         classKey: "overlay:exchange:adverb",
@@ -221,6 +222,7 @@ export const grammar = {
       id: "overlay.onBehalfOf.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.proxy", root: "onBehalfOf" }],
+      hosted: ["person"],
       reads: {
         class: "detail:relation",
         classKey: "overlay:proxy:adverb",
@@ -269,6 +271,7 @@ export const grammar = {
       id: "overlay.likeClosed.adverb",
       shape: "word",
       slots: [{ roles: ["adverb"], set: "overlay.likeness", root: "likeClosed" }],
+      hosted: ["model"],
       reads: { class: "detail:likeness", classKey: "overlay:likeness:adverb" },
       // The realizer writes it as `h-GLOSS` with its degree words before it and its landmark as a `bl-` word, right
       // before the verb with the other hosted relations (as `overlay.like.adverb`, clause/core.ts).
