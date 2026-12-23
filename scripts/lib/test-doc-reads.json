@@ -158,7 +158,7 @@
     "tracked": true
   },
   "scripts/backlog.test.ts": {
-    "hash": "f01da63834f3",
+    "hash": "ff9b0f0a0da8",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -474,6 +474,14 @@
   },
   "scripts/hooks/fire-log.test.ts": {
     "hash": "52d881210048",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/hooks/grant-run-queue.test.ts": {
+    "hash": "b5d0f709f298",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -872,7 +880,7 @@
     "tracked": true
   },
   "scripts/lib/backlog-commands.test.ts": {
-    "hash": "4b85b4dac175",
+    "hash": "dcdfb45c7e4f",
     "reads": [
       "tsconfig.json"
     ],
