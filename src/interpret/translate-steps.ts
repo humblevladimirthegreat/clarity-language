@@ -1,6 +1,6 @@
 /** The free steps a reading's translation calls: row combinations, heads' rows, and the accounting guard's inventory `readingParts`. */
 import { type ListTerm, type UniversalSet, claimMemberLists, memberList, verbPlaceList } from "./steps.js";
-import { althoughAlone, expectationMay, wholeMay } from "./translate-although.js";
+import { althoughAlone, besideAlthough, evenIf, expectationMay } from "./translate-although.js";
 import { causeOf } from "./translate-cause.js";
 import { resultAlone } from "./translate-result.js";
 import { over, becauseDenied, raws, claimTerms } from "./translate-helpers.js";
@@ -25,12 +25,12 @@ export function carriedChannelOf(reading: Reading): Link | undefined {
 }
 
 /**
- * R4a-12 (D1): the hinge, *because*, MAY (the say rows' `data` pairs) or contrary zone a say word keeps the wrap over
- * as data, when it is the one such frame.
+ * R4a-12 (D1): the hinge, *because*, *although*, MAY (the say rows' `data` pairs) or contrary zone a say word keeps the
+ * wrap over as data, when it is the one such frame. The two hinges of *even if* are one, named by its *although*.
  */
 export function sayDataOver(reading: Reading, frames: Frames): Frame | undefined {
   if (!frames.say) return undefined;
-  const sayOver = [frames.hinge, frames.because, frames.may, frames.zone].filter((f): f is Frame => !!f);
+  const sayOver = [evenIf(reading, frames) ? undefined : frames.hinge, frames.because, frames.although, frames.may, frames.zone].filter((f): f is Frame => !!f);
   if (sayOver.length !== 1) return undefined;
   const f = sayOver[0]!;
   const data = f === frames.zone ? over(reading, frames.say, f) : readingPair(reading, frames, frames.say, f).rule === "data";
@@ -64,7 +64,7 @@ export function frameCombinationWhy(reading: Reading, frames: Frames): Why | und
   // R4b-15 (D14, R4e decision 3): with a hinge. One of these at a time.
   const zoneOk = !(frames.mayHost || frames.likely || frames.holder || frames.say) && [frames.may, frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length <= 1;
   if (frames.zone && !zoneOk) return combination;
-  // Row 59: *although* beside a holder or MAY only, or over *if* as *even if*.
+  // Row 59: *although* beside the frames its pairs give a row.
   if (frames.although && !althoughAlone(reading, frames)) return { construction: frames.although.construction, key: frames.although.key, reason: "noRow" };
   // Row 79: the result hinge alone.
   if (frames.result && !resultAlone(frames)) return { construction: frames.result.construction, key: frames.result.key, reason: "noRow" };
@@ -101,7 +101,7 @@ export function mayOverOf(reading: Reading, frames: Frames): MayOver | undefined
   // Row 59 (contrary-to.md#contrary-to-holder): MAY right before `thezem` hedges only the expectation, as MAY right
   // before *because* hedges only the link, and MAY earlier hedges the whole claim (the `stance.may` over
   // `hinge.although` pairs' own rules).
-  if ((expectationMay(frames) || wholeMay(reading, frames)) && !frames.hinge && readingPair(reading, frames, frames.may!, frames.although!).rule === "rules") return expectationMay(frames) ? "link" : "whole";
+  if (frames.may && frames.although && !frames.hinge && besideAlthough(reading, frames, frames.may)) return expectationMay(frames) ? "link" : "whole";
   if (frames.may && (frames.because || frames.hinge)) {
     // R4b-5 (D3): MAY right before *because* (marked `values.reach: "link"`) hedges only the link, and MAY earlier hedges
     // the whole claim (fault.md#fault); R4b-6 (D11): *because* over MAY makes the outcome possible. R4e-6: MAY over a hinge gates the term; a hinge over MAY makes the outcome possible.
