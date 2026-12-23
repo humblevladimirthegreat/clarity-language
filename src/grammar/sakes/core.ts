@@ -216,7 +216,7 @@ export const grammar = {
           title: "A sake word on a noun: how that belonging stands toward a sake, and whose stake it is",
           keys: "`lexReading:sake:adjective` (a sake word on `/ɡ/` as the only predicate)",
           anchors: "`sakes.md#met`, `for-a-sake.md#whose-stake`",
-          program: "`holds(sake(Thing, Who, Sake, Stance, Ending)) :- on(Id).`, `Who` the `bl-` party after the sake word, else the turn's speaker; the root, stance vowel and ending kept as said, and no `isa` for the sake word (`zohahal guwatham.`: `sake(nm(Id, z), sp(\"a\"), uwa, a, m)`). A sake word in a list, beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left",
+          program: "`holds(sake(Thing, Who, Sake, Stance, Ending)) :- on(Id).`, `Who` the `bl-` party after the sake word, else the turn's speaker; the root, stance vowel and ending kept as said, and no `isa` for the sake word (`zohahal guwatham.`: `sake(nm(Id, z), sp(\"a\"), uwa, open, m)`). A sake word in a list, beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left",
         },
       },
       status: "allowed",

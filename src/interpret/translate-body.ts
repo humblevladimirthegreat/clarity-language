@@ -12,7 +12,7 @@ import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
 import { type Ctx, type Frames, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, Denials, Every, Join, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
-import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { writtenAs } from "../forms/word-reads.js";
@@ -290,7 +290,7 @@ export function headAgainst(tr: Translator, reading: Reading, ctx: Ctx, h: Head,
   const plain = { ...ctx, choice: false };
   tr.rule(plain, `against(${lit(h)},${zone.term})`, ctx.choice || ctx.wrap?.kind === "intention" ? [{ atom: `holds(${lit(h)})`, premise: lit(h) }] : body);
   if (zone.say) tr.rule(plain, wrapText(zone.say, lit(h)), []);
-  if (zone.say?.answer === "u") poolClaim(tr, reading, h.text, h.claim, -1);
+  if (zone.say?.answer === VOWEL.close) poolClaim(tr, reading, h.text, h.claim, -1);
 }
 
 /**

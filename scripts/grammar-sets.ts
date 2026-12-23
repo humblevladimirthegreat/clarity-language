@@ -58,6 +58,7 @@ export const JOB_CONSTANTS: Readonly<Record<string, string>> = {
   ROLE: "form.roleLetter",
   ENDING: "parser.WORD_ENDING_CONSTRUCTIONS",
   SERIES: "parser.JOIN_SERIES_CONSTRUCTIONS",
+  VOWEL: "form.vowelSeries",
 };
 /** The generated rejection ids, relative to the repo root. */
 export const IDS_OUTPUT = "src/grammar/ids.generated.ts";

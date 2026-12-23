@@ -22,7 +22,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
   it("a verbless `oda` on /h/ is about an activity it does not name", async () => {
     const t = tr("zazozon hodaxol.");
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(able\(o,act\(unnamed\("t:0\.0"\),z\(azozo\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(able\(back,act\(unnamed\("t:0\.0"\),z\(azozo\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(await ask(["zazozon hodaxol."], "zazozon vozuyexol."), "unknown");
     // It names no act, so no *can* clashes with it.
     assert.deepEqual(await clashed("zazozon hodaxul.", "zazozon vozuyexal."), []);
@@ -43,14 +43,14 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
   it("`oda` on /h/ with a verb is the same term as the vowel in the verb", async () => {
     const t = tr("zazozon hodaxol dodozel vowurol.");
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(able\(o,owuro\(z\(azozo\),d\(odoze\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(able\(back,owuro\(z\(azozo\),d\(odoze\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(await ask(["zazozon hodaxol dodozel vowurol."], "zazozon dodozel vowuroxol."), "yes");
   });
 
   it("the vowel in the verb claims no act", async () => {
     const t = tr("zalazun vozuyexol.");
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(able\(o,ozuye\(z\(alazu\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(able\(back,ozuye\(z\(alazu\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, /^holds\(ozuye/m);
     assert.equal(await ask(["zalazun vozuyexol."], "zalazun vozuyel."), "unknown");
     assert.equal(await ask(["zalazun vozuyexol."], "zalazun vozuyexal."), "unknown");
@@ -61,7 +61,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
   it("`oda` on /w/ grades the adjective's detail, as the vowel built into the adjective does", async () => {
     const t = tr("zazozon dogozel wodaxam guzemel vayebel.");
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^detail\(nm\("t:0\.0",d\),dt\("slot:adj",able\(a,"guzemel"\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^detail\(nm\("t:0\.0",d\),dt\("slot:adj",able\(open,"guzemel"\)\)\) :- on\("t:0\.0"\)\.$/m);
     // The normal reading: the built vowel is the same term, by the plain word, for a role word too.
     for (const [built, oda] of [
       ["zazozon dogozel guzemexal vayebel.", "zazozon dogozel wodaxal guzemel vayebel."],
@@ -71,7 +71,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
       assert.deepEqual(a.left, [], built);
       assert.equal(a.program, tr(oda).program, built);
     }
-    assert.match(tr("zazozon dogozel gwuzaruyoxam vayebel.").program, /dt\("slot:adj",able\(a,"gwuzaruyom"\)\)/);
+    assert.match(tr("zazozon dogozel gwuzaruyoxam vayebel.").program, /dt\("slot:adj",able\(open,"gwuzaruyom"\)\)/);
   });
 
   it("an adjective a name can or can't be is no property of it", () => {
@@ -114,7 +114,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
   it("the vowel on a verbless claim's one /ɡ/ quality is its verb form's ability", async () => {
     const t = tr("zazozon gozuyexal.");
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(able\(a,ozuye\(z\(azozo\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(able\(open,ozuye\(z\(azozo\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.doesNotMatch(t.program, /^holds\(isa\(azozo,ozuye\)\)/m);
     // The normal reading: the quality, `oda` on /w/ before it, and the verb form are one program, and a stated quality
     // gives *can* of it (`asact(Q, A)`).
@@ -150,7 +150,7 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     assert.equal(await ask(["zazozon gozuyexul."], "zazozon wodaxal gozuyel."), "no");
     assert.equal(await ask(["zazozon gozuyexal."], "zazozon wodaxal gayebel."), "unknown");
     // A role word has no verb form: *can* covers the classification.
-    assert.match(tr("zalazun gwuzaruyoxam.").program, /^holds\(able\(a,isa\(alazu,aruyo\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(tr("zalazun gwuzaruyoxam.").program, /^holds\(able\(open,isa\(alazu,aruyo\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(tr("zalazun wodaxam gwuzaruyom.").program, tr("zalazun gwuzaruyoxam.").program);
   });
 

@@ -96,7 +96,7 @@ If you don't want to pick among the eight, use `uda`, the unspecified sake from 
 ### Met (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}): serves the sake {#met}
 <!-- Agent summary: A belonging of yours serves a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `a`{data-form=form.vowelSeries.open} + ending, an adjective on that noun: `zohahal guwatham.` (my house serves competence). The sake word on `/ɡ/` already says the noun is yours. The root picks the sake: `zohahal gobatham.` (physical). Ending = time horizon of the payoff; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the most common, is *for a while*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #met | rows 9c6e5b76e7ce | prose 54119a759dc5 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #met | rows b6f6ded2f20d | prose 54119a759dc5 | confirmed by agent 2026-12-23, prose unchanged
 rows: 2 (src/grammar/sakes/core.ts)
 form stance.a / ending.a.abstract | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.stance.a | word | allowed

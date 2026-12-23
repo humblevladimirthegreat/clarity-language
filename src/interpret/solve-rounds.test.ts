@@ -215,7 +215,7 @@ describe("solve: MAY over members, denials, say words, universals and always; va
 
   it("R4b-20: my4, MAY over a say word is may(say(..T)); the say word is a choice", async () => {
     assert.equal((await follows(m(["my4"]), q("zazozon vowurol hwuvam."), base)).verdict, "unknown");
-    assert.match(translate(m(["my4"]), { lexicon: tables }).program, /^holds\(may\(say\(sp\("a"\),v,u,a,abstract,owuro\(z\(azozo\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(translate(m(["my4"]), { lexicon: tables }).program, /^holds\(may\(say\(sp\("a"\),v,close,open,abstract,owuro\(z\(azozo\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     // The rules' say word, which a question can ask: could be, does not follow; a ban leaves it no world.
     const rules = ["thomam zazozon vowurol hwuval."];
     const allowed = q("zazozon vowurol hwuval.");

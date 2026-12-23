@@ -29,7 +29,7 @@ import { type AskedTurn, type LeftOut, type Translation } from "./translate-type
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, oneWorld } from "./solve-clingo.js";
 import { questionMay, framesBesideAsk, normalQuestion, prepare, type Prepared } from "./solve-questions.js";
-import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES, claimRoleOfCode } from "./claim-roles.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -139,7 +139,7 @@ export function explain(model: Model, start: readonly string[], ctx: Context): {
 /** The held grant or demand a ban's say word (its arguments) meets, each term wrapped by `w`. */
 function sayMet(model: Model, args: readonly string[], w: (t: string) => string): string | undefined {
   const acts = [args[5]!, ...(model.fits.get(args[5]!) ?? [])];
-  return ["a", "o"].flatMap((a) => acts.map((t) => w(`say(${[...args.slice(0, 3), a, args[4], t, ...args.slice(6)].join(",")})`))).find((t) => model.holds.has(t));
+  return [VOWEL.open, VOWEL.back].flatMap((a) => acts.map((t) => w(`say(${[...args.slice(0, 3), a, args[4], t, ...args.slice(6)].join(",")})`))).find((t) => model.holds.has(t));
 }
 
 /** The conclusions a `clash` atom rests on. */
@@ -150,7 +150,7 @@ export function clashPremises(model: Model, atom: string): string[] {
     const [h, p] = args as [string, string];
     // R4a-13: a ban and the grant or demand it meets, inside one holder's view.
     const said = splitAtom(p);
-    if (said.name === "say" && said.args[3] === "u") {
+    if (said.name === "say" && said.args[3] === VOWEL.close) {
       const other = sayMet(model, said.args, (t) => `view(${h},${t})`);
       return other ? [atom, other] : [atom];
     }
@@ -160,7 +160,7 @@ export function clashPremises(model: Model, atom: string): string[] {
     return met ? [denial, met] : [atom];
   }
   // R2-7: a ban and the grant or demand it meets, with the same party, part, reach and ending.
-  if (name === "say" && args[3] === "u") {
+  if (name === "say" && args[3] === VOWEL.close) {
     const other = sayMet(model, args, (t) => t);
     return other ? [atom, other] : [atom];
   }
@@ -168,8 +168,8 @@ export function clashPremises(model: Model, atom: string): string[] {
   if (name === "more" && args.length === 3) return [atom, `more(${args[0]},${args[2]},${args[1]})`];
   if (name === "tie" && args.length === 4) return [atom, `more(${args[0]},${args[1]},${args[2]})`];
   // Row 61: *can never* against *can*, *can't for now* or *can't yet*, and *can't yet* against *can*, on one act.
-  if (name === "able" && args.length === 2 && (args[0] === "u" || args[0] === "e")) {
-    const other = (args[0] === "u" ? ["a", "o", "e"] : ["a"]).map((v) => `able(${v},${args[1]})`).find((t) => model.holds.has(t));
+  if (name === "able" && args.length === 2 && (args[0] === VOWEL.close || args[0] === VOWEL.front)) {
+    const other = (args[0] === VOWEL.close ? [VOWEL.open, VOWEL.back, VOWEL.front] : [VOWEL.open]).map((v) => `able(${v},${args[1]})`).find((t) => model.holds.has(t));
     return other ? [atom, other] : [atom];
   }
   // D22: two places for one member on one scale.

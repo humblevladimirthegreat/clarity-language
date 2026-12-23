@@ -130,9 +130,9 @@ describe("sayStands: what fits", () => {
 
 describe("sayStands: states the rules never give", () => {
   it("a malformed sayAt atom throws", () => {
-    assert.throws(() => entryOf('sayAt(s("t:0.0",say(rules,p,u,x,concrete,act)),rules,k(p),x,concrete,act)'), /malformed sayAt atom/);
-    assert.throws(() => entryOf('sayAt("t:0.0",rules,k(p,u),a,concrete,act)'), /malformed say id/);
-    assert.throws(() => entryOf('sayAt(s("t:0.0",say(rules,p,u,a,concrete,act)),rules,k(p),a,concrete,act)'), /malformed say key/);
+    assert.throws(() => entryOf('sayAt(s("t:0.0",say(rules,p,close,x,concrete,act)),rules,k(p),x,concrete,act)'), /malformed sayAt atom/);
+    assert.throws(() => entryOf('sayAt("t:0.0",rules,k(p,u),open,concrete,act)'), /malformed say id/);
+    assert.throws(() => entryOf('sayAt(s("t:0.0",say(rules,p,close,open,concrete,act)),rules,k(p),open,concrete,act)'), /malformed say key/);
   });
   it("candidates with none holding throw", () => {
     assert.throws(() => verdictOf([], 2), /2 say candidates and none holds/);

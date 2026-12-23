@@ -6688,7 +6688,7 @@
     "tracked": true
   },
   "src/interpret/solve-details.test.ts": {
-    "hash": "3a8e851deeaa",
+    "hash": "5dcc600bb120",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6751,7 +6751,7 @@
     "tracked": true
   },
   "src/interpret/solve-rounds.test.ts": {
-    "hash": "f6eb30f53898",
+    "hash": "5a68eef0ad38",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6769,7 +6769,7 @@
     "tracked": true
   },
   "src/interpret/solve-say.test.ts": {
-    "hash": "d538c7597637",
+    "hash": "be212363d5ff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6781,7 +6781,7 @@
     "tracked": true
   },
   "src/interpret/solve.test.ts": {
-    "hash": "240224dc5981",
+    "hash": "217ee2005c86",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6863,7 +6863,7 @@
     "tracked": true
   },
   "src/interpret/translate-ability.test.ts": {
-    "hash": "efee855c9d08",
+    "hash": "0349809afcf8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6952,7 +6952,7 @@
     "tracked": true
   },
   "src/interpret/translate-holder.test.ts": {
-    "hash": "6096ef92e62c",
+    "hash": "0363bdee52c3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7066,7 +7066,7 @@
     "tracked": true
   },
   "src/interpret/translate-sake.test.ts": {
-    "hash": "e6dad7e80c60",
+    "hash": "5cc34436ef42",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7099,7 +7099,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "d83eef0eede8",
+    "hash": "1b7146e98a77",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7110,7 +7110,7 @@
     "tracked": true
   },
   "src/interpret/translate.test.ts": {
-    "hash": "27c4a1da6264",
+    "hash": "5d6027f750ca",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

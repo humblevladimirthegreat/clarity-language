@@ -1,4 +1,5 @@
 /** Translator types and the wrap helpers (docs/meta/solver.md): what `translate` takes and returns. */
+import type { VowelJob } from "../forms/vowel-parts.js";
 import { match, type TermSite } from "./match.js";
 import { type StepLexicon } from "./steps.js";
 import { fillRule, intentionTerm, rowRules, sceneTerm, viewTerm } from "./translate-rows.js";
@@ -74,7 +75,7 @@ export type TermSource = { reading: ReadingId; claim: Claim };
 export type Wrap =
   | { kind: "view"; holder: string; may?: boolean; say?: SayWrap | undefined; /** Row 70: the imagined scene the holder's view covers, its supposition's holder `notional(Id)`. */ scene?: string }
   | { kind: "intention"; name: string; holder?: string }
-  | { kind: "ability"; vowel: string; /** Row 61: the reading whose unnamed activity a resumed `oda` word names again. */ activity?: string }
+  | { kind: "ability"; vowel: VowelJob; /** Row 61: the reading whose unnamed activity a resumed `oda` word names again. */ activity?: string }
   | { kind: "climate"; name: "residue" | "former" }
   | { kind: "phase"; name: PhaseName }
   | SayWrap;
@@ -83,7 +84,7 @@ export type Wrap =
 export type PhaseName = "already" | "still" | "nolonger" | "notyet";
 
 /** A say word's wrap. */
-export type SayWrap = { kind: "say"; who: string; part: string; reach: string; answer: string; ending: string; to?: string | undefined };
+export type SayWrap = { kind: "say"; who: string; part: string; reach: VowelJob; answer: VowelJob; ending: string; to?: string | undefined };
 
 /** The say word in a wrap: the wrap itself, or one a holder's view holds (R4a-13). */
 export function sayOf(wrap: Wrap | undefined): SayWrap | undefined {

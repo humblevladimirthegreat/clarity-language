@@ -19,7 +19,7 @@
  */
 import { invariant } from "../assert.js";
 import { memberJob, memberText } from "../forms/set-jobs.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { LexWord, Pos, Series } from "../parse/types.js";
 import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";
 import { plainWords, verbContent, type TermSite } from "./match.js";
@@ -32,7 +32,7 @@ import { detailNumber, marginOf, wordStem, wordValue, type NumberValue } from ".
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
-import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm } from "./translate-helpers.js";
+import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { alsoSays, channelFacts, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
@@ -93,9 +93,9 @@ const GENERIC = [
   "% An act against a stated ban (R2-9): data, never a clash.",
   ...["", ", X"].flatMap((x) =>
     [["T", ""], ["Q", ", fits(Q, T)"]].flatMap(([q, fit]) => {
-      const head = `against(T, say(W, P, R, u, E${x}))`;
-      const body = `holds(T), holds(say(W, P, R, u, E, ${q}${x}))${fit}`;
-      return [`holds(${head}) :- ${body}.`, `fired(against, ${head}) :- ${body}.`, `used(against, ${head}, T) :- ${body}.`, `used(against, ${head}, say(W, P, R, u, E, ${q}${x})) :- ${body}.`];
+      const head = `against(T, say(W, P, R, close, E${x}))`;
+      const body = `holds(T), holds(say(W, P, R, close, E, ${q}${x}))${fit}`;
+      return [`holds(${head}) :- ${body}.`, `fired(against, ${head}) :- ${body}.`, `used(against, ${head}, T) :- ${body}.`, `used(against, ${head}, say(W, P, R, close, E, ${q}${x})) :- ${body}.`];
     }),
   ),
   ...SAY_RANK,
@@ -437,12 +437,12 @@ export class Translator {
   detail(detail: Detail, ctx: Ctx): string {
     const number = detailNumber(detail);
     // Row 61: the vowel on the adjective, or `oda` on `/w/` before it, grades it, `able(V, Adj)`, by its plain word
-    // (`dogozel guzemexal` and `dogozel wodaxal guzemel` write `able(a, "guzemel")`).
+    // (`dogozel guzemexal` and `dogozel wodaxal guzemel` write `able(open, "guzemel")`).
     const plain = number ? this.value(number) : (detailKind(this, detail) ?? str(plainWords(detail)));
     const able = detailAbility(detail);
     // Row 72: a phase word on `/w/` grades it the same way, `still(Adj)`.
     const stage = detailPhase(detail);
-    const words = able ? wrapText({ kind: "ability", vowel: able.values["stanceVowel"]! }, plain) : stage ? wrapText({ kind: "phase", name: stage }, plain) : plain;
+    const words = able ? wrapText({ kind: "ability", vowel: seamVowelOf(able, "stanceVowel")! }, plain) : stage ? wrapText({ kind: "phase", name: stage }, plain) : plain;
     const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
     const nested = detail.details?.length ? `w(${detail.details.map((d) => this.detail(d, ctx)).join(",")})` : undefined;
     const rest = hosted || nested ? `,${hosted ?? "none"},${nested ?? "w"}` : "";
@@ -990,7 +990,7 @@ export class Translator {
   headRules(reading: Reading, frames: Frames, ctx: Ctx, heads: Head[], body: Literal[], shape: HeadShape): void {
     const { open, list, zone, mayOver } = shape;
     // R2-7, R2-9: a ban's act is matched against the acts it may meet, as a denied term is.
-    const ban = sayOf(ctx.wrap)?.answer === "u";
+    const ban = sayOf(ctx.wrap)?.answer === VOWEL.close;
     const wrap = (t: string): string => this.w(ctx, t);
     for (const h of heads) {
       if (open) translatorOpen(this, ctx, h.text, body);

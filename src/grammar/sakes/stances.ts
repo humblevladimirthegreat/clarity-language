@@ -21,7 +21,7 @@ export const grammar = {
           title: "A prescription on a clause: the act that ought to happen for a sake, and whose stake it is",
           keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `e`, alone on its claim",
           anchors: "`ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake`, `for-a-sake.md#whose-stake`",
-          program: "Row 58's term and no `holds(T)`: `holds(sake(T, Who, S, e, E)) :- on(Id).`, `T` the claim's term, not asserted (a first mention in it is its kind, as under a say word), the root and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethem.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,e,m)`). A prescription beside any other frame (a holder, MAY, a hinge, an attitude, a say word), in a list, with details of its own, on a list claim, a clause list or no claim at all (`thawethem.`) stays left",
+          program: "Row 58's term and no `holds(T)`: `holds(sake(T, Who, S, front, E)) :- on(Id).`, `T` the claim's term, not asserted (a first mention in it is its kind, as under a say word), the root and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethem.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,front,m)`). A prescription beside any other frame (a holder, MAY, a hinge, an attitude, a say word), in a list, with details of its own, on a list claim, a clause list or no claim at all (`thawethem.`) stays left",
         },
       },
       status: "allowed",
@@ -99,13 +99,13 @@ export const grammar = {
       // The motive alone is row 58's (`word.reading.sake`, sakes/core.ts); `hual` after it is the usual reason.
       solve: {
         fn: "motiveRow",
-        rules: [{ head: "always(sake(T, Who, S, o, E))", body: ["on(Id)"], kind: "always" }],
+        rules: [{ head: "always(sake(T, Who, S, back, E))", body: ["on(Id)"], kind: "always" }],
         table: {
           row: 86,
           title: "A usual motive: `hual` after the motive word",
           keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `o`, over a bare `lexReading:restrictor` `hual`",
           anchors: "`for-a-sake.md#sake-preference`",
-          program: "Row 58 alone, and `hual` marks the motive and not the act: whenever the act happens, it is for that sake. Row 1's `holds(T)`, row 58's `holds(sake(T, Who, S, o, E)) :- on(Id).` and row 15's marker on the sake term, `always(sake(T, Who, S, o, E)) :- on(Id).`, with no `always(T)` (`zuwen vezuyol thawethom hual.`). The motive word covers a bare `hual` with no listed occasion; `hual` before it, the met or unmet vowel, a holder, a carried wrap or any other frame beside the two stays left",
+          program: "Row 58 alone, and `hual` marks the motive and not the act: whenever the act happens, it is for that sake. Row 1's `holds(T)`, row 58's `holds(sake(T, Who, S, back, E)) :- on(Id).` and row 15's marker on the sake term, `always(sake(T, Who, S, back, E)) :- on(Id).`, with no `always(T)` (`zuwen vezuyol thawethom hual.`). The motive word covers a bare `hual` with no listed occasion; `hual` before it, the met or unmet vowel, a holder, a carried wrap or any other frame beside the two stays left",
         },
       },
       status: "allowed",

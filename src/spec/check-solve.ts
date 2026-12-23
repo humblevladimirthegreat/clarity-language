@@ -59,7 +59,7 @@ const refusedNote = (check: Finding["check"], job: string, why: string, ids: str
 });
 
 /** What a say word says, from its entry's answer. */
-const SAYS: Record<SayEntry["answer"], string> = { a: "allows", u: "forbids", o: "requires", e: "leaves it to them" };
+const SAYS: Record<SayEntry["answer"], string> = { open: "allows", close: "forbids", back: "requires", front: "leaves it to them" };
 
 const said = (spec: SpecFile, entry: SayEntry): string => `${idOf(spec, entry.reading)} (${SAYS[entry.answer]})`;
 

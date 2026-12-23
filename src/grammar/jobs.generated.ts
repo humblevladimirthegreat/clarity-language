@@ -200,3 +200,17 @@ export const SERIES = {
   equalRank: "equalRank",
   anythingBut: "anythingBut",
 } as const satisfies { readonly [J in SetJobs["parser.JOIN_SERIES_CONSTRUCTIONS"]]: J };
+
+/** Each member of `form.vowelSeries`, by its job: compare a word's part with `VOWEL.open`, never with letters. */
+export const VOWEL = {
+  open: "open",
+  front: "front",
+  back: "back",
+  close: "close",
+  openBack: "openBack",
+  openFront: "openFront",
+  backFront: "backFront",
+  closeOpen: "closeOpen",
+  closeFront: "closeFront",
+  closeBack: "closeBack",
+} as const satisfies { readonly [J in SetJobs["form.vowelSeries"]]: J };

@@ -58,10 +58,10 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
     const whole = (text: string) => [...tr(text).program.matchAll(/^holds\((say\(.*every\(.*\))\) :- on\("t:0\.0"\)\.$/gm)].map((m) => m[1]);
     const sets = ["hwuval zazozon dual varuyol.", "hwuval zazozon d<src/a.ts> dual varuyol.", "hwuval zazozon d<src/a.ts> dual gavonal varuyol.", "hwuval zazozon dual gavonal varuyol."];
     assert.deepEqual(sets.map(whole), [
-      ["say(rules,v,u,a,concrete,aruyo(z(azozo),d(every(all))))"],
-      ['say(rules,v,u,a,concrete,aruyo(z(azozo),d(every(all,but(lit("src/a.ts"))))))'],
-      ['say(rules,v,u,a,concrete,aruyo(z(azozo),d(every(avona,but(lit("src/a.ts"))))))'],
-      ["say(rules,v,u,a,concrete,aruyo(z(azozo),d(every(avona))))"],
+      ["say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(all))))"],
+      ['say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(all,but(lit("src/a.ts"))))))'],
+      ['say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(avona,but(lit("src/a.ts"))))))'],
+      ["say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(avona))))"],
     ]);
   });
 
@@ -106,8 +106,8 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
     assert.equal(await ask([facts[0]!, "zazozon d<src/a.ts> dual gwedovonal bl<src> varuyol hwuval."], "zazozon d<src/a.ts> varuyol hwuval."), "unknown");
     const whole = (text: string) => [...tr(text).program.matchAll(/^holds\((say\(.*every\(.*\))\) :- on\("t:0\.0"\)\.$/gm)].map((m) => m[1]);
     assert.deepEqual(["hwuval zazozon dual gwedovonal bl<src> varuyol.", "hwuval zazozon d<src/a.ts> dual gwedovonal bl<src> varuyol."].map(whole), [
-      ['say(rules,v,u,a,concrete,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src"))))))))'],
-      ['say(rules,v,u,a,concrete,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src")))),but(lit("src/a.ts"))))))'],
+      ['say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src"))))))))'],
+      ['say(rules,v,close,open,concrete,aruyo(z(azozo),d(every(set(d,ovona(z(lit("src")))),but(lit("src/a.ts"))))))'],
     ]);
   });
 
