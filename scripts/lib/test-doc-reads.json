@@ -6677,6 +6677,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/solve-clingo.test.ts": {
+    "hash": "820983bc105a",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/solve-details.test.ts": {
     "hash": "3a8e851deeaa",
     "reads": [
