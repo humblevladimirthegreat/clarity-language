@@ -33,10 +33,10 @@ None yet.
 
 ## Clusters left
 
-- C1: `scripts/lib/design-search/cost.ts`, `scripts/lib/design-search/frequency.ts`, `scripts/lib/design-search/form-space.ts`, `scripts/lib/design-search/program.ts`, `scripts/lib/design-search/pins.ts`, `scripts/lib/design-search/dimensions.ts`, `scripts/lib/design-search/exceptions.ts`, `scripts/lib/design-search/feature.ts`, `scripts/lib/design-search/dossier.ts`, `scripts/lib/design-search/audit.ts`, `scripts/lib/design-search/moves.ts`, `scripts/lib/design-search/sweep.ts`, `scripts/design-search.ts`, and the tests beside them.
-- C2: `src/forms/drill.ts` (`movedTables`), `scripts/lib/design-search/build.ts`, `scripts/lib/design-search/cost.ts`, `scripts/lib/design-search/program.ts`, `scripts/lib/design-search/moves.ts`, and their tests.
-- C3: `scripts/lib/design-search/sweep.ts`, `scripts/lib/design-search/sweep.test.ts`.
-- C4: `docs/meta/design-search.md`.
+- C1 (D1, D2, D5): `scripts/lib/design-search/cost.ts`, `scripts/lib/design-search/frequency.ts`, `scripts/lib/design-search/form-space.ts`, `scripts/lib/design-search/program.ts`, `scripts/lib/design-search/pins.ts`, `scripts/lib/design-search/dimensions.ts`, `scripts/lib/design-search/exceptions.ts`, `scripts/lib/design-search/feature.ts`, `scripts/lib/design-search/dossier.ts`, `scripts/lib/design-search/audit.ts`, `scripts/lib/design-search/moves.ts`, `scripts/lib/design-search/sweep.ts`, `scripts/design-search.ts`, and the tests beside them.
+- C2 (D3, D4): `src/forms/drill.ts` (`movedTables`), `scripts/lib/design-search/build.ts`, `scripts/lib/design-search/cost.ts`, `scripts/lib/design-search/program.ts`, `scripts/lib/design-search/moves.ts`, and their tests.
+- C3 (D6): `scripts/lib/design-search/sweep.ts`, `scripts/lib/design-search/sweep.test.ts`.
+- C4 (D7, D8): `docs/meta/design-search.md`.
 
 ## Open files
 

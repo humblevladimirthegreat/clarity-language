@@ -13,7 +13,7 @@ For whoever runs the design search's audit, a feature search, its builds and dos
 <a id="audit-run"></a>
 <!-- when: task=run-audit; runs=design-search -->
 
-`npm run design-search -- --audit` audits every searchable family in about 20 seconds, calls no model and needs no input; `--audit FAMILY…` audits only those. It changes no form: a recommendation reaches the language only as an [idea](ideas.md) the user decides on, which names the recommendation's id.
+`npm run design-search -- --audit` audits every searchable family in under two minutes, calls no model and needs no input; `--audit FAMILY…` audits only those. It changes no form: a recommendation reaches the language only as an [idea](ideas.md) the user decides on, which names the recommendation's id.
 
 - **Read the first line first.** It gives how many of the backtest's measurable entries agree. Each miss is a place where the cost order and a past decision disagree, so weigh the ranking with it; `--backtest` prints the misses with their terms.
 - **The ranking** is the report's body. An *improvement* lowers the first term that differs; a *trade* lowers a later term by raising an earlier one, and is the user's call; *not robust* is an improvement that does not hold on the low and high frequency estimates; *blocked* names the pin or the closed decision that stops it. An exceptions line says which of *move*, *allow* and *drop* it is: *allow* removes an exception so the rule holds, which needs no reason beyond the form being guessable.
