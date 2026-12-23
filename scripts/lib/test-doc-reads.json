@@ -4091,7 +4091,7 @@
     "tracked": true
   },
   "src/agent/permissions/check.test.ts": {
-    "hash": "cebd19167a71",
+    "hash": "ffcb2543d89d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
