@@ -111,6 +111,8 @@ export const grammar = {
         "zul gogozel zwal vezuvel.",
         { text: "zul gogozel vezuvel.", teach: true },
         { text: "zul godozel gubulel.", teach: true },
+        // Hosted by a relation or a hinge, as in a role.
+        "zohahal gaen blul gazurom.",
       ],
       reject: [],
       differ: [["zul gogozel vezuvel.", "zual gogozel zul vezuvel."]],

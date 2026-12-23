@@ -6,6 +6,7 @@ import { ACTION_SENSES, senseLeaf, span, type ResourceKind } from "../agent/perm
 import type { RoleValue } from "../agent/permissions/command.js";
 import { readText } from "../interpret/read.js";
 import { spell } from "../interpret/reply.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 import type { Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { Pos } from "../parse/types.js";
@@ -60,6 +61,9 @@ export function answerLeaf(v: Value, role: Pos, tables: ClassifyTables): { leaf:
   const named = v.name === undefined ? undefined : nameLeaf(role, v.name, tables);
   return { leaf: named ?? span(role, show(v)), english: show(v) };
 }
+
+/** *Nothing* as an answer's leaf under `role`: the role's and-join alone, over no items (say-questions.md). */
+export const nothingLeaf = (role: Pos): { leaf: string; english: string } => ({ leaf: frontLeaf(role, "and"), english: role === ROLE.object ? "nothing" : "none" });
 
 /** A name word as the term it reads back as under `/z/`; undefined for a word that is no name word. */
 export function nameTerm(word: string, tables: ClassifyTables): Term | undefined {

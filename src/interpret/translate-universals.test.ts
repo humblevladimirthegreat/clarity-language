@@ -80,6 +80,58 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
   });
 });
 
+describe("translate: a closed `zual` beside a list or a second set (rows 8, 11 and 88, permission-consent.md#say-reach)", () => {
+  const file = "z<src/a.ts> gavonal.";
+  const other = "z<src/b.ts> gavonal.";
+
+  it("a list on any role, or a verb's landmarks, holds of each member for each member of the set", async () => {
+    const sent = "zazozon dual gavonal vobohal balazun bahelan bal.";
+    assert.deepEqual(rules(tr(file, sent).program, 1).filter((r) => r.includes("member(")), ['oboha(z(azozo),d(X),b(M)) :- holds(isa(X,avona)), member(ls("t:0.1",b),M,G)']);
+    assert.equal(await ask([file, sent], "zazozon d<src/a.ts> vobohal bahelan."), "yes");
+    // A thing the log puts in no kind is not in the set.
+    assert.equal(await ask([sent], "zazozon d<src/a.ts> vobohal bahelan."), "unknown");
+    assert.equal(await ask([file, "zazozon zalazun zal dual gavonal vayebel."], "zalazun d<src/a.ts> vayebel."), "yes");
+    assert.equal(await ask(["zazozon gogozel.", "zual gogozel vowurol el blohahal blezahol blal."], "zazozon vowurol el blezahol."), "yes");
+    const but = [file, other, "zazozon d<src/a.ts> dual gavonal vobohal balazun bahelan bal."];
+    assert.equal(await ask(but, "zazozon d<src/b.ts> vobohal balazun."), "yes");
+    assert.equal(await ask(but, "zazozon d<src/a.ts> vobohal balazun."), "unknown");
+  });
+
+  it("under a say word each member of both gets the say", async () => {
+    const ban = "zazozon dual gavonal vobohal balazun bahelan bal hwovul.";
+    assert.equal(await ask([file, ban], "zazozon d<src/a.ts> vobohal balazun hwovul."), "yes");
+    assert.equal(await ask([file, ban], "zazozon d<src/a.ts> vobohal bahelan hwoval."), "no");
+  });
+
+  it("two sets hold for every pair the log puts in their kinds", async () => {
+    const log = [file, "zalazun geyel."];
+    for (const [text, say] of [["zazozon dual gavonal vobohal bual geyel", ""], ["zazozon dual gavonal vobohal bual", ""], ["zazozon dual gavonal vobohal bual geyel", " hwovul"]] as const) {
+      assert.deepEqual(tr(...log, `${text}${say}.`).left, [], text);
+      assert.equal(await ask([...log, `${text}${say}.`], `zazozon d<src/a.ts> vobohal balazun${say}.`), "yes", text);
+      assert.equal(await ask([...log, `${text}${say}.`], `zazozon d<src/a.ts> vobohal bahelan${say}.`), "unknown", text);
+    }
+    // The say word first: both sets are in the one whole term.
+    assert.match(tr("hwovul zazozon dual gavonal vobohal bual geyel.").program, /^holds\(say\(.*d\(every\(avona\)\),b\(every\(eye\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+  });
+
+  it("two *and* lists claim no pair, a set and a list under *if* stay whole, and a second set beside another frame has no row", async () => {
+    assert.equal(await ask(["zazozon dabedal daledel dal vobohal balazun bahelan bal."], "zazozon dabedal vobohal balazun."), "unknown");
+    const under = [file, "zazozon dual gavonal vobohal balazun bahelan bal thohem blerulal.", "zerulal vuzuvem."];
+    assert.deepEqual(tr(...under).left, []);
+    assert.equal(await ask(under, "zazozon d<src/a.ts> vobohal balazun."), "unknown");
+    assert.deepEqual(left("zazozon dual gavonal vobohal bual geyel thohem blerulal."), ["noRow joinSeries:everythingBut"]);
+  });
+
+  it("a condition over a set's say word bans each member once it holds, and says nothing outright", async () => {
+    const ban = [file, "zazozon dual gavonal vobohal balazun thohem blerulal hwovul."];
+    const asked = "zazozon d<src/a.ts> vobohal balazun hwovul.";
+    assert.equal(await ask(ban, asked), "unknown");
+    assert.equal(await ask([...ban, "zerulal vuzuvem."], asked), "yes");
+    // A list beside the set has no row there: the hinge runs per member of the set only.
+    assert.deepEqual(left("zazozon dual gavonal vobohal balazun bahelan bal thohem blerulal hwovul."), ["noRow frameCombination"]);
+  });
+});
+
 describe("translate: a closed `zual` bounded by a role compound (row 89, universals-domains.md#kind-domains)", () => {
   it("covers the undergoers of the event whose doer is the `bl-` word, `C[X]` written as the plain claim is", async () => {
     assert.deepEqual(rules(tr("zual gwedanam bluwen vezuvel.").program, 0), ['ezuve(z(X)) :- holds(ana(z(sp("a")),d(X)))']);

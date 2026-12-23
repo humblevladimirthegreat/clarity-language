@@ -72,6 +72,15 @@ describe("a query for a place", () => {
     assert.deepEqual([line(await t.say("yel zalazun el blar.")), t.calls.at(-1)], ["el bl<chair>", ["whereabouts", { what: "alazun" }]]);
   });
 
+  it("anywhere? is answered as where?, and a place that is not told is can't say, not nowhere", async () => {
+    const t = ui();
+    assert.equal(line(await t.say("yel zanal el bler.")), "el bl<house>");
+    assert.equal((await t.say("yel zehohel el blar.")).replies[0]?.english, "I can't say.");
+    assert.equal(t.calls.length, 2);
+    // Nothing is told to be in the chair.
+    assert.equal(line(await t.say("yel zar al blehohel.")), "zal");
+  });
+
   it("a place the line takes as an input is looked up and passed", async () => {
     const t = ui();
     assert.deepEqual([line(await t.say("yel zar al blohahal.")), t.calls], ["z<book>", [["contents", { of: "house" }]]]);
@@ -126,6 +135,23 @@ describe("a query for a place", () => {
     assert.equal(r.outcome, "refused");
     assert.match(refusals(r)[0]!, /^forbidden/);
     assert.deepEqual(t.calls, []);
+  });
+
+  it("a ban over a set holds the question back by the noun it names, also when the question asks on /z/", async () => {
+    // Everything; every book; every house, which a book is not.
+    for (const [ban, held] of [["zezuyon dual voyol hwovul.", true], ["zezuyon dual ganal voyol hwovul.", true], ["zezuyon dual gohahal voyol hwovul.", false]] as const) {
+      const t = ui([ban]);
+      const r = await t.say("yel zanal el blar.");
+      assert.deepEqual([r.outcome, /^forbidden/.test(refusals(r)[0] ?? ""), t.calls.length], held ? ["refused", true, 0] : ["ok", false, 1], ban);
+    }
+    const t = ui(["zezuyon bual gohahal vovonal hwovul."]);
+    const r = await t.say("yel zar al blohahal.");
+    assert.match(refusals(r)[0]!, /^forbidden/);
+    assert.deepEqual(t.calls, []);
+    // A question that asks who is the turn before the check of the next one.
+    const free = ui(["zezuyon dual ganal voyol hwovul."]);
+    assert.equal((await free.say("yel zar al blohahal.", "yel zar al blohahal.")).outcome, "ok");
+    assert.equal(free.calls.length, 2);
   });
 
   it("two applications that both answer are told apart as for any question", async () => {

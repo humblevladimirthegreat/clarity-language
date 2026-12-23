@@ -5,12 +5,12 @@ import { claimTerms, deniableTerms, joinOf, isOrList, becauseDenied, plainView, 
 import { excepted } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
 import type { RuleFill } from "./translate-rows.js";
-import { restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
+import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-margin.js";
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { zoneOf } from "./translate-say.js";
 import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
 import { type Ctx, type Frames, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
-import type { Translator, Denials, Every, Join, Zone, Head, HeadShape, Ranked } from "./translate.js";
+import type { Translator, BesideSet, Denials, Every, Join, SetVariable, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
 import { assertNever } from "../assert.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -98,6 +98,8 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   // Row 88: with no kind, the kind is any kind the log puts a thing in, the local variable `K`.
   const k = instance ? thingKind(tr, instance) : "K";
   if (instance) tr.kinds.set(name(instance.root), instance);
+  const second = frames.universalToo ? secondSet(tr, claim, frames, frames.universalToo, ctx, denied, !ranged || ranged.row === 8 || ranged.row === 88) : undefined;
+  if (second && "reason" in second) return second;
   // Each leftover is written as its own constant, before `X` takes the list's place.
   const leftovers = (ranged?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));
   ctx.subst.set(list, { text: "X" });
@@ -108,16 +110,27 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const isa = ctx.wrap?.kind === "say" ? premise : tr.w(ctx, premise);
   body.push({ atom: `holds(${isa})`, premise: isa });
   for (const m of [...leftovers, ...excepted(tr, reading.id, list)]) body.push({ atom: `X!=${m}` });
+  const own = [...body];
+  const other = second ? setLiterals(tr, reading, ctx, second) : [];
+  body.push(...other);
   // A hinge runs per member of a kind with no leftovers only (rangeRow keeps it off the others).
   if (!ranged) ctx.every = { list, kind: k };
   const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
-  if (say && frames.say && over(reading, frames.say, f)) {
+  // The hinge's rules run per member of the set only, so a list beside it would stay whole and give no member its say.
+  if (say && frames.hinge && claimMemberLists(claim, reading, new Set([list])).size) return { construction: "frameCombination", reason: "noRow" };
+  const covers = !!say && !!frames.say && over(reading, frames.say, f);
+  const coversToo = !!say && !!frames.say && !!frames.universalToo && over(reading, frames.say, frames.universalToo);
+  if (covers || coversToo) {
     // R4a-11: over a universal the whole stays one wrapped term, `T[every(K)]`, and the say word, whatever its
     // answer, reaches each one (permission-consent.md#say-reach). The leftovers are inside it, `every(K, but(x, ..))`.
     if (none || open || denied.denial || claim.verb === list) return { construction: "frameCombination", reason: "noRow" };
-    const set = [setTerm(tr, ranged, k, ctx), ...(leftovers.length ? [`but(${leftovers.join(",")})`] : [])].join(",");
-    const whole = new Map(ctx.subst).set(list, { text: `every(${set})` });
-    tr.rule(ctx, tr.w(ctx, tr.claim(claim, { ...ctx, subst: whole })), []);
+    // A set the say word doesn't cover keeps its variable and its premises. Under a hinge there is no whole term: it has
+    // no condition, so it would say outright what the hinge's rules say of each member.
+    const every = (set: string, left: readonly string[]) => ({ text: `every(${[set, ...(left.length ? [`but(${left.join(",")})`] : [])].join(",")})` });
+    const whole = new Map(ctx.subst);
+    if (covers) whole.set(list, every(setTerm(tr, ranged, k, ctx), leftovers));
+    if (second && coversToo) whole.set(second.list, every(second.kind ?? "all", second.leftovers));
+    if (!frames.hinge) tr.rule(ctx, tr.w(ctx, tr.claim(claim, { ...ctx, subst: whole })), [...(covers ? [] : own), ...(coversToo ? [] : other)]);
   }
   if (lone) {
     // R4a-3: inside a holder's view, *no K* clashes with the holder's own `isa` views.
@@ -126,7 +139,39 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
     tr.fromRow(ctx, 9, { values: { Id: ctx.id }, lead: body, leadFor: ["holds(isa(X, K))"], wrap: (t) => tr.w(ctx, t) });
     return true;
   }
-  return ranged ? { sign, open, list, row: ranged.row, leftovers } : { sign, open, list, row: 8 };
+  const kind = instance ? k : undefined;
+  return ranged ? { sign, open, list, row: ranged.row, leftovers, kind, too: second } : { sign, open, list, row: 8, kind, too: second };
+}
+
+/**
+ * A second closed `zual` in the clause (rows 8 and 88): *any file to any person* holds for every pair, whichever set
+ * comes first (joins.md#everything-ua). Its list term becomes `Y`; its leftovers are written before that. A kind, or no
+ * kind, beside another such set (`pairs`), on a plain claim or under a say word; any other has no row.
+ */
+function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: Ctx, denied: Denials, pairs: boolean): SetVariable | Why {
+  const list = f.hosted;
+  const plain = list && universalInstance(list);
+  const ranged = !plain && list ? universalSet(list) : undefined;
+  const instance = plain ?? (ranged?.row === 8 ? ranged.kind : undefined);
+  const placed = !!claim.verb && CLAIM_ROLES.some((r) => claim.roles[r] === list);
+  const rowed = instance ? instance.kind === "thing" && !instance.details.length : ranged?.row === 88;
+  if (!list || !pairs || !placed || !rowed || denied.denial || (ctx.wrap && ctx.wrap.kind !== "say") || (ranged && !rangeRow(claim, frames, ctx, list, ranged))) return { construction: f.construction, key: f.key, reason: "noRow" };
+  const kind = instance?.kind === "thing" ? thingKind(tr, instance) : undefined;
+  if (instance?.kind === "thing") {
+    tr.kinds.set(name(instance.root), instance);
+    tr.bound.add(instance.head);
+  }
+  const leftovers = (ranged?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));
+  ctx.subst.set(list, { text: "Y" });
+  tr.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
+  return { list, kind, leftovers };
+}
+
+/** The premises of a second set: its kind's `isa(Y, K)`, with no kind any kind (`L`, a variable of its own), and its exceptions. */
+function setLiterals(tr: Translator, reading: Reading, ctx: Ctx, set: SetVariable): Literal[] {
+  const isa = `isa(Y,${set.kind ?? "L"})`;
+  const premise = ctx.wrap?.kind === "say" ? isa : tr.w(ctx, isa);
+  return [{ atom: `holds(${premise})`, premise }, ...[...set.leftovers, ...excepted(tr, reading.id, set.list)].map((m) => ({ atom: `Y!=${m}` }))];
 }
 
 /**
@@ -328,19 +373,25 @@ export function headAgainst(tr: Translator, reading: Reading, ctx: Ctx, h: Head,
  * Membership (row 10): the claim keeps its list term, and each member (or each paired place) holds; R2-5, inside a
  * view too. R4a-11: under a plain say word the content stays one wrapped term, and the say word, whatever its
  * answer, reaches each member. Beside a verb, a place list's members hold from the claim's own term, as row 76's claims
- * do, so MAY needs no gate over them and a question about the whole list has the whole as its goal.
+ * do, so MAY needs no gate over them and a question about the whole list has the whole as its goal. Beside a closed
+ * `zual` (`set`) a list's members hold for each member of the set, on a plain claim or under a say word (joins.md#everything-ua).
  */
-export function memberRules(tr: Translator, reading: Reading, claim: Claim, frames: Frames, ctx: Ctx, ranked: Ranked | undefined, denial: ListTerm | undefined): void {
+export function memberRules(tr: Translator, reading: Reading, claim: Claim, frames: Frames, ctx: Ctx, ranked: Ranked | undefined, denial: ListTerm | undefined, set?: BesideSet): void {
+  if (frames.universal) {
+    const shaped = !!denial || !!ranked || !!frames.may || !!ctx.choice || !!ctx.gate || !!ctx.deny || (!!ctx.wrap && ctx.wrap.kind !== "say") || bareClaims(claim).length > 0;
+    if (set && !shaped) tr.members(reading, claim, ctx, claimMemberLists(claim, reading, new Set([set.list, ...(set.too ? [set.too.list] : [])])), set);
+    return;
+  }
   // Row 76 inside a holder's view: the derived claims are the holder's too (holder.md#what-the-holder-covers).
   const view = ctx.wrap?.kind === "view" && !ctx.wrap.say && !ctx.wrap.scene ? ctx.wrap : undefined;
-  const more = view && !denial && !ranked && !frames.universal && !ctx.deny ? memberClaimsOf(claim) : undefined;
+  const more = view && !denial && !ranked && !ctx.deny ? memberClaimsOf(claim) : undefined;
   if (more) memberClaimRows(tr, reading, more, tr.claim(claim, ctx), ctx);
   // R4c-2 (D17), R4c decision 2: a rank or tie with a verb gives each member's act, as row 11 does.
   const lists = ranked?.acts ? new Map<Term, object | undefined>([[ranked.acts, undefined]]) : undefined;
   // R4d-9: after a verb join, row 11 on each verb's claim; R4d-10's paired verbs wrote their member rules already.
   if (ranked?.verbs) {
     if (!ranked.paired) for (const h of ranked.heads) tr.members(reading, h.claim, ctx);
-  } else if (!denial && !frames.universal && !ranked?.one && (!sayOf(ctx.wrap) || ctx.wrap?.kind === "say")) tr.members(reading, claim, verbPlaceList(claim) ? { ...ctx, choice: false, gate: `holds(${tr.w(ctx, ctx.own ?? tr.claim(claim, ctx))})` } : ctx, lists);
+  } else if (!denial && !ranked?.one && (!sayOf(ctx.wrap) || ctx.wrap?.kind === "say")) tr.members(reading, claim, verbPlaceList(claim) ? { ...ctx, choice: false, gate: `holds(${tr.w(ctx, ctx.own ?? tr.claim(claim, ctx))})` } : ctx, lists);
 }
 
 /**

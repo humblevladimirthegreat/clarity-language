@@ -1,4 +1,4 @@
-/** Solver tests: a place claim denied by a `u` join on its landmark (row 75), and a verb's landmark list (row 11, hooks.md#extra-noun). */
+/** Solver tests: a place claim denied by a `u` join on its landmark (row 75), with a verb and without, and a verb's landmark list (row 11, hooks.md#extra-noun). */
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
@@ -41,6 +41,37 @@ describe("solve: a denied place claim (hooks.md#extra-noun)", () => {
 
   it("a place claim and its denial clash", async () => {
     assert.equal((await clashes(said("zazozon el blohahal.", "zazozon el blohahal blul."), base)).clashes.length, 1);
+  });
+});
+
+describe("solve: a denied landmark beside a verb (hooks.md#extra-noun, row 75)", () => {
+  it("blul denies the act at each landmark, and leaves the act itself and other places open", async () => {
+    const stated = ["zazozon vowurol el blohahal blezahol blul."];
+    for (const [asked, answer] of [
+      ["zazozon vowurol el blohahal.", "no"],
+      ["zazozon vowurol el blezahol.", "no"],
+      ["zazozon vowurol el blohahal blezahol blul.", "yes"],
+      ["zazozon vowurol el bledavol.", "unknown"],
+      ["zazozon vowurol.", "unknown"],
+    ] as const) assert.equal(await verdict(stated, asked), answer, asked);
+    assert.equal(await verdict(["zazozon vowurol el blohahal blul."], "zazozon vowurol el blohahal."), "no");
+  });
+
+  it("blur and another hook deny their landmark too, and a join before blul is not both", async () => {
+    assert.equal(await verdict(["zazozon vowurol el blohahal blur."], "zazozon vowurol el blohahal."), "no");
+    assert.equal(await verdict(["zazozon vowurol ol blalazun blul."], "zazozon vowurol ol blalazun."), "no");
+    const both = ["zazozon vowurol el blohahal blezahol blal blul."];
+    assert.equal(await verdict(both, "zazozon vowurol el blohahal."), "unknown");
+    assert.equal(await verdict(both, "zazozon vowurol el blohahal blezahol blal."), "no");
+  });
+
+  it("the place said and denied clash; a set and a say word keep the denial, and a joined doer is read whole", async () => {
+    assert.equal((await clashes(said("zazozon vowurol el blohahal.", "zazozon vowurol el blohahal blul."), base)).clashes.length, 1);
+    assert.equal(await verdict(["zazozon gogozel.", "zual gogozel vowurol el blohahal blul."], "zazozon vowurol el blohahal."), "no");
+    assert.equal(await verdict(["zazozon vowurol el blohahal blul hwoval."], "zazozon vowurol el blohahal blul hwoval."), "yes");
+    const two = ["zazozon zalazun zal vowurol el blohahal blul."];
+    assert.equal(await verdict(two, "zazozon zalazun zal vowurol el blohahal."), "no");
+    assert.equal(await verdict(two, "zazozon vowurol el blohahal."), "unknown");
   });
 });
 

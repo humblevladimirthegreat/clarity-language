@@ -156,6 +156,14 @@ describe("the generic UI host: the gate on a query the person did not name", () 
     assert.deepEqual([refusals(await banned.say(`${GAVE} ${SEND}`)), banned.calls], [[`forbidden: ${ACT}`], []]);
   });
 
+  it("a ban on the verb holds back a person's own command over a value no span can hold, and silence does not", async () => {
+    const odd = { value: "f1", label: "a>b.txt" };
+    const banned = ui({ ...texts(odd), policy: [GRANT, "zezuyon vobohal hwuvul."] });
+    assert.deepEqual([refusals(await banned.say(`${GAVE} ${SEND}`)), banned.calls], [["forbidden: zezuyon vobohal balazun."], [listed]]);
+    const t = ui(texts(odd));
+    assert.deepEqual([made(await t.say(`${GAVE} ${SEND}`)), t.calls], [[["list_gifts", "allowed"], ["post_text", "payload"]], [listed, posted("f1")]]);
+  });
+
   it("under the ask setting it asks may I?: yes runs it, then which one?, and no refuses the step", async () => {
     const t = ui({ ...texts(NOTES, PLAN), policy: [], silence: "ask" });
     const r = await t.say(`${GAVE} ${SEND}`);

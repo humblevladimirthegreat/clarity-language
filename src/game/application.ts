@@ -129,5 +129,14 @@ export function worldApplication(engine: Engine, manifest: Manifest, tables: Cla
     Object.fromEntries(manifest.functions.map((fn) => [fn.binding.tool, (args: Args) => (fn.query ? ask(fn, args) : act(fn, args))])),
     (look: Look) => things().flatMap((t) => (("name" in look ? look.name === t.name : look.noun === t.noun && look.traits.every((trait) => t.traits.includes(trait))) ? [{ ...raw(t), own: true as const }] : [])),
   );
-  return { manifest, adapters: { [GAME]: adapter }, adapter, things };
+  return {
+    manifest,
+    adapters: { [GAME]: adapter },
+    // A game that starts again has another world.
+    get self() {
+      return handleOf(engine.world.player);
+    },
+    adapter,
+    things,
+  };
 }

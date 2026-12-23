@@ -5,6 +5,7 @@ import { throughAntecedent } from "./steps.js";
 import type { Frame, Reading } from "./types.js";
 import { only } from "./translate-holder.js";
 import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } from "./translate-types.js";
+import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { evenIf } from "./translate-although.js";
 import { condition, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
@@ -84,7 +85,7 @@ export function sayData(tr: Translator, reading: Reading, frames: Frames, inner:
  */
 export function sayNoLonger(tr: Translator, reading: Reading, phase: Frame): void {
   const bad = { construction: phase.construction, key: phase.key, reason: "noRow" };
-  const frames = tr.readingFrames(reading, new Set([phase]));
+  const frames = readingFrames(reading, new Set([phase]));
   const others = Object.entries(frames).filter(([k, v]) => k !== "say" && (Array.isArray(v) ? v.length : v));
   if (!frames.say || others.length || reading.stanceLists?.length || reading.links.some((l) => l.kind === "carriedFrame")) return tr.leave(reading, bad);
   if (!over(reading, phase, frames.say)) return tr.leave(reading, bad);
@@ -274,8 +275,9 @@ export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, 
   if (job === ROLE.verb) who = say.party ? tr.term(say.party, frontText(HOSTED), { ...ctx, asserted: false }) : say.values["source"];
   else if (isClaimRole(job)) {
     const filler = reading.claim.roles[job];
-    const fence = reading.frames.find((f) => f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind")?.hosted;
-    who = filler && filler === fence ? "X" : filler ? tr.term(filler, v.part, { ...ctx, asserted }) : undefined;
+    // The set's variable, or a second set's (`universalBody`).
+    const fences = reading.frames.filter((f) => f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind").map((f) => f.hosted);
+    who = filler && filler === fences[0] ? "X" : filler && filler === fences[1] ? "Y" : filler ? tr.term(filler, v.part, { ...ctx, asserted }) : undefined;
     if (hosted) to = hasVowel(v.reach, VOWEL.front) ? `to(${hosted})` : undefined;
     if (hosted && !to) return bad;
   }

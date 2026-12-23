@@ -8,7 +8,8 @@ import { assertNever, invariant } from "../../assert.js";
 import { appendTurn, emptyLog, type Log, type LogEntry, type Turn } from "../../interpret/log.js";
 import { allReadings } from "../../interpret/read.js";
 import { sayStands, type SayEntry, type SayStanding, type SayTest, type SayVerdict } from "../../interpret/solve-browser.js";
-import { claimMemberLists, throughAntecedent } from "../../interpret/steps.js";
+import { claimMemberLists, throughAntecedent, universalInstance, universalSet } from "../../interpret/steps.js";
+import { saidAsData } from "../../interpret/translate-frames.js";
 import type { LeftOut } from "../../interpret/translate-types.js";
 import type { Reading, Term } from "../../interpret/types.js";
 import { spell } from "../../interpret/reply.js";
@@ -38,7 +39,8 @@ export type DecidingRecord = Turn & { reading: string; say?: SayEntry; withdrew?
 /**
  * Why the verdict is what it is: `allowed`, `required` (allowed and must be done), `choice` (*their call*: the agent
  * decides), `forbidden`, `silence` (the silence setting gave it), `beyond` (the act cannot be asked), `refused` (the
- * solver gave no standing) and `payload` (a payload cannot be written as an opaque span).
+ * solver gave no standing) and `payload` (a payload or a folder cannot be written as an opaque
+ * span, and no ban holds without it).
  */
 export type Basis = "allowed" | "required" | "choice" | "forbidden" | "silence" | "beyond" | "refused" | "payload";
 
@@ -86,27 +88,35 @@ export function readTurns(turns: readonly Turn[], tables: ClassifyTables): { log
 const FACTS = "";
 
 /**
- * The log with the act's facts after its turns, `at` after the last turn's, and the facts' reading ids; or the folder no
- * opaque span can hold. The act already read its payloads back, so a fact that names no folder, or that reads back wrong
+ * The log with the act's facts after its turns, `at` after the last turn's, and the facts' reading ids; and the first
+ * folder no opaque span can hold, each such fact left out. A fact is read alone, in a log of its own, so it answers no
+ * question of the turns and binds to nothing in them. The act already read its payloads back, so a fact that names no folder, or that reads back wrong
  * or with anything unread for another reason, is the library's bug: it throws.
  */
-function withFacts(log: Log, given: readonly Fact[], after: number, tables: ClassifyTables): { log: Log; facts: Set<string> } | { folder: string } {
+function withFacts(log: Log, given: readonly Fact[], after: number, tables: ClassifyTables): { log: Log; facts: Set<string>; folder?: string } {
   const facts = new Set<string>();
+  const entries: LogEntry[] = [];
+  let folder: string | undefined;
   for (const [i, fact] of given.entries()) {
     const text = spell({ gloss: fact.gloss, english: "" }, tables);
-    const next = text === undefined ? undefined : appendTurn(log, { speaker: FACTS, at: after + 1 + i, text }, tables);
-    const entry = next && next.rejected.length === log.rejected.length ? next.entries[next.entries.length - 1] : undefined;
+    const entry = text === undefined ? undefined : appendTurn(emptyLog({ text: `fact${i}` }), { speaker: FACTS, at: after + 1 + i, text }, tables).entries[0];
     const claim = entry?.readings[0]?.claim;
-    if (fact.folder !== undefined && !literal(claim?.roles.subject, fact.folder)) return { folder: fact.folder };
-    if (!entry || !next || !claim || entry.text !== text || entry.readings.length !== 1 || !fact.reads(claim)) {
+    if (fact.folder !== undefined && !literal(claim?.roles.subject, fact.folder)) {
+      folder ??= fact.folder;
+      continue;
+    }
+    if (!entry || !claim || entry.text !== text || entry.readings.length !== 1 || !fact.reads(claim)) {
       throw new Error(`the fact ${fact.gloss} does not spell and read back${text ? ` (${text})` : ""}`);
     }
     const unread = unreadOf(entry);
     if (unread.length) throw new Error(`the fact ${text} reads with ${unread.join(", ")} unread`);
     for (const r of entry.readings) facts.add(r.id);
-    log = next;
+    // Its sentence and word ranges count the parse of its own log, not of this one.
+    const { sentences: _sentences, words: _words, ...rest } = entry;
+    entries.push(rest);
   }
-  return { log, facts };
+  const all = { ...log, entries: [...log.entries, ...entries], readings: [...log.readings, ...entries.flatMap((e) => e.readings)] };
+  return { log: all, facts, ...(folder === undefined ? {} : { folder }) };
 }
 
 /** The turn a reading id of the log belongs to (a nested reading's by its top-level id). */
@@ -172,8 +182,10 @@ export function verdictFor(s: SayStanding, silence: Silence): Pick<PermissionRes
 /**
  * Why a say word's clause can miss an act it is about, though the solver reads it, or undefined; each is reported, as a
  * reading the solver leaves out is, since a ban among them must not look like silence:
- * - two joined lists or sets that no *respectively* pairs: the solver keeps them whole (`claimMemberLists`) and gives no
- *   member its say (permission-consent.md#say-reach);
+ * - two joined lists that no *respectively* pairs: the solver keeps them whole (`claimMemberLists`) and gives no member
+ *   its say (list-structure.md#respectively); a closed set (`zual`) beside one list, or beside another set, is read;
+ * - a condition, a ground, MAY or a contrary zone after the say word: the say word covers it, so the solver keeps the
+ *   sentence as data (`saidAsData`), which allows or bans no act by itself (permission-consent.md#say-words);
  * - a set whose kind is said with a function word (`dual gohel`, *door*'s adjective, which says *enough*): no fact can put
  *   a value in that kind (`saysKind`, command.ts);
  * - on a command, *us* in `/d/` or `/b/`: the solver keeps the pair apart from each name in it, which a command gives.
@@ -182,7 +194,10 @@ function missedBy(r: Reading, command: boolean): string | undefined {
   if (!r.frames.some((f) => f.family === "say")) return undefined;
   const { object, extraNoun } = r.claim.roles;
   const lists = [...Object.values(r.claim.roles), ...r.claim.predicate].filter((t) => throughAntecedent(t).kind === "list");
-  if (lists.length > 1 && claimMemberLists(r.claim, r).size < lists.length) return "two lists under one say word";
+  const sets = new Set(lists.map(throughAntecedent).filter((t) => universalInstance(t) ?? universalSet(t)));
+  if (lists.length > 1 && claimMemberLists(r.claim, r, sets).size < lists.length - sets.size) return "two lists under one say word";
+  const data = saidAsData(r);
+  if (data) return data.family === "hinge" ? "a condition or ground under a say word" : "MAY or a contrary zone under a say word";
   if (lists.some((t) => functionWordKind(throughAntecedent(t)))) return "a kind said with a function word";
   if (command && [object, extraNoun].some((t) => t?.kind === "we")) return "*us* in a role under a say word";
   return undefined;
@@ -208,13 +223,17 @@ export async function checkPermission(turns: readonly Turn[], call: ToolCall | C
   const read = readTurns(turns, tables);
   const { unread } = read;
   const asked = "claim" in call ? commandAct(call, tables) : callAct(call, tables);
-  if ("basis" in asked) return { verdict: "deny", basis: asked.basis, records: [], unread, reason: asked.reason };
-  const { act, reading } = asked;
+  // With a payload no span can hold, only a ban that holds whatever it is settles the call: the act without it is asked.
+  const asking = !("basis" in asked) ? asked : asked.basis === "payload" ? asked.without : undefined;
+  if (!asking) {
+    invariant("basis" in asked, "an act with no reading says why");
+    return { verdict: "deny", basis: asked.basis, records: [], unread, reason: asked.reason };
+  }
+  const { act, reading } = asking;
   const shown = act === undefined ? {} : { act };
   // The facts go to the solver alone: never a record, never unread, and holding no say word.
-  const situated = withFacts(read.log, asked.facts, turns[turns.length - 1]?.at ?? 0, tables);
-  if ("folder" in situated) return { verdict: "deny", basis: "payload", ...shown, records: [], unread, reason: `the folder ${JSON.stringify(situated.folder)} cannot be written as an opaque span` };
-  const { log, facts } = situated;
+  const { log, facts, folder } = withFacts(read.log, asking.facts, turns[turns.length - 1]?.at ?? 0, tables);
+  const unheld = "basis" in asked ? asked.reason : folder === undefined ? undefined : `the folder ${JSON.stringify(folder)} cannot be written as an opaque span`;
   const s = await sayStands(log, reading, { lexicon: tables });
   const ofFact = (id: string): boolean => facts.has(id.split("/")[0]!);
   const factLeft = s.left.find((l) => ofFact(l.reading));
@@ -222,6 +241,7 @@ export async function checkPermission(turns: readonly Turn[], call: ToolCall | C
   invariant(!s.readings.some(ofFact), "a fact holds a say record");
   const left = leftTurns(log, s.left);
   const all = [...unread, ...left, ...missedTurns(read.log, "claim" in call).filter((u) => !left.some((l) => l.at === u.at && l.text === u.text))];
+  if (unheld !== undefined && s.verdict !== "forbidden") return { verdict: "deny", basis: "payload", ...("basis" in asked ? {} : shown), records: [], unread: all, reason: unheld };
   if (s.refused !== undefined) return { verdict: "deny", basis: "refused", ...shown, records: [], unread: all, reason: s.refused };
   const out: PermissionResult = { ...verdictFor(s, options.silence ?? "deny"), ...shown, say: s.verdict, records: recordsOf(log, s), unread: all };
   if (s.test) out.test = s.test;

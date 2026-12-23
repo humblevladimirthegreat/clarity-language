@@ -212,4 +212,5 @@ export type Why = { construction: string; key?: string | undefined; reason: stri
  * the link), or earlier than either (the whole: the outcome, the condition and the link).
  */
 export type MayOver = "gate" | "outcome" | "link" | "whole";
-export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; cause?: Frame; result?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; mirative?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; climate?: Frame; phase?: Frame; standalone: Frame[]; other?: Frame | undefined };
+/** `universalToo`: a second closed `zual` in the clause, kept only where rows 8 and 88 read two sets together (`readingFrames`). */
+export type Frames = { hinge?: Frame; universal?: Frame; universalToo?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; cause?: Frame; result?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; mirative?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; climate?: Frame; phase?: Frame; standalone: Frame[]; other?: Frame | undefined };

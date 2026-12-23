@@ -322,6 +322,9 @@ describe("reader: new members, calls, greetings and bodiless turns (R6d)", () =>
     assert.equal(list?.kind, "list");
     assert.deepEqual(list?.kind === "list" && list.sharedDetails?.map((d) => [d.words[0]?.raw, d.values["role"]]), [["gazurom", "kind"]]);
     assert.equal(time!.frames.find((f) => f.key === "joinSeries:everythingBut")?.hosted, list);
+    // A hosted *no K* takes its kind as `zul` in a role does.
+    const [none] = readText("zohahal gaen blul gazurom.", tables);
+    assert.deepEqual(none!.links.flatMap((l) => (l.shared ? [[l.key, l.shared.role]] : [])), [["shared:kind", "kind"]]);
   });
 
   it("a hosted item list is hosted by its binder, and a count after a hosted join is its shared word (list-structure.md#a-word-for-the-whole-list)", () => {

@@ -144,6 +144,9 @@ describe("fillClauseDraft: the one who answers says the clause", () => {
   it("a where answer swaps them too; what a quote holds, and *we*, stay", () => {
     const where = fillClauseDraft(ageben("y-question | z-listener | v-sit | [at | bl-wh]"), "claim/detail.0/hosted", { leaf: "[at | bl-house]", english: "at the house" }, tables, { hook: "at", nth: 0 });
     assert.equal(where!.gloss, "z-speaker | v-sit | [at | bl-house]");
+    // Anything? and anywhere? take an answer as what? and where? do.
+    const anywhere = fillClauseDraft(ageben("y-question | z-listener | v-sit | [at | bl-any]"), "claim/detail.0/hosted", { leaf: "[at | bl-house]", english: "at the house" }, tables, { hook: "at", nth: 0 });
+    assert.equal(anywhere!.gloss, where!.gloss);
     const quoted = fillClauseDraft("yel zar vehohel d[zuwen vowurol] buwen.", "z", { leaf: "z-Alazun", english: "Alazun" }, tables);
     assert.equal(quoted!.gloss, "z-Alazun | v-sit | d-CITE[z-speaker | v-walk] | b-listener");
   });

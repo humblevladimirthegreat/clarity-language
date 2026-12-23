@@ -29,7 +29,8 @@ A question goes to a query by the yields line, whose verb need not be the call's
 >
 > "Where is O?"
 
-- **The place is part of the line**, as the blank or as an input (*what is in E?*, `yel zar al blwel.`). Its hook must be the question's: *in what?* is not *where at?*, and neither is *where else?*.
+- **The place is part of the line**, as the blank or as an input (*what is in E?*, `yel zar al blwel.`). Its hook must be the question's: *in what?* is not *where at?*.
+- **The blank asks for the whole list.** *What?* and *where?* do, and so do *anything?* and *anywhere?* (`der`), which any value answers. *What else?* (`dur`) asks for what is left beside things already said, and *which is first?* (`dor`) for a rank ([how many you ask for](../grammar/intermediate/fill-ask-roles.md#fill-ask-arity)). A query knows neither, so the log answers those.
 - **The verb stays on the call**, since [the gate](#the-gate) asks about an act: a ban on pointing holds *where is the book?* back.
 - **An input sits in a role of the call**, never in its place, which the gate is not told.
 
@@ -55,7 +56,7 @@ A value is **portable** (a string or a number) or one application's own **handle
 A role finds its value so:
 
 - An opaque span is a string, and a number is a number.
-- *You* is the host, and *I* is the person, when the host was given the person's name word.
+- *You* is the host, and *I* is the person, when the host was given the person's name word. Where a function takes no name, *you* is the thing that the host [acts as](#adapters) in its application, such as a game's player, and so is *I* when the host was given no person. A person's name stays that person. To [the gate](#the-gate), *you* is still the host's name.
 - A word that resumes a noun which an earlier sentence describes is found by a query ([a described role](#described)).
 - Any other name, or noun with plain adjectives, is looked up in every application, or only in the one that the word [names](#two-applications). What the command's own tool can take, or the query of a question or a description, comes first; several give *which one?*, and none refuses the turn.
 
@@ -117,8 +118,8 @@ The reading's [statement kind](interpreter.md#statement-kinds) picks what the ho
 | Kind | Does |
 |------|------|
 | task | runs the action, through the evaluator when it composes; a prohibition calls nothing. A query is not run by a command: an action that claims no effect would report as done what it only looked up |
-| question with a blank | runs the query whose yields line fits by verb root, role letter and [place](#manifests); its values are the answer |
-| yes / no question | runs the query that lists one of the question's roles, or its place: *yes* when that value is among the values, else *no*. A question with a place never gets *no* from a query, since a book on the table is in the room too. There, and with no such query, the log answers, or *can't say* |
+| question with a blank | runs the query whose yields line fits by verb root, role letter, [place](#manifests) and kind of blank; its values are the answer. No values answer a role with *nothing* (`dal`), when the log holds no answer either; a place with no values is *can't say* |
+| yes / no question | runs the query that lists one of the question's roles, or its place: *yes* when that value is among the values, else *no*. Where nothing is found by the asked noun, a plain *a file* is held to the kinds of the values (a binding's `lines`): *yes* when one is a file, *no* when each is something else or there are none, and refused when a value's kind is not told. A question with a place never gets *no* from a query, since a book on the table is in the room too. There, and with no such query, the log answers, or *can't say* |
 | norm, requirement | is logged; [the gate](#the-gate) reads it. A norm is never run, and never stands as an order |
 | fact, decision, wish | is logged |
 | scenario | on the host's own act, answers with the steps the act would take, by the evaluator's `plan`, and runs none; any other scene is logged |
@@ -131,17 +132,19 @@ A question that no query fits, or that carries a frame, a detail or [a described
 Every call goes through `checkPermission`, over the standing policy's turns and then the conversation's. The host has a name word, which the check takes as its agent, so a grant or a ban names the host as it would any agent.
 
 - **A command the person gave**, and the body of a standing order, run unless the check's basis is `forbidden`. Silence does not hold them back: the person's own command is their say.
-- **A question the person asked** is held to the same rule. The act checked is the query's own call, with its inputs, since the host is who calls it.
+- **A question the person asked** is held to the same rule. The act checked is the query's own call, since the host is who calls it, with each input under the noun the question gave it. So a ban over every book holds back *where is the book?*, though the question has no verb.
 - **A query the person did not ask for**, here the one that finds [a described role](#described), runs only on *allow*. Under the *deny* silence setting, the default, silence refuses the command. Under *ask*, the turn ends with the check's *may I?*: *yes* runs the query, with `agreed` as the basis on its effect, and *no* refuses the step. In a standing order's firing nobody can answer, so the firing is refused.
 - **A rule the check cannot read** changes no verdict, so the call's effect names it under `unreadRules`: a ban that was missed is never silent. A norm that holds a say word (`yul yal … hwovul`) is one of these. The same ban as a plain statement is read.
 
-- **A value that no span can hold,** such as a path with `>` in it, cannot be asked about, so no rule is held to it, a ban over the whole verb included. The person's own command runs, and its effect has the basis `payload`.
+- **A value that no span can hold,** such as a path with `>` in it, is left out of the act that is asked about. A ban over the whole verb, or over the verb and another role, still holds the call back. No other rule is held to such a value, a ban over *every file* included: the person's own command runs, and its effect has the basis `payload`.
 - **What the check knows of a value** is its kind, from the parameter's `resource` or the query's `lines`, so a rule over *every file* is held to a path. It is not told the folders that a path sits in, so a rule over what a folder holds is not.
 
 ## Adapters
 <a id="adapters"></a>
 
 An `Adapter` (`src/generic-ui/adapter.ts`) is one protocol's way to one application. `call` makes a tool call. It gives a query's values, or what an action's tool said, which goes on the call's effect as `text`; or a refusal, whose reason the person sees. `find` says what the application knows by a name or a noun; it answers from what the adapter already holds and calls no tool, since a lookup passes no gate.
+
+An `Application` holds its manifest, its adapters, and in `self` the handle of the thing there that the host acts as, when there is one ([values and handles](#handles)).
 
 `inProcessAdapter` calls plain functions. It serves the `pure` protocol, [the wizard's world](wizard-game.md#application) and the two in-process stub applications of the tests (`src/generic-ui/test-apps.ts`).
 

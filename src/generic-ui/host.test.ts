@@ -6,14 +6,14 @@ import { createSession, run, type TurnResult } from "../interpret/run.js";
 import { inProcessAdapter, PURE } from "./adapter.js";
 import { createUiHost, type CallMade, type RehearsedStep } from "./host.js";
 import { loadManifest } from "./manifest.js";
-import { stubApplications, tables } from "./test-apps.js";
+import { stubApplications, tables, type StubOptions } from "./test-apps.js";
 
 /** The host is Ezuyon, the person Azozon; *the book* is the post's text, *the file* the file store's own handle. */
 const NAME = "ezuyon";
 const BOOK = "the book's text";
 const sent = (to: string, text = BOOK) => ["post_text", { text, to }];
 
-function ui(options: { refuse?: string; policy?: Turn[]; only?: "post" } = {}) {
+function ui(options: StubOptions & { policy?: Turn[]; only?: "post" } = {}) {
   const { files, post, calls } = stubApplications(options);
   const host = createUiHost({ applications: options.only ? [post] : [files, post], tables, name: NAME, person: "azozon", ...(options.policy ? { policy: options.policy } : {}) });
   const session = createSession(host, tables);
@@ -55,6 +55,21 @@ describe("the generic UI host: each statement kind", () => {
     const t = ui();
     const r = await t.say("yel dar zalazun vewal buwen.");
     assert.deepEqual([r.outcome, lines(r)[0], t.calls], ["ok", "d<notes>", [["list_gifts", { from: "alazun", to: "azozon" }]]]);
+  });
+
+  it("question with a blank: anything? is answered as what?; what else? and which first? are the log's", async () => {
+    const t = ui();
+    assert.equal(lines(await t.say("yel der zalazun vewal buwen."))[0], "d<notes>");
+    assert.equal(t.calls.length, 1);
+    for (const q of ["yel dur zalazun vewal buwen.", "yel dor zalazun vewal buwen."]) assert.deepEqual([(await t.say(q)).replies[0]!.shape, t.calls.length], ["cannotSay", 1], q);
+  });
+
+  it("question with a blank: no values answer nothing, unless the log holds an answer", async () => {
+    const t = ui({ gifts: {} });
+    const r = await t.say("yel dar zahelan vewal buwen.");
+    assert.deepEqual([r.outcome, lines(r)[0], r.replies[0]!.english], ["ok", "dal", "nothing."]);
+    await t.say("zahelan danal vewal buwen.");
+    assert.equal(lines(await t.say("yel dar zahelan vewal buwen."))[0], "danal");
   });
 
   it("question with a blank: an input that several fit asks which one?", async () => {
