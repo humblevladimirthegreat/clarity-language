@@ -37,7 +37,7 @@ Scout file `docs/plans/run-state/optimization-refill-2026-12-23/S1.md`, `## lett
 | `design-search --backtest` | 10 | 9.5 s | 7.2 s |
 | `design-search --moves knowing` | 3 | 9.2 s | 8.7 s |
 
-The function accounts for 22 s of the audit's saving; the rest of that difference is the load of a shared machine. `scripts/lib/design-search/audit.test.ts` is one of the four slowest test files (11 s in `scripts/lib/test-times.tsv`): on the copy it went from 21.9 to 9.0 s of process CPU, so each full `npm test` gains too.
+The function accounts for 22 s of that difference and the load of a shared machine for the rest; the refill's auditor, timing the function alone in three pairs, found 12 to 16 s saved an audit. `scripts/lib/design-search/audit.test.ts` is one of the four slowest test files (11 s in `scripts/lib/test-times.tsv`): on the copy it went from 21.9 to 9.0 s of process CPU, so each full `npm test` gains too.
 
 ## Definition of Done
 

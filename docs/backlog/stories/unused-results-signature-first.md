@@ -29,7 +29,7 @@ Most of the lint's time is `checker.getResolvedSignature`, which checks every ar
 3. In the return rule (line 202), call `runQueueCallee` only when `callSignatures` is `undefined` or some signature's declaration has a name in `ENDING` (line 92). This still goes by the declaration and never by the name at the call, so an import under another name is still found.
 4. Leave the `void` branch and `droppedPromise` as they are for every call not skipped.
 
-The lint has no finding on the tree, so equal output there proves little. The proof is a tree with many findings: a scratch script makes a copy of the checkout (a detached worktree under `tmp/`, removed after) in which it strips a leading `await` or `void` from every expression statement, and turns every `return CALL;` whose callee is named in `ENDING` into a bare `CALL;`. Both versions of the lint then run over that copy.
+The lint has no finding on the tree, so equal output there proves little. The proof is a tree with many findings: a scratch script makes a copy of the checkout (a detached worktree under `tmp/`, removed after) in which it strips a leading `await` or `void` from every expression statement, and turns every `return CALL;` whose callee is named in `ENDING` into a bare `CALL;`. Those edits give no npm result and no `void` discard, so the script also plants, in one file under `scripts/`, an unread statement calling the `npm` member of a `Deps`, and a `void` of a git result and of an npm result with no comment on the line above. Both versions of the lint then run over that copy.
 
 **Files:** `scripts/lint-unused-results.ts`, `scripts/lint-unused-results.test.ts`.
 
@@ -42,11 +42,11 @@ Scout file `docs/plans/run-state/optimization-refill-2026-12-23/S1.md`, `## unus
 | today | 27.7, 32.1, 24.6 s | 66.8, 74.6, 63.8 s |
 | signature first | 17.0, 20.9, 18.4 s | 50.6, 63.9, 52.3 s |
 
-About 9 s of the part and 11 to 16 s of the job, which every full verify and build runs.
+About 9 s of the part and 11 to 16 s of the job, which every full verify and build runs. The refill's auditor measured medians of 24.0 against 17.0 s and 62.4 against 52.5 s over nine runs each, and both versions gave the same 864 findings on a tree edited so in memory (7 git results, 805 dropped promises, 52 stops not returned).
 
 ## Definition of Done
 
-- On the scratch copy described above, today's version and the new one print byte-identical output, and it holds at least 100 findings, with at least one of each message the lint has for a statement and for a call that is not returned; the counts are named in the merge commit.
+- On the scratch copy described above, today's version and the new one print byte-identical output, and it holds at least 100 findings, with at least one of each message the lint has, the planted ones included; the counts are named in the merge commit.
 - On the tree, the saved output of `npx --no-install tsx scripts/lint-typed.ts` and of `npx --no-install tsx scripts/lint-unused-results.ts` is byte-identical before and after.
 - `npm test -- scripts/lint-unused-results.test.ts scripts/lint-typed.test.ts` passes, with new cases that must still be found: `stop` imported under another name, `stop` called through a namespace, an optional call, an overloaded function with one overload that returns a promise, and a generic function that returns its argument's promise.
 - The user CPU of `scripts/lint-typed.ts` before and after, three runs each, is named in the merge commit.
