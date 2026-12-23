@@ -1,6 +1,6 @@
 # Summaries from rows: each agent summary rendered from the grammar files, so no row depends on one
 
-**Status:** REFINING, 2026-12-22. User decision (2026-12-23), summaries-from-rows.md, decision 1: (a). It removes the dependency in one step with no loss, since every sentence is already a grammar-file literal, and it still leads to sentences composed from fields. (b) drops about 117 pending sentences and much else from the summaries for a long time; (c) never derives anything. User decision (2026-12-23), summaries-from-rows.md, decision 2: (a). Agents act on readings, cues and choice advice, so dropping them loses what the summaries are read for, and a hand-written tail keeps a second source.
+**Status:** REFINING, 2026-12-22. User decision (2026-12-23), summaries-from-rows.md, decision 1: (a). It removes the dependency in one step with no loss, since every sentence is already a grammar-file literal, and it still leads to sentences composed from fields. (b) drops about 117 pending sentences and much else from the summaries for a long time; (c) never derives anything. User decision (2026-12-23), summaries-from-rows.md, decision 2: (a). Agents act on readings, cues and choice advice, so dropping them loses what the summaries are read for, and a hand-written tail keeps a second source. User decision (2026-12-23), summaries-from-rows.md, decision 3: (a). Those pages add no forms and have no rows of their own.
 
 **Related:** [agent summaries](../../meta/grammar-docs.md#agent-summaries), [grammar tables](../../meta/grammar-tables.md) ([rows](../../meta/grammar-tables.md#rows), [cites and verdicts](../../meta/grammar-tables.md#verdicts), [section stamps](../../meta/grammar-tables.md#stamps), [inventories and form tables](../../meta/grammar-tables.md#inventories)), [what the build checks](../../meta/doc-style.md#what-the-build-checks), [retie-safe writing](../../meta/grammar-docs.md#retie-safe-writing); data `data/closed-words.csv` (`cue`), `data/lexicon-overlays.csv` (`mnemonic`), `data/lexicon-published.csv` (`kind`, `shape`, `size`); code `src/grammar/types.ts`, `src/grammar/render.ts`, `src/grammar/stamp.ts`, `src/grammar/check.ts`, `src/lint/summary-verdicts.ts`, `src/lint/grammar-absolutes.ts`, `src/lint/agent-summaries.ts`, `src/lint/section-rules.ts`, `scripts/grammar-rows.ts`, `scripts/lint-agent-summaries.ts`, `scripts/hooks/procedure-at-edit.mjs`.
 
@@ -139,6 +139,8 @@ In priority order. Each cites its part above.
 
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). Those pages add no forms and have no rows of their own.
+
+   **User decision (2026-12-23):** (a). Those pages add no forms and have no rows of their own.
 
 4. **How the generated summaries are shown to be as good as the hand-written ones.**
    - (a) The unpaid coverage report and the user's review, plus a paid fresh-reader test and English helper eval comparing the two.
