@@ -217,6 +217,24 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### wide-greps-while-mapping
+
+- **Cause:** a phase owner that maps a cluster's sites prints every hit of a wide grep, or reads a saved grep output back, where counting hits per file first and then printing the files that matter would do; in `forms-vowel-series-codes` such calls of P1 to P3 carried about 365k, about half of it avoidable, and each phase searched again for the same comparisons (medium confidence on the cause, low on the total). `phase-owner.md` already says to map with `grep`, and most of these greps left out tests and generated files
+- **Estimate:** about 180k weighted tokens per run of three mapping phases, 1 retro, about 180k weighted tokens in total
+- **Fix size:** small to medium, a nudge on a first long grep result, or a search that groups hits by file with counts (low confidence)
+- **Source:** `tips-from_forms-vowel-series-codes.md`
+- **Notified:** none
+- **Status:** open
+
+### scoped-verify-misses-indirect-tests
+
+- **Cause:** `verify -- --changed` selects, of the tests that use a changed file, only those that import it directly, so a change to what a shared value holds passes it and then fails the full `verify` on a test that reaches the value through other modules; in `forms-vowel-series-codes` P1 a change to the solver's say entries broke `src/agent/permissions/check.test.ts`, and the fix took a second full `verify` (307 s, 183 s of it waiting for the heavy lock)
+- **Estimate:** about 95k weighted tokens and 5.5 critical-path minutes per run that changes a shared value's contents, 1 retro, about 95k weighted tokens and 5.5 critical-path minutes in total
+- **Fix size:** medium, `scripts/verify.ts` and `scripts/lib/changed-scope.ts`: a flag that also selects the tests that reach a changed file through other modules; for the solver that may be most of the suite, so its time has to be measured first (low confidence)
+- **Source:** `tips-from_forms-vowel-series-codes.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
