@@ -16,7 +16,7 @@ import type { Engine } from "./engine.js";
 import { placeHook } from "./generate.js";
 import type { Entity, EntityId, Line } from "./types.js";
 import { HANDLERS } from "./verbs.js";
-import { heldBy, sees } from "./world.js";
+import { entity, heldBy, sees } from "./world.js";
 
 /** The protocol of the in-process adapter in the binding file. */
 export const GAME = "game";
@@ -44,12 +44,17 @@ const said = (line: Line): string => {
   return line.kind === "speech" ? line.spoken.english : line.english;
 };
 
-/** What each query answers, by its verb's concrete sense: things in the player's sight, or why they can't tell. */
+/** What each query answers, by its verb's concrete sense: things the player sees or was told of, or why they can't tell. */
 const QUERIES: Readonly<Record<string, (engine: Engine, at: Partial<Record<Slot, EntityId>>) => Entity[] | { why: string }>> = {
   hold({ world, gen }, { z: who }) {
     invariant(who !== undefined, "the binding of hold requires who holds");
     if (!sees(world, world.player, who)) return { why: `You do not see ${gen.english(world, who, { listener: world.player })} here.` };
     return heldBy(world, who).filter((e) => sees(world, world.player, e.id));
+  },
+  point({ world, gen, placeOf }, { d: what }) {
+    invariant(what !== undefined, "the binding of point requires what is asked about");
+    const at = placeOf(what);
+    return at === undefined ? { why: `You do not know where ${gen.english(world, what, { listener: world.player })} is.` } : [entity(world, at)];
   },
 };
 

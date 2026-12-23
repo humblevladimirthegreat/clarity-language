@@ -5292,7 +5292,7 @@
     "tracked": true
   },
   "src/game/application.test.ts": {
-    "hash": "6f939434911f",
+    "hash": "f876138a62d7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6746,7 +6746,7 @@
     "tracked": true
   },
   "src/interpret/actions.test.ts": {
-    "hash": "49229e71af3b",
+    "hash": "36ef4d0b7dd2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

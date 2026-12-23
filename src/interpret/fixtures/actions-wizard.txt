@@ -446,3 +446,12 @@ theyul zwal dwol vohurol.
 @ hold.yields
 yel dar zwal vohurol.
 = What does A hold?
+
+# point: the point root. A query too: its yields line has no verb, since where a thing is needs none.
+@ point.call
+theyul zwal dwol voyol.
+= Suppose A points at O.
+
+@ point.yields
+yel zwol el blar.
+= Where is O?

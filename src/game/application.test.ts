@@ -1,4 +1,4 @@
-/** The world as an application of the generic UI, in process (wizard-game.md#application): its tools, its query, and a quest played by calls. */
+/** The world as an application of the generic UI, in process (wizard-game.md#application): its tools, its queries, and a quest played by calls. */
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
@@ -42,6 +42,7 @@ function start(scene: SceneSpec = SANDBOX) {
     app,
     say: (text: string): Promise<TurnResult> => run(text, session),
     held: async (who: string): Promise<CallResult> => app.adapter.call("held", { who: `wizard:${who}` }, "handle"),
+    where: async (what: string): Promise<CallResult> => app.adapter.call("where", { what: `wizard:${what}` }, "handle"),
   };
 }
 /** A noun or a name under a role letter, by its concrete sense. */
@@ -51,10 +52,10 @@ const named = (role: string, sense: string): string => `${role}${lex.root(sense)
 const cameTo = (r: TurnResult) => [r.outcome, r.replies.map((x) => x.english), r.steps.map((s) => s.refused), r.beyond.length, r.readings.map((x) => x.refused)];
 
 describe("the world as an application", () => {
-  it("every verb is a tool, and the one query has no handler", () => {
+  it("every verb is a tool, and no query has a handler", () => {
     const senses = (query: boolean) => manifest.functions.filter((f) => f.query === query).map((f) => lex.concrete(f.root));
     assert.deepEqual(senses(false).sort(), Object.keys(HANDLERS).sort());
-    assert.deepEqual(senses(true), ["hold"]);
+    assert.deepEqual(senses(true), ["hold", "point"]);
   });
 
   it("deliver-book is played from start to goal by tool calls alone", async () => {
@@ -101,6 +102,37 @@ describe("the world as an application", () => {
     assert.equal(await english(`yel ${named("z", "lion")} ${noun("d", "dog")} vohurol.`), "No.");
     assert.deepEqual(await held("player"), { ok: true, values: [{ value: "wizard:money", label: "some money" }] });
     assert.deepEqual([engine.world.turn, engine.log.entries.length], [0, 0]);
+  });
+
+  it("where a thing is: what it is at, in or held by, and no turn of the game", async () => {
+    const { engine, say, where } = start(HELD);
+    const told = async (sense: string) => (await say(`yel ${noun("z", sense)} el blar.`)).replies[0]?.english;
+    assert.deepEqual([await told("magnify"), await told("door")], ["at a table.", "at a school."]);
+    assert.deepEqual(await where("guards-bell"), { ok: true, values: [{ value: "wizard:guard", label: "Alazun", name: `${lex.root("lion")}n` }] });
+    assert.equal((await say(`yel ${named("z", "lion")} el ${noun("bl", "school")}.`)).replies[0]?.english, "Yes.");
+    assert.deepEqual([engine.world.turn, engine.log.entries.length], [0, 0]);
+  });
+
+  it("where a hidden thing is: untold until someone says, and then as they said", async () => {
+    const { engine, say, where } = start(HELD);
+    const ask = (sense: string) => say(`yel ${noun("z", sense)} el blar.`);
+    // The cat is hidden in the guard's hand and the book in the study; there is no elephant.
+    for (const sense of ["cat", "book"]) assert.deepEqual(cameTo(await ask(sense)), cameTo(await ask("elephant")), sense);
+    assert.equal((await ask("cat")).outcome, "refused");
+    assert.deepEqual(await where("secret"), { ok: false, reason: "There is no wizard:secret here." });
+    await say(`yol d<book> vezuyol ${named("b", "lion")}.`);
+    assert.equal((await ask("book")).replies[0]?.english, "at a room.");
+    assert.ok(engine.world.entities["book"]!.state.includes("hidden"));
+  });
+
+  it("a place that is hidden from the player is not told, nor where a room is", async () => {
+    const { engine, where } = start(HELD);
+    const { player, book } = engine.world.entities;
+    player!.knows = ["book"];
+    assert.deepEqual(await where("book"), { ok: true, values: [{ value: "wizard:study", label: "a room" }] });
+    book!.place = { rel: "in", of: "secret" };
+    assert.deepEqual(await where("book"), { ok: false, reason: "You do not know where a book is." });
+    assert.deepEqual(await where("hall"), { ok: false, reason: "You do not know where a school is." });
   });
 
   it("a hidden thing gets the answer of a thing that is not there", async () => {
