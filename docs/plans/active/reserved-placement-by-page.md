@@ -27,7 +27,7 @@ None yet.
 
 ## Clusters left
 
-1. C1: `src/grammar/render-reserved.ts` (lines 1-37 comments, 38-157 `PLACEMENT`, 251-254 `headingOf`), `src/grammar/render-reserved.test.ts`, `scripts/unassigned-rows.ts:39,47`
+1. C1 (D1, D2, D3, D4, D5, D6): `src/grammar/render-reserved.ts` (lines 1-37 comments, 38-157 `PLACEMENT`, 251-254 `headingOf`), `src/grammar/render-reserved.test.ts`, `scripts/unassigned-rows.ts:39,47`
 
 ## Open files
 
