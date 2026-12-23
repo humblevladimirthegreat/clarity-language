@@ -111,6 +111,21 @@ export function leafOf(pos: LeafFront, root: string, ending: WordEnding, tables:
   return out;
 }
 
+/**
+ * A word on **-r** as `←` and the label of the word it resumes (glosses.md#round-trip), whatever kind of word that is,
+ * the pin marked where the resume pins a sense (resume-sense.md#resume-sense); a role word keeps its reach and part
+ * before it (roles.md#this-instance-r). Undefined when it resumes nothing.
+ */
+export function resumeLeaf(view: { resumes?: string | undefined; values?: Record<string, string> | undefined }, pos: LeafFront): string | undefined {
+  if (view.resumes === undefined) return undefined;
+  const values = view.values ?? {};
+  const label = values["built"] === "role" ? leafLabel(builtLeaf(values, pos, view.resumes)) : view.resumes;
+  return frontLeaf(pos, `←${label}${pinMark(values)}`);
+}
+
+/** A resume pinned to one sense marks its pin after the label (resume-sense.md#resume-sense). */
+export const pinMark = (values: Record<string, string>): string => (values["sense"] ? ".pinned" : "");
+
 /** A thing's one root, as a root spelling; a stem of several roots or parts is word-building (phase 2). */
 function oneRoot(term: Extract<MeaningTerm, { kind: "thing" }>, tables: ClassifyTables): string {
   const [part, ...rest] = term.stem;
@@ -129,12 +144,11 @@ function oneRoot(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Classify
  */
 export function thingLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: LeafFront, ending: WordEnding | undefined, tables: ClassifyTables): string {
   const own = term.values["ending"];
-  // A resume glosses as `←` and the label of the word it resumes (glosses.md#round-trip).
+  // A resume glosses as `←` and the label of the word it resumes (`resumeLeaf`), or with none its root's.
   // A house name's is by the name (glosses.md#house-cast: `y-←Azozon`), as an unbound pronoun's is (terms-pronoun.ts).
   if (own === ENDING.resume && !ending) {
-    if (term.values["gloss"] && !term.values["built"]) return frontLeaf(pos, `←${term.values["gloss"]}`);
-    // A resume of a degree word (say-people-places.md: `yelazer.`) is `←` and the degree's label, by its job.
-    if (term.values["degree"]) return frontLeaf(pos, `←${degreeLabel(term.values["degree"])}`);
+    const bound = resumeLeaf(term, pos);
+    if (bound) return bound;
     const root = term.stem.length === 1 && term.stem[0]!.length === 1 && !term.values["built"] ? oneRoot(term, tables) : undefined;
     const house = root !== undefined && HOUSE_CAST.some((name) => CLOSED[name] === root);
     const resumed = house ? leafOf(pos, root, ENDING.named, tables) : stemLeaf(term, pos, ENDING.concrete, tables);
@@ -210,15 +224,17 @@ const isRelationWord = (detail: MeaningDetail, pos: LeafFront): boolean =>
 
 /** A plain content word's detail (`slot:adj`, `unit:adverb`, `slot:nextDescriber`) as one leaf under `pos`, its degree words before it. */
 export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | undefined, tables: ClassifyTables): string {
+  // A tone mark on the word (tone-marks.md#showing-your-tone: `zual ?godozel`) is written in front of it, as on a noun.
+  const tones = (detail.frames ?? []).filter((frame) => toneOf(frame));
+  // A resume of any word on any letter (`hewer` after `hewem`, say-people-places.md: `gelazer` after `welazem`); its pronoun
+  // names the word it resumes.
+  const plain = !detail.content && !detail.details?.length && (detail.frames?.length ?? 0) === tones.length && (!detail.hosted || detail.hosted.kind === "pronoun");
+  const resume = plain ? resumeLeaf(detail, pos) : undefined;
+  if (resume) return marked(tones, resume);
   // A degree word is its job's leaf (very-and-slightly.md#grading-a-quality: `w-extremely`), which the gloss index
   // spells as the inventory does, a tone mark on it written in front of it.
   const degree = detail.values["degree"];
   if (degree !== undefined) {
-    const tones = (detail.frames ?? []).filter((frame) => toneOf(frame));
-    // A resume of a degree word on any letter (say-people-places.md: `gelazer`, `helazer` after `welazem`) is `←` and
-    // the degree's label, as the glosser writes it; its pronoun names the degree word it resumes.
-    const resume = detail.values["ending"] === ENDING.resume && (!detail.hosted || detail.hosted.kind === "pronoun");
-    if (resume && !detail.content && !detail.details?.length && (detail.frames?.length ?? 0) === tones.length) return marked(tones, frontLeaf(pos, `←${degreeLabel(degree)}`));
     if (pos !== ROLE.nextDescriber || detail.content || detail.hosted || detail.details?.length || (detail.frames?.length ?? 0) > tones.length) throw noRule(`a degree word with its own detail`);
     return marked(tones, frontLeaf(ROLE.nextDescriber, degreeLabel(degree)));
   }
@@ -234,15 +250,10 @@ export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | 
   if (detail.key === "hookJob:genitive" && pos === ROLE.adjective && detail.values["role"]) return termHook(detail, tables);
   if (isRelationWord(detail, pos)) return relationWord(detail, pos, { degree: (d) => plainWord(d, ROLE.nextDescriber, d.values["root"], tables), landmark: (term) => landmarkOf(term, tables) });
   const ending = detail.values["ending"];
-  // A resume on another letter recasts its root (resume-sense.md#resuming-in-a-different-role: `herulor`, *that way*), glossed as
-  // `←` and the root's label (glosses.md#round-trip).
-  const bare = !detail.content && !detail.hosted && !detail.frames?.length && !detail.details?.length && !detail.values["built"];
-  // A `/h/` resume the resolver binds (`hazuror`, `h-←sunrise`) is its pronoun's resume of the thing it names, by the
-  // name when that thing is named (pronouns.md#resume-r).
+  // A word on **-r** that resumes nothing (pronouns.md#resume-r) is `←` and its root's label (glosses.md#round-trip); where
+  // the resolver looked for a word to bind, its pronoun writes it.
   const own = !detail.content && !detail.frames?.length && !detail.details?.length && !detail.values["built"];
-  // A resume of a word the reader glosses (`hewer` after `hewem`, `h-←like`) is `←` and that word's label, not its
-  // root's on **-l** (glosses.md#round-trip).
-  if (ending === ENDING.resume && own && detail.values["gloss"] && (!detail.hosted || detail.hosted.kind === "pronoun")) return frontLeaf(pos, `←${detail.values["gloss"]}`);
+  const bare = own && !detail.hosted;
   if (ending === ENDING.resume && own && detail.hosted?.kind === "pronoun") return termRealizers()["pronoun"]!(detail.hosted, pos as ClaimRole, undefined, tables, STANDALONE);
   if (root && ending === ENDING.resume && bare) return frontLeaf(pos, `←${leafLabel(leafOf(pos, root, ENDING.concrete, tables))}`);
   // A name on another letter (proper-names.md: `huronon`, `h-Uronon`) is its own root on **-n**, as a thing's name is.
@@ -256,8 +267,6 @@ export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | 
   // A hosted party (social-ties.md: `gegunum blazozon`, viewpoint.md: `hoduhol bledalol`) is the `bl-` word after it.
   if (detail.content) throw noRule(`${detail.key} with a hosted word or frame`);
   const restrictors = (detail.frames ?? []).filter((frame) => frame.key === "lexReading:restrictor:nextDescriber");
-  // A tone mark on the word (tone-marks.md#showing-your-tone: `zual ?godozel`) is written in front of it, as on a noun.
-  const tones = (detail.frames ?? []).filter((frame) => toneOf(frame));
   const moods = (detail.frames ?? []).filter((frame) => !restrictors.includes(frame) && !tones.includes(frame)).flatMap((frame) => unpickedPieces(frame, (own) => moodWord(own, tables)));
   if (moods.length && (pos !== ROLE.adjective || detail.details?.length || restrictors.length)) throw noRule(`${detail.key} with a mood word that is not alone before a /ɡ/ word`);
   // An as-of pair on the adjective (as-of.md#as-of: `wenam b_#22,7 gamahum`), right before it, its time in `/b/`; or a

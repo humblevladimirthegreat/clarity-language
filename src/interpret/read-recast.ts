@@ -8,8 +8,7 @@
  * The reader marks the term with what it resumes (`recastOf`), and once every reading is read, the reading whose claim
  * holds that word (`recastEvents`).
  */
-import { thing, type Here } from "./read-context.js";
-import { firstResumed } from "./read-resumed-frame.js";
+import { firstResumed, thing, type Here } from "./read-context.js";
 import type { Reading, Term } from "./types.js";
 import type { LexWord } from "../parse/types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
@@ -22,7 +21,7 @@ export function recastOf(term: Term | undefined, here: Here): void {
   if (term?.kind !== "thing") return;
   const word = term.head;
   if (word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return;
-  const first = firstResumed(word, here);
+  const first = firstResumed(word, here.ctx);
   if (!first?.pos) return;
   const kind = word.pos === ROLE.verb && NOUN_LETTERS.has(first.pos) ? "action" : word.pos === ROLE.adjective && first.pos === ROLE.verb ? "underway" : undefined;
   if (kind) term.recast = { kind, of: here.ctx.terms.get(first) ?? thing(first) };

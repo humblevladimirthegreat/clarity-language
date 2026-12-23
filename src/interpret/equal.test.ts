@@ -275,6 +275,8 @@ describe("sameReadings: the default tables", () => {
       [`${therefore} xahor zahelan vowurol.`, `${therefore} xahom zahelan vowurol.`, "same"],
       [`${follows} xahor zahelan vowurol.`, `${follows} xahol zahelan vowurol.`, "same"],
       [`${follows} xahor zahelan vowurol.`, `${follows} xahom zahelan vowurol.`, "different"],
+      // A second resume in a row is still the first linker.
+      [`${therefore} xahor zahelan vowurol. xahor zazozon veruvol.`, `${therefore} xahor zahelan vowurol. xahom zazozon veruvol.`, "same"],
       ["xodozel. zazozon vowurol. xodozer zahelan vowurol.", "xodozel. zazozon vowurol. xodozel zahelan vowurol.", "different"],
       // A citation answer reads as the lettered one (fill-ask-jobs.md#short-replies); a citation said alone, or after
       // an adjective blank, does not.

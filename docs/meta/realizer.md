@@ -12,6 +12,8 @@ The realizer is in `src/realize/`, and the [round trip](round-trip.md) in `src/r
 
 The realizer never reads a reading directly. It reads the **meaning view**: a copy of the reading with its form taken out, made by `project` in `src/realize/meaning.ts`. If the realizer could see the parsed words, it could copy their spellings, and a round trip would pass without the reading holding the meaning. With the words taken out, any meaning missing from the reading shows up as a wrong word in the realized text.
 
+A word on **-r** is glossed with the label of the word it resumes, whatever kind of word that is. The view holds that label in `resumes`, by the function the parser glosses the resume with (`resumedLabel`, `src/parse/morph-gloss.ts`), and one leaf writes it (`resumeLeaf`, `src/realize/terms.ts`). It is a gloss, not a meaning: no reading holds it, and `equal.ts` compares none.
+
 - No object in the view has a `raw` field, the mark of a parsed word (`src/realize/meaning.test.ts`).
 - [Reader rule 3](interpreter.md#reader-rules) leaves the order of an unsettled pair open, so the view keeps the order the text gave and the realizer never picks one (`src/realize/meaning.test.ts`).
 - The identities the view keeps (a thing's roots, a name, a literal's payload, a number's stem) are spellings by design: a different root or name is a different thing, not a different way to say the same thing.

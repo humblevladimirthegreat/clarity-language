@@ -50,7 +50,7 @@ describe("topic words", () => {
       [{ root: "azozo", ending: "resume" }, "x-←Azozon"],
       [{ root: "odoze", ending: "resume" }, "x-←dog"],
     ];
-    assert.deepEqual(cases.map(([values]) => topicLeaf(values, real)), cases.map(([, out]) => out));
+    assert.deepEqual(cases.map(([values]) => topicLeaf({ values }, real)), cases.map(([, out]) => out));
   });
   it("put a topic word where a sentence linker goes, the place of the sentence's one /x/ word (topic.md#topic)", () => {
     const words = { front: [], resumes: [], polar: [], linkers: [] };

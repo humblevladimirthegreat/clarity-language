@@ -492,22 +492,43 @@ function isResumeWord(word: LexWord): boolean {
   );
 }
 
-/** A resume with an antecedent: its stem gloss behind the arrow, a role compound keeping its reach and part. */
-function antecedentResumePieces(word: LexWord, antecedentWord: LexWord, tables: ClassifyTables): string[] {
-  const family = word.family;
+/**
+ * What a resume says of the word it resumes, with no arrow, pin mark or role front: the resumed word's own label, or for
+ * a role compound the event stem after its reach and part.
+ */
+function resumedStemLabel(word: LexWord, antecedentWord: LexWord, tables: ClassifyTables): string {
   // The antecedent's own stem gloss, never its plural `-x`: the resume adds only its own marking (`v-←sing-x`; glosses.md § Anaphors).
   const antecedent: LexWord = { ...antecedentWord, plural: false };
+  // After an earlier role compound of the same event, only its stem (`←episode-agent-walk`).
+  const prior = antecedent.family;
+  return isRoleWord(word) && prior.kind === "x" && prior.xFamily === "role"
+    ? roleStemPieces(prior.rightRoots ?? [], antecedent.ending, tables, { pos: antecedent.pos }).join("-x-")
+    : senseLabel(antecedent, tables, {});
+}
+
+const isRoleWord = (word: LexWord): boolean => word.family.kind === "x" && word.family.xFamily === "role" && !word.overlay;
+
+/**
+ * The label a resume takes from the word it resumes (`first`, a resume of a resume followed to the first word), as the
+ * morph line writes it after the arrow ({@link resumedStemLabel}), a holder's for the person it names
+ * (`theyomazozor`, `th-CLUES-←Azozon`); undefined for a word that glosses by its own form: a tag, a role pointer, an
+ * as-of word, and each word that is no resume.
+ */
+export function resumedLabel(word: LexWord, first: LexWord, tables: ClassifyTables): string | undefined {
+  const family = word.family;
+  const holder = family.kind === "x" && family.xFamily === "holder" && word.ending === ENDING.resume;
+  if (!(holder || isResumeWord(word)) || family.kind === "tag" || family.kind === "say") return undefined;
+  if ((family.kind === "x" && family.xFamily === "pointer") || (family.kind === "content" && isAsOfOverlay(word))) return undefined;
+  return resumedStemLabel(word, first, tables);
+}
+
+/** A resume with an antecedent: its stem gloss behind the arrow, a role compound keeping its reach and part. */
+function antecedentResumePieces(word: LexWord, antecedent: LexWord, tables: ClassifyTables): string[] {
+  const family = word.family;
+  const label = resumedStemLabel(word, antecedent, tables);
   // A role-compound resume keeps its reach and part, so the doer and undergoer of one event stay apart (glosses.md § Round trip).
-  if (family.kind === "x" && family.xFamily === "role" && !word.overlay) {
-    // After an earlier role compound of the same event, only its stem (`←episode-agent-walk`).
-    const prior = antecedent.family;
-    const stem =
-      prior.kind === "x" && prior.xFamily === "role"
-        ? roleStemPieces(prior.rightRoots ?? [], antecedent.ending, tables, { pos: antecedent.pos }).join("-x-")
-        : senseLabel(antecedent, tables, {});
-    return [`←${roleFront(family.reachVowel, family.part)}-${stem}`];
-  }
-  return [`←${senseLabel(antecedent, tables, {})}${pinMark(word)}`];
+  if (isRoleWord(word) && family.kind === "x") return [`←${roleFront(family.reachVowel, family.part)}-${label}`];
+  return [`←${label}${pinMark(word)}`];
 }
 
 /** A resume's gloss: a role pointer, an as-of word, the antecedent's stem, or with none the stem's own sense; undefined when none fits. */

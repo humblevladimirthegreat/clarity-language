@@ -3,22 +3,10 @@
  * again"): the frame the scope stage filed as a plain stance word (`slot:stance`) is the hinge again, with the same condition.
  */
 import { classOf } from "./classes.js";
-import { frameOf, link, wordKey, type Here } from "./read-context.js";
+import { firstResumed, frameOf, link, wordKey, type Here } from "./read-context.js";
 import type { Frame } from "./types.js";
 import type { Clause, LexWord } from "../parse/types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-
-/** The first word of a resume chain: a resume of a resume reads as the word it resumes. */
-export function firstResumed(word: LexWord, here: Here): LexWord | undefined {
-  let first = here.ctx.anaphors.get(word)?.antecedent;
-  for (const seen = new Set<LexWord>(); first?.ending === ENDING.resume && !seen.has(first); ) {
-    seen.add(first);
-    const next: LexWord | undefined = here.ctx.anaphors.get(first)?.antecedent;
-    if (!next) break;
-    first = next;
-  }
-  return first;
-}
 
 /**
  * A resumed ability word (`hodaxor`, `vodaxor`): with `-r` the `oda` word "resumes an earlier one, as `vowuroxar`
@@ -46,7 +34,7 @@ function hostedWord(word: LexWord, here: Here): LexWord | undefined {
  */
 export function resumedHinge(frame: Frame, word: LexWord, here: Here): void {
   if (frame.key !== "slot:stance" || word.ending !== ENDING.resume || word.family.kind !== "content" || word.overlay) return;
-  const first = firstResumed(word, here);
+  const first = firstResumed(word, here.ctx);
   if (!first?.overlay) return;
   const key = wordKey(first);
   if (classOf(key)?.cls !== "frame:hinge") return;

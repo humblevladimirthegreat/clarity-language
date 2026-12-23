@@ -7,9 +7,11 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { memberText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import type { AnaphorKind, NumberStem, Pos, SharedRole } from "../parse/types.js";
+import type { AnaphorKind, LexWord, NumberStem, Pos, SharedRole } from "../parse/types.js";
 import type { Detail, Frame, FrameFamily, Link, LinkKind, PairKind, Reading, ReadingId, StanceList, Term } from "../interpret/types.js";
 import { carriedOf } from "../interpret/reply-record.js";
+import { resumedWord } from "../interpret/read-context.js";
+import { resumedLabel } from "../parse/morph-gloss.js";
 import { hookCompoundCode } from "../forms/hook-compounds.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 
@@ -89,6 +91,8 @@ export type MeaningFrame = {
   /** The claim details the restrictor covers: the same objects as in the claim's `details`. */
   occasions?: MeaningDetail[] | undefined;
   member?: string | undefined;
+  /** The label of the word a word on **-r** resumes, as the parser glosses the resume (`resumedLabel`); a gloss only, which no comparison reads. */
+  resumes?: string | undefined;
   holderHost?: true | undefined;
 };
 
@@ -106,6 +110,8 @@ export type MeaningDetail = {
   kind: string;
   key: string;
   values: Record<string, string>;
+  /** The label of the word a word on **-r** resumes, as the parser glosses the resume (`resumedLabel`); a gloss only, which no comparison reads. */
+  resumes?: string | undefined;
   content?: MeaningReading[] | undefined;
   hosted?: MeaningTerm | undefined;
   details?: MeaningDetail[] | undefined;
@@ -135,12 +141,14 @@ export type MeaningTerm =
       name?: string | undefined;
       /** The reader's `values`: the head's `ending`, `plural` and `citation`. */
       values: Record<string, string>;
+      /** The label of the word a word on **-r** resumes, as the parser glosses the resume (`resumedLabel`); a gloss only, which no comparison reads. */
+      resumes?: string | undefined;
       details: MeaningDetail[];
       frames?: MeaningFrame[];
     }
   | ({ kind: "speaker" | "listener" | "we"; values?: Record<string, string> | undefined } & Attached)
   | ({ kind: "blank"; values?: Record<string, string> | undefined } & Attached)
-  | ({ kind: "pronoun"; sort?: "generic" | "topic" | undefined; bind?: AnaphorKind | undefined; antecedent?: MeaningTerm | undefined; share?: { of: MeaningTerm } | undefined; values?: Record<string, string> | undefined } & Attached)
+  | ({ kind: "pronoun"; sort?: "generic" | "topic" | undefined; bind?: AnaphorKind | undefined; antecedent?: MeaningTerm | undefined; share?: { of: MeaningTerm } | undefined; values?: Record<string, string> | undefined; resumes?: string | undefined } & Attached)
   /** A mention's cite has `content`: its words' readings, as a quote's `readings` (spans-as-words.md#mention). */
   | ({ kind: "literal"; payload: string; values?: Record<string, string> | undefined; content?: MeaningReading[] | undefined } & Attached)
   | ({ kind: "number"; stem: NumberStem; values?: Record<string, string> | undefined } & Attached)
@@ -172,6 +180,8 @@ export type MeaningLink = {
   kind: LinkKind;
   key: string;
   values?: Record<string, string> | undefined;
+  /** The label of the word a word on **-r** resumes, as the parser glosses the resume (`resumedLabel`); a gloss only, which no comparison reads. */
+  resumes?: string | undefined;
   to?: ReadingId | undefined;
   bind?: AnaphorKind | undefined;
   shared?: { role: SharedRole } | undefined;
@@ -255,6 +265,12 @@ export class Projector {
     return Object.assign(out, defined(fill(out)));
   }
 
+  /** The view's `resumes` for a part said by `word`. */
+  private resumes(word: LexWord | undefined): string | undefined {
+    const first = word && resumedWord(word);
+    return first && resumedLabel(word, first, this.tables);
+  }
+
   reading(reading: Reading): MeaningReading {
     return this.once(reading, () => {
       const index = (frame: Frame): number => {
@@ -296,6 +312,7 @@ export class Projector {
       family: frame.family,
       key: frame.key,
       values: { ...frame.values },
+      resumes: this.resumes(frame.words[0]),
       party: opt(frame.party, (term) => this.term(term)),
       content: opt(frame.content, (readings) => readings.map((reading) => this.reading(reading))),
       hosted: opt(frame.hosted, (term) => this.term(term)),
@@ -312,6 +329,7 @@ export class Projector {
       kind: detail.kind,
       key: detail.key,
       values: { ...detail.values },
+      resumes: this.resumes(detail.words[0]),
       content: opt(detail.content, (readings) => readings.map((reading) => this.reading(reading))),
       hosted: opt(detail.hosted, (term) => this.term(term)),
       details: opt(detail.details, (details) => this.details(details)),
@@ -343,6 +361,7 @@ export class Projector {
             named: term.named,
             name: term.named ? term.root : undefined,
             values: { ...(term.values ?? {}) },
+            resumes: this.resumes(term.head),
             details: this.details(term.details),
             ...(term.frames !== undefined && { frames: this.frames(term.frames) }),
           };
@@ -360,6 +379,7 @@ export class Projector {
             antecedent: opt(term.antecedent, (antecedent) => this.term(antecedent)),
             share: opt(term.share, (share) => ({ of: this.term(share.of) })),
             values: opt(term.values, (values) => ({ ...values })),
+            resumes: this.resumes(term.word),
             ...attached(term),
           };
         case "literal":
@@ -406,6 +426,7 @@ export class Projector {
       kind: link.kind,
       key: link.key,
       values: opt(link.values, (values) => ({ ...values })),
+      resumes: this.resumes(link.words[0]),
       to: link.to,
       bind: link.bind?.kind,
       shared: opt(link.shared, (record) => ({ role: record.role })),

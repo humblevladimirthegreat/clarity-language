@@ -573,7 +573,7 @@ export function resumedRelation(word: LexWord, here: Here, values: Record<string
 }
 
 /** The word a resume reaches, through a resume of a resume to the first word; undefined when it reaches none. */
-function firstResumed(word: LexWord, ctx: Ctx): LexWord | undefined {
+export function firstResumed(word: LexWord, ctx: Ctx): LexWord | undefined {
   let first = ctx.anaphors.get(word)?.antecedent;
   for (const seen = new Set<LexWord>(); first?.ending === ENDING.resume && !seen.has(first); ) {
     seen.add(first);
@@ -583,6 +583,19 @@ function firstResumed(word: LexWord, ctx: Ctx): LexWord | undefined {
   }
   return first;
 }
+
+const RESUMED = new WeakMap<LexWord, LexWord>();
+
+/** Keeps each resume's first word past the read, by the word, so that no reading carries it ({@link resumedWord}). */
+export function recordResumed(ctx: Ctx): void {
+  for (const word of ctx.anaphors.keys()) {
+    const first = word.ending === ENDING.resume ? firstResumed(word, ctx) : undefined;
+    if (first) RESUMED.set(word, first);
+  }
+}
+
+/** The first word a read resume reaches ({@link firstResumed}), for the meaning view's label of it; undefined for any other word. */
+export const resumedWord = (word: LexWord): LexWord | undefined => RESUMED.get(word);
 
 /**
  * The job of the degree word a content resume reaches (say-people-places.md: `delazer` after `welazem`, *that
