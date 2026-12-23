@@ -9,7 +9,7 @@ import { BLOCK_KIND_LABELS, itemKind } from "./block-kinds.ts";
 import { lastRefill, openRefill, REFILL_KIND, refillRefusal, type UrgentSummary, urgentSummary, urgentWords } from "./backlog-standing.ts";
 import { declaredAreas } from "./backlog-areas.ts";
 import { launchBlock } from "./run-story-launch.ts";
-import { cloudOf, isHeld } from "./run-story-cloud.ts";
+import { cloudOf, isHeld, sharingStoryRecords } from "./run-story-cloud.ts";
 import { phaseCapOf } from "./run-queue-settings.ts";
 import { storedSettings } from "./runner-settings-store.ts";
 import { focusBlock, pickSettings, underWayOf, whenEachEnds } from "./backlog-queue.ts";
@@ -275,10 +275,13 @@ function storyView(backlog: Backlog, story: Story, state: StoryState, reads: Sto
  * state is read from the store of `backlog.root` once, so a record that does not parse throws the store's error, which
  * names the record. `run` answers the `next` pick's age of an item with no `created` (real git when left out). `idle`
  * names the stories under way that the running runner holds no slot for, its `idleIds` when left out (`runnerIdleIds`).
+ * The cloud and claim checks of every story and pick share one read of the records (`sharingStoryRecords`).
  */
 export function backlogView(backlog: Backlog, ledgerFile = LEDGER_PATH, run: GitRun = git, idle?: readonly string[]): BacklogView {
-  const reads = storeReads(backlog.root);
-  return viewOf(backlog, ledgerFile, reads, idle ?? runnerIdleIds(backlog, reads), run);
+  return sharingStoryRecords(() => {
+    const reads = storeReads(backlog.root);
+    return viewOf(backlog, ledgerFile, reads, idle ?? runnerIdleIds(backlog, reads), run);
+  });
 }
 
 /**

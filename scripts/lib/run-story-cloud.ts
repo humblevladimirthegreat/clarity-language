@@ -48,11 +48,34 @@ export type CloudView = {
 /** A record of a story in the cloud. */
 type CloudRecord = StoryRecord & { cloud: Cloud };
 
+/** The records `storyRecords` has read, by root, while `sharingStoryRecords` runs; null outside it. */
+let shared: Map<string, Record<string, StoryRecord>> | null = null;
+
 /**
- * The story records of `root`'s store, by id. A record that does not parse is left out, so one bad record hides no
- * other story; an error that is not a record's is thrown.
+ * Runs `read`, in which each `storyRecords` call for the same root answers from one read of the store: for a view that
+ * asks about many stories. `read` is synchronous and writes nothing to the store, and nothing is kept once it ends.
+ */
+export function sharingStoryRecords<T>(read: () => T): T {
+  if (shared !== null) return read();
+  shared = new Map();
+  try {
+    return read();
+  } finally {
+    shared = null;
+  }
+}
+
+/**
+ * The story records of `root`'s store, by id, for a caller that changes none of them (`sharingStoryRecords`). A record
+ * that does not parse is left out, so one bad record hides no other story; an error that is not a record's is thrown.
  */
 export function storyRecords(root: Checkout): Record<string, StoryRecord> {
+  const records = shared?.get(root) ?? readStoryRecords(root);
+  shared?.set(root, records);
+  return records;
+}
+
+function readStoryRecords(root: Checkout): Record<string, StoryRecord> {
   const store = storeFor(root);
   try {
     return store.all().stories;
