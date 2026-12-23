@@ -59,12 +59,16 @@ It waits on `wizard-place-query`, which edits `docs/meta/generic-ui.md`, as `wiz
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). *Azozon may run the command …* uses two of the words in one sentence, so they are best chosen side by side.
 
+   **User decision (2026-12-23):** (a). *Azozon may run the command …* uses two of the words in one sentence, so they are best chosen side by side.
+
 2. **The verb *read*.** `yol d<notes/today.txt> vayebel.` says *see notes/today.txt*.
    - (a) The dictionary's own word: `yol d<notes/today.txt> vanalayebel.`
    - (b) Keep *eye*, *see*.
 
    **Class:** review later, Meanings.
    **Recommendation (high):** (a). It is the word a learner is taught for *read*, so a person who asks an agent to read a file will write it, and today the check does not see that as the read class.
+
+   **User decision (2026-12-23):** (a). It is the word a learner is taught for *read*, so a person who asks an agent to read a file will write it, and today the check does not see that as the read class.
 
 3. **The verb *run a program*.** `vuyugol` says *press play*.
    - (a) A new dictionary compound, *program* on *play-button*: to start a program.
@@ -74,6 +78,8 @@ It waits on `wizard-place-query`, which edits `docs/meta/generic-ui.md`, as `wiz
    **Class:** review later, New learning.
    **Recommendation (medium):** (a). Both parts are roots a learner can picture, and it cannot be taken for playing a song or for writing code. The cost is one more word to learn.
 
+   **User decision (2026-12-23):** (a). Both parts are roots a learner can picture, and it cannot be taken for playing a song or for writing code. The cost is one more word to learn.
+
 4. **The noun *command*,** a line you give a shell.
    - (a) A new dictionary compound, *laptop* on *traffic-light* read as its abstract sense *directive*: what you tell a computer to do. Several entries read their head so (*payday* reads *sunrise* as *day*).
    - (b) A new root, its picture a prompt line on a screen.
@@ -82,12 +88,16 @@ It waits on `wizard-place-query`, which edits `docs/meta/generic-ui.md`, as `wiz
    **Class:** review later, New learning.
    **Recommendation (medium):** (a). It needs no new root, and *program* names the thing a command starts, not the command. (b) is better if you expect to use the word often, since a root is shorter.
 
+   **User decision (2026-12-23):** (a). It needs no new root, and *program* names the thing a command starts, not the command. (b) is better if you expect to use the word often, since a root is shorter.
+
 5. **Words for what may come next** (*delete*, *fetch*, *a URL*).
    - (a) Only the three words in use.
    - (b) Those as well, chosen now.
 
    **Class:** autonomous, Lexicon detail.
    **Recommendation (medium):** (a). Nothing would say them yet, and a word chosen with no sentence to use it in is easily the wrong one.
+
+   **User decision (2026-12-23):** (a). Nothing would say them yet, and a word chosen with no sentence to use it in is easily the wrong one.
 
 ## The change
 
