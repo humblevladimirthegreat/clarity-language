@@ -209,8 +209,9 @@ export const WARNINGS = [
     applies: (path) => /^src\/(?:parse\/|realize\/|interpret\/read[^/]*\.ts$)/.test(path) && !/\.(?:test|generated)\.ts$/.test(path),
     text:
       "pinned-lines: a change to how a line is grouped, or to the order it is written in, can fail two tests that `verify -- --changed` may not " +
-      "select: before the cluster's commit, run `npm test -- src/round-trip/round-trip.test.ts src/game/pack.test.ts` (a few seconds). When the " +
-      "wizard pack's glosses are stale, `npm run wizard-pack -- --write` rewrites them.",
+      "select: before the cluster's first scoped verify, run `npm test -- src/round-trip/round-trip.test.ts src/game/pack.test.ts` (a few seconds). " +
+      "When the round trip fails, or the change adds a page example, `npm run round-trip -- --check` names each trip in its log; run `--lower` " +
+      "only when the ok list grew. When the wizard pack's glosses are stale, `npm run wizard-pack -- --write` rewrites them.",
   },
   {
     id: "cli-entry",

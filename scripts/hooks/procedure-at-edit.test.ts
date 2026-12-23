@@ -225,6 +225,8 @@ describe("procedure-at-edit", () => {
     assert.ok(!warning.applies("src/interpret/read-degree.test.ts"));
     assert.ok(!warning.applies("src/parse/gloss-leaf-tables.generated.ts"));
     assert.match(warning.text, /`npm test -- src\/round-trip\/round-trip\.test\.ts src\/game\/pack\.test\.ts`/);
+    assert.match(warning.text, /before the cluster's first scoped verify, run/);
+    assert.match(warning.text, /`npm run round-trip -- --check` names each trip in its log/);
     assert.match(warning.text, /`npm run wizard-pack -- --write`/);
   });
 
