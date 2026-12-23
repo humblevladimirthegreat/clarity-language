@@ -198,7 +198,7 @@ export function boundaryReader(program: ts.Program, root: string, sides: { spell
         const marked = isMarked(left) || isMarked(right);
         const codes = isType(left, sides.code) && !isLetters(right) && !isType(right, sides.text);
         if (EQUALITY.has(kind) && marked && !isMissing(left) && !isMissing(right) && !codes && !(isWritten(left) && isWritten(right))) add(node, "letters", node.getText(sf));
-        if (JOINING.has(kind) || ORDERING.has(kind) || kind === ts.SyntaxKind.InKeyword) if (marked && !(JOINING.has(kind) && isType(left, sides.text) && !isLetters(right))) add(node, "letters", node.getText(sf));
+        if ((JOINING.has(kind) || ORDERING.has(kind) || kind === ts.SyntaxKind.InKeyword) && marked && !(JOINING.has(kind) && isType(left, sides.text) && !isLetters(right))) add(node, "letters", node.getText(sf));
       }
       if (ts.isTemplateSpan(node) && isType(node.expression, sides.code)) add(node.expression, "letters", node.expression.getText(sf));
       if ((ts.isSpreadElement(node) || ts.isForOfStatement(node) || ts.isSwitchStatement(node)) && isMarked(node.expression)) add(node.expression, "letters", node.expression.getText(sf));
