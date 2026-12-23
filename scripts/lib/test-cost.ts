@@ -249,6 +249,12 @@ export function timeAlone(root: string, reporter: string, logFile: string, file:
   return log.files[file];
 }
 
+/** The line `npm run test-times -- --alone` prints for a file's `seconds` run by itself, by the rule of {@link confirmAlone}. */
+export function aloneVerdict(file: string, seconds: number): string {
+  const verdict = seconds <= TEST_FILE_BUDGET ? "within budget: no tuning and no row needed" : `over: make it faster or add a row to ${ALLOW_FILE}`;
+  return `${file}: ${seconds.toFixed(1)} s alone, file budget ${TEST_FILE_BUDGET} s: ${verdict}`;
+}
+
 /** A full run's total test-seconds: the sum of its files' seconds, which the suite record holds. */
 export const suiteSeconds = (files: ReadonlyMap<string, number>): number => [...files.values()].reduce((sum, s) => sum + s, 0);
 

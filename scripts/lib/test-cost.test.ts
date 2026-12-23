@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { areaLines, areaTimes, confirmAlone, costFindings, costWarnings, parseAllow, shownWarnings, suiteWarning, TEST_FILE_BUDGET } from "./test-cost.ts";
+import { aloneVerdict, areaLines, areaTimes, confirmAlone, costFindings, costWarnings, parseAllow, shownWarnings, suiteWarning, TEST_FILE_BUDGET } from "./test-cost.ts";
 
 const map = <V>(rows: [string, V][]) => new Map(rows);
 
@@ -45,6 +45,14 @@ describe("confirmAlone", () => {
     assert.deepEqual(timed, ["quiet.test.ts", "slow.test.ts", "failed.test.ts"]);
     assert.deepEqual(out.map((x) => [x.path, x.alone]), [["slow.test.ts", 8], ["failed.test.ts", undefined], ["old.test.ts", undefined]]);
     assert.match(costWarnings(out, [], "x").all[1]!, /slow\.test\.ts 9\.0 s, 8\.0 s alone \(no recorded time/);
+  });
+});
+
+describe("aloneVerdict", () => {
+  it("clears a file within the budget alone, and asks for a faster file or a row over it", () => {
+    assert.equal(aloneVerdict("a.test.ts", 3.84), "a.test.ts: 3.8 s alone, file budget 5 s: within budget: no tuning and no row needed");
+    assert.match(aloneVerdict("a.test.ts", TEST_FILE_BUDGET), /within budget/);
+    assert.match(aloneVerdict("a.test.ts", TEST_FILE_BUDGET + 1), /: over: make it faster or add a row to scripts\/lib\/test-cost-allow\.tsv$/);
   });
 });
 

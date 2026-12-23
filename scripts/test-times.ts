@@ -6,7 +6,8 @@
  * test files whose imports reach the sentence parser (`--parser`).
  *
  * `--compare FILE` times FILE at a revision against the working copy instead, back to back; with `--git` it also counts
- * each side's git starts through a logging `git` first on PATH.
+ * each side's git starts through a logging `git` first on PATH. `--alone FILE` times FILE once by itself and says
+ * whether it is within the file budget there.
  *
  * Reads the per-file seconds the last full `npm test` (or full build) left in tmp/logs/test-times-*.json.
  * A row changes only when its file's time moved by more than about a third, so a run on a busy
@@ -22,7 +23,7 @@ import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { AREAS, areaOf } from "./lib/story-areas.ts";
-import { areaLines, areaTimes, suiteSeconds } from "./lib/test-cost.ts";
+import { aloneVerdict, areaLines, areaTimes, suiteSeconds, timeAlone } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
 import { PROCESS_FILE, countAlone, formatProcessRecord, parseProcessRecord, readRunProcesses, updateProcessRecord } from "./lib/test-processes.ts";
 import { PARSER_MODULE, importChain, readImportGraph, reaching } from "./lib/test-imports.ts";
@@ -96,6 +97,11 @@ const cli = defineCli({
       check: isCount,
       help: "instead list the N slowest single tests of the last full run (default 30); N may also follow as <count>",
     },
+    alone: {
+      type: "string",
+      value: "FILE",
+      help: "instead time test FILE once, by itself, and say whether it is within the file budget there: a new file over the budget\nonly in a full run is no finding, and needs no tuning and no row",
+    },
     compare: {
       type: "string",
       value: "FILE",
@@ -119,7 +125,7 @@ const cli = defineCli({
   args: [{ name: "count", optional: true, check: isCount, help: "with --tests: how many tests to list" }],
   exits: {
     0: "the changes printed (or written), or the slowest tests listed",
-    1: ["no times in tmp/logs (or --dir): no full `npm test` has run; in a worktree it names the main checkout's times", "a --compare run whose test file left no times"],
+    1: ["no times in tmp/logs (or --dir): no full `npm test` has run; in a worktree it names the main checkout's times", "a --compare or --alone run whose test file left no times"],
   },
 });
 
@@ -171,6 +177,19 @@ function compare(file: string, rev: string, runs: number, countGit = false, run:
     remove();
   }
   for (const line of compareLines(sides.old, sides.new, readRunTimes(tmpPath("logs")).files.get(file))) console.log(line);
+}
+
+/** Prints `--alone`'s line for test file `file`; exits 1 when its run left no times. */
+function alone(file: string): void {
+  if (!existsSync(join(REPO_ROOT, file))) cli.refuse(`--alone: no file ${file}`);
+  mkdirSync(tmpPath("logs"), { recursive: true });
+  const reporter = join(REPO_ROOT, "scripts", "lib", "test-times-reporter.mjs");
+  const seconds = timeAlone(REPO_ROOT, reporter, tmpPath("logs", "test-cost-alone.json"), file);
+  if (seconds === undefined) {
+    console.error(`${file} left no times: run it with npm test -- ${file}`);
+    process.exit(1);
+  }
+  console.log(aloneVerdict(file, seconds));
 }
 
 /** The lines of `--parser`: each test file of `area` (or all) whose imports reach the sentence parser, with its chain, then a count. */
@@ -237,6 +256,7 @@ function main(): void {
   if (args.count !== undefined && flags.tests === undefined) cli.refuse(`<count> goes with --tests`);
   if (((flags.rev ?? flags.runs) !== undefined || flags.git) && flags.compare === undefined) cli.refuse(`--rev, --runs and --git go with --compare`);
   const modes = [
+    flags.alone !== undefined && "--alone",
     flags.compare !== undefined && "--compare",
     flags.tests !== undefined && "--tests",
     flags.memory !== undefined && "--memory",
@@ -246,11 +266,12 @@ function main(): void {
     (flags.write || flags["raise-record"]) && "--write",
   ].filter(Boolean);
   if (modes.length > 1) cli.refuse(`${modes.join(" and ")} do not go together`);
-  if (flags.dir !== undefined && (flags.compare ?? flags.parser) !== undefined) cli.refuse(`--dir does not go with ${flags.compare === undefined ? "--parser" : "--compare"}`);
+  if (flags.dir !== undefined && (flags.alone ?? flags.compare ?? flags.parser) !== undefined) cli.refuse(`--dir does not go with ${modes[0]}`);
   if (flags.parser !== undefined) {
     for (const line of parserLines(flags.parser)) console.log(line);
     return;
   }
+  if (flags.alone !== undefined) return alone(relative(REPO_ROOT, resolve(flags.alone)));
   if (flags.compare !== undefined) return compare(relative(REPO_ROOT, resolve(flags.compare)), flags.rev ?? "HEAD", Number(flags.runs ?? 3), flags.git);
   const raise = flags["raise-record"];
   const write = flags.write || raise;
