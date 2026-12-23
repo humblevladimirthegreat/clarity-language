@@ -8,7 +8,8 @@ import { focusEpicButton, postButton, runnerCarded, whereBadge, nextBadge, story
 import { numberOrNull } from "./controls.ts";
 import { byId, el, badge, toneText, type Child } from "./dom.ts";
 import { liveStories } from "./live-stories.ts";
-import { agentCell, agentEditable } from "./agent-selects.ts";
+import { agentCell } from "./agent-selects.ts";
+import { agentEditable } from "./agent-options-view.ts";
 import { editingIn, fileDecisionsPanel, parkPanel } from "./parks.ts";
 import { post, getJson } from "./server.ts";
 import { itemReadiness, epicSummary, kindChip, statusCell, shownBlocks, stopText } from "./stage-view.ts";
@@ -277,7 +278,7 @@ export function renderBacklog(view: BacklogView): void {
       // The **⋯** of its menu (`story-menu.ts`) starts the story's second line, then **Next**, **Stop after** and **Build in session**
       // when it has them, never folded into the menu.
       const actions = storyMenuActions(story, item, live !== null);
-      // Its effort and model are selects only while the runner has not taken it up (`agent-selects.ts`).
+      // Its effort and model are selects only while the runner has not taken it up (`agentEditable`).
       const claimed = (lastStatus?.sessionBuilds ?? []).some((v) => v.id === story.id);
       const editable = agentEditable(story, live !== null, claimed);
       const toggle = actions.length > 0 && menuToggle(story.id);
