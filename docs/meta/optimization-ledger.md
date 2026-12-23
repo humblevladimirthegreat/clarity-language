@@ -1213,6 +1213,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1354,6 +1355,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1490,6 +1492,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1877,6 +1880,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1996,6 +2000,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, trigger not met: the owner's detached worktree (call 16, removed in call 19) held a stripped copy of the tree to compare two versions of a lint, with no round-trip run
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2114,6 +2119,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2300,6 +2306,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2414,6 +2421,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2593,6 +2601,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, no `deny-stdin-read` or `diagnose-background` fire; about 20 heredoc calls, none hung or ran to its timeout
   - backlog-store-field-raises 2026-12-23: not exercised, the owner's heredoc calls ran with no hang or timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - tsx-cache-per-checkout 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; none of the 6 matched heredoc calls ran to its timeout
+  - unused-results-signature-first 2026-12-23: not exercised, no `deny-stdin-read` or `diagnose-background` fire; none of the owner's heredoc calls hung or ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2920,6 +2929,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, not a refill; the owner only read two items and appended two to `follow-ups.md`
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3059,6 +3069,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3233,6 +3244,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: helped, 1 `lookup-chain` fire (15:45:49, after the lookup turns of calls 62 to 64, about 97k); calls 65 and 66 each held several searches in one command, and call 67 made the fix
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3337,6 +3349,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3524,6 +3537,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3650,6 +3664,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: helped, 1 `lookup-chain` fire, then no chain of three or more one-lookup turns
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3750,6 +3765,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3850,6 +3866,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -3949,6 +3966,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -4048,6 +4066,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4242,6 +4261,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -4338,6 +4358,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4434,6 +4455,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -4530,6 +4552,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -4624,6 +4647,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -4718,6 +4742,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4812,6 +4837,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4905,6 +4931,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4999,6 +5026,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -5092,6 +5120,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5184,6 +5213,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -5330,6 +5360,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -5415,6 +5446,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -5499,6 +5531,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -5582,6 +5615,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -5661,6 +5695,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -5739,6 +5774,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -5817,6 +5853,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -5906,6 +5943,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5993,6 +6031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -6063,6 +6102,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -6172,6 +6212,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -6239,6 +6280,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -6328,6 +6370,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, the only raise was a throwaway proof (calls 15, 36, 42, 47), and the `store` warning did not fire; this story removed the entry's cause, since a raise now changes no recording, and `8a145b10f` replaced the warning's sentence, so the entry has nothing left to watch
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -6394,6 +6437,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -6460,6 +6504,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -6637,6 +6682,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -6699,6 +6745,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -6814,6 +6861,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -6889,6 +6937,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, past 150k context the owner made no run of 10 one-search lookup turns (the longest was 3)
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -6946,6 +6995,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -7003,6 +7053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -7060,6 +7111,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -7167,6 +7219,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -7219,6 +7272,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -7271,6 +7325,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -7322,6 +7377,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -7368,6 +7424,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7452,6 +7509,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -7493,6 +7551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -7534,6 +7593,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7634,6 +7694,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -7683,6 +7744,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -7712,6 +7774,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -7740,6 +7803,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -7781,6 +7845,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: helped, the warning came at 15:12:05, before the first probe (call 26); the later probes reran the same batch after edits, none because of a name
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-148 Bound a run of several test files with timeout 300
 
@@ -7800,6 +7865,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, call 17 carried `timeout 300` and `--test-timeout=20000`, and no test run hung
   - backlog-store-field-raises 2026-12-23: not exercised, no test run hung; the one run of several test files (call 41, 6 files) carried `timeout 300` and `--test-timeout=20000` and passed, its slowest shard in 2.4 s
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-149 Scope-check a last cluster before its engine-diff or drill
 
@@ -7819,6 +7885,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: helped, a scoped verify came before the `engine-diff` of C1 (call 21, then 22) and of C5 (call 56, then 59); the full `verify` then failed on a pinned test and forced no repeat of the `engine-diff`
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-150 Deny an empty tsx -e beside a heredoc
 
@@ -7837,6 +7904,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -7855,6 +7923,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -7872,6 +7941,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, no *Machine stops* section; the waits match runs in `heavy-runs.jsonl` and `shared-holds.jsonl` (the owner's own baseline 2.7 min and full `verify` 4.3 min, `store-taxonomy` 2.4 min)
   - backlog-store-field-raises 2026-12-23: not exercised, the pack has no *Machine stops* section, and the phase waited 0.0 min on the heavy lock
   - tsx-cache-per-checkout 2026-12-23: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for both long waits (352 s and 206 s, behind `conversation-follow-ups-2026-12-23`)
+  - unused-results-signature-first 2026-12-23: not exercised, no *Machine stops* section; the heavy lock and the shared hold each waited only 0.3 min, and `heavy-runs.jsonl` and `shared-holds.jsonl` account for both
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -7890,6 +7960,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -7908,6 +7979,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, no cluster added a file or edited a page, and no scoped check failed on a lint job
   - backlog-store-field-raises 2026-12-23: not exercised, C1 and C2 added no file and edited no docs; the one failed scoped check (call 37) failed only on tests, so `--lints` would have caught nothing
   - tsx-cache-per-checkout 2026-12-23: no effect, C1 added no file and edited no page, yet the owner ran `--changed --lints` (call 22, 36 s, passed) and it caught nothing; it committed C1 on that pass and went straight to the full `verify`, which passed, so no cost followed
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -7943,6 +8015,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, 0 `guard-wait-loop` fires; the matched calls 26 and 29 were each one blocking `verify -- --wait`, with no repeated poll
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -7961,6 +8034,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-158 Time one test file alone against its budget
 
@@ -7979,6 +8053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -7997,6 +8072,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: helped, 1 `guard-long-output` fire, on call 5 (three files, 31.3 KB, saved by Bash); the owner read the same files again in three parallel calls of one message (7 to 9, 12k to 17k characters each), all shown whole, and Bash saved no later output
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -8028,6 +8104,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, trigger not met: the full `verify` failed on `round-trip.test.ts`, which no recording step had run
   - backlog-store-field-raises 2026-12-23: not exercised, trigger not met: the recording step (call 45) named no failing test, and the full `verify` passed
   - tsx-cache-per-checkout 2026-12-23: not exercised, trigger not met: the recording step (call 22) named no failing test, and the full `verify` passed
+  - unused-results-signature-first 2026-12-23: not exercised, trigger not met: the recording step (call 21) named no failing test, and the full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -8046,6 +8123,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - backlog-store-field-raises 2026-12-23: not exercised, probe matched nothing
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -8073,6 +8151,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-165 Give realize -- view a --short flag and - for stdin
 
@@ -8087,6 +8166,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -8101,6 +8181,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - tsx-cache-per-checkout 2026-12-23: helped, calls 1 and 2 went out in one message and both halves showed whole (17,867 and 14,954 characters), with no saved file, Read or rerun
+  - unused-results-signature-first 2026-12-23: helped, calls 1 and 2 went out in one message and both halves showed whole (17,867 and 14,954 characters), with no saved file, Read or rerun
 
 ### OPT-167 Let the caller grep cover a changed helper, tests included
 
@@ -8115,3 +8196,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - tsx-cache-per-checkout 2026-12-23: helped, C1 changed the arguments of `makeRunTmp`, the caller grep (call 6) kept the tests in, and no later check failed on a caller
+  - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
