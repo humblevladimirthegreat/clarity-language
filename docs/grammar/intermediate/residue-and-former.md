@@ -180,7 +180,7 @@ FORMER also works as a [comparison bar](bars.md#bars), the value the comparison 
 
 Put RESIDUE and FORMER on `/h/`, anywhere in the sentence. Like an [intention adverb](/can-and-cant#intention-adverbs), each is about the whole clause, so next to another such word, the earlier of the two covers the later ([which word covers which](/clause#which-covers-which)). FORMER before a restrictor such as `hual` follows that rule, so it covers the restrictor (`zazozon helam hual vozuyel`). FORMER after it is the one exception: it is about that pattern, so it covers the restrictor even though it comes after it, as in `zazozon hual vozuyel helam`.
 
-A counted noun such as *five dogs* has no job in `/b/` right after either word, so it isn't a sentence there.
+Nothing goes in `/b/` right after either word, so a noun or a name there, such as *five dogs* or *Alazun*, isn't a sentence.
 
 > `zalazun vudurul haram.`
 >

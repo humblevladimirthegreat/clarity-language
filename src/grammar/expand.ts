@@ -88,8 +88,6 @@ const RETIRED: Readonly<Record<string, RetiredRoot | undefined>> = RETIRED_ROOTS
 /** The ten roles, in the order a complement's roles are written. */
 const ROLES: readonly Pos[] = [ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.nextDescriber, ROLE.stance, ROLE.joiner, ROLE.act];
 
-/** Whether a row's partner, or one of its `except` entries, is an offset (`Partner.offset`). */
-const hasOffset = (partner: Partner | undefined): boolean => partner !== undefined && (partner.offset !== undefined || (partner.except ?? []).some((pair) => pair.offset !== undefined));
 
 /** Whether a row states one of the traits that `writeTraitRows` writes out: a word-kind trait or a shared table's. */
 const hasTrait = (row: ConstructionRow): boolean =>
@@ -100,7 +98,7 @@ const hasTrait = (row: ConstructionRow): boolean =>
   row.members !== undefined ||
   row.anaphor !== undefined ||
   row.sharedAfter !== undefined ||
-  hasOffset(row.partner);
+  row.partner?.offset !== undefined;
 
 /** A cite field as a list. */
 const citeList = <C>(cite: C | C[] | undefined): C[] => (cite === undefined ? [] : Array.isArray(cite) ? cite : [cite]);
@@ -143,22 +141,12 @@ function writeMembers(row: ConstructionRow, fail: (row: ConstructionRow, what: s
   });
 }
 
-/** A partner with its offsets written out: `amount` as the partner's `slot`, and on an `except` entry as its `partner`. */
+/** A partner with its offset written out: `amount` as the partner's `slot`. */
 function writeOffset(partner: Partner): Partner {
-  const out: Partner = { ...partner };
-  if (partner.offset) {
-    if (partner.amount) throw new Error("an offset partner states its own amount");
-    out.amount = partner.slot;
-    delete out.offset;
-  }
-  if (partner.except?.some((pair) => pair.offset))
-    out.except = partner.except.map((pair) => {
-      if (!pair.offset) return pair;
-      if (pair.amount) throw new Error("an offset except entry states its own amount");
-      const { offset: _offset, ...rest } = pair;
-      return { ...rest, amount: pair.partner };
-    });
-  return out;
+  if (!partner.offset) return partner;
+  if (partner.amount) throw new Error("an offset partner states its own amount");
+  const { offset: _offset, ...rest } = partner;
+  return { ...rest, amount: partner.slot };
 }
 
 /** A row with its shared-table traits written out: `anaphor` from `ANAPHORS` (its classKey, dependsOn, or rejection and bind), `sharedAfter`, and a partner's `offset`. */
@@ -191,9 +179,9 @@ function writeShared(row: ConstructionRow, fail: (row: ConstructionRow, what: st
     out.at = ["afterListJoin"];
     delete out.sharedAfter;
   }
-  if (hasOffset(row.partner)) {
+  if (row.partner?.offset) {
     try {
-      out.partner = writeOffset(row.partner!);
+      out.partner = writeOffset(row.partner);
     } catch (error) {
       fail(row, (error as Error).message);
     }

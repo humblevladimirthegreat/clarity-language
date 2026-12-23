@@ -348,6 +348,8 @@ The source can also be a reference or an exhibit label: `th_3` reads *per [3]*.
 
 `th#1` is not used, because first-hand is a live look or a memory, and each has its own channel word (`thugem`, `thevum`). So the hands count from 2, as a rank does on any role with its own word for first place ([place on a scale](#number-as-degree)).
 
+Nothing goes in `/b/` right after a number on `/th/`, so a noun, a name or a date there isn't a sentence.
+
 The endings still apply. `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is *about* that likelihood (`th~+70` *roughly 70%*), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is a named level (`th@+95` *at the 95% confidence level*), and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is *the same likelihood as before* (`th=+70`). With no digits, `thrar` asks *how likely?* in a question, and `thror` asks *how many hands?*
 
 <a id="grid-exceptions"></a>

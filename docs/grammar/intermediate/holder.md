@@ -120,6 +120,8 @@ The name can go on any channel, the `/th/` words that say how you know, or on [M
 
 With the source, the claim stays yours to pass on. `zalazun thebamazozon vudurul.` gives Azozon's view instead, and you do not claim it yourself. English *Azozon says Alazun left* can mean either.
 
+MAY itself takes no [source](evidentiality.md#source), so a name in `/b/` right after `thomam` isn't a sentence, and nothing goes in `/b/` right after a holder on MAY.
+
 The seam letter keeps its meaning. On a channel it is the [evidence strength](evidentiality.md#evidence-strength): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when you could show your evidence, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when you could describe it, and `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} when you could only gesture at it. As on a plain channel, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is the one to use when you're unsure how strong your evidence is.
 
 > `zalazun theyolazozon vudurul.`
@@ -558,17 +560,7 @@ z-Ahelan | v-tell | th-not | th-MEMORY-Azozon
 
 #### Pick one {#intermediate-pick-one}
 
-**1.** *Maybe Alazun thinks Ahelan is asleep.* `zahelan thomamalazun vezuvel.` or `zahelan thomam blalazun vezuvel.`
-
-::: details Show answer
-`zahelan thomamalazun vezuvel.`
-
-z-Ahelan | th-MAY-Alazun | v-sleep
-
-The holder is the name joined onto the channel, not a `/b/` source.
-:::
-
-**2.** *I hear Azozon plans to tell.* `zazozon thebamazozon thagom vezuyol.` or `zazozon thebam blazozon thagom vezuyol.`
+**1.** *I hear Azozon plans to tell.* `zazozon thebamazozon thagom vezuyol.` or `zazozon thebam blazozon thagom vezuyol.`
 
 ::: details Show answer
 `zazozon thebamazozon thagom vezuyol.`
@@ -588,4 +580,14 @@ After a holder, PLAN is Azozon's. With Azozon only as the `/b/` source, the plan
 z-Alazun | th-REPORTED-Azozon | v-scream
 
 A holder is the name after the channel's last letter, not a `/b/` word.
+:::
+
+**2.** *Maybe Alazun thinks Ahelan is asleep.* <!-- lint: error -->`zahelan thomam blalazun vezuvel.`
+
+::: details Show answer
+`zahelan thomamalazun vezuvel.`
+
+z-Ahelan | th-MAY-Alazun | v-sleep
+
+The holder's name goes after MAY's last letter, not in `/b/`.
 :::

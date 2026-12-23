@@ -96,7 +96,7 @@ English *tries to write* looks like one verb in front of another. In Ageben the 
 >
 > "Azozon tries to walk."
 
-A counted noun such as *five dogs* has no job in `/b/` right after `howam`, so it isn't a sentence there.
+Nothing goes in `/b/` right after `howam`, so a noun or a name there, such as *five dogs* or *Alazun*, isn't a sentence.
 
 #### Endings: commitment
 <a id="attempt-commitment"></a>

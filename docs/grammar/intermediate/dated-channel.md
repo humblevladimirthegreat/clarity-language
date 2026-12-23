@@ -226,7 +226,7 @@ A [date](/digit-strings#time) can also go right after the channel word, in the o
 >
 > "I hear Azozon walks on 22 July."
 
-A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act: `zuwen thagom bl_#22,7 vudurul.` is *I plan to leave on 22 July.* After MAY `thomam`, and after NOTIONAL, a date dates the event too, since an absolute date needs no channel: `zazozon thomam bl_#22,7 vowurol.` is *Azozon may walk on 22 July.* RESIDUE, FORMER and the other stance words take no date; date the event with a time hinge or `h_#22,7` instead, as in `zazozon vowurol harum bl_#22,7.` *Azozon walks until 22 July.* After LIVE `thugem` the date is today's, since the scene is in view now: `zazozon thugem bl_#22,7 vowurol.` is *I see Azozon walk, today, 22 July.*
+A date goes after any channel word, even after PLAN `thagom`, where it dates the planned act: `zuwen thagom bl_#22,7 vudurul.` is *I plan to leave on 22 July.* After MAY `thomam`, and after NOTIONAL, a date dates the event too, since an absolute date needs no channel: `zazozon thomam bl_#22,7 vowurol.` is *Azozon may walk on 22 July.* Nothing else goes in that `/b/`: a noun or a name right after MAY or NOTIONAL, such as *five dogs* or *Alazun*, isn't a sentence. RESIDUE, FORMER and the other stance words take no date; date the event with a time hinge or `h_#22,7` instead, as in `zazozon vowurol harum bl_#22,7.` *Azozon walks until 22 July.* After LIVE `thugem` the date is today's, since the scene is in view now: `zazozon thugem bl_#22,7 vowurol.` is *I see Azozon walk, today, 22 July.*
 
 After `uom` and a channel or PLAN ([contrary to a channel](/contrary-to#channel-zone)), an offset or a date still dates the event, and the channel's own sign rule still holds:
 

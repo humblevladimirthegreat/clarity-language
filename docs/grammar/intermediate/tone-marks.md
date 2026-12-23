@@ -375,6 +375,8 @@ English *frankly* and *to be clear* say in words how you are speaking. A tone ma
 
 Like any stance word, each one may go anywhere in the sentence, and the start is the usual place. `zazozon thagebem vowurol.` says the same as the first example.
 
+Nothing goes in `/b/` right after either word, so a noun or a name there, such as *Alazun*, isn't a sentence.
+
 **Compare with:** the stance word describes your way of saying the claim, not the action. `/h/` on the same root (`hagebem`) would describe how the action itself is done. Here's the first example again with the root on `/h/`:
 
 > `zazozon vowurol hagebem.`

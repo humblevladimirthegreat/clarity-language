@@ -317,7 +317,7 @@ On `/v/`, in the verb's place, `oda` says the same as on `/h/`:
 
 The special word takes only these three letters, `/h/`, `/w/` and `/v/`.
 
-A counted noun such as *five dogs* has no job in `/b/` right after the special word on `/h/`, so it isn't a sentence there.
+Nothing goes in `/b/` right after the special word on `/h/`, so a noun or a name there, such as *five dogs* or *Alazun*, isn't a sentence.
 
 Its ending is `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and works as a verb's does. With `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, the special word [resumes](pronouns.md#resume-r) an earlier one, as `vowuroxar` resumes a verb: it is the same activity, still not named.
 

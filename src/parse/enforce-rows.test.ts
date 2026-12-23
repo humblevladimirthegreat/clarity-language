@@ -921,40 +921,6 @@ describe("enforce-rows: a hosted partner's amount (Partner.amount)", () => {
     const { amount: _amount, ...noAmount } = row.partner!;
     assert.equal(raised(() => readAfterRow({ ...row, partner: noAmount },{ word: thevum, after: word("blugorum"), amount: word("gragel") }, tables)), undefined);
   });
-
-  it("an offset row: with amountOn, the amount counts only after a /b/ that slot picks out", () => {
-    const signed = { family: ["number" as const], body: { markers: ["ra" as const, "ru" as const] } };
-    const unit = { roles: ["extraNoun" as const], endings: ["abstract" as const], roots: ["ugoru"] };
-    const row = after("sayHost", "sayHost", [{ roles: ["stance", "adverb"] }], { ...forbidden, slot: signed, amount: signed, amountOn: unit });
-    const thudathum = word("thudathum");
-    assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blugorum"), amount: word("grugel") }, tables)), "sayHost");
-    // A count after a noun that is no time unit is no offset (*for five dogs' sake*); a bare signed number still is.
-    assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blodozel"), amount: word("grazal") }, tables)), undefined);
-    assert.equal(raised(() => readAfterRow(row, { word: thudathum, after: word("blral") }, tables)), "sayHost");
-    const { amountOn: _amountOn, ...anyNoun } = row.partner!;
-    assert.equal(raised(() => readAfterRow({ ...row, partner: anyNoun }, { word: thudathum, after: word("blodozel"), amount: word("grazal") }, tables)), "sayHost");
-  });
-
-  it("a host row: an except pair's amount, a number after a /b/ that is none", () => {
-    const offset = { partner: { family: ["number" as const] }, amount: { family: ["number" as const] } };
-    const row = after("sayHost", "sayHost", [{ roles: ["stance"], set: "overlay.plan" }, { roles: ["stance"], set: "overlay.decision" }], {
-      ...forbidden,
-      slot: {},
-      except: [{ host: { roles: ["stance"], set: "overlay.plan" }, ...offset }],
-    });
-    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
-    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blugorum") }, tables)), "sayHost");
-    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blral") }, tables)), undefined);
-    assert.equal(raised(() => readAfterRow(row, { word: word("thagom"), after: word("blrubaxezuyol") }, tables)), "sayHost");
-    assert.equal(raised(() => readAfterRow(row, { word: word("thogem"), after: word("blugorum"), amount: word("grugel") }, tables)), "sayHost");
-    // With the pair's amountOn, the amount counts only after a /b/ that slot picks out: a counted noun is refused.
-    const count = { word: word("thagom"), after: word("blodozel"), amount: word("grazal") };
-    assert.equal(raised(() => readAfterRow(row, count, tables)), undefined);
-    const unit = { roles: ["extraNoun" as const], endings: ["abstract" as const], roots: ["ugoru"] };
-    const narrowed = { ...row, partner: { ...row.partner!, except: row.partner!.except!.map((pair) => ({ ...pair, amountOn: unit })) } };
-    assert.equal(raised(() => readAfterRow(narrowed, count, tables)), "sayHost");
-    assert.equal(raised(() => readAfterRow(narrowed, { word: word("thagom"), after: word("blugorum"), amount: word("grugel") }, tables)), undefined);
-  });
 });
 
 describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
@@ -975,10 +941,15 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
     assert.equal(run("thudathum", "blodozel", "grazal"), undefined);
     assert.equal(run("heham", "blugorum", "gradol"), undefined);
     assert.equal(run("haram", "bl_#22,7"), "hostedJob");
-    assert.equal(run("thalom", "blalazun"), "hostedJob");
+    // Every kind of thing: a name, a noun, a counted noun, a label, a rank, a pronoun.
+    for (const [host, ...bound] of [["thalom", "blalazun"], ["helam", "blodozel"], ["theguyom", "blodozel", "grazal"], ["thagom", "bl_5"], ["thalom", "bl#3"], ["thomamazozon", "bluwen"]] as const) {
+      assert.equal(run(host, ...(bound as [string, string?])), "hostedJob", `${host} ${bound.join(" ")}`);
+    }
     // A forward stand-in is `standInHost`'s to rule.
     assert.equal(run("thomam", "blarl"), undefined);
     assert.throws(() => enforceHosted({ word: word("thomam"), after: word("blral") }, tables), /an offset from now in \/b\/; thomam takes a date, and nothing else/);
+    assert.throws(() => enforceHosted({ word: word("thomam"), after: word("blalazun") }, tables), /a name in \/b\/; thomam takes a date, and nothing else/);
+    assert.throws(() => enforceHosted({ word: word("thalom"), after: word("bl_5") }, tables), /a number label in \/b\/; thalom takes an offset from now or a date, and nothing else/);
     assert.throws(() => enforceHosted({ word: word("helam"), after: word("bl_#22,7") }, tables), /a date in \/b\/; helam takes nothing there/);
   });
 });

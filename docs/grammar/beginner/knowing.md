@@ -115,7 +115,7 @@ English *I think* has two uses, and only one of them is MAY. In *I think Alazun 
 
 MAY goes only on a claim, a sentence that says how things are or could be. A [command, request, or prohibition](/speech-moves#speech-act-beginner) tells someone what to do or not to do, so it isn't a claim, and MAY has no meaning there. It doesn't turn the command `yol vowurol.` (*Walk!*) into a gentler suggestion, for example. Leave it off and give the command as it is.
 
-A counted noun such as *five dogs* has no job in `/b/` right after MAY, so it isn't a sentence there.
+A noun or a name, such as *five dogs* or *Alazun*, has no job in `/b/` right after MAY, so it isn't a sentence there.
 
 ### Follow-up endings (MAY) {#follow-up-endings-may}
 <a id="settled-to-passing"></a>

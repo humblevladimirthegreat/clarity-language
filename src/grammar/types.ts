@@ -412,11 +412,9 @@ export type Partner = {
   skipSide?: "before" | "after";
   /**
    * Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner`
-   * does (`ul` + `barl`). A pair's `amount` is read as the partner's: the pair's partner is the hosted `/b/` its
-   * `partner` picks out, or, on a `/b/` that is no number, the amount `amount` picks out (after a `/b/` its `amountOn`
-   * picks out, when it has one).
+   * does (`ul` + `barl`).
    */
-  except?: { host: Slot; partner: Slot; amount?: Slot; amountOn?: Slot; offset?: true }[];
+  except?: { host: Slot; partner: Slot }[];
   /** The rule does not hold when the partner, a hosted `/b/`, is of a kind a job of the host word takes (`ConstructionRow.hosted`, `JOB_KINDS`). */
   unlessHosted?: true;
   /** With `side: "both"`: the word before and the word after agree in their part-of-speech letter, or in the kind of range endpoint they are. */
@@ -428,14 +426,8 @@ export type Partner = {
    */
   amount?: Slot;
   /**
-   * With `amount` (or `offset`): the `/b/` the amount follows must be one this slot picks out, or the number after it
-   * is no partner (`blugorum` in `thomam blugorum grugel`, a time unit; a count's `blodozel grazal` is not one). A
-   * number `/b/` the partner's slot picks out is read alone, as before.
-   */
-  amountOn?: Slot;
-  /**
    * The partner is an offset from now (design-decisions D-10; grammar-tables.md#rows): `writeTraitRows` writes `amount`
-   * as the partner's `slot`, so the offset is the number partner itself. On an `except` entry, its `amount` as its `partner`.
+   * as the partner's `slot`, so the offset is the number partner itself.
    */
   offset?: true;
 };

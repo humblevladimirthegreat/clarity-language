@@ -279,7 +279,7 @@ Like any stance, *not yet* can take MAY in front of it, when you are not sure th
 >
 > "Alazun may not have left yet."
 
-A counted noun such as *five dogs* has no job in `/b/` right after any of these four words, so it isn't a sentence there.
+Nothing goes in `/b/` right after any of these four words, so a noun or a name there, such as *five dogs* or *Alazun*, isn't a sentence.
 
 When only one `/ɡ/` adjective is still or no longer so, write the same word under `/w/` immediately before that adjective. In this pair, watch where *still* goes: first as the `/h/` word, then as a `/w/` word right before `guzemel`:
 

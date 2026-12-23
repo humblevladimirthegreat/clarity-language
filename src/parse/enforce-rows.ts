@@ -257,30 +257,22 @@ function checkAfterRow(row: RejectionRow): void {
     refuse("the parser reads a partner after the word with no count, ending condition, skipped roles or agreement");
   }
   if (partner.unlessHosted) refuse("a row that reads the word's hosted jobs is run by enforceHosted");
-  for (const pair of partner.except ?? []) for (const slot of [pair.host, pair.partner, ...(pair.amount ? [pair.amount] : []), ...(pair.amountOn ? [pair.amountOn] : [])]) checkSlot(row.id, slot);
+  for (const pair of partner.except ?? []) for (const slot of [pair.host, pair.partner]) checkSlot(row.id, slot);
   if (partner.amount) checkSlot(row.id, partner.amount);
-  if (partner.amountOn) checkSlot(row.id, partner.amountOn);
 }
 
 /** What a hosted partner reads beyond the word after the host: the amount after the `/b/` and the stand-in after an offset. */
 export type HostedParts = Pick<Placed, "amount">;
 
 /**
- * Whether the partner a slot and an `amount` pick out is the word after the host (`Partner.amount`): the slot picks out
- * the `/b/`, or the `/b/` is no number, `amountOn` (when given) picks it out, and `amount` picks out the number after
- * it, the offset `offsetSign` reads.
+ * Whether a partner after the host is there (`Partner.amount`): its slot picks out the word after the host, or that
+ * `/b/` is no number and `amount` picks out the number after it, the offset `offsetSign` reads.
  */
-function hostedFound(slot: Slot, amount: Slot | undefined, after: LexWord | undefined, hosted: HostedParts, tables?: SlotTables, amountOn?: Slot): boolean {
+function partnerFound({ slot, amount }: Partner, after: LexWord | undefined, hosted: HostedParts, tables?: SlotTables): boolean {
   if (after === undefined) return false;
   if (slotMatches(slot, after, undefined, undefined, tables)) return true;
   if (amount === undefined || after.family.kind === "number" || hosted.amount === undefined) return false;
-  if (amountOn !== undefined && !slotMatches(amountOn, after, undefined, undefined, tables)) return false;
   return slotMatches(amount, hosted.amount, undefined, undefined, tables);
-}
-
-/** Whether a partner after the host is there: `hostedFound` on its slot, amount and the `/b/` the amount follows. */
-function partnerFound(partner: Partner, after: LexWord | undefined, hosted: HostedParts, tables?: SlotTables): boolean {
-  return hostedFound(partner.slot, partner.amount, after, hosted, tables, partner.amountOn);
 }
 
 /**
@@ -312,7 +304,7 @@ function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables):
   const found = partnerFound(partner, placed.after, placed, tables);
   // A pair the rule does not hold for: the host and the word after it are one of `except` (`ul` + `barl`).
   const after = placed.after;
-  if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job, undefined, tables) && hostedFound(pair.partner, pair.amount, after, placed, tables, pair.amountOn))) return;
+  if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job, undefined, tables) && slotMatches(pair.partner, after, undefined, undefined, tables))) return;
   if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? writtenBeside(placed.word, placed.after));
 }
 
@@ -365,16 +357,8 @@ export function enforceHosted(placed: Placed, tables: ClassifyTables): void {
   const kind = hostedKindOf(after, amount, tables);
   const { thing, english }: HostedKindEntry = HOSTED_KINDS[kind];
   if (jobs.some((job) => (JOB_KINDS[job] as HostedJobEntry).kinds.some((taken) => (taken === "thing" ? thing : taken === kind)))) return;
-  if (unruledThing(word, kind)) return;
   const takes = jobs.length ? `takes ${jobs.map((job) => JOB_KINDS[job].english).join(" or ")}, and nothing else` : "takes nothing there";
   throw new ConstructionError("hostedJob", `${placed.detail ?? writtenBeside(word, after)} (${english} in /b/; ${word.raw} ${takes})`);
-}
-
-/** A thing no page rules on yet after a word with no job for it, so it stands with no reading: not a counted noun, and after DECISION, WANT and PLAN not a noun or a name either. */
-function unruledThing(word: LexWord, kind: HostedKind): boolean {
-  if (word.overlay?.kind === "decision") return false;
-  if (word.overlay?.kind === "want" || word.overlay?.kind === "plan") return kind === "label" || kind === "number";
-  return kind === "label" || kind === "number" || kind === "name" || kind === "noun";
 }
 
 /** The row fields `partnerHolds` reads or lets pass: its slots and partner, and what only documents the row. */
@@ -407,7 +391,7 @@ export function partnerHolds(id: string, word: LexWord, after: LexWord | undefin
     if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree || partner.except) {
       refuse("the parser tests a partner after the word with no count, ending condition, skipped roles, agreement or except");
     }
-    for (const slot of [...found.slots, partner.slot, ...(partner.amount ? [partner.amount] : []), ...(partner.amountOn ? [partner.amountOn] : [])]) checkSlot(id, slot);
+    for (const slot of [...found.slots, partner.slot, ...(partner.amount ? [partner.amount] : [])]) checkSlot(id, slot);
     row = found;
     heldRows.set(id, row);
   }
@@ -469,7 +453,7 @@ function placedRow(row: RejectionRow, by: "position" | "scope"): PlacedRow {
   for (const slot of [...(row.slots ?? []), ...(row.partner ? [row.partner.slot] : [])]) checkSlot(row.id, slot);
   const partner = row.partner;
   if (row.shape === "partner" && !partner) refuse("a partner row with no partner");
-  if (partner && (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.except || partner.agree || partner.amount || partner.amountOn)) {
+  if (partner && (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.except || partner.agree || partner.amount)) {
     refuse("the parser reads a partner with no count, ending condition, skipped roles, exception, agreement or amount");
   }
   // At a position the sites give the word before, and at a unit position the units after; over a scope the partner is any other word of it.
@@ -819,7 +803,7 @@ function checkSidesRow(row: RejectionRow): void {
   if (row.predicate && !SIDE_PREDICATES[row.predicate]) refuse(`no registered predicate ${row.predicate}`);
   for (const slot of row.slots ?? []) checkSlot(row.id, slot);
   if (partner.side !== "both" || !partner.adjacent || !partner.agree || partner.need === "forbidden") refuse("the parser reads a both-sides partner only as adjacent, agreeing, required or optional");
-  if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.except || partner.amount || partner.amountOn || (partner.scope !== undefined && partner.scope !== "unitList")) {
+  if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.except || partner.amount || (partner.scope !== undefined && partner.scope !== "unitList")) {
     refuse("the parser reads a both-sides partner with no count, ending condition, exception or amount, in its unit list");
   }
   if (partner.skipSide && !partner.skip?.length) refuse("skipSide says which side the skip roles are passed over on, and the partner has no skip");

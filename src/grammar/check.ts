@@ -373,8 +373,8 @@ function overlayMember(row: ConstructionRow): { member: string; suffix: string; 
 /**
  * The shared tables' traits, on the rows as written (grammar-tables.md#rows): a row a trait would write field for field
  * uses the trait, so it cannot drift from its table. An anaphor kind's reading or rejected unbound row (`ANAPHORS`)
- * states `anaphor`; a partner of an item shared after a list join states `sharedAfter`; a partner (or an `except`
- * entry) whose amount is its own slot (partner) states `offset`; two or more overlay rows next to each other that
+ * states `anaphor`; a partner of an item shared after a list join states `sharedAfter`; a partner whose amount is its
+ * own slot states `offset`; two or more overlay rows next to each other that
  * differ only in their member fold into one row with `members`, whose keys are members of its slot's set, two or more.
  * A row that differs from what the trait writes (a `fence` reach, a rejection with no bind, a lone overlay row) is none.
  */
@@ -400,9 +400,6 @@ function checkSharedRows(rows: readonly ConstructionRow[], add: (row: string, me
         add(row.id, `an item shared after a list join: write \`sharedAfter: { series: "${slot.set}"${slot.root === undefined ? "" : `, root: "${slot.root}"`} }\`, not its partner and at`);
     }
     if (partner && !partner.offset && partner.amount && isDeepStrictEqual(partner.amount, partner.slot)) add(row.id, "a partner whose amount is its slot is an offset: write `offset: true`, not its amount");
-    (partner?.except ?? []).forEach((pair, i) => {
-      if (!pair.offset && pair.amount && isDeepStrictEqual(pair.amount, pair.partner)) add(row.id, `except entry ${i + 1}'s amount is its partner, an offset: write \`offset: true\`, not its amount`);
-    });
     if (row.members) {
       const slot = (row.slots ?? []).find((s) => s.set !== undefined && s.root === undefined);
       const keys = Object.keys(row.members);
@@ -707,11 +704,6 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
     for (const pair of p.except) {
       checkSlot(pair.host, `${what} except host`, inList, field);
       checkSlot(pair.partner, `${what} except partner`, inList, field);
-      if (pair.amount) checkSlot(pair.amount, `${what} except amount`, inList, field);
-      if (pair.amountOn) {
-        if (!pair.amount && !pair.offset) field(`${what} except amountOn goes on a pair with an amount or an offset`);
-        checkSlot(pair.amountOn, `${what} except amountOn`, inList, field);
-      }
     }
   }
   // The amount after a hosted `/b/` is read on the word after the host only.
@@ -721,14 +713,6 @@ function checkPartner(p: Partner, what: string, inList: InList, field: (message:
   if (p.amount) checkSlot(p.amount, `${what} amount`, inList, field);
   if (p.unlessHosted && (!own || p.side !== "after" || !p.adjacent || p.need !== "forbidden" || p.scope !== undefined)) {
     field(`${what} unlessHosted goes on a row's adjacent partner after the word, forbidden, with no scope`);
-  }
-  // The `/b/` an amount follows is read only where the amount is.
-  if (p.amountOn !== undefined) {
-    if (!p.amount && !p.offset) field(`${what} amountOn goes on a partner with an amount or an offset`);
-    if (!own || p.side !== "after" || !p.adjacent || p.need === "optional" || p.scope !== undefined) {
-      field(`${what} amountOn goes on a row's adjacent partner after the word, required or forbidden, with no scope`);
-    }
-    checkSlot(p.amountOn, `${what} amountOn`, inList, field);
   }
 }
 

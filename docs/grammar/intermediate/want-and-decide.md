@@ -281,7 +281,7 @@ pair force over intention: no solver row
 
 English *Azozon wants to walk* and *Azozon has decided to walk* report what is in someone else's mind as if you could see it. In Ageben, WANT and DECISION with nothing else marked are yours, and neither takes a `/b/` for whose it is. `zazozon thalom vowurol.` is *I want Azozon to walk*: Azozon does the walking, and the want is yours.
 
-A count changes nothing: *five dogs* in `/b/` right after WANT or PLAN would still say whose it is, so it isn't a sentence there.
+A count or a number label changes nothing: *five dogs* or `bl_5` (*number 5*) right after WANT or PLAN would still say whose it is, so neither is a sentence there.
 
 Someone else's want or decision is their view, so you give it with a [holder](/holder#naming-a-holder): the person whose view the sentence gives, with their name joined onto a channel or MAY. The channels on this page are `thebam` (*I hear*) and `theyom` (*I gather*), stance words that say how you know. That keeps a guess about someone's intentions from sounding like a fact.
 

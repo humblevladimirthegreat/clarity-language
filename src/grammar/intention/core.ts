@@ -285,7 +285,7 @@ export const grammar = {
       { anchor: "try.md#fallback", order: ["sentence.clause.midJoin (src/grammar/joins/clauses.ts)", "overlay.attempt.adverb", "overlay.plan.stance"] },
       { anchor: "want-and-decide.md#want", order: ["overlay.want.stance#want-ending-as", "overlay.want.stance#azozon-walks-vs", "hostedJob (src/grammar/knowing/core.ts)", "overlay.want.stance#wanting-person-or", "overlay.want.stance#contrast-set-want", "noise"] },
       { anchor: "want-and-decide.md#decision-revisability", order: ["overlay.decision.stance#decision-ending-as", "overlay.decision.stance#i-ve-decided", "noise", "hostedJob (src/grammar/knowing/core.ts)", "overlay.decision.stance#ending-how-final", "overlay.decision.stance#contrast-vs-stacked"] },
-      { anchor: "want-and-decide.md#whose-intention", order: ["hostedJob#bare-want-decision (src/grammar/knowing/core.ts)", "hostedJob#someone-else-s (src/grammar/knowing/core.ts)", "overlay.want.stance", "hostedJob#we-stance-alone (src/grammar/knowing/core.ts)", "noise", "hostedJob#counted-noun-five (src/grammar/knowing/core.ts)"] },
+      { anchor: "want-and-decide.md#whose-intention", order: ["hostedJob#bare-want-decision (src/grammar/knowing/core.ts)", "hostedJob#someone-else-s (src/grammar/knowing/core.ts)", "overlay.want.stance", "hostedJob#we-stance-alone (src/grammar/knowing/core.ts)", "noise", "hostedJob#count-or-label (src/grammar/knowing/core.ts)"] },
     ],
   },
 } satisfies GrammarFile;

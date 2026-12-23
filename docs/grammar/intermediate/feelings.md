@@ -383,7 +383,7 @@ To ask what the listener hopes, use hope as the verb: `yel zawan veguyom darl za
 
 **Compare with:** *Azozon hopes Alazun walks* is not your remark on a claim. Azozon's hope is Azozon's want, a view in Azozon's mind, so `theguyom` cannot say it.
 
-A counted noun such as *five dogs* has no job in `/b/` right after an attitude, so it isn't a sentence there.
+Nothing goes in `/b/` right after an attitude, so a noun or a name there, such as *five dogs* or *Alazun*, isn't a sentence.
 
 ### Practice {#intermediate-practice}
 

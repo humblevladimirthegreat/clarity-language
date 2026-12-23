@@ -157,7 +157,7 @@ On a [say word](/permission-consent#say-words) over the act, the `/b/` is the pe
 >
 > "There is more tea than Alazun allows."
 
-WANT takes no `/b/` for a person. A bare WANT is your own, and for someone else's wants you put a [holder](/holder#naming-a-holder) on the clause: their name joined onto a channel or MAY. With a holder on the clause, the whole comparison is that person's view, not only the bar ([what belongs to the holder](/holder#what-the-holder-covers)):
+WANT takes no `/b/` for a person or a thing, not even a number label such as `bl_5`. A bare WANT is your own, and for someone else's wants you put a [holder](/holder#naming-a-holder) on the clause: their name joined onto a channel or MAY. With a holder on the clause, the whole comparison is that person's view, not only the bar ([what belongs to the holder](/holder#what-the-holder-covers)):
 
 > `zanal thalom zuol garolem theyomalazun.`
 >

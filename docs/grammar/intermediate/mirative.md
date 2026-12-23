@@ -136,7 +136,7 @@ Here `wemem` says how tired Azozon is: tired to an unexpected degree. It is not 
 
 MIRATIVE can't be a comparison [bar](bars.md#bars), the value you rank against, because it gives no expected value to rank against. It doesn't follow [`uom`](contrary-to.md#contrary-to-stance) *contrary to* either: it already says the claim ran against what you expected. And leave it off a [command, request, or prohibition](/speech-moves#speech-act-beginner): an order is not news, so it cannot run against what you expected.
 
-A counted noun such as *five dogs* has no job in `/b/` right after MIRATIVE, so it isn't a sentence there.
+Nothing goes in `/b/` right after MIRATIVE, so a noun or a name there, such as *five dogs* or *Alazun*, isn't a sentence.
 
 **Compare with:** three forms say that an event went against an expectation, and each names a different expectation:
 

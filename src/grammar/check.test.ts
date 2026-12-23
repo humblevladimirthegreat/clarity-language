@@ -540,9 +540,9 @@ describe("grammar row shared-table traits", () => {
         ...base,
         id: "offsetRow",
         shape: "partner",
-        partner: { side: "after", need: "required", adjacent: true, slot: number, amount: number, except: [{ host: { roles: ["extraNoun"] }, partner: number, amount: number }] },
+        partner: { side: "after", need: "required", adjacent: true, slot: number, amount: number },
       }),
-      ["offsetRow: a partner whose amount is its slot is an offset: write `offset: true`, not its amount", "offsetRow: except entry 1's amount is its partner, an offset: write `offset: true`, not its amount"],
+      ["offsetRow: a partner whose amount is its slot is an offset: write `offset: true`, not its amount"],
     );
     assert.deepEqual(run(overlay("alreadyLasting"), overlay("alreadyForNow"), overlay("stillLasting", { summary: "s" })), [
       'overlay.alreadyLasting.adverb: overlay.alreadyLasting.adverb, overlay.alreadyForNow.adverb, overlay.stillLasting.adverb differ only in their member: fold them in one row with `memberId: "overlay.{member}.adverb"` and `members`',
@@ -795,27 +795,13 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, need: "optional" } }), [except]);
     assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, except: afterExcept } }), [except]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, except: [] } }), ["partner except names no pair; omit it"]);
-    // A hosted partner's amount, and an except pair's amount, on the word after the host only.
-    const hosted = { ...after.partner!, amount: { body: { sign: ["+" as const] }, family: ["number" as const] }, except: [{ ...after.partner!.except![0]!, amount: { body: {}, family: ["number" as const] } }] };
+    // A hosted partner's amount, on the word after the host only.
+    const hosted = { ...after.partner!, amount: { body: { sign: ["+" as const] }, family: ["number" as const] } };
     assert.deepEqual(fieldsOf({ ...after, partner: hosted }), []);
     assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, amount: { body: {}, family: ["number"] } } }), [
       "partner amount goes on a row's adjacent partner after the word, required or forbidden, with no scope",
     ]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amount: { body: { sign: [] }, family: ["number"] } } }), ["partner amount body sign names no sign; omit it"]);
-    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amount: { kind: "acts" as never } }] } }), ["partner except amount kind acts is not in WORD_KINDS"]);
-    // The `/b/` an amount follows: with an amount or an offset, on the word after the host only.
-    const unit = { roles: ["extraNoun" as const], endings: ["abstract" as const], roots: ["ugoru"] };
-    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amountOn: unit } }), []);
-    assert.deepEqual(fieldsOf({ ...after, partner: { ...omit(after.partner!, "except"), slot: { family: ["number"] }, offset: true, amountOn: unit } }), []);
-    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, amountOn: unit } }), ["partner amountOn goes on a partner with an amount or an offset"]);
-    assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, amount: { body: {}, family: ["number"] }, amountOn: unit } }), [
-      "partner amount goes on a row's adjacent partner after the word, required or forbidden, with no scope",
-      "partner amountOn goes on a row's adjacent partner after the word, required or forbidden, with no scope",
-    ]);
-    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, amountOn: { ...unit, roots: [] } } }), ["partner amountOn roots names no root; omit it"]);
-    // An except pair's amountOn, with the pair's amount or offset only.
-    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...hosted.except[0]!, amountOn: unit }] } }), []);
-    assert.deepEqual(fieldsOf({ ...after, partner: { ...hosted, except: [{ ...after.partner!.except![0]!, amountOn: unit }] } }), ["partner except amountOn goes on a pair with an amount or an offset"]);
     const when = { ...after.partner!, slot: { roles: ["extraNoun" as const] } };
     assert.deepEqual(fieldsOf({ ...partner, at: ["afterLinker"], atOnly: { afterLinker: { when } } }), [
       "atOnly afterLinker when except goes on a row's adjacent partner after the word, required or forbidden, with no scope",

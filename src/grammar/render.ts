@@ -220,8 +220,8 @@ export function partnerString(p: Partner): string {
   if (p.whenEnding?.length) notes.push(`when -${endingSpellings(p.whenEnding).join("|")}`);
   if (p.unlessEnding?.length) notes.push(`unless -${endingSpellings(p.unlessEnding).join("|")}`);
   if (p.skip?.length) notes.push(`skipping ${roleSpellings(p.skip).join("|")}${p.skipSide ? ` ${p.skipSide} only` : ""}`);
-  if (p.amount) notes.push(`or amount ${slotString(p.amount)}${p.amountOn ? ` on ${slotString(p.amountOn)}` : ""}`);
-  for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}${pair.amount ? ` or amount ${slotString(pair.amount)}${pair.amountOn ? ` on ${slotString(pair.amountOn)}` : ""}` : ""}`);
+  if (p.amount) notes.push(`or amount ${slotString(p.amount)}`);
+  for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}`);
   if (p.unlessHosted) notes.push("unless the word has a job for it");
   if (p.agree) notes.push(`sides agree in ${p.agree}`);
   return `${p.side} ${slotString(p.slot)} [${notes.join(", ")}]${p.scope ? ` in ${p.scope}` : ""}`;
