@@ -143,7 +143,7 @@ They read the owner's transcript, wherever the **Live log** fold finds its sessi
 
 **What a start costs.** Measured on 2026-12-19 after the first `/api/status`: the plain start leaves the server's `node` (298 MB) and the esbuild service that built the page (23 MB), 321 MB in all; the npm start adds `npm` (68 MB) and its shell (1 MB), 390 MB in all.
 
-What it shows and how is in the header comments of `scripts/runner-ui.ts`, `scripts/lib/runner-ui-lifetime.ts` and `scripts/runner-ui/`, and in `scripts/runner-ui.test.ts`, `scripts/runner-ui-done.test.ts`, `scripts/runner-ui-live.test.ts`, `scripts/runner-ui-read-only.test.ts`, `scripts/runner-ui-process.test.ts` and `scripts/runner-ui-read-only-page.test.ts`.
+What it shows and how is in the header comments of `scripts/runner-ui.ts`, `scripts/lib/runner-ui-lifetime.ts` and `scripts/runner-ui/`, and in `scripts/runner-ui.test.ts`, `scripts/runner-ui-page.test.ts`, `scripts/runner-ui-done.test.ts`, `scripts/runner-ui-live.test.ts`, `scripts/runner-ui-read-only.test.ts`, `scripts/runner-ui-process.test.ts` and `scripts/runner-ui-read-only-page.test.ts`.
 
 ### The stage
 <!-- when: task=start-runner, use-runner-ui; edits=scripts/lib/story-stage.ts -->
