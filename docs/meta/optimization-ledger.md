@@ -1240,6 +1240,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1390,6 +1391,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1535,6 +1537,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1931,6 +1934,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2059,6 +2063,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2186,6 +2191,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2381,6 +2387,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2504,6 +2511,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2692,6 +2700,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, about 12 heredoc calls, none ran to a timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - forms-no-copied-tables 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 8 heredoc calls, none ran to its timeout
   - build-jobs-seed-lookahead 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; the probe matched about 14 heredoc calls, none of which hung or ran to its timeout
+  - hygiene-small-smells-2 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; none of the 5 matched heredoc calls ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3028,6 +3037,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3176,6 +3186,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3359,6 +3370,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3472,6 +3484,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3668,6 +3681,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3803,6 +3817,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3912,6 +3927,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4021,6 +4037,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4129,6 +4146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -4237,6 +4255,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4440,6 +4459,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -4545,6 +4565,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4650,6 +4671,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -4755,6 +4777,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -4858,6 +4881,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -4961,6 +4985,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -5064,6 +5089,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -5166,6 +5192,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -5269,6 +5296,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -5371,6 +5399,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5472,6 +5501,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -5627,6 +5657,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -5721,6 +5752,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -5814,6 +5846,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -5906,6 +5939,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -5994,6 +6028,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -6081,6 +6116,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -6168,6 +6204,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -6266,6 +6303,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -6362,6 +6400,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -6441,6 +6480,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -6559,6 +6599,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -6635,6 +6676,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -6733,6 +6775,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -6808,6 +6851,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -6883,6 +6927,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -7069,6 +7114,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -7140,6 +7186,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -7264,6 +7311,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -7348,6 +7396,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -7414,6 +7463,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -7480,6 +7530,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -7546,6 +7597,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -7662,6 +7714,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -7723,6 +7776,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -7784,6 +7838,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -7844,6 +7899,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -7899,6 +7955,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7992,6 +8049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -8042,6 +8100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -8092,6 +8151,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -8201,6 +8261,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -8259,6 +8320,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -8297,6 +8359,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -8334,6 +8397,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -8384,6 +8448,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-148 Bound a run of several test files with timeout 300
 
@@ -8458,6 +8523,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -8485,6 +8551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -8511,6 +8578,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, the pack names no machine stop, and the heavy lock was waited on for 0.0 min
   - forms-no-copied-tables 2026-12-23: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for both long waits (69 s behind `hygiene-split-cli-tests`, 167 s behind `resume-antecedent-label`)
   - build-jobs-seed-lookahead 2026-12-23: not exercised, the pack names no machine stop; another checkout's baseline in the heavy-run log accounts for the 197 s wait
+  - hygiene-small-smells-2 2026-12-23: not exercised, the pack names no machine stop; its 1.4 min of heavy-lock waits include `engine-diff --diff` behind `solver-reading-rulings`, a real wait
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -8538,6 +8606,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, no foreign-word fence was written; the probe matched a `git log` of `lint-md-balance.mjs`
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8565,6 +8634,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: no effect, C1 edited `docs/meta/realizer.md` and the owner ran no `--changed --lints`; its scoped checks (calls 33 and 40) passed first time, so none failed on a lint job
   - forms-no-copied-tables 2026-12-23: no effect, the change edited `docs/meta/grammar-tables.md` and the owner ran no `--lints`; it ran `lint:meta-docs` by name (call 45), and the one scoped check that failed (call 38) failed only on tests
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, C1 added no file and touched no page; its one scoped check (call 20, 80 s) passed first time, with no `--lints` run
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -8609,6 +8679,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -8636,6 +8707,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: no effect, the owner saved with a full `--drill --save` (call 43, 104 s), then ran a second full drill to compare (call 48, 120 s) and did not use `--save-last`
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-158 Time one test file alone against its budget
 
@@ -8663,6 +8735,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -8690,6 +8763,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -8730,6 +8804,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, trigger not met: `test-doc-reads -- --write` (calls 32 and 40) named no failing test, and the full `verify` passed
   - forms-no-copied-tables 2026-12-23: not exercised, trigger not met: the full `verify` failed on `lint ageben`, not on a test; the recording step of call 37 did name three failing tests, which the scoped check of call 38 then failed on
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, trigger not met: the recording step of call 14 named `live-stats.test.ts` as failing, the owner dropped that test case, and the full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -8757,6 +8832,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, the change removed a set and added none, and no `--save` ran with `--compare`
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -8781,7 +8857,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that edit the parser, the realizer or the reader: whether they run the two pinned tests before the cluster's commit, and whether either test still fails first in a later cluster or the full `verify`
 - **Harm:** the two tests run after edits that change no line, again and again, or a wizard pack rewritten to hide a wrong gloss
 - **Probe:** `edit src/parse/**` or `edit src/realize/**` or `edit src/interpret/read*.ts` or `bash /npm test -- .*src\/round-trip\/round-trip\.test\.ts/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - tsx-cache-per-checkout 2026-12-23: not exercised, probe matched nothing
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
@@ -8793,6 +8869,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: helped, `pinned-lines` was shown at the realizer edits, and the owner ran both pinned tests before C1's commit (calls 24, 28 and 30); `round-trip.test.ts` failed at call 28, was fixed before the commit, and the full `verify` passed
   - forms-no-copied-tables 2026-12-23: helped, the `pinned-lines` warning came at 18:04:38, the owner ran both pinned tests before C1's commit (call 37), both passed, and neither failed later
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: helped, the `pinned-lines` warning came at the `slot-match.ts` edit (call 13), and the owner ran both pinned tests before C1's commit (call 14); both passed, and neither failed later
 
 ### OPT-165 Give realize -- view a --short flag and - for stdin
 
@@ -8816,6 +8893,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -8856,6 +8934,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - resume-antecedent-label 2026-12-23: not exercised, probe matched nothing
   - forms-no-copied-tables 2026-12-23: not exercised, probe matched nothing
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-168 outline --cluster names the open follow-ups on its files
 
@@ -8870,6 +8949,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, the one `outline --cluster` call (call 10) printed no `open follow-up` line
 
 ### OPT-169 Warn when a saved search is cut by head
 
@@ -8884,6 +8964,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -8898,6 +8979,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
+  - hygiene-small-smells-2 2026-12-23: helped, a test failed in call 14 and no `verify` started until the tests passed; call 19 joined the tests and the full `verify` with `&&`, and no `verify -- --since … --reuse` ran
 
 ### OPT-171 Name the CLI entry lint when a script is edited
 
@@ -8911,3 +8993,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit scripts/*.ts` or `edit scripts/*.mjs` or `bash /lint:cli-entries|lint-cli-entries/`
 - **Status:** trial
 - **Runs:**
+  - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
