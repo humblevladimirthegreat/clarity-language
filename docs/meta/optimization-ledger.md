@@ -8816,3 +8816,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --since \S+ --reuse/` or `phase-owner: bash /verify -- --changed/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-171 Name the CLI entry lint when a script is edited
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `90fd4b3d3`, `tips-from_build-jobs-seed-lookahead.md` #1
+- **Cause:** in `build-jobs-seed-lookahead` P1 the owner put a call before the argument parse in `scripts/grammar-rows.ts` (call 12), and only the full `verify` failed on it, on `lint cli entries` alone; the fix, new timing pairs and a second full `verify` followed (calls 16 to 20)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the warning `cli-entry`, on an edit of a `.ts` or `.mjs` file directly under `scripts/`, tests left out), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 7 to 10.5 critical-path minutes and 65k weighted tokens per run whose script edit does work before its parse
+- **Watch:** sessions that edit a script directly under `scripts/`: whether they run `lint:cli-entries` before the commit, and whether a full `verify` still fails on `lint cli entries`
+- **Harm:** the lint run again and again after edits that do not touch a script's entry, or run in place of the scoped check
+- **Probe:** `edit scripts/*.ts` or `edit scripts/*.mjs` or `bash /lint:cli-entries|lint-cli-entries/`
+- **Status:** trial
+- **Runs:**
