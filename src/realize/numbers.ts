@@ -320,10 +320,3 @@ function hNumber(detail: MeaningDetail, asked: boolean): string {
   // The inverse marker divides (comparative-arity.md#factor: `hrudol`, *half as*); `numberLabel` writes it so on `/h/`.
   return plural(numberValuesLeaf(detail.values, ROLE.adverb, asked), detail.values);
 }
-
-/** The label a resume of a number term glosses with after `←` (number-markers.md#number-endings). */
-export function resumedNumberLabel(term: Extract<MeaningTerm, { kind: "number" }>): string {
-  if (term.values?.["gloss"]) throw noRule("a resume of a number with a reading of its own");
-  if (term.values?.["ending"] !== ENDING.concrete) throw noRule(`a resume of a number on -${term.values?.["ending"] ?? "?"}`);
-  return numberLabel(term.stem, undefined);
-}

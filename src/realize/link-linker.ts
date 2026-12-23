@@ -12,8 +12,9 @@ import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { builtLeaf } from "./built.js";
 import { linkEntry } from "./entries.js";
+import type { MeaningLink } from "./meaning.js";
 import { preferOf } from "./rows.js";
-import { leafOf, noRule, stemLabel, withPlural } from "./terms.js";
+import { leafOf, noRule, resumeLeaf, stemLabel, withPlural } from "./terms.js";
 import { isPlainEnding, leaf } from "./words.js";
 import { linkerNumberLeaf } from "./numbers.js";
 import { payloadGloss } from "./terms-literal.js";
@@ -25,16 +26,17 @@ import { frontLeaf, leafLabel } from "../forms/leaf-front.js";
  * built word (`x-episode-agent-teach`), and a return on `-r` as `←` and the noun's label, a house name's by the name
  * (glosses.md#house-cast: `x-←Azozon`); each with its own plural `-x`.
  */
-export function topicLeaf(values: Record<string, string>, tables: ClassifyTables): string {
+export function topicLeaf(link: Pick<MeaningLink, "values" | "resumes">, tables: ClassifyTables): string {
+  const values = link.values ?? {};
   const { root, ending, built } = values;
   if (!root || !ending) throw noRule("a topic word with no root or ending");
   const name = (): string => leaf(ROLE.joiner, root, ENDING.named, tables) ?? frontLeaf(ROLE.joiner, `${root.charAt(0).toUpperCase()}${root.slice(1)}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named)}`);
   let head: string;
   if (ending === ENDING.resume) {
     if (built) throw noRule("a built topic word on -r");
-    const known = HOUSE_CAST.some((house) => CLOSED[house] === root) ? name() : leafOf(ROLE.joiner, root, ENDING.concrete, tables);
-    // The label of the most recent word with the stem, as the reader records it (pronouns.md#resume-r).
-    head = values["label"] ? frontLeaf(ROLE.joiner, `←${values["label"]}`) : frontLeaf(ROLE.joiner, `←${leafLabel(known)}`);
+    // The label of the word it resumes; one that resumes nothing takes its root's.
+    const known = (): string => HOUSE_CAST.some((house) => CLOSED[house] === root) ? name() : leafOf(ROLE.joiner, root, ENDING.concrete, tables);
+    head = resumeLeaf(link, ROLE.joiner) ?? frontLeaf(ROLE.joiner, `←${leafLabel(known())}`);
   } else if (ending === ENDING.nameInstance) {
     if (built) throw noRule("a built topic word on -ln");
     head = `${name()}.instance`;
@@ -87,6 +89,6 @@ export const LINKER_LINKS = linkEntry(["linker"], (link, words, tables) => {
   }
   // A topic word in a later sentence links to the one before it (`to`) as a linker does; it is written the same.
   if (!values?.["root"]) return false;
-  words[linkWordsAt("token.linker")].push(topicLeaf(values, tables));
+  words[linkWordsAt("token.linker")].push(topicLeaf(link, tables));
   return true;
 });

@@ -31,7 +31,7 @@ import { overTermDenials } from "./read-joins.js";
 import { alwaysNotAsNever } from "./read-never.js";
 import { resumedAbility, resumedHinge } from "./read-resumed-frame.js";
 import { recastEvents, recastOf } from "./read-recast.js";
-import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, resumedRelation, takesParty, termValues, thing, unpick, unread, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
+import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, firstResumed, recordResumed, resumedRelation, takesParty, termValues, thing, unpick, unread, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { personTopic } from "./read-topic-person.js";
 import { placeTones } from "./tones.js";
@@ -756,23 +756,16 @@ function topicLink(word: LexWord): Link {
 function linkerLink(word: LexWord, here: Here): Link {
   personTopic(word, here);
   const out = valuedLink("linker", "unit:linker", [word], here.ctx.options.tables, prevTo(here));
-  const antecedent = word.ending === ENDING.resume ? here.ctx.anaphors.get(word)?.antecedent : undefined;
+  const first = word.ending === ENDING.resume ? firstResumed(word, here.ctx) : undefined;
   // fallback: a read given no tables (ReadOptions.tables) reads the default spellings, as every engine does
-  const gloss = antecedent && linkerEnglish(antecedent, here.ctx.options.tables?.inventory ?? defaultFormInventory()); // default inventory: no tables given, so the words are the tree's
+  const gloss = first && linkerEnglish(first, here.ctx.options.tables?.inventory ?? defaultFormInventory()); // default inventory: no tables given, so the words are the tree's
   if (gloss && out.values) {
     delete out.values["root"];
     out.values["gloss"] = gloss;
-  } else if (antecedent && out.values?.["root"] && word.family.kind === "content" && !word.overlay && here.ctx.options.tables) {
+  } else if (first && out.values?.["root"] && word.family.kind === "content" && !word.overlay && here.ctx.options.tables) {
     // A topic word on `-r` means the most recent word with its stem (pronouns.md#resume-r), so it carries that word's
     // sense label as the parser glosses the resume (`xelazer` after `welazem`: `very`, not `elephant`), through a resume
     // of a resume to the first word.
-    let first = antecedent;
-    for (const seen = new Set<LexWord>(); first.ending === ENDING.resume && !seen.has(first); ) {
-      seen.add(first);
-      const next = here.ctx.anaphors.get(first)?.antecedent;
-      if (!next) break;
-      first = next;
-    }
     out.values["label"] = senseLabel({ ...first, plural: false }, here.ctx.options.tables);
   }
   return out;
@@ -1121,6 +1114,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   // A tone on a word, a span or an island sits on what it colors (tone-marks.md#showing-your-tone); a rest-of-sentence tone
   // came in with the scope frames.
   if (info?.tones) placeTones(withSaid, allReadings(withSaid), info.tones);
+  recordResumed(ctx);
   shareEvents(ctx.shares, allReadings(out));
   recastEvents(allReadings(out));
   coAgents(allReadings(out));

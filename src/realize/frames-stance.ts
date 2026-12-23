@@ -9,7 +9,7 @@ import { isPlainEnding, hostedUnit } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
 import { joinLeaf } from "./lists.js";
-import { leafOf, roleTerm, stemLabel, unit } from "./terms.js";
+import { leafOf, resumeLeaf, roleTerm, stemLabel, unit } from "./terms.js";
 import { builtLeaf } from "./built.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
@@ -167,8 +167,10 @@ function bareStanceWordGloss(frame: MeaningFrame, tables: ClassifyTables, writer
   if (frame.key === "slot:stance") {
     const { root, ending } = frame.values;
     if (!root || !ending) throw new Unrealized("missingValue", "a stance word with no root or ending in the view");
-    // A resume of a stance word on -r (resume-sense.md#resume-sense) is `←` and its root's concrete sense, as a thing's
-    // resume is (`th-←door`, terms.ts `thingLeaf`); reading it after the word it resumes finds that word again.
+    const resume = resumeLeaf(frame, ROLE.stance);
+    if (resume) return resume;
+    // A stance word on -r that resumes nothing (resume-sense.md#resume-sense) is `←` and its root's concrete sense, as a
+    // thing's is (`th-←door`, terms.ts `thingLeaf`); reading it after the word it resumes finds that word again.
     if (ending === ENDING.resume && !frame.values["built"]) {
       const sense = tables.published.get(root)?.concrete;
       if (!sense) throw new Unrealized("noSpell", `no sense for the resumed stance root ${root}`);
