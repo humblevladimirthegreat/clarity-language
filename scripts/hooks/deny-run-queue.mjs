@@ -37,6 +37,9 @@
  * `npm run runner-ui --`, then the server's own flags with `--read-only` among them, unquoted, and no separator,
  * redirect, substitution, `VAR=` or other word beside it.
  *
+ * Add no new spelling of a runner or UI start here: both programs refuse a Claude Code session's start themselves,
+ * whatever command line made it (docs/meta/procedures/queues.md#the-runner-ui).
+ *
  * Before a command is split into segments, a heredoc's body is dropped and the spaces and shell separators inside
  * quotes are blanked, so that a heredoc, a quoted string or a backticked path inside quotes (a commit message, a
  * `grep "a\|b"` pattern) is never read as a command; `$(…)` and backticks outside quotes still split.

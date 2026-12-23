@@ -18,8 +18,13 @@ import { tsxChild } from "./lib/tsx-child.ts";
 
 /** The server's script, run as its start command runs it: one `node` with the tsx loader. */
 const SCRIPT = join(REPO_ROOT, "scripts", "runner-ui.ts");
-/** The server's environment: with the unit cap set, the status asks no git of this checkout for the main checkout's `.env`. */
-const ENV = { ...process.env, MAX_WORKERS: "4" };
+/**
+ * The server's environment: with the unit cap set, the status asks no git of this checkout for the main checkout's `.env`;
+ * without `CLAUDECODE`, a test run from a Claude Code session starts the server as the user does.
+ */
+const ENV: NodeJS.ProcessEnv = { ...process.env, MAX_WORKERS: "4", CLAUDECODE: undefined };
+/** The same, as a Claude Code session has it. */
+const SESSION_ENV: NodeJS.ProcessEnv = { ...ENV, CLAUDECODE: "1" };
 /** A pid no process has: above the kernel's largest (/proc/sys/kernel/pid_max). */
 const DEAD_PID = 2 ** 30;
 
@@ -119,10 +124,15 @@ function watched(proc: ChildProcess): Watched {
   return { proc, lines, err, exited, closed };
 }
 
-/** The server for the checkout at `root`, started with `args` as its start command starts it, once it says its URL. */
-async function start(root: string, args: string[]): Promise<Watched & { url: string }> {
+/** The server's process for the checkout at `root`, started with `args` as its start command starts it. */
+function launch(root: string, args: string[], env: NodeJS.ProcessEnv): Watched {
   const { command, args: argv } = tsxChild(SCRIPT, [...args, "--root", root]);
-  const s = watched(spawn(command, argv, { cwd: REPO_ROOT, env: ENV, stdio: ["ignore", "pipe", "pipe"] }));
+  return watched(spawn(command, argv, { cwd: REPO_ROOT, env, stdio: ["ignore", "pipe", "pipe"] }));
+}
+
+/** The server for the checkout at `root`, started with `args` (`launch`), once it says its URL. */
+async function start(root: string, args: string[], env = ENV): Promise<Watched & { url: string }> {
+  const s = launch(root, args, env);
   const url = await until("the URL line", 20_000, () => s.lines[0] ?? (s.proc.exitCode !== null && assert.fail(`exited ${s.proc.exitCode}: ${s.err.join("")}`)));
   assert.match(url, /^runner-ui: http:\/\/127\.0\.0\.1:\d+\/$/);
   return { ...s, url: url.slice("runner-ui: ".length) };
@@ -151,6 +161,25 @@ describe("the runner UI as a real process", { concurrency: 3 }, () => {
       });
     }
   }
+
+  it("refuses a Claude Code session's writing start: exits 2 and serves nothing", async () => {
+    const s = launch(checkout(), ["--port", String(await freePort())], SESSION_ENV);
+    const exit = await s.exited;
+    await s.closed;
+    assert.deepEqual(
+      { exit, lines: s.lines, err: s.err.join("") },
+      { exit: { code: 2, signal: null }, lines: [], err: "runner-ui: a Claude Code session does not start the runner UI but with --read-only; the user starts it\n" },
+    );
+  });
+
+  it("starts read-only from a Claude Code session", async () => {
+    const s = await start(checkout(), ["--read-only"], SESSION_ENV);
+    const status = await fetch(`${s.url}api/status`);
+    const { readOnly } = (await status.json()) as { readOnly: boolean };
+    process.kill(s.proc.pid!, "SIGTERM");
+    await s.exited;
+    assert.deepEqual({ code: status.status, readOnly }, { code: 200, readOnly: true });
+  });
 
   it("a read-only server whose starter exits ends itself within the check's interval and a margin", async () => {
     const root = checkout();

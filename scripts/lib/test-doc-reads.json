@@ -3972,7 +3972,7 @@
     "tracked": true
   },
   "scripts/runner-ui-process.test.ts": {
-    "hash": "d4b0e8caf2b2",
+    "hash": "fd62ba721cb1",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3980,7 +3980,6 @@
       "scripts/lib/live-activity.ts",
       "scripts/lib/live-log.ts",
       "scripts/lib/live-stats.ts",
-      "scripts/lib/run-story-restart.ts",
       "scripts/lib/runner-done.ts",
       "scripts/lib/runner-launch.ts",
       "scripts/lib/runner-ui-stops.ts",
