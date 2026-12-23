@@ -262,6 +262,12 @@ describe("sameReadings: the default tables", () => {
       // A cite's words that are no sentence compare by spelling, in order (spans.md#exact-approximate-proper).
       ["zahelan d[ onuren alazun ] vozuyel.", "zahelan d[onuren alazun] vozuyel.", "same"],
       ["zahelan d[onuren alazun] vozuyel.", "zahelan d[alazun onuren] vozuyel.", "different"],
+      // A /ɡ/ span describes its noun alike from either side (spans-as-words.md#gl-spans), but not another noun.
+      ["zodozel g<rouge> vowurol.", "gl<rouge> zodozel vowurol.", "same"],
+      ["zodozel g[odoze] vowurol.", "gl[odoze] zodozel vowurol.", "same"],
+      ["zodozel g(gerulol) vowurol.", "gl(gerulol) zodozel vowurol.", "same"],
+      ["zodozel g<rouge> vowurol.", "gl<petit> zodozel vowurol.", "different"],
+      ["zodozel dogozel g<rouge> vayebel.", "gl<rouge> zodozel dogozel vayebel.", "different"],
       // A citation answer reads as the lettered one (fill-ask-jobs.md#short-replies); a citation said alone, or after
       // an adjective blank, does not.
       ["yel zar vowurol. azozon.", "yel zar vowurol. zazozon.", "same"],

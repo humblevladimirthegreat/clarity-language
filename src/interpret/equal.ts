@@ -287,6 +287,11 @@ const FORM_ONLY: readonly FormOnlyValue[] = [
   // "continues the speech move you already started instead of starting a new one, so the new sentence keeps that move's
   // speech act and needs no act word of its own, not even `yal`" (speech-moves.md#continue-x).
   { on: { of: "frame", family: "force" }, value: "carried" },
+  // The side of its noun a `/ɡ/` span stands on, on the span's detail and on its quote frame: "Both sentences below
+  // describe the dog with the same loan adjective, after the noun and then before it" (spans-as-words.md#gl-spans). No
+  // other word carries a `side`.
+  { on: { of: "detail", key: "unit:writingSpan" }, value: "side" },
+  { on: { of: "frame", key: "unit:writingSpan" }, value: "side" },
 ];
 
 /** The `values` of `holder` as they compare: the form-only ones left out (`FORM_ONLY`), a count by its value (`countValues`). */
