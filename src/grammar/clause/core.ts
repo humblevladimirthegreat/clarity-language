@@ -23,6 +23,7 @@ export const grammar = {
         { anchor: "clause.md#who-acts-and-the-action", quote: "Subject + verb only → order Subject – Verb." },
         { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so `zodozel vowurol.` is a whole sentence." },
         { anchor: "no-subject.md#no-subject", quote: "no `/z/` word → the sentence says nothing about who acted (English passive: *is seen*); it fits whether or not the speaker knows who did it." },
+        { anchor: "no-subject.md#no-subject", quote: "Ageben leaves out the `/z/` word, the subject. The verb and its object stay the same, and the sentence says nothing about who did it" },
       ],
       // A clause with no `/z/` word (no-subject.md#no-subject).
       accept: [{ text: "zodozel vowurol.", teach: true }, { text: "zazozon vowurol.", teach: true }, "dogozel zodozel vayebel.", { text: "dazozon vayebel.", teach: true }],
@@ -50,7 +51,7 @@ export const grammar = {
         },
       },
       status: "allowed",
-      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "clause.md#who-acts-and-the-action", quote: "verb (the action) = `/v/`" }, { anchor: "clause.md#stance-th", quote: "without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it." }],
+      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "clause.md#who-acts-and-the-action", quote: "verb (the action) = `/v/`" }, { anchor: "clause.md#stance-th", quote: "without it, `zodozel vowurol.` = a dog walks, stated as so with no stance on it." }, { anchor: "clause.md#stance-th", quote: "The claim is still `zodozel vowurol.`, *a dog walks*" }],
       accept: [{ text: "zodozel vowurol.", teach: true }, { text: "zazozon vowurol.", teach: true }],
       reject: [],
     },
@@ -78,7 +79,7 @@ export const grammar = {
       },
       reads: { class: "structure", classKey: "unit:np" },
       status: "allowed",
-      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "clause.md#who-acts-and-the-action", quote: "subject (who acts) = `/z/`" }, { anchor: "predication.md#classification", quote: "The same root on `/z/` is the one who acts, in a sentence with a verb" }],
+      cite: [{ anchor: "clause.md#who-acts-and-the-action", quote: "mark the **subject** (who acts) with `/z/` and the **verb** (the action) with `/v/`." }, { anchor: "clause.md#who-acts-and-the-action", quote: "subject (who acts) = `/z/`" }, { anchor: "predication.md#classification", quote: "The same root on `/z/` is the one who acts, in a sentence with a verb" }, { anchor: "predication.md#classification", quote: "on `/z/`, the kind word is the one who acts, and the sentence has a verb." }],
       accept: [{ text: "zodozel vowurol.", teach: true }, { text: "zazozon vowurol.", teach: true }],
       reject: [],
     },
@@ -117,6 +118,7 @@ export const grammar = {
         { anchor: "clause.md#direct-object-d", quote: "Moving words keeps each role and adds no stress; keep the default order anyway." },
         { anchor: "speech-moves.md#act-word-order", quote: "the body can come in any order with the same meaning" },
         { anchor: "tone-marks.md#emphasis-and-clefts", quote: "word order carries no emphasis: the speech act sets the default order, and any other order means the same." },
+        { anchor: "speech-moves.md#act-word-order", quote: "The first letter of each word already says its role, so the body can come in any order and who did what stays the same." },
       ],
       accept: [
         { text: "zodozel dogozel vayebel.", teach: true },
@@ -143,7 +145,7 @@ export const grammar = {
       },
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
-      cite: [{ anchor: "clause.md#direct-object-d", quote: "To say who or what the action is done to, add a **direct object**, marked with `/d/`." }, { anchor: "clause.md#direct-object-d", quote: "direct object (who/what is acted on) = `/d/`." }, { anchor: "no-subject.md#no-subject", quote: "The verb and its object stay the same: `zalazun dazozon vayebel.` (Alazun sees Azozon) → `dazozon vayebel.` (Azozon is seen)." }, { anchor: "no-subject.md#no-subject", quote: "Near miss: English makes the one acted on the subject; Ageben keeps their letter." }, { anchor: "no-subject.md#no-subject", quote: "What is acted on stays `/d/` (`zazozon vayebel.` = Azozon sees)" }],
+      cite: [{ anchor: "clause.md#direct-object-d", quote: "To say who or what the action is done to, add a **direct object**, marked with `/d/`." }, { anchor: "clause.md#direct-object-d", quote: "direct object (who/what is acted on) = `/d/`." }, { anchor: "no-subject.md#no-subject", quote: "The verb and its object stay the same: `zalazun dazozon vayebel.` (Alazun sees Azozon) → `dazozon vayebel.` (Azozon is seen)." }, { anchor: "no-subject.md#no-subject", quote: "Near miss: English makes the one acted on the subject; Ageben keeps their letter." }, { anchor: "no-subject.md#no-subject", quote: "What is acted on stays `/d/` (`zazozon vayebel.` = Azozon sees)" }, { anchor: "no-subject.md#no-subject", quote: "In Ageben, Azozon is still the one seen, so the name keeps its `/d/`." }],
       // With no `/z/` word the one acted on keeps `/d/` (no-subject.md#no-subject).
       accept: [
         { text: "zodozel dogozel vayebel.", teach: true },
@@ -167,7 +169,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       prefer: { preferSlot: "after" },
       status: "allowed",
-      cite: [{ anchor: "clause.md#extra-nouns", quote: "Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is." }, { anchor: "clause.md#extra-nouns", quote: "extra noun beyond subject and object = `/b/`; the letter after `b` sets its job." }, { anchor: "clause.md#extra-nouns", quote: "usually right after the verb (S – D – V – B)" }, { anchor: "speech-moves.md#act-word-order", quote: "`/b/` (who receives) stays right after the verb wherever the verb goes: `yol varal bazozon.`." }],
+      cite: [{ anchor: "clause.md#extra-nouns", quote: "Mark that **extra noun** with `/b/`, and the letter after the `b` says which of the two it is." }, { anchor: "clause.md#extra-nouns", quote: "extra noun beyond subject and object = `/b/`; the letter after `b` sets its job." }, { anchor: "clause.md#extra-nouns", quote: "usually right after the verb (S – D – V – B)" }, { anchor: "speech-moves.md#act-word-order", quote: "`/b/` (who receives) stays right after the verb wherever the verb goes: `yol varal bazozon.`." }, { anchor: "speech-moves.md#act-word-order", quote: "The person who receives (`/b/`) stays right after the verb, wherever the verb goes" }],
       accept: [{ text: "zazozon vezuyol balazun.", teach: true }, { text: "zazozon daral varal balazun.", teach: true }, { text: "zazozon hadurom balazun varal.", teach: true }, "zazozon vezuyol val bahelan.", "zazozon bahelan vezuyol val.", { text: "yol varal bazozon.", teach: true }],
       reject: [],
     },
@@ -188,6 +190,7 @@ export const grammar = {
         { anchor: "clause.md#extra-nouns", quote: "plain `b` may stand next to any word (`hadurom balazun` = still the one paid)." },
         { anchor: "no-subject.md#no-subject", quote: "the one paid stays plain `/b/` (`varal balazun.` = Alazun is paid)." },
         { anchor: "proper-names.md#multipart-names", quote: "A plain `/b/` receiver may stand right after the family name (`zalon golowon balazun vezuyol.` = `zalon golowon vezuyol balazun.`)" },
+        { anchor: "no-subject.md#no-subject", quote: "A plain `/b/` word, the one who receives what the verb passes on, keeps its letter in the same way." },
       ],
       accept: [
         { text: "zazozon daral varal balazun.", teach: true },
@@ -249,6 +252,7 @@ export const grammar = {
         { anchor: "phonotactics.md#syllabic-l", quote: "a hosted extra noun writes `l` after its `b`." },
         { anchor: "spans-as-words.md#span-noun", quote: "As a noun, a span with `bl` = any item (first, middle or last) of a hosted list after a relation word or of a hook's landmark list" },
         { anchor: "generations.md#kin-generations", quote: "Whose family → that person in a `bl-` word right after the number" },
+        { anchor: "fill-ask-jobs.md#how", quote: "`hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`." },
       ],
       noTeaching: {
         "phonotactics.md#syllabic-l": "The section shows the `bl-` spelling on lone words (`blazozon`, `blragel`), never with the host a `bl-` word needs; clause.md#extra-nouns shows it in a sentence.",
@@ -302,6 +306,7 @@ export const grammar = {
         { anchor: "relations.md#likeness", quote: "Optional `/w/` word right before `hewem` grades the likeness (`zazozon welazem hewem bladozal vowurol.`)." },
         { anchor: "relations.md#likeness", quote: "Model an event → `hewem` + `blarl`, pair last, then the model event as the next sentence; the model event is not claimed." },
         { anchor: "fill-ask-jobs.md#how", quote: "Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?*" },
+        { anchor: "fill-ask-jobs.md#how", quote: "For manner (*in what way?*), that word is [`hewem`](relations.md) *like* and the blank is `blar`, so the question asks *like what?*" },
       ],
       accept: [{ text: "zodozel hewem blazozon vezuvel.", teach: true }, "zodozel vezuvel hewem blazozon.", { text: "welazem hewem blazozon", teach: true }, { text: "zazozon hewem bladozal vowurol.", teach: true }, { text: "zazozon zalazun zal hewem vowurol.", teach: true }, { text: "yel hewem blar zazozon vowurol.", teach: true }, { text: "zazozon vowurol hewem blarl zadozal vazuvol.", teach: true }],
       reject: [],
@@ -349,7 +354,7 @@ export const grammar = {
       status: "open",
       note: "It completes the word before it, and that word names no relation.",
       advice: "The recipient is a plain `/b/` (`balazun`).",
-      cite: [{ anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "On `/b/`, `bl-` is a different job, not a different order." }, { anchor: "scope-islands.md#scope-islands", quote: "A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside" }],
+      cite: [{ anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "On `/b/`, `bl-` is a different job, not a different order." }, { anchor: "scope-islands.md#scope-islands", quote: "A host (`/ɡ/`, `/h/`, `/th/`) and its `bl-` word are both inside or both outside" }, { anchor: "left-bound-adjectives.md#left-bound-adjectives", quote: "[`bl-`](clause.md#extra-nouns) marks the second person or thing of a relation word and goes right after that word." }],
       // the host and its `bl-` word both inside a scope island (scope-islands.md#scope-islands)
       accept: ["zazozon { hogugem zodozel gelazem blazozon } vowurol."],
       reject: [

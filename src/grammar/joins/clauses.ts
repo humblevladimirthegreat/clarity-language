@@ -41,6 +41,7 @@ export const grammar = {
         { anchor: "feelings.md#speaker-attitude", quote: "Beside a noun that brings in something new, the earlier covers the later: `dadal thevemem vumewel.` vs `thevemem dadal vumewel.`" },
         { anchor: "word-reach.md#reach-sizes", quote: "**onward**: from its place to the period, into later join clauses and the sentence a stand-in there points to: an *every* phrase, a newly mentioned noun, a bound tag, a free-standing tone mark" },
         { anchor: "word-reach.md#earlier-covers-later", quote: "an *every* phrase and a first-mention noun take part (`zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat for all)" },
+        { anchor: "clause.md#which-covers-which", quote: "A noun that brings someone or something new into the talk, such as *a dog* the first time you mention it, takes part in this order too." },
       ],
       // A join on -r with no items brings one in in a statement under any act (a tone mark on it, a hook's landmark on a
       // noun, one member of a clause join), which the realizer writes (frames-binder.ts).
@@ -181,6 +182,8 @@ export const grammar = {
         { anchor: "joins.md#rank-o", quote: "One item: closed `zol` = *only X matters*" },
         { anchor: "comparatives.md#comparatives", quote: "both names, then the rank join `zol` (vowel `o`), then the adjective they share on `/ɡ/`; the first name ranks higher on that quality" },
         { anchor: "comparatives.md#superlatives-zol-one-name", quote: "With no adjective, `zazozon zol` = only Azozon matters." },
+        { anchor: "comparatives.md#comparatives", quote: "Write both names, then **`zol`**, then the adjective they share (`/ɡ/`), and the first name ranks higher on that quality than the second." },
+        { anchor: "comparatives.md#superlatives-zol-one-name", quote: "On the Joins page, one name and `zol` with nothing after them, `zazozon zol`, means *only Azozon matters*." },
       ],
       accept: [{ text: "zedudal zogudal zol", teach: true }, { text: "zogudal zedudal zol", teach: true }, { text: "zazozon zol", teach: true }],
       reject: [],
@@ -319,6 +322,7 @@ export const grammar = {
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "all clauses share one speech act" },
         { anchor: "list-verbs.md#list-verbs", quote: "`/x/` forms connect clauses and keep one speech act" },
         { anchor: "try.md#fallback", quote: "*try A; failing that, B* = clause join `xen` between the attempt and the backup" },
+        { anchor: "clause-sequence.md#clause-sequence", quote: "Like every clause join, it goes [between](joins.md#clause-joins) the clauses: first clause, join, second clause." },
       ],
       noTeaching: {
         "list-structure.md#fence-nesting": "The section states the clause-join grouping rule only to point at joins.md#clause-joins and shows no clause join; the row's teaching witnesses stand there.",
@@ -393,6 +397,7 @@ export const grammar = {
         { anchor: "joins.md#clause-joins", quote: "A clause join never sits on one clause alone inside a sentence: to deny or single out, put the join on the part you mean" },
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "clause `/x/` joins have standalone and stand-in readings but no single-item one" },
         { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "one for whole clauses starts `x` and goes between the clauses" },
+        { anchor: "joins.md#right-close", quote: "Whole clauses are the one exception to the join coming last: their join, which starts with `x`, goes between them." },
       ],
       accept: [{ text: "zazozon vowurol xam zalazun veruvol.", teach: true }, { text: "zazozon vowurol xam xar.", teach: true }, "zahelan veruvol. xul zazozon vowurol."],
       reject: ["zazozon vowurol xul.", "zazozon vowurol xal."],

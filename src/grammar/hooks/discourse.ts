@@ -93,6 +93,7 @@ export const grammar = {
         { anchor: "discourse-hooks.md#discourse-placements", quote: "a discourse hook keeps its spellings and vowel meanings in four placements" },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A sentence opening can take a run of discourse hooks of any length, each keeping its meaning (`er al zalazun vowurol` = Anyway, additionally, Alazun walks)." },
         { anchor: "discourse-hooks.md#discourse-placements", quote: "A hook later in the body, after a turn marker, is an in-clause hook." },
+        { anchor: "firm-soft.md#firm-or-soft-act", quote: "A [hook](hooks.md#discourse-hooks) that connects the sentence to what was said before (`al` / `am` / …) has its own slot in the [opening of a turn](speech-moves.md#turn-edge), right before the act word:" },
       ],
       accept: [
         { text: "al zalazun vowurol", teach: true },

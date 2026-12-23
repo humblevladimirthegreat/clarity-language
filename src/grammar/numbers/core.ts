@@ -46,6 +46,8 @@ export const grammar = {
         { anchor: "measures-and-percent.md#measure-phrases", quote: "Amount takes number endings: `-l` exact, `-m` about (`zazozon bozerom gradom vowurol.` = about two meters)" },
         { anchor: "measures-and-percent.md#measure-phrases", quote: "Shorthand `bugorum g+3` = spelled `bugorum gragel`." },
         { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", quote: "Role letter + `r` → a number, not the join word `uo`." },
+        { anchor: "digit-strings.md#digit-strings", quote: "The word is built like a [count](numbers.md#counts) word, with `re` where a count has `ra`: the role letter `d`, the marker `re`, one syllable for each digit, and the ending `-l`." },
+        { anchor: "digit-strings.md#time", quote: "The ending is the last letter of the spoken word, so *at 15:30* exactly is `hrebazathegemol`, and *around 15:30* is `hrebazathegemom`." },
       ],
       accept: [
         { text: "zazozon bozerom gradom vowurol.", teach: true },
@@ -200,7 +202,7 @@ export const grammar = {
       slots: [{ roles: ["subject", "object", "extraNoun"], family: ["number"], body: { markers: ["re"], groupCount: { min: 1 } } }],
       status: "allowed",
       message: "a number takes -x only as a plural label (z_90x)",
-      cite: [{ anchor: "digit-strings.md#plural-labels", quote: "Only a label with digits takes `-x`; a count does not." }, { anchor: "digit-strings.md#digit-strings", quote: "Plural label `-x` = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`." }],
+      cite: [{ anchor: "digit-strings.md#plural-labels", quote: "Only a label with digits takes `-x`; a count does not." }, { anchor: "digit-strings.md#digit-strings", quote: "Plural label `-x` = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`." }, { anchor: "digit-strings.md#digit-strings", quote: "Only a label with digits takes `-x`; a count does not." }],
       accept: [{ text: "zazozon vowurol herom bl_90x.", teach: true }, "zazozon danalx gragel vayebel.", "zazozon vowurol herom bl_b12x."],
       reject: ["zazozon danalx gragelx vayebel.", "zazozon vowurol herom blranamolx.", "zazozon vowurol herom bl_x."],
     },

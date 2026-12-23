@@ -138,6 +138,7 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", quote: "A channel as a comparison bar takes the same offset, which dates the bar (`zazozon thevum blazurom grubal zol guzemel.` = sleepier than yesterday)." },
         { anchor: "dated-channel.md#counting-from-now", quote: "A date in the offset's place (`thebam bl_#22,7`) dates the event and the channel still says how you know: no sign, the sign rules do not apply." },
         { anchor: "dated-channel.md#now", quote: "Zero has no sign, so by the time rule (#counting-from-now) it fits every channel that leaves the time free, and LIVE, MEMORY and PLAN too" },
+        { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so these two channels also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
       ],
       accept: [
         { text: "zazozon thevum blugorum grugel vowurol.", teach: true },
@@ -170,6 +171,7 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", quote: "`thugem` LIVE only zero (a redundant *right now*)" },
         { anchor: "dated-channel.md#counting-from-now", quote: "after LIVE the date is today's (`zazozon thugem bl_#22,7 vowurol.`)" },
         { anchor: "dated-channel.md#now", quote: "LIVE `thugem` already = now in view → needs no offset (`zazozon thugem vowurol.`)." },
+        { anchor: "knowing.md#live-vs-memory", quote: "Verbs have no past or future form, so these two channels also place the event in time: a LIVE claim is present, and a MEMORY claim is past." },
       ],
       accept: [
         { text: "zazozon thugem vowurol.", teach: true },

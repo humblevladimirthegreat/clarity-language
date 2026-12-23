@@ -101,6 +101,7 @@ export const grammar = {
         { anchor: "evidentiality.md#evidence-clause", quote: "Inferred and caused: `theyom thahum blarl` (usual), or a hinge with `blarth` first (`thahum blarth zalazun vabuvul theyom.`), same meaning." },
         { anchor: "evidentiality.md#deduction", quote: "A hinge between the channel and `blarl` = you assert only the link: `thanam thohem blarl` = *Q follows from P*, premises not claimed; `thanam thewum blarl` = the link both ways, *P and Q come to the same thing*; Q denied with `vul`, then `thanam thohem blarl` = *P rules out Q*, only that P and Q cannot both hold." },
         { anchor: "evidentiality.md#deduction", quote: "Ending = how far you checked the steps: `thanal` could write out every step, `thanam` could name the premises and the rule, `thanar` only seems to follow." },
+        { anchor: "knowing.md#live-vs-memory", quote: "Ageben keeps the ordinary verb and adds a `/th/` stance word for that, called an **evidential**." },
       ],
       accept: [
         "zazozon th{member} vowurol.",

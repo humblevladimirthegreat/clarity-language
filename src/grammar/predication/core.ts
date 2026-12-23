@@ -44,6 +44,7 @@ export const grammar = {
         { anchor: "predication.md#identity", quote: "A kind word on `/ɡ/` is kind / role instead" },
         { anchor: "numbers.md#counts", quote: "without it the count is what the sentence says about the set (`zogozelx gragel.` = the cats number three)" },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "the kind word stays on `/ɡ/` after the name, unchanged (`zazozon godozel.` = Azozon is a dog)" },
+        { anchor: "numbers.md#counts", quote: "Without it, the count is what the sentence says about the set, as any `/ɡ/` word after a noun is:" },
       ],
       accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }, { text: "zogozelx gragel.", teach: true }],
       reject: [],
@@ -184,6 +185,7 @@ export const grammar = {
         { anchor: "label-reach.md#identity-endings", quote: "identity = `gorel` / `gorem` + a following `/b/` label, kept next to each other." },
         { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "Bare compass word + `/b/` = the region on that side of the landmark: `zanal gewuhol bledalol.` = west of the tree." },
         { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "Gravity + `/b/`: bare `oduho` = under (`zodozel vezuvel hoduhol bledalol.`), bare `abuho` = above / over (`zebezel vehohel gabuhol blodozel.`)." },
+        { anchor: "social-ties.md#social-relations", quote: "Put the root for the tie on `/ɡ/` with `-m` (the abstract sense), and put the other person in a `bl-` word right after it." },
       ],
       noTeaching: {
         "clause.md#extra-nouns": "clause.md#extra-nouns names /ɡ/ as a host letter, but no /ɡ/ relation word is taught by then (gewem comes at relations.md#likeness), so no example here can show a bl- word after a /ɡ/ host.",

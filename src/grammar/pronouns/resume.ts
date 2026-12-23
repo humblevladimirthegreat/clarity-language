@@ -246,6 +246,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "here-there.md#deixis", quote: "Reported speech: after `darl`, the speaker is whoever says the whole sentence" },
+        { anchor: "here-there.md#deixis", quote: "In reported speech, the speaker is still whoever says the whole sentence." },
       ],
       // A cite span's words are no words of the outer parse, which the slot check reads, so the cite form is a `differ`
       // witness only.

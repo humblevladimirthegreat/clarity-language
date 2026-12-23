@@ -58,6 +58,9 @@ export const grammar = {
         { anchor: "proper-names.md#countries-traditions", quote: "A country root (`azabana`) or a tradition root (`uguge`) takes all four endings, one job each." },
         { anchor: "place-name-roots.md#place-name-roots", quote: "Endings as on any country root" },
         { anchor: "singability.md#word-shapes-that-are-easy-to-sing", quote: "every content word and stand-in ends in one of the endings of that table" },
+        { anchor: "knowing.md#ending-traits", quote: "On an ordinary content word such as `azozol` or `azozom`, `-l`, `-m` and `-n` pick which reading of the root the lexicon gives" },
+        { anchor: "phonology.md#word-edges", quote: "ends in one of four consonants, `-l`, `-m`, `-n` or `-r`, and that consonant closes the last syllable." },
+        { anchor: "word-endings.md#named-n-beginner", quote: "On a content word the ending picks which reading of the root the lexicon gives: `-l` the concrete sense, `-m` the published abstract sense, and `-n` a name." },
       ],
       accept: [
         { text: "azozol", teach: true },
@@ -141,6 +144,7 @@ export const grammar = {
         { anchor: "predication.md#property-is-adj", quote: "Belonging to a country or tradition = `-m`" },
         { anchor: "proper-names.md#countries-traditions", quote: "`-m` = belonging to its people (`gazabanam` Japanese; `gugugem` Christian)" },
         { anchor: "proper-names.md#countries-traditions", quote: "a person, quality or thing from that people → `-m` (`zazozon gazabanam.`)" },
+        { anchor: "predication.md#property-is-adj", quote: "To say someone belongs to a country or tradition (*Japanese*), use the `-m` ending." },
       ],
       accept: [{ text: "azozom", teach: true }, { text: "anam", teach: true }, "zalazun danam vayebel.", { text: "zazozon gazabanam.", teach: true }],
       reject: ["ovemem"],
@@ -164,6 +168,7 @@ export const grammar = {
         { anchor: "proper-names.md#proper-name--n", quote: "`/v/` + `-n` = named event, rite or titled action (`zahelan vozuyen.` sings Ozuyen vs `zahelan vozuyel.` sings)" },
         { anchor: "proper-names.md#titled-phrases", quote: "A one-word name, a hyphenated name with mid-word `x`, and each part of a full name still end the content word in `-n`." },
         { anchor: "proper-names.md#multipart-names", quote: "full name = given name as the noun with `-n`, then the family name as a `/ɡ/` word with `-n` (`zalon golowon vowurol.`)" },
+        { anchor: "pronouns.md#special-pronouns", quote: "They take the ordinary role letter for their role in the clause, and in this use they end in `-n`, like a name." },
       ],
       noTeaching: {
         "proper-names.md#titled-phrases": "The section states in prose that a one-word, a hyphenated and a full name keep `-n`; its examples are titled phrases, and proper-names.md#multipart-names shows those names.",
@@ -350,6 +355,7 @@ export const grammar = {
         { anchor: "word-endings.md#greeting", quote: "It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon." },
         { anchor: "word-endings.md#greeting", quote: "No period (list, heading) → plain citation, not a greeting or goodbye." },
         { anchor: "word-endings.md#citation-forms", quote: "Greeting = named citation + period (`SELFn.`)." },
+        { anchor: "word-endings.md#citation-forms", quote: "your own name said as a hello or a goodbye, is the named citation followed by a period (`SELFn.`)." },
       ],
       accept: [{ text: "azozon.", teach: true }, "zazozon vowurol. azozon.", "uwen."],
       reject: ["zazozon."],
