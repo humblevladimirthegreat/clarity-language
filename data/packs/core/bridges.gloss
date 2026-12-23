@@ -16,7 +16,7 @@
 [z-everything | g-animal] | v-go | [toward | bl-room] | [th-if | bl-that-clause] | z-←animal | v-run | [toward | bl-room]
 = Every animal goes to a room if it runs to a room.
 
-@ pay.gives
+@ payer.gives-money
 [z-everything | g-animal] | d-money | v-give | [th-if | bl-that-clause] | z-←animal | d-money | v-pay
 = Every animal gives money if it pays money.
 

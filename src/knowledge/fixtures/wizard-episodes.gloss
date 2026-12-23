@@ -1,0 +1,25 @@
+# What one run of the wizard world saw, for the slice's test (src/knowledge/slice.test.ts).
+
+@ seen.lion-walks
+z-{lion} | v-walk | [toward | bl-room]
+= Lion walks to a room.
+
+@ seen.lion-paid
+z-{hibiscus} | d-money | v-pay | b-{lion}
+= Hibiscus pays Lion money.
+
+@ seen.lion-gives
+z-{lion} | d-cookie | v-give | b-{hibiscus}
+= Lion gives Hibiscus a cookie.
+
+@ seen.lion-tells
+z-{lion} | v-tell | b-{hibiscus}
+= Lion tells Hibiscus something.
+
+@ seen.dog-asleep
+z-dog | g-sleep
+= A dog is asleep.
+
+@ told.lion-has-book
+z-{lion} | [th-REPORTED | bl-{hibiscus}] | d-book | v-hold
+= Lion holds a book, Hibiscus says.

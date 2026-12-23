@@ -7920,6 +7920,21 @@
     ],
     "tracked": true
   },
+  "src/knowledge/slice.test.ts": {
+    "hash": "be1cb1b861cb",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/core/",
+      "data/packs/wizard/",
+      "package.json",
+      "src/knowledge/fixtures/wizard-episodes.gloss",
+      "src/knowledge/fixtures/wizard-goals.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/knowledge/taxonomy.test.ts": {
     "hash": "28f64e36d90d",
     "reads": [

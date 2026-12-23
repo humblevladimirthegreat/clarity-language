@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the core pack, the taxonomy and the root index  
+**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the core pack, the taxonomy, the root index, the rule map and slices  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every tool from its [manifest](generic-ui.md#manifests); this page says how entries are kept and teaches no form.
 
 The knowledge store keeps facts, rules, tools, methods and policies as text under git, in Ageben. Everything else made from them is rebuilt from the text. The store has no schema language: the grammar says what each entry is.
@@ -106,3 +106,43 @@ The matcher reads every entry for each query, so a search over a large pack is s
 - **`widen` must be on when the search widens**, as [structural search](structural-search.md) always does. An entry then also counts by the heads of its compounds: a query about a bell keeps the doorbell's entries.
 - **A query may name fewer roots than it has words.** A number, a quoted text, an adjective beside a noun and a blank narrow nothing. A query with no root at all keeps every entry.
 - **Compare matches by turn.** A turn keeps its place in the pack (`at`), but a match's sentence number counts the log it was found in.
+
+## Slice
+<a id="slice"></a>
+
+The solver never gets the whole store, since its cost grows with every entry it grounds. It gets a goal's **slice**: the entries that could bear on the goal.
+
+- **`joinPacks(packs)`** (`src/knowledge/store.ts`) puts several packs in one log. It refuses an id that two of them use.
+- **`ruleMap(store, tables)`** (`src/knowledge/rule-map.ts`) builds the [rule map](#rule-map).
+- **`sliceFor(store, map, goal, tables)`** (`src/knowledge/slice.ts`) returns the slice's `entries`, and the `log` to give a [solver job](solver-jobs.md).
+- **A source's claims are in the entries and not in the log.** The solver takes *Lion holds a book, Hibiscus says* as a plain claim, so in its log the claim would become the store's own.
+
+### The rule map
+<a id="rule-map"></a>
+
+The rule map records which rule's result feeds which rule's condition. It is a cache, rebuilt from the readings like the [index](#index).
+
+| Unit | Gives | Needs |
+|------|-------|-------|
+| a fact | its claim, and that each noun in it is of its kind | nothing |
+| a rule | each of its claims | each of its claims, and its kinds |
+| a tool, all its lines together | its act and its results | its conditions and its roles' kinds |
+
+- **A rule works both ways** because the solver runs it both ways: *every animal goes somewhere if it walks* also says that an animal that goes nowhere doesn't walk.
+- **A tool works one way.** Its roles are tags, which name no one in the store, so the solver concludes nothing about the world from a tool's line. The tools are in the slice for whoever plans with them.
+- **Claims are compared by their roots**, with no sign and no details, and a compound counts as its heads too. So the map may link two claims that the matcher keeps apart, and it never misses two that the matcher fits.
+
+A slice starts from the goal's claims. It takes each unit that gives one of them, then looks for what that unit needs, and so on. Each step keeps who and what the goal names: a goal about money leads to who was paid money, and not to who carries a bell.
+
+### What a slice saves
+<a id="slice-measure"></a>
+
+`src/knowledge/slice.test.ts` asks the goals of `src/knowledge/fixtures/wizard-goals.txt` over the core pack, the wizard pack and a short log of events. `follows` and `clashes` answer the same on each slice as on the whole store. Of the store's 229 entries, these slices hold:
+
+| Goals about | Entries in the slice |
+|-------------|----------------------|
+| whether the door is open | 15 |
+| holding and carrying | 62 |
+| going, and being in a room | 161 |
+
+The large slices are the usual case. Over 119 goals, each an actor or a thing with one of 17 claims, every slice gave the store's answer, and the median slice held 161 entries. They are large because their rules lead on to the tools for seeing, finding and telling, and those tools need one another's results.

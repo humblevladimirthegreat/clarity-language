@@ -9,7 +9,7 @@ import { compoundHeads, throughAntecedent, type StepLexicon } from "../interpret
 import type { Claim, Detail, Reading, Term } from "../interpret/types.js";
 import { detailNumber, termNumber } from "../interpret/value.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import type { Pack } from "./pack.js";
+import type { Store } from "./store.js";
 
 type Turns = ReadonlyMap<string, ReadonlySet<number>>;
 
@@ -48,7 +48,7 @@ function rootsOf(readings: readonly Reading[], lexicon: StepLexicon): { roots: S
   return { roots, heads };
 }
 
-export function rootIndex(pack: Pack, lexicon: StepLexicon): RootIndex {
+export function rootIndex(pack: Pick<Store, "entries" | "log">, lexicon: StepLexicon): RootIndex {
   const roots = new Map<string, Set<number>>();
   const heads = new Map<string, Set<number>>();
   const add = (to: Map<string, Set<number>>, root: string, turn: number): void => void (to.get(root) ?? to.set(root, new Set()).get(root)!).add(turn);
@@ -97,7 +97,7 @@ export type NarrowOptions = { tables: ClassifyTables; /** The search widens: an 
  * withdraws one of them comes along, so a match is in force here when it is in the whole log. Throws when the query does
  * not parse.
  */
-export function narrowLog(pack: Pack, index: RootIndex, query: string, { tables, widen }: NarrowOptions): Log {
+export function narrowLog(pack: Pick<Store, "entries" | "log">, index: RootIndex, query: string, { tables, widen }: NarrowOptions): Log {
   const { log } = pack;
   const fits = (root: string, turn: number): boolean => !!index.roots.get(root)?.has(turn) || (widen && !!index.heads.get(root)?.has(turn));
   const keep = new Set<number>();
