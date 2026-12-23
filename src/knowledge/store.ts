@@ -2,31 +2,43 @@
  * Packs as one store (docs/meta/knowledge-store.md#slice): their entries in one log, and the part of it the solver may
  * use as the store's own claims. Browser-safe: no Node APIs.
  */
+import { invariant } from "../assert.js";
 import type { Log } from "../interpret/log.js";
 import { liveEntries, PackError, type Entry, type Pack } from "./pack.js";
 
 /** Entries that are searched and sliced together: a pack, or several joined by {@link joinPacks}. */
 export type Store = Pick<Pack, "entries" | "log" | "manifests">;
 
-/** The packs as one store, in the order given, each entry's turn moved past the packs before it. Throws when two packs use one id. */
+/** `store` with `entries` of `from` after its own, each turn moved past those before it, and the functions of `from` that they describe. */
+export function withEntries(store: Store, from: Store, entries: readonly Entry[] = from.entries): Store {
+  const first = store.log.entries.length;
+  const turns = new Map(from.log.entries.map((e) => [e.at, e]));
+  const said = entries.map((e, i) => {
+    const turn = turns.get(e.turn);
+    invariant(turn, () => `the log has no turn for the entry ${e.id}`);
+    return { ...turn, at: first + i };
+  });
+  const tools = new Set(entries.flatMap((e) => e.tool ?? []));
+  return {
+    entries: [...store.entries, ...entries.map((e, i) => ({ ...e, turn: first + i }))],
+    log: { ...store.log, entries: [...store.log.entries, ...said], readings: [...store.log.readings, ...said.flatMap((e) => e.readings)] },
+    manifests: [...store.manifests, ...from.manifests.map((m) => ({ ...m, functions: m.functions.filter((f) => tools.has(f.name)) })).filter((m) => m.functions.length)],
+  };
+}
+
+/** The packs as one store, in the order given. Throws when two packs use one id. */
 export function joinPacks(packs: readonly Pack[]): Store {
-  const store: Store = { entries: [], log: { options: { window: 0 }, entries: [], rejected: [], readings: [] }, manifests: [] };
   const from = new Map<string, string>();
   const twice: string[] = [];
-  for (const { declaration, entries, log, manifests } of packs) {
-    const first = store.log.entries.length;
+  for (const { declaration, entries } of packs)
     for (const { id } of entries) {
       const before = from.get(id);
       if (before === undefined) from.set(id, declaration.name);
       else twice.push(`${id}: the packs ${before} and ${declaration.name} both have an entry with this id`);
     }
-    store.entries.push(...entries.map((e) => ({ ...e, turn: e.turn + first })));
-    store.log.entries.push(...log.entries.map((e) => ({ ...e, at: e.at + first })));
-    store.log.readings.push(...log.readings);
-    store.manifests.push(...manifests);
-  }
   if (twice.length) throw new PackError(twice);
-  return store;
+  const empty: Store = { entries: [], log: { options: { window: 0 }, entries: [], rejected: [], readings: [] }, manifests: [] };
+  return packs.reduce((store, pack) => withEntries(store, pack), empty);
 }
 
 /**
