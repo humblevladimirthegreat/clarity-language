@@ -1,16 +1,8 @@
 // The role letters on which a stacked join's `-r` is rejected (join-limits.md#allowed-joins-by-pos).
-import type { FormTable } from "../types.js";
+import type { JobList } from "../types.js";
 
-export const STACKED_JOIN_R_POS_FORMS = {
+export const STACKED_JOIN_R_POS_JOBS = {
   name: "parser.STACKED_JOIN_R_POS",
-  members: [
-    { job: "subject", same: "form.roleLetter.subject" },
-    { job: "object", same: "form.roleLetter.object" },
-    { job: "extraNoun", same: "form.roleLetter.extraNoun" },
-    { job: "verb", same: "form.roleLetter.verb" },
-    { job: "joiner", same: "form.roleLetter.joiner" },
-    { job: "adjective", same: "form.roleLetter.adjective" },
-    { job: "adverb", same: "form.roleLetter.adverb" },
-    { job: "nextDescriber", same: "form.roleLetter.nextDescriber" },
-  ],
-} satisfies FormTable;
+  of: "form.roleLetter",
+  jobs: ["subject", "object", "extraNoun", "verb", "joiner", "adjective", "adverb", "nextDescriber"],
+} satisfies JobList;

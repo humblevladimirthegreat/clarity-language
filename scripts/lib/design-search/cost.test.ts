@@ -94,16 +94,17 @@ describe("design-search cost", () => {
       assert.deepEqual(movedSets(inventory, applyCandidate(base, { name: set, trade }).inventory), engines, set);
     }
     const joins = applyCandidate(base, { name: "and and more", trade: { "parser.JOIN_SERIES": { and: "o", rankMore: "a" } } });
-    assert.deepEqual([...movedSets(inventory, joins.inventory).keys()].sort(), ["form.forceVowel", ...["BAR_SERIES", "JOIN_JOB_STANDALONE", "JOIN_SERIES", "RANK_SERIES", "SCALE_SERIES", "SEQUENCE_SERIES", "STAND_IN_CONSTRUCTIONS"].map((s) => `parser.${s}`)]);
+    assert.deepEqual([...movedSets(inventory, joins.inventory).keys()].sort(), ["JOIN_JOB_STANDALONE", "JOIN_SERIES", "STAND_IN_CONSTRUCTIONS"].map((s) => `parser.${s}`));
   });
 
   it("moves two traded sets that name one member once, and refuses a trade that spells it two ways", () => {
-    const [more = "", less = ""] = formsOfJobs(base.inventory, "parser.RANK_SERIES", ["rankMore", "rankLess"]);
-    const swap = { rankMore: less, rankLess: more };
-    const one = applyCandidate(base, { name: "one", trade: { "parser.RANK_SERIES": swap } });
-    const two = applyCandidate(base, { name: "two", trade: { "parser.RANK_SERIES": swap, "parser.BAR_SERIES": swap } });
-    assert.deepEqual(two.inventory.sets, one.inventory.sets);
-    const split = { "parser.RANK_SERIES": { rankMore: `${more}a` }, "parser.BAR_SERIES": { rankMore: `${more}e` } };
+    // The stand-ins' *that* and *to* are the join series' *and* and *rankMore*.
+    const [one = "", other = ""] = formsOfJobs(base.inventory, "parser.JOIN_SERIES", ["and", "rankMore"]);
+    const swap = { and: other, rankMore: one };
+    const alone = applyCandidate(base, { name: "one", trade: { "parser.JOIN_SERIES": swap } });
+    const both = applyCandidate(base, { name: "two", trade: { "parser.JOIN_SERIES": swap, "parser.STAND_IN_CONSTRUCTIONS": { that: other, to: one } } });
+    assert.deepEqual(both.inventory.sets, alone.inventory.sets);
+    const split = { "parser.JOIN_SERIES": { and: `${one}a` }, "parser.STAND_IN_CONSTRUCTIONS": { that: `${one}e` } };
     assert.throws(() => applyCandidate(base, { name: "split", trade: split }), /candidate split: .*another member of the trade spells it/);
   });
 

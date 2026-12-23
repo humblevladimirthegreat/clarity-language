@@ -732,7 +732,7 @@ function hookedJoinGroups(codes: ClassifyTables): HookedJoinGroup[] {
   return [
     // `bl-`: a hooked join as a hook's landmark (`al blaexar bledohel`, hooked-joins.md#hooked-joins).
     ...([ROLE.subject, ROLE.object, ROLE.extraNoun, HOSTED] as const).flatMap((front) => hooks.map((hook) => group(front, front === HOSTED ? ROLE.extraNoun : front, hook, joins))),
-    ...[...codesIn("parser.TIME_HOOKS")].map((hook) => group(ROLE.adverb, ROLE.adverb, hook, [...codesIn("parser.TIME_JOINS")].map(memberParts))),
+    ...membersIn("parser.TIME_HOOKS", "parser.HOOK_EXTRA_NOUN").map((hook) => group(ROLE.adverb, ROLE.adverb, memberCode("parser.HOOK_EXTRA_NOUN", hook), [...codesIn("parser.TIME_JOINS")].map(memberParts))),
   ];
 }
 

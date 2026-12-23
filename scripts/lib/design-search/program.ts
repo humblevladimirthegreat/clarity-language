@@ -133,7 +133,8 @@ export function candidateFacts(candidate: Candidate): string[] {
 
 /**
  * What a candidate moves, as a candidate: each searched member its trade respells or takes along (`inventoryMovedBy`),
- * and each job it adds (a fill's), by set and job.
+ * and each job it adds (a fill's), by set and job. The role letters are here too, though no search moves them, so that
+ * their pin refuses a trade that does.
  */
 export function movedBy(design: Design, candidate: Candidate): Candidate {
   const trade: Record<string, Record<string, string>> = {};
@@ -143,7 +144,7 @@ export function movedBy(design: Design, candidate: Candidate): Candidate {
     for (const [job, form] of Object.entries(byJob)) ((Object.hasOwn(held, job) ? trade : added)[set] ??= {})[job] = form;
   }
   const after = inventoryMovedBy(design.inventory, candidateMoves({ ...candidate, trade }, design.inventory), `candidate ${candidate.name}`);
-  const moved = Object.fromEntries(Object.entries(movedMembers(design.inventory, after)).filter(([set]) => searchedSets(design).has(set)));
+  const moved = Object.fromEntries(Object.entries(movedMembers(design.inventory, after)).filter(([set]) => set === "form.roleLetter" || searchedSets(design).has(set)));
   for (const [set, byJob] of Object.entries(added)) moved[set] = { ...moved[set], ...byJob };
   return { ...candidate, trade: moved };
 }

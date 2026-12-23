@@ -1,4 +1,5 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
+import { listHolds } from "../forms/job-lists.js";
 import { writtenBeside } from "../forms/word-reads.js";
 import { pronounRoot } from "./pronoun-parts.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
@@ -8,7 +9,6 @@ import { enforceAfterRow, enforceHosted, enforceWordRow, type Placed, enforceAt,
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
 import { isGenitiveHookWord, itemHookJob, nextUnit } from "./hook-jobs.js";
-import { codeOfJob, codesIn } from "../forms/inventory.js";
 import { bodySign } from "../forms/number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
@@ -774,7 +774,7 @@ function enforceTagCount(tag: LexWord, at: string): void {
 /** A command, request or prohibition act word (`yol`, `yom`, `yor`, `yul`, `yum`, `yur`), not an answer word such as `yuol`. */
 export function isDirectiveAct(act: LexWord): boolean {
   const found = actJobOf(act);
-  return found !== undefined && codesIn("parser.DIRECTIVE_ACTS").has(codeOfJob(found.set, found.job));
+  return found !== undefined && listHolds("parser.DIRECTIVE_ACTS", found.set, found.job);
 }
 
 /**

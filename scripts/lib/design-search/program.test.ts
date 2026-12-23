@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
-import { formOfJob, membersByJob } from "../../../src/forms/inventory.js";
+import { formOfJob } from "../../../src/forms/inventory.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { call } from "../../../src/interpret/solve-clingo.js";
 import { treeDesign, type Candidate } from "./cost.js";
@@ -50,15 +50,16 @@ describe("the hard constraints", () => {
     const tree = treeDesign();
     const inventory = tree.inventory;
     const swap = (set: string, one: string, two: string): Candidate => ({ name: "swap", trade: { [set]: { [one]: formOfJob(inventory, set, two), [two]: formOfJob(inventory, set, one) } } });
-    const reported = swap("parser.LIVE_CHANNELS", "live", Object.keys(membersByJob(inventory, "parser.LIVE_CHANNELS")).find((job) => job !== "live")!);
+    const reported = swap("overlay.evidential", "live", "liveStrong");
     assert.ok(movedBy(tree, reported).trade!["overlay.evidential"]);
     const pinned = resolvePins(tree, readPins());
     const refused = await checkCandidate(tree, reported, pinned, { table: treeRates() });
-    assert.deepEqual(refused.map((r) => `${r.set}.${r.job} ${r.kind}`), ["overlay.evidential.live pin", "parser.LIVE_CHANNELS.live pin"]);
-    // SEQUENCE_SERIES has *and* and not *rankMore*, whose vowel the parser accepts there until the same trade moves it.
+    assert.deepEqual(refused.map((r) => `${r.set}.${r.job} ${r.kind}`), ["overlay.evidential.live pin"]);
+    const letters = await checkCandidate(tree, swap("form.roleLetter", "subject", "object"), pinned, { table: treeRates() });
+    assert.deepEqual(letters.filter((r) => r.kind === "pin").map((r) => `${r.set}.${r.job}`), ["form.roleLetter.object", "form.roleLetter.subject"]);
     const joins = swap("parser.JOIN_SERIES", "and", "rankMore");
     const moved = Object.keys(movedBy(tree, joins).trade!);
-    assert.ok(moved.includes("parser.SEQUENCE_SERIES") && !moved.includes("form.forceVowel"));
+    assert.ok(moved.includes("parser.STAND_IN_CONSTRUCTIONS") && !moved.includes("form.vowelSeries"));
     assert.deepEqual(await checkCandidate(tree, joins, pinned, { table: treeRates() }), []);
   });
 
@@ -71,7 +72,7 @@ describe("the hard constraints", () => {
   it("reads the pins from their file, the Claritish forms from their keywords file", () => {
     const pinned = resolvePins(treeDesign(), readPins());
     assert.deepEqual([...pinned.rules].sort(), ["closed", "orthography", "phonotactics"]);
-    assert.ok(pinned.jobs.some((j) => j.set === "parser.JOIN_BY_POS" && j.job === "subject"));
+    assert.ok(pinned.jobs.some((j) => j.set === "form.roleLetter" && j.job === "subject"));
     assert.ok(pinned.jobs.some((j) => j.set === "overlay.may" && j.job === "may" && j.why.endsWith("thomam")));
     assert.ok(pinned.forms.some((f) => f.form === "agebe"));
   });

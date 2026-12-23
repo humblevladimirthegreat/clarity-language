@@ -1,10 +1,8 @@
 // The join series whose list part binds a scope frame over its clause (rank-joins.md#rank-joins).
-import type { FormTable } from "../types.js";
+import type { JobList } from "../types.js";
 
-export const BINDER_SERIES_FORMS = {
+export const BINDER_SERIES_JOBS = {
   name: "parser.BINDER_SERIES",
-  members: [
-    { job: "everythingBut", same: "parser.JOIN_SERIES.everythingBut" },
-    { job: "rankLess", same: "parser.JOIN_SERIES.rankLess" },
-  ],
-} satisfies FormTable;
+  of: "parser.JOIN_SERIES",
+  jobs: ["everythingBut", "rankLess"],
+} satisfies JobList;

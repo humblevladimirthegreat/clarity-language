@@ -12,6 +12,7 @@ import { assertNever } from "../assert.js";
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { NumberBody, ShapeAtom, ShapePart, ShapeRow, WordShape } from "../grammar/types.js";
 import { asSpelling } from "./spelling.js";
+import { isJobList, listGroups } from "./job-lists.js";
 import { type DataForms, FORM_TABLES, formsByJob } from "./tables.js";
 import { bodyMatches } from "./number-body.js";
 import type { LexWord } from "../parse/types.js";
@@ -30,13 +31,14 @@ export type ShapeContext = { shapes?: ReadonlyMap<string, WordShape>; fns?: Read
 
 const SET_JOBS = new Map<string, Readonly<Record<string, string>>>(FORM_TABLES.map((table) => [table.name, formsByJob(table)]));
 
-/** Whether a set is a form table or a data set, so `setForms` reads it. */
+/** Whether a set is a form table, a data set or a job list, so `setForms` reads it. */
 export function hasSet(set: string): boolean {
-  return SET_JOBS.has(set) || set in DATA_FORMS;
+  return SET_JOBS.has(set) || set in DATA_FORMS || isJobList(set);
 }
 
-/** A set's spellings by job: a form table's, or a data set's; a set that is neither throws. */
+/** A set's spellings by job: a form table's, a data set's, or those of the jobs a job list names; any other set throws. */
 export function setForms(set: string): Readonly<Record<string, string>> {
+  if (isJobList(set)) return Object.fromEntries(listGroups(set).flatMap((group) => group.jobs.map((job) => [job, setForms(group.set)[job]!])));
   const forms = SET_JOBS.get(set) ?? (DATA_FORMS as DataForms)[set];
   if (!forms) throw new Error(`word shape: ${set} is neither a form table nor a data set`);
   return forms;

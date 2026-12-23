@@ -101,9 +101,6 @@ export const CODE_TABLE: readonly CodeSetRow[] = [
   { set: "closed.stance", part: "word", after: [ROLE.act] },
   { set: "closed.polar", part: "word", after: [ROLE.act] },
   ...OVERLAY_SETS.map((set): CodeSetRow => ({ set, part: "sense" })),
-  // The first-hand channels are evidential overlays: their members are sense forms (`evum` in `thevum`).
-  { set: "parser.LIVE_CHANNELS", part: "sense", same: "overlay.evidential" },
-  { set: "parser.MEMORY_CHANNELS", part: "sense", same: "overlay.evidential" },
   { set: "closed.pronoun", part: "rootEnding", plural: true },
   { set: "closed.discourseHook", part: "hook" },
   { set: "closed.pointBackHook", part: "hook" },
@@ -111,15 +108,10 @@ export const CODE_TABLE: readonly CodeSetRow[] = [
   { set: "parser.HOOK_EXTRA_NOUN", part: "hook" },
   // The range hooks on `-r` (`oer`, `uar`, `uor`).
   { set: "parser.RANGE_MEMBER_CONSTRUCTIONS", part: "hook", slot: false },
-  { set: "parser.POINT_BACK_HOOKS", part: "hook", same: "parser.HOOK_EXTRA_NOUN" },
-  { set: "parser.TIME_HOOKS", part: "hook", same: "parser.HOOK_EXTRA_NOUN" },
-  { set: "parser.EXTRA_NOUN_HOOKS", part: "hook", same: "parser.HOOK_EXTRA_NOUN" },
   // A bare restrictor on `/h/` (restrictors.md#restrictors), held by its own spelling: `al` is also a hook word.
   { set: "parser.TIME_JOINS", part: "seriesEnding", after: [ROLE.adverb] },
   { set: "parser.JOIN_SERIES", part: "series" },
-  // A kind join's series (`ua` in `zual`), a rank join's (`oe` in `zoel`) and a stand-in's vowel (`a` in `darl`).
-  { set: "parser.KIND_SERIES", part: "series", same: "parser.JOIN_SERIES" },
-  { set: "parser.RANK_SERIES", part: "series", same: "parser.JOIN_SERIES" },
+  // A stand-in's vowel (`a` in `darl`).
   { set: "parser.STAND_IN_CONSTRUCTIONS", part: "series", same: "parser.JOIN_SERIES" },
   { set: "parser.WORD_ENDING_CONSTRUCTIONS", part: "ending", slot: false },
   // A slot names a role letter by `letters`, not by this set.

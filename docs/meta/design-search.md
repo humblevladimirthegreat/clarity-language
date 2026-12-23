@@ -148,7 +148,7 @@ Each hard constraint derives `refused(Kind, Set, Job, Detail)`, and one integrit
 | `pin` | a pinned member respelled, or a pinned spelling given to another job |
 | `blocked` | a spelling whose cell is *closed*, with its decision: *blocked by D-38* |
 
-`checkCandidate` runs the program over the spaces of every searched set the trade [moves](#candidate), each new spelling added to its set's space, without the integrity constraint, and returns every refusal.
+`checkCandidate` runs the program over the spaces of every searched set the trade [moves](#candidate), and over the role letters it moves, which only their pin concerns, each new spelling added to its set's space, without the integrity constraint, and returns every refusal.
 
 ### Holes
 <a id="holes"></a>

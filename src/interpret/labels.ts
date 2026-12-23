@@ -51,7 +51,7 @@ export const FAMILY_LABELS: Readonly<Record<FrameFamily, string>> = {
 };
 
 /**
- * An act word's name by its vowel's `form.forceVowel` job: the firm act, the soft act on **-m**, the act held for now
+ * An act word's name by its vowel's job, one of the job list `form.forceVowel`: the firm act, the soft act on **-m**, the act held for now
  * on **-r** ([firm-soft.md](../../docs/grammar/beginner/firm-soft.md#firm-or-soft-act), speech-moves.md § For now).
  */
 const FORCE_NAME: Readonly<Record<string, { firm: string; soft: string; forNow: string }>> = {
@@ -61,7 +61,7 @@ const FORCE_NAME: Readonly<Record<string, { firm: string; soft: string; forNow: 
   not: { firm: "prohibition", soft: "soft-prohibition", forNow: "hold-off" },
 };
 
-/** A force frame's act name from its `series` (a series job, which names the act word's `form.forceVowel` job) and its `ending`; undefined for a series no act word has. */
+/** A force frame's act name from its `series` (a series job, which names the act word's vowel) and its `ending`; undefined for a series no act word has. */
 function forceName(series: string, ending: string | undefined): string | undefined {
   if (!Object.hasOwn(FORCE_NAME, series)) return undefined;
   const name = FORCE_NAME[series]!;

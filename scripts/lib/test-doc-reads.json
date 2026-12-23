@@ -363,7 +363,7 @@
     "tracked": true
   },
   "scripts/grammar-sets.test.ts": {
-    "hash": "1266b8f3a60a",
+    "hash": "ef5a758b6330",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -1324,7 +1324,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/build.test.ts": {
-    "hash": "e874e021afb8",
+    "hash": "3b4b0c6f2a6e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -1336,7 +1336,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/cost.test.ts": {
-    "hash": "0fc11b6d5806",
+    "hash": "b8cae8e8680d",
     "reads": [
       "data/job-frequency.csv",
       "data/lexicon-compounds.csv",
@@ -1449,7 +1449,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/landing.test.ts": {
-    "hash": "6038625a334c",
+    "hash": "192833ed3a8f",
     "reads": [
       "package.json",
       "src/forms/drill-baseline.json",
@@ -1508,7 +1508,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/program.test.ts": {
-    "hash": "219e4189134b",
+    "hash": "fd6afdb3147e",
     "reads": [
       "data/claritish-keywords.csv",
       "data/design-search-pins.json",
@@ -1544,7 +1544,7 @@
     "tracked": true
   },
   "scripts/lib/design-search/sweep.test.ts": {
-    "hash": "dd6be29b7667",
+    "hash": "62c69533eb9b",
     "reads": [
       "package.json",
       "src/forms/drill-baseline.json",
@@ -5043,7 +5043,7 @@
     "tracked": true
   },
   "src/forms/boundary.test.ts": {
-    "hash": "bec1795ab059",
+    "hash": "6f0f8851e936",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5079,7 +5079,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "853743700c89",
+    "hash": "b6002235337c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5103,7 +5103,7 @@
     "tracked": true
   },
   "src/forms/form-tag.test.ts": {
-    "hash": "564f5c896427",
+    "hash": "820fa5605b5b",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5111,7 +5111,7 @@
     "tracked": true
   },
   "src/forms/fragments.test.ts": {
-    "hash": "16717423270f",
+    "hash": "a0707b3bbf3f",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5143,9 +5143,16 @@
     "tracked": true
   },
   "src/forms/inventory.test.ts": {
-    "hash": "6e86b4e2598d",
+    "hash": "077e81cf8a17",
     "reads": [
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/forms/job-lists.test.ts": {
+    "hash": "bc8d3190c32b",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
@@ -5158,7 +5165,7 @@
     "tracked": true
   },
   "src/forms/map.test.ts": {
-    "hash": "a0e08e452f69",
+    "hash": "57c04bc76ab1",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5192,7 +5199,7 @@
     "tracked": true
   },
   "src/forms/retie-data.test.ts": {
-    "hash": "2d7ee191c1fe",
+    "hash": "c7103a405aff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5252,14 +5259,14 @@
     "tracked": true
   },
   "src/forms/spelling.test.ts": {
-    "hash": "76db006dae3b",
+    "hash": "4e71d4f739d5",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/tables.test.ts": {
-    "hash": "9f93e5e05226",
+    "hash": "9df5b96eac02",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5270,7 +5277,7 @@
     "tracked": true
   },
   "src/forms/tag-fragments.test.ts": {
-    "hash": "6c81808b761f",
+    "hash": "e96703b59ede",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -6782,7 +6789,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "227b3eb754f4",
+    "hash": "81d03adb93d1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8540,7 +8547,7 @@
     "tracked": true
   },
   "src/parse/construction-sets.test.ts": {
-    "hash": "f42c150d6882",
+    "hash": "2654aee61863",
     "reads": [
       "tsconfig.json"
     ],
@@ -8813,7 +8820,7 @@
     "tracked": true
   },
   "src/parse/role-letter-readers.test.ts": {
-    "hash": "5a492a7c50ab",
+    "hash": "5924e1cb0579",
     "reads": [
       "package.json",
       "src/forms/word.peggy",

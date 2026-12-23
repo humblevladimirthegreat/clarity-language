@@ -37,11 +37,14 @@ export async function commitPartTrade({ vowels = {}, series = {}, endings = {} }
     }
   }
   const inventories = await import("./inventory.js");
+  const lists = await import("./job-lists.js");
   const inventory = inventories.defaultFormInventory(); // default inventory: the trade is committed, so the default is the traded one
   for (const [set, entry] of Object.entries(GRAMMAR_SETS)) {
-    if (!Object.hasOwn(inventory.sets, set)) continue;
+    const listed = lists.isJobList(set) ? lists.listGroups(set) : undefined;
+    if (!listed && !Object.hasOwn(inventory.sets, set)) continue;
+    const spelled: string[] = listed ? listed.flatMap((group) => inventories.formsOfJobs(inventory, group.set, group.jobs)) : Object.values(inventories.membersByJob(inventory, set));
     const members = entry.members as unknown as string[];
-    members.splice(0, members.length, ...[...new Set<string>(Object.values(inventories.membersByJob(inventory, set)))].sort());
+    members.splice(0, members.length, ...[...new Set<string>(spelled)].sort());
   }
   return overlaysAsCommitted;
 }

@@ -7,8 +7,8 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 
 import { GRAMMAR_SETS, membersOf } from "../src/grammar/sets.generated.ts";
-import type { FormTable } from "../src/grammar/types.ts";
-import { camelKind, collectRejectionIds, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, JOBS_OUTPUT, kindSets, OUTPUT, renderDataForms, renderIds, renderJobs, renderSets, syncSets, tableSet, typeBase } from "./grammar-sets.ts";
+import type { FormTable, JobList } from "../src/grammar/types.ts";
+import { camelKind, collectRejectionIds, copyErrors, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, JOBS_OUTPUT, kindSets, listSet, OUTPUT, renderDataForms, renderIds, renderJobs, renderSets, syncSets, tableSet, typeBase } from "./grammar-sets.ts";
 
 describe("grammar-sets", () => {
   it("names sets by source and camelCased kind, and type bases in PascalCase", () => {
@@ -149,6 +149,27 @@ describe("grammar-sets", () => {
     assert.deepEqual(ok, { set: { name: "parser.T", members: ["yol", "z"], jobs: ["command", "subject"] }, errors: [] });
     assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, new Set(["z", "yol"])).errors, ["parser.T: the table gives yol z, the parser export z yol"]);
     assert.deepEqual(tableSet({ ...table, members: [...table.members] }, data, undefined).errors, []);
+  });
+
+  it("fails a form table whose every member is another set's whole member under its job", () => {
+    const table = (members: FormTable["members"]): FormTable => ({ name: "parser.T", members });
+    const [and, command] = [{ job: "and", same: "parser.JOIN_SERIES.and" }, { job: "command", same: "closed.turn.command" }];
+    assert.deepEqual(copyErrors([table([and, command])]), ["parser.T: every member is one of closed.turn, parser.JOIN_SERIES under the same job; write it as a job list (src/forms/job-lists.ts)"]);
+    const passes: FormTable["members"][number][] = [
+      { job: "that", same: "parser.JOIN_SERIES.and" },
+      { job: "own", form: "oe" },
+      { job: "madeOf", parts: ["form.vowelSeries.open"] },
+      { job: "next", same: "closed.linker.next", part: "rootEnding" },
+      { job: "plus", same: "form.numberMarker.plus", written: "form.writtenMarker.plus" },
+    ];
+    for (const member of passes) assert.deepEqual(copyErrors([table([and, member])]), [], member.job);
+  });
+
+  it("gives a job list the spellings of the jobs it names, of one set or several, and fails one that names a job twice", () => {
+    const data = { "closed.turn": { command: "yol", question: "yel" }, "closed.stance": { please: "yom" } };
+    const list: JobList = { name: "parser.L", of: [{ set: "closed.turn", jobs: ["command"] }, { set: "closed.stance", jobs: ["please"] }] };
+    assert.deepEqual(listSet(list, data), { set: { name: "parser.L", members: ["yol", "yom"], jobs: ["command", "please"] }, errors: [] });
+    assert.deepEqual(listSet({ name: "parser.L", of: "closed.turn", jobs: ["command", "command"] }, data).errors, ["parser.L: names a job twice"]);
   });
 
   it("renders the rejection ids as a sorted union and list, and never with none", () => {

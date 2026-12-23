@@ -109,7 +109,7 @@ describe("respellCompoundsCsv", () => {
   it("respells a hook compound's hook through the hook set's moves", () => {
     const hooks: FormsMap = {
       ...MAP,
-      sets: [TRADE, { set: "parser.EXTRA_NOUN_HOOKS", madeOf: { kind: "none" }, moved: [{ job: "from", from: "ul", to: "uz" }], added: [], removed: [] }],
+      sets: [TRADE, { set: "parser.HOOK_EXTRA_NOUN", madeOf: { kind: "none" }, moved: [{ job: "from", from: "ul", to: "uz" }], added: [], removed: [] }],
     };
     const out = respellCompoundsCsv(COMPOUNDS, formsRetieContext(hooks, new Set()));
     const [, left, join, right] = fields(out.text.split("\n")[3]!);

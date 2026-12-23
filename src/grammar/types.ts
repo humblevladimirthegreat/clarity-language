@@ -1389,6 +1389,16 @@ export type FormMember = { job: string; form: string } | { job: string; same: st
 export type FormTable = { name: `parser.${string}` | `form.${string}`; written?: true; members: readonly FormMember[] };
 
 /**
+ * A job list under `src/grammar/forms/`: members of another set, picked out by the jobs they have there. It spells
+ * nothing and has no code; `src/forms/job-lists.ts` resolves it. It names one set and its jobs, one set and the ending
+ * its members are made with (`where`, a filter on a member's parts), or each of several sets with its jobs.
+ */
+export type JobList =
+  | { name: FormTable["name"]; of: string; jobs: readonly string[] }
+  | { name: FormTable["name"]; of: string; where: { ending: Ending | readonly Ending[] } }
+  | { name: FormTable["name"]; of: readonly { set: string; jobs: readonly string[] }[] };
+
+/**
  * A family's literal dimension table (`src/grammar/<family>/dimensions.ts`, or `<family>-dimensions.ts` beside a family
  * of one file; docs/meta/design-search.md#dimensions):
  * a paradigm over the members of some sets of the family's rows, and for each dimension the exponents of a spelling it

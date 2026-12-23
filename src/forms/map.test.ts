@@ -5,11 +5,13 @@ import { describe, it } from "node:test";
 import type { OverlayRow } from "../lexicon-search.js";
 import { asSpelling } from "./spelling.js";
 import { partIndex } from "./drill-sets.js";
+import type { FormTable } from "../grammar/types.js";
 import { formTableOfSource, formsMap, mapChanges, mapInventory, parseFormsMap, serializeFormsMap, spellingInventory, type SpellingInventory } from "./map.js";
 
 describe("forms map", () => {
   it("reads a revision's form tables from their text and resolves them against its own tables and data", () => {
-    const table = formTableOfSource(
+    const tableOf = (text: string, path: string): FormTable => formTableOfSource(text, path) ?? assert.fail(`${path} is a job list`);
+    const table = tableOf(
       'import type { FormTable } from "../types.js";\n\nexport const X_FORMS = {\n  name: "parser.X",\n  members: [\n' +
         '    { job: "command", same: "closed.turn.command" },\n    { job: "rest", same: "closed.turn.command", part: "rootEnding" },\n  ],\n} satisfies FormTable;\n',
       "src/grammar/forms/x.ts",
@@ -28,13 +30,14 @@ describe("forms map", () => {
       "form.y": { long: "dazo" },
       "form.roleLetter": { act: "y" },
     });
-    const joined = formTableOfSource('export const J = {\n  name: "parser.J",\n  members: [{ job: "both", parts: ["form.y.long", "\'q\'"] }],\n} satisfies FormTable;\n', "j.ts");
+    const joined = tableOf('export const J = {\n  name: "parser.J",\n  members: [{ job: "both", parts: ["form.y.long", "\'q\'"] }],\n} satisfies FormTable;\n', "j.ts");
     assert.equal(spellingInventory([joined, part], "form,english,kind,anchor,cue,job\n", "sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job\n").sets["parser.J"]!["both"], "dazoq");
     assert.throws(() => formTableOfSource('export const J = { name: "parser.J", members: [{ job: "both", parts: [] }] };', "j.ts"), /is none of \{ job, form \}/);
     assert.throws(() => formTableOfSource('export const J = { name: "parser.J", members: [{ job: "both", same: "form.y.long", part: "half" }] };', "j.ts"), /is none of \{ job, form \}/);
     assert.throws(() => formTableOfSource("export const X = { name: NAME, members: [] };", "x.ts"), /x\.ts:1 is no literal/);
     const glyphs = formTableOfSource('export const G = {\n  name: "form.g",\n  written: true,\n  members: [{ job: "dot", form: "." }],\n} as const;\n', "g.ts");
     assert.deepEqual(glyphs, { name: "form.g", written: true, members: [{ job: "dot", form: "." }] });
+    assert.equal(formTableOfSource('export const L = {\n  name: "parser.L",\n  of: "closed.turn",\n  jobs: ["command"],\n} satisfies JobList;\n', "l.ts"), undefined, "a job list spells nothing");
     assert.throws(() => formTableOfSource('export const G = { name: "form.g", written: false, members: [] };', "g.ts"), /g\.ts:1 is no form table/);
   });
 

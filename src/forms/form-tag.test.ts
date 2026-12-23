@@ -20,10 +20,10 @@ import { stripFormTags, tagParts } from "./form-tag.js";
 const TAGGED = [
   "# Endings",
   "",
-  "## The `-r`{data-form=parser.ENDINGS.named} ending",
-  "<!-- Agent summary: `-r`{data-form=parser.ENDINGS.named} after a root names it; `z`{data-form=none} is a sound. -->",
+  "## The `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} ending",
+  "<!-- Agent summary: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} after a root names it; `z`{data-form=none} is a sound. -->",
   "",
-  "A word with `-r`{data-form=parser.ENDINGS.named} names a thing, and `o`{data-form=form.forceVowel.ask} asks only after it.",
+  "A word with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} names a thing, and `o`{data-form=parser.JOIN_SERIES.ask} asks only after it.",
   "",
   "### Can (`xa`{data-form=parser.X.can}) {#can}",
   "<!-- Agent summary: `xa`{data-form=parser.X.can} = can. -->",
@@ -31,7 +31,7 @@ const TAGGED = [
   "| Letter | Name | Use |",
   "|---|---|---|",
   "| `b`{data-form=form.letter.b} | `bu`{data-form=form.letterName.b} | fronts such as `bl-`{data-form=form.roleLetter.extraNoun+'l'} |",
-  "| `d` | `du` | the `-d`{data-form=parser.ENDINGS.d} ending |",
+  "| `d` | `du` | the `-d`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.d} ending |",
   "",
 ].join("\n");
 
@@ -101,7 +101,7 @@ describe("a tagged page reads as the page untagged", () => {
 
 describe("tagParts", () => {
   it("reads a member's tag as one part, a sequence tag's parts in order with its quoted literals, and none as no part", () => {
-    assert.deepEqual(tagParts("parser.ENDINGS.named"), [{ ref: "parser.ENDINGS.named" }]);
+    assert.deepEqual(tagParts("parser.WORD_ENDING_CONSTRUCTIONS.named"), [{ ref: "parser.WORD_ENDING_CONSTRUCTIONS.named" }]);
     assert.deepEqual(tagParts("form.roleLetter.extraNoun+'l'"), [{ ref: "form.roleLetter.extraNoun" }, { literal: "l" }]);
     assert.deepEqual(tagParts("a.r+form.roleLetter.joiner"), [{ ref: "a.r" }, { ref: "form.roleLetter.joiner" }]);
     assert.deepEqual(tagParts("none"), []);

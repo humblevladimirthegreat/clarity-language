@@ -18,7 +18,7 @@ const fragment = (candidates: string[], anySet: string[]): Fragment => ({
 
 const ENDING = "parser.WORD_ENDING_CONSTRUCTIONS.resume";
 const LETTER = "form.letter.approximant";
-const VOWEL = "form.forceVowel.and";
+const VOWEL = "parser.JOIN_SERIES.and";
 
 describe("chooseTag", () => {
   it("takes the section's one member, with no review line", () => {
@@ -182,7 +182,7 @@ describe("readHandTags and placeHandTags", () => {
         `${PAGE_PATH}:4\tu\tnone`,
         `${PAGE_PATH}:5\t-r\t${ENDING}`,
         `${PAGE_PATH}:5\t-r\tnone`,
-        `${PAGE_PATH}:5\tu\tform.forceVowel.noSuchJob`,
+        `${PAGE_PATH}:5\tu\tparser.JOIN_SERIES.noSuchJob`,
         `${PAGE_PATH}:5\t-rx\tform.roleLetter.joiner+'r'`,
         "docs/grammar/beginner/other.md:5\tu\tnone",
       ].join("\n"),
@@ -190,7 +190,7 @@ describe("readHandTags and placeHandTags", () => {
     assert.deepEqual(problems, [
       `line 1 (${PAGE_PATH}:4 u): the span is no fragment on that line of its page`,
       `line 3 (${PAGE_PATH}:5 -r): the span already has a tag (each of its 2 on the line)`,
-      `line 4 (${PAGE_PATH}:5 u): data-form=form.forceVowel.noSuchJob names no member of a spelling set`,
+      `line 4 (${PAGE_PATH}:5 u): data-form=parser.JOIN_SERIES.noSuchJob names no member of a spelling set`,
       `line 5 (${PAGE_PATH}:5 -rx): data-form=form.roleLetter.joiner+'r' is spelled xr, not rx`,
       "line 6 (docs/grammar/beginner/other.md:5 u): docs/grammar/beginner/other.md is no grammar page",
     ]);

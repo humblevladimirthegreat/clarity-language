@@ -55,19 +55,17 @@ describe("form inventory", () => {
     const [a, b] = [formOfJob(base, "parser.HOOK_EXTRA_NOUN", "throughThere"), formOfJob(base, "parser.HOOK_EXTRA_NOUN", "withIt")];
     const moved = movedFormInventory(base, "parser.HOOK_EXTRA_NOUN", spellingMoves([[a, b], [b, a]]), "traded");
     assert.equal(formOfJob(moved, "parser.RANGE_MEMBER_CONSTRUCTIONS", "throughThere"), b);
-    assert.equal(formOfJob(moved, "parser.POINT_BACK_HOOKS", "throughThere"), b);
     assert.equal(formOfJob(moved, "parser.RANGE_MEMBER_CONSTRUCTIONS", "withIt"), a);
     assert.equal(formOfJob(base, "parser.RANGE_MEMBER_CONSTRUCTIONS", "throughThere"), a);
     const twice = movedFormInventory(moved, "parser.RANGE_MEMBER_CONSTRUCTIONS", spellingMoves([[b, "zzz"]]), "twice");
     assert.equal(formOfJob(twice, "parser.RANGE_MEMBER_CONSTRUCTIONS", "throughThere"), "zzz");
-    assert.equal(formOfJob(twice, "parser.POINT_BACK_HOOKS", "throughThere"), "zzz");
     assert.equal(formOfJob(twice, "parser.HOOK_EXTRA_NOUN", "throughThere"), "zzz", "a moved reference moves the member it names");
   });
 
   it("spells a hook from its parts when either moves, and keeps a hook moved whole through a later move of a part", () => {
     const base = defaultFormInventory();
     const endings = movedFormInventory(base, "parser.WORD_ENDING_CONSTRUCTIONS", spellingMoves([["l", "n"], ["n", "l"]]), "endings");
-    assert.deepEqual([formOfJob(endings, "parser.HOOK_EXTRA_NOUN", "in"), formOfJob(endings, "parser.EXTRA_NOUN_HOOKS", "in"), formOfJob(endings, "parser.HOOK_EXTRA_NOUN", "inNamed")], ["an", "an", "al"]);
+    assert.deepEqual([formOfJob(endings, "parser.HOOK_EXTRA_NOUN", "in"), formOfJob(endings, "parser.HOOK_EXTRA_NOUN", "inNamed")], ["an", "al"]);
     const both = movedFormInventory(endings, "form.vowelSeries", spellingMoves([["a", "oe"], ["oe", "a"]]), "both");
     assert.deepEqual([formOfJob(both, "parser.HOOK_EXTRA_NOUN", "in"), formOfJob(both, "parser.HOOK_EXTRA_NOUN", "toward")], ["oen", "an"]);
     const whole = movedFormInventory(base, "parser.HOOK_EXTRA_NOUN", spellingMoves([["al", "am"], ["am", "al"]]), "whole");
@@ -98,11 +96,11 @@ describe("form inventory", () => {
     const base = defaultFormInventory();
     const [joiner, subject] = [formOfJob(base, "form.roleLetter", "joiner"), formOfJob(base, "form.roleLetter", "subject")];
     const letters = new Map([[joiner, subject], [subject, joiner]]);
-    const closed = closedWordMoves("parser.JOIN_BY_POS", letters, base);
+    const closed = closedWordMoves("form.roleLetter", letters, base);
     const next = formOfJob(base, "closed.linker", "next");
     assert.equal(closed.get("closed.linker")?.get(next), subject + next.slice(joiner.length));
     assert.equal(closed.has("closed.turn"), false, "no act word starts with a traded letter");
-    const moved = movedFormInventory(base, "parser.JOIN_BY_POS", letters, "traded", closed);
+    const moved = movedFormInventory(base, "form.roleLetter", letters, "traded", closed);
     assert.equal(formOfJob(moved, "form.roleLetter", "joiner"), subject);
     assert.equal(formOfJob(moved, "closed.linker", "next"), subject + next.slice(joiner.length));
     assert.equal(formOfJob(moved, "parser.LINKER_ENGLISH", "next"), formOfJob(base, "parser.LINKER_ENGLISH", "next"));

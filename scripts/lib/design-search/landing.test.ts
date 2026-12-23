@@ -27,7 +27,7 @@ describe("landingEdits", () => {
     const edits = landingEdits({ name: "swap", trade: { "parser.JOIN_SERIES": firstSwap(BASE, "parser.JOIN_SERIES").trade["parser.JOIN_SERIES"]! } }, BASE);
     assert.deepEqual([...new Set(edits.map((e) => `${e.file} ${e.set}`))], ["src/grammar/forms/join-series.ts parser.JOIN_SERIES"]);
     assert.equal(edits.length, 2);
-    assert.ok(edits.some((e) => e.moves.some((ref) => ref.startsWith("parser.RANK_SERIES."))));
+    assert.ok(edits.some((e) => e.moves.some((ref) => ref.startsWith("parser.STAND_IN_CONSTRUCTIONS."))));
   });
 
   it("gives, for each set the search can build on, edits that alone spell the tree as the candidate does", () => {

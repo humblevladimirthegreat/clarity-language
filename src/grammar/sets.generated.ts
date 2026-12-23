@@ -140,6 +140,21 @@ export type ClosedTurnMember = "yal" | "yel" | "yol" | "yul";
 /** The job ids the `closed.turn` set's rows carry. */
 export type ClosedTurnJob = "command" | "prohibition" | "question" | "statement";
 
+/** The members of the `form.roleLetter` set. */
+export type FormRoleLetterMember = "b" | "d" | "g" | "h" | "th" | "v" | "w" | "x" | "y" | "z";
+/** The job ids the `form.roleLetter` set's rows carry. */
+export type FormRoleLetterJob =
+  | "act"
+  | "adjective"
+  | "adverb"
+  | "extraNoun"
+  | "joiner"
+  | "nextDescriber"
+  | "object"
+  | "stance"
+  | "subject"
+  | "verb";
+
 /** The members of the `form.vowelSeries` set. */
 export type FormVowelSeriesMember = "a" | "ae" | "ao" | "e" | "o" | "oe" | "u" | "ua" | "ue" | "uo";
 /** The job ids the `form.vowelSeries` set's rows carry. */
@@ -1132,6 +1147,7 @@ export type SetName =
   | "closed.pronoun"
   | "closed.stance"
   | "closed.turn"
+  | "form.roleLetter"
   | "form.vowelSeries"
   | "overlay.ability"
   | "overlay.attempt"
@@ -1465,6 +1481,12 @@ export const GRAMMAR_SETS = {
   "closed.turn": {
     members: ["yal", "yel", "yol", "yul"],
     jobs: ["command", "prohibition", "question", "statement"],
+  },
+  "form.roleLetter": {
+    members: ["b", "d", "g", "h", "th", "v", "w", "x", "y", "z"],
+    jobs: [
+      "act", "adjective", "adverb", "extraNoun", "joiner", "nextDescriber", "object", "stance", "subject", "verb",
+    ],
   },
   "form.vowelSeries": {
     members: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"],

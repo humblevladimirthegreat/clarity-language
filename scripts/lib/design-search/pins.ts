@@ -8,7 +8,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { parseCsv } from "../../../src/csv.js";
-import { membersByJob, spellingRoot } from "../../../src/forms/inventory.js";
+import { membersByJob } from "../../../src/forms/inventory.js";
 import { memberText } from "../../../src/forms/set-jobs.js";
 import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import { parsePublishedCsv } from "../../../src/lexicon-search.js";
@@ -54,8 +54,10 @@ export function resolvePins(design: Design, pins: readonly Pin[]): Pinned {
         out.rules.add(p.pin);
         break;
       case "roleLetters": {
-        for (const form of Object.values(membersByJob(design.inventory, "form.roleLetter"))) out.forms.push({ form, why: p.why });
-        for (const set of searchedSets(design)) for (const job of Object.keys(membersByJob(design.inventory, set))) if (spellingRoot(design.inventory, set, job).set === "form.roleLetter") out.jobs.push({ set, job, why: p.why });
+        for (const [job, form] of Object.entries(membersByJob(design.inventory, "form.roleLetter"))) {
+          out.forms.push({ form, why: p.why });
+          out.jobs.push({ set: "form.roleLetter", job, why: p.why });
+        }
         break;
       }
       case "nameRoot": {

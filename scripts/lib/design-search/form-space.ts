@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { expandFiles } from "../../../src/grammar/expand.js";
 import { familyOf, reservedEntries, type ReservedEntry } from "../../../src/grammar/render-reserved.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
+import { setsBehind } from "../../../src/forms/job-lists.js";
 import { membersByJob, perInventory, type FormInventory } from "../../../src/forms/inventory.js";
 import { parseCompoundCsv } from "../../../src/lexicon-compounds.js";
 import { parsePublishedCsv } from "../../../src/lexicon-search.js";
@@ -80,14 +81,14 @@ export function splitForm(form: string): Exponents | undefined {
   return spells(form) ? splitLetters(lettersOf(form)) : undefined;
 }
 
-/** The sets a row names anywhere in it: a slot's, a partner's, a count's, a template position's, an exception's. */
+/** The sets a row names anywhere in it: a slot's, a partner's, a count's, a template position's, an exception's; for a job list, the sets it is of. */
 export function setsNamed(row: ConstructionRow): string[] {
   const out = new Set<string>();
   const walk = (value: unknown): void => {
     if (Array.isArray(value)) for (const v of value) walk(v);
     else if (value && typeof value === "object") {
       for (const [k, v] of Object.entries(value)) {
-        if (k === "set" && typeof v === "string") out.add(v);
+        if (k === "set" && typeof v === "string") for (const set of setsBehind(v)) out.add(set);
         else if (k !== "accept" && k !== "reject") walk(v);
       }
     }

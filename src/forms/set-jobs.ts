@@ -6,10 +6,11 @@
  * undefined on a miss where its plain one throws. `membersOf…` and `firstMember…` do the same for a word that can be a
  * member of several sets at once (a hook word, hook-members.ts). Uses no Node API, since the site bundles the parser.
  */
-import { codeOfJob, codesByJob, codesIn, codeText, formOfJob, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText, type FormInventory } from "./inventory.js";
+import { codeOfJob, codesByJob, codeText, formOfJob, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText, type FormInventory } from "./inventory.js";
 import type { Code, CodeText, Spelling } from "./spelling.js";
 import { partsOfMember } from "./tables.js";
-import type { SetJobs } from "../grammar/jobs.generated.js";
+import { isJobList, listGroups, listHolds, type ListName } from "./job-lists.js";
+import type { ListJobs, SetJobs } from "../grammar/jobs.generated.js";
 import { membersOf } from "../grammar/sets.generated.js";
 
 /** A spelling set, read by job through these lookups. */
@@ -78,14 +79,17 @@ export function memberSpelling<S extends JobSet>(set: S, job: MemberJob<S>, inve
   return formOfJob(inventory, set, job);
 }
 
-/** Whether the member `job` of `set` is in `subset` too, whose members name `set`'s by `same` (`parser.RANK_SERIES`). */
-export function isMemberIn<S extends JobSet>(subset: JobSet, set: S, job: MemberJob<S>): boolean {
-  return codesIn(subset).has(memberCode(set, job));
+/** The sets a job list is of. */
+export type ListedSet<L extends ListName> = keyof ListJobs[L] & JobSet;
+
+/** Whether the job list `list` names the member `job` of `set` (`isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", series)`). */
+export function isMemberIn<L extends ListName, S extends ListedSet<L>>(list: L, set: S, job: MemberJob<S>): job is ListJobs[L][S] & MemberJob<S> {
+  return listHolds(list, set, job);
 }
 
-/** The members of `set` that `subset` names by `same`, in `subset`'s order; throws on one that is no member of `set`. */
-export function membersIn<S extends JobSet>(subset: JobSet, set: S): MemberJob<S>[] {
-  return [...codesIn(subset)].map((code) => memberOfCode(set, code));
+/** The members of `set` that the job list `list` names, in the list's order (a filter's: the set's). */
+export function membersIn<L extends ListName, S extends ListedSet<L>>(list: L, set: S): readonly (ListJobs[L][S] & MemberJob<S>)[] {
+  return listGroups(list).flatMap((group) => (group.set === set ? group.jobs : [])) as (ListJobs[L][S] & MemberJob<S>)[];
 }
 
 /**
@@ -99,9 +103,9 @@ export function memberPart<S extends JobSet, P extends JobSet>(set: S, job: Memb
   return found[0] === undefined ? undefined : memberJob(partSet, found[0]);
 }
 
-/** The members of a grammar set that spells nothing (word kinds, construction ids: `parser.HOLDER_HOST_KINDS`); throws on a spelling set, whose members are read by job. */
+/** The members of a grammar set that spells nothing (word kinds, construction ids: `parser.HOLDER_HOST_KINDS`); throws on a spelling set or a job list, whose members are read by job. */
 export function kindsIn(set: string): readonly string[] {
-  if (holdsCodes(set)) throw new Error(`${set} holds spellings; read its members by job`);
+  if (holdsCodes(set) || isJobList(set)) throw new Error(`${set} holds spellings; read its members by job`);
   return membersOf(set);
 }
 

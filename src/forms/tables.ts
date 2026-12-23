@@ -7,14 +7,7 @@
  * no Node API.
  */
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
-import { BAR_SERIES_FORMS } from "../grammar/forms/bar-series.js";
-import { BINDER_SERIES_FORMS } from "../grammar/forms/binder-series.js";
-import { CLEARING_LINKERS_FORMS } from "../grammar/forms/clearing-linkers.js";
 import { DIGIT_FORMS } from "../grammar/forms/digit.js";
-import { DIRECTIVE_ACTS_FORMS } from "../grammar/forms/directive-acts.js";
-import { ENDINGS_FORMS } from "../grammar/forms/endings.js";
-import { EXTRA_NOUN_HOOKS_FORMS } from "../grammar/forms/extra-noun-hooks.js";
-import { FORCE_VOWEL_FORMS } from "../grammar/forms/force-vowel.js";
 import { NUMBER_MARKER_FORMS } from "../grammar/forms/number-marker.js";
 import { LETTER_FORMS } from "../grammar/forms/letter.js";
 import { LETTER_NAME_FORMS } from "../grammar/forms/letter-name.js";
@@ -23,32 +16,17 @@ import { PLURAL_MARK_FORMS } from "../grammar/forms/plural-mark.js";
 import { VOWEL_SERIES_FORMS } from "../grammar/forms/vowel-series.js";
 import { WORD_MARK_FORMS } from "../grammar/forms/word-mark.js";
 import { HOOK_EXTRA_NOUN_FORMS } from "../grammar/forms/hook-extra-noun.js";
-import { HOOK_FORM_CONSTRUCTIONS_FORMS } from "../grammar/forms/hook-form-constructions.js";
 import { HOOK_IN_CLAUSE_FORMS } from "../grammar/forms/hook-in-clause.js";
-import { JOIN_BY_POS_FORMS } from "../grammar/forms/join-by-pos.js";
 import { JOIN_JOB_STANDALONE_FORMS } from "../grammar/forms/join-job-standalone.js";
 import { JOIN_SERIES_FORMS } from "../grammar/forms/join-series.js";
-import { KIND_SERIES_FORMS } from "../grammar/forms/kind-series.js";
 import { LINKER_ENGLISH_FORMS } from "../grammar/forms/linker-english.js";
-import { LIVE_CHANNELS_FORMS } from "../grammar/forms/live-channels.js";
-import { MEMORY_CHANNELS_FORMS } from "../grammar/forms/memory-channels.js";
-import { POINT_BACK_HOOKS_FORMS } from "../grammar/forms/point-back-hooks.js";
 import { RANGE_MEMBER_CONSTRUCTIONS_FORMS } from "../grammar/forms/range-member-constructions.js";
-import { RANK_SERIES_FORMS } from "../grammar/forms/rank-series.js";
-import { REPORTED_CHANNELS_FORMS } from "../grammar/forms/reported-channels.js";
-import { RESPECTIVELY_ENDINGS_FORMS } from "../grammar/forms/respectively-endings.js";
 import { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
-import { SCALE_SERIES_FORMS } from "../grammar/forms/scale-series.js";
-import { SEQUENCE_SERIES_FORMS } from "../grammar/forms/sequence-series.js";
 import { SPAN_ENDPOINT_KIND_FORMS } from "../grammar/forms/span-endpoint-kind.js";
 import { SPAN_VOWELS_FORMS } from "../grammar/forms/span-vowels.js";
-import { STACKED_JOIN_R_POS_FORMS } from "../grammar/forms/stacked-join-r-pos.js";
-import { STACKED_R_EXEMPT_VOWELS_FORMS } from "../grammar/forms/stacked-r-exempt-vowels.js";
 import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
-import { TIME_HOOKS_FORMS } from "../grammar/forms/time-hooks.js";
 import { TIME_JOINS_FORMS } from "../grammar/forms/time-joins.js";
 import { WORD_ENDING_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-ending-constructions.js";
-import { WORD_PLURAL_CONSTRUCTIONS_FORMS } from "../grammar/forms/word-plural-constructions.js";
 import { WRITTEN_MARKER_FORMS } from "../grammar/forms/written-marker.js";
 import { WRITING_MARK_FORMS } from "../grammar/forms/writing-mark.js";
 import { NUMBER_ENDING_MARK_FORMS } from "../grammar/forms/number-ending-mark.js";
@@ -66,7 +44,6 @@ export type DataForms = Readonly<Record<string, Readonly<Record<string, string>>
 export const FORM_TABLES: readonly FormTable[] = [
   DIGIT_FORMS,
   ROLE_LETTER_FORMS,
-  FORCE_VOWEL_FORMS,
   NUMBER_MARKER_FORMS,
   LETTER_FORMS,
   LETTER_NAME_FORMS,
@@ -82,36 +59,16 @@ export const FORM_TABLES: readonly FormTable[] = [
   CODE_BREAK_FORMS,
   HOOK_EXTRA_NOUN_FORMS,
   HOOK_IN_CLAUSE_FORMS,
+  // Before the tables that name its members: the fragment tagger offers the first member of one form.
+  JOIN_SERIES_FORMS,
   JOIN_JOB_STANDALONE_FORMS,
-  CLEARING_LINKERS_FORMS,
-  DIRECTIVE_ACTS_FORMS,
-  EXTRA_NOUN_HOOKS_FORMS,
   LINKER_ENGLISH_FORMS,
-  LIVE_CHANNELS_FORMS,
-  MEMORY_CHANNELS_FORMS,
-  REPORTED_CHANNELS_FORMS,
   SPAN_ENDPOINT_KIND_FORMS,
   SPAN_VOWELS_FORMS,
-  JOIN_SERIES_FORMS,
-  RANK_SERIES_FORMS,
-  BAR_SERIES_FORMS,
-  SCALE_SERIES_FORMS,
-  KIND_SERIES_FORMS,
-  BINDER_SERIES_FORMS,
-  SEQUENCE_SERIES_FORMS,
-  STACKED_R_EXEMPT_VOWELS_FORMS,
   STAND_IN_CONSTRUCTIONS_FORMS,
-  POINT_BACK_HOOKS_FORMS,
-  TIME_HOOKS_FORMS,
   TIME_JOINS_FORMS,
-  HOOK_FORM_CONSTRUCTIONS_FORMS,
   RANGE_MEMBER_CONSTRUCTIONS_FORMS,
   WORD_ENDING_CONSTRUCTIONS_FORMS,
-  ENDINGS_FORMS,
-  RESPECTIVELY_ENDINGS_FORMS,
-  JOIN_BY_POS_FORMS,
-  STACKED_JOIN_R_POS_FORMS,
-  WORD_PLURAL_CONSTRUCTIONS_FORMS,
   DEGREE_WORDS_FORMS,
 ];
 

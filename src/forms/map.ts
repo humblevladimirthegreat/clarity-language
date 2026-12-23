@@ -68,16 +68,26 @@ function checkedMember(value: unknown, path: string): FormMember {
   return member as FormMember;
 }
 
-/** The one form table a form table file's text exports, read from its object literal without running the file. */
-export function formTableOfSource(text: string, path: string): FormTable {
+/** The fields a job list may hold beside its name (`JobList`, src/grammar/types.ts). */
+const LIST_KEYS: readonly string[] = ["name", "of", "jobs", "where"];
+
+/**
+ * The one form table a form table file's text exports, read from its object literal without running the file; undefined
+ * for a file that exports a job list, which spells nothing.
+ */
+export function formTableOfSource(text: string, path: string): FormTable | undefined {
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, false, ts.ScriptKind.TS);
   const where = (node: ts.Node): string => `${path}:${source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1}`;
-  const tables: FormTable[] = [];
+  const tables: (FormTable | undefined)[] = [];
   for (const statement of source.statements) {
     if (!ts.isVariableStatement(statement)) continue;
     for (const declaration of statement.declarationList.declarations) {
       if (!declaration.initializer) continue;
       const value = literalValue(declaration.initializer, where) as { name?: unknown; written?: unknown; members?: unknown };
+      if (typeof value.name === "string" && "of" in value && Object.keys(value).every((key) => LIST_KEYS.includes(key))) {
+        tables.push(undefined);
+        continue;
+      }
       const keysOk = Object.keys(value).every((key) => ["name", "written", "members"].includes(key));
       if (typeof value.name !== "string" || !Array.isArray(value.members) || !keysOk || (value.written !== undefined && value.written !== true)) {
         throw new Error(`forms map: ${where(declaration)} is no form table`);
@@ -87,7 +97,7 @@ export function formTableOfSource(text: string, path: string): FormTable {
     }
   }
   if (tables.length !== 1) throw new Error(`forms map: ${path} declares ${tables.length} form tables, not one`);
-  return tables[0]!;
+  return tables[0];
 }
 
 /**
@@ -124,7 +134,10 @@ export function commitOf(rev: string): string | undefined {
 /** The file of each form table in the tree, from the repo root, by the set it spells. */
 export function formTableFiles(): Map<string, string> {
   const paths = listDirRequired(join(REPO_ROOT, TABLES_DIR)).filter(isTableFile).sort().map((name) => `${TABLES_DIR}/${name}`);
-  return new Map(paths.map((path) => [formTableOfSource(readRequired(join(REPO_ROOT, path)), path).name, path]));
+  return new Map(paths.flatMap((path): [string, string][] => {
+    const table = formTableOfSource(readRequired(join(REPO_ROOT, path)), path);
+    return table ? [[table.name, path]] : [];
+  }));
 }
 
 /** The inventory of git revision `rev`, read with `git show`, or of the working tree when `rev` is undefined. */
@@ -136,7 +149,7 @@ export function readSpellingInventory(rev?: string): SpellingInventory {
   const tables = paths
     .filter(isTableFile)
     .sort()
-    .map((path) => formTableOfSource(read(path), path));
+    .flatMap((path) => formTableOfSource(read(path), path) ?? []);
   return spellingInventory(tables, read("data/closed-words.csv"), read("data/lexicon-overlays.csv"));
 }
 

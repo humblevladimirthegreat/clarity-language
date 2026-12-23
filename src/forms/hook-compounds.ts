@@ -3,14 +3,15 @@
  * hook into one event word. The hook spellings, the event each derives, and splitting a word into its parts.
  */
 
-import { type FormInventory, jobOfFormIn, membersByJob } from "./inventory.js";
+import type { FormInventory } from "./inventory.js";
 import type { ParserExtraNounHooksJob } from "../grammar/sets.generated.js";
 import { isAgebenRootShape } from "../root-shape.js";
 
 import { ENDING } from "../grammar/jobs.generated.js";
 import { hookPartsIn } from "./hook-members.js";
 import type { Ending, ExtraNounMember, MorphWord, MorphWordFamily } from "../parse/types.js";
-import { isMemberJob, memberSpelling, memberText } from "./set-jobs.js";
+import { isMemberIn, memberOfSpelling, membersIn, memberSpelling, memberText } from "./set-jobs.js";
+import { longestFirst } from "./word-members.js";
 import { invariant } from "../assert.js";
 import type { Spelling } from "./spelling.js";
 
@@ -61,12 +62,13 @@ export function hookCompoundCode(parts: HookCompoundParts): string {
 
 /** Whether a spelling is one of the extra-noun hooks of the given inventory. */
 export function isExtraNounHook(form: Spelling, inventory: FormInventory): boolean {
-  return jobOfFormIn(inventory, "parser.EXTRA_NOUN_HOOKS", form) !== undefined;
+  const hook = memberOfSpelling("parser.HOOK_EXTRA_NOUN", form, inventory);
+  return hook !== undefined && isMemberIn("parser.EXTRA_NOUN_HOOKS", "parser.HOOK_EXTRA_NOUN", hook);
 }
 
 /** The event a hook compound with this hook names (`HOOK_DERIVED_GLOSS`), by the hook's job. */
 export function derivedHookGloss(hook: ExtraNounMember): string {
-  invariant(isMemberJob("parser.EXTRA_NOUN_HOOKS", hook), () => `a hook compound's hook is an extra-noun hook: ${hook}`);
+  invariant(isMemberIn("parser.EXTRA_NOUN_HOOKS", "parser.HOOK_EXTRA_NOUN", hook), () => `a hook compound's hook is an extra-noun hook: ${hook}`);
   return HOOK_DERIVED_GLOSS[hook];
 }
 
@@ -92,8 +94,8 @@ export function parseHookCompoundCite(cite: string, inventory: FormInventory): H
     cite = cite.slice(0, -1);
   }
   const lefts: readonly LeftEnding[] = [ENDING.concrete, ENDING.abstract];
-  // The stacked vowels stand before the simplex ones in the form table, so a stacked hook is tried first.
-  for (const [job, hook] of Object.entries(membersByJob(inventory, "parser.EXTRA_NOUN_HOOKS"))) {
+  // Longest first, so a stacked hook is tried before a simplex one it ends in.
+  for (const { job, spelling: hook } of longestFirst(inventory, "parser.HOOK_EXTRA_NOUN", membersIn("parser.EXTRA_NOUN_HOOKS", "parser.HOOK_EXTRA_NOUN"))) {
     if (!cite.endsWith(hook) || cite.length < hook.length + 4) continue;
     const leftCite = cite.slice(0, -hook.length);
     const leftEnding = lefts.find((ending) => leftCite.endsWith(memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory)));
@@ -116,12 +118,12 @@ export function parseHookCompoundCite(cite: string, inventory: FormInventory): H
 export function hookCompoundFromMorph(word: MorphWord, inventory: FormInventory): HookCompoundParts | null {
   if (word.family.kind === "hookCompound") {
     const hook = word.family.hook;
-    if (!isMemberJob("parser.EXTRA_NOUN_HOOKS", hook)) return null;
+    if (!isMemberIn("parser.EXTRA_NOUN_HOOKS", "parser.HOOK_EXTRA_NOUN", hook)) return null;
     return {
       leftRoot: word.family.leftRoot,
       leftEnding: word.family.leftEnding,
       hook,
-      stem: `${word.family.leftRoot}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", word.family.leftEnding, inventory)}${memberSpelling("parser.EXTRA_NOUN_HOOKS", hook, inventory)}`,
+      stem: `${word.family.leftRoot}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", word.family.leftEnding, inventory)}${memberSpelling("parser.HOOK_EXTRA_NOUN", hook, inventory)}`,
     };
   }
   if (word.family.kind !== "content" || word.family.roots.length !== 1 || word.ending === undefined) return null;
