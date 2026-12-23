@@ -6,6 +6,7 @@ import { REJECTIONS } from "../grammar/registry.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { parseWithTables } from "../parse/parse-core.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
 import { type WordShapeRow, withWordShapeRowsAsync } from "../forms/word-shape-rows.js";
 import { buildGameData } from "./build.js";
 import { createEngine, type Engine } from "./engine.js";
@@ -14,7 +15,7 @@ import { checkpointStops } from "./gating.js";
 import { gameLexicon } from "./lexicon.js";
 import { expandGloss, QUESTS } from "./quests.js";
 import { SANDBOX } from "./scene.js";
-import { entity } from "./world.js";
+import { entity, setState } from "./world.js";
 import type { Line, TurnResult } from "./types.js";
 
 const tables = loadDefaultTables();
@@ -121,6 +122,31 @@ describe("the three failures", () => {
   it("grammar the engine cannot read yet is beyond the game", async () => {
     const result = await fresh().turn(spell("[z-dog | z-cat | z-and] | v-sleep"));
     assert.equal(result.outcome, "beyond");
+  });
+});
+
+describe("a thing's own state", () => {
+  it("answers from the thing under /d/, and does not read a thing as the subject of its own opening (no-subject.md)", async () => {
+    const engine = fresh();
+    setState(engine.world, "door", "closed", false);
+    setState(engine.world, "door", "open", true);
+    const [, asked, wrong] = await play(engine, "y-{guard}", "y-question | v-open | d-door", "y-question | z-door | v-open");
+    assert.ok(written(asked!.lines).includes("yaol."), JSON.stringify(asked!.lines));
+    assert.deepEqual([wrong!.outcome, kinds(wrong!)], ["beyond", ["player", "beyond"]]);
+  });
+});
+
+describe("the player", () => {
+  it("is a person whatever their name: they can be paid, and not eaten", async () => {
+    for (const name of [undefined, "hibiscus", "cookie"]) {
+      const engine = createEngine(tables, data, name ? { playerRoot: lex.root(name) } : {});
+      entity(engine.world, "money").place = { rel: "held", by: "guard" };
+      const [paid, eaten] = await play(engine, "y-{guard} | y-command | v-pay | b-speaker", "y-{guard} | y-command | v-eat | d-speaker");
+      assert.equal(paid!.outcome, "ok", `${name}: ${JSON.stringify(paid!.lines)}`);
+      assert.deepEqual(entity(engine.world, "money").place, { rel: "held", by: engine.world.player });
+      assert.equal(eaten!.outcome, "refused", `${name}: ${JSON.stringify(eaten!.lines)}`);
+      assert.equal(entity(engine.world, engine.world.player).name, name ? lex.root(name) : pronounRoot("speaker"));
+    }
   });
 });
 

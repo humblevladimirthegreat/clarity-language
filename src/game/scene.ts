@@ -64,13 +64,16 @@ function placeOf(spec: PlaceSpec): Place {
   return { rel: "held", by: spec.heldBy };
 }
 
-/** A fresh world for `scene`. `playerRoot` is the learner's own name root (or the speaker special). */
-export function buildWorld(scene: SceneSpec, lex: GameLexicon, playerRoot: string): World {
+/** What the player is, whatever they are called: the wizard, a person. */
+export const PLAYER_KIND = "conjure";
+
+/** A fresh world for `scene`. `playerName` is the learner's own name root (or the speaker special): what the player is called, never what they are. */
+export function buildWorld(scene: SceneSpec, lex: GameLexicon, playerName: string): World {
   const entities: Record<EntityId, Entity> = {};
   for (const room of scene.rooms) {
     entities[room.id] = { id: room.id, root: lex.root(room.thing), place: { rel: "room", room: room.id }, props: [], state: [], growth: 0 };
   }
-  entities[PLAYER] = { id: PLAYER, root: playerRoot, name: playerRoot, place: { rel: "room", room: scene.start }, props: [], state: [], growth: 0, talks: true };
+  entities[PLAYER] = { id: PLAYER, root: lex.root(PLAYER_KIND), name: playerName, place: { rel: "room", room: scene.start }, props: [], state: [], growth: 0, talks: true };
   for (const spec of scene.things) {
     entities[spec.id] = {
       id: spec.id,

@@ -45,7 +45,7 @@ export type EngineData = {
 };
 
 export type EngineOptions = {
-  /** The learner's own name root; unset, the speaker special. */
+  /** The learner's own name root, which names the player and says nothing of what they are; unset, the speaker special. */
   playerRoot?: string;
   scene?: SceneSpec;
   progress?: Progress;

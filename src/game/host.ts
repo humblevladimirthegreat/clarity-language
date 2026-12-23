@@ -570,6 +570,20 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     return [{ holds: true, source, answers }];
   }
 
+  /**
+   * A question whose thing is the subject of its own opening (`yel zoher vohel.`): `/z/` is who acts, so it asks whether
+   * the door opens something, and the door's state is no answer (no-subject.md). The thing opened keeps `/d/`.
+   */
+  function opensItself(c: Ctx, reading: Reading): string | undefined {
+    const { claim } = reading;
+    const verb = deniedBy(claim.verb) ?? claim.verb;
+    const { subject, object } = claim.roles;
+    if (forceOf(reading) !== "question" || verb?.kind !== "thing" || !THING_STATES[c.lex.concrete(verb.root)] || !subject || subject.kind === "blank" || object) return undefined;
+    const doer = resolve(subject, c.world.player, "known", reading);
+    if (!doer.ok || traitsOf(c, doer.id).animate) return undefined;
+    return `${nameOf(c, doer.id)} as the one who acts (what is opened or burned goes under d, with no subject)`;
+  }
+
   /** Parts of a reading the game cannot act on yet. */
   function accepts(reading: Reading): string[] {
     const c = ctx();
@@ -595,6 +609,8 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     if ((!force || force === SERIES.and) && verb?.kind === "thing" && playerIsSubject(reading) && !handlerFor(c, verb.root)) {
       out.push(`the verb ${verb.head.raw}`);
     }
+    const why = opensItself(c, reading);
+    if (why) out.push(why);
     return out;
   }
 

@@ -5878,7 +5878,7 @@
     "tracked": true
   },
   "src/game/engine.test.ts": {
-    "hash": "db9ae1796d6b",
+    "hash": "fc5ac2b84aea",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
