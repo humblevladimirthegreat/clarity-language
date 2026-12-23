@@ -1,9 +1,10 @@
 /**
  * The base `engine-diff --diff` compares against: the record of one commit, the base commit, which `--diff` finds or
  * computes itself, so it never refuses for want of a base. The base commit is `--base REF`; else, in a unit worktree,
- * the commit it forked from; else the commit of the record the checkout holds; else (no record, or one that names no
- * commit) the fork of HEAD from `main` (`engineStartCommit`), as the start save uses. The first record that serves is
- * taken (`chooseBase`):
+ * the commit it forked from; else the commit of the record the checkout holds, when it is the fork of HEAD from `main`
+ * or after it, or the checkout is on `main` (`heldCommitServes`); else (an older record, none, or one that names no
+ * commit) that fork itself (`engineStartCommit`), as the start save uses. The first record that serves is taken
+ * (`chooseBase`):
  *
  * 1. the record the checkout holds (in a unit with none of its own, its parent's: `unitRecord`), when it holds every
  *    kind the diff runs and ran on the base commit, or ran clean on the base commit's engine-inputs key; a parent's is
@@ -56,6 +57,16 @@ export interface BaseDeps {
   locked: <T>(body: () => Promise<T>) => Promise<T>;
   /** Computes the record of commit `sha`, written as the checkout's own; resolves to it, and throws when the compute fails. */
   compute: (sha: string) => Promise<SavedRecords>;
+}
+
+/**
+ * Whether `held`, the commit of the checkout's record, serves as the base outside a unit worktree: on the branch `main`
+ * always (the fork there is HEAD, so a diff against it would lose the commits since the record), else only when it is
+ * `fork`, the branch's fork from `main`, or a descendant of it. A record behind the fork would count `main`'s own
+ * changes as the branch's. `isAncestor(a, b)` is whether commit `a` is an ancestor of `b`.
+ */
+export function heldCommitServes({ held, fork, onMain, isAncestor }: { held: string; fork: string; onMain: boolean; isAncestor: (a: string, b: string) => boolean }): boolean {
+  return onMain || held === fork || isAncestor(fork, held);
 }
 
 /**

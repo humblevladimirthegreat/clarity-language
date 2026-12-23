@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { BaseComputeError, type BaseDeps, baseLine, behindHead, chooseBase } from "./engine-diff-base.ts";
+import { BaseComputeError, type BaseDeps, baseLine, behindHead, chooseBase, heldCommitServes } from "./engine-diff-base.ts";
 import type { SavedRecords } from "./engine-diff-record.ts";
 
 const SHA = "base0000aaaa1111";
@@ -50,6 +50,15 @@ function fakeDeps(options: { held?: SavedRecords; parent?: boolean; key?: string
 }
 
 describe("engine-diff --diff base", () => {
+  it("a held record's commit is the base on the fork, after it on the branch, and anywhere on main, but not behind the fork or on another line", () => {
+    // main: old, fork, later; the branch leaves at fork: b1, b2; stray shares no commit with them.
+    const line: Record<string, string[]> = { old: ["old"], fork: ["old", "fork"], later: ["old", "fork", "later"], b1: ["old", "fork", "b1"], b2: ["old", "fork", "b1", "b2"], stray: ["stray"] };
+    const isAncestor = (a: string, b: string): boolean => line[b]!.includes(a);
+    const serves = (held: string, onMain = false, fork = "fork") => heldCommitServes({ held, fork, onMain, isAncestor });
+    assert.deepEqual([serves("old"), serves("fork"), serves("b1"), serves("stray")], [false, true, true, false]);
+    assert.equal(serves("old", true, "later"), true, "on main the fork is HEAD, and a record behind it serves");
+  });
+
   it("a held record of the base commit serves with no key, no store read and no compute; a parent's is written as the unit's own", async () => {
     const held = rec({ head: SHA, clean: false });
     const own = fakeDeps({ held });

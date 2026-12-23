@@ -744,6 +744,29 @@ function restoreAliases(next: Map<string, string>, from: string, to: string, ali
   next.set(from, applyChanges(fromText, fromChanges));
 }
 
+/** The names the project files `files`, FROM and TO aside, import from TO, which may not be on disk yet; `*` for a whole-module import. */
+function importedFromTo(files: readonly string[], from: string, to: string, options: ts.CompilerOptions): Set<string> {
+  const dir = dirname(to);
+  const host: ts.ModuleResolutionHost = {
+    ...ts.sys,
+    fileExists: (f) => resolve(f) === to || ts.sys.fileExists(f),
+    directoryExists: (d) => `${dir}/`.startsWith(`${resolve(d)}/`) || ts.sys.directoryExists(d),
+  };
+  const base = to.split("/").pop()!.replace(TS_FILE, "");
+  const names = new Set<string>();
+  for (const file of files) {
+    if (resolve(file) === from || resolve(file) === to) continue;
+    const text = readFileSync(file, "utf8");
+    if (!text.includes(base)) continue;
+    for (const imp of importsOf(file, text)) {
+      if (!imp.spec.startsWith(".")) continue;
+      const hit = ts.resolveModuleName(imp.spec, resolve(file), options, host).resolvedModule?.resolvedFileName;
+      if (hit && resolve(hit) === to) for (const n of imp.names) names.add(n);
+    }
+  }
+  return names;
+}
+
 /** Work out the move without writing: the new text of every file it changes, or why it refuses. */
 export function planMove(opts: MoveOptions): MoveResult {
   const root = resolve(opts.root ?? process.cwd());
@@ -846,9 +869,12 @@ export function planMove(opts: MoveOptions): MoveResult {
   const movedStmts = toSf.statements.filter((s) => declaredNames(s).some((n) => moved.has(n)));
   const firstMoved = movedStmts[0];
   if (!firstMoved) return { ok: false, refused: [`the refactor left no moved declaration in ${relTo}`] };
+  // --method: a caller in another file was rewritten to import the function from TO before the move, which the refactor does not see.
+  const wanted = method ? importedFromTo(sources, from, to, options) : new Set<string>();
+  const calledElsewhere = (name: string): boolean => (method?.names.includes(name) ?? false) && (wanted.has("*") || wanted.has(method?.aliases.get(name) ?? name));
   const texts = pieces.map((p) => {
     const stmt = movedStmts.find((s) => declaredNames(s).includes(p.names[0]!));
-    const exportIt = stmt && hasModifier(stmt, ts.SyntaxKind.ExportKeyword) && !hasModifier(p.stmts[0]!, ts.SyntaxKind.ExportKeyword);
+    const exportIt = stmt && (hasModifier(stmt, ts.SyntaxKind.ExportKeyword) || p.names.some(calledElsewhere)) && !hasModifier(p.stmts[0]!, ts.SyntaxKind.ExportKeyword);
     if (!exportIt) return p.text;
     return p.stmts.map((s) => s.getStart(fromSf) - p.start).reduceRight((t, at) => `${t.slice(0, at)}export ${t.slice(at)}`, p.text);
   });
@@ -963,7 +989,8 @@ const cli = defineCli({
       help:
         "also move these methods of a top-level class in FROM, each as `function name(tr: Class, …)`: `this` becomes `tr`,\n" +
         "and each `this.name(…)` call becomes `name(this, …)`. A name taken in TO renames the function to `classMethod`;\n" +
-        "a name taken only in FROM aliases FROM's import of it. It refuses a method that reads a private or protected\n" +
+        "a name taken only in FROM aliases FROM's import of it. A function is exported when FROM or another file imports\n" +
+        "it from TO, so rewrite the callers in other files first. It refuses a method that reads a private or protected\n" +
         "member, a generic class, a static, abstract, overloaded or decorated method, a body using `super` or\n" +
         "`arguments`, and any use of the method other than a `this.name(…)` call in FROM. With it, NAMES may be left out",
     },

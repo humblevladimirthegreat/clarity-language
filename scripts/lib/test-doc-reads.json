@@ -1534,7 +1534,7 @@
     "tracked": true
   },
   "scripts/lib/engine-diff-base.test.ts": {
-    "hash": "fdad9562d708",
+    "hash": "577e03d5ce8a",
     "reads": [
       "tsconfig.json"
     ],
@@ -3709,7 +3709,7 @@
     "tracked": true
   },
   "scripts/move-decl.test.ts": {
-    "hash": "e91da041091b",
+    "hash": "07fbf69985e5",
     "reads": [
       "tsconfig.json"
     ],
