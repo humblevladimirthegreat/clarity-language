@@ -7677,10 +7677,10 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that check a cluster which adds a file or edits docs: whether they run `verify -- --changed --lints` first, and how many full scoped checks then fail only on lint jobs
 - **Harm:** an owner that commits a cluster on a `--lints` pass alone, or a lint round added to clusters whose scoped check would have passed at once
 - **Probe:** `phase-owner: bash /verify -- --changed/`
-- **Status:** trial
+- **Status:** regressed
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, the owner ran no `verify -- --changed`; the probe matched the handoff's text
-  - store-taxonomy 2026-12-23: harm, by its **Harm:** line: `--changed --lints` passed first time (call 27, 94 s), then the scoped check passed at once (call 28, 55 s, 21k weighted), so the lint round caught nothing. The net cost is small and not measured: the scoped check took less time than the lints alone, so it probably ran them warm
+  - store-taxonomy 2026-12-23: harm, by its **Harm:** line: `--changed --lints` passed first time (call 27, 94 s), then the scoped check passed at once (call 28, 55 s, 21k weighted), so the lint round caught nothing. The net cost is small and not measured: the scoped check took less time than the lints alone, so it probably ran them warm; the revert of `dcff54227` conflicted with later edits in `.claude/agents/phase-owner.md`, `scripts/verify.ts` and `scripts/verify.test.ts`, so the fix stays
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
