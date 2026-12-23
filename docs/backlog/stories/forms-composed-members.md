@@ -10,7 +10,7 @@
     "forms-drill-moves-by-parts"
   ],
   "effort": "xhigh",
-  "size": 3,
+  "size": 4,
   "defer_until": null,
   "cloud": true,
   "areas": [
