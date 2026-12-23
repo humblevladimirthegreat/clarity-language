@@ -33,6 +33,7 @@ import { detailNumber, marginOf, wordStem, wordValue, type NumberValue } from ".
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
 import { fillStandIns } from "./translate-next-sentence.js";
+import { isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
@@ -326,6 +327,8 @@ export class Translator {
       case "speaker":
         return this.me(t, ctx);
       case "we":
+        // Row 95 writes a soft `zayam` through `ctx.subst`; anywhere else its hedge has no row.
+        if (isSoft(t)) throw new NoRow(SOFT_WE_WHY);
         return this.we(this.people.get(t) ?? ctx.reading);
       case "listener":
         return linkedListener(this, t, ctx) ?? this.listener(this.people.get(t) ?? ctx.reading);
@@ -948,6 +951,8 @@ export class Translator {
     // Whole-list denial (row 4): the items cannot all hold.
     if (whole && denial && inner) return wholeDenial(this, reading, claim, frames, ctx, denial, inner);
 
+    const soft = softWeOf(this, reading, claim, frames, ctx);
+    if (soft && "reason" in soft) return soft;
     // The heads: the claim, or each denied item (row 2); a rank or tie list claims its rank terms (R1-8, R4c-1, R4c-2).
     // R4c-5: a verb join's SHARED part goes into each verb's term; R4c-6, R4c-7: a likeness or a collective word on the members.
     const ranked: Ranked | undefined = denial ? undefined : (this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx));
@@ -957,6 +962,7 @@ export class Translator {
       ? denial.members.map((m) => ({ ...this.substituted(claim, denial, m, { ...ctx, asserted: false }), sign: -1 as const }))
       : (ranked?.heads ?? [{ text: this.claim(claim, ctx), claim }]).map((h) => ({ ...h, sign: ctx.deny ? -1 : sign }));
     if (frames.universal && denial) heads.forEach((h) => (h.sign = -1));
+    if (soft) softWeRows(this, reading, soft, heads, ctx);
     // Row 76: a same-role word's B, and each pair of members under a relation with no model, hold where the claim's term does.
     const more = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : memberClaimsOf(claim);
     if (more) memberClaimRows(this, reading, more, heads[0]!.text, ctx);

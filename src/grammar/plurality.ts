@@ -367,8 +367,21 @@ export const grammar = {
         classNote: "The turn's *we*, as `zayan` reads, with `values.hedge` `share`: the speaker hedges whether the listener really shares the act",
         values: { hedge: "share" },
       },
+      solve: {
+        fn: "softWeRows",
+        rules: [{ head: "holds(may(T))", body: ["on(Id)"], kind: "holds" }],
+        table: {
+          row: 95,
+          title: "Soft *we* claims your own part",
+          keys: "`word:softWe` (label), the `we` term with `values.hedge` `share` (`zayam`, `dayam`, `bayam`)",
+          anchors: "`collectives.md#addressing-several-people`",
+          program: "The claim is written with the speaker's own term in the place of *we*, by the row that writes it with `zuwen`, and `may(T)` stands beside it, `T` the claim with *we* as `zayan` writes it (`zayam vowurol.`, said by `a` to Azozon: `owuro(z(sp(\"a\")))` and `may(owuro(z(we(azozo,sp(\"a\")))))`). So *do I walk?* is *yes* and *do we walk?* is *unknown*. A denied claim is denied of the speaker, `neg(T)` in both. In a question the word is `zayan`. Left, as `noRow word:softWe`: the word beside a frame other than MAY, under a holder or a say word, and in a sentence that is a term (after `darl`, in an *or* sentence)",
+        },
+      },
       status: "allowed",
       cite: [
+        { anchor: "collectives.md#addressing-several-people", quote: "It's a claim about you and a guess about the listener: you do walk, and whether they walk too stays open." },
+        { anchor: "collectives.md#addressing-several-people", quote: "`zayam vowurol.` → that you walk is claimed, that the listener walks too is left open (`zayan vowurol.` claims both)." },
         { anchor: "collectives.md#addressing-several-people", quote: "*Shall we*, which includes the listener, is still `aya`, and soft **`zayam`** hedges whether you really share the act." },
         { anchor: "collectives.md#addressing-several-people", quote: "Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act." },
       ],
