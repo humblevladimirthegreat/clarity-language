@@ -16,7 +16,7 @@ import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
-import { changedScope, GRAMMAR_REGISTRY, LINT_JOBS, partialJobs, passedBlockKeys, porcelainPaths, rowFilesOf, scopedJobs, staleBlockFixes, testJob, type ChangedScope, type ScopedJob } from "./lib/changed-scope.ts";
+import { changedScope, GRAMMAR_REGISTRY, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, porcelainPaths, rowFilesOf, scopedJobs, staleBlockFixes, testJob, type ChangedScope } from "./lib/changed-scope.ts";
 import { directImporterIndex, readProject, readSiteAliases } from "./lib/deps.ts";
 import { docTests, recorded, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
@@ -33,7 +33,7 @@ import { ForkRecordError, forkVariantKeys, VARIANTS_JOB } from "./lib/variant-fo
 import { fullRunRefusal, inUnitWorktree, waveActive } from "./lib/wave-active.ts";
 import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, sharedCandidate, SINCE_REUSE_REL, unkeyedFailure, type PickedRecord, type SinceReuse } from "./lib/verify-reuse.ts";
 import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
-import { BUILD_JOBS, jobLabels } from "./lib/build-jobs.ts";
+import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV, planJobs, savePartResults } from "./lib/build-job-cache.ts";
 import { baselineLine, buildCrashed, jobsNotRun, VERIFY_JOB_ENV, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
@@ -164,8 +164,10 @@ export const cli = defineCli({
         "a test with no current record runs for any doc change, and `npm run test-doc-reads -- --write FILE…` records it).\n" +
         "While unit worktrees of this run exist (scripts/lib/wave-active.ts) the\n" +
         `doc-reading tests and the importing tests of a hub source (more than ${HUB_IMPORTERS}) are left to the phase's \`npm test\` and\n` +
-        "full verify, so four checks fit beside it. No site build, `lint game`, eslint,\n" +
-        "flashcards or full test suite, and no `cheat-sheet-blocks --write`. A change to checkpoint material (a page with a\n" +
+        "full verify, so four checks fit beside it. It runs every job of the build\n" +
+        "(scripts/lib/build-jobs.ts), a project's `tsc -p` only when a file under its folder changed, except:\n" +
+        `${Object.entries(NOT_SCOPED).map(([label, why]) => `  ${label}: ${why}\n`).join("")}` +
+        "It runs no `cheat-sheet-blocks --write`. A change to checkpoint material (a page with a\n" +
         "Practice section, the drill allowlist, a `core` column) runs `lint ageben` over the whole corpus. A change to a\n" +
         "grammar row file (one src/grammar/index.ts imports) also runs the tests that import src/grammar/index.ts, which\n" +
         "read every row file (in a wave, a hub's importers). In a unit worktree a stale generated block whose inputs the\n" +
@@ -520,7 +522,7 @@ function sinceBuildJobs(): { jobs: ScopedJob[]; save: (results: readonly JobResu
     const outcomes = new Map([...[...plan.skip].map((label) => [label, "skipped"] as const), ...ran]);
     savePartResults(REPO_ROOT, plan, outcomes);
   };
-  return { jobs: run.map((job) => ({ label: job.label, cmd: `node_modules/.bin/${job.command}`, args: [...job.args], ...(job.env ? { env: { ...job.env } } : {}) })), save };
+  return { jobs: run.map(scopedJob), save };
 }
 
 /**

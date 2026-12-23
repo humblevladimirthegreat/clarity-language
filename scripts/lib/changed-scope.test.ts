@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, LINT_JOBS, partialJobs, passedBlockKeys, porcelainPaths, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
+import { BUILD_JOBS, jobLabels } from "./build-jobs.ts";
+import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, porcelainPaths, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
 import { directImporterIndex, readProject } from "./deps.ts";
 import { isSceneFile } from "./git-scene.ts";
 import { jobKeys } from "./verify.ts";
@@ -106,6 +107,25 @@ describe("porcelainPaths", () => {
 
   it("reads nothing from a clean tree", () => {
     assert.deepEqual(porcelainPaths(""), []);
+  });
+});
+
+describe("LINT_JOBS", () => {
+  const repo = fileURLToPath(new URL("../../", import.meta.url));
+  const lints = LINT_JOBS.map((j) => j.label);
+
+  it("runs every label the build reports or names it in NOT_SCOPED, never both, and only root tsc besides", () => {
+    const left = Object.keys(NOT_SCOPED);
+    assert.deepEqual([...lints, ...left].sort(), ["tsc", ...jobLabels()].sort());
+  });
+
+  it("runs the build's command for a job, and for a part of one the script whose build job it is", () => {
+    for (const { label, cmd, args } of LINT_JOBS) {
+      const job = BUILD_JOBS.find((j) => j.label === label);
+      if (job) assert.deepEqual([cmd.replace("node_modules/.bin/", ""), args], [job.command, job.args], label);
+      const script = args.find((arg) => /\.(?:ts|mjs)$/.test(arg));
+      if (script) assert.ok(existsSync(join(repo, script)), script);
+    }
   });
 });
 
