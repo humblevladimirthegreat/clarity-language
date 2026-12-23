@@ -54,6 +54,8 @@ Lets a placement key of `unassigned-reserved.md` name a page as well as a sectio
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). The summary stories change many first cites in a row, so the cases come soon.
 
+   **User decision (2026-12-23):** (a). The summary stories change many first cites in a row, so the cases come soon.
+
 2. **Which pages take a page key.** The keys fall in 61 groups of a family and a page. In 49 of them every section goes under one heading; in 12 the sections go under different ones.
    - (a) Only a page whose sections all go under one heading; the 12 mixed pages, and `design-decisions.md`, keep a key per section, so a new section there still fails loudly.
    - (b) Every page, with section keys as overrides.
@@ -61,6 +63,8 @@ Lets a placement key of `unassigned-reserved.md` name a page as well as a sectio
 
    **Class:** autonomous, Code shape.
    **Recommendation (medium):** (a). `96c400ba2` shows what (b) would do: a row under the wrong heading of the page readers look spellings up in, with nothing failing. (c) does the same across a whole family.
+
+   **User decision (2026-12-23):** (a). `96c400ba2` shows what (b) would do: a row under the wrong heading of the page readers look spellings up in, with nothing failing. (c) does the same across a whole family.
 
 ## The change
 
