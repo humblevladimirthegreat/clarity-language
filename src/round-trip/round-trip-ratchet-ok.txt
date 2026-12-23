@@ -262,6 +262,7 @@ contrary-to.md 3a10e22dce zazozon vowurol uom theguyom.
 contrary-to.md 4ac6dbd533 yel zazozon vowurol uom thagom.
 contrary-to.md 5ed054a3c2 zazozon vowurol hwuvul.
 contrary-to.md 67734f228f zazozon vowurol uom thabem.
+contrary-to.md 7618de7d35 thomam zazozon vowurol thezem blerulal.
 contrary-to.md 7f2c82f320 zazozon vowurol uom theyom blarl zalazun vezuvel.
 contrary-to.md 818d176ee1 zazozon vezuyol balazun uom hwubum.
 contrary-to.md 951f108ef3 zazozon vowurol thomam thezem blerulal.
@@ -271,6 +272,7 @@ contrary-to.md b422ac6163 zazozon vowurol thebam.
 contrary-to.md c2f9a32fe4 zazozon vowurol uom thebam.
 contrary-to.md d1a719fd70 zazozon vowurol uom hwuvul.
 contrary-to.md d98c2c869b zazozon vowurol uom thagom thomam.
+contrary-to.md e65127ba83 verulal. zazozon vowurol uom theyomalazun.
 contrary-to.md ecb577a555 zazozon vowurol uom thebam blalazun.
 conversation-length.md 3b725a4428 yalazuxon.
 conversation-length.md 834f5c8790 alazuxen.
@@ -489,6 +491,7 @@ fault.md 35c5017f00 zazozon vudurul thahul blarl zalazun vezuyol.
 fault.md 53a6e35062 zazozon vudurul thahum blarl zalazun vezuyol.
 fault.md 83d535e0d3 zazozon vudurul thahur blerulal.
 fault.md 84922599d3 zazozon vudurul thomam thahul blarl zalazun vezuyol.
+fault.md b8b2df481f thomam zazozon vudurul thahul blarl zalazun vezuyol.
 fault.md e84daf38ec zazozon vudurul thahur blarl zalazun vezuyol.
 feelings.md 0ab60f7136 thunathumuom blalazun.
 feelings.md 0ba3f8226c thunathul blazozon. thudathumoem blazozon.

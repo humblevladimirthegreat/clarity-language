@@ -40,8 +40,7 @@ describe("realizer: clause hinges", () => {
       // A ranked stance list whose join carries its own scope frame (verb-and-stance-joins.md#stance-joins).
       "zazozon vowurol thahum blerulal thohem blalazun thuol.",
       "zazozon vowurol thahum blerulal thohem blalazun thol.",
-      // A holder that takes only the although hinge's expectation right before thezem; one without the mark after the roles (holder.md#what-the-holder-covers).
-      "zazozon vowurol theyomalazun thezem blerulal.",
+      // A holder over an although claim, after the roles (holder.md#what-the-holder-covers).
       "zazozon theyomalazun vowurol thezem blerulal.",
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);

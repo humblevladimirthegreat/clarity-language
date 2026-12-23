@@ -41,7 +41,7 @@ import { noteFrames, only, settleNoteSlots, takeNoteSlot, zoneParts } from "./tr
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow, usualOf, withoutUsual } from "./translate-sake.js";
 import { bidOf, bidRow } from "./translate-bid.js";
-import { although, expectationHolder } from "./translate-although.js";
+import { although } from "./translate-although.js";
 import { resultHinge, soResult } from "./translate-result.js";
 import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
@@ -811,8 +811,7 @@ export class Translator {
     if (also) ctx.says = also;
     // Everything in a held clause is the holder's (holder.md#what-the-holder-covers): a new noun is its kind, and an
     // adjective on a named thing goes into the view. Under a say word alone neither is asserted.
-    // Row 59: a holder right before `thezem` takes only the hinge's expectation, so the clause stays your claim.
-    ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? (expectationHolder(frames) ? true : "held") : false;
+    ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? "held" : false;
     // R4a-1: a restrictor runs inside a holder's view; a say word keeps no restrictor. Row 68: bare `hual` runs inside FORMER.
     // R4a-9: a hinge over a say word; R4a-10, R4a-11: a universal with a plain say word, either order.
     const hingeOverSay = !!frames.hinge && wrapped.kind === "say" && !!frames.say && readingPair(reading, frames, frames.hinge, frames.say).rule === "rules" && !frames.universal;

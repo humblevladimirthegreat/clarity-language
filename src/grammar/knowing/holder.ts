@@ -21,8 +21,7 @@ export const grammar = {
       // stance with the same holder, so a question with no holder is not answered by a held reading (`sameHolder`).
       compare: ["byReferent", "byRoot"],
       // The realizer writes the seam word after the roles and before the verb, the words in the order they cover each
-      // other, and does not write a carried holder again (`carry:holder`, with its host's `carry:channel`). A holder that
-      // takes only the *although* hinge's expectation goes right before `thezem` (`placeStanceWords`, frames-stance.ts).
+      // other, and does not write a carried holder again (`carry:holder`, with its host's `carry:channel`).
       prefer: { preferSlot: "late", implied: "carried", realize: "placeStanceWords" },
       solve: [
         {
@@ -76,6 +75,8 @@ export const grammar = {
         { anchor: "holder.md#holder-plans-and-motives", quote: "with a holder, the holder's motive, before or after the seam word: `zazozon vezuyol thawethom theyomazozon.`" },
         { anchor: "holder.md#what-the-holder-covers", quote: "the seam word is yours wherever it sits" },
         { anchor: "holder.md#what-the-holder-covers", quote: "The rest of the clause, before or after the seam word, is the holder's" },
+        { anchor: "holder.md#what-the-holder-covers", quote: "A seam word right before a *because* or *although* hinge still covers both claims and the link" },
+        { anchor: "holder.md#what-the-holder-covers", quote: "The seam word still covers both claims and the link between them." },
         { anchor: "holder.md#what-the-holder-covers", quote: "MAY joined to the name = your guess (`zalazun thomamazozon vudurul.`) vs MAY as its own word under the holder = the holder's guess (`zalazun theyomazozon thomam vudurul.`)." },
         { anchor: "holder.md#what-the-holder-covers", quote: "Stay yours: pronouns (`uwen`), speech moves, speaker attitudes (`theguyom`)." },
         { anchor: "holder.md#what-the-holder-covers", quote: "A channel with a holder still takes its own `/b/`: with `blral` the event is later, the view is now (`zalazun thebamazozon blral vudurul.` = I hear Azozon expects Alazun to leave)." },
@@ -123,6 +124,8 @@ export const grammar = {
         ["zazozon vezuyol thawethom theyomazozon.", "zazozon vezuyol theyomazozon thawethom."],
         ["xazozon theyomalen zalazun vudurul.", "xazozon zalazun theyomalen vudurul."],
         ["zalazun thomam theyomazozon vudurul.", "zalazun theyomazozon thomam vudurul."],
+        ["zazozon vowurol theyomalazun thezem blerulal.", "zazozon theyomalazun vowurol thezem blerulal."],
+        ["zazozon vowurol theyomalazun thahum blerulal.", "zazozon theyomalazun vowurol thahum blerulal."],
         ["zalazun theyomazozon vudurul. zalazun theyomazozon vezuvel.", "zalazun theyomazozon vudurul. zalazun vezuvel."],
       ],
       differ: [
@@ -379,19 +382,6 @@ export const grammar = {
         quote: "A sake word or a feeling word under a holder gives the holder's stake and the holder's feeling",
       },
     },
-    {
-      // Row 59: a holder whose seam word is right before `thezem` (marked `values.reach: "expectation"` when the reading
-      // copies its scope) takes only the hinge's expectation; the event and the obstacle stay your claim. A holder
-      // elsewhere in the clause wraps all three, as the holder's view over a hinge does.
-      over: "holder",
-      under: "hinge.although",
-      rightBefore: true,
-      rules: [{ head: "holds(view(H, although(Cond, Out)))", body: ["on(Id)"], kind: "holds", trace: "Id" }],
-      cite: {
-        anchor: "holder.md#what-the-holder-covers",
-        quote: "a holder right before it gives the holder only the hinge's expectation",
-      },
-    },
     { over: "holder", under: "mirative", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "contrary", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
     { over: "holder", under: "ability", rules: "noRow", cite: { anchor: "holder.md#what-the-holder-covers" } },
@@ -497,16 +487,6 @@ export const grammar = {
         quote: "a dependent with its own seam word switches holder for that sentence only",
         why: "no field states it: the family's `carries` has no field for where a carried holder stops (a dependent's own seam word)",
       },
-      {
-        anchor: "holder.md#what-the-holder-covers",
-        quote: "a holder right before it gives the holder only the hinge's expectation",
-        why: "the `holder` × `hinge.although` pair exception states its rules, but a pair exception runs no witness (translate-although.test.ts checks the row)",
-      },
-      {
-        anchor: "holder.md#what-the-holder-covers",
-        quote: "A holder on such a word owns only that expectation, and the event stays your claim.",
-        why: "no field states it: each instance has its own row (the `holder` × `hinge.although` pair exception, the contrary family's held template), and no field names the expectation words as one kind",
-      },
     ],
   },
   summaries: {
@@ -516,8 +496,6 @@ export const grammar = {
       { anchor: "holder.md#what-the-holder-covers", quote: "The holder's view is their view now.", why: "a reading claim about when the view holds, which no form marks; the next sentence states the form (a channel's own `/b/` beside a holder)" },
       { anchor: "holder.md#what-the-holder-covers", quote: "Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word.", why: "glosses near misses against a holder; each form is its own family's row, and none is a holder" },
     ],
-    pending: [
-      { anchor: "holder.md#what-the-holder-covers", quote: "Exception, one rule for expectation words: a holder on a word that names an expectation the event goes against owns only that expectation, and the event stays your claim", why: "the `holder` × `hinge.although` pair exception states the `thezem` case, but a pair exception runs no witness, and no field names the expectation words as one kind" },
-    ],
+    pending: [],
   },
 } satisfies GrammarFile;

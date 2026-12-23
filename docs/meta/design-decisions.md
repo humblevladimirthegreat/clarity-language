@@ -362,6 +362,15 @@ A sake word on `/ɡ/` also says the noun is yours, and a noun that is not yours 
 
 MAY right before a *because* or *although* hinge hedges only the link, and both claims stay yours ([fault](../grammar/beginner/fault.md#fault), [contrary to](../grammar/intermediate/contrary-to.md#contrary-to-holder)): `zazozon vudurul thomam thahul blarl zalazun vezuyol.` is a guess about the reason and the fault alone. MAY earlier covers the whole claim. Rejected: **MAY right before *because* covering the whole claim**, as text order gives every other word there. It keeps one rule with no exception, but both places would then say the same, and doubting a reason while keeping the facts, the more useful guard against a hasty blame, would take a second sentence.
 
+### A holder right before a hinge {#holder-right-before-a-hinge}
+
+A holder's seam word covers its whole clause wherever it sits, right before a *because* or *although* hinge too ([what belongs to the holder](../grammar/intermediate/holder.md#what-the-holder-covers)): `zazozon vowurol theyomalazun thezem blerulal.` is *I gather Alazun thinks Azozon walks despite the rain*. A hinge goes last, so a seam word after the verb, a common place for it, lands right before the hinge. Rejected:
+
+- **The holder owning only the expectation before *although***, and the whole clause before *because*, as the language once had it. That made it the one place where moving a seam word changes the meaning, and a learner who put it after the verb would claim the event and the obstacle as facts when they were only the holder's view.
+- **The holder owning only the link before both hinges**, as [MAY does](#may-right-before-a-hinge). It has the same fault, before both hinges. MAY can take its place in text order because it is part of the claim; the seam word marks where someone else's view begins.
+
+The loss is *despite the rain, which Alazun expected to stop them* in one sentence. `verulal. zazozon vowurol uom theyomalazun.` keeps both facts yours and names whose expectation the walk goes against ([contrary to](../grammar/intermediate/contrary-to.md#contrary-to-holder)), without saying that the rain was the reason for it.
+
 ### *Make* with a person
 
 CAUSE with no hinge takes the causer, a person, as its own `bl-` word (`zalazun vezuyol thewom blazozon.`, [make](../grammar/intermediate/cause.md#make)), although after a *because* hinge the cause is the act, not the person. Rejected: ***make* only as `thewom thahum blarl`** + what the causer did, with no person after `thewom`. Naming who makes someone act is honest about agency and claims no fault; the act-not-person guard belongs to the *because* hinge and fault, which keep it.

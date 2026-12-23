@@ -379,17 +379,16 @@ export function copyScope(reading: Reading, scope: ClauseScope | undefined, ctx:
     const called = copy.key === "edge:vocative" && copy.party?.kind === "listener" ? copy.party.word : undefined;
     if (called) reading.links.push(called.plural ? link("addressees", "slot:addressees", [called]) : link("listener", "slot:listener", [called]));
   }
-  // Row 59 (holder.md#what-the-holder-covers): a holder whose seam word is right before the *although* hinge `thezem`
-  // takes only the hinge's expectation; so does MAY as its own word there (contrary-to.md#contrary-to-holder). MAY as
-  // its own word right before a *because* hinge takes only the link (fault.md#fault).
+  // Row 59: MAY as its own word right before the *although* hinge `thezem` takes only the hinge's expectation
+  // (contrary-to.md#contrary-to-holder), and right before a *because* hinge only the link (fault.md#fault). A holder's
+  // seam word there still covers its whole clause (holder.md#what-the-holder-covers).
   const copies = [...byScope.values()];
   for (const h of copies) {
     const next = (h.words[0]?.at ?? -2) + 1;
-    const may = h.key === "overlay:may:stance" && !h.holderHost;
-    if (!may && h.family !== "holder") continue;
+    if (h.key !== "overlay:may:stance" || h.holderHost) continue;
     const gloss = copies.find((f) => f.family === "hinge" && f.words[0]?.at === next)?.values["gloss"];
     if (gloss === "although") h.values["reach"] = "expectation";
-    else if (may && typeof gloss === "string" && gloss.split(".")[0] === "because") h.values["reach"] = "link";
+    else if (typeof gloss === "string" && gloss.split(".")[0] === "because") h.values["reach"] = "link";
   }
   for (const o of scope.order) reading.order.push({ over: byScope.get(o.over)!, under: byScope.get(o.under)!, kind: o.kind, anchors: o.anchors });
   for (const u of scope.unordered) reading.unordered.push([byScope.get(u.frames[0])!, byScope.get(u.frames[1])!]);

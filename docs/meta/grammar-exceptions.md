@@ -77,7 +77,7 @@ Scope order: a word that does not follow text order (the earlier word covers the
 | [residue-and-former.md#former-climate](../grammar/intermediate/residue-and-former.md#former-climate) | `residue.former` | occasion covers it, wherever each sits |
 | [speech-moves.md#vocative](../grammar/beginner/speech-moves.md#vocative) | `call` | commutes with every frame |
 
-### Frame pairs (3)
+### Frame pairs (2)
 
 Frame pairs: a word that covers only the link when it is right before a hinge, not the claims the hinge joins.
 
@@ -85,7 +85,6 @@ Frame pairs: a word that covers only the link when it is right before a hinge, n
 |-------|-----|-----------|
 | [contrary-to.md#contrary-to-holder](../grammar/intermediate/contrary-to.md#contrary-to-holder) | `pair` | stance.may over hinge.although (right before it): 5 rules of its own |
 | [fault.md#fault](../grammar/beginner/fault.md#fault) | `pair` | stance.may over hinge.because (right before it): 5 rules of its own |
-| [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `pair` | holder over hinge.although (right before it): 1 rule of its own |
 
 ### Fixed phrases (4)
 

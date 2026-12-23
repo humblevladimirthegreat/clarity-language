@@ -111,7 +111,7 @@ function hingePieces(view: MeaningReading, hinges: readonly number[], tables: Cl
     if (next < 0) throw noRule("hinges that cover each other");
     ordered.push(...left.splice(next, 1));
   }
-  // A stance word that takes only a hinge's link goes right before that hinge (holder.md#what-the-holder-covers,
+  // A stance word that takes only a hinge's link goes right before that hinge (contrary-to.md#contrary-to-holder,
   // fault.md#fault), the only *although* or *because* in the clause, at the top of its stack.
   const linked = hinges.filter((i) => ["although", "because"].includes((view.frames[i]!.values["gloss"] ?? "").split(".")[0]!));
   if (beforeHinge.length && (linked.length !== 1 || !stacks.has(linked[0]!))) throw noRule("a stance word on a hinge's link with no lone although or because hinge");

@@ -36,7 +36,7 @@ Between two clauses of one sentence, plain *and* is **`xam`**, which claims no o
 | English | Ageben |
 |---------|---------|
 | *while* / *whilst* / *until* / *till* / *before* / *after* (time) | same hinge + **`blarl`** shape on adverb `/h/`, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ([dependent clauses](/dependents#dependent-clauses)): **`herom`** / **`harum`** / **`habam`** / **`halam`** |
-| *although* / *even though* / *though* | **`thezem blarl`** + the sentence, on adverb `/th/`: the speaker expected otherwise ([hinges](/dependents#hinges)). Someone else's expectation adds a [holder](/holder#what-the-holder-covers) on a channel before it: **`theyomalazun thezem blarl`** (*although, as Alazun saw it*) |
+| *although* / *even though* / *though* | **`thezem blarl`** + the sentence, on adverb `/th/`: the speaker expected otherwise ([hinges](/dependents#hinges)). For someone else's expectation, say the obstacle as its own sentence, then **`uom`** + a [holder](/contrary-to#contrary-to-holder): `verulal. zazozon vowurol uom theyomalazun.` (*it's raining, and Azozon walks, contrary to what I gather Alazun thinks*) |
 | *even if* | **`thezem thohem blarl`** ([even if](/because-and-iff#unless-and-even-if)) |
 | *if* | **`thohem blarl`** + the sentence, or **`thohem`** + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun: enough for the outcome, other routes left open, even where English hints *only then* ([if](/causation#if)) |
 | *only if* / *needs* | **`thebem blarl`** + the sentence, or **`thebem`** + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun: the outcome needs it, and other things may be needed too ([only if](/causation#only-if)) |

@@ -1,10 +1,9 @@
 /**
  * Row 59 (dependents.md#hinges): *although*, the hinge `thezem`. The event and the obstacle are
  * both claimed, and the marker `although(Cond, Out)` is your expectation that the obstacle would normally have stopped
- * the event; no rule derives anything from the marker, and it clashes with nothing. A holder right before `thezem`
- * (its frame marked `values.reach: "expectation"` when the reading copies its scope) takes only the marker,
- * `view(H, although(Cond, Out))`, and the event and the obstacle stay your claim (holder.md#what-the-holder-covers); a
- * holder elsewhere in the clause wraps all three. MAY right before `thezem` (marked the same way) hedges only the marker,
+ * the event; no rule derives anything from the marker, and it clashes with nothing. A holder wraps all three,
+ * wherever its seam word sits (holder.md#what-the-holder-covers). MAY right before `thezem` (its frame marked
+ * `values.reach: "expectation"` when the reading copies its scope) hedges only the marker,
  * as MAY right before *because* hedges only the link (contrary-to.md#contrary-to-holder): the event and the obstacle stay
  * your claim, the marker waits on the gate `maybe(Id)`, and `may(although(Cond, Out))` holds. MAY earlier in the clause
  * hedges the whole, as before *because*: one gate takes the event, the obstacle and the marker, and each is claimed as
@@ -41,11 +40,6 @@ export function althoughAlone(reading: Reading, frames: Frames): boolean {
   return !others.some(Boolean) && !frames.standalone.length && (!frames.holder || !!frames.channel);
 }
 
-/** A holder whose seam word is right before `thezem`: it takes only the hinge's expectation. */
-export function expectationHolder(frames: Frames): boolean {
-  return !!frames.although && frames.holder?.values["reach"] === "expectation";
-}
-
 /** MAY as its own word right before `thezem`: it hedges only the hinge's expectation. */
 export function expectationMay(frames: Frames): boolean {
   return !!frames.although && frames.may?.values["reach"] === "expectation";
@@ -75,7 +69,6 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   const h = heads[0]!;
   const w = (t: string): string => tr.w(ctx, t);
   const may = expectationMay(frames);
-  const own = expectationHolder(frames) || may ? (t: string): string => t : w;
   tr.use(frame);
   if (even) {
     if (cond) condition(tr, reading, frames.hinge!);
@@ -91,8 +84,8 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
     tr.rule(ctx, `maybe(${ctx.id})`, [], "gate");
     ctx.gate = `maybe(${ctx.id})`;
   }
-  tr.rule(ctx, own(h.text), []);
-  if (!named && !even) tr.rule(ctx, own(condText), []);
+  tr.rule(ctx, w(h.text), []);
+  if (!named && !even) tr.rule(ctx, w(condText), []);
   if (may) {
     // MAY right before `thezem` hedges only the marker, as R4b-5's MAY right before *because* hedges only the link.
     tr.rule(ctx, `may(${marker})`, []);

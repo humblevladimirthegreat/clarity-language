@@ -29,7 +29,7 @@ Sections named by data:
 - #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 21 grammar row cites (src/grammar/)
 - #contrary-to-say: 9 grammar row cites (src/grammar/)
 - #channel-zone: 12 grammar row cites (src/grammar/)
-- #contrary-to-holder: 1 construction home, 14 grammar row cites (src/grammar/)
+- #contrary-to-holder: 1 construction home, 15 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- contrary-to.md
 -->
@@ -238,22 +238,22 @@ A channel after `uom` keeps its [source](/evidentiality#source) too, as it does 
 *Off schedule* goes against a plan: `uom thagom` ([contrary to a stance](#contrary-to-stance)). MAY does not follow `uom`: it is not something the event could go against.
 
 ### Whose plan or view (`uom` + holder) {#contrary-to-holder}
-<!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder owns only that expectation and the event is still your claim, by the expectation-word rule of holder.md#what-the-holder-covers, which `thezem` follows too: `zazozon vowurol theyomalazun thezem blerulal.` makes the hinge's expectation Alazun's. MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` MAY earlier hedges the event, the obstacle and the expectation together: `thomam zazozon vowurol thezem blerulal.` -->
+<!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder owns only that expectation and the event is still your claim. *Despite* the rain, against someone else's expectation → the rain as its own sentence, then `uom` + holder: `verulal. zazozon vowurol uom theyomalazun.` ≠ a holder right before `thezem`, which covers the whole clause as anywhere (holder.md#what-the-holder-covers): `zazozon vowurol theyomalazun thezem blerulal.` = I gather Alazun thinks Azozon walks despite the rain. MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` MAY earlier hedges the event, the obstacle and the expectation together: `thomam zazozon vowurol thezem blerulal.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-holder | rows 91c2d1ae9310 | prose 690bd7d62c68 | confirmed by agent 2026-12-23, prose changed
+stamp: #contrary-to-holder | rows 91c2d1ae9310 | prose 12fa0f6a7178 | confirmed by agent 2026-12-23, prose changed
 rows: 2 (src/grammar/knowing/may.ts)
 pair stance.may right before hinge.although: holds(Out) :- on(Id). holds(Cond) :- on(Id). { maybe(Id) } :- on(Id). holds(although(Cond, Out)) :- maybe(Id), on(Id). holds(may(although(Cond, Out))) :- on(Id).
 pair stance.may over hinge.although: holds(may(Out)) :- on(Id). holds(may(Cond)) :- on(Id). holds(may(although(Cond, Out))) :- on(Id). { maybe(Id) } :- on(Id). holds(Out) :- maybe(Id), on(Id). holds(Cond) :- maybe(Id), on(Id). holds(although(Cond, Out)) :- maybe(Id), on(Id).
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-holder | rows 18236c01c7ad | prose 690bd7d62c68 | confirmed by agent 2026-12-23, prose changed
+stamp: #contrary-to-holder | rows 673f0bb644cb | prose 12fa0f6a7178 | confirmed by agent 2026-12-23, prose changed
 rows: 1 (src/grammar/residue/contrary.ts)
 row sentence.hUnitRule.Held | placement | allowed
   slot: th
   template: [clause] hook:(hook vowels against -m job zone) holder:(th {parser.HOLDER_HOST_KINDS} +x) intention:th
-  also cites: contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder
+  also cites: contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder
   accept: zazozon vowurol uom theyomalazun thagom.
-  teach: zazozon vowurol uom theyomalazun thagom. ; zazozon vowurol uom thebamalazun.
+  teach: zazozon vowurol uom theyomalazun thagom. ; zazozon vowurol uom thebamalazun. ; verulal. zazozon vowurol uom theyomalazun.
 -->
 
 English *against their plan* names whose plan the event goes against. A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's. A holder word is a channel or MAY with the person's name joined onto its end, such as `theyomalazun`. For someone else's plan, after `uom`, write the holder word, then the plan:
@@ -266,7 +266,7 @@ English *against their plan* names whose plan the event goes against. A plan or 
 
 Without the holder word, `zazozon vowurol uom thagom.` is *contrary to my plan*. The channel in the holder word says how you know Alazun's plan, and here CLUES gives *as far as I can tell*.
 
-A holder on a channel after `uom` names whose view the event goes against. Either way, `uom` and its stance name an expectation the event goes against, so a holder there [owns only that expectation](holder.md#what-the-holder-covers): the event is still your claim.
+A holder on a channel after `uom` names whose view the event goes against. Either way, `uom` and the words after it are one unit about what the event goes against, so a holder there owns only that expectation: the event is still your claim.
 
 > `zazozon vowurol uom thebamalazun.`
 >
@@ -274,7 +274,15 @@ A holder on a channel after `uom` names whose view the event goes against. Eithe
 >
 > "Azozon walks, contrary to what I hear Alazun thinks."
 
-The hinge `thezem` *although* / *despite* goes against an expectation too, yours by default. By the same rule, a holder word right before it makes that expectation the holder's, so in `zazozon vowurol theyomalazun thezem blerulal.` it is Alazun's. [MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way. Azozon still walks and the rain is still a fact; only *the rain would stop them* is a guess.
+The hinge `thezem` *although* / *despite* goes against an expectation too, and that expectation is yours. A holder word right before `thezem` [covers the whole sentence](holder.md#what-the-holder-covers), so `zazozon vowurol theyomalazun thezem blerulal.` is *I gather Alazun thinks Azozon walks despite the rain*. To claim the walk and the rain yourself and name whose expectation the walk goes against, give the rain its own sentence and use `uom`:
+
+> `verulal. zazozon vowurol uom theyomalazun.`
+>
+> v-rain . z-Azozon | v-walk | [contrary-to | th-CLUES-Alazun]
+>
+> "It's raining. Azozon walks, contrary to what I gather Alazun thinks."
+
+Place matters for [MAY](/knowing#may): right before `thezem` it hedges only the expectation. Azozon still walks and the rain is still a fact; only *the rain would stop them* is a guess.
 
 > `zazozon vowurol thomam thezem blerulal.`
 >

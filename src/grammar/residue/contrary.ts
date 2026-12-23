@@ -160,13 +160,14 @@ export const grammar = {
       cite: [
         { anchor: "contrary-to.md#contrary-to-holder", quote: "For someone else's plan, after `uom`, write the holder word, then the plan:" },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "A plan or a channel after `uom` is yours, unless a [holder](holder.md#naming-a-holder) word names someone else's." },
-        { anchor: "contrary-to.md#contrary-to-holder", quote: "Either way, `uom` and its stance name an expectation the event goes against, so a holder there [owns only that expectation](holder.md#what-the-holder-covers): the event is still your claim." },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "Either way, `uom` and the words after it are one unit about what the event goes against, so a holder there owns only that expectation: the event is still your claim." },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "a plan or a channel after `uom` is yours unless a holder word names someone else's." },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "Someone else's plan = `uom` + holder word + plan" },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "A holder on a channel after `uom` = whose view the event goes against" },
         { anchor: "contrary-to.md#contrary-to-holder", quote: "The holder owns only that expectation and the event is still your claim" },
+        { anchor: "contrary-to.md#contrary-to-holder", quote: "*Despite* the rain, against someone else's expectation → the rain as its own sentence, then `uom` + holder" },
       ],
-      accept: [{ text: "zazozon vowurol uom theyomalazun thagom.", teach: true }, { text: "zazozon vowurol uom thebamalazun.", teach: true }],
+      accept: [{ text: "zazozon vowurol uom theyomalazun thagom.", teach: true }, { text: "zazozon vowurol uom thebamalazun.", teach: true }, { text: "verulal. zazozon vowurol uom theyomalazun.", teach: true }],
       reject: [],
       differ: [
         ["zazozon vowurol uom theyomalazun thagom.", "zazozon vowurol uom thagom."],

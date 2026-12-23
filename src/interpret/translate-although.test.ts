@@ -28,19 +28,15 @@ describe("translate: row 59, *although* (dependents.md#hinges, holder.md#what-th
     assert.equal(await ask(["zazozon vowurol thezem blarl zalazun vezuvel."], "zalazun vezuvel."), "yes");
   });
 
-  it("a holder right before `thezem` takes only the marker; the event and the obstacle stay yours", async () => {
-    const t = translate(logOf("zazozon vowurol theyomalazun thezem blerulal."), { lexicon: tables });
-    assert.deepEqual(t.left, []);
-    for (const head of ["owuro(z(azozo))", "erula", "view(alazu,although(erula,owuro(z(azozo))))"]) assert.match(t.program, rule(head));
-    assert.equal(await ask(["zazozon vowurol theyomalazun thezem blerulal."], "zazozon vowurol."), "yes");
-  });
-
-  it("a holder elsewhere in the clause wraps all three terms", async () => {
-    const t = translate(logOf("zazozon theyomalazun vowurol thezem blerulal."), { lexicon: tables });
-    assert.deepEqual(t.left, []);
-    for (const head of ["view(alazu,owuro(z(azozo)))", "view(alazu,erula)", "view(alazu,although(erula,owuro(z(azozo))))"]) assert.match(t.program, rule(head));
-    assert.equal(await ask(["zazozon theyomalazun vowurol thezem blerulal."], "zazozon vowurol."), "unknown");
-    assert.equal(await ask(["zazozon theyomalazun vowurol thezem blerulal."], "zazozon vowurol theyomalazun."), "yes");
+  it("a holder wraps all three terms wherever it sits, right before `thezem` too", async () => {
+    for (const text of ["zazozon vowurol theyomalazun thezem blerulal.", "zazozon theyomalazun vowurol thezem blerulal."]) {
+      const t = translate(logOf(text), { lexicon: tables });
+      assert.deepEqual(t.left, []);
+      for (const head of ["view(alazu,owuro(z(azozo)))", "view(alazu,erula)", "view(alazu,although(erula,owuro(z(azozo))))"]) assert.match(t.program, rule(head));
+    }
+    const text = "zazozon vowurol theyomalazun thezem blerulal.";
+    assert.equal(await ask([text], "zazozon vowurol."), "unknown");
+    assert.equal(await ask([text], "zazozon vowurol theyomalazun."), "yes");
   });
 
   it("a name as the obstacle is the named one: the event and the marker, and no claim that the name is there", () => {

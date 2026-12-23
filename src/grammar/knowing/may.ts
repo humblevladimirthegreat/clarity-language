@@ -127,7 +127,7 @@ export const grammar = {
         { head: "holds(although(Cond, Out))", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
         { head: "holds(may(although(Cond, Out)))", body: ["on(Id)"], kind: "holds" },
       ],
-      cite: { anchor: "contrary-to.md#contrary-to-holder", quote: "[MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way." },
+      cite: { anchor: "contrary-to.md#contrary-to-holder", quote: "Place matters for [MAY](/knowing#may): right before `thezem` it hedges only the expectation." },
     },
     {
       // MAY earlier in the clause than `thezem` covers it by text order: one gate takes the event, the obstacle and the
