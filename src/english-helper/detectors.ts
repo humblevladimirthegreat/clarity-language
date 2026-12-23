@@ -7,7 +7,7 @@
 import type { ClauseFeatures, TaggedTerm } from "./tag.js";
 import type { RouteClass } from "./wordnet-index.js";
 import type { Pos } from "../parse/types.js";
-import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, type ListJobs, ROLE } from "../grammar/jobs.generated.js";
 import { type MemberJob, memberText } from "../forms/set-jobs.js";
 
 export type DetectorHit = {
@@ -238,11 +238,11 @@ const SEAM_HOOK: Readonly<Record<string, string>> = Object.fromEntries(
 /** The bare restrictor each English time word spells (restrictors.md). */
 const BOUNDED_RESTRICTOR: Readonly<Record<string, string>> = { never: "al", always: "ual", sometimes: "ar" };
 /** The time hook a preposition names on an `/h/` hooked join, as written before the seam (hooked-joins.md#hooked-joins-time). */
-const TIME_SEAM_HOOK_MEMBER: Readonly<Record<string, MemberJob<"parser.TIME_HOOKS">>> = {
+const TIME_SEAM_HOOK_MEMBER: Readonly<Record<string, ListJobs["parser.TIME_HOOKS"]["parser.HOOK_EXTRA_NOUN"]>> = {
   since: "from", until: "toward", till: "toward", during: "in", throughout: "through", around: "near", at: "at",
 };
 const TIME_SEAM_HOOK: Readonly<Record<string, string>> = Object.fromEntries(
-  Object.entries(TIME_SEAM_HOOK_MEMBER).map(([preposition, member]) => [preposition, seamForm(memberText("parser.TIME_HOOKS", member))]),
+  Object.entries(TIME_SEAM_HOOK_MEMBER).map(([preposition, member]) => [preposition, seamForm(memberText("parser.HOOK_EXTRA_NOUN", member))]),
 );
 
 /** A closed join with its open twin (`zexual` / `zexuam`), or the one form. */

@@ -9,6 +9,7 @@ import type {
   ClosedPronounJob,
   ClosedStanceJob,
   ClosedTurnJob,
+  FormRoleLetterJob,
   FormVowelSeriesJob,
   OverlayAbilityJob,
   OverlayAttemptJob,
@@ -37,39 +38,18 @@ import type {
   OverlayStimulusJob,
   OverlayUnpickedJob,
   OverlayWantJob,
-  ParserBarSeriesJob,
-  ParserBinderSeriesJob,
-  ParserClearingLinkersJob,
   ParserDegreeWordsJob,
-  ParserDirectiveActsJob,
-  ParserEndingsJob,
-  ParserExtraNounHooksJob,
   ParserHookExtraNounJob,
-  ParserHookFormConstructionsJob,
   ParserHookInClauseJob,
-  ParserJoinByPosJob,
   ParserJoinJobStandaloneJob,
   ParserJoinSeriesJob,
-  ParserKindSeriesJob,
   ParserLinkerEnglishJob,
-  ParserLiveChannelsJob,
-  ParserMemoryChannelsJob,
-  ParserPointBackHooksJob,
   ParserRangeMemberConstructionsJob,
-  ParserRankSeriesJob,
-  ParserReportedChannelsJob,
-  ParserRespectivelyEndingsJob,
-  ParserScaleSeriesJob,
-  ParserSequenceSeriesJob,
   ParserSpanEndpointKindJob,
   ParserSpanVowelsJob,
-  ParserStackedJoinRPosJob,
-  ParserStackedRExemptVowelsJob,
   ParserStandInConstructionsJob,
-  ParserTimeHooksJob,
   ParserTimeJoinsJob,
   ParserWordEndingConstructionsJob,
-  ParserWordPluralConstructionsJob,
 } from "./sets.generated.js";
 
 /** Each spelling set and its members' jobs. */
@@ -83,14 +63,13 @@ export type SetJobs = {
   "closed.turn": ClosedTurnJob;
   "form.codeBreak": "vowelBreak";
   "form.digit": "eight" | "five" | "four" | "nine" | "one" | "seven" | "six" | "three" | "two" | "zero";
-  "form.forceVowel": "and" | "not" | "orExactlyOne" | "rankMore";
   "form.letter": "alveolarFricative" | "alveolarNasal" | "alveolarStop" | "approximant" | "backVowel" | "closeVowel" | "dentalFricative" | "frontVowel" | "glottalFricative" | "labialGlide" | "labialNasal" | "labialStop" | "labiodentalFricative" | "lateral" | "openVowel" | "palatalGlide" | "postalveolarFricative" | "velarStop";
   "form.letterName": "alveolarFricative" | "alveolarNasal" | "alveolarStop" | "approximant" | "dentalFricative" | "glottalFricative" | "labialGlide" | "labialNasal" | "labialStop" | "labiodentalFricative" | "lateral" | "palatalGlide" | "velarStop";
   "form.numberEndingMark": "abstract" | "named" | "resume";
   "form.numberMarker": "errorBound" | "label" | "labelRank" | "minus" | "negativeLabel" | "plus" | "rank" | "rankFromEnd";
   "form.numberWord": "decimalPoint" | "exponentDown" | "exponentEnd" | "exponentUp" | "groupSeparator" | "percent" | "percentagePoints";
   "form.pluralMark": "plural";
-  "form.roleLetter": "act" | "adjective" | "adverb" | "extraNoun" | "joiner" | "nextDescriber" | "object" | "stance" | "subject" | "verb";
+  "form.roleLetter": FormRoleLetterJob;
   "form.vowelSeries": FormVowelSeriesJob;
   "form.wordMark": "approximateSeam" | "compoundSeam" | "hosted" | "reachSeam" | "roleMarker";
   "form.writingMark": "abstract" | "nameInstance" | "named";
@@ -124,39 +103,44 @@ export type SetJobs = {
   "overlay.stimulus": OverlayStimulusJob;
   "overlay.unpicked": OverlayUnpickedJob;
   "overlay.want": OverlayWantJob;
-  "parser.BAR_SERIES": ParserBarSeriesJob;
-  "parser.BINDER_SERIES": ParserBinderSeriesJob;
-  "parser.CLEARING_LINKERS": ParserClearingLinkersJob;
   "parser.DEGREE_WORDS": ParserDegreeWordsJob;
-  "parser.DIRECTIVE_ACTS": ParserDirectiveActsJob;
-  "parser.ENDINGS": ParserEndingsJob;
-  "parser.EXTRA_NOUN_HOOKS": ParserExtraNounHooksJob;
   "parser.HOOK_EXTRA_NOUN": ParserHookExtraNounJob;
-  "parser.HOOK_FORM_CONSTRUCTIONS": ParserHookFormConstructionsJob;
   "parser.HOOK_IN_CLAUSE": ParserHookInClauseJob;
-  "parser.JOIN_BY_POS": ParserJoinByPosJob;
   "parser.JOIN_JOB_STANDALONE": ParserJoinJobStandaloneJob;
   "parser.JOIN_SERIES": ParserJoinSeriesJob;
-  "parser.KIND_SERIES": ParserKindSeriesJob;
   "parser.LINKER_ENGLISH": ParserLinkerEnglishJob;
-  "parser.LIVE_CHANNELS": ParserLiveChannelsJob;
-  "parser.MEMORY_CHANNELS": ParserMemoryChannelsJob;
-  "parser.POINT_BACK_HOOKS": ParserPointBackHooksJob;
   "parser.RANGE_MEMBER_CONSTRUCTIONS": ParserRangeMemberConstructionsJob;
-  "parser.RANK_SERIES": ParserRankSeriesJob;
-  "parser.REPORTED_CHANNELS": ParserReportedChannelsJob;
-  "parser.RESPECTIVELY_ENDINGS": ParserRespectivelyEndingsJob;
-  "parser.SCALE_SERIES": ParserScaleSeriesJob;
-  "parser.SEQUENCE_SERIES": ParserSequenceSeriesJob;
   "parser.SPAN_ENDPOINT_KIND": ParserSpanEndpointKindJob;
   "parser.SPAN_VOWELS": ParserSpanVowelsJob;
-  "parser.STACKED_JOIN_R_POS": ParserStackedJoinRPosJob;
-  "parser.STACKED_R_EXEMPT_VOWELS": ParserStackedRExemptVowelsJob;
   "parser.STAND_IN_CONSTRUCTIONS": ParserStandInConstructionsJob;
-  "parser.TIME_HOOKS": ParserTimeHooksJob;
   "parser.TIME_JOINS": ParserTimeJoinsJob;
   "parser.WORD_ENDING_CONSTRUCTIONS": ParserWordEndingConstructionsJob;
-  "parser.WORD_PLURAL_CONSTRUCTIONS": ParserWordPluralConstructionsJob;
+};
+
+/** Each job list's jobs, by the set they are of. */
+export type ListJobs = {
+  "form.forceVowel": { "parser.JOIN_SERIES": "and" | "not" | "orExactlyOne" | "rankMore" };
+  "parser.BAR_SERIES": { "parser.JOIN_SERIES": "equalRank" | "rankLess" | "rankMore" };
+  "parser.BINDER_SERIES": { "parser.JOIN_SERIES": "everythingBut" | "rankLess" };
+  "parser.CLEARING_LINKERS": { "parser.LINKER_ENGLISH": "byTheWay" | "next" };
+  "parser.DIRECTIVE_ACTS": { "closed.turn": "command" | "prohibition"; "closed.stance": "holdOff" | "please" | "pleaseDont" | "untilToldOtherwise" };
+  "parser.ENDINGS": { "parser.WORD_ENDING_CONSTRUCTIONS": "abstract" | "concrete" | "named" };
+  "parser.EXTRA_NOUN_HOOKS": { "parser.HOOK_EXTRA_NOUN": "against" | "amid" | "at" | "awayFrom" | "by" | "byWayOf" | "contraryTo" | "for" | "from" | "in" | "inTheDirectionOf" | "near" | "on" | "outFromAmong" | "outOf" | "over" | "through" | "toward" | "usedBy" | "using" };
+  "parser.HOOK_FORM_CONSTRUCTIONS": { "parser.HOOK_EXTRA_NOUN": "against" | "amid" | "at" | "awayFrom" | "by" | "byWayOf" | "contraryTo" | "for" | "forThat" | "from" | "fromThere" | "in" | "inTheDirectionOf" | "inThere" | "near" | "on" | "onIt" | "outFromAmong" | "outOf" | "over" | "there" | "through" | "throughThere" | "toward" | "usedBy" | "using" | "withIt" };
+  "parser.JOIN_BY_POS": { "form.roleLetter": "adjective" | "adverb" | "extraNoun" | "joiner" | "nextDescriber" | "object" | "stance" | "subject" | "verb" };
+  "parser.KIND_SERIES": { "parser.JOIN_SERIES": "anythingBut" | "everythingBut" };
+  "parser.LIVE_CHANNELS": { "overlay.evidential": "live" | "liveStrong" | "liveWeak" };
+  "parser.MEMORY_CHANNELS": { "overlay.evidential": "memory" | "memoryStrong" | "memoryWeak" };
+  "parser.POINT_BACK_HOOKS": { "parser.HOOK_EXTRA_NOUN": "forThat" | "fromThere" | "inThere" | "onIt" | "there" | "throughThere" | "withIt" };
+  "parser.RANK_SERIES": { "parser.JOIN_SERIES": "equalRank" | "inOrder" | "rankLess" | "rankMore" };
+  "parser.REPORTED_CHANNELS": { "overlay.evidential": "reported" | "reportedStrong" | "reportedWeak" };
+  "parser.RESPECTIVELY_ENDINGS": { "parser.WORD_ENDING_CONSTRUCTIONS": "abstract" | "concrete" };
+  "parser.SCALE_SERIES": { "parser.JOIN_SERIES": "inOrder" | "rankLess" | "rankMore" };
+  "parser.SEQUENCE_SERIES": { "parser.JOIN_SERIES": "and" | "andOr" | "not" | "orExactlyOne" | "rankLess" };
+  "parser.STACKED_JOIN_R_POS": { "form.roleLetter": "adjective" | "adverb" | "extraNoun" | "joiner" | "nextDescriber" | "object" | "subject" | "verb" };
+  "parser.STACKED_R_EXEMPT_VOWELS": { "parser.JOIN_SERIES": "andOr" | "anythingBut" | "inOrder" };
+  "parser.TIME_HOOKS": { "parser.HOOK_EXTRA_NOUN": "amid" | "at" | "from" | "fromThere" | "in" | "inTheDirectionOf" | "inThere" | "near" | "there" | "through" | "toward" };
+  "parser.WORD_PLURAL_CONSTRUCTIONS": { "form.roleLetter": "act" | "adjective" | "extraNoun" | "joiner" | "object" | "stance" | "subject" | "verb" };
 };
 
 /** Each member of `form.roleLetter`, by its job: compare a word's part with `ROLE.subject`, never with letters. */

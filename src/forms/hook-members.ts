@@ -3,15 +3,15 @@
  * A hook spelling can be a member of several sets (`al` is the *add* discourse hook and the *in* extra-noun hook), and
  * a trade of one set alone respells only that set's member, so a hook word holds each set's member apart and a reader
  * asks for the set its position reads. Its code, its text and its members by spelling are the lookups of set-jobs.ts over
- * `HOOK_MEMBER_SETS` (`firstMemberText(HOOK_MEMBER_SETS, members)`). The sets that share `parser.HOOK_EXTRA_NOUN`'s members
- * (`parser.POINT_BACK_HOOKS`, `parser.TIME_HOOKS`, `parser.EXTRA_NOUN_HOOKS`) read `extraNoun`. Uses no Node API, since
+ * `HOOK_MEMBER_SETS` (`firstMemberText(HOOK_MEMBER_SETS, members)`). The job lists of
+ * `parser.HOOK_EXTRA_NOUN` (`parser.POINT_BACK_HOOKS`, `parser.TIME_HOOKS`) read `extraNoun`. Uses no Node API, since
  * the site bundles the parser.
  */
 import { invariant } from "../assert.js";
-import { codesIn, defaultFormInventory, type FormInventory, perInventory } from "./inventory.js";
+import { defaultFormInventory, type FormInventory, perInventory } from "./inventory.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { ParserSpanVowelsJob } from "../grammar/sets.generated.js";
-import { firstMemberKey, type GroupMembers, memberCode, memberCodeAt, type MemberJob, memberJobs, memberOfTextIn, memberPart, membersOfCode, memberSpelling, memberText } from "./set-jobs.js";
+import { firstMemberKey, type GroupMembers, isMemberIn, memberCode, type MemberJob, memberJobs, memberOfTextIn, memberPart, membersOfCode, memberSpelling, memberText } from "./set-jobs.js";
 import type { Spelling } from "./spelling.js";
 import type { VowelJob } from "./vowel-parts.js";
 import type { Ending } from "../parse/types.js";
@@ -54,18 +54,10 @@ export function hookMemberName(members: HookMembers): string {
 /** The members an extra-noun hook (a hook prefix's, a hook compound's) is, in every hook set its spelling is in. */
 export const extraNounMembers = (job: MemberJob<"parser.HOOK_EXTRA_NOUN">): HookMembers => membersOfCode(HOOK_MEMBER_SETS, memberCode("parser.HOOK_EXTRA_NOUN", job));
 
-/**
- * The key of `HookMembers` a `hook` set of the code table reads (`extraNoun` for `parser.TIME_HOOKS`, which shares its
- * members), or undefined for a set that is no hook set.
- */
+/** The key of `HookMembers` a `hook` set of the code table reads, or undefined for a set that is no hook set. */
 export function hookMemberKey(set: string): HookMemberKey | undefined {
-  const key = KEYS.find((k) => HOOK_MEMBER_SETS[k] === set);
-  if (key) return key;
-  return SAME_AS_EXTRA_NOUN.has(set) ? "extraNoun" : undefined;
+  return KEYS.find((k) => HOOK_MEMBER_SETS[k] === set);
 }
-
-/** The sets of the code table whose members are `parser.HOOK_EXTRA_NOUN`'s (`same:`). */
-const SAME_AS_EXTRA_NOUN: ReadonlySet<string> = new Set(["parser.POINT_BACK_HOOKS", "parser.TIME_HOOKS", "parser.EXTRA_NOUN_HOOKS"]);
 
 /**
  * A hook member's column of the extra-noun grid and its ending, by its job (`hookParts`). The column is the hook's vowels,
@@ -108,8 +100,7 @@ function partsOfSet(key: HookMemberKey): ReadonlyMap<string, HookParts> {
 
 /** Whether a hook gives its landmark a time reading (*since*, *while*; hooks.md#since): its extra-noun member is in `parser.TIME_HOOKS`. */
 export function isTimeHook(members: HookMembers): boolean {
-  const code = memberCodeAt(HOOK_MEMBER_SETS, members, "extraNoun");
-  return code !== undefined && codesIn("parser.TIME_HOOKS").has(code);
+  return members.extraNoun !== undefined && isMemberIn("parser.TIME_HOOKS", HOOK_MEMBER_SETS.extraNoun, members.extraNoun);
 }
 
 /** The parts of `members`' member in the set `key` names, or undefined when it has none there. */

@@ -33,7 +33,7 @@ export type DataRetieLine = { level: FormsRetieLevel; line: number; text: string
 export type DataRetieResult = { text: string; changes: DataRetieChange[]; lines: DataRetieLine[] };
 
 /** The set whose members a compound row's `right` names when it is a hook (`owurolul`: `owuro` + `l` + `ul`). */
-const HOOK_SET = "parser.EXTRA_NOUN_HOOKS";
+const HOOK_SET = "parser.HOOK_EXTRA_NOUN";
 
 type RowRespell = (row: Record<string, string>, lines: Omit<DataRetieLine, "line">[]) => Record<string, string>;
 

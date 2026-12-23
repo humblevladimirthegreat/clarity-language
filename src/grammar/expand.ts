@@ -9,7 +9,8 @@ import { membersOf } from "./sets.generated.js";
 import { CODE_TABLE } from "../forms/code-table.js";
 import type { Pos } from "../parse/types.js";
 import { ROLE } from "./jobs.generated.js";
-import { type JobSet, memberJob, memberText, memberOfText } from "../forms/set-jobs.js";
+import { isJobList, listedSet, listGroups, type ListName } from "../forms/job-lists.js";
+import { type JobSet, memberJob, memberOfText, memberOfTextIn, memberText } from "../forms/set-jobs.js";
 import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
 
 
@@ -34,13 +35,29 @@ const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set(CODE_TABLE.filter((row) => row
 /** Whether a row names a set's members by job ({@link KEYED_BY_JOB}). */
 export const isKeyedByJob = (set: string): set is JobSet => KEYED_BY_JOB.has(set as JobSet);
 
+/** The job a job list names the member spelled `member` by; throws on one the list does not name. */
+function listedJob(list: ListName, member: string): string {
+  for (const { set, jobs } of listGroups(list)) {
+    const job = memberOfTextIn(set as JobSet, member);
+    if (job !== undefined && jobs.includes(job)) return job;
+  }
+  throw new Error(`${member} spells no member of ${list}`);
+}
+
+/** The spelling a witness writes for the member of `set` a row names by `key` ({@link memberKey}). */
+export function keySpelling(set: string, key: string): string {
+  const base = isJobList(set) ? listedSet(set, key) : set;
+  if (base === undefined) throw new Error(`${set} names no job ${key}`);
+  return isJobList(set) || isKeyedByJob(set) ? memberText(base as JobSet, memberJob(base as JobSet, key)) : key;
+}
+
 /**
  * How a row names a set's member (a member row's id, idKey and root, a `memberEntries` key): a join series by its job
- * (`rankMore`, `SERIES`), a member of a set keyed by job by its job (`memberOfCode`), any other member
- * by its spelling. A witness spells it.
+ * (`rankMore`, `SERIES`), a member of a set keyed by job by its job (`memberOfCode`), one a job list names by that
+ * job, any other member by its spelling. A witness spells it ({@link keySpelling}).
  */
 export const memberKey = (set: string, member: string): string =>
-  SERIES_SETS.has(set) ? memberOfText("parser.JOIN_SERIES", member) : isKeyedByJob(set) ? memberOfText(set, member) : member;
+  isJobList(set) ? listedJob(set, member) : SERIES_SETS.has(set) ? memberOfText("parser.JOIN_SERIES", member) : isKeyedByJob(set) ? memberOfText(set, member) : member;
 
 /** A member row's id: the set row's `memberId` with the member's key filled in, else `<id>.<key>`. */
 const memberRowId = (row: ConstructionRow, key: string): string => (row.memberId ? row.memberId.split(MEMBER).join(key) : `${row.id}.${key}`);
@@ -115,7 +132,7 @@ function writeMembers(row: ConstructionRow, fail: (row: ConstructionRow, what: s
   if (at < 0) fail(row, "members, but no slot names a set with no root");
   const set = row.slots![at]!.set!;
   return Object.entries(row.members!).map(([member, own]) => {
-    const spelling = isKeyedByJob(set) ? memberText(set, memberJob(set, member)) : member;
+    const spelling = keySpelling(set, member);
     const fill = (text: string): string => text.split(MEMBER).join(spelling);
     const fillKey = (text: string): string => text.split(MEMBER).join(member);
     const accept = (list: readonly Accept[]): Accept[] => list.map((w) => (typeof w === "string" ? fill(w) : { ...w, text: fill(w.text) }));

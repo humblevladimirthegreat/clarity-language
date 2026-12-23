@@ -102,7 +102,7 @@ English uses the same *who* clause for two jobs. When it picks out *which* one (
 ### Stacked owners (*Azozon's dog's bone*) {#stacked-owners}
 <!-- Agent summary: Stacked possessives → one `om`, every owner a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, closed by the route join `baol`. Nearest owner first: the first `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word uses the host, each later `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word keeps the one before it (`zobol om blodozel blazozon baol` = Azozon's dog's bone). Set join in the same slot (`om blodozel blazozon bal`) = both use the bone directly. -->
 
-**Needs:** [Whose (`om`)](/social-ties#genitive) · [Route `ao`{data-form=parser.RANK_SERIES.inOrder}](/rank-joins#route-ao)
+**Needs:** [Whose (`om`)](/social-ties#genitive) · [Route `ao`{data-form=parser.JOIN_SERIES.inOrder}](/rank-joins#route-ao)
 
 When English stacks possessives, keep one **`om`** and list every owner as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, then close the list with the route join **`baol`**. Put the *nearest* owner first. The first `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word uses the host (the noun right before `om`), and each later `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word keeps the one before it, so here the dog uses the bone and Azozon keeps the dog:
 

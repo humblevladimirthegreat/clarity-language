@@ -24,10 +24,10 @@ describe("a candidate built in one process", () => {
   });
 
   it("refuses a set the drill does not report as row-driven, or a member it holds back, with the set's name", () => {
-    const verdicts = { "closed.turn": { verdict: "row-driven" }, "parser.JOIN_BY_POS": { verdict: "differs" } };
-    const [first, second] = Object.entries(membersByJob(ctx.tables.inventory, "parser.JOIN_BY_POS")) as [string, string][];
-    const differs = { name: "differs", trade: { "parser.JOIN_BY_POS": { [first![0]]: second![1], [second![0]]: first![1] } } };
-    assert.deepEqual(notBuildable(differs, ctx, verdicts).map(unbuildableLine), ["parser.JOIN_BY_POS: not buildable (the drill reports it differs)"]);
+    const verdicts = { "closed.turn": { verdict: "row-driven" }, "form.roleLetter": { verdict: "differs" } };
+    const [first, second] = Object.entries(membersByJob(ctx.tables.inventory, "form.roleLetter")) as [string, string][];
+    const differs = { name: "differs", trade: { "form.roleLetter": { [first![0]]: second![1], [second![0]]: first![1] } } };
+    assert.deepEqual(notBuildable(differs, ctx, verdicts).map(unbuildableLine), ["form.roleLetter: not buildable (the drill reports it differs)"]);
     assert.throws(() => buildCandidate(differs, ctx, verdicts), NotBuildableError);
     const held = { ...ctx, held: [{ set: "closed.turn", member: "yel", row: "fixture.row", why: "a second job" }] };
     assert.deepEqual(notBuildable(swap, held, verdicts).map(unbuildableLine), ["closed.turn: not buildable (yel is held back from the drill's trade by fixture.row: a second job)"]);

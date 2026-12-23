@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { codesByJob, defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
+import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
+import { membersIn } from "../forms/set-jobs.js";
 import { wholeStem } from "../forms/word-reads.js";
 import { spanFrontAt, writingSpanEnd } from "../forms/span-scan.js";
 import { ROLE } from "../grammar/jobs.generated.js";
@@ -18,7 +19,7 @@ const traded = movedFormInventory(inventory, "form.roleLetter", spellingMoves([[
 
 describe("role letter readers under a trade", () => {
   it("holds a join token for each role of `parser.JOIN_BY_POS`, by job", () => {
-    assert.deepEqual(Object.keys(JOIN_BY_POS).sort(), Object.keys(codesByJob("parser.JOIN_BY_POS")).sort());
+    assert.deepEqual(Object.keys(JOIN_BY_POS).sort(), [...membersIn("parser.JOIN_BY_POS", "form.roleLetter")].sort());
   });
 
   it("finds a span's front, and a lone role letter against a brace, as the inventory spells them", () => {

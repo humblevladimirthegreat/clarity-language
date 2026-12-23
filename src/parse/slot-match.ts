@@ -2,6 +2,7 @@
 // slot field the parser cannot read (`checkSlot`). enforce-rows.ts runs the rows through them.
 import { assertNever, invariant } from "../assert.js";
 import { codeOfJob, codesByJob, defaultFormInventory, holdsCodes, jobOfCodeIn, jobOfText } from "../forms/inventory.js";
+import { isJobList, listedSet, listHolds, setsBehind } from "../forms/job-lists.js";
 import { rootEndingJob } from "../forms/word-reads.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
@@ -135,11 +136,6 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
     const kind = holderKind(word, tablesFor("parser.HOLDER_HOST_KINDS", tables));
     return kind !== undefined && kindsIn("parser.HOLDER_HOST_KINDS").includes(kind) ? kind : undefined;
   },
-  // The directive act words (`yol`, `yum`), as `isDirectiveAct` reads them (enforce-structure.ts).
-  "parser.DIRECTIVE_ACTS": (word) => {
-    const act = actJobOf(word);
-    return act && jobOfCodeIn("parser.DIRECTIVE_ACTS", codeOfJob(act.set, act.job));
-  },
   // A published linker is a one-root content word's root and ending (`ahol`), as `linkerEnglish` reads it (linkers.ts).
   // default inventory: a site that passes no tables reads the default spellings, as every engine does
   "parser.LINKER_ENGLISH": (word, tables) => rootEndingJob("parser.LINKER_ENGLISH", word, tables?.inventory ?? defaultFormInventory()),
@@ -152,6 +148,7 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
  */
 function memberRootJob({ set, root }: Slot): string | undefined {
   if (set === undefined || root === undefined) return undefined;
+  if (isJobList(set)) return listedSet(set, root) === undefined ? undefined : root;
   if (!holdsCodes(set)) return kindsIn(set).includes(root) ? root : undefined;
   return isKeyedByJob(set) ? (Object.hasOwn(codesByJob(set), root) ? root : undefined) : jobOfText(set, root);
 }
@@ -163,10 +160,20 @@ function tablesFor(what: string, tables: SlotTables | undefined): Pick<ClassifyT
 }
 
 /** Whether the slot readers read a set's members on a word (SET_PARTS): a set with none is refused in a slot. */
-export const readsSet = (set: SetName): boolean => SET_PARTS[set] !== undefined;
+export const readsSet = (set: SetName): boolean => setsBehind(set).every((its) => SET_PARTS[its as SetName] !== undefined);
 
-/** The member a word is of a set, by its job (SET_PARTS); `checkSlot` refuses a set with none. */
-const setPart = (set: SetName, word: LexWord, tables?: SlotTables): string | undefined => SET_PARTS[set]!(word, tables);
+/**
+ * The member a word is of a set, by its job (SET_PARTS), or of a job list, read through each set the list is of
+ * (`yol` in `parser.DIRECTIVE_ACTS`, through the act words); `checkSlot` refuses a set with none.
+ */
+function setPart(set: SetName, word: LexWord, tables?: SlotTables): string | undefined {
+  if (!isJobList(set)) return SET_PARTS[set]!(word, tables);
+  for (const its of setsBehind(set)) {
+    const job = SET_PARTS[its as SetName]!(word, tables);
+    if (job !== undefined && listHolds(set, its, job)) return job;
+  }
+  return undefined;
+}
 
 /**
  * The seam a hooked join carries, by its hook's ending: `rx` in `zerxual`, `mx` in `zemxual`, and `lx` in `zexual`,
@@ -196,8 +203,8 @@ export function checkSlot(id: string, slot: Slot): void {
   if (bodyExtra.length) throw new Error(`grammar row ${id}: the parser cannot read number body field ${bodyExtra.join(", ")}`);
   const badUnit = slot.unit?.find((unit) => !(UNIT_KINDS as readonly string[]).includes(unit));
   if (badUnit !== undefined) throw new Error(`grammar row ${id}: the parser reads no unit kind ${badUnit}`);
-  if (slot.set !== undefined && !SET_PARTS[slot.set]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.set} in a slot (no word part for it in SET_PARTS)`);
-  if (slot.notSet !== undefined && !SET_PARTS[slot.notSet]) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.notSet} in a slot's notSet (no word part for it in SET_PARTS)`);
+  if (slot.set !== undefined && !readsSet(slot.set)) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.set} in a slot (no word part for it in SET_PARTS)`);
+  if (slot.notSet !== undefined && !readsSet(slot.notSet)) throw new Error(`grammar row ${id}: the parser cannot read set ${slot.notSet} in a slot's notSet (no word part for it in SET_PARTS)`);
 }
 
 /** A word's root as a `Slot` reads it: a join's series job (`rankMore` in `xon`), a one-root content word's root; a hook's vowels are `vowels`. */

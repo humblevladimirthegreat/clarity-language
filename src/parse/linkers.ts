@@ -5,6 +5,7 @@
  * introduce it and **-r** returns to it, so none of those is listed.
  */
 import type { FormInventory } from "../forms/inventory.js";
+import { listHolds } from "../forms/job-lists.js";
 import { rootEndingJob } from "../forms/word-reads.js";
 import { labelOf } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
@@ -22,9 +23,6 @@ const LINKER_TAG: Record<string, string> = {
   onTheContrary: "on-the-contrary",
   byTheWay: "by-the-way",
 };
-
-/** The two published linkers that clear the topic (*next*, *by the way*): each opens a new frame (topic.md#topic). */
-const CLEARING_LINKERS = "parser.CLEARING_LINKERS";
 
 /** An `x` compound (role compound, ordinary compound, numeric prefix) used as a topic word. */
 export function isTopicCompound(word: LexWord): boolean {
@@ -66,7 +64,9 @@ export function topicEffect(word: LexWord, inventory: FormInventory): TopicEffec
   // A sentence-initial `xan` or `xun` reads as *next* (`xevewom`), so it clears the topic too (sentence-linkers.md#continue-x).
   if (isSequenceLinker(word)) return "clear";
   if (word.family.kind !== "content") return "none";
-  if (rootEndingJob(CLEARING_LINKERS, word, inventory) !== undefined) return "clear";
+  const linker = rootEndingJob("parser.LINKER_ENGLISH", word, inventory);
+  // *Next* and *by the way* each open a new frame (topic.md#topic).
+  if (linker !== undefined && listHolds("parser.CLEARING_LINKERS", "parser.LINKER_ENGLISH", linker)) return "clear";
   if (linkerEnglish(word, inventory)) return "none";
   return word.ending === ENDING.resume ? "return" : "introduce";
 }

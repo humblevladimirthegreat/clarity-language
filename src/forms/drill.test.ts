@@ -11,7 +11,7 @@ import { readData } from "../repo-paths.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { codeTables, respellerInventory } from "./code-respell.js";
-import { composedMembers, cutStartMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
+import { composedMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
 import { brokenPrefixStem, compareLines, drillContext, drillSet, forward, movedTables, resultLine, resultLines, verdictOf, wordTrade } from "./drill.js";
 import { jobOfFormIn } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellText, type Inventory } from "./respell.js";
@@ -26,12 +26,8 @@ describe("forms drill sets", () => {
     assert.ok(held.every((h) => h.row === "src/grammar/hooks/discourse.ts#hook"));
   });
 
-  it("holds back the joiner letter, which parser.LINKER_ENGLISH cuts off the start of the linkers", () => {
-    const held = cutStartMembers();
-    for (const set of ["parser.JOIN_BY_POS", "parser.STACKED_JOIN_R_POS", "parser.WORD_PLURAL_CONSTRUCTIONS"]) {
-      assert.deepEqual(held.filter((h) => h.set === set).map((h) => [h.member, h.row]), [["x", "parser.LINKER_ENGLISH"]], set);
-    }
-    assert.ok(heldBackMembers().some((h) => h.set === "parser.JOIN_BY_POS" && h.member === "x"));
+  it("holds no role letter back, the joiner that parser.LINKER_ENGLISH leaves off the linkers included", () => {
+    assert.deepEqual(heldBackMembers().filter((h) => h.set === "form.roleLetter"), []);
   });
 
   it("holds back the composed endings, each named with the row that reads it, so the one-letter endings trade alone", () => {
@@ -56,28 +52,24 @@ describe("forms drill sets", () => {
   it("measures what a set's members are made of from the parse", () => {
     const sets = {
       "closed.turn": { members: ["yal", "yel", "yol", "yul"] },
-      "parser.ENDINGS": { members: ["l", "m", "n"] },
+      "parser.WORD_ENDING_CONSTRUCTIONS": { members: ["l", "m", "n"] },
       "overlay.want": { members: ["alol", "alom", "alor"] },
       "parser.HOOK_JOBS": { members: ["clause", "discourse"] },
     };
     const made = new Map(measureSets(partIndex(["yel zazozon vowurol.", "yal zanal walom zazozon vowurol."]), sets).map((m) => [m.set, m]));
     assert.deepEqual([made.get("closed.turn")!.kind, made.get("closed.turn")!.covered], ["words", ["yal", "yel"]]);
-    assert.deepEqual([made.get("parser.ENDINGS")!.kind, made.get("parser.ENDINGS")!.slot], ["slot", "ending"]);
+    assert.deepEqual([made.get("parser.WORD_ENDING_CONSTRUCTIONS")!.kind, made.get("parser.WORD_ENDING_CONSTRUCTIONS")!.slot], ["slot", "ending"]);
     assert.deepEqual([made.get("overlay.want")!.kind, made.get("overlay.want")!.covered], ["senses", ["alom"]]);
     assert.equal(made.get("parser.HOOK_JOBS")!.kind, "none");
   });
 
-  it("measures a set in the slot of the set its members name, and none for letters another set's slot owns", () => {
+  it("measures no part for letters another set's slot owns", () => {
     const sets = {
       "parser.JOIN_SERIES": { members: ["a", "oe", "ue"] },
       "parser.SPAN_VOWELS": { members: ["oe", "ue"] },
-      "parser.WORD_ENDING_CONSTRUCTIONS": { members: ["l", "m", "n"] },
-      "parser.RESPECTIVELY_ENDINGS": { members: ["l", "m"] },
     };
-    const texts = ["zoel zuel zazozon vowurol.", "zonal wawethumem goyom blalazun.", "zonal wawethulem goyom blalazun."];
+    const texts = ["zoel zuel zazozon vowurol."];
     const made = new Map(measureSets(partIndex(texts), sets).map((m) => [m.set, m]));
-    // The endings' letters are also a feeling word's horizon; the set whose members are the endings sits on the ending.
-    assert.deepEqual([made.get("parser.RESPECTIVELY_ENDINGS")!.kind, made.get("parser.RESPECTIVELY_ENDINGS")!.slot], ["slot", "ending"]);
     // The range hooks' vowels are join series letters in a series slot, and inside a hook word no part of their own.
     assert.equal(made.get("parser.SPAN_VOWELS")!.kind, "none");
     assert.equal(made.get("parser.JOIN_SERIES")!.slot, "series");
@@ -271,11 +263,9 @@ describe("forms drill", () => {
       { kind: "doc", text: "zazozon vowurol herulal huel.", page: "p.md", line: 4 },
       { kind: "reject", text: "zazozon vowurol huel.", row: "bareRestrictor", file: "src/grammar/restrictors/occasions.ts" },
     ]);
-    for (const set of ["parser.KIND_SERIES", "parser.SEQUENCE_SERIES"]) {
-      const result = await drillSet(set, ctx);
-      assert.ok(result.texts >= 2, `${set} respells the texts that use it`);
-      assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
-    }
+    const result = await drillSet("parser.JOIN_SERIES", ctx);
+    assert.ok(result.texts >= 2, "the trade respells the texts that use it");
+    assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });
 
   it("drills the ending constructions: a content word's pinned resume as written, a bar on an overlay -r as the trade spells it", async () => {
@@ -365,7 +355,7 @@ describe("forms drill", () => {
     // The role-letter trade writes `h` as `th`: `parser.TIME_JOINS` keeps `ual`, so `hual` is spelled `thual`, not `thhual`.
     const texts = ["thubor zazozon hual vowurol.", "zezuyol wuwathurur goyom hual.", "zazozon varn hual balazun varal.", "zazozon vowurol dodozel."];
     const ctx = drillContext(texts.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 })));
-    const result = await drillSet("parser.JOIN_BY_POS", ctx);
+    const result = await drillSet("form.roleLetter", ctx);
     assert.equal(result.texts, 4);
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });

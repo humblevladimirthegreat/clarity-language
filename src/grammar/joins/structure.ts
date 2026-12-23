@@ -410,7 +410,7 @@ export const grammar = {
         { anchor: "comparative-arity.md#full-comparative-arity", quote: "reverse rank **`uo`** puts the first name below the second." },
       ],
       agentText: [
-        { anchor: "comparative-arity.md#full-comparative-arity", says: "Join: `zol` first name higher (`zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun); reverse rank `uo`{data-form=parser.RANK_SERIES.rankLess}, `zuol` first name lower (`zazozon zalazun zuol gamahum.` = less challenging than)." },
+        { anchor: "comparative-arity.md#full-comparative-arity", says: "Join: `zol` first name higher (`zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun); reverse rank `uo`{data-form=parser.JOIN_SERIES.rankLess}, `zuol` first name lower (`zazozon zalazun zuol gamahum.` = less challenging than)." },
         { anchor: "rank-joins.md#invert-u-stacks", says: "a leading `u`{data-form=parser.JOIN_SERIES.not} inverts the vowel after it.", name: "leading-inverts-vowel" },
         { anchor: "rank-joins.md#invert-u-stacks", says: "`zuol` + a SHARED adjective = *less … than* (`zazozon zalazun zuol gamahum.` = Azozon is less challenging than Alazun).", name: "shared-adjective-less" },
         { anchor: "rank-joins.md#rank-single-standalone", says: "Vowels: `o`{data-form=parser.JOIN_SERIES.rankMore} rank, `oe`{data-form=parser.JOIN_SERIES.equalRank} tie, `ao`{data-form=parser.JOIN_SERIES.inOrder} route, `uo`{data-form=parser.JOIN_SERIES.rankLess} last place." },

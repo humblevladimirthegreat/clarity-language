@@ -29,7 +29,7 @@ A `/y/` word starts a new turn and goes before the body of the clause. A `/y/` w
 
 ## Speech acts {#acts}
 
-The vowel picks the act: `a`{data-form=form.forceVowel.and} statement, `o`{data-form=form.forceVowel.rankMore} command, `e`{data-form=form.forceVowel.orExactlyOne} question, `u`{data-form=form.forceVowel.not} prohibition. A period already marks a statement, so `yal` is usually left out.
+The vowel picks the act: `a`{data-form=parser.JOIN_SERIES.and} statement, `o`{data-form=parser.JOIN_SERIES.rankMore} command, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} question, `u`{data-form=parser.JOIN_SERIES.not} prohibition. A period already marks a statement, so `yal` is usually left out.
 
 | Act | Firm `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | Soft `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | For now `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | Stage |
 |-----|-------------|-------------|----------------|-------|

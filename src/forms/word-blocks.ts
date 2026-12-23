@@ -13,7 +13,7 @@ import { ENDING } from "../grammar/jobs.generated.js";
 import { writtenHookForm } from "../parse/written-forms.js";
 import { hookSpellingParts } from "./hook-members.js";
 import { defaultFormInventory, formOfJob, type FormInventory } from "./inventory.js";
-import { memberSpelling } from "./set-jobs.js";
+import { membersIn, memberSpelling } from "./set-jobs.js";
 import { asSpelling } from "./spelling.js";
 import { codeSets, JOINED_HOOK_ENDINGS } from "./word-codes.js";
 import { longestFirst, returned } from "./word-members.js";
@@ -53,8 +53,8 @@ export const WORD_BLOCKS: readonly WordBlock[] = [
     // The hooks a hook compound may end in, each spelling to its text, longest first: the split tries each in turn.
     name: "EXTRA_NOUN_HOOKS",
     render: (inventory) => {
-      const hooks = longestFirst(inventory, "parser.EXTRA_NOUN_HOOKS").map(
-        ({ spelling, job }) => `${JSON.stringify(spelling)}: ${JSON.stringify(returned("parser.EXTRA_NOUN_HOOKS", job, "text"))}`,
+      const hooks = longestFirst(inventory, "parser.HOOK_EXTRA_NOUN", membersIn("parser.EXTRA_NOUN_HOOKS", "parser.HOOK_EXTRA_NOUN")).map(
+        ({ spelling, job }) => `${JSON.stringify(spelling)}: ${JSON.stringify(returned("parser.HOOK_EXTRA_NOUN", job, "text"))}`,
       );
       return `  const EXTRA_NOUN_HOOKS = { ${hooks.join(", ")} };\n`;
     },

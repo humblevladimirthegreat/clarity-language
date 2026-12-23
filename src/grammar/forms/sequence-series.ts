@@ -1,13 +1,8 @@
 // The clause joins that take sequence `-n` (clause-sequence.md#clause-sequence).
-import type { FormTable } from "../types.js";
+import type { JobList } from "../types.js";
 
-export const SEQUENCE_SERIES_FORMS = {
+export const SEQUENCE_SERIES_JOBS = {
   name: "parser.SEQUENCE_SERIES",
-  members: [
-    { job: "and", same: "parser.JOIN_SERIES.and" },
-    { job: "orExactlyOne", same: "parser.JOIN_SERIES.orExactlyOne" },
-    { job: "not", same: "parser.JOIN_SERIES.not" },
-    { job: "andOr", same: "parser.JOIN_SERIES.andOr" },
-    { job: "rankLess", same: "parser.JOIN_SERIES.rankLess" },
-  ],
-} satisfies FormTable;
+  of: "parser.JOIN_SERIES",
+  jobs: ["and", "orExactlyOne", "not", "andOr", "rankLess"],
+} satisfies JobList;

@@ -4,19 +4,20 @@
  * member takes the next member's spelling.
  */
 import { invariant } from "../assert.js";
-import { citesOf, isKeyedByJob } from "../grammar/expand.js";
+import { citesOf, keySpelling } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
+import { isJobList } from "./job-lists.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { isTreeRoot } from "../parse/default-tables.js";
 import { CODE_TABLE } from "./code-table.js";
-import { isMemberJob, memberJob, memberText } from "./set-jobs.js";
+import { isMemberJob, memberText } from "./set-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { defaultFormInventory, formOfJob, jobOfForm, membersByJob, movedFormInventory, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
+import { defaultFormInventory, formOfJob, jobOfForm, membersByJob, movedFormInventory, spellingRoot, type FormInventory } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./respell.js";
-import { FORM_TABLES, partAt, roleLetterOf, writtenTwin } from "./tables.js";
+import { FORM_TABLES, partAt, writtenTwin } from "./tables.js";
 import { type Spelling, asSpelling, spellingMoves } from "./spelling.js";
 
 /** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
@@ -82,8 +83,7 @@ const SLOT_ORDER: readonly PartSlot[] = [
  * The role letters the rows place a `parser.*` set's members after, when the set spells each member itself (no
  * `same`) and every row slot that names it gives roles and nothing else of the word (no endings, no root): the
  * default inventory's spelling of those roles, as the drill's words spell them; `parser.TIME_JOINS` after `h` (the
- * `adverb` role), whose `al` is also a hook word. Undefined for any other set: `parser.TIME_HOOKS`
- * names the hooks' members, and a hooked join's hook is no sense.
+ * `adverb` role), whose `al` is also a hook word. Undefined for any other set.
  */
 export function placedAfter(set: string, files: readonly GrammarFile[] = GRAMMAR_FILES): string[] | undefined {
   // default inventory: the drill plans its trades from the tree's spellings
@@ -152,17 +152,13 @@ function slotOwnedElsewhere(one: Omit<MadeOf, "sharedWith">, measured: ReadonlyM
   return [...measured.values()].some((other) => other.set !== one.set && other.kind === "slot" && other.slot === one.slot && named.has(other.set) && spellsOwn(other.set));
 }
 
+/** The sets the drill trades one by one: every grammar set but the job lists, whose spellings move with the set each is of. */
+export const DRILLED_SETS: Readonly<Record<string, { members: readonly string[] }>> = Object.fromEntries(Object.entries(GRAMMAR_SETS).filter(([set]) => !isJobList(set)));
+
 /** Every set's made-of, measured on `index`; two sets share when a member is spelled in the same place in both. */
-export function measureSets(index: PartIndex, sets: Readonly<Record<string, { members: readonly string[] }>> = GRAMMAR_SETS): MadeOf[] {
+export function measureSets(index: PartIndex, sets: Readonly<Record<string, { members: readonly string[] }>> = DRILLED_SETS): MadeOf[] {
   const alone = new Map(Object.entries(sets).map(([set, { members }]) => [set, measureOne(set, members, index)]));
-  // A set whose members are another set's slot values whole (`parser.RESPECTIVELY_ENDINGS`, the endings) sits in that
-  // set's slot, whatever other slot holds the same letters (a feeling word's horizon).
-  const measured = [...alone.values()].map((one) => {
-    const root = rootSetOf(one.set);
-    const host = root && !root.start ? alone.get(root.set) : undefined;
-    if (host?.kind !== "slot" || (one.kind === "slot" && one.slot === host.slot)) return one;
-    return { set: one.set, kind: "slot" as const, slot: host.slot!, members: one.members, covered: one.members.filter((m) => index.slots.get(host.slot!)?.has(m)) };
-  }).map((one) => (slotOwnedElsewhere(one, alone) ? { set: one.set, kind: "none" as const, members: one.members, covered: [] } : one));
+  const measured = [...alone.values()].map((one) => (slotOwnedElsewhere(one, alone) ? { set: one.set, kind: "none" as const, members: one.members, covered: [] } : one));
   const placeOf = (m: Omit<MadeOf, "sharedWith">): string => `${m.kind}:${m.slot ?? ""}`;
   return measured.map((one) => ({
     ...one,
@@ -174,12 +170,12 @@ export function measureSets(index: PartIndex, sets: Readonly<Record<string, { me
   }));
 }
 
-/** The role letters, the set every role-letter set names its members from. */
+/** The role letters. */
 const ROLE_LETTERS = "form.roleLetter";
 
 /**
  * A member held back from its set's trade, since a row gives its spelling a second job, a row spells it as another
- * member and more (a composed ending), a form table leaves it off the start of the closed words it names, or a `written` form table spells it (a written number marker); `row` names the row, or the form tables.
+ * member and more (a composed ending), or a `written` form table spells it (a written number marker); `row` names the row, or the form tables.
  */
 export type HeldBack = { set: string; member: string; row: string; why: string };
 
@@ -191,12 +187,11 @@ function eachMemberSet(row: { slots?: readonly { set?: string }[] }): string | u
 /**
  * The members held back: on a set row (`eachMember`), each member whose `reads.toByMember` gives it a discourse slot to
  * point at that the set's other members do not (the resume hooks `ar`, `er`, `or`, which also point at the sentence
- * before), named with the row's file and id; each composed ending ({@link composedMembers}); each member a form
- * table leaves off the closed words it names ({@link cutStartMembers}); and each member a
+ * before), named with the row's file and id; each composed ending ({@link composedMembers}); and each member a
  * `written` table spells ({@link writtenMembers}).
  */
 export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
-  const out: HeldBack[] = [...cutStartMembers(), ...composedMembers(files), ...writtenMembers(files)];
+  const out: HeldBack[] = [...composedMembers(files), ...writtenMembers(files)];
   for (const file of files) {
     for (const row of file.constructions ?? []) {
       if (!row.eachMember) continue;
@@ -206,8 +201,7 @@ export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
       for (const [member, to] of Object.entries(byMember)) {
         if (to === undefined || to === row.reads?.to) continue;
         // A set keyed by job names its member by job (`addToEarlier`); the member held back is its spelling.
-        const spelling = isKeyedByJob(set) ? memberText(set, memberJob(set, member)) : member;
-        out.push({ set, member: spelling, row: `${file.file}#${row.id}`, why: `reads.toByMember: also points at ${to}` });
+        out.push({ set, member: keySpelling(set, member), row: `${file.file}#${row.id}`, why: `reads.toByMember: also points at ${to}` });
       }
     }
   }
@@ -243,37 +237,6 @@ export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
       const own = alone.find(({ row }) => row.reads?.classKey === `ending:${jobOfForm(inventory, set, member)}`) ?? alone[0];
       const row = own ? `${own.file}#${own.row.id}` : set;
       out.push({ set, member, row, why: `composed: ${member} is ${part} and more, so it carries more than one job` });
-    }
-  }
-  return out;
-}
-
-/**
- * The role letters held back since a form table names closed words less that letter (`part`): `parser.LINKER_ENGLISH` is
- * the root and the ending of each `closed.linker` word, all on `form.roleLetter.joiner`. A trade of the letter would move
- * the linkers with it (`closedWordMoves`), and no text reads differently when it trades, but the saved baseline holds
- * it back. Held back in each set whose member has that spelling root whole, named with the tables that leave it off.
- */
-export function cutStartMembers(inventory: FormInventory = defaultFormInventory()): HeldBack[] { // default inventory: the drill plans its trades from the tree's spellings
-  const rootRef = (root: SpellingRoot) => `${root.set}.${root.job}`;
-  const cutBy = new Map<string, Set<string>>();
-  for (const table of FORM_TABLES) {
-    for (const member of table.members) {
-      if (!("same" in member) || member.part === undefined) continue;
-      const at = member.same.lastIndexOf(".");
-      const letter = roleLetterOf(formOfJob(inventory, member.same.slice(0, at), member.same.slice(at + 1)), membersByJob(inventory, ROLE_LETTERS));
-      const ref = rootRef(spellingRoot(inventory, ROLE_LETTERS, letter.job));
-      cutBy.set(ref, (cutBy.get(ref) ?? new Set()).add(table.name));
-    }
-  }
-  const out: HeldBack[] = [];
-  for (const set of Object.keys(inventory.sets)) {
-    for (const [job, member] of Object.entries(membersByJob(inventory, set))) {
-      const root = spellingRoot(inventory, set, job);
-      const tables = cutBy.get(rootRef(root));
-      if (!tables || root.start !== "") continue;
-      const names = [...tables].join(", ");
-      out.push({ set, member, row: names, why: `${names} names closed words less ${rootRef(root)}` });
     }
   }
   return out;
@@ -454,9 +417,7 @@ export function tradedInventory(
  */
 export function closedWordMoves(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory = defaultFormInventory()): Map<string, Map<Spelling, Spelling>> { // default inventory: the drill plans its trades from the tree's spellings
   const out = new Map<string, Map<Spelling, Spelling>>();
-  if (cycle.size === 0 || set === ROLE_LETTERS || !Object.hasOwn(inventory.sets, set)) return out;
-  const roots = Object.keys(membersByJob(inventory, set)).map((job) => spellingRoot(inventory, set, job));
-  if (!roots.every((root) => root.set === ROLE_LETTERS && !root.start)) return out;
+  if (cycle.size === 0 || set !== ROLE_LETTERS) return out;
   const letters = membersByJob(inventory, ROLE_LETTERS);
   for (const [closed, words] of Object.entries(inventory.sets)) {
     if (!closed.startsWith("closed.")) continue;

@@ -15,11 +15,14 @@
  *   order; the engines read most tables by job alone, so most have none. Any other set is an exported parser inventory
  *   of the probe, named by its export as written: its members are a set's or an array's values (an
  *   object element gives its `name`), or a record's keys; jobs are the records' `job` fields, where they have one.
+ * - A job list (`JOB_LISTS`, src/forms/job-lists.ts) is a set by its name too: its members are the spellings of the jobs
+ *   it names in another set.
  * A table named `form.<part>` is a part other tables name; it is checked like the rest and is no set, but for those of
- * `FORM_SETS`, which no set names, so that the drill trades them.
+ * `FORM_SETS`, which no `parser.*` table names, so that the drill trades them.
  * Every member of a spelling set (`closed.*`, `overlay.*`, a form table) has one job, unique in its set, none of whose
  * camelCase words is the member's spelling; a set that breaks this fails the run. So does a form table that spells
- * whole a member other members spell together (`wholeErrors`, scripts/lib/whole-members.ts).
+ * whole a member other members spell together (`wholeErrors`, scripts/lib/whole-members.ts), and one that only copies
+ * members of other sets under their jobs (`copyErrors`).
  * Each set's type names are the set name in PascalCase plus `Member` or `Job` (`closed.discourseHook` →
  * `ClosedDiscourseHookMember`, `ClosedDiscourseHookJob`). Sets, members and jobs are sorted by code point, so the
  * output depends only on the inventories.
@@ -44,9 +47,10 @@ import { fileURLToPath } from "node:url";
 
 import { loadClosedWords } from "../src/closed-words.js";
 import { defineCli } from "../src/define-cli.mjs";
-import { FORM_TABLES, formsOf, memberForm, type DataForms } from "../src/forms/tables.js";
+import { groupsOf, JOB_LISTS } from "../src/forms/job-lists.js";
+import { FORM_TABLES, formOf, formsOf, memberForm, type DataForms } from "../src/forms/tables.js";
 import { REJECTIONS as ROW_REJECTIONS } from "../src/grammar/registry.js";
-import type { FormTable } from "../src/grammar/types.js";
+import type { FormMember, FormTable, JobList } from "../src/grammar/types.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { readData } from "../src/repo-paths.js";
 import { tableSources, wholeErrors } from "./lib/whole-members.js";
@@ -64,10 +68,10 @@ export const JOB_CONSTANTS: Readonly<Record<string, string>> = {
   VOWEL: "form.vowelSeries",
 };
 /**
- * The `form.*` tables that are sets: a word spells their members and no `parser.*` set names those members, so a trade
- * reaches them only as a set of their own (the role letters are traded through `parser.JOIN_BY_POS`, which names them).
+ * The `form.*` tables that are sets: a word spells their members and no `parser.*` table names those members, so a trade
+ * reaches them only as a set of their own.
  */
-export const FORM_SETS: ReadonlySet<string> = new Set(["form.vowelSeries"]);
+export const FORM_SETS: ReadonlySet<string> = new Set(["form.roleLetter", "form.vowelSeries"]);
 /** The generated rejection ids, relative to the repo root. */
 export const IDS_OUTPUT = "src/grammar/ids.generated.ts";
 /** The generated data spellings by job, relative to the repo root: what a form table's `same` reads for a data set. */
@@ -254,9 +258,32 @@ export function tableSet(table: FormTable, data: DataForms, value: unknown): { s
 }
 
 /**
+ * The tables that should be job lists: each whose every member is another set's whole member (`same`, with no `part` and
+ * no written twin) under the job it has there, whether of one set or of several, so that the table spells nothing and
+ * gives no spelling a job of its own.
+ */
+export function copyErrors(tables: readonly FormTable[]): string[] {
+  const copies = (member: FormMember): boolean => "same" in member && member.part === undefined && member.written === undefined && member.same.endsWith(`.${member.job}`);
+  return tables
+    .filter((table) => table.members.length > 0 && table.members.every(copies))
+    .map((table) => {
+      const sets = sortedUnique(table.members.map((m) => ("same" in m ? m.same.slice(0, m.same.lastIndexOf(".")) : "")));
+      return `${table.name}: every member is one of ${sets.join(", ")} under the same job; write it as a job list (src/forms/job-lists.ts)`;
+    });
+}
+
+/** A job list's set, its members the spellings of the jobs it names (`groupsOf`), and what is wrong with those jobs, one named twice included. */
+export function listSet(list: JobList, data: DataForms): { set: GrammarSet; errors: string[] } {
+  const pairs = groupsOf(list, data).flatMap(({ set, jobs }) => jobs.map((job) => ({ member: formOf(`${set}.${job}`, data), job })));
+  const jobs = sortedUnique(pairs.map((p) => p.job));
+  const errors = jobs.length === pairs.length ? [] : [`${list.name}: names a job twice`];
+  return { set: { name: list.name, members: sortedUnique(pairs.map((p) => p.member)), jobs }, errors };
+}
+
+/**
  * Every set from the repo's data, form tables and parser modules, sorted by name, and what is wrong with their jobs or
  * tables, a member a table spells whole that is made of others included (`wholeErrors`). A parser set with a form table
- * is read from the table; a `form.*` table is checked, and is a set only in {@link FORM_SETS}.
+ * or a job list is read from it; a `form.*` table is checked, and is a set only in {@link FORM_SETS}.
  */
 export async function collectSets(data: DataForms = dataForms(dataRows())): Promise<{ sets: GrammarSet[]; errors: string[] }> {
   const rows = dataRows();
@@ -271,6 +298,12 @@ export async function collectSets(data: DataForms = dataForms(dataRows())): Prom
     errors.push(...checked.errors);
     if (table.name.startsWith("parser.") || FORM_SETS.has(table.name)) tables.set(table.name, checked.set);
   }
+  for (const list of JOB_LISTS) {
+    const checked = listSet(list, data);
+    errors.push(...checked.errors);
+    if (list.name.startsWith("parser.")) tables.set(list.name, checked.set);
+  }
+  errors.push(...copyErrors(FORM_TABLES));
   errors.push(...wholeErrors(FORM_TABLES, data, tableSources(ROOT)));
   const sets = [
     ...kindSets("closed", rows.filter((r) => r.set.startsWith("closed.")).map((r) => ({ kind: r.set.slice("closed.".length), member: r.member, job: r.job }))),
@@ -364,7 +397,7 @@ export function renderSets(sets: readonly GrammarSet[]): string {
 
 /**
  * The text of the generated jobs file: `SetJobs` over the sets an inventory holds (the data sets and the form tables),
- * and each constant of `constants`, its keys in its table's order.
+ * `ListJobs` over the job lists, and each constant of `constants`, its keys in its table's order.
  */
 export function renderJobs(sets: readonly GrammarSet[], tables: readonly FormTable[] = FORM_TABLES, constants: Readonly<Record<string, string>> = JOB_CONSTANTS): string {
   const jobsOf = new Map(tables.map((table): [string, string[]] => [table.name, table.members.map((m) => m.job)]));
@@ -382,6 +415,12 @@ export function renderJobs(sets: readonly GrammarSet[], tables: readonly FormTab
     ...[...named, ...parts].sort(byCodePoint).map((name) => `  ${JSON.stringify(name)}: ${jobsOf.has(name) && !named.includes(name) ? sortedUnique(jobsOf.get(name)!).map((job) => JSON.stringify(job)).join(" | ") : `${typeBase(name)}Job`};`),
     "};",
   ];
+  out.push("", "/** Each job list's jobs, by the set they are of. */", "export type ListJobs = {");
+  for (const list of [...JOB_LISTS].sort((a, b) => byCodePoint(a.name, b.name))) {
+    const groups = groupsOf(list).map(({ set, jobs }) => `${JSON.stringify(set)}: ${sortedUnique(jobs).map((job) => JSON.stringify(job)).join(" | ")}`);
+    out.push(`  ${JSON.stringify(list.name)}: { ${groups.join("; ")} };`);
+  }
+  out.push("};");
   for (const [constant, set] of Object.entries(constants)) {
     const jobs = jobsOf.get(set);
     if (!jobs) throw new Error(`grammar-sets: ${constant} names ${set}, which is no form table`);

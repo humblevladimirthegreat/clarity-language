@@ -100,7 +100,7 @@ const CODES_BY_JOB = new Map<string, SetCodes>();
 
 /**
  * A set's codes by job, in the set's order; throws on a set the default inventory does not hold. A member that names
- * another set's (`same`) has that member's code, so a series is one code whichever series set gives it; one that is a
+ * another set's (`same`) has that member's code, so a stand-in's vowel is the code of its join series member; one that is a
  * part of it (`part`), and one made of parts, has a code of its own.
  */
 export function codesByJob(set: string): SetCodes {
@@ -120,7 +120,7 @@ export function codesByJob(set: string): SetCodes {
 
 const CODES_IN = new Map<string, ReadonlySet<Code>>();
 
-/** A set's codes, in the set's order (`codesIn("parser.RANK_SERIES").has(memberCode(set, job))`); throws on an unknown set. */
+/** A set's codes, in the set's order (`codesIn("parser.TIME_JOINS")`); throws on an unknown set. */
 export function codesIn(set: string): ReadonlySet<Code> {
   let codes = CODES_IN.get(set);
   if (!codes) CODES_IN.set(set, (codes = new Set(Object.values(codesByJob(set)))));

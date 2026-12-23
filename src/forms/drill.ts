@@ -385,7 +385,7 @@ function withoutFront(word: string, front: string): string {
 
 /**
  * The inventory set a set's trade moves: the set itself, or for a construction group the inventory does not hold
- * (`parser.FORCE_CONSTRUCTIONS`, whose spelled members are `form.forceVowel`'s), the smallest set that holds every
+ * (`parser.FORCE_CONSTRUCTIONS`, whose spelled members are `parser.JOIN_SERIES`'s), the smallest set that holds every
  * traded spelling; undefined when none does (construction ids, kinds).
  */
 function hostSet(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): string | undefined {
@@ -397,8 +397,8 @@ function hostSet(set: string, cycle: ReadonlyMap<string, string>, inventory: For
 }
 
 /**
- * The overlay rows with every sense the trade moved traded too: an overlay set's own, or one a `parser.*` set names
- * through `same` (`parser.LIVE_CHANNELS`, whose members are `overlay.evidential`'s).
+ * The overlay rows with every sense the trade moved traded too: an overlay set's own, or one a `parser.*` table names
+ * through `same`.
  */
 function movedOverlayRows(from: FormInventory, to: FormInventory, overlays: OverlayRow[]): OverlayRow[] {
   let rows = overlays;

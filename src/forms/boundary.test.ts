@@ -29,7 +29,7 @@ import { defaultFormInventory, holdsCodes, membersByJob } from "./inventory.js";
 import { spokenOfWritten } from "./number-marker.js";
 import { UnspelledWord } from "./parts.js";
 import { DEFAULT_INVENTORY, respellerParts, respellWordAlone } from "./respell.js";
-import { type JobSet, memberCode, memberJobs, memberOfSpelling, memberSpelling, memberText } from "./set-jobs.js";
+import { type JobSet, memberCode, memberJobs, memberOfSpelling, membersIn, memberSpelling, memberText } from "./set-jobs.js";
 import { codeMember, codeSets, hostKey } from "./word-codes.js";
 import { CODE_TABLE } from "./code-table.js";
 import { rootEndingJob, wordSenseKey, writtenJob } from "./word-reads.js";
@@ -89,7 +89,7 @@ const WORDS = [...new Set([
   ...membersText("parser.JOIN_SERIES").flatMap((series) => ["l", "m", "r"].map((ending) => role(ROLE.subject) + series + ending)),
   ...JOINED_HOOKS.map((hook) => `${role(ROLE.subject)}${writtenHookForm(hook)}xual`),
   ...membersText("form.vowelSeries").map((vowel) => `${role(ROLE.subject)}azozo${memberText("form.wordMark", "reachSeam")}${vowel}l`),
-  ...membersText("parser.EXTRA_NOUN_HOOKS").map((hook) => `${role(ROLE.verb)}owurol${hook}`),
+  ...membersIn("parser.EXTRA_NOUN_HOOKS", "parser.HOOK_EXTRA_NOUN").map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)).map((hook) => `${role(ROLE.verb)}owurol${hook}`),
   ...["+", "-", "#", "#-", "_", "_#", "_-", "+-"].flatMap((marker) => [`${role(ROLE.adjective)}${spokenOfWritten(marker, base)}bal`, `${role(ROLE.adjective)}${marker}3`]),
   ...DRAWN.words,
 ])].filter(isSampleWord);

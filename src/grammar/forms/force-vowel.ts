@@ -1,12 +1,8 @@
 // The single-vowel `/y/` join words' vowels, the `force.*` ids less `soft` (firm-soft.md): a part of FORCE_CONSTRUCTIONS.
-import type { FormTable } from "../types.js";
+import type { JobList } from "../types.js";
 
-export const FORCE_VOWEL_FORMS = {
+export const FORCE_VOWEL_JOBS = {
   name: "form.forceVowel",
-  members: [
-    { job: "and", same: "parser.JOIN_SERIES.and" },
-    { job: "rankMore", same: "parser.JOIN_SERIES.rankMore" },
-    { job: "orExactlyOne", same: "parser.JOIN_SERIES.orExactlyOne" },
-    { job: "not", same: "parser.JOIN_SERIES.not" },
-  ],
-} satisfies FormTable;
+  of: "parser.JOIN_SERIES",
+  jobs: ["and", "rankMore", "orExactlyOne", "not"],
+} satisfies JobList;

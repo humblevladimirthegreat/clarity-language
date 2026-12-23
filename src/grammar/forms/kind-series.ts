@@ -1,10 +1,8 @@
 // The series whose shared `/ɡ/` names a kind or domain (list-structure.md#a-word-for-the-whole-list).
-import type { FormTable } from "../types.js";
+import type { JobList } from "../types.js";
 
-export const KIND_SERIES_FORMS = {
+export const KIND_SERIES_JOBS = {
   name: "parser.KIND_SERIES",
-  members: [
-    { job: "everythingBut", same: "parser.JOIN_SERIES.everythingBut" },
-    { job: "anythingBut", same: "parser.JOIN_SERIES.anythingBut" },
-  ],
-} satisfies FormTable;
+  of: "parser.JOIN_SERIES",
+  jobs: ["everythingBut", "anythingBut"],
+} satisfies JobList;

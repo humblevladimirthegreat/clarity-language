@@ -148,7 +148,7 @@ describe("grammar row check", () => {
     const row: ConstructionRow = { ...base, id: "turn", slots: [{ set: "parser.DIRECTIVE_ACTS" }], eachMember: true, accept: ["{member} zazozon vowurol."], reject: [] };
     assert.deepEqual(check(row), { rows: 6, findings: [] });
     const bad = check({ ...row, accept: ["{member} zazozon vowurol?"] }).findings;
-    assert.deepEqual(bad.map((f) => f.row), ["turn.yol", "turn.yom", "turn.yor", "turn.yul", "turn.yum", "turn.yur"]);
+    assert.deepEqual(bad.map((f) => f.row), ["turn.command", "turn.please", "turn.untilToldOtherwise", "turn.prohibition", "turn.pleaseDont", "turn.holdOff"]);
   });
 
   it("holds each accept witness of an allowed row with slots to a word a slot picks out, a set row's shared witness to any member", () => {
@@ -158,7 +158,7 @@ describe("grammar row check", () => {
     // `yum zazozon vowurol.`, written with no {member}, is every member's: any member's word holds it.
     const set: ConstructionRow = { ...row, id: "turn", eachMember: true, accept: ["{member} zazozon vowurol.", "yum zazozon vowurol."] };
     assert.deepEqual(check(set).findings, []);
-    assert.deepEqual(check({ ...set, accept: ["{member} zazozon vowurol.", "zazozon vowurol."] }).findings.map((f) => f.row), ["turn.yol", "turn.yom", "turn.yor", "turn.yul", "turn.yum", "turn.yur"]);
+    assert.deepEqual(check({ ...set, accept: ["{member} zazozon vowurol.", "zazozon vowurol."] }).findings.map((f) => f.row), ["turn.command", "turn.please", "turn.untilToldOtherwise", "turn.prohibition", "turn.pleaseDont", "turn.holdOff"]);
   });
 
   it("holds a slot's number body to a family, and a prefixTwin to a numeric prefix row with the same bodies", () => {

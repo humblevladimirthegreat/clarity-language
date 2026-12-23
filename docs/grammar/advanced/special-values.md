@@ -48,7 +48,7 @@ English has words for amounts and places past ordinary counting: *infinitely man
 
 A word has only one such group, and that group takes no percent closer. All three kinds keep their meaning as a stance, where they say how sure you are.
 
-In writing, `e`{data-form=form.forceVowel.orExactlyOne} stands for spoken `wa`{data-form=form.numberWord.exponentUp}, and `e-`{data-form=form.forceVowel.orExactlyOne} for spoken `wu`{data-form=form.numberWord.exponentDown}. Digitless means no power digits after that mark. An `e0`, bare (`g+e0`) or after a mantissa (`g+3e0`), writes the power `0`, so it is not digitless ([a bare order of magnitude](/digitless-exponents#bare-oom)). The marker before the exponent still says amount or rank: `ra`{data-form=form.numberMarker.plus} for a positive amount, `ru`{data-form=form.numberMarker.minus} for a negative one, `ro`{data-form=form.numberMarker.rank} for a rank. A code has no magnitude, so it takes no exponent.
+In writing, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} stands for spoken `wa`{data-form=form.numberWord.exponentUp}, and `e-`{data-form=parser.JOIN_SERIES.orExactlyOne} for spoken `wu`{data-form=form.numberWord.exponentDown}. Digitless means no power digits after that mark. An `e0`, bare (`g+e0`) or after a mantissa (`g+3e0`), writes the power `0`, so it is not digitless ([a bare order of magnitude](/digitless-exponents#bare-oom)). The marker before the exponent still says amount or rank: `ra`{data-form=form.numberMarker.plus} for a positive amount, `ru`{data-form=form.numberMarker.minus} for a negative one, `ro`{data-form=form.numberMarker.rank} for a rank. A code has no magnitude, so it takes no exponent.
 
 ### Special values {#special-values}
 <a id="extremum-digitless"></a>
@@ -688,7 +688,7 @@ With `ra`{data-form=form.numberMarker.plus} in place of `ro`{data-form=form.numb
 - `y+1e` *a gazillion more!*, `y#1e` *Gazillionth!*, a comic late-place cheer, and `y#1e-` *Gazillionth-first!*, a comic early-place cheer
 - `x#1e` *umpteenth point:*, a joke late agenda item, and `x#1e-` *umpteenth-first point:*, a joke early agenda item
 
-Digitless `e`{data-form=form.forceVowel.orExactlyOne} / `e-`{data-form=form.forceVowel.orExactlyOne} sits in its own group, and no `ye`{data-form=form.numberWord.decimalPoint} / `yo`{data-form=form.numberWord.percent} / `yu`{data-form=form.numberWord.percentagePoints} is stacked in that group.
+Digitless `e`{data-form=parser.JOIN_SERIES.orExactlyOne} / `e-`{data-form=parser.JOIN_SERIES.orExactlyOne} sits in its own group, and no `ye`{data-form=form.numberWord.decimalPoint} / `yo`{data-form=form.numberWord.percent} / `yu`{data-form=form.numberWord.percentagePoints} is stacked in that group.
 
 ### Number as stance {#special-number-as-stance}
 <!-- Agent summary: Digitless special, zero × exponent, or hyperbole on `/th/` keeps its meaning as a stance. `thrawal` certain (no exceptions; not an estimate); `thramowal` no chance at all (ruled out, not just 0%); `thrabawal` *a gazillion percent sure*; `thruwul` *virtually* / *practically* (the claim holds all but a hair); `thruwum` *more or less*. Plain numbers stay estimates: `th+100`, `thramol`. -->

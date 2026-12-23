@@ -11,13 +11,12 @@ import { basename, dirname, join, relative } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { formsCorpus } from "../src/forms/corpus.js";
 import { compareLines, drillContext, drillSet, resultLine, resultLines, savedSet, verdictOf, type SavedSet } from "../src/forms/drill.js";
-import { partIndex } from "../src/forms/drill-sets.js";
+import { DRILLED_SETS, partIndex } from "../src/forms/drill-sets.js";
 import { changeLine, commitOf, formsMap, readSpellingInventory, serializeFormsMap } from "../src/forms/map.js";
 import { isNamedPage } from "../src/forms/fragments.js";
 import { pageWorklist, RULE_TAG_COMMIT, tagsAdded, worklistLines } from "../src/forms/tag-worklist.js";
 import { judgedPageNames, leftCandidates, pageTags, placeHandTags, readHandTags, writeTags, type PageTags } from "../src/forms/tag-fragments.js";
 import { readRequired } from "../src/fs-required.js";
-import { GRAMMAR_SETS } from "../src/grammar/sets.generated.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
@@ -316,9 +315,9 @@ async function main(): Promise<void> {
     return saveLast();
   }
   if (drill === undefined) return cli.refuse("name a mode: --drill [SET…], --map REV or --tag-fragments (see --help)");
-  const sets = drill.length ? drill : Object.keys(GRAMMAR_SETS);
-  const unknown = sets.filter((set) => !Object.hasOwn(GRAMMAR_SETS, set));
-  if (unknown.length) cli.refuse(`no grammar set ${unknown.join(", ")}`);
+  const sets = drill.length ? drill : Object.keys(DRILLED_SETS);
+  const unknown = sets.filter((set) => !Object.hasOwn(DRILLED_SETS, set));
+  if (unknown.length) cli.refuse(`no set the drill trades is named ${unknown.join(", ")}`);
   if (flags.save && drill.length) cli.refuse("--save writes a full drill's results: name no set");
   if (flags["save-new"] && drill.length) cli.refuse("--save-new writes from a full drill: name no set");
   if (flags["save-new"] && flags.save) cli.refuse("--save writes every set, --save-new only the new ones: name one");

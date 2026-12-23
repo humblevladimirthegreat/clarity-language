@@ -1,10 +1,8 @@
 // The endings of an and-list join that *respectively* may sit on (list-structure.md#respectively).
-import type { FormTable } from "../types.js";
+import type { JobList } from "../types.js";
 
-export const RESPECTIVELY_ENDINGS_FORMS = {
+export const RESPECTIVELY_ENDINGS_JOBS = {
   name: "parser.RESPECTIVELY_ENDINGS",
-  members: [
-    { job: "concrete", same: "parser.WORD_ENDING_CONSTRUCTIONS.concrete" },
-    { job: "abstract", same: "parser.WORD_ENDING_CONSTRUCTIONS.abstract" },
-  ],
-} satisfies FormTable;
+  of: "parser.WORD_ENDING_CONSTRUCTIONS",
+  jobs: ["concrete", "abstract"],
+} satisfies JobList;

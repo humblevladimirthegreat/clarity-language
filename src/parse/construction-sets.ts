@@ -3,7 +3,7 @@
  * order, as lists of id strings. A group whose members are a form table's (the endings, the plurals, the series, the
  * stand-ins, the hooks, the range members) has no list here: its row ids take each member's job (`join.rankMore`).
  */
-import { memberJobs } from "../forms/set-jobs.js";
+import { membersIn } from "../forms/set-jobs.js";
 import type { Series } from "./types.js";
 
 /** The word family kinds: the members of the `word.family.*` construction ids. */
@@ -43,7 +43,7 @@ export const SAKE_FEATURE_CONSTRUCTIONS = [
 export const JOIN_PLURAL_CONSTRUCTIONS = ["plural"] as const;
 
 /** The single-vowel `/y/` join words, by their series job, and the soft `-m` form: the `force.*` ids. */
-export const FORCE_CONSTRUCTIONS = [...memberJobs("form.forceVowel"), "soft"] as const;
+export const FORCE_CONSTRUCTIONS = [...membersIn("form.forceVowel", "parser.JOIN_SERIES"), "soft"] as const;
 
 /** The two groups of two-vowel `/y/` join words, keyed by {@link POLAR_GROUP}: the `polar.*` ids. */
 export const POLAR_CONSTRUCTIONS = ["starter", "fuller"] as const;

@@ -32,8 +32,8 @@ describe("the sweep", () => {
   it("places the sets a swap of each row-driven set moves, a form.* set among them", () => {
     const tree = treeDesign();
     const swept = new Map(rowDrivenSets().map((s) => [s, sweepPlacements(tree, movedSets(tree.inventory, applyCandidate(tree, { name: s, trade: firstSwap(tree.inventory, s).trade }).inventory))]));
-    assert.ok(swept.get("parser.RANK_SERIES")!.some((p) => p.set === "parser.JOIN_SERIES"));
-    const letters = swept.get("parser.JOIN_BY_POS")!.filter((p) => p.set === "form.roleLetter");
+    assert.ok(swept.get("parser.JOIN_JOB_STANDALONE")!.some((p) => p.set === "parser.JOIN_SERIES"));
+    const letters = swept.get("form.roleLetter")!.filter((p) => p.set === "form.roleLetter");
     assert.ok(letters.length > 0);
     for (const p of letters.slice(0, 20)) assert.ok(p.text.split(" ").some((word) => word.startsWith(p.from)), p.text);
   });

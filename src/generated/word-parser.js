@@ -180,7 +180,7 @@ function foldBareExponent(stem) {
   // /generated
 
   // generated: forms EXTRA_NOUN_HOOKS
-  const EXTRA_NOUN_HOOKS = { "ael": "ael", "aem": "aem", "aol": "aol", "aom": "aom", "oel": "oel", "oem": "oem", "ual": "ual", "uam": "uam", "uel": "uel", "uem": "uem", "uol": "uol", "uom": "uom", "al": "al", "am": "am", "el": "el", "em": "em", "ol": "ol", "om": "om", "ul": "ul", "um": "um" };
+  const EXTRA_NOUN_HOOKS = { "ael": "ael", "aem": "aem", "oel": "oel", "oem": "oem", "ual": "ual", "uam": "uam", "uel": "uel", "uem": "uem", "aol": "aol", "aom": "aom", "uol": "uol", "uom": "uom", "al": "al", "am": "am", "el": "el", "em": "em", "ul": "ul", "um": "um", "ol": "ol", "om": "om" };
   // /generated
   // generated: forms ROOT_LETTERS
   const ROOT_VOWELS = "aeou";

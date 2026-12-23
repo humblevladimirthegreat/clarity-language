@@ -10,12 +10,12 @@ Recipes for English comparisons, percentages, degree, manner and frequency words
 
 ## Comparing {#comparing}
 
-### Sorted lists (`ao`{data-form=parser.RANK_SERIES.inOrder}) {#route-scale}
-<!-- Agent summary: *from least to most ADJ* = the names in that order, the route join `zaol` (vowels `ao`{data-form=parser.RANK_SERIES.inOrder}), then the shared adjective: `zazozon zalazun zahelan zaol gamahum.` First name = the start of the scale, last = the far end; no winner is named. Near miss: rank `zol` in the same place puts the first name at the top (`zazozon zalazun zahelan zol gamahum` = Azozon the most challenging). -->
+### Sorted lists (`ao`{data-form=parser.JOIN_SERIES.inOrder}) {#route-scale}
+<!-- Agent summary: *from least to most ADJ* = the names in that order, the route join `zaol` (vowels `ao`{data-form=parser.JOIN_SERIES.inOrder}), then the shared adjective: `zazozon zalazun zahelan zaol gamahum.` First name = the start of the scale, last = the far end; no winner is named. Near miss: rank `zol` in the same place puts the first name at the top (`zazozon zalazun zahelan zol gamahum` = Azozon the most challenging). -->
 
-**Needs:** [Route `ao`{data-form=parser.RANK_SERIES.inOrder}](/rank-joins#route-ao) · [Comparatives](/comparatives#comparatives)
+**Needs:** [Route `ao`{data-form=parser.JOIN_SERIES.inOrder}](/rank-joins#route-ao) · [Comparatives](/comparatives#comparatives)
 
-When English would say *from least to most ADJ* (*easiest to hardest*, a syllabus order), you are not naming a winner. You are listing items along the scale from its low end. Write the names in that order, then the [route](/rank-joins#route-ao) join **`zaol`** (vowels `ao`{data-form=parser.RANK_SERIES.inOrder}, *A, then B*), then the shared adjective. A route puts items in sequence and does not say which is better, and with a shared quality after it, it sorts the list from low to high: the first name is the *start* of the scale, the last is the far end.
+When English would say *from least to most ADJ* (*easiest to hardest*, a syllabus order), you are not naming a winner. You are listing items along the scale from its low end. Write the names in that order, then the [route](/rank-joins#route-ao) join **`zaol`** (vowels `ao`{data-form=parser.JOIN_SERIES.inOrder}, *A, then B*), then the shared adjective. A route puts items in sequence and does not say which is better, and with a shared quality after it, it sorts the list from low to high: the first name is the *start* of the scale, the last is the far end.
 
 > `zazozon zalazun zahelan zaol gamahum.`
 >
@@ -23,7 +23,7 @@ When English would say *from least to most ADJ* (*easiest to hardest*, a syllabu
 >
 > "Azozon, Alazun, Ahelan, from least to most challenging."
 
-**Compare with:** English *the most challenging first* ranks the names from the top down, and that is rank `o`{data-form=parser.RANK_SERIES.rankMore}. `zazozon zalazun zahelan zol gamahum` puts Azozon at the *top* (*most* challenging first). Rank `o`{data-form=parser.RANK_SERIES.rankMore} starts its list at the top of the scale, and route `ao`{data-form=parser.RANK_SERIES.inOrder} starts at the low end.
+**Compare with:** English *the most challenging first* ranks the names from the top down, and that is rank `o`{data-form=parser.JOIN_SERIES.rankMore}. `zazozon zalazun zahelan zol gamahum` puts Azozon at the *top* (*most* challenging first). Rank `o`{data-form=parser.JOIN_SERIES.rankMore} starts its list at the top of the scale, and route `ao`{data-form=parser.JOIN_SERIES.inOrder} starts at the low end.
 
 ### Distributive *both are ADJ*
 <a id="distributive-both"></a>
@@ -39,14 +39,14 @@ English *both are challenging* (or *Azozon and Alazun are challenging*) says *ea
 >
 > "Azozon and Alazun are both challenging."
 
-**Compare with:** *as challenging as* does say they match, and it takes the tie `oe`{data-form=parser.RANK_SERIES.equalRank} (`zoel`) where `zal` stood. With a shared scale, the tie needs two or more names:
+**Compare with:** *as challenging as* does say they match, and it takes the tie `oe`{data-form=parser.JOIN_SERIES.equalRank} (`zoel`) where `zal` stood. With a shared scale, the tie needs two or more names:
 
 | Ageben | Reading |
 |--------|---------|
 | `zazozon zalazun zahelan zoel gamahum` | *Azozon, Alazun, and Ahelan are equally challenging* |
 | `zodozel zogozel zoel gamahum` | *the dog is as challenging as the cat* |
 
-`oe`{data-form=parser.RANK_SERIES.equalRank} with no shared scale is a tie among the names (equal rank). *More challenging than* is rank `o`{data-form=parser.RANK_SERIES.rankMore}: `zazozon zalazun zol gamahum` is *Azozon is more challenging than Alazun*.
+`oe`{data-form=parser.JOIN_SERIES.equalRank} with no shared scale is a tie among the names (equal rank). *More challenging than* is rank `o`{data-form=parser.JOIN_SERIES.rankMore}: `zazozon zalazun zol gamahum` is *Azozon is more challenging than Alazun*.
 
 **Related form:** *ADJ as a unit* puts `-x`{data-form=form.pluralMark.plural} on the shared `/ɡ/` word under `a`{data-form=parser.JOIN_SERIES.and}, after its ending. The quality then applies to the list as one unit, where the plain adjective applies to each name ([collective adjectives](/collectives#adjectives-g)). Shared comparative and equative adjectives are singular.
 
@@ -488,7 +488,7 @@ The next three sentences all end in `zuol gabobem`. Watch the bar, which says wh
 
 **Needs:** [One item or none](/joins#standalone-phrase) · [Join vowels and endings](/joins#join-type-vowel-series) · [Stacked discourse hooks](/discourse-hooks#stacked-discourse) · [Dated channel](/dated-channel#now) · [Just and soon](/special-values#just-short)
 
-English *just*, *only*, *especially* and *also* point at one item and say how it stands among the others. Ageben does that with a [join](/joins) that has one item in front of it, and the join's vowel and ending say how that item stands. **`zal`** is the and-join with the closed ending: the item is the whole list. **`zom`** is rank `o`{data-form=parser.RANK_SERIES.rankMore} with the open ending, *mainly* that item, and closed **`zol`** says it is the only one that matters. For *also*, there is no word to put on the item: open the next sentence with the discourse hook **`al`**, which adds a separate point.
+English *just*, *only*, *especially* and *also* point at one item and say how it stands among the others. Ageben does that with a [join](/joins) that has one item in front of it, and the join's vowel and ending say how that item stands. **`zal`** is the and-join with the closed ending: the item is the whole list. **`zom`** is rank `o`{data-form=parser.JOIN_SERIES.rankMore} with the open ending, *mainly* that item, and closed **`zol`** says it is the only one that matters. For *also*, there is no word to put on the item: open the next sentence with the discourse hook **`al`**, which adds a separate point.
 
 | English | Ageben |
 |---------|--------|

@@ -49,7 +49,7 @@ A table that spells nothing and keeps its base set's jobs becomes a list of jobs
 - `npm run grammar-sets` fails a form table whose every member is another set's whole member under the same job, with a test.
 - `cutStartMembers` is gone.
 - `docs/meta/grammar-tables.md` states the list of jobs and the filter, and when a member is `same`.
-- `npm run forms -- --drill --compare` passes, and `src/forms/drill-baseline.json` changes only by the entries of the sets this story turns into lists, and where another entry's `madeOf` names or counts one of them; the commit names each set.
+- `npm run forms -- --drill --compare` passes, and `src/forms/drill-baseline.json` changes only by the entries of the sets this story turns into lists, by the new entry of `form.roleLetter` (settled by the user, see the open decisions), and where another entry's `madeOf` names or counts one of them; the commit names each set.
 - `npm run engine-diff -- --diff` reports no reading changed on the untraded tree.
 
 ## Open decisions

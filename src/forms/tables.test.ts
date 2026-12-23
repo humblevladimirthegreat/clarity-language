@@ -37,7 +37,6 @@ describe("form tables", () => {
     assert.throws(() => memberForm({ job: "lost", parts: ["form.series.shut"] }, data, [], tree), /form.series has no member with job shut/);
     assert.equal(partsOfMember("form.digit", "two"), undefined, "a member with a spelling of its own has no parts");
     assert.deepEqual(partsOfMember("parser.LINKER_ENGLISH", "next"), [{ literal: "evewo" }, { set: "parser.WORD_ENDING_CONSTRUCTIONS", job: "abstract" }], "a linker has its closed word's root and ending");
-    assert.deepEqual(partsOfMember("parser.CLEARING_LINKERS", "next"), partsOfMember("parser.LINKER_ENGLISH", "next"), "and so has a member that names one");
   });
 
   it("throws on a reference to no set or no job, and on a part of a word with no role letter", () => {
