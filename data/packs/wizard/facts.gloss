@@ -1,0 +1,389 @@
+# Written by `npm run wizard-pack -- --write` from src/game/; do not edit.
+
+@ hall.big
+z-school | g-big
+= A school is big.
+
+@ hall.can-grow
+d-school | v-seedling-able
+= It is possible to grow a school.
+
+@ hall.can-make
+d-school | v-construct-able
+= It is possible to make a school.
+
+@ study.big
+z-room | g-big
+= A room is big.
+
+@ study.can-grow
+d-room | v-seedling-able
+= It is possible to grow a room.
+
+@ study.can-make
+d-room | v-construct-able
+= It is possible to make a room.
+
+@ player.animal
+z-speaker | g-animal
+= I am an animal.
+
+@ player.person
+z-speaker | g-person
+= I am a person.
+
+@ player.in
+z-speaker | [in | bl-school]
+= I am in a school.
+
+@ player.talks
+z-speaker | v-tell-able
+= I can talk.
+
+@ guard.kind
+z-{lion} | g-guard
+= Lion is a guard.
+
+@ guard.animal
+z-{lion} | g-animal
+= Lion is an animal.
+
+@ guard.person
+z-{lion} | g-person
+= Lion is a person.
+
+@ guard.big
+z-{lion} | g-big
+= Lion is big.
+
+@ guard.in
+z-{lion} | [in | bl-school]
+= Lion is in a school.
+
+@ guard.important
+z-{lion} | g-importance
+= Lion is important.
+
+@ guard.talks
+z-{lion} | v-tell-able
+= Lion can talk.
+
+@ guard.knows-book
+z-{lion} | d-book | v-knowledge
+= Lion knows a book.
+
+@ guard.can-grow
+d-{lion} | v-seedling-able
+= It is possible to grow Lion.
+
+@ guard.can-make
+d-{lion} | v-construct-able
+= It is possible to make Lion.
+
+@ teacher.kind
+z-{hibiscus} | g-teach
+= Hibiscus is a teacher.
+
+@ teacher.animal
+z-{hibiscus} | g-animal
+= Hibiscus is an animal.
+
+@ teacher.person
+z-{hibiscus} | g-person
+= Hibiscus is a person.
+
+@ teacher.in
+z-{hibiscus} | [in | bl-room]
+= Hibiscus is in a room.
+
+@ teacher.important
+z-{hibiscus} | g-importance
+= Hibiscus is important.
+
+@ teacher.talks
+z-{hibiscus} | v-tell-able
+= Hibiscus can talk.
+
+@ door.big
+z-door | g-big
+= A door is big.
+
+@ door.in
+z-door | [in | bl-school]
+= A door is in a school.
+
+@ door.joins
+z-door | [g-between | [bl-school | bl-room | b-and]]
+= A door is between a school and a room.
+
+@ door.closed
+z-door | [g-openness | g-not]
+= A door is not open.
+
+@ door.important
+z-door | g-importance
+= A door is important.
+
+@ door.can-open
+d-door | v-open-able
+= It is possible to open a door.
+
+@ door.can-grow
+d-door | v-seedling-able
+= It is possible to grow a door.
+
+@ door.can-make
+d-door | v-construct-able
+= It is possible to make a door.
+
+@ table.in
+z-table | [in | bl-school]
+= A table is in a school.
+
+@ table.can-grow
+d-table | v-seedling-able
+= It is possible to grow a table.
+
+@ table.can-make
+d-table | v-construct-able
+= It is possible to make a table.
+
+@ magnifier.small
+z-magnify | g-small
+= A magnifier is small.
+
+@ magnifier.at
+z-magnify | [at | bl-table]
+= A magnifier is at a table.
+
+@ magnifier.important
+z-magnify | g-importance
+= A magnifier is important.
+
+@ magnifier.can-carry
+d-magnify | v-carry-able
+= It is possible to carry a magnifier.
+
+@ magnifier.can-grow
+d-magnify | v-seedling-able
+= It is possible to grow a magnifier.
+
+@ magnifier.can-make
+d-magnify | v-construct-able
+= It is possible to make a magnifier.
+
+@ bell.at
+z-bell | [at | bl-table]
+= A bell is at a table.
+
+@ bell.can-carry
+d-bell | v-carry-able
+= It is possible to carry a bell.
+
+@ bell.can-grow
+d-bell | v-seedling-able
+= It is possible to grow a bell.
+
+@ bell.can-make
+d-bell | v-construct-able
+= It is possible to make a bell.
+
+@ drink.small
+z-drink | g-small
+= A drink is small.
+
+@ drink.at
+z-drink | [at | bl-table]
+= A drink is at a table.
+
+@ drink.can-drink
+d-drink | v-drink-able
+= It is possible to drink a drink.
+
+@ drink.can-pour
+d-drink | v-pour-able
+= It is possible to pour a drink.
+
+@ drink.can-carry
+d-drink | v-carry-able
+= It is possible to carry a drink.
+
+@ drink.can-grow
+d-drink | v-seedling-able
+= It is possible to grow a drink.
+
+@ drink.can-make
+d-drink | v-construct-able
+= It is possible to make a drink.
+
+@ chair.in
+z-chair | [in | bl-school]
+= A chair is in a school.
+
+@ chair.can-grow
+d-chair | v-seedling-able
+= It is possible to grow a chair.
+
+@ chair.can-make
+d-chair | v-construct-able
+= It is possible to make a chair.
+
+@ box.in
+z-box | [in | bl-school]
+= A box is in a school.
+
+@ box.closed
+z-box | [g-openness | g-not]
+= A box is not open.
+
+@ box.can-open
+d-box | v-open-able
+= It is possible to open a box.
+
+@ box.can-carry
+d-box | v-carry-able
+= It is possible to carry a box.
+
+@ box.can-grow
+d-box | v-seedling-able
+= It is possible to grow a box.
+
+@ box.can-make
+d-box | v-construct-able
+= It is possible to make a box.
+
+@ cookie.small
+z-cookie | g-small
+= A cookie is small.
+
+@ cookie.in
+z-cookie | [in | bl-box]
+= A cookie is in a box.
+
+@ cookie.can-eat
+d-cookie | v-eat-able
+= It is possible to eat a cookie.
+
+@ cookie.can-carry
+d-cookie | v-carry-able
+= It is possible to carry a cookie.
+
+@ cookie.can-grow
+d-cookie | v-seedling-able
+= It is possible to grow a cookie.
+
+@ cookie.can-make
+d-cookie | v-construct-able
+= It is possible to make a cookie.
+
+@ dog.animal
+z-dog | g-animal
+= A dog is an animal.
+
+@ dog.in
+z-dog | [in | bl-school]
+= A dog is in a school.
+
+@ dog.can-grow
+d-dog | v-seedling-able
+= It is possible to grow a dog.
+
+@ dog.can-make
+d-dog | v-construct-able
+= It is possible to make a dog.
+
+@ money.small
+z-money | g-small
+= Some money is small.
+
+@ money.held
+z-speaker | d-money | v-hold
+= I hold some money.
+
+@ money.can-carry
+d-money | v-carry-able
+= It is possible to carry some money.
+
+@ money.can-grow
+d-money | v-seedling-able
+= It is possible to grow some money.
+
+@ money.can-make
+d-money | v-construct-able
+= It is possible to make some money.
+
+@ book.small
+z-book | g-small
+= A book is small.
+
+@ book.in
+z-book | [in | bl-room]
+= A book is in a room.
+
+@ book.red
+z-book | g-red
+= A book is red.
+
+@ book.hidden
+z-book | g-concealment
+= A book is hidden.
+
+@ book.important
+z-book | g-importance
+= A book is important.
+
+@ book.can-burn
+d-book | v-burn-able
+= It is possible to burn a book.
+
+@ book.can-carry
+d-book | v-carry-able
+= It is possible to carry a book.
+
+@ book.can-grow
+d-book | v-seedling-able
+= It is possible to grow a book.
+
+@ book.can-make
+d-book | v-construct-able
+= It is possible to make a book.
+
+@ seedling.in
+z-seedling | [in | bl-room]
+= A seedling is in a room.
+
+@ seedling.can-burn
+d-seedling | v-burn-able
+= It is possible to burn a seedling.
+
+@ seedling.can-carry
+d-seedling | v-carry-able
+= It is possible to carry a seedling.
+
+@ seedling.can-grow
+d-seedling | v-seedling-able
+= It is possible to grow a seedling.
+
+@ seedling.can-make
+d-seedling | v-construct-able
+= It is possible to make a seedling.
+
+@ wood.in
+z-wood | [in | bl-room]
+= Some wood is in a room.
+
+@ wood.can-burn
+d-wood | v-burn-able
+= It is possible to burn some wood.
+
+@ wood.can-carry
+d-wood | v-carry-able
+= It is possible to carry some wood.
+
+@ wood.can-grow
+d-wood | v-seedling-able
+= It is possible to grow some wood.
+
+@ wood.can-make
+d-wood | v-construct-able
+= It is possible to make some wood.

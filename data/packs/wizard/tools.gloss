@@ -1,0 +1,421 @@
+# Written by `npm run wizard-pack -- --write` from src/game/; do not edit.
+
+@ see.call
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | d-tag.O | v-see
+= Suppose an animal, A, sees O.
+
+@ see.call-bare
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | v-see
+= Suppose an animal, A, looks around.
+
+@ see.yields
+y-question | d-wh | z-tag.A | v-see
+= What does A see?
+
+@ see.yields-kind
+y-question | g-wh | z-tag.O
+= What kind of thing is O?
+
+@ see.gives
+z-tag.A | h-already | d-tag.O | v-see | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-see
+= If A sees O, that makes A have seen O.
+
+@ find.call
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | d-tag.O | v-find
+= Suppose an animal, A, finds O.
+
+@ find.needs-known
+z-tag.A | d-tag.O | v-find | [th-only-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-knowledge | [th-if | bl-that-clause] | z-←tag.O | g-concealment
+= If O is hidden, A finds O only if A knows O.
+
+@ find.needs-magnifier
+z-tag.A | d-tag.O | v-find | [th-only-if | bl-that-clause] | z-←tag.A | d-magnify | v-carry | [th-if | bl-that-clause] | [z-←tag.O | [g-concealment | g-small | g-and]]
+= If O is hidden and small, A finds O only if A carries a magnifier.
+
+@ find.gives-known
+z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-find
+= If A finds O, that makes A know O.
+
+@ find.gives-seen
+z-tag.A | d-tag.O | v-see | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-find
+= If A finds O, that makes A see O.
+
+@ find.yields
+y-question | [at | bl-wh] | z-tag.A | d-tag.O | v-find
+= Where does A find O?
+
+@ tell.call
+th-NOTIONAL-rehearse | z-tag.A | v-tell | [b-animal | b-tag.E]
+= Suppose A talks to an animal, E.
+
+@ tell.call-that
+th-NOTIONAL-rehearse | z-tag.A | v-tell | b-tag.E | d-that-clause | z-{swan} | v-walk
+= Suppose A tells E that Swan walks.
+
+@ tell.call-to
+th-NOTIONAL-rehearse | z-tag.A | v-tell | b-tag.E | d-to-clause | v-sit
+= Suppose A tells E to sit.
+
+@ tell.call-word
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-tell | b-tag.E
+= Suppose A says O to E.
+
+@ tell.needs-awake
+z-tag.A | v-tell | b-tag.E | [th-only-if | bl-that-clause] | [z-←tag.E | [g-sleep | g-not]]
+= A talks to E only if E is not asleep.
+
+@ tell.needs-talk
+z-tag.A | d-tag.O | v-tell | b-tag.E | [th-only-if | bl-that-clause] | z-←tag.E | v-tell-able
+= A says O to E only if E can talk.
+
+@ tell.needs-known
+z-tag.A | d-tag.O | v-tell | b-tag.E | [th-only-if | bl-that-clause] | z-←tag.E | d-←tag.O | v-knowledge
+= A says O to E only if E knows O.
+
+@ tell.gives
+z-tag.E | d-tag.A | v-hear | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | v-tell | b-←tag.E
+= If A talks to E, that makes E hear A.
+
+@ tell.gives-known
+z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-tell | b-tag.E
+= If A says O to E, that makes A know O.
+
+@ tell.yields
+y-question | d-wh | z-tag.E | v-tell | b-tag.A
+= What does E tell A?
+
+@ pay.call
+th-NOTIONAL-rehearse | z-tag.A | d-money | v-pay | [b-animal | b-tag.E]
+= Suppose A pays an animal, E, money.
+
+@ pay.needs-money
+z-tag.A | d-money | v-pay | b-tag.E | [th-only-if | bl-that-clause] | z-←tag.A | d-money | v-hold
+= A pays E money only if A holds money.
+
+@ pay.needs-animate
+z-tag.A | v-pay | b-tag.E | [th-only-if | bl-that-clause] | z-←tag.E | g-animal
+= A pays E only if E is an animal.
+
+@ pay.gives
+z-tag.E | [d-money | d-tag.O] | v-hold | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-pay | b-←tag.E
+= If A pays E the money O, that makes E hold O.
+
+@ pay.yields
+y-question | d-wh | z-tag.E | v-tell | b-tag.A
+= What does E tell A?
+
+@ carry.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-carry
+= Suppose A carries O.
+
+@ carry.needs-inanimate
+z-tag.A | d-tag.O | v-carry | [th-only-if | bl-that-clause] | [z-←tag.O | [g-animal | g-not]]
+= A carries O only if O is not an animal.
+
+@ carry.needs-size
+z-tag.A | d-tag.O | v-carry | [th-only-if | bl-that-clause] | [z-←tag.O | [g-big | g-not]]
+= A carries O only if O is not big.
+
+@ carry.needs-able
+z-tag.A | d-tag.O | v-carry | [th-only-if | bl-that-clause] | d-←tag.O | v-carry-able
+= A carries O only if O can be carried.
+
+@ carry.needs-free
+z-tag.A | d-tag.O | v-carry | [th-only-if | bl-that-clause] | d-←tag.O | [v-hold | v-not]
+= A carries O only if no one holds O.
+
+@ carry.gives
+z-tag.A | d-tag.O | v-hold | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-carry
+= If A carries O, that makes A hold O.
+
+@ go.call
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | v-go | [toward | [bl-room | b-tag.E]]
+= Suppose an animal, A, goes to a room, E.
+
+@ go.needs
+z-tag.A | v-go | [toward | bl-tag.E] | [th-only-if | bl-that-clause] | z-door | g-openness
+= A goes to E only if the door is open.
+
+@ go.needs-elsewhere
+z-tag.A | v-go | [toward | bl-tag.E] | [th-only-if | bl-that-clause] | z-←tag.A | [v-exist | v-not] | [in | bl-←tag.E]
+= A goes to E only if A is not in E.
+
+@ go.gives
+z-tag.A | [in | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | v-go | [toward | bl-←tag.E]
+= If A goes to E, that makes A be in E.
+
+@ go.yields
+y-question | d-wh | z-tag.A | v-see
+= What does A see?
+
+@ open.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-open
+= Suppose A opens O.
+
+@ open.call-self
+th-NOTIONAL-rehearse | d-tag.O | v-open
+= Suppose O opens.
+
+@ open.needs-able
+z-tag.A | d-tag.O | v-open | [th-only-if | bl-that-clause] | d-←tag.O | v-open-able
+= A opens O only if O can open.
+
+@ open.needs-shut
+z-tag.A | d-tag.O | v-open | [th-only-if | bl-that-clause] | [z-←tag.O | [g-openness | g-not]]
+= A opens O only if O is not open.
+
+@ open.gives
+z-tag.O | g-openness | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-open
+= If A opens O, that makes O open.
+
+@ open.yields
+y-question | d-wh | z-tag.A | v-see | [in | bl-tag.O]
+= What does A see in O?
+
+@ eat.call
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | d-tag.O | v-eat
+= Suppose an animal, A, eats O.
+
+@ eat.needs
+z-tag.A | d-tag.O | v-eat | [th-only-if | bl-that-clause] | d-←tag.O | v-eat-able
+= A eats O only if O can be eaten.
+
+@ eat.needs-spare
+z-tag.A | d-tag.O | v-eat | [th-only-if | bl-that-clause] | [z-←tag.O | [g-importance | g-not]]
+= A eats O only if O is not important.
+
+@ eat.gives
+z-tag.O | [v-exist | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-eat
+= If A eats O, that makes O not exist.
+
+@ burn.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-burn
+= Suppose A burns O.
+
+@ burn.call-self
+th-NOTIONAL-rehearse | d-tag.O | v-burn
+= Suppose O burns.
+
+@ burn.needs-able
+z-tag.A | d-tag.O | v-burn | [th-only-if | bl-that-clause] | d-←tag.O | v-burn-able
+= A burns O only if O can burn.
+
+@ burn.needs-inanimate
+z-tag.A | d-tag.O | v-burn | [th-only-if | bl-that-clause] | [z-←tag.O | [g-animal | g-not]]
+= A burns O only if O is not an animal.
+
+@ burn.needs-unburnt
+z-tag.A | d-tag.O | v-burn | [th-only-if | bl-that-clause] | d-←tag.O | [v-burn | v-not]
+= A burns O only if O is not burning.
+
+@ burn.gives
+d-tag.O | v-burn | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-burn
+= If A burns O, that makes O burn.
+
+@ give.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-give | [b-person | b-tag.E]
+= Suppose A gives O to a person, E.
+
+@ give.needs
+z-tag.A | d-tag.O | v-give | b-tag.E | [th-only-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-hold
+= A gives O to E only if A holds O.
+
+@ give.needs-talk
+z-tag.A | d-tag.O | v-give | b-tag.E | [th-only-if | bl-that-clause] | z-←tag.E | v-tell-able
+= A gives O to E only if E can talk.
+
+@ give.needs-other
+z-tag.A | d-tag.O | v-give | b-tag.E | [th-only-if | bl-that-clause] | z-←tag.E | d-←tag.O | [v-hold | v-not]
+= A gives O to E only if E does not hold O.
+
+@ give.gives
+z-tag.E | d-tag.O | v-hold | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-give | b-←tag.E
+= If A gives O to E, that makes E hold O.
+
+@ give.yields
+y-question | d-wh | z-tag.E | v-tell | b-tag.A
+= What does E tell A?
+
+@ sit.call
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | v-sit
+= Suppose an animal, A, sits.
+
+@ sit.gives
+z-tag.A | v-sit | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | v-sit
+= If A sits down, that makes A sit.
+
+@ walk.call
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | v-walk | [toward | [bl-room | b-tag.E]]
+= Suppose an animal, A, walks to a room, E.
+
+@ walk.needs
+z-tag.A | v-walk | [toward | bl-tag.E] | [th-only-if | bl-that-clause] | z-door | g-openness
+= A walks to E only if the door is open.
+
+@ walk.needs-elsewhere
+z-tag.A | v-walk | [toward | bl-tag.E] | [th-only-if | bl-that-clause] | z-←tag.A | [v-exist | v-not] | [in | bl-←tag.E]
+= A walks to E only if A is not in E.
+
+@ walk.gives
+z-tag.A | [in | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | v-walk | [toward | bl-←tag.E]
+= If A walks to E, that makes A be in E.
+
+@ walk.yields
+y-question | d-wh | z-tag.A | v-see
+= What does A see?
+
+@ run.call
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | v-run | [toward | [bl-room | b-tag.E]]
+= Suppose an animal, A, runs to a room, E.
+
+@ run.needs
+z-tag.A | v-run | [toward | bl-tag.E] | [th-only-if | bl-that-clause] | z-door | g-openness
+= A runs to E only if the door is open.
+
+@ run.needs-elsewhere
+z-tag.A | v-run | [toward | bl-tag.E] | [th-only-if | bl-that-clause] | z-←tag.A | [v-exist | v-not] | [in | bl-←tag.E]
+= A runs to E only if A is not in E.
+
+@ run.gives
+z-tag.A | [in | bl-tag.E] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | v-run | [toward | bl-←tag.E]
+= If A runs to E, that makes A be in E.
+
+@ run.yields
+y-question | d-wh | z-tag.A | v-see
+= What does A see?
+
+@ write.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-write
+= Suppose A writes on O.
+
+@ write.call-bare
+th-NOTIONAL-rehearse | z-tag.A | v-write
+= Suppose A writes.
+
+@ write.gives
+d-tag.O | v-write | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-write
+= If A writes on O, that makes O written on.
+
+@ peek.call
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | d-tag.O | v-peek
+= Suppose an animal, A, peeks at O.
+
+@ peek.call-bare
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | v-peek
+= Suppose an animal, A, peeks around.
+
+@ peek.gives
+z-tag.A | h-already | d-tag.O | v-see | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-peek
+= If A peeks at O, that makes A have seen O.
+
+@ peek.yields
+y-question | d-wh | z-tag.A | v-see | [in | bl-tag.O]
+= What does A see in O?
+
+@ sleep.call
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | v-sleep
+= Suppose an animal, A, sleeps.
+
+@ sleep.gives-asleep
+z-tag.A | g-sleep | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | v-sleep
+= If A sleeps, that makes A asleep.
+
+@ sleep.gives-lying
+z-tag.A | [v-sit | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | v-sleep
+= If A sleeps, that makes A not sit.
+
+@ drink.call
+th-NOTIONAL-rehearse | [z-animal | z-tag.A] | d-tag.O | v-drink
+= Suppose an animal, A, drinks O.
+
+@ drink.needs
+z-tag.A | d-tag.O | v-drink | [th-only-if | bl-that-clause] | d-←tag.O | v-drink-able
+= A drinks O only if O can be drunk.
+
+@ drink.gives
+z-tag.O | [v-exist | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-drink
+= If A drinks O, that makes O not exist.
+
+@ pour.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-pour | b-tag.E
+= Suppose A pours O on E.
+
+@ pour.call-out
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-pour
+= Suppose A pours O out.
+
+@ pour.needs
+z-tag.A | d-tag.O | v-pour | [th-only-if | bl-that-clause] | d-←tag.O | v-pour-able
+= A pours O only if O can be poured.
+
+@ pour.gives-gone
+z-tag.O | [v-exist | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-pour
+= If A pours O, that makes O not exist.
+
+@ pour.gives-out
+d-tag.E | [v-burn | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-tag.O | v-pour | b-←tag.E
+= If A pours O on E, that makes E not burn.
+
+@ grow.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-seedling
+= Suppose A makes O grow.
+
+@ grow.call-self
+th-NOTIONAL-rehearse | d-tag.O | v-seedling
+= Suppose O grows.
+
+@ grow.needs
+z-tag.A | d-tag.O | v-seedling | [th-only-if | bl-that-clause] | d-←tag.O | v-seedling-able
+= A makes O grow only if O can grow.
+
+@ grow.gives
+d-tag.O | v-seedling | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-seedling
+= If A makes O grow, that makes O grow.
+
+@ make.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-construct
+= Suppose A makes O.
+
+@ make.needs
+z-tag.A | d-tag.O | v-construct | [th-only-if | bl-that-clause] | d-←tag.O | v-construct-able
+= A makes O only if O can be made.
+
+@ make.gives
+z-tag.O | v-exist | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-construct
+= If A makes O, that makes O exist.
+
+@ unmake.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-eraser
+= Suppose A unmakes O.
+
+@ unmake.call-self
+th-NOTIONAL-rehearse | d-tag.O | v-eraser
+= Suppose O unmakes itself.
+
+@ unmake.needs-mute
+z-tag.A | d-tag.O | v-eraser | [th-only-if | bl-that-clause] | z-←tag.O | [v-tell-able | v-not]
+= A unmakes O only if O cannot talk.
+
+@ unmake.needs-spare
+z-tag.A | d-tag.O | v-eraser | [th-only-if | bl-that-clause] | [z-←tag.O | [g-importance | g-not]]
+= A unmakes O only if O is not important.
+
+@ unmake.gives
+z-tag.O | [v-exist | v-not] | th-CAUSE | [th-if | bl-that-clause] | z-tag.A | d-←tag.O | v-eraser
+= If A unmakes O, that makes O not exist.
+
+@ hold.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-hold
+= Suppose A holds O.
+
+@ hold.yields
+y-question | d-wh | z-tag.A | v-hold
+= What does A hold?
+
+@ point.call
+th-NOTIONAL-rehearse | z-tag.A | d-tag.O | v-point
+= Suppose A points at O.
+
+@ point.yields
+y-question | z-tag.O | [at | bl-wh]
+= Where is O?

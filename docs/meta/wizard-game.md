@@ -77,6 +77,17 @@ The reachability check searches a small model of each quest, which `buildModel` 
 - **A query is no turn.** It has a yields line and no gives line in its description, a verb of its own that no handler has, and a row in `QUERIES`. There are two: *hold* (*what does the guard hold?*) and *point* (*where is the book?*), whose question [has no verb](generic-ui.md#manifests).
 - **A query tells only what the player sees or knows of.** Someone out of sight is refused, a hidden thing in a hand is left out, and a hidden thing asked about gets the answer of a thing that is not there. *Where?* gives what the thing is at, in or held by when the player sees it, and otherwise the place they were told; a place hidden from them is left out too. A character's own knowledge is no query's to give: ask them, which is an act.
 
+## The world as a pack
+<a id="pack"></a>
+
+The [knowledge store](knowledge-store.md) keeps the game as its `wizard` pack, `data/packs/wizard/`. `wizardPack` ([`pack.ts`](../../src/game/pack.ts)) builds the files, and `npm run wizard-pack -- --write` writes them. Never edit them by hand.
+
+- **Rerun the command** after a change to a verb description, the binding file, the sandbox's scene, or a table in [`live.ts`](../../src/game/live.ts) or [`objects.ts`](../../src/game/objects.ts). [`pack.test.ts`](../../src/game/pack.test.ts) fails on a stale pack.
+- **Its tools** are the [verb descriptions](#descriptions) and the [application](#application)'s binding file, so they call the same in-process adapter.
+- **Its facts** are how the sandbox stands before the first turn: what each thing is, its size, where it is, its state, and what can be done to it. A fact is written only where the game's own tables say so. A state no adjective says, or two things with one noun, stops the command.
+- **The pack is closed:** what it does not say of the sandbox is false.
+- **The player is *I*,** a wizard, whatever their name is.
+
 ## Checks
 
 - **`npm run build`** runs [`scripts/lint-game.ts`](../../scripts/lint-game.ts): every authored gloss spells, parses one way, and uses lexicon roots; no walkthrough line uses grammar past its quest's area; every quest's goal is reachable, in its [model](#quest-models), from the start and from every reachable state; every concrete sense the game names is a published row.
