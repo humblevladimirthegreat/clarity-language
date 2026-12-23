@@ -27,6 +27,7 @@ const NO_ALIAS_YET = [
   ["the knowledge store", join(root, "src/knowledge/pack.ts")],
   ["the knowledge store's index", join(root, "src/knowledge/index-roots.ts")],
   ["the knowledge store's gate", join(root, "src/knowledge/admission.ts")],
+  ["the knowledge store's hash", join(root, "src/knowledge/hash.ts")],
 ] as const;
 
 /** What no entry may reach: the word grammar built by `peggy` in memory, for tools and tests only, and the MCP adapter, for Node only. */

@@ -191,7 +191,11 @@ function diffFrames(frames: Json | undefined, sentence: number): DiffFrame[] {
  */
 export function canonicalReadings(readings: Reading[], tables: ClassifyTables): CanonicalReadings {
   const normal = normalize(readings);
-  const views = project(normal, tables);
+  return canonicalViews(normal, project(normal, tables));
+}
+
+/** `canonicalReadings` from the meaning view on: `views` are the views of the `normal` readings, in the same order. */
+export function canonicalViews(normal: readonly Reading[], views: MeaningReading[]): CanonicalReadings {
   const ctx = new Canon(views);
   const sentences = views.map((view, at) => stringify({ ...(ctx.reading(view, true) as Obj), unread: unreadOf(normal[at]!) }));
   return { sentences, unordered: ctx.unordered };

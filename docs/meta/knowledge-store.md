@@ -60,6 +60,17 @@ A **pack** is a folder, `data/packs/<name>/`. `loadPack` (`src/knowledge/pack.ts
 - **The first pack** is the [wizard game](wizard-game.md#pack), written from its engine.
 - **Nothing is deleted.** `liveEntries` gives the entries that [`inForce`](interpreter.md#in-force) says stand. `entryById` finds a withdrawn one too. A new entry comes in through the [gate](#admission).
 
+## Hash
+<a id="hash"></a>
+
+An entry's **hash** (`hashOf`, `src/knowledge/hash.ts`) is a digest of what the entry says, not of its words. It digests the canonical form that [equal readings](interpreter.md#equal-readings) are compared by, so two entries have one hash exactly when `sameReadings` calls them `same`.
+
+- **A respelled root changes no hash.** The hash names each root by its row's `concrete` sense, as morph gloss does.
+- **A quoted Ageben word keeps its spelling**, since the sentence is about that spelling. Its gloss holds the spelling too.
+- **An `unsettled` pair has two hashes.** The hash covers the order of two frames that no rule orders.
+- **It covers the reading alone**: not the `@ id`, the English, the sidecar or a tool's binding.
+- **It is made when asked for**, and is a promise, since Web Crypto makes the digest.
+
 ## Core pack
 <a id="core-pack"></a>
 
