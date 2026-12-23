@@ -81,6 +81,8 @@ The retros put the cost at about 14 critical-path minutes and 150k weighted toke
    **Class:** blocking, Weaker checks.
    **Recommendation (medium):** (a). It has not happened in the four saves, only three sets can cause it, and a member traded for the first time is what the drill exists to show.
 
+   **User decision (2026-12-23):** (a). It has not happened in the four saves, only three sets can cause it, and a member traded for the first time is what the drill exists to show.
+
 ## The change
 
 Written for the recommended picks.
