@@ -7156,7 +7156,7 @@
     "tracked": true
   },
   "src/interpret/match.test.ts": {
-    "hash": "b2d29dc4cd37",
+    "hash": "97367a34015c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7368,7 +7368,7 @@
     "tracked": true
   },
   "src/interpret/solve-claims.test.ts": {
-    "hash": "a34ecea45cc4",
+    "hash": "f2b6cbc1227d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7424,7 +7424,7 @@
     "tracked": true
   },
   "src/interpret/solve-fns.test.ts": {
-    "hash": "a2413dfa5a92",
+    "hash": "d3e1998a3d0a",
     "reads": [
       "tsconfig.json"
     ],
@@ -7823,7 +7823,7 @@
     "tracked": true
   },
   "src/interpret/translate.test.ts": {
-    "hash": "cf08f5dd0c71",
+    "hash": "0ef840aff933",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
