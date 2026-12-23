@@ -36,7 +36,7 @@ import { link } from "./read-context.js";
 import { normalize } from "./normalize.js";
 import { throughAntecedent } from "./steps.js";
 import { name, str } from "./translate-helpers.js";
-import type { ClaimRole, Frame, Link, Reading, Term } from "./types.js";
+import type { ClaimRole, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
 /** One turn as the host gives it. `at` is the host's time or sequence number. */
 export type Turn = {
@@ -352,9 +352,18 @@ export function readQuestion(log: Log, text: string, tables: ClassifyTables, opt
   const speakers = [...context.flatMap((e) => Array<string>(sentencesOf(e).count).fill(e.speaker)), ...Array<string>(count).fill(options.speaker ?? "\u0000question")];
   const parse = parseWithTables(transcript([...context, { speaker: "", at: 0, text }]), tables, { speakers });
   const index = sentenceIndex(parse);
-  const readings = readParse(parse, { tables, text: options.text ?? "q" });
+  const loggedId = logIdOf(log, index, before, context[0]);
+  let byId: Map<ReadingId, Reading> | undefined;
+  const logged = (id: ReadingId): Reading | undefined => {
+    const own = loggedId(id);
+    return own === undefined ? undefined : (byId ??= new Map(allReadings(log.readings).map((r) => [r.id, r]))).get(own);
+  };
+  const readings = readParse(parse, { tables, text: options.text ?? "q", logged });
   const question = readings.filter((r) => (index.get(`${r.source.utterance}.${r.source.body}`) ?? -1) >= before);
-  linkToLog(log, question, index, before, context[0]);
+  for (const l of allReadings(question).flatMap((r) => r.links)) {
+    const own = loggedId(l.to);
+    if (own !== undefined) l.to = own;
+  }
   for (const reading of question) {
     ownEdge(parse, index, before, reading);
     suppositionLink(log, reading);
@@ -365,25 +374,23 @@ export function readQuestion(log: Log, text: string, tables: ClassifyTables, opt
 }
 
 /**
- * Point each link of a question that goes to a sentence of the log at the log's own reading of it. The question is read
- * with the log's window again (`index`, its first `before` sentences), under a text id of its own, so a link from the
- * question back to the log (a stand-in, stand-in-vowels.md#stand-in-back) names the re-read sentence, which no reader of
- * the log holds. `first` is the window's first turn, whose range says where the window starts in the log's own parse. What
- * follows the sentence in the id (`/d`, `/m0`) is the same in both reads. A link inside the question stays.
+ * The id the log's own reading of a sentence has, by the id a question's read gives it. The question is read with the
+ * log's window again (`index`, its first `before` sentences), under a text id of its own, so a link from the question
+ * back to the log (a stand-in, stand-in-vowels.md#stand-in-back) names the re-read sentence, which no reader of the log
+ * holds. `first` is the window's first turn, whose range says where the window starts in the log's own parse. What
+ * follows the sentence in the id (`/d`, `/m0`) is the same in both reads. Undefined for a sentence of the question.
  */
-function linkToLog(log: Log, question: Reading[], index: ReadonlyMap<string, number>, before: number, first: LogEntry | undefined): void {
-  if (!first || !log.parse) return;
+function logIdOf(log: Log, index: ReadonlyMap<string, number>, before: number, first: LogEntry | undefined): (id: ReadingId | undefined) => ReadingId | undefined {
+  if (!first || !log.parse) return () => undefined;
   const offset = sentencesOf(first).first;
   const logIndex = sentenceIndex(log.parse);
   const ids = new Map(log.readings.map((r) => [logIndex.get(`${r.source.utterance}.${r.source.body}`), r.id]));
-  for (const { links } of allReadings(question)) {
-    for (const l of links) {
-      const [, sentence, rest] = /^[^:]*:(\d+\.\d+)(.*)$/.exec(l.to ?? "") ?? [];
-      const at = sentence === undefined ? undefined : index.get(sentence);
-      const id = at === undefined || at >= before ? undefined : ids.get(at + offset);
-      if (id !== undefined) l.to = `${id}${rest}`;
-    }
-  }
+  return (id) => {
+    const [, sentence, rest] = /^[^:]*:(\d+\.\d+)(.*)$/.exec(id ?? "") ?? [];
+    const at = sentence === undefined ? undefined : index.get(sentence);
+    const own = at === undefined || at >= before ? undefined : ids.get(at + offset);
+    return own === undefined ? undefined : `${own}${rest}`;
+  };
 }
 
 /**

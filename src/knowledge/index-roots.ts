@@ -63,7 +63,7 @@ export function rootIndex(pack: Pack, lexicon: StepLexicon): RootIndex {
 /**
  * The roots a claim must hold to match a query's, as the matcher compares them (match.ts): each thing in the verb, the
  * roles, the predicate, the clauses and a list's members, and what their details host. What can match with no root of its
- * own is left out: a blank, a turn person, a number and a detail that carries one, a quote, a share, an aside.
+ * own is left out: a blank, a turn person, a number and a detail that carries one, a quote, a part of an event, an aside.
  */
 function neededRoots(claim: Claim): Set<string> {
   const out = new Set<string>();

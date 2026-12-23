@@ -7,10 +7,10 @@
  *
  * - Verb by root; roles by letter, never by word order; a role the query leaves out matches anything.
  * - Terms by the host's referent when both resolve; otherwise by root, the query's details a subset of the target's. A
- *   pronoun matches through its antecedent; a share (pronouns.md#share) has none, and fits only a share of the same
- *   part of the same event. A literal matches by exact payload. A number matches by its value
- *   (`value.ts`), so the written and the spoken form of one number match. A speaker or listener term matches only the
- *   same turn's person, when the sites name it ({@link TermSite}).
+ *   pronoun matches through its antecedent; a share (pronouns.md#share) and a pointer to an unsaid part or a quality of
+ *   an event have none, and fit only the same part of the same event. A literal matches by exact payload. A number
+ *   matches by its value (`value.ts`), so the written and the spoken form of one number match. A speaker or listener
+ *   term matches only the same turn's person, when the sites name it ({@link TermSite}).
  * - A blank in the query binds to the target's term in that place.
  * - Widening and inference are switches, off by default ({@link Switch}); every match found through one names it.
  */
@@ -19,7 +19,7 @@ import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { detailNumber, inRange, numberRange, marginOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
-import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
+import { asMember, claimMemberLists, collective, compoundHeads, eventPart, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
@@ -123,6 +123,8 @@ type State = {
   islands: Reading[];
   /** The denied target lists the match went into ({@link Binding.listFrames}). */
   listFrames: { frame: Frame; term: Term }[];
+  /** The pairs of events whose claims are being compared ({@link sameEvent}). */
+  events: [Reading, Reading][];
   /** The target claim's verb is not collective: a closed `zual` + kind may stand for an instance. */
   inUniversal: boolean;
   /** The details whose ability the claim's wrap states ({@link wrapsAbility}): the match leaves their vowel to the wrap. */
@@ -348,6 +350,21 @@ function personText(term: Term, site: TermSite | undefined): string | undefined 
 
 const isTurnPerson = (t: Term): boolean => t.kind === "speaker" || t.kind === "listener" || t.kind === "we";
 
+/**
+ * Whether two pointers name parts of one event. Two events of one text (a log, whose readings a question's pointers
+ * reach too) are one only as one reading: a second cookie seen, in the same words, may have been seen by someone else.
+ * Those of two texts are compared by their claims, an event that holds its own pointer (`dwuhor` *this very way*) once.
+ */
+function sameEvent(query: Reading, target: Reading, state: State, at: string): boolean {
+  if (query === target) return true;
+  if (query.id !== target.id && query.id.split(":")[0] === target.id.split(":")[0]) return false;
+  if (state.events.some(([q, t]) => q === query && t === target)) return true;
+  state.events.push([query, target]);
+  const fits = claimMatch(query.claim, target.claim, state, at);
+  state.events.pop();
+  return fits;
+}
+
 function structural(query: Term, target: Term, state: State, at: string): boolean {
   // R4a-7, R4a-8: a turn person fits whatever its site names it as (`zawan` after a call to Azozon is Azozon), and a
   // name fits a turn person the site names with that name; two turn terms with no site fall back to their kind.
@@ -387,12 +404,12 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       return q === undefined || t === undefined || q === t;
     }
     case "pronoun":
-      // A share fits a share of the same part of the same event (pronouns.md#share): the part and the reach as said
-      // (role-parts.md#reach), the event by its claim. It never fits the participant, whose part it is.
-      if (query.share || (target.kind === "pronoun" && target.share)) {
-        if (target.kind !== "pronoun" || !query.share?.event || !target.share?.event) return false;
-        if (query.values?.["part"] !== target.values?.["part"] || query.values?.["reach"] !== target.values?.["reach"]) return false;
-        return claimMatch(query.share.event.claim, target.share.event.claim, state, `${at}/share`);
+      // A part of an event fits the same part of the same event, a share only a share (pronouns.md#share, #whoever-it-was,
+      // role-parts.md#content-of-the-event): the part and the reach as said (role-parts.md#reach). It never fits the
+      // participant, whose part it is, nor the event.
+      if (target.kind === "pronoun") {
+        const [q, t] = [eventPart(query), eventPart(target)];
+        if (q && t) return q.share === t.share && q.part === t.part && q.reach === t.reach && sameEvent(q.event, t.event, state, `${at}/${q.share ? "share" : "part"}`);
       }
       // The generic pronoun fits the generic pronoun (pronouns.md#generic-pronoun); another unbound pronoun has no
       // antecedent to match through.
@@ -602,7 +619,7 @@ function islandRole(letter: keyof Claim["roles"], query: Term, target: Claim, st
 
 /** Does the query claim fit the target claim? The blanks it binds and the switches it went through, or undefined. */
 export function match(query: Claim, target: Claim, options: MatchOptions = {}): Binding | undefined {
-  const state: State = { options, blanks: [], switches: [], memberLists: new Map(), pairChoice: new Map(), undo: [], islands: [], listFrames: [], inUniversal: false, wrapped: new Set() };
+  const state: State = { options, blanks: [], switches: [], memberLists: new Map(), pairChoice: new Map(), undo: [], islands: [], listFrames: [], events: [], inUniversal: false, wrapped: new Set() };
   if (!claimMatch(query, target, state, "", options.targetSite?.reading)) return undefined;
   const used = new Set(state.switches);
   return { blanks: state.blanks, switches: SWITCH_ORDER.filter((s) => used.has(s)), ...(state.islands.length ? { islands: [...new Set(state.islands)] } : {}),

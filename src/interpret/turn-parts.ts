@@ -124,8 +124,8 @@ export async function logRest<E>(turn: Turn, rest: readonly Part[], from: LogAt,
 /** The word a term is read from; none for a list, a clause or a quote. */
 const wordOf = (term: Term): LexWord | undefined => ("head" in term ? term.head : "word" in term ? term.word : undefined);
 
-/** The fields that lead from a reading into the parse. */
-const INTO_PARSE = new Set(["source", "bind"]);
+/** The fields that lead from a reading into the parse, or to the reading of another sentence, whose words count another transcript when a question points into the log. */
+const LEADS_OUT = new Set(["source", "bind", "event"]);
 
 /** Every term in the readings that is read from one word, its pronouns' antecedents included. */
 function termsIn(readings: readonly Reading[]): { term: Term; at: number }[] {
@@ -137,7 +137,7 @@ function termsIn(readings: readonly Reading[]): { term: Term; at: number }[] {
     const word = "kind" in value ? wordOf(value as Term) : undefined;
     if (word && isWord(word) && word.at !== undefined) out.push({ term: value as Term, at: word.at });
     if (Array.isArray(value)) value.forEach(walk);
-    else for (const [key, child] of Object.entries(value)) if (!INTO_PARSE.has(key)) walk(child);
+    else for (const [key, child] of Object.entries(value)) if (!LEADS_OUT.has(key)) walk(child);
   };
   walk(readings);
   return out;

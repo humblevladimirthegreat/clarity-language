@@ -47,6 +47,11 @@ export type ReadOptions = {
    * (spans.md#asides-th). The reader sets it on an aside's words only.
    */
   outerTerm?: (word: LexWord) => Term | undefined;
+  /**
+   * In a question of a log, which is read with the log's turns again: the log's own reading of a sentence, by the id the
+   * second read gives it, so a pointer to a part of an event names the event of the log (`shareEvents`).
+   */
+  logged?: (id: ReadingId) => Reading | undefined;
 };
 
 // ── Keys ────────────────────────────────────────────────────────────────────

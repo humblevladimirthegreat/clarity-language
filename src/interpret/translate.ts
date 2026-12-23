@@ -25,7 +25,7 @@ import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPerson
 import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
-import { asMember, claimMemberLists, collective, memberList, throughAntecedent, type ListTerm, type UniversalSet } from "./steps.js";
+import { asMember, claimMemberLists, collective, eventPart, memberList, throughAntecedent, type ListTerm, type UniversalSet } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { detailNumber, marginOf, wordStem, wordValue, type NumberValue } from "./value.js";
@@ -336,10 +336,12 @@ export class Translator {
         // The generic pronoun in a role is written as the name its word is (pronouns.md#generic-pronoun); as a holder it is
         // `generic` (translate-say.ts).
         if (t.sort === "generic") return this.term(thing(t.word), place, ctx);
-        // A share is the participant's part in the event, "not the participant" (pronouns.md#share): a term of its own,
-        // by the event's reading and the part, so two shares of one part are one term and nothing said of the part is
-        // said of the person. With no event in the log it is the pronoun's own constant, below.
-        if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${memberText("form.roleLetter", t.values["part"] as Pos)})`;
+        // A share is the participant's part in the event, "not the participant" (pronouns.md#share), and a pointer to a
+        // part no word fills is who or what filled it (row 96): each a term of its own, by the event's reading and the
+        // part, so two pointers to one part are one term and nothing said of it is said of the person or the event.
+        // With no event in the log it is the pronoun's own constant, below.
+        const part = eventPart(t);
+        if (part) return `${part.share ? "part" : "filled"}(${[str(part.event.id), memberText("form.roleLetter", part.part as Pos), ...(part.reach ? [memberText("form.vowelSeries", part.reach)] : [])].join(",")})`;
         // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked sentence's own term
         // (`sentenceTerm`), nested and not claimed again, as the forward stand-in's dependent is written.
         const back = ctx.reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to);

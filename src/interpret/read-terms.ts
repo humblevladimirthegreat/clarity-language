@@ -19,7 +19,7 @@ import { classOf, rowOf } from "./classes.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
-import type { Term, Reading, Detail, Link, Frame, FragmentPart } from "./types.js";
+import type { Term, Reading, ReadingId, Detail, Link, Frame, FragmentPart } from "./types.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import { itemHookJob } from "../parse/hook-jobs.js";
@@ -105,8 +105,9 @@ export function pronoun(word: LexWord, here: Here): Term {
     ...(values ? { values } : {}),
   };
   here.ctx.terms.set(word, term);
-  // A turn pointer's turn may be any reading before it, so it waits with the shares for every reading (`shareEvents`).
-  if (share || (bind?.kind === "pointer" && bind.part === ROLE.act)) here.ctx.shares.push(term);
+  // The event a pointer names a part of, or a turn pointer's turn, may be any reading before it, so the pointer waits
+  // with the shares for every reading (`shareEvents`).
+  if (share || (bind?.kind === "pointer" && (bind.namesPart || bind.part === ROLE.act))) here.ctx.shares.push(term);
   return term;
 }
 
@@ -120,12 +121,14 @@ function termWords(term: Term | undefined): LexWord[] {
 /**
  * Each share's event (pronouns.md#share: "the participant's *part* in the event"): the reading whose claim holds the
  * word the share's bind names, as its verb (an unsaid part, pronouns.md#whoever-it-was), in a role, or as a detail
- * (role-parts.md). A `y` turn pointer that is no share gets the turn its bind names (role-parts.md#content-of-the-event:
- * `y` *the turn that said it*): its antecedent becomes a `clause` term holding the sentence reading that holds the turn's
- * head word (its act word, verb or first word), never the reading the pointer sits in. Run once every reading is read,
- * over all of them (`allReadings`).
+ * (role-parts.md). So does a pointer that names a part of its event (`names` `part`), as `event`. A `y` turn pointer
+ * that is no share gets the turn its bind names (role-parts.md#content-of-the-event: `y` *the turn that said it*): its
+ * antecedent becomes a `clause` term holding the sentence reading that holds the turn's head word (its act word, verb or
+ * first word), never the reading the pointer sits in, which is its `event` instead (`dwuyor` *this very turn*). An event
+ * that `logged` knows as a reading of a log is that reading. Run once every reading is read, over all of them
+ * (`allReadings`).
  */
-export function shareEvents(shares: readonly Term[], readings: readonly Reading[]): void {
+export function shareEvents(shares: readonly Term[], readings: readonly Reading[], logged?: (id: ReadingId) => Reading | undefined): void {
   if (!shares.length) return;
   const home = new Map<LexWord, Reading>();
   const turnOf = new Map<LexWord, Reading>();
@@ -142,15 +145,16 @@ export function shareEvents(shares: readonly Term[], readings: readonly Reading[
   for (const term of shares) {
     const at = term.kind === "pronoun" ? term.bind?.antecedent : undefined;
     if (term.kind !== "pronoun" || !at) continue;
-    if (term.share) {
+    if (term.share || term.bind?.part !== ROLE.act) {
       const event = home.get(at);
-      if (event) term.share.event = event;
+      if (event) (term.share ?? term).event = logged?.(event.id) ?? event;
       continue;
     }
     // A reading holding a term that holds that reading would be a cycle, so a pointer into the sentence it sits in keeps
     // the plain term of the head word.
     const turn = turnOf.get(at);
     if (turn && turn !== turnOf.get(term.word)) term.antecedent = { kind: "clause", reading: turn };
+    else if (turn) term.event = turn;
   }
 }
 

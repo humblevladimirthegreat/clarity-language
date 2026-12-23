@@ -1131,7 +1131,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   // came in with the scope frames.
   if (info?.tones) placeTones(withSaid, allReadings(withSaid), info.tones);
   recordResumed(ctx);
-  shareEvents(ctx.shares, allReadings(out));
+  shareEvents(ctx.shares, allReadings(out), options.logged);
   recastEvents(allReadings(out));
   coAgents(allReadings(out));
   return out;

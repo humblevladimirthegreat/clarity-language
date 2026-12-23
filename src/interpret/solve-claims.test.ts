@@ -2,9 +2,9 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
-import { buildLog } from "./log.js";
+import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
-import { clashes, type SolveOptions } from "./solve.js";
+import { clashes, fill, type SolveOptions } from "./solve.js";
 import { follows } from "./solve-questions.js";
 import type { Reading } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
@@ -23,6 +23,22 @@ describe("solve: what a named thing's words claim", () => {
   it("an -ln noun is one the name applies to, not the named one (proper-names.md#name-instance--ln)", async () => {
     assert.equal(await verdict(["zalazun dazozoln vayebel."], "zalazun dazozon vayebel."), "unknown");
     assert.equal(await verdict(["zalazun dazozoln vayebel."], "zalazun dazozoln vayebel."), "yes");
+  });
+
+  it("whoever did it is neither the event nor whoever did the next one (pronouns.md#whoever-it-was)", async () => {
+    const log = said("dugedel vayebel.", "zwuzur veruvol.", "zwuzer vowurol.");
+    const ask = async (from: typeof log, text: string) => (await follows(from, readQuestion(from, text, tables)[0]!, base)).verdict;
+    assert.equal(await ask(log, "zayeber veruvol."), "unknown");
+    assert.equal(await ask(log, "zwuzur veruvol."), "yes");
+    assert.equal(await ask(log, "zwuzer vowurol."), "yes");
+    // Another cookie seen, in the same words: the question asks about whoever saw that one.
+    assert.equal(await ask(said("dugedel vayebel.", "zwuzur veruvol.", "dugedel vayebel."), "zwuzur veruvol."), "unknown");
+    assert.deepEqual((await fill(log, readQuestion(log, "yel zar veruvol.", tables)[0]!, base)).fillers.map((f) => f.term), [["zwuzur"]]);
+  });
+
+  it("a state someone is left in is not that person (role-parts.md#content-of-the-event)", async () => {
+    assert.equal(await verdict(["zazozon veruvol.", "zahelan dwuger vayebel."], "zahelan dazozon vayebel."), "unknown");
+    assert.equal(await verdict(["zazozon veruvol.", "zahelan dwuzer vayebel."], "zahelan dazozon vayebel."), "yes");
   });
 
   it("a pointer adjective answers as the adjective it points back to (pronouns.md#resume-r)", async () => {
