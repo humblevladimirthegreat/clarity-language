@@ -10,13 +10,12 @@ import { GlossSpellError } from "../forms/gloss-assemble.js";
 import { glossToAgeben } from "../parse/gloss-inverse.js";
 import { errorShape, inspectErrorFrom } from "../parse/inspect.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
-import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ParseResult } from "../parse/types.js";
 import { WordParseError } from "../forms/word.js";
-import { readQuestion } from "../interpret/log.js";
-import { createSession, run } from "../interpret/run.js";
+import { readQuestion, textBefore } from "../interpret/log.js";
+import { conversation, createSession, run } from "../interpret/run.js";
 import type { Session } from "../interpret/host.js";
 import type { Reply } from "../interpret/reply.js";
 import { isStanding, withdraws, type Firing } from "../interpret/standing-orders.js";
@@ -26,11 +25,11 @@ import { createGenerator, type Generator } from "./generate.js";
 import { EVERYTHING, gate, type GateData, type Progress } from "./gating.js";
 import { gameLexicon, type GameLexicon } from "./lexicon.js";
 import { QUESTS, type Quest } from "./quests.js";
-import { createGameHost, type GameHost } from "./host.js";
+import { ASKER, createGameHost, type GameHost } from "./host.js";
 import { nearMisses, SEED_RULES, type RecastRule } from "./recast.js";
 import { buildWorld, SANDBOX, type SceneSpec } from "./scene.js";
 import { chase, handlerFor, lookAround } from "./verbs.js";
-import { createVoice, lineRoots, unknownWordsIn, type Voice } from "./voice.js";
+import { createVoice, lineRoots, readAfter, unknownWordsIn, type LineUse, type Voice } from "./voice.js";
 import { entity, roomOf, sees, setState } from "./world.js";
 import type { EntityId, ErrorCard, Line, Outcome, Spoken, TurnResult, World } from "./types.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
@@ -66,16 +65,21 @@ export type Engine = {
 
 const BEYOND = "The words are true, but beyond your power yet.";
 
+/** A reply that asks the player something the next line answers: the loop's *which one?*, or the host's own question. */
+const isQuestion = (reply: Reply): boolean => reply.shape === "whichOne" || reply.shape === "ask";
+
 type Attempt =
-  | { ok: true; result: ParseResult; unknown: string[] }
+  | ({ ok: true } & LineUse)
   | { ok: false; card: ErrorCard };
 
-function attempt(text: string, tables: ClassifyTables): Attempt {
+/** Read the player's line in its conversation, `before` being what was said so far: alone when it parses alone, else after it. */
+function attempt(text: string, before: string, tables: ClassifyTables): Attempt {
+  // Whether a sentence stands before a *yes*, a discourse hook or a linker is the session's log to say (`ParseOptions.afterSentence`).
+  // fallback: a line refused alone may be a short reply, so it is read after what was said, and that reading's refusal is the one reported
+  const alone = tryParseWithTables(text, tables, { constructions: true, afterSentence: true });
+  if (alone) return { ok: true, constructions: alone.constructions ?? [], roots: lineRoots(alone), unknown: unknownWordsIn(alone) };
   try {
-    // The player's line is said into the session's conversation, which this parse does not hold: whether a sentence
-    // stands before a *yes*, a discourse hook or a linker is the session's log to say (`ParseOptions.afterSentence`).
-    const result = parseWithTables(text, tables, { constructions: true, afterSentence: true });
-    return { ok: true, result, unknown: unknownWordsIn(result) };
+    return { ok: true, ...readAfter(before, text, tables) };
   } catch (error) {
     // fallback: the player's line is refused, and the refusal is reported to them as an error card
     if (!isParseRejection(error)) throw error;
@@ -111,7 +115,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     opening: () => opening(),
     reset() {
       engine.world = buildWorld(scene, lex, playerRoot);
-      session = createSession(host, tables, { speaker: "player" });
+      session = createSession(host, tables, { speaker: ASKER });
       return opening();
     },
   };
@@ -132,11 +136,14 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
       handler &&
       ((action) => {
         callStarts.push(current.lines.length);
-        return handler(action);
+        const out = handler(action);
+        // A call that asks the player is no step yet: the answer calls it again.
+        if (!(out instanceof Promise) && !out.ok && "ask" in out) callStarts.pop();
+        return out;
       })
     );
   };
-  let session: Session<EntityId> = createSession(host, tables, { speaker: "player" });
+  let session: Session<EntityId> = createSession(host, tables, { speaker: ASKER });
 
   function opening(): Line[] {
     const lines: Line[] = [];
@@ -190,13 +197,13 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     // fallback: the player's line is shown without a gloss when the parser refuses it (the error card reports why)
     const gloss = unlessRejected(() => morphGlossLine(text, tables));
     lines.push({ kind: "player", ageben: text, ...(gloss ? { gloss } : {}) });
-    const tried = attempt(text, tables);
+    const tried = attempt(text, textBefore(conversation(session)), tables);
     let outcome: Outcome;
     let ran: string | undefined;
     let constructions: string[] | undefined;
 
     if (tried.ok && tried.unknown.length === 0) {
-      constructions = tried.result.constructions;
+      constructions = tried.constructions;
       outcome = await perform(ctx, text);
     } else {
       const card: ErrorCard = tried.ok
@@ -252,7 +259,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   function readingsOf(ctx: Ctx, ageben: string, refer = true): Reading[] | undefined {
     current = ctx;
     // fallback: a line the parser refuses has no readings, so the game cannot act on it
-    const readings = unlessRejected(() => readQuestion(session.log, ageben, tables, { speaker: session.speaker }));
+    const readings = unlessRejected(() => readQuestion(conversation(session), ageben, tables, { speaker: session.speaker }));
     if (!readings) return undefined;
     for (const reading of readings) {
       if (reading.unread.length || reading.unordered.length || host.accepts!(reading).length) return undefined;
@@ -265,13 +272,18 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     return readings;
   }
 
-  /** A reply the game's voice cannot spell (its roots not yet learned): the interpreter's own spelled and checked line. */
-  function speakReply(ctx: Ctx, speaker: EntityId, reply: Reply): void {
+  /**
+   * The interpreter's own spelled and checked line, for a reply the game's voice cannot say (its roots not yet learned, or
+   * a short reply), read after the line it was checked after. With no speaker, the narrator asks or says it.
+   */
+  function speakReply(ctx: Ctx, speaker: EntityId | undefined, reply: Reply): void {
     if (!reply.ageben || !reply.gloss) return;
-    // The interpreter spelled and checked the line, so a refusal here is a bug and throws.
-    const result = parseWithTables(reply.ageben, tables, { constructions: true, afterSentence: true });
-    const spoken: Spoken = { ageben: reply.ageben, gloss: reply.gloss, english: reply.english, constructions: result.constructions ?? [], roots: lineRoots(result) };
-    ctx.lines.push({ kind: "speech", speaker, spoken, gate: gate(data.gate, engine.progress, spoken.constructions, spoken.roots) });
+    // The interpreter checked the line this way, so a refusal here is a bug and throws.
+    const { constructions, roots } = readAfter(reply.before ?? "", reply.ageben, tables);
+    const spoken: Spoken = { ageben: reply.ageben, gloss: reply.gloss, english: reply.english, constructions, roots };
+    const check = gate(data.gate, engine.progress, constructions, roots);
+    if (speaker) ctx.lines.push({ kind: "speech", speaker, spoken, gate: check });
+    else ctx.lines.push({ kind: "refusal", english: reply.english, spoken, gate: check });
   }
 
   /** Run a line through the interpreter loop with this turn's lines, and write what it did. */
@@ -281,7 +293,10 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     ctx.saidSure = new Set();
     const before = ctx.lines.length;
     callStarts = [];
+    const mentioned = [...ctx.world.mentioned];
     const turn = await run(text, session);
+    // A turn refused whole leaves the world as it was, what it named included.
+    if (turn.outcome === "refused" && !turn.firings.length && turn.readings.every((r) => r.outcome === "refused" && !r.steps?.some((s) => s.outcome === "ok"))) ctx.world.mentioned = mentioned;
     // The standing orders' firings ran after the turn's own steps: take their lines out, to tell them after the turn's.
     const fired = firedLines(ctx, turn.steps.length, turn.firings);
     if (turn.outcome === "parse") {
@@ -296,7 +311,10 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     }
     const answerer = ctx.world.addressee;
     // Each step's handler wrote its own lines as it ran; the replies follow (a refused step's *I didn't …*, a condition's *I can't say*).
-    sayReplies(ctx, answerer, turn.replies);
+    sayReplies(ctx, answerer, turn.replies.filter((reply) => !isQuestion(reply)));
+    // A question to the player: the character given the command asks it, and the narrator one about the player's own act.
+    const waits = turn.asked && turn.readings.find((r) => r.reading.id === turn.asked!.reading)?.reading;
+    if (waits) for (const reply of turn.replies.filter(isQuestion)) speakReply(ctx, host.asker(waits), reply);
     for (const done of turn.readings) {
       if (done.force !== "command" || done.outcome !== "ok" || done.steps?.length || done.replies.length || !answerer) continue;
       const name = capitalize(nameOf(ctx, answerer));
@@ -316,7 +334,8 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
       narrate(ctx, act ? `${who} keeps the standing order to ${act}.` : `${who} keeps a standing order.`);
       const start = ctx.lines.length;
       ctx.lines.push(...lines);
-      sayReplies(ctx, actor, firing.replies);
+      // No line of the player's gave a firing, so a question in it waits on no answer and is not asked (interpreter-hosts.md#the-host).
+      sayReplies(ctx, actor, firing.replies.filter((reply) => !isQuestion(reply)));
       if (firing.outcome === "refused") refuseUnsaid(ctx, start, firing.refused ?? "");
     }
     return turn.outcome;
@@ -332,7 +351,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   /** A refusal that wrote no line since `from` (a role with no referent, or several): say why. */
   function refuseUnsaid(ctx: Ctx, from: number, reason: string): void {
     if (ctx.lines.slice(from).some((line) => line.kind === "refusal" || line.kind === "speech")) return;
-    refuse(ctx, /no referent/.test(reason) ? "There is no such thing here." : /several/.test(reason) ? "Which one? There is more than one." : reason);
+    refuse(ctx, /no referent/.test(reason) ? "There is no such thing here." : /several/.test(reason) ? "There is more than one it could be." : reason);
   }
 
   /**

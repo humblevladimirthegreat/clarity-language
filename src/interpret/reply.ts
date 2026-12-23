@@ -36,7 +36,15 @@ export type Draft = { gloss: string; english: string };
 export type ReplyShape = "yes" | "no" | "cannotSay" | "fillFragment" | "fillClause" | "whichOne" | "why" | "clash" | "giveUp" | "handler" | "stepRefused" | "standingLoop" | "firingCap" | "ask";
 
 /** A line the interpreter shows: spelled and parsed. A *why* reply carries `because` and no line. */
-export type Reply = { shape: ReplyShape; english: string; ageben?: string; gloss?: string; because?: string[] };
+export type Reply = {
+  shape: ReplyShape;
+  english: string;
+  ageben?: string;
+  gloss?: string;
+  because?: string[];
+  /** The line it was checked after: a short reply (*which one?*) does not parse without it. */
+  before?: string;
+};
 
 
 /** A spelled line, parsed: `ok` when it reads as one tree; otherwise why not, with the parse when it read several ways. */
@@ -116,7 +124,7 @@ function spellOnce(gloss: string, tables: ClassifyTables, options: SpellOptions)
 export function firstReply(shape: ReplyShape, drafts: readonly Draft[], tables: ClassifyTables, options: SpellOptions = {}): Reply | undefined {
   for (const draft of drafts) {
     const ageben = spell(draft, tables, options);
-    if (ageben) return { shape, english: draft.english, ageben, gloss: draft.gloss };
+    if (ageben) return { shape, english: draft.english, ageben, gloss: draft.gloss, ...(options.before?.trim() ? { before: closed(options.before.trim()) } : {}) };
   }
   return undefined;
 }

@@ -21,6 +21,10 @@ describe("tryParseWord", () => {
 });
 
 describe("tryParse", () => {
+  it("a bl- word that opens a sentence after another is a rejection, not a crash", () => {
+    for (const before of ["yagayun.", "zahelan vowurol."]) assert.equal(tryParse(`${before} blarl zodozel vowurol.`), undefined, before);
+  });
+
   it("returns the parse when the sentence parses", () => {
     assert.ok(tryParse("zazozon vuwalal."));
   });

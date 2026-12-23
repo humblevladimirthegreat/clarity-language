@@ -7,7 +7,7 @@
  * fill answers, *which one?*, a list as one role, and the one-tree check) are in src/interpret/reply.ts.
  */
 import { CLOSED, namedEnglish } from "../closed-roots.js";
-import { listGroup, whatIsItLikeDraft, type Draft as ReplyDraft } from "../interpret/reply.js";
+import { listGroup, type Draft as ReplyDraft } from "../interpret/reply.js";
 import type { GameLexicon } from "./lexicon.js";
 import type { Voice } from "./voice.js";
 import { entity } from "./world.js";
@@ -157,9 +157,4 @@ export function whereDrafts(gen: Generator, world: World, id: EntityId, hook: st
 /** A greeting: the speaker's own name as a citation (word-endings.md#greeting). */
 export function greetingDrafts(gen: Generator, nameRoot: string): Draft[] {
   return [{ gloss: gen.voice.leaf(undefined, nameRoot, "n"), english: "Hello.", mentions: [] }];
-}
-
-/** Which one? about a scene noun: `y-question | g-wh | z-←dog` (*What is the dog like?*). */
-export function whichDrafts(gen: Generator, root: string): Draft[] {
-  return [{ ...whatIsItLikeDraft({ leaf: gen.voice.leaf(ROLE.subject, root, "r"), english: gen.nounEnglish(root) }), mentions: [] }];
 }

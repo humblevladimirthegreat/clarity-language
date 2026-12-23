@@ -9,7 +9,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { type WordShapeRow, withWordShapeRowsAsync } from "../forms/word-shape-rows.js";
 import { buildGameData } from "./build.js";
 import { createEngine, type Engine } from "./engine.js";
-import { describeDrafts, greetingDrafts, listDrafts, reportDrafts, whereDrafts, whichDrafts } from "./generate.js";
+import { describeDrafts, greetingDrafts, listDrafts, reportDrafts, whereDrafts } from "./generate.js";
 import { checkpointStops } from "./gating.js";
 import { gameLexicon } from "./lexicon.js";
 import { expandGloss, QUESTS } from "./quests.js";
@@ -189,7 +189,6 @@ describe("generator shapes", () => {
       describeDrafts(gen, world, "book", red, view, "A red book."),
       whereDrafts(gen, world, "book", "al", "study", view, "A book in a room."),
       greetingDrafts(gen, entity(world, "guard").name!),
-      whichDrafts(gen, lex.root("dog")),
     ];
     for (const draft of drafts) assert.ok(gen.say(draft), draft[0]?.gloss ?? "no draft");
     for (const line of ["confused", "yes", "no", "sure", "thanks"] as const) assert.ok(gen.fixed(line), line);

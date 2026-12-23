@@ -6,12 +6,14 @@
  */
 import { assertNever } from "../assert.js";
 import type { LexWord, RolePart } from "../parse/types.js";
-import { blankSites, isAndList, isEvery, type Bound, type Held, type Host, type ReferCtx, type Referent, type Refusal, type ClaimRole, type Verdict } from "../interpret/host.js";
+import { blankSites, isAndList, isEvery, type Answered, type Asking, type Bound, type Held, type Host, type ReferCtx, type Referent, type Refusal, type ClaimRole, type Verdict } from "../interpret/host.js";
 import { throughAntecedent } from "../interpret/match.js";
 import { defaultVerdict, forceOf } from "../interpret/run.js";
+import { whichQuestion } from "../interpret/reply.js";
+import type { Match } from "../interpret/ask.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
 import { capitalize, nameOf, narrate, refuse, remember, speak, speakFixed, traitsOf, type Ctx } from "./context.js";
-import { greetingDrafts, placeHook, whichDrafts } from "./generate.js";
+import { greetingDrafts, placeHook } from "./generate.js";
 import { handlerFor, type Doing } from "./verbs.js";
 import { entity, has, heldBy, knownTo, learn, roomOf, sees, setState, visibleTo } from "./world.js";
 import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./types.js";
@@ -199,7 +201,8 @@ function resolveTerm(term: Term, reach: Reach): Resolution {
       const root = to.kind === "thing" ? to.root : contentRoot(word)!;
       // The generic pronoun is looked for as a name, as it was in a role before it was a pronoun of its sort.
       const named = to.kind === "thing" ? to.named : to.kind === "pronoun" && to.sort === "generic";
-      return byRoot(reach, root, named, adjsOf(to), word.ending === ENDING.concrete);
+      // *The bell* is the one said before, with what described it there; an adjective said with it now narrows it too.
+      return byRoot(reach, root, named, to === term ? adjsOf(to) : [...adjsOf(to), ...adjsOf(term)], word.ending === ENDING.concrete);
     }
     case "blank":
     case "literal":
@@ -223,7 +226,29 @@ const callFrames = (reading: Reading): Frame[] => reading.frames.filter((f) => f
 const placeDetails = (claim: Claim) => claim.details.filter((d) => d.kind === "place" && d.hosted && d.words[0]);
 
 /** The wizard's host. Its `refer` and `accepts` answer at once: the engine checks a scene line with them (engine.ts). */
-export type GameHost = Omit<Host<EntityId>, "refer" | "accepts"> & { refer: (term: Term, ctx: ReferCtx<EntityId>) => Referent<EntityId>; accepts: (reading: Reading) => string[] };
+export type GameHost = Omit<Host<EntityId>, "refer" | "accepts"> & {
+  refer: (term: Term, ctx: ReferCtx<EntityId>) => Referent<EntityId>;
+  accepts: (reading: Reading) => string[];
+  /** Who asks the player about a command or an act that names several: the character commanded, or no one (the narrator). */
+  asker: (reading: Reading) => EntityId | undefined;
+};
+
+/** How an act went, or the question it asks the player first. */
+type Done = Outcome | Asking<EntityId>;
+
+/** A statement of the player's own act: *I carry the bell*. */
+const isOwnAct = (reading: Reading): boolean => forceOf(reading) === "statement" && !!reading.claim.verb && reading.claim.roles.subject?.kind === "speaker";
+
+/** What the player's answers to *which one?* pick, by the role each question was about. */
+function picks(answers: readonly Answered<EntityId>[]): Given {
+  const out: Given = {};
+  for (const { question, answer } of answers) {
+    if (question.kind !== "which" || answer.kind !== "which") continue;
+    if (question.place) out.place = answer.entity;
+    else if (question.role) out[question.role] = answer.entity;
+  }
+  return out;
+}
 
 /** The roles of a command step the evaluator already referred, and its first place detail's landmark when it gave one. */
 type Given = Partial<Record<ClaimRole, EntityId>> & { place?: EntityId };
@@ -305,7 +330,8 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     const concrete = lex.concrete(verb.root);
     const object = bound.object;
     const recipient = bound.extraNoun;
-    if ((object && object.kind !== "one") || (recipient && recipient.kind !== "one")) return "no";
+    if (object?.kind === "several" || recipient?.kind === "several") return "unknown";
+    if (object?.kind === "none" || recipient?.kind === "none") return "no";
     const thing = object?.kind === "one" ? object.entity : undefined;
     const to = recipient?.kind === "one" ? recipient.entity : undefined;
     const doerState = DOER_STATES[concrete];
@@ -314,6 +340,8 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     if (thingState && thing) return has(world, thing, thingState) ? "yes" : "no";
     if (concrete === "eye" && id && thing) return visibleTo(world, id).some((e) => e.id === thing) ? "yes" : "no";
     if (concrete === "luggage" && id && thing) return heldBy(world, id).some((e) => e.id === thing) ? "yes" : "no";
+    // The world records only the acts it has handlers for: any other can't be checked.
+    if (!handlerFor(c, verb.root)) return "unknown";
     return world.events.some((e) => e.verb === verb.root && (!id || e.agent === id) && (!thing || e.patient === thing) && (!to || e.recipient === to)) ? "yes" : "no";
   }
 
@@ -329,9 +357,10 @@ export function createGameHost(ctx: () => Ctx): GameHost {
   /**
    * Resolve the rest of the clause from the actor's view and run the verb's handler. `given` holds the roles the
    * evaluator already referred (a member of an *every* or an and-list, a role pointing back), and the first place
-   * detail's landmark when it gave one (`given.place`): those are not resolved again.
+   * detail's landmark when it gave one (`given.place`): those are not resolved again. A term that means several asks the
+   * player which. `agree` runs once every term is found, before the act.
    */
-  function doVerb(c: Ctx, reading: Reading, actor: EntityId | undefined, forced?: EntityId, given: Given = {}): Outcome {
+  function doVerb(c: Ctx, reading: Reading, actor: EntityId | undefined, { forced, given = {}, agree }: { forced?: EntityId; given?: Given; agree?: () => void } = {}): Done {
     const { world } = c;
     const verb = reading.claim.verb;
     if (!verb || verb.kind !== "thing") return refuse(c, "Say what to do with a verb.");
@@ -340,21 +369,23 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     if (!actor && !handler.selfPatient) return refuse(c, "Someone has to do that.");
     const asker = actor && actor !== world.player && entity(world, actor).talks ? actor : undefined;
     const viewer = actor ?? world.player;
-    const find = (term: Term | undefined, scope: Scope, known?: EntityId) => {
+    const find = (term: Term | undefined, scope: Scope, role: ClaimRole, known?: EntityId, place = false): { ok: true; id: EntityId | undefined } | { ok: false; outcome: Done } => {
       if (!term) return { ok: true as const, id: undefined };
       if (known !== undefined && known !== UNMADE) return { ok: true as const, id: known };
       if (term.kind === "blank") return { ok: false as const, outcome: refuse(c, "A blank belongs in a question.") };
       const res = resolve(term, viewer, scope);
-      return res.ok ? { ok: true as const, id: res.id } : { ok: false as const, outcome: unresolved(c, res, asker) };
+      if (res.ok) return { ok: true, id: res.id };
+      return { ok: false, outcome: res.reason === "ambiguous" ? { ok: false, ask: whichQuestion(role, res.candidates, { place }) } : unresolved(c, res, asker) };
     };
     const { roles } = reading.claim;
-    const patient = forced ? { ok: true as const, id: forced } : handler.patientScope === "create" ? { ok: true as const, id: undefined } : find(roles.object, handler.patientScope ?? "visible", given.object);
+    const patient = forced ? { ok: true as const, id: forced } : handler.patientScope === "create" ? { ok: true as const, id: undefined } : find(roles.object, handler.patientScope ?? "visible", ROLE.object, given.object);
     if (!patient.ok) return patient.outcome;
-    const recipient = find(roles.extraNoun, "visible", given.extraNoun);
+    const recipient = find(roles.extraNoun, "visible", ROLE.extraNoun, given.extraNoun);
     if (!recipient.ok) return recipient.outcome;
     const first = placeDetails(reading.claim)[0];
-    const landmark = find(first?.hosted, "visible", given.place);
+    const landmark = find(first?.hosted, "visible", ROLE.extraNoun, given.place, true);
     if (!landmark.ok) return landmark.outcome;
+    agree?.();
     if (handler.needsPatient && !patient.id && handler.patientScope !== "create") {
       return refuse(c, `${capitalize(handler.english[0])} what? Name it as the object, with \`/d/\`.`);
     }
@@ -386,7 +417,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
   }
 
   /** A command or prohibition to the one called. `sentence` holds the turn's calls: `reading`, or the sentence whose clause join it is a member of. */
-  function command(c: Ctx, reading: Reading, sentence: Reading, prohibition: boolean, z: EntityId | undefined, given: Given = {}): Outcome {
+  function command(c: Ctx, reading: Reading, sentence: Reading, prohibition: boolean, z: EntityId | undefined, given: Given = {}): Done {
     const { world } = c;
     if (applyCalls(sentence) === "refused") return "refused";
     const actor = world.addressee;
@@ -400,21 +431,20 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     if (prohibition) return prohibit(c, reading, actor);
     if (e.talks) {
       if (handler.spell) return refuse(c, `${name} cannot work magic. Only you can.`, actor);
-      speakFixed(c, actor, "sure");
-      return doVerb(c, reading, actor, undefined, given);
+      return doVerb(c, reading, actor, { given, agree: () => void speakFixed(c, actor, "sure") });
     }
     const traits = traitsOf(c, actor);
     if (traits.animate) {
       if (!traits.obeys) return refuse(c, `${name} ignores you.`);
       if (!handler.creature) return refuse(c, `${name} cannot do that.`);
-      return doVerb(c, reading, actor, undefined, given);
+      return doVerb(c, reading, actor, { given });
     }
-    if (handler.selfPatient && !reading.claim.roles.object) return doVerb(c, reading, undefined, actor, given);
+    if (handler.selfPatient && !reading.claim.roles.object) return doVerb(c, reading, undefined, { forced: actor, given });
     return refuse(c, `${name} cannot do that.`);
   }
 
   /** A statement: a call wakes the one called; *I do X* does it; anything else the one called confirms or denies. */
-  function state(c: Ctx, reading: Reading): Outcome {
+  function state(c: Ctx, reading: Reading, answers: readonly Answered<EntityId>[]): Done {
     const { world } = c;
     const { claim } = reading;
     const bodyless = !claim.verb && !Object.keys(claim.roles).length && !claim.predicate.length && !claim.details.length;
@@ -429,7 +459,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       return "ok";
     }
     if (claim.verb?.kind === "blank") return refuse(c, "A blank belongs in a question.");
-    if (claim.verb && claim.roles.subject?.kind === "speaker") return doVerb(c, reading, world.player);
+    if (isOwnAct(reading)) return doVerb(c, reading, world.player, { given: picks(answers) });
     if (claim.verb && !claim.roles.subject) return refuse(c, "Nothing happens: the sentence names no one who does it. Say who acts, or call someone and command them.");
     const who = world.addressee && sees(world, world.player, world.addressee) && entity(world, world.addressee).talks && !has(world, world.addressee, "asleep") ? world.addressee : undefined;
     if (!who) {
@@ -530,7 +560,8 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       }
       const reading = site.reading;
       const called = site.sentence ?? reading;
-      const viewer = (called && callee(called)) ?? world.player;
+      // The player's own act is looked at from where they stand, whoever they last called.
+      const viewer = reading && isOwnAct(reading) ? world.player : ((called && callee(called)) ?? world.player);
       let scope: Scope = "visible";
       if (site.role === ROLE.object && reading?.claim.verb?.kind === "thing") {
         const patientScope = handlerFor(c, reading.claim.verb.root)?.patientScope;
@@ -547,22 +578,42 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     handler(root) {
       if (!handlerFor(ctx(), root)) return undefined;
       return (action) => {
-        const given: Given = { ...action.roles, ...(action.place !== undefined ? { place: action.place } : {}) };
+        // The evaluator refers every role, so the place is all the game asks about: its answer is the landmark.
+        const place = action.answer?.kind === "which" ? action.answer.entity : action.place;
+        const given: Given = { ...action.roles, ...(place !== undefined ? { place } : {}) };
         const out = command(ctx(), action.reading, action.sentence, action.prohibition, action.roles.subject, given);
+        if (typeof out === "object") return out;
         return out === "ok" ? { ok: true } : { ok: false, reason: out };
       };
     },
-    told(reading) {
-      const out = state(ctx(), reading);
+    told(reading, _session, answers) {
+      const out = state(ctx(), reading, answers);
+      if (typeof out === "object") return out;
       return out === "ok" ? [] : ({ ok: false, reason: out } satisfies Refusal);
     },
     verdict(question, matches, held): Verdict {
       const found = listener(ctx());
       if ("reason" in found) return { kind: "refused", reason: found.reason };
-      return defaultVerdict(question, matches, held);
+      // Live state decides whatever it can check. For the rest, only what the character has from someone else counts: the
+      // player's own claim is no evidence for it (wizard-game.md#conversation).
+      return held.length ? defaultVerdict(question, [], held) : defaultVerdict(question, matches.filter((m) => hasFromOthers(m, found.id)), []);
     },
     accepts,
+    asker(reading) {
+      const { world } = ctx();
+      const id = isOwnAct(reading) ? undefined : callee(reading);
+      return id && sees(world, world.player, id) && entity(world, id).talks && !has(world, id, "asleep") ? id : undefined;
+    },
   };
+}
+
+/** The log speaker who asks: the one the engine's session speaks as. */
+export const ASKER = "player";
+
+/** Whether `who` has a match's turn, and not from the one who asks: they said it, it was said to them, or they were there. */
+function hasFromOthers({ entry }: Match, who: EntityId): boolean {
+  if (!entry || entry.speaker === ASKER) return false;
+  return entry.speaker === who || !!entry.addressees?.to.some((to) => to.kind === "speaker" && to.speaker === who) || !!entry.witnesses?.some((w) => w.party === who);
 }
 
 function refuseWith(c: Ctx, english: string): string {
@@ -574,11 +625,10 @@ function noteTold(world: World, fact: string): void {
   if (!world.facts.includes(fact)) world.facts.push(fact);
 }
 
-/** A resolution that failed: ask which one, or say there is none. */
-export function unresolved(c: Ctx, res: Exclude<Resolution, { ok: true }>, asker: EntityId | undefined): Outcome {
+/** A resolution that failed: say why. An act that means several asks which instead (`doVerb`). */
+function unresolved(c: Ctx, res: Exclude<Resolution, { ok: true }>, asker: EntityId | undefined): Outcome {
   if (res.reason === "ambiguous") {
-    if (asker && speak(c, asker, whichDrafts(c.gen, res.root))) return "refused";
-    return refuse(c, `Which ${c.gen.nounEnglish(res.root)}? There is more than one.`);
+    return refuse(c, `There is more than one ${c.gen.nounEnglish(res.root)} here. Call one with a word that describes it.`);
   }
   if (res.reason === "nobody") return refuse(c, "No one is listening to be *you*. Call someone first.");
   const what = res.root ? c.gen.nounEnglish(res.root) : "one";

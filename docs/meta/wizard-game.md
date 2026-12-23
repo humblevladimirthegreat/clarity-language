@@ -12,7 +12,15 @@ Built in Node by [`src/game/build.ts`](../../src/game/build.ts), for the page's 
 - **Error table**: one row per **Fix it** drill whose slip reduces to a role-letter swap, an ending swap, one word for another, or a turn word moved to the front, keyed by the parser's error for the wrong form ([`recast.ts`](../../src/game/recast.ts)).
 - **Fixed lines**: the glosses in `FIXED` ([`generate.ts`](../../src/game/generate.ts)), spelled with the bare gloss index; a gloss the index cannot spell is a content lint error.
 
-The engine is a host of the interpreter's loop ([`src/game/host.ts`](../../src/game/host.ts), [the host](interpreter-hosts.md#the-host)): every turn goes through `run`, so a turn is async and the sandbox awaits each turn behind the one before. Composed commands and standing orders run by the interpreter's rules ([`standing-orders.ts`](../../src/interpret/standing-orders.ts)); the game adds no rule of its own and only narrates each step and firing. Tests: [`compose.test.ts`](../../src/game/compose.test.ts), [`engine.test.ts`](../../src/game/engine.test.ts).
+The engine is a host of the interpreter's loop ([`src/game/host.ts`](../../src/game/host.ts), [the host](interpreter-hosts.md#the-host)): every turn goes through `run`, so a turn is async and the sandbox awaits each turn behind the one before. Composed commands and standing orders run by the interpreter's rules ([`standing-orders.ts`](../../src/interpret/standing-orders.ts)); the game adds no rule of its own and only narrates each step and firing. Tests: [`compose.test.ts`](../../src/game/compose.test.ts), [`engine.test.ts`](../../src/game/engine.test.ts), [`off-script.test.ts`](../../src/game/off-script.test.ts).
+
+## A line in its conversation
+<a id="conversation"></a>
+
+- **The session decides what reads.** A line that does not parse alone is read after what was said so far, so a [short reply](../grammar/beginner/fill-ask-jobs.md#short-replies) (`deboral gerulol.`) reaches the loop. A call alone is no sentence to answer, so a short reply right after one is still refused.
+- **Which one?** When a command or an act of the player's own names several things, the game asks the loop's question and holds nothing itself: the answer resumes the act through the session's `pending` ([asking the person](interpreter-hosts.md#the-host)). The character commanded asks about a command, and the narrator about the player's own act.
+- **What an answer rests on.** Live state decides whatever the game can check. For the rest, a character uses only what they have in the log from someone other than the player, since the player's own claim is no evidence for it; with neither, they can't say. The world records only acts it has a handler for, so any other verb can't be checked.
+- **A failed turn changes nothing.** A turn that does not parse, is beyond the game or is refused whole leaves the world as it was, but for the turn count and what time alone does (a fire burns down, someone comes back).
 
 ## Writing game content
 
@@ -25,6 +33,6 @@ The engine is a host of the interpreter's loop ([`src/game/host.ts`](../../src/g
 ## Checks
 
 - **`npm run build`** runs [`scripts/lint-game.ts`](../../scripts/lint-game.ts): every authored gloss spells, parses one way, and uses lexicon roots; no walkthrough line uses grammar past its quest's area; every quest's goal is reachable from every reachable state; every concrete sense the game names is a published row.
-- **`npm test`** plays every walkthrough to its goal and checks that the three failures (did not parse, beyond the game, refused) stay distinct.
+- **`npm test`** plays every walkthrough to its goal, and fifteen lines off them for each of the three failures (did not parse, beyond the game, refused), which must stay distinct and leave the world unchanged.
 
 When a doc edit restages a section, quests and narration re-gate with it. If the lint then reports a walkthrough past its quest's area, either the quest's `needs` or its script changes; a person decides which.

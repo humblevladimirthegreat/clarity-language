@@ -133,6 +133,9 @@ const closed = (text: string): string => {
 
 const transcript = (turns: readonly Turn[]): string => turns.map((t) => closed(t.text)).join(" ");
 
+/** The text a new turn is parsed after: the turns of the log's window, each closed. Empty for a log with none. */
+export const textBefore = (log: Log): string => transcript(windowOf(log.entries, log.options.window));
+
 /** How many word segments a turn adds to the transcript: the words `LexWord.at` counts (a writing span is one). */
 const wordCount = (turn: Turn, tables: ClassifyTables): number => segmentUtterance(closed(turn.text), tables.inventory).filter((s) => s.kind === "word").length;
 
