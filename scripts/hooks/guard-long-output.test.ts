@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { chainBlocked, check, longChecks, markdownRefusal, procedureArg, rawTestRun } from "./guard-long-output.mjs";
+import { chainBlocked, check, longChecks, markdownRefusal, procedureArg, rawTestRun, savedAdvice, SAVED_CHARS } from "./guard-long-output.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -127,5 +127,55 @@ describe("guard-long-output: chained checks", () => {
     assert.ok(!chainBlocked(chained, undefined));
     assert.ok(!chainBlocked(chained, "phase-owner"));
     assert.ok(!chainBlocked("npm run verify -- --changed", "worker"));
+  });
+});
+
+describe("guard-long-output: a phase owner's cat that Bash would save", () => {
+  /** Runs `use` in a temporary folder holding two files, each just over half of SAVED_CHARS. */
+  const withFiles = (use: (dir: string) => void): void => {
+    const dir = mkdtempSync(join(tmpdir(), "long-output-nudge-"));
+    try {
+      for (const name of ["a.ts", "b.ts"]) writeFileSync(join(dir, name), "x".repeat(SAVED_CHARS / 2 + 1));
+      use(dir);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+
+  it("adds up the files each cat prints, and leaves out a piped or redirected one", () => {
+    withFiles((dir) => {
+      const chars = (command: string): number => check(command, dir, root).catChars;
+      assert.equal(chars("cat a.ts b.ts"), SAVED_CHARS + 2);
+      assert.equal(chars("cat a.ts; echo ==; cat b.ts"), SAVED_CHARS + 2);
+      assert.equal(chars("cat a.ts missing.ts"), SAVED_CHARS / 2 + 1);
+      assert.equal(chars("cat a.ts b.ts | grep x"), 0);
+      assert.equal(chars("cat a.ts b.ts > c.ts"), 0);
+    });
+  });
+
+  it("advises only a phase owner, and only over the limit", () => {
+    assert.match(savedAdvice(SAVED_CHARS + 1, "phase-owner") ?? "", /parallel calls/);
+    assert.equal(savedAdvice(SAVED_CHARS, "phase-owner"), null);
+    assert.equal(savedAdvice(SAVED_CHARS + 1, "worker"), null);
+    assert.equal(savedAdvice(SAVED_CHARS + 1, undefined), null);
+  });
+
+  it("lets the call through with the context once per agent, and logs it as a nudge", () => {
+    withFiles((dir) => {
+      const log = join(dir, "fires.jsonl");
+      const run = () => {
+        const input = JSON.stringify({ tool_input: { command: "cat a.ts b.ts" }, cwd: dir, agent_type: "phase-owner", agent_id: "a1", session_id: "s1" });
+        const env = { ...process.env, HOOK_FIRE_LOG: log, LONG_OUTPUT_NUDGE_DIR: join(dir, "marks") };
+        return spawnSync("node", [hook], { input, encoding: "utf8", env });
+      };
+      const first = run();
+      assert.equal(first.status, 0);
+      assert.match(JSON.parse(first.stdout).hookSpecificOutput.additionalContext, /parallel calls/);
+      const second = run();
+      assert.equal(second.status, 0);
+      assert.equal(second.stdout, "");
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+      assert.deepEqual(lines.map((l) => [l.hook, l.kind]), [["guard-long-output", "nudge"]]);
+    });
   });
 });

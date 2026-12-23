@@ -219,10 +219,10 @@ Notified is none until the first notice.
 
 ### owner-reads-code-whole-while-mapping
 
-- **Cause:** a phase owner reads the bodies of code files while mapping, whole or in long `sed -n` slices, though it needs only a few declarations; in `rulings-solver-terms` P1 read cluster C3's code and pages before its preflight commit (about 165k of carry, where greps, outlines and the named declarations would have cost about 50k), then handed C3 to P2, which read most of the same ranges again (high confidence on the cause); in `generic-ui-two-applications` the owner made six reads wider than their use before its first code edit, all by `sed -n` or `cat` in Bash (about 129k of carry, where outlines and the named declarations would have cost about 45k); in `generic-ui-mcp` P1 read two host files nearly whole before its preflight commit, one of them only as a model, all by `sed -n` slices in Bash (about 105k of carry, where outlines and the named functions would have cost about 35k); in `wizard-talk` P1 read five groups of files wider than their use before its preflight commit, most of them never edited, by `cat` and `sed -n` in Bash (about 111k of carry, where outlines and the named declarations would have cost about 35k); in `summaries-owned-text` P1 read a saved output to its end, five modules, two lints and the proof page before its first code edit, and P2 read `grammar-rows.ts` in slices again (about 150k weighted avoidable over the two phases, medium confidence); in `summaries-rehome-beginner` the owner read two modules nearly whole and three long ranges of `grammar-tables.md`, none of which it edited (about 84k of carry, where the `--help` text and two sections would have cost about 30k, medium confidence); in `design-search-letters-and-landing` P1 read about ten code files whole or in long slices and grepped nine names over all of `src`, `scripts` and `docs/meta` before its first code edit, all in Bash (about 181k of carry, where outlines and the declarations it used would have cost about 70k, medium confidence); in `wizard-log` P1 read nearly all of `src/game` and long ranges of the interpreter before its first code edit, none of which it edited, and P2 read the same game files again, wider than the handoff said, all by `cat` and `sed -n` in Bash (about 360k of carry over the two phases, where about 190k would do, medium confidence); in `wizard-descriptions` the owner read most of `src/game/host.ts` and three groups of files it never edited before its first code edit, all by `cat` and `sed -n` in Bash (about 102k of carry, where outlines, a grep and the named declarations would have cost about 42k, medium confidence); in `wizard-tools` the owner read seven `src/generic-ui/` modules whole, long ranges of two host files and three more groups of files before its preflight commit, most of them never edited, all by `cat` and `sed -n` in Bash (about 223k of carry, where about 91k would do, medium confidence); in `forms-composed-members` P1 to P4 read modules and test files whole, long outline and grep output and grammar page ranges before their first code edits, P2 at 212k of context by its first table edit (about 530k of carry over the four phases, where about 175k would do, medium confidence); in `wizard-quest-models` P1 read `src/game/engine.ts`, two more game modules and two test files whole, and a long range of `src/game/host.ts`, before its preflight commit, only one hunk of which it edited, all by `cat` and `sed -n` in Bash (about 107k of carry, where about 36k would do, medium confidence); in `generic-ui-host` P1 (calls 13 to 15) read `src/interpret/evaluate.ts`, `src/game/host.ts` and `src/interpret/standing-orders.ts` whole (about 87k of carry, where an outline and the named ranges would have cost about 30k, medium confidence). `phase-owner.md` already holds the rule (OPT-061), and the nudge for a near cause (OPT-109) was reverted for no effect
-- **Estimate:** about 55k to 350k weighted tokens per run, 13 retros, about 1.50M weighted tokens in total (rulings-solver-terms 115k, generic-ui-two-applications 85k, generic-ui-mcp 70k, wizard-talk 75k, summaries-owned-text 150k, summaries-rehome-beginner 55k, design-search-letters-and-landing 110k, wizard-log 170k, wizard-descriptions 60k, wizard-tools 130k, forms-composed-members 350k, wizard-quest-models 71k, generic-ui-host 57k)
+- **Cause:** a phase owner reads the bodies of code files while mapping, whole or in long `sed -n` slices, though it needs only a few declarations; in `rulings-solver-terms` P1 read cluster C3's code and pages before its preflight commit (about 165k of carry, where greps, outlines and the named declarations would have cost about 50k), then handed C3 to P2, which read most of the same ranges again (high confidence on the cause); in `generic-ui-two-applications` the owner made six reads wider than their use before its first code edit, all by `sed -n` or `cat` in Bash (about 129k of carry, where outlines and the named declarations would have cost about 45k); in `generic-ui-mcp` P1 read two host files nearly whole before its preflight commit, one of them only as a model, all by `sed -n` slices in Bash (about 105k of carry, where outlines and the named functions would have cost about 35k); in `wizard-talk` P1 read five groups of files wider than their use before its preflight commit, most of them never edited, by `cat` and `sed -n` in Bash (about 111k of carry, where outlines and the named declarations would have cost about 35k); in `summaries-owned-text` P1 read a saved output to its end, five modules, two lints and the proof page before its first code edit, and P2 read `grammar-rows.ts` in slices again (about 150k weighted avoidable over the two phases, medium confidence); in `summaries-rehome-beginner` the owner read two modules nearly whole and three long ranges of `grammar-tables.md`, none of which it edited (about 84k of carry, where the `--help` text and two sections would have cost about 30k, medium confidence); in `design-search-letters-and-landing` P1 read about ten code files whole or in long slices and grepped nine names over all of `src`, `scripts` and `docs/meta` before its first code edit, all in Bash (about 181k of carry, where outlines and the declarations it used would have cost about 70k, medium confidence); in `wizard-log` P1 read nearly all of `src/game` and long ranges of the interpreter before its first code edit, none of which it edited, and P2 read the same game files again, wider than the handoff said, all by `cat` and `sed -n` in Bash (about 360k of carry over the two phases, where about 190k would do, medium confidence); in `wizard-descriptions` the owner read most of `src/game/host.ts` and three groups of files it never edited before its first code edit, all by `cat` and `sed -n` in Bash (about 102k of carry, where outlines, a grep and the named declarations would have cost about 42k, medium confidence); in `wizard-tools` the owner read seven `src/generic-ui/` modules whole, long ranges of two host files and three more groups of files before its preflight commit, most of them never edited, all by `cat` and `sed -n` in Bash (about 223k of carry, where about 91k would do, medium confidence); in `forms-composed-members` P1 to P4 read modules and test files whole, long outline and grep output and grammar page ranges before their first code edits, P2 at 212k of context by its first table edit (about 530k of carry over the four phases, where about 175k would do, medium confidence); in `wizard-quest-models` P1 read `src/game/engine.ts`, two more game modules and two test files whole, and a long range of `src/game/host.ts`, before its preflight commit, only one hunk of which it edited, all by `cat` and `sed -n` in Bash (about 107k of carry, where about 36k would do, medium confidence); in `generic-ui-host` P1 (calls 13 to 15) read `src/interpret/evaluate.ts`, `src/game/host.ts` and `src/interpret/standing-orders.ts` whole (about 87k of carry, where an outline and the named ranges would have cost about 30k, medium confidence); in `forms-opaque-codes` the owners of P1 to P4 read an epic, job tables, shape rules and `word.peggy` whole or nearly whole, and listed the same call sites three times, before their first edits (about 200k avoidable over seven phases, low confidence). `phase-owner.md` already holds the rule (OPT-061), and the nudge for a near cause (OPT-109) was reverted for no effect
+- **Estimate:** about 55k to 350k weighted tokens per run, 14 retros, about 1.70M weighted tokens in total (rulings-solver-terms 115k, generic-ui-two-applications 85k, generic-ui-mcp 70k, wizard-talk 75k, summaries-owned-text 150k, summaries-rehome-beginner 55k, design-search-letters-and-landing 110k, wizard-log 170k, wizard-descriptions 60k, wizard-tools 130k, forms-composed-members 350k, wizard-quest-models 71k, generic-ui-host 57k, forms-opaque-codes 200k)
 - **Fix size:** medium, a fix other than a sentence or a nudge, such as a read hook that answers a long read of a code file before the preflight commit, by Read, `cat` or `sed -n` slice, with its outline (low confidence); `tips-from_wizard-log.md`, `tips-from_wizard-descriptions.md` and `tips-from_wizard-tools.md` recommend a deny once per file, with the outline in the reason, that lets a second read of the file through (low confidence); the hook must take each file of a command, since several reads name three to five; a new deny hook is for the user
-- **Source:** `tips-from_rulings-solver-terms.md`, `tips-from_generic-ui-two-applications.md`, `tips-from_generic-ui-mcp.md`, `tips-from_wizard-talk.md`, `tips-from_summaries-owned-text.md`, `tips-from_summaries-rehome-beginner.md`, `tips-from_design-search-letters-and-landing.md`, `tips-from_wizard-log.md`, `tips-from_wizard-descriptions.md`, `tips-from_wizard-tools.md`, `tips-from_forms-composed-members.md`, `tips-from_wizard-quest-models.md`, `tips-from_generic-ui-host.md`
+- **Source:** `tips-from_rulings-solver-terms.md`, `tips-from_generic-ui-two-applications.md`, `tips-from_generic-ui-mcp.md`, `tips-from_wizard-talk.md`, `tips-from_summaries-owned-text.md`, `tips-from_summaries-rehome-beginner.md`, `tips-from_design-search-letters-and-landing.md`, `tips-from_wizard-log.md`, `tips-from_wizard-descriptions.md`, `tips-from_wizard-tools.md`, `tips-from_forms-composed-members.md`, `tips-from_wizard-quest-models.md`, `tips-from_generic-ui-host.md`, `tips-from_forms-opaque-codes.md`
 - **Notified:** none
 - **Status:** open
 
@@ -1162,6 +1162,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -1295,6 +1296,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -1423,6 +1425,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -1802,6 +1805,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -1913,6 +1917,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, the one `git worktree add --detach` (P7 call 74) was for a forms drill at the fork, with no round-trip comparison
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -2023,6 +2028,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -2201,6 +2207,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -2307,6 +2314,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -2478,6 +2486,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, no `deny-stdin-read` or `diagnose-background` fire; none of the owner's heredoc calls ran to its timeout
   - generic-ui-mcp 2026-12-22: not exercised, many heredoc calls by the owner, none ran to its timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - generic-ui-filesystem 2026-12-22: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 9 heredoc calls matched, none ran to its timeout
+  - forms-opaque-codes 2026-12-22: not exercised, about 128 heredoc calls matched the probe; 0 `deny-stdin-read` and 0 `diagnose-background` fires, and no call flagged as a timeout
   - wizard-talk 2026-12-22: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 16 calls matched the probe, none ran to its timeout
   - summaries-owned-text 2026-12-22: harm, 1 `deny-stdin-read` fire (P2 call 44) on `f=$(ls docs/grammar/*/knowing.md); sed -n 176p $f` beside a heredoc; the page exists, so it would not have blocked; 1 retry, about 26k; 0 heredoc calls hung
   - summaries-rehome-beginner 2026-12-23: not exercised, 5 heredoc calls, none ran to a timeout; no `deny-stdin-read` or `diagnose-background` fire
@@ -2797,6 +2806,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, no follow-ups refill; the probe matched a look at the end of `follow-ups.md` before one item was added
   - generic-ui-filesystem 2026-12-22: not exercised, no follow-ups refill; the owner read `follow-ups.md` to add three items
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -2928,6 +2938,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -3094,6 +3105,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: helped, 1 fire in P1 after call 15 (three one-lookup turns, calls 13 to 15); the next lookups came as parallel calls (16 and 17, 18 and 19, 20 to 22), and no one-lookup chain followed
+  - forms-opaque-codes 2026-12-22: helped, 1 fire (P4, 23:27:59) after three one-lookup turns (calls 44 to 46, about 108k); no such chain followed in calls 47 to 54, and call 51's lookup went out beside the full verify
   - wizard-talk 2026-12-22: helped, 1 fire at call 44 (245k context); no chain of one-lookup turns in the 12 calls after it, and later lookups came chained in one command (calls 49 and 55); weak evidence, since mapping was already over
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, the one `lookup-chain` fire came at call 49 of 50, and no lookup followed it
@@ -3190,6 +3202,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -3369,6 +3382,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -3487,6 +3501,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, 1 fire in P1 and no later chain for a second fire to catch
+  - forms-opaque-codes 2026-12-22: not exercised, P4's single fire had no later chain for a second fire to catch
   - wizard-talk 2026-12-22: helped, the same fire; 0 tokens in one-lookup chains of three or more turns after it; weak evidence, as for OPT-065
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, one fire, at call 49 of 50, with no chain after it
@@ -3579,6 +3594,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -3671,6 +3687,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -3762,6 +3779,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -3853,6 +3871,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4039,6 +4058,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4127,6 +4147,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, the matched line is a parser crash the story fixed; no phase ended without a report
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4215,6 +4236,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, P7 call 19 looked for the committed `test-times.tsv`; no owner met the missing-times message of `test-times`
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4303,6 +4325,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, the matched line is a parser crash; the memory guard stopped no job
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4389,6 +4412,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4475,6 +4499,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4561,6 +4586,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4646,6 +4672,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4732,6 +4759,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4817,6 +4845,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -4901,6 +4930,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5039,6 +5069,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5116,6 +5147,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, the one `guard-long-read` fire was a nudge to an owner (P7, 00:44:56), and no subagent ran
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5192,6 +5224,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5267,6 +5300,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5338,6 +5372,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5408,6 +5443,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5478,6 +5514,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5559,6 +5596,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, the preflight did not park; the matched `git log` (call 30) looked up an earlier story's handoff for an ordinary one
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, no phase parked; P1 calls 10 and 42 looked up earlier stories' handoffs for an ordinary one
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, the handoff was not parked; call 23 read an earlier story's handoff in one batched call
@@ -5638,6 +5676,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5700,6 +5739,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5801,6 +5841,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5860,6 +5901,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, the phase ran no leaves; the match is the owner's wrong fixture path in its own new test
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, no leaves ran; the match is P1's report naming its fixture pages
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5941,6 +5983,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -5999,6 +6042,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6057,6 +6101,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6226,6 +6271,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6280,6 +6326,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6333,6 +6380,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6385,6 +6433,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6452,6 +6501,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, P1 passed 150k context at call 24 and made no run of one-search turns after it
+  - forms-opaque-codes 2026-12-22: not exercised, no owner past 150k of context was seen making 10 one-search turns in a row; the one chain the hook caught was 3 (P4 calls 44 to 46)
   - wizard-talk 2026-12-22: not exercised, past 150k context the owner batched its lookups (calls 28 to 34, 3 turns); no run of one-search turns
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, past 150k context (from call 24) the owner made no run of one-search turns
@@ -6501,6 +6551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6550,6 +6601,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: helped, P6 deleted three test files in C10 and then recorded only the changed tests that still exist, by name (call 61); P4's bare `--write` (call 48) followed no deleted test
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6599,6 +6651,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6647,6 +6700,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6691,6 +6745,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6735,6 +6790,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6779,6 +6835,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, the one `guard-long-read` fire was a nudge to an owner, with no refusal and so no outline
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6822,6 +6879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6860,6 +6918,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6936,6 +6995,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -6969,6 +7029,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -7002,6 +7063,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -7034,6 +7096,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+  - forms-opaque-codes 2026-12-22: no effect, P6 ran the row check ahead of its tests in one command (call 35), but P3 ran `grammar-rows -- --render --write` with no `--check` before its scoped verify (call 49); that verify passed
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: helped, P1 call 36 put `grammar-rows -- --check --render --prose --lint` before its verify with `&&`; P2 ran the row check (call 57) before C4's verify (call 59, passed), though in an earlier call; 0 of the run's scoped verifies failed on `grammar rows` or the golden
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
@@ -7347,4 +7410,56 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a baseline saved by `--save-last` that the next full `--drill --compare` on the same inputs does not match
 - **Probe:** `bash /forms -- --drill --save/`
 - **Status:** trial
+- **Runs:**
+
+### OPT-157 Time one test file alone against its budget
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `bce45d066`, `tips-from_forms-opaque-codes.md` #1
+- **Cause:** in `forms-opaque-codes` P7 the owner tuned `src/forms/boundary.test.ts` and gave it a cost row (calls 79 to 88) for 6.6 s in a full verify on a busy machine, though it took 3.8 s alone, under the 5 s file budget; that a new file within its budget alone is no finding stood only in the header of `scripts/lib/test-cost.ts`
+- **Change:** `scripts/test-times.ts` (`--alone FILE`), `scripts/lib/test-cost.ts` (`aloneVerdict`), `scripts/lib/test-cost.test.ts`, `docs/meta/testing.md` (*The check* names the flag and the rule)
+- **Expected:** about 340k weighted tokens and 9 critical-path minutes per run whose new test file is over its budget only in a full run
+- **Watch:** phase owners that see a test file over its budget in a full run: whether they run `test-times -- --alone` before they tune it or add a row to `test-cost-allow.tsv`, and whether they stop when it is within budget
+- **Harm:** a file that is slow on a quiet machine too, left with no fix and no row because one timing cleared it
+- **Probe:** `phase-owner: bash /test-cost-allow\.tsv|test-times .*--alone/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-158 Nudge a phase owner whose cat Bash would save
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `ef551b0ca`, `tips-from_forms-opaque-codes.md` #4
+- **Cause:** in `forms-opaque-codes` the seven owners printed several files in one `cat`, or a long `sed -n`, past the 30,000 characters Bash shows; Bash saved the output and showed a 2 KB preview, so they read the files again in the next turn at 60k to 150k of context (about 16 outputs beside the expected `own-phase` prints)
+- **Change:** `scripts/hooks/guard-long-output.mjs` (one line of context, once per agent, when the files a `phase-owner`'s `cat`s print add up to over 30,000 characters), `scripts/hooks/guard-long-output.test.ts`
+- **Expected:** about 100k weighted tokens per run of seven phases (low confidence)
+- **Watch:** phase owners the `guard-long-output` hook nudged: whether their later `cat` calls stay under 30,000 characters, by parallel calls or ranges, and how many of their outputs Bash still saves
+- **Harm:** an owner that splits a read into turns one after another, or that skips a file it needed
+- **Probe:** `hook guard-long-output`
+- **Status:** trial
+- **Runs:**
+
+### OPT-159 Except the phase's last cluster from the scoped check in the phase owner's file
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `e314fbfbd`, `tips-from_forms-opaque-codes.md` #6
+- **Cause:** in `forms-opaque-codes` P1 (call 58), P3 (call 49) and P4 (call 48) a scoped verify of the last cluster passed just before the phase's full `verify`, about 9 critical-path minutes; `conducting.md#quiet-verification` says such a cluster takes none (OPT-113), but the *Check a cluster scoped* rule OPT-127 added to the agent file left the exception out
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: the phase's last cluster takes no `verify -- --changed` when the full `verify` comes next, only its `--write`s and `npm test -- FILE`)
+- **Expected:** about 1 to 4 critical-path minutes per phase whose last cluster is checked twice, about 9 per run of seven phases
+- **Watch:** phase owners' last cluster before the full `verify`: whether it skips `verify -- --changed` and still runs its `npm test -- FILE`, and whether that full `verify` fails on an error the scoped check would have shown
+- **Harm:** a full `verify` that fails on an error a scoped check would have shown sooner, costing more than the scoped run saved, or an earlier cluster committed without its scoped check
+- **Probe:** `phase-owner: bash /verify -- --changed/`
+- **Status:** superseded by OPT-140
+- **Runs:**
+
+### OPT-160 Fail test-doc-reads when a test failed while recording
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `ea1194afc`, `tips-from_forms-opaque-codes.md` #5
+- **Cause:** in `forms-opaque-codes` P6 the owner sent `test-doc-reads -- --write` (call 61) and the full verify (call 62) in one message; the recording step named a failing test, `src/parse/lookahead-cache.test.ts`, but exits 0 on one, and the full verify then failed on the same test
+- **Change:** `scripts/test-doc-reads.ts` (exit 1 when a test failed while recording, its line ending with `run npm test -- FILE before the full verify`), so an owner can chain it as `test-doc-reads -- --write FILE… && npm run verify`
+- **Expected:** about 70k weighted tokens and 2 critical-path minutes per run whose recording step names a failing test before a full verify
+- **Watch:** phase owners that run `test-doc-reads -- --write` before a full verify: whether that verify fails on a test the recording step had named
+- **Harm:** a recording step whose non-zero exit stops a chained command that did not depend on the failing test
+- **Probe:** `phase-owner: bash /test-doc-reads -- --write/`
+- **Status:** deferred: a later retro finds a full verify that failed on a test the recording step had named
 - **Runs:**
