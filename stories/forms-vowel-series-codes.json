@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 4.21
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "forms-opaque-codes",
+        "phases": 7,
+        "size": 6
+      },
+      "at": "2026-12-23T01:38:34.099Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "forms-opaque-codes (estimate 4, ran 7) turned about 250 letter-reading sites into job lookups at about one phase a cluster; this story does the same to about 220 sites of the seam vowels across the parser, the readers, the grammar rows and the construction ids, so a phase for the word tree and its readers, one for the rows and ids, and a close",
+      "to": 3
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
