@@ -272,39 +272,101 @@ describe("merge: a finished epic", () => {
   });
 });
 
-describe("merge: the forms drill's compare after the rebase", () => {
-  it("runs the compare when the branch changes a file of the boundary, a file moved out of it included, not when it changes interior engine files alone; a failing one gets one run-merger fix, and stops the story when it fails again", async () => {
-    // `changes`: the branch's paths, a rename as both of its; `answers`: each compare's exit, in order; `fixes`: the run merger's launches, by tag.
-    const cases = [
-      { changes: ["src/forms/x.ts", "src/parse/x.ts"], answers: [true], fixes: [], status: "done" },
-      { changes: ["src/interpret/x.ts", "src/parse/x.ts", "src/realize/x.ts"], answers: [], fixes: [], status: "done" },
-      { changes: ["src/grammar/forms/role-letter.ts"], answers: [false, false], fixes: ["drill"], status: "finishing" },
+/** A merge whose checks `drillMerge` answers. */
+type DrillCase = {
+  /** The paths the branch changes, a rename as both of its. */
+  changes: string[];
+  /** The file main gains after alpha's last phase; absent when main does not move. */
+  main?: string;
+  /** Each compare's exit, in order, then 0. */
+  drills?: number[];
+  /** Each of the merge's verifies' exits, in order, then 0. */
+  verifies?: number[];
+  /** Whether each run merger's fix commits, moving the branch's tip; each does by default. */
+  commits?: boolean;
+  /** The run merger's outcome, `fixed` by default. */
+  outcome?: string;
+};
+
+/** Alpha's run up to its merge's end or stop, as `c` says; gives the world and the merge's checks in order, a fix as `fix <tag>`. */
+async function drillMerge(c: DrillCase): Promise<{ w: World; checks: string[] }> {
+  const w = world(["alpha"]);
+  w.usage = [10];
+  const wt = w.deps.worktree("alpha");
+  const checks: string[] = [];
+  let moved = false;
+  let tip = 0;
+  w.afterPhase = (n) => n === 2 && (moved = c.main !== undefined);
+  w.gitHook = (cwd, args) => {
+    const line = args.join(" ");
+    if (moved && line === "merge-base --is-ancestor main run/alpha") return { ok: false, out: "", reason: "other" };
+    if (moved && args[0] === "diff" && args.at(-1) === "main") return { ok: true, out: c.main! };
+    if (line === "rebase main") moved = false;
+    if (cwd !== wt) return null;
+    if (line === "rev-parse HEAD") return { ok: true, out: `tip${tip}` };
+    return line === "diff --name-only -z --no-renames main...HEAD" ? { ok: true, out: c.changes.join("\0") } : null;
+  };
+  const drills = [...(c.drills ?? [])];
+  const verifies = [...(c.verifies ?? [])];
+  w.npmHook = (_cwd, script, args) => {
+    if (script === "forms" && args.join(" ") === "--drill --compare") return checks.push("drill"), drills.shift() ?? 0;
+    // The gate after a handoff runs `verify --since main --reuse`.
+    return script === "verify" && !args.includes("--reuse") ? (checks.push([script, ...args].join(" ")), verifies.shift() ?? 0) : null;
+  };
+  const agent = w.deps.agent;
+  w.deps.agent = async (launch) => {
+    const run = await agent(launch);
+    if (launch.role !== "run-merger") return run;
+    checks.push(`fix ${launch.tag}`);
+    if (c.commits ?? true) tip++;
+    return { ...run, result: { outcome: c.outcome ?? "fixed" } };
+  };
+  assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
+  return { w, checks };
+}
+
+describe("merge: the forms drill's compare", () => {
+  const boundary = ["src/forms/x.ts"];
+  const code = "scripts/x.ts";
+
+  it("runs once for a branch that changes a file of the boundary, a file moved out of it included, whether or not a verify is owed, and not for interior engine files alone", async () => {
+    const cases: [string, DrillCase, string[]][] = [
+      ["main moved in the build", { changes: ["src/forms/x.ts", "src/parse/x.ts"], main: code }, ["verify", "drill"]],
+      ["main moved under docs/backlog alone", { changes: boundary, main: "docs/backlog/follow-ups.md" }, ["drill"]],
+      ["main not moved", { changes: boundary }, ["drill"]],
+      ["interior files", { changes: ["src/interpret/x.ts", "src/parse/x.ts", "src/realize/x.ts"], main: code }, ["verify"]],
     ];
-    for (const c of cases) {
-      const w = world(["alpha"]);
-      w.usage = [10];
-      const wt = w.deps.worktree("alpha");
-      // Main moves past the branch after its last phase, changing a file the build reads, so the merge rebases and verifies.
-      let moved = false;
-      w.afterPhase = (n) => n === 2 && (moved = true);
-      w.gitHook = (cwd, args) => {
-        const line = args.join(" ");
-        if (moved && line === "merge-base --is-ancestor main run/alpha") return { ok: false, out: "", reason: "other" };
-        if (moved && args[0] === "diff" && args.at(-1) === "main") return { ok: true, out: "scripts/x.ts" };
-        if (line === "rebase main") moved = false;
-        return cwd === wt && line === "diff --name-only -z --no-renames main...HEAD" ? { ok: true, out: c.changes.join("\0") } : null;
-      };
-      let compares = 0;
-      w.npmHook = (_cwd, script, args) => (script === "forms" && args.join(" ") === "--drill --compare" ? c.answers[compares++]! : null);
-      const agent = w.deps.agent;
-      w.deps.agent = async (launch) => ({ ...(await agent(launch)), ...(launch.role === "run-merger" ? { result: { outcome: "fixed" } } : {}) });
-      assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-      const name = `${c.changes.join(" ")}, ${c.answers.join(" ")}`;
-      assert.deepEqual(w.lines.filter((l) => l.includes("forms drill compare")), c.answers.map((ok) => `run-queue: alpha forms drill compare ${ok ? "PASS" : "FAIL"}`), name);
-      assert.deepEqual(w.agents.filter((a) => a.role === "run-merger").map((a) => a.tag), c.fixes, name);
-      assert.equal(w.story("alpha").status, c.status, name);
-      if (c.status !== "done") assert.match(w.story("alpha").stop!.reason, /^the forms drill's compare failed after the rebase onto main, and failed again after the run merger's fix; see tmp\/logs\/forms-drill\.log/, name);
+    for (const [name, c, expected] of cases) {
+      const { w, checks } = await drillMerge(c);
+      assert.deepEqual([checks, w.story("alpha").status], [expected, "done"], name);
     }
+  });
+
+  it("gets one run-merger fix, then the full verify once more when the fix moved the tip", async () => {
+    const failing = { changes: boundary, main: code, drills: [1] };
+    const fixed = await drillMerge(failing);
+    assert.deepEqual([fixed.checks, fixed.w.story("alpha").status], [["verify", "drill", "fix drill", "drill", "verify"], "done"]);
+    const unmoved = await drillMerge({ ...failing, commits: false });
+    assert.deepEqual([unmoved.checks, unmoved.w.story("alpha").status], [["verify", "drill", "fix drill", "drill"], "done"]);
+  });
+
+  it("stops the story when it fails again after its fix", async () => {
+    const { w, checks } = await drillMerge({ changes: ["src/grammar/forms/role-letter.ts"], drills: [1, 1] });
+    assert.deepEqual(checks, ["drill", "fix drill", "drill"]);
+    assert.equal(w.story("alpha").stop!.reason, "the forms drill's compare failed before the merge, and failed again after the run merger's fix; see tmp/logs/forms-drill.log in the run worktree");
+  });
+
+  it("runs again after a verify's fix, and stops the story when it needs a second fix", async () => {
+    const { w, checks } = await drillMerge({ changes: boundary, drills: [1, 0, 1], verifies: [1] });
+    assert.deepEqual(checks, ["drill", "fix drill", "drill", "verify", "fix verify", "verify", "drill", "fix drill", "drill"]);
+    assert.match(w.story("alpha").stop!.reason, /^the forms drill's compare needed a second fix after the verify's own/);
+  });
+
+  it("owes a verify when the merge goes on after a stop in the drill's fix, though none was owed before it", async () => {
+    const { w, checks } = await drillMerge({ changes: boundary, drills: [1], outcome: "stopped" });
+    assert.deepEqual([checks.splice(0), w.story("alpha").status], [["drill", "fix drill"], "finishing"]);
+    assert.equal(await new QueueRun(w.deps, { resume: true }).run(), 0, w.lines.join("\n"));
+    assert.deepEqual([checks, w.story("alpha").status], [["verify", "drill"], "done"]);
   });
 });
 

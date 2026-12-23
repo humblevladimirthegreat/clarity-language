@@ -13,11 +13,15 @@ describe("run-queue-dirty: main's dirty files the branch changes", () => {
     assert.deepEqual(replay(SCENES, "clean").result, { ok: true, paths: [] });
   });
 
+  it("names the old path of a file the branch moved, edited by hand in main", () => {
+    assert.deepEqual(replay(SCENES, "moved").result, { ok: true, paths: ["a.md"] });
+  });
+
   it("gives git's failure", () => {
     const { result, root } = replay(SCENES, "noBranch");
     assert.deepEqual(result, {
       ok: false,
-      reason: `git diff --name-only -z main...run/none failed in ${root} (no-such-ref): fatal: ambiguous argument 'main...run/none': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'`,
+      reason: `git diff --name-only -z --no-renames main...run/none failed in ${root} (no-such-ref): fatal: ambiguous argument 'main...run/none': unknown revision or path not in the working tree.\nUse '--' to separate paths from revisions, like this:\n'git <command> [<revision>...] -- [<file>...]'`,
     });
   });
 

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { auditorPrompt, retroPrompt } from "./run-queue-prompts.ts";
+import { auditorPrompt, drillFixPrompt, retroPrompt } from "./run-queue-prompts.ts";
 
 describe("retroPrompt", () => {
   const sessions = ["s-1", "p-1"];
@@ -32,6 +32,13 @@ describe("retroPrompt", () => {
     assert.ok(far.includes("Phase 1's Resized line: 2 to 5, call chains in three engines"), far);
     const near = retroPrompt("alpha", sessions, inefficient, sameFix, spent, null, {}, null);
     assert.ok(near.includes("The story did not run far from its size: resize no story.") && !near.includes("resize-candidates"), near);
+  });
+});
+
+describe("drillFixPrompt", () => {
+  it("gives a case each for a difference the story meant, one main brought in, and any other, in that order", () => {
+    const cases = drillFixPrompt("alpha", "/wt/alpha", "/wt/alpha/result.json").split("\n\n").flatMap((line) => /^- (A difference [^,(]+[^,( ]|Any other)/.exec(line)?.[1] ?? []);
+    assert.deepEqual(cases, ["A difference the story meant", "A difference `main` brought in", "Any other"]);
   });
 });
 

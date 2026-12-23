@@ -13,13 +13,14 @@ export type CleanResult = { ok: true; unread?: string } | { ok: false; paths: st
 
 /**
  * The paths of `root`'s `git status` (modified, staged, untracked) that `main...<branch>` changes, sorted; a status
- * entry for a folder git lists whole (an untracked folder) counts when the branch changes a file under it.
+ * entry for a folder git lists whole (an untracked folder) counts when the branch changes a file under it. A file the
+ * branch moves counts at both of its paths, since git refuses a merge that would remove a dirty old path.
  */
 export function mergeOverlap(git: GitRun, root: string, branch: string): Overlap {
   try {
     const dirty = statusEntries(root, git).map((e) => e.path);
     if (!dirty.length) return { ok: true, paths: [] };
-    const changed = changedFiles(root, `main...${branch}`, git);
+    const changed = changedFiles(root, ["--no-renames", `main...${branch}`], git);
     const hits = dirty.filter((path) => (path.endsWith("/") ? changed.some((c) => c.startsWith(path)) : changed.includes(path)));
     return { ok: true, paths: [...new Set(hits)].sort() };
     // fallback: git's failure is handed back as `reason`, which the caller logs

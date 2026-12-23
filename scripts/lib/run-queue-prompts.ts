@@ -65,15 +65,20 @@ export function auditorPrompt(epic: string, refill: string, added: string[], cwd
   ].join("\n\n");
 }
 
-/** The run merger's one fix of the forms drill's compare that failed after the merge's rebase onto main (`queues.md#the-merge`). */
+/**
+ * The run merger's one fix of the forms drill's compare that failed before the merge (`queues.md#the-merge`). Its three
+ * cases: a difference the story meant, one `main` brought in (a branch outside the spelling boundary merges with no
+ * compare, so its move is named by the next one), and any other.
+ */
 export function drillFixPrompt(id: string, cwd: string, result: string): string {
   return [
     `\`${runBranch(id)}\` is rebased onto \`main\` in the run worktree \`${cwd}\`, and \`npm run forms -- --drill --compare\` then found sets whose results differ from \`src/forms/drill-baseline.json\`: settle them, once. This replaces the rebase your definition describes.`,
     "- Read the differing sets in `tmp/logs/forms-drill.log`; check one with `npm run forms -- --drill SET --compare`, not the full compare, which the queue runs after you.",
     "- A difference the story meant (its story file and its commits say what it changed): run `npm run forms -- --drill --save` and commit the baseline on the run branch.",
+    "- A difference `main` brought in, which the story did not make: when `npm run forms -- --drill SET --compare`, run in the main checkout (the first line of `git worktree list`; `( cd <main checkout> && … )`, and it writes no tracked file there), shows the same move for that set, `main`'s own baseline is behind. Run `npm run forms -- --drill --save` in the run worktree, commit the baseline on the run branch, and name the set and `main` in the note.",
     "- Any other: fix it on the run branch with the smallest change that keeps both sides' intent, and check it with `npm run verify -- --changed`.",
-    `- Commit with a message that starts \`${id}:\` and names the forms drill after the rebase, then the attribution line.`,
+    `- Commit with a message that starts \`${id}:\` and names the forms drill, then the attribution line.`,
     "- When a fix would mean choosing between two rules, readings or teachings, or changing what the story built, change nothing and report `stopped`.",
-    `Your last act writes \`${result}\`: \`{ "outcome": "fixed", "note": "the sets whose new results the story meant, if any" }\`, or \`{ "outcome": "stopped", "note": "the difference, and the choice it needs" }\`.`,
+    `Your last act writes \`${result}\`: \`{ "outcome": "fixed", "note": "the sets whose new results the story meant, and those main brought in, if any" }\`, or \`{ "outcome": "stopped", "note": "the difference, and the choice it needs" }\`.`,
   ].join("\n\n");
 }
