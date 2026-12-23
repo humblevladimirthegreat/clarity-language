@@ -390,6 +390,14 @@
     ],
     "tracked": true
   },
+  "scripts/hooks/deny-merge-main.test.ts": {
+    "hash": "fcb289b6be53",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/hooks/deny-pattern-kill.test.ts": {
     "hash": "d8c1700f28e0",
     "reads": [
@@ -761,6 +769,16 @@
       "data/lexicon-overlays.csv",
       "package.json",
       "src/interpret/inventory-jobs.generated.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/land.test.ts": {
+    "hash": "b8615e855b1e",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/land.json",
       "tsconfig.json"
     ],
     "tracked": true
