@@ -5544,6 +5544,23 @@
     ],
     "tracked": true
   },
+  "src/generic-ui/filesystem.test.ts": {
+    "hash": "24c972240dc6",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/generic-ui/fixtures/files.json",
+      "src/generic-ui/fixtures/files.txt",
+      "src/generic-ui/fixtures/filesystem.json",
+      "src/generic-ui/fixtures/filesystem.txt",
+      "src/generic-ui/fixtures/post.json",
+      "src/generic-ui/fixtures/post.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/generic-ui/host.test.ts": {
     "hash": "a491b96e09f0",
     "reads": [
@@ -5560,7 +5577,7 @@
     "tracked": true
   },
   "src/generic-ui/manifest.test.ts": {
-    "hash": "9a96065c837f",
+    "hash": "4b5c063381c2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5732,6 +5749,13 @@
       "src/generic-ui/fixtures/files.txt",
       "src/generic-ui/fixtures/post.json",
       "src/generic-ui/fixtures/post.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/generic-ui/values.test.ts": {
+    "hash": "9f8df7b6458c",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true
