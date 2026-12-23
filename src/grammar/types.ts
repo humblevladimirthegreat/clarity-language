@@ -1,6 +1,6 @@
 // The row types of the grammar tables (executable-grammar-tables pilot; a draft that the pilot's rows settle).
 //
-// Each file under src/grammar/ other than this one, index.ts, check.ts, check-word-shape.ts, expand.ts, registry.ts, render.ts, summary-text.ts, traits.ts, trait-badge.ts and the generated files holds
+// Each file under src/grammar/ other than this one, index.ts, check.ts, check-word-shape.ts, expand.ts, registry.ts, render.ts, summary-homes.ts, summary-text.ts, traits.ts, trait-badge.ts and the generated files holds
 // literals only: `export const grammar = { … } satisfies GrammarFile;`. A rule no field can state names a function
 // by id (`predicate`, `fn`, `realize`), and the code stays with its engine.
 import type { BoundaryColumn, BoundaryVia, NestedKind } from "../parse/boundaries.js";
@@ -46,6 +46,18 @@ export type AnchorCites = AnchorCite | AnchorCite[];
 export type OwnedText = { anchor: string; says: string; name?: string };
 /** A summary sentence that states this row's rule too and that another row owns, named as an order list names it ({@link SummaryOrder}). */
 export type SharedText = { anchor: string; saidBy: string };
+/**
+ * A row's note for a reader. `prompt` is the note the translation prompt shows, in gloss notation, where a careful
+ * reader still misreads the construction; `says`, the summary sentences that give what the form means, which that
+ * prompt does not show (src/grammar/summary-homes.ts). A plain string is a `prompt` alone.
+ */
+export type ReaderNote = { prompt?: string; says: OwnedText[] };
+/**
+ * Advice on a choice between forms the parser accepts, for one section's summary: each form with the job that picks it,
+ * and what to write when unsure. `form` is written as the page prints it, fragment tags included, or says what to do
+ * (*leave the word out*).
+ */
+export type ChoiceAdvice = { anchor: string; name?: string; picks: { form: string; when: string }[]; unsure?: string };
 /** A sentence a row owns. `pending`: why no field can state a part of it yet, though the row states the rest. */
 export type RowText = OwnedText & { pending?: string };
 export type AgentText = RowText | SharedText;
@@ -295,7 +307,7 @@ export type AnaphorSide = "bound" | "unbound";
 export type AnaphorEntry = { dependsOn?: DependsOn; unbound?: "open" | "rejected" };
 
 /** The fields a folded overlay group states per member (`ConstructionRow.members`); every other field is the row's. */
-export type MemberFields = Partial<Pick<ConstructionRow, "summary" | "reader" | "taughtAt" | "cite" | "agentText" | "noTeaching" | "accept" | "reject" | "same" | "differ">>;
+export type MemberFields = Partial<Pick<ConstructionRow, "summary" | "reader" | "choose" | "taughtAt" | "cite" | "agentText" | "noTeaching" | "accept" | "reject" | "same" | "differ">>;
 
 /** The shared item after a list join (`ConstructionRow.sharedAfter`): the series the list's join word comes from, and its one member where the row names one. */
 export type SharedAfter = { series: SetName; root?: string };
@@ -836,7 +848,7 @@ export type ConstructionRow = {
   /** The registry's one line for the row's `id` as a construction id; a row without it is no registry id ({@link RegistryEntry}). */
   summary?: string;
   /** The registry's reader note for the row's `id` (with `summary`, or on an `overlay.*` row, whose summary is its inventory row's). */
-  reader?: string;
+  reader?: string | ReaderNote;
   /** Where the construction is taught, `page.md#id`, where that is not the row's first cite (with `summary` only). */
   taughtAt?: string;
   /** On a set row (`eachMember`): the registry entry of each member row that has one, by member. */
@@ -960,6 +972,8 @@ export type ConstructionRow = {
   readsAs?: ReadsAs[];
   /** The form the realizer writes where several mean the same (realizer.md#canonical-choices). */
   prefer?: Preference;
+  /** Which of several accepted forms a writer picks, and when ({@link ChoiceAdvice}); `prefer` is the realizer's choice. */
+  choose?: ChoiceAdvice[];
   /** What the solver writes for the row: one field, or a list when several rows of the translation table sit on it. */
   solve?: SolverField | SolverField[];
   /** `allowed` or `unruled` on a row for something accepted; `open` or `closed` on a rejection row ({@link RowStatus}). */
@@ -1342,9 +1356,11 @@ export type NoiseKind = (typeof NOISE_KINDS)[number];
 
 /**
  * A summary sentence no row states, which its file owns: `kind` says whether it states a rule no field can state yet
- * (`pending`) or no rule of form (`noise`, with what it is `about`), and `why` how it is so.
+ * (`pending`) or no rule of form (`noise`, with what it is `about`), and `why` how it is so. `home` names the data
+ * home that is to replace a noise sentence, as an order list names it (src/grammar/summary-homes.ts), or `drop` for one
+ * that goes with nothing in its place: the sentence still renders, until the user has reviewed the two.
  */
-export type UnbackedText = OwnedText & ({ kind: "pending"; why: string } | { kind: "noise"; about: NoiseKind; why: string });
+export type UnbackedText = OwnedText & ({ kind: "pending"; why: string } | { kind: "noise"; about: NoiseKind; why: string; home?: string });
 
 /**
  * The order of a section's summary sentences, each named `OWNER`, with `#NAME` where the sentence has a `name` and
@@ -1388,9 +1404,10 @@ export type ArityCell = {
  * the root and the ending of the closed word `same` names (`xahom`: `aho` and **-m**), the parts after the role letter in
  * that word's parse, so its data file stays the one place that spells it. With `written` the member has a written twin
  * too, the member of a `written` table with the same job (`"form.writtenMarker.plus"` beside `"form.numberMarker.plus"`):
- * the set holds both spellings, and an inventory the spoken one. `src/forms/tables.ts` resolves members to spellings.
+ * the set holds both spellings, and an inventory the spoken one. `cue` is the member's memory aid, what follows the ≈ in
+ * *Cue: `a` ≈ add* (src/grammar/summary-homes.ts). `src/forms/tables.ts` resolves members to spellings.
  */
-export type FormMember = { job: string; form: string } | { job: string; same: string; part?: "rootEnding"; written?: string } | { job: string; parts: readonly string[] };
+export type FormMember = { cue?: string } & ({ job: string; form: string } | { job: string; same: string; part?: "rootEnding"; written?: string } | { job: string; parts: readonly string[] });
 
 /**
  * A form table under `src/grammar/forms/`: an inventory of spellings, each written once. A table named `parser.*` is

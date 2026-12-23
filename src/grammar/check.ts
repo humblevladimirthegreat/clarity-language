@@ -38,7 +38,7 @@ import { DECISIONS_PAGE, MEMBER, citesOf, memberKey, decisionAnchor, expandRows,
 import { teachingGaps, teachingProblems } from "./teaching.js";
 import { effectiveTraits, groundCases, seatOf, shortReplyOfLayer, type Traits } from "./traits.js";
 import { REJECTION_IDS } from "./ids.generated.js";
-import { OVERLAY_PREFIX, entrySources, messageSources } from "./registry.js";
+import { OVERLAY_PREFIX, entrySources, messageSources, promptNote } from "./registry.js";
 import { membersOf } from "./sets.generated.js";
 import { invariant } from "../assert.js";
 import { isDeepStrictEqual } from "node:util";
@@ -243,7 +243,7 @@ function checkRegistryFields(files: readonly GrammarFile[], sectionsOf: (page: s
     for (const row of file.constructions ?? []) {
       const overlay = row.id.startsWith(OVERLAY_PREFIX);
       if (overlay && row.summary !== undefined) add(row.id, "an overlay row takes no summary: its summary is its inventory row's");
-      if (row.reader !== undefined && row.summary === undefined && !overlay) add(row.id, "reader goes with a summary");
+      if (promptNote(row.reader) !== undefined && row.summary === undefined && !overlay) add(row.id, "reader goes with a summary");
       if (row.taughtAt !== undefined && row.summary === undefined) add(row.id, "taughtAt goes with a summary");
       anchor(row.id, "taughtAt", row.taughtAt);
       if (row.summary !== undefined && row.taughtAt === undefined && rowSite(row) === undefined) add(row.id, "a summary needs taughtAt where the row has no cite");
@@ -348,7 +348,7 @@ export function checkTraitRows(files: readonly GrammarFile[]): Finding[] {
 }
 
 /** The fields a folded group's member states of its own (`MemberFields`), which its rows may differ in. */
-const MEMBER_FIELDS = ["summary", "reader", "taughtAt", "cite", "agentText", "noTeaching", "accept", "reject", "same", "differ"] as const satisfies readonly (keyof MemberFields)[];
+const MEMBER_FIELDS = ["summary", "reader", "choose", "taughtAt", "cite", "agentText", "noTeaching", "accept", "reject", "same", "differ"] as const satisfies readonly (keyof MemberFields)[];
 
 /** Whether an object has exactly these keys, each set. */
 const keysAre = (value: object, keys: readonly string[]): boolean => {

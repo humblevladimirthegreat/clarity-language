@@ -87,6 +87,12 @@ function memberRow(row: ConstructionRow, at: number, member: string, key: string
   delete out.memberId;
   // The set row owns its summary text once (summary-text.ts), not once per member.
   delete out.agentText;
+  delete out.choose;
+  if (typeof out.reader === "object") {
+    const { prompt } = out.reader;
+    delete out.reader;
+    if (prompt !== undefined) out.reader = prompt;
+  }
   if (row.idKey) out.idKey = row.idKey.split(MEMBER).join(key);
   if (row.reads?.job === "fromMember" && job) out.reads = { ...row.reads, job: job as JobId };
   if (row.reads?.toByMember) {

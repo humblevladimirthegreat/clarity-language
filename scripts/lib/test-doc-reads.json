@@ -6912,6 +6912,13 @@
     ],
     "tracked": true
   },
+  "src/grammar/summary-homes.test.ts": {
+    "hash": "fc354596c154",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/summary-only.test.ts": {
     "hash": "5dcf794176e6",
     "reads": [
