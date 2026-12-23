@@ -28,11 +28,6 @@ describe("relationDetail", () => {
     assert.equal(relationDetail(detail("relation", "lexReading:joinRelation", { job: "include" }), placed, context()), true);
     assert.deepEqual(placed.before, ["h-including"]);
   });
-  it("writes the genitive of a lone om + bl- reply as its hook and landmark, where an extra noun goes", () => {
-    const placed = out();
-    assert.equal(relationDetail(detail("relation", "hookJob:genitive", { series: "o", ending: "abstract" }, HOSTED), placed, context()), true);
-    assert.deepEqual(placed.after, ["[used-by | bl-x]"]);
-  });
   it("has no rule for a /g/ relation", () => {
     assert.equal(relationDetail(detail("relation", "overlay:of_relation:adjective", { gloss: "of" }, HOSTED), out(), context()), false);
   });

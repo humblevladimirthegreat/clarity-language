@@ -26,53 +26,19 @@
  *
  * The rebuilt clause holds the words of two sentences, so while it is read each word's position (`at`) is its place in
  * the rebuilt clause; the words get their own positions back after. A person word keeps the people of the sentence it
- * was said in (`Reading.people`).
+ * was said in (`Reading.people`). Where each unit of the reply went is recorded as it is placed (`Build.units`,
+ * reply-record.ts).
  */
 import { invariant } from "../assert.js";
 import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/scope.js";
-import type { Clause, GPackage, Hosted, HUnit, LexWord, ParseResult, Pos, Unit, VpCoord } from "../parse/types.js";
+import type { Clause, GPackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
-import { citedRole, hostOf, loneDenial, personTerms, POINTERS, userReply } from "./read-reply.js";
+import { citedRole, hostOf, loneDenial, personTerms, userReply } from "./read-reply.js";
+import { groupsOf, recordReply, spoken, type SaidUnit } from "./reply-record.js";
 import type { Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-
-/** What a reply read as its full sentence carries: the reading of the sentence before, and the parts that sentence's words say. */
-export type Carried = { from: ReadingId; parts: ReadonlySet<object> };
-
-const CARRIED = new WeakMap<Reading, Carried>();
-
-/**
- * What a reply read as its full sentence carries from the sentence before, or none for any other reading: its frames,
- * stance lists, details, and role, verb and predicate terms (a list's members too) with no word the reply said. The
- * realizer writes the rest (`saidPart`, src/realize/replies.ts).
- */
-export function carriedOf(reading: Reading): Carried | undefined {
-  return CARRIED.get(reading);
-}
-
-/** Gives a reading's normal copy what the reading carries (`normalize`, normalize.ts), each part as its copy. */
-export function setCarried(reading: Reading, carried: Carried): void {
-  CARRIED.set(reading, carried);
-}
-
-/** Whether a part of a reading holds a word, and none of `own`, along its parts (never through a pointer field). */
-function allCarried(part: unknown, own: ReadonlySet<LexWord>): boolean {
-  let words = 0;
-  const seen = new Set<object>();
-  const walk = (value: unknown): boolean => {
-    if (value === null || typeof value !== "object" || seen.has(value)) return true;
-    seen.add(value);
-    if (isWord(value)) {
-      words++;
-      return !own.has(value);
-    }
-    if (Array.isArray(value)) return value.every(walk);
-    return Object.entries(value).every(([key, child]) => POINTERS.has(key) || walk(child));
-  };
-  return walk(part) && words > 0;
-}
 
 /**
  * What the reader has read by word, while a rebuilt clause is read: a word of the rebuilt clause (`anew`) is read
@@ -108,11 +74,6 @@ type Graded = { word: LexWord; modifiers: LexWord[] };
 function carries(unit: Unit): boolean {
   return !(unit.kind === ROLE.adverb && unit.unit.word.pos === ROLE.stance);
 }
-
-const byAt = (a: LexWord, b: LexWord): number => (a.at ?? 0) - (b.at ?? 0);
-
-/** The words under a part of the tree, in spoken order. */
-const spoken = (value: unknown): LexWord[] => [...wordsUnder(value)].sort(byAt);
 
 const isRestrictor = (word: LexWord): boolean => wordKey(word).startsWith("lexReading:restrictor");
 
@@ -203,23 +164,6 @@ function edit<T>(value: T, puts: ReadonlyMap<object, unknown>): T {
   return (out ?? value) as T;
 }
 
-/** A reply's units by what they fill: a hook with its `bl-` phrase is one group, on the phrase's role. */
-function groupsOf(units: readonly Unit[]): { units: Unit[]; role?: Pos }[] {
-  const out: { units: Unit[]; role?: Pos }[] = [];
-  for (let i = 0; i < units.length; i++) {
-    const unit = units[i]!;
-    const next = units[i + 1];
-    if (unit.kind === "hook" && next?.kind === "np" && spoken(next)[0]?.bl) {
-      out.push({ units: [unit, next], role: next.coord.level });
-      i++;
-      continue;
-    }
-    const role = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? ROLE.verb : unit.kind === "predicate" || unit.kind === "gCoord" ? ROLE.adjective : unit.kind === ROLE.adverb ? unit.unit.word.pos : undefined;
-    out.push({ units: [unit], ...(role ? { role } : {}) });
-  }
-  return out;
-}
-
 /**
  * The units of `clause` that the reply's added units (`said`) replace (D5): a verb, a noun in a filled role, a `/ɡ/`
  * predicate, a restrictor with its occasion list, and an ability word of the same key. A `bl-` phrase after a hook is
@@ -255,8 +199,8 @@ function replacedBy(clause: Clause, said: readonly Unit[]): Unit[] {
   return [...gone, ...clause.units.filter((unit) => unit.kind === ROLE.adverb && listed.has(unit.unit.word))];
 }
 
-/** What a rebuild collects: the parts to swap, and the place in the rebuilt clause of each word put in. */
-type Build = { puts: Map<object, unknown>; keys: Map<LexWord, number> };
+/** What a rebuild collects: the parts to swap, the place in the rebuilt clause of each word put in, and where each unit of the reply went. */
+type Build = { puts: Map<object, unknown>; keys: Map<LexWord, number>; units: SaidUnit[] };
 
 /** Give `words`, in order, places between two positions of the earlier clause. */
 function place(build: Build, words: readonly LexWord[], from: number, to: number): void {
@@ -315,9 +259,11 @@ function denied(build: Build, coord: VpCoord, vul: LexWord): VpCoord {
   const rest = coord.parts.slice(0, -1);
   if (isDenial(last.join)) {
     build.keys.set(vul, last.join?.at ?? 0);
+    build.units.push({ words: [vul], how: "replaced", into: last.join ? [last.join] : [] });
     return { parts: [...rest, { ...last, join: vul }] };
   }
   build.keys.set(vul, (spoken(coord).at(-1)?.at ?? 0) + 0.5);
+  build.units.push({ words: [vul], how: "added", into: spoken(coord) });
   // A joined list is denied whole, as written with the denial after its join (`val vul`).
   return last.join ? { parts: [...coord.parts, { items: [], join: vul, shared: [] }] } : { parts: [...rest, { ...last, join: vul }] };
 }
@@ -368,7 +314,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     isReply = true;
     if (!before || !base || asSaid.has(base.id)) return undefined;
     const src = rebuilt.get(base.id) ?? result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause;
-    const build: Build = { puts: new Map(), keys: new Map() };
+    const build: Build = { puts: new Map(), keys: new Map(), units: [] };
     const units = body.clause.units;
     const lead: Unit[] = [];
     let chain = [src];
@@ -392,6 +338,7 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       build.puts.set(slot.noun, noun);
       const here = slot.hook.word.at ?? 0;
       place(build, spoken(units), here - 0.5, here + 0.5);
+      build.units.push({ words: spoken(units), how: "replaced", into: spoken([slot.hook, slot.noun]) });
     } else {
       const blanks = cited ? cited.blanks : (answer?.blanks ?? []);
       // D-80: a `/w/` reply with no single host stays as it was read; the reader never picks one.
@@ -416,7 +363,10 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
           last = blank;
         }
         lead.push(...between);
-        for (const [blank, group] of fillers) if (!fill(build, src, blank, group)) return undefined;
+        for (const [blank, group] of fillers) {
+          if (!fill(build, src, blank, group)) return undefined;
+          build.units.push({ words: spoken(group), how: "filled", into: [blank] });
+        }
       } else {
         chain = mainChain(src, hostWord);
         lead.push(...units);
@@ -436,6 +386,9 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
         // A degree word replaces the one its host has (very-and-slightly.md), and a restrictor the restrictor, as in a clause.
         const kinds = new Set<string>(body.wReply.map(gradeKind).filter((k) => k === "degree" || k === "restrictor"));
         const modifiers = [...graded.modifiers.filter((word) => word !== asked && !kinds.has(gradeKind(word))), ...body.wReply];
+        const gone = graded.modifiers.filter((word) => word !== asked && kinds.has(gradeKind(word)));
+        const fills = asked !== undefined && graded.modifiers.includes(asked);
+        build.units.push({ words: body.wReply, how: fills ? "filled" : gone.length ? "replaced" : "added", into: fills ? [asked] : gone.length ? gone : [graded.word] });
         build.puts.set(graded, { ...graded, modifiers });
         const here = graded.word.at ?? 0;
         place(build, body.wReply, here - 0.5, here - 0.1);
@@ -447,6 +400,10 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
       for (const unit of clause.units) if (!carries(unit) && !(unit.kind === ROLE.adverb && host?.kind === "word" && unit.unit.word === host.word) && !build.puts.has(unit)) build.puts.set(unit, []);
     }
     for (const unit of replacedBy(main, lead)) if (!build.puts.has(unit)) build.puts.set(unit, []);
+    for (const { units: group } of groupsOf(lead)) {
+      const into = replacedBy(main, group).flatMap(spoken);
+      build.units.push({ words: spoken(group), how: into.length ? "replaced" : "added", into });
+    }
     // The frames over the whole join carry too: the `/h/` words of the clauses that hold the main clause.
     const above = chain.slice(0, -1).flatMap((clause) => clause.units.filter((unit) => unit.kind === ROLE.adverb));
     const first = spoken(main)[0]?.at ?? 0;
@@ -523,9 +480,8 @@ export function replyReader(result: ParseResult, ctx: Ctx, read: ReadClause): (u
     if (people.size) reading.people = people;
     // A turn's edge words are its first sentence's: a later sentence of the turn carries their frames, and says its body.
     const said = bi === 0 ? own : wordsUnder(body);
-    const claimed = [reading.claim.verb, ...Object.values(reading.claim.roles), ...reading.claim.predicate].flatMap((term) => (!term ? [] : term.kind === "list" ? [term, ...term.members] : [term]));
-    const parts = [...reading.frames, ...(reading.stanceLists ?? []), ...reading.claim.details, ...claimed].filter((part) => allCarried(part, said));
-    CARRIED.set(reading, { from: base.id, parts: new Set<object>(parts) });
+    const units = build.units.sort((a, b) => (a.words[0]?.at ?? 0) - (b.words[0]?.at ?? 0));
+    recordReply(reading, base.id, said, { reading: reply, units });
     rebuilt.set(reply.id, root);
     byId.set(reply.id, reading);
     return reading;

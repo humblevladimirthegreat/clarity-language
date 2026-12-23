@@ -26,6 +26,7 @@ import { assertNever, invariant } from "../assert.js";
 import { classOf, rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
 import { replyReader } from "./reply-clause.js";
+import { carriedOf } from "./reply-record.js";
 import { overTermDenials } from "./read-joins.js";
 import { alwaysNotAsNever } from "./read-never.js";
 import { resumedAbility, resumedHinge } from "./read-resumed-frame.js";
@@ -1046,16 +1047,20 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
       if (whole) full.add(id);
       const reading = whole ?? said;
       const here: Here = { ctx, reading, utterance: ui, body: bi };
+      // The reply's own reading stays in its record (`Said`, reply-record.ts), so it gets what the turn's edge and its `/w/` words add.
+      const asSaid: Here | undefined = whole && { ...here, reading: said };
       if (!body) copyScope(reading, ctx.bodiless.get(ui), ctx);
-      if (body?.wReply && !whole) readWReply(body.wReply, here);
+      if (body?.wReply) readWReply(body.wReply, asSaid ?? here);
       edgeDetails(utterance.left, here, reading.source.clause);
+      if (asSaid) edgeDetails(utterance.left, asSaid, said.source.clause);
       if (bi === 0) edgeLinks(utterance.left, here);
       if (body?.linker) reading.links.push(linkerLink(body.linker, here));
       // A linker after a rest keeps the act of the sentence before (sentence-linkers.md#past-a-period): the force frame
       // this later sentence holds is that act's, said once, so it carries `values.carried` = `linker`.
-      if (bi > 0 && body?.linker) for (const f of reading.frames) if (f.key === "edge:force") f.values["carried"] = "linker";
+      if (bi > 0 && body?.linker) for (const f of new Set([...reading.frames, ...said.frames])) if (f.key === "edge:force") f.values["carried"] = "linker";
       // A sentence-initial `xun` says what `xevewom` and a `vul` clause say (sentence-linkers.md#continue-x).
       if (isThenNot(body?.linker)) denyThenNot(reading, body.linker, here, true);
+      if (asSaid && isThenNot(body?.linker)) denyThenNot(said, body.linker, asSaid, true);
       if (body?.topicMarker) reading.links.push(topicLink(body.topicMarker));
       sakeActLink(reading, here);
       if (!firstOf.has(ui)) firstOf.set(ui, reading);
@@ -1064,6 +1069,8 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   });
   // The replies not read as their full sentence: the splice of the sentence before (read-reply.ts).
   rebuildReplies(result, out, text, options.tables, full);
+  // Every sentence's reading, and each reply's own as said: what a word's question type and tone go on.
+  const withSaid = [...out, ...out.flatMap((reading) => carriedOf(reading)?.said.reading ?? [])];
 
   // A *respectively* link's other end: the partner lists the resolve stage names (list-structure.md#respectively).
   const records = new Map((info?.pairings ?? []).map((record) => [record.marker, record]));
@@ -1081,7 +1088,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
     if (ask.kind === "none") continue;
     // Every question has an act word (R6b), so its force frame carries the type; a later sentence of the utterance,
     // after a linker, keeps that act and its type (sentence-linkers.md#past-a-period).
-    for (const reading of out.filter((r) => r.source.utterance === ask.utteranceIndex)) {
+    for (const reading of withSaid.filter((r) => r.source.utterance === ask.utteranceIndex)) {
       const act = reading.frames.find(isActFrame);
       if (act) act.values["ask"] = ask.kind;
     }
@@ -1089,7 +1096,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   // The asked `/w/` restrictor (`yel war guzemel …`, fill-ask-jobs.md#when) is the blank: its frame carries the question
   // type too. An asked `har` is a blank detail, no frame (readH).
   const gaps = new Map((info?.asks ?? []).flatMap((ask) => (ask.kind === "fillAsk" || ask.kind === "rhetorical" ? ask.gaps.map((gap) => [gap, ask.kind] as const) : [])));
-  if (gaps.size) markAsked(out, gaps);
+  if (gaps.size) markAsked(withSaid, gaps);
   for (const answer of info?.answers ?? []) {
     const reading = firstOf.get(answer.utteranceIndex);
     const asked = info?.asks[answer.askIndex];
@@ -1102,7 +1109,7 @@ export function readParse(result: ParseResult, options: ReadOptions = {}): Readi
   pointBackLinks(out, ctx, info?.speakers, new Set(ctx.sentences.filter((s) => s.goodbye).map((s) => s.id)));
   // A tone on a word, a span or an island sits on what it colors (tone-marks.md#showing-your-tone); a rest-of-sentence tone
   // came in with the scope frames.
-  if (info?.tones) placeTones(out, allReadings(out), info.tones);
+  if (info?.tones) placeTones(withSaid, allReadings(withSaid), info.tones);
   shareEvents(ctx.shares, allReadings(out));
   recastEvents(allReadings(out));
   coAgents(allReadings(out));

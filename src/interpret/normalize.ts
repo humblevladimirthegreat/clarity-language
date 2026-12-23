@@ -11,7 +11,7 @@
  * point at; a normal reading passes through unchanged. No Node API: the browser entry exports equal, which reads it.
  */
 import { invariant } from "../assert.js";
-import { carriedOf, setCarried } from "./reply-clause.js";
+import { carriedOf, setCarried } from "./reply-record.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
@@ -88,10 +88,10 @@ function remember(from: object, to: object, made: Made[]): void {
   made.push({ from, to });
 }
 
-/** A reply read as its full sentence keeps what it carries (`carriedOf`), each part as its copy. */
+/** A reply read as its full sentence keeps its record (`carriedOf`), each carried part as its copy; what it said (`said`) is kept as it was read, as the realizer reads it. */
 function carryOver(from: Reading, to: Reading): void {
   const carried = carriedOf(from);
-  if (carried) setCarried(to, { from: carried.from, parts: new Set([...carried.parts].map((part) => COPIES.get(part) ?? part)) });
+  if (carried) setCarried(to, { from: carried.from, parts: new Set([...carried.parts].map((part) => COPIES.get(part) ?? part)), said: carried.said });
 }
 
 // ── What each rewrite reads ─────────────────────────────────────────────────

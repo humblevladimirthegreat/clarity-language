@@ -7058,7 +7058,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "67c2853d92d5",
+    "hash": "cef63a1f2eda",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8585,7 +8585,7 @@
     "tracked": true
   },
   "src/realize/details-adverb.test.ts": {
-    "hash": "51f5a8727f95",
+    "hash": "643c36f80b20",
     "reads": [
       "tsconfig.json"
     ],
@@ -8638,7 +8638,7 @@
     "tracked": true
   },
   "src/realize/details-relation.test.ts": {
-    "hash": "6d9a0285e3dc",
+    "hash": "5129a0041c7c",
     "reads": [
       "tsconfig.json"
     ],
@@ -8911,7 +8911,7 @@
     "tracked": true
   },
   "src/realize/replies.test.ts": {
-    "hash": "6a198a143e3d",
+    "hash": "e1c8c929327e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

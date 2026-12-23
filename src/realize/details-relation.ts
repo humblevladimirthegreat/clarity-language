@@ -10,8 +10,6 @@ import { detailsAt, hostedOf, unit, type DetailContext, type PlacedDetails } fro
 import { detailEntry } from "./entries.js";
 import { joinRelationGloss } from "../interpret/read.js";
 import { frontLeaf } from "../forms/leaf-front.js";
-import { hookValueLabel } from "./words.js";
-import { extraNounHookLabel } from "../parse/morph-gloss-labels.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -23,10 +21,9 @@ export const isRelation = (detail: MeaningDetail): boolean =>
  * The `relation` detail realizer (details.ts), and the locative half of the `place` one (details-place.ts): `h-GLOSS`
  * and its landmark, where its row places it, before the verb (a join-relation by `token.joinRelationH`, any other by
  * `sentence.unit.hCoord`). A relation on `/g/` has no rule here, nor has a genitive (`hookJob:genitive`), which its noun
- * writes (terms.ts), but for a reply of `om` + `bl-` alone, which `saidPart` (replies.ts) moves to the claim.
+ * writes (terms.ts).
  */
 export function relationDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
-  if (detail.key === "hookJob:genitive") return replyGenitive(detail, out, context);
   if (!isRelation(detail)) return false;
   const place = detailsAt(out, detail.key === "lexReading:joinRelation" ? "token.joinRelationH" : "sentence.unit.hCoord");
   // A join-relation carries its job; its `/h/` word is the gloss its overlay row gives the job on `/h/`.
@@ -41,19 +38,6 @@ export function relationDetail(detail: MeaningDetail, out: PlacedDetails, contex
     return true;
   }
   place.push(unit([frontLeaf(ROLE.adverb, gloss), context.landmark(hostedOf(detail))]));
-  return true;
-}
-
-/**
- * A reply of `om` + `bl-` alone (fill-ask-jobs.md#short-replies: `zodozel om blalazun veruvol. om blazozon.`), the
- * noun on its left carried from the sentence before: the hook's label by series and ending and its `bl-` word, the
- * reply's one piece, where an extra-noun hook goes.
- */
-function replyGenitive(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
-  const label = hookValueLabel(extraNounHookLabel, detail.values["series"], detail.values["ending"]);
-  if (!label) throw noRule(`${detail.key} with no hook label`);
-  if (detail.details?.length) throw noRule(`${detail.key} with its own detail`);
-  detailsAt(out, "sentence.hookUnit.ExtraNoun").push(unit([label, context.landmark(hostedOf(detail))]));
   return true;
 }
 
