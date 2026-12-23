@@ -76,12 +76,16 @@ Asks the user for five rulings on what a listener may conclude from a sentence, 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (b). The page hedges whether you share the act, not the act. (a) answers *yes* to the one thing the speaker left to you, and (c) makes `zayam` the same as `thomam zayan`.
 
+   **User decision (2026-12-23):** (b). The page hedges whether you share the act, not the act. (a) answers *yes* to the one thing the speaker left to you, and (c) makes `zayam` the same as `thomam zayan`.
+
 2. **Whether *I deny:* takes the next sentence.** The speech-act verbs on `-rn` (`varn` *state*, `vuorn` *deny*, `vorn` *command* and the rest) take the sentence after them as their content. No page says whether they still do after a period, as `darl` does; the nouns `zarn` and `darn` are called stand-ins, so the page's rule covers them.
    - (a) Yes: `zuwen vuorn. zodozel veruvol.` denies that a dog runs.
    - (b) No: it is two sentences, *I deny something* and *a dog runs*, and the second is claimed.
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a). One rule then holds for every word that takes the sentence after it. Under (b), the length of a pause turns a denial into a claim. *I deny it*, with the thing denied said before, already has `darth`.
+
+   **User decision (2026-12-23):** (a). One rule then holds for every word that takes the sentence after it. Under (b), the length of a pause turns a denial into a claim. *I deny it*, with the thing denied said before, already has `darth`.
 
 3. **Whether *is walking* means *walks*.** `zazozon gowurol.` says that Azozon is in the middle of a walk, and `zazozon vowurol.` "reports the walking without saying it's under way" (`predication.md#in-progress`). Neither answers the other today, and *is walking* beside *doesn't walk* is no clash.
    - (a) One way: *is walking* gives *walks*, and clashes with *doesn't walk*. *Walks* doesn't give *is walking*.
@@ -91,12 +95,16 @@ Asks the user for five rulings on what a listener may conclude from a sentence, 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (a). By the page, `/ɡ/` reports the same event and adds that it is under way, and (c) would drop what it adds. This story only states the rule on the page. The solver also needs to know which roots name an event (*walk*, not *dog*), and no column of the lexicon says so, so the build goes to a story that this story's owner writes with `npm run backlog -- new` from the main checkout.
 
+   **User decision (2026-12-23):** (a). By the page, `/ɡ/` reports the same event and adds that it is under way, and (c) would drop what it adds. This story only states the rule on the page. The solver also needs to know which roots name an event (*walk*, not *dog*), and no column of the lexicon says so, so the build goes to a story that this story's owner writes with `npm run backlog -- new` from the main checkout.
+
 4. **Whether *not able* clashes with doing it.** *Can't for now* and *can't yet* never clash with a stated act, and *can never* does (`can-and-cant.md#ability`). `zazozon vozuyexal vul.` doesn't say which *can't* it is, and someone then says `zazozon vozuyel.`, *Azozon sings*.
    - (a) They clash: he isn't able, and he did it.
    - (b) No clash: he may only have been unable for now.
 
    **Class:** review later, Meanings.
    **Recommendation (medium):** (b). A bare *not able* then claims no more than the weakest *can't*, and a speaker who means *never* has a vowel for it. (a) would report a contradiction the speaker didn't state.
+
+   **User decision (2026-12-23):** (b). A bare *not able* then claims no more than the weakest *can't*, and a speaker who means *never* has a vowel for it. (a) would report a contradiction the speaker didn't state.
 
 5. **Whether a speaker's label is their name.** In a conversation, `ahelan: zuwen vowurol.` has Ahelan say *I walk*. The solver keeps the speaker *ahelan* and the name *Ahelan* apart, so *does Ahelan walk?* is *unknown*, and a later `zahelan vowurol vul.` is no clash. A ban on sending a file to *me* doesn't cover sending it to Ahelan.
    - (a) They are one person, when the label spells a name word. `policy`, `a` or `Bea` stay labels.
@@ -105,6 +113,8 @@ Asks the user for five rulings on what a listener may conclude from a sentence, 
 
    **Class:** review later, Meanings.
    **Recommendation (high):** (a). The view of a conversation already calls such a speaker by that name (`src/interpret/view.ts:28`), and a person called by name is already the one who hears *you*. (b) misses a plain contradiction, and a ban that was given to *me*.
+
+   **User decision (2026-12-23):** (a). The view of a conversation already calls such a speaker by that name (`src/interpret/view.ts:28`), and a person called by name is already the one who hears *you*. (b) misses a plain contradiction, and a ban that was given to *me*.
 
 ## The change
 
