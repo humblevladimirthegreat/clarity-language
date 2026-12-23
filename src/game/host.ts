@@ -17,9 +17,10 @@ import type { TurnReferents } from "../interpret/log.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
 import { capitalize, nameOf, narrate, refuse, remember, speak, speakFixed, traitsOf, viewOf, type Ctx } from "./context.js";
 import { greetingDrafts, placeHook } from "./generate.js";
+import { abilityOf, canBe, deniedBy, isSo, opposite, qualitiesOf, type Truth } from "./live.js";
 import { handlerFor, type Doing } from "./verbs.js";
 import { ASKER, heardOf, latestIn, loggedReferent, NARRATOR, placesTold, recallOf, sawAllOf } from "./memory.js";
-import { entity, has, heldBy, knownTo, roomOf, sees, setState, visibleTo } from "./world.js";
+import { absent, entity, has, heldBy, knownTo, roomOf, sees, setState, visibleTo } from "./world.js";
 import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
@@ -39,9 +40,8 @@ export const WINDOW = 16;
 /** Verbs whose truth is a standing state of the doer (`sleep`, `chair` as *sit*) or of the thing (`door` as *open*, `fire` as *burn*). */
 const DOER_STATES: Record<string, EntityState> = { sleep: "asleep", chair: "sitting" };
 const THING_STATES: Record<string, EntityState> = { door: "open", fire: "burning" };
-/** Adjectives that read as a state while it lasts (predication.md#in-progress). */
-const STATE_ADJECTIVES: Record<string, EntityState> = { sleep: "asleep", fire: "burning" };
-
+/** Verbs of having a thing in hand (`luggage` as *carry*, `hold`). */
+const HOLDING = new Set(["luggage", "hold"]);
 
 function contentRoot(word: LexWord): string | undefined {
   return word.family.kind === "content" && word.family.roots.length === 1 ? word.family.roots[0] : undefined;
@@ -342,14 +342,24 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     if (verb?.kind !== "thing") return true;
     const concrete = ctx().lex.concrete(verb.root);
     const names = (role: ClaimRole) => !!claim.roles[role] && !asked(role);
+    if (abilityOf(verb) !== undefined) return true;
+    // *There is a dog*; the concrete sense is the act of standing.
+    if (concrete === "stand") return verb.head.ending === ENDING.abstract && names(ROLE.subject);
     if (DOER_STATES[concrete]) return true;
     // *Is the box open?* asks how it is; *Did the guard open the box?* asks what the guard did.
     if (THING_STATES[concrete]) return !claim.roles.subject && names(ROLE.object);
-    return (concrete === "eye" || concrete === "luggage") && names(ROLE.subject) && names(ROLE.object);
+    if (HOLDING.has(concrete)) return names(ROLE.object) && (names(ROLE.subject) || !claim.roles.subject);
+    return concrete === "eye" && names(ROLE.subject) && names(ROLE.object);
   }
 
-  /** The turns `who` has that say what a reading asks about a past act, from anyone but the player. */
-  const acts = (c: Ctx, reading: Reading, who: EntityId): Match[] => recallOf(c, reading, who, (term) => meant(term, reading, who)).filter(plain);
+  /**
+   * The turns `who` has that say what a reading asks about a past act, from anyone but the player. All of them are over,
+   * so *already* on the question asks nothing more (already-still-yet.md#stage-of-change).
+   */
+  function acts(c: Ctx, reading: Reading, who: EntityId): Match[] {
+    const frames = reading.frames.filter((f) => !(f.family === "phase" && f.values["gloss"] === "already"));
+    return recallOf(c, { ...reading, frames }, who, (term) => meant(term, reading, who)).filter(plain);
+  }
 
   /** Every entity a term of a past act may mean to `who`. */
   function meant(term: Term, reading: Reading, who: EntityId): EntityId[] {
@@ -361,7 +371,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
    * Whether an act happened, as `who` has it in the log. No memory of it is a *no* only from someone who sees the doer now
    * (or is the doer) and saw everything the doer did; anyone else can't say.
    */
-  function happened(c: Ctx, reading: Reading, who: EntityId): "yes" | "no" | "unknown" {
+  function happened(c: Ctx, reading: Reading, who: EntityId): Truth {
     const { claim } = reading;
     if (acts(c, reading, who).length) return "yes";
     const verb = claim.verb as Extract<Term, { kind: "thing" }>;
@@ -372,19 +382,19 @@ export function createGameHost(ctx: () => Ctx): GameHost {
   }
 
   /** Whether a claim holds, as `answerer` knows the world. */
-  function truth(c: Ctx, reading: Reading, bound: Bound<EntityId>, answerer: EntityId): "yes" | "no" | "unknown" {
+  function truth(c: Ctx, reading: Reading, bound: Bound<EntityId>, answerer: EntityId): Truth {
     const { world, lex } = c;
     const { claim } = reading;
+    const denied = deniedBy(claim.verb);
+    if (denied) return opposite(truth(c, { ...reading, claim: { ...claim, verb: denied } }, bound, answerer));
     if (!isLive(claim)) return happened(c, reading, answerer);
     const subject = bound.subject;
     if (subject && subject.kind !== "one") return subject.kind === "none" && !claim.verb ? "no" : "unknown";
     const id = subject?.kind === "one" ? subject.entity : undefined;
     if (id) {
-      for (const p of claim.predicate) {
-        if (p.kind !== "thing") return "unknown";
-        const e = entity(world, id);
-        const state = STATE_ADJECTIVES[lex.concrete(p.root)];
-        if (!(e.props.includes(p.root) || e.root === p.root || (state && e.state.includes(state)))) return "no";
+      for (const quality of qualitiesOf(claim)) {
+        const said = isSo(c, id, quality);
+        if (said !== "yes") return said;
       }
       for (const place of placeDetails(claim)) {
         const landmark = resolve(place.hosted!, answerer, "known", reading);
@@ -398,12 +408,14 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     if (object?.kind === "several") return "unknown";
     if (object?.kind === "none") return "no";
     const thing = object?.kind === "one" ? object.entity : undefined;
+    if (abilityOf(verb) !== undefined) return canBe(c, verb, id, thing);
+    if (concrete === "stand" && id) return absent(world, id) ? "no" : "yes";
     const doerState = DOER_STATES[concrete];
     if (doerState && id) return has(world, id, doerState) ? "yes" : "no";
     const thingState = THING_STATES[concrete];
     if (thingState && thing) return has(world, thing, thingState) ? "yes" : "no";
     if (concrete === "eye" && id && thing) return visibleTo(world, id).some((e) => e.id === thing) ? "yes" : "no";
-    if (concrete === "luggage" && id && thing) return heldBy(world, id).some((e) => e.id === thing) ? "yes" : "no";
+    if (HOLDING.has(concrete) && thing) return (id ? heldBy(world, id).some((e) => e.id === thing) : entity(world, thing).place.rel === "held") ? "yes" : "no";
     return "unknown";
   }
 
@@ -546,7 +558,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
     const { world } = c;
     const state = DOER_STATES[concrete];
     if (state) return Object.values(world.entities).find((e) => e.state.includes(state) && sees(world, who, e.id))?.id;
-    const place = concrete === "luggage" && thing ? entity(world, thing).place : undefined;
+    const place = HOLDING.has(concrete) && thing ? entity(world, thing).place : undefined;
     return place?.rel === "held" && sees(world, who, thing!) ? place.by : undefined;
   }
 
@@ -604,7 +616,7 @@ export function createGameHost(ctx: () => Ctx): GameHost {
       // Who? (`zar`), what? (`dar`), to whom? (`bar`)
       let now: EntityId | undefined;
       if (role === ROLE.subject) now = liveDoer(c, verb, thing, answerer);
-      else if (role === ROLE.object && id) now = (verb === "eye" ? visibleTo(world, id) : verb === "luggage" ? heldBy(world, id) : [])[0]?.id;
+      else if (role === ROLE.object && id) now = (verb === "eye" ? visibleTo(world, id) : verb && HOLDING.has(verb) ? heldBy(world, id) : [])[0]?.id;
       answer(site.at, role, now ?? lastIn(role));
     }
     if (!Object.keys(answers).length) return [];
