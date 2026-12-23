@@ -67,14 +67,18 @@ function ownerName(decl: ts.Declaration): string | undefined {
 /** The members of a `Deps` type that run an npm script, whose result must be read. */
 const NPM_MEMBERS: ReadonlySet<string> = new Set(["npm", "npmExit"]);
 
-/** True when `call` calls an `NPM_MEMBERS` member of a `Deps` type: a method signature, or a property of function type. */
-function callsDepsNpm(call: ts.CallExpression, checker: ts.TypeChecker): boolean {
-  const decl = checker.getResolvedSignature(call)?.getDeclaration();
-  if (!decl) return false;
+/** True when `decl` declares an `NPM_MEMBERS` member of a `Deps` type: a method signature, or a property of function type. */
+function declaresDepsNpm(decl: ts.SignatureDeclaration): boolean {
   // A property `npm: (...) => Promise<boolean>` resolves to the function type node; its member is the parent.
   const member = ts.isFunctionTypeNode(decl) && ts.isPropertySignature(decl.parent) ? decl.parent : decl;
   if (!ts.isMethodSignature(member) && !ts.isPropertySignature(member)) return false;
   return !!member.name && ts.isIdentifier(member.name) && NPM_MEMBERS.has(member.name.text) && ownerName(member) === "Deps";
+}
+
+/** True when `call` calls an `NPM_MEMBERS` member of a `Deps` type. */
+function callsDepsNpm(call: ts.CallExpression, checker: ts.TypeChecker): boolean {
+  const decl = checker.getResolvedSignature(call)?.getDeclaration();
+  return !!decl && declaresDepsNpm(decl);
 }
 
 /** What the expression's value is, when it is a result that must be read; undefined otherwise. */
@@ -114,6 +118,14 @@ function ends(callee: Callee): boolean {
   return (callee.kind === "taken-up" || callee.kind === "park") && ENDING[callee.kind].has(callee.name);
 }
 
+const ENDING_NAMES: ReadonlySet<string> = new Set(Object.values(ENDING).flatMap((names) => [...names]));
+
+/** True when `call` may resolve to a function of `ENDING`, by the name each signature is declared with, never the name at the call. */
+function mayEnd(call: ts.CallExpression, checker: ts.TypeChecker): boolean {
+  const signatures = callSignatures(call, checker);
+  return !signatures || signatures.some(({ decl }) => !!decl.name && ts.isIdentifier(decl.name) && ENDING_NAMES.has(decl.name.text));
+}
+
 /** True when the value of `call` is what its function returns: under `await`, parentheses, `!` or a conditional's branch, the operand of a `return` or an arrow's body. */
 function returned(call: ts.CallExpression): boolean {
   let node: ts.Node = call;
@@ -133,10 +145,48 @@ function thenable(type: ts.Type, node: ts.Node, checker: ts.TypeChecker): boolea
   });
 }
 
-/** True when `call` resolves into node's test runner (`it`, `describe`, `test`), whose promises the runner awaits. */
+/** True when `decl` is in node's test runner (`it`, `describe`, `test`), whose promises the runner awaits. */
+function inNodeTest(decl: ts.SignatureDeclaration): boolean {
+  return /[\\/]@types[\\/]node[\\/]test\.d\.ts$/.test(decl.getSourceFile().fileName);
+}
+
+/** True when `call` resolves into node's test runner. */
 function nodeTestCall(call: ts.CallExpression, checker: ts.TypeChecker): boolean {
   const decl = checker.getResolvedSignature(call)?.getDeclaration();
-  return !!decl && /[\\/]@types[\\/]node[\\/]test\.d\.ts$/.test(decl.getSourceFile().fileName);
+  return !!decl && inNodeTest(decl);
+}
+
+/** A call signature with the declaration it comes from. */
+type DeclaredSignature = { signature: ts.Signature; decl: ts.SignatureDeclaration };
+
+/**
+ * The signatures `call` can resolve to, read from the type of its callee. `getResolvedSignature` checks every argument
+ * of the call, a test's whole body among them, and is most of this lint's time, so the rules rule a call out by these
+ * first. Undefined when they cannot tell, and the call must be resolved: a `super` or `import` call, a union callee
+ * (an optional call among them), no call signature, or a signature with no declaration.
+ */
+function callSignatures(call: ts.CallExpression, checker: ts.TypeChecker): DeclaredSignature[] | undefined {
+  if (call.expression.kind === ts.SyntaxKind.SuperKeyword || call.expression.kind === ts.SyntaxKind.ImportKeyword) return undefined;
+  const type = checker.getTypeAtLocation(call.expression);
+  if (type.isUnion()) return undefined;
+  const out: DeclaredSignature[] = [];
+  for (const signature of type.getCallSignatures()) {
+    const decl = signature.getDeclaration() as ts.SignatureDeclaration | undefined;
+    if (!decl) return undefined;
+    out.push({ signature, decl });
+  }
+  return out.length ? out : undefined;
+}
+
+/** The return types that are neither a git result nor a thenable. */
+const PLAIN_RETURN =
+  ts.TypeFlags.Void | ts.TypeFlags.Undefined | ts.TypeFlags.Null | ts.TypeFlags.Never | ts.TypeFlags.BooleanLike | ts.TypeFlags.NumberLike | ts.TypeFlags.StringLike;
+
+/** True when no signature of `call` can give a finding as a statement: all are node's test runner's, or all return a plain value, and none is a `Deps` npm member. */
+function harmlessCall(call: ts.CallExpression, checker: ts.TypeChecker): boolean {
+  const signatures = callSignatures(call, checker);
+  if (!signatures || signatures.some(({ decl }) => declaresDepsNpm(decl))) return false;
+  return signatures.every(({ decl }) => inNodeTest(decl)) || signatures.every(({ signature }) => (checker.getReturnTypeOfSignature(signature).flags & PLAIN_RETURN) !== 0);
 }
 
 /** The name a dropped promise's call is reported by: a run-queue callee as the run-queue rules name it, else the callee's text. */
@@ -193,7 +243,7 @@ function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<
         // A `void` promise is a deliberate discard, as in the stock no-floating-promises; a git or npm result's `void` needs its reason.
         const kind = scriptRules ? resultKind(e.expression, checker, gitTypes) : undefined;
         if (kind && !hasCommentAbove(node, sf)) out.push({ file, line, message: `a \`void\` discard of a ${kind} needs a comment on the line above saying why` });
-      } else {
+      } else if (!(ts.isCallExpression(e) && harmlessCall(e, checker))) {
         // Only scripts/ reads the kind; src/ goes straight to the dropped-promise rule.
         const kind = scriptRules ? resultKind(e, checker, gitTypes) : undefined;
         if (kind && scriptRules) out.push({ file, line, message: `a ${kind} is thrown away unread; check it, or write \`void ...\` with a comment on the line above saying why` });
@@ -202,7 +252,7 @@ function fileFindings(sf: ts.SourceFile, checker: ts.TypeChecker, gitTypes: Set<
       }
     }
     // A test drives a stop on its own (`await assert.rejects(stop(tr, ...))`): the return rule is for the runner's code.
-    if (ts.isCallExpression(node) && scriptRules && !test && !returned(node)) {
+    if (ts.isCallExpression(node) && scriptRules && !test && !returned(node) && mayEnd(node, checker)) {
       const callee = runQueueCallee(node, checker, root);
       if (callee && ends(callee)) {
         const line = sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1;
