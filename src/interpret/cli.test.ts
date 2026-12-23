@@ -199,6 +199,16 @@ describe("reading CLI: solve, clashes and stands", () => {
     assert.equal(json.reply.shape, "yes");
   });
 
+  it("solve: the question's *I* is the file's last speaker, or --as", async () => {
+    const two = join(dir, "two.txt");
+    writeFileSync(two, ["Bo: zuwen vowurol.", "Cy: zuwen vayebel."].join("\n"));
+    const verdict = async (...args: string[]) => /^verdict (\S+)$/m.exec((await run("solve", ...args)).stdout)?.[1];
+    assert.equal(await verdict(two, "yel zuwen vayebel."), "yes");
+    assert.equal(await verdict(two, "yel zuwen vowurol."), "unknown");
+    assert.equal(await verdict("--as", "Bo", two, "yel zuwen vayebel."), "unknown");
+    assert.equal(await verdict("--as", "Bo", two, "yel zuwen vowurol."), "yes");
+  });
+
   it("solve: a fill question goes to the fill job; each filler with its why; --possible brave, --closed nobody, --json the FillAnswer", async () => {
     const fillLog = join(dir, "fill-log.txt");
     writeFileSync(fillLog, ["zazozon vowurol.", "zalazun vowurol.", "zahelan thomam vudurul."].join("\n"));

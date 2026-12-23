@@ -666,6 +666,25 @@ describe("solve: links that point back (R4d-6 to R4d-8, R4d decisions O-2, O-3)"
     assert.equal(await said(joined, "yel zazozon vezuyol darm zalazun vehohel."), "unknown");
   });
 
+  it("a question's own stand-in pointing back holds the log's sentence, also when the window has dropped earlier turns", async () => {
+    const turns = (texts: string[]) => texts.map((text, at) => ({ speaker: "a", at, text }));
+    const ask = async (l: Log, text: string) => {
+      const answer = await follows(l, readQuestion(l, text, tables)[0]!, base);
+      assert.deepEqual(answer.left, [], text);
+      return [answer.verdict, ...answer.because];
+    };
+    // The last statement is the stand-in's own sentence, so the question asks about something else.
+    const own = logOf(turns(["zalazun vehohel. zazozon vezuyol darth."]), tables);
+    assert.deepEqual(await ask(own, "yel zazozon vezuyol darth."), ["unknown"]);
+    const three = ["zalazun vehohel.", "zazozon vezuyol darth.", "zalazun vehohel."];
+    assert.deepEqual(await ask(logOf(turns(three), tables), "yel zazozon vezuyol darth."), ["yes", "t:0.1"]);
+    assert.deepEqual(await ask(logOf(turns(three), tables), "yel zahelan vezuyol darth."), ["unknown"]);
+    assert.deepEqual(await ask(logOf(turns(["zazozon vezuyol darl zalazun vehohel.", "zalazun vehohel."]), tables), "yel zazozon vezuyol darth."), ["yes", "t:0.0"]);
+    const cut = buildLog(turns(["zahelan vowurol.", ...three]), tables, { window: 2 });
+    assert.equal(cut.entries[0]!.sentences, undefined);
+    assert.equal((await ask(cut, "yel zazozon vezuyol darth."))[0], "yes");
+  });
+
   it("row 50: a `xan` step to or from a denied clause writes no `then`, as `xun` writes none", async () => {
     const seq = (text: string) => logOf([{ speaker: "a", at: 0, text }], tables);
     for (const text of ["zazozon vehohel vul xan zalazun vowurol.", "zazozon vehohel xan zalazun vowurol vul."]) {

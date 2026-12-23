@@ -231,6 +231,23 @@ describe("readQuestion: the question is its own turn", () => {
   });
 });
 
+describe("readQuestion: a link to the log names the log's reading", () => {
+  const TEXTS = ["zahelan vowurol.", "zalazun vehohel.", "zazozon vezuyol darth.", "zalazun vehohel."];
+  const backTo = (log: Log, text: string) => readQuestion(log, text, tables)[0]!.links.find((l) => l.kind === "standInBack")?.to;
+  it("a stand-in pointing back, with the whole log in the window or part of it", () => {
+    for (const window of [undefined, 1, 2]) {
+      const log = buildLog(TEXTS.map((text, at) => ({ speaker: "A", at, text })), tables, window === undefined ? {} : { window });
+      assert.equal(backTo(log, "yel zazozon vezuyol darth."), log.entries.at(-1)!.readings[0]!.id, String(window));
+    }
+  });
+  it("keeps what follows the sentence in the id, and a link inside the question", () => {
+    const log = buildLog([{ speaker: "A", at: 0, text: "zazozon vezuyol balazun durl vehohel." }], tables);
+    assert.equal(backTo(log, "yel zalazun valom durth."), `${log.readings[0]!.id}/d`);
+    const said = readQuestion(log, "zahelan vowurol. zazozon vezuyol darth.", tables);
+    assert.equal(said[1]!.links.find((l) => l.kind === "standInBack")?.to, said[0]!.id);
+  });
+});
+
 describe("readQuestion: a NOTIONAL question's supposition link (reader-solver boundary B5)", () => {
   const supposition = (texts: string[], question: string) => {
     const log = buildLog(texts.map((text, at) => ({ speaker: "A", at, text })), tables);
