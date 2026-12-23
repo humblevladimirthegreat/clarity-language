@@ -41,6 +41,21 @@ const STORE_SCHEMAS = "scripts/lib/backlog-schemas.ts";
 const grammarMarkdown = (path) => path.startsWith("docs/grammar/") && path.endsWith(".md");
 
 /**
+ * Whether a Bash command pipes a grep of a saved tool output (a path under `tool-results/`, or a variable the command
+ * sets to one) into `head`.
+ */
+function cutsSavedSearch(command) {
+  const masked = maskCommand(command);
+  const saved = [...masked.matchAll(/(?:^|[\s;&])(\w+)=\S*tool-results\//g)].map((m) => m[1]);
+  const readsSaved = (stage) => stage.includes("tool-results/") || saved.some((name) => new RegExp(`\\$(?:${name}\\b|\\{${name}\\})`).test(stage));
+  return masked.split(/;|\n|&&|\|\|/).some((pipeline) => {
+    const stages = pipeline.split("|");
+    const search = stages.findIndex((stage) => /^[\s({]*(?:[ef]?grep|rg)\s/.test(stage) && readsSaved(stage));
+    return search !== -1 && stages.slice(search + 1).some((stage) => /^\s*head\b/.test(stage));
+  });
+}
+
+/**
  * The warnings: an id (its once-per-session key), what it is for (`applies`, a repo path the call edits, or `runs`,
  * an `npm run` script the call runs, or `command`, a Bash call's whole command; any may be absent), and its text.
  */
@@ -52,6 +67,13 @@ export const WARNINGS = [
     text:
       "script-then-check: join an edit script to what checks it with `&&`, never `;`: when the script fails, the check runs on the old code " +
       "and hides the error until it ends. Put `timeout 200` on the first run of a search or solver you just changed.",
+  },
+  {
+    id: "cut-search",
+    command: cutsSavedSearch,
+    text:
+      "cut-search: a search cut by `head` hides whole folders without saying so: count the hits per folder first " +
+      "(`cut -d/ -f1,2 FILE | sort | uniq -c`), then print the folders that matter.",
   },
   {
     id: "store",

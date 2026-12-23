@@ -260,6 +260,24 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\n${hang}\nEOF`), [], "a heredoc's body is no call");
   });
 
+  it("warns once a call that pipes a grep of a saved tool output into `head`", () => {
+    const due = (command: string, delivered = new Set<string>()): string[] => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys : [];
+    };
+    const key = "warning:cut-search";
+    const saved = "~/.claude/projects/-workspaces-clarity-language--claude-worktrees-forms-no-copied-tables/4f44dabd-9062-4f9d-8df0-7ae102fa5cb1/tool-results/bqlxsp2gc.txt";
+    const cut =
+      `F=${saved}; grep -vE "JOIN_SERIES_CONSTRUCTIONS|^docs/backlog|^docs/plans|generated|drill-baseline" $F | cut -c1-250 | head -80; echo; echo ENDPOINT; ` +
+      `grep -rnE "SPAN_ENDPOINT_KIND" src docs/meta --include='*.ts' --include='*.md' | grep -v generated | cut -c1-330`;
+    assert.deepEqual(due(cut), [key]);
+    assert.deepEqual(due(cut, new Set([key])), []);
+    assert.deepEqual(due(`grep -n JOIN_SERIES ${saved} | head -80`), [key], "the path in the grep itself");
+    assert.deepEqual(due(cut.replace(" | head -80", "")), []);
+    assert.deepEqual(due("grep -rn JOIN_SERIES src docs | head -80"), [], "a search of the repo is not a saved one");
+    assert.deepEqual(due(`grep -c JOIN_SERIES ${saved}; git log --oneline | head -5`), [], "a `head` of another pipeline");
+  });
+
   it("warns once at the first reading.mjs probe, before any edit, which names are safe", () => {
     const due = (command: string, delivered = new Set<string>()): string[] => {
       const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
