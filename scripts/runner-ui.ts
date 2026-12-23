@@ -97,7 +97,7 @@ import { git, type GitRun } from "./lib/git-run.ts";
 import { sendCommand } from "./lib/run-queue-store.ts";
 import { storyRetro } from "./lib/story-retro.ts";
 import { contextTokens, DEFAULT_PARALLEL, limitsLine, type ModelOverrides, modelOverridesText, parseModelOverride, standingLine, standingOf, storyStanding } from "./lib/run-queue-settings.ts";
-import { askParallel, sendSettings, storedSettings } from "./lib/runner-settings-store.ts";
+import { askParallel, sendSettings, settingsWriter, storedSettings } from "./lib/runner-settings-store.ts";
 import { askReload, askStop, isRunning, processStartTicks, readLock, readLockChecked } from "./lib/runner-lock.ts";
 import {
   type ActionBody,
@@ -954,8 +954,8 @@ export const cli = defineCli({
     "sets one, and writes its pid, port and start time to tmp/state/runner-ui-read-only.json in the checkout it serves;\n" +
     "a start that finds a live read-only server there prints that one's URL and exits 0, and a dead one's file is\n" +
     "replaced. It ends, removing the file, on a signal, once the process that started it is gone or is no longer its\n" +
-    "parent, after --idle-exit minutes with no request, and after two hours whatever else holds. A session may start\n" +
-    "this mode and no other.",
+    "parent, after --idle-exit minutes with no request, and after two hours whatever else holds. A Claude Code session\n" +
+    "(CLAUDECODE set) may start this mode and no other: any other start from one is refused.",
   flags: {
     port: {
       type: "string",
@@ -981,6 +981,7 @@ export const cli = defineCli({
       "the fresh process it was started again as exited 0",
     ],
     1: ["the server cannot listen on its port", "the fresh process could not be started, or exited 1", "with --read-only, the store is at another version than this code"],
+    2: ["a bad argument", "a Claude Code session started it without --read-only"],
   },
 });
 
@@ -1035,6 +1036,11 @@ async function main(): Promise<void> {
   const starter = process.ppid;
   const { flags } = cli.parse(process.argv.slice(2));
   const { port, readOnly, idleMs, root, verbose } = argsOf(flags);
+  // The page's controls write as `ui`, which the store accepts, so a session's writing start would get round what the store refuses it.
+  if (!readOnly && settingsWriter() === "agent") {
+    console.error("runner-ui: a Claude Code session does not start the runner UI but with --read-only; the user starts it");
+    process.exit(2);
+  }
   const restartedFor = takeRestartMark();
   if (readOnly) {
     const live = liveInstance(root);
