@@ -39,7 +39,7 @@ A trip stops at its first gap, so a key's count in the default run is only a low
 
 ## Probes
 
-Before opening a realizer file, run `npm run -s outline -- src/realize --exports` (`src/round-trip` likewise). `npm run realize` shows a text's meaning view and realization or spells a gloss as the realizer does, and `npm run spell-docs` lists the doc glosses that do not spell. Triage of a key starts with `npm run round-trip -- --tally KEY`, then `--detail`. Before work that depends on spelling or on a reader field, run one probe over a few samples: a gloss that does not spell, or a field missing from the view, is a blocker to plan around, not to find mid-unit.
+Before opening a realizer file, run `npm run -s outline -- src/realize --exports` (`src/round-trip` likewise). `npm run realize` shows a text's meaning view and realization (`view --short` only its gloss and verdict, `view -` one text per line from stdin) or spells a gloss as the realizer does, and `npm run spell-docs` lists the doc glosses that do not spell. Triage of a key starts with `npm run round-trip -- --tally KEY`, then `--detail`. Before work that depends on spelling or on a reader field, run one probe over a few samples: a gloss that does not spell, or a field missing from the view, is a blocker to plan around, not to find mid-unit.
 
 ## Reader fields
 

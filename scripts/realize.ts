@@ -1,6 +1,8 @@
 /**
  * Probes for realizer work (docs/meta/round-trip.md#probes): one text's round trip, or one gloss spelled.
  */
+import { readFileSync } from "node:fs";
+
 import { defineCli } from "../src/define-cli.mjs";
 import { morphGlossLine } from "../src/parse/morph-gloss.js";
 import { isParseRejection } from "../src/parse/index.js";
@@ -24,7 +26,7 @@ const cli = defineCli({
         "writes for it (gloss and spelling, or its gap; each spelled after the turn's earlier realized lines, as the round\n" +
         "trip spells it), and the trip's verdict with its key, path and detail, as the round trip would judge it; each gap\n" +
         "also names where it was raised (`at …`, `gapSite`: the first src/realize/ frames that threw it).\n" +
-        "Give texts, or --key.",
+        "Give texts, `-` for one text per line on stdin, or --key.",
       flags: {
         key: {
           type: "string",
@@ -38,8 +40,12 @@ const cli = defineCli({
           value: "TEXT",
           help: "with --key: only the readings whose meaning-view JSON contains TEXT, and only texts with one",
         },
+        short: {
+          type: "boolean",
+          help: "for each text only its parsed gloss and its trip's verdict and key, the detail clipped to 200 characters; not with --key",
+        },
       },
-      args: [{ name: "text", optional: true, variadic: true, help: "an Ageben text, read as one turn" }],
+      args: [{ name: "text", optional: true, variadic: true, help: "an Ageben text, read as one turn; `-` alone reads one text per line from stdin" }],
       exits: { 0: "the probes printed" },
     },
     spell: {
@@ -52,12 +58,15 @@ const cli = defineCli({
 const parsed = cli.parse(process.argv.slice(2));
 if (!parsed.command) cli.refuse("name a command: view or spell");
 const mode = parsed.command;
-const viewFlags = parsed.command === "view" ? parsed.flags : { key: undefined, has: undefined };
-const items = parsed.command === "view" ? parsed.args.text : parsed.args.gloss;
+const viewFlags = parsed.command === "view" ? parsed.flags : { key: undefined, has: undefined, short: false };
+const given = parsed.command === "view" ? parsed.args.text : parsed.args.gloss;
+const fromStdin = mode === "view" && given.length === 1 && given[0] === "-";
+const items = fromStdin ? readFileSync(0, "utf8").split("\n").map((line) => line.trim()).filter(Boolean) : given;
 const byKey = viewFlags.key !== undefined;
 if (mode === "view") {
   if (byKey && items.length) cli.refuse("view takes texts or --key, not both");
-  if (!byKey && !items.length) cli.refuse("view wants a text or --key");
+  if (!byKey && !items.length) cli.refuse(fromStdin ? "stdin holds no text" : "view wants a text or --key");
+  if (byKey && viewFlags.short) cli.refuse("--short takes texts, not --key");
   if (viewFlags.has !== undefined && !byKey) cli.refuse("--has works only with --key");
   if (byKey && !viewFlags.key) cli.refuse("--key wants a key");
   if (viewFlags.has === "") cli.refuse("--has wants a text");
@@ -89,14 +98,15 @@ if (byKey) {
   const kept = has ? `, ${blocks.length} with a reading whose view has ${has}` : "";
   console.log(`\n${texts.length} text(s) for ${key}${kept}; ${Math.min(10, blocks.length)} shown, all in ${file}`);
 } else {
-  for (const text of items) console.log(viewLines(text).join("\n"));
+  for (const text of items) console.log(viewLines(text, undefined, viewFlags.short).join("\n"));
 }
 
 /**
  * One text read as one turn: its morph gloss, each reading's meaning view and realization, and the trip. With `has`, only
- * the readings whose view JSON contains it, and no lines at all when none does.
+ * the readings whose view JSON contains it, and no lines at all when none does. With `short`, no views or realizations,
+ * and the trip's detail clipped, with no path or site.
  */
-function viewLines(text: string, has?: string): string[] {
+function viewLines(text: string, has?: string, short = false): string[] {
   const lines = [`== ${text}`];
   try {
     lines.push(`  parsed gloss: ${morphGlossLine(text, tables)}`);
@@ -112,6 +122,11 @@ function viewLines(text: string, has?: string): string[] {
     return has ? [] : [...lines, `  does not read: ${error.message}`];
   }
   const meanings = project(readings, tables);
+  if (short) {
+    const { verdict, key, detail } = tripEntry({ ageben: text, source: "probe", readings, meanings }, tables);
+    const clipped = detail && detail.length > 200 ? `${detail.slice(0, 200)}…` : detail;
+    return [...lines, `  trip: ${verdict} ${key}${clipped ? ` (detail ${clipped})` : ""}`];
+  }
   // Each reading spelled after the turn's earlier realized lines, as the round trip spells it, so a resume spells.
   const realized = realizeTurn(meanings, tables, isPhrase(text));
   let kept = 0;
