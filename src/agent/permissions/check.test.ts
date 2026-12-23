@@ -69,9 +69,20 @@ describe("checkPermission: which say word holds", () => {
 });
 
 describe("checkPermission: the act", () => {
-  it("each action class is a published root's verb, the payload an opaque span", async () => {
-    const acts: [ActionClass, string][] = [["read", "vayebel"], ["write", "varuyol"], ["run", "vuyugol"], ["send", "vobohal"]];
+  it("each action class is a listed word's verb, the payload an opaque span", async () => {
+    const acts: [ActionClass, string][] = [["read", "vanalayebel"], ["write", "varuyol"], ["run", "vebuyoluyugol"], ["send", "vobohal"]];
     for (const [action, verb] of acts) assert.equal((await checkPermission([], { ...write, action }, { tables })).act, `zazozon d<src/a.ts> ${verb}.`);
+  });
+  it("a grant to read a file allows the read call, and one to see it does not", async () => {
+    const read: ToolCall = { ...write, action: "read" };
+    assert.equal((await verdict(turns(["policy", "zazozon d<src/a.ts> vanalayebel hwuval."]), {}, read)).basis, "allowed");
+    assert.equal((await verdict(turns(["policy", "zazozon d<src/a.ts> vayebel hwuval."]), {}, read)).basis, "silence");
+  });
+  it("a command's kind is its own word: a ban on running every command reaches one the facts name", async () => {
+    const log = turns(["policy", "zazozon dual guloweludahol vebuyoluyugol hwuvul."]);
+    const ls: ToolCall = { action: "run", payload: "ls", agent: "azozon", kind: "command" };
+    assert.equal((await verdict(log, {}, ls)).basis, "forbidden");
+    assert.equal((await verdict(log, {}, { ...ls, kind: "file" })).basis, "silence");
   });
   it("the payload matches byte for byte, and one no span can hold denies", async () => {
     const granted = turns(["policy", `zazozon ${ACT} hwuval.`]);

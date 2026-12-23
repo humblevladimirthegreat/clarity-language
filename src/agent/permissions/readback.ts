@@ -41,7 +41,7 @@ const SETTLED: readonly PermissionResult["basis"][] = ["allowed", "required", "c
 
 const isSay = (f: Frame): boolean => f.family === "say";
 
-/** The action class whose verb the term is, by its root's concrete sense. */
+/** The action class whose verb the term is, by the concrete sense of its root or compound. */
 function actionOf(verb: Term | undefined, tables: ClassifyTables): ActionClass | undefined {
   if (verb?.kind !== "thing") return undefined;
   return (Object.keys(ACTION_SENSES) as ActionClass[]).find((c) => rootOf({ sense: ACTION_SENSES[c] }, tables) === verb.root);

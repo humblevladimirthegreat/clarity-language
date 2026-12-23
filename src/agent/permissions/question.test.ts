@@ -22,7 +22,7 @@ describe("the question", () => {
     assert.deepEqual([r.verdict, r.question], ["ask", { gloss: 'y-soft-question | z-speaker | v-write | d-OPAQUE["src/a.ts"] | h-episode-event-ALLOW-said', ageben: "yem zuwen varuyol d<src/a.ts> hwuvam." }]);
   });
   it("each action class asks with its own verb", async () => {
-    const verbs: [ActionClass, string][] = [["read", "vayebel"], ["run", "vuyugol"], ["send", "vobohal"]];
+    const verbs: [ActionClass, string][] = [["read", "vanalayebel"], ["run", "vebuyoluyugol"], ["send", "vobohal"]];
     for (const [action, verb] of verbs) {
       const r = await checkPermission([], { ...write, action, payload: "ls -a" }, { tables, silence: "ask" });
       assert.equal(r.question && "ageben" in r.question ? r.question.ageben : r.question, `yem zuwen ${verb} d<ls -a> hwuvam.`);

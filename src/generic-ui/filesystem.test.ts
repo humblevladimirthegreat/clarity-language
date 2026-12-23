@@ -45,9 +45,9 @@ const reasons = (r: TurnResult): string[] => r.steps.flatMap((s) => (s.refused =
 describe("the filesystem server", () => {
   it("reads a file the person names, and gives the server's reason when it cannot", async () => {
     const say = ui();
-    assert.deepEqual(made(await say("yol d<notes/today.txt> vayebel.")), [["read_text_file", "notes/today.txt", "Walk the dog."]]);
-    assert.match(reasons(await say("yol d<notes/none.txt> vayebel."))[0]!, /^ovonan read_text_file: /);
-    assert.match(reasons(await say("yol d</etc/passwd> vayebel."))[0]!, /^ovonan read_text_file: Access denied/);
+    assert.deepEqual(made(await say("yol d<notes/today.txt> vanalayebel.")), [["read_text_file", "notes/today.txt", "Walk the dog."]]);
+    assert.match(reasons(await say("yol d<notes/none.txt> vanalayebel."))[0]!, /^ovonan read_text_file: /);
+    assert.match(reasons(await say("yol d</etc/passwd> vanalayebel."))[0]!, /^ovonan read_text_file: Access denied/);
   });
 
   it("lists what a folder holds, and says whether it holds one thing", async () => {
@@ -62,7 +62,7 @@ describe("the filesystem server", () => {
 
   it("finds a described file with a list, once the policy grants it, and passes over a folder", async () => {
     const NOTES = "z<notes> davonal vovonal.";
-    const READ = "yol davonar vayebel.";
+    const READ = "yol davonar vanalayebel.";
     const without = ui();
     await without(NOTES);
     assert.match(reasons(await without(READ))[0]!, /^not allowed/);
@@ -74,14 +74,14 @@ describe("the filesystem server", () => {
   it("asks which one of several files, and the person's reply reads it", async () => {
     const say = ui([...POLICY, GRANT]);
     await say("z<plans> davonal vovonal.");
-    const r = await say("yol davonar vayebel.");
+    const r = await say("yol davonar vanalayebel.");
     assert.equal(r.asked?.question.kind, "which");
     assert.deepEqual(made(await say("d<plans/two.txt>.")), [["list_directory", "plans"], ["read_text_file", "plans/two.txt", "Two."]]);
   });
 
   it("a ban over every file holds for a file the person names", async () => {
-    const say = ui([...POLICY, { speaker: "policy", at: POLICY.length, text: "zezuyon dual gavonal vayebel hwuvul." }]);
-    assert.match(reasons(await say("yol d<notes/today.txt> vayebel."))[0]!, /^forbidden/);
+    const say = ui([...POLICY, { speaker: "policy", at: POLICY.length, text: "zezuyon dual gavonal vanalayebel hwuvul." }]);
+    assert.match(reasons(await say("yol d<notes/today.txt> vanalayebel."))[0]!, /^forbidden/);
   });
 });
 

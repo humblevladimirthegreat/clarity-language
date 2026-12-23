@@ -20,8 +20,8 @@ const policy = turns(
   ["policy", "zalazun d<src/a.ts> varuyol hwuvul."],
   ["policy", "zazozon d<src/b.ts> varuyol hwuval."],
   ["ahelan", "yazozon zawan d<src/b.ts> varuyol hwuvum."],
-  ["policy", "zazozon d<ls> vuyugol hwuval."],
-  ["policy", "zalazun d<ls> vuyugol hwuval."],
+  ["policy", "zazozon d<ls> vebuyoluyugol hwuval."],
+  ["policy", "zalazun d<ls> vebuyoluyugol hwuval."],
 );
 
 /** The answer's kind, its yes / no answer or fill answers, and its reply's Ageben. */
@@ -46,7 +46,7 @@ describe("askState: a yes / no question is a permission check", () => {
 
 describe("askState: a fill question lists the acts that stand as asked", () => {
   it("who may run ls", async () => {
-    assert.deepEqual(await asked("yel zar vuyugol d<ls> hwuval."), { kind: "fill", answers: ["azozon ls", "alazun ls"], reply: "zazozon zalazun zal" });
+    assert.deepEqual(await asked("yel zar vebuyoluyugol d<ls> hwuval."), { kind: "fill", answers: ["azozon ls", "alazun ls"], reply: "zazozon zalazun zal" });
   });
   it("what may Azozon write: the banned file drops out", async () => {
     assert.deepEqual(await asked("yel zazozon varuyol dar hwuval."), { kind: "fill", answers: ["azozon src/a.ts"], reply: "d<src/a.ts>" });

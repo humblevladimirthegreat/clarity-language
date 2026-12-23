@@ -16,20 +16,14 @@ import { leaf, nameLeaf, rootOf } from "../../realize/words.js";
 /** What a tool call does: read a file, write one, run a command, send a message. */
 export type ActionClass = "read" | "write" | "run" | "send";
 
-/**
- * Each action class's verb, by the concrete sense of its published root. No root has *read* or *run a program* as its
- * sense, so those take the nearest: *eye* (its verb *see*) and *play-button* (it begins the action).
- */
-export const ACTION_SENSES: Readonly<Record<ActionClass, string>> = { read: "eye", write: "write", run: "play-button", send: "post-box" };
+/** Each action class's verb, by the concrete sense of its published root or dictionary compound. */
+export const ACTION_SENSES: Readonly<Record<ActionClass, string>> = { read: "read", write: "write", run: "run-program", send: "post-box" };
 
 /** What a call's payload is: a file, a folder, or a command. */
 export type ResourceKind = "file" | "folder" | "command";
 
-/**
- * Each resource kind's noun, by the concrete sense of its published root. No root has *command* as its sense, so it
- * takes the nearest: *program*.
- */
-export const KIND_SENSES: Readonly<Record<ResourceKind, string>> = { file: "file-box", folder: "folder", command: "program" };
+/** Each resource kind's noun, by the concrete sense of its published root or dictionary compound. */
+export const KIND_SENSES: Readonly<Record<ResourceKind, string>> = { file: "file-box", folder: "folder", command: "computer-command" };
 
 /**
  * One tool call: its action class, the exact command or path, and the agent's name, a name word such as `azozon`. The
@@ -38,11 +32,11 @@ export const KIND_SENSES: Readonly<Record<ResourceKind, string>> = { file: "file
  */
 export type ToolCall = { action: ActionClass; payload: string; agent: string; kind?: ResourceKind; folders?: readonly string[] };
 
-/** The leaf gloss on `-l` under `role` of the published root with `sense`, the sense of `what`. */
+/** The leaf gloss on `-l` under `role` of the published root or dictionary compound with `sense`, the sense of `what`. */
 export function senseLeaf(role: Pos, sense: string | undefined, what: string, tables: ClassifyTables): string {
   invariant(sense !== undefined, () => `no sense for ${what}`);
   const root = rootOf({ sense }, tables);
-  invariant(root !== undefined, () => `no published root has the sense ${sense}`);
+  invariant(root !== undefined, () => `no published root or dictionary compound has the sense ${sense}`);
   const word = leaf(role, root, ENDING.concrete, tables);
   invariant(word !== undefined, () => `the root ${root} has no ${memberText("form.roleLetter", role)}- form`);
   return word;
