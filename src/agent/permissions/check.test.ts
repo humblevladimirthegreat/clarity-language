@@ -90,6 +90,14 @@ describe("checkPermission: the act", () => {
     // A `>` ends the span, and a span does not keep an edge space: neither reads back as the payload.
     for (const payload of ["a>b", "src/a.ts "]) assert.deepEqual(await verdict(granted, {}, { ...write, payload }), { verdict: "deny", basis: "payload", test: undefined, records: [], unread: [] });
   });
+  it("a ban that holds whatever the payload is forbids one no span can hold; any other rule leaves it unasked", async () => {
+    const odd: ToolCall = { ...write, payload: "a>b" };
+    const ban = turns(["policy", "zazozon varuyol hwuvul."]);
+    assert.deepEqual(await verdict(ban, {}, odd), { verdict: "deny", basis: "forbidden", test: undefined, records: ["policy:ul"], unread: [] });
+    assert.equal((await checkPermission(ban, odd, { tables })).act, "zazozon varuyol.");
+    // Another verb, a set the value may be in, and a grant.
+    for (const rule of ["zazozon vobohal hwuvul.", "zazozon dual gavonal varuyol hwuvul.", "zazozon varuyol hwuval."]) assert.equal((await verdict(turns(["policy", rule]), {}, { ...odd, kind: "file" })).basis, "payload", rule);
+  });
   it("an agent name that is no name word throws", async () => {
     await assert.rejects(checkPermission([], { ...write, agent: "dogozel" }, { tables }), /does not read as a name|is no name word/);
   });
@@ -117,6 +125,21 @@ describe("checkPermission: grants over sets", () => {
     assert.equal((await verdict(held, {}, { ...write, folders: ["src"] })).basis, "allowed");
     assert.equal((await verdict(held, {}, { ...write, payload: "src/x/a.ts", folders: ["src", "src/x"] })).basis, "allowed");
     assert.deepEqual(await verdict(held, {}, { ...write, payload: "lib/b.ts", folders: ["lib"] }), quiet);
+  });
+  it("a folder no span can hold is left out of the facts: a ban that needs it not still forbids, and else the check denies", async () => {
+    const odd: ToolCall = { ...file, folders: ["a>b", "src"] };
+    for (const ban of ["zazozon varuyol hwuvul.", "zazozon dual gavonal varuyol hwuvul.", "zazozon dual gwedovonal bl<src> varuyol hwuvul."]) assert.equal((await verdict(turns(["policy", ban]), {}, odd)).basis, "forbidden", ban);
+    const r = await checkPermission(turns(["policy", "zazozon varuyol hwuval."], ["policy", "zazozon vobohal hwuvul."]), odd, { tables });
+    assert.deepEqual([r.verdict, r.basis, r.reason], ["deny", "payload", 'the folder "a>b" cannot be written as an opaque span']);
+  });
+  it("a fact answers no question of the turns, whatever it asks", async () => {
+    const [ban, grant] = ["zazozon dual gavonal varuyol hwuvul.", "zazozon dual gavonal varuyol hwuval."];
+    // Who gave? What is in the house? Who is happy? What is Azozon like? Where is the book?
+    for (const question of ["yel zar vowurol.", "yel zar al blohahal.", "yel zar gelazem.", "yel zazozon gar.", "yel zanal el blar."]) {
+      assert.deepEqual(await verdict(turns(["policy", ban], ["ahelan", question]), {}, file), { verdict: "deny", basis: "forbidden", test: undefined, records: ["policy:ul"], unread: ["1:beyond"] }, question);
+      assert.equal((await verdict(turns(["policy", grant], ["ahelan", question]), {}, file)).basis, "allowed", question);
+      assert.equal((await verdict(turns(["ahelan", question]), {}, file)).basis, "silence", question);
+    }
   });
   it("the facts are no record: an allowed set grant's records are its turn alone", async () => {
     const r = await checkPermission(turns(["policy", "zazozon dual gavonal varuyol hwuval."]), { ...file, folders: ["src"] }, { tables });

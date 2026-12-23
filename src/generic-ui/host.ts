@@ -23,7 +23,7 @@ import type { Adapter, Look } from "./adapter.js";
 import { describedBy, isValue, type Described, type Entity, type Open } from "./described.js";
 import { requiredSlots, slotAt, slotOf, type Manifest, type Slot, type UiFunction } from "./manifest.js";
 import { holderIn, namesIn, namesOn, needDenied, preferred, whichApplication, withoutNamed, type Names } from "./narrow.js";
-import { claimAsCall, kindFits, queryFit, type QueryFit } from "./query.js";
+import { claimAsCall, kindFits, queryCall, queryFit, type QueryFit } from "./query.js";
 import { sameValues, sitesOf, termAt, type Site } from "./sites.js";
 import { soughtBy, unreadIn } from "./terms.js";
 import { answerLeaf, isNameWord, linesOf, nameTerm, roleValue, show, valueKey, valueOf, written, type Value } from "./values.js";
@@ -122,12 +122,6 @@ const callOf = (fns: readonly UiFunction[]): Pick<RehearsedStep, "application" |
 
 /** A first mention: any one of its kind answers a yes / no question. */
 const firstMention = (t: Term | undefined): boolean => t?.kind === "thing" && !t.named && t.values?.["ending"] === ENDING.concrete;
-
-/** The host's own call of a query, as the permissions check reads it: the query's call with its inputs, and the host as its doer. */
-function queryCall(fn: UiFunction, slots: Slots): Claim {
-  const { verb, roles } = fn.record.calls[0]!.reading.claim;
-  return { ...(verb ? { verb } : {}), roles: Object.fromEntries(Object.entries(roles).filter(([r]) => r !== ROLE.subject && slots[memberText("form.roleLetter", r as ClaimRole) as Slot])), predicate: [], details: [] };
-}
 
 /** The generic host over some applications, for one conversation; throws on a name that is no name word, two applications of one name, or a protocol with no adapter. */
 export function createUiHost(options: UiHostOptions): Host<Entity> {
@@ -399,7 +393,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const bound = await inputsBound(d.reading, fit, session);
     for (const site of fit.inputs.values()) if (bound[site]!.kind !== "one") return { ok: false, reason: `${slotName(slotAt(site))} of «${text}»: ${bound[site]!.kind === "none" ? "no referent" : "several referents"}` };
     const slots = firstOf(inputsOf(fit, bound));
-    const done = await callTool(fn, queryCall(fn, slots), slots, session, asked === "may" ? "agreed" : "host");
+    const done = await callTool(fn, queryCall(fit, d.reading.claim), slots, session, asked === "may" ? "agreed" : "host");
     if ("ok" in done) {
       if ("ask" in done) d.asked = "may";
       return done;
@@ -629,7 +623,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
       if (to.kind === "several" && !(s === site && firstMention(termAt(claim, s)))) return { ok: false, reason: `${s}: several referents`, ...(s === "place" ? { ask: { english: "Which one?" } } : { which: s }) };
     }
     const slots = firstOf(inputsOf(fit, found));
-    const done = await callTool(fn, queryCall(fn, slots), slots, session);
+    const done = await callTool(fn, queryCall(fit, claim), slots, session);
     invariant(!("ask" in done), "a question the person asked is never held back to ask them");
     if ("ok" in done) return done;
     const source = `${done.made.application} ${done.made.tool}`;

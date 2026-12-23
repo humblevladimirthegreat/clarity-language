@@ -91,6 +91,10 @@ describe("checkPermission on a command: the act", () => {
   });
   it("a payload no span holds denies, and a name that is no name word throws", async () => {
     assert.deepEqual(await verdict([], { ...send, roles: { object: { payload: "a>b" } } }), ["deny payload"]);
+    // A ban on the verb, or on who it is sent to, holds whatever the file is; one on another verb or recipient does not.
+    const odd = { ...send, roles: { object: { payload: "a>b" } } };
+    for (const ban of ["zazozon vobohal hwuvul.", "zazozon vobohal balazun hwuvul."]) assert.deepEqual(await verdict(policy(ban), odd), ["deny forbidden", 0], ban);
+    for (const ban of ["zazozon varuyol hwuvul.", "zazozon vobohal bahelan hwuvul.", "zazozon dual gavonal vobohal hwuvul."]) assert.deepEqual(await verdict(policy(ban), odd), ["deny payload"], ban);
     await assert.rejects(checkPermission([], { ...send, agent: "dogozel" }, { tables }), /is no name word|does not read as a name/);
   });
 });

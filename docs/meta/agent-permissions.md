@@ -20,8 +20,8 @@ The result:
 | Field | Holds |
 |-------|-------|
 | `verdict` | `allow`, `deny` or `ask` |
-| `basis` | why: `allowed`, `required`, `choice` (*their call*), `forbidden`, `silence`, `beyond` (the act cannot be asked, or a role of the command names no one thing), `refused` (the solver gave no standing), `payload` (the payload or a folder cannot be written as a span) |
-| `act` | the act as Ageben, when it could be written |
+| `basis` | why: `allowed`, `required`, `choice` (*their call*), `forbidden`, `silence`, `beyond` (the act cannot be asked, or a role of the command names no one thing), `refused` (the solver gave no standing), `payload` (the payload or a folder cannot be written as a span, and no ban holds without it) |
+| `act` | the act as Ageben, when it could be written; on a ban over a payload no span can hold, the act without it |
 | `question` | on `ask` only, the question to put to the person, as `{ gloss, ageben }`, or the realizer's `{ gap }` ([the question](#the-question)) |
 | `say`, `test` | the solver's verdict and the last test that set a say word aside (a withdrawal, a ban, the rules over a person, stated over tacit) |
 | `records` | the turns behind the verdict, in log order: each say word that holds (`say`), and each turn that withdrew one (`withdrew`) |
@@ -30,7 +30,10 @@ The result:
 
 ## The act
 
-The check reads the call as the claim *AGENT PAYLOAD ACTION*: the agent's name on `/z/`, the payload as an opaque [span](../grammar/beginner/spans.md#loans) on `/d/`, and the action's verb. It spells the act from its morph gloss, so no word is spelled by hand, and checks that the span reads back as the payload byte for byte. A payload no span can hold (one with `>`, or with a space at either edge) does not read back, and the check denies it with the basis `payload`.
+The check reads the call as the claim *AGENT PAYLOAD ACTION*: the agent's name on `/z/`, the payload as an opaque [span](../grammar/beginner/spans.md#loans) on `/d/`, and the action's verb. It spells the act from its morph gloss, so no word is spelled by hand, and checks that the span reads back as the payload byte for byte. A payload no span can hold (one with `>`, or with a space at either edge) does not read back, so the check asks about the act with the payload left out (`zazozon varuyol.`), and in a [command](#the-command) with that role left out:
+
+- A ban that holds on the shorter act forbids the call, since it holds whatever the payload is: one over the whole verb, or in a command one on the verb and another role.
+- Any other standing denies with the basis `payload`. A ban over a set of payloads (*every file*) is not asked about, since the act names no payload to be in it.
 
 | Class | Word | Verb |
 |-------|------|------|
@@ -83,7 +86,7 @@ Whether a payload is in a set is a fact of the situation, which only the caller 
 - *«payload» is a K*: `z<src/a.ts> gavonal.` (`z-OPAQUE["src/a.ts"] | g-file-box`), the kind's noun on `/g/`.
 - *«F» holds «payload»*: `z<src> d<src/a.ts> vovonal.` (`z-OPAQUE["src"] | d-OPAQUE["src/a.ts"] | v-contain`), the folder root's verb.
 
-The check adds the facts' readings to the log it hands the solver, after the caller's turns. A fact holds no say word, so it is never a record, never under `unread`, and never counts as a say. A fact that does not spell or read back exactly throws, since it is the library's bug; a folder no span can hold denies with the basis `payload`, as a payload does.
+The check adds the facts' readings to the log it hands the solver, after the caller's turns. It reads each fact alone, in a log of its own, so a fact never answers a question that the last turn asks, nor binds to a word of the turns. A fact holds no say word, so it is never a record, never under `unread`, and never counts as a say. A fact that does not spell or read back exactly throws, since it is the library's bug; a folder no span can hold is left out, and the check then forbids or gives the basis `payload`, as with [such a payload](#the-act).
 
 What the facts cover:
 
@@ -106,7 +109,7 @@ The check asks `sayStands` which say words hold on the act and maps its verdict:
 | `none`, `unsettled` | the silence setting |
 | `beyond` | deny, with what was not read |
 
-The table is the same for a tool call and for a command. A command also gives `beyond` before the solver is asked, when a role names no one thing ([the command](#the-command)). A host that runs a person's command unless the check forbids it reads `basis`, not `verdict`: silence and `beyond` deny too.
+The table is the same for a tool call and for a command. A command also gives `beyond` before the solver is asked, when a role names no one thing ([the command](#the-command)). A host that runs a person's command unless the check forbids it reads `basis`, not `verdict`: silence, `beyond` and `payload` deny too. A ban that holds without the payload comes before `payload`, so such a host never misses it.
 
 A solver that gives no standing (a program too large, a Clingo failure) denies, basis `refused`. Nothing about a tool being installed enters the verdict: what an agent can do is not what it may do ([ability](../grammar/beginner/can-and-cant.md#ability)).
 

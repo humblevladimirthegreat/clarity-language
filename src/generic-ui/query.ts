@@ -5,6 +5,7 @@
  * place is held to the line's hook, and a claim with no verb to a line with none.
  */
 import type { ActionRole } from "../interpret/actions.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import { compoundHeads, throughAntecedent } from "../interpret/steps.js";
 import type { Claim, Reading, Term } from "../interpret/types.js";
@@ -55,10 +56,18 @@ export function queryFit(fn: UiFunction, claim: Claim, site: Site, tables: Class
 
 const callOf = (fn: UiFunction): Claim => fn.record.calls[0]!.reading.claim;
 
-/** A claim in the words of the query's call, which its needs are said of: a line with another verb, or none, has its inputs elsewhere. */
-export function claimAsCall({ fn, inputs }: QueryFit, claim: Claim): Claim {
+/** The query's call with the claim's own term in each role of `among` that an input fills. */
+function callWith({ fn, inputs }: QueryFit, claim: Claim, among: typeof CLAIM_ROLES): Claim {
   const { verb } = callOf(fn);
-  if (sameVerb(callOf(fn), claim)) return claim;
-  const roles = Object.fromEntries(CLAIM_ROLES.flatMap((r) => (inputs.has(slotAt(r)) ? [[r, termAt(claim, inputs.get(slotAt(r))!)!]] : [])));
+  const roles = Object.fromEntries(among.flatMap((r) => (inputs.has(slotAt(r)) ? [[r, termAt(claim, inputs.get(slotAt(r))!)!]] : [])));
   return { ...(verb ? { verb } : {}), roles, predicate: [], details: [] };
 }
+
+/** A claim in the words of the query's call, which its needs are said of: a line with another verb, or none, has its inputs elsewhere. */
+export const claimAsCall = (fit: QueryFit, claim: Claim): Claim => (sameVerb(callOf(fit.fn), claim) ? claim : callWith(fit, claim, CLAIM_ROLES));
+
+/**
+ * The host's own call of a query for a claim, as the permissions check reads it: no blank and no doer, who is the host,
+ * and each input by the claim's own noun, so a rule over a kind is held to it.
+ */
+export const queryCall = (fit: QueryFit, claim: Claim): Claim => callWith(fit, claim, CLAIM_ROLES.filter((r) => r !== ROLE.subject));

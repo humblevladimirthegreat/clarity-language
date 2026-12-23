@@ -45,21 +45,23 @@ export function senseLeaf(role: Pos, sense: string | undefined, what: string, ta
 /** An opaque span under `role`, as its leaf gloss. */
 export const span = (role: Pos, payload: string): string => payloadGloss(role, { bracket: "<", payload });
 
-/** The act's morph gloss: the agent, the payload as an opaque span, the action's verb. */
-function actGloss(call: ToolCall, payload: string, tables: ClassifyTables): string {
+/** The act's morph gloss: the agent, the payload as an opaque span (left out when there is none), the action's verb. */
+function actGloss(call: ToolCall, payload: string | undefined, tables: ClassifyTables): string {
   const verb = senseLeaf(ROLE.verb, ACTION_SENSES[call.action], `the action class ${call.action}`, tables);
   const agent = nameLeaf(ROLE.subject, call.agent, tables);
   if (agent === undefined) throw new Error(`the agent's name ${call.agent} is no name word`);
-  return `${agent} | ${span(ROLE.object, payload)} | ${verb}`;
+  return [agent, ...(payload === undefined ? [] : [span(ROLE.object, payload)]), verb].join(" | ");
 }
 
 /**
  * What the check asks about: the act as a reading, its Ageben when it could be written, and its facts; or why there is
- * none, a payload no span holds (`payload`) or a role that names no one thing (`beyond`).
+ * none, a payload no span holds (`payload`) or a role that names no one thing (`beyond`). With a payload no span holds,
+ * `without` is the act with that role left out: a rule over it holds whatever the payload is.
  */
-export type Asked = { act?: string; reading: Reading; facts: Fact[] } | { basis: "payload" | "beyond"; reason: string };
+export type Asked = ActAsked | { basis: "payload"; reason: string; without?: ActAsked } | { basis: "beyond"; reason: string };
+export type ActAsked = { act?: string; reading: Reading; facts: Fact[] };
 
-export const noSpan = (payload: string): Asked => ({ basis: "payload", reason: `the payload ${JSON.stringify(payload)} cannot be written as an opaque span` });
+export const noSpan = (payload: string, without?: ActAsked): Asked => ({ basis: "payload", ...(without ? { without } : {}), reason: `the payload ${JSON.stringify(payload)} cannot be written as an opaque span` });
 
 /** A tool call as its act; `payload` when the payload cannot be written as an opaque span that reads back exactly. */
 export function callAct(call: ToolCall, tables: ClassifyTables): Asked {
@@ -69,7 +71,11 @@ export function callAct(call: ToolCall, tables: ClassifyTables): Asked {
   if (!named || named.kind !== "thing" || !named.named) throw new Error(`the agent's name ${call.agent} does not read as a name`);
   const act = spell({ gloss: actGloss(call, call.payload, tables), english: "" }, tables);
   const reading = act === undefined ? undefined : readText(act, tables)[0];
-  if (act === undefined || !reading || !literal(reading.claim.roles.object, call.payload)) return noSpan(call.payload);
+  if (act === undefined || !reading || !literal(reading.claim.roles.object, call.payload)) {
+    const bare = spell({ gloss: actGloss(call, undefined, tables), english: "" }, tables);
+    invariant(bare !== undefined, () => `the act of ${call.agent} does not spell without its payload`);
+    return noSpan(call.payload, { act: bare, reading: readText(bare, tables)[0]!, facts: [] });
+  }
   return { act, reading, facts: payloadFacts(call.payload, call, tables) };
 }
 

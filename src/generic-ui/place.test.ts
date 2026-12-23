@@ -128,6 +128,23 @@ describe("a query for a place", () => {
     assert.deepEqual(t.calls, []);
   });
 
+  it("a ban over a set holds the question back by the noun it names, also when the question asks on /z/", async () => {
+    // Everything; every book; every house, which a book is not.
+    for (const [ban, held] of [["zezuyon dual voyol hwovul.", true], ["zezuyon dual ganal voyol hwovul.", true], ["zezuyon dual gohahal voyol hwovul.", false]] as const) {
+      const t = ui([ban]);
+      const r = await t.say("yel zanal el blar.");
+      assert.deepEqual([r.outcome, /^forbidden/.test(refusals(r)[0] ?? ""), t.calls.length], held ? ["refused", true, 0] : ["ok", false, 1], ban);
+    }
+    const t = ui(["zezuyon bual gohahal vovonal hwovul."]);
+    const r = await t.say("yel zar al blohahal.");
+    assert.match(refusals(r)[0]!, /^forbidden/);
+    assert.deepEqual(t.calls, []);
+    // A question that asks who is the turn before the check of the next one.
+    const free = ui(["zezuyon dual ganal voyol hwovul."]);
+    assert.equal((await free.say("yel zar al blohahal.", "yel zar al blohahal.")).outcome, "ok");
+    assert.equal(free.calls.length, 2);
+  });
+
   it("two applications that both answer are told apart as for any question", async () => {
     const t = ui([], ["obohan", "ovonan"]);
     const r = await t.say("yel zanal el blar.");

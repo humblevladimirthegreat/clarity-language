@@ -14,7 +14,7 @@ import type { Claim, Reading, Term } from "../../interpret/types.js";
 import { project } from "../../realize/meaning.js";
 import { realize } from "../../realize/realize.js";
 import { isPlainEnding, leaf, nameLeaf } from "../../realize/words.js";
-import { ACTION_SENSES, literal, noSpan, payloadFacts, senseLeaf, span, type Asked, type Fact, type ResourceKind } from "./act.js";
+import { ACTION_SENSES, literal, noSpan, payloadFacts, senseLeaf, span, type ActAsked, type Asked, type Fact, type ResourceKind } from "./act.js";
 
 /**
  * What a role of the command refers to, as the host resolved it: someone or something with a name word (`alazun`, with no
@@ -37,14 +37,18 @@ function namesOne(term: Term): boolean {
   return term.kind === "thing" && term.named && term.values?.["ending"] !== ENDING.nameInstance && term.values?.["reading"] !== "kind";
 }
 
-/** The agent and each given value as terms, read back from one line; a name that does not read as one throws, as the caller's bug. */
-function valueTerms(call: CommandCall, tables: ClassifyTables): Map<ClaimRole, Term> | { payload: string } {
+/**
+ * The agent and each given value as terms, read back from one line, and the payloads no span can hold, by role; a name
+ * that does not read as one throws, as the caller's bug.
+ */
+function valueTerms(call: CommandCall, tables: ClassifyTables): { terms: Map<ClaimRole, Term>; unheld: Map<ClaimRole, string> } {
   const given: [ClaimRole, RoleValue][] = [[ROLE.subject, { name: call.agent }]];
   for (const role of CLAIM_ROLES) {
     const value = role === ROLE.subject ? undefined : call.roles?.[role];
     if (value) given.push([role, value]);
   }
   const terms = new Map<ClaimRole, Term>();
+  const unheld = new Map<ClaimRole, string>();
   const verb = senseLeaf(ROLE.verb, ACTION_SENSES.write, "the line that holds a value", tables);
   for (const [role, value] of given) {
     const word = "name" in value ? nameLeaf(role, value.name, tables) : span(role, value.payload);
@@ -52,11 +56,14 @@ function valueTerms(call: CommandCall, tables: ClassifyTables): Map<ClaimRole, T
     const text = spell({ gloss: `${word} | ${verb}`, english: "" }, tables);
     const term = text === undefined ? undefined : readText(text, tables)[0]?.claim.roles[role];
     if ("payload" in value) {
-      if (!term || !literal(term, value.payload)) return { payload: value.payload };
+      if (!term || !literal(term, value.payload)) {
+        unheld.set(role, value.payload);
+        continue;
+      }
     } else if (term?.kind !== "thing" || !namesOne(term)) throw new Error(`the ${at(role)} name ${value.name} does not read as a name`);
     terms.set(role, term);
   }
-  return terms;
+  return { terms, unheld };
 }
 
 /** The root and ending of the noun a role was said with: its own, its antecedent's, or the stem a resume pronoun repeats. */
@@ -90,8 +97,14 @@ function kindFact(value: Term, word: string, noun: { root: string; ending: strin
  * a set would look like silence, so such a role is `beyond`, by name.
  */
 export function commandAct(call: CommandCall, tables: ClassifyTables): Asked {
-  const values = valueTerms(call, tables);
-  if ("payload" in values) return noSpan(values.payload);
+  const { terms, unheld } = valueTerms(call, tables);
+  const asked = actWith(call, terms, unheld, tables);
+  const [payload] = unheld.values();
+  return payload === undefined ? asked : noSpan(payload, "basis" in asked ? undefined : asked);
+}
+
+/** A command as its act, less each role whose payload no span can hold. */
+function actWith(call: CommandCall, values: ReadonlyMap<ClaimRole, Term>, unheld: ReadonlyMap<ClaimRole, string>, tables: ClassifyTables): ActAsked | Extract<Asked, { basis: "beyond" }> {
   const agent = values.get(ROLE.subject)!;
   const doer = call.claim.roles.subject && throughAntecedent(call.claim.roles.subject);
   if (doer && doer.kind !== "listener" && !(doer.kind === "thing" && doer.named && agent.kind === "thing" && doer.root === agent.root)) {
@@ -101,7 +114,7 @@ export function commandAct(call: CommandCall, tables: ClassifyTables): Asked {
   const roles: Claim["roles"] = { subject: agent };
   const facts = new Map<string, Fact>();
   for (const role of CLAIM_ROLES) {
-    if (role === ROLE.subject) continue;
+    if (role === ROLE.subject || unheld.has(role)) continue;
     const said = call.claim.roles[role];
     const value = call.roles?.[role];
     if (!said && !value) continue;

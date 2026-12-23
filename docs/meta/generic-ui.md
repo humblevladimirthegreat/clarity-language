@@ -131,11 +131,11 @@ A question that no query fits, or that carries a frame, a detail or [a described
 Every call goes through `checkPermission`, over the standing policy's turns and then the conversation's. The host has a name word, which the check takes as its agent, so a grant or a ban names the host as it would any agent.
 
 - **A command the person gave**, and the body of a standing order, run unless the check's basis is `forbidden`. Silence does not hold them back: the person's own command is their say.
-- **A question the person asked** is held to the same rule. The act checked is the query's own call, with its inputs, since the host is who calls it.
+- **A question the person asked** is held to the same rule. The act checked is the query's own call, since the host is who calls it, with each input under the noun the question gave it. So a ban over every book holds back *where is the book?*, though the question has no verb.
 - **A query the person did not ask for**, here the one that finds [a described role](#described), runs only on *allow*. Under the *deny* silence setting, the default, silence refuses the command. Under *ask*, the turn ends with the check's *may I?*: *yes* runs the query, with `agreed` as the basis on its effect, and *no* refuses the step. In a standing order's firing nobody can answer, so the firing is refused.
 - **A rule the check cannot read** changes no verdict, so the call's effect names it under `unreadRules`: a ban that was missed is never silent. A norm that holds a say word (`yul yal … hwovul`) is one of these. The same ban as a plain statement is read.
 
-- **A value that no span can hold,** such as a path with `>` in it, cannot be asked about, so no rule is held to it, a ban over the whole verb included. The person's own command runs, and its effect has the basis `payload`.
+- **A value that no span can hold,** such as a path with `>` in it, is left out of the act that is asked about. A ban over the whole verb, or over the verb and another role, still holds the call back. No other rule is held to such a value, a ban over *every file* included: the person's own command runs, and its effect has the basis `payload`.
 - **What the check knows of a value** is its kind, from the parameter's `resource` or the query's `lines`, so a rule over *every file* is held to a path. It is not told the folders that a path sits in, so a rule over what a folder holds is not.
 
 ## Adapters
