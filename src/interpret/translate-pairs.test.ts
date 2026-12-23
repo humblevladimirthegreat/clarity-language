@@ -24,6 +24,8 @@ test("the pairs among the holder, MAY, the say words and the hinges, and the res
     [ref("hinge.because"), ref("stance.may"), "composes"],
     [ref("say"), ref("hinge.if"), "data"],
     [ref("say"), ref("hinge.because"), "data"],
+    [ref("say"), ref("hinge.although"), "data"],
+    [ref("hinge.although"), ref("say"), "noRow"],
     [ref("hinge.if"), ref("say"), "rules"],
     [ref("hinge.iff"), ref("say"), "rules"],
     [ref("hinge.because"), ref("say"), "noRow"],

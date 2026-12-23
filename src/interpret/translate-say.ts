@@ -6,7 +6,8 @@ import type { Frame, Reading } from "./types.js";
 import { only } from "./translate-holder.js";
 import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } from "./translate-types.js";
 import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames, seamVowelOf } from "./translate-helpers.js";
-import { condition, nounCondition, pool } from "./translate-conditions.js";
+import { evenIf } from "./translate-although.js";
+import { condition, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
 import { detailNumber } from "./value.js";
 import { thingKind } from "./translate-numeric.js";
 import { pairException, pairFrame } from "./translate-pairs.js";
@@ -22,8 +23,9 @@ import { frontText, HOSTED } from "../forms/leaf-front.js";
 // ── Say words and wraps ─────────────────────────────────────────────────────
 
 /**
- * R4a-12 (D1): a say word over a hinge, *because*, MAY or a contrary zone: `holds(say(W, P, R, A, E, D)) :- on(Id).` with
- * `D` the wrapped content as one term, `if(C, O)`, `onlyif(C, O)`, `iff(C, O)`, `because(C, O)`, `may(T)` or
+ * R4a-12 (D1): a say word over a hinge, *because*, *although*, MAY or a contrary zone:
+ * `holds(say(W, P, R, A, E, D)) :- on(Id).` with `D` the wrapped content as one term, `if(C, O)`, `onlyif(C, O)`,
+ * `iff(C, O)`, `because(C, O)`, `although(C, O)` (a `bl-` name as itself), `evenif(C, O)` for *even if*, `may(T)` or
  * `against(T, Z)`. Nothing else: no part holds, no MAY choice, no hinge rule.
  */
 export function sayData(tr: Translator, reading: Reading, frames: Frames, inner: Frame): void {
@@ -40,14 +42,22 @@ export function sayData(tr: Translator, reading: Reading, frames: Frames, inner:
   const bad = { construction: inner.construction, key: inner.key, reason: "noRow" };
   const t = tr.claim(reading.claim, ctx);
   let d: string;
-  if (inner === frames.hinge || inner === frames.because) {
+  if (inner === frames.hinge || inner === frames.because || inner === frames.although) {
     const gloss = inner.values["gloss"] ?? "";
-    const fn = inner === frames.because ? (gloss === "because" ? "because" : undefined) : CONDITIONAL[gloss];
+    const even = inner === frames.although && evenIf(reading, frames);
+    const fn = inner === frames.hinge ? CONDITIONAL[gloss] : even ? "evenif" : gloss === "because" || gloss === "although" ? gloss : undefined;
     const noun = nounCondition(tr, inner);
-    const cond = noun ? undefined : condition(tr, reading, inner);
-    if (!fn || (!noun && (!cond || cond.frames.some((f) => f.key !== "slot:newMember") || tr.unrowed(cond) || claimTerms(cond.claim).some((x) => termFrames(x).length || isOrList(x))))) return tr.leave(reading, bad);
-    d = `${fn}(${noun?.text ?? tr.claim(cond!.claim, { ...ctx, reading: cond! })},${t})`;
+    const named = inner === frames.although && !noun ? namedObstacle(inner) : undefined;
+    const cond = noun || named ? undefined : condition(tr, reading, inner);
+    if (!fn || (!noun && !named && (!cond || cond.frames.some((f) => f.key !== "slot:newMember") || tr.unrowed(cond) || claimTerms(cond.claim).some((x) => termFrames(x).length || isOrList(x))))) return tr.leave(reading, bad);
+    const condText = noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : tr.claim(cond!.claim, { ...ctx, reading: cond! }));
+    d = `${fn}(${condText},${t})`;
     tr.use(inner);
+    if (even) {
+      // The *if* hinge shares the condition, so its links to it are read too.
+      if (cond) condition(tr, reading, frames.hinge!);
+      tr.use(frames.hinge);
+    }
   } else if (inner === frames.may) {
     d = `may(${t})`;
     tr.use(inner);

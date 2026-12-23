@@ -106,3 +106,59 @@ describe("translate: *even if*, `thezem` over `thohem` (because-and-iff.md#unles
     assert.deepEqual(translate(logOf("zazozon theyomalazun vowurol thezem thohem blerulal."), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:stance"]);
   });
 });
+
+describe("translate: what may stand beside *although*, read from the pair rows (`althoughAlone`)", () => {
+  it("each frame the guard lists is left or decided", () => {
+    const beside: [string, string, "left" | "decided"][] = [
+      ["nothing", "zazozon vowurol thezem blerulal.", "decided"],
+      ["the *if* hinge of *even if*", "zazozon vowurol thezem thohem blerulal.", "decided"],
+      ["an *if* hinge on a condition of its own", "zazozon vowurol thohem blozulul thezem blerulal.", "left"],
+      ["*because* before it", "zazozon vowurol thahum blerulal thezem blozulul.", "left"],
+      ["*because* after it", "zazozon vowurol thezem blerulal thahum blozulul.", "left"],
+      ["a holder with its seam channel", "zazozon theyomalazun vowurol thezem blerulal.", "decided"],
+      ["a holder on MAY", "zazozon thomamalazun vowurol thezem blerulal.", "left"],
+      ["a holder with a channel besides its seam word", "zazozon theyomalazun thugem vowurol thezem blerulal.", "left"],
+      ["MAY before it", "zazozon thomam vowurol thezem blerulal.", "decided"],
+      ["MAY right before it", "zazozon vowurol thomam thezem blerulal.", "decided"],
+      ["MAY after it", "zazozon vowurol thezem thomam blerulal.", "left"],
+      ["a stance number", "zazozon th+70 vowurol thezem blerulal.", "left"],
+      ["a say word before it", "zazozon vowurol hwovol thezem blerulal.", "decided"],
+      ["a say word after it", "zazozon vowurol thezem hwovol blerulal.", "left"],
+      ["a restrictor", "hual zazozon vowurol thezem blerulal.", "left"],
+      ["a contrary zone", "zazozon vowurol uom thagom thezem blerulal.", "left"],
+      ["NOTIONAL", "zazozon theyum vowurol thezem blerulal.", "left"],
+      ["an intention", "zazozon thagom vowurol thezem blerulal.", "left"],
+      ["a motive", "zazozon vowurol thawethom thezem blerulal.", "left"],
+      ["an attitude", "zazozon theguyom vowurol thezem blerulal.", "left"],
+      ["a universal", "zual geyel vowurol thezem blerulal.", "left"],
+      ["a kind denied with `zul`", "zul gazozon vowurol thezem blerulal.", "left"],
+      ["`thul`, a standalone stance list", "zazozon thul vowurol thezem blerulal.", "left"],
+    ];
+    const got = beside.map(([frame, text]) => [frame, translate(logOf(text), { lexicon: tables }).left.length ? "left" : "decided"]);
+    assert.deepEqual(got, beside.map(([frame, , want]) => [frame, want]));
+  });
+});
+
+describe("translate: a say word before *although* or *even if* (permission-consent.md#say-words)", () => {
+  const sayOf = (text: string) => {
+    const t = translate(logOf(text), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    return t.program.split("\n").filter((l) => l.startsWith("holds(") && l.includes('on("t:0.0")'));
+  };
+  it("is one say term over the whole: neither the event nor the obstacle is claimed", async () => {
+    const text = "zazozon vowurol hwovol thezem blerulal.";
+    assert.deepEqual(sayOf(text), ['holds(say(rules,v,back,back,concrete,although(erula,owuro(z(azozo))))) :- on("t:0.0").']);
+    assert.equal(await ask([text], "zazozon vowurol."), "unknown");
+    assert.deepEqual(sayOf("hwuvam zazozon vowurol thezem blalazun."), ['holds(say(sp("a"),v,close,open,abstract,although(alazu,owuro(z(azozo))))) :- on("t:0.0").']);
+  });
+
+  it("*even if* has a term of its own, so it is not read as *although*, whose obstacle is a fact", () => {
+    assert.deepEqual(sayOf("zazozon vowurol hwovol thezem thohem blerulal."), ['holds(say(rules,v,back,back,concrete,evenif(erula,owuro(z(azozo))))) :- on("t:0.0").']);
+    assert.deepEqual(sayOf("hwuvam zazozon vowurol thezem thohem blarl zalazun vezuvel."), ['holds(say(sp("a"),v,close,open,abstract,evenif(ezuve(z(alazu)),owuro(z(azozo))))) :- on("t:0.0").']);
+  });
+
+  it("a say word between the two hinges of *even if*, or before MAY and *although*, stays left", () => {
+    for (const text of ["zazozon vowurol thezem hwovol thohem blarl zalazun vezuvel.", "hwuvam zazozon vowurol thomam thezem blerulal."])
+      assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:stance"], text);
+  });
+});
