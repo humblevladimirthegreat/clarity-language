@@ -43,7 +43,7 @@ import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescript
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although } from "./translate-although.js";
 import { resultHinge, soResult } from "./translate-result.js";
-import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
+import { ABILITY_TITLE, abilityAct, abilityDetail, abilityOf, abilitySection, abilityTermFrame, deniedAbility, detailAbility, noteAct, noteQuality, noteUnable, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
@@ -567,8 +567,11 @@ export class Translator {
 
   // ── Readings ──
 
-  /** Why a reading has no row, or undefined when every frame on it has one. */
-  unrowed(reading: Reading): { construction: string; key?: string | undefined; reason: string } | undefined {
+  /**
+   * Why a reading has no row, or undefined when every frame on it has one. `own`: the reading is written by itself, with
+   * row 61's wrap, and is no clause of a join, condition or content, where a denied *can* has no row.
+   */
+  unrowed(reading: Reading, own = false): { construction: string; key?: string | undefined; reason: string } | undefined {
     if (reading.unread.length) {
       const u = reading.unread[0]!;
       return { construction: u.construction, key: u.key, reason: u.reason };
@@ -581,8 +584,11 @@ export class Translator {
       // Row 61: the ability vowel in the verb, and on an adjective (also a verbless claim's one predicate word), where
       // the normal reading puts `oda` on `/w/` too. Row 69: FORMER as the bar.
       // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
-      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:not" || (f.key === "joinSeries:anythingBut" && reading.claim.verb))) && !abilityTermFrame(reading, t, f) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
+      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:not" || (f.key === "joinSeries:anythingBut" && reading.claim.verb))) && !abilityTermFrame(reading, t, f, own) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
+      for (const d of termDetails(t)) if ((d.frames?.length && !abilityDetail(reading.claim, t, d, own) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) {
+        const { construction, key } = detailAbility(d) ?? d;
+        return { construction, key, reason: "noRow" };
+      }
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     return undefined;
@@ -698,7 +704,7 @@ export class Translator {
     // R4c decision 5: a verbless list is a fragment, with no claim term.
     const frag = reading.unread.length ? undefined : fragment(reading);
     if (frag) return this.leave(reading, frag);
-    const why = this.unrowed(reading);
+    const why = this.unrowed(reading, true);
     if (why) return this.leave(reading, why);
     // R4a-8: a call is read through `LogEntry.addressees`, so its frame is used; a reading with only a call claims nothing.
     const calls = reading.frames.filter((f) => f.key === "edge:vocative");
@@ -890,9 +896,10 @@ export class Translator {
     // Row 61: the act an ability names joins the `abl(T)` domain, and a stated quality gives *can* of it (`asact(Q, A)`):
     // `zazozon gozuyel.` answers `zazozon vozuyexal?`, which `zazozon gozuyexal.` and `zazozon wodaxal gozuyel.` are.
     if (wrapped?.kind === "ability") {
-      const act = this.claim(reading.claim, ctx);
+      const act = this.claim(abilityAct(reading.claim), ctx);
       const quality = qualityForm(reading.claim);
       noteAct(this, act);
+      if (wrapped.vowel === VOWEL.open && deniedAbility(reading.claim)) noteUnable(this, ctx.id, act);
       if (quality) noteQuality(this, this.claim(quality, ctx), act);
     }
     const may = frames.may ?? frames.mayHost;

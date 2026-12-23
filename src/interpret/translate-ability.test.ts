@@ -187,6 +187,50 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
     }
   });
 
+  it("a denied can is the being able, denied", async () => {
+    // joins.md#negation-u: the denial reaches the one item of its list, the word with *can* in it.
+    const t = tr("zazozon vozuyexal vul.");
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, /^holds\(neg\(able\(open,ozuye\(z\(azozo\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^unable\(ozuye\(z\(azozo\)\)\) :- on\("t:0\.0"\)\.$/m);
+    // The quality is its verb form (normalize.ts), denied too.
+    assert.equal(tr("zazozon gozuyexal gul.").program, t.program);
+    assert.match(tr("zalazun gwuzaruyoxam gum.").program, /^holds\(neg\(able\(open,isa\(alazu,aruyo\)\)\)\) :- on/m);
+    for (const [stated, question, verdict] of [
+      ["zazozon vozuyexal vul.", "zazozon vozuyexal.", "no"],
+      ["zazozon vozuyexal vul.", "zazozon vozuyexul.", "unknown"],
+      ["zazozon vozuyexul vul.", "zazozon vozuyexul.", "no"],
+      ["zazozon vozuyexul vul.", "zazozon vozuyexal.", "unknown"],
+      ["zazozon vozuyexal vul.", "zazozon vozuyel.", "unknown"],
+      ["zazozon gozuyexal gul.", "zazozon gozuyel.", "unknown"],
+      ["zazozon gozuyexal gul.", "zazozon vozuyexal.", "no"],
+      ["zalazun gwuzaruyoxam gum.", "zalazun gwuzaruyoxam.", "no"],
+      ["zalazun gwuzaruyoxam gum.", "zalazun gwuzaruyom.", "unknown"],
+    ] as const) {
+      assert.equal(await ask([stated], question), verdict, `${stated} ${question}`);
+    }
+  });
+
+  it("not able never clashes with the act, which still clashes with can never", async () => {
+    for (const act of ["zazozon vozuyel.", "zazozon gozuyel."]) {
+      assert.deepEqual(await clashed("zazozon vozuyexal vul.", act), [], act);
+      assert.equal(await ask(["zazozon vozuyexal vul.", act], "zazozon vozuyexal."), "no", act);
+      assert.deepEqual(await clashed("zazozon vozuyexal vul.", act, "zazozon vozuyexul."), [["t:0.1", "t:0.2"]], act);
+    }
+    // A stated *can* is denied; an act that fits the denied one gives no *can* either.
+    assert.deepEqual(await clashed("zazozon vozuyexal vul.", "zazozon gozuyexal."), [["t:0.0", "t:0.1"]]);
+    const seen = ["zazozon dodozel vayebexal vul.", "zazozon dodozel gelazem vayebel."];
+    assert.deepEqual(await clashed(...seen), []);
+    assert.equal(await ask(seen, "zazozon dodozel gelazem vayebexal."), "no");
+  });
+
+  it("a quality with the vowel in a list of several, and a denial of several, stay left", async () => {
+    for (const text of ["zazozon gozuyexal gelazem gal.", "zazozon vozuyexal vowuroxal vul.", "zazozon hodaxal vul.", "zalazun vozuyexal vul xal zazozon vowurol."]) {
+      assert.deepEqual(tr(text).left.map((l) => l.reason), ["noRow"], text);
+    }
+    assert.equal(await ask(["zazozon gozuyexal gelazem gal."], "zazozon gozuyel."), "unknown");
+  });
+
   it("an ability beside another frame stays left", () => {
     assert.deepEqual(tr("zazozon thomam vozuyexal.").left.map((l) => l.key), ["xFamily:ability"]);
     assert.deepEqual(tr("zazozon thomam hodaxal dodozel vowurol.").left.map((l) => l.key), ["overlay:ability:adverb"]);
