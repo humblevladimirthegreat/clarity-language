@@ -11,6 +11,7 @@ import { lintAgebenMarkdown } from "../src/lint/ageben-words.js";
 import { AGENT_SUMMARIES_ANCHOR, lintAgentSummaries, summaryBodiesOnly, summaryFormMisses, summaryPageKind } from "../src/lint/agent-summaries.js";
 import { listMarkdown } from "../src/markdown-files.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
+import { useLookaheadCache } from "../src/parse/lookahead-cache.js";
 import { fillSelf } from "../src/learner-name.js";
 import { lineNumberAt } from "../src/retie/tokens.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../src/repo-paths.js";
@@ -32,6 +33,9 @@ const cli = defineCli({
   exits: { 0: ["every summary passes", "--forms: always"], 1: "a summary has a problem; each is listed on stderr" },
 });
 const { flags } = cli.parse(process.argv.slice(2));
+
+// Seed only: a build job leaves the cache file to the processes that save it.
+useLookaheadCache(undefined, { save: false });
 
 if (flags.forms) reportFormMisses();
 else lintSummaries();

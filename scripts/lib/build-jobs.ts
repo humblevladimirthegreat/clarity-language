@@ -133,7 +133,7 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   { label: "lint test git", ...tsx("scripts/lint-test-git.ts"), cache: cached("scripts/lint-test-git.ts") },
   { label: "lint cli entries", ...tsx("scripts/lint-cli-entries.ts"), cache: cached("scripts/lint-cli-entries.ts") },
   { label: "lint prose style", ...tsx("scripts/lint-prose-style.ts"), cache: cached("scripts/lint-prose-style.ts") },
-  { label: "lint agent summaries", ...tsx("scripts/lint-agent-summaries.ts"), cache: cached("scripts/lint-agent-summaries.ts") },
+  { label: "lint agent summaries", ...tsx("scripts/lint-agent-summaries.ts"), cache: cached("scripts/lint-agent-summaries.ts", { caches: ["tmp/cache/lookahead.json"] }) },
   { label: "lint cheat sheets", ...tsx("scripts/lint-cheat-sheets.ts"), cache: cached("scripts/lint-cheat-sheets.ts") },
   { label: "lint table sources", ...tsx("scripts/lint-table-sources.ts"), cache: cached("scripts/lint-table-sources.ts") },
   { label: "lint claritish editor", ...tsx("scripts/lint-claritish-editor.ts"), cache: cached("scripts/lint-claritish-editor.ts") },
@@ -147,7 +147,7 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   // The grammar rows' witnesses and cites, their generated blocks on the pages (check mode: fails when stale), and the
   // judged pages' absolutes (fails on a sentence with no verdict); first, the agent rulings ledger (fails on a
   // malformed line or an unknown target).
-  { label: "grammar rows", ...tsx("scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"), cache: cached("scripts/grammar-rows.ts") },
+  { label: "grammar rows", ...tsx("scripts/grammar-rows.ts", "--rulings", "--check", "--render", "--prose"), cache: cached("scripts/grammar-rows.ts", { caches: ["tmp/cache/lookahead.json"] }) },
   // The generated list of grammar-exceptions.md from the rows' exception fields (check mode: fails when stale).
   { label: "grammar exceptions", ...tsx("scripts/grammar-exceptions.ts", "--check"), cache: cached("scripts/grammar-exceptions.ts") },
   // The generated blocks of unassigned-reserved.md from the reservation rows (check mode: fails when stale).
