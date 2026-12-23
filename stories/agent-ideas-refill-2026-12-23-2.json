@@ -1,18 +1,60 @@
 {
   "created": "2026-12-23T12:36:07.192Z",
   "life": {
-    "end": {
-      "at": "2026-12-23T13:08:50.804Z",
-      "main": "40b7565e3a603c2ea5bfe6e1e2bcf144b655eeab",
-      "step": "rebase",
-      "tip": "b63af34dcf366c39c5d96d25dc43a2bae1a44835"
+    "changes": {
+      "commits": 4,
+      "files_changed": 18,
+      "lines": {
+        "backlog": {
+          "added": 1249,
+          "moved": 0,
+          "removed": 136
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 1249,
+      "lines_modified": 3,
+      "lines_removed": 136
     },
     "finished": [],
-    "phase": "1",
+    "mergeWaitMs": 436450,
     "phases": [
       "1"
     ],
-    "rest": true,
     "sessions": [
       "a793660f-abc4-44cc-b120-4403146702a9"
     ],
@@ -30,9 +72,22 @@
         "sessionBuild": true,
         "step": "phase 1",
         "usd": 13.439966400000003
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 14
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 14
+        },
+        "id": "session-2",
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "finishing",
+    "status": "done",
     "takenUp": "2026-12-23T12:36:07.192Z"
   },
   "priority": null,
