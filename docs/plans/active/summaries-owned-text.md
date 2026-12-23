@@ -98,5 +98,5 @@ At the end of phase 1 the full `verify` passed, and `engine-diff --diff` gave 0 
 1. **Field names** (Autonomous). As under *Facts*. The story leaves them to the phase owner.
 2. **How a sentence is named** (Autonomous). `OWNER`, `#NAME`, ` (FILE)`. A stated name keeps a shared sentence's reference right when a sentence is put in before it, which a count would not.
 3. **Which file holds a section's order list** (Autonomous). The file that lists the page in `summaries.rendered`, so one page's lists stay together.
-4. **A word rule may own text too** (Autonomous). It backs summary sentences today, as a construction row does.
+4. **A word rule may own text too** (Autonomous). The verdicts count its cites as backing, as they count a construction row's.
 5. **A listed heading with no owned sentence loses its line** (Autonomous). The line is the render of its owners, and `lint:agent-summaries` fails the heading that then has none.
