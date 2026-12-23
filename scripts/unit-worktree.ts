@@ -304,8 +304,8 @@ export interface PostMergeGenerator {
 
 /**
  * The generators `merge --generate` runs after a clean merge, in this order. `generate:word` follows
- * `grammar-sets`, which writes the generated blocks of `word.peggy`. `english-helper-wordnet` fetches WordNet when
- * `tmp/cache/` lacks it, so it runs only after a change to the lexicon files it reads.
+ * `grammar-sets`, which writes the generated blocks of `word.peggy`. `english-helper-wordnet` and `taxonomy-pack` fetch
+ * WordNet when `tmp/cache/` lacks it, so each runs only after a change to the lexicon files it reads.
  */
 export const POST_MERGE_GENERATORS: readonly PostMergeGenerator[] = [
   { script: "grammar-sets", args: ["--write"] },
@@ -321,6 +321,7 @@ export const POST_MERGE_GENERATORS: readonly PostMergeGenerator[] = [
     args: [],
     onlyIfTouched: ["data/lexicon-published.csv", "data/lexicon-compounds.csv", "data/lexicon-overlays.csv"],
   },
+  { script: "taxonomy-pack", args: ["--write"], onlyIfTouched: ["data/lexicon-published.csv"] },
 ];
 
 /** The command line a generator runs as: `npm run <script>`, then `-- <args>` when it has any. */
