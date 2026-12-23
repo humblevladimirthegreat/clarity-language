@@ -7,23 +7,43 @@ import { replaceTerm, name } from "./translate-helpers.js";
 import { excepted } from "./translate-links.js";
 import { prefixHeads } from "./translate-numeric.js";
 import type { Conditional, Subst, TermSource } from "./translate-types.js";
-import type { Translator } from "./translate.js";
-import type { ReadingId } from "./types.js";
+import type { SetVariable, Translator, UniversalTemplate } from "./translate.js";
+import type { ReadingId, Term } from "./types.js";
 import { compareValues, inRange } from "./value.js";
 
 function sites(tr: Translator, query: ReadingId, target: ReadingId): { querySite: TermSite; targetSite: TermSite } {
   return { querySite: tr.site(query), targetSite: tr.site(target) };
 }
 
-/** Universal templates with each individual but the excepted and the list's own leftovers, for fits. */
+/**
+ * Universal templates with each individual but the excepted and the list's own leftovers, for fits. With a second set,
+ * only the pairs whose members the log puts in their kinds (`isa(M, K)` in the pool), as {@link everyHingeMembers}
+ * does: every pair of individuals would be a square of the log.
+ */
 export function templateClaims(tr: Translator): void {
+  const kinded = new Set(tr.templates.some((t) => t.too) ? [...tr.terms.keys()].filter((k) => k.startsWith("isa(")) : []);
+  const inKind = (text: string, kind: string | undefined): boolean => (kind ? kinded.has(`isa(${text},${kind})`) : [...kinded].some((k) => k.startsWith(`isa(${text},`)));
+  const members = (t: UniversalTemplate, set: SetVariable): [string, Term][] => {
+    const except = [...excepted(tr, t.ctx.reading.id, set.list), ...set.leftovers];
+    return [...tr.individuals].filter(([text]) => !except.includes(text) && inKind(text, set.kind));
+  };
   for (const t of tr.templates) {
+    if (t.too) {
+      const second = members(t, t.too);
+      for (const [text, term] of members(t, { list: t.list, kind: t.kind, leftovers: t.leftovers ?? [] })) {
+        for (const [other, otherTerm] of second) {
+          const subst: Subst = new Map(t.ctx.subst).set(t.list, { text, term }).set(t.too.list, { text: other, term: otherTerm });
+          poolClaim(tr, t.ctx.reading, tr.claim(t.claim, { ...t.ctx, subst, out: [] }), replaceTerm(replaceTerm(t.matched ?? t.claim, t.list, term), t.too.list, otherTerm), t.sign);
+        }
+      }
+      continue;
+    }
     const except = [...excepted(tr, t.ctx.reading.id, t.list), ...(t.leftovers ?? [])];
     for (const [text, term] of tr.individuals) {
       if (except.includes(text)) continue;
       const subst: Subst = new Map(t.ctx.subst);
       subst.set(t.list, { text, term });
-      poolClaim(tr, t.ctx.reading, tr.claim(t.claim, { ...t.ctx, subst, out: [] }), replaceTerm(t.claim, t.list, term), t.sign);
+      poolClaim(tr, t.ctx.reading, tr.claim(t.claim, { ...t.ctx, subst, out: [] }), replaceTerm(t.matched ?? t.claim, t.list, term), t.sign);
     }
   }
 }

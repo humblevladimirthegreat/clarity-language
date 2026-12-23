@@ -34,17 +34,18 @@ import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Fram
 import { dropAsides } from "./translate-aside.js";
 import { fillStandIns } from "./translate-next-sentence.js";
 import { isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
-import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, seamVowelOf } from "./translate-helpers.js";
+import { readingFrames } from "./translate-frames.js";
+import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { alsoSays, channelFacts, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
 import { readingPair } from "./translate-pairs.js";
-import { noteFrames, only, settleNoteSlots, takeNoteSlot, zoneParts } from "./translate-holder.js";
+import { noteFrames, only, zoneParts } from "./translate-holder.js";
 import { filledHeads, filledRules, viewClashes, viewWrap, type RuleFill } from "./translate-rows.js";
 import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescriptionRow, sakeOf, sakeRow, usualOf, withoutUsual } from "./translate-sake.js";
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although } from "./translate-although.js";
-import { resultHinge, soResult } from "./translate-result.js";
+import { soResult } from "./translate-result.js";
 import { ABILITY_TITLE, abilityAct, abilityDetail, abilityOf, abilitySection, abilityTermFrame, deniedAbility, detailAbility, noteAct, noteQuality, noteUnable, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
@@ -132,11 +133,21 @@ export type Denials = { denial: ListTerm | undefined; second: ListTerm | undefin
  * A universal's sign, whether it is open, its list term and the row its set is written by (neither without a
  * universal); a closed `zual` over a set of its own ({@link UniversalSet}) adds its leftovers' constants.
  */
-export type Every = { sign: 1 | -1; open: boolean; list: Term | undefined; row?: UniversalSet["row"]; leftovers?: readonly string[] };
+export type Every = { sign: 1 | -1; open: boolean; list: Term | undefined; row?: UniversalSet["row"]; leftovers?: readonly string[]; kind?: string | undefined; too?: SetVariable | undefined };
+/** A closed `zual` a rule reads one member at a time: its list, its kind (undefined for *everything*) and the terms it leaves out. */
+export type SetVariable = { list: Term; kind: string | undefined; leftovers: readonly string[] };
+/**
+ * A universal's claim, which `templateClaims` pools for each member of its set, or for each pair with a second set
+ * (`too`). `matched` is the claim a question is matched against where a list's member stands in `claim` by its
+ * substitution (`Translator.members`).
+ */
+export type UniversalTemplate = { ctx: Ctx; list: Term; kind?: string | undefined; claim: Claim; matched?: Claim; sign: 1 | -1; leftovers?: readonly string[] | undefined; too?: SetVariable | undefined };
+/** The set beside a member list (row 11): its premises, first in each member's rule, and what its templates take. */
+export type BesideSet = Pick<UniversalTemplate, "list" | "kind" | "leftovers" | "too" | "sign"> & { body: readonly Literal[] };
 /** Row 14's zone, as `zoneOf` reads it. */
 export type Zone = Exclude<ReturnType<typeof zoneOf>, Why>;
 /** What the body writes each head's rule with ({@link Translator.headRules}). */
-export type HeadShape = { open: boolean; list: Term | undefined; row?: UniversalSet["row"] | undefined; leftovers?: readonly string[] | undefined; denial: ListTerm | undefined; second: ListTerm | undefined; zone: Zone | undefined; mayOver: MayOver | undefined };
+export type HeadShape = { open: boolean; list: Term | undefined; row?: UniversalSet["row"] | undefined; leftovers?: readonly string[] | undefined; kind?: string | undefined; too?: SetVariable | undefined; denial: ListTerm | undefined; second: ListTerm | undefined; zone: Zone | undefined; mayOver: MayOver | undefined };
 /** One reading as `reading` checked it, for the steps that write it (`claimReading`, `closeReading`). */
 type Checked = { reading: Reading; frames: Frames; ctx: Ctx; out: string[]; mayOver: MayOver | undefined; wrapped: Wrap | undefined; own: ReturnType<typeof ownChannel>; acts: Frame[]; talk: Talk; carriedChannel: Link | undefined; carriedNotional: Link | undefined; askers: Frame[] };
 
@@ -166,7 +177,7 @@ export class Translator {
   readonly withdrawn = new Set<ReadingId>();
   readonly denied = new Set<string>();
   /** Universal templates, each with the leftovers its own list leaves out (*everything but X*). */
-  readonly templates: { ctx: Ctx; list: Term; claim: Claim; sign: 1 | -1; leftovers?: readonly string[] | undefined }[] = [];
+  readonly templates: UniversalTemplate[] = [];
   readonly facts = new Set<string>();
   readonly values = new Map<string, NumberValue>();
   readonly ranges = new Map<string, Range>();
@@ -600,59 +611,6 @@ export class Translator {
     return undefined;
   }
 
-  readingFrames(reading: Reading, skip?: ReadonlySet<Frame>, withNotes = false): Frames {
-    const out: Frames = { standalone: [] };
-    const holder = reading.frames.some((f) => f.key === "xFamily:holder");
-    const say = reading.frames.some((f) => f.key === "wordFamily:say");
-    const denied = mayDenied(reading);
-    for (const f of reading.frames) {
-      // Row 52: a written statement act word (`yal`, `yam`, `yar`) is skipped as a call is.
-      if (f.key === "slot:newMember" || f.key === "edge:vocative" || statementAct(f) || skip?.has(f)) continue;
-      // R3-1 row 3: MAY denied (`thomam thul`) is a plain claim; the frame goes to the notes.
-      if (f === denied) continue;
-      // Rows 53 to 55 and 71: a frame the row writes to the notes (translate-holder.ts).
-      if (takeNoteSlot(out, f, holder)) continue;
-      // R2-1 row 1: a holder on a channel; R3-1 row 4: a holder on MAY.
-      if (f.key === "xFamily:holder" && !out.holder) out.holder = f;
-      else if (holder && f.holderHost && f.key === "overlay:evidential:stance" && !out.channel) out.channel = f;
-      else if (holder && f.holderHost && f.key === "overlay:may:stance" && !out.mayHost) out.mayHost = f;
-      else if (f.key === "overlay:may:stance" && !f.holderHost && !out.may) out.may = f;
-      else if (f.key === "lexReading:number:stance" && !out.likely) out.likely = f;
-      else if (f.key === "wordFamily:say" && !out.say) out.say = f;
-      // Rules 6 and 7 (permission-consent.md#say-reach): a further say word is a say on the same act.
-      else if (f.key === "wordFamily:say") (out.says ??= []).push(f);
-      // R2-1 rows 5 to 8: *because* and its fault and share endings; row 9: contrary to.
-      else if (HINGE_KEYS.has(f.key) && /^because(\.|$)/.test(f.values["gloss"] ?? "") && !out.because) out.because = f;
-      // Row 59: *although* (dependents.md#hinges).
-      else if (HINGE_KEYS.has(f.key) && f.values["gloss"] === "although" && !out.although) out.although = f;
-      // Rows 84 and 85: CAUSE on `/th/` (cause.md#mechanism, #make; translate-cause.ts).
-      else if (f.key === "overlay:cause:stance" && !out.cause) out.cause = f;
-      // Row 79: the result hinge `hahom` (more-hinges.md#result-hinge).
-      else if (resultHinge(f) && !out.result) out.result = f;
-      else if (f.key === "hookJob:zone" && !out.zone) out.zone = f;
-      // R4d decision O-6: NOTIONAL wraps the claim (notional.md#notional-as-if-framing).
-      else if (f.key === "overlay:notional:stance" && !out.notional) out.notional = f;
-      // Row 61: `oda` on `/h/` (can-and-cant.md#ability-fallback).
-      else if (f.key === "overlay:ability:adverb" && !out.ability) out.ability = f;
-      // Rows 67 and 68: RESIDUE and FORMER on `/h/` (residue-and-former.md#residue, #former-climate).
-      else if (CLIMATES[f.key] && !out.climate) out.climate = f;
-      // Row 72: a phase word on `/h/` or `/th/` (already-still-yet.md#stage-of-change); beside a say word it stays
-      // `other`, which row 6 reads (*no longer* over a say word).
-      else if (PHASE_KEYS.has(f.key) && !say && !out.phase) out.phase = f;
-      else
-      if (HINGE_KEYS.has(f.key) && CONDITIONAL[f.values["gloss"] ?? ""] && !out.hinge) out.hinge = f;
-      else if ((f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind") && !out.universal) out.universal = f;
-      else if (f.key === "lexReading:restrictor" && !out.restrictor) out.restrictor = f;
-      // R1-9: a standalone `/th/` join leaves the claim untouched (verb-and-stance-joins.md#standalone-stance-joins).
-      else if (standaloneJoin(f)) out.standalone.push(f);
-      // Row 58: a motive word on `/th/`, which only `reading()` reads (translate-sake.ts).
-      else if (withNotes && f.key === "lexReading:sake" && f.values["pos"] === ROLE.stance && !out.motive) out.motive = f;
-      else out.other ??= f;
-    }
-    settleNoteSlots(reading, out, withNotes);
-    return out;
-  }
-
   leave(reading: Reading, why: { construction: string; key?: string | undefined; reason: string; unused?: string[] }): void {
     this.left.push({ reading: reading.id, ...why });
   }
@@ -752,7 +710,7 @@ export class Translator {
     const own = ownChannel(reading);
     // Row 63 in a question (contrary-to.md#contrary-to-stance): `uom` and what follows it stay the asker's, in the notes.
     const askers = this.options.asked === reading.id ? reading.frames.filter((f) => f.key === "hookJob:zone") : [];
-    const frames = this.readingFrames(reading, new Set([...(own?.frames ?? []), ...askers]), true);
+    const frames = readingFrames(reading, new Set([...(own?.frames ?? []), ...askers]), true);
     // Row 6: *no longer* over a say word (the phase rows' pair exception); any other unrowed frame has no row.
     if (frames.other) return frames.other.family === "phase" && frames.say ? sayNoLonger(this, reading, frames.other) : this.leave(reading, { construction: frames.other.construction, key: frames.other.key, reason: "noRow" });
     const carriedChannel = carriedChannelOf(reading);
@@ -824,9 +782,9 @@ export class Translator {
     // adjective on a named thing goes into the view. Under a say word alone neither is asserted.
     ctx.asserted = ctx.asserted === true && wrapped.kind === "view" ? "held" : false;
     // R4a-1: a restrictor runs inside a holder's view; a say word keeps no restrictor. Row 68: bare `hual` runs inside FORMER.
-    // R4a-9: a hinge over a say word; R4a-10, R4a-11: a universal with a plain say word, either order.
-    const hingeOverSay = !!frames.hinge && wrapped.kind === "say" && !!frames.say && readingPair(reading, frames, frames.hinge, frames.say).rule === "rules" && !frames.universal;
-    const sayUniversal = !!frames.universal && wrapped.kind === "say" && !frames.hinge;
+    // R4a-9: a hinge over a say word; R4a-10, R4a-11: a universal with a plain say word, either order; with both, the hinge runs per member.
+    const hingeOverSay = !!frames.hinge && wrapped.kind === "say" && !!frames.say && readingPair(reading, frames, frames.hinge, frames.say).rule === "rules";
+    const sayUniversal = !!frames.universal && wrapped.kind === "say" && (!frames.hinge || hingeOverSay);
     if ((frames.restrictor && wrapped.kind !== "view" && wrapped.kind !== "climate") || frames.likely || (frames.say && (frames.restrictor || (frames.hinge && !hingeOverSay) || (frames.universal && !sayUniversal)))) return combination;
     return wrapped;
   }
@@ -862,7 +820,9 @@ export class Translator {
     }
     if (done !== true) return this.leave(reading, done);
     // Row 93: your own channel's source, offset or date, as data beside the claim.
-    const facts = own && !grounds ? channelFacts(this, own.channel, ctx) : undefined;
+    // So is the date MAY or NOTIONAL hosts, with no channel of your own: it dates the event too (dated-channel.md#counting-from-now).
+    const dated = own ? own.channel : [frames.may, frames.notional].find((f) => f?.hosted?.kind === "number");
+    const facts = dated && !grounds ? channelFacts(this, dated, ctx) : undefined;
     if (facts && facts !== true) return this.leave(reading, facts);
     if (motive) motiveRow(this, reading, motive, ctx, usual);
     if (ownAct) ownActRow(this, ownAct, ctx);
@@ -948,7 +908,7 @@ export class Translator {
     const body: Literal[] = [];
     const every: Every | true | Why = frames.universal ? universalBody(this, reading, claim, frames, frames.universal, ctx, denied, body) : { sign: 1, open: false, list: undefined };
     if (every === true || "reason" in every) return every;
-    const { sign, open, list, row, leftovers } = every;
+    const { sign, open, list, row, leftovers, kind, too } = every;
 
     // Whole-list denial (row 4): the items cannot all hold.
     if (whole && denial && inner) return wholeDenial(this, reading, claim, frames, ctx, denial, inner);
@@ -978,7 +938,7 @@ export class Translator {
     for (const h of heads) {
       if (h.sign < 0) continue;
       marginRows(this, reading, h.text, h.claim, ctx);
-      if (list) for (const b of bareClaims(h.claim)) this.templates.push({ ctx, list, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
+      if (list) for (const b of bareClaims(h.claim)) this.templates.push({ ctx, list, kind, too, claim: b.claim, sign: b.margin.name === "almost" ? -1 : 1, leftovers });
     }
 
     if (frames.because) return because(this, reading, frames, claim, heads, body, ctx, mayOver);
@@ -993,8 +953,8 @@ export class Translator {
       return hinge(this, reading, frames.hinge, heads, body, ctx, mayOver, false, zone ? { term: zone.term, first: !!first } : undefined);
     }
     if (frames.restrictor) return restrictorBody(this, reading, frames, frames.restrictor, heads, ctx, { zone, denial, mayOver });
-    this.headRules(reading, frames, ctx, heads, body, { open, list, row, leftovers, denial, second, zone, mayOver });
-    memberRules(this, reading, claim, frames, ctx, ranked, denial);
+    this.headRules(reading, frames, ctx, heads, body, { open, list, row, leftovers, kind, too, denial, second, zone, mayOver });
+    memberRules(this, reading, claim, frames, ctx, ranked, denial, list && !open && sign === 1 ? { list, kind, leftovers, too, sign: sayOf(ctx.wrap)?.answer === VOWEL.close ? -1 : 1, body } : undefined);
     return true;
   }
 
@@ -1019,7 +979,7 @@ export class Translator {
       const stage = frames.phase && !ctx.wrap ? stageOf(frames.phase) : undefined;
       if (stage) this.fromRow(ctx, 72, { when: stage, values: { T: h.text }, lead: body });
       if (zone) headAgainst(this, reading, ctx, h, zone, body);
-      if (list) this.templates.push({ ctx, list, claim: h.claim, sign: ban ? -1 : h.sign, leftovers: shape.leftovers });
+      if (list) this.templates.push({ ctx, list, kind: shape.kind, too: shape.too, claim: h.claim, sign: ban ? -1 : h.sign, leftovers: shape.leftovers });
       else if (!h.unasked) poolClaim(this, reading, h.text, h.claim, ban ? -1 : h.sign);
       // R3-5: every MAY reading gives `may(T)`, which a hinge on a MAY condition reads; the holder's own MAY (R3-6) is
       // already a term inside the view.
@@ -1306,7 +1266,11 @@ export class Translator {
     return claim.predicate.includes(l) ? this.kind(m, `${place}${j + 1}`, ctx) : this.term(m, `${place}${j + 1}`, ctx);
   }
 
-  members(reading: Reading, claim: Claim, ctx: Ctx, lists = claimMemberLists(claim, reading)): void {
+  /**
+   * Row 11's member rules. Beside a closed `zual` (`set`), its premises come first in each rule, `X` is its variable, so
+   * a list's own is `M`, and each member's claim is a template over the set.
+   */
+  members(reading: Reading, claim: Claim, ctx: Ctx, lists = claimMemberLists(claim, reading), set?: BesideSet): void {
     if (!lists.size) return;
     const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
     const groups = new Map<object | Term, ListTerm[]>();
@@ -1318,13 +1282,14 @@ export class Translator {
     }
     for (const group of groups.values()) {
       const subst: Subst = new Map(ctx.subst);
-      const body: Literal[] = [];
+      const body: Literal[] = [...(set?.body ?? [])];
+      const variable = set ? "M" : "X";
       for (const link of reading.links) if (link.kind === "pairing" && group.some((l) => l.join && link.words.includes(l.join))) this.use(link);
       group.forEach((l, i) => {
         this.use(l);
         const place = placeIn(claim, l);
         const ls = this.term(l, place, ctx);
-        const v = group.length > 1 ? `X${i + 1}` : "X";
+        const v = group.length > 1 ? `${variable}${i + 1}` : variable;
         subst.set(l, { text: v });
         body.push({ atom: `member(${ls},${v},G)` });
         for (const m of excepted(this, reading.id, l)) body.push({ atom: `${v}!=${m}` });
@@ -1352,6 +1317,11 @@ export class Translator {
         }
         const skipped = group.some((l) => excepted(this, reading.id, l).includes(s.get(l)!.text));
         if (skipped) continue;
+        if (set) {
+          const { body: _, ...template } = set;
+          this.templates.push({ ...template, ctx: { ...ctx, subst: s }, claim, matched: c });
+          continue;
+        }
         const text = this.claim(claim, { ...ctx, subst: s });
         poolClaim(this, reading, text, c, 1);
         // Row 94: each member almost or barely does it.

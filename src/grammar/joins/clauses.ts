@@ -87,7 +87,7 @@ export const grammar = {
             title: "Closed every kind; *no K* with the head denied",
             keys: "`joinSeries:everythingBut` + `shared:kind`; `joinSeries:not:kind` (frame:binder), step `universalInstance`; with leftovers, `universalRange`",
             anchors: "`universals-domains.md#universals-domains-generics`, `usually-vs-must.md#general-claims`",
-            program: "`holds(T[X]) :- holds(isa(X, K)), on(Id).`; with the verb denied (`zual gogozel vezuvel vul.`, `zul gobozal vewobol.`) the head is `holds(neg(T[X]))`. A hinge on it runs per member, row 22. *Every K but X* (`zazozon zual gogozel vezuvel.`) adds `X != x` per leftover, each a name or a literal; under a say word that covers it, the whole is `T[every(K, but(x, ..))]`",
+            program: "`holds(T[X]) :- holds(isa(X, K)), on(Id).`; with the verb denied (`zual gogozel vezuvel vul.`, `zul gobozal vewobol.`) the head is `holds(neg(T[X]))`. A hinge on it runs per member, row 22. *Every K but X* (`zazozon zual gogozel vezuvel.`) adds `X != x` per leftover, each a name or a literal; under a say word that covers it, the whole is `T[every(K, but(x, ..))]`. A second closed set in the clause, of a kind or of any kind (row 88), is `Y` with a premise of its own, `holds(T[X, Y]) :- holds(isa(X, K)), holds(isa(Y, K2)), on(Id).` (`zazozon dual gavonal vobohal bual geyel.`), plain or under a say word. A hinge over a say word on a set runs per member too, and writes no whole term (`zazozon dual gavonal vobohal balazun thohem blerulal hwovul.`)",
           },
         },
         {
@@ -98,7 +98,7 @@ export const grammar = {
             title: "*Everything*, *everything but X*: any kind",
             keys: "`joinSeries:everythingBut` with no `shared:kind`, step `universalRange`",
             anchors: "`joins.md#everything-ua`, `universals-domains.md#universals-domains-generics`, `rank-joins.md#invert-u-stacks`",
-            program: "`holds(T[X]) :- holds(isa(X, K)), on(Id).` with `K` a local variable: the things the log puts in some kind, the one predicate every kind shares. Each leftover (`zazozon zual vezuvel.`, each a name or a literal) adds `X != x`; the head is denied as row 8's is. Under a say word that covers it, the whole is `T[every(all)]`, with leftovers `T[every(all, but(x, ..))]`. Only on a plain claim or a say word, its list in a `/z/`, `/d/` or `/b/` role",
+            program: "`holds(T[X]) :- holds(isa(X, K)), on(Id).` with `K` a local variable: the things the log puts in some kind, the one predicate every kind shares. Each leftover (`zazozon zual vezuvel.`, each a name or a literal) adds `X != x`; the head is denied as row 8's is. Under a say word that covers it, the whole is `T[every(all)]`, with leftovers `T[every(all, but(x, ..))]`. Only on a plain claim or a say word, its list in a `/z/`, `/d/` or `/b/` role; it stands beside a second set as row 8 does, whose any kind is `holds(isa(Y, L))`",
           },
         },
         {

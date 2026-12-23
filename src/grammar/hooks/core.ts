@@ -355,7 +355,7 @@ export const grammar = {
         ["yel bar zahelan vowurol.", "yel el blar zahelan vowurol."],
       ],
     },
-    // A `u` join closing a verbless place claim's landmark: the reading keeps the join on the landmark's list term, and
+    // A `u` join closing a place claim's landmark, with a verb or without: the reading keeps the join on the landmark's list term, and
     // the translator denies the place claim, each landmark on its own (`deniableTerms`, translate-helpers.ts). No
     // parse emits the id, so the row is no registry id (no `summary`): its witnesses run through the `u` join's rows.
     {
@@ -376,9 +376,9 @@ export const grammar = {
           table: {
             row: 75,
             title: "A denied place claim: each landmark denied, nothing said of where the thing is",
-            keys: "`joinSeries:not` on the landmark list of a verbless claim's first place detail (frame:polarity, list reach)",
+            keys: "`joinSeries:not` on the landmark list of a claim's first place detail (frame:polarity, list reach), an extra-noun hook's beside a verb",
             anchors: "`hooks.md#extra-noun`",
-            program: "`holds(neg(T[landmark])) :- on(Id).` for each landmark, as row 2 for a term (`zazozon el blohahal blul.`, `zazozon el blohahal blezahol blul.`); over a closed landmark list as its one item, row 4 (`zazozon el blohahal blezahol blal blul.`). With no denial, a landmark list's members are row 11's, with a verb or without",
+            program: "`holds(neg(T[landmark])) :- on(Id).` for each landmark, as row 2 for a term (`zazozon el blohahal blul.`, `zazozon el blohahal blezahol blul.`); over a closed landmark list as its one item, row 4 (`zazozon el blohahal blezahol blal blul.`). Beside a verb the act at each landmark is denied, and the act itself stays open (`zazozon vowurol el blohahal blul.`); a locative relation's landmarks (`hedam` *between*) are one place and take no denial. With no denial, a landmark list's members are row 11's, with a verb or without",
           },
         },
       ],

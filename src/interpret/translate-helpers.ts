@@ -332,11 +332,13 @@ export function claimTerms(claim: Claim, deep = true): Term[] {
 }
 
 /**
- * The terms a `u` join on the claim denies the claim through: its own terms (verb, roles, predicate), and, on a
- * verbless place claim, its first place detail's landmark (row 75, hooks.md#extra-noun).
+ * The terms a `u` join on the claim denies the claim through: its own terms (verb, roles, predicate), and its first
+ * place detail's landmark (row 75, hooks.md#extra-noun). Beside a verb only an extra-noun hook's landmark is one: a
+ * locative relation's (`hedam` *between*) is one place made of its two landmarks.
  */
 export function deniableTerms(claim: Claim): Term[] {
-  const landmark = claim.verb ? undefined : firstPlace(claim)?.hosted;
+  const place = firstPlace(claim);
+  const landmark = claim.verb && place?.key !== "hookJob:extraNoun" ? undefined : place?.hosted;
   return [...claimTerms(claim, false), ...(landmark ? [landmark] : [])];
 }
 

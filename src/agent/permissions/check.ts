@@ -8,7 +8,8 @@ import { assertNever, invariant } from "../../assert.js";
 import { appendTurn, emptyLog, type Log, type LogEntry, type Turn } from "../../interpret/log.js";
 import { allReadings } from "../../interpret/read.js";
 import { sayStands, type SayEntry, type SayStanding, type SayTest, type SayVerdict } from "../../interpret/solve-browser.js";
-import { claimMemberLists, throughAntecedent } from "../../interpret/steps.js";
+import { claimMemberLists, throughAntecedent, universalInstance, universalSet } from "../../interpret/steps.js";
+import { saidAsData } from "../../interpret/translate-frames.js";
 import type { LeftOut } from "../../interpret/translate-types.js";
 import type { Reading, Term } from "../../interpret/types.js";
 import { spell } from "../../interpret/reply.js";
@@ -172,8 +173,10 @@ export function verdictFor(s: SayStanding, silence: Silence): Pick<PermissionRes
 /**
  * Why a say word's clause can miss an act it is about, though the solver reads it, or undefined; each is reported, as a
  * reading the solver leaves out is, since a ban among them must not look like silence:
- * - two joined lists or sets that no *respectively* pairs: the solver keeps them whole (`claimMemberLists`) and gives no
- *   member its say (permission-consent.md#say-reach);
+ * - two joined lists that no *respectively* pairs: the solver keeps them whole (`claimMemberLists`) and gives no member
+ *   its say (list-structure.md#respectively); a closed set (`zual`) beside one list, or beside another set, is read;
+ * - a condition, a ground, MAY or a contrary zone after the say word: the say word covers it, so the solver keeps the
+ *   sentence as data (`saidAsData`), which allows or bans no act by itself (permission-consent.md#say-words);
  * - a set whose kind is said with a function word (`dual gohel`, *door*'s adjective, which says *enough*): no fact can put
  *   a value in that kind (`saysKind`, command.ts);
  * - on a command, *us* in `/d/` or `/b/`: the solver keeps the pair apart from each name in it, which a command gives.
@@ -182,7 +185,10 @@ function missedBy(r: Reading, command: boolean): string | undefined {
   if (!r.frames.some((f) => f.family === "say")) return undefined;
   const { object, extraNoun } = r.claim.roles;
   const lists = [...Object.values(r.claim.roles), ...r.claim.predicate].filter((t) => throughAntecedent(t).kind === "list");
-  if (lists.length > 1 && claimMemberLists(r.claim, r).size < lists.length) return "two lists under one say word";
+  const sets = new Set(lists.map(throughAntecedent).filter((t) => universalInstance(t) ?? universalSet(t)));
+  if (lists.length > 1 && claimMemberLists(r.claim, r, sets).size < lists.length - sets.size) return "two lists under one say word";
+  const data = saidAsData(r);
+  if (data) return data.family === "hinge" ? "a condition or ground under a say word" : "MAY or a contrary zone under a say word";
   if (lists.some((t) => functionWordKind(throughAntecedent(t)))) return "a kind said with a function word";
   if (command && [object, extraNoun].some((t) => t?.kind === "we")) return "*us* in a role under a say word";
   return undefined;

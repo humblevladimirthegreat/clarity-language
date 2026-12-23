@@ -2,6 +2,7 @@
 import { throughAntecedent, type ListTerm } from "./steps.js";
 import type { Claim, Frame, Reading, Term } from "./types.js";
 import { wrapText, type Conditional, type Ctx, type Frames, type Literal, type MayOver, type Why } from "./translate-types.js";
+import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, accountReading, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
 import { thingKind } from "./translate-numeric.js";
@@ -89,7 +90,7 @@ function becauseCondition(tr: Translator, frames: Frames, parts: BecauseParts, b
   const cond = parts.cond!;
   if (!condFrames.length) return { text: noun?.text ?? (named ? tr.term(named, frontText(HOSTED), ctx) : orCond ? "" : tr.claim(cond.claim, { ...ctx, reading: cond, asserted: false })) };
   if (denied || mayOver || frames.restrictor || frames.hinge || ctx.wrap || body.length || cond.stanceLists?.length) return undefined;
-  const cf = tr.readingFrames(cond);
+  const cf = readingFrames(cond);
   const own = [cf.may, cf.holder, cf.say].filter(Boolean).length;
   if (own !== 1 || cf.other || cf.hinge || cf.because || cf.universal || cf.restrictor || cf.zone || cf.likely || cf.mayHost || cf.standalone.length) return undefined;
   // MAY in the condition: the `in: "condition"` row of *because* over MAY.
@@ -254,7 +255,7 @@ function hingeCondition(tr: Translator, reading: Reading, frame: Frame, heads: O
   // R4e finding 1: a first mention in the condition is written as its kind (R1-3), so its frame is no bar.
   const condFrames = cond?.frames.filter((f) => f.key !== "slot:newMember") ?? [];
   // R3-5: MAY inside the condition: the hinge rows' `in: "condition"` pairs.
-  const mayCond = condFrames.length === 1 && conditionRule(tr.readingFrames(reading), frame, tr.readingFrames(cond!), condFrames[0]!) === "rules" ? condFrames[0] : undefined;
+  const mayCond = condFrames.length === 1 && conditionRule(readingFrames(reading), frame, readingFrames(cond!), condFrames[0]!) === "rules" ? condFrames[0] : undefined;
   // *Unless*: the hinge's forward stand-in on `u` (`blurl`, `blurm`). MAY inside such a condition has no row.
   const unless = !!cond && reading.links.some((l) => l.kind === "standIn" && l.to === cond.id && l.values?.["series"] === SERIES.not);
   if (unless && mayCond) return undefined;
@@ -301,7 +302,7 @@ function hingeParts(tr: Translator, reading: Reading, frame: Frame, heads: Outco
   const mayOutcome = mayOver === "outcome";
   const sayOut = ctx.wrap?.kind === "say";
   if (sayOut && (mayCond || mayOutcome || mayGate || because)) return undefined;
-  const frames = tr.readingFrames(reading);
+  const frames = readingFrames(reading);
   const sayRules = sayOut && frames.say ? sayOutcomeRules(pairFrame(frames, frame), pairFrame(frames, frames.say)) : undefined;
   if (sayOut && !sayRules) return undefined;
   const every = universal ? ctx.every : undefined;

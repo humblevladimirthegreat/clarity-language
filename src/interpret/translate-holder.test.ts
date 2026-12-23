@@ -316,5 +316,7 @@ describe("translate: the hosted words of the stance after \`uom\` (row 63) and a
       ["zazozon thebamazozon thagom bl_#22,7 vowurol.", `at("t:0.0",cd("22","7"))`],
     ] as const) assert.match(program(text), line(fact), text);
     assert.equal(await ask(["zazozon thebamazozon thagom bl_#22,7 vowurol."], "zazozon vowurol thebamazozon thagom h_#22,7."), "yes");
+    // MAY's date and NOTIONAL's too.
+    for (const text of ["zazozon thomam bl_#22,7 vowurol.", "zazozon theyum bl_#22,7 vowurol."]) assert.match(program(text), line(`at("t:0.0",cd("22","7"))`), text);
   });
 });

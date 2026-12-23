@@ -96,13 +96,36 @@ describe("checkPermission on a command: the act", () => {
 });
 
 describe("checkPermission: a say word the solver reads and an act can miss", () => {
-  it("two lists change no verdict and are reported, since the solver gives no member its say", async () => {
-    const text = "zazozon dual gavonal vobohal balazun bahelan bal hwovul.";
-    const r = await checkPermission(policy(text, "zazozon dual gavonal vobohal hwoval."), send, { tables });
+  it("a set beside one list gives each member its say; two lists change no verdict and are reported", async () => {
+    const ban = await checkPermission(policy("zazozon dual gavonal vobohal balazun bahelan bal hwovul.", "zazozon dual gavonal vobohal hwoval."), send, { tables });
+    assert.deepEqual([ban.verdict, ban.basis, ban.unread], ["deny", "forbidden", []]);
+    const r = await checkPermission(policy("zazozon danal davonal dal vobohal balazun bahelan bal hwovul.", "zazozon dual gavonal vobohal hwoval."), send, { tables });
     assert.deepEqual([r.verdict, r.unread.map((u) => [u.at, u.outcome, u.why])], ["allow", [[0, "beyond", ["two lists under one say word"]]]]);
+    const grant = await checkPermission(policy("zazozon dual gavonal vobohal balazun bahelan bal hwoval."), send, { tables });
+    assert.deepEqual([grant.verdict, grant.unread], ["allow", []]);
     // One list is read to each member.
     const one = await checkPermission(policy("zazozon d<src/a.ts> vobohal balazun bahelan bal hwovul."), send, { tables });
     assert.deepEqual([one.verdict, one.basis, one.unread], ["deny", "forbidden", []]);
+  });
+  it("two sets allow any file to any person the call describes", async () => {
+    const log = policy("zazozon dual gavonal vobohal bual geyel hwoval.");
+    const toPerson: CommandCall = { claim: claimOf("yol davonar vobohal beyel."), agent: "azozon", roles: { ...send.roles, extraNoun: { name: "alazun" } } };
+    assert.deepEqual(await verdict(log, toPerson), ["allow allowed", 0]);
+  });
+  it("a condition or ground after the say word bans nothing and is reported; before it, it bans once it holds", async () => {
+    const grant = "zazozon d<src/a.ts> vobohal hwoval.";
+    const rain = "zerulal vuzuvem.";
+    const tool = { action: "send", payload: "src/a.ts", agent: "azozon" } as const;
+    for (const hinge of ["thohem", "thahum", "thebem"]) {
+      const r = await checkPermission(policy(grant, `zazozon d<src/a.ts> vobohal hwovul ${hinge} blerulal.`, rain), tool, { tables });
+      assert.deepEqual([r.verdict, r.basis, r.unread.map((u) => [u.at, u.why])], ["allow", "allowed", [[1, ["a condition or ground under a say word"]]]], hinge);
+    }
+    const first = await checkPermission(policy(grant, "zazozon d<src/a.ts> vobohal thohem blerulal hwovul.", rain), tool, { tables });
+    assert.deepEqual([first.verdict, first.basis, first.unread], ["deny", "forbidden", []]);
+    // Over a set too, and only once the rain is said.
+    const set = [grant, "zazozon dual gavonal vobohal balazun thohem blerulal hwovul."];
+    assert.deepEqual(await verdict(policy(...set, rain)), ["deny forbidden", 1]);
+    assert.deepEqual(await verdict(policy(...set)), ["allow allowed", 0]);
   });
   it("*me* in a ban is the speaker by name, and *us* in a command's role is reported", async () => {
     const log = turns(["ahelan", "yazozon zawan dual gavonal vobohal buwen hwubum."]);

@@ -16,6 +16,7 @@ import { throughAntecedent, type ListTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
 import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim } from "./translate-conditions.js";
+import { readingFrames } from "./translate-frames.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
@@ -456,7 +457,7 @@ export function clauseList(tr: Translator, outer: Reading): boolean {
 function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>, deny = false): true | Why {
   if (node.kind === "clause") {
     const m = node.reading;
-    return tr.body(m, tr.readingFrames(m), { reading: m, id: ctx.id, subst: new Map(), asserted: true, out: gone.has(m.id) ? [] : ctx.out, ...(deny ? { deny: true } : {}) });
+    return tr.body(m, readingFrames(m), { reading: m, id: ctx.id, subst: new Map(), asserted: true, out: gone.has(m.id) ? [] : ctx.out, ...(deny ? { deny: true } : {}) });
   }
   const noRow: Why = { construction: "clauseJoin", reason: "noRow" };
   // A withdrawn item would leave the list's bounds over an item no longer said.

@@ -162,9 +162,10 @@ The check fails closed: a turn it cannot read changes no verdict and is reported
 - **`parse`**: the turn does not parse, or holds no sentence; the log rejects it, with the parser's error.
 - **`beyond`**: the reader leaves a part unread or unordered, and the check leaves the turn out of the log; or the solver leaves a reading out (a frame with no row), and the standing is from the rest.
 
-Two say sentences are read and can still miss an act they are about. The check reports each under `unread`, outcome `beyond`, and it changes no verdict:
+Some say sentences are read and can still miss an act they are about. The check reports each under `unread`, outcome `beyond`, and it changes no verdict:
 
-- **Two lists or sets in one clause** (`zazozon dual gavonal vobohal balazun bahelan bal hwovul.`): no member gets its own say. One sentence for each recipient is read.
+- **Two lists in one clause** that no *respectively* pairs (`zazozon danal davonal dal vobohal balazun bahelan bal hwovul.`): no member gets its own say. One sentence for each recipient is read, and so is a set beside one list or beside another set (`zazozon dual gavonal vobohal balazun bahelan bal hwovul.`).
+- **A condition or ground after the say word** (`zazozon d<src/a.ts> vobohal hwovul thohem blerulal.`): the say word covers the *if*, *because* or *only if*, so the sentence bans no act by itself ([say words](../grammar/intermediate/permission-consent.md#say-words)). To ban the act when it rains, put the *if* before the say word: `zazozon d<src/a.ts> vobohal thohem blerulal hwovul.` MAY or a contrary zone after the say word is reported the same way.
 - ***Us* in a role**, when a command is checked (`yazozon zawan dual gavonal vobohal bayan hwubum.`): the pair is kept apart from each name the command gives. *Me* is read as the speaker, when the turn's label spells a name word ([encoding](solver.md#encoding)).
 
 ## In the agent bundle
