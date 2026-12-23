@@ -138,19 +138,19 @@ You can read every word in the table below in three parts. The first letter says
 | | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
 |---|--------|--------|--------|
 | `a`{data-form=parser.JOIN_SERIES.and} | `val` / `xal` / `thal` | `vam` / `xam` / `tham` | `var` / `xar` / `thar` |
-| `o`{data-form=parser.JOIN_SERIES.rank/more} | `vol` / `xol` / `thol` | `vom` / `xom` / `thom` | `vor` / `xor` / `thor` |
+| `o`{data-form=parser.JOIN_SERIES.rankMore} | `vol` / `xol` / `thol` | `vom` / `xom` / `thom` | `vor` / `xor` / `thor` |
 | `u`{data-form=parser.JOIN_SERIES.not} | `vul` / `xul` / `thul` | `vum` / `xum` / `thum` | `vur` / `xur` / `thur` |
-| `ao`{data-form=parser.JOIN_SERIES.in-order} | `vaol` / `xaol` / `thaol` | `vaom` / `xaom` / `thaom` | none |
-| `ua`{data-form=parser.JOIN_SERIES.everything-but} | `vual` / `xual` / `thual` | `vuam` / `xuam` / `thuam` | none |
-| `uo`{data-form=parser.JOIN_SERIES.rank/less} | `vuol` / `xuol` / `thuol` | `vuom` / `xuom` / `thuom` | none |
-| `e`{data-form=parser.JOIN_SERIES.or-exactly-one} | `vel` / `xel` / `thel` | `vem` / `xem` / `them` | `ver` / `xer` / `ther` |
-| `ae`{data-form=parser.JOIN_SERIES.and/or} | `vael` / `xael` / `thael` | `vaem` / `xaem` / `thaem` | none |
-| `oe`{data-form=parser.JOIN_SERIES.equal-rank} | `voel` / `xoel` / `thoel` | `voem` / `xoem` / `thoem` | none |
-| `ue`{data-form=parser.JOIN_SERIES.anything-but} | `vuel` / `xuel` / `thuel` | `vuem` / `xuem` / `thuem` | none |
+| `ao`{data-form=parser.JOIN_SERIES.inOrder} | `vaol` / `xaol` / `thaol` | `vaom` / `xaom` / `thaom` | none |
+| `ua`{data-form=parser.JOIN_SERIES.everythingBut} | `vual` / `xual` / `thual` | `vuam` / `xuam` / `thuam` | none |
+| `uo`{data-form=parser.JOIN_SERIES.rankLess} | `vuol` / `xuol` / `thuol` | `vuom` / `xuom` / `thuom` | none |
+| `e`{data-form=parser.JOIN_SERIES.orExactlyOne} | `vel` / `xel` / `thel` | `vem` / `xem` / `them` | `ver` / `xer` / `ther` |
+| `ae`{data-form=parser.JOIN_SERIES.andOr} | `vael` / `xael` / `thael` | `vaem` / `xaem` / `thaem` | none |
+| `oe`{data-form=parser.JOIN_SERIES.equalRank} | `voel` / `xoel` / `thoel` | `voem` / `xoem` / `thoem` | none |
+| `ue`{data-form=parser.JOIN_SERIES.anythingBut} | `vuel` / `xuel` / `thuel` | `vuem` / `xuem` / `thuem` | none |
 
 Those cells say *none* because `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} goes on a one-vowel join under `/v/` and `/x/` ([endings on a join](/joins#join-endings)). Only a stance join has a two-vowel `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, and only as a question word.
 
-The `ua`{data-form=parser.JOIN_SERIES.everything-but} and `ue`{data-form=parser.JOIN_SERIES.anything-but} words on `x`{data-form=form.roleLetter.joiner}, and the `x`{data-form=form.roleLetter.joiner} words on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, don't go between two clauses: each only stands for a clause of its own ([clause joins](/joins#clause-joins)).
+The `ua`{data-form=parser.JOIN_SERIES.everythingBut} and `ue`{data-form=parser.JOIN_SERIES.anythingBut} words on `x`{data-form=form.roleLetter.joiner}, and the `x`{data-form=form.roleLetter.joiner} words on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, don't go between two clauses: each only stands for a clause of its own ([clause joins](/joins#clause-joins)).
 
 Change the vowel, and the same two verbs are joined another way. A rank join on verb phrases puts the acts in order of priority, so the earlier act is the one preferred:
 
@@ -160,7 +160,7 @@ Change the vowel, and the same two verbs are joined another way. A rank join on 
 >
 > "Azozon would rather walk than run."
 
-Route `ao`{data-form=parser.JOIN_SERIES.in-order}, the join for *A, then B*, keeps its [phrase meaning](rank-joins.md#route-ao): the first item is where you start. Under `/v/` that is one subject doing steps in order:
+Route `ao`{data-form=parser.JOIN_SERIES.inOrder}, the join for *A, then B*, keeps its [phrase meaning](rank-joins.md#route-ao): the first item is where you start. Under `/v/` that is one subject doing steps in order:
 
 > `zazozon vowurol veruvol vaol.`
 >
@@ -274,9 +274,9 @@ A clause join differs on shared words. Nothing is SHARED after a clause (`/x/`) 
 >
 > "Either Azozon walks or Alazun runs, and Ahelan sleeps." (only one of the first two)
 
-Under `/x/`, route `ao`{data-form=parser.JOIN_SERIES.in-order} joins a list of steps whose order is part of the message, as in a recipe or directions. Standalone **`xaol`**, with no clause before it, says the steps can go in any order.
+Under `/x/`, route `ao`{data-form=parser.JOIN_SERIES.inOrder} joins a list of steps whose order is part of the message, as in a recipe or directions. Standalone **`xaol`**, with no clause before it, says the steps can go in any order.
 
-**Compare with:** clause `xan` ([sequence](/clause-sequence#sequence)) tells what happened next, one step at a time. `xaol` makes the order part of the claim: `A xaol B xaol C` says these steps go in this order. With rank `uo`{data-form=parser.JOIN_SERIES.rank/less}, **`xuon`** tells what happened earlier: `A xuon B` says B happened before A.
+**Compare with:** clause `xan` ([sequence](/clause-sequence#sequence)) tells what happened next, one step at a time. `xaol` makes the order part of the claim: `A xaol B xaol C` says these steps go in this order. With rank `uo`{data-form=parser.JOIN_SERIES.rankLess}, **`xuon`** tells what happened earlier: `A xuon B` says B happened before A.
 
 A clause join with no clause before it is standalone, like `zal` *nothing*: `xal` means *nothing happened*, and open `xam` adds *as far as I know*.
 
@@ -346,16 +346,16 @@ Change `thol` to `thuol` and the same two grounds are ranked the other way, with
 | Vowel | After stance words | Example reading |
 |---|---|---|
 | `a`{data-form=parser.JOIN_SERIES.and} | `thal` these grounds and no others | *because of the rain and if Alazun, and for no other reason* |
-| `o`{data-form=parser.JOIN_SERIES.rank/more} | `thol` ranked, first is the main ground | *mainly because of the rain, also if Alazun* |
-| `ao`{data-form=parser.JOIN_SERIES.in-order} | `thaol` in the order the grounds arose | *first because of the rain, then if Alazun* |
-| `ua`{data-form=parser.JOIN_SERIES.everything-but} | `thual` every ground but these | *on every ground but these two* |
-| `uo`{data-form=parser.JOIN_SERIES.rank/less} | `thuol` ranked, first is the weakest | *chiefly if Alazun, a little because of the rain* |
-| `e`{data-form=parser.JOIN_SERIES.or-exactly-one} | `thel` one of these grounds, not both | *either because of the rain or if Alazun* |
-| `ae`{data-form=parser.JOIN_SERIES.and/or} | `thael` at least one of these grounds | *because of the rain and/or if Alazun* |
-| `oe`{data-form=parser.JOIN_SERIES.equal-rank} | `thoel` equal weight | *the rain and the if-clause count the same* |
-| `ue`{data-form=parser.JOIN_SERIES.anything-but} | `thuel` any ground but these | *any ground but these two will do* |
+| `o`{data-form=parser.JOIN_SERIES.rankMore} | `thol` ranked, first is the main ground | *mainly because of the rain, also if Alazun* |
+| `ao`{data-form=parser.JOIN_SERIES.inOrder} | `thaol` in the order the grounds arose | *first because of the rain, then if Alazun* |
+| `ua`{data-form=parser.JOIN_SERIES.everythingBut} | `thual` every ground but these | *on every ground but these two* |
+| `uo`{data-form=parser.JOIN_SERIES.rankLess} | `thuol` ranked, first is the weakest | *chiefly if Alazun, a little because of the rain* |
+| `e`{data-form=parser.JOIN_SERIES.orExactlyOne} | `thel` one of these grounds, not both | *either because of the rain or if Alazun* |
+| `ae`{data-form=parser.JOIN_SERIES.andOr} | `thael` at least one of these grounds | *because of the rain and/or if Alazun* |
+| `oe`{data-form=parser.JOIN_SERIES.equalRank} | `thoel` equal weight | *the rain and the if-clause count the same* |
+| `ue`{data-form=parser.JOIN_SERIES.anythingBut} | `thuel` any ground but these | *any ground but these two will do* |
 
-You can learn the table in groups. `a`{data-form=parser.JOIN_SERIES.and}, `e`{data-form=parser.JOIN_SERIES.or-exactly-one} and `ae`{data-form=parser.JOIN_SERIES.and/or} say how many of the listed grounds hold: all of them and no others, one and not both, or at least one. `o`{data-form=parser.JOIN_SERIES.rank/more}, `uo`{data-form=parser.JOIN_SERIES.rank/less} and `ao`{data-form=parser.JOIN_SERIES.in-order} put the listed grounds in an order: by weight from the top, by weight from the bottom, or as they arose. `ua`{data-form=parser.JOIN_SERIES.everything-but} and `ue`{data-form=parser.JOIN_SERIES.anything-but} are about the grounds you didn't list, every one of them or any one of them. `oe`{data-form=parser.JOIN_SERIES.equal-rank} gives the listed grounds equal weight.
+You can learn the table in groups. `a`{data-form=parser.JOIN_SERIES.and}, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} and `ae`{data-form=parser.JOIN_SERIES.andOr} say how many of the listed grounds hold: all of them and no others, one and not both, or at least one. `o`{data-form=parser.JOIN_SERIES.rankMore}, `uo`{data-form=parser.JOIN_SERIES.rankLess} and `ao`{data-form=parser.JOIN_SERIES.inOrder} put the listed grounds in an order: by weight from the top, by weight from the bottom, or as they arose. `ua`{data-form=parser.JOIN_SERIES.everythingBut} and `ue`{data-form=parser.JOIN_SERIES.anythingBut} are about the grounds you didn't list, every one of them or any one of them. `oe`{data-form=parser.JOIN_SERIES.equalRank} gives the listed grounds equal weight.
 
 Closed `thal` says the grounds you list are the only ones:
 
@@ -498,17 +498,17 @@ In the table, *reason* means any grounds a stance word can give: a cause, a sour
 | Vowel | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} |
 |---|---|---|---|
 | `a`{data-form=parser.JOIN_SERIES.and} | `thal` *at face value* | `tham` *I don't think there's more to it* | `thar` *for reasons I'm not stating* |
-| `o`{data-form=parser.JOIN_SERIES.rank/more} | `thol` *impartially* / *no decisive grounds* | `thom` *I don't lean either way* | `thor` *for one main reason, not named* |
+| `o`{data-form=parser.JOIN_SERIES.rankMore} | `thol` *impartially* / *no decisive grounds* | `thom` *I don't lean either way* | `thor` *for one main reason, not named* |
 | `u`{data-form=parser.JOIN_SERIES.not} | `thul` *no judgment* | `thum` *not weighing in* | `thur` *not for the reason you'd think* |
-| `ao`{data-form=parser.JOIN_SERIES.in-order} | `thaol` *in no particular order* | `thaom` *not sure where to start* | question only |
-| `ua`{data-form=parser.JOIN_SERIES.everything-but} | `thual` *all things considered* | `thuam` *all known things considered* | question only |
-| `uo`{data-form=parser.JOIN_SERIES.rank/less} | `thuol` *no reason to object* | `thuom` *no objection that I know of* | question only |
-| `e`{data-form=parser.JOIN_SERIES.or-exactly-one} | `thel` *no single reason to pick* | `them` *I'm not sure which reason it is* | `ther` *for some reason or other* |
-| `ae`{data-form=parser.JOIN_SERIES.and/or} | `thael` *take it however you like* | `thaem` *any framing is fine, I think* | question only |
-| `oe`{data-form=parser.JOIN_SERIES.equal-rank} | `thoel` *equally balanced* | `thoem` *equally balanced, I think* | question only |
-| `ue`{data-form=parser.JOIN_SERIES.anything-but} | `thuel` *anything goes* | `thuem` *anything goes, I think* | question only |
+| `ao`{data-form=parser.JOIN_SERIES.inOrder} | `thaol` *in no particular order* | `thaom` *not sure where to start* | question only |
+| `ua`{data-form=parser.JOIN_SERIES.everythingBut} | `thual` *all things considered* | `thuam` *all known things considered* | question only |
+| `uo`{data-form=parser.JOIN_SERIES.rankLess} | `thuol` *no reason to object* | `thuom` *no objection that I know of* | question only |
+| `e`{data-form=parser.JOIN_SERIES.orExactlyOne} | `thel` *no single reason to pick* | `them` *I'm not sure which reason it is* | `ther` *for some reason or other* |
+| `ae`{data-form=parser.JOIN_SERIES.andOr} | `thael` *take it however you like* | `thaem` *any framing is fine, I think* | question only |
+| `oe`{data-form=parser.JOIN_SERIES.equalRank} | `thoel` *equally balanced* | `thoem` *equally balanced, I think* | question only |
+| `ue`{data-form=parser.JOIN_SERIES.anythingBut} | `thuel` *anything goes* | `thuem` *anything goes, I think* | question only |
 
-The endings give you a way to learn the table by its columns. Each `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} word is the open version of the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} word beside it, and most of them say so with *I think* or *that I know of*: `thuol` is *no reason to object*, and `thuom` is *no objection that I know of*. Each of the four `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} words says there is a reason and leaves it unnamed, the way `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a join stands for a member you aren't naming ([endings on a join](/joins#join-endings)). As a memory aid for the rows, start from what the vowel does on any join: `u`{data-form=parser.JOIN_SERIES.not} denies (*no judgment*), `o`{data-form=parser.JOIN_SERIES.rank/more} ranks (*no decisive grounds*), `ao`{data-form=parser.JOIN_SERIES.in-order} puts in order (*in no particular order*), and `ua`{data-form=parser.JOIN_SERIES.everything-but} is *everything* (*all things considered*).
+The endings give you a way to learn the table by its columns. Each `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} word is the open version of the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} word beside it, and most of them say so with *I think* or *that I know of*: `thuol` is *no reason to object*, and `thuom` is *no objection that I know of*. Each of the four `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} words says there is a reason and leaves it unnamed, the way `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a join stands for a member you aren't naming ([endings on a join](/joins#join-endings)). As a memory aid for the rows, start from what the vowel does on any join: `u`{data-form=parser.JOIN_SERIES.not} denies (*no judgment*), `o`{data-form=parser.JOIN_SERIES.rankMore} ranks (*no decisive grounds*), `ao`{data-form=parser.JOIN_SERIES.inOrder} puts in order (*in no particular order*), and `ua`{data-form=parser.JOIN_SERIES.everythingBut} is *everything* (*all things considered*).
 
 A standalone stance join is optional. If you can't tell which one fits, leave it out, and the sentence says nothing about how to take the claim ([when you're not sure](/knowing#when-unsure)). If you know the vowel and can't tell the ending, use the open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ([endings on a join](/joins#join-endings)): `zazozon vowurol thum.` (*Azozon walks. Not weighing in.*)
 

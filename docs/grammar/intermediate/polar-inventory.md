@@ -40,7 +40,7 @@ Inbound links: npm run page-refs -- polar-inventory.md
 This page completes the short answer words. Six polar words let you agree, deny, take up or turn down an option, reject a loaded question, or decline to answer, each firmly, softly, or for now, and they answer a command as well as a claim. Every polar word also works as a check-back, a short turn after your sentence that asks the listener for that answer. A question that already contains *not* is answered about that negative claim. A yes/no question can also check one named item with a join.
 
 ### The six polar words {#the-six-polar-words}
-<!-- Agent summary: six polar words = `y`{data-form=form.roleLetter.act} + two vowels + ending. First vowel = family: `u`{data-form=form.forceVowel.not} not, `a`{data-form=form.forceVowel.and} add, `o`{data-form=form.forceVowel.rankMore} pass; second = what you answer: `o`{data-form=form.forceVowel.rankMore} the claim or the order, `e`{data-form=form.forceVowel.orExactlyOne} this option, `a`{data-form=form.forceVowel.and} the question's own premise (a claim takes `o`{data-form=form.forceVowel.rankMore} because there is no `aa`{data-form=none} stack: only `ua`{data-form=parser.JOIN_SERIES.everything-but} `uo`{data-form=parser.JOIN_SERIES.rank/less} `ue`{data-form=parser.JOIN_SERIES.anything-but} `ao`{data-form=parser.JOIN_SERIES.in-order} `ae`{data-form=parser.JOIN_SERIES.and/or} `oe`{data-form=parser.JOIN_SERIES.equal-rank}); the three `u`{data-form=form.forceVowel.not} words fall, the others rise. New here: `yuel` reject this option (*not that*), partner of `yael`; `yual` reject the question's premise (*the question doesn't apply*; with it you judge the question, you don't refuse to answer; `yuol` says only that the claim is false); `yoel` decline to answer (no denial, no judgment of the question). Endings on the settled-to-passing scale: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} firm, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} soft, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for now (provisional, you expect to revisit it): `yuol` / `yuom` / `yuor`; `yaor` accepts a claim for now without committing (≠ agreement); `yuor` holds off on the claim, `yuar` on what the question took for granted; `yoem` *I'd rather not say*, `yoer` *pass, for now*. Command (`yol`) or request (`yom`) → the same words say whether you will do it: after a flat command `yaol` *will do* / `yuol` *I won't*; after a request the `e`{data-form=form.forceVowel.orExactlyOne} words fit better (`yael`, `yaer`, `yuel`, `yuer`); `yual` *that can't be done*; `yoel` *I won't say*. Two stacked act words → answer the first, the real act: `yol yel vowurol zawan. yael.` Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`), or the same word twice. Placement: alone (`yaol`), before a body (`yaol zazozon vowurol`), or as a check-back in the next turn; after polar word + body continue with `/x/`; another polar word after the body only in a new turn. Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle. *not* inside the clause = `zul` / `vul`. Turn-edge slot (speech-moves#turn-edge): a polar word comes last, right before the body (in an answer where the act word would go; after `yel` in a check-back); no act word follows it (an answer and then a question are two turns). Endings: a closed vowel word, so the ending grades how you hold it, as on an act word. Two polar words (#polar-pairs), side by side, at most two: the same word twice insists (`yom vowurol zawan. yuel yuel.` *No, no thanks!*), like a doubled act word; two different words read as stacked act words: the first is the answer (the one a check-back asks about and a later turn holds you to), the second qualifies it, pulling the other way on the same point (`yaol yuol` *yes, but partly no*; `yuol yaol` *no, but partly yes*) or answering another point (`yaol yuel` *true, but no thanks*; `yuol yual` *no, and the question doesn't apply anyway*); each ending grades its own word. -->
+<!-- Agent summary: six polar words = `y`{data-form=form.roleLetter.act} + two vowels + ending. First vowel = family: `u`{data-form=form.forceVowel.not} not, `a`{data-form=form.forceVowel.and} add, `o`{data-form=form.forceVowel.rankMore} pass; second = what you answer: `o`{data-form=form.forceVowel.rankMore} the claim or the order, `e`{data-form=form.forceVowel.orExactlyOne} this option, `a`{data-form=form.forceVowel.and} the question's own premise (a claim takes `o`{data-form=form.forceVowel.rankMore} because there is no `aa`{data-form=none} stack: only `ua`{data-form=parser.JOIN_SERIES.everythingBut} `uo`{data-form=parser.JOIN_SERIES.rankLess} `ue`{data-form=parser.JOIN_SERIES.anythingBut} `ao`{data-form=parser.JOIN_SERIES.inOrder} `ae`{data-form=parser.JOIN_SERIES.andOr} `oe`{data-form=parser.JOIN_SERIES.equalRank}); the three `u`{data-form=form.forceVowel.not} words fall, the others rise. New here: `yuel` reject this option (*not that*), partner of `yael`; `yual` reject the question's premise (*the question doesn't apply*; with it you judge the question, you don't refuse to answer; `yuol` says only that the claim is false); `yoel` decline to answer (no denial, no judgment of the question). Endings on the settled-to-passing scale: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} firm, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} soft, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for now (provisional, you expect to revisit it): `yuol` / `yuom` / `yuor`; `yaor` accepts a claim for now without committing (≠ agreement); `yuor` holds off on the claim, `yuar` on what the question took for granted; `yoem` *I'd rather not say*, `yoer` *pass, for now*. Command (`yol`) or request (`yom`) → the same words say whether you will do it: after a flat command `yaol` *will do* / `yuol` *I won't*; after a request the `e`{data-form=form.forceVowel.orExactlyOne} words fit better (`yael`, `yaer`, `yuel`, `yuer`); `yual` *that can't be done*; `yoel` *I won't say*. Two stacked act words → answer the first, the real act: `yol yel vowurol zawan. yael.` Stronger stance = tone mark `!!` on the same word (`!!yael`, `!!yuel`), or the same word twice. Placement: alone (`yaol`), before a body (`yaol zazozon vowurol`), or as a check-back in the next turn; after polar word + body continue with `/x/`; another polar word after the body only in a new turn. Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle. *not* inside the clause = `zul` / `vul`. Turn-edge slot (speech-moves#turn-edge): a polar word comes last, right before the body (in an answer where the act word would go; after `yel` in a check-back); no act word follows it (an answer and then a question are two turns). Endings: a closed vowel word, so the ending grades how you hold it, as on an act word. Two polar words (#polar-pairs), side by side, at most two: the same word twice insists (`yom vowurol zawan. yuel yuel.` *No, no thanks!*), like a doubled act word; two different words read as stacked act words: the first is the answer (the one a check-back asks about and a later turn holds you to), the second qualifies it, pulling the other way on the same point (`yaol yuol` *yes, but partly no*; `yuol yaol` *no, but partly yes*) or answering another point (`yaol yuel` *true, but no thanks*; `yuol yual` *no, and the question doesn't apply anyway*); each ending grades its own word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #the-six-polar-words | rows f790570c1c87 | prose 09a64a56aad4 | confirmed by agent 2026-12-17, prose changed
 rows: 1 (src/grammar/questions/polar.ts)
@@ -61,12 +61,12 @@ To say *yes* to a claim you might take the *add* vowel `a`{data-form=form.forceV
 <!-- table-source: closed.polar+parser.JOIN_SERIES column=Ageben -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`ao`{data-form=parser.JOIN_SERIES.in-order}** (`yaol`) | the claim matches, or *got it*; comply with an order | *true* · *will do* | `a`{data-form=form.forceVowel.and} add + `o`{data-form=form.forceVowel.rankMore} the claim or order (judged in line) |
-| **`uo`{data-form=parser.JOIN_SERIES.rank/less}** (`yuol`) | flip / mismatch; refuse an order | *false* · *I won't* | `u`{data-form=form.forceVowel.not} not + `o`{data-form=form.forceVowel.rankMore} the claim or order (judged out of line) |
-| **`ae`{data-form=parser.JOIN_SERIES.and/or}** (`yael`) | take up an offered option | *sure* | `a`{data-form=form.forceVowel.and} add + `e`{data-form=form.forceVowel.orExactlyOne} this option |
-| **`ue`{data-form=parser.JOIN_SERIES.anything-but}** (`yuel`) | reject this option | *not that* | `u`{data-form=form.forceVowel.not} not + `e`{data-form=form.forceVowel.orExactlyOne} this option |
-| **`ua`{data-form=parser.JOIN_SERIES.everything-but}** (`yual`) | reject the question's premise | *neither: the question doesn't apply* | `u`{data-form=form.forceVowel.not} not + `a`{data-form=form.forceVowel.and} the question's own premise |
-| **`oe`{data-form=parser.JOIN_SERIES.equal-rank}** (`yoel`) | decline to answer | *I won't answer* | `o`{data-form=form.forceVowel.rankMore} pass + `e`{data-form=form.forceVowel.orExactlyOne} this option (decline to answer) |
+| **`ao`{data-form=parser.JOIN_SERIES.inOrder}** (`yaol`) | the claim matches, or *got it*; comply with an order | *true* · *will do* | `a`{data-form=form.forceVowel.and} add + `o`{data-form=form.forceVowel.rankMore} the claim or order (judged in line) |
+| **`uo`{data-form=parser.JOIN_SERIES.rankLess}** (`yuol`) | flip / mismatch; refuse an order | *false* · *I won't* | `u`{data-form=form.forceVowel.not} not + `o`{data-form=form.forceVowel.rankMore} the claim or order (judged out of line) |
+| **`ae`{data-form=parser.JOIN_SERIES.andOr}** (`yael`) | take up an offered option | *sure* | `a`{data-form=form.forceVowel.and} add + `e`{data-form=form.forceVowel.orExactlyOne} this option |
+| **`ue`{data-form=parser.JOIN_SERIES.anythingBut}** (`yuel`) | reject this option | *not that* | `u`{data-form=form.forceVowel.not} not + `e`{data-form=form.forceVowel.orExactlyOne} this option |
+| **`ua`{data-form=parser.JOIN_SERIES.everythingBut}** (`yual`) | reject the question's premise | *neither: the question doesn't apply* | `u`{data-form=form.forceVowel.not} not + `a`{data-form=form.forceVowel.and} the question's own premise |
+| **`oe`{data-form=parser.JOIN_SERIES.equalRank}** (`yoel`) | decline to answer | *I won't answer* | `o`{data-form=form.forceVowel.rankMore} pass + `e`{data-form=form.forceVowel.orExactlyOne} this option (decline to answer) |
 
 `yuel` turns down an option that someone puts to you, such as a suggestion made with the request word `yom`. It's the *not* partner of `yael`, which takes the option up:
 
@@ -108,12 +108,12 @@ Each polar word takes one of three endings. A polar word is a closed vowel word,
 <!-- cheat-sheet: talking -->
 | | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} firm | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} soft | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for now |
 |--|-------------|-------------|--------------------|
-| `ao`{data-form=parser.JOIN_SERIES.in-order} | `yaol` *true* | `yaom` *I think so* | `yaor` *true, for now* / *I'll take that on board for now* |
-| `uo`{data-form=parser.JOIN_SERIES.rank/less} | `yuol` *false* | `yuom` *I don't think so* | `yuor` *not so, for now* (I'm holding off, and may reconsider) |
-| `ae`{data-form=parser.JOIN_SERIES.and/or} | `yael` *sure* | `yaem` *okay* | `yaer` *fine, for now* / *let's try it* |
-| `ue`{data-form=parser.JOIN_SERIES.anything-but} | `yuel` *not that* | `yuem` *nah* | `yuer` *not that, for now* / *not right now* |
-| `ua`{data-form=parser.JOIN_SERIES.everything-but} | `yual` *the question doesn't apply* | `yuam` *it's more complicated than that* | `yuar` *it doesn't apply, for now* (the premise fails at the moment) |
-| `oe`{data-form=parser.JOIN_SERIES.equal-rank} | `yoel` *I won't answer* | `yoem` *I'd rather not say* | `yoer` *pass, for now* |
+| `ao`{data-form=parser.JOIN_SERIES.inOrder} | `yaol` *true* | `yaom` *I think so* | `yaor` *true, for now* / *I'll take that on board for now* |
+| `uo`{data-form=parser.JOIN_SERIES.rankLess} | `yuol` *false* | `yuom` *I don't think so* | `yuor` *not so, for now* (I'm holding off, and may reconsider) |
+| `ae`{data-form=parser.JOIN_SERIES.andOr} | `yael` *sure* | `yaem` *okay* | `yaer` *fine, for now* / *let's try it* |
+| `ue`{data-form=parser.JOIN_SERIES.anythingBut} | `yuel` *not that* | `yuem` *nah* | `yuer` *not that, for now* / *not right now* |
+| `ua`{data-form=parser.JOIN_SERIES.everythingBut} | `yual` *the question doesn't apply* | `yuam` *it's more complicated than that* | `yuar` *it doesn't apply, for now* (the premise fails at the moment) |
+| `oe`{data-form=parser.JOIN_SERIES.equalRank} | `yoel` *I won't answer* | `yoem` *I'd rather not say* | `yoer` *pass, for now* |
 
 Here's *no* with each ending, as an answer to the same question:
 
@@ -147,7 +147,7 @@ Compare the firm `yaol zazozon vowurol` *Yes, Azozon walks.*
 
 The option words take the endings too. `yaem` is *okay*, and `yaer` is *fine, for now* or *let's try it*. On the other side, `yuem` is *nah* and `yuer` is *not right now*.
 
-The `ua`{data-form=parser.JOIN_SERIES.everything-but} words reject what the question assumes, and they take the same three endings. `yuam` is the soft form:
+The `ua`{data-form=parser.JOIN_SERIES.everythingBut} words reject what the question assumes, and they take the same three endings. `yuam` is the soft form:
 
 > `yel zazozon vowurol ul blohahal. yuam.`
 >
@@ -184,12 +184,12 @@ A command (`yol`) or request (`yom`) is not a claim, so *true* and *false* do no
 <!-- table-source: closed.polar column=2 -->
 | Stance | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} firm | `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} soft | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for now |
 |--------|-------------|-------------|----------------|
-| `ao`{data-form=parser.JOIN_SERIES.in-order} accept the order | `yaol` *will do* | `yaom` *okay, I'll try* | `yaor` *will do, for now* |
-| `uo`{data-form=parser.JOIN_SERIES.rank/less} refuse the order | `yuol` *I won't* | `yuom` *I'd rather not* | `yuor` *I won't, for now* |
-| `ae`{data-form=parser.JOIN_SERIES.and/or} take it up as an offer | `yael` *sure, I'll take that on* | `yaem` *okay, fine* | `yaer` *fine, for now* |
-| `ue`{data-form=parser.JOIN_SERIES.anything-but} reject this option | `yuel` *not that* | `yuem` *nah* | `yuer` *not that, for now* |
-| `ua`{data-form=parser.JOIN_SERIES.everything-but} reject the premise | `yual` *that can't be done* | `yuam` *it's more complicated than that* | `yuar` *it doesn't apply, for now* |
-| `oe`{data-form=parser.JOIN_SERIES.equal-rank} decline to answer | `yoel` *I won't say* | `yoem` *I'd rather not say* | `yoer` *pass, for now* |
+| `ao`{data-form=parser.JOIN_SERIES.inOrder} accept the order | `yaol` *will do* | `yaom` *okay, I'll try* | `yaor` *will do, for now* |
+| `uo`{data-form=parser.JOIN_SERIES.rankLess} refuse the order | `yuol` *I won't* | `yuom` *I'd rather not* | `yuor` *I won't, for now* |
+| `ae`{data-form=parser.JOIN_SERIES.andOr} take it up as an offer | `yael` *sure, I'll take that on* | `yaem` *okay, fine* | `yaer` *fine, for now* |
+| `ue`{data-form=parser.JOIN_SERIES.anythingBut} reject this option | `yuel` *not that* | `yuem` *nah* | `yuer` *not that, for now* |
+| `ua`{data-form=parser.JOIN_SERIES.everythingBut} reject the premise | `yual` *that can't be done* | `yuam` *it's more complicated than that* | `yuar` *it doesn't apply, for now* |
+| `oe`{data-form=parser.JOIN_SERIES.equalRank} decline to answer | `yoel` *I won't say* | `yoem` *I'd rather not say* | `yoer` *pass, for now* |
 
 After a flat command, `yaol` says you will do it and `yuol` says you won't:
 
@@ -227,7 +227,7 @@ After a request (`yom`), the `e`{data-form=form.forceVowel.orExactlyOne} words f
 >
 > "Walk." "That can't be done."
 
-The `oe`{data-form=parser.JOIN_SERIES.equal-rank} words still decline to answer, and `yoel` here is *I won't say*.
+The `oe`{data-form=parser.JOIN_SERIES.equalRank} words still decline to answer, and `yoel` here is *I won't say*.
 
 After [two stacked act words](more-turn-words.md#stacked-acts), answer the first one, the act the speaker really does. The second word only says how the turn sounds. A request that sounds like a question (`yol yel …`) takes `yael` / `yuel`, not a *yes* or *no* about whether you could.
 

@@ -17,13 +17,13 @@ This sheet summarizes [comparatives](/comparatives), [comparative scales](/compa
 
 ## More, as much, less {#comparing}
 
-Write the names, then the rank join, then the shared adjective on `/ɡ/`. `o`{data-form=parser.JOIN_SERIES.rank/more} ranks the first higher; `uo`{data-form=parser.JOIN_SERIES.rank/less} the first lower; `oe`{data-form=parser.JOIN_SERIES.equal-rank} ties. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is firm, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open.
+Write the names, then the rank join, then the shared adjective on `/ɡ/`. `o`{data-form=parser.JOIN_SERIES.rankMore} ranks the first higher; `uo`{data-form=parser.JOIN_SERIES.rankLess} the first lower; `oe`{data-form=parser.JOIN_SERIES.equalRank} ties. `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is firm, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} open.
 
 <!-- cheat-sheet: comparing -->
 | Ageben | Use | English | Stage |
 |--------|-----|---------|-------|
-| [Rank `o`{data-form=parser.JOIN_SERIES.rank/more} (`zol`)](/comparatives#comparatives) | rank on a shared quality | *more … than* / *the …-est* | B |
-| [Equality `oe`{data-form=parser.JOIN_SERIES.equal-rank} (`zoel` / `zoem`)](/comparatives#equatives) | same height on the quality | *as … as* / *about as … as* | B |
+| [Rank `o`{data-form=parser.JOIN_SERIES.rankMore} (`zol`)](/comparatives#comparatives) | rank on a shared quality | *more … than* / *the …-est* | B |
+| [Equality `oe`{data-form=parser.JOIN_SERIES.equalRank} (`zoel` / `zoem`)](/comparatives#equatives) | same height on the quality | *as … as* / *about as … as* | B |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
@@ -44,9 +44,9 @@ Write the names, then the rank join, then the shared adjective on `/ɡ/`. `o`{da
 <!-- cheat-sheet: comparing -->
 | Ageben | Use | English | Stage |
 |--------|-----|---------|-------|
-| [Two or more names under `o`{data-form=parser.JOIN_SERIES.rank/more} / `uo`{data-form=parser.JOIN_SERIES.rank/less}](/comparative-arity#comparative-arity) | comparative ladder | earlier above later (`o`{data-form=parser.JOIN_SERIES.rank/more}); later above earlier (`uo`{data-form=parser.JOIN_SERIES.rank/less}; `u`{data-form=parser.JOIN_SERIES.not} reverses rank) | I |
-| [One name under `o`{data-form=parser.JOIN_SERIES.rank/more} / `uo`{data-form=parser.JOIN_SERIES.rank/less}](/comparative-arity#comparative-arity) | superlative | *the …-est* / *the least …* | I |
-| [No names under `o`{data-form=parser.JOIN_SERIES.rank/more} / `uo`{data-form=parser.JOIN_SERIES.rank/less}](/comparative-arity#comparative-arity) | empty superlative | *there is no biggest*; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = none comes to mind | I |
+| [Two or more names under `o`{data-form=parser.JOIN_SERIES.rankMore} / `uo`{data-form=parser.JOIN_SERIES.rankLess}](/comparative-arity#comparative-arity) | comparative ladder | earlier above later (`o`{data-form=parser.JOIN_SERIES.rankMore}); later above earlier (`uo`{data-form=parser.JOIN_SERIES.rankLess}; `u`{data-form=parser.JOIN_SERIES.not} reverses rank) | I |
+| [One name under `o`{data-form=parser.JOIN_SERIES.rankMore} / `uo`{data-form=parser.JOIN_SERIES.rankLess}](/comparative-arity#comparative-arity) | superlative | *the …-est* / *the least …* | I |
+| [No names under `o`{data-form=parser.JOIN_SERIES.rankMore} / `uo`{data-form=parser.JOIN_SERIES.rankLess}](/comparative-arity#comparative-arity) | empty superlative | *there is no biggest*; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = none comes to mind | I |
 
 <!-- cheat-sheet: comparing -->
 | Example | Reading | Stage |

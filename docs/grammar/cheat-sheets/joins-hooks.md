@@ -21,20 +21,20 @@ This sheet summarizes [joins](/joins), [joins on verbs and stances](/verb-and-st
 
 ## One vowel map {#vowel-map}
 
-Joins and hooks share their vowels. Single vowels and the join `ua`{data-form=parser.JOIN_SERIES.everything-but} are Beginner; the other stacked vowels are Intermediate.
+Joins and hooks share their vowels. Single vowels and the join `ua`{data-form=parser.JOIN_SERIES.everythingBut} are Beginner; the other stacked vowels are Intermediate.
 
 | Vowel | [Join](/joins#join-type-vowel-series) after a list | Hook between two same-role words | Hook before `/b/` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) |
 |-------|------------------------------------------------------|----------------------------------|--------------------------------------|
 | `a`{data-form=parser.JOIN_SERIES.and} | *and* | [*including*](/hooks#including) | [*in* / *amid*](/hooks#extra-noun) |
-| `o`{data-form=parser.JOIN_SERIES.rank/more} | rank: first matters most | [*or rather*](/hooks#rather) | *for* / *used by* |
-| `e`{data-form=parser.JOIN_SERIES.or-exactly-one} | *pick one* | [*instead*](/hooks#instead) | *at* / *near* |
+| `o`{data-form=parser.JOIN_SERIES.rankMore} | rank: first matters most | [*or rather*](/hooks#rather) | *for* / *used by* |
+| `e`{data-form=parser.JOIN_SERIES.orExactlyOne} | *pick one* | [*instead*](/hooks#instead) | *at* / *near* |
 | `u`{data-form=parser.JOIN_SERIES.not} | *not* / *neither* / *none of* | [*except*](/hooks#except) | *from* / *away from* |
-| `ao`{data-form=parser.JOIN_SERIES.in-order} | [in order](/rank-joins#route-ao): *A, then B* | | [*using* / *by*](/extra-noun-hooks#extra-noun-intermediate) |
-| `ua`{data-form=parser.JOIN_SERIES.everything-but} | [*everything but*](/joins#everything-ua); alone *everything* | [range](/ranges#ranges): outside *A–B* | *out of* / *out from among* |
-| `uo`{data-form=parser.JOIN_SERIES.rank/less} | [rank reversed](/rank-joins#invert-u-stacks): last first | [range](/ranges#ranges): strictly between | *against* / *contrary to* |
-| `ae`{data-form=parser.JOIN_SERIES.and/or} | [*and/or*](/set-joins#and-or-and-denying-a-whole-list) (at least one) | | *on* / *over* |
+| `ao`{data-form=parser.JOIN_SERIES.inOrder} | [in order](/rank-joins#route-ao): *A, then B* | | [*using* / *by*](/extra-noun-hooks#extra-noun-intermediate) |
+| `ua`{data-form=parser.JOIN_SERIES.everythingBut} | [*everything but*](/joins#everything-ua); alone *everything* | [range](/ranges#ranges): outside *A–B* | *out of* / *out from among* |
+| `uo`{data-form=parser.JOIN_SERIES.rankLess} | [rank reversed](/rank-joins#invert-u-stacks): last first | [range](/ranges#ranges): strictly between | *against* / *contrary to* |
+| `ae`{data-form=parser.JOIN_SERIES.andOr} | [*and/or*](/set-joins#and-or-and-denying-a-whole-list) (at least one) | | *on* / *over* |
 | **oe** | [tie](/rank-joins#rank-joins): equal rank | [range](/ranges#ranges): *A through B* | *toward* / *in the direction of* |
-| `ue`{data-form=parser.JOIN_SERIES.anything-but} | [*anything but*](/rank-joins#invert-u-stacks) | | *through* / *by way of* |
+| `ue`{data-form=parser.JOIN_SERIES.anythingBut} | [*anything but*](/rank-joins#invert-u-stacks) | | *through* / *by way of* |
 
 ## Joins {#joins}
 
@@ -114,15 +114,15 @@ The vowels keep their meanings under `/v/`, `/ɡ/`, `/h/`, and `/x/`. With `-n`{
 | Vowel | Verb (`/v/` + object) | Relation (`/ɡ/` / `/h/` + `/b/`) | Between clauses (`/x/`) |
 |-------|------------------------|----------------------------------|--------------------------|
 | `a`{data-form=parser.JOIN_SERIES.and} | `van` *includes* | `gan` / `han` *including*, *with* | `xan` *and then* |
-| `o`{data-form=parser.JOIN_SERIES.rank/more} | `von` *prioritizes* | `gon` / `hon` *prioritizing* | |
-| `ao`{data-form=parser.JOIN_SERIES.in-order} | `vaon` *starts with* | `gaon` / `haon` *starting with* | |
+| `o`{data-form=parser.JOIN_SERIES.rankMore} | `von` *prioritizes* | `gon` / `hon` *prioritizing* | |
+| `ao`{data-form=parser.JOIN_SERIES.inOrder} | `vaon` *starts with* | `gaon` / `haon` *starting with* | |
 | `u`{data-form=parser.JOIN_SERIES.not} | `vun` *refuses* | `gun` / `hun` *against*, *refusing* | `xun` *and then not* |
-| `ua`{data-form=parser.JOIN_SERIES.everything-but} | `vuan` *excludes* | `guan` / `huan` *without* | |
-| `uo`{data-form=parser.JOIN_SERIES.rank/less} | `vuon` *deprioritizes* | `guon` / `huon` *deprioritizing* | `xuon` *and before that* |
-| `e`{data-form=parser.JOIN_SERIES.or-exactly-one} | `ven` *chooses* | `gen` / `hen` *exclusive for* | `xen` *or maybe*, *failing that* |
-| `ae`{data-form=parser.JOIN_SERIES.and/or} | `vaen` *picks* (more may follow) | `gaen` / `haen` *open to*, *among options* | `xaen` *and/or maybe* |
-| `oe`{data-form=parser.JOIN_SERIES.equal-rank} | `voen` *equates* | `goen` / `hoen` *on a par with* | |
-| `ue`{data-form=parser.JOIN_SERIES.anything-but} | `vuen` *bars* | `guen` / `huen` *anything but* | |
+| `ua`{data-form=parser.JOIN_SERIES.everythingBut} | `vuan` *excludes* | `guan` / `huan` *without* | |
+| `uo`{data-form=parser.JOIN_SERIES.rankLess} | `vuon` *deprioritizes* | `guon` / `huon` *deprioritizing* | `xuon` *and before that* |
+| `e`{data-form=parser.JOIN_SERIES.orExactlyOne} | `ven` *chooses* | `gen` / `hen` *exclusive for* | `xen` *or maybe*, *failing that* |
+| `ae`{data-form=parser.JOIN_SERIES.andOr} | `vaen` *picks* (more may follow) | `gaen` / `haen` *open to*, *among options* | `xaen` *and/or maybe* |
+| `oe`{data-form=parser.JOIN_SERIES.equalRank} | `voen` *equates* | `goen` / `hoen` *on a par with* | |
+| `ue`{data-form=parser.JOIN_SERIES.anythingBut} | `vuen` *bars* | `guen` / `huen` *anything but* | |
 
 [Stance joins](/verb-and-stance-joins#stance-joins) (`/th/`) work on the stance words before them, not the claim: `thahum blerulal thul` *not because of the rain*. With clause grounds, the join goes [before `blarl`](/verb-and-stance-joins#stance-join-before-barl): `thahum thul blarl` *not because …*. [Alone](/verb-and-stance-joins#standalone-stance-joins), they say how to take the claim:
 

@@ -333,11 +333,11 @@ The vowel tells you which act it is:
 | Ageben | Use | Cue |
 |--------|-----|-----|
 | `yal` | statement (often omitted) | `a`{data-form=parser.JOIN_SERIES.and} ≈ add (hold the claim) |
-| **`yel`** | question: yes/no and fill-in ask | `e`{data-form=parser.JOIN_SERIES.or-exactly-one} ≈ choice (collapse to an answer) |
-| **`yol`** | command / instruction | `o`{data-form=parser.JOIN_SERIES.rank/more} ≈ rank (this is what to do) |
+| **`yel`** | question: yes/no and fill-in ask | `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice (collapse to an answer) |
+| **`yol`** | command / instruction | `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank (this is what to do) |
 | **`yul`** | prohibition: *don’t…* | `u`{data-form=parser.JOIN_SERIES.not} ≈ not (take the act away) |
 
-Change the `o`{data-form=parser.JOIN_SERIES.rank/more} to `u`{data-form=parser.JOIN_SERIES.not}, and you forbid the same action:
+Change the `o`{data-form=parser.JOIN_SERIES.rankMore} to `u`{data-form=parser.JOIN_SERIES.not}, and you forbid the same action:
 
 > `yul vowurol.`
 >
@@ -421,7 +421,7 @@ In the default orders, only a command starts with its verb. English puts the ver
 | command | verb first | the action comes first: do it |
 | prohibition | verb late, as in a statement | the action is held back |
 
-The act word's vowel (`a`{data-form=parser.JOIN_SERIES.and}, `e`{data-form=parser.JOIN_SERIES.or-exactly-one}, `o`{data-form=parser.JOIN_SERIES.rank/more}, `u`{data-form=parser.JOIN_SERIES.not}) sets the order. An act word with another ending, which you'll meet later, takes the same order as the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} word with its vowel.
+The act word's vowel (`a`{data-form=parser.JOIN_SERIES.and}, `e`{data-form=parser.JOIN_SERIES.orExactlyOne}, `o`{data-form=parser.JOIN_SERIES.rankMore}, `u`{data-form=parser.JOIN_SERIES.not}) sets the order. An act word with another ending, which you'll meet later, takes the same order as the `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} word with its vowel.
 
 The person who receives (`/b/`) stays right after the verb, wherever the verb goes: `yol varal bazozon.` *Pay Azozon!*
 
