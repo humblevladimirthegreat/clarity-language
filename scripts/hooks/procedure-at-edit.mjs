@@ -213,6 +213,13 @@ export const WARNINGS = [
       "wizard pack's glosses are stale, `npm run wizard-pack -- --write` rewrites them.",
   },
   {
+    id: "cli-entry",
+    applies: (path) => /^scripts\/[^/]+\.(?:ts|mjs)$/.test(path) && !/\.test\.(?:ts|mjs)$/.test(path),
+    text:
+      "cli-entry: before the commit, run `npm run -s lint:cli-entries` (1 s): a script that does work before its `defineCli` parse " +
+      "passes its own tests and fails the full `verify`.",
+  },
+  {
     id: "test-shards",
     applies: (path) => path === "scripts/lib/test-shards.ts" || path === "scripts/test.mjs",
     text:

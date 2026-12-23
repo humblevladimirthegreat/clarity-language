@@ -306,6 +306,23 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`--write-baseline --unchecked`/);
   });
 
+  it("warns once an edit of a script directly under scripts/, by a heredoc script too, to run the CLI entry lint", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "cli-entry");
+    assert.ok(warning.applies("scripts/grammar-rows.ts"));
+    assert.ok(warning.applies("scripts/reading.mjs"));
+    assert.ok(!warning.applies("scripts/verify.test.ts"));
+    assert.ok(!warning.applies("scripts/lib/build-jobs.ts"));
+    assert.match(warning.text, /`npm run -s lint:cli-entries`/);
+    const command =
+      "cat > tmp/scratch/seed/edit.mjs <<'EOF'\nimport { readFileSync, writeFileSync } from \"node:fs\";\n" +
+      "const sub = (f, pairs) => { let t = readFileSync(f, \"utf8\"); for (const [a, b] of pairs) t = t.replace(a, () => b); writeFileSync(f, t); };\n" +
+      "sub(\"scripts/grammar-rows.ts\", [[`  try {\\n`, `  useLookaheadCache(undefined, { save: false });\\n  try {\\n`]]);\nEOF\n" +
+      "node tmp/scratch/seed/edit.mjs && npm run -s typecheck && git diff --stat";
+    const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+    assert.deepEqual(warningsFor(call, new Set(), command).keys, ["warning:cli-entry"]);
+    assert.deepEqual(warningsFor(call, new Set(["warning:cli-entry"]), command).keys, []);
+  });
+
   it("warns an edit of the test packer to predict its shards before a full run", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "test-shards");
     assert.ok(warning.applies("scripts/lib/test-shards.ts"));
