@@ -55,12 +55,16 @@ Fed to the hook as text, all four starts the idea names still pass, for the runn
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). It closes the one way a session can change your settings and priorities unseen. Your own starts are not affected: neither a Cursor terminal nor the running UI has the variable set. A command you type with `!` inside Claude Code was not checked; if it carries the variable, the UI refuses it there, as the runner already does.
 
+   **User decision (2026-12-23):** (a). It closes the one way a session can change your settings and priorities unseen. Your own starts are not affected: neither a Cursor terminal nor the running UI has the variable set. A command you type with `!` inside Claude Code was not checked; if it carries the variable, the UI refuses it there, as the runner already does.
+
 2. **The hook afterwards.**
    - (a) Keep every rule it has, and add no new spelling for the runner or the UI from now on.
    - (b) Trim it and its tests to the common spellings.
 
    **Class:** blocking, Weaker checks.
    **Recommendation (medium):** (a). Five other hooks import its parser, and the one that keeps sessions from releasing the site relies on the same spellings, with no refusal behind it.
+
+   **User decision (2026-12-23):** (a). Five other hooks import its parser, and the one that keeps sessions from releasing the site relies on the same spellings, with no refusal behind it.
 
 ## The change
 
