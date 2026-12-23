@@ -304,9 +304,7 @@ function kindMatches(slot: Slot, word: LexWord, job?: HookJob, tables?: SlotTabl
   if (slot.family && !slot.family.includes(word.family.kind)) return false;
   // A closed overlay's kind, and a holder's host's: a word with neither never matches.
   if (slot.overlayKind && !listed<string>(slot.overlayKind, word.overlay?.kind)) return false;
-  if (slot.holderKind) {
-    if (!listed<string>(slot.holderKind, holderKind(word, tablesFor("holderKind", tables)))) return false;
-  }
+  if (slot.holderKind && !listed<string>(slot.holderKind, holderKind(word, tablesFor("holderKind", tables)))) return false;
   return true;
 }
 

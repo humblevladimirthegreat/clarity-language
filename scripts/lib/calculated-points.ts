@@ -62,7 +62,7 @@ export function rateOf(cell: string): number {
 export function lineCells(usd: number, models: Record<string, number> | undefined, transport: RateTransport, fallbackModel = FALLBACK_FAMILY): Cells {
   const entries = Object.entries(models ?? {}).filter(([, v]) => Number.isFinite(v) && v > 0);
   const sum = entries.reduce((a, [, v]) => a + v, 0);
-  if (!(sum > 0)) return usd > 0 ? { [cellOf(fallbackModel, transport)]: usd } : {};
+  if (sum <= 0) return usd > 0 ? { [cellOf(fallbackModel, transport)]: usd } : {};
   const cells: Cells = {};
   for (const [model, v] of entries) addCell(cells, cellOf(model, transport), (v / sum) * usd);
   return cells;
