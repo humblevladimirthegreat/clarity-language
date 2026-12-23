@@ -146954,5 +146954,247 @@
       "id": "wizard-place-query",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T09:54:26.163Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "forms-composed-members",
+        "phases": 5,
+        "size": 4
+      },
+      "from": 3,
+      "id": "forms-drill-moves-by-parts",
+      "kind": "resize",
+      "phase": null,
+      "reason": "same work as forms-composed-members, which ran 5 phases against a first estimate of 3: the drill, respell and trade-test files read again each phase, and member changes threaded through engine readers; here over 28 tables that become job lists and two job renames",
+      "to": 5
+    },
+    "seq": 7580,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T09:54:41.310Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-composed-members",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 12
+        },
+        "cells": {
+          "opus/process": 2.18
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.18
+      }
+    },
+    "seq": 7581,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T09:54:41.363Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T09:54:41.347Z",
+      "id": "forms-composed-members",
+      "kind": "step-begun",
+      "main": "6e5a9b936df139411154dc80c679ffa2100271e8",
+      "step": "rebase",
+      "tip": "c84d1a4de3e409af3eb7eaefc7f0048a717145eb"
+    },
+    "seq": 7582,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T09:54:41.528Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T09:54:41.512Z",
+      "id": "forms-composed-members",
+      "kind": "step-begun",
+      "main": "6e5a9b936df139411154dc80c679ffa2100271e8",
+      "step": "rebase",
+      "tip": "600d1d589180b4e41e2e5ed86da8878f468b3ce8"
+    },
+    "seq": 7583,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T09:54:44.119Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T09:54:44.096Z",
+      "id": "forms-composed-members",
+      "kind": "step-begun",
+      "main": "6e5a9b936df139411154dc80c679ffa2100271e8",
+      "step": "verify",
+      "tip": "5b6ab10316f628762bc946dc3922961059aae62f"
+    },
+    "seq": 7584,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T10:00:49.351Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-composed-members",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 12
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 12
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7585,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T10:00:49.403Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T10:00:49.392Z",
+      "id": "forms-composed-members",
+      "kind": "step-begun",
+      "main": "6e5a9b936df139411154dc80c679ffa2100271e8",
+      "step": "merge",
+      "tip": "5b6ab10316f628762bc946dc3922961059aae62f"
+    },
+    "seq": 7586,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T10:00:49.720Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T10:00:49.708Z",
+      "id": "forms-composed-members",
+      "kind": "step-begun",
+      "main": "0b389aec12558b5e4d0ca01740a46c5686480601",
+      "step": "fold",
+      "tip": "5b6ab10316f628762bc946dc3922961059aae62f"
+    },
+    "seq": 7587,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T10:00:50.097Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T10:00:50.081Z",
+      "id": "forms-composed-members",
+      "kind": "step-begun",
+      "main": "0b389aec12558b5e4d0ca01740a46c5686480601",
+      "step": "cleanup",
+      "tip": "5b6ab10316f628762bc946dc3922961059aae62f"
+    },
+    "seq": 7588,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T10:00:50.572Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 34,
+        "files_changed": 117,
+        "lines": {
+          "backlog": {
+            "added": 146,
+            "moved": 0,
+            "removed": 2
+          },
+          "code": {
+            "added": 1092,
+            "moved": 9,
+            "removed": 707
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 19,
+            "moved": 0,
+            "removed": 19
+          },
+          "meta": {
+            "added": 11,
+            "moved": 0,
+            "removed": 18
+          },
+          "other": {
+            "added": 37,
+            "moved": 0,
+            "removed": 26
+          },
+          "test": {
+            "added": 538,
+            "moved": 9,
+            "removed": 268
+          }
+        },
+        "lines_added": 1843,
+        "lines_modified": 756,
+        "lines_removed": 1040
+      },
+      "id": "forms-composed-members",
+      "kind": "done"
+    },
+    "seq": 7589,
+    "subject": {
+      "id": "forms-composed-members",
+      "kind": "story"
+    }
   }
 ]

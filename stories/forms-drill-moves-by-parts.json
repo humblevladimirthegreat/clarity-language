@@ -21,6 +21,19 @@
       "phase": null,
       "reason": "Renames the join series' jobs and turns its subset tables into job lists that about 19 files read, beside the drill's own move rule: part of the row-and-reader rewrite forms-vowel-series-codes ran 4 phases for, so one phase more, not the ratio's 4",
       "to": 3
+    },
+    {
+      "after": {
+        "id": "forms-composed-members",
+        "phases": 5,
+        "size": 4
+      },
+      "at": "2026-12-23T09:54:26.163Z",
+      "by": "agent",
+      "from": 3,
+      "phase": null,
+      "reason": "same work as forms-composed-members, which ran 5 phases against a first estimate of 3: the drill, respell and trade-test files read again each phase, and member changes threaded through engine readers; here over 28 tables that become job lists and two job renames",
+      "to": 5
     }
   ],
   "skipRetro": false,
