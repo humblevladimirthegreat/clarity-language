@@ -175,6 +175,19 @@ export function parallelEpic(backlog: Backlog, epic: string): boolean {
   return backlog.epics.get(epicFile(epic))?.parallel === "yes";
 }
 
+/**
+ * The first of the stories `underWay` in the same parallel epic (`parallelEpic`) as `candidate`, with that epic's file
+ * name, or null with none: the slot checks let the two share the slots, but the pick takes `candidate` only when no
+ * other story can start (`lastPick` in `backlog-queue.ts`).
+ */
+export function siblingUnderWay(backlog: Backlog, candidate: Story, underWay: readonly Story[]): { epic: string; story: Story } | null {
+  if (!underWay.length) return null;
+  const epic = epicOf(backlog, candidate);
+  if (epic === null || !parallelEpic(backlog, epic)) return null;
+  const story = underWay.find((s) => s.id !== candidate.id && epicOf(backlog, s) === epic);
+  return story ? { epic, story } : null;
+}
+
 /** Whether story `s` runs with no other story beside it: a global story. */
 export const alone = (s: Story): boolean => s.global === true;
 
