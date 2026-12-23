@@ -670,7 +670,7 @@ export type ImportUse = { file: string; names: string[]; typeOnly: boolean };
 
 /**
  * The import specifiers of one file's text, each with the names it imports (`*` for a namespace, re-export-all,
- * dynamic import or `typeof import(…)` type); `reexport` marks an `export … from`.
+ * dynamic import or an import type); `reexport` marks an `export … from`.
  */
 export function importsOf(fileName: string, text: string): { spec: string; names: string[]; typeOnly: boolean; reexport: boolean }[] {
   const sources = fileName.endsWith(".vue") ? [...text.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1] ?? "") : [text];

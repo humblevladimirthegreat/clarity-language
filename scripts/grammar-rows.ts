@@ -34,6 +34,7 @@ import type { GrammarFile } from "../src/grammar/types.js";
 import { loadClosedWords } from "../src/closed-words.js";
 import { CLASSES } from "../src/interpret/classes.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
+import { useLookaheadCache } from "../src/parse/lookahead-cache.js";
 import { PAIR_ROWS } from "../src/parse/scope.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { listMarkdown } from "../src/markdown-files.js";
@@ -1150,7 +1151,11 @@ function runImpact(names: string[], trait?: string): void {
 
 function main(): void {
   try {
-    run(process.argv.slice(2));
+    const args = parseArgs(process.argv.slice(2));
+    // Seed only: a build job leaves the cache file to the processes that save it. Not in `run`, which a test calls: it
+    // would replace the hook of the test's process.
+    useLookaheadCache(undefined, { save: false });
+    runArgs(args);
   } catch (e) {
     if (e instanceof ArgError || e instanceof CliRefusal) cli.refuse(e.message);
     throw e;
@@ -1158,7 +1163,10 @@ function main(): void {
 }
 
 export function run(argv: string[]): void {
-  const args = parseArgs(argv);
+  runArgs(parseArgs(argv));
+}
+
+function runArgs(args: Args): void {
   let ok = true;
   if (args.check) ok = runCheck(args.check) && ok;
   if (args.page) ok = runPage(args.page) && ok;
