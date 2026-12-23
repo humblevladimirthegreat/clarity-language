@@ -233,6 +233,13 @@ export const WARNINGS = [
       "`predicted seconds per shard` with the last full run's `npm run -s test-times -- --shards` wall seconds before any full run.",
   },
   {
+    id: "backlog-data",
+    applies: (path) => /^docs\/backlog\/(?:stories|epics)\/.*\.md$/.test(path),
+    text:
+      "backlog-data: after you edit an epic's or a story's text, run `npm test -- scripts/backlog-data.test.ts` (seconds) before a scoped " +
+      "verify: it checks the shape of the decisions and each citation of one, and `verify -- --changed --lints` does not run it.",
+  },
+  {
     id: "data-files",
     applies: (path) => path.startsWith("data/"),
     text:

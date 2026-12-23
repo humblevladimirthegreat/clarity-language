@@ -358,6 +358,19 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /predicted seconds per shard/);
   });
 
+  it("warns an edit of a story or an epic, by `sed -i` too, to run the backlog's own test before a scoped verify", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "backlog-data");
+    assert.ok(warning.applies("docs/backlog/stories/my-story.md"));
+    assert.ok(warning.applies("docs/backlog/epics/my-epic.md"));
+    assert.ok(!warning.applies("docs/backlog/follow-ups.md"));
+    assert.ok(!warning.applies("docs/backlog/done/my-story.md"));
+    assert.match(warning.text, /`npm test -- scripts\/backlog-data\.test\.ts`/);
+    const command = "sed -i 's/a b/c/' docs/backlog/stories/my-story.md";
+    const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+    assert.deepEqual(warningsFor(call, new Set(), command).keys, ["warning:backlog-data"]);
+    assert.deepEqual(warningsFor(call, new Set(["warning:backlog-data"]), command).keys, []);
+  });
+
   it("in block mode denies the call once with the text as the reason, and the retry passes", async () => {
     const { result } = await replayAsync(SCENES, "decide");
     const [out, retry] = result.block;
