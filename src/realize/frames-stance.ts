@@ -13,7 +13,7 @@ import { leafOf, roleTerm, stemLabel, unit } from "./terms.js";
 import { builtLeaf } from "./built.js";
 import { attempt, PLACEHOLDER, Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
-import { hostedNewMember } from "./frames-binder.js";
+import { hostedNewMember, hostedTerms } from "./frames-binder.js";
 import { actOrder } from "./acts.js";
 import { hostedLandmark, type FrameSlots, type HostedWriters } from "./frames.js";
 import { hingeGloss, hingeWord, isHinge, type ClauseTerm } from "./frames-hinge.js";
@@ -242,9 +242,15 @@ export function stancePlace(view: MeaningReading, index: number, framed: Readonl
   if (view.frames[index]?.holderHost) return stancePlaceOf(HOLDER_ROW);
   const pairs = coverPairs(view);
   const coveredBy = pairs.some(([over, under]) => under === index && framed.has(over));
-  // A binder whose new member is a hook's landmark (frames-binder.ts `hostedNewMember`) is written in that landmark's
-  // place, after the stance words, so a frame whose covers reach only such binders does not stand before them.
-  const hostedBinder = (i: number): boolean => view.frames[i]?.family === "binder" && hostedNewMember(view.frames[i]!, view.claim.details) !== undefined;
+  // A binder whose new member is a landmark outside the roles (frames-binder.ts `hostedTerms`) is written in that
+  // landmark's place, after the stance words, so a frame whose covers reach only such binders does not stand before
+  // them. One on a role's noun is written with the role, before them, and is among `framed`.
+  const places = hostedTerms(view);
+  const hostedBinder = (i: number): boolean => {
+    const binder = view.frames[i];
+    const hosted = binder?.family === "binder" ? hostedNewMember(binder, places) : undefined;
+    return hosted !== undefined && places.get(hosted) === "landmark";
+  };
   const reachesOnlyHosted = (i: number): boolean => view.order.filter((pair) => pair.over === i && pair.kind !== "wordShape").every((pair) => hostedBinder(pair.under));
   const restrictor = (i: number): boolean => verbFirst && view.frames[i]?.key === "lexReading:restrictor";
   const covers = pairs.some(([over, under]) => over === index && (framed.has(under) || restrictor(under) || (coversLater(view, under) && !reachesOnlyHosted(under))));

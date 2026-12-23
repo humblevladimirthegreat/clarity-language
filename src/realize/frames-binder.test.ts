@@ -7,6 +7,7 @@ import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { readTurn } from "../round-trip/corpus.js";
+import { tripEntry } from "../round-trip/round-trip.js";
 import { project } from "./meaning.js";
 import { realize } from "./realize.js";
 
@@ -39,11 +40,61 @@ describe("realizer: binder frames", () => {
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });
 
+  it("writes a new member with its hook wherever the hook hangs (`hostedTerms`)", () => {
+    const texts = [
+      // On a role's noun, on -l and -m, and in a claim with no verb (social-ties.md#genitive).
+      "zodozel om blodozel vowurol.",
+      "zodozel om blodozem vowurol.",
+      "zazozon dodozel om blodozel vayebel.",
+      "zazozon godozel om blogozel.",
+      // On another hook's landmark.
+      "zazozon vowurol el blohahal om blodozel.",
+      // Shared by a list, on -l and as *something*.
+      "zodozel zogozel zal om blodozel vowurol.",
+      "zodozel zogozel zal om blar vowurol.",
+      // The places the four earlier lookups served: a role noun's *something*, a predicate or relation word's every-join.
+      "zodozel om blar vowurol.",
+      "zohahal gaen blual vowurol.",
+      "zazozon vowurol el blual.",
+      // On a relation's landmark and a channel's `bl-` word, each right before the verb.
+      "zazozon hewem blodozel om blogozel vowurol.",
+      "zazozon thebam blazozon el blar vowurol.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
+  });
+
+  it("writes a relation and a stance word with a hooked new member in their own place before the verb, read the same", () => {
+    // clause.md#adverbs-h, clause.md#stance-th (body-order.ts `BODY_POSITIONS`), as with no hook on the landmark.
+    const cases = [
+      ["zazozon vowurol hewem blodozel om blogozel.", "zazozon hewem blodozel om blogozel vowurol."],
+      ["thebam blazozon el blar zazozon vowurol.", "zazozon thebam blazozon el blar vowurol."],
+    ] as const;
+    for (const [text, written] of cases) {
+      assert.deepEqual(realized(text), [written], text);
+      const readings = readTurn(text, tables);
+      assert.equal(tripEntry({ source: "test", ageben: text, readings, meanings: project(readings, tables) }, tables).verdict, "ok", text);
+    }
+  });
+
+  it("orders the roles and a stance word by a new member on a role noun's hook (clause.md#which-covers-which)", () => {
+    const texts = [
+      // *No dog* covers the member in the subject, or that member covers it.
+      "dal godozel zazozon om blar vayebel.",
+      "zazozon om blar dal godozel vayebel.",
+      // MAY covers the member, or the member covers MAY.
+      "thomam zazozon om blogozel vowurol.",
+      "zazozon om blogozel thomam vowurol.",
+      // Outside the roles the member stays in its landmark's place, after MAY.
+      "zazozon thomam vowurol el blohahal om blodozel.",
+    ];
+    for (const text of texts) assert.deepEqual(realized(text), [text], text);
+  });
+
   it("leaves a gap when no word writes the noun: a new member's, and an everything join's landmark, on a root outside the lexicon", () => {
     assert.deepEqual(
       ["zanalohahan danel om blegayaxeyel vayebel hwovom blalazun.", "zual gegayaxeyel dageram om blegayaxeyel bul vayebel hwovul."].map(realized),
       [
-        ["slot:newMember: frame slot:newMember"],
+        ["z-Analohahan | [d-id | [used-by | bl-group-x-person]] | v-see | [h-role-event-REQUIRE-said | bl-Alazun]: no Ageben form glosses as bl-group-x-person"],
         [
           "[z-everything | g-group-x-person] | [d-credit | [used-by | [bl-group-x-person | bl-not]]] | v-see | h-role-event-FORBID-rule: no Ageben form glosses as bl-group-x-person",
         ],

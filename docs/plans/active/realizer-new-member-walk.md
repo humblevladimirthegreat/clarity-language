@@ -28,7 +28,7 @@ none
 
 ## Clusters left
 
-- C1: `src/realize/frames-binder.ts`, `src/realize/frames-binder.test.ts`, `src/realize/frames-stance.ts`, `src/realize/frames-stance.test.ts`; also the writers of a noun's hook when they do not take the ending from `slots.hostedEndings` (`src/realize/claim.ts`, `src/realize/terms-list.ts`)
+- C1 (D1, D2, D3, D4, D5): `src/realize/frames-binder.ts`, `src/realize/frames-binder.test.ts`, `src/realize/frames-stance.ts`, `src/realize/frames-stance.test.ts`; also the writers of a noun's hook when they do not take the ending from `slots.hostedEndings` (`src/realize/claim.ts`, `src/realize/terms-list.ts`)
 
 ## Open files
 
