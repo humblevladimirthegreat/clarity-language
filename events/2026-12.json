@@ -156413,5 +156413,225 @@
       "id": "resume-antecedent-label",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T18:42:11.947Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-no-copied-tables",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 1.2
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.2
+      }
+    },
+    "seq": 8033,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:42:11.984Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:42:11.969Z",
+      "id": "forms-no-copied-tables",
+      "kind": "step-begun",
+      "main": "c28c6846f54adb9ca212e726f4fdf0ee5ee6363f",
+      "step": "rebase",
+      "tip": "50055a242cb2d15ae2262c819336dd54be80418e"
+    },
+    "seq": 8034,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:42:12.102Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:42:12.089Z",
+      "id": "forms-no-copied-tables",
+      "kind": "step-begun",
+      "main": "c28c6846f54adb9ca212e726f4fdf0ee5ee6363f",
+      "step": "rebase",
+      "tip": "f56e48448595af833b7bd4c454a19cad45ccfd3c"
+    },
+    "seq": 8035,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:42:13.930Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:42:13.916Z",
+      "id": "forms-no-copied-tables",
+      "kind": "step-begun",
+      "main": "c28c6846f54adb9ca212e726f4fdf0ee5ee6363f",
+      "step": "verify",
+      "tip": "12b14e037b32215e4203f0aab6dd7b293146201b"
+    },
+    "seq": 8036,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:47:07.591Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-no-copied-tables",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8037,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:47:07.644Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:47:07.632Z",
+      "id": "forms-no-copied-tables",
+      "kind": "step-begun",
+      "main": "c28c6846f54adb9ca212e726f4fdf0ee5ee6363f",
+      "step": "merge",
+      "tip": "12b14e037b32215e4203f0aab6dd7b293146201b"
+    },
+    "seq": 8038,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:47:07.899Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:47:07.887Z",
+      "id": "forms-no-copied-tables",
+      "kind": "step-begun",
+      "main": "2f36384aae3830a5551cacf5545323bb8c1f83c4",
+      "step": "fold",
+      "tip": "12b14e037b32215e4203f0aab6dd7b293146201b"
+    },
+    "seq": 8039,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:47:08.310Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:47:08.296Z",
+      "id": "forms-no-copied-tables",
+      "kind": "step-begun",
+      "main": "2f36384aae3830a5551cacf5545323bb8c1f83c4",
+      "step": "cleanup",
+      "tip": "12b14e037b32215e4203f0aab6dd7b293146201b"
+    },
+    "seq": 8040,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:47:08.786Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 116,
+        "lines": {
+          "backlog": {
+            "added": 126,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 178,
+            "moved": 0,
+            "removed": 187
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 47,
+            "moved": 0,
+            "removed": 81
+          },
+          "grammar": {
+            "added": 231,
+            "moved": 0,
+            "removed": 231
+          },
+          "meta": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 27,
+            "moved": 0,
+            "removed": 34
+          },
+          "test": {
+            "added": 38,
+            "moved": 0,
+            "removed": 24
+          }
+        },
+        "lines_added": 650,
+        "lines_modified": 488,
+        "lines_removed": 560
+      },
+      "id": "forms-no-copied-tables",
+      "kind": "done"
+    },
+    "seq": 8041,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
   }
 ]
