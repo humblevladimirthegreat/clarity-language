@@ -96,7 +96,7 @@ Stage pages sit in `beginner/`, `intermediate/`, or `advanced/` under `docs/gram
 | `releases.md` | Deploying the site: release tags, `npm run release`, the `release` branch, and the hook that keeps AI sessions from releasing. |
 | `meta-docs.md` | What belongs on a meta page, a procedure, or an agent definition, and what goes to code, tests or tool output instead; engine pages, record files, where a new sentence goes, what the build checks. |
 | `agents-md.md` | What belongs in this file. |
-| `wizard-game.md` | Wizard sandbox engine (`src/game/`): what it reads from the docs, writing game content as morph gloss, and its checks. |
+| `wizard-game.md` | Wizard sandbox engine (`src/game/`): what it reads from the docs, writing game content as morph gloss, the world as an application (its tools and queries), and its checks. |
 | `interpreter.md` | Interpreter (`src/interpret/`): reading terms, classification table, reader rules, links, discourse slots, boundaries, pair table, the log, matching, standing, statement kinds, evidence and labels, in force, action descriptions, which tools read readings and which the parse, equal readings, how to change it; hosts and knowledge views (`interpreter-hosts.md`). |
 | `solver.md` | Solver (`src/interpret/solve.ts`, `translate.ts`): adding a row, encoding, translation table (holders and say words; because, fault and contrary-to; MAY and *or* worlds), what stands, CLI; jobs (`solver-jobs.md`). |
 | `realizer.md` | Realizer (`src/realize/`) and round trip (`src/round-trip/`): meaning view, canonical choices, code, variants, gaps; probes, reader fields (`round-trip.md`); `npm run round-trip`, `npm run spell-docs`, `npm run reader-fields`. |

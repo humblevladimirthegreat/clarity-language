@@ -129,7 +129,7 @@ Every call goes through `checkPermission`, over the standing policy's turns and 
 
 An `Adapter` (`src/generic-ui/adapter.ts`) is one protocol's way to one application. `call` makes a tool call. It gives a query's values, or what an action's tool said, which goes on the call's effect as `text`; or a refusal, whose reason the person sees. `find` says what the application knows by a name or a noun; it answers from what the adapter already holds and calls no tool, since a lookup passes no gate.
 
-`inProcessAdapter` calls plain functions. It serves the `pure` protocol and the two in-process stub applications of the tests (`src/generic-ui/test-apps.ts`).
+`inProcessAdapter` calls plain functions. It serves the `pure` protocol, [the wizard's world](wizard-game.md#application) and the two in-process stub applications of the tests (`src/generic-ui/test-apps.ts`).
 
 ### The MCP adapter
 <a id="mcp"></a>
@@ -154,7 +154,7 @@ A server that says none of this still works: its things are named by an opaque s
 
 Two applications behind stub MCP servers show the whole path from a sentence to a call with nothing real at stake (`src/generic-ui/stub-apps.ts`, tests in `mcp-apps.test.ts`):
 
-- **The wizard**, `eguyen`: a [game](wizard-game.md) of its own, whose tools are its described verbs ([verb descriptions](wizard-game.md#descriptions), `src/interpret/fixtures/actions-wizard.txt`), with its binding file in `src/generic-ui/fixtures/wizard.json`. The host acts as the player. The server's resources are what the player sees or knows of, so opening a box adds what is in it. All are actions, since each has a gives line, so the game answers no question here. *Make* takes the kind of thing as a string, since what is not made yet has no handle.
+- **The wizard**, `eguyen`: a wrapper over [the world's own application](wizard-game.md#application), which owns its manifest, its binding file and what each tool does. The server hands each call to that application's in-process adapter and runs nothing itself; its manifest differs only in naming the protocol `mcp`. The host acts as the player. The server's resources are what the player may name, so opening a box adds what is in it.
 - **The file store**, `avonan`: the in-process files stub over the protocol. It shares the root of *burn* with the wizard, and its *give* is the one query.
 
 `stubServer` (`src/generic-ui/stub-server.ts`) writes the protocol's messages by hand, because only the adapter may import the SDK. The SDK's client checks each of its answers.
