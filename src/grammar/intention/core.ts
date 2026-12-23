@@ -260,7 +260,7 @@ export const grammar = {
       { anchor: "try.md#fallback", quote: "which has no first choice and no backup.", why: "a comparison with `xel`; no form is ruled out" },
       { anchor: "try.md#intermediate-pick-one", quote: "commits to the attempt; **-r** is only a trial run.", why: "a practice answer's explanation; no form is ruled out" },
       { anchor: "want-and-decide.md#want-endings", quote: "After `uom`, the stance word says what the event goes against and no longer applies to the claim.", why: "the reading of `uom` (the contrary family, residue/contrary.ts); no form is ruled out here" },
-      { anchor: "want-and-decide.md#decision-revisability", quote: "DECISION says how readily you may change a choice, and it carries no time.", why: "the reading of DECISION; the `/b/` it rules out is the next sentence, backed by `intentionHost`" },
+      { anchor: "want-and-decide.md#decision-revisability", quote: "DECISION says how readily you may change a choice, and it carries no time.", why: "the reading of DECISION; the `/b/` it rules out is the next sentence, backed by `hostedJob`" },
       { anchor: "want-and-decide.md#decision-revisability", quote: "`zuwen vowurol hwuzal.` is *I promise to walk*, which others can hold you to", why: "a comparison of two readings; no form is ruled out" },
       { anchor: "want-and-decide.md#endings-changeability", quote: "Use `-m` when you don't know whether the decision is final", why: "when to pick the `-m` ending (knowing.md#when-unsure); no form is ruled out" },
       { anchor: "want-and-decide.md#endings-changeability", quote: "This is a hint, not a claim, like *no backups yet* on your own", why: "what a listener infers from the ending; no form is ruled out" },
