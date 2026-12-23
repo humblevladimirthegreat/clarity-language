@@ -6391,7 +6391,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners' first turns: whether `conducting own-phase` runs alone, and whether its saved print is read in one Read with a `limit`, with no refused Read, slice or rerun of the procedure
 - **Harm:** owners that read the whole print where they would have sliced less, or that skip the print and miss a step it names
 - **Probe:** `hook guard-long-read` or `phase-owner: bash /tool-results\//`
-- **Status:** kept
+- **Status:** superseded by OPT-166
 - **Runs:**
   - forms-role-letters 2026-12-19: helped, the owner ran `conducting own-phase` alone (call 2) and read its saved print in one Read with `limit: 180` (call 4, 9k), with one `wc -l` before it and no refused Read, slice or rerun
   - focus-epic 2026-12-19: not exercised, probe matched nothing
@@ -7836,5 +7836,18 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that run `realize -- view` on several texts: whether they use `--short` or `-`, and whether any still writes a wrapper script or filters the print
 - **Harm:** a `--short` run repeated without the flag to see what it left out
 - **Probe:** `bash /realize -- view/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-166 Print the own-phase sections in two parallel calls
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `73c1efd9e`, `tips-from_engine-follow-ups-2026-12-23.md` #3
+- **Cause:** replaces OPT-116: `conducting own-phase` prints 32,830 characters, over the 30,000 Bash shows, so every owner paid a turn to read the saved file; in `engine-follow-ups-2026-12-23` the owner also sliced that file beside reading it whole (calls 3 and 4), about 51k weighted tokens
+- **Change:** `.claude/agents/phase-owner.md` (the *At the start* line: two calls in one message, split by `sed` at line 90, in place of one Read of the saved print)
+- **Expected:** one turn per phase owner, and about 51k weighted tokens per run whose owner reads the print twice
+- **Watch:** phase owners' first turns: whether `conducting own-phase` runs as two parallel calls whose results both show whole, with no saved file, Read or rerun
+- **Harm:** an owner that runs only one half and misses a step the other names, or a half that outgrows what Bash shows
+- **Probe:** `phase-owner: bash /conducting own-phase/`
 - **Status:** trial
 - **Runs:**
