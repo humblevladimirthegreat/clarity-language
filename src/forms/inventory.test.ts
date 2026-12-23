@@ -84,10 +84,10 @@ describe("form inventory", () => {
     assert.equal(formOfJob(moved, "parser.LINKER_ENGLISH", "byTheWay"), a);
   });
 
-  it("moves a member that is one letter without the letter, and keeps it moved through a later move", () => {
+  it("moves a member that is one letter, and each member made of it, without the letter, and keeps it moved through a later move", () => {
     const base = defaultFormInventory();
     const moved = movedFormInventory(base, "form.vowelSeries", spellingMoves([["a", "e"], ["e", "a"]]), "traded");
-    assert.deepEqual([formOfJob(moved, "form.vowelSeries", "open"), formOfJob(moved, "form.letter", "openVowel"), formOfJob(moved, "parser.JOIN_SERIES", "and")], ["e", "a", "a"]);
+    assert.deepEqual([formOfJob(moved, "form.vowelSeries", "open"), formOfJob(moved, "form.letter", "openVowel"), formOfJob(moved, "parser.JOIN_SERIES", "and")], ["e", "a", "e"]);
     const later = movedFormInventory(moved, "closed.turn", spellingMoves([["yol", "yel"], ["yel", "yol"]]), "later");
     assert.equal(formOfJob(later, "form.vowelSeries", "open"), "e");
     const letters = movedFormInventory(base, "form.letter", spellingMoves([["a", "e"], ["e", "a"]]), "letters");

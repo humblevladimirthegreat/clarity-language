@@ -1,18 +1,19 @@
-// The join series vowels, each with its job (joins.md#join-type-vowel-series): the part every other series set names.
+// The join series vowels, each with its job (joins.md#join-type-vowel-series) and made of its member of the vowel series:
+// the part every other series set names.
 import type { FormTable } from "../types.js";
 
 export const JOIN_SERIES_FORMS = {
   name: "parser.JOIN_SERIES",
   members: [
-    { job: "and", form: "a" },
-    { job: "rank/more", form: "o" },
-    { job: "in-order", form: "ao" },
-    { job: "not", form: "u" },
-    { job: "everything-but", form: "ua" },
-    { job: "rank/less", form: "uo" },
-    { job: "or-exactly-one", form: "e" },
-    { job: "and/or", form: "ae" },
-    { job: "equal-rank", form: "oe" },
-    { job: "anything-but", form: "ue" },
+    { job: "and", parts: ["form.vowelSeries.open"] },
+    { job: "rank/more", parts: ["form.vowelSeries.back"] },
+    { job: "in-order", parts: ["form.vowelSeries.openBack"] },
+    { job: "not", parts: ["form.vowelSeries.close"] },
+    { job: "everything-but", parts: ["form.vowelSeries.closeOpen"] },
+    { job: "rank/less", parts: ["form.vowelSeries.closeBack"] },
+    { job: "or-exactly-one", parts: ["form.vowelSeries.front"] },
+    { job: "and/or", parts: ["form.vowelSeries.openFront"] },
+    { job: "equal-rank", parts: ["form.vowelSeries.backFront"] },
+    { job: "anything-but", parts: ["form.vowelSeries.closeFront"] },
   ],
 } satisfies FormTable;

@@ -5,8 +5,8 @@
  * default inventory is the traded one, as after a committed trade, and the word parser is built from it, as
  * `npm run generate:word` would write it. Every reading, construction id and gloss stays as it was: a seam vowel is its
  * job in the word tree, and only its spelling moved. A hook takes its column's vowels, the closed hooks respelled with
- * them (test-trades.ts), and the roots and the join series keep their spellings. The file runs in a process of its own,
- * since the trade is the process's default.
+ * them (test-trades.ts), and a join word, a bare restrictor and a number marker take theirs; the roots keep their
+ * spellings. The file runs in a process of its own, since the trade is the process's default.
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -55,10 +55,10 @@ function valuesOf(text: string) {
 const CASES = [
   // A role pointer's reach and pointer.
   {
-    text: "zazozon zalazun zal vowurol. zwaezar vehohel.",
+    text: "zazozon zalazun zel vowurol. zwaezar vehohel.",
     gloss: "[z-Azozon | z-Alazun | z-and] | v-walk . z-←episode-agent.same | v-sit",
     ids: "pointer.part.subject pointer.scope.close pointer.vowel.front resolve.pointer.bound word.xFamily.pointer",
-    readings: ["t:0.0", "claim verb vowurol | z list zal(zazozon (named), zalazun (named))", "t:0.1", "claim verb vehohel | z pronoun zwaezar -> list zal(zazozon (named), zalazun (named))", 'link anaphor anaphor:pointer "zwaezar"'],
+    readings: ["t:0.0", "claim verb vowurol | z list zel(zazozon (named), zalazun (named))", "t:0.1", "claim verb vehohel | z pronoun zwaezar -> list zel(zazozon (named), zalazun (named))", 'link anaphor anaphor:pointer "zwaezar"'],
   },
   // A feeling word's stance and urge.
   {
@@ -122,6 +122,13 @@ const CASES = [
     ids: "",
     readings: ["t:0.0", 'frame binder joinSeries:everythingBut "zaxual" hosted list zaxual() {bound word:hookedJoin zaxual bledohel of bledohel}', "claim verb vehohel | z list zaxual() {bound word:hookedJoin zaxual bledohel of bledohel}"],
   },
+  // A bare restrictor, and a join word on a pair.
+  {
+    text: "zazozon zalazun zul vehohel hel.",
+    gloss: "[z-Azozon | z-Alazun | z-and/or] | v-sit | h-never",
+    ids: "",
+    readings: ["t:0.0", 'frame occasion lexReading:restrictor "hel"', "claim verb vehohel | z list zul(zazozon (named), zalazun (named))"],
+  },
   {
     text: "zazozon vehohel ul blehohel.",
     gloss: "z-Azozon | v-sit | [on | bl-chair]",
@@ -137,6 +144,15 @@ describe("a trade of three vowel series pairs committed to the tree", () => {
       assert.equal(memberOfText("form.vowelSeries", form), job);
     }
     assert.equal(memberText("form.letter", "openVowel"), "a");
+  });
+
+  it("spells each join series, bare restrictor, range vowel, number marker and hook from its vowels, so none keeps the old one", () => {
+    const series = ["and", "rankMore", "not", "andOr", "anythingBut", "everythingBut"] as const;
+    assert.deepEqual(series.map((job) => memberText("parser.JOIN_SERIES_CONSTRUCTIONS", job)), ["e", "ue", "ae", "u", "o", "ua"]);
+    assert.deepEqual((["never", "always", "anytime", "preferredTime"] as const).map((job) => memberText("parser.TIME_JOINS", job)), ["el", "ual", "ar", "uer"]);
+    assert.deepEqual((["secondEndOut", "bothEndsIn"] as const).map((job) => memberText("parser.SPAN_VOWELS", job)), ["o", "oe"]);
+    assert.deepEqual((["plus", "minus", "rank", "rankFromEnd"] as const).map((job) => memberText("form.numberMarker", job)), ["re", "rae", "rue", "ruo"]);
+    assert.deepEqual((["in", "inNamed", "at"] as const).map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)), ["el", "en", "al"]);
   });
 
   const index = buildGlossIndex(tables);

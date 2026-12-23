@@ -141,7 +141,7 @@ function spellsOwn(set: string): boolean {
 /**
  * Whether a slot set holds its letters in a slot another set owns: both spell their members themselves, a row slot
  * names the owner and none names this one, so the letters in that slot are the owner's (`parser.SPAN_VOWELS`, the
- * vowels inside a range hook word other sets spell whole, against `parser.JOIN_SERIES`), and no word part is this set's.
+ * vowels inside a range hook, which the hook sets' own parts name, against `parser.JOIN_SERIES`), and no word part is this set's.
  * A set a word part is read by (`CODE_TABLE`: `parser.HOOK_EXTRA_NOUN`, whose hooks the closed hook sets spell too) holds
  * its own letters there.
  */

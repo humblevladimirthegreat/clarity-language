@@ -118,6 +118,10 @@ describe("a trade of -l and -n committed to the tree", () => {
     assert.deepEqual([memberText("parser.RANGE_MEMBER_CONSTRUCTIONS", "outOfThere"), memberText("form.wordMark", "approximateSeam")], ["uar", "mx"]);
   });
 
+  it("spells each bare restrictor from its vowel and its ending", () => {
+    assert.deepEqual((["never", "always", "neverAsFarAsKnown", "sometimes"] as const).map((job) => memberText("parser.TIME_JOINS", job)), ["an", "uan", "am", "ar"]);
+  });
+
   for (const { text, ...expected } of CASES) {
     it(`reads ${text} as its untraded spelling reads, each word with its traded spelling's job`, () => {
       assert.deepEqual(valuesOf(text), expected);

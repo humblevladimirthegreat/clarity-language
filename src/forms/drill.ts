@@ -319,9 +319,9 @@ function closedHookMoves(before: FormInventory, after: FormInventory): Map<strin
 
 /**
  * The inventory with each set the rows place after role letters (`placedAfter`) spelled as the respeller writes its
- * words under the trade `to`: such a set spells each member whole, but its words are made of parts a trade of another
- * set moves (`parser.TIME_JOINS` holds `hual`, series `ua` and ending `l`), so a series or ending trade moves them too,
- * and no traded word on `/h/` is spelled as one of them. So does each set of whole content words (`contentWordSet`):
+ * words under the trade `to`: such a set's words hold a part its members do not name (`parser.TIME_JOINS` makes `hual` of
+ * the vowels `ua` and **-l**, and the word grammar reads those vowels as a join series), so a trade of that part moves
+ * them too, and no traded word on `/h/` is spelled as one of them. So does each set of whole content words (`contentWordSet`):
  * `parser.DEGREE_WORDS` spells `welazem`, whose ending an ending trade moves as it does any content word's.
  */
 function recomposedPlaced(inventory: FormInventory, hosts: ReadonlySet<string>, to: Inventory | undefined): FormInventory {

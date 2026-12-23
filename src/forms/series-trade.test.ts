@@ -3,10 +3,11 @@
  * A trade of the join series and of the time joins committed to the tree (grammar-tables.md#code-table): three pairs of
  * `parser.JOIN_SERIES` trade spellings (`a` and `e`, `o` and `uo`, `ua` and `ue`), which the series sets that name it by
  * `same` (`parser.KIND_SERIES`, `parser.RANK_SERIES`, `parser.STAND_IN_CONSTRUCTIONS`, …) follow, and `never` and
- * `always` of `parser.TIME_JOINS` trade theirs, in the form tables themselves, before anything reads them: the default
- * inventory is the traded one, as after a committed trade, and the word parser is built from it, as
- * `npm run generate:word` would write it. The sets spelled whole (the time joins, the act, stance and polar words, the
- * list verbs' and join relations' sense forms) keep their spellings, so their words read by job (series-parts.ts).
+ * `always` of `parser.TIME_JOINS` trade theirs, each member the parts of the other in the form tables themselves, before
+ * anything reads them: the default inventory is the traded one, as after a committed trade, and the word parser is built
+ * from it, as `npm run generate:word` would write it. A time join is made of the vowel series and not of the join series,
+ * and the act, stance and polar words and the list verbs' and join relations' sense forms are spelled whole, so all keep
+ * their spellings and their words read by job (series-parts.ts).
  * Every reading, row key, classification key and gloss stays as it was: a join word's series is its job, and only its
  * spelling moved. The file runs in a process of its own, since the trade is the process's default.
  */
@@ -17,17 +18,17 @@ import { JOIN_SERIES_FORMS } from "../grammar/forms/join-series.js";
 import { TIME_JOINS_FORMS } from "../grammar/forms/time-joins.js";
 
 
-/** Trades the spellings of each pair of jobs in a form table's members, after checking the tree spells them as `before`. */
-function trade(members: { job: string; form: string }[], pairs: readonly (readonly [string, string])[], before: readonly string[]): void {
+/** Trades the parts of each pair of jobs in a form table's members, after checking the tree makes them of the vowels `before`. */
+function trade(members: { job: string; parts: string[] }[], pairs: readonly (readonly [string, string])[], before: readonly string[]): void {
   const byJob = new Map(members.map((member) => [member.job, member]));
   const found = pairs.flat().map((job) => byJob.get(job)!);
-  assert.deepEqual(found.map((member) => member.form), before, "the test trades the tree's spellings");
-  for (const [a, b] of pairs) [byJob.get(a)!.form, byJob.get(b)!.form] = [byJob.get(b)!.form, byJob.get(a)!.form];
+  assert.deepEqual(found.map((member) => member.parts[0]), before.map((job) => `form.vowelSeries.${job}`), "the test trades the tree's parts");
+  for (const [a, b] of pairs) [byJob.get(a)!.parts, byJob.get(b)!.parts] = [byJob.get(b)!.parts, byJob.get(a)!.parts];
 }
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
-trade(JOIN_SERIES_FORMS.members, [["and", "or-exactly-one"], ["rank/more", "rank/less"], ["everything-but", "anything-but"]], ["a", "e", "o", "uo", "ua", "ue"]);
-trade(TIME_JOINS_FORMS.members, [["never", "always"]], ["al", "ual"]);
+trade(JOIN_SERIES_FORMS.members, [["and", "or-exactly-one"], ["rank/more", "rank/less"], ["everything-but", "anything-but"]], ["open", "front", "back", "closeBack", "closeOpen", "closeFront"]);
+trade(TIME_JOINS_FORMS.members, [["never", "always"]], ["open", "closeOpen"]);
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
