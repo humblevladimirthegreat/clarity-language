@@ -21,7 +21,7 @@ The agent's sketch says a plan is a sequence of tool calls and a method is writt
 - A language model that writes a plan.
 - A new form. A job no form carries goes to the user as a gap.
 - A new library. The machine is plain data; the executor brings XState.
-- What the knowledge store does with a method beyond storing it: its tests, repair, the gap ledger, a plan's recorded hashes (`knowledge-store.md#later`). Each needs something that uses a method, so `plan-planner.md` carries them.
+- What the knowledge store does with a method beyond storing it: its tests, repair, the gap ledger, a plan's recorded hashes. Each needs something that uses a method, so `plan-planner.md` carries them.
 
 ## The language
 <a id="language"></a>
