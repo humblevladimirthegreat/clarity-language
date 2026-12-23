@@ -408,11 +408,12 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a`{d
 ### Whoever it was (`u`{data-form=form.letter.closeVowel}) {#whoever-it-was}
 <!-- Agent summary: pointer vowel `u`{data-form=form.letter.closeVowel} = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e`{data-form=form.letter.frontVowel} rule turned around: `e`{data-form=form.letter.frontVowel} skips a sentence with nobody in that part, `u`{data-form=form.letter.closeVowel} looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. Cue: `u`{data-form=form.letter.closeVowel} = not said (unsaid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #whoever-it-was | rows b8fdcbd6639c | prose 9d9dec835e85 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #whoever-it-was | rows b7b288cc3bbb | prose 9d9dec835e85 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.close | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  solve: fn Translator.term
   also cites: pronouns.md#whoever-it-was, pronouns.md#whoever-it-was, pronouns.md#whoever-it-was, pronouns.md#whoever-it-was, pronouns.md#whoever-it-was
   accept: dugedel vayebel. zwuzur veruvol.
   teach: dugedel vayebel. zwuzur veruvol. ; zazozon vowurol. dugedel vayebel. zwuzur veruvol. ; zazozon vayebel. zwudur veruvol.
@@ -543,7 +544,7 @@ It has no reading with `u`{data-form=form.letter.closeVowel}, because an unsaid 
 ### Share (-m) {#share}
 <!-- Agent summary: pointer + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = a share: the participant's part in the event, not the participant (on a pointer `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`{data-form=form.letter.frontVowel}, `a`{data-form=form.letter.openVowel}, `u`{data-form=form.letter.closeVowel} as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o`{data-form=form.letter.backVowel} has no reading with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; no `-x`{data-form=form.pluralMark.plural}: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #share | rows ee0bd22399b0 | prose 59038841233b | confirmed by agent 2026-12-23, prose unchanged
+stamp: #share | rows b0b8884824ec | prose 59038841233b | confirmed by agent 2026-12-23, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.share | word | allowed

@@ -198,7 +198,7 @@ row roleCompoundEventPart | word | allowed
   reject: zwavowurel vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #content-of-the-event | rows a8dfc3552d4f | prose ddab017d43b0 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #content-of-the-event | rows 48acddc7cf10 | prose ddab017d43b0 | confirmed by agent 2026-12-23, prose unchanged
 rows: 16 (src/grammar/roles/parts.ts)
 form role / pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.adverb | word | allowed
@@ -233,21 +233,25 @@ row role.part.joiner | word | allowed
   teach: dwuxowurol
 row pointer.part.adverb | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  solve: fn Translator.term
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: zazozon vowurol hadurom. zahelan dwuher vayebel.
   teach: zazozon vowurol hadurom. zahelan dwuher vayebel.
 row pointer.part.adjective | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  solve: fn Translator.term
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: zazozon dalazun vabuvul. zahelan dwuger vayebel.
   teach: zazozon dalazun vabuvul. zahelan dwuger vayebel. ; zazozon veruvol. zahelan dwuger vayebel.
 row pointer.part.stance | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  solve: fn Translator.term
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuther vayebel.
   teach: zazozon vowurol. zahelan dwuther vayebel.
 row pointer.part.nextDescriber | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS}
+  solve: fn Translator.term
   also cites: role-parts.md#content-of-the-event, role-parts.md#content-of-the-event
   accept: zazozon vowurol. zahelan dwuwer vayebel.
   teach: zazozon vowurol. zahelan dwuwer vayebel.
