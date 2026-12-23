@@ -26,6 +26,9 @@ describe("forms map", () => {
       "parser.X": { command: "yul", cut: "da" },
       "form.y": { long: "dazo", end: "zo" },
     });
+    const joined = formTableOfSource('export const J = {\n  name: "parser.J",\n  members: [{ job: "both", parts: ["form.y.long", "\'q\'"] }],\n} satisfies FormTable;\n', "j.ts");
+    assert.equal(spellingInventory([joined, part], "form,english,kind,anchor,cue,job\n", "sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job\n").sets["parser.J"]!["both"], "dazoq");
+    assert.throws(() => formTableOfSource('export const J = { name: "parser.J", members: [{ job: "both", parts: [] }] };', "j.ts"), /is none of \{ job, form \}/);
     assert.throws(() => formTableOfSource("export const X = { name: NAME, members: [] };", "x.ts"), /x\.ts:1 is no literal/);
     const glyphs = formTableOfSource('export const G = {\n  name: "form.g",\n  written: true,\n  members: [{ job: "dot", form: "." }],\n} as const;\n', "g.ts");
     assert.deepEqual(glyphs, { name: "form.g", written: true, members: [{ job: "dot", form: "." }] });

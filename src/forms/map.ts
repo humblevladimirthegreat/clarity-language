@@ -6,7 +6,7 @@
  * An inventory is every spelling set's spelling by job: each form table under `src/grammar/forms/` (a `parser.*` set or
  * a `form.*` part), each `closed.<kind>` set of `data/closed-words.csv` and each `overlay.<kind>` set of
  * `data/lexicon-overlays.csv`, named as `npm run grammar-sets` names them. A revision's form tables are read from their
- * text with the TypeScript parser, never imported, and their `same`, `drop` and `dropStart` references resolve against
+ * text with the TypeScript parser, never imported, and their `same`, `drop`, `dropStart` and `parts` references resolve against
  * that revision's own tables and data.
  */
 import { execFileSync, spawnSync } from "node:child_process";
@@ -53,15 +53,17 @@ function literalValue(node: ts.Expression, where: (node: ts.Node) => string): un
   throw new Error(`forms map: ${where(node)} is no literal (${ts.SyntaxKind[node.kind]})`);
 }
 
-/** A member as a form table writes it, checked: a job and a form, or a job and a `same` with an optional `drop` / `dropStart`. */
+/** A member as a form table writes it, checked: a job and a form, a job and a `same` with an optional `drop` / `dropStart`, or a job and its `parts`. */
 function checkedMember(value: unknown, path: string): FormMember {
   const member = value as Record<string, unknown>;
-  const strings = Object.values(member).every((field) => typeof field === "string");
   const keys = Object.keys(member);
+  const parts = member["parts"];
+  const partsShape = keys.length === 2 && Array.isArray(parts) && parts.length > 0 && parts.every((part) => typeof part === "string");
+  const strings = Object.entries(member).every(([key, field]) => typeof field === "string" || (partsShape && key === "parts"));
   const formShape = keys.length === 2 && "form" in member;
   const sameShape = "same" in member && keys.every((key) => ["job", "same", "drop", "dropStart"].includes(key));
-  if (!strings || typeof member["job"] !== "string" || !(formShape || sameShape)) {
-    throw new Error(`forms map: ${path}: member ${JSON.stringify(value)} is neither { job, form } nor { job, same, drop?, dropStart? }`);
+  if (!strings || typeof member["job"] !== "string" || !(formShape || sameShape || partsShape)) {
+    throw new Error(`forms map: ${path}: member ${JSON.stringify(value)} is none of { job, form }, { job, same, drop?, dropStart? } and { job, parts }`);
   }
   return member as FormMember;
 }

@@ -1351,12 +1351,15 @@ export type ArityCell = {
 
 /**
  * A member of a form table: its job (an English id in camelCase, unique in its table, never the spelling), and either
- * its spelling (`form`, this table spells it) or the member of another set that spells it (`same`, `"<set>.<job>"`:
- * `"closed.turn.command"`, `"parser.JOIN_SERIES.and"`). With `drop` (`"<set>.<job>"`, a part's member) the member is
+ * its spelling (`form`, this table spells it), the member of another set that spells it (`same`, `"<set>.<job>"`:
+ * `"closed.turn.command"`, `"parser.JOIN_SERIES.and"`), or the parts it is made of (`parts`), in the order the word
+ * spells them, each written as a sequence tag writes one (src/forms/form-tag.ts): a member's `"<set>.<job>"`, or letters
+ * no member owns in single quotes (`"'elaze'"`). A member made of parts is spelled by joining them, so it follows a
+ * trade of any of them, and it has a code of its own, also when it has one part. With `drop` (`"<set>.<job>"`, a part's member) the member is
  * that spelling less the part's, cut off its end; with `dropStart`, less a part's spelling cut off its start (the
  * linker's `x`). `src/forms/tables.ts` resolves members to spellings.
  */
-export type FormMember = { job: string; form: string } | { job: string; same: string; drop?: string; dropStart?: string };
+export type FormMember = { job: string; form: string } | { job: string; same: string; drop?: string; dropStart?: string } | { job: string; parts: readonly string[] };
 
 /**
  * A form table under `src/grammar/forms/`: an inventory of spellings, each written once. A table named `parser.*` is

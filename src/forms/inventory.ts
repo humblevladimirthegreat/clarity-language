@@ -9,7 +9,7 @@
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
 import { asCodeText, asSetForms, asSpelling, codeNamed, namedBy, type Code, type CodeText, type SetCodes, type SetForms, type Spelling } from "./spelling.js";
-import { FORM_TABLES, formsByJob } from "./tables.js";
+import { FORM_TABLES, formsByJob, partForm } from "./tables.js";
 
 export type { SetForms } from "./spelling.js";
 
@@ -101,7 +101,7 @@ const CODES_BY_JOB = new Map<string, SetCodes>();
 /**
  * A set's codes by job, in the set's order; throws on a set the default inventory does not hold. A member that names
  * another set's (`same`) has that member's code, so a series is one code whichever series set gives it; one that cuts
- * letters off it has a code of its own.
+ * letters off it, and one made of parts, has a code of its own.
  */
 export function codesByJob(set: string): SetCodes {
   let codes = CODES_BY_JOB.get(set);
@@ -201,8 +201,9 @@ export function spellingRoot(inventory: FormInventory, set: string, job: string)
  * The inventory with a set's members moved: each form that is a key of `moves` takes its value as its spelling. A
  * member that names another set's member (`same`) moves its spelling root instead (`spellingRoot`, the cut parts
  * kept), so every set that names the same spelling moves with it; every form table member that names a moved one (or
- * cuts it through `drop` / `dropStart`) takes the new spelling, since each table is resolved again against the moved
- * sets.
+ * cuts it through `drop` / `dropStart`, or is made of it, `parts`) takes the new spelling, since each table is resolved
+ * again against the moved sets. A member made of parts that `moves` moves itself takes its own new spelling, and keeps it
+ * through a later move of a part.
  * `also` moves other sets' members in the same pass, by set, before any table is resolved again: a role letter that
  * moves takes the closed words that start with it along (`closedWordMoves`, drill-sets.ts), and a table that cuts the
  * letter off such a word (`parser.LINKER_ENGLISH`) resolves only once both have moved.
@@ -235,15 +236,19 @@ export function movedFormInventory(
   const data: Record<string, SetForms> = {};
   for (const [key, value] of Object.entries(sets)) if (!tableNames.has(key)) data[key] = value;
   // A table member written out takes the inventory's spelling of its job, so a move made earlier stays; a reference
-  // stays a reference, unless it is a moved root and its spelling moves with it, or names a letter an earlier move took
-  // it off. Only the tables the inventory holds are resolved again.
-  const offLetter = (set: string, member: FormMember): boolean => "same" in member && namesLetter(member) && formOfJob(inventory, set, member.job) !== formOfJob(inventory, ...refParts(member.same));
+  // stays a reference, unless it is a moved root and its spelling moves with it, or names a letter or parts an earlier
+  // move took it off. Only the tables the inventory holds are resolved again.
+  const spelled = (ref: string): string => formOfJob(inventory, ...refParts(ref));
+  const offReference = (set: string, member: FormMember): boolean =>
+    "parts" in member
+      ? formOfJob(inventory, set, member.job) !== member.parts.map((part) => partForm(member, part, spelled)).join("")
+      : "same" in member && namesLetter(member) && formOfJob(inventory, set, member.job) !== spelled(member.same);
   const held = FORM_TABLES.filter((table) => Object.hasOwn(sets, table.name));
   const tables = new Map(
     held.map((table): [string, FormTable] => {
       const members = table.members.map((member): FormMember => {
         const form = formOfJob({ name, sets }, table.name, member.job);
-        if ("form" in member || movedJobs.get(table.name)?.has(member.job) || offLetter(table.name, member)) return { job: member.job, form };
+        if ("form" in member || movedJobs.get(table.name)?.has(member.job) || offReference(table.name, member)) return { job: member.job, form };
         return member;
       });
       return [table.name, { name: table.name, members }];

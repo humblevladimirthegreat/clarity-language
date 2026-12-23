@@ -2,8 +2,9 @@
  * Form tables: the list of the tables under `src/grammar/forms/`, and the resolver that turns a table's members into
  * spellings ([grammar tables § Inventories](../../docs/meta/grammar-tables.md#inventories)). A member that names
  * another set's member (`same`) takes its spelling, from another table or from a data file through
- * `src/grammar/data-forms.generated.ts`, less the spelling `drop` names off its end and `dropStart` off its start. The site bundles the parser, which reads these,
- * so this module uses no Node API.
+ * `src/grammar/data-forms.generated.ts`, less the spelling `drop` names off its end and `dropStart` off its start. A member
+ * made of parts (`parts`) is spelled by joining them. The site bundles the parser, which reads these, so this module uses
+ * no Node API.
  */
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import { BAR_SERIES_FORMS } from "../grammar/forms/bar-series.js";
@@ -57,6 +58,7 @@ import { WRITTEN_EXPONENT_FORMS } from "../grammar/forms/written-exponent.js";
 import { CODE_BREAK_FORMS } from "../grammar/forms/code-break.js";
 import { DEGREE_WORDS_FORMS } from "../grammar/forms/degree-words.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
+import { partOf } from "./form-tag.js";
 
 /** The spellings of the data sets, by set name and then job (`closed.turn` → `command` → `yol`). */
 export type DataForms = Readonly<Record<string, Readonly<Record<string, string>>>>;
@@ -115,7 +117,7 @@ export const FORM_TABLES: readonly FormTable[] = [
   DEGREE_WORDS_FORMS,
 ];
 
-/** The form tables by name: what a `same`, `drop` or `dropStart` reference resolves against. */
+/** The form tables by name: what a `same`, `drop` or `dropStart` reference, or a part, resolves against. */
 export type FormTables = ReadonlyMap<string, FormTable>;
 
 const TABLE_BY_NAME: FormTables = new Map(FORM_TABLES.map((table) => [table.name, table]));
@@ -147,9 +149,37 @@ export function formOf(ref: string, data: DataForms = DATA_FORMS, seen: readonly
   return form;
 }
 
+/** One of a member's parts as `spell` writes a member's; throws on a part that spells nothing. */
+export function partForm(member: FormMember, part: string, spell: (ref: string) => string): string {
+  const its = partOf(part);
+  const form = "literal" in its ? its.literal : spell(its.ref);
+  if (form === "") throw new Error(`form tables: the part ${part} of ${member.job} spells nothing`);
+  return form;
+}
+
+/** A part of a member made of parts: another member, by its set and job, or letters no member owns. */
+export type MemberPart = { readonly set: string; readonly job: string } | { readonly literal: string };
+
+/**
+ * The parts of a set's member, in the order the word spells them; undefined for a member that is not made of parts. A
+ * member that names another's spelling whole (`same`) is made of that member's parts.
+ */
+export function partsOfMember(set: string, job: string): readonly MemberPart[] | undefined {
+  const member = TABLE_BY_NAME.get(set)?.members.find((m) => m.job === job);
+  if (!member || "form" in member) return undefined;
+  if ("same" in member) return member.drop === undefined && member.dropStart === undefined ? partsOfMember(...splitRef(member.same)) : undefined;
+  return member.parts.map((part): MemberPart => {
+    const its = partOf(part);
+    if ("literal" in its) return its;
+    const [partSet, partJob] = splitRef(its.ref);
+    return { set: partSet, job: partJob };
+  });
+}
+
 /** One member's spelling, its references resolved against `data` and `tables`. */
 export function memberForm(member: FormMember, data: DataForms = DATA_FORMS, seen: readonly string[] = [], tables: FormTables = TABLE_BY_NAME): string {
   if ("form" in member) return member.form;
+  if ("parts" in member) return member.parts.map((part) => partForm(member, part, (ref) => formOf(ref, data, seen, tables))).join("");
   let whole = formOf(member.same, data, seen, tables);
   if (member.dropStart !== undefined) {
     const start = formOf(member.dropStart, data, seen, tables);

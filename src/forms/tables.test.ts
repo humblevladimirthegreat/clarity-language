@@ -7,7 +7,8 @@ import { DIGIT_FORMS } from "../grammar/forms/digit.ts";
 import { loadDefaultTables } from "../parse/default-tables.ts";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { tryParseWord } from "../parse/try-parse.ts";
-import { FORM_TABLES, formOf, formsByJob, formsOf, memberForm } from "./tables.ts";
+import { FORM_TABLES, formOf, formsByJob, formsOf, memberForm, partsOfMember } from "./tables.ts";
+import type { FormTable } from "../grammar/types.ts";
 
 describe("form tables", () => {
   const data = { "closed.linker": { therefore: "xahom" }, "closed.turn": { command: "yol" } };
@@ -18,6 +19,24 @@ describe("form tables", () => {
     assert.equal(memberForm({ job: "two", same: "form.digit.two" }), "do");
     assert.equal(memberForm({ job: "therefore", same: "closed.linker.therefore", drop: "closed.turn.command" }, { ...data, "closed.turn": { command: "om" } }), "xah");
     assert.equal(memberForm({ job: "therefore", same: "closed.linker.therefore", dropStart: "form.roleLetter.joiner" }, data), "ahom");
+  });
+
+  it("spells a member made of parts by joining them, so it follows a trade of a part", () => {
+    const hook = { job: "in", parts: ["form.series.open", "form.ends.concrete"] };
+    const word = { job: "very", parts: ["'w'", "'elaze'", "form.ends.nameInstance"] };
+    const table = (ends: { concrete: string; named: string }): ReadonlyMap<string, FormTable> =>
+      new Map<string, FormTable>([
+        ["form.series", { name: "form.series", members: [{ job: "open", form: "a" }] }],
+        ["form.ends", { name: "form.ends", members: [{ job: "concrete", form: ends.concrete }, { job: "named", form: ends.named }, { job: "nameInstance", parts: ["form.ends.concrete", "form.ends.named"] }] }],
+      ]);
+    const tree = table({ concrete: "l", named: "n" });
+    const traded = table({ concrete: "n", named: "l" });
+    assert.deepEqual([memberForm(hook, data, [], tree), memberForm(word, data, [], tree)], ["al", "welazeln"]);
+    assert.deepEqual([memberForm(hook, data, [], traded), memberForm(word, data, [], traded)], ["an", "welazenl"]);
+    assert.throws(() => memberForm({ job: "none", parts: ["''"] }, data, [], tree), /the part '' of none spells nothing/);
+    assert.throws(() => memberForm({ job: "lost", parts: ["form.series.shut"] }, data, [], tree), /form.series has no member with job shut/);
+    assert.equal(partsOfMember("form.digit", "two"), undefined, "a member with a spelling of its own has no parts");
+    assert.equal(partsOfMember("parser.LINKER_ENGLISH", "next"), undefined, "nor has one cut from a closed word");
   });
 
   it("throws on a reference to no set or no job, and on a part the spelling does not end in", () => {

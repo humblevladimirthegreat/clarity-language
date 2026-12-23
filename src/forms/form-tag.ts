@@ -28,11 +28,13 @@ export type TagPart = { ref: string } | { literal: string };
 /** A literal part: its letters in single quotes. */
 const LITERAL_PART_RE = /^'([^']*)'$/;
 
+/** One part as a sequence tag writes it, or a form table member's `parts` (`form.roleLetter.extraNoun`, `'l'`). */
+export function partOf(part: string): TagPart {
+  const literal = LITERAL_PART_RE.exec(part)?.[1];
+  return literal !== undefined ? { literal } : { ref: part };
+}
+
 /** A tag's parts in order: one for a member's tag, each `+`-joined part for a sequence tag; none for `none`. */
 export function tagParts(tag: string): TagPart[] {
-  if (tag === "none") return [];
-  return tag.split("+").map((part) => {
-    const literal = LITERAL_PART_RE.exec(part)?.[1];
-    return literal !== undefined ? { literal } : { ref: part };
-  });
+  return tag === "none" ? [] : tag.split("+").map(partOf);
 }
