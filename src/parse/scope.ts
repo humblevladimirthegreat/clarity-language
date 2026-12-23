@@ -474,13 +474,14 @@ export function framedLandmarks(units: readonly Unit[]): Set<NpCoord> {
 }
 
 /**
- * The join word on `-l` with no items that a hinge or a relation hosts (`thahum blual`, `herom blual gazurom`,
- * `gaen blual gragel`), or undefined: it is the list it is in a role (`zual`, joins.md#everything-ua), so it binds as a
- * role phrase's join does, and the count and the plain adjectives after it are its shared words (`hostedShared`).
+ * The join word on `-l` or `-m` with no items that a hinge or a relation hosts (`thahum blual`, `herom blual gazurom`,
+ * `gaen bluam gazurom`), or undefined: it is the list it is in a role (`zual`, `zuam`, joins.md#everything-ua), so it
+ * binds as a role phrase's join does, and the count and the plain adjectives after it are its shared words
+ * (`hostedShared`). A join on `-r` is a blank or an unspecified member, and no list here.
  */
 export function hostedJoin(hosted: Hosted | undefined): LexWord | undefined {
   const bound = hosted?.bound;
-  if (!bound || hosted.boundJoin || bound.family.kind !== "joinMarker" || bound.family.hook || bound.ending !== ENDING.concrete) return undefined;
+  if (!bound || hosted.boundJoin || bound.family.kind !== "joinMarker" || bound.family.hook || (bound.ending !== ENDING.concrete && bound.ending !== ENDING.abstract)) return undefined;
   return bound.reading === "join" ? bound : undefined;
 }
 
@@ -497,6 +498,12 @@ export function hostedShared(hosted: Hosted): GPackage[] {
   let count = countPackages.get(hosted);
   if (!count) countPackages.set(hosted, (count = { word: hosted.amount, modifiers: [] }));
   return [count, ...adjs];
+}
+
+/** A hosted *no K* (`gaen blul gazurom`): the hosted join and its shared words pass the test a role's fence does (`isNoKindFence`). */
+export function isHostedNoKind(hosted: Hosted | undefined): boolean {
+  const join = hostedJoin(hosted);
+  return !!hosted && !!join && isNoKindFence({ items: [], join, shared: hostedShared(hosted) });
 }
 
 /**
@@ -665,7 +672,10 @@ function clauseFrames(clause: Clause, tables: ClassifyTables | undefined, blanks
       const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
       // fallback: a scope given no tables reads the default spellings, as every engine does
       const binder = join && series && isMemberIn("parser.BINDER_SERIES", "parser.JOIN_SERIES", series) ? frame(`joinSeries:${series}`, join) : undefined;
-      if (binder) frames.push(binder);
+      // *No K* binds as in a role: its denial rides in the binder.
+      const noKind = join && isHostedNoKind(hosted) ? frame("joinSeries:not:kind", join) : undefined;
+      const found = binder ?? noKind;
+      if (found) frames.push(found);
     }
     if (unit.kind === "np") {
       for (const part of unit.coord.parts) {

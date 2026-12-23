@@ -196,11 +196,16 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(frames("zual gogozel vezuvel."), ["joinSeries:everythingBut"]);
   });
 
-  it("a join word on -l a hinge or a relation hosts binds as its list does in a role (joins.md#everything-ua)", () => {
+  it("a join word on -l or -m a hinge or a relation hosts binds as its list does in a role (joins.md#everything-ua)", () => {
     const frames = (text: string) => (parse(text, tables).resolve?.scope ?? []).flatMap((scope) => scope.frames.map((f) => `${f.key} ${f.word.raw}`));
     assert.deepEqual(frames("zazozon vowurol thahum blual."), ["overlay:clause_hinge:stance thahum", "joinSeries:everythingBut blual"]);
     assert.deepEqual(frames("zazozon herom blual gazurom vowurol."), ["joinSeries:everythingBut blual"]);
     assert.deepEqual(frames("zohahal gaen blual."), ["slot:newMember zohahal", "joinSeries:everythingBut blual"]);
+    assert.deepEqual(frames("zohahal gaen bluam."), ["slot:newMember zohahal", "joinSeries:everythingBut bluam"]);
+    assert.deepEqual(frames("zazozon herom bluam vowurol."), ["joinSeries:everythingBut bluam"]);
+    // *No K* binds hosted as in a role; `blul` with no kind is a denial, and no binder.
+    assert.deepEqual(frames("zohahal gaen blul gazurom."), ["slot:newMember zohahal", "joinSeries:not:kind blul"]);
+    assert.deepEqual(frames("zohahal gaen blul."), ["slot:newMember zohahal"]);
     // So does the join that closes a hosted item list, in a binder series and on any ending, as in a role.
     assert.deepEqual(frames("zohahal gaen blazozon blual."), ["slot:newMember zohahal", "joinSeries:everythingBut blual"]);
     assert.deepEqual(frames("zazozon herom blohahal blual vowurol."), ["joinSeries:everythingBut blual"]);
@@ -208,6 +213,11 @@ describe("scope order (clause.md#which-covers-which)", () => {
     assert.deepEqual(frames("zazozon hewem blalazun blahelan bal vowurol."), []);
     // An `a`-series join binds nothing, here as in a role.
     assert.deepEqual(frames("zazozon vowurol hewem blal."), []);
+  });
+
+  it("a count after a hosted join is the list's shared word, and no offset that asks a warrant (dated-channel.md#counting-from-now)", () => {
+    assert.doesNotThrow(() => parse("zazozon herom blual gragel vowurol.", tables));
+    assert.throws(() => parse("zazozon herom blugorum gragel vowurol.", tables), { rejection: "hingeOffsetWarrant" });
   });
 
   it("a named head brings in no new member; a plain `/b/` receiver and a hook's landmark do", () => {

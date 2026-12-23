@@ -93,7 +93,7 @@ function hUnitOf(clause: Clause, word: LexWord): HUnit | undefined {
 
 function offsetOf(unit: HUnit | undefined): CarriedFrame["offset"] {
   const hosted = unit?.hosted;
-  if (!hosted || !offsetSign(hosted.bound, hosted.amount)) return undefined;
+  if (!hosted || !offsetSign(hosted)) return undefined;
   return { bound: hosted.bound, ...(hosted.amount ? { amount: hosted.amount } : {}) };
 }
 

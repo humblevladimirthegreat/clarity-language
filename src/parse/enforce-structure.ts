@@ -18,7 +18,7 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { hasVowel } from "../forms/vowel-parts.js";
 import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, ParseResult, Pos, Series, TurnWordMods, Unit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
-import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
+import { hingeSense, hostedJoin, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
 import { jobOfParts } from "../forms/series-parts.js";
 import { actJobOf } from "../forms/word-codes.js";
@@ -178,10 +178,12 @@ export function enforceHingeStack(lead: { word: LexWord; hosted?: unknown } | un
 
 /**
  * `+` / `-` of a signed offset in a hosted `/b/` (digitless `brul`, or a measure amount); zero has no sign (`bodySign`).
- * The offset is a number word: a noun with a numeric prefix (`blrubaxezuyol`) is a noun, and no offset.
+ * The offset is a number word: a noun with a numeric prefix (`blrubaxezuyol`) is a noun, and no offset. Nor is a count
+ * after a hosted join (`herom blual gragel`), which is the list's shared word (`hostedJoin`).
  */
-export function offsetSign(bound: LexWord | undefined, amount?: LexWord): "+" | "-" | undefined {
-  const number = [bound, amount].find((w) => w?.family.kind === "number");
+export function offsetSign(hosted: Hosted | undefined): "+" | "-" | undefined {
+  if (!hosted || hostedJoin(hosted)) return undefined;
+  const number = [hosted.bound, hosted.amount].find((w) => w?.family.kind === "number");
   return number?.family.kind === "number" ? bodySign(number.family.stem) : undefined;
 }
 
@@ -228,7 +230,7 @@ export function enforceOffsets(units: Unit[], directive: boolean, tables: Classi
   for (const unit of units) {
     if (unit.kind !== ROLE.adverb) continue;
     const { word, hosted } = unit.unit;
-    const sign = offsetSign(hosted?.bound, hosted?.amount);
+    const sign = offsetSign(hosted);
     if (isWarrant(word)) warranted = true;
     // A rank number in the `/b/` a channel or PLAN hosts is no offset (dated-channel.md#counting-from-now): one row per host set.
     enforceAfterRow("channelRankOffset", { word, after: hosted?.bound }, tables);

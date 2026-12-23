@@ -152,6 +152,7 @@ export const grammar = {
         // The list a relation or a hinge hosts binds as it does in a role: with items, and with a count as its shared word.
         "zohahal gaen blazozon blual.",
         "zohahal gaen blual gragel.",
+        "zohahal gaen bluam gazurom.",
         { text: "zazozon vowurol hewem blual godozel.", teach: true },
         { text: "zazozon han blalazun blual vowurol", teach: true },
       ],
