@@ -358,6 +358,17 @@ describe("forms drill", () => {
 
   it("names each set whose saved result moved", () => {
     const set = { verdict: "differs" as const, texts: 4, differ: 2, madeOf: "words 4/4", held: [] };
-    assert.deepEqual(compareLines({ a: set, b: set }, { a: set, b: { ...set, verdict: "row-driven", differ: 0 } }), ["b: differs 2/4 → row-driven 0/4"]);
+    const next = { a: set, b: { ...set, verdict: "row-driven" as const, differ: 0 } };
+    assert.deepEqual(compareLines({ a: set, b: set }, next), { moved: ["b: differs 2/4 → row-driven 0/4"], grown: [] });
+  });
+
+  it("tells a set that only gained texts from one whose result moved", () => {
+    const set = { verdict: "differs" as const, texts: 4, differ: 2, madeOf: "words 3/4", held: ["x"] };
+    const was = { fewer: set, grown: set, member: set, wrong: set };
+    const now = { fewer: { ...set, texts: 3 }, grown: { ...set, texts: 5 }, member: { ...set, texts: 5, madeOf: "words 4/4" }, wrong: { ...set, texts: 5, differ: 3 } };
+    assert.deepEqual(compareLines(was, now), {
+      moved: ["fewer: differs 2/4 → differs 2/3", "member: differs 2/4 → differs 2/5 (made of words 3/4 → words 4/4)", "wrong: differs 2/4 → differs 3/5"],
+      grown: ["grown"],
+    });
   });
 });
