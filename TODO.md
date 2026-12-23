@@ -19,37 +19,32 @@ begin a driver session
 -cheat sheet for reading a word?
 -should any other cheat sheets be added?
 -speed reading view becomes outline mode?
--syntax highlighting should cover scoping/carry rules
 -cheat sheet distinguish cue vs exact match
 -change llms.txt to download the reader instead of parser?
 -English to abegen cards
 -consider yael vs yaerl vs yaern
 -wordnet/wikidata equivalent
 -goal-oriented epic
--reconsider hand-written agent summaries
 -reconsider changing -m from unstated 
 -stop at has strict option where it "stops now" when hitting time
 -allow wl- for right-placed modifier. especially useful for plus-minus-bound-on-w. also reconsider banning w numbers
 -epic auditor
 -remove start/resume from runner UI
 -clearer view on what optimize is doing
--view past stories, can view retro/tips if there was one otherwise have button to start retro. stories that were done more than 20 stories ago are auto deleted
--check why ui button presses take seconds to update
 -codebase glossary
 -review suspicious use of regex (likely means we need better structure)
 -surface cache misses due to locks/wait
 -do exhaustive (subagent led) review to reconsider closed/unassigned forms. New ideas should be written to ideas/agent-created
 -We can upgrade to 7.1 once @typescript-eslint/parser publishes a stable release whose peer range includes typescript@7 and vue-tsc ships a stable version built on @vue/language-core 4. Update the effect v4 accordingly (includes migrating our own lints)
--audit forms-from-rows, does everything generalize. Are there anything that looks unnecessarily specific cases where a general one would do?
--audit design-search, does it appropriately use forms-from-rows?
 -full auto mode (auto resolves medium decisions, researches low decisions)
 -change style writer to opus
 
 RUNNER UI
--runner ui: remove next cards from runner pane, instead highlight yellow "next when this ends"
--add copy button for story ids
--reset memory guard in Measure from now. 
--move peak context from done stories top view to inside 
+-runner stats should show who holds the lock and for how long
+-turn down story button
+-runner ui standing epic shows/estimates number of items 
+-runner stats load should update more frequently like every 5 secs
+
 
 epic order (used later by):
 0. shared-interpretation
@@ -62,13 +57,16 @@ epic order (used later by):
 7. generic-ui: ageben-plan, plan-planner, ageben-agent, knowledge-store
 8. syntax-highlighting: (none)
 9. knowledge-store: ageben-plan, plan-planner, ageben-agent, argument-map
-10. wizard-adventure (milestone 2 at least): plan-executor, ageben-agent
+10. wizard-engine (part A only; the school in wizard-adventure can come any time after it): plan-executor, ageben-agent
 11. argument-map: (none)
 12. ageben-plan (the shape of a plan and a method: ten-method trial first, then a machine read off a fully ordered plan; no solver): plan-executor, plan-planner, ageben-agent
 13. plan-executor (walks a plan's state machine with XState, v5 or v6 by which is stable then; tested on hand-written ordered plans in the wizard world; its XState spike on hand-built machines can run any time; look into @xstate/effect and @xstate/webmcp then): plan-planner, tool-sandbox, ageben-agent
 14. plan-planner (the solver work: methods to steps, ordering, weaving standing instructions): ageben-agent
 15. tool-sandbox (when the first tools with real effects arrive; Wassette spike first): ageben-agent
-16. ageben-agent: (none)
+16. generic-ui-display (after generic-ui; actions with real effects wait on tool-sandbox): manifest-to-app
+17. ageben agent
+18. manifest-to-app
+19. manifest-implementer
 
 save for near end of limit resets:
 -review published-lexicon for consistency - are there conflicts with special forms, or do some words mean the same as another? Revise as needed. Don't modify roots used by lexicon-overlays.
