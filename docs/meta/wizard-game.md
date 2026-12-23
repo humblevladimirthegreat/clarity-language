@@ -41,18 +41,30 @@ The interpreter's log is the one record of what happened: the world holds only h
 - **Write Ageben as morph gloss.** Gloss-inverse spells it, so a respelling reaches the game with no retie pass. A name is a `{concrete}` slot: `y-{guard}` calls the guard by title, `b-{hibiscus}` is the teacher by name.
 - **A verb handler belongs to a root.** Add it to `HANDLERS` ([`verbs.ts`](../../src/game/verbs.ts)) under the root's concrete sense. A verb with no handler gets the *beyond your power yet* message. A handler tells what was done with `report`, never `narrate`: an act that is only narrated is forgotten. A new handler needs its [description](#descriptions) in the same change.
 - **A tail default that is odd in play** gets a row in `OVERRIDES` ([`objects.ts`](../../src/game/objects.ts)). The lexicon is never edited for the game.
-- **A quest** ([`quests.ts`](../../src/game/quests.ts)) names the constructions it is about in `needs`, and its area is the furthest one's section. It also needs a goal over world state or the log, checked after each turn, an abstract model for the reachability check, and at least one walkthrough. A thing the quest cannot lose gets the quest's id in `critical` ([`scene.ts`](../../src/game/scene.ts)).
+- **A quest** ([`quests.ts`](../../src/game/quests.ts)) names the constructions it is about in `needs`, and its area is the furthest one's section. It also needs a goal over world state or the log, checked after each turn, a [model](#quest-models) for the reachability check, and at least one walkthrough. A thing the quest cannot lose gets the quest's id in `critical` ([`scene.ts`](../../src/game/scene.ts)).
 
 ## Verb descriptions
 <a id="descriptions"></a>
 
-Every handler has an [action description](interpreter.md#action-descriptions) in [`actions-wizard.txt`](../../src/interpret/fixtures/actions-wizard.txt): what the verb needs and gives, in Ageben, for tools to read. [`descriptions.test.ts`](../../src/game/descriptions.test.ts) fails on a handler with no description and on a description with no handler, and holds each handler to its own. A [query](#application) is described there too, and has no handler.
+Every handler has an [action description](interpreter.md#action-descriptions) in [`actions-wizard.txt`](../../src/interpret/fixtures/actions-wizard.txt): what the verb needs and gives, in Ageben, for tools and [quest models](#quest-models) to read. [`descriptions.test.ts`](../../src/game/descriptions.test.ts) fails on a handler with no description and on a description with no handler, and holds each handler to its own. A [query](#application) is described there too, and has no handler.
 
 - **What it plays.** Each verb in small worlds: every sort of doer, thing and receiver, in the states a need may ask about. A need about something new (a state, a thing in hand) needs a world that has it, in `THINGS`, `RECEIVERS` or `SETTINGS`.
 - **What it checks.** The game's host says which needs hold ([`live.ts`](../../src/game/live.ts)). Where all do, the handler succeeds and each result then holds. Where one alone fails, the handler refuses and the world is unchanged.
 - **What it can't check** is named in the test with its reason: what the host can't say (`UNSAID`), a need that never fails alone (`NEVER_ALONE`), a doer the handler makes an exception for (`EXCEPT`), a call the game can't play (`UNPLAYED`). First try to teach the host the answer, since a player can ask the same question.
 - **When the two disagree,** what the handler does in play decides, and the description changes, unless a walkthrough or this note says otherwise.
 - **An effect left out.** What the grammar can't say yet is a comment above the verb's lines.
+
+## Quest models
+<a id="quest-models"></a>
+
+The reachability check searches a small model of each quest, which `buildModel` ([`quest-model.ts`](../../src/game/quest-model.ts)) builds from the [verb descriptions](#descriptions). So a changed description changes every model, and a quest that can no longer be done fails the check.
+
+- **A quest's `model` states** the scene it starts in (`start`), the things it is about (`about`), its goal, and any action no verb describes (`own`), such as asking whether the book is red. An action of its own sets only facts of its own, never one about a thing.
+- **Facts have names:** `book` is where the book is (a room, a thing, whoever holds it, or `gone`), `door.open` and `player.knows.book` are `yes` or absent, and `called` is who the player called.
+- **Read from the records:** each way the quest's things and the rooms fill a verb's roles is an action. Its needs say where it can be done, and what it gives is what it changes. A need is judged by the code that answers a player's question ([`live.ts`](../../src/game/live.ts)). A need or a result that code can't judge throws: teach it there.
+- **Added for every quest,** since no description says them: who may act and what is in reach, as in a turn of the game; that a call wakes a sleeper; and that a fire burns a thing to ashes unless it is `critical`.
+- **Left out:** a verb that makes something, since the new thing is none of the quest's, and whatever a description leaves out.
+- **Name in `about` everything the quest can't do without,** the door on the way included. A thing that is not named can't be used, burned or lost in the model, so the check says nothing of it.
 
 ## The world as an application
 <a id="application"></a>
@@ -67,7 +79,7 @@ Every handler has an [action description](interpreter.md#action-descriptions) in
 
 ## Checks
 
-- **`npm run build`** runs [`scripts/lint-game.ts`](../../scripts/lint-game.ts): every authored gloss spells, parses one way, and uses lexicon roots; no walkthrough line uses grammar past its quest's area; every quest's goal is reachable from every reachable state; every concrete sense the game names is a published row.
-- **`npm test`** plays every walkthrough to its goal, and fifteen lines off them for each of the three failures (did not parse, beyond the game, refused), which must stay distinct and leave the world unchanged. [`knowledge.test.ts`](../../src/game/knowledge.test.ts) runs every handler to check that its report line spells, and plays a session longer than the window.
+- **`npm run build`** runs [`scripts/lint-game.ts`](../../scripts/lint-game.ts): every authored gloss spells, parses one way, and uses lexicon roots; no walkthrough line uses grammar past its quest's area; every quest's goal is reachable, in its [model](#quest-models), from the start and from every reachable state; every concrete sense the game names is a published row.
+- **`npm test`** runs the same reachability check, and holds each walkthrough to a path in its quest's model ([`quest-model.test.ts`](../../src/game/quest-model.test.ts)). It plays every walkthrough to its goal, and fifteen lines off them for each of the three failures (did not parse, beyond the game, refused), which must stay distinct and leave the world unchanged. [`knowledge.test.ts`](../../src/game/knowledge.test.ts) runs every handler to check that its report line spells, and plays a session longer than the window.
 
 When a doc edit restages a section, quests and narration re-gate with it. If the lint then reports a walkthrough past its quest's area, either the quest's `needs` or its script changes; a person decides which.
