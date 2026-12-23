@@ -1,12 +1,16 @@
 /**
  * The school's scenarios, played in the sandbox: each quest names the grammar it needs by construction id
- * (its area follows from them), a goal over world state, an abstract model for the reachability check,
+ * (its area follows from them), a goal over world state and the log, an abstract model for the reachability check,
  * and walkthrough scripts written as morph gloss (spelled by gloss-inverse, so a respelling needs no retie).
  * A name in a gloss is a `{concrete}` slot (`y-{guard}`), filled from the lexicon by {@link expandGloss}.
  */
 import { namedEnglish } from "../closed-roots.js";
 import type { GameLexicon } from "./lexicon.js";
 import type { QuestModel } from "./reachability.js";
+import { ROLE } from "../grammar/jobs.generated.js";
+import type { Log } from "../interpret/log.js";
+import { forceOf } from "../interpret/run.js";
+import { ASKER, NARRATOR } from "./memory.js";
 import type { World } from "./types.js";
 
 /** Fill each `{concrete}` slot with the name label of that row's root (`y-{guard}` is the guard called by title). */
@@ -19,7 +23,8 @@ export type Quest = {
   title: string;
   /** Construction ids the quest is about; the furthest one's section is its area. */
   needs: string[];
-  goal(world: World): boolean;
+  /** Checked after each turn, and the quest stays done once met, so a goal may read the log's last turns. */
+  goal(world: World, log: Log): boolean;
   /** Shown when the goal is reached. */
   done: string;
   model: QuestModel;
@@ -31,6 +36,15 @@ const heldBy = (world: World, id: string, by: string) => {
   const place = world.entities[id]?.place;
   return place?.rel === "held" && place.by === by;
 };
+
+/** Whether a character has answered the player's question whether `id` is so (*Is the book red?*). A claim of the player's own asks nothing. */
+const toldWhatItIsLike = (log: Log, id: string): boolean =>
+  log.entries.some((entry, i) => {
+    const about = entry.referents?.roles;
+    if (entry.speaker === ASKER || entry.speaker === NARRATOR || about?.[ROLE.subject] !== id || about.place) return false;
+    const asked = log.entries.slice(0, i).findLast((e) => e.speaker === ASKER);
+    return !!asked?.readings.some((r) => forceOf(r) === "question" && r.claim.predicate.length > 0);
+  });
 
 /** Calling someone and the one called dozing off: in every model, so a sleeping character is never a dead end. */
 const CALLS = [
@@ -64,7 +78,7 @@ export const QUESTS: Quest[] = [
     title: "Ask whether the book is red",
     // *The book* is a resume (pronouns.md#resume-r), so this quest sits after the calls-and-commands stretch of the path.
     needs: ["sentence.turnWord.Vocative", "force.rankMore", "resolve.content.unbound"],
-    goal: (world) => world.facts.some((fact) => fact.startsWith("told:book:")),
+    goal: (_world, log) => toldWhatItIsLike(log, "book"),
     done: "Now you know the colour of the book.",
     model: {
       start: { player: "hall", called: "none", guard: "awake", told: "no" },

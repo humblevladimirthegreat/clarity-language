@@ -19,20 +19,32 @@ The engine is a host of the interpreter's loop ([`src/game/host.ts`](../../src/g
 
 - **The session decides what reads.** A line that does not parse alone is read after what was said so far, so a [short reply](../grammar/beginner/fill-ask-jobs.md#short-replies) (`deboral gerulol.`) reaches the loop. A call alone is no sentence to answer, so a short reply right after one is still refused.
 - **Which one?** When a command or an act of the player's own names several things, the game asks the loop's question and holds nothing itself: the answer resumes the act through the session's `pending` ([asking the person](interpreter-hosts.md#the-host)). The character commanded asks about a command, and the narrator about the player's own act.
-- **What an answer rests on.** Live state decides whatever the game can check. For the rest, a character uses only what they have in the log from someone other than the player, since the player's own claim is no evidence for it; with neither, they can't say. The world records only acts it has a handler for, so any other verb can't be checked.
+- **What an answer rests on.** Live state decides whatever the game can check. For the rest, a character uses only [what they have in the log](#log) from someone other than the player, since the player's own claim is no evidence for it; with neither, they can't say. Only an act with a handler is ever reported, so any other verb can't be checked.
 - **A failed turn changes nothing.** A turn that does not parse, is beyond the game or is refused whole leaves the world as it was, but for the turn count and what time alone does (a fire burns down, someone comes back).
+
+## What happened, and who knows it
+<a id="log"></a>
+
+The interpreter's log is the one record of what happened: the world holds only how things are now ([`memory.ts`](../../src/game/memory.ts)).
+
+- **An event is a turn.** Its speaker is the narrator, its text is the report line the player sees, and it parses and reads as any other turn. A character's answer is a turn of theirs. The engine logs them once the player's turn is over, in the order shown, and holds them while a question to the player waits, so that a short reply still comes right after its command. A line that only describes (*a cookie is in the box*) is no event and is not logged.
+- **Witnesses.** The doer has an event, and so has each talking character who is awake and sees the doer, or the thing when no one did it. A move is seen from the room left and from the room entered. An answer is heard by the player and by whoever sees the one who speaks.
+- **What the words stand for.** *The bell* does not say which bell, so the host gives the entity of each role with the turn, and every entity the turn names. First mention against resume, and what a role pointer reaches, are read from these.
+- **What a character knows** is their view of the log ([knowledge views](interpreter-hosts.md#knowledge-views)) and the `knows` list the scene gives them. *Find* works once someone else has told the actor where the thing is.
+- **A past act** is matched against the turns the character has, on every role the question names, gone things included. With no match, they say *no* only when they see the doer now and saw everything the doer did; otherwise they can't say.
+- **The window.** The game reads only the last turns again with each new one: `WINDOW` in [`host.ts`](../../src/game/host.ts) says how many, and what it was chosen by. An answer must not change when a turn leaves the window, so read a past turn through `recall` or its entry's `witnesses` and `referents`, never its `readings`.
 
 ## Writing game content
 
 - **Name a row by its concrete sense** (`door`, `magnify`), never by its spelling. Code never spells a root ([closed roots](../../src/closed-roots.ts)).
 - **Write Ageben as morph gloss.** Gloss-inverse spells it, so a respelling reaches the game with no retie pass. A name is a `{concrete}` slot: `y-{guard}` calls the guard by title, `b-{hibiscus}` is the teacher by name.
-- **A verb handler belongs to a root.** Add it to `HANDLERS` ([`verbs.ts`](../../src/game/verbs.ts)) under the root's concrete sense. A verb with no handler gets the *beyond your power yet* message.
+- **A verb handler belongs to a root.** Add it to `HANDLERS` ([`verbs.ts`](../../src/game/verbs.ts)) under the root's concrete sense. A verb with no handler gets the *beyond your power yet* message. A handler tells what was done with `report`, never `narrate`: an act that is only narrated is forgotten.
 - **A tail default that is odd in play** gets a row in `OVERRIDES` ([`objects.ts`](../../src/game/objects.ts)). The lexicon is never edited for the game.
-- **A quest** ([`quests.ts`](../../src/game/quests.ts)) names the constructions it is about in `needs`, and its area is the furthest one's section. It also needs a goal over world state, an abstract model for the reachability check, and at least one walkthrough. A thing the quest cannot lose gets the quest's id in `critical` ([`scene.ts`](../../src/game/scene.ts)).
+- **A quest** ([`quests.ts`](../../src/game/quests.ts)) names the constructions it is about in `needs`, and its area is the furthest one's section. It also needs a goal over world state or the log, checked after each turn, an abstract model for the reachability check, and at least one walkthrough. A thing the quest cannot lose gets the quest's id in `critical` ([`scene.ts`](../../src/game/scene.ts)).
 
 ## Checks
 
 - **`npm run build`** runs [`scripts/lint-game.ts`](../../scripts/lint-game.ts): every authored gloss spells, parses one way, and uses lexicon roots; no walkthrough line uses grammar past its quest's area; every quest's goal is reachable from every reachable state; every concrete sense the game names is a published row.
-- **`npm test`** plays every walkthrough to its goal, and fifteen lines off them for each of the three failures (did not parse, beyond the game, refused), which must stay distinct and leave the world unchanged.
+- **`npm test`** plays every walkthrough to its goal, and fifteen lines off them for each of the three failures (did not parse, beyond the game, refused), which must stay distinct and leave the world unchanged. [`knowledge.test.ts`](../../src/game/knowledge.test.ts) runs every handler to check that its report line spells, and plays a session longer than the window.
 
 When a doc edit restages a section, quests and narration re-gate with it. If the lint then reports a walkthrough past its quest's area, either the quest's `needs` or its script changes; a person decides which.

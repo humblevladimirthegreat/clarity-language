@@ -5,7 +5,9 @@
 import { readFileSync } from "node:fs";
 import { invariant } from "../assert.js";
 import { buildGameData } from "../game/build.js";
-import type { Ctx } from "../game/context.js";
+import { newCtx } from "../game/context.js";
+import { addTurns, takeTold } from "../game/memory.js";
+import { emptyLog, type Log } from "../interpret/log.js";
 import { createEngine } from "../game/engine.js";
 import { SANDBOX, type SceneSpec } from "../game/scene.js";
 import type { Entity, EntityId, Line, World } from "../game/types.js";
@@ -48,16 +50,19 @@ const said = (line: Line): string => {
 export function wizardServer(scene: SceneSpec = SANDBOX): StubServer & { world: World } {
   const data = gameData();
   const { world, gen, progress } = createEngine(tables, data, { scene });
+  /** What happened in this game: each verb's report lines. */
+  let log: Log = emptyLog({ window: 0 });
   const act = (sense: string, args: Args) => {
     const things = inReach(world);
     const at = (param: string): EntityId | undefined => (args[param] === undefined ? undefined : things.find((e) => uriOf(e.id) === args[param])?.id);
     const missing = Object.keys(args).find((param) => at(param) === undefined);
     if (missing) return refusal(`There is no ${String(args[missing])} here.`);
-    const ctx: Ctx = { world, lex, gen, gateData: data.gate, progress, lines: [] };
+    const ctx = newCtx({ world, lex, gen, gateData: data.gate, progress, tables, logged: () => log });
     world.turn += 1;
     const [patient, recipient, landmark] = [at("what"), at("to"), at("where")];
     const doing: Doing = { ctx, actor: world.player, verb: lex.root(sense), ...(patient ? { patient } : {}), ...(recipient ? { recipient } : {}), ...(landmark ? { place: { hook: placeHook("toward"), landmark } } : {}) };
     const outcome = handlerFor(ctx, doing.verb)!.run(doing);
+    log = addTurns(log, takeTold(ctx).told, tables);
     const lines = ctx.lines.map(said).join("\n");
     return outcome === "ok" ? text(lines) : refusal(lines);
   };

@@ -152,7 +152,7 @@ describe("every and pointing back", () => {
     const books = booksInHall(engine);
     const result = await engine.turn(spell("y-command | v-go | [at | [bl-everything | g-book]]"));
     const goes = "Alazun goes to the book.";
-    const landmarks = engine.world.events.filter((e) => e.agent === "guard" && e.place).map((e) => e.place!.landmark);
+    const landmarks = engine.log.entries.flatMap((e) => (e.referents?.roles.subject === "guard" && e.referents.roles.place) || []);
     assert.deepEqual({ outcome: result.outcome, story: story(result), landmarks }, { outcome: "ok", story: [sure, goes, goes, goes], landmarks: books });
   });
 

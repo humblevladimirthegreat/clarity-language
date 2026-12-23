@@ -75,16 +75,11 @@ export function isRoom(e: Entity): boolean {
   return e.place.rel === "room" && e.place.room === e.id;
 }
 
-/** Entities a character knows about: what it sees, plus what it was told or always knew. */
-export function knownTo(world: World, viewer: EntityId): Entity[] {
+/** Entities a character knows about: what it sees, what the scene says it knows, and `told`, those the log says it was told of. */
+export function knownTo(world: World, viewer: EntityId, told: Iterable<EntityId> = []): Entity[] {
   const known = new Set(visibleTo(world, viewer).map((e) => e.id));
-  for (const id of entity(world, viewer).knows ?? []) if (world.entities[id] && !absent(world, id)) known.add(id);
+  for (const id of [...(entity(world, viewer).knows ?? []), ...told]) if (world.entities[id] && !absent(world, id)) known.add(id);
   return [...known].map((id) => entity(world, id));
-}
-
-export function learn(world: World, viewer: EntityId, id: EntityId): void {
-  const e = entity(world, viewer);
-  if (!(e.knows ?? []).includes(id)) e.knows = [...(e.knows ?? []), id];
 }
 
 export function moveTo(world: World, id: EntityId, place: Place): void {

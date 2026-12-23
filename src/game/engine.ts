@@ -14,18 +14,19 @@ import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ParseResult } from "../parse/types.js";
 import { WordParseError } from "../forms/word.js";
-import { readQuestion, textBefore } from "../interpret/log.js";
+import { readQuestion, textBefore, type Log, type TurnReferents } from "../interpret/log.js";
 import { conversation, createSession, run } from "../interpret/run.js";
 import type { Session } from "../interpret/host.js";
 import type { Reply } from "../interpret/reply.js";
 import { isStanding, withdraws, type Firing } from "../interpret/standing-orders.js";
 import type { Reading } from "../interpret/types.js";
-import { capitalize, nameOf, narrate, refuse, speak, type Ctx } from "./context.js";
+import { capitalize, nameOf, narrate, newCtx, pushSpeech, refuse, speak, type Ctx } from "./context.js";
 import { createGenerator, type Generator } from "./generate.js";
 import { EVERYTHING, gate, type GateData, type Progress } from "./gating.js";
 import { gameLexicon, type GameLexicon } from "./lexicon.js";
 import { QUESTS, type Quest } from "./quests.js";
-import { ASKER, createGameHost, type GameHost } from "./host.js";
+import { createGameHost, type GameHost } from "./host.js";
+import { addTurns, ASKER, naming, takeTold, type Told } from "./memory.js";
 import { nearMisses, SEED_RULES, type RecastRule } from "./recast.js";
 import { buildWorld, SANDBOX, type SceneSpec } from "./scene.js";
 import { chase, handlerFor, lookAround } from "./verbs.js";
@@ -51,6 +52,8 @@ export type EngineOptions = {
 
 export type Engine = {
   world: World;
+  /** The conversation so far: the player's lines, what happened, and what characters answered (memory.ts). */
+  readonly log: Log;
   progress: Progress;
   lex: GameLexicon;
   gen: Generator;
@@ -106,6 +109,9 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
 
   const engine: Engine = {
     world: buildWorld(scene, lex, playerRoot),
+    get log() {
+      return session.log;
+    },
     progress: options.progress ?? EVERYTHING,
     lex,
     gen,
@@ -116,11 +122,14 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     reset() {
       engine.world = buildWorld(scene, lex, playerRoot);
       session = createSession(host, tables, { speaker: ASKER });
+      held = [];
       return opening();
     },
   };
 
-  const ctxFor = (lines: Line[]): Ctx => ({ world: engine.world, lex, gen, gateData: data.gate, progress: engine.progress, lines });
+  /** What happened in a turn that waits on a question to the player: logged once the question is answered or dropped, so that a short reply still comes right after the command. */
+  let held: Told[] = [];
+  const ctxFor = (lines: Line[]): Ctx => newCtx({ world: engine.world, lex, gen, gateData: data.gate, progress: engine.progress, tables, logged: () => session.log, held, lines });
   /** The turn being played: the host writes its lines here. */
   let current: Ctx = ctxFor([]);
   const host: GameHost = createGameHost(() => current);
@@ -149,8 +158,19 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     const lines: Line[] = [];
     const ctx = ctxFor(lines);
     lookAround({ ctx, actor: ctx.world.player, verb: lex.root("eye") }, ctx.world.player);
-    ctx.world.events = [];
+    record(ctx, session.at);
     return lines;
+  }
+
+  /** Log what a turn's lines report and answer. `at` is the time the turn began, so a line of the player's from then on is this turn's. */
+  function record(ctx: Ctx, at: number): void {
+    const { told, named } = takeTold(ctx);
+    held.push(...told);
+    const said = session.log.entries.at(-1);
+    if (named.length && said && said.at >= at) session.log = { ...session.log, entries: [...session.log.entries.slice(0, -1), { ...said, referents: naming(named, said.referents) }] };
+    if (session.pending) return;
+    session.log = addTurns(session.log, held.splice(0), tables);
+    session.at = (session.log.entries.at(-1)?.at ?? session.at - 1) + 1;
   }
 
   /** Unlocked roots: everything in the sandbox, else the core roots reached. */
@@ -194,6 +214,8 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     const lines: Line[] = [];
     const ctx = ctxFor(lines);
     engine.world.turn += 1;
+    const at = session.at;
+    const burning = Object.values(engine.world.entities).filter((e) => e.state.includes("burning")).map((e) => e.id);
     // fallback: the player's line is shown without a gloss when the parser refuses it (the error card reports why)
     const gloss = unlessRejected(() => morphGlossLine(text, tables));
     lines.push({ kind: "player", ageben: text, ...(gloss ? { gloss } : {}) });
@@ -247,7 +269,8 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
         outcome = "parse";
       }
     }
-    tick(ctx);
+    record(ctx, at);
+    tick(ctx, burning);
     checkQuests(ctx);
     return { input: text, outcome, lines, ...(gloss ? { gloss } : {}), ...(constructions ? { constructions } : {}), ...(ran ? { ran } : {}) };
   }
@@ -276,14 +299,13 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
    * The interpreter's own spelled and checked line, for a reply the game's voice cannot say (its roots not yet learned, or
    * a short reply), read after the line it was checked after. With no speaker, the narrator asks or says it.
    */
-  function speakReply(ctx: Ctx, speaker: EntityId | undefined, reply: Reply): void {
+  function speakReply(ctx: Ctx, speaker: EntityId | undefined, reply: Reply, answers?: TurnReferents): void {
     if (!reply.ageben || !reply.gloss) return;
     // The interpreter checked the line this way, so a refusal here is a bug and throws.
     const { constructions, roots } = readAfter(reply.before ?? "", reply.ageben, tables);
     const spoken: Spoken = { ageben: reply.ageben, gloss: reply.gloss, english: reply.english, constructions, roots };
-    const check = gate(data.gate, engine.progress, constructions, roots);
-    if (speaker) ctx.lines.push({ kind: "speech", speaker, spoken, gate: check });
-    else ctx.lines.push({ kind: "refusal", english: reply.english, spoken, gate: check });
+    if (speaker) pushSpeech(ctx, speaker, spoken, answers);
+    else ctx.lines.push({ kind: "refusal", english: reply.english, spoken, gate: gate(data.gate, engine.progress, constructions, roots) });
   }
 
   /** Run a line through the interpreter loop with this turn's lines, and write what it did. */
@@ -293,10 +315,9 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     ctx.saidSure = new Set();
     const before = ctx.lines.length;
     callStarts = [];
-    const mentioned = [...ctx.world.mentioned];
     const turn = await run(text, session);
-    // A turn refused whole leaves the world as it was, what it named included.
-    if (turn.outcome === "refused" && !turn.firings.length && turn.readings.every((r) => r.outcome === "refused" && !r.steps?.some((s) => s.outcome === "ok"))) ctx.world.mentioned = mentioned;
+    // A turn refused whole names nothing.
+    if (turn.outcome === "refused" && !turn.firings.length && turn.readings.every((r) => r.outcome === "refused" && !r.steps?.some((s) => s.outcome === "ok"))) ctx.named.length = 0;
     // The standing orders' firings ran after the turn's own steps: take their lines out, to tell them after the turn's.
     const fired = firedLines(ctx, turn.steps.length, turn.firings);
     if (turn.outcome === "parse") {
@@ -311,7 +332,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     }
     const answerer = ctx.world.addressee;
     // Each step's handler wrote its own lines as it ran; the replies follow (a refused step's *I didn't …*, a condition's *I can't say*).
-    sayReplies(ctx, answerer, turn.replies.filter((reply) => !isQuestion(reply)));
+    for (const done of turn.readings) sayReplies(ctx, answerer, done.replies.filter((reply) => !isQuestion(reply)), ctx.about.get(done.reading));
     // A question to the player: the character given the command asks it, and the narrator one about the player's own act.
     const waits = turn.asked && turn.readings.find((r) => r.reading.id === turn.asked!.reading)?.reading;
     if (waits) for (const reply of turn.replies.filter(isQuestion)) speakReply(ctx, host.asker(waits), reply);
@@ -341,10 +362,15 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     return turn.outcome;
   }
 
-  /** Replies in the speaker's voice, or the interpreter's own spelled line (a refused step's *I didn't …*, a condition's *I can't say*). */
-  function sayReplies(ctx: Ctx, speaker: EntityId | undefined, replies: readonly Reply[]): void {
+  /**
+   * Replies in the speaker's voice, or the interpreter's own spelled line (a refused step's *I didn't …*, a condition's
+   * *I can't say*). `about` is what a question's answer is about: its fullest line is logged, the clause over the fragment.
+   */
+  function sayReplies(ctx: Ctx, speaker: EntityId | undefined, replies: readonly Reply[], about?: TurnReferents): void {
+    const answer = about && (replies.find((r) => r.shape === "fillClause") ?? replies.find((r) => r.shape === "fillFragment" || r.shape === "yes" || r.shape === "no"));
     for (const reply of replies) {
-      if (reply.gloss && speaker && !speak(ctx, speaker, [{ gloss: reply.gloss, english: reply.english, mentions: [] }])) speakReply(ctx, speaker, reply);
+      const answers = reply === answer ? about : undefined;
+      if (reply.gloss && speaker && !speak(ctx, speaker, [{ gloss: reply.gloss, english: reply.english, mentions: [] }], answers)) speakReply(ctx, speaker, reply, answers);
     }
   }
 
@@ -376,12 +402,12 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     return out;
   }
 
-  /** After each turn: fires burn out (a needed thing survives singed), and whoever ran off comes back. */
-  function tick(ctx: Ctx): void {
+  /** After each turn: fires burn out (a needed thing survives singed), and whoever ran off comes back. `burning` is what burned when it began. */
+  function tick(ctx: Ctx, burning: readonly EntityId[]): void {
     const { world } = ctx;
     for (const e of Object.values(world.entities)) {
       // A fire lit this turn burns until the next, so there is time to put it out.
-      if (e.state.includes("burning") && !world.events.some((ev) => ev.turn === world.turn && ev.patient === e.id && lex.concrete(ev.verb) === "fire")) {
+      if (e.state.includes("burning") && burning.includes(e.id)) {
         setState(world, e.id, "burning", false);
         if (e.critical?.length) narrate(ctx, `The fire on ${nameOf(ctx, e.id)} dies down. It is singed, but whole.`);
         else {
@@ -406,7 +432,7 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
     const { world } = ctx;
     for (const quest of engine.quests) {
       const fact = `quest:${quest.id}`;
-      if (world.facts.includes(fact) || !quest.goal(world)) continue;
+      if (world.facts.includes(fact) || !quest.goal(world, session.log)) continue;
       world.facts.push(fact);
       ctx.lines.push({ kind: "quest", quest: quest.id, english: `${quest.title}: done. ${quest.done}` });
     }
