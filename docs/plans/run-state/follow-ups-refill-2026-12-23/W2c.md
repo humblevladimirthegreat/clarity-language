@@ -2,19 +2,15 @@
 
 ## Groups
 
-### Role names left as letters in the parser, keys and rows
+### Role names left as letters in the parser
 
-- **Kind:** `other`. **Tier:** `review`. **Cloud:** safe. **After:** `forms-no-copied-tables`, `forms-subsets-as-job-lists` (both edit engine and row files this renames in); and one after the other with the group *Row slots, the three-letter root and verdict lines*, which shares `src/grammar/types.ts` and `src/grammar/fixtures/expand-rows.jsonl`. **Areas:** engine, tooling. **Effort:** `high`.
+- **Kind:** `other`. **Tier:** `review`. **Cloud:** safe. **After:** every open story that edits the engine, so it is best built alone: its rename touches about 60 files under `src/`. **Areas:** engine, tooling. **Effort:** `high`.
 
 - 2026-12-22 (`forms-job-role-letters-rows`, phase 1, leaf C2): the noun-phrase rule names are now built from the role's job (`subjectCoord`, `objectCoordPart`, ids such as `sentence.unit.subjectCoord`), but the hand-written rule names and unit kinds `gCoord`, `hCoord`, `gCoordPart`, `hCoordPart`, `gJoinClose`, `hJoinClose`, `vJoinClose`, `gPackage` (about 60 files under `src/parse/grammar/`, `src/grammar/`, `src/realize/`) still spell a role letter, with the row ids that name them (`sentence.unit.hCoord`, `sentence.gPackage.*`); a trade does not move them, but the two spellings now sit side by side.
-- 2026-12-22 (`forms-job-role-letters-rows`, phase 1, leaf C2): two internal keys are still built from a role's code letters with `roleCode`: `placeKey` in `src/interpret/actions.ts:150` and the step fingerprint in `src/interpret/standing-orders.ts:173`; and the lexicon review's keys in `scripts/lib/lexicon-review-subjects.ts:124` (`#concrete.v`, held in `data/lexicon-review/gold.jsonl`).
-- 2026-12-22 (`forms-job-role-letters-rows`, phase 1, leaf C1): the count key `perLetter` of `COUNT_KEYS` (`src/grammar/types.ts:432`) now counts by role, so its name no longer says what it counts.
 
 **State at the refill:**
 
 - Item 21 holds: `gCoord` stands in 37 files, `hCoord` 18, `gCoordPart` 13, `hCoordPart` 11, `gJoinClose` 14, `hJoinClose` 8, `vJoinClose` 11, `gPackage` 36 (under `src/`, `scripts/`, `docs/`, `data/`, generated files aside, `docs/plans/` and `docs/backlog/` included). They are declared at `src/parse/sentence-grammar.ts:132-150` and built in `src/parse/grammar/modifier-rules.ts:41-257`, `unit-rules.ts:240-249`, `vp-rules.ts:94-188` and `package-rules.ts:84-149`. The noun twins are already `subjectCoord` and `objectCoord`. Sibling rules carry the letter too (`gCoordLead`, `gSingleClosed`, `gLoneOpen`, `gListItem`, `hSingle`, `hGrounds`, `gJoinCloseRespectively`, …). The names show in row ids on pages (`sentence.vJoinClose.W`, `sentence.turnWord.gPackage`), in `src/grammar/agent-rulings.tsv`, and in `data/job-frequency.csv:176` (`unit:gCoord`).
-- Item 22 holds in part: `roleCode` is gone, but the three keys still hold the letter, now through `memberText("form.roleLetter", …)`: `placeKey` (`src/interpret/actions.ts:154`), `referentsOf` (`src/interpret/standing-orders.ts:174`) and `roleSubjects` (`scripts/lib/lexicon-review-subjects.ts:124`). The first two are made and compared in one process, so no trade breaks them. The third is stored: 34 `role-english` lines of `data/lexicon-review/gold.jsonl` end in a letter (27 `v`, 3 `w`, 3 `h`, 1 `z`), and a committed trade of role letters would lose or cross their labels.
-- Item 23 holds: `COUNT_KEYS` is at `src/grammar/types.ts:446`, and `countKey` (`src/parse/enforce-rows.ts:638`) gives `unitWord(unit)?.pos`, the role of a unit's own word, where `perRole` gives the unit's phrase role.
 
 **The change.**
 
@@ -22,23 +18,50 @@
 
 1. Rename the rules, CST labels and unit kinds by role job: a leading `g` becomes `adjective`, `h` `adverb`, `v` `verb` (`gCoord` → `adjectiveCoord`, `hCoordPart` → `adverbCoordPart`, `vJoinClose` → `verbJoinClose`, `gPackage` → `adjectivePackage`). Take the siblings with it, so no two spellings sit side by side again: first list every `public g…!`, `h…!` and `v…!` `ParserRule` of `src/parse/sentence-grammar.ts` with every `LABEL:` string of `src/parse/grammar/`, write the map from that list, and check that no new name is already used. Leave `vp…` and `np…` rules and the token names (`JoinZ`, `JoinH`, `.W`, `.H`), which are no part of the item. Apply the map with a script in `tmp/scratch/` that replaces whole identifiers only (`\bname\b`), over `src/`, `scripts/` and `data/job-frequency.csv`; skip `docs/backlog/` and `docs/plans/`, which are history.
 2. On the pages, the ids stand in generated grammar-rows blocks, refreshed after the merge. Check with `grep -rlE '\b(g|h|v)(Coord|CoordPart|JoinClose|Package)\b' docs/grammar docs/meta` that none is left outside a block.
-3. In `src/interpret/actions.ts:154`, make `placeKey` return `place.role` for a role. Its gap text at line 328 (*the calls give the z role two kinds*) shows the key, so keep that text as it is with a `placeText` that spells the role as today.
-4. In `src/interpret/standing-orders.ts:174`, write `${n.path}:${role}=${to}`.
-5. In `scripts/lib/lexicon-review-subjects.ts:124`, end `key` in the job (`#concrete.verb`); `label` on the next line is what a person reads and keeps the letter. In the same commit, rewrite the 34 `role-english` keys of `data/lexicon-review/gold.jsonl` with a scratch script (`v` → `verb`, `w` → `nextDescriber`, `h` → `adverb`, `z` → `subject`), changing no label.
-6. Rename the count key `perLetter` to `perWordRole` in `COUNT_KEYS` and its comment (`src/grammar/types.ts:445`), `countKey` and the doc comment of `enforceCount` (`src/parse/enforce-rows.ts`), the two rows (`src/grammar/joins/lists.ts:737`, `src/grammar/joins/verbs.ts:182`), `src/parse/enforce-count.test.ts` and the fixture. `perWordRole` says what sets it apart from `perRole`: the word's own role, not the phrase's.
 
 **Files:** `src/parse/sentence-grammar.ts`, `src/parse/grammar/unit-rules.ts`, `src/parse/grammar/modifier-rules.ts`, `src/parse/grammar/package-rules.ts`, `src/parse/grammar/vp-rules.ts`, `src/parse/ast-walk.ts`, `src/parse/construction-trace.ts`, `src/parse/types.ts`, `src/parse/gloss-structure.ts`, `src/parse/resolve-pointers.ts`, `src/parse/enforce-rows.ts`, `src/parse/enforce-structure.ts`, `src/parse/verbless.ts`, `src/parse/hook-jobs.ts`, `src/parse/resolve.ts`, `src/parse/sentence-build.ts`, `src/parse/parse.test.ts`, `src/parse/enforce-rows.test.ts`, `src/parse/enforce-count.test.ts`, `src/parse/sentence-parser.test.ts`, `src/parse/construction-registry.test.ts`, `src/parse/slot-match.test.ts`, `src/realize/terms.ts`, `src/realize/terms-thing.ts`, `src/realize/terms-thing.test.ts`, `src/realize/claim.ts`, `src/realize/details-adverb.ts`, `src/realize/details-relation.ts`, `src/realize/acts.ts`, `src/interpret/read.ts`, `src/interpret/read-terms.ts`, `src/interpret/read.test.ts`, `src/interpret/classes.ts`, `src/interpret/normalize.ts`, `src/interpret/reply-clause.ts`, `src/interpret/reply-record.ts`, `src/interpret/actions.ts`, `src/interpret/standing-orders.ts`, `src/grammar/types.ts`, `src/grammar/fill-ask.ts`, `src/grammar/agent-rulings.tsv`, `src/grammar/fixtures/expand-rows.jsonl`, `src/grammar/joins/lists.ts`, `src/grammar/joins/structure.ts`, `src/grammar/joins/relations.ts`, `src/grammar/joins/verbs.ts`, `src/grammar/relations/as-of.ts`, `src/grammar/relations/core.ts`, `src/grammar/spans/islands.ts`, `src/grammar/feelings/core.ts`, `src/grammar/speech/turns.ts`, `src/grammar/clause/modifiers.ts`, `src/grammar/predication/core.ts`, `src/grammar-check/bnf.ts`, `scripts/grammar-check.ts`, `scripts/lib/lexicon-review-subjects.ts`, `scripts/lib/lexicon-review.test.ts`, `data/job-frequency.csv`, `data/lexicon-review/gold.jsonl`, and any file under `src/` that only a sibling rule's name reaches
 
 **Proof:**
 
-- `npm test -- src/parse/enforce-count.test.ts`, `src/parse/construction-registry.test.ts`, `src/interpret/actions.test.ts`, `src/interpret/standing-orders.test.ts` and `scripts/lib/lexicon-review.test.ts`, each on its own, with a case in the last that a `role` subject's key ends in its job
+- `npm test -- src/parse/construction-registry.test.ts`
 - `npm run engine-diff -- --diff`: differences only in construction ids and unit kinds of the map; no reading, gloss or rejection
 - `npm run round-trip -- --check`
+
+### Role letters in stored keys and a count key
+
+- **Kind:** `other`. **Tier:** `review` (edits `data/`). **Cloud:** safe. **After:** none. **Areas:** engine, tooling. **Effort:** `medium`.
+
+- 2026-12-22 (`forms-job-role-letters-rows`, phase 1, leaf C2): two internal keys are still built from a role's code letters with `roleCode`: `placeKey` in `src/interpret/actions.ts:150` and the step fingerprint in `src/interpret/standing-orders.ts:173`; and the lexicon review's keys in `scripts/lib/lexicon-review-subjects.ts:124` (`#concrete.v`, held in `data/lexicon-review/gold.jsonl`).
+- 2026-12-22 (`forms-job-role-letters-rows`, phase 1, leaf C1): the count key `perLetter` of `COUNT_KEYS` (`src/grammar/types.ts:432`) now counts by role, so its name no longer says what it counts.
+
+**State at the refill:**
+
+- Item 22 holds in part: `roleCode` is gone, but the three keys still hold the letter, now through `memberText("form.roleLetter", …)`: `placeKey` (`src/interpret/actions.ts:154`), `referentsOf` (`src/interpret/standing-orders.ts:174`) and `roleSubjects` (`scripts/lib/lexicon-review-subjects.ts:124`). The first two are made and compared in one process, so no trade breaks them. The third is stored: 34 `role-english` lines of `data/lexicon-review/gold.jsonl` end in a letter (27 `v`, 3 `w`, 3 `h`, 1 `z`), and a committed trade of role letters would lose or cross their labels.
+- Item 23 holds: `COUNT_KEYS` is at `src/grammar/types.ts:446`, and `countKey` (`src/parse/enforce-rows.ts:638`) gives `unitWord(unit)?.pos`, the role of a unit's own word, where `perRole` gives the unit's phrase role.
+
+**The change.**
+
+`docs/meta/grammar-tables.md#code-table` settles the names: the grammar rows, the reader, the solver's atoms and *every id or key name that job*.
+
+1. In `src/interpret/actions.ts:154`, make `placeKey` return `place.role` for a role. Its gap text at line 328 (*the calls give the z role two kinds*) shows the key, so keep that text as it is with a `placeText` that spells the role as today.
+2. In `src/interpret/standing-orders.ts:174`, write `${n.path}:${role}=${to}`.
+3. In `scripts/lib/lexicon-review-subjects.ts:124`, end `key` in the job (`#concrete.verb`); `label` on the next line is what a person reads and keeps the letter. In the same commit, rewrite the 34 `role-english` keys of `data/lexicon-review/gold.jsonl` with a scratch script (`v` → `verb`, `w` → `nextDescriber`, `h` → `adverb`, `z` → `subject`), changing no label.
+4. Rename the count key `perLetter` to `perWordRole` in `COUNT_KEYS` and its comment (`src/grammar/types.ts:445`), `countKey` and the doc comment of `enforceCount` (`src/parse/enforce-rows.ts`), the two rows (`src/grammar/joins/lists.ts:737`, `src/grammar/joins/verbs.ts:182`), `src/parse/enforce-count.test.ts` and the fixture. `perWordRole` says what sets it apart from `perRole`: the word's own role, not the phrase's.
+
+**Files:** `src/interpret/actions.ts`, `src/interpret/standing-orders.ts`, `scripts/lib/lexicon-review-subjects.ts`, `scripts/lib/lexicon-review.test.ts`, `data/lexicon-review/gold.jsonl`, `src/grammar/types.ts`, `src/parse/enforce-rows.ts`, `src/parse/enforce-count.test.ts`, `src/grammar/joins/lists.ts`, `src/grammar/joins/verbs.ts`
+
+**Written by a tool:** the golden `src/grammar/fixtures/expand-rows.jsonl`
+
+**Proof:**
+
+- `npm test -- src/parse/enforce-count.test.ts src/interpret/actions.test.ts src/interpret/standing-orders.test.ts scripts/lib/lexicon-review.test.ts`, with a case in the last that a `role` subject's key ends in its job
 - `git diff data/lexicon-review/gold.jsonl` changes 34 lines, each only in `key`
+- `npm run engine-diff -- --diff` shows no difference
+- `npm run round-trip -- --check`
 
 ### Row slots, the three-letter root and verdict lines
 
-- **Kind:** `other`. **Tier:** `review`. **Cloud:** safe. **After:** `forms-no-copied-tables`, `forms-subsets-as-job-lists` (they edit `src/grammar/render.ts` and `src/grammar/check.ts`, which read a slot's root); and one after the other with the group *Role names left as letters in the parser, keys and rows*. **Areas:** language, engine, tooling. **Effort:** `high`.
+- **Kind:** `other`. **Tier:** `review`. **Cloud:** safe. **After:** `forms-no-copied-tables`, `forms-subsets-as-job-lists` (they edit `src/grammar/render.ts` and `src/grammar/check.ts`, which read a slot's root). **Areas:** language, engine, tooling. **Effort:** `high`.
 
 - 2026-12-22 (phase 7 of forms-opaque-codes.md): a three-letter root on **-m** with a stacked hook reads as a hook compound: `zazozon vabamuel.` glosses `v-preparation-traverse`, where D-50 (`design-decisions.md`) and hook-compounds.md#hook-compounds say a three-letter root never fuses, and the row `reserved.hookCompound.threeLetterRoot` rejects its **-l** twin `vanalul`. The word grammar's `splitHookCompound` (`src/forms/word.peggy`) or `parseHookCompoundCite` in `src/forms/hook-compounds.ts` should refuse it, with `vabamuel` added to that row's spellings.
 - 2026-12-23 (`summaries-rehome-intermediate-2`, phase 1): `addVerdicts` (`src/grammar/add-verdicts.ts:118`) finds a row by its `id` alone, so a `cite` line for an id that two rows of a file share (`overlay.may.stance` in `src/grammar/knowing/may.ts`, the set row and its `thomam` row) is written to both, and only the higher count (*107 cite(s)* for 106 lines) shows it. Write it to the row that already cites the anchor when just one does, else refuse the line and name the rows.
@@ -60,7 +83,9 @@
 5. In `src/grammar/types.ts`, let `Slot.root` and the items of `Slot.leftRoots` and `Slot.rightRoots` also be `{ pronoun: ClosedPronounJob }`. Resolve it with `pronounRoot` (`src/parse/pronoun-parts.ts`) when a slot is read, not when a row is loaded, since `pronounRoot` follows the lexicon being read: in `src/parse/slot-match.ts` at `memberRootJob` (:153), `rootMatches` (:236), :247, :274 and :275. In `src/grammar/render.ts:121`, `:137`, `:138`, `:342` and `:351`, print the pronoun's root, so the page blocks do not change. `src/grammar/check.ts:365-407` and `src/grammar/expand.ts` compare `root` only beside a `set`, which a pronoun slot never has: make the checker fail a slot with both.
 6. Use it in the seven slots: `topic` for `ale`, `generic` for `eye`, and `speaker`, `listener`, `youAndMe` for `uwe`, `awa`, `aya`.
 
-**Files:** `src/forms/word.peggy`, `src/generated/word-parser.js`, `src/forms/word-shape-fns.ts`, `src/forms/word-shape-rows.test.ts`, `src/forms/word.test.ts`, `src/grammar/hooks/joined.ts`, `docs/meta/unassigned-reserved.md`, `src/grammar/add-verdicts.ts`, `src/grammar/add-verdicts.test.ts`, `src/grammar/types.ts`, `src/parse/slot-match.ts`, `src/parse/slot-match.test.ts`, `src/grammar/render.ts`, `src/grammar/render.test.ts`, `src/grammar/check.ts`, `src/grammar/check.test.ts`, `src/grammar/topic.ts`, `src/grammar/pronouns/resume.ts`, `src/grammar/roles/core.ts`, `src/grammar/predication/reach.ts`, `src/grammar/fixtures/expand-rows.jsonl`, and the generated rows block of `docs/grammar/advanced/hook-compounds.md`
+**Files:** `src/forms/word.peggy`, `src/forms/word-shape-fns.ts`, `src/forms/word-shape-rows.test.ts`, `src/forms/word.test.ts`, `src/grammar/hooks/joined.ts`, `docs/meta/unassigned-reserved.md`, `src/grammar/add-verdicts.ts`, `src/grammar/add-verdicts.test.ts`, `src/grammar/types.ts`, `src/parse/slot-match.ts`, `src/parse/slot-match.test.ts`, `src/grammar/render.ts`, `src/grammar/render.test.ts`, `src/grammar/check.ts`, `src/grammar/check.test.ts`, `src/grammar/topic.ts`, `src/grammar/pronouns/resume.ts`, `src/grammar/roles/core.ts`, `src/grammar/predication/reach.ts`
+
+**Written by a tool:** `src/generated/word-parser.js`, the golden `src/grammar/fixtures/expand-rows.jsonl`, the generated rows block of `docs/grammar/advanced/hook-compounds.md`
 
 **Proof:**
 
@@ -74,7 +99,7 @@
 
 ### Spellings the English helper and the game write by hand
 
-- **Kind:** `other`. **Tier:** `review`. **Cloud:** safe. **After:** `wizard-quest-models` (edits `src/game/`). **Areas:** engine, learner. **Effort:** `medium`.
+- **Kind:** `other`. **Tier:** `review`. **Cloud:** safe. **After:** none (`wizard-quest-models`, which edited `src/game/`, is done). **Areas:** engine, learner. **Effort:** `medium`.
 
 - 2026-12-22 (`forms-trade-retie-gaps`, phase 1, leaf C2): under a trade of the `named` ending a name gloss label follows the spelling (`Azozol`), but the English names of the house cast still append a literal `n` (`namedEnglish` in `src/closed-roots.ts:166`, `src/learner-name.ts:23`, `src/interpret/reply.ts:258`), and `src/game/generate.ts:149` calls `leaf("", nameRoot, "n")`; check whether the game's `n` is the code (fine) or a spelling, and whether English prose that names a house-cast person should follow a trade at all.
 - 2026-12-22 (`forms-job-role-letters-close`, phase 1, leaf C3): `illustration` in `src/english-helper/llm-prompt.ts:312` tests `s.word.startsWith(s.role + s.form)`, but an adjective's `s.role` may be the IPA `ɡ` while its word starts with `g`, so the prompt's worked example skips adjectives (found by reading, not run).
@@ -92,7 +117,7 @@
 3. At `namedEnglish` (`src/closed-roots.ts:173`), say in its doc comment that it is the English name, which a trade of the `named` ending leaves, and that a gloss takes `nameLabel`.
 4. Beside `shownRole` in `src/english-helper/detectors.ts:73`, add its inverse `writtenRole(shown)` (`ɡ` → `g`). In `illustration`, take `const letter = writtenRole(s.role)` once, and use it in the test, the slice and the printed `` role letter `g` ``, since the prompt's own list of role letters writes `g`.
 
-**Files:** `src/game/voice.ts`, `src/game/generate.ts`, `src/game/quests.ts`, `src/game/engine.test.ts`, `src/closed-roots.ts`, `src/english-helper/detectors.ts`, `src/english-helper/llm-prompt.ts`, `src/english-helper/llm-prompt.test.ts`
+**Files:** `src/game/voice.ts`, `src/game/generate.ts`, `src/game/quests.ts`, `src/closed-roots.ts`, `src/english-helper/detectors.ts`, `src/english-helper/llm-prompt.ts`, `src/english-helper/llm-prompt.test.ts`
 
 **Proof:**
 
@@ -102,7 +127,7 @@
 
 ### Vowel tags of pointers, abilities, bids and say words
 
-- **Kind:** `grammar`. **Tier:** `review`. **Cloud:** safe. **After:** `stance-word-b-jobs`, `permission-tool-word-roots` (their files name some of these pages). It should land before `forms-tree-trade-trial`, which respells fragments by their tags. **Areas:** language. **Effort:** `xhigh`.
+- **Kind:** `grammar`. **Tier:** `review`. **Cloud:** safe. **After:** none; `stance-word-b-jobs` and `permission-tool-word-roots` edit the prose of some of these pages, and a tag clashes with it only on a shared line. It should land before `forms-tree-trade-trial`, which respells fragments by their tags. **Areas:** language. **Effort:** `high` (as `fragment-tags-same-form-pass`, the same reading, ran).
 
 - 2026-12-22 (`fragment-tags-same-form-pass`, phase 1, leaf R7; turned round by `forms-vowel-series-codes`): the stage pages tag the vowel of a role pointer, an ability word and a say word's answer `form.letter.*`, where the word grammar now reads a member of `form.vowelSeries` (`RolePointer.1`, `AbilityCompound.1` and the say words' rows in `src/grammar/shape-rows.ts`), as `docs/grammar/terminology.md:523` and `:927` and `docs/grammar/claritish/can-and-cant.md:32` already tag it. A retie after a respelling of the vowel series would leave those fragments as they are. Find them by reading each `form.letter.openVowel`, `frontVowel`, `backVowel` and `closeVowel` tag in its sentence, and correct them with `npm run forms -- --tag-fragments --apply FILE` (`SPAN#N`). A conversation-length bid's vowel is read by `AbilityCompound.1` too, so check its tags with them.
 

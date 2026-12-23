@@ -35,7 +35,7 @@
 7. Bring `docs/meta/interpreter-hosts.md#the-host` up to date in **Resuming** and **A statement that asks** (the split, and what of the reply is read).
 8. Tests. `run-ask.test.ts`: the join cases of item 42 (first clause and last), the three later sentences of item 50 (another verb, a question, a standing order, which must not change), a told statement with a sentence after it, `hadurom.` as no answer, a *yes* to *may I?* asked before the last sentence. `reply.test.ts`: the two person cases. `run.test.ts`: two new nouns in a join and in one clause, and one with a number still beyond; a held answer that does not spell. A new `src/generic-ui/loop.test.ts`: item 64's question, a described file picked in an earlier clause with another verb.
 
-**Files:** `src/interpret/run.ts`, `src/interpret/reply.ts`, `src/interpret/host.ts`, `src/interpret/run-ask.test.ts`, `src/interpret/reply.test.ts`, `src/interpret/run.test.ts`, `src/generic-ui/loop.test.ts` (new), `docs/meta/interpreter-hosts.md`, `scripts/lib/test-doc-reads.json` (written by `npm run test-doc-reads`, as for any changed test)
+**Files:** `src/interpret/run.ts`, `src/interpret/reply.ts`, `src/interpret/host.ts`, `src/interpret/run-ask.test.ts`, `src/interpret/reply.test.ts`, `src/interpret/run.test.ts`, `src/generic-ui/loop.test.ts` (new), `docs/meta/interpreter-hosts.md`
 
 **Proof:**
 
@@ -80,7 +80,7 @@
 7. Pages: `docs/meta/generic-ui.md` (`#the-gate`: the two sentences on a value no span can hold; `#kinds`: nothing found, *what else?*; `#manifests` or `#adapters`: `self`), `docs/meta/agent-permissions.md` (`#the-act`, `#sets`: a fact is read alone; `#the-verdict`), `docs/meta/wizard-game.md#application` (`self`).
 8. Tests. `check.test.ts`: the four questions that throw, with a set ban that still forbids; a payload and a folder no span holds, under a ban on the verb and under one on another verb. `place.test.ts`: the three bans over *where is the book?*, `yel zar al blohahal.` under one, `bler` answered and `blur` not. `host.test.ts`: `dur`, `der`, `dor`. `described.test.ts`: `a>b.txt` under the ban. `filesystem.test.ts`: an empty folder, *does plans hold a file?*, and *a folder?* for *no*. `application.test.ts` in `src/game/`: *what do I hold?* and *what do you hold?*
 
-**Files:** `src/agent/permissions/check.ts`, `src/agent/permissions/act.ts`, `src/agent/permissions/command.ts`, `src/agent/permissions/check.test.ts`, `src/generic-ui/host.ts`, `src/generic-ui/query.ts`, `src/generic-ui/host.test.ts`, `src/generic-ui/place.test.ts`, `src/generic-ui/described.test.ts`, `src/generic-ui/filesystem.test.ts`, `src/game/application.ts`, `src/game/application.test.ts`, `docs/meta/generic-ui.md`, `docs/meta/agent-permissions.md`, `docs/meta/wizard-game.md`, `scripts/lib/test-doc-reads.json` (written by the tool)
+**Files:** `src/agent/permissions/check.ts`, `src/agent/permissions/act.ts`, `src/agent/permissions/command.ts`, `src/agent/permissions/check.test.ts`, `src/generic-ui/host.ts`, `src/generic-ui/query.ts`, `src/generic-ui/host.test.ts`, `src/generic-ui/place.test.ts`, `src/generic-ui/described.test.ts`, `src/generic-ui/filesystem.test.ts`, `src/game/application.ts`, `src/game/application.test.ts`, `docs/meta/generic-ui.md`, `docs/meta/agent-permissions.md`, `docs/meta/wizard-game.md`
 
 **Proof:**
 
@@ -96,12 +96,13 @@
 
 - 2026-12-23 (`wizard-log`, phase 2): *Is the door open?* asked with the door as the subject (`yel zoher vohel.`) gets *No* while the door is open: `isLive` in `src/game/host.ts` reads a state verb's thing only from the object, and takes the subject as a doer. Decide from `clause.md` whether a thing may be the subject of its own opening, then answer it from the thing's state or say the game can't read it.
 - 2026-12-23 (`wizard-descriptions`, phase 1): the player's body in the wizard game comes from their name: `buildWorld` (`src/game/scene.ts`) gives the player's entity the root of the learner's name, and `traitsOf` (`src/game/objects.ts`) reads its traits from that root, so a learner named by a food can be eaten and one with no name set is no animal. Give the player's entity the person root and keep the name in `name`.
+- 2026-12-23 (`wizard-quest-models`, phase 1): in the wizard game, what the player is depends on their name. `buildWorld` (`src/game/scene.ts`) makes the player's `root` their name root, or the speaker special when none is set, and `traitsOf` (`src/game/objects.ts`) reads traits from it, so *pay me*, said to the guard who holds the money, is refused with *You cannot take money* for a player with no name or one named by the hibiscus root, and works for one named by the `conjure` root. Give the player the root of what they are (`conjure`, as `src/game/descriptions.test.ts` and `src/game/quest-model.ts` do) and keep the name in `name`, then check that lines about the player still say *you* and their name.
 
 **State at the refill:**
 
 - Item 55 holds on `main`: after the guard opens the door, `yel vohel doher.` gets `yaol.` and `yel zoher vohel.` gets `yuol.` `isLive` (`src/game/host.ts:319`) takes a `THING_STATES` verb only with no subject (line 329), so the question goes to `happened` (line 353), which looks for an act of the door's.
 - Item 56 holds on `main`: the player's traits are `animate` and `person` false with no name, with the name root of *hibiscus* and with that of *cookie*, which is `edible` too; with the `conjure` root both are true and `edible` is false. `buildWorld` (`src/game/scene.ts:73`) writes `root: playerRoot`.
-- `main` holds a second item for the same fix as 56, from `wizard-quest-models`, at the end of `## Items`: *in the wizard game, what the player is depends on their name*. This group closes it too.
+- Item 68, added from `wizard-quest-models` while the refill ran, is item 56 met again, with the *pay me* case; one fix settles both.
 
 **The change.**
 
@@ -110,7 +111,7 @@
 3. (Item 56) Check what read the player by the name root: a line about the player still says *you* in English and the name in Ageben (`generate.ts:96` to 105 read `name`), a noun for the wizard now finds the player (`byRoot`, `src/game/host.ts:164`), and the application's lookup by name still works (`application.ts:72`).
 4. Tests in `src/game/engine.test.ts`: `yel zoher vohel.` is beyond and `yel vohel doher.` still *yes* on an open door; *pay me* said to the guard who holds the money works with no name and with the name roots of *hibiscus* and *cookie*, and *eat* on the player is refused with each.
 
-**Files:** `src/game/host.ts`, `src/game/scene.ts`, `src/game/engine.ts`, `src/game/engine.test.ts`, `scripts/lib/test-doc-reads.json` (written by the tool)
+**Files:** `src/game/host.ts`, `src/game/scene.ts`, `src/game/engine.ts`, `src/game/engine.test.ts`
 
 **Proof:**
 
