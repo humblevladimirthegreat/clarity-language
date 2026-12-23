@@ -335,4 +335,16 @@ describe("translate: a group as an item of an *or* list or a denial (scope-islan
     assert.doesNotMatch(t.program, /then\(/);
     assert.equal(await ask([said], "zalazun veruvol."), "no");
   });
+
+  it("a group asked back is matched by its items and its rules, never by its id", async () => {
+    const said = ["zuwen varn zalazun vehohel xel zahelan veruvol."];
+    assert.equal(await ask(said, "zalazun vehohel xel zahelan veruvol."), "yes");
+    assert.equal(await ask(said, "zahelan veruvol xel zalazun vehohel."), "yes");
+    assert.equal(await ask(said, "zalazun vehohel xal zahelan veruvol."), "no");
+    assert.equal(await ask(said, "zalazun vehohel xel zahelan vowurol."), "unknown");
+    const neither = ["zalazun veruvol xal zahelan vezuvel xul zazozon vowurol."];
+    assert.equal(await ask(neither, neither[0]!), "yes");
+    assert.equal(await ask(neither, "zalazun veruvol xel zahelan vezuvel xul zazozon vowurol."), "unknown");
+    assert.equal(await ask(neither, "zalazun veruvol xal zahelan vowurol xul zazozon vowurol."), "unknown");
+  });
 });

@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { before, describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
-import { buildLog, type Log } from "./log.js";
+import { buildLog, readQuestion, type Log } from "./log.js";
 import { match } from "./match.js";
 import { readText } from "./read.js";
 import { clashes, giveUp, stands, whyNot, type SolveOptions, type StandsResult } from "./solve.js";
@@ -693,6 +693,95 @@ describe("solve: or (R3-1 rows 7 and 8, R3-3, R3-4)", () => {
     assert.equal((await follows(o(["o16", "o17"]), q("zalazun dogozel vayebel."), base)).verdict, "unknown");
     const none = await clashes(o(["o16"], ["zalazun theyomazozon dodozel vayebel vul.", "zalazun theyomazozon dogozel vayebel vul."]), base);
     assert.match(none.clashes[0]?.english ?? "", /^In Azozon's view these cannot all hold/);
+  });
+});
+
+describe("solve: a list asked by its parts (solver-jobs.md#how-a-question-is-answered)", () => {
+  /** Each case: the turns, then each question with its verdict. */
+  const cases: [string, string[], [string, string][]][] = [
+    ["an and list by each member, in any order", ["zazozon vowurol.", "zalazun vowurol."], [
+      ["zazozon zalazun zal vowurol.", "yes"],
+      ["zalazun zazozon zal vowurol.", "yes"],
+      ["zazozon zalazun zahelan zal vowurol.", "unknown"],
+      ["zazozon zalazun zael vowurol.", "yes"],
+      ["zazozon zalazun zel vowurol.", "no"],
+    ]],
+    ["an and/or list by one member, the others not", ["zazozon vowurol."], [
+      ["zazozon zalazun zael vowurol.", "yes"],
+      ["zazozon zalazun zal vowurol.", "unknown"],
+      ["zazozon zalazun zel vowurol.", "unknown"],
+      ["zahelan zalazun zael vowurol.", "unknown"],
+    ]],
+    ["a denied member", ["zazozon vowurol.", "zalazun vowurol vul."], [["zazozon zalazun zal vowurol.", "no"], ["zazozon zalazun zael vowurol.", "yes"]]],
+    ["respectively keeps its pairs, and without it the pairs are not said", ["zazozon dogozel vayebel.", "zalazun dodozel vayebel."], [
+      ["zazozon zalazun zal dogozel dodozel wubam dal vayebel.", "yes"],
+      ["zazozon zalazun zal dodozel dogozel wubam dal vayebel.", "unknown"],
+      ["zazozon zalazun zal dogozel dodozel dal vayebel.", "unknown"],
+    ]],
+    ["pick one says at least one and at most one; at least one does not say pick one", ["zazozon zalazun zel vowurol."], [
+      ["zalazun zazozon zel vowurol.", "yes"],
+      ["zazozon zalazun zael vowurol.", "yes"],
+      ["zazozon zalazun zem vowurol.", "yes"],
+      ["zazozon zahelan zel vowurol.", "unknown"],
+      ["zazozon zalazun zal vowurol.", "no"],
+    ]],
+    ["and/or stated", ["zazozon zalazun zael vowurol."], [["zazozon zalazun zael vowurol.", "yes"], ["zazozon zalazun zel vowurol.", "unknown"]]],
+    ["one reading states the whole list, not two a rule each", ["zazozon zahelan zel vowurol.", "zodozel zalazun zel vowurol."], [["zazozon zalazun zel vowurol.", "unknown"], ["zazozon zalazun zael vowurol.", "unknown"]]],
+  ];
+  for (const [name, turns, asked] of cases) {
+    it(name, async () => {
+      const l = log("or", [], turns);
+      for (const [text, verdict] of asked) assert.equal((await follows(l, q(text), base)).verdict, verdict, text);
+    });
+  }
+
+  it("could it be both? only when one world holds both", async () => {
+    const either = log("or", [], ["zazozon zalazun zel vowurol."]);
+    for (const text of ["zazozon zalazun zal vowurol.", "zazozon vowurol xal zalazun vowurol."]) assert.equal((await couldBe(either, q(text), base)).verdict, "no", text);
+    const any = log("or", [], ["zazozon zalazun zael vowurol."]);
+    for (const text of ["zazozon zalazun zal vowurol.", "zazozon vowurol xal zalazun vowurol."]) assert.equal((await couldBe(any, q(text), base)).verdict, "yes", text);
+  });
+});
+
+describe("solve: a question's own MAY under hual (solver-jobs.md#how-a-question-is-answered)", () => {
+  const said = log("or", [], ["hual zazozon vowurol thomam."]);
+  const cases: [string, string][] = [
+    ["yel hual zazozon vowurol thomam.", "yes"],
+    ["yel zazozon vowurol thomam.", "yes"],
+    ["yel hual zalazun vowurol thomam.", "unknown"],
+    ["yel hual zazozon vowurol.", "unknown"],
+  ];
+  it("hual over MAY answers the question with MAY, never the plain hual question", async () => {
+    for (const [text, verdict] of cases) assert.equal((await follows(said, q(text), base)).verdict, verdict, text);
+    assert.equal((await couldBe(said, q("yel hual zazozon vowurol."), base)).verdict, "unknown");
+    const once = log("or", [], ["zazozon vowurol thomam."]);
+    assert.equal((await follows(once, q("yel hual zazozon vowurol thomam."), base)).verdict, "unknown", "one time that may be is not every time");
+  });
+});
+
+describe("solve: a universal's hinge asked back (solver-jobs.md#how-a-question-is-answered)", () => {
+  const each = "zual geyel vowurol thohem blarl zeyer veduyol.";
+  const define = "zual geyel gwozeduyol thewum blarl zeyer veduyol.";
+  /** Read after the turns, as a host reads a question, so its resume may name an earlier word of the kind. */
+  const ask = async (turns: string[], text: string) => {
+    const l = log("because", [], turns);
+    return (await follows(l, readQuestion(l, text, tables)[0]!, base)).verdict;
+  };
+
+  it("its template fits one with the same kind, condition and outcome", async () => {
+    assert.equal(await ask([define], define), "yes");
+    assert.equal(await ask([each], each), "yes");
+    assert.equal(await ask(["zeyel vowurol.", each], each), "yes");
+    assert.equal(await ask([each.replace("thohem", "thewum")], each), "yes", "iff says if");
+    assert.equal(await ask([each], each.replace("thohem", "thewum")), "unknown", "if does not say iff");
+    for (const text of [define.replace("veduyol", "vowurol"), define.replace("geyel", "gahum")]) assert.equal(await ask([define], text), "unknown", text);
+    for (const text of [each.replace("vowurol", "veruvol"), each.replace("zeyer", "zazozon")]) assert.equal(await ask([each], text), "unknown", text);
+  });
+
+  it("one member's conditional never says the template, and the template gives each member's", async () => {
+    const member = "zazozon vowurol thohem blarl zazozor veduyol.";
+    assert.equal(await ask(["zazozon geyel.", member], each), "unknown");
+    assert.equal(await ask(["zazozon geyel.", each], member), "yes");
   });
 });
 
