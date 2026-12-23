@@ -156019,5 +156019,399 @@
       "id": "hygiene-split-cli-tests",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T18:19:45.420Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8015,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:19:47.177Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:19:47.163Z",
+      "id": "resume-antecedent-label",
+      "kind": "taken-up"
+    },
+    "seq": 8016,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:19:48.118Z",
+    "by": "runner",
+    "command": {
+      "id": "resume-antecedent-label",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8017,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:19:48.177Z",
+    "by": "runner",
+    "command": {
+      "id": "resume-antecedent-label",
+      "kind": "run-started"
+    },
+    "seq": 8018,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:38:22.138Z",
+    "by": "runner",
+    "command": {
+      "id": "resume-antecedent-label",
+      "kind": "phase-started",
+      "session": "2b5ab0ae-2756-4754-8331-fb5faeb34f8a"
+    },
+    "seq": 8019,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:38:23.771Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.34
+      },
+      "finished": "1",
+      "id": "resume-antecedent-label",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 3.34
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.34
+      }
+    },
+    "seq": 8020,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:38:24.002Z",
+    "by": "runner",
+    "command": {
+      "id": "resume-antecedent-label",
+      "kind": "finishing"
+    },
+    "seq": 8021,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:38:24.051Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:38:24.037Z",
+      "id": "resume-antecedent-label",
+      "kind": "step-begun",
+      "main": "a83a1275d44c0d6d7e4bfbae309f1662319cbc5b",
+      "step": "retro",
+      "tip": "cf9589103389876ba37eb68008226aec2282a322"
+    },
+    "seq": 8022,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:38:59.838Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-no-copied-tables",
+      "kind": "phase-started",
+      "session": "4f44dabd-9062-4f9d-8df0-7ae102fa5cb1"
+    },
+    "seq": 8023,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:39:01.352Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.17
+      },
+      "finished": "1",
+      "id": "forms-no-copied-tables",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 3.17
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.17
+      }
+    },
+    "seq": 8024,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:39:01.518Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-no-copied-tables",
+      "kind": "finishing"
+    },
+    "seq": 8025,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:39:01.551Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:39:01.540Z",
+      "id": "forms-no-copied-tables",
+      "kind": "step-begun",
+      "main": "a83a1275d44c0d6d7e4bfbae309f1662319cbc5b",
+      "step": "retro",
+      "tip": "03ac7c0afe95736f735355e4c16a1afdb0978a05"
+    },
+    "seq": 8026,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:40:47.490Z",
+    "by": "runner",
+    "command": {
+      "id": "resume-antecedent-label",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 1.01
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.01
+      }
+    },
+    "seq": 8027,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:40:47.519Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:40:47.508Z",
+      "id": "resume-antecedent-label",
+      "kind": "step-begun",
+      "main": "a83a1275d44c0d6d7e4bfbae309f1662319cbc5b",
+      "step": "rebase",
+      "tip": "43b2498c6616a8dc949145b1a6b184022dc5d1c1"
+    },
+    "seq": 8028,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:40:47.641Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:40:47.630Z",
+      "id": "resume-antecedent-label",
+      "kind": "step-begun",
+      "main": "a83a1275d44c0d6d7e4bfbae309f1662319cbc5b",
+      "step": "merge",
+      "tip": "ea2c0654d05a88d2cc12f53f89f9cd9920ba5922"
+    },
+    "seq": 8029,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:40:47.801Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:40:47.786Z",
+      "id": "resume-antecedent-label",
+      "kind": "step-begun",
+      "main": "c28c6846f54adb9ca212e726f4fdf0ee5ee6363f",
+      "step": "fold",
+      "tip": "ea2c0654d05a88d2cc12f53f89f9cd9920ba5922"
+    },
+    "seq": 8030,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:40:48.201Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:40:48.189Z",
+      "id": "resume-antecedent-label",
+      "kind": "step-begun",
+      "main": "c28c6846f54adb9ca212e726f4fdf0ee5ee6363f",
+      "step": "cleanup",
+      "tip": "ea2c0654d05a88d2cc12f53f89f9cd9920ba5922"
+    },
+    "seq": 8031,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:40:48.528Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 19,
+        "lines": {
+          "backlog": {
+            "added": 121,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 131,
+            "moved": 6,
+            "removed": 119
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 2,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 81,
+            "moved": 0,
+            "removed": 16
+          }
+        },
+        "lines_added": 338,
+        "lines_modified": 55,
+        "lines_removed": 139
+      },
+      "id": "resume-antecedent-label",
+      "kind": "done"
+    },
+    "seq": 8032,
+    "subject": {
+      "id": "resume-antecedent-label",
+      "kind": "story"
+    }
   }
 ]
