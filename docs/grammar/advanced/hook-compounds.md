@@ -21,7 +21,7 @@ Page shape read by code:
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #hook-compounds: 1 construction home, 1 interpreter class, 22 grammar row cites (src/grammar/)
-- #hook-prefixes: 1 construction home, 1 rejection, 1 interpreter class, 17 grammar row cites (src/grammar/)
+- #hook-prefixes: 1 construction home, 1 rejection, 1 interpreter class, 18 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hook-compounds.md
 -->
 
@@ -38,7 +38,7 @@ row word.family.hookCompound | word | allowed
   template: [word] ROOT:root ending:l|m HOOK:{parser.HOOK_EXTRA_NOUN}
   reads: label | key wordFamily:hookCompound
   prefer: realizer stemLabel
-  also cites: hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, review-advanced.md#advanced-what-changes, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-prefixes
+  also cites: hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, review-advanced.md#advanced-what-changes, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-compounds, hook-compounds.md#hook-prefixes, hook-compounds.md#hook-prefixes
   accept: zazozon dezahol vowurolul.
   teach: zazozon dezahol vowurolul. ; zazozon dezahol vowurolum. ; zalazun guoxowurolul. ; zazozon dabowum vowuroluel.
 -->

@@ -99,14 +99,14 @@ row standIn.whether | word | allowed
 row sentence.npPackage.Odo | placement | allowed
   template: [clause] standIn:-rl|rm|rn
   reads: structure | key slot:dependent
-  also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject, stand-in-roles.md#sentence-as-subject, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, stand-in-roles.md#sentence-as-subject
+  also cites: dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, dependents.md#dependent-clauses, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject, stand-in-roles.md#sentence-as-subject, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, stand-in-roles.md#sentence-as-subject, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject, stand-in-roles.md#sentence-as-subject, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents
   accept: zazozon vezuyol balazun darl zodozel veruvol.
   teach: zazozon vezuyol balazun darl zodozel veruvol. ; zazozon balazun vezuyol darl zodozel veruvol. ; zazozon vayebel derl zalazun vowurol. ; thevemem zazozon vezuyol balazun darl zodozel veruvol. ; zazozon vezuyol darl zalazun vayebel darl zahelan vehohel. ; zazozon vezuyol balazun darl zalazun vehohel. ; gamahum zarl zazozon vowurol. ; gagugom zarl zalazun vehohel. ; zarl gamahum zazozon vowurol.
   reject: zazozon vayebel dodozel darl zodozel veruvol. (joinlessRun)
 row sentence.hUnitRule.Odo | placement | allowed
   template: [word] host:h|th standIn:(b -rl|rm)
   reads: structure | key slot:dependent
-  also cites: dependents.md#hinges, dependents.md#hinges, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents
+  also cites: dependents.md#hinges, dependents.md#hinges, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents, nested-dependents.md#nested-dependents
   accept: zazozon vowurol thahum blarl zalazun veruvol.
   teach: zazozon vozuyel herom blarl zalazun vowurol. ; zazozon guzemel thahum blarl zalazun vowurol thahum blarl zahelan vezuvel. ; zazozon guzemel thahum blarl zalazun vowurol xal zahelan vezuvel.
   reject: zazozon guzemel thahum blarl zalazun vowurol thahum zahelan vezuvel. (joinlessRun)

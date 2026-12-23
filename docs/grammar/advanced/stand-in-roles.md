@@ -19,8 +19,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #speech-act-verbs: 3 construction homes, 2 rejections, 2 interpreter classes, 28 grammar row cites (src/grammar/)
-- #sentence-as-subject: 4 grammar row cites (src/grammar/)
+- #speech-act-verbs: 3 construction homes, 2 rejections, 2 interpreter classes, 29 grammar row cites (src/grammar/)
+- #sentence-as-subject: 7 grammar row cites (src/grammar/)
 - #advanced-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- stand-in-roles.md
 -->
@@ -47,7 +47,7 @@ row word.reading.standInNamed | word | allowed
   reads: link | key lexReading:standInNamed
   prefer: slot standInClause | realizer speechActGloss
   solve: fn Translator.term
-  also cites: stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject
+  also cites: stand-in-roles.md#speech-act-verbs, stand-in-roles.md#speech-act-verbs, stand-in-roles.md#sentence-as-subject, stand-in-roles.md#sentence-as-subject
   accept: zazozon varn zalazun vehohel.
   teach: zazozon varn zalazun vehohel. ; zazozon vayebel darn zahelan vehohel. ; zazozon vaorn darth. ; zazozon vayebel daorn zahelan vehohel. ; gagugom zarn zalazun vehohel.
 row word.ending.standInNamed | word | allowed

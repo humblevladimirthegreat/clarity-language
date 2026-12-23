@@ -306,6 +306,7 @@ export const grammar = {
         { anchor: "comparative-arity.md#place-on-a-scale", quote: "a factor (*twice as big*) goes on `/h/`" },
         { anchor: "special-values.md#special-values", quote: "`/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*." },
         { anchor: "comparative-arity.md#place-on-a-scale", quote: "A factor (*twice as big*) goes on `/h/`." },
+        { anchor: "special-values.md#special-values", quote: "The same pair sits on `/w/` before an adjective or adverb, to say *barely* or *almost* of a quality: **`wrawul`** is *barely* and **`wruwul`** is *almost*." },
       ],
       accept: [
         { text: "zazozon zol wrodol gelazem.", teach: true }, "zazozon zol wrar gelazem.", { text: "yel zodozel zol wror gelazem.", teach: true }, "zazozon zol wrawul gelazem.",
@@ -382,6 +383,8 @@ export const grammar = {
         { anchor: "number-roles.md#number-as-stance-by-marker", quote: "`ra` + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%)." },
         { anchor: "special-values.md#special-number-as-stance", quote: "Digitless special, zero × exponent, or hyperbole on `/th/` keeps its meaning as a stance." },
         { anchor: "special-values.md#special-number-as-stance", quote: "`thrawal` certain (no exceptions; not an estimate); `thramowal` no chance at all (ruled out, not just 0%); `thrabawal` *a gazillion percent sure*" },
+        { anchor: "special-values.md#special-number-as-stance", quote: "To say how sure you are in extreme terms (*certain*, *no chance at all*, *a gazillion percent sure*), put a digitless special, zero × exponent, or hyperbole on the [stance](/number-roles#number-as-stance-by-marker) letter `/th/`, where a plain number is your estimate in percent." },
+        { anchor: "special-values.md#special-number-as-stance", quote: "A plain number on `/th/` is an estimate, even at the top of the range: `th+100` is *I'd put it at 100%*." },
       ],
       accept: [
         { text: "zalazun vowurol th+70.", teach: true }, "zalazun vowurol th+100.", "zalazun vowurol th+0.", "zalazun vowurol th+99.5.", "zalazun vowurol th+e.",

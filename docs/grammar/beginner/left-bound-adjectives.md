@@ -27,7 +27,7 @@ rows: 3 (src/grammar/clause/modifiers.ts)
 row word.gl | word | allowed
   slot: g
   reads: detail:adjective | key slot:adj
-  also cites: left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, spans-as-words.md#gl-spans, spans-as-words.md#gl-spans, spans-as-words.md#gl-spans, singability.md#word-shapes-that-are-easy-to-sing, spans-as-words.md#gl-spans
+  also cites: left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, left-bound-adjectives.md#left-bound-adjectives, spans-as-words.md#gl-spans, spans-as-words.md#gl-spans, spans-as-words.md#gl-spans, singability.md#word-shapes-that-are-easy-to-sing, spans-as-words.md#gl-spans, singability.md#word-shapes-that-are-easy-to-sing
   accept: glonumul zodozel vowurol.
   teach: glonumul zodozel vowurol. ; glonumul zodozel gelazem vowurol. ; zodozel glonumul dogozel vayebel. ; glonumul glelazem zodozel vowurol. ; gl<rouge> zodozel vowurol. ; gl(gerulol) zodozel gamezem vowurol. ; glonumul zodozel
 row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun

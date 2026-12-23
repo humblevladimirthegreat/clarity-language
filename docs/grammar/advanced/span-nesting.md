@@ -16,8 +16,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #closing-and-nesting-spans: 1 grammar row cite (src/grammar/)
-- #close-forms-complete-editorial-close-all: 3 rejections, 13 grammar row cites (src/grammar/)
-- #nesting: 5 grammar row cites (src/grammar/)
+- #close-forms-complete-editorial-close-all: 3 rejections, 14 grammar row cites (src/grammar/)
+- #nesting: 7 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- span-nesting.md
@@ -34,7 +34,7 @@ stamp: #close-forms-complete-editorial-close-all | rows 4d2fddcf2610 | prose 7a3
 rows: 4 (src/grammar/spans/core.ts)
 row closedSpanBracket | predicate | allowed | rejects closedSpanBracket
   predicate: enforceSpanClosers (kept as code)
-  also cites: span-nesting.md#closing-and-nesting-spans, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#nesting, span-nesting.md#nesting
+  also cites: span-nesting.md#closing-and-nesting-spans, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#close-forms-complete-editorial-close-all, span-nesting.md#nesting, span-nesting.md#nesting, span-nesting.md#nesting, span-nesting.md#nesting
   accept: zazozon d[azozon th(hugowul |] vezuyol.
   teach: zazozon d[abezum#|] vezuyol. ; zazozon d[abezum#] vezuyol. ; zazozon d[ th(hugowul) azozon ] vezuyol. ; zazozon d[ azozon th(hugowul |] vezuyol.
   reject: zazozon d[azozon th(hugowul |]) vezuyol.

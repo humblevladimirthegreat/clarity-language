@@ -231,7 +231,7 @@ row number.reserved.degreeCount | word | open | rejects degreeNumber
   slot: w family number body(markers ro) ; w family number -r body(markers ra, tails none, groups ..0) ; w family number body(markers ra|ru, digits 0, tails wu, groups ..0) ; w family number body(markers rua, digits 1.., tails none)
   note: Before an adjective a count could be a ratio (*twice as big*) or a difference (*bigger by two*), so no reading is guessable; a blank on another marker, or a labelled degree, asks for nothing a learner would reach for.
   advice: A factor is `hradol` / `hrudol` on `/h/`, after the adjective of an equative; *how much?* is `wrar`, and *which place?* is `wror` after `zol` or `zuol`.
-  also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, stacked-markers.md#stacked-markers, number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, comparative-arity.md#place-on-a-scale, special-values.md#special-values, comparative-arity.md#place-on-a-scale
+  also cites: number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, stacked-markers.md#stacked-markers, number-roles.md#number-as-degree, number-roles.md#number-as-degree, number-roles.md#number-as-degree, comparative-arity.md#place-on-a-scale, special-values.md#special-values, comparative-arity.md#place-on-a-scale, special-values.md#special-values
   accept: zazozon zol wrodol gelazem.
   teach: zazozon zol wrodol gelazem. ; yel zodozel zol wror gelazem.
   reject: zazozon zol wragel gelazem.
@@ -292,7 +292,7 @@ row number.reserved.stanceLikelihoodRange | word | open | rejects stanceLikeliho
   predicate: stanceLikelihoodRange (kept as code)
   note: A likelihood is already a percent: `%` would say it twice, and a figure over 100 (*150% likely*) has no guessable reading.
   advice: Write the percent from 0 to 100 with no `%` (`th+70`); for *certain*, `thrawal` (`th+e`).
-  also cites: number-roles.md#number-as-stance-by-marker, special-values.md#special-number-as-stance, special-values.md#special-number-as-stance
+  also cites: number-roles.md#number-as-stance-by-marker, special-values.md#special-number-as-stance, special-values.md#special-number-as-stance, special-values.md#special-number-as-stance, special-values.md#special-number-as-stance
   accept: zalazun vowurol th+70.
   teach: zalazun vowurol th+70.
   reject: zalazun vowurol th+70%.

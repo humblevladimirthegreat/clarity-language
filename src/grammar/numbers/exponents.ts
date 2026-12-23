@@ -87,6 +87,7 @@ export const grammar = {
         { anchor: "digitless-exponents.md#bare-oom", quote: "`zogozelx grawagel vuzuvem.` Same on `/z/`, `/d/`, `/b/` (`zazozon drawagel vayebel.`)." },
         { anchor: "digitless-exponents.md#bare-oom", quote: "`-m`: `grawagem` = about in the thousands band." },
         { anchor: "generations.md#generation-counting", quote: "with no mantissa (`g#e0` = `growamol`, the current generation as a whole; bare `grol` = only *some rank*)" },
+        { anchor: "generations.md#generation-counting", quote: "With no mantissa, the exponent is the only thing the number states: `growamol` is the current generation, and bare `grol` is only *some rank*." },
       ],
       accept: [
         { text: "zogozelx grawagel vuzuvem.", teach: true }, { text: "zazozon drawagel vayebel.", teach: true }, "zogozelx g+e3 vuzuvem.", "zogozelx g+e0 vuzuvem.",

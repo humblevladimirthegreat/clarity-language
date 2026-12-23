@@ -120,6 +120,7 @@ export const grammar = {
         { anchor: "join-limits.md#allowed-joins-by-pos", quote: "`/ɡ/` `/h/` joins: the restrictor vowels and endings (`zazozon vowurol herulal hanurul hal.`)." },
         { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A restrictor comes after a list of occasions, and each occasion in the list is an adverb: `herulal` *when it rains*, `hanurul` *at night*." },
         { anchor: "more-occasions.md#more-occasions", quote: "`hal`, `hel` and `hael` list times when the claim holds: all of them with `a`, one of them with `e`, any of them with `ae`." },
+        { anchor: "join-limits.md#allowed-joins-by-pos", quote: "A `/ɡ/` or `/h/` join uses the vowels and endings you know from restrictors, as in `zazozon vowurol herulal hanurul hal.` *Azozon walks only when it rains and at night.*" },
       ],
       accept: [
         { text: "zazozon vowurol herulal hal.", teach: true },

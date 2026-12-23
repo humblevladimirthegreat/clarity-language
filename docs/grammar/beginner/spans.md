@@ -53,7 +53,7 @@ row sentence.npPackage.WritingSpan | placement | allowed
   template: [clause] span:*
   reads: structure | key wordFamily:writingSpan
   prefer: realizer quoteRoleWord
-  also cites: spans.md#writing, quote-contents.md#topic-quotes, spans.md#writing, spans.md#writing, spans-as-words.md#span-noun, spans-as-words.md#span-noun, quote-contents.md#quote-acts, quote-contents.md#quote-acts, quote-contents.md#topic-quotes, span-nesting.md#close-forms-complete-editorial-close-all, spans-as-words.md#span-noun, quote-contents.md#quote-acts
+  also cites: spans.md#writing, quote-contents.md#topic-quotes, spans.md#writing, spans.md#writing, spans-as-words.md#span-noun, spans-as-words.md#span-noun, quote-contents.md#quote-acts, quote-contents.md#quote-acts, quote-contents.md#topic-quotes, span-nesting.md#close-forms-complete-editorial-close-all, spans-as-words.md#span-noun, quote-contents.md#quote-acts, span-nesting.md#close-forms-complete-editorial-close-all
   accept: zazozon d[azozon] vezuyol.
   teach: zazozon d[azozon] vezuyol. ; zazozon d[zalazun vezuvel] vezuyol. ; zalazun d[xodozel zalen gamezem] vezuyol. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol. ; zazozon d[abezum#] vezuyol. ; zazozon d[yel zalazun vowurol] vezuyol. ; zalazun d[yol vowurol] vezuyol. ; yel zazozon d[zalazun vowurol] vezuyol.
 row token.writingSpan | word | allowed

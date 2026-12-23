@@ -279,6 +279,7 @@ export const grammar = {
         { anchor: "join-limits.md#rare-arities-and-edge-readings", quote: "Rare mix → nest (`zedudal zogudal zel zem` = either tea or coffee, not both (optional))." },
         { anchor: "list-structure.md#fence-nesting", quote: "When one list sits inside another (*(tea or coffee) and water*), write the inner items, then their join, then the outer item, then the outer join." },
         { anchor: "rank-joins.md#rank-single-standalone", quote: "A rank join takes one item, or none, the same way: a rank of one, a tie of one, a route start, or a last place." },
+        { anchor: "join-limits.md#rare-arities-and-edge-readings", quote: "Any join can close a list of one item, or of none ([how many items](/joins#standalone-phrase))." },
       ],
       accept: ["zodozel zogozel zal vowurol.", "zazozon zal zalazun zal vowurol.", { text: "zodozel zogozel zal", teach: true }, { text: "zedudal zogudal zel zowulal zal", teach: true }, { text: "zedudal zogudal zal zowulal zel", teach: true }, { text: "zazozon zol", teach: true }, { text: "zol", teach: true }],
       reject: [],
@@ -766,6 +767,7 @@ export const grammar = {
         { anchor: "joins.md#and-lists-a", quote: "English puts *and* between the items, but here the join comes once, after the last one." },
         { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "More items of the same role go *before* the join, not after it." },
         { anchor: "try.md#trying", quote: "Don't put the root on `/v/` in front of it: `vowal` right before `varuyol` makes two verbs in one clause, and that is not a sentence." },
+        { anchor: "singability.md#speech-edges", quote: "A list needs no voice of its own, even though the join word comes last: a second word with the same role letter already tells a listener that a list is under way before the join arrives." },
       ],
       accept: [
         { text: "zazozon zalazun zal vowurol.", teach: true },

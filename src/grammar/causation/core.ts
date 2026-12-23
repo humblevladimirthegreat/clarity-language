@@ -64,6 +64,8 @@ export const grammar = {
         { anchor: "universals-domains.md#not-every", quote: "In the sentence after a `blarl` on a general claim, a resume of the kind means the same member, one at a time: `zual gogozel vezuvel thohem blarl zogozer guzemel.` is *every cat sleeps if it is sleepy*" },
         { anchor: "because-and-iff.md#unless-and-even-if", quote: "Keep `thohem`, and change the stand-in after it from `blarl` to `blurl`, the [stand-in](stand-in-vowels.md#stand-in) whose `u` marks the next sentence as something to avoid. The outcome then holds unless the next sentence is true." },
         { anchor: "because-and-iff.md#choosing-a-hinge", quote: "With `thohem`, Alazun's sleep is enough for the walk, and you don't say whether Alazun sleeps:" },
+        { anchor: "usually-vs-must.md#how-things-work", quote: "Write the general claim, then a hinge such as `thohem` *if* with the stand-in `blarl`, and put the condition in the next sentence." },
+        { anchor: "usually-vs-must.md#how-things-work", quote: "Swap in `thohem` and the claim runs one way only." },
       ],
       agentText: [
         { anchor: "causation.md#if", says: "*if* = hinge root `ohe`: usually outcome first, then the hinge + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (the condition), kept together; a pair with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun may also come first, same reading (`thohem blerulal zazozon vowurol.`); only `thohem blarl` stays last, its sentence following.", name: "if-hinge-root" },
@@ -198,7 +200,7 @@ export const grammar = {
         },
       },
       status: "allowed",
-      cite: [{ anchor: "causation.md#only-if", quote: "Use the hinge **`thewum`** (root **`ewu`**) in the same place." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thewum` *if and only if* = both ways, not claimed." }, { anchor: "usually-vs-must.md#how-things-work", quote: "Definition = closed fence + `thewum blarl` + the defining property → both ways (`zual geyel gwozeduyol thewum blarl zeyer veduyol.`)" }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thewum` goes in the same place as `thohem`. It says the link runs both ways, and it doesn't claim the condition either:" }],
+      cite: [{ anchor: "causation.md#only-if", quote: "Use the hinge **`thewum`** (root **`ewu`**) in the same place." }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thewum` *if and only if* = both ways, not claimed." }, { anchor: "usually-vs-must.md#how-things-work", quote: "Definition = closed fence + `thewum blarl` + the defining property → both ways (`zual geyel gwozeduyol thewum blarl zeyer veduyol.`)" }, { anchor: "because-and-iff.md#choosing-a-hinge", quote: "`thewum` goes in the same place as `thohem`. It says the link runs both ways, and it doesn't claim the condition either:" }, { anchor: "usually-vs-must.md#how-things-work", quote: "A **definition** works both ways: whatever has the property is that kind, and every member of the kind has it. Write it on a closed fence with `thewum`, the hinge for *if and only if* ([choosing the hinge](/because-and-iff#choosing-a-hinge))." }],
       agentText: [
         { anchor: "causation.md#only-if", says: "*If and only if* = `thewum` (root `ewu`), or `thewum blarl` + the next sentence; condition not claimed true." },
       ],
@@ -248,6 +250,7 @@ export const grammar = {
         { anchor: "cause.md#make", quote: "The same holds after `thohem`: *if Azozon speaks, that is what makes Alazun speak* = what Azozon does after `blarl` (`zalazun vezuyol thewom thohem blarl zazozon vezuyol.`)." },
         { anchor: "cause.md#mechanism", quote: "the hinge still names the condition (its `bl-` word)" },
         { anchor: "usually-vs-must.md#how-things-work", quote: "`thewom` right before the hinge → the condition is how the result is produced: `zual gogozel vezuvel thewom thohem blarl zogozer guzemel.`; without it the mechanism is unstated" },
+        { anchor: "usually-vs-must.md#how-things-work", quote: "The hinge still names the condition, and `thewom` says that condition is how the result is produced:" },
       ],
       accept: [
         { text: "zalazun vobuvul thewom thahum blavulul.", teach: true },

@@ -18,6 +18,7 @@ export const grammar = {
         { anchor: "hooks.md#hooks", quote: "Ageben does this with **hooks**: short words with no role letter (no `z` / `v` / `g` / …), only a vowel or two and an ending." },
         { anchor: "hooks.md#including-am-al", quote: "a hook starts with a vowel" },
         { anchor: "join-limits.md#constraints", quote: "No role letter (`al`, `am`) = a hook." },
+        { anchor: "join-limits.md#constraints", quote: "**Compare with:** a word with no role letter (`al` / `am` / …) is a [hook](/hooks)." },
       ],
       accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon vowurol oel blohahal.", "zahelan veruvol. al zalazun vowurol.", { text: "zuvayal ul zazozon", teach: true }],
       reject: [],

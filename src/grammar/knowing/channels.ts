@@ -341,6 +341,7 @@ export const grammar = {
         { anchor: "evidentiality.md#evidence-clause", quote: "The three reasoned channels take grounds: `theyom` CLUES, `thubom` PATTERN, `thanam` DEDUCED, each with `blarl` as its `/b/`" },
         { anchor: "evidentiality.md#evidence-clause", quote: "A `bl-` noun after any channel = its source; no other channel takes `blarl`; no grounds → MAY." },
         { anchor: "stance-bars.md#ranking-a-kind", quote: "A CLUES or PATTERN bar can take `blarl`" },
+        { anchor: "stance-bars.md#ranking-a-kind", quote: "A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): the next sentence is the grounds you worked the bar out from." },
       ],
       accept: [{ text: "zalazun vabuvul theyom blarl zazozon vozumul.", teach: true }, "zalazun vabuvul thubom blarl zazozon vozumul.", "zalazun vabuvul thanam blarl zazozon vozumul.", "zalazun thebam blazozon vudurul.", { text: "zanal theyom blarl zol garolem zanal gamezem.", teach: true }],
       reject: ["zalazun vabuvul thebam blarl zazozon vozumul.", "zalazun vabuvul thugem blarl zazozon vozumul.", "zalazun vabuvul thabem blral blarl zazozon vozumul.", "zanal thebam blarl zol garolem zanal gamezem."],

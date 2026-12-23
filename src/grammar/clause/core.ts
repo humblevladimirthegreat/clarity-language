@@ -256,6 +256,7 @@ export const grammar = {
         { anchor: "generations.md#kin-generations", quote: "Whose family → that person in a `bl-` word right after the number" },
         { anchor: "fill-ask-jobs.md#how", quote: "`hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`." },
         { anchor: "phonotactics.md#syllabic-l", quote: "A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, has `l` after its `b`." },
+        { anchor: "generations.md#kin-generations", quote: "To say whose family it is, put that person in a `bl-` word right after the number." },
       ],
       noTeaching: {
         "phonotactics.md#syllabic-l": "The section shows the `bl-` spelling on lone words (`blazozon`, `blragel`), never with the host a `bl-` word needs; clause.md#extra-nouns shows it in a sentence.",

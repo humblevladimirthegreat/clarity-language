@@ -421,6 +421,7 @@ export const grammar = {
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "As objects, the four one-vowel words are **`darn`** *a statement*, **`dern`** *a question*, **`dorn`** *a command* and **`durn`** *a prohibition*." },
         { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Another role letter (`/z/` subject, `/d/` object, `/b/` recipient) → the following sentence fills that role: one vowel `darn` a statement, `dern` a question, `dorn` a command, `durn` a prohibition (`zazozon vayebel darn zahelan vehohel.` = Azozon sees the statement that Ahelan sits); two vowels `daorn` a confirmation, `duorn` a denial, `daern` an agreement, `duern` a refusal, `duarn` a disputed premise (`zazozon vayebel daorn zahelan vehohel.` = Azozon sees the confirmation that Ahelan sits)." },
         { anchor: "stand-in-roles.md#sentence-as-subject", quote: "`zarn` in place of `zarl` = the statement itself is the subject (`gagugom zarn zalazun vehohel.` = the statement that Alazun sits is important)." },
+        { anchor: "stand-in-roles.md#sentence-as-subject", quote: "With **`zarn`** in place of `zarl`, the subject is the statement itself, and the following sentence is what it states:" },
       ],
       accept: [
         { text: "zazozon varn zalazun vehohel.", teach: true },

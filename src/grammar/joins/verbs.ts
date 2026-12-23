@@ -236,6 +236,8 @@ export const grammar = {
         { anchor: "join-limits.md#constraints", quote: "`-r` on one vowel only, except a stance join in a question (`thuar`)" },
         { anchor: "rank-joins.md#rank-single-standalone", quote: "In these tables, `-n` makes a fixed phrase on `o` and `oe`, and `-r` goes on `o`." },
         { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Outside a question, only the single-vowel `-r` cells are words." },
+        { anchor: "join-limits.md#allowed-joins-by-pos", quote: "`-r` goes on a one-vowel join ([endings on a join](/joins#join-endings)). The one exception is a `/th/` stance join in a question: `thuar` is *What's your overall take?*" },
+        { anchor: "join-limits.md#constraints", quote: "`-r` goes on a one-vowel join only. The one exception is a `/th/` stance join in a question: `thuar` is *What's your overall take?*" },
       ],
       accept: ["yel thaer zazozon vowurol.", "yel thuor zazozon vowurol.", "yel thuar zazozon vowurol.", "zazozon vowurol veruvol var.", "zazozon vowurol har."],
       reject: [

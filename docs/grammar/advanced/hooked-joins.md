@@ -25,9 +25,9 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #hook-plus-a-join: 1 grammar row cite (src/grammar/)
-- #hooked-joins: 2 construction homes, 2 rejections, 1 interpreter class, 13 grammar row cites (src/grammar/)
-- #hooked-joins-hooks: 12 grammar row cites (src/grammar/)
-- #hooked-joins-endings: 10 grammar row cites (src/grammar/)
+- #hooked-joins: 2 construction homes, 2 rejections, 1 interpreter class, 15 grammar row cites (src/grammar/)
+- #hooked-joins-hooks: 13 grammar row cites (src/grammar/)
+- #hooked-joins-endings: 14 grammar row cites (src/grammar/)
 - #hooked-joins-point-back: 1 construction home, 3 rejections, 1 interpreter class, 1 discourse slot cell, 16 grammar row cites (src/grammar/)
 - #hooked-joins-time: 2 rejections, 18 grammar row cites (src/grammar/)
 - #hooked-joins-clause: 1 rejection, 6 grammar row cites (src/grammar/)
@@ -55,13 +55,13 @@ row sentence.npJoinClose.joinLandmark | partner | allowed
   partner: after * [required, adjacent]
   reads: detail:bound | key word:hookedJoin
   solve: fn Translator.body | holds(T[X]) :- holds(B[X]), on(Id).
-  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-endings
+  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel. ; zazozon zexal blohahal vowurol. ; yel zodozel zogozel zexar blohahal vuzuvem.
 row hookedJoinSlot | word | open | rejects hookedJoinSlot
   slot: z|d|b|h !bl
   note: An adjective, act, stance, clause, or call has no set a landmark could bound.
-  also cites: hooked-joins.md#hooked-joins-endings
+  also cites: hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings, hooked-joins.md#hooked-joins-endings
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel.
   reject: zazozon gexual vezuvel.
@@ -221,7 +221,7 @@ rows: 5 (src/grammar/hooks/joined.ts)
 row hookedJoinLandmark | partner | allowed | rejects hookedJoinLandmark
   slot: z|d|b|h +lx ; z|d|b|h +mx
   partner: after * [required, adjacent]
-  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-point-back
+  also cites: hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins-point-back, hooked-joins.md#hooked-joins, hooked-joins.md#hooked-joins
   accept: zexual blohahal vezuvel.
   teach: zexual blohahal vezuvel.
   reject: zexual vezuvel.

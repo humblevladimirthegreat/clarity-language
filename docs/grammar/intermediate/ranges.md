@@ -42,13 +42,13 @@ row hookJob.span | word | allowed
   slot: hook vowels toward|through|outOf|against|using job span
   reads: detail:range | key hookJob:span
   prefer: slot afterFirstPhrase | realizer liftRanges
-  also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges, review-intermediate.md#intermediate-pick-one, ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, open-ranges.md#rays, ranges.md#ranges, ranges.md#ranges, ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges, ranges.md#number-ranges, ranges.md#number-ranges, open-ranges.md#rays, open-ranges.md#rays, open-ranges.md#rays, open-ranges.md#rays, open-ranges.md#named-ranges, open-ranges.md#named-ranges
+  also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges, review-intermediate.md#intermediate-pick-one, ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, open-ranges.md#rays, ranges.md#ranges, ranges.md#ranges, ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges, ranges.md#number-ranges, ranges.md#number-ranges, open-ranges.md#rays, open-ranges.md#rays, open-ranges.md#rays, open-ranges.md#rays, open-ranges.md#named-ranges, open-ranges.md#named-ranges, open-ranges.md#named-ranges
   accept: zazozon oel zahelan vowurol.
   teach: zazozon oel zahelan vowurol. ; zazozon uel zahelan vowurol. ; zazozon ual zahelan vowurol. ; zazozon al blurahal g_3 oel g_5 vowurol. ; zodozel gragel oel grazal vowurol. ; zazozon oem zahelan vowurol. ; zrazal oem zrawal ; zazozon oel zahelan vehohel. ; zalazun varal bazozon oel bahelan. ; zazozon dogozelx grazal oel grawal vayebel. ; z+13 oen z+19
 row rangeMember | word | allowed | each member of parser.RANGE_MEMBER_CONSTRUCTIONS
   slot: {parser.RANGE_MEMBER_CONSTRUCTIONS} job span
   reads: detail:range | key word:rangeMember
-  also cites: ranges.md#ranges, ranges.md#ranges, open-ranges.md#named-ranges, open-ranges.md#named-ranges, open-ranges.md#named-ranges
+  also cites: ranges.md#ranges, ranges.md#ranges, open-ranges.md#named-ranges, open-ranges.md#named-ranges, open-ranges.md#named-ranges, open-ranges.md#named-ranges, open-ranges.md#named-ranges
   accept: zazozon {member} zahelan vezuvel.
   teach: zazozon uor zahelan vezuvel. ; yel zazozon oer zahelan varuyol. ; yel zazozon aor zahelan varuyol. ; zazozon dogozelx gragel oer grazal vayebel. ; yel dogozelx gragel oer grazal zazozon vayebel. yal ragel.
 row stackedHookResume | partner | open | rejects stackedHookResume

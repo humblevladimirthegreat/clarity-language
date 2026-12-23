@@ -285,7 +285,7 @@ row force.and | word | allowed
   reads: frame:force | key edge:force
   prefer: implied when absent: statementAct
   solve: takes edge:force | no rule of its own
-  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now, singability.md#voice-and-certainty, singability.md#audible-start
+  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now, firm-soft.md#act-for-now, singability.md#voice-and-certainty, singability.md#audible-start, singability.md#voice-and-certainty, singability.md#audible-start
   accept: yal zodozel vowurol.
   teach: yal zodozel vowurol. ; yam zazozon vowurol. ; yar zazozon vowurol. ; yam zazozon thomam vowurol. ; zazozon vowurol. yal zalazun veruvol.
 row force.orExactlyOne | word | allowed
