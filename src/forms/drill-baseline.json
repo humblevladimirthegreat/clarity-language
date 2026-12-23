@@ -76,7 +76,7 @@
     },
     "overlay.clauseHinge": {
       "verdict": "row-driven",
-      "texts": 646,
+      "texts": 648,
       "differ": 0,
       "madeOf": "senses 22/24, shared with parser.LINKER_ENGLISH",
       "held": []
@@ -146,7 +146,7 @@
     },
     "overlay.may": {
       "verdict": "row-driven",
-      "texts": 146,
+      "texts": 148,
       "differ": 0,
       "madeOf": "senses 3/3",
       "held": []
@@ -286,7 +286,7 @@
     },
     "parser.ENDINGS": {
       "verdict": "row-driven",
-      "texts": 8270,
+      "texts": 8272,
       "differ": 0,
       "madeOf": "slot ending 3/3, shared with parser.RESPECTIVELY_ENDINGS, parser.WORD_ENDING_CONSTRUCTIONS",
       "held": []
@@ -356,7 +356,7 @@
     },
     "parser.JOIN_BY_POS": {
       "verdict": "row-driven",
-      "texts": 8194,
+      "texts": 8196,
       "differ": 0,
       "madeOf": "slot pos 9/9, shared with parser.STACKED_JOIN_R_POS, parser.WORD_FAMILY_CONSTRUCTIONS, parser.WORD_PLURAL_CONSTRUCTIONS",
       "held": [
@@ -491,7 +491,7 @@
     },
     "parser.RESPECTIVELY_ENDINGS": {
       "verdict": "row-driven",
-      "texts": 8121,
+      "texts": 8123,
       "differ": 0,
       "madeOf": "slot ending 2/2, shared with parser.ENDINGS, parser.WORD_ENDING_CONSTRUCTIONS",
       "held": []
@@ -554,7 +554,7 @@
     },
     "parser.STACKED_JOIN_R_POS": {
       "verdict": "row-driven",
-      "texts": 8133,
+      "texts": 8135,
       "differ": 0,
       "madeOf": "slot pos 8/8, shared with parser.JOIN_BY_POS, parser.WORD_FAMILY_CONSTRUCTIONS, parser.WORD_PLURAL_CONSTRUCTIONS",
       "held": [
@@ -591,7 +591,7 @@
     },
     "parser.WORD_ENDING_CONSTRUCTIONS": {
       "verdict": "row-driven",
-      "texts": 8281,
+      "texts": 8283,
       "differ": 0,
       "madeOf": "slot ending 9/9, shared with parser.ENDINGS, parser.RESPECTIVELY_ENDINGS",
       "held": [
@@ -611,7 +611,7 @@
     },
     "parser.WORD_PLURAL_CONSTRUCTIONS": {
       "verdict": "row-driven",
-      "texts": 8318,
+      "texts": 8320,
       "differ": 0,
       "madeOf": "slot pos 8/8, shared with parser.JOIN_BY_POS, parser.STACKED_JOIN_R_POS, parser.WORD_FAMILY_CONSTRUCTIONS",
       "held": [
