@@ -65,7 +65,7 @@ row tone.mark.strong2 | word | allowed
   teach: zazozon !!vowurol.
 row tone.mark.unsure2 | word | allowed
   reads: frame:attitude | family attitude | reach clause | key edge:tone
-  also cites: tone-marks.md#showing-your-tone, word-reach.md#doubling
+  also cites: tone-marks.md#showing-your-tone, word-reach.md#doubling, word-reach.md#doubling
   accept: zazozon ??dodozel vayebel.
   teach: zazozon ??dodozel vayebel.
 row tone.mark.joking | word | allowed

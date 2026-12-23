@@ -53,7 +53,7 @@ row sentence.npPackage.WritingSpan | placement | allowed
   template: [clause] span:*
   reads: structure | key wordFamily:writingSpan
   prefer: realizer quoteRoleWord
-  also cites: spans.md#writing, quote-contents.md#topic-quotes, spans.md#writing, spans.md#writing, spans-as-words.md#span-noun, spans-as-words.md#span-noun, quote-contents.md#quote-acts, quote-contents.md#quote-acts, quote-contents.md#topic-quotes, span-nesting.md#close-forms-complete-editorial-close-all
+  also cites: spans.md#writing, quote-contents.md#topic-quotes, spans.md#writing, spans.md#writing, spans-as-words.md#span-noun, spans-as-words.md#span-noun, quote-contents.md#quote-acts, quote-contents.md#quote-acts, quote-contents.md#topic-quotes, span-nesting.md#close-forms-complete-editorial-close-all, spans-as-words.md#span-noun, quote-contents.md#quote-acts
   accept: zazozon d[azozon] vezuyol.
   teach: zazozon d[azozon] vezuyol. ; zazozon d[zalazun vezuvel] vezuyol. ; zalazun d[xodozel zalen gamezem] vezuyol. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol. ; zazozon d[abezum#] vezuyol. ; zazozon d[yel zalazun vowurol] vezuyol. ; zalazun d[yol vowurol] vezuyol. ; yel zazozon d[zalazun vowurol] vezuyol.
 row token.writingSpan | word | allowed
@@ -82,7 +82,7 @@ row span.mark.~ | word | allowed
   teach: zalazun d~[zazozon vozuyel] varuyol. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d~<kimchi> vayebel.
 row span.mark.@ | word | allowed
   reads: structure | key wordFamily:writingSpan
-  also cites: spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, proper-names.md#titled-phrases, spans-as-words.md#mention, proper-names.md#titled-phrases
+  also cites: spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, spans.md#loans, spans.md#exact-approximate-proper, spans.md#exact-approximate-proper, proper-names.md#titled-phrases, spans-as-words.md#mention, proper-names.md#titled-phrases, spans-as-words.md#mention
   accept: zahelan d@[onuren alazun] vozuyel.
   teach: zahelan d@[onuren alazun] vozuyel. ; zahelan d~@[onuren alazun] vozuyel. ; zazozon d@<Sam> vayebel. ; zahelan d@[onuren] vozuyel. ; zazozon d@[onuren alazun] vegugum.
 -->
@@ -180,7 +180,7 @@ stamp: #loans | rows e1360bf6925f | prose 31cf2ce12ca3 | confirmed by agent 2026
 rows: 1 (src/grammar/spans/core.ts)
 row word.family.foreign | word | allowed
   reads: label | key wordFamily:foreign
-  also cites: spans.md#loans, spans.md#loans, spans.md#loans, spans.md#y-spans, spans-as-words.md#written-only, spans.md#y-spans
+  also cites: spans.md#loans, spans.md#loans, spans.md#loans, spans.md#y-spans, spans-as-words.md#written-only, spans.md#y-spans, spans-as-words.md#written-only
   accept: zazozon d<kimchi> vayebel.
   teach: zazozon d<kimchi> vayebel. ; zazozon d@<Sam> vayebel. ; y<Wow>. ; zalazun d<kimchi> varuyol.
 -->
@@ -378,7 +378,7 @@ row spanSlot.aside | word | allowed | rejects spanSlot
 row spanSlot.cite | word | allowed | rejects spanSlot
   slot: z|d|b|v|g|h|w|x
   prefer: slot detailsBefore | realizer quoteVerbWord
-  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting, spans.md#pos, spans.md#pos, spans.md#pos, spans.md#pos, spans.md#pos, spans-as-words.md#written-only, quote-contents.md#topic-quotes, span-nesting.md#nesting
+  also cites: spans.md#pos, spans.md#pos, spans.md#pos, span-nesting.md#nesting, spans.md#pos, spans.md#pos, spans.md#pos, spans.md#pos, spans.md#pos, spans-as-words.md#written-only, quote-contents.md#topic-quotes, span-nesting.md#nesting, spans-as-words.md#written-only, quote-contents.md#topic-quotes
   accept: zazozon d[azozon] vezuyol.
   teach: yul zalazun v[vezohul]. ; zodozel g<rouge> vowurol. ; zazozon h<allegro> vowurol. ; zazozon d[ zalazun d<README> varuyol ] vezuyol. ; zalazun dazozon v<google>. ; zalazun d[odoze] varuyol. ; x@[onuren alazun] dalen vozuyel. ; x@<Sam> zalen vowurol.
   reject: zazozon vezuvel th[odoze].

@@ -280,7 +280,7 @@ row overlay.before.adverb | word | allowed
 row overlay.after.adverb | word | allowed
   slot: h root after {overlay.clauseHinge}
   reads: detail:time | key overlay:clause_hinge:*:after
-  also cites: dependents.md#time-hinges, dependents.md#time-hinges, more-occasions.md#occasions-vs-a-dependent-when
+  also cites: dependents.md#time-hinges, dependents.md#time-hinges, more-occasions.md#occasions-vs-a-dependent-when, more-occasions.md#occasions-vs-a-dependent-when
   accept: zazozon vehohel halam blozulul.
   teach: zazozon vehohel halam blozulul. ; zazozon vowurol halam blarl zalazun vehohel. ; zazozon vowurol wadurom halam blarl zalazun vehohel. ; halam blarl
 row overlay.while.adjective | word | allowed

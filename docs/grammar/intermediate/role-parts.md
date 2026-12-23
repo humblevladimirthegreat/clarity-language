@@ -40,6 +40,7 @@ row reserved.roleReachAfterStem | word | closed
   shape: [word] PoS:z|d|b|g|h w:w reach:a|e|o|u|ao|ae|oe|ua|ue|uo part:z|d|b|g|w|h|th|x|y ROOT:root ((x:x ROOT:root))* reach:tha|the|tho|thu|thao|thae|thoe|thua|thue|thuo ending:l|m|n|r|rl|rm|rn plural:x?
   decision: design-decisions.md#role-reach-at-the-front
   advice: Write the reach once, right after `w` (`zwuzeduyol`).
+  also cites: role-parts.md#reach
   reject: zwazuduyethel vezuvel.
 -->
 

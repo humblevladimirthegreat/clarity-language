@@ -598,7 +598,7 @@ row slot.newMember | predicate | allowed
   reads: frame:binder | family binder | reach clause | key slot:newMember
   predicate: newMemberHead (kept as code)
   solve: fn Translator.firstMention
-  also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes, joins.md#unspecified-member-r-phrase, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, clause.md#which-covers-which, feelings.md#speaker-attitude, word-reach.md#reach-sizes, word-reach.md#earlier-covers-later, clause.md#which-covers-which, feelings.md#speaker-attitude
+  also cites: joins.md#everything-ua, joins.md#new-member-in-a-statement, joins.md#new-member-in-a-command, word-reach.md#reach-sizes, joins.md#unspecified-member-r-phrase, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, joins.md#everything-ua, clause.md#which-covers-which, feelings.md#speaker-attitude, word-reach.md#reach-sizes, word-reach.md#earlier-covers-later, clause.md#which-covers-which, feelings.md#speaker-attitude, word-reach.md#earlier-covers-later
   accept: zalazun dogozel vayebel.
   teach: zalazun dogozel vayebel. ; yol vohel dohel. ; zual godozel dogozel vayebel. ; dogozel zual godozel vayebel. ; zazozon dar vayebel. ; zazozon dur vayebel. ; zodozel thevemem vowurol. ; dadal thevemem vumewel. ; thevemem dadal vumewel.
 row joinSeries.everythingBut | word | allowed

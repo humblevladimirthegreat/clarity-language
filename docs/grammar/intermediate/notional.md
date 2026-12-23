@@ -45,7 +45,7 @@ row resolve.carry.notional | binding | allowed
   slot: th {overlay.notional}
   depends on: priorSentence
   reads: link | key carry:notional
-  also cites: notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional
+  also cites: notional.md#notional-as-if-framing, notional.md#follow-up-endings-notional, notional.md#follow-up-endings-notional
   accept: zazozon theyum vowurol. zazozon vehohel.
   teach: zazozon theyum vowurol. zazozon vehohel. ; zazozon theyum vowurol. zazozon vehohel. zazozon vozuyel. ; zazozon theyur gwozeduyol. xahol zazozon veduyol. zazozon veduyol thanam thohem blarl zazozon gwozeduyol.
 row resolve.supposition | binding | allowed

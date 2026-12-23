@@ -129,7 +129,7 @@ form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.may.stance | word | allowed | each member of overlay.may
   slot: th {overlay.may}
   reads: frame:stance | family stance | reach clause | key overlay:may:stance
-  also cites: knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, evidentiality.md#evidence-clause
+  also cites: knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, knowing.md#follow-up-endings-may, evidentiality.md#evidence-clause, evidentiality.md#evidence-clause
   accept: zahelan th{member} vagamul.
   teach: zahelan thomal vagamul.
 -->

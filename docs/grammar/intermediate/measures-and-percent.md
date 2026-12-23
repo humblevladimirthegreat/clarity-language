@@ -157,7 +157,7 @@ rows: 5 (src/grammar/numbers/measures.ts)
 form percent | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.percent | word | allowed
   slot: root percent {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: digitless-exponents.md#exponents, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points
+  also cites: digitless-exponents.md#exponents, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, measures-and-percent.md#percent-and-percentage-points, digitless-exponents.md#exponents
   accept: zogozelx g+25% vehohel.
   teach: zogozelx g+25% vehohel.
   reject: zogozelx gradoyoyezal vehohel.

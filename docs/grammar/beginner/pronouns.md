@@ -469,7 +469,7 @@ form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.new | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -l
   prefer: realizer pronounLeaf
-  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, spans-as-words.md#span-noun, role-parts.md#reach
+  also cites: pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, role-parts.md#reach, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, pronouns.md#a-new-one, spans-as-words.md#span-noun, role-parts.md#reach, spans-as-words.md#span-noun
   accept: zazozon dugedel vayebel. zalazun dwudel vayebel.
   teach: zazozon dugedel vayebel. zalazun dwudel vayebel. ; zazozon dodozel gerulol vayebel. zalazun dwudel gubulel vayebel. ; zazozon dodozel gerulol vayebel. yel zalazun vayebel dwudel gubulel. ; zodozel vowurol. zwuzel veruvol. ; zodozel vowurol. zwozel veruvol. ; zazozon dodozel gerulol vayebel. zalazun dwudel gerulol vayebel. ; zazozon d<kimchi> vayebel. zalazun dwudel vayebel.
 row reserved.pointerNewUnsaid | word | open | rejects pointerNewUnsaid
@@ -549,7 +549,7 @@ form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.share | word | allowed
   slot: root pointer {parser.WORD_XFAMILY_CONSTRUCTIONS} -m
   solve: fn Translator.term
-  also cites: pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, role-parts.md#reach
+  also cites: pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, pronouns.md#share, role-parts.md#reach, role-parts.md#reach
   accept: zazozon dalazun vabuvul. zahelan dwuzem vayebel.
   teach: zazozon dalazun vabuvul. zahelan dwuzem vayebel. ; zazozon dalazun vabuvul. zahelan dwudem vayebel. ; zazozon veduyol. zahelan dwuzem vayebel. ; zazozon veduyol. zahelan dwozem vayebel.
 row reserved.pointerShareSelf | word | open | rejects pointerShareSelf

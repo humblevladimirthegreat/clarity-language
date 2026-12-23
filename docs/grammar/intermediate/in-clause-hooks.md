@@ -157,7 +157,7 @@ row sentence.hookUnit.W | placement | allowed
   slot: w
   template: [clause] detail:w+ hook:hook body:…*
   prefer: slot beforeHost
-  also cites: in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, ranges.md#ranges
+  also cites: in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, in-clause-hooks.md#hook-w, ranges.md#ranges, ranges.md#ranges
   accept: zuvayal wuzugom ul zazozon vuguyol.
   teach: zuvayal wuzugom ul zazozon vuguyol. ; zalazun wemem al zazozon vowurol. ; zodozel vezuvel wal al blohahal. ; wal al blohahal zodozel vezuvel. ; zazozon wemem oel zahelan vowurol.
 -->

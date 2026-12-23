@@ -61,7 +61,7 @@ row stackedHookResume | partner | open | rejects stackedHookResume
 row hookJob.fromTo | word | allowed
   slot: hook job extraNoun
   reads: detail:range | key reading:fromTo
-  also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges
+  also cites: ranges.md#ranges, ranges.md#ranges, ranges.md#number-ranges, ranges.md#number-ranges
   accept: zazozon vowurol ul blohahal oel blohowel.
   teach: zazozon ul bl_9 oel bl_17 vowurol. ; zazozon ul blurahal g_3 oel blurahal g_5 vowurol.
 -->

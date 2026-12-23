@@ -269,7 +269,7 @@ row rankJoinNumberManner | partner | allowed | rejects rankJoinNumberManner
   partner: before {parser.RANK_SERIES} [required, adjacent]
   at: afterListJoin
   predicate: enforceShared (kept as code)
-  also cites: comparative-arity.md#manner-scale, comparative-arity.md#manner-scale, comparative-arity.md#factor
+  also cites: comparative-arity.md#manner-scale, comparative-arity.md#manner-scale, comparative-arity.md#factor, comparative-arity.md#manner-scale, comparative-arity.md#factor
   accept: zazozon zalazun zol hral vowurol.
   teach: zazozon zalazun zol hral vowurol. ; zalazun zazozon zol hahunom vowurol. ; zalazun zol hahunom vowurol. ; zalazun zazozon zoel hahunom vowurol.
   reject: zazozon zalazun zol hradol vowurol.

@@ -42,7 +42,7 @@ form scope | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.scope | word | allowed
   slot: root scope {parser.WORD_XFAMILY_CONSTRUCTIONS}
   reads: label | key xFamily:scope
-  also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels, label-seams.md#reach-vowels, label-seams.md#reach-vowels, label-seams.md#reach-vowels, compound-families.md#families-by-shape, compound-families.md#which-family-is-this
+  also cites: label-seams.md#reach-vowels, label-seams.md#reach-vowels, label-seams.md#reach-vowels, label-seams.md#reach-vowels, label-seams.md#reach-vowels, compound-families.md#families-by-shape, compound-families.md#which-family-is-this, compound-families.md#families-by-shape, compound-families.md#which-family-is-this
   accept: gonumuthul
   teach: gonumuthul ; zalazun gonumuthul. ; zazozon venumuthul. ; zazozon hadurothul vowurol. ; zodozethul vowurol.
 row scope.vowel.open | word | allowed
@@ -174,7 +174,7 @@ rows: 2 (src/grammar/predication/reach.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.scope.front | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
-  also cites: label-seams.md#reach-role, role-parts.md#reach
+  also cites: label-seams.md#reach-role, role-parts.md#reach, role-parts.md#reach
   accept: zazozon gwezeduyol blalazun.
   teach: zazozon gwezeduyol blalazun. ; gwezeduyol blalazun
 row sentence.vpCoordPart.B | placement | allowed

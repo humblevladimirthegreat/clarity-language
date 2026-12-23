@@ -54,7 +54,7 @@ row overlay.want.stance | word | allowed | each member of overlay.want
   slot: th {overlay.want}
   reads: frame:intention | family intention | reach clause | key overlay:want:stance
   prefer: slot late
-  also cites: review-intermediate.md#intermediate-pick-one, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#whose-intention
+  also cites: review-intermediate.md#intermediate-pick-one, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#want, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention
   accept: zuwen th{member} vowurol.
   teach: zazozon thalol vowurol. ; zazozon thalom vowurol. ; zuwen thalom dazozon vayebel. ; zalazun vezuvel uom theyomazozon thalom.
 -->
@@ -288,7 +288,7 @@ row intentionHost | partner | closed | rejects intentionHost
   partner: after * [forbidden, adjacent, except th {overlay.want} + family number or amount family number on b root azero|umuro|ugoru|azuro|ogoro|amalo|ovuva -m, except th {overlay.plan} + family number or amount family number on b root azero|umuro|ugoru|azuro|ogoro|amalo|ovuva -m]
   decision: D-46
   advice: Someone else's want, plan or decision goes through a holder (`zazozon theyomazozon thogem vowurol.`).
-  also cites: want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#want, want-and-decide.md#decision-revisability, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention
+  also cites: want-and-decide.md#decision-revisability, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#want, want-and-decide.md#decision-revisability, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, stance-bars.md#who-sets-the-bar, stance-bars.md#who-sets-the-bar, want-and-decide.md#whose-intention, want-and-decide.md#whose-intention, want-and-decide.md#want
   accept: zazozon thalom blugorum grugel vowurol.
   teach: zazozon theyomazozon thogem vowurol. ; zanal thalom blugorum gragel zuol garolem.
   reject: zazozon thalom blalazun vowurol. (intentionHost)

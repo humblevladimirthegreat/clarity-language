@@ -41,11 +41,12 @@ rows: 2 (src/grammar/relations/same-role.ts)
 row reserved.sameRoleSides | word | closed | rejects sameRoleSides
   decision: D-66
   advice: Put a phrase of B's role on each side of the word, A right before it and B right after it; a lone listed word is the root's own citation (`abam.`).
-  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-while
+  also cites: same-role-words.md#same-role-words, same-role-words.md#same-role-words, same-role-words.md#same-role-while, same-role-words.md#same-role-while
   accept: zazozon abam zahelan vowurol.
   reject: zazozon abam vowurol.
 row reserved.sameRoleOtherRelation | word | closed | rejects citationInClause
   decision: D-67
+  also cites: same-role-words.md#same-role-words
   reject: zazozon vowurol ahom vezuvel. (citationInClause)
 -->
 
