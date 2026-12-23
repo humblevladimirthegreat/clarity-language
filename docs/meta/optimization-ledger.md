@@ -6302,3 +6302,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --summary-only/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-145 Chain the view writers after a cite-only row edit
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `45639fc17`, `tips-from_summaries-rehome-intermediate-2.md` #1
+- **Cause:** in `summaries-rehome-intermediate-2` P1, after a commit that only added cites, the owner refreshed the golden, the row blocks and the read-by blocks one step a turn (calls 35 to 37, at 213k to 215k context), though no result changed what came next; about 54k of 82k weighted tokens avoidable. The `grammar-row-edit` warning named the golden and the render as separate commands and did not name `page-readers -- --write`
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-row-edit` warning: after an edit that only adds cites or verdicts, run the three writers in one call joined with `&&`, each followed by its own commit, and check the diffs at its end; in a unit worktree the last two stay with the merge), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 54k weighted tokens per run that only adds cites or verdicts to grammar rows
+- **Watch:** phase owners that add cites or verdicts to grammar rows: whether they refresh the golden, the row blocks and the read-by blocks in one call, and check at its end that the golden differs only in `cite` and the pages only in generated comments
+- **Harm:** a golden or page change nobody meant, committed before its diff was read, or a leaf in a unit worktree that runs `--render --write` or `page-readers -- --write`
+- **Probe:** `phase-owner: bash /grammar-rows -- --add-verdicts/`
+- **Status:** trial
+- **Runs:**
