@@ -59,6 +59,8 @@ Gives a closed `zual` one step that says which set it ranges over, so the next s
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a), though nothing waits on it. The solver then answers the next set (*every student at the house*) once its page rule is read, with no flag to forget in `headRule`. (b) is defensible while no story adds a set.
 
+   **User decision (2026-12-23):** (a), though nothing waits on it. The solver then answers the next set (*every student at the house*) once its page rule is read, with no flag to forget in `headRule`. (b) is defensible while no story adds a set.
+
 ## The change
 
 Written for the recommended pick.
