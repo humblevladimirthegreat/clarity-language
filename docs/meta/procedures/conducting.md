@@ -179,7 +179,7 @@ The handoff holds the first two classes; the epic holds only blocking ones. The 
 - **Process.** It changes a procedure page, an agent file, or this policy in a way the story does not spell out.
 - **Public surface.** It changes a public URL or redirect, a sidebar group or a page name, or starts a deploy.
 - **Spending.** It runs a paid eval or would take the window past the run's [ceiling](queues.md#the-window).
-- **Scope.** It drops an epic item or a teaching section, rather than deferring it. A story's scope changes without the user in one case only: [the cut at the phase cap](#cap-cut), which this policy authorises ahead and which is recorded as review later.
+- **Scope.** It drops an epic item or a teaching section, rather than deferring it. Choosing between a general fix and one case at a time before the work starts is not scope: it is autonomous. Stopping a story under way for the general change is ([the approach check](#approach-check)). A story's scope changes without the user in one case only: [the cut at the phase cap](#cap-cut), which this policy authorises ahead and which is recorded as review later.
 
 **Review later** decisions:
 
@@ -197,8 +197,9 @@ The handoff holds the first two classes; the epic holds only blocking ones. The 
 - **Code shape.** File splits, internal helpers, script flags, so long as no format that other code relies on changes.
 - **Stated by an owner.** The owning page (the one `AGENTS.md` names for the subsystem) already states the rule or reading, and another page leaves it out or disagrees with it: add the owner's sentence there, with an example or a link, or bring the page in line. The write-up says **Settled by owner:** with the anchor and the sentence to add, in place of options.
 - **Pages and tools in line.** A change that brings a page, its examples and the tools into line and states no reading that no page states: drop a statement that no form, reader row or design note supports and that the parser rejects; state that a form is allowed when the page's own rule already covers it, the parser and reader accept it, and no page gives a cost (this is not *new learning*); place an example on the first page where all its forms are taught, with a link from the page that mentions it; fix an anchor or gloss that lags behind the page.
+- **General fix or case by case.** Whether to fix a cause once for all its cases or one case at a time, so long as the choice changes no spelling, no reading beyond what a page states, and weakens no check. Stopping a story under way for the general change stays blocking ([the approach check](#approach-check)).
 
-The last two stay autonomous at any confidence. A point inside such a write-up that needs a reading no page states, or that meets a blocking test (a stage page linking the recipe track, say), is split off and takes its own class.
+The last three stay autonomous at any confidence. A point inside such a write-up that needs a reading no page states, or that meets a blocking test (a stage page linking the recipe track, say), is split off and takes its own class.
 
 #### Accepted at high confidence
 <a id="high-confidence-blocking"></a>
