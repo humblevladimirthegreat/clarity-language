@@ -5,10 +5,11 @@
  * placement is the witness with the moved member's old spelling there, which the oracle respells and judges as it judges
  * a recorded sentence. The sweep runs to a time budget and says how much of it ran.
  */
+import { membersByJob } from "../../../src/forms/inventory.js";
 import { expandFiles } from "../../../src/grammar/expand.js";
 import { familyOf } from "../../../src/grammar/render-reserved.js";
 import type { Design } from "./cost.js";
-import { familySets, framed, placeIn, PLACES, type Frame } from "./form-space.js";
+import { familySets, framed, placeIn, PLACES, splitForm, type Frame } from "./form-space.js";
 
 /** One placement: a witness of a row, and that witness with a moved member's old spelling where a member of its set stands. */
 export type Placement = { family: string; row: string; witness: string; set: string; from: string; to: string; text: string };
@@ -16,11 +17,25 @@ export type Placement = { family: string; row: string; witness: string; set: str
 /** A witness word without the punctuation at its edges, as the form space reads it. */
 const bare = (word: string): string => word.replace(/^[^a-z]+|[^a-z]+$/g, "");
 
-/** Where in a witness a member of `members` stands: each word's first match, in the order of PLACES, longest member first. */
-function framesIn(witness: string, members: readonly string[]): Frame[] {
+/** The frame of a role letter: what a word starts with, before its first vowel, whatever follows. */
+function frontFrame(witness: string, word: number, letters: readonly string[]): Frame | undefined {
+  const core = bare(witness.split(" ")[word]!);
+  const member = splitForm(core)?.letter;
+  return member && member !== core && letters.includes(member) ? { witness, word, member, place: "word", lead: "", trail: core.slice(member.length) } : undefined;
+}
+
+/**
+ * Where in a witness a member of `set` stands: each word's first match, in the order of PLACES, longest member first. A
+ * role letter stands at none of them, so a word it starts is its frame.
+ */
+function framesIn(witness: string, set: string, members: readonly string[]): Frame[] {
   const byLength = [...members].sort((a, b) => b.length - a.length);
   const out: Frame[] = [];
   witness.split(" ").forEach((word, i) => {
+    if (set === "form.roleLetter") {
+      const front = frontFrame(witness, i, members);
+      return void (front && out.push(front));
+    }
     for (const place of PLACES) {
       for (const member of byLength) {
         const at = placeIn(bare(word), member, place);
@@ -33,16 +48,16 @@ function framesIn(witness: string, members: readonly string[]): Frame[] {
 
 /**
  * The sweep's placements, in file and row order: for each moved set, each accept witness of an allowed row in a family
- * whose rows name the set, at each word a member of the set stands in, with each moved member's old spelling there.
+ * whose rows name the set, at each word a member of the set stands in, with each moved member's old spelling there. A
+ * moved set is any the inventory holds, the `form.*` parts a searched set's trade takes along included.
  * Each text once.
  */
 export function sweepPlacements(design: Design, moves: ReadonlyMap<string, ReadonlyMap<string, string>>): Placement[] {
-  const families = familySets(design);
+  const families = familySets(design, new Set(Object.keys(design.inventory.sets)));
   const out: Placement[] = [];
   const seen = new Set<string>();
   for (const [set, setMoves] of moves) {
-    const members = [...(design.sets.get(set)?.values() ?? [])];
-    if (members.length === 0) throw new Error(`sweep: no inventory set ${set}`);
+    const members = Object.values(membersByJob(design.inventory, set));
     const named = new Set([...families].filter(([, sets]) => sets.includes(set)).map(([family]) => family));
     for (const file of expandFiles(design.files)) {
       const family = familyOf(file);
@@ -51,7 +66,7 @@ export function sweepPlacements(design: Design, moves: ReadonlyMap<string, Reado
         if (row.status !== "allowed") continue;
         for (const accept of row.accept ?? []) {
           const witness = typeof accept === "string" ? accept : accept.text;
-          for (const frame of framesIn(witness, members)) {
+          for (const frame of framesIn(witness, set, members)) {
             for (const [from, to] of setMoves) {
               const text = framed(frame, from);
               if (seen.has(`${set} ${text}`)) continue;

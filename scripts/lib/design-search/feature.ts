@@ -9,6 +9,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { invariant } from "../../../src/assert.js";
+import { membersByJob } from "../../../src/forms/inventory.js";
 import { analyzeEnglish, suggestionLinks, type Analysis, type HelperData } from "../../../src/english-helper/analyze.js";
 import { loadHelperData } from "../../../src/english-helper/load.js";
 import { verifyDraft } from "../../../src/english-helper/verify.js";
@@ -312,9 +313,9 @@ export function fillTargets(inputs: readonly MoveInput[], spec: FeatureSpec, not
     for (const set of new Set(input.spaces.filter((s) => s.cells.length).map((s) => s.set))) {
       if (seen.has(set)) continue;
       seen.add(set);
-      const jobs = input.design.sets.get(set) ?? new Map<string, string>();
+      const jobs = membersByJob(input.design.inventory, set);
       let job = "feature";
-      for (let n = 2; jobs.has(job); n++) job = `feature${n}`;
+      for (let n = 2; Object.hasOwn(jobs, job); n++) job = `feature${n}`;
       all.push({ family, set, job });
       for (const p of input.paradigms.filter((x) => x.sets.includes(set))) {
         const tuple = spec.values.length ? specTuple(p, spec.values) : undefined;

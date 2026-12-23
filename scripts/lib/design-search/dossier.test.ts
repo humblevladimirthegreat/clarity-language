@@ -8,17 +8,15 @@ import { tmpPath } from "../../../src/tmp-paths.js";
 import { deadAnchors, deadPageLinks } from "../../lint-anchors.js";
 import type { BacktestEntry } from "./backtest.js";
 import type { BuildRecord, LearnerResult } from "./build-record.js";
-import type { Design, Terms } from "./cost.js";
+import type { Terms } from "./cost.js";
+import { fixtureDesign } from "./fixture-design.js";
 import { dossierMarkdown, dossierPath, DossierExistsError, nearbyLimits, touchedDecisions, writeDossier, type DossierInput, type DossierOptions } from "./dossier.js";
 import { featureCriteria } from "./feature.js";
 import type { Cell } from "./form-space.js";
 
 const SET = "parser.FAKE";
 const closedRow = { id: "fake.closed", shape: "word", status: "closed", decision: "D-79", slots: [{ set: SET }], accept: [], reject: ["yel zab."] } as unknown as ConstructionRow;
-const DESIGN: Design = {
-  files: [{ file: "src/grammar/fake/rows.ts", constructions: [closedRow] } as GrammarFile],
-  sets: new Map([[SET, new Map([["one", "zab"], ["two", "zeb"]])]]),
-};
+const DESIGN = fixtureDesign([{ file: "src/grammar/fake/rows.ts", constructions: [closedRow] } as GrammarFile], { [SET]: { one: "zab", two: "zeb" } });
 const terms = (n: number): Terms => ({ exceptions: n, rules: 10, inventory: 5, speaker: 2.5, listener: 1, singability: 0 });
 const RECORD: BuildRecord = {
   id: "slots-1",

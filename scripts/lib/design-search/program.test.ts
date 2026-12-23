@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
+import { formOfJob, membersByJob } from "../../../src/forms/inventory.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { call } from "../../../src/interpret/solve-clingo.js";
-import { treeDesign, type Candidate, type Design } from "./cost.js";
+import { treeDesign, type Candidate } from "./cost.js";
+import { fixtureDesign } from "./fixture-design.js";
 import { familySpace } from "./form-space.js";
 import { treeRates } from "./frequency.js";
 import { readPins, resolvePins, type Pinned } from "./pins.js";
-import { candidateFacts, candidateSpaces, checkCandidate, HARD_CONSTRAINT, program, refusalLine, solveRefusals } from "./program.js";
+import { candidateFacts, candidateSpaces, checkCandidate, HARD_CONSTRAINT, movedBy, program, refusalLine, solveRefusals } from "./program.js";
 
 const cite = { anchor: "fixture.md#ends", quote: "A sentence ends in a period." };
 const row = (fields: Partial<ConstructionRow>): ConstructionRow => ({ id: "fixture.row", shape: "word", status: "allowed", cite, accept: [], reject: [], ...fields });
@@ -18,7 +20,7 @@ const file = {
     row({ id: "fixture.um", status: "closed", decision: "D-1", rejection: "sentenceEndMark", reject: ["um zalazun."] }),
   ],
 } as GrammarFile;
-const design: Design = { files: [file], sets: new Map([["closed.fixture", new Map([["in", "al"], ["amid", "am"], ["at", "el"], ["kept", "ul"]])]]) };
+const design = fixtureDesign([file], { "closed.fixture": { in: "al", amid: "am", at: "el", kept: "ul" } });
 const options = { parses: (t: string) => /^(al|am|el|ul|ol) /.test(t), table: treeRates(), stems: new Map<string, string>(), keys: { keys: new Map(), bands: new Map() } };
 const pins: Pinned = { rules: new Set(["phonotactics", "orthography", "closed"]), jobs: [{ set: "closed.fixture", job: "kept", why: "fixture pin" }], forms: [{ form: "oel", why: "fixture form" }] };
 const trade = (byJob: Record<string, string>): Candidate => ({ name: "probe", trade: { "closed.fixture": byJob } });
@@ -42,6 +44,22 @@ describe("the hard constraints", () => {
     assert.deepEqual(await refused({ in: "um" }), ["closed.fixture.in: blocked by D-1"]);
     assert.deepEqual(await refused({ in: "el", at: "al" }), []);
     assert.deepEqual(await refused({ in: "ael" }), []);
+  });
+
+  it("judges every searched set the trade moves, and reads a spelling the trade takes out of its place as free", async () => {
+    const tree = treeDesign();
+    const inventory = tree.inventory;
+    const swap = (set: string, one: string, two: string): Candidate => ({ name: "swap", trade: { [set]: { [one]: formOfJob(inventory, set, two), [two]: formOfJob(inventory, set, one) } } });
+    const reported = swap("parser.LIVE_CHANNELS", "live", Object.keys(membersByJob(inventory, "parser.LIVE_CHANNELS")).find((job) => job !== "live")!);
+    assert.ok(movedBy(tree, reported).trade!["overlay.evidential"]);
+    const pinned = resolvePins(tree, readPins());
+    const refused = await checkCandidate(tree, reported, pinned, { table: treeRates() });
+    assert.deepEqual(refused.map((r) => `${r.set}.${r.job} ${r.kind}`), ["overlay.evidential.live pin", "parser.LIVE_CHANNELS.live pin"]);
+    // SEQUENCE_SERIES has *and* and not *rankMore*, whose vowel the parser accepts there until the same trade moves it.
+    const joins = swap("parser.JOIN_SERIES_CONSTRUCTIONS", "and", "rankMore");
+    const moved = Object.keys(movedBy(tree, joins).trade!);
+    assert.ok(moved.includes("parser.SEQUENCE_SERIES") && !moved.includes("form.forceVowel"));
+    assert.deepEqual(await checkCandidate(tree, joins, pinned, { table: treeRates() }), []);
   });
 
   it("holds the refusals as a hard constraint: a breaking candidate leaves the program no world", async () => {

@@ -3,11 +3,16 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
+import { wordsMovedWith } from "../../../src/forms/drill.js";
+import { defaultFormInventory, formsOfJobs, membersByJob, movedFormInventory } from "../../../src/forms/inventory.js";
 import { familyOf } from "../../../src/grammar/render-reserved.js";
 import type { GrammarFile } from "../../../src/grammar/types.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
 import { applyCandidate, clusters, designCost, namedSets, oneApart, RANKED_TERMS, REPORTED_TERMS, syllables, treeDesign, verdictOf, type Terms } from "./cost.js";
+import { firstSwap, rowDrivenSets } from "./fixture-design.js";
+import { searchedSets } from "./form-space.js";
 import { memberKeys, memberRate, treeRates } from "./frequency.js";
+import { movedSets } from "./oracle.js";
 
 const base = treeDesign();
 const cost = designCost(base);
@@ -57,22 +62,49 @@ describe("design-search cost", () => {
 
   it("counts a set a row names only in a template position among its family's named sets", () => {
     const file = { file: "src/grammar/probe/probe.yaml", constructions: [{ id: "probe.row", shape: "fixed", placement: { scope: "clause", positions: [{ name: "turn", slot: { set: "closed.polar" }, min: 1, max: 1 }] } }] } as unknown as GrammarFile;
-    assert.ok(base.sets.has("closed.polar"));
-    const named = namedSets({ files: [file], sets: base.sets });
+    const named = namedSets({ ...base, files: [file] });
     assert.deepEqual([...named.get(familyOf(file))!], ["closed.polar"]);
   });
 
   it("respells a traded member, weighs its syllables by its rate, and drops a removed row", () => {
-    const [set, byJob] = [...base.sets].find(([name]) => name.startsWith("closed."))!;
-    const [job, form] = [...byJob][0]!;
+    const set = "closed.polar"; // no other set takes a spelling from it
+    const [job, form] = Object.entries(membersByJob(base.inventory, set))[0]!;
     const row = base.files.flatMap((f) => f.constructions ?? []).find((r) => r.status === "allowed" && !r.eachMember)!;
     const after = applyCandidate(base, { name: "probe", trade: { [set]: { [job]: `${form}aa` } }, rows: { remove: [row.id] } });
     const next = designCost(after).whole;
     const rate = memberRate(treeRates(), memberKeys().get(set)!.get(job));
     assert.ok(Math.abs(next.terms.speaker - (cost.whole.terms.speaker + 2 * rate)) < 0.01);
     assert.equal(next.parts.rows, cost.whole.parts.rows - 1);
-    assert.throws(() => applyCandidate(base, { name: "bad", trade: { "closed.none": {} } }), /no inventory set/);
+    assert.throws(() => applyCandidate(base, { name: "bad", trade: { "closed.none": {} } }), /no spelling set closed.none/);
     assert.throws(() => applyCandidate(base, { name: "bad", rows: { remove: ["no.such.row"] } }), /no written row/);
+  });
+
+  it("holds the engines' whole inventory, and searches and counts every set of it but the form.* parts", () => {
+    assert.equal(base.inventory, defaultFormInventory());
+    const kept = Object.keys(base.inventory.sets).filter((set) => !searchedSets(base).has(set));
+    assert.ok(kept.includes("form.roleLetter") && kept.every((set) => set.startsWith("form.")));
+    assert.ok([...namedSets(base).values()].every((sets) => [...sets].every((set) => searchedSets(base).has(set))));
+  });
+
+  it("moves with a traded member every set the engines move, for each set the drill reports row-driven", () => {
+    const inventory = base.inventory;
+    for (const set of rowDrivenSets()) {
+      const { trade, moves } = firstSwap(inventory, set);
+      const engines = movedSets(inventory, movedFormInventory(inventory, set, moves, "swap", wordsMovedWith(set, moves, inventory)));
+      assert.deepEqual(movedSets(inventory, applyCandidate(base, { name: set, trade }).inventory), engines, set);
+    }
+    const joins = applyCandidate(base, { name: "and and more", trade: { "parser.JOIN_SERIES_CONSTRUCTIONS": { and: "o", rankMore: "a" } } });
+    assert.deepEqual([...movedSets(inventory, joins.inventory).keys()].sort(), ["form.forceVowel", ...["BAR_SERIES", "JOIN_JOB_STANDALONE", "JOIN_SERIES", "JOIN_SERIES_CONSTRUCTIONS", "RANK_SERIES", "SCALE_SERIES", "SEQUENCE_SERIES", "STAND_IN_CONSTRUCTIONS"].map((s) => `parser.${s}`)]);
+  });
+
+  it("moves two traded sets that name one member once, and refuses a trade that spells it two ways", () => {
+    const [more = "", less = ""] = formsOfJobs(base.inventory, "parser.RANK_SERIES", ["rankMore", "rankLess"]);
+    const swap = { rankMore: less, rankLess: more };
+    const one = applyCandidate(base, { name: "one", trade: { "parser.RANK_SERIES": swap } });
+    const two = applyCandidate(base, { name: "two", trade: { "parser.RANK_SERIES": swap, "parser.BAR_SERIES": swap } });
+    assert.deepEqual(two.inventory.sets, one.inventory.sets);
+    const split = { "parser.RANK_SERIES": { rankMore: `${more}a` }, "parser.BAR_SERIES": { rankMore: `${more}e` } };
+    assert.throws(() => applyCandidate(base, { name: "split", trade: split }), /candidate split: .*another member of the trade spells it/);
   });
 
   it("gives the verdict by the first term that differs, never by a sum", () => {

@@ -4,6 +4,7 @@
  * jobs show them, and otherwise from a literal table beside the family's rows (`src/grammar/<family>/dimensions.ts`, or `src/grammar/<family>-dimensions.ts` for a family of one file),
  * each checked against the family's accept witnesses. A family with neither is *not searchable*.
  */
+import { membersByJob } from "../../../src/forms/inventory.js";
 import { expandFiles } from "../../../src/grammar/expand.js";
 import { familyOf } from "../../../src/grammar/render-reserved.js";
 import type { DimensionTable } from "../../../src/grammar/types.js";
@@ -120,7 +121,7 @@ export function tableParadigm(design: Design, family: string, table: DimensionTa
   const departs: string[] = [];
   const names: Record<string, string> = {};
   for (const set of table.sets) {
-    for (const [job, form] of design.sets.get(set) ?? []) {
+    for (const [job, form] of Object.entries(membersByJob(design.inventory, set))) {
       const parts = splitForm(form);
       const vals = parts && dimensions.map((d) => d.values[keyOf(parts, d.exponents)]);
       if (!vals || vals.some((v) => !v)) departs.push(`${set}.${job}`);
@@ -159,7 +160,7 @@ export function ruleVariants(p: Paradigm): RuleVariant[] {
 export function departuresUnder(p: Paradigm, rules: readonly Dimension["values"][], design: Design): string[] {
   const out: string[] = [];
   for (const set of p.sets) {
-    for (const [job, form] of design.sets.get(set) ?? []) {
+    for (const [job, form] of Object.entries(membersByJob(design.inventory, set))) {
       const parts = splitForm(form);
       const vals = parts && p.dimensions.map((d, i) => rules[i]![keyOf(parts, d.exponents)]);
       const described = vals !== undefined && vals.every((v) => v !== undefined);
@@ -195,7 +196,7 @@ export function checkTable(design: Design, family: string, table: DimensionTable
   const words = rows.filter((r) => r.status === "allowed").flatMap((r) => (r.accept ?? []).flatMap((a) => (typeof a === "string" ? a : a.text).split(" ").map((w) => w.replace(/^[^a-z]+|[^a-z]+$/g, ""))));
   const witnessed = new Set<string>();
   for (const set of table.sets) {
-    for (const form of design.sets.get(set)?.values() ?? []) if (words.some((w) => PLACES.some((p) => placeIn(w, form, p)))) witnessed.add(form);
+    for (const form of Object.values(membersByJob(design.inventory, set))) if (words.some((w) => PLACES.some((p) => placeIn(w, form, p)))) witnessed.add(form);
   }
   for (const d of table.dimensions) {
     for (const value of Object.keys(d.values)) {
@@ -215,7 +216,7 @@ export function familyDimensions(design: Design): FamilyDimensions[] {
   const sets = familySets(design);
   return [...families].sort().map((family): FamilyDimensions => {
     // fallback: most families have no literal table.
-    const paradigms = [...(sets.get(family) ?? []).flatMap((set) => inferFromJobs(family, set, design.sets.get(set)!)), ...(DIMENSION_TABLES[family] ?? []).map((t) => tableParadigm(design, family, t))];
+    const paradigms = [...(sets.get(family) ?? []).flatMap((set) => inferFromJobs(family, set, new Map(Object.entries(membersByJob(design.inventory, set))))), ...(DIMENSION_TABLES[family] ?? []).map((t) => tableParadigm(design, family, t))];
     if (paradigms.length) return { family, paradigms };
     const why = (sets.get(family) ?? []).length ? `no job suffix and no literal table marks a value in its sets (${sets.get(family)!.join(", ")})` : "its rows name no inventory set";
     return { family, paradigms, notSearchable: why };

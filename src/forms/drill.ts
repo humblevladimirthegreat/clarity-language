@@ -215,26 +215,51 @@ export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ct
 
 /**
  * The tables the engines run a text under when some sets' members move, each form of a set's map to its value (a
- * trade's cycle, or a design-search candidate's moves, docs/meta/design-search.md): the spelling inventory with
- * each set's members moved, in turn, with the closed and hook words a move takes along, then each set the rows place
- * after role letters spelled as `to` writes its words, the overlay rows with the moved senses, and the word parser that
+ * trade's cycle, or a design-search candidate's moves, docs/meta/design-search.md): the spelling inventory they
+ * move (`inventoryMovedBy`), then each set the rows place after role letters spelled as `to` writes its words, the overlay rows with the moved senses, and the word parser that
  * spells words as the inventory does. A set the inventory does not host (`hostSet`) moves nothing; the default tables
  * when none moves.
  */
 export function movedTables(moves: ReadonlyMap<string, ReadonlyMap<string, string>>, to: Inventory | undefined, ctx: DrillContext, name: string): ClassifyTables {
-  let inventory = ctx.tables.inventory;
-  const hosts = new Set<string>();
+  const hosted = new Map<string, ReadonlyMap<string, string>>();
   for (const [set, cycle] of moves) {
     const host = hostSet(set, cycle, ctx.tables.inventory);
-    if (!host) continue;
-    hosts.add(host);
-    const also = new Map([...closedWordMoves(host, cycle, ctx.tables.inventory), ...hookWordMoves(host, cycle, ctx.tables.inventory)]);
-    inventory = movedFormInventory(inventory, host, spellingMoves(cycle), name, also);
+    if (host) hosted.set(host, new Map([...(hosted.get(host) ?? []), ...cycle]));
   }
-  if (hosts.size === 0) return ctx.tables;
-  inventory = recomposedPlaced(inventory, hosts, to);
+  if (hosted.size === 0) return ctx.tables;
+  const inventory = recomposedPlaced(inventoryMovedBy(ctx.tables.inventory, hosted, name), new Set(hosted.keys()), to);
   const overlays = movedOverlayRows(ctx.tables.inventory, inventory, ctx.overlays);
   return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
+}
+
+/** The words a set's moves take along by their spelling, by set: the closed words on a moved role letter (`closedWordMoves`), and the same hook in another set (`hookWordMoves`). */
+export function wordsMovedWith(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): Map<string, Map<Spelling, Spelling>> {
+  return new Map([...closedWordMoves(set, cycle, inventory), ...hookWordMoves(set, cycle, inventory)]);
+}
+
+/**
+ * The inventory with some sets' members moved, each form of a set's map to its value: every member that takes its
+ * spelling from the same place moves too (`movedFormInventory`), and so do the words `wordsMovedWith` gives. The sets move in one pass, so two sets that
+ * name one member never move it twice. Throws when a member asked to move does not end up as asked, since another
+ * set of the trade moves its spelling elsewhere. The drill, a candidate's build and the design search's cost
+ * (docs/meta/design-search.md#candidate) all move an inventory by it.
+ */
+export function inventoryMovedBy(inventory: FormInventory, moves: ReadonlyMap<string, ReadonlyMap<string, string>>, name: string): FormInventory {
+  const all = new Map<string, Map<Spelling, Spelling>>();
+  const add = (set: string, setMoves: ReadonlyMap<Spelling, Spelling>) => all.set(set, new Map([...(all.get(set) ?? []), ...setMoves]));
+  for (const [set, cycle] of moves) for (const [other, words] of wordsMovedWith(set, cycle, inventory)) add(other, words);
+  for (const [set, cycle] of moves) add(set, spellingMoves(cycle));
+  const [first, ...rest] = all;
+  if (!first) return inventory;
+  const moved = movedFormInventory(inventory, ...first, name, new Map(rest));
+  for (const [set, cycle] of moves) {
+    const after = membersByJob(moved, set);
+    for (const [job, form] of Object.entries(membersByJob(inventory, set))) {
+      const to = cycle.get(form);
+      invariant(to === undefined || after[job] === to, () => `${name}: ${set}.${job} was to move from ${form} to ${to}, but another member of the trade spells it ${after[job]}`);
+    }
+  }
+  return moved;
 }
 
 /**

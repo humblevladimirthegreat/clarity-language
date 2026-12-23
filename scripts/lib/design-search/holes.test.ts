@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
-import type { Design } from "./cost.js";
+import { fixtureDesign } from "./fixture-design.js";
 import { familyDimensions, inferFromJobs } from "./dimensions.js";
 import { familySpace } from "./form-space.js";
 import { treeRates } from "./frequency.js";
@@ -18,7 +18,7 @@ const file = {
   ],
 } as GrammarFile;
 const byJob = new Map([["in", "al"], ["inNamed", "an"], ["at", "el"], ["atNamed", "en"], ["from", "ul"], ["on", "ol"]]);
-const design: Design = { files: [file], sets: new Map([["closed.fixture", byJob]]) };
+const design = fixtureDesign([file], { "closed.fixture": Object.fromEntries(byJob) });
 const table = treeRates();
 const options = { parses: (t: string) => /^(al|an|el|en|ul|ol|in) /.test(t), table, stems: new Map<string, string>(), keys: { keys: new Map(), bands: new Map() } };
 

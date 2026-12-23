@@ -22,7 +22,7 @@ import { AuditRefusal, auditLines, runAudit } from "./lib/design-search/audit.js
 import { agreementLine, BACKTEST_FILE, DECISIONS_PAGE, readBacktest, rejectedHeadings, scoreBacktest, tagProblems, type BacktestEntry, type BacktestPair } from "./lib/design-search/backtest.js";
 import { applyCandidate, designCost, frequencyNote, RANKED_TERMS, readCandidate, REPORTED_TERMS, treeDesign, verdictOf, type Cost, type Terms } from "./lib/design-search/cost.js";
 import { familyDimensions, type FamilyDimensions } from "./lib/design-search/dimensions.js";
-import { CELL_STATES, familySpace, type SetSpace } from "./lib/design-search/form-space.js";
+import { CELL_STATES, familySpace, searchedSets, type SetSpace } from "./lib/design-search/form-space.js";
 import { FeatureRefusal, featureLines, parseSpec, runFeature, SpecError } from "./lib/design-search/feature.js";
 import { treeRates } from "./lib/design-search/frequency.js";
 import { gapsLines, treeGaps } from "./lib/design-search/gaps.js";
@@ -32,6 +32,7 @@ import { readPins, resolvePins } from "./lib/design-search/pins.js";
 import { checkCandidate, program, refusalLine, type Refusal } from "./lib/design-search/program.js";
 import { drillContext } from "../src/forms/drill.js";
 import { formsCorpus } from "../src/forms/corpus.js";
+import { formOfJob, membersByJob } from "../src/forms/inventory.js";
 import { docExamples, recordUnder, roundTripTexts } from "./engine-diff.js";
 import { parseOnly } from "./lib/engine-diff-record.js";
 import { readCandidates } from "./lib/design-search/audit.js";
@@ -172,7 +173,7 @@ function chosen(dims: readonly FamilyDimensions[], names: readonly string[]): Fa
 function costReport(flags: { family: string[]; candidate: string | undefined; json: boolean }): void {
   const base = treeDesign();
   const table = treeRates();
-  const note = frequencyNote(table, base.sets.keys());
+  const note = frequencyNote(table, searchedSets(base));
   const byBand = `estimated by band: ${table.byBand.length ? table.byBand.join(", ") : "none"}`;
   const now = designCost(base, table);
   const families = flags.family.length ? now.families.filter((f) => flags.family.includes(f.name)) : now.families;
@@ -218,7 +219,7 @@ function tradedMembers(input: MoveInput, candidate: { trade?: Record<string, Rec
   const position = (set: string) => input.spaces.find((s) => s.set === set && s.position)?.position;
   return Object.entries(candidate.trade ?? {}).flatMap(([set, byJob]) =>
     Object.entries(byJob).flatMap(([job, to]) => {
-      const from = input.design.sets.get(set)?.get(job);
+      const from = Object.hasOwn(membersByJob(input.design.inventory, set), job) ? formOfJob(input.design.inventory, set, job) : undefined; // a fill's job is new
       return from === undefined || from === to ? [] : [{ set, position: position(set), from, to }];
     }),
   );

@@ -7,7 +7,8 @@ import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js
 import { FRESH_READER_SYSTEM, PREDICTIONS_SCHEMA } from "../fresh-reader.js";
 import type { CompleteResult } from "../models/provider.js";
 import type { BuildRecord } from "./build-record.js";
-import type { Design, Terms } from "./cost.js";
+import type { Terms } from "./cost.js";
+import { fixtureDesign } from "./fixture-design.js";
 import { candidateWitnesses, DRAFT_SCHEMA, type Caller, estimateLearner, LearnerRefusal, readDraft, shareLine, simulatedLearner } from "./learner.js";
 import { OverCapError } from "./spending.js";
 
@@ -76,14 +77,14 @@ describe("design-search simulated learner", () => {
   });
 
   it("gives a structural record's witnesses from its added rows alone, sorted and once", () => {
-    const design = { files: [], sets: new Map() } as Design;
+    const design = fixtureDesign([], {});
     assert.deepEqual(candidateWitnesses(record(), design, undefined as never), ["yal vowurol.", "yal zazozon vowurol."]);
   });
 
   it("gives a searched record's witnesses from the sweep, respelled to the candidate, and its added rows", () => {
     const ctx = drillContext([{ kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 }]);
     const turnRow = { id: "fixture.turn", shape: "word", status: "allowed", slots: [{ set: "closed.turn" }], accept: ["yel zazozon vowurol."], reject: [] } as unknown as ConstructionRow;
-    const design: Design = { files: [{ file: "src/grammar/fixture/core.ts", constructions: [turnRow] }] as GrammarFile[], sets: new Map([["closed.turn", new Map([["statement", "yel"], ["question", "yal"]])]]) };
+    const design = fixtureDesign([{ file: "src/grammar/fixture/core.ts", constructions: [turnRow] }] as GrammarFile[], { "closed.turn": { statement: "yel", question: "yal" } });
     assert.deepEqual(candidateWitnesses({ ...record(), kind: "searched" }, design, ctx), ["yal vowurol.", "yal zazozon vowurol.", "yel zazozon vowurol."]);
   });
 });

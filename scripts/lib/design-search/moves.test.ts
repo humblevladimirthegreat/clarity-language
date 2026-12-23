@@ -1,11 +1,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { formsOfJobs } from "../../../src/forms/inventory.js";
+import { call } from "../../../src/interpret/solve-clingo.js";
 import { designCost, RANKED_TERMS, treeDesign } from "./cost.js";
+import { fixtureDesign } from "./fixture-design.js";
 import { familyDimensions, type Paradigm } from "./dimensions.js";
 import { splitForm, type Cell, type CellState, type SetSpace } from "./form-space.js";
 import { treeRates } from "./frequency.js";
-import { currentTerms, familyInput, movesProgram, searchMoves, splitRuns, units, type MoveInput, type Ranked } from "./moves.js";
+import { currentTerms, familyInput, movesProgram, searchMoves, splitRuns, treeJudge, units, type MoveInput, type Ranked } from "./moves.js";
 import type { Pinned } from "./pins.js";
 
 const SET = "parser.TOY";
@@ -37,7 +40,7 @@ function paradigm(fields: Partial<Paradigm> = {}): Paradigm {
 function toy(sets: Record<string, Record<string, string>>, spaces: SetSpace[], fields: Partial<MoveInput> & { rates?: Record<string, number> } = {}): MoveInput {
   const { rates = {}, ...rest } = fields;
   return {
-    design: { files: [], sets: new Map(Object.entries(sets).map(([s, byJob]) => [s, new Map(Object.entries(byJob))])) },
+    design: fixtureDesign([], sets),
     families: ["toy"],
     spaces,
     paradigms: [paradigm()],
@@ -68,6 +71,19 @@ describe("the moves program", () => {
       const got = await currentTerms(familyInput([family], { design, table, cost }));
       assert.deepEqual(got, Object.fromEntries(RANKED_TERMS.map((t) => [t, want[t]])), family);
     }
+  });
+
+  it("counts the members the engines move with a swap as --cost does", async () => {
+    const input = familyInput(["hooks"]);
+    const set = "parser.HOOK_EXTRA_NOUN";
+    const [there = "", withIt = ""] = formsOfJobs(input.design.inventory, set, ["there", "withIt"]);
+    const raw = await call(`${movesProgram(input)}\n:- not move(swap("${set}","there","withIt")).`, 0, []);
+    assert.ok(raw.ok && !raw.unsat);
+    const atoms = raw.witnesses.at(-1)!;
+    assert.ok(atoms.some((a) => a.startsWith('cand("closed.pointBackHook","there",')));
+    const total = (level: number) => atoms.reduce((n, a) => n + Number(new RegExp(`^cost\\(${level},(\\d+),`).exec(a)?.[1] ?? 0), 0);
+    const want = treeJudge(input).terms({ name: "swap", trade: { [set]: { there: withIt, withIt: there } } });
+    assert.deepEqual({ exceptions: total(4), rules: total(3), inventory: total(2), speaker: total(1) / 1000 }, want);
   });
 
   it("finds the cell swap that makes a made-up paradigm regular, and nothing in one already regular", async () => {

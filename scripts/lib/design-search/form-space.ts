@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { expandFiles } from "../../../src/grammar/expand.js";
 import { familyOf, reservedEntries, type ReservedEntry } from "../../../src/grammar/render-reserved.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
-import { formsOf, FORM_TABLES } from "../../../src/forms/tables.js";
+import { membersByJob, perInventory, type FormInventory } from "../../../src/forms/inventory.js";
 import { parseCompoundCsv } from "../../../src/lexicon-compounds.js";
 import { parsePublishedCsv } from "../../../src/lexicon-search.js";
 import { tryParse } from "../../../src/parse/index.js";
@@ -97,13 +97,20 @@ export function setsNamed(row: ConstructionRow): string[] {
   return [...out];
 }
 
-/** The sets each family's rows name, among the design's sets, families sorted by name. */
-export function familySets(design: Design): Map<string, string[]> {
+const searchedIn = perInventory((inventory): ReadonlySet<string> => new Set(Object.keys(inventory.sets).filter((set) => !set.startsWith("form."))));
+
+/** The sets the search searches and the inventory term counts: every set of the design's inventory but the `form.*` parts. */
+export function searchedSets(design: Design): ReadonlySet<string> {
+  return searchedIn(design.inventory);
+}
+
+/** The sets of `among` (default the searched ones) each family's rows name, families sorted by name. */
+export function familySets(design: Design, among: ReadonlySet<string> = searchedSets(design)): Map<string, string[]> {
   const out = new Map<string, Set<string>>();
   for (const file of design.files) {
     const fam = familyOf(file);
     const sets = out.get(fam) ?? (out.set(fam, new Set()), out.get(fam)!);
-    for (const row of file.constructions ?? []) for (const set of setsNamed(row)) if (design.sets.has(set)) sets.add(set);
+    for (const row of file.constructions ?? []) for (const set of setsNamed(row)) if (among.has(set)) sets.add(set);
   }
   return new Map([...out].sort(([a], [b]) => a.localeCompare(b)).map(([f, s]) => [f, [...s].sort()]));
 }
@@ -161,19 +168,18 @@ export function findFrame(rows: readonly ConstructionRow[], set: string, members
 }
 
 /** The vowels of the vowel series, single and stacked. */
-function seriesVowels(): string[] {
-  const table = FORM_TABLES.find((t) => t.name === "form.vowelSeries");
-  return table ? formsOf(table) : [];
+function seriesVowels(inventory: FormInventory): string[] {
+  return Object.values(membersByJob(inventory, "form.vowelSeries"));
 }
 
 /**
  * The spellings of a set's space: each letter, each vowels and each ending its members spell, crossed; where every
  * member's vowels are of the vowel series, the vowels range over the whole series.
  */
-export function spaceSpellings(members: readonly string[]): string[] {
+export function spaceSpellings(members: readonly string[], inventory: FormInventory): string[] {
   const parts = members.map(splitForm).filter((p): p is Exponents => p !== undefined);
   const uniq = (k: Exponent) => [...new Set(parts.map((p) => p[k]))].sort();
-  const series = seriesVowels();
+  const series = seriesVowels(inventory);
   const vowels = parts.every((p) => series.includes(p.vowels)) ? series : uniq("vowels");
   const out = new Set<string>();
   for (const letter of uniq("letter")) for (const v of vowels) for (const ending of uniq("ending")) if (v) out.add(letter + v + ending);
@@ -230,9 +236,9 @@ export function familySpace(design: Design, family: string, options: SpaceOption
   const { keys, bands } = options.keys ?? treeKeys();
   const out: SetSpace[] = [];
   for (const set of familySets(design).get(family) ?? []) {
-    const byJob = design.sets.get(set)!;
-    const jobOf = new Map([...byJob].map(([job, form]) => [form, job]));
-    const members = [...byJob.values()];
+    const byJob = membersByJob(design.inventory, set);
+    const jobOf = new Map<string, string>(Object.entries(byJob).map(([job, form]) => [form, job]));
+    const members = Object.values(byJob);
     if (!members.some((m) => splitForm(m))) {
       out.push({ family, set, cells: [], why: "its members are not spelled with letters" });
       continue;
@@ -243,7 +249,7 @@ export function familySpace(design: Design, family: string, options: SpaceOption
       continue;
     }
     const position = frame.place === "word" || frame.place === "ending" ? frame.place : `${frame.place}:${frame.lead}`;
-    const spellings = [...new Set([...spaceSpellings(members), ...(options.extra?.[set] ?? []).filter((f) => splitForm(f))])].sort();
+    const spellings = [...new Set([...spaceSpellings(members, design.inventory), ...(options.extra?.[set] ?? []).filter((f) => splitForm(f))])].sort();
     const cells = spellings.map((spelling): Cell => {
       const probe = framed(frame, spelling);
       const cell: Cell = { family, set, position, spelling, state: "free", probe, ...splitForm(spelling)! };

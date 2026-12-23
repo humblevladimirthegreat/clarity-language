@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { membersByJob } from "../../../src/forms/inventory.js";
 import { applyCandidate, designCost, treeDesign } from "./cost.js";
+import { fixtureDesign } from "./fixture-design.js";
 import { familyDimensions, inferFromJobs } from "./dimensions.js";
 import { countedExceptions, exceptionsPass, predictedSpelling } from "./exceptions.js";
 import { treeRates } from "./frequency.js";
@@ -20,7 +22,7 @@ describe("the exceptions pass", () => {
   it("spells the cell a paradigm predicts, a dimension over two exponents included", () => {
     const byJob = new Map([["after", "alam"], ["afterResume", "alar"], ["until", "arum"], ["untilResume", "arur"], ["before", "abam"], ["beforeResume", "alor"]]);
     const [p] = inferFromJobs("fixture", "overlay.fixture", byJob).filter((x) => x.dimensions.length === 2);
-    const design = { files: [], sets: new Map([["overlay.fixture", byJob]]) };
+    const design = fixtureDesign([], { "overlay.fixture": Object.fromEntries(byJob) });
     assert.equal(predictedSpelling(p!, design, "beforeResume", "alor"), "abar");
     assert.equal(predictedSpelling(p!, design, "after", "alam"), undefined);
   });
@@ -39,12 +41,12 @@ describe("the exceptions pass", () => {
   });
 
   it("moves a departing cell back to the one its paradigm predicts, blocked when a closed cell refuses it", async () => {
-    const polar = tree.sets.get("closed.polar")!;
-    const swapped = applyCandidate(tree, { name: "swapped", trade: { "closed.polar": { accept: polar.get("no")!, no: polar.get("accept")! } } });
+    const polar = membersByJob(tree.inventory, "closed.polar");
+    const swapped = applyCandidate(tree, { name: "swapped", trade: { "closed.polar": { accept: polar["no"]!, no: polar["accept"]! } } });
     const check = async () => [{ kind: "blocked" as const, set: "closed.polar", job: "no", detail: "D-1" }];
     const r = await exceptionsPass(swapped, dims, { table, base: tree, families: ["hooks"], check });
     const move = r.changes.find((c) => c.exception.key.endsWith("closed.polar.accept") && c.change === "move")!;
-    assert.deepEqual(move.candidate?.trade, { "closed.polar": { accept: polar.get("accept"), no: polar.get("no") } });
+    assert.deepEqual(move.candidate?.trade, { "closed.polar": { accept: polar["accept"], no: polar["no"] } });
     assert.deepEqual(move.blocked, ["closed.polar.no: blocked by D-1"]);
     const refused = await exceptionsPass(swapped, dims, { table, base: tree, families: ["hooks"], check: async () => [{ kind: "taken" as const, set: "closed.polar", job: "no", detail: "a root" }] });
     assert.ok(!refused.changes.some((c) => c.change === "move") && refused.refused.length > 0);

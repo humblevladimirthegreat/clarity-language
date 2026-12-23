@@ -7,8 +7,8 @@
  */
 import { readFileSync } from "node:fs";
 
-import { FORM_TABLES, formsByJob } from "../../../src/forms/tables.js";
-import { DATA_FORMS } from "../../../src/grammar/data-forms.generated.js";
+import { inventoryMovedBy } from "../../../src/forms/drill.js";
+import { defaultFormInventory, membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
 import { GRAMMAR_FILES } from "../../../src/grammar/index.js";
 import { MEMBER } from "../../../src/grammar/expand.js";
 import { familyOf } from "../../../src/grammar/render-reserved.js";
@@ -16,9 +16,10 @@ import { membersOf } from "../../../src/grammar/sets.generated.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { loadParadigmBlocks } from "../../../src/english-helper/load.js";
 import { grammarExceptions, type GrammarException } from "../../grammar-exceptions.js";
+import { candidateMoves } from "./build.js";
 import { familyRuleCounts } from "./count-rows.js";
 import { departures, familyDimensions } from "./dimensions.js";
-import { setsNamed } from "./form-space.js";
+import { familySets, searchedSets } from "./form-space.js";
 import { keylessMembers, memberKeys, memberRate, treeRates, FREQUENCY_FILE, type Estimate, type RateTable } from "./frequency.js";
 
 /** The terms a design is ranked by, in the order they are compared: the learner's three, then the speaker's. */
@@ -38,8 +39,8 @@ export function frequencyNote(table: RateTable, sets: Iterable<string>): string 
 /** Two decimals, so a sum of rates compares equal when it is. */
 const round = (n: number): number => Math.round(n * 100) / 100;
 
-/** The grammar files and each inventory set's spellings by job. */
-export type Design = { files: readonly GrammarFile[]; sets: ReadonlyMap<string, ReadonlyMap<string, string>> };
+/** The grammar files and the spelling inventory the engines run on, whole. */
+export type Design = { files: readonly GrammarFile[]; inventory: FormInventory };
 
 /** What each term is made of, so a line can say where its count comes from. */
 export type Parts = {
@@ -73,12 +74,13 @@ export type Candidate = {
 /** The letter sheets whose forms are already taught as letter and vowel meanings. */
 const LETTER_SHEETS: readonly string[] = ["vowels.md", "consonants.md"];
 
-/** The design in the tree: every grammar file, and every inventory set but the `form.*` parts no row names. */
+/**
+ * The design in the tree: every grammar file, and the engines' inventory with every set in it, data sets and form
+ * tables alike. The search searches and the inventory term counts its `searchedSets` (form-space.ts), which keeps out
+ * the `form.*` parts: letters, role letters and marks, which rows name but no candidate trades.
+ */
 export function treeDesign(): Design {
-  const sets = new Map<string, Map<string, string>>();
-  for (const [set, byJob] of Object.entries(DATA_FORMS)) sets.set(set, new Map(Object.entries(byJob)));
-  for (const table of FORM_TABLES) if (!table.name.startsWith("form.")) sets.set(table.name, new Map(Object.entries(formsByJob(table))));
-  return { files: GRAMMAR_FILES, sets };
+  return { files: GRAMMAR_FILES, inventory: defaultFormInventory() };
 }
 
 /** Reads and checks a candidate file. */
@@ -96,17 +98,13 @@ export function checkedCandidate(json: unknown, where: string): Candidate {
   return value;
 }
 
-/** The design with the candidate applied: each traded member respelled, each removed row gone, each added row in its file. */
+/**
+ * The design with the candidate applied: each traded member respelled with every member the engines move with it
+ * (`inventoryMovedBy`, src/forms/drill.ts), each removed row gone, each added row in its file. The respeller's
+ * respelling of whole words by their parts (`recomposedPlaced` there) is the build's alone: it needs the corpus.
+ */
 export function applyCandidate(base: Design, candidate: Candidate): Design {
-  const sets = new Map([...base.sets].map(([set, byJob]) => [set, new Map(byJob)]));
-  for (const [set, byJob] of Object.entries(candidate.trade ?? {})) {
-    const members = sets.get(set);
-    if (!members) throw new Error(`candidate ${candidate.name}: no inventory set ${set}`);
-    for (const [job, form] of Object.entries(byJob)) {
-      if (!members.has(job)) throw new Error(`candidate ${candidate.name}: set ${set} has no job ${job}`);
-      members.set(job, form);
-    }
-  }
+  const inventory = inventoryMovedBy(base.inventory, candidateMoves(candidate, base.inventory), `candidate ${candidate.name}`);
   const remove = new Set(candidate.rows?.remove ?? []);
   const found = new Set<string>();
   const files = base.files.map((file) => {
@@ -118,7 +116,7 @@ export function applyCandidate(base: Design, candidate: Candidate): Design {
   if (missing.length) throw new Error(`candidate ${candidate.name}: no written row ${missing.join(", ")}`);
   const unknown = (candidate.rows?.add ?? []).filter((a) => !base.files.some((f) => f.file === a.file));
   if (unknown.length) throw new Error(`candidate ${candidate.name}: no grammar file ${unknown.map((a) => a.file).join(", ")}`);
-  return { files, sets };
+  return { files, inventory };
 }
 
 /** Syllables of a spelling: one per vowel letter, and one per `l` with no vowel beside it (the syllabic `l`). */
@@ -209,13 +207,7 @@ export function listedExceptions(files: readonly GrammarFile[]): GrammarExceptio
 
 /** The inventory sets each family's rows name anywhere (a slot, a partner, a count, a template position, an exception): the sets its inventory and speaker terms count. */
 export function namedSets(design: Design): Map<string, Set<string>> {
-  const named = new Map<string, Set<string>>();
-  for (const file of design.files) {
-    const fam = familyOf({ file: file.file } as GrammarFile);
-    const sets = named.get(fam) ?? (named.set(fam, new Set()), named.get(fam)!);
-    for (const row of file.constructions ?? []) for (const set of setsNamed(row)) if (design.sets.has(set)) sets.add(set);
-  }
-  return named;
+  return new Map([...familySets(design)].map(([family, sets]) => [family, new Set(sets)]));
 }
 
 /** The inventory, speaker, listener and singability counts of some sets. */
@@ -223,7 +215,7 @@ export function setTerms(design: Design, sets: Iterable<string>, taught: Readonl
   const out = { closedWords: 0, pairings: 0, speaker: 0, listener: 0, singability: 0 };
   const keys = memberKeys();
   for (const set of sets) {
-    const members = [...(design.sets.get(set) ?? [])].map(([job, form]) => ({ form, rate: memberRate(table, keys.get(set)?.get(job)) }));
+    const members = Object.entries(membersByJob(design.inventory, set)).map(([job, form]) => ({ form, rate: memberRate(table, keys.get(set)?.get(job)) }));
     for (const { form, rate } of members) {
       if (set.startsWith("closed.")) out.closedWords++;
       else if (!taught.has(form)) out.pairings++;
@@ -277,7 +269,7 @@ export function designCost(design: Design, table: RateTable = treeRates(), base:
   for (const f of families) for (const k of ["listed", "traitDiffs", "unpredicted", "rows", "wordRules"] as const) total[k] += f.searchable || (k !== "traitDiffs" && k !== "unpredicted") ? f.parts[k] : 0;
   total.predicates = new Set([...ruleCounts.values()].flatMap((r) => [...r.predicates])).size;
   total.departures = [...paradigmDepartures.values()].reduce((a, b) => a + b, 0);
-  return { whole: cost("whole language", total, design.sets.keys(), true), families };
+  return { whole: cost("whole language", total, searchedSets(design), true), families };
 }
 
 export type Verdict = { verdict: "improvement" | "trade" | "worse" | "same"; term?: RankedTerm; by?: number };

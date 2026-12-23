@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { treeDesign } from "./cost.js";
+import { fixtureDesign } from "./fixture-design.js";
 import { checkTable, departures, DIMENSION_TABLES, familyDimensions, inferFromJobs, ruleVariants } from "./dimensions.js";
 
 const design = treeDesign();
@@ -19,7 +20,7 @@ describe("a paradigm's dimensions", () => {
   it("counts departures against the base's paradigm, under the base's rules or one transposition of two keys", () => {
     const base = new Map([["in", "al"], ["inNamed", "an"], ["at", "el"], ["atNamed", "en"], ["from", "ul"], ["around", "un"], ["amid", "am"]]);
     const [p] = inferFromJobs("fixture", "closed.fixture", base);
-    const count = (byJob: [string, string][]) => departures(p!, { files: [], sets: new Map([["closed.fixture", new Map([...base, ...byJob])]]) });
+    const count = (byJob: [string, string][]) => departures(p!, fixtureDesign([], { "closed.fixture": Object.fromEntries([...base, ...byJob]) }));
     assert.equal(ruleVariants(p!).length, 1 + 3 + 1);
     assert.deepEqual(count([]).members, ["closed.fixture.around"]);
     assert.deepEqual(count([["in", "an"], ["inNamed", "al"]]).members, ["closed.fixture.in", "closed.fixture.inNamed", "closed.fixture.around"]);

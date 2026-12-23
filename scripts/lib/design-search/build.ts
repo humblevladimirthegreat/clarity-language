@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 import { senseRoles } from "../../../src/forms/drill-sets.js";
 import { movedTables, type DrillContext } from "../../../src/forms/drill.js";
-import { membersByJob } from "../../../src/forms/inventory.js";
+import { formOfJob, membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
 import { mapInventory, type FormsMap } from "../../../src/forms/map.js";
 import type { Inventory } from "../../../src/forms/respell.js";
 import type { ClassifyTables } from "../../../src/parse/classify.js";
@@ -47,18 +47,28 @@ export function unbuildableLine(u: Unbuildable): string {
   return `${u.set}: not buildable (${u.why})`;
 }
 
-/** Each set's moves, form to form; throws on a set the inventory does not hold, or a job its set has not. */
-export function candidateMoves(candidate: Candidate, ctx: DrillContext): Map<string, Map<string, string>> {
+/** Each set's moves in `inventory`, form to form; throws on a set the inventory does not hold, or a job its set has not. */
+export function candidateMoves(candidate: Candidate, inventory: FormInventory): Map<string, Map<string, string>> {
   const out = new Map<string, Map<string, string>>();
   for (const [set, byJob] of Object.entries(candidate.trade ?? {})) {
-    const members = membersByJob(ctx.tables.inventory, set);
+    membersByJob(inventory, set); // an unknown set throws, a trade of none of its jobs included
     const moves = new Map<string, string>();
     for (const [job, form] of Object.entries(byJob)) {
-      const from = members[job];
-      if (from === undefined) throw new Error(`candidate ${candidate.name}: set ${set} has no job ${job}`);
+      const from = formOfJob(inventory, set, job);
       if (form !== from) moves.set(from, form);
     }
     if (moves.size > 0) out.set(set, moves);
+  }
+  return out;
+}
+
+/** Each member spelled apart in two inventories, by set and job, with its spelling in `to`. */
+export function movedMembers(from: FormInventory, to: FormInventory): Record<string, Record<string, string>> {
+  const out: Record<string, Record<string, string>> = {};
+  for (const [set, forms] of Object.entries(to.sets)) {
+    const before = membersByJob(from, set);
+    const moved = Object.entries(forms).filter(([job, form]) => before[job] !== form);
+    if (moved.length > 0) out[set] = Object.fromEntries(moved);
   }
   return out;
 }
@@ -69,7 +79,7 @@ export function candidateMoves(candidate: Candidate, ctx: DrillContext): Map<str
  */
 export function notBuildable(candidate: Candidate, ctx: DrillContext, verdicts: DrillVerdicts = drillVerdicts()): Unbuildable[] {
   const out: Unbuildable[] = [];
-  for (const [set, moves] of candidateMoves(candidate, ctx)) {
+  for (const [set, moves] of candidateMoves(candidate, ctx.tables.inventory)) {
     const verdict = verdicts[set]?.verdict;
     if (verdict !== "row-driven") {
       out.push({ set, why: verdict ? `the drill reports it ${verdict}` : "the drill reports no verdict for it" });
@@ -91,7 +101,7 @@ export function notBuildable(candidate: Candidate, ctx: DrillContext, verdicts: 
 export function buildCandidate(candidate: Candidate, ctx: DrillContext, verdicts: DrillVerdicts = drillVerdicts()): Built {
   const refused = notBuildable(candidate, ctx, verdicts);
   if (refused.length > 0) throw new NotBuildableError(candidate.name, refused);
-  const moves = candidateMoves(candidate, ctx);
+  const moves = candidateMoves(candidate, ctx.tables.inventory);
   const map: FormsMap = { rev: candidate.name, commit: "", sets: [] };
   for (const [set, setMoves] of moves) {
     const madeOf = ctx.madeOf.get(set);
