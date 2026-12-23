@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { expandFiles } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
-import { decisionLink, entryLine, RESERVED_END, reservedBlocks, reservedEntries, stripBlocks, takenBy, writeBlocks } from "./render-reserved.js";
+import { decisionLink, entryLine, headingOf, keyOf, PLACEMENT, RESERVED_END, reservedBlocks, reservedEntries, stripBlocks, takenBy, writeBlocks } from "./render-reserved.js";
 import type { GrammarFile } from "./types.js";
 
 const file: GrammarFile = {
@@ -81,6 +81,12 @@ describe("render-reserved", () => {
     );
   });
 
+  it("places a group by its section's key, else its page's, else the family's", () => {
+    const keys = { "hooks|ranges.md": "Page", "hooks|ranges.md#spans": "Section", "hooks|*": "Family" };
+    const at = (site: string) => headingOf({ family: "hooks", id: "x", kind: "construction", status: "open", site, spellings: [], parser: [] }, keys);
+    assert.deepEqual(["ranges.md#spans", "ranges.md#number-ranges", "hooks.md#since", "(no cite)"].map(at), ["Section", "Page", "Family", "Family"]);
+  });
+
   it("writes each block after the Source line (else the heading), and writing twice gives the same page", () => {
     const { blocks } = reservedBlocks([file], placement);
     const once = writeBlocks(page, blocks);
@@ -133,5 +139,10 @@ describe("render-reserved", () => {
     const { blocks, unplaced } = reservedBlocks(expandFiles(GRAMMAR_FILES));
     assert.deepEqual(unplaced.map((e) => `${e.family}|${e.site} (${e.id})`), []);
     assert.ok(blocks.length > 0);
+  });
+
+  it("places at least one row by every PLACEMENT key", () => {
+    const used = new Set(reservedEntries(expandFiles(GRAMMAR_FILES)).map((e) => keyOf(e)));
+    assert.deepEqual(Object.keys(PLACEMENT).filter((key) => !used.has(key)), [], "drop these keys: no row is under them");
   });
 });

@@ -44,7 +44,7 @@ const cli = defineCli({
 function blocks(): ReservedBlock[] | undefined {
   const { blocks, unplaced } = reservedBlocks(expandFiles(GRAMMAR_FILES));
   if (unplaced.length === 0) return blocks;
-  console.log(`unassigned-rows: ${unplaced.length} reservation row(s) with no heading; add a PLACEMENT key in src/grammar/render-reserved.ts:`);
+  console.log(`unassigned-rows: ${unplaced.length} reservation row(s) with no heading; add a PLACEMENT key in src/grammar/render-reserved.ts, for the section (family|page.md#id) or, when every section of the page goes under one heading, for the page (family|page.md):`);
   for (const e of unplaced) console.log(`  ${e.family}|${e.site}  (${e.id})`);
   return undefined;
 }

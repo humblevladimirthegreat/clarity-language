@@ -7,7 +7,7 @@
 // file by name (`src/grammar/hinge.ts` → `hinge`), or its folder for a file in a family folder
 // (`src/grammar/hooks/ranges.ts` → `hooks`); rows are grouped by family and site (the cite's anchor, else the row's
 // `site`, else the decision's, else `(no cite)`), never by the file's page. PLACEMENT puts each group under a page
-// heading.
+// heading, by its section's key, else its cited page's, else its family's.
 //
 // Format (render-reserved.test.ts shows it):
 //   <!-- generated:unassigned-rows FAMILY -->
@@ -30,10 +30,17 @@ export const RESERVED_END = "<!-- /generated -->";
 export const RESERVED_PAGE = "unassigned-reserved.md";
 
 /**
- * Where a group of rows goes: `family|site` → the page heading's text (without `## ` and `{#id}`). A site is the
- * row's first cite anchor, else its `site`, else its decision's anchor (`design-decisions.md#D-56` for a D-id), else
- * `(no cite)`.
- * `family|*` places every group of the family no other key places.
+ * Where a group of rows goes: a key → the page heading's text (without `## ` and `{#id}`). A site is the row's first
+ * cite anchor, else its `site`, else its decision's anchor (`design-decisions.md#D-56` for a D-id), else `(no cite)`.
+ * The first key that a group has places it:
+ * 1. `family|site`, one section (`hooks|hooked-joins.md#hooked-joins`);
+ * 2. `family|page`, every other section of the site's page (`hooks|hooks.md`);
+ * 3. `family|*`, every other group of the family.
+ *
+ * A page takes a page key only when all its sections go under one heading. A page whose sections go under different
+ * ones, and `design-decisions.md`, keep a key per section, so that a row cited under a new section there fails the
+ * check instead of landing under the wrong heading. So do the pages of a family with a `*` key, which places a new
+ * section already.
  */
 export const PLACEMENT: Readonly<Record<string, string>> = {
   "joins|(no cite)": "Restrictors (`/h/` / `/w/`)",
@@ -41,72 +48,46 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "numbers|*": "Numbers — free forms",
   "comparatives|comparative-arity.md#place-on-a-scale": "Numbers — free forms",
   "comparatives|*": "Joins",
-  "relations|relations.md#likeness": "Hosted relations",
-  "relations|relations.md#like-nothing-else": "Hosted relations",
-  "relations|same-role-words.md#before-and-after": "Role-letter structure",
-  "relations|same-role-words.md#same-role-words": "Role-letter structure",
+  "relations|relations.md": "Hosted relations",
+  "relations|same-role-words.md": "Role-letter structure",
   "knowing|knowing.md#when-unsure": "Closed-root endings",
-  "knowing|dated-channel.md#counting-from-now": "Hosted relations",
-  "knowing|residue-and-former.md#former-climate": "Hosted relations",
+  "knowing|dated-channel.md": "Hosted relations",
+  "knowing|residue-and-former.md": "Hosted relations",
   "knowing|evidentiality.md#hand-depth": "Numbers — free forms",
   "knowing|evidentiality.md#evidentiality": "Pronouns and plurality",
   "knowing|evidentiality.md#carry-forward": "Turn words (`/y/`)",
-  "knowing|permission-consent.md#say-words": "Say words",
-  "knowing|permission-consent.md#permission": "Say words",
-  "knowing|permission-consent.md#consent": "Say words",
-  "residue|already-still-yet.md#stage-of-change": "Role-letter structure",
-  "endings|proper-names.md#name-instance--ln": "Name instances (`-ln`)",
-  "clause|clause.md#extra-nouns": "Role-letter structure",
-  "clause|clause.md#role-letters": "Role-letter structure",
-  "clause|clause.md#adjective-detail-w": "Role-letter structure",
-  "clause|left-bound-adjectives.md#left-bound-adjectives": "Role-letter structure",
-  "speech|speech-moves.md#turn-y": "Turn words (`/y/`)",
-  "speech|speech-moves.md#vocative": "Turn words (`/y/`)",
-  "speech|speech-moves.md#interjections-reactions": "Turn words (`/y/`)",
-  "speech|speech-moves.md#speech-act-statement-question-command": "Turn words (`/y/`)",
-  "speech|speech-moves.md#act-word-order": "Turn words (`/y/`)",
-  "speech|firm-soft.md#firm-or-soft-act": "Turn words (`/y/`)",
-  "speech|firm-soft.md#act-for-now": "Turn words (`/y/`)",
-  "speech|more-turn-words.md#doubled-act": "Turn words (`/y/`)",
-  "speech|more-turn-words.md#stacked-acts": "Turn words (`/y/`)",
-  "speech|more-turn-words.md#describe-turn-word": "Turn words (`/y/`)",
-  "speech|tone-marks.md#showing-your-tone": "Vowel series and tone marks",
-  "dependents|dependents.md#hinges": "Stand-ins and dependents",
-  "dependents|dependents.md#so-that": "Stand-ins and dependents",
-  "dependents|stand-in-vowels.md#stand-in": "Stand-ins and dependents",
-  "dependents|stand-in-vowels.md#stand-in-back": "Stand-ins and dependents",
-  "dependents|stand-in-roles.md#speech-act-verbs": "Stand-ins and dependents",
+  "knowing|permission-consent.md": "Say words",
+  "residue|already-still-yet.md": "Role-letter structure",
+  "endings|proper-names.md": "Name instances (`-ln`)",
+  "clause|clause.md": "Role-letter structure",
+  "clause|left-bound-adjectives.md": "Role-letter structure",
+  "speech|speech-moves.md": "Turn words (`/y/`)",
+  "speech|firm-soft.md": "Turn words (`/y/`)",
+  "speech|more-turn-words.md": "Turn words (`/y/`)",
+  "speech|tone-marks.md": "Vowel series and tone marks",
+  "dependents|dependents.md": "Stand-ins and dependents",
+  "dependents|stand-in-vowels.md": "Stand-ins and dependents",
+  "dependents|stand-in-roles.md": "Stand-ins and dependents",
   "dependents|sentence-linkers.md#sentence-linkers": "Sentence linkers (`/x/`)",
   "dependents|sentence-linkers.md#continue-x-overview": "Sentence linkers (`/x/`)",
-  "compounds|conversation-length.md#conversation-length": "Role compounds",
-  "pronouns|pronouns.md#role-pointers": "Role pointers",
-  "pronouns|pronouns.md#a-new-one": "Role pointers",
-  "pronouns|pronouns.md#share": "Role pointers",
-  "pronouns|tag-pronouns.md#naming-with-a-tag": "Tag pronouns",
-  "pronouns|tag-pronouns.md#tag-pairs": "Tag pronouns",
-  "pronouns|resume-sense.md#resuming-in-a-different-role": "Pronouns and plurality",
-  "plurality|plurality.md#associative": "Pronouns and plurality",
-  "plurality|collectives.md#vocatives-y": "Pronouns and plurality",
-  "plurality|collectives.md#associate-set-resolution": "Pronouns and plurality",
-  "joins|joins.md#unspecified-member-r-phrase": "Joins",
-  "joins|joins.md#clause-joins": "Joins",
-  "joins|clause-sequence.md#clause-sequence": "Joins",
-  "joins|join-limits.md#allowed-joins-by-pos": "Joins",
+  "pronouns|pronouns.md": "Role pointers",
+  "pronouns|tag-pronouns.md": "Tag pronouns",
+  "pronouns|resume-sense.md": "Pronouns and plurality",
+  "plurality|plurality.md": "Pronouns and plurality",
+  "plurality|collectives.md": "Pronouns and plurality",
+  "joins|joins.md": "Joins",
+  "joins|clause-sequence.md": "Joins",
+  "joins|join-limits.md": "Joins",
   "joins|universals-domains.md#kind-reference": "Joins",
   "joins|universals-domains.md#bound-tags": "Tag pronouns",
-  "joins|verb-and-stance-joins.md#vp-clause-forms": "Joins",
+  "joins|verb-and-stance-joins.md": "Joins",
   "hooks|(no cite)": "Hooks — in-clause",
-  "hooks|discourse-hooks.md#stacked-discourse": "Hooks — in-clause",
-  "hooks|discourse-hooks.md#discourse": "Hooks — in-clause",
-  "hooks|hooks.md#including-am-al": "Hooks — in-clause",
-  "hooks|hooks.md#since": "Hooks — in-clause",
-  "hooks|hooks.md#extra-noun": "Hooks — in-clause",
-  "hooks|in-clause-hooks.md#hook-resume": "Hooks — in-clause",
+  "hooks|discourse-hooks.md": "Hooks — in-clause",
+  "hooks|hooks.md": "Hooks — in-clause",
+  "hooks|in-clause-hooks.md": "Hooks — in-clause",
   "hooks|hooked-joins.md#hooked-joins-endings": "Hooks — in-clause",
-  "hooks|ranges.md#ranges": "Hooks — in-clause",
-  "hooks|ranges.md#number-ranges": "Hooks — in-clause",
+  "hooks|ranges.md": "Hooks — in-clause",
   "hooks|design-decisions.md#D-84": "Hooks — in-clause",
-  "hooks|design-decisions.md#D-22": "Hooks — in-clause",
   "hooks|design-decisions.md#D-49": "Hooks — in-clause",
   "hooks|hook-compounds.md#hook-compounds": "Hook compounds",
   "hooks|hook-compounds.md#hook-prefixes": "Hook prefixes",
@@ -124,36 +105,33 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "predication|predication.md#property-is-adj": "Identity (`IDENTITY`)",
   "predication|predication.md#identity": "Identity (`IDENTITY`)",
   "predication|predication.md#existence": "Role-letter structure",
-  "predication|label-reach.md#identity-endings": "Hosted relations",
   "predication|label-seams.md#reach-vowels": "Label reach",
   "predication|label-seams.md#reach-role": "Role compounds",
   "questions|questions.md#fill-ask": "Role-letter structure",
   "questions|questions.md#polar-particle": "Turn words (`/y/`)",
-  "questions|polar-inventory.md#check-backs": "Turn words (`/y/`)",
-  "questions|topic.md#topic": "Turn words (`/y/`)",
-  "fill-ask|fill-ask-jobs.md#short-replies": "Role-letter structure",
-  "fill-ask|fill-ask-jobs.md#whose": "Role-letter structure",
+  "questions|polar-inventory.md": "Turn words (`/y/`)",
+  "questions|topic.md": "Turn words (`/y/`)",
+  "fill-ask|fill-ask-jobs.md": "Role-letter structure",
   "dependents|sentence-linkers.md#past-a-period": "Role-letter structure",
   "spans|spans.md#pos": "Spans",
-  "spans|span-nesting.md#close-forms-complete-editorial-close-all": "Spans",
+  "spans|span-nesting.md": "Spans",
   "spans|spans.md#y-spans": "Turn words (`/y/`)",
-  "spans|scope-islands.md#scope-islands": "Role-letter structure",
-  "causation|because-and-iff.md#choosing-a-hinge": "Stand-ins and dependents",
-  "sakes|sakes.md#word-shape": "Values and sakes",
-  "sakes|ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake": "Values and sakes",
-  "sakes|bars.md#bars": "Comparison bars",
-  "restrictors|list-structure.md#respectively": "Restrictors (`/h/` / `/w/`)",
-  "restrictors|more-occasions.md#unspecified-member-r": "Restrictors (`/h/` / `/w/`)",
-  "restrictors|more-occasions.md#more-occasions": "Restrictors (`/h/` / `/w/`)",
+  "spans|scope-islands.md": "Role-letter structure",
+  "causation|because-and-iff.md": "Stand-ins and dependents",
+  "sakes|sakes.md": "Values and sakes",
+  "sakes|ought-for-a-sake.md": "Values and sakes",
+  "sakes|bars.md": "Comparison bars",
+  "restrictors|list-structure.md": "Restrictors (`/h/` / `/w/`)",
+  "restrictors|more-occasions.md": "Restrictors (`/h/` / `/w/`)",
   "roles|*": "Role compounds",
   "roles|role-parts.md#content-of-the-event": "Role letter + `w` + vowel + consonant",
-  "intention|intention.md#plan": "Role-letter structure",
-  "intention|want-and-decide.md#whose-intention": "Role-letter structure",
+  "intention|intention.md": "Role-letter structure",
+  "intention|want-and-decide.md": "Role-letter structure",
   "intention|can-and-cant.md#ability": "Role compounds",
   "intention|can-and-cant.md#ability-fallback": "Role compounds",
   "intention|can-and-cant.md#can-t-xe-xo-xu": "Vowel series and tone marks",
   "feelings|*": "Values and sakes",
-  "topic|topic.md#topic-pronoun": "Pronouns and plurality",
+  "topic|topic.md": "Pronouns and plurality",
 };
 
 /** One reservation row as the page shows it. */
@@ -248,9 +226,16 @@ export function reservedEntries(files: readonly GrammarFile[]): ReservedEntry[] 
   return out;
 }
 
+/** The PLACEMENT key that places a row (its section's, else its page's, else its family's), or undefined when none does. */
+export function keyOf(entry: ReservedEntry, placement: Readonly<Record<string, string>> = PLACEMENT): string | undefined {
+  const page = entry.site.replace(/#.*$/, "");
+  return [entry.site, page, "*"].map((at) => `${entry.family}|${at}`).find((key) => key in placement);
+}
+
 /** The heading a row goes under, or undefined when PLACEMENT has no key for its group. */
 export function headingOf(entry: ReservedEntry, placement: Readonly<Record<string, string>> = PLACEMENT): string | undefined {
-  return placement[`${entry.family}|${entry.site}`] ?? placement[`${entry.family}|*`];
+  const key = keyOf(entry, placement);
+  return key === undefined ? undefined : placement[key];
 }
 
 /** `[D-58](design-decisions.md)`, or `[pointers in a seam](design-decisions.md#pointers-in-a-seam)` for a named section. */
