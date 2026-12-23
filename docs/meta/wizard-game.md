@@ -1,6 +1,6 @@
 # Wizard sandbox (editors)
 
-Editors only. How the wizard game's engine reads the docs, and how to add game content without breaking the build. The design and its later milestones are in the epic `wizard-adventure.md`; this note covers what exists.
+Editors only. How the wizard game's engine reads the docs, and how to add game content without breaking the build. Work planned on the engine is in the epic `wizard-engine.md`, and the school for learners in the idea `wizard-adventure.md`; this note covers what exists.
 
 The sandbox page is [`wizard.md`](../grammar/wizard.md), outside the sidebar and site search. Nothing links to it until the game ships.
 
