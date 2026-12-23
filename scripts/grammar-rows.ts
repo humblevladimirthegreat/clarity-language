@@ -44,6 +44,8 @@ import { camelKind } from "./grammar-sets.ts";
 import { clip } from "./lib/build-output.ts";
 import { HAND_WRITTEN, ImpactTraitError, TRAIT_VALUES } from "./lib/grammar-rows-impact-cells.ts";
 import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, STEPS_HELP, traitReport, type ExampleHit } from "./lib/grammar-rows-impact.ts";
+import { ownSummaries, reportSummaryOnly } from "./lib/grammar-rows-own-text.ts";
+import { revRefusal } from "./lib/grammar-git.ts";
 import { grammarRefs } from "./page-refs.ts";
 
 const MAX_PRINTED = 30;
@@ -164,6 +166,32 @@ const cli = defineCli({
         "adds the page to `summaries.judged` of FILE, else of the file whose `prose.judged` lists it; `noise<TAB>ANCHOR<TAB>QUOTE<TAB>WHY`\n" +
         "and `pending<TAB>ANCHOR<TAB>QUOTE<TAB>WHY` append a summary entry to the file that judges the anchor's page; renders no page",
     },
+    "own-summaries": {
+      type: "string",
+      value: "PAGE|BAND",
+      gathers: true,
+      help:
+        "the coverage report of the agent summaries (src/grammar/own-summaries.ts), never a failure: each summary sentence at\n" +
+        "the base commit (--base) beside the one the render gives, and each with no counterpart, by section; on a page no file\n" +
+        "lists in `summaries.rendered`, beside the one the move would write, with what the move drops. Names as --summaries\n" +
+        "takes them, and with none every stage page. With --write, moves the summaries of the pages not listed yet into the\n" +
+        "grammar files: the owned text, the order lists, the owner of each shared sentence, the page from `summaries.judged`\n" +
+        "to `summaries.rendered`, and out goes each summary quote of a row that quotes the section's prose too; refused, with\n" +
+        "nothing written, while a sentence has no owner. Renders no page: run --render --write after it. The report goes to\n" +
+        "tmp/out/summary-coverage.md",
+    },
+    base: { type: "string", value: "REF", help: "with --own-summaries: the commit whose summaries the report compares with (default: the fork from `main`)" },
+    "summary-only": {
+      type: "string",
+      value: "PAGE|BAND",
+      gathers: true,
+      help:
+        "a report, never a failure: each row and section where every quote of the row lies in the section's agent summary\n" +
+        "(src/grammar/summary-only.ts), with what the section offers to cite in its place: the prose sentences and the table\n" +
+        "rows that hold one of the row's forms, and the examples that are its witnesses; counted per page and per band, by\n" +
+        "the first of prose, example, table row or nothing it offers. Names as --summaries takes them, and with none every\n" +
+        "stage page. The list goes to tmp/out/summary-only.md",
+    },
     from: { type: "string", value: "TSV", help: "with --adopt-examples or --add-verdicts: the lines to write, one per line" },
     render: {
       type: "string",
@@ -193,7 +221,7 @@ const cli = defineCli({
       type: "boolean",
       help: "list every block whose last stamp is a confirm that found its section's prose and summary unchanged, with who confirmed it; a report, never a failure",
     },
-    write: { type: "boolean", help: "with --render: write the stale blocks, badges and rendered summary lines of the pages (never a grammar file)" },
+    write: { type: "boolean", help: "with --render: write the stale blocks, badges and rendered summary lines of the pages (never a grammar file); with --own-summaries: write the grammar files (never a page)" },
     trait: {
       type: "string",
       value: "KEY=VALUE",
@@ -246,6 +274,9 @@ export type Args = {
   markTeaching?: string[];
   adoptExamples?: string[];
   addVerdicts?: string[];
+  ownSummaries?: string[];
+  base?: string;
+  summaryOnly?: string[];
   from?: string;
   rulings?: true;
   confirm?: string[];
@@ -265,6 +296,10 @@ export function parseArgs(argv: string[]): Args {
   if (flags["mark-teaching"]) args.markTeaching = flags["mark-teaching"];
   if (flags["adopt-examples"]) args.adoptExamples = flags["adopt-examples"];
   if (flags["add-verdicts"]) args.addVerdicts = flags["add-verdicts"];
+  if (flags["own-summaries"]) args.ownSummaries = flags["own-summaries"];
+  if (flags["summary-only"]) args.summaryOnly = flags["summary-only"];
+  if (flags.base !== undefined) args.base = flags.base;
+  if (args.base && !args.ownSummaries) throw new ArgError("--base goes with --own-summaries");
   if (flags.from !== undefined) args.from = flags.from;
   if (args.from && !args.adoptExamples && !args.addVerdicts) throw new ArgError("--from goes with --adopt-examples or --add-verdicts");
   if (args.addVerdicts && !args.from) throw new ArgError("--add-verdicts needs --from TSV");
@@ -276,8 +311,10 @@ export function parseArgs(argv: string[]): Args {
   if (flags.write) args.write = true;
   if (flags.statuses) args.statuses = true;
   if (flags.rulings) args.rulings = true;
-  if (args.write && !args.render) throw new ArgError("--write goes with --render");
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.rulings, args.confirm, args.bareConfirms, args.impact];
+  if (args.write && !args.render && !args.ownSummaries) throw new ArgError("--write goes with --render or --own-summaries");
+  // The render reads the grammar files as they were loaded, so it runs after the move, in a run of its own.
+  if (args.write && args.render && args.ownSummaries) throw new ArgError("--own-summaries --write and --render --write are two runs: the render reads what the first one writes");
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.summaryOnly, args.rulings, args.confirm, args.bareConfirms, args.impact];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -1128,6 +1165,11 @@ export function run(argv: string[]): void {
   if (args.markTeaching) ok = runMarkTeaching(args.markTeaching) && ok;
   if (args.adoptExamples) ok = runAdoptExamples(args.adoptExamples, args.from) && ok;
   if (args.addVerdicts) ok = runAddVerdicts(args.addVerdicts, args.from!) && ok;
+  const notCommit = args.base === undefined ? null : revRefusal(args.base);
+  if (notCommit) throw new ArgError(`--base: ${notCommit}`);
+  const named = (names: string[]) => (names.length ? pagesNamed(names) : stagePages().map((p) => p.page));
+  if (args.summaryOnly) reportSummaryOnly(named(args.summaryOnly), { inventory: loadInventory(), sectionsOf: sectionsReader(), bandOf });
+  if (args.ownSummaries) ok = ownSummaries(named(args.ownSummaries), { base: args.base, write: args.write === true, sectionsOf: sectionsReader() }) && ok;
   if (args.impact) runImpact(args.impact, args.trait);
   process.exitCode = ok ? 0 : 1;
 }

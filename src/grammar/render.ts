@@ -332,7 +332,7 @@ function memberEntry(member: string, given: MemberEnglish | undefined): Inventor
  * job); a root with no set is shown as itself, a join series' job as its code. A parser set has no inventory row, so its
  * members take their form and English from the file's `memberEnglish`.
  */
-function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEnglish[]): { set: string; entries: InventoryEntry[] }[] {
+export function slotForms(slot: Slot, inventory: Inventory, english: readonly MemberEnglish[]): { set: string; entries: InventoryEntry[] }[] {
   if (slot.set) {
     const set = slot.set;
     const named = (member: string): boolean => !slot.root || memberKey(set, member) === slot.root;

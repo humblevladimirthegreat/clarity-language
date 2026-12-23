@@ -260,6 +260,9 @@ function sentences(markdown: string, spans: Span[]): { start: number; text: stri
   return out;
 }
 
+/** Every prose sentence of a page, with its offset: what {@link grammarAbsolutes} and {@link formTriggers} read. */
+export const proseSentences = (markdown: string): { start: number; text: string }[] => sentences(markdown, proseSpans(markdown));
+
 /** The words of `pattern` in a sentence outside its inline code and link targets, lowercased. */
 function wordsOf(sentence: string, pattern: RegExp): string[] {
   const words = maskCode(stripFormTags(sentence)).replace(/\]\([^)]*\)/g, "]").replace(/`x*`/g, "").match(pattern) ?? [];
@@ -371,7 +374,7 @@ function proseFindings(page: string, markdown: string, cites: readonly RowCite[]
   const cited = (offset: number) => citedSections.some((s) => s.offset <= offset && offset < s.end);
   const lineAt = lineIndex(markdown);
   const out: AbsoluteFinding[] = [];
-  for (const s of sentences(markdown, proseSpans(markdown))) {
+  for (const s of proseSentences(markdown)) {
     const section = owner(s.start);
     if (section?.ignored) continue;
     const words = pick(s.text);

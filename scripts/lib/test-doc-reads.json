@@ -335,7 +335,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "a1b86af7ae0e",
+    "hash": "23f5106faaaa",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -6115,6 +6115,13 @@
     ],
     "tracked": true
   },
+  "src/grammar/own-summaries.test.ts": {
+    "hash": "880718d05ad7",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/registry.test.ts": {
     "hash": "271e7464cbeb",
     "reads": [
@@ -6178,6 +6185,13 @@
   },
   "src/grammar/stamp.test.ts": {
     "hash": "c07b7177a0a5",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/summary-only.test.ts": {
+    "hash": "5dcf794176e6",
     "reads": [
       "tsconfig.json"
     ],

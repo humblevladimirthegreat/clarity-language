@@ -107,6 +107,13 @@ describe("grammar-rows arguments", () => {
     assert.deepEqual(parseArgs(["--render", "--write", "a.md", "b.md"]), { render: ["a.md", "b.md"], write: true });
   });
 
+  it("takes --write with --own-summaries, but not beside a render that would read the files as they were, and --base only with it", () => {
+    assert.deepEqual(parseArgs(["--own-summaries", "a.md", "--write", "--base", "HEAD"]), { ownSummaries: ["a.md"], write: true, base: "HEAD" });
+    assert.throws(() => parseArgs(["--own-summaries", "--render", "--write"]), ArgError);
+    assert.throws(() => parseArgs(["--render", "--base", "HEAD"]), ArgError);
+    assert.throws(() => parseArgs(["--summary-only", "--write"]), ArgError);
+  });
+
   it("refuses a page path the page-name lookup does not reach", () => {
     assert.throws(
       () => pageName("cheat-sheets/word-reach.md"),
