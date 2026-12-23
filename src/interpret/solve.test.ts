@@ -743,6 +743,22 @@ describe("solve: a list asked by its parts (solver-jobs.md#how-a-question-is-ans
   });
 });
 
+describe("solve: a question's own MAY under hual (solver-jobs.md#how-a-question-is-answered)", () => {
+  const said = log("or", [], ["hual zazozon vowurol thomam."]);
+  const cases: [string, string][] = [
+    ["yel hual zazozon vowurol thomam.", "yes"],
+    ["yel zazozon vowurol thomam.", "yes"],
+    ["yel hual zalazun vowurol thomam.", "unknown"],
+    ["yel hual zazozon vowurol.", "unknown"],
+  ];
+  it("hual over MAY answers the question with MAY, never the plain hual question", async () => {
+    for (const [text, verdict] of cases) assert.equal((await follows(said, q(text), base)).verdict, verdict, text);
+    assert.equal((await couldBe(said, q("yel hual zazozon vowurol."), base)).verdict, "unknown");
+    const once = log("or", [], ["zazozon vowurol thomam."]);
+    assert.equal((await follows(once, q("yel hual zazozon vowurol thomam."), base)).verdict, "unknown", "one time that may be is not every time");
+  });
+});
+
 describe("solve: a universal's hinge asked back (solver-jobs.md#how-a-question-is-answered)", () => {
   const each = "zual geyel vowurol thohem blarl zeyer veduyol.";
   const define = "zual geyel gwozeduyol thewum blarl zeyer veduyol.";

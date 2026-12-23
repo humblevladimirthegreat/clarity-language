@@ -90,6 +90,8 @@ export type Prepared =
       goal?: Goal | undefined;
       /** The goal atoms that are the question's own witness too (an existence question): on, and never their own answer. */
       self?: Set<string> | undefined;
+      /** The question had a MAY of its own ({@link questionMay}), and runs without it as `couldBe`. */
+      ownMay: boolean;
       /** The rules and facts of the log and the question together, the question's own lines on. */
       lines: readonly string[];
       ctx: Context;
@@ -161,7 +163,7 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
   }
   const ctx: Context = { translation: { ...translation, left }, options, question: qReading?.id, open: openReadings(program) };
   const asked = qReading && positive(existenceClaim(qReading) ?? qReading.claim);
-  return { ok: true, translation: { ...translation, left }, program, qid: qReading?.id, claim: asked?.claim ?? qReading?.claim, negated: asked?.negated, goal, self, lines: programLines(translation.program), ctx };
+  return { ok: true, translation: { ...translation, left }, program, qid: qReading?.id, claim: asked?.claim ?? qReading?.claim, negated: asked?.negated, goal, self, ownMay: !!question && mayQuestion(question), lines: programLines(translation.program), ctx };
 }
 
 const refused = (why: string, left: LeftOut[]): Answer => ({ verdict: "refused", because: [], switches: [], left, english: why });
@@ -501,16 +503,20 @@ function brought(goal: Goal): Set<string> {
  *   the channel. So are row 93's `source(Qid, S)` and `at(Qid, When)`, a channel's source and the event's date.
  * - Any other rule is held by a reading that is on and states the same rule, the same line but for the reading's id. A
  *   reading under MAY (knowing.md#may) states its rule behind its gate, `maybe(Id)`: it holds the rule in the worlds
- *   where the gate does, so a question with its own MAY, which runs without it, is answered by `couldBe`.
+ *   where the gate does, so a question with its own MAY, which runs without it, is answered by `couldBe`. `hual` over MAY
+ *   states `always(may(T))` (restrictors.md#always-hual), which holds the `always(T)` of such a question, and of no other.
  */
 function ruleHits(model: Model, p: Ready, rule: string, at: RuleSite): Hits[] {
   if (NOT_ALL.test(rule)) return [notAllHits(model, p, at.wrap)];
   if (CHANNEL_DATA.some((f) => rule.startsWith(`${f}(${JSON.stringify(p.qid)},`))) return [];
   if (at.brought.has(rule)) return [];
   const qid = JSON.stringify(p.qid);
-  const states = (id: string): boolean => {
+  const always = p.ownMay ? /^always\((.*)\) :- (.*)$/.exec(rule) : null;
+  const said = always ? [rule, `always(may(${always[1]})) :- ${always[2]}`] : [rule];
+  const states = (id: string): boolean => said.some((r) => statesRule(id, r));
+  const statesRule = (id: string, asked: string): boolean => {
     const name = JSON.stringify(id);
-    const line = rule.replaceAll(qid, name);
+    const line = asked.replaceAll(qid, name);
     const end = `on(${name}).`;
     return at.lines.has(line) || (model.atoms.has(`maybe(${name})`) && line.endsWith(end) && at.lines.has(`${line.slice(0, -end.length)}maybe(${name}), ${end}`));
   };
