@@ -4194,7 +4194,7 @@
     "tracked": true
   },
   "src/browser-entries.test.ts": {
-    "hash": "b4eb6b2c107f",
+    "hash": "e9bb22072afc",
     "reads": [
       "docs/grammar/.vitepress/config.ts",
       "tsconfig.json"
@@ -7777,6 +7777,17 @@
       "data/lexicon-published.csv",
       "package.json",
       "src/interpret/fixtures/actions-wizard.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/knowledge/index-roots.test.ts": {
+    "hash": "076f808aaa28",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true

@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/knowledge/`: the entry format, the types and the pack loader  
+**Status:** `src/knowledge/`: the entry format, the types, the pack loader and the root index  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every tool from its [manifest](generic-ui.md#manifests); this page says how entries are kept and teaches no form.
 
 The knowledge store keeps facts, rules, tools, methods and policies as text under git, in Ageben. Everything else made from them is rebuilt from the text. The store has no schema language: the grammar says what each entry is.
@@ -58,3 +58,15 @@ A **pack** is a folder, `data/packs/<name>/`. `loadPack` (`src/knowledge/pack.ts
 - **The sidecar holds no more than that.** Whatever a sentence can say stays in the sentence, and any other field is refused.
 - **Loading refuses a pack whole**, with every problem at once: a line that does not spell, parse or read, an entry with no type, a tool with no binding.
 - **Nothing is deleted.** `liveEntries` gives the entries that [`inForce`](interpreter.md#in-force) says stand. `entryById` finds a withdrawn one too.
+
+## Index
+<a id="index"></a>
+
+The matcher reads every entry for each query, so a search over a large pack is slow. The **root index** (`src/knowledge/index-roots.ts`) maps each root to the entries whose readings use it. A search then asks the matcher only about the entries that hold every root its query names.
+
+- **`rootIndex(pack, tables)`** builds the index from the pack's readings. It is a cache: it is never written to a file, and never edited.
+- **`narrowLog(pack, index, query, { tables, widen })`** gives the pack's log with only those entries. The matcher and structural search take it as any other log.
+- **The index drops no match.** A search finds the same matches in the narrowed log as in the whole one. An entry that withdraws one of the entries kept comes along, so a withdrawn match is still marked *former*.
+- **`widen` must be on when the search widens**, as [structural search](structural-search.md) always does. An entry then also counts by the heads of its compounds: a query about a bell keeps the doorbell's entries.
+- **A query may name fewer roots than it has words.** A number, a quoted text, an adjective beside a noun and a blank narrow nothing. A query with no root at all keeps every entry.
+- **Compare matches by turn.** A turn keeps its place in the pack (`at`), but a match's sentence number counts the log it was found in.
