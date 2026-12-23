@@ -1,0 +1,117 @@
+/** End to end over the MCP project's reference filesystem server, on a temporary folder. */
+import assert from "node:assert/strict";
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { after, before, describe, it } from "node:test";
+
+import { checkPermission } from "../agent/permissions/check.js";
+import type { Turn } from "../interpret/log.js";
+import { createSession, run, type TurnResult } from "../interpret/run.js";
+import { warmSolver } from "../interpret/solve-warm.js";
+import { connectFilesystem, filesystemManifest, filesystemPolicy } from "./filesystem.js";
+import { createUiHost, type CallMade } from "./host.js";
+import { loadManifest } from "./manifest.js";
+import { MCP, type McpAdapter } from "./mcp.js";
+import { tables } from "./test-apps.js";
+
+const root = realpathSync(mkdtempSync(join(tmpdir(), "generic-ui-filesystem-")));
+let server: McpAdapter;
+before(warmSolver);
+before(async () => {
+  for (const dir of ["notes/old", "plans"]) mkdirSync(join(root, dir), { recursive: true });
+  writeFileSync(join(root, "notes/today.txt"), "Walk the dog.");
+  writeFileSync(join(root, "plans/one.txt"), "One.");
+  writeFileSync(join(root, "plans/two.txt"), "Two.");
+  server = await connectFilesystem([root]);
+});
+after(async () => {
+  await server.close();
+  rmSync(root, { recursive: true, force: true });
+});
+
+const POLICY = filesystemPolicy("ezuyon", tables);
+/** Leave to list a folder when the person did not ask for the list. */
+const GRANT: Turn = { speaker: "policy", at: POLICY.length, text: "zezuyon vovonal hwuval." };
+
+function ui(policy: readonly Turn[] = POLICY) {
+  const session = createSession(createUiHost({ applications: [{ manifest: filesystemManifest(tables), adapters: { [MCP]: server } }], tables, name: "ezuyon", person: "ahelan", policy }), tables);
+  return (text: string): Promise<TurnResult> => run(text, session);
+}
+const made = (r: TurnResult) => r.effects.map((e) => e.data as CallMade).map(({ tool, args, text }) => [tool, args["path"], ...(text === undefined ? [] : [text])]);
+const english = (r: TurnResult): string[] => r.replies.map((x) => x.english);
+const reasons = (r: TurnResult): string[] => r.steps.flatMap((s) => (s.refused === undefined ? [] : [s.refused]));
+
+describe("the filesystem server", () => {
+  it("reads a file the person names, and gives the server's reason when it cannot", async () => {
+    const say = ui();
+    assert.deepEqual(made(await say("yol d<notes/today.txt> vayebel.")), [["read_text_file", "notes/today.txt", "Walk the dog."]]);
+    assert.match(reasons(await say("yol d<notes/none.txt> vayebel."))[0]!, /^ovonan read_text_file: /);
+    assert.match(reasons(await say("yol d</etc/passwd> vayebel."))[0]!, /^ovonan read_text_file: Access denied/);
+  });
+
+  it("lists what a folder holds, and says whether it holds one thing", async () => {
+    const say = ui();
+    // The server gives them in the order of the disk.
+    const held = async (folder: string) => english(await say(`yel dar z<${folder}> vovonal.`))[0]!.replace(/\.$/, "").split(" and ").sort();
+    assert.deepEqual(await held("plans"), ["plans/one.txt", "plans/two.txt"]);
+    assert.deepEqual(await held("notes/"), ["notes/old", "notes/today.txt"]);
+    assert.equal(english(await say("yel z<plans> d<plans/two.txt> vovonal."))[0], "Yes.");
+    assert.equal(english(await say("yel z<plans> d<plans/six.txt> vovonal."))[0], "No.");
+  });
+
+  it("finds a described file with a list, once the policy grants it, and passes over a folder", async () => {
+    const NOTES = "z<notes> davonal vovonal.";
+    const READ = "yol davonar vayebel.";
+    const without = ui();
+    await without(NOTES);
+    assert.match(reasons(await without(READ))[0]!, /^not allowed/);
+    const say = ui([...POLICY, GRANT]);
+    await say(NOTES);
+    assert.deepEqual(made(await say(READ)), [["list_directory", "notes"], ["read_text_file", "notes/today.txt", "Walk the dog."]]);
+  });
+
+  it("asks which one of several files, and the person's reply reads it", async () => {
+    const say = ui([...POLICY, GRANT]);
+    await say("z<plans> davonal vovonal.");
+    const r = await say("yol davonar vayebel.");
+    assert.equal(r.asked?.question.kind, "which");
+    assert.deepEqual(made(await say("d<plans/two.txt>.")), [["list_directory", "plans"], ["read_text_file", "plans/two.txt", "Two."]]);
+  });
+
+  it("a ban over every file holds for a file the person names", async () => {
+    const say = ui([...POLICY, { speaker: "policy", at: POLICY.length, text: "zezuyon dual gavonal vayebel hwuvul." }]);
+    assert.match(reasons(await say("yol d<notes/today.txt> vayebel."))[0]!, /^forbidden/);
+  });
+});
+
+describe("the policy ban", () => {
+  it("forbids writing, sending and running, and not reading", async () => {
+    const basis = async (action: "read" | "write" | "send" | "run") => (await checkPermission(POLICY, { action, payload: "notes/new.txt", agent: "ezuyon" }, { tables })).basis;
+    assert.deepEqual([await basis("write"), await basis("send"), await basis("run"), await basis("read")], ["forbidden", "forbidden", "forbidden", "silence"]);
+  });
+
+  it("holds back a write that an application does offer, over a server that could do it", async () => {
+    const manifest = loadManifest(
+      "@ write.call\ntheyul zwal dwol varuyol bwel.\n= Suppose A writes O to E.\n\n@ write.gives\nzwel dwol vovonal thewom thohem blarl zwal dwor varuyol bwer.\n= If A writes O to E, that makes E hold O.\n",
+      { application: "aruyon", functions: { write: { protocol: MCP, tool: "write_file", params: { content: { from: "d", as: "string" }, path: { from: "b", as: "string" } } } } },
+      tables,
+    );
+    const writable = await connectFilesystem([root], { writes: true });
+    try {
+      const write = async (policy: readonly Turn[]) => run("yol d<hello> varuyol b<new.txt>.", createSession(createUiHost({ applications: [{ manifest, adapters: { [MCP]: writable } }], tables, name: "ezuyon", policy }), tables));
+      const r = await write(POLICY);
+      assert.equal(r.outcome, "refused");
+      assert.match(reasons(r)[0]!, /^forbidden/);
+      assert.equal(existsSync(join(root, "new.txt")), false);
+      assert.equal((await write([])).outcome, "ok");
+      assert.equal(existsSync(join(root, "new.txt")), true);
+    } finally {
+      await writable.close();
+    }
+  });
+
+  it("the server offers no writing tool", async () => {
+    await assert.rejects(server.call("write_file", { path: "x.txt", content: "x" }), /has no tool write_file/);
+  });
+});

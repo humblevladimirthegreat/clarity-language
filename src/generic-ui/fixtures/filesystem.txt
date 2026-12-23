@@ -1,0 +1,23 @@
+# The manifest of the MCP project's reference filesystem server, held to its reading functions (docs/meta/generic-ui.md#filesystem).
+
+# read: gives a file's text. Its verb is the permission check's for the class *read*.
+@ read.call
+theyul zwal davonal dwol vayebel.
+= Suppose A sees a file, O.
+
+@ read.needs-file
+zwal dwol vayebel thebem blarl zwor gavonal.
+= A sees O only if O is a file.
+
+@ read.gives
+zwal havem dwol vayebel thewom thohem blarl zwar dwor vayebel.
+= If A sees O, that makes A have seen O.
+
+# list: a query, with no gives line. Its verb is the one the permission check says what a folder holds with.
+@ list.call
+theyul zovonal zwal dwol vovonal.
+= Suppose a folder, A, holds O.
+
+@ list.yields
+yel dar zwal vovonal.
+= What does A hold?

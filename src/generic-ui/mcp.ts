@@ -16,8 +16,11 @@ export const MCP = "mcp";
 /** How long a server has to answer one request, unless the caller says otherwise. */
 export const MCP_TIMEOUT_MS = 30_000;
 
-/** A server: a program to start, spoken to over its standard input and output, or a transport already made. */
-export type McpServer = { command: string; args?: string[]; cwd?: string } | Transport;
+/**
+ * A server: a program to start, spoken to over its standard input and output, or a transport already made. What a program
+ * writes to its standard error goes to this process's, unless it is ignored.
+ */
+export type McpServer = { command: string; args?: string[]; cwd?: string; stderr?: "ignore" } | Transport;
 export type McpTransport = Transport;
 
 export type McpAdapter = {

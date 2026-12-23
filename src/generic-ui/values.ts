@@ -2,7 +2,7 @@
  * The values that pass between a sentence and an application (docs/meta/generic-ui.md#handles): portable ones (a string,
  * a number), and an application's own handles, which pass to that application alone.
  */
-import { ACTION_SENSES, senseLeaf, span } from "../agent/permissions/act.js";
+import { ACTION_SENSES, senseLeaf, span, type ResourceKind } from "../agent/permissions/act.js";
 import type { RoleValue } from "../agent/permissions/command.js";
 import { readText } from "../interpret/read.js";
 import { spell } from "../interpret/reply.js";
@@ -10,7 +10,8 @@ import type { Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ROLE, type RoleJob } from "../parse/role-jobs.js";
 import { nameLeaf } from "../realize/words.js";
-import type { About, RawValue, WrittenAs } from "./adapter.js";
+import type { About, Args, CallResult, RawValue, WrittenAs } from "./adapter.js";
+import type { LinesBinding } from "./manifest.js";
 
 export type Value = About & ({ type: "string"; value: string } | { type: "number"; value: number } | { type: "handle"; application: string; id: string });
 
@@ -35,10 +36,22 @@ export function written(v: Value, as: WrittenAs, application: string): string | 
   return as === "number" && v.type === "number" ? v.value : undefined;
 }
 
-/** A value as the permissions check takes a role: by its name word, or by its exact text. */
-export function roleValue(v: Value): RoleValue {
+/** The values in a query's texts, one to a line, as its binding's `lines` reads them; a line it does not read refuses the call. */
+export function linesOf(texts: readonly RawValue[], { kinds, under }: LinesBinding, args: Args): CallResult {
+  const values: RawValue[] = [];
+  const base = under === undefined ? "" : `${String(args[under]).replace(/\/+$/, "")}/`;
+  for (const line of texts.flatMap(({ value }) => (value === "" ? [] : String(value).split("\n")))) {
+    const start = Object.keys(kinds).find((s) => line.startsWith(s));
+    if (start === undefined) return { ok: false, reason: `it gave the line ${JSON.stringify(line)}, which its binding does not read` };
+    values.push({ value: `${base}${line.slice(start.length)}`, resource: kinds[start]! });
+  }
+  return { ok: true, values };
+}
+
+/** A value as the permissions check takes a role: by its name word, or by its exact text, with what `resource` its parameter says it is. */
+export function roleValue(v: Value, resource: ResourceKind | undefined = v.resource): RoleValue {
   if (v.name !== undefined) return { name: v.name };
-  return { payload: show(v), ...(v.resource ? { kind: v.resource } : {}), ...(v.folders ? { folders: v.folders } : {}) };
+  return { payload: show(v), ...(resource ? { kind: resource } : {}), ...(v.folders ? { folders: v.folders } : {}) };
 }
 
 /** A value as an answer's leaf under `role`: its name word, or its text as an opaque span. */

@@ -59,5 +59,6 @@ scripts/unit-worktree.test.ts	6
 scripts/verify.test.ts	13
 src/browser-entries.test.ts	1
 src/define-cli.test.ts	3
+src/generic-ui/filesystem.test.ts	2
 src/generic-ui/mcp.test.ts	1
 src/interpret/cli.test.ts	1
