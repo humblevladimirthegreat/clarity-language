@@ -118,7 +118,7 @@ export const grammar = {
       id: "emotionTail",
       shape: "word",
       rejection: "emotionTail",
-      slots: [{ horizon: true, stanceVowel: ["e"] }, { horizon: true, endings: ["named"] }],
+      slots: [{ horizon: true, stanceVowel: ["front"] }, { horizon: true, endings: ["named"] }],
       slotsList: "rejected",
       status: "allowed",
       message: "the emotion tail goes on tha / tho / thu and ends in -r / -m / -l",
@@ -161,7 +161,7 @@ export const grammar = {
       { anchor: "how-you-feel.md#feeling-about-a-thing", quote: "For something of yours, put the feeling word on `/ɡ/` after the noun, where it also says the thing is yours, with no separate word for *my* ([personal possession](sakes.md#personal-possession)).", why: "restates sakes.md#personal-possession, which the sake rows cite" },
       { anchor: "how-you-feel.md#feeling-about-a-thing", quote: "So when the thing is someone else's or no one's, like a coworker's memo or the weather, keep the feeling word off `/ɡ/`.", why: "usage advice; no rule can tell whose a thing is" },
       { anchor: "thanks-and-sorry.md#saying-thanks", quote: "Ageben has no set phrase like *thank you*.", why: "a gap in vocabulary; no form is ruled out" },
-      { anchor: "thanks-and-sorry.md#saying-sorry", quote: "With `-l` the harm can't be undone as far as you can tell, and with `-r` it has no lasting impact:", why: "restates the changeability readings of sake.ending.u.concrete and sake.ending.u.resume (cite sakes.md)" },
+      { anchor: "thanks-and-sorry.md#saying-sorry", quote: "With `-l` the harm can't be undone as far as you can tell, and with `-r` it has no lasting impact:", why: "restates the changeability readings of sake.ending.close.concrete and sake.ending.close.resume (cite sakes.md)" },
     ],
     pending: [
       { anchor: "how-you-feel.md#feeling-about-a-thing", quote: "With no `bl-` word, a [directed](#urges) urge, `e`, `o`, or `u`, points at the noun itself: `zonal wawethumum goyom.` is *the memo costs me connection, and I want to get away from it*.", why: "nothing fires or links the urge to the noun without a `bl-` word, and no field could state it" },
@@ -174,8 +174,8 @@ export const grammar = {
     noise: [
       { anchor: "thanks-and-sorry.md#saying-thanks", quote: "No set phrase for *thank you*.", why: "a gap in vocabulary; no form is ruled out" },
       { anchor: "thanks-and-sorry.md#saying-thanks", quote: "Pick the sake actually served: `thawetham.` (relatedness) vs `thuwatham.` (competence).", why: "advice on which sake root to pick, with the roots' glosses; no form is ruled out" },
-      { anchor: "thanks-and-sorry.md#saying-thanks", quote: "Endings = the met sake word's own, how long the effect lasts (sakes#time-horizon-endings-on-met)", why: "restates the time-horizon readings of the met endings (sake.ending.a.concrete, .a.m, .a.r, citing sakes.md) and the call before a clause (speech-moves.md#vocative); no form is ruled out" },
-      { anchor: "thanks-and-sorry.md#saying-sorry", quote: "Endings = the unmet sake word's own, changeability, how long the harm lasts (sakes#sake-changeability)", why: "restates the root's sake and the changeability readings of sake.ending.u.concrete, .u.m and .u.r (citing sakes.md); no form is ruled out" },
+      { anchor: "thanks-and-sorry.md#saying-thanks", quote: "Endings = the met sake word's own, how long the effect lasts (sakes#time-horizon-endings-on-met)", why: "restates the time-horizon readings of the met endings (sake.ending.open.concrete, .a.m, .a.r, citing sakes.md) and the call before a clause (speech-moves.md#vocative); no form is ruled out" },
+      { anchor: "thanks-and-sorry.md#saying-sorry", quote: "Endings = the unmet sake word's own, changeability, how long the harm lasts (sakes#sake-changeability)", why: "restates the root's sake and the changeability readings of sake.ending.close.concrete, .u.m and .u.r (citing sakes.md); no form is ruled out" },
       { anchor: "how-you-feel.md#body-sensation", quote: "body sensation = property sentence: body-part noun, then a `/ɡ/` word, no verb (`zobal gegewal.`, `zadedum garolem.`).", why: "points to the property sentence, whose rule is predication.md's rows" },
       { anchor: "how-you-feel.md#body-sensation", quote: "The `/ɡ/` word: a quality (`garolem` *heavy*) or a thing the part is like (`gegewal` *clamp*).", why: "a gloss of what the `/ɡ/` word may name (predication.md's rows); no form is ruled out" },
       { anchor: "how-you-feel.md#body-sensation", quote: "Name no owner: in a feeling sentence the body is yours.", why: "usage advice; no rule rejects an owner" },

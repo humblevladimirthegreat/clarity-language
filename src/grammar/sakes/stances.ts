@@ -9,11 +9,11 @@ export const grammar = {
     // `sake.ending.${stanceVowel}.${ending}`); no parser rule reads them. No slot field names an `x` family's stance vowel
     // or its ending, so these are plain rows, one per id, each naming its member of the sake feature set.
     {
-      id: "sake.stance.e",
+      id: "sake.stance.front",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "prescription the",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.e" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.front" }],
       solve: {
         fn: "prescriptionRow",
         table: {
@@ -21,7 +21,7 @@ export const grammar = {
           title: "A prescription on a clause: the act that ought to happen for a sake, and whose stake it is",
           keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `e`, alone on its claim",
           anchors: "`ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake`, `for-a-sake.md#whose-stake`",
-          program: "Row 58's term and no `holds(T)`: `holds(sake(T, Who, S, e, E)) :- on(Id).`, `T` the claim's term, not asserted (a first mention in it is its kind, as under a say word), the root and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethem.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,e,m)`). A prescription beside any other frame (a holder, MAY, a hinge, an attitude, a say word), in a list, with details of its own, on a list claim, a clause list or no claim at all (`thawethem.`) stays left",
+          program: "Row 58's term and no `holds(T)`: `holds(sake(T, Who, S, front, E)) :- on(Id).`, `T` the claim's term, not asserted (a first mention in it is its kind, as under a say word), the root and ending as row 48 writes them, `Who` the `bl-` party after the sake word, else the turn's speaker (`zazozon vezuyol thawethem.`: `sake(ezuyo(z(azozo)),sp(\"a\"),awe,front,m)`). A prescription beside any other frame (a holder, MAY, a hinge, an attitude, a say word), in a list, with details of its own, on a list claim, a clause list or no claim at all (`thawethem.`) stays left",
         },
       },
       status: "allowed",
@@ -43,11 +43,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.e.concrete",
+      id: "sake.ending.front.concrete",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "invited prescription",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.concrete" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.front.concrete" }],
       status: "allowed",
       cite: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-l` when the person invited this move, explicitly or through a clear standing invitation." },
@@ -58,11 +58,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.e.abstract",
+      id: "sake.ending.front.abstract",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "unasked prescription",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.abstract" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.front.abstract" }],
       status: "allowed",
       cite: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation." },
@@ -75,11 +75,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.e.resume",
+      id: "sake.ending.front.resume",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "tryout prescription",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.e.resume" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.front.resume" }],
       status: "allowed",
       cite: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", quote: "Use `-m` for an unsolicited offer meant to serve the sake, and `-r` for a tryout: a move worth trying to see whether it serves the sake, which is less than a settled recommendation." },
@@ -91,21 +91,21 @@ export const grammar = {
 
     // ---- the motive stance `o` and its time horizon endings: trace only, as above ----
     {
-      id: "sake.stance.o",
+      id: "sake.stance.back",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "motive tho",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.o" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.back" }],
       // The motive alone is row 58's (`word.reading.sake`, sakes/core.ts); `hual` after it is the usual reason.
       solve: {
         fn: "motiveRow",
-        rules: [{ head: "always(sake(T, Who, S, o, E))", body: ["on(Id)"], kind: "always" }],
+        rules: [{ head: "always(sake(T, Who, S, back, E))", body: ["on(Id)"], kind: "always" }],
         table: {
           row: 86,
           title: "A usual motive: `hual` after the motive word",
           keys: "`lexReading:sake` on `/th/` (frame:sake), stance vowel `o`, over a bare `lexReading:restrictor` `hual`",
           anchors: "`for-a-sake.md#sake-preference`",
-          program: "Row 58 alone, and `hual` marks the motive and not the act: whenever the act happens, it is for that sake. Row 1's `holds(T)`, row 58's `holds(sake(T, Who, S, o, E)) :- on(Id).` and row 15's marker on the sake term, `always(sake(T, Who, S, o, E)) :- on(Id).`, with no `always(T)` (`zuwen vezuyol thawethom hual.`). The motive word covers a bare `hual` with no listed occasion; `hual` before it, the met or unmet vowel, a holder, a carried wrap or any other frame beside the two stays left",
+          program: "Row 58 alone, and `hual` marks the motive and not the act: whenever the act happens, it is for that sake. Row 1's `holds(T)`, row 58's `holds(sake(T, Who, S, back, E)) :- on(Id).` and row 15's marker on the sake term, `always(sake(T, Who, S, back, E)) :- on(Id).`, with no `always(T)` (`zuwen vezuyol thawethom hual.`). The motive word covers a bare `hual` with no listed occasion; `hual` before it, the met or unmet vowel, a holder, a carried wrap or any other frame beside the two stays left",
         },
       },
       status: "allowed",
@@ -122,11 +122,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.o.concrete",
+      id: "sake.ending.back.concrete",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -l",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.concrete" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.back.concrete" }],
       status: "allowed",
       cite: [
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "The ending is the time horizon: whether the act serves the sake over time or right away." },
@@ -139,11 +139,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.o.abstract",
+      id: "sake.ending.back.abstract",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -m",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.abstract" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.back.abstract" }],
       status: "allowed",
       cite: [
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "`-m` is the middle, *for a while*: the payoff covers a stretch, such as this week or this project." },
@@ -153,11 +153,11 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sake.ending.o.resume",
+      id: "sake.ending.back.resume",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "motive standing -r",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.o.resume" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.back.resume" }],
       status: "allowed",
       cite: [
         { anchor: "for-a-sake.md#motive-tho-time-horizon", quote: "The ending is the time horizon: whether the act serves the sake over time or right away." },

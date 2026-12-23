@@ -277,7 +277,7 @@ describe("translate: the hosted words of the stance after \`uom\` (row 63) and a
   const line = (fact: string) => new RegExp(`^${fact.replace(/[()[\]\\.+*?^$|]/g, "\\$&")} :- on\\("t:0\\.0"\\)\\.$`, "m");
 
   it("a say word's `bl-` party says it, as without `uom` (permission-consent.md#say-words)", () => {
-    assert.match(program("zazozon vowurol uom hwuvum blalazun."), line(`holds(against(owuro(z(azozo)),say(alazu,v,u,u,abstract)))`));
+    assert.match(program("zazozon vowurol uom hwuvum blalazun."), line(`holds(against(owuro(z(azozo)),say(alazu,v,close,close,abstract)))`));
   });
 
   it("a channel's grounds are the fact the expectation rested on: claimed, and grounds of the zone's channel (decision 1)", async () => {

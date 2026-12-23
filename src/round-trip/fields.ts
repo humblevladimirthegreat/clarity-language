@@ -14,7 +14,8 @@ import type { Detail, Frame, Link, Reading, StanceList, Term } from "../interpre
 import type { ClassifyTables } from "../parse/classify.js";
 import { memberText } from "../forms/set-jobs.js";
 import type { LexWord } from "../parse/types.js";
-import { formValues, locusValue, numberStem, pointerValue, scopeValue, seriesValue, stanceValue } from "../find/query.js";
+import { vowelOfParts } from "../forms/vowel-parts.js";
+import { answerValue, formValues, locusValue, numberStem, pointerValue, scopeValue, seriesValue, stanceValue } from "../find/query.js";
 import { Projector } from "../realize/meaning.js";
 
 /**
@@ -70,7 +71,7 @@ export function wordFields(word: LexWord, onTerm = false): Record<string, string
     form: formValues(word).join(",") || undefined,
     marker: stem ? (stem.calendarOrdinal ? CALENDAR_MARKER : stem.marker) : undefined,
     scope: scopeValue(word),
-    answer: family.kind === "say" ? family.answer : undefined,
+    answer: answerValue(word),
     stance: stanceValue(word),
     pointer: pointerValue(word),
     locus: locusValue(word),
@@ -89,7 +90,7 @@ export function wordFields(word: LexWord, onTerm = false): Record<string, string
     grade: x?.grade,
     stemHook: x?.stemHook ? `${memberText("parser.WORD_ENDING_CONSTRUCTIONS", x.stemHook.leftEnding)}${memberText("parser.HOOK_EXTRA_NOUN", x.stemHook.hook)}` : undefined,
     leftEnding: family.kind === "hookCompound" ? family.leftEnding : undefined,
-    tag: family.kind === "tag" ? family.vowels.join("") : undefined,
+    tag: family.kind === "tag" ? memberText("form.vowelSeries", vowelOfParts(family.vowels)) : undefined,
     writingEndingMark: family.kind === "number" ? family.writingEndingMark : undefined,
     bracket: family.kind === "writingSpan" ? family.bracket : undefined,
     marks: family.kind === "writingSpan" ? family.marks.join("") || undefined : undefined,

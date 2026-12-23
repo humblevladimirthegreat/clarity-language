@@ -31,7 +31,7 @@ export const grammar = {
     // No slot field names an `x` family's stance (reach) vowel, and `SCOPE_FEATURE_CONSTRUCTIONS` is no exported inventory, so
     // these are plain rows, one per vowel, rather than a set row.
     {
-      id: "scope.vowel.a",
+      id: "scope.vowel.open",
       idKey: "xFamily:scope",
       shape: "word",
       summary: "type across scenes tha",
@@ -49,7 +49,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "scope.vowel.e",
+      id: "scope.vowel.front",
       idKey: "xFamily:scope",
       shape: "word",
       summary: "this pair the",
@@ -68,7 +68,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "scope.vowel.o",
+      id: "scope.vowel.back",
       idKey: "xFamily:scope",
       shape: "word",
       summary: "practiced role tho",
@@ -85,7 +85,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "scope.vowel.u",
+      id: "scope.vowel.close",
       idKey: "xFamily:scope",
       shape: "word",
       summary: "this episode thu",
@@ -104,7 +104,7 @@ export const grammar = {
 
     // ---- stacked reach: two reach vowels in a pair (trace only, as above) ----
     {
-      id: "scope.vowel.ae",
+      id: "scope.vowel.openFront",
       idKey: "xFamily:scope",
       shape: "word",
       summary: "the situation thae",
@@ -121,7 +121,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "scope.vowel.ao",
+      id: "scope.vowel.openBack",
       idKey: "xFamily:scope",
       shape: "word",
       summary: "using the role thao",
@@ -133,7 +133,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "scope.vowel.oe",
+      id: "scope.vowel.backFront",
       idKey: "xFamily:scope",
       shape: "word",
       summary: "toward the role thoe",
@@ -145,7 +145,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "scope.vowel.ua",
+      id: "scope.vowel.closeOpen",
       idKey: "xFamily:scope",
       shape: "word",
       summary: "type except this episode thua",
@@ -157,7 +157,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "scope.vowel.ue",
+      id: "scope.vowel.closeFront",
       idKey: "xFamily:scope",
       shape: "word",
       summary: "type except this pair thue",
@@ -173,7 +173,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "scope.vowel.uo",
+      id: "scope.vowel.closeBack",
       idKey: "xFamily:scope",
       shape: "word",
       summary: "not in that role thuo",
@@ -186,9 +186,9 @@ export const grammar = {
     },
 
     // ---- the same vowels on a role compound, right after `w` (trace only, `role.scope.${reachVowel}`) ----
-    // `role.scope.o` and `role.scope.u` are anchored on roles.md: not this file's.
+    // `role.scope.back` and `role.scope.close` are anchored on roles.md: not this file's.
     {
-      id: "role.scope.a",
+      id: "role.scope.open",
       idKey: "xFamily:role",
       shape: "word",
       summary: "type across scenes a",
@@ -204,7 +204,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.scope.e",
+      id: "role.scope.front",
       idKey: "xFamily:role",
       shape: "word",
       summary: "this pair e",
@@ -219,7 +219,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.scope.ae",
+      id: "role.scope.openFront",
       idKey: "xFamily:role",
       shape: "word",
       summary: "the situation ae",
@@ -230,7 +230,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.scope.ao",
+      id: "role.scope.openBack",
       idKey: "xFamily:role",
       shape: "word",
       summary: "using the role ao",
@@ -241,7 +241,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.scope.oe",
+      id: "role.scope.backFront",
       idKey: "xFamily:role",
       shape: "word",
       summary: "toward the role oe",
@@ -252,7 +252,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.scope.ua",
+      id: "role.scope.closeOpen",
       idKey: "xFamily:role",
       shape: "word",
       summary: "type except this episode ua",
@@ -263,7 +263,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.scope.ue",
+      id: "role.scope.closeFront",
       idKey: "xFamily:role",
       shape: "word",
       summary: "type except this pair ue",
@@ -274,7 +274,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.scope.uo",
+      id: "role.scope.closeBack",
       idKey: "xFamily:role",
       shape: "word",
       summary: "not in that role uo",

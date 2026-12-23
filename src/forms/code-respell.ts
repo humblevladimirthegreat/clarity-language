@@ -53,8 +53,8 @@ function put(map: Map<string, string>, from: string, to: string, set: string): v
  * member by the whole-word rule (a hook also in the `hook` slot, as a hook prefix writes it); a `sense` member by the
  * sense rule on each role letter an overlay row of `overlays` (the code tables') puts it after, or alone for a
  * same-role row, a `rootEnding` member
- * on every role letter, a `seriesEnding` member on each letter its row's `after` names; a `series`, `ending` or
- * `roleLetter` member by the per-slot rule (`series`, `ending`, `pos`). A row with `same` reads another row's members
+ * on every role letter, a `seriesEnding` member on each letter its row's `after` names; a `series`, `ending`,
+ * `roleLetter` or `seamVowel` member by the per-slot rule (`series`, `ending`, `pos`, `seamVowel`). A row with `same` reads another row's members
  * and adds nothing. A `/th/` sense member is also a holder compound's host (`hosts`), as the member is spelled, its
  * ending kept as its code: a holder's host keeps its ending (`seamHosts`, classify.ts), so `theyomazozor` keeps its
  * `m` when an ending trade writes `theyom` as `theyol`.

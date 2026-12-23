@@ -18,7 +18,9 @@ import { isNumericPrefix } from "./numeric-kind.js";
 import { readParse } from "./read.js";
 import type { Reading } from "./types.js";
 import { numberValue, type NumberValue } from "./value.js";
-import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import { isMemberJob } from "../forms/set-jobs.js";
+import { isSingleVowel } from "../forms/vowel-parts.js";
 import { isClaimRole } from "./claim-roles.js";
 
 export type EqualVerdict = "same" | "different" | "unsettled";
@@ -244,7 +246,10 @@ function unreadOf(reading: Reading): Json | undefined {
 }
 
 /** A tag pair (`zwaor`, tag-pronouns.md#tag-pairs): its `tag` value stacks two tag vowels. */
-const isPair = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => (term.values?.["tag"]?.length ?? 0) > 1;
+const isPair = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => {
+  const tag = term.values?.["tag"];
+  return isMemberJob("form.vowelSeries", tag) && !isSingleVowel(tag);
+};
 
 /** A role pointer that names a part of what it is bound to, not the bound term itself (the reader's `names` `part`). */
 const namesPart = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => term.bind === "pointer" && term.values?.["names"] === "part";
@@ -642,7 +647,7 @@ class Canon {
       plural: values["plural"],
       role: role ? "role" : undefined,
       part: role || values["ending"] === ENDING.abstract || (part && values["ending"] !== ENDING.resume) ? values["part"] : undefined,
-      reach: role || (bind === "pointer" && values["reach"] !== "u") ? values["reach"] : undefined,
+      reach: role || (bind === "pointer" && values["reach"] !== VOWEL.close) ? values["reach"] : undefined,
       tags: isPair(term) ? values["tag"] : undefined,
       refs: [this.referent(part && values["ending"] === ENDING.resume ? term : antecedent, new Set())],
       event: term.share ? (this.sentenceOf.get(term.share.of) ?? null) : undefined,

@@ -163,7 +163,8 @@ function pointerFits(pointer: Detail, plain: Detail): boolean {
 export function plainWords(d: Detail): string {
   const f = d.frames?.find((x) => x.key === "xFamily:ability");
   if (!f || f.words.length !== d.words.length || f.words.some((w, i) => w !== d.words[i])) return raws(d.words);
-  return withoutBuiltVowel(d.words, f.values["stanceVowel"] ?? "");
+  const vowel = f.values["stanceVowel"];
+  return isMemberJob("form.vowelSeries", vowel) ? withoutBuiltVowel(d.words, memberText("form.vowelSeries", vowel)) : raws(d.words);
 }
 
 /** An adjective graded by `wewem`: it names the scale and claims only the match (relations.md#likeness). */

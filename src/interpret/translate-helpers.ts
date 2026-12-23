@@ -8,7 +8,8 @@ import { type Conditional, type Ctx, type Frames, type Literal, type Part, type 
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { memberText } from "../forms/set-jobs.js";
+import { isMemberJob, memberText } from "../forms/set-jobs.js";
+import type { VowelJob } from "../forms/vowel-parts.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────
@@ -45,6 +46,12 @@ export const isNotionalHolder = (holder: string): boolean => holder.startsWith(`
 export const ZONE_INTENTIONS: Record<string, string> = { "overlay:plan:stance": "plan", "overlay:want:stance": "want", "overlay:decision:stance": "decision" };
 
 export const str = (s: string): string => JSON.stringify(s);
+
+/** A frame's seam vowel (a stance, a label reach, a say word's answer) by its job in the vowel series, which an atom holds; undefined when the frame has none. */
+export function seamVowelOf(frame: Frame, key: "stanceVowel" | "reach" | "answer"): VowelJob | undefined {
+  const vowel = frame.values[key];
+  return isMemberJob("form.vowelSeries", vowel) ? vowel : undefined;
+}
 /**
  * The id a list `ls(Id, ..)` or a first mention `nm(Id, ..)` is keyed by: `ctx.id` for the reading it files, and a
  * nested reading's own suffix on that id (`"t:0.0/d"` for a content clause), so the inner list is not the outer one. An
@@ -392,23 +399,23 @@ export function sayRules(w: (t: string) => string): string[] {
   return [
     "% Say words (R2-7): the same party, part, reach and ending, allow or require against forbid; e clashes with nothing.",
     ...["", ", X"].flatMap((x) => [
-      `clash(${w(`say(W, P, R, u, E, T${x})`)}) :- holds(${w(`say(W, P, R, a, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, T${x})`)}).`,
-      `clash(${w(`say(W, P, R, u, E, T${x})`)}) :- holds(${w(`say(W, P, R, o, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, T${x})`)}).`,
-      `clash(${w(`say(W, P, R, u, E, Q${x})`)}) :- holds(${w(`say(W, P, R, a, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, Q${x})`)}), fits(Q, T).`,
-      `clash(${w(`say(W, P, R, u, E, Q${x})`)}) :- holds(${w(`say(W, P, R, o, E, T${x})`)}), holds(${w(`say(W, P, R, u, E, Q${x})`)}), fits(Q, T).`,
+      `clash(${w(`say(W, P, R, close, E, T${x})`)}) :- holds(${w(`say(W, P, R, open, E, T${x})`)}), holds(${w(`say(W, P, R, close, E, T${x})`)}).`,
+      `clash(${w(`say(W, P, R, close, E, T${x})`)}) :- holds(${w(`say(W, P, R, back, E, T${x})`)}), holds(${w(`say(W, P, R, close, E, T${x})`)}).`,
+      `clash(${w(`say(W, P, R, close, E, Q${x})`)}) :- holds(${w(`say(W, P, R, open, E, T${x})`)}), holds(${w(`say(W, P, R, close, E, Q${x})`)}), fits(Q, T).`,
+      `clash(${w(`say(W, P, R, close, E, Q${x})`)}) :- holds(${w(`say(W, P, R, back, E, T${x})`)}), holds(${w(`say(W, P, R, close, E, Q${x})`)}), fits(Q, T).`,
     ]),
     "% A requirement gives permission (R2-8).",
     ...["", ", X"].flatMap((x) => {
-      const body = `holds(${w(`say(W, P, R, o, E, T${x})`)})`;
-      const head = w(`say(W, P, R, a, E, T${x})`);
-      return [`holds(${head}) :- ${body}.`, `fired(requires, ${head}) :- ${body}.`, `used(requires, ${head}, ${w(`say(W, P, R, o, E, T${x})`)}) :- ${body}.`];
+      const body = `holds(${w(`say(W, P, R, back, E, T${x})`)})`;
+      const head = w(`say(W, P, R, open, E, T${x})`);
+      return [`holds(${head}) :- ${body}.`, `fired(requires, ${head}) :- ${body}.`, `used(requires, ${head}, ${w(`say(W, P, R, back, E, T${x})`)}) :- ${body}.`];
     }),
     "% A ban denies the matching permission (permission-consent.md#permission).",
     ...["", ", X"].flatMap((x) =>
       [["T", ""], ["Q", ", fits(T, Q)"]].flatMap(([q, fit]) => {
-        const body = `holds(${w(`say(W, P, R, u, E, T${x})`)})${fit}`;
-        const head = w(`neg(say(W, P, R, a, E, ${q}${x}))`);
-        return [`holds(${head}) :- ${body}.`, `fired(bans, ${head}) :- ${body}.`, `used(bans, ${head}, ${w(`say(W, P, R, u, E, T${x})`)}) :- ${body}.`];
+        const body = `holds(${w(`say(W, P, R, close, E, T${x})`)})${fit}`;
+        const head = w(`neg(say(W, P, R, open, E, ${q}${x}))`);
+        return [`holds(${head}) :- ${body}.`, `fired(bans, ${head}) :- ${body}.`, `used(bans, ${head}, ${w(`say(W, P, R, close, E, T${x})`)}) :- ${body}.`];
       }),
     ),
   ];
@@ -428,8 +435,8 @@ export const SAY_RANK = [
   "sayAt(s(I, say(W, P, R, A, E, T, X)), W, k(P, R, X), A, E, T) :- fired(I, say(W, P, R, A, E, T, X)), on(I).",
   "stops(J, W, k(P, R), A, E, T) :- fired(J, nolonger(say(W, P, R, A, E, T))), on(J).",
   "stops(J, W, k(P, R, X), A, E, T) :- fired(J, nolonger(say(W, P, R, A, E, T, X))), on(J).",
-  "withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, u, E, T), sayAt(s(J, Q), W, K, B, E, T), later(J, I), B != u, B != e.",
-  "withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), sayAt(s(J, Q), W, K, u, E, T), later(J, I), A != u, A != e.",
+  "withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, close, E, T), sayAt(s(J, Q), W, K, B, E, T), later(J, I), B != close, B != front.",
+  "withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), sayAt(s(J, Q), W, K, close, E, T), later(J, I), A != close, A != front.",
   "withdrawn(s(I, S), J) :- sayAt(s(I, S), W, K, A, E, T), stops(J, W, K, A, E, T), later(J, I).",
   "lifted(I) :- withdrawn(I, J).",
   "live(I, W, A, E) :- sayAt(I, W, K, A, E, T), ask(T), not lifted(I).",
@@ -438,10 +445,10 @@ export const SAY_RANK = [
   "anyStated :- stated(I).",
   "cand(I, W, A) :- live(I, W, A, E), stated(I).",
   "cand(I, W, A) :- live(I, W, A, resume), not anyStated.",
-  "beats(J, I, ban) :- cand(J, V, u), cand(I, W, A), A != u, A != o.",
-  "beats(J, I, rules) :- cand(J, rules, u), cand(I, W, o), W != rules.",
-  "beats(J, I, rules) :- cand(J, rules, o), cand(I, W, u), W != rules.",
-  "beats(J, I, ban) :- cand(J, V, u), cand(I, W, o), V != rules, W != rules.",
+  "beats(J, I, ban) :- cand(J, V, close), cand(I, W, A), A != close, A != back.",
+  "beats(J, I, rules) :- cand(J, rules, close), cand(I, W, back), W != rules.",
+  "beats(J, I, rules) :- cand(J, rules, back), cand(I, W, close), W != rules.",
+  "beats(J, I, ban) :- cand(J, V, close), cand(I, W, back), V != rules, W != rules.",
   "beaten(I) :- beats(J, I, X).",
   "sayHolds(I) :- cand(I, W, A), not beaten(I).",
 ];

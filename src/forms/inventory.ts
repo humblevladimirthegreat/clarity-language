@@ -173,20 +173,27 @@ export function heldSpelling(stem: string, ending: Code | undefined, plural = fa
 
 const TABLE_BY_NAME: ReadonlyMap<string, FormTable> = new Map(FORM_TABLES.map((table) => [table.name, table]));
 
+/** A `SET.JOB` reference as its set and job. */
+const refParts = (ref: string): [string, string] => [ref.slice(0, ref.lastIndexOf(".")), ref.slice(ref.lastIndexOf(".") + 1)];
+
+/** Whether a member's spelling is a letter of the alphabet, named by its job there. */
+const namesLetter = (member: FormMember): boolean => "same" in member && refParts(member.same)[0] === "form.letter";
+
 /**
  * Where a set's job takes its spelling from: the member it names (`same`) followed until a written form or a data set's
  * member, with the spellings `dropStart` (`start`) and `drop` (`end`) cut off the root's, in `inventory`; the job itself,
- * with none cut, when it is no reference.
+ * with none cut, when it is no reference. A reference to a letter (`form.letter`) is no root's: the alphabet spells the
+ * roots, which no inventory moves, so a member that is one letter (the *open* vowel of the vowel series, the compound
+ * seam) holds that spelling as its own.
  */
 export type SpellingRoot = { set: string; job: string; start: string; end: string };
 
 /** The spelling root of a set's job in `inventory` ({@link SpellingRoot}). */
 export function spellingRoot(inventory: FormInventory, set: string, job: string): SpellingRoot {
   const member = TABLE_BY_NAME.get(set)?.members.find((m) => m.job === job);
-  if (!member || !("same" in member)) return { set, job, start: "", end: "" };
-  const ref = (name: string): [string, string] => [name.slice(0, name.lastIndexOf(".")), name.slice(name.lastIndexOf(".") + 1)];
-  const cut = (name: string | undefined) => (name === undefined ? "" : formOfJob(inventory, ...ref(name)));
-  const root = spellingRoot(inventory, ...ref(member.same));
+  if (!member || !("same" in member) || namesLetter(member)) return { set, job, start: "", end: "" };
+  const cut = (name: string | undefined) => (name === undefined ? "" : formOfJob(inventory, ...refParts(name)));
+  const root = spellingRoot(inventory, ...refParts(member.same));
   return { ...root, start: root.start + cut(member.dropStart), end: cut(member.drop) + root.end };
 }
 
@@ -228,14 +235,15 @@ export function movedFormInventory(
   const data: Record<string, SetForms> = {};
   for (const [key, value] of Object.entries(sets)) if (!tableNames.has(key)) data[key] = value;
   // A table member written out takes the inventory's spelling of its job, so a move made earlier stays; a reference
-  // stays a reference, unless it is a moved root and its spelling moves with it. Only the tables the inventory holds
-  // are resolved again.
+  // stays a reference, unless it is a moved root and its spelling moves with it, or names a letter an earlier move took
+  // it off. Only the tables the inventory holds are resolved again.
+  const offLetter = (set: string, member: FormMember): boolean => "same" in member && namesLetter(member) && formOfJob(inventory, set, member.job) !== formOfJob(inventory, ...refParts(member.same));
   const held = FORM_TABLES.filter((table) => Object.hasOwn(sets, table.name));
   const tables = new Map(
     held.map((table): [string, FormTable] => {
       const members = table.members.map((member): FormMember => {
         const form = formOfJob({ name, sets }, table.name, member.job);
-        if ("form" in member || movedJobs.get(table.name)?.has(member.job)) return { job: member.job, form };
+        if ("form" in member || movedJobs.get(table.name)?.has(member.job) || offLetter(table.name, member)) return { job: member.job, form };
         return member;
       });
       return [table.name, { name: table.name, members }];

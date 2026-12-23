@@ -6,13 +6,13 @@
  * whose urge moves you relative to someone, that urge's landmark (how-you-feel.md#urge-landmark).
  */
 
-import { sakeWordOf } from "./words.js";
+import { sakeWordOf, viewVowelText } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { sakeGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { landmarkOf, plainWord, unit } from "./terms.js";
 import { Unrealized } from "./gaps.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { frontText, frontLeaf } from "../forms/leaf-front.js";
 
@@ -23,7 +23,7 @@ const SAKE_VALUES: ReadonlySet<string> = new Set(["root", "pos", "stanceVowel", 
  * Urges with no landmark: STAYING, HELD, UNPLACED (how-you-feel.md#urge-landmark). The realizer's own copy of the
  * reader's (read-context.ts `takesParty`, outside the import rule); meaning.test.ts holds the two equal.
  */
-const STAKE_URGES: ReadonlySet<string> = new Set(["a", "ae", "ue"]);
+const STAKE_URGES: ReadonlySet<string> = new Set([VOWEL.open, VOWEL.openFront, VOWEL.closeFront]);
 
 /**
  * Whether a sake frame's `bl-` word is whose stake it is (`party`, for-a-sake.md#whose-stake) rather than its urge's
@@ -94,7 +94,7 @@ export function sakeWordAlone(frame: MeaningFrame, tables: ClassifyTables): stri
   if (!root || !job || !stanceVowel || !ending) throw new Unrealized("missingValue", `a ${frame.key} frame with no sake root, letter, stance or ending`);
   const pos = job as Pos;
   const gloss = sakeGloss(sakeWordOf(pos, root, stanceVowel, ending, horizon, locus), tables);
-  if (!gloss) throw new Unrealized("noSpell", `a sake word ${[frontText(pos), root, stanceVowel, horizon, locus, ending].filter(Boolean).join("-")}`);
+  if (!gloss) throw new Unrealized("noSpell", `a sake word ${[frontText(pos), root, viewVowelText(stanceVowel), horizon, locus && viewVowelText(locus), ending].filter(Boolean).join("-")}`);
   return gloss;
 }
 

@@ -1,6 +1,6 @@
 /**
  * Row 61, the ability row (can-and-cant.md#ability, #ability-fallback): *can* / *can't* wraps the claim it covers,
- * `able(V, T)` with `V` the ability vowel (`a` can, `o` can't for now, `e` can't yet, `u` never) and no `holds(T)`,
+ * `able(V, T)` with `V` the ability vowel by its job (`open` can, `back` can't for now, `front` can't yet, `close` never) and no `holds(T)`,
  * since an ability claims no act. It reads normal readings (normalize.ts), so each claim comes in one spelling: the vowel
  * in the verb (`zazozon vozuyexul.`, and a verbless claim's one plain quality, `zazozon gozuyexal.`), `oda` on `/h/`
  * over the clause (`zazozon hodaxol dodozel vowurol.`), and the vowel on an adjective, whose detail is then
@@ -10,21 +10,27 @@
  * `able(V, isa(X, K))`. A stated quality gives *can* of its verb form (`asact(Q, A)`, {@link qualityForm}).
  *
  * A program with an ability term gets the row's own section: the clashes that hold at any time, and *a stated act gives
- * `able(a, T)`*, over the domain `abl(T)`, one fact per act an ability term names (a question's included), so the
- * entailment never nests `able(a, able(a, ..))`.
+ * `able(open, T)`*, over the domain `abl(T)`, one fact per act an ability term names (a question's included), so the
+ * entailment never nests `able(open, able(open, ..))`.
  */
 import { rowRules } from "./translate-rows.js";
-import { str, termFrames } from "./translate-helpers.js";
+import { seamVowelOf, str, termFrames } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
+import { VOWEL } from "../grammar/jobs.generated.js";
+import type { VowelJob } from "../forms/vowel-parts.js";
 import type { Frames, Why, Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Frame, Link, Reading } from "./types.js";
 
 export type AbilityWrap = Extract<Wrap, { kind: "ability" }>;
 
-const VOWELS: ReadonlySet<string> = new Set(["a", "o", "e", "u"]);
+/** The four ability vowels. */
+const VOWELS: ReadonlySet<string> = new Set([VOWEL.open, VOWEL.back, VOWEL.front, VOWEL.close]);
 
-const vowelOf = (f: Frame): string | undefined => (VOWELS.has(f.values["stanceVowel"] ?? "") ? f.values["stanceVowel"] : undefined);
+const vowelOf = (f: Frame): VowelJob | undefined => {
+  const vowel = seamVowelOf(f, "stanceVowel");
+  return vowel && VOWELS.has(vowel) ? vowel : undefined;
+};
 
 /** The ability vowel built into the claim's own verb (`xFamily:ability`), or undefined. */
 export function verbAbility(claim: Claim): Frame | undefined {

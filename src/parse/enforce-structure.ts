@@ -14,7 +14,8 @@ import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import { hasVowel } from "../forms/vowel-parts.js";
 import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, ParseResult, Pos, Series, TurnWordMods, Unit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
@@ -285,7 +286,7 @@ export function enforceSayHost(unit: HUnit): void {
   const family = unit.word.family;
   if (family.kind !== "say") return;
   const bound = unit.hosted?.bound;
-  if (bound && family.part !== ROLE.verb && !family.reach.includes("e")) {
+  if (bound && family.part !== ROLE.verb && !hasVowel(family.reach, VOWEL.front)) {
     throw new ConstructionError("sayHost", `${unit.word.raw} ${bound.raw}`);
   }
 }

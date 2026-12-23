@@ -9,6 +9,7 @@ import type {
   ClosedPronounJob,
   ClosedStanceJob,
   ClosedTurnJob,
+  FormVowelSeriesJob,
   OverlayAbilityJob,
   OverlayAttemptJob,
   OverlayCauseJob,
@@ -91,7 +92,7 @@ export type SetJobs = {
   "form.numberWord": "decimalPoint" | "exponentDown" | "exponentEnd" | "exponentUp" | "groupSeparator" | "percent" | "percentagePoints";
   "form.pluralMark": "plural";
   "form.roleLetter": "act" | "adjective" | "adverb" | "extraNoun" | "joiner" | "nextDescriber" | "object" | "stance" | "subject" | "verb";
-  "form.vowelSeries": "back" | "backFront" | "close" | "closeBack" | "closeFront" | "closeOpen" | "front" | "open" | "openBack" | "openFront";
+  "form.vowelSeries": FormVowelSeriesJob;
   "form.wordMark": "approximateSeam" | "compoundSeam" | "hosted" | "reachSeam" | "roleMarker";
   "form.writingMark": "abstract" | "nameInstance" | "named";
   "form.writtenExponent": "exponentDown" | "exponentUp";
@@ -200,3 +201,17 @@ export const SERIES = {
   equalRank: "equalRank",
   anythingBut: "anythingBut",
 } as const satisfies { readonly [J in SetJobs["parser.JOIN_SERIES_CONSTRUCTIONS"]]: J };
+
+/** Each member of `form.vowelSeries`, by its job: compare a word's part with `VOWEL.open`, never with letters. */
+export const VOWEL = {
+  open: "open",
+  front: "front",
+  back: "back",
+  close: "close",
+  openBack: "openBack",
+  openFront: "openFront",
+  backFront: "backFront",
+  closeOpen: "closeOpen",
+  closeFront: "closeFront",
+  closeBack: "closeBack",
+} as const satisfies { readonly [J in SetJobs["form.vowelSeries"]]: J };

@@ -46,11 +46,11 @@ describe("renderShapeRules", () => {
     assert.doesNotMatch(rule("probe_prefixedJoin"), /bodyPosOk|"bl"/);
   });
 
-  it("writes an inherited shape's fields first, a carried value, a part's letters, an unset field and a given field", () => {
+  it("writes an inherited shape's fields first, a carried value, a series member's vowels, an unset field and a given field", () => {
     const text = renderShapeRules(base);
     const rule = (name: string): string => text.split("\n\n").find((block) => block.startsWith(`${name}\n`))!;
     assert.match(rule("freeNumber"), /makeWord\(text\(\), \{ \.\.\.role, \.\.\.shapeFields\(\[\["ending", \(\(\{"~":"abstract","@":"named","=":"resume"\}\)\[mark\] \?\? \(\{"rl":"standInLocked","rm":"standInOpen","rn":"standInNamed","l":"concrete","m":"abstract","n":"named","r":"resume"\}\)\[ending\] \?\? "concrete"\)\]/);
-    assert.match(rule("tagWord"), /\["family\.vowels", shapeLetters\(vowels\)\]/);
+    assert.match(rule("tagWord"), /\["family\.vowels", \(\{"ao":\["open","back"\],.*"u":\["close"\]\}\)\[vowels\]\]/);
     assert.match(rule("joinMarker"), /\["plural", shapeUnset\]/);
     assert.match(rule("prefixedWord"), /\["plural", shapeGiven\(body, "plural"\)\]/);
     assert.match(rule("ClusterRoot"), /&\{ return clusterRootOk\(shapeText\(root\)\); \}/);
@@ -70,6 +70,12 @@ describe("renderShapeRules", () => {
       '    { return shapeFields([["reach", reach], ["plural", (_g1?.plural != null)], ["family.kind", "x"]]); }',
     ].join("\n"));
     assert.match(ruleText(rows, movedFormInventory(base, "form.wordMark", spellingMoves([["x", "th"], ["th", "x"]]), "traded")), /reach:\("mx" \{ return "mx"; \} \/ "th" \{ return "x"; \}\)/);
+  });
+
+  it("gives a set part's member as the inventory writes it, where its value is the written one", () => {
+    const rows: ShapeRow[] = [{ id: "HookPrefixVowels.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries", jobs: ["open", "front"] }], value: { written: "vowels" } } }];
+    assert.match(ruleText(rows), /\{ return vowels; \}/);
+    assert.match(ruleText(rows, movedFormInventory(base, "form.vowelSeries", spellingMoves([["a", "e"], ["e", "a"]]), "traded")), /\{ return \(\{"a":"e","e":"a"\}\)\[vowels\]; \}/);
   });
 
   it("writes a repeat with its separator, a capture's code and a check of the parts before it", () => {

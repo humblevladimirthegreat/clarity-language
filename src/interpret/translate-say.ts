@@ -5,7 +5,7 @@ import { throughAntecedent } from "./steps.js";
 import type { Frame, Reading } from "./types.js";
 import { only } from "./translate-holder.js";
 import { wrapText, type Ctx, type Frames, type SayWrap, type Why, type Wrap } from "./translate-types.js";
-import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames } from "./translate-helpers.js";
+import { CONDITIONAL, ZONE_INTENTIONS, accountReading, holderId, isNotionalHolder, notionalHolder, claimTerms, isEmptyClaim, isOrList, name, over, str, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { condition, nounCondition, pool } from "./translate-conditions.js";
 import { detailNumber } from "./value.js";
 import { thingKind } from "./translate-numeric.js";
@@ -13,7 +13,8 @@ import { pairException, pairFrame } from "./translate-pairs.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import { hasVowel } from "../forms/vowel-parts.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import { isClaimRole } from "./claim-roles.js";
 import { frontText, HOSTED } from "../forms/leaf-front.js";
@@ -229,11 +230,13 @@ function planFacts(tr: Translator, intention: Frame, ctx: Ctx): true | Why | und
  * facts, which the act's role then shares, so two readings of *a dog* are two dogs.
  */
 export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, asserted = false): SayWrap | Why {
-  const { reach = "", part: job = "", answer = "", ending = "" } = say.values;
-  // The ending goes into the solver's `say(..)` term as its job, which `entryOf` reads back; the part as its code.
+  const { part: job = "", ending = "" } = say.values;
+  const reach = seamVowelOf(say, "reach");
+  const answer = seamVowelOf(say, "answer");
+  // The vowels and the ending go into the solver's `say(..)` term as their jobs, which `entryOf` reads back; the part as its code.
   const v = { reach, part: isMemberJob("form.roleLetter", job) ? memberText("form.roleLetter", job) : "", answer, ending: isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? ending : "" };
   const bad = { construction: say.construction, key: say.key, reason: "noRow" };
-  if (![v.reach, v.part, v.answer, v.ending].every((x) => x && /^[a-z]+$/.test(x))) return bad;
+  if (!v.reach || !v.part || !v.answer || !v.ending) return bad;
   const hosted = say.hosted ? tr.term(say.hosted, frontText(HOSTED), { ...ctx, asserted: false }) : undefined;
   let who: string | undefined;
   let to: string | undefined;
@@ -243,7 +246,7 @@ export function sayWrap(tr: Translator, reading: Reading, say: Frame, ctx: Ctx, 
     const filler = reading.claim.roles[job];
     const fence = reading.frames.find((f) => f.key === "joinSeries:everythingBut" || f.key === "joinSeries:not:kind")?.hosted;
     who = filler && filler === fence ? "X" : filler ? tr.term(filler, v.part, { ...ctx, asserted }) : undefined;
-    if (hosted) to = v.reach.includes("e") ? `to(${hosted})` : undefined;
+    if (hosted) to = hasVowel(v.reach, VOWEL.front) ? `to(${hosted})` : undefined;
     if (hosted && !to) return bad;
   }
   if (!who) return bad;

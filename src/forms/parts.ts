@@ -8,6 +8,7 @@ import { firstMemberText, memberText } from "./set-jobs.js";
 import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
+import { vowelOfParts } from "./vowel-parts.js";
 import { HOOK_MEMBER_SETS } from "./hook-members.js";
 
 /**
@@ -244,15 +245,15 @@ export function wordParts(word: MorphWord): WordPart[] {
     case "tag":
       prefix(layout, word);
       layout.take("seam", "w");
-      layout.take("tag", family.vowels.join(""));
+      layout.take("tag", memberText("form.vowelSeries", vowelOfParts(family.vowels)));
       layout.tail(word);
       break;
     case "say":
       prefix(layout, word);
       layout.take("seam", "w");
-      layout.take("reach", family.reach);
+      layout.take("reach", memberText("form.vowelSeries", family.reach));
       layout.take("part", memberText("form.roleLetter", family.part));
-      layout.take("answer", family.answer);
+      layout.take("answer", memberText("form.vowelSeries", family.answer));
       layout.tail(word);
       break;
     case "x":
@@ -273,14 +274,14 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
     case "pointer":
     case "role":
       layout.take("seam", "w");
-      layout.take("reach", family.reachVowel ?? layout.fail("no reach vowel"));
+      layout.take("reach", memberText("form.vowelSeries", family.reachVowel ?? layout.fail("no reach vowel")));
       layout.take("part", memberText("form.roleLetter", family.part ?? layout.fail("no part consonant")));
-      if (family.xFamily === "pointer") layout.take("pointer", family.pointerVowel ?? layout.fail("no pointer vowel"));
+      if (family.xFamily === "pointer") layout.take("pointer", memberText("form.vowelSeries", family.pointerVowel ?? layout.fail("no pointer vowel")));
       else {
         layout.roots(right);
         if (family.stanceVowel) {
           layout.take("seam", "x");
-          layout.take("stance", family.stanceVowel);
+          layout.take("stance", memberText("form.vowelSeries", family.stanceVowel));
         }
       }
       break;
@@ -291,16 +292,16 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
       layout.roots(right);
       if (family.reachVowel) {
         layout.take("seam", "th");
-        layout.take("reach", family.reachVowel);
+        layout.take("reach", memberText("form.vowelSeries", family.reachVowel));
       }
       break;
     }
     case "sake":
       layout.roots(family.leftRoots);
       layout.take("seam", "th");
-      layout.take("stance", family.stanceVowel ?? layout.fail("no stance vowel"));
+      layout.take("stance", memberText("form.vowelSeries", family.stanceVowel ?? layout.fail("no stance vowel")));
       if (family.horizon) layout.take("horizon", memberText("parser.WORD_ENDING_CONSTRUCTIONS", family.horizon));
-      if (family.locus) layout.take("locus", family.locus);
+      if (family.locus) layout.take("locus", memberText("form.vowelSeries", family.locus));
       break;
     case "lateral":
       layout.roots(family.leftRoots);
@@ -310,7 +311,7 @@ function xParts(layout: Layout, word: MorphWord, family: XWordFamily): void {
     case "ability":
       layout.roots(family.leftRoots);
       layout.take("seam", "x");
-      layout.take("stance", family.stanceVowel ?? layout.fail("no stance vowel"));
+      layout.take("stance", memberText("form.vowelSeries", family.stanceVowel ?? layout.fail("no stance vowel")));
       break;
     case "numeric": {
       const stem = family.numberStem ?? layout.fail("no number stem");

@@ -34,7 +34,7 @@ describe("reader: one fixture per frame family", () => {
 
   it("say and binder: the say word's own fields are values", () => {
     const [reading] = read("h-episode-event-ALLOW-said | [z-everything | g-dog] | v-walk | th-not");
-    assert.deepEqual([families(reading!), frame(reading!, "say").values], [["say", "binder", "polarity"], { reach: "u", part: "verb", answer: "a", ending: "abstract" }]);
+    assert.deepEqual([families(reading!), frame(reading!, "say").values], [["say", "binder", "polarity"], { reach: "close", part: "verb", answer: "open", ending: "abstract" }]);
   });
 
   it("plain details: an adjective's or adverb's root is a value, a degree word's job in place of its root", () => {

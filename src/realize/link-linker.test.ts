@@ -46,7 +46,7 @@ describe("topic words", () => {
       [{ root: "azozo", ending: "nameInstance" }, "x-Azozon.instance"],
       [{ root: "odoze", ending: "concrete" }, "x-dog"],
       [{ root: "odoze", ending: "concrete", plural: "x" }, "x-dog-x"],
-      [{ root: "eduyo", ending: "concrete", built: "role", part: "subject", reach: "u" }, "x-episode-agent-teach"],
+      [{ root: "eduyo", ending: "concrete", built: "role", part: "subject", reach: "close" }, "x-episode-agent-teach"],
       [{ root: "azozo", ending: "resume" }, "x-←Azozon"],
       [{ root: "odoze", ending: "resume" }, "x-←dog"],
     ];

@@ -7,7 +7,7 @@
  * `z-against-x-fight`); a numeric prefix its number, `-x-`, then its stem (numeric-derivation.md: `d-two-x-commitment`,
  * `d-three.about-x-speech`); a label seam its host, `-th-`, then its reach (label-seams.md: `v-misstate-th-role`).
  */
-import { EXTRA_NOUN_LABEL } from "../parse/morph-gloss-tables.js";
+import { ABILITY_STANCE, EXTRA_NOUN_LABEL, REACH_VOWEL } from "../parse/morph-gloss-tables.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { membersOfText } from "../forms/set-jobs.js";
 import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
@@ -31,29 +31,12 @@ export const ROLE_PART: Record<string, string> = {
   [ROLE.verb]: "event",
 };
 
-/** A role word's or label seam's reach vowel, as the glosser labels it (role-parts.md#reach). */
-export const ROLE_REACH: Record<string, string> = {
-  a: "type",
-  e: "pair",
-  o: "role",
-  u: "episode",
-  ae: "situation",
-  ao: "using",
-  oe: "toward-role",
-  ua: "except-episode",
-  ue: "except-pair",
-  uo: "outside-role",
-};
-
-/** An ability vowel (can-and-cant.md#ability), as the glosser labels it. */
-const ABILITY: Record<string, string> = { a: "able", o: "unable-temporary", e: "unable-modifiable", u: "unable-irreversible" };
-
 /** An ability vowel's label, as the glosser writes it after the word's own label (`v-sing-able`, can-and-cant.md#ability). */
-export const abilityLabel = (vowel: string | undefined): string => labelOf(ABILITY, vowel, "ability vowel");
+export const abilityLabel = (vowel: string | undefined): string => labelOf(ABILITY_STANCE, vowel, "ability vowel");
 
-/** The label of a vowel in `table`, or a `missingValue` throw when the view lacks it. */
-function labelOf(table: Record<string, string>, vowel: string | undefined, what: string): string {
-  const label = table[vowel ?? ""];
+/** The label of a value in `table` (a vowel's by its job), or a `missingValue` throw when the view lacks it. */
+function labelOf(table: Readonly<Record<string, string>>, value: string | undefined, what: string): string {
+  const label = table[value ?? ""];
   if (!label) throw new Unrealized("missingValue", `a built word with no ${what} in the view`);
   return label;
 }
@@ -70,17 +53,17 @@ export function builtLeaf(values: Record<string, string>, pos: LeafFront, stem: 
       return frontLeaf(pos, stem);
     case "role": {
       // A role word with an ability vowel (can-and-cant.md#ability: `gwuzaruyoxam`) ends in what it can do.
-      const ability = values["stanceVowel"] ? `-${labelOf(ABILITY, values["stanceVowel"], "ability vowel")}` : "";
-      return frontLeaf(pos, `${labelOf(ROLE_REACH, values["reach"], "reach vowel")}-${labelOf(ROLE_PART, values["part"], "part")}-${stem}${ability}`);
+      const ability = values["stanceVowel"] ? `-${abilityLabel(values["stanceVowel"])}` : "";
+      return frontLeaf(pos, `${labelOf(REACH_VOWEL, values["reach"], "reach vowel")}-${labelOf(ROLE_PART, values["part"], "part")}-${stem}${ability}`);
     }
     case "hookPrefix": {
-      const reach = values["reach"] ? `-th-${labelOf(ROLE_REACH, values["reach"], "reach vowel")}` : "";
+      const reach = values["reach"] ? `-th-${labelOf(REACH_VOWEL, values["reach"], "reach vowel")}` : "";
       return frontLeaf(pos, `${labelOf(EXTRA_NOUN_LABEL, values["hook"] && membersOfText(HOOK_MEMBER_SETS, values["hook"]).extraNoun, "hook")}-x-${stem}${reach}`);
     }
     case "numeric":
       return frontLeaf(pos, `${numericLabel(values["number"])}${values["approx"] ? ".about" : ""}-x-${stem}`);
     case "scope":
-      return frontLeaf(pos, `${stem}-th-${labelOf(ROLE_REACH, values["stanceVowel"], "reach vowel")}`);
+      return frontLeaf(pos, `${stem}-th-${labelOf(REACH_VOWEL, values["stanceVowel"], "reach vowel")}`);
     default:
       throw noRule(`a word built as ${values["built"] ?? "?"}`);
   }

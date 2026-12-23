@@ -132,9 +132,9 @@ describe("classify", () => {
     assert.deepEqual(
       ["guwathamel", "gewezethamol", "gazuhothel"].map((text) => classifyText(text).family),
       [
-        { kind: "x", xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "a", horizon: "abstract", locus: "e" },
+        { kind: "x", xFamily: "sake", leftRoots: ["uwa"], stanceVowel: "open", horizon: "abstract", locus: "front" },
         { kind: "x", xFamily: "lateral", leftRoots: ["eweze"], rightRoots: ["amo"] },
-        { kind: "x", xFamily: "lateral", leftRoots: ["azuho"], rightRoots: [], landmark: true, reachVowel: "e" },
+        { kind: "x", xFamily: "lateral", leftRoots: ["azuho"], rightRoots: [], landmark: true, reachVowel: "front" },
       ],
     );
   });

@@ -6,7 +6,8 @@
 import { actPartsCode, actPartsJob } from "../forms/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
-import { ENDING, ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
+import { GREETING_STANCE } from "../parse/morph-gloss-tables.js";
 import { closedGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
 import { isPlainEnding, leaf } from "./words.js";
@@ -134,10 +135,10 @@ function described(rule: "turnWord" | "reaction", head: string, details: readonl
 
 /**
  * How long the speaker can talk (conversation-length.md#conversation-length), by the stance vowel on a call's or a
- * greeting's name, as the glosser labels it after the name (`y-Alazun-minutes`). The realizer writes the label itself,
- * as lists.ts writes a join's job; `spell` keeps only a line that glosses back to it.
+ * greeting's name, as the glosser labels it after the name (`y-Alazun-minutes`); undefined for a frame with none. The
+ * realizer writes the label itself, as lists.ts writes a join's job; `spell` keeps only a line that glosses back to it.
  */
-const TALK_LENGTH: Record<string, string> = { a: "presence", o: "minutes", e: "ask", u: "passing" };
+const talkLength = (frame: MeaningFrame): string | undefined => (GREETING_STANCE as Readonly<Record<string, string>>)[frame.values["stanceVowel"] ?? ""];
 
 /**
  * A call (speech-moves.md#vocative): `/y/` and the one called, a name or a kind as a title; a stance vowel on the name
@@ -158,7 +159,7 @@ export function callGloss(frame: MeaningFrame, tables: ClassifyTables): string {
   const head = withPlural(party.kind === "thing" ? thingLeaf(party, ROLE.act, undefined, tables) : pronounWordLeaf(ROLE.act, "listener", tables), party.values);
   if (stanceVowel === undefined) return described("turnWord", head, frame.details, tables);
   if (party.kind !== "thing" || !party.named || party.values?.["plural"]) throw noRule("a talk length on a call that is not one name");
-  const length = TALK_LENGTH[stanceVowel];
+  const length = talkLength(frame);
   if (!length) throw noRule(`a call with the stance vowel ${stanceVowel}`);
   return described("turnWord", `${head}-${length}`, frame.details, tables);
 }
@@ -277,11 +278,11 @@ export function isGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
  */
 function talkLengthGreeting(frame: MeaningFrame, slots: FrameSlots): boolean {
   const name = frame.hosted;
-  const length = TALK_LENGTH[frame.values["stanceVowel"] ?? ""];
+  const length = talkLength(frame);
   if (!length || (name?.kind !== "speaker" && (name?.kind !== "thing" || !name.named)) || name.values?.["citation"] !== "bare") return false;
   const { claim } = slots.view;
   if (Object.keys(claim.roles).length || claim.verb || claim.predicate.length || claim.details.length) return false;
-  const departure = (k: string): boolean => k === "bid" && frame.values[k] === "departure" && frame.values["stanceVowel"] !== "a";
+  const departure = (k: string): boolean => k === "bid" && frame.values[k] === "departure" && frame.values["stanceVowel"] !== VOWEL.open;
   if (frame.party || frame.content || frame.inner?.length || frame.details?.length || Object.keys(frame.values).some((k) => k !== "ending" && k !== "stanceVowel" && !departure(k))) return false;
   slots.opening.push(`${roleTerm(name, ROLE.subject, undefined, slots.tables)}-${length}`);
   return true;

@@ -203,8 +203,8 @@ export type Slot = {
   /** The word is a hosted `bl-` word (`blazozon`; clause.md#extra-nouns): `notBl`'s twin. */
   bl?: true;
   /**
-   * An x-family word's stance vowel (`a` in `guwathal`): a count is how many letters it has (`2` is a stacked vowel,
-   * `guwathaol`; `0` is none), a list is the vowels it may be (`["a"]`). A word with no x family never matches.
+   * An x-family word's stance vowel (`open` in `guwathal`): a count is how many vowels it has (`2` is a stacked vowel,
+   * `guwathaol`; `0` is none), a list is the vowels it may be, by job (`["open"]`). A word with no x family never matches.
    */
   stanceVowel?: number | ReachVowel[];
   /** An x-family word has (`true`: `guwathemol`, horizon `m`) or has no (`false`) sake horizon letter moved mid-word. */
@@ -225,7 +225,7 @@ export type Slot = {
   /** The word carries the plural `-x` (`true`: `zwalx`) or does not (`false`); the ending before it is `endings`' to name. */
   plural?: boolean;
   /**
-   * A role pointer's event vowel is one of these (`o` in `zwuzor`; pronouns.md#role-pointers): the binding's, where the
+   * A role pointer's event vowel is one of these, by job (`back` in `zwuzor`; pronouns.md#role-pointers): the binding's, where the
    * site passes one, else the word's own. A word that is no role pointer never matches.
    */
   pointerVowel?: PointerVowel[];
@@ -246,7 +246,7 @@ export type Slot = {
   hosts?: boolean;
   /** The word's lexicon reading is one of these (`sake` in `thobatham`, `ordinary` in `thavurom`; `LexWord.reading`). */
   reading?: LexReading[];
-  /** A say word's answer is one of these (`a` allow, `u` forbid, `o` require, `e` their call: `u` in `hwudum`). A word that is no say word never matches. */
+  /** A say word's answer is one of these, by job (`open` allow, `close` forbid, `back` require, `front` their call: `close` in `hwudum`). A word that is no say word never matches. */
   answer?: SayAnswer[];
   /** The word's closed overlay is of one of these kinds (`plan` in `thagom`; `LexWord.overlay.kind`). A word with no overlay never matches. */
   overlayKind?: OverlayKind[];
@@ -642,11 +642,13 @@ export type ShapePart =
 /**
  * The value of one field of a word's analysis, read off the parts it names by their `name`:
  * - `text`: the letters the part read, a set's member as the tree spells it; `job`: the job of the set member it read;
+ *   `written`: the set member it read as the inventory spells it, for letters another set spells whole (a hook prefix's
+ *   vowels, which the hook sets hold inside each hook);
  * - `constant`: a value the shape gives whatever it read (`gl: true`, the family `kind`, an empty `leftRoots`);
  * - `present`: whether the part read anything (an optional `plural`);
  * - `list`: what each time of a `repeat` read, in order (`rightRoots`), or a list of the one thing a part that is no
- *   repeat read (a lateral's `leftRoots`); `letters`: the letters the part read, `th` one
- *   (a tag's `vowels`);
+ *   repeat read (a lateral's `leftRoots`); `vowels`: the vowels of the vowel-series member the part read, each by its
+ *   job, in written order (a tag's `vowels`);
  * - `concat`: the values joined, with a `default` when every one is missing (a hook prefix's hook: its vowels, then its
  *   zone, else `l`);
  * - `carried`: a value the member the part read carries: the text of the member of `from` with its job, or with the
@@ -662,11 +664,12 @@ export type ShapePart =
  */
 export type ShapeValue =
   | { text: string }
+  | { written: string }
   | { job: string }
   | { constant: string | number | boolean | readonly [] }
   | { present: string }
   | { list: string }
-  | { letters: string }
+  | { vowels: string }
   | { concat: ShapeValue[]; default?: string }
   | { carried: string; from: string; twin?: Record<string, string> }
   | { carried: string; values: Record<string, string | true> }

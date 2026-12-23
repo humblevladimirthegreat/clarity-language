@@ -7,7 +7,8 @@
 import { invariant } from "../assert.js";
 import { codeOfJob, codesByJob, codeText, defaultSpelling, type FormInventory, formOfJob, heldSpelling, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText } from "./inventory.js";
 import { asSpelling, type Code, type Spelling } from "./spelling.js";
-import { memberCode, memberOfText } from "./set-jobs.js";
+import { memberCode, memberOfText, memberText } from "./set-jobs.js";
+import type { VowelJob } from "./vowel-parts.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./code-table.js";
@@ -208,8 +209,8 @@ export function hostSplits(root: string): { host: string; grade: HostGrade; hold
 }
 
 /** The root a stance tail's letters spell when its host is no sake (`tailLateral`, classify.ts): the stance vowel, the horizon's letter and the locus. */
-export function tailRoot(stance: string, horizon: Ending, locus: string): string {
-  return `${stance}${codeText(memberCode("parser.WORD_ENDING_CONSTRUCTIONS", horizon))}${locus}`;
+export function tailRoot(stance: VowelJob, horizon: Ending, locus: VowelJob): string {
+  return `${memberText("form.vowelSeries", stance)}${codeText(memberCode("parser.WORD_ENDING_CONSTRUCTIONS", horizon))}${memberText("form.vowelSeries", locus)}`;
 }
 
 /**

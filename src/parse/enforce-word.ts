@@ -13,7 +13,7 @@ import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
 import type { LexWord, RolePart, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { hookParts } from "../forms/hook-members.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
@@ -459,7 +459,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
     if (word.pos) enforceWordRow("sakeSlot", word, tables);
     enforceWordRow("sakeStackedVowel", word, tables);
     enforceWordRow("emotionTail", word, tables);
-    if (family.stanceVowel === "e" && word.pos) enforceWordRow("prescriptionSlot", word, tables);
+    if (family.stanceVowel === VOWEL.front && word.pos) enforceWordRow("prescriptionSlot", word, tables);
     enforceWordRow("sakeEnding", word, tables);
   }
   // A sake root + `th` + vowel + **-n** + tail is not a lateral; a sake word never takes **-n** (sakes.md#word-shape).

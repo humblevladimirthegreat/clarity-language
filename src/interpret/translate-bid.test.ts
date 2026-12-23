@@ -24,22 +24,22 @@ describe("translate: bids and the conversation's limit (rows 80 and 81, conversa
   it("a bid is its greeter's offer, on the size series", () => {
     const t = tr("azozoxan.", "uwexun.");
     assert.deepEqual(t.left, []);
-    assert.match(t.program, /^holds\(bid\(azozo,a,4\)\) :- on\("t:0\.0"\)\.$/m);
-    assert.match(t.program, /^holds\(bid\(sp\("a"\),u,1\)\) :- on\("t:1\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(bid\(azozo,open,4\)\) :- on\("t:0\.0"\)\.$/m);
+    assert.match(t.program, /^holds\(bid\(sp\("a"\),close,1\)\) :- on\("t:1\.0"\)\.$/m);
     // A plain hello offers no time and stays left; a call with a vowel is its call's.
     assert.deepEqual(tr("azozon.").left.map((l) => `${l.reason} ${l.key}`), ["noRow reading:greeting"]);
     assert.doesNotMatch(tr("yalazuxon.").program, /bid\(/);
   });
 
   it("the lesser of two parties' bids sets the shared limit", async () => {
-    assert.deepEqual(await limits("azozoxan.", "alazuxen."), ["holds(limit(e))"]);
-    assert.deepEqual(await limits("azozoxen.", "alazuxan."), ["holds(limit(e))"]);
-    assert.deepEqual(await limits("azozoxon."), ["holds(limit(o))"]);
+    assert.deepEqual(await limits("azozoxan.", "alazuxen."), ["holds(limit(front))"]);
+    assert.deepEqual(await limits("azozoxen.", "alazuxan."), ["holds(limit(front))"]);
+    assert.deepEqual(await limits("azozoxon."), ["holds(limit(back))"]);
   });
 
   it("a later, lower bid narrows the limit, and a departure is a bid on the same scale", async () => {
-    assert.deepEqual(await limits("azozoxan.", "alazuxan.", "zazozon vowurol.", "azozoxon."), ["holds(limit(o))"]);
-    assert.deepEqual(await limits("azozoxan.", "alazuxon.", "azozoxun."), ["holds(limit(u))"]);
-    assert.deepEqual(await limits("azozoxen.", "alazuxen.", "azozoxan."), ["holds(limit(e))"]);
+    assert.deepEqual(await limits("azozoxan.", "alazuxan.", "zazozon vowurol.", "azozoxon."), ["holds(limit(back))"]);
+    assert.deepEqual(await limits("azozoxan.", "alazuxon.", "azozoxun."), ["holds(limit(close))"]);
+    assert.deepEqual(await limits("azozoxen.", "alazuxen.", "azozoxan."), ["holds(limit(front))"]);
   });
 });

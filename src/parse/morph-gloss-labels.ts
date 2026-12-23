@@ -8,6 +8,7 @@ import { linkerEnglish } from "./linkers.js";
 import { degreeJob } from "./mark-context.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { isSingleVowel } from "../forms/vowel-parts.js";
 import type { Ending, LexOverlay, LexWord, NumberStem, Pos, Series } from "./types.js";
 import { sensePieces } from "./morph-gloss.js";
 import { jobOfCodeIn, type FormInventory } from "../forms/inventory.js";
@@ -607,8 +608,8 @@ function sakeReadingPieces(word: LexWord, family: XFamily, host: string): string
   const stance = labelOf(SAKE_STANCE, family.stanceVowel, "sake stance");
   const horizon = family.horizon ?? word.ending;
   const grain =
-    family.stanceVowel && horizon
-      ? SAKE_GRAIN[family.stanceVowel]?.[horizon]
+    horizon && isSingleVowel(family.stanceVowel)
+      ? SAKE_GRAIN[family.stanceVowel][horizon]
       : undefined;
   if (family.horizon) {
     const urge = family.locus ? labelOf(EMOTION_URGE, family.locus, "emotion urge") : undefined;

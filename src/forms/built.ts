@@ -5,6 +5,7 @@
  * the site bundles the glosser and the realizer (code-layout.md#browser-entries).
  */
 import { memberCode, memberOfText } from "./set-jobs.js";
+import type { VowelJob } from "./vowel-parts.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { frontOfText, HOSTED, LEFT_BOUND, type LeafFront } from "./leaf-front.js";
 import type { Ending } from "../parse/types.js";
@@ -53,6 +54,11 @@ export const PLURAL = part("plural", "x");
 /** An ending, by its job. */
 export function endingPart(ending: Ending): BuiltPart {
   return codePart("ending", memberCode("parser.WORD_ENDING_CONSTRUCTIONS", ending));
+}
+
+/** A seam vowel, by its job in `form.vowelSeries`, in the slot it stands in (a reach, a stance, a pointer, an urge, an answer, a tag). */
+export function vowelPart(slot: BuiltPart["slot"], vowel: VowelJob): BuiltPart {
+  return codePart(slot, memberCode("form.vowelSeries", vowel));
 }
 
 /** A word's front: its role letter, and the `l` of a bound one; nothing for a word with none. */

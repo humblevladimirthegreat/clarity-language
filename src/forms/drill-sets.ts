@@ -10,11 +10,12 @@ import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { isTreeRoot } from "../parse/default-tables.js";
+import { CODE_TABLE } from "./code-table.js";
 import { isMemberJob, memberJob, memberText } from "./set-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { defaultFormInventory, jobOfForm, membersByJob, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
-import { textWords, type Inventory, type TradeSlot } from "./respell.js";
+import { slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./respell.js";
 import { FORM_TABLES } from "./tables.js";
 import { type Spelling, asSpelling } from "./spelling.js";
 
@@ -24,7 +25,7 @@ export type PartIndex = {
   words: Set<string>;
   /** Each sense form (the word less its role letter and `gl-` / `bl-` `l`) with the role letters it comes after. */
   senses: Map<string, Set<string>>;
-  /** Each slot's part values. */
+  /** Each slot's part values, and those of the slots one map trades together (`slotSpelledAs`, respell.ts) under that map's. */
   slots: Map<TradeSlot, Set<string>>;
 };
 
@@ -50,7 +51,7 @@ export function partIndex(texts: Iterable<string>): PartIndex {
       for (const part of parts) {
         if (OPAQUE_SLOTS.has(part.slot)) continue;
         const slot = part.slot as TradeSlot;
-        index.slots.set(slot, (index.slots.get(slot) ?? new Set()).add(part.value));
+        for (const at of new Set([slot, slotSpelledAs(slot)])) index.slots.set(at, (index.slots.get(at) ?? new Set()).add(part.value));
       }
     }
   }
@@ -94,6 +95,9 @@ export function placedAfter(set: string, files: readonly GrammarFile[] = GRAMMAR
   return [...new Set(slots.flatMap((slot) => slot.roles!.map((role) => memberText("form.roleLetter", role))))];
 }
 
+/** The sets whose members the code table says are seam vowels. */
+const SEAM_VOWEL_SETS: ReadonlySet<string> = new Set(CODE_TABLE.filter((row) => row.part === "seamVowel").map((row) => row.set));
+
 /**
  * A set's made-of before sharing: the place that holds the most members; on a tie whole words before senses before
  * slots, except that an overlay set puts senses first.
@@ -104,6 +108,11 @@ function measureOne(set: string, members: readonly string[], index: PartIndex): 
   if (letters) {
     const covered = members.filter((m) => [...(index.senses.get(m) ?? [])].some((pos) => letters.includes(pos)));
     return covered.length === 0 ? { set, kind: "none", members, covered } : { set, kind: "senses", members, covered };
+  }
+  // The seam vowels stand in slots of their own that one map trades, and a join's series holds the same spellings.
+  if (SEAM_VOWEL_SETS.has(set)) {
+    const covered = members.filter((m) => index.slots.get("seamVowel")?.has(m));
+    return covered.length === 0 ? { set, kind: "none", members, covered } : { set, kind: "slot", slot: "seamVowel", members, covered };
   }
   const places: { kind: MadeOf["kind"]; slot?: TradeSlot; covered: string[] }[] = [
     { kind: "words", covered: members.filter((m) => index.words.has(m)) },

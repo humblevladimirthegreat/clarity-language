@@ -11,7 +11,8 @@ import { fitsQuestion, normalQuestion, prepare } from "./solve-questions.js";
 import type { SolveOptions } from "./solve.js";
 import type { LeftOut } from "./translate-types.js";
 import type { Claim, Reading } from "./types.js";
-import { ENDING } from "../grammar/jobs.generated.js";
+import { ENDING, VOWEL } from "../grammar/jobs.generated.js";
+import type { SingleVowelJob } from "../forms/vowel-parts.js";
 import { isMemberJob } from "../forms/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 
@@ -19,7 +20,7 @@ import type { Ending } from "../parse/types.js";
  * One say word on a fitting act, as the rules wrote it: `say(Who, Part, Reach, Answer, Ending, Act[, To])`. `key` is the
  * rules' own id for it, `s(Reading, Say)`, since two say words of one clause share a reading (permission-consent.md#say-reach).
  */
-export type SayEntry = { key: string; reading: string; who: string; part: string; reach: string; answer: "a" | "u" | "o" | "e"; ending: Ending; act: string; to?: string };
+export type SayEntry = { key: string; reading: string; who: string; part: string; reach: string; answer: SingleVowelJob; ending: Ending; act: string; to?: string };
 
 /**
  * `allowed`, `forbidden`, `required`, `open` (an `e` say alone, *their call*): what the say words that hold say together
@@ -55,7 +56,7 @@ export type SayStanding = {
   refused?: string | undefined;
 };
 
-const ANSWERS = new Set(["a", "u", "o", "e"]);
+const ANSWERS = new Set<string>([VOWEL.open, VOWEL.close, VOWEL.back, VOWEL.front]);
 /** The endings a `sayAt` atom carries, by job. */
 const ENDINGS: readonly string[] = [ENDING.concrete, ENDING.abstract, ENDING.resume];
 
@@ -78,13 +79,13 @@ export function verdictOf(holds: SayEntry[], cands: number): SayVerdict {
   invariant(holds.length || !cands, () => `${cands} say candidates and none holds`);
   if (!holds.length) return "none";
   const answers = new Set(holds.map((h) => h.answer));
-  if (answers.size === 1 && answers.has("u")) return "forbidden";
-  if (answers.size === 1 && answers.has("e")) return "open";
+  if (answers.size === 1 && answers.has(VOWEL.close)) return "forbidden";
+  if (answers.size === 1 && answers.has(VOWEL.front)) return "open";
   // An e say counts as a permission (answer 6), so a grant beside it is still allowed.
-  if (answers.has("a") && [...answers].every((a) => a === "a" || a === "e")) return "allowed";
-  if (answers.has("o") && [...answers].every((a) => a === "o" || a === "a")) return "required";
+  if (answers.has(VOWEL.open) && [...answers].every((a) => a === VOWEL.open || a === VOWEL.front)) return "allowed";
+  if (answers.has(VOWEL.back) && [...answers].every((a) => a === VOWEL.back || a === VOWEL.open)) return "required";
   // What is left disagrees: a ban beside another answer, or `e` against a requirement.
-  invariant(answers.has("u") || (answers.has("o") && answers.has("e")), () => `say answers ${[...answers].join(",")} have no verdict`);
+  invariant(answers.has(VOWEL.close) || (answers.has(VOWEL.back) && answers.has(VOWEL.front)), () => `say answers ${[...answers].join(",")} have no verdict`);
   return "unsettled";
 }
 

@@ -32,7 +32,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
 
   it("review-intermediate.md:451: a say word's fields", () => {
     const say = frame(one("z-Alazun | v-sit | h-episode-event-ALLOW-rule"), "say").values;
-    assert.deepEqual([say["reach"], say["part"], say["answer"]], ["u", "verb", "a"]);
+    assert.deepEqual([say["reach"], say["part"], say["answer"]], ["close", "verb", "open"]);
   });
 
   it("contrary-to.md:55: a say word inside a `whereas` clause stays in that clause", () => {
@@ -370,7 +370,7 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     "can-and-cant.md:100: one ability frame that says *unable* and *temporary*",
     () => {
       const reading = one("z-Azozon | h-ABIL-unable-temporary");
-      assert.deepEqual([families(reading), frame(reading, "ability").values["stanceVowel"]], [["ability"], "o"]);
+      assert.deepEqual([families(reading), frame(reading, "ability").values["stanceVowel"]], [["ability"], "back"]);
     },
   );
 

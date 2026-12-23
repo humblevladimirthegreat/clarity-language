@@ -55,7 +55,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "pointer.scope.u",
+      id: "pointer.scope.close",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "this episode u",
@@ -110,7 +110,7 @@ export const grammar = {
     },
     // ---- the pointer vowel: which earlier event ----
     {
-      id: "pointer.vowel.e",
+      id: "pointer.vowel.front",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "same: the latest predicate with that role",
@@ -126,7 +126,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "pointer.vowel.o",
+      id: "pointer.vowel.back",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "self: this clause's predicate",
@@ -137,7 +137,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "pointer.vowel.a",
+      id: "pointer.vowel.open",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "other: the nearest predicate with someone else in that role",
@@ -158,7 +158,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "pointer.vowel.u",
+      id: "pointer.vowel.close",
       idKey: "xFamily:pointer",
       shape: "word",
       summary: "unsaid: the latest predicate that left that role unsaid",
@@ -394,7 +394,7 @@ export const grammar = {
       id: "reserved.pointerNewUnsaid",
       shape: "word",
       rejection: "pointerNewUnsaid",
-      slots: [{ endings: ["concrete"], pointerVowel: ["u"] }],
+      slots: [{ endings: ["concrete"], pointerVowel: ["close"] }],
       slotsList: "rejected",
       status: "open",
       note: "A new-one pointer copies a kind, and an unsaid filler has none.",
@@ -424,7 +424,7 @@ export const grammar = {
       id: "reserved.pointerShareSelf",
       shape: "word",
       rejection: "pointerShareSelf",
-      slots: [{ endings: ["abstract"], pointerVowel: ["o"] }],
+      slots: [{ endings: ["abstract"], pointerVowel: ["back"] }],
       slotsList: "rejected",
       status: "open",
       note: "A share is a part of an event, so it cannot be the very event it describes.",

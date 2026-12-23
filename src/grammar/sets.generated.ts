@@ -140,6 +140,21 @@ export type ClosedTurnMember = "yal" | "yel" | "yol" | "yul";
 /** The job ids the `closed.turn` set's rows carry. */
 export type ClosedTurnJob = "command" | "prohibition" | "question" | "statement";
 
+/** The members of the `form.vowelSeries` set. */
+export type FormVowelSeriesMember = "a" | "ae" | "ao" | "e" | "o" | "oe" | "u" | "ua" | "ue" | "uo";
+/** The job ids the `form.vowelSeries` set's rows carry. */
+export type FormVowelSeriesJob =
+  | "back"
+  | "backFront"
+  | "close"
+  | "closeBack"
+  | "closeFront"
+  | "closeOpen"
+  | "front"
+  | "open"
+  | "openBack"
+  | "openFront";
+
 /** The members of the `overlay.ability` set. */
 export type OverlayAbilityMember = "odam";
 /** The job ids the `overlay.ability` set's rows carry. */
@@ -937,22 +952,22 @@ export type ParserRestrictorConstructionsMember = "always" | "onlyWhen" | "ranke
 /** The members of the `parser.SAKE_FEATURE_CONSTRUCTIONS` set. */
 export type ParserSakeFeatureConstructionsMember =
   | "emotion"
-  | "ending.a.abstract"
-  | "ending.a.concrete"
-  | "ending.a.resume"
-  | "ending.e.abstract"
-  | "ending.e.concrete"
-  | "ending.e.resume"
-  | "ending.o.abstract"
-  | "ending.o.concrete"
-  | "ending.o.resume"
-  | "ending.u.abstract"
-  | "ending.u.concrete"
-  | "ending.u.resume"
-  | "stance.a"
-  | "stance.e"
-  | "stance.o"
-  | "stance.u";
+  | "ending.back.abstract"
+  | "ending.back.concrete"
+  | "ending.back.resume"
+  | "ending.close.abstract"
+  | "ending.close.concrete"
+  | "ending.close.resume"
+  | "ending.front.abstract"
+  | "ending.front.concrete"
+  | "ending.front.resume"
+  | "ending.open.abstract"
+  | "ending.open.concrete"
+  | "ending.open.resume"
+  | "stance.back"
+  | "stance.close"
+  | "stance.front"
+  | "stance.open";
 
 /** The members of the `parser.SCALE_SERIES` set. */
 export type ParserScaleSeriesMember = "ao" | "o" | "uo";
@@ -1138,6 +1153,7 @@ export type SetName =
   | "closed.pronoun"
   | "closed.stance"
   | "closed.turn"
+  | "form.vowelSeries"
   | "overlay.ability"
   | "overlay.attempt"
   | "overlay.cause"
@@ -1219,7 +1235,7 @@ export type SetName =
   | "parser.WORD_READING_CONSTRUCTIONS"
   | "parser.WORD_XFAMILY_CONSTRUCTIONS";
 
-/** Every job id on an inventory row (`closed.*`, `overlay.*`); a parser set's jobs keep their own union. */
+/** Every job id on an inventory row (`closed.*`, `overlay.*`); a form table's jobs keep their own union. */
 export type JobId =
   | "ability"
   | "about"
@@ -1471,6 +1487,12 @@ export const GRAMMAR_SETS = {
   "closed.turn": {
     members: ["yal", "yel", "yol", "yul"],
     jobs: ["command", "prohibition", "question", "statement"],
+  },
+  "form.vowelSeries": {
+    members: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"],
+    jobs: [
+      "back", "backFront", "close", "closeBack", "closeFront", "closeOpen", "front", "open", "openBack", "openFront",
+    ],
   },
   "overlay.ability": {
     members: ["odam"],
@@ -1789,9 +1811,10 @@ export const GRAMMAR_SETS = {
   },
   "parser.SAKE_FEATURE_CONSTRUCTIONS": {
     members: [
-      "emotion", "ending.a.abstract", "ending.a.concrete", "ending.a.resume", "ending.e.abstract", "ending.e.concrete",
-      "ending.e.resume", "ending.o.abstract", "ending.o.concrete", "ending.o.resume", "ending.u.abstract",
-      "ending.u.concrete", "ending.u.resume", "stance.a", "stance.e", "stance.o", "stance.u",
+      "emotion", "ending.back.abstract", "ending.back.concrete", "ending.back.resume", "ending.close.abstract",
+      "ending.close.concrete", "ending.close.resume", "ending.front.abstract", "ending.front.concrete",
+      "ending.front.resume", "ending.open.abstract", "ending.open.concrete", "ending.open.resume", "stance.back",
+      "stance.close", "stance.front", "stance.open",
     ],
   },
   "parser.SCALE_SERIES": {

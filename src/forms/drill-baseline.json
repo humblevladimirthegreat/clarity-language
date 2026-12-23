@@ -53,6 +53,13 @@
       "madeOf": "words 4/4, shared with parser.DIRECTIVE_ACTS",
       "held": []
     },
+    "form.vowelSeries": {
+      "verdict": "row-driven",
+      "texts": 1377,
+      "differ": 0,
+      "madeOf": "slot seamVowel 10/10",
+      "held": []
+    },
     "overlay.ability": {
       "verdict": "no-trade",
       "texts": 0,

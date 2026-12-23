@@ -3,21 +3,21 @@
  * records, and an assigning tag written right after the term its link names.
  */
 import { ENDING } from "../grammar/jobs.generated.js";
+import { TAG_NAME } from "../parse/morph-gloss-tables.js";
+import { isMemberJob } from "../forms/set-jobs.js";
+import { VOWEL_PARTS } from "../forms/vowel-parts.js";
 import type { MeaningLink, MeaningTerm } from "./meaning.js";
 import { Unrealized } from "./gaps.js";
 
-/** Each tag vowel by its letter name (letter-names.md#letter-names), as the glosser labels it. */
-const LETTER: Record<string, string> = { a: "A", o: "O", e: "E", u: "U" };
-
 /**
- * A tag's label without its role letter, from `values.tag` and `values.ending`: **-l** assigns (`tag.A`), **-r** recalls
+ * A tag's label without its role letter, from `values.tag` (the job of the vowels it is made of) and `values.ending`: **-l** assigns (`tag.A`), **-r** recalls
  * (`←tag.A`), **-m** is A's part in the latest event (`←tag.A.part`), **-n** a pseudonym (`tag.A.name`); two stacked tags
  * join at `+` (`←tag.A+O`, tag-pronouns.md#tag-pairs).
  */
 export function tagLabel(values: Record<string, string>): string {
-  const letters = [...(values["tag"] ?? "")].map((v) => LETTER[v]);
-  if (!letters.length || letters.some((l) => !l)) throw new Unrealized("missingValue", "a tag with no tag vowel in the view");
-  const name = `tag.${letters.join("+")}`;
+  const tag = values["tag"];
+  if (!isMemberJob("form.vowelSeries", tag)) throw new Unrealized("missingValue", "a tag with no tag vowel in the view");
+  const name = `tag.${VOWEL_PARTS[tag].map((vowel) => TAG_NAME[vowel]).join("+")}`;
   switch (values["ending"]) {
     case ENDING.concrete:
       return name;

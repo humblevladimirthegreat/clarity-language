@@ -39,7 +39,7 @@ When English would name a person or thing from an event (*a teacher* from *teach
 <a id="agent-place-patient-recipient"></a>
 <!-- Agent summary: role compound = one content word naming a participant from an event stem: person or thing letter (`/z/`, `/d/`, `/b/` = its role in this sentence) + `w`{data-form=form.wordMark.roleMarker} + reach vowel `u`{data-form=form.vowelSeries.close} (one act is enough; no earlier event needed, no claim about how often) + part consonant `z`{data-form=form.roleLetter.subject} (the doer: sat in `/z/` in the event) + event stem + ordinary word ending. `zwuzeduyol veruvol.` = someone who teaches runs; only the first letter follows the sentence role: `zazozon dwuzeduyol vayebel.` = Azozon sees someone who teaches. Ending: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday concrete sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract (`zwuzuvuvul` someone who fights, `zwuzuvuvum` someone who struggles). The stem names the event, so it takes the root's verb sense (`zwuzayebel` someone who sees, not *an eye*). Two-root dictionary word → the whole word is the stem (`zwuzanalayebel` someone who reads). `w`{data-form=form.wordMark.roleMarker} after the first letter marks a role word, as on the role pointers (`zwuzer`). One part consonant, right after the reach vowel; a role compound is never a piece of another compound. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-compounds | rows 27f2a9db509b | prose 231fd3c07750 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #role-compounds | rows 204bd6ce8ff1 | prose 231fd3c07750 | confirmed by agent 2026-12-23, prose unchanged
 rows: 3 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.role | word | allowed
@@ -53,7 +53,7 @@ row role.part.subject | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   accept: zwuzeduyol veruvol.
   teach: zwuzeduyol veruvol.
-row role.scope.u | word | allowed
+row role.scope.close | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, roles.md#one-time-or-a-practice, roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, role-parts.md#reach
   accept: zwuzuvuvul vezuvel.
@@ -101,10 +101,10 @@ A role compound has one part consonant, right after its reach vowel. It is never
 ### One time or a practice (`u`{data-form=form.vowelSeries.close} / `o`{data-form=form.vowelSeries.back}) {#one-time-or-a-practice}
 <!-- Agent summary: reach vowel slot: `u`{data-form=form.vowelSeries.close} = this episode: one act is enough, no claim about how often; `o`{data-form=form.vowelSeries.back} = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u`{data-form=form.vowelSeries.close} never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w`{data-form=form.wordMark.roleMarker} (no bare role word). Cues: `u`{data-form=form.vowelSeries.close} ≈ none (a speck of time; `u`{data-form=form.vowelSeries.close} means none, phonology.md#opposite-vowels), `o`{data-form=form.vowelSeries.back} ≈ medium (a life they inhabit). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #one-time-or-a-practice | rows 681dd697a569 | prose 2002fab16ff8 | confirmed by agent 2026-12-17, prose changed
+stamp: #one-time-or-a-practice | rows e045ac073d87 | prose 2002fab16ff8 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
-row role.scope.o | word | allowed
+row role.scope.back | word | allowed
   slot: root role {parser.WORD_XFAMILY_CONSTRUCTIONS}
   also cites: roles.md#one-time-or-a-practice, roles.md#one-time-or-a-practice, roles.md#saying-someone-does-it, roles.md#saying-someone-does-it
   accept: zwozeduyol veruvol.

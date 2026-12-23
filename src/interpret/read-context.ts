@@ -25,8 +25,9 @@ import { namesNothing } from "./read-rows.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { firstMemberText, memberText } from "../forms/set-jobs.js";
+import { vowelOfParts } from "../forms/vowel-parts.js";
 import { HOOK_MEMBER_SETS, hookParts, hookVowelsText } from "../forms/hook-members.js";
 import { frontText, LEFT_BOUND } from "../forms/leaf-front.js";
 import { hostKey } from "../forms/word-codes.js";
@@ -197,7 +198,7 @@ export function wordValues(word: LexWord): Record<string, string> {
   if (family.kind === "x" && family.xFamily === "ability" && word.pos) values["pos"] = word.pos === ROLE.verb && word.hostOverlay?.kind === "ability" ? ROLE.adverb : word.pos;
   if (family.kind === "x" && family.xFamily === "sake") Object.assign(values, sakeValues(word, family));
   // A tag's vowels: which tags it names (tag-pronouns.md#naming-with-a-tag, two stacked in #tag-pairs).
-  if (family.kind === "tag") values["tag"] = family.vowels.join("");
+  if (family.kind === "tag") values["tag"] = vowelOfParts(family.vowels);
   // A hook's vowels, which say its relation (hooks.md, ranges.md#ranges), from its code (hook-members.ts); its ending is `ending`.
   if (family.kind === "hook" && word.ending) values["series"] = hookVowelsText(hookParts(family.members).column);
   if (family.kind === "writingSpan") Object.assign(values, spanValues(word));
@@ -298,7 +299,7 @@ export function frameOf(key: string, word: LexWord | undefined, here: Here | und
 }
 
 /** Urges with no landmark: STAYING, HELD, UNPLACED (how-you-feel.md#urge-landmark). */
-const STAKE_URGES = new Set(["a", "ae", "ue"]);
+const STAKE_URGES: ReadonlySet<string> = new Set([VOWEL.open, VOWEL.openFront, VOWEL.closeFront]);
 
 /**
  * Whether a frame's hosted `bl-` word is its party: a holder's, or a sake word's whose stake it is (for-a-sake.md#whose-stake).

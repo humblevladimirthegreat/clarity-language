@@ -61,7 +61,7 @@ describe("grammar-sets", () => {
       "/** Every set name. */",
       'export type SetName = "closed.a" | "parser.B";',
       "",
-      "/** Every job id on an inventory row (`closed.*`, `overlay.*`); a parser set's jobs keep their own union. */",
+      "/** Every job id on an inventory row (`closed.*`, `overlay.*`); a form table's jobs keep their own union. */",
       'export type JobId = "j";',
       "",
       "/** Each set's members (and jobs, where it has them), for tools that read them at run time. */",

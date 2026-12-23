@@ -96,17 +96,17 @@ If you don't want to pick among the eight, use `uda`, the unspecified sake from 
 ### Met (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}): serves the sake {#met}
 <!-- Agent summary: A belonging of yours serves a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `a`{data-form=form.vowelSeries.open} + ending, an adjective on that noun: `zohahal guwatham.` (my house serves competence). The sake word on `/ɡ/` already says the noun is yours. The root picks the sake: `zohahal gobatham.` (physical). Ending = time horizon of the payoff; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the most common, is *for a while*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #met | rows 9c6e5b76e7ce | prose 54119a759dc5 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #met | rows fcdcf691e933 | prose 54119a759dc5 | confirmed by agent 2026-12-23, prose unchanged
 rows: 2 (src/grammar/sakes/core.ts)
-form stance.a / ending.a.abstract | set parser.SAKE_FEATURE_CONSTRUCTIONS
-row sake.stance.a | word | allowed
-  slot: root stance.a {parser.SAKE_FEATURE_CONSTRUCTIONS}
+form stance.open / ending.open.abstract | set parser.SAKE_FEATURE_CONSTRUCTIONS
+row sake.stance.open | word | allowed
+  slot: root stance.open {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn sakeRow
   also cites: sakes.md#met, sakes.md#word-shape, sakes.md#word-shape
   accept: zohahal guwatham.
   teach: zohahal guwatham. ; zazozon vezuyol thuwatham.
-row sake.ending.a.abstract | word | allowed
-  slot: root ending.a.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
+row sake.ending.open.abstract | word | allowed
+  slot: root ending.open.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#met, sakes.md#met
   accept: zohahal guwatham.
   teach: zohahal guwatham.
@@ -134,16 +134,16 @@ The root is your choice of sake. With `oba`, the physical sake, the same house p
 <a id="sake-contact"></a>
 <!-- Agent summary: Ending on a `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} word = time horizon, how long the payoff lasts: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate. One scale for met and unmet sake words, *how long the effect lasts*, a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the lasting end, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the passing end (the settled-to-passing scale from MAY). Horizon unsure → `…tham`, the open ending (knowing.md#when-unsure). Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #time-horizon-endings-on-met | rows 386852fbc33c | prose 30ee9b9da3b4 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #time-horizon-endings-on-met | rows 6956234203bd | prose 30ee9b9da3b4 | confirmed by agent 2026-12-23, prose unchanged
 rows: 2 (src/grammar/sakes/core.ts)
-form ending.a.concrete / ending.a.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
-row sake.ending.a.concrete | word | allowed
-  slot: root ending.a.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
+form ending.open.concrete / ending.open.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
+row sake.ending.open.concrete | word | allowed
+  slot: root ending.open.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#time-horizon-endings-on-met, sakes.md#time-horizon-endings-on-met
   accept: zanal guwathal.
   teach: zanal guwathal. ; zewal gawethal.
-row sake.ending.a.resume | word | allowed
-  slot: root ending.a.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
+row sake.ending.open.resume | word | allowed
+  slot: root ending.open.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#time-horizon-endings-on-met
   accept: zanal guwathar.
   teach: zanal guwathar. ; zodel godethar.
@@ -192,26 +192,26 @@ An immediate payoff is often exactly what is needed:
 <a id="sake-changeability"></a>
 <!-- Agent summary: A belonging of yours detracts from a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `u`{data-form=form.vowelSeries.close} + ending. Contrast: `zanal guwatham.` (serves competence) vs `zanal guwathum.` (detracts from it). Ending on a `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} word = changeability, how long the harm lasts, the same *how long the effect lasts* scale as met (pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): `…thul` irreversible (fixed as far as you can tell), `…thum` can be changed (effort or circumstance may soften it; the open ending, knowing.md#when-unsure), `…thur` passing (no lasting impact). One noun can carry a `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} word and a `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} word, in either pairing, joined by a closing `gal` so both say what the noun is: `zanal godethur guwathal gal.` (costly now, good later). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #unmet-thu-detracts-from-the-sake | rows 577c4899016b | prose d9f6560dbb8e | confirmed by agent 2026-12-21, prose unchanged
+stamp: #unmet-thu-detracts-from-the-sake | rows ffe31e3dd378 | prose d9f6560dbb8e | confirmed by agent 2026-12-23, prose unchanged
 rows: 4 (src/grammar/sakes/core.ts)
-form stance.u / ending.u.concrete / ending.u.abstract / ending.u.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
-row sake.stance.u | word | allowed
-  slot: root stance.u {parser.SAKE_FEATURE_CONSTRUCTIONS}
+form stance.close / ending.close.concrete / ending.close.abstract / ending.close.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
+row sake.stance.close | word | allowed
+  slot: root stance.close {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathum.
   teach: zanal guwathum. ; zanal godethur guwathal gal.
-row sake.ending.u.concrete | word | allowed
-  slot: root ending.u.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
+row sake.ending.close.concrete | word | allowed
+  slot: root ending.close.concrete {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#unmet-thu-detracts-from-the-sake, sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathul.
   teach: zanal guwathul.
-row sake.ending.u.abstract | word | allowed
-  slot: root ending.u.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
+row sake.ending.close.abstract | word | allowed
+  slot: root ending.close.abstract {parser.SAKE_FEATURE_CONSTRUCTIONS}
   also cites: sakes.md#unmet-thu-detracts-from-the-sake
   accept: zanal guwathum.
   teach: zanal guwathum.
-row sake.ending.u.resume | word | allowed
-  slot: root ending.u.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
+row sake.ending.close.resume | word | allowed
+  slot: root ending.close.resume {parser.SAKE_FEATURE_CONSTRUCTIONS}
   accept: zabowam wunathur goyom.
   teach: zanal godethur guwathal gal.
 -->

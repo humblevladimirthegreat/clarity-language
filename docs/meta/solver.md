@@ -69,11 +69,11 @@ Code and rows name these items by number (*Holders row 4*, *say row 6*).
   - **Two say words in one clause** are each a say on the one act ([say reach](../grammar/intermediate/permission-consent.md#say-reach)): each writes its own `say` term over the same claim, the lines two turns would write, so they clash and rank as across turns, and the reader orders neither over the other. Only a plain say wrap on a statement takes a second one; beside a holder, MAY, a hinge, a universal, a restrictor or another wrap, or in a question, it is left `noRow`.
   - **A hinge over a say word:** rows 5 to 7 with the say term as the outcome and no conditional term.
   - **A say word over a hinge, because, MAY or a contrary zone** is data, one `say` term over the whole. No part holds, no MAY choice, no hinge rule.
-- **Row 6. Which say words clash.** Same `Who`, `Part`, `Reach`, `Ending` and a fitting act, with answers `a` and `u`, or `o` and `u`: `clash(say(W, P, R, u, E, T)) :- holds(say(W, P, R, a, E, T)), holds(say(W, P, R, u, E, T)).`, the `o` line, and the `fits` forms.
+- **Row 6. Which say words clash.** Same `Who`, `Part`, `Reach`, `Ending` and a fitting act, with answers `open` (allow) and `close` (forbid), or `back` (require) and `close`: `clash(say(W, P, R, close, E, T)) :- holds(say(W, P, R, open, E, T)), holds(say(W, P, R, close, E, T)).`, the `back` line, and the `fits` forms.
 - **Row 6. Which say word holds.** The `sayStands` job ranks the say words on a fitting act that do not clash, each keyed `s(I, Say)` by its reading and its term, so two say words of one clause rank as two. A later say with the opposite answer and the same `Who`, `Part`, `Reach`, `Ending` and act withdraws the earlier one, whichever is the ban, and so does the say repeated under `huvu-` (*no longer*, the phase word over the say word); say over phase, and `huvur` (*paused*), withdraw nothing.
-- **Row 7. A requirement gives permission.** `holds(say(W, P, R, a, E, T)) :- holds(say(W, P, R, o, E, T)).` (`fired` id `requires`).
-- **Row 8. A ban denies the matching permission.** `holds(neg(say(W, P, R, a, E, Q))) :- holds(say(W, P, R, u, E, T)), fits(T, Q).` and the plain form, `fired` id `bans`.
-- **Row 9. An act against a stated say word.** `holds(against(T, say(W, P, R, u, E))) :- holds(T), holds(say(W, P, R, u, E, T)).` (`fired` id `against`): never a clash.
+- **Row 7. A requirement gives permission.** `holds(say(W, P, R, open, E, T)) :- holds(say(W, P, R, back, E, T)).` (`fired` id `requires`).
+- **Row 8. A ban denies the matching permission.** `holds(neg(say(W, P, R, open, E, Q))) :- holds(say(W, P, R, close, E, T)), fits(T, Q).` and the plain form, `fired` id `bans`.
+- **Row 9. An act against a stated say word.** `holds(against(T, say(W, P, R, close, E))) :- holds(T), holds(say(W, P, R, close, E, T)).` (`fired` id `against`): never a clash.
 
 `requires`, `against`, `bans` and `widen` are the generic `fired` ids: each names a rule every program carries, not a reading.
 

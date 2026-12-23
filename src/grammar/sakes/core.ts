@@ -204,11 +204,11 @@ export const grammar = {
     // ---- the stance vowel and the ending (`SAKE_FEATURE_CONSTRUCTIONS`): written one by one, since a set row would
     // also write the `e` and `o` stances (the stances file's) and `emotion` (how-you-feel.md) ----
     {
-      id: "sake.stance.a",
+      id: "sake.stance.open",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "met tha",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.a" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.open" }],
       solve: {
         fn: "sakeRow",
         table: {
@@ -216,7 +216,7 @@ export const grammar = {
           title: "A sake word on a noun: how that belonging stands toward a sake, and whose stake it is",
           keys: "`lexReading:sake:adjective` (a sake word on `/ɡ/` as the only predicate)",
           anchors: "`sakes.md#met`, `for-a-sake.md#whose-stake`",
-          program: "`holds(sake(Thing, Who, Sake, Stance, Ending)) :- on(Id).`, `Who` the `bl-` party after the sake word, else the turn's speaker; the root, stance vowel and ending kept as said, and no `isa` for the sake word (`zohahal guwatham.`: `sake(nm(Id, z), sp(\"a\"), uwa, a, m)`). A sake word in a list, beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left",
+          program: "`holds(sake(Thing, Who, Sake, Stance, Ending)) :- on(Id).`, `Who` the `bl-` party after the sake word, else the turn's speaker; the root, stance vowel and ending kept as said, and no `isa` for the sake word (`zohahal guwatham.`: `sake(nm(Id, z), sp(\"a\"), uwa, open, m)`). A sake word in a list, beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left",
         },
       },
       status: "allowed",
@@ -226,11 +226,11 @@ export const grammar = {
       differ: [["zanal guwatham.", "zanal guwathum."]],
     },
     {
-      id: "sake.ending.a.abstract",
+      id: "sake.ending.open.abstract",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "met time horizon -m",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.abstract" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.open.abstract" }],
       status: "allowed",
       cite: [
         { anchor: "sakes.md#met", quote: "The ending says the payoff's **time horizon**, which is whether the payoff lasts, covers a stretch, or arrives right away." },
@@ -242,11 +242,11 @@ export const grammar = {
       differ: [["zanal guwatham.", "zanal guwathal."]],
     },
     {
-      id: "sake.ending.a.concrete",
+      id: "sake.ending.open.concrete",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "met time horizon -l",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.concrete" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.open.concrete" }],
       status: "allowed",
       cite: [{ anchor: "sakes.md#time-horizon-endings-on-met", quote: "The pinned `-l` is the lasting end, the open `-m` is the middle, *for a while* (the payoff covers a stretch, such as this week or this project), and the displaced `-r` is the passing end, a payoff right now." }, { anchor: "sakes.md#time-horizon-endings-on-met", quote: "Ending on a `tha` word = time horizon, how long the payoff lasts: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate." }, { anchor: "sakes.md#time-horizon-endings-on-met", quote: "Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now)." }],
       accept: [{ text: "zanal guwathal.", teach: true }, { text: "zewal gawethal.", teach: true }],
@@ -254,11 +254,11 @@ export const grammar = {
       differ: [["zanal guwathal.", "zanal guwathar."]],
     },
     {
-      id: "sake.ending.a.resume",
+      id: "sake.ending.open.resume",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "met time horizon -r",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.a.resume" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.open.resume" }],
       status: "allowed",
       cite: [{ anchor: "sakes.md#time-horizon-endings-on-met", quote: "The pinned `-l` is the lasting end, the open `-m` is the middle, *for a while* (the payoff covers a stretch, such as this week or this project), and the displaced `-r` is the passing end, a payoff right now." }, { anchor: "sakes.md#time-horizon-endings-on-met", quote: "pinned `-l` the lasting end, open `-m` the middle, displaced `-r` the passing end" }],
       accept: [{ text: "zanal guwathar.", teach: true }, { text: "zodel godethar.", teach: true }],
@@ -266,11 +266,11 @@ export const grammar = {
       differ: [["zanal guwathar.", "zanal guwatham."]],
     },
     {
-      id: "sake.stance.u",
+      id: "sake.stance.close",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet thu",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.u" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "stance.close" }],
       status: "allowed",
       cite: [{ anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "To say that a belonging of yours *detracts from* a sake, write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `u`, then an ending." }, { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "A belonging of yours detracts from a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th` + `u` + ending." }, { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "Contrast: `zanal guwatham.` (serves competence) vs `zanal guwathum.` (detracts from it)." }, { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "One noun can carry a `tha` word and a `thu` word, in either pairing, joined by a closing `gal` so both say what the noun is: `zanal godethur guwathal gal.` (costly now, good later)." }],
       accept: [{ text: "zanal guwathum.", teach: true }, "zazozon vezuyol thuwathum.", { text: "zanal godethur guwathal gal.", teach: true }, "zanal godethar guwathul gal."],
@@ -278,11 +278,11 @@ export const grammar = {
       differ: [["zanal guwathum.", "zanal guwatham."]],
     },
     {
-      id: "sake.ending.u.concrete",
+      id: "sake.ending.close.concrete",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet -l",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.concrete" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.close.concrete" }],
       status: "allowed",
       cite: [
         { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: the same scale as on a met word, *how long the effect lasts*, now read on the harm." },
@@ -294,11 +294,11 @@ export const grammar = {
       differ: [["zanal guwathul.", "zanal guwathum."]],
     },
     {
-      id: "sake.ending.u.abstract",
+      id: "sake.ending.close.abstract",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet -m",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.abstract" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.close.abstract" }],
       status: "allowed",
       cite: [
         { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: the same scale as on a met word, *how long the effect lasts*, now read on the harm." },
@@ -309,11 +309,11 @@ export const grammar = {
       differ: [["zanal guwathum.", "zanal guwathur."]],
     },
     {
-      id: "sake.ending.u.resume",
+      id: "sake.ending.close.resume",
       idKey: "lexReading:sake",
       shape: "word",
       summary: "unmet -r",
-      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.u.resume" }],
+      slots: [{ set: "parser.SAKE_FEATURE_CONSTRUCTIONS", root: "ending.close.resume" }],
       status: "allowed",
       cite: { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", quote: "The ending on a *detracts from* word is **changeability**: the same scale as on a met word, *how long the effect lasts*, now read on the harm." },
       accept: ["zabowam wunathur goyom.", { text: "zanal godethur guwathal gal.", teach: true }],

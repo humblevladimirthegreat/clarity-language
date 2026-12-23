@@ -3,7 +3,7 @@
  * members spell. Every set is read by job, the role letters included: a word holds its member's job, never letters, and
  * rows, ids and keys name jobs, so a trade committed to a set's form table moves only spellings. Their lookups are
  * the one family of set-jobs.ts, by set and job (`memberCode("form.roleLetter", role)`), with the job constants generated
- * from the form tables (`ROLE`, `ENDING`, `SERIES`, src/grammar/jobs.generated.ts). What a member is made of is in
+ * from the form tables (`ROLE`, `ENDING`, `SERIES`, `VOWEL`, src/grammar/jobs.generated.ts). What a member is made of is in
  * pronoun-parts.ts (a pronoun's root, ending and plural by job), hook-members.ts (a hook word's member in each hook set,
  * `HookMembers`, and its extra-noun column and ending, `hookParts`), series-parts.ts (the parts of a word spelled whole,
  * by job) and leaf-front.ts (the front of a morph gloss leaf: a role, a left-bound `gl` or a
@@ -12,7 +12,8 @@
  * after a committed trade they are the traded ones. The classify shapes, the slot readers of `SET_PARTS`
  * (slot-match.ts) and the spelling the realizer and the glosser write (`spellCode`,
  * word-codes.ts) all read their set's row here, so a set comes into the table by gaining a row.
- * src/forms/ending-trade.test.ts, series-trade.test.ts, closed-trade.test.ts and role-trade.test.ts trade them.
+ * src/forms/ending-trade.test.ts, series-trade.test.ts, closed-trade.test.ts, role-trade.test.ts and vowel-trade.test.ts
+ * trade them.
  */
 import type { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
 import type { SetName } from "../grammar/sets.generated.js";
@@ -35,9 +36,12 @@ export type CodeSetName = SetName | (typeof ROLE_LETTER_FORMS)["name"];
  *   name (series-parts.ts);
  * - `hook`: a hook's form, or a hooked join's hook in its free form (`el` for the `e` of `zexual`), as written;
  * - `roleLetter`: a word's role letter (`z` in `zahelan`), as written, read as its job, so a
- *   word built from its front's job (`frontParts`, src/forms/built.ts) starts with the letter the inventory writes for it.
+ *   word built from its front's job (`frontParts`, src/forms/built.ts) starts with the letter the inventory writes for it;
+ * - `seamVowel`: the vowel or vowel pair of a stance, a reach, a pointer, a locus, a say word's answer or a tag (`a` in
+ *   `guzemexal`), as written, read as its job. A word may hold several, each in a slot of its own (parts.ts), and one
+ *   map trades them all (`slotSpelledAs`, respell.ts).
  */
-export type CodePart = "word" | "sense" | "rootEnding" | "series" | "ending" | "seriesEnding" | "hook" | "roleLetter";
+export type CodePart = "word" | "sense" | "rootEnding" | "series" | "ending" | "seriesEnding" | "hook" | "roleLetter" | "seamVowel";
 
 /** One set read by code. */
 export type CodeSetRow = {
@@ -120,4 +124,6 @@ export const CODE_TABLE: readonly CodeSetRow[] = [
   { set: "parser.WORD_ENDING_CONSTRUCTIONS", part: "ending", slot: false },
   // A slot names a role letter by `letters`, not by this set.
   { set: "form.roleLetter", part: "roleLetter", slot: false },
+  // A slot names a seam vowel by the field that holds it (`pointerVowel`, `reach`), since a word may hold several.
+  { set: "form.vowelSeries", part: "seamVowel", slot: false },
 ];

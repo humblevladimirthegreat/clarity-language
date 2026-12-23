@@ -88,7 +88,7 @@ import { isScaleStem } from "./series.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { writtenJob } from "../forms/word-reads.js";
 import { writtenMarkerJob } from "../forms/number-marker.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { isMemberIn } from "../forms/set-jobs.js";
 import type { LexWord, NumberMarker, Series } from "./types.js";
 import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
@@ -101,7 +101,7 @@ import { partnerHolds } from "./enforce-rows.js";
 function isScopeThoVerb(token: IToken): boolean {
   const family = (token.payload as LexWord | undefined)?.family;
   const v = family?.kind === "x" && family.xFamily === "scope" ? family.stanceVowel : undefined;
-  return tokenIs(token, V) && (v === "e" || v === "ae" || v === "ue");
+  return tokenIs(token, V) && (v === VOWEL.front || v === VOWEL.openFront || v === VOWEL.closeFront);
 }
 
 function joinSeries(token: IToken): string {

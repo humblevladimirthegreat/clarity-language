@@ -46,7 +46,7 @@ import { isParseRejection, unlessRejected } from "./try-parse.js";
 import { assertNever } from "../assert.js";
 import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type ResolveInfo } from "./types.js";
 import { nameLabel } from "../forms/name-labels.js";
-import { houseCast, numberBlankLabel, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, labelOf, type MorphGlossContext, fractionLabel, scaleLabel } from "./morph-gloss-tables.js";
+import { houseCast, numberBlankLabel, numberMarkSuffix, REACH_VOWEL, SAY_PART, SAY_ANSWER, SAY_ENDING, TAG_NAME, roleFront, pointerFront, POINTER_ENDING, POINTER_VOWEL, UnknownWordError, labelOf, type MorphGlossContext, fractionLabel, scaleLabel } from "./morph-gloss-tables.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
@@ -555,7 +555,7 @@ export function sensePieces(
   // A tag glosses its letter name, never the referent: `tag.A` assigns, `←tag.A` recalls, `←tag.A.part` shares;
   // a pseudonym is a name, so `tag.A.name` takes no arrow whether it assigns or recalls; a pair is `←tag.A+E` (glosses.md § Anaphors).
   if (family.kind === "tag") {
-    const name = `tag.${family.vowels.map((vowel) => vowel.toUpperCase()).join("+")}`;
+    const name = `tag.${family.vowels.map((vowel) => TAG_NAME[vowel]).join("+")}`;
     if (word.ending === ENDING.named) return [`${name}.name`];
     return [word.ending === ENDING.concrete ? name : `←${name}${word.ending === ENDING.abstract ? ".part" : ""}`];
   }

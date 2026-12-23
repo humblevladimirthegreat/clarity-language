@@ -61,7 +61,7 @@ export const grammar = {
     },
 
     // ---- the part consonant and the reach vowel (trace only: `role.part.${part}`, `role.scope.${reachVowel}`) ----
-    // `role.scope.a`, `.e` and the stacked scopes are anchored on label-seams.md (predication/reach.ts).
+    // `role.scope.open`, `.front` and the stacked scopes are anchored on label-seams.md (predication/reach.ts).
     {
       id: "role.part.subject",
       idKey: "xFamily:role",
@@ -122,7 +122,7 @@ export const grammar = {
       ],
     },
     {
-      id: "role.scope.u",
+      id: "role.scope.close",
       idKey: "xFamily:role",
       shape: "word",
       summary: "this episode u",
@@ -147,7 +147,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "role.scope.o",
+      id: "role.scope.back",
       idKey: "xFamily:role",
       shape: "word",
       summary: "practiced role o",

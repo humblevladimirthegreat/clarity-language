@@ -11,7 +11,9 @@ import { reglossMarkdown } from "../regloss.js";
 import { reparseSpan, type Example } from "./examples.js";
 import {
   formValues,
+  answerValue,
   locusValue,
+  vowelLetters,
   numberStem,
   pointerValue,
   scopeValue,
@@ -223,23 +225,25 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
 
   if (family.kind === "say") {
     const at = prefix.length;
+    const reach = vowelLetters(family.reach);
+    const answer = vowelLetters(family.answer);
     if (raw[at] === "w") {
       const scopeAt = at + 1;
-      if (raw.slice(scopeAt, scopeAt + family.reach.length) === family.reach) {
-        need("scope", family.reach, scopeAt);
-      } else if (mapped(maps, "scope", family.reach) && mapped(maps, "scope", family.reach) !== family.reach) {
+      if (raw.slice(scopeAt, scopeAt + reach.length) === reach) {
+        need("scope", reach, scopeAt);
+      } else if (mapped(maps, "scope", reach) && mapped(maps, "scope", reach) !== reach) {
         failed = true;
       }
-      const answerAt = scopeAt + family.reach.length + 1;
-      if (raw.slice(answerAt, answerAt + family.answer.length) === family.answer) {
-        need("answer", family.answer, answerAt);
-      } else if (mapped(maps, "answer", family.answer) && mapped(maps, "answer", family.answer) !== family.answer) {
+      const answerAt = scopeAt + reach.length + 1;
+      if (raw.slice(answerAt, answerAt + answer.length) === answer) {
+        need("answer", answer, answerAt);
+      } else if (mapped(maps, "answer", answer) && mapped(maps, "answer", answer) !== answer) {
         failed = true;
       }
     } else {
       failed = Boolean(
-        (mapped(maps, "scope", family.reach) && mapped(maps, "scope", family.reach) !== family.reach) ||
-          (mapped(maps, "answer", family.answer) && mapped(maps, "answer", family.answer) !== family.answer),
+        (mapped(maps, "scope", reach) && mapped(maps, "scope", reach) !== reach) ||
+          (mapped(maps, "answer", answer) && mapped(maps, "answer", answer) !== answer),
       );
     }
   }
@@ -267,7 +271,7 @@ export function spliceWord(word: LexWord, maps: FieldMaps): SpliceOutcome {
       const at = raw.lastIndexOf(`th${stance}`);
       if (at >= 0) need("stance", stance, at + 2);
       else if (mapped(maps, "stance", stance) && mapped(maps, "stance", stance) !== stance) failed = true;
-      const locus = family.locus;
+      const locus = locusValue(word);
       if (locus && family.horizon) {
         const locusAt = at >= 0 ? at + 2 + stance.length + 1 : -1;
         if (locusAt >= 0 && raw.slice(locusAt, locusAt + locus.length) === locus) need("locus", locus, locusAt);
@@ -494,7 +498,7 @@ export function mapSlot(word: LexWord, field: MapField): string | undefined {
     case "scope":
       return scopeValue(word);
     case "answer":
-      return word.family.kind === "say" ? word.family.answer : undefined;
+      return answerValue(word);
     case "stance":
       return stanceValue(word);
     case "pointer":

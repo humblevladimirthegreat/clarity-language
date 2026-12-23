@@ -18,6 +18,7 @@ import { isLinkerWord } from "./tokens.js";
 import type { AnaphorBind, Ending, LexWord, PointerVowel, RolePart, Unit } from "./types.js";
 import { HOOK_MEMBER_SETS, hookMemberKey, type HookMembers, hookParts, type HookParts } from "../forms/hook-members.js";
 import { type Code } from "../forms/spelling.js";
+import { VOWEL_PARTS } from "../forms/vowel-parts.js";
 
 /**
  * What the slot readers read of the tables: the inventory, for a linker's root and ending, and the overlays, where a slot
@@ -32,11 +33,11 @@ const SLOT_FIELDS = new Set(["roles", "endings", "notEndings", "set", "root", "r
 /** The word's x family, where it has one: what `stanceVowel`, `horizon`, `leftRoots` and `rightRoots` read. */
 const xParts = (word: LexWord) => (word.family.kind === "x" ? word.family : undefined);
 
-/** Whether an x-family word's stance vowel is as the slot says: of a count of letters (`0` none), or one of a list. */
+/** Whether an x-family word's stance vowel is as the slot says: of a count of vowels (`0` none), or one of a list. */
 function stanceMatches(want: number | readonly string[], word: LexWord): boolean {
   const x = xParts(word);
   if (!x) return false;
-  return typeof want === "number" ? (x.stanceVowel?.length ?? 0) === want : x.stanceVowel !== undefined && want.includes(x.stanceVowel);
+  return typeof want === "number" ? (x.stanceVowel === undefined ? 0 : VOWEL_PARTS[x.stanceVowel].length) === want : x.stanceVowel !== undefined && want.includes(x.stanceVowel);
 }
 
 /** A role pointer's event vowel: the binding's, where the site passes one, else the word's own (the same, resolve.ts). */
@@ -103,6 +104,9 @@ function codePartReader(row: CodeSetRow): (word: LexWord) => Code | undefined {
     }
     case "roleLetter":
       return (word) => (word.pos === undefined ? undefined : memberCode("form.roleLetter", word.pos));
+    // A word may hold several (`zwaduduyel`), so no one part of it is the set's member: a slot names the field.
+    case "seamVowel":
+      throw new Error(`${row.set} is read by the slot fields that hold a seam vowel, never as a slot's set`);
     default:
       return assertNever(row.part);
   }

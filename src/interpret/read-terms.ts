@@ -25,6 +25,7 @@ import { itemHookJob } from "../parse/hook-jobs.js";
 import { personTopicTerm } from "./read-topic-person.js";
 import type { ClosedDiscourseHookJob } from "../grammar/sets.generated.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { vowelOfParts } from "../forms/vowel-parts.js";
 import type { Pos } from "../parse/types.js";
 
 /**
@@ -82,7 +83,7 @@ export function pronoun(word: LexWord, here: Here): Term {
         ? { root: stemOf(word) }
         : {};
   // A tag pronoun's vowels are the tags it names (tag-pronouns.md#naming-with-a-tag; two stacked, #tag-pairs).
-  const tag: Record<string, string> = family.kind === "tag" ? { tag: family.vowels.join("") } : {};
+  const tag: Record<string, string> = family.kind === "tag" ? { tag: vowelOfParts(family.vowels) } : {};
   // A resume of a degree word is that degree again, by its job (`resumedDegree`: `delazer` after `welazem`).
   const resumed = resumedDegree(word, here.ctx);
   const degree: Record<string, string> = resumed ? { degree: resumed } : {};

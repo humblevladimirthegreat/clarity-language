@@ -3,7 +3,7 @@
  * and an ending, read off the gloss index by that spelling; the one who has the say, or the party a pair-reach say is
  * given toward, as the `bl-` word right after it (permission-consent.md#permission, permission-consent.md#say-reach).
  */
-import { sayWordOf } from "./words.js";
+import { sayWordOf, viewVowelText } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningFrame, MeaningReading } from "./meaning.js";
@@ -32,7 +32,7 @@ function sayWord(frame: MeaningFrame, tables: ClassifyTables): string {
   if (Object.keys(rest).length || frame.content || frame.details?.length || ownFrames(frame.inner).length) throw noRule("a say word with its own parts");
   if (!reach || !job || !answer || !ending) throw new Unrealized("missingValue", "a say word with no reach, part, answer or ending in the view");
   const gloss = seamGloss(sayWordOf(reach, job as Pos, answer, ending), tables);
-  if (!gloss) throw new Unrealized("noSpell", `a say word ${reach}-${memberText("form.roleLetter", job as Pos)}-${answer} on -${ending}`);
+  if (!gloss) throw new Unrealized("noSpell", `a say word ${viewVowelText(reach)}-${memberText("form.roleLetter", job as Pos)}-${viewVowelText(answer)} on -${ending}`);
   return gloss;
 }
 

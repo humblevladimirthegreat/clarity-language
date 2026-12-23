@@ -269,11 +269,11 @@ describe("translate: holders and say words (R2-1, R2-4)", () => {
   });
 
   it("row 4: who has the say, by part and ending; pair reach e on z keeps its bl- word as to(X)", () => {
-    assert.match(program("zazozon vowurol hwuval.").program, /^holds\(say\(rules,v,u,a,concrete,owuro\(z\(azozo\)\)\)\) :- on/m);
-    assert.match(program("zazozon vowurol hwuvam blalazun.").program, /^holds\(say\(alazu,v,u,a,abstract,owuro\(z\(azozo\)\)\)\) :- on/m);
-    assert.match(program("zazozon vowurol hwuvam.").program, /^holds\(say\(sp\("a"\),v,u,a,abstract,/m);
-    assert.match(program("zalazun vezuvel hwuvur.").program, /^holds\(say\(unsaid,v,u,u,resume,/m);
-    assert.match(program("zuwen vowurol hwezal blahelan.").program, /^holds\(say\(sp\("a"\),z,e,a,concrete,owuro\(z\(sp\("a"\)\)\),to\(ahela\)\)\) :- on/m);
+    assert.match(program("zazozon vowurol hwuval.").program, /^holds\(say\(rules,v,close,open,concrete,owuro\(z\(azozo\)\)\)\) :- on/m);
+    assert.match(program("zazozon vowurol hwuvam blalazun.").program, /^holds\(say\(alazu,v,close,open,abstract,owuro\(z\(azozo\)\)\)\) :- on/m);
+    assert.match(program("zazozon vowurol hwuvam.").program, /^holds\(say\(sp\("a"\),v,close,open,abstract,/m);
+    assert.match(program("zalazun vezuvel hwuvur.").program, /^holds\(say\(unsaid,v,close,close,resume,/m);
+    assert.match(program("zuwen vowurol hwezal blahelan.").program, /^holds\(say\(sp\("a"\),z,front,open,concrete,owuro\(z\(sp\("a"\)\)\),to\(ahela\)\)\) :- on/m);
     assert.doesNotMatch(program("zazozon vowurol hwuval.").program, /^holds\(owuro/m);
   });
 

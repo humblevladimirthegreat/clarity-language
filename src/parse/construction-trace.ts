@@ -18,7 +18,8 @@ import { numberMarkerIdentity } from "./resolve.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "./verbless.js";
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 import { gradesRestrictor } from "./mark-context.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import type { VowelJob } from "../forms/vowel-parts.js";
 import { jobsBySeries } from "../forms/series-parts.js";
 import { extraNounMembers, hookMemberName, type HookMembers } from "../forms/hook-members.js";
 import { invariant } from "../assert.js";
@@ -117,7 +118,7 @@ function roleFeatures(word: LexWord, family: XFamily, ids: string[]): void {
 
 /** A role pointer's reach, part, vowel and ending. */
 function pointerFeatures(word: LexWord, family: XFamily, ids: string[]): void {
-  if (family.reachVowel === "u") ids.push("pointer.scope.u");
+  if (family.reachVowel === VOWEL.close) ids.push(`pointer.scope.${VOWEL.close}`);
   if (family.part) ids.push(`pointer.part.${family.part}`);
   if (family.pointerVowel) ids.push(`pointer.vowel.${family.pointerVowel}`);
   if (word.ending === ENDING.concrete) ids.push("pointer.new");
@@ -496,14 +497,14 @@ function isLooseIdentity(word: LexWord): boolean {
 }
 
 /** Urges with no landmark: STAYING, HELD, UNPLACED. After one of these a `bl-` word is whose stake (how-you-feel.md#urge-landmark). */
-const STAKE_URGES = new Set(["a", "ae", "ue"]);
+const STAKE_URGES: ReadonlySet<VowelJob> = new Set([VOWEL.open, VOWEL.openFront, VOWEL.closeFront]);
 
 /** A `bl-` after a feeling word: the urge's landmark, or whose stake when the urge has no landmark. */
 export function addFeelingHost(words: LexWord[], hosted: Hosted | undefined, out: Set<string>): void {
   if (!hosted) return;
   for (const { family } of words) {
     if (family.kind !== "x" || family.xFamily !== "sake" || !family.horizon) continue;
-    out.add(STAKE_URGES.has(family.locus ?? "") ? "reading.feelingStake" : "reading.feelingLandmark");
+    out.add(family.locus !== undefined && STAKE_URGES.has(family.locus) ? "reading.feelingStake" : "reading.feelingLandmark");
   }
 }
 

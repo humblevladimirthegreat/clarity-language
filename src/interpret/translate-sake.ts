@@ -10,11 +10,11 @@
  * - `Sake` the sake root (`uwa` competence), `Stance` the stance vowel (`a` met, `u` unmet), and `Ending` the ending
  *   by its job (`concrete`, `abstract`, `resume`: the time horizon on met, the changeability on unmet), kept as said.
  *
- * `holds(sake(nm("t:0.0",z),sp("A"),uwa,a,abstract)) :- on("t:0.0").` A sake word in a list (`zanal godethur guwathal gal.`),
+ * `holds(sake(nm("t:0.0",z),sp("A"),uwa,open,abstract)) :- on("t:0.0").` A sake word in a list (`zanal godethur guwathal gal.`),
  * beside a verb, a feeling word, or a sake word with any frame or detail of its own stays left.
  */
 import { pool } from "./translate-conditions.js";
-import { accountReading, claimTerms, isEmptyClaim, name, over, plainView, str, termFrames } from "./translate-helpers.js";
+import { accountReading, claimTerms, isEmptyClaim, name, over, plainView, str, termFrames, seamVowelOf } from "./translate-helpers.js";
 import { only } from "./translate-holder.js";
 import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
@@ -22,7 +22,7 @@ import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import type { Detail, Frame, Link, Reading, Term } from "./types.js";
 import { memberText } from "../forms/set-jobs.js";
-import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
 
 export type SakeClaim = { thing: Term; detail: Detail; frame: Frame };
@@ -53,10 +53,10 @@ export function sakeRow(tr: Translator, reading: Reading, s: SakeClaim): void {
   const out: string[] = [];
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: true, out };
   for (const f of reading.frames) if (f.key === "slot:newMember" && f.hosted) tr.newMembers.add(f.hosted);
-  const { root, stanceVowel, ending } = s.frame.values;
+  const { root, ending } = s.frame.values;
   const thing = tr.term(s.thing, memberText("form.roleLetter", ROLE.subject), ctx);
   const who = s.frame.party ? tr.term(s.frame.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(reading);
-  const text = `sake(${thing},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`;
+  const text = `sake(${thing},${who},${name(root!)},${seamVowelOf(s.frame, "stanceVowel")!},${name(ending as Ending)})`;
   tr.rule(ctx, text, []);
   pool(tr, reading, text, reading.claim, 1);
   tr.use(s.detail, s.frame, ...reading.frames);
@@ -76,7 +76,7 @@ export function prescriptionOf(reading: Reading): Frame | undefined {
   const { claim } = reading;
   const sakes = reading.frames.filter((f) => f.key !== "slot:newMember");
   const f = sakes.length === 1 ? sakes[0] : undefined;
-  if (!f || f.key !== "lexReading:sake" || f.values["stanceVowel"] !== "e" || !f.values["root"] || !f.values["ending"]) return undefined;
+  if (!f || f.key !== "lexReading:sake" || seamVowelOf(f, "stanceVowel") !== VOWEL.front || !f.values["root"] || !f.values["ending"]) return undefined;
   if (!Object.keys(f.values).every((k) => SAKE_VALUES.has(k)) || f.content?.length || f.hosted || f.inner?.length) return undefined;
   if (reading.unread.length || reading.stanceLists?.length || reading.links.some((l) => l.kind !== "anaphor")) return undefined;
   if (!claim.verb || claim.clauses || isEmptyClaim(claim) || claimTerms(claim).some((t) => t.kind === "list")) return undefined;
@@ -84,7 +84,7 @@ export function prescriptionOf(reading: Reading): Frame | undefined {
 }
 
 /**
- * Row 77's rules: `holds(sake(T, Who, Sake, e, Ending)) :- on(Id).` and no `holds(T)`, since with `e` the act ought to
+ * Row 77's rules: `holds(sake(T, Who, Sake, front, Ending)) :- on(Id).` and no `holds(T)`, since with `e` the act ought to
  * happen and is not said to; row 58's term, `Who` the `bl-` party after the sake word, else the turn's speaker. The act
  * is not asserted, so a first mention in it is written as its kind, as under a say word.
  */
@@ -92,9 +92,9 @@ export function prescriptionRow(tr: Translator, reading: Reading, f: Frame): voi
   const id = str(reading.id);
   const out: string[] = [];
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: false, out };
-  const { root, stanceVowel, ending } = f.values;
+  const { root, ending } = f.values;
   const who = f.party ? tr.term(f.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(reading);
-  const text = `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`;
+  const text = `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${seamVowelOf(f, "stanceVowel")!},${name(ending as Ending)})`;
   // No pool: the claim the term holds is the act's, which this reading does not claim (row 58 pools none either).
   tr.rule(ctx, text, []);
   tr.use(...reading.frames);
@@ -103,8 +103,8 @@ export function prescriptionRow(tr: Translator, reading: Reading, f: Frame): voi
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
 }
 
-/** Row 58's stance vowels: met, unmet and preference (`e`, prescription, is row 77's). */
-const MOTIVE_VOWELS: ReadonlySet<string> = new Set(["o", "a", "u"]);
+/** Row 58's stance vowels: met, unmet and preference (`front`, prescription, is row 77's). */
+const MOTIVE_VOWELS: ReadonlySet<string> = new Set([VOWEL.back, VOWEL.open, VOWEL.close]);
 
 /** A lone sake word row 58 takes: its sake frame and its link to the sentence before. */
 export type LoneSake = { frame: Frame; link: Link };
@@ -118,7 +118,7 @@ export function loneSakeOf(reading: Reading): LoneSake | undefined {
   if (reading.unread.length || reading.stanceLists?.length || !isEmptyClaim(reading.claim)) return undefined;
   const sakes = reading.frames.filter((f) => f.key !== "edge:vocative");
   const frame = sakes.length === 1 ? sakes[0] : undefined;
-  if (!frame || frame.key !== "lexReading:sake" || !frame.values["root"] || !frame.values["ending"] || !["a", "u"].includes(frame.values["stanceVowel"] ?? "")) return undefined;
+  if (!frame || frame.key !== "lexReading:sake" || !frame.values["root"] || !frame.values["ending"] || ![VOWEL.open, VOWEL.close].some((v) => v === seamVowelOf(frame, "stanceVowel"))) return undefined;
   if (!Object.keys(frame.values).every((k) => SAKE_VALUES.has(k)) || frame.content?.length || frame.hosted || frame.inner?.length || frame.details?.length) return undefined;
   const link = reading.links.find((l) => l.kind === "sakeAct" && l.words[0] === frame.words[0]);
   const party = frame.party && "word" in frame.party ? frame.party.word : undefined;
@@ -138,10 +138,10 @@ export function loneSakeRow(tr: Translator, reading: Reading, s: LoneSake): void
   const ctx: Ctx = { reading, id, subst: new Map(), asserted: true, out };
   const act = s.link.to ? tr.plainTerms.get(s.link.to) : undefined;
   if (s.link.to && !act) return tr.leave(reading, { construction: s.frame.construction, key: s.frame.key, reason: "noRow" });
-  const { root, stanceVowel, ending } = s.frame.values;
+  const { root, ending } = s.frame.values;
   // The party is read either way, so the links that say who it is are used.
   const who = s.frame.party ? tr.term(s.frame.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : tr.speaker(reading);
-  if (act) tr.rule(ctx, `sake(${act},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`, []);
+  if (act) tr.rule(ctx, `sake(${act},${who},${name(root!)},${seamVowelOf(s.frame, "stanceVowel")!},${name(ending as Ending)})`, []);
   else tr.notes.push({ reading: reading.id, frame: s.frame });
   tr.use(s.link, ...reading.frames);
   if (!accountReading(tr, reading, readingParts(reading))) return;
@@ -168,8 +168,8 @@ export function motiveOf(reading: Reading, frames: Frames, ctx: Ctx, ownChannel:
     const held = readingPair(reading, frames, frames.holder, f);
     if (!frames.channel || held.over !== frames.holder || held.rule !== "rules" || readingPair(reading, frames, frames.channel, f).rule !== "data") return bad;
   }
-  const { root, stanceVowel, ending } = f.values;
-  if (!root || !ending || !MOTIVE_VOWELS.has(stanceVowel ?? "") || !Object.keys(f.values).every((k) => SAKE_VALUES.has(k))) return bad;
+  const { root, ending } = f.values;
+  if (!root || !ending || !MOTIVE_VOWELS.has(seamVowelOf(f, "stanceVowel") ?? "") || !Object.keys(f.values).every((k) => SAKE_VALUES.has(k))) return bad;
   if (f.content?.length || f.hosted || f.inner?.length) return bad;
   if (reading.stanceLists?.some((l) => l.members.includes(f))) return bad;
   if (isEmptyClaim(reading.claim) || claimTerms(reading.claim).some((t) => t.kind === "list")) return bad;
@@ -182,7 +182,7 @@ export function motiveOf(reading: Reading, frames: Frames, ctx: Ctx, ownChannel:
  */
 export function usualOf(reading: Reading, frames: Frames, f: Frame, ctx: Ctx): Frame | undefined {
   const r = frames.restrictor;
-  if (!r || ctx.wrap || f.values["stanceVowel"] !== "o" || !only(frames, ["motive", "restrictor"])) return undefined;
+  if (!r || ctx.wrap || seamVowelOf(f, "stanceVowel") !== VOWEL.back || !only(frames, ["motive", "restrictor"])) return undefined;
   const v = r.values;
   if (v["series"] !== SERIES.everythingBut || v["ending"] !== ENDING.concrete || r.occasions?.length || r.hosted || r.inner?.length || r.content?.length) return undefined;
   return over(reading, f, r) ? r : undefined;
@@ -202,12 +202,12 @@ export function withoutUsual(frames: Frames, usual: Frame | undefined): Frames {
  * that term too.
  */
 export function motiveRow(tr: Translator, reading: Reading, f: Frame, ctx: Ctx, usual?: Frame): void {
-  const { root, stanceVowel, ending } = f.values;
+  const { root, ending } = f.values;
   const who = f.party ? tr.term(f.party, memberText("form.roleLetter", ROLE.extraNoun), ctx) : ctx.wrap?.kind === "view" ? ctx.wrap.holder : tr.speaker(reading);
-  const sake = tr.w(ctx, `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${name(stanceVowel!)},${name(ending as Ending)})`);
+  const sake = tr.w(ctx, `sake(${tr.claim(reading.claim, ctx)},${who},${name(root!)},${seamVowelOf(f, "stanceVowel")!},${name(ending as Ending)})`);
   tr.rule(ctx, sake, []);
   tr.use(f);
   if (!usual) return;
-  tr.fromRow(ctx, 86, { units: { "sake(T, Who, S, o, E)": sake } });
+  tr.fromRow(ctx, 86, { units: { "sake(T, Who, S, back, E)": sake } });
   tr.use(usual);
 }

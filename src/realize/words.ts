@@ -9,10 +9,11 @@
  * tables give the word as their inventory spells it, and the line is spelled from the glosses
  * (grammar-tables.md#forms-drill).
  */
-import { built, builtText, endingPart, frontParts, codePart, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, textParts } from "../forms/built.js";
+import { built, builtText, endingPart, frontParts, codePart, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, textParts, vowelPart } from "../forms/built.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { isMemberJob, memberCode } from "../forms/set-jobs.js";
+import { isMemberJob, memberCode, memberText } from "../forms/set-jobs.js";
+import type { VowelJob } from "../forms/vowel-parts.js";
 import type { Pos } from "../parse/types.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
@@ -38,6 +39,15 @@ export function viewEndingCode(value: string): Code {
   if (!isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", value)) throw new Error(`no ending ${value} in the view`);
   return memberCode("parser.WORD_ENDING_CONSTRUCTIONS", value);
 }
+
+/** A view value that holds a seam vowel (`values.stanceVowel`, `reach`, `answer`, `locus`), as its job; throws on a value that is no vowel. */
+function viewVowel(value: string): VowelJob {
+  if (!isMemberJob("form.vowelSeries", value)) throw new Error(`no vowel ${value} in the view`);
+  return value;
+}
+
+/** A view's seam vowel as a gap's detail shows it: its letters. */
+export const viewVowelText = (value: string): string => memberText("form.vowelSeries", viewVowel(value));
 
 /**
  * The label `labels` (`HookLabels`) gives the hook a view's values hold, a tuple of its vowels, as the reader writes
@@ -141,18 +151,18 @@ export function nameLeaf(pos: LeafFront, name: string, tables: ClassifyTables): 
 
 /** A say word (permission-consent.md#say-words): `h`, `w`, its reach, whose say, its answer and its ending, if the view has one. */
 export function sayWordOf(reach: string, whose: Pos, answer: string, ending: string | undefined): BuiltWord {
-  return built(frontParts(ROLE.adverb), W_SEAM, part("reach", reach), codePart("part", memberCode("form.roleLetter", whose)), part("answer", answer), ending === undefined ? [] : viewEnding(ending));
+  return built(frontParts(ROLE.adverb), W_SEAM, vowelPart("reach", viewVowel(reach)), codePart("part", memberCode("form.roleLetter", whose)), vowelPart("answer", viewVowel(answer)), ending === undefined ? [] : viewEnding(ending));
 }
 
 /** An ability word (can-and-cant.md#ability): its letter, its root, `x`, the ability vowel and its ending. */
 export function abilityWordOf(pos: LeafFront, root: string, vowel: string, ending: string): BuiltWord {
-  return built(frontParts(pos), part("root", root), X_SEAM, part("stance", vowel), viewEnding(ending));
+  return built(frontParts(pos), part("root", root), X_SEAM, vowelPart("stance", viewVowel(vowel)), viewEnding(ending));
 }
 
 /** A sake word (sakes.md#word-shape), or a feeling word with its horizon and urge before the ending (how-you-feel.md#feeling-word). */
 export function sakeWordOf(pos: LeafFront, root: string, vowel: string, ending: string, horizon?: string, locus?: string): BuiltWord {
-  const urge = horizon ? [codePart("horizon", viewEndingCode(horizon)), part("locus", locus ?? "")] : [];
-  return built(frontParts(pos), part("root", root), TH_SEAM, part("stance", vowel), urge, viewEnding(ending));
+  const urge = horizon ? [codePart("horizon", viewEndingCode(horizon)), ...(locus ? [vowelPart("locus", viewVowel(locus))] : [])] : [];
+  return built(frontParts(pos), part("root", root), TH_SEAM, vowelPart("stance", viewVowel(vowel)), urge, viewEnding(ending));
 }
 
 /**
