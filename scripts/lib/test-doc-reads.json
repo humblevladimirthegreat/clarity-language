@@ -1416,6 +1416,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/design-search/letters.test.ts": {
+    "hash": "df88339de9f3",
+    "reads": [
+      "package.json",
+      "scripts/lib/design-search/",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/design-search/moves.test.ts": {
     "hash": "9ce59a1d06f0",
     "reads": [

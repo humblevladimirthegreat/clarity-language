@@ -18,6 +18,7 @@ import { tryParse } from "../../../src/parse/index.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
 import type { Design } from "./cost.js";
 import { keyBands, memberKeys, memberRate, type RateTable } from "./frequency.js";
+import { bareWord, treeAlphabet } from "./letters.js";
 
 /** The five states of a cell, in the order a cell takes the first that holds. */
 export const CELL_STATES = ["live", "closed", "open", "taken", "free"] as const;
@@ -60,25 +61,23 @@ export type Cell = {
 /** One set's space in a family: its cells, or why it has none. */
 export type SetSpace = { family: string; set: string; position?: string; frame?: string; cells: Cell[]; why?: string };
 
-const VOWELS = "aeiou";
-const isVowel = (ch: string | undefined): boolean => ch !== undefined && VOWELS.includes(ch);
-
-/** A spelling as letters, `th` one letter. */
-export const lettersOf = (form: string): string[] => form.match(/th|./g) ?? [];
-
 /**
- * A spelling split into its letter (the consonants before the first vowel), its ending (the consonants after the last)
- * and its vowels (what lies between: the vowels, with any consonant inside, as in an overlay's `uge`); undefined for
- * a spelling with no vowel or a letter outside a-z.
+ * A spelling's letters split into its letter (the consonants before the first vowel), its ending (the consonants after
+ * the last) and its vowels (what lies between: the vowels, with any consonant inside, as in an overlay's `uge`). One
+ * with no vowel is all letter.
  */
-export function splitForm(form: string): Exponents | undefined {
-  if (!/^[a-z]+$/.test(form)) return undefined;
-  const ls = lettersOf(form);
-  const first = ls.findIndex((l) => isVowel(l));
-  if (first < 0) return { letter: form, vowels: "", ending: "" };
-  let last = ls.length - 1;
-  while (!isVowel(ls[last])) last--;
+export function splitLetters(ls: readonly string[]): Exponents {
+  const { isVowel } = treeAlphabet();
+  const first = ls.findIndex(isVowel);
+  if (first < 0) return { letter: ls.join(""), vowels: "", ending: "" };
+  const last = ls.findLastIndex(isVowel);
   return { letter: ls.slice(0, first).join(""), vowels: ls.slice(first, last + 1).join(""), ending: ls.slice(last + 1).join("") };
+}
+
+/** A spelling's exponents ({@link splitLetters}); undefined for one not written in the alphabet (letters.ts). */
+export function splitForm(form: string): Exponents | undefined {
+  const { lettersOf, spells } = treeAlphabet();
+  return spells(form) ? splitLetters(lettersOf(form)) : undefined;
 }
 
 /** The sets a row names anywhere in it: a slot's, a partner's, a count's, a template position's, an exception's. */
@@ -117,9 +116,6 @@ export function familySets(design: Design, among: ReadonlySet<string> = searched
 
 const textOf = (a: string | { text: string }): string => (typeof a === "string" ? a : a.text);
 
-/** A witness word without the punctuation at its edges. */
-const bare = (word: string): string => word.replace(/^[^a-z]+|[^a-z]+$/g, "");
-
 /** Where a member's spelling sits in a word: the text before it and after it, or undefined when it sits at no place. */
 export function placeIn(word: string, member: string, place: Place): { lead: string; trail: string } | undefined {
   const s = splitForm(word);
@@ -127,7 +123,10 @@ export function placeIn(word: string, member: string, place: Place): { lead: str
   if (place === "word") return word === member ? { lead: "", trail: "" } : undefined;
   if (place === "afterLetter") return s.letter && word === s.letter + member ? { lead: s.letter, trail: "" } : undefined;
   if (place === "middle") return s.letter && s.vowels === member ? { lead: s.letter, trail: s.ending } : undefined;
-  return word.endsWith(member) && isVowel(word[word.length - member.length - 1]) ? { lead: word.slice(0, -member.length), trail: "" } : undefined;
+  if (!word.endsWith(member)) return undefined;
+  const lead = word.slice(0, word.length - member.length);
+  const { isVowel, lettersOf } = treeAlphabet();
+  return isVowel(lettersOf(lead).at(-1)) ? { lead, trail: "" } : undefined;
 }
 
 /** A frame: a witness, the index of the word a member stands in, and what is around the member in that word. */
@@ -137,7 +136,7 @@ export type Frame = { witness: string; word: number; member: string; place: Plac
 export function framed(frame: Frame, spelling: string): string {
   const words = frame.witness.split(" ");
   const w = words[frame.word]!;
-  const core = bare(w);
+  const core = bareWord(w);
   const at = w.indexOf(core);
   words[frame.word] = w.slice(0, at) + frame.lead + spelling + frame.trail + w.slice(at + core.length);
   return words.join(" ");
@@ -157,7 +156,7 @@ export function findFrame(rows: readonly ConstructionRow[], set: string, members
         const words = witness.split(" ");
         for (let i = 0; i < words.length; i++) {
           for (const member of byLength) {
-            const at = placeIn(bare(words[i]!), member, place);
+            const at = placeIn(bareWord(words[i]!), member, place);
             if (at && parses(witness)) return { witness, word: i, member, place, ...at };
           }
         }

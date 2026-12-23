@@ -6,11 +6,12 @@
  */
 import { invariant } from "../../../src/assert.js";
 import { inventoryMovedBy } from "../../../src/forms/drill.js";
-import { formsOfJobs, membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
+import { membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
 import { call, splitAtom, unquote } from "../../../src/interpret/solve-clingo.js";
 import { candidateMoves, movedMembers } from "./build.js";
 import type { Candidate, Design } from "./cost.js";
-import { familySets, familySpace, lettersOf, searchedSets, splitForm, type Cell, type SetSpace, type SpaceOptions } from "./form-space.js";
+import { familySets, familySpace, searchedSets, splitLetters, type Cell, type SetSpace, type SpaceOptions } from "./form-space.js";
+import { alphabetOf, treeAlphabet } from "./letters.js";
 import type { Pinned, RulePin } from "./pins.js";
 
 /** The kinds of refusal, each a hard constraint: a pin's rule block, or a collision. */
@@ -60,13 +61,12 @@ export const HARD_CONSTRAINT = ":- refused(_,_,_,_).";
 
 /** The letters, vowels, vowel stacks and word closes the phonotactics rules read, from the design's inventory. */
 function letterFacts(inventory: FormInventory): string[] {
-  const letters = membersByJob(inventory, "form.letter");
-  const vowels = formsOfJobs(inventory, "form.letter", Object.keys(letters).filter((job) => job.endsWith("Vowel")));
-  const stacks = Object.values(membersByJob(inventory, "form.vowelSeries")).filter((v) => v.length === 2);
+  const { letters, vowels, lettersOf } = alphabetOf(inventory);
+  const stacks = Object.values(membersByJob(inventory, "form.vowelSeries")).map(lettersOf).filter((v) => v.length === 2);
   const endings = Object.values(membersByJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS"));
   const [plural] = Object.values(membersByJob(inventory, "form.pluralMark"));
   const closes = ["", ...endings, ...endings.map((e) => `${e}${plural}`)];
-  return [...Object.values(letters).map((l) => fact("alphabet", l)), ...vowels.map((v) => fact("vowel", v)), ...stacks.map((s) => fact("stack", s[0]!, s[1]!)), ...closes.map((c) => fact("close", c))];
+  return [...letters.map((l) => fact("alphabet", l)), ...vowels.map((v) => fact("vowel", v)), ...stacks.map((s) => fact("stack", s[0]!, s[1]!)), ...closes.map((c) => fact("close", c))];
 }
 
 /** What took a taken cell, as its refusal says it: the base parser's accepting its probe, or the root or compound it is. */
@@ -115,9 +115,10 @@ export function program(design: Design, spaces: readonly SetSpace[], pins: Pinne
 
 /** A spelling's letters and its ending as the orthography and phonotactics rules read them: `seg(Spelling, Index, Letter)`, `cand_ending(Spelling, Ending)`. */
 export function spellingFacts(form: string): string[] {
-  const out = lettersOf(form).map((l, i) => `seg(${q(form)},${i},${q(l)}).`);
-  const parts = splitForm(form);
-  if (parts && parts.vowels) out.push(fact("cand_ending", form, parts.ending));
+  const ls = treeAlphabet().lettersOf(form);
+  const out = ls.map((l, i) => `seg(${q(form)},${i},${q(l)}).`);
+  const parts = splitLetters(ls); // a spelling with a letter outside the alphabet has an ending too, refused beside it
+  if (parts.vowels) out.push(fact("cand_ending", form, parts.ending));
   return out;
 }
 

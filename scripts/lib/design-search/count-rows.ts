@@ -50,7 +50,7 @@ export function auditReport(): string {
     if (!m) continue;
     const cells = line.split("|").map((c) => c.trim());
     const owning = cells[cells.length - 2] ?? "";
-    for (const p of owning.match(/[a-z0-9-]+(?=\.md)/g) ?? []) {
+    for (const p of owning.match(/[\w-]+(?=\.md)/g) ?? []) {
       if (!dByPage.has(p)) dByPage.set(p, new Set());
       dByPage.get(p)!.add(m[1]!);
     }
@@ -268,10 +268,10 @@ export function auditReport(): string {
   out.push("\nEXTRA per family: pureAllowed withReads summaries witnesses");
   for (const [fam, r] of [...fams].sort()) out.push(`${fam}\t${r["pureAllowed"] ?? 0}\t${r["withReads"] ?? 0}\t${r["summaries"] ?? 0}\t${r["witnesses"] ?? 0}`);
   // id-word clusters: camelCase words in non-member row ids, spread across families
-  const STOP = new Set(["sentence", "reserved", "reading", "word", "token", "scope", "resolve", "number", "numeric", "the", "a", "of", "b", "g", "h", "w", "x", "z", "d", "v", "y", "th"]);
+  const STOP = new Set(["sentence", "reserved", "reading", "word", "token", "scope", "resolve", "number", "numeric", "the"]);
   const stems = new Map<string, Map<string, string[]>>();
   for (const { fam, row } of allRows) {
-    for (const w of new Set(row.id.split(/[.]/).flatMap((p) => p.split(/(?=[A-Z])/)).map((w) => w.toLowerCase().replace(/s$/, "")))) {
+    for (const w of new Set(row.id.split(/[.]/).flatMap((p) => p.split(/(?=\p{Lu})/u)).map((w) => w.toLowerCase().replace(/s$/, "")))) {
       if (w.length < 3 || STOP.has(w)) continue;
       if (!stems.has(w)) stems.set(w, new Map());
       const m = stems.get(w)!;

@@ -9,6 +9,7 @@ import { CLASSES } from "../../../src/interpret/classes.js";
 import { classNotes } from "../../../src/interpret/read-rows.js";
 import type { CompleteResult } from "../models/provider.js";
 import { rng, shuffle } from "../seeded-random.js";
+import { wordsOf } from "./dimensions.js";
 import { keyBands, median, memberKeys, type FrequencyRow, type KeyBand } from "./frequency.js";
 import { estimateCallUsd, type PlannedCall } from "./spending.js";
 
@@ -26,9 +27,6 @@ export const ESTIMATE_SYSTEM =
   "Beginner constructions are the ones a learner needs first, and are usually the most frequent; advanced ones are usually rarer. " +
   "Answer with one number for each key you are given, and no other key.";
 
-/** A camelCase job id as words. */
-const words = (job: string): string => job.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
-
 /** Each key's brief: its section's title and agent summary, its band, and as its gloss its reader note and the jobs of the members it covers. */
 export function keyBriefs(keys: readonly string[] = Object.keys(CLASSES)): KeyBrief[] {
   const sections = loadSections();
@@ -36,7 +34,7 @@ export function keyBriefs(keys: readonly string[] = Object.keys(CLASSES)): KeyBr
   const notes = classNotes();
   const bands = keyBands();
   const jobs = new Map<string, Set<string>>();
-  for (const byJob of memberKeys().values()) for (const [job, ks] of byJob) for (const k of ks) jobs.set(k, (jobs.get(k) ?? new Set()).add(words(job)));
+  for (const byJob of memberKeys().values()) for (const [job, ks] of byJob) for (const k of ks) jobs.set(k, (jobs.get(k) ?? new Set()).add(wordsOf(job)));
   return keys.map((key) => {
     const row = CLASSES[key];
     if (!row) throw new Error(`no classification key ${key}`);

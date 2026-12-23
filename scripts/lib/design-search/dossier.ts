@@ -21,6 +21,7 @@ import { RANKED_TERMS, REPORTED_TERMS, type Candidate, type Design } from "./cos
 import { CRITERIA_PAGE, featureCriteria } from "./feature.js";
 import { familySets, familySpace, setsNamed, type SetSpace } from "./form-space.js";
 import { treeRates } from "./frequency.js";
+import { bareWord } from "./letters.js";
 import { VERDICTS } from "./oracle.js";
 import { readPins, resolvePins, type Pinned } from "./pins.js";
 
@@ -64,7 +65,7 @@ function headingAnchor(page: string, title: string): string | undefined {
   return undefined;
 }
 
-const words = (r: Reject): string[] => (typeof r === "string" ? r : r.text).split(/\s+/).map((w) => w.replace(/^[^a-z]+|[^a-z]+$/g, ""));
+const words = (r: Reject): string[] => (typeof r === "string" ? r : r.text).split(/\s+/).map(bareWord);
 
 export type DecisionOptions = { backtest?: readonly BacktestEntry[]; decisionsPage?: string };
 
