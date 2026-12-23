@@ -18,7 +18,7 @@ Both findings are close to the 50k bar, since every turn cost 23k to 36k at 165k
    - The owner met it after the full `verify` had passed (call 37), while adding items of its own (call 38). It then looked up the test file (call 39, 31k), and added the pair with a test run, `test-doc-reads -- --write` and a second `verify -- --changed` (call 40, 32k, 83 s).
    - Should have cost: about 5k to 8k, for the item at mapping and two more lines in C1's test edits, which the checks already due would have covered.
 
-Not counted: `src/realize/meaning.ts` and `src/round-trip/fields.ts` read in long slices while mapping (calls 11 and 15, about 45k of carry together), of which less than 50k was avoidable; and `engine-diff` (3.2 min) and the full `verify` (3.1 min), each of which the change needed.
+Not counted: `src/realize/meaning.ts` and `src/round-trip/fields.ts` read in long slices while mapping (calls 11 and 15, about 45k of carry together), of which less than 50k was avoidable; and the 3.2 min of the scoped `verify` with `engine-diff` (calls 33 and 34) and the full `verify` (3.2 min), each of which the change needed.
 
 ## Sketch
 
