@@ -1,7 +1,48 @@
 {
   "created": "2026-12-23T03:02:42.315Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.24
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "phase": "2",
+    "phases": [
+      "1",
+      "2"
+    ],
+    "rest": false,
+    "sessions": [
+      "b5ad8aaf-ef53-46ae-aa2c-a6dfc9b54f50"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/process": 5.24
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.24
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-23T21:02:53.036Z"
   },
   "priority": {
     "at": "2026-12-23T03:02:42.315Z",
