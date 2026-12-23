@@ -264,8 +264,11 @@ function leafOf(surface: string, tables: ClassifyTables): string {
 /** A where blank in the question's line: its hook's leaf, and which `[<hook> | bl-wh]` group of the line it is. */
 export type PlaceBlank = { hook: string; nth: number };
 
-/** Each `[<hook> | bl-wh]` group of a gloss line; group 1 is the hook. */
-const placeGroups = (gloss: string): RegExpExecArray[] => [...gloss.matchAll(new RegExp(`\\[([^[\\]|]+) \\| ${frontLeaf(HOSTED, "wh")}\\]`, "g"))];
+/** The labels of the blanks a plain answer fills: *what?*, and *anything?*. */
+const BLANK_LABELS = ["wh", "any"] as const;
+
+/** Each `[<hook> | bl-wh]` group of a gloss line (`bl-any` for *anywhere?*); group 1 is the hook. */
+const placeGroups = (gloss: string): RegExpExecArray[] => [...gloss.matchAll(new RegExp(`\\[([^[\\]|]+) \\| (?:${BLANK_LABELS.map((l) => frontLeaf(HOSTED, l)).join("|")})\\]`, "g"))];
 
 /**
  * Find a where blank (a blank hosted in a detail, from `blankSites`) in the question's line: the claim's `nth` hosted
@@ -398,9 +401,10 @@ export function fillClauseDraft(
     return { gloss: body.join(" | "), english: `${answer.english}.` };
   }
   const leaves = gloss.split(" | ");
-  const at = leaves.findIndex((l) => l.replace(/^\[/, "").replace(/\]$/, "") === `${blankAt}-wh`);
+  const blanks = BLANK_LABELS.map((l) => `${blankAt}-${l}`);
+  const at = leaves.findIndex((l) => blanks.includes(l.replace(/^\[/, "").replace(/\]$/, "")));
   if (at < 0) return undefined;
-  leaves[at] = leaves[at]!.replace(`${blankAt}-wh`, answer.leaf);
+  leaves[at] = leaves[at]!.replace(new RegExp(blanks.join("|")), () => answer.leaf);
   const body = leaves.filter((l) => !isAskLeaf(l));
   return { gloss: body.join(" | "), english: `${answer.english}.` };
 }

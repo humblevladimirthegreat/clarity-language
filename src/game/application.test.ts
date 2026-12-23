@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import type { CallResult } from "../generic-ui/adapter.js";
-import { createUiHost, type CallMade } from "../generic-ui/host.js";
+import { createUiHost, type CallMade, type UiHostOptions } from "../generic-ui/host.js";
 import type { Manifest } from "../generic-ui/manifest.js";
 import { createSession, run, type TurnResult } from "../interpret/run.js";
 import { warmSolver } from "../interpret/solve-warm.js";
@@ -33,10 +33,10 @@ const HELD: SceneSpec = {
   things: [...SANDBOX.things, { id: "guards-bell", thing: "bell", props: ["red"], place: { heldBy: "guard" } }, { id: "secret", thing: "cat", state: ["hidden"], place: { heldBy: "guard" } }],
 };
 
-function start(scene: SceneSpec = SANDBOX) {
+function start(scene: SceneSpec = SANDBOX, host: Pick<UiHostOptions, "person" | "policy"> = { person: "azozon" }) {
   const engine = createEngine(tables, data, { scene });
   const app = worldApplication(engine, manifest, tables);
-  const session = createSession(createUiHost({ applications: [app], tables, name: "ezuyon", person: "azozon" }), tables);
+  const session = createSession(createUiHost({ applications: [app], tables, name: "ezuyon", ...host }), tables);
   return {
     engine,
     app,
@@ -102,6 +102,26 @@ describe("the world as an application", () => {
     assert.equal(await english(`yel ${named("z", "lion")} ${noun("d", "dog")} vohurol.`), "No.");
     assert.deepEqual(await held("player"), { ok: true, values: [{ value: "wizard:money", label: "some money" }] });
     assert.deepEqual([engine.world.turn, engine.log.entries.length], [0, 0]);
+  });
+
+  it("the host acts as the player: you is them, and I too when the host was given no person", async () => {
+    const [YOU, I] = ["yel dar zawan vohurol.", "yel dar zuwen vohurol."];
+    const english = async (say: (text: string) => Promise<TurnResult>, text: string) => (await say(text)).replies[0]?.english;
+    const alone = start(SANDBOX, {});
+    assert.deepEqual([await english(alone.say, YOU), await english(alone.say, I)], ["some money.", "some money."]);
+    const { say } = start();
+    assert.equal(await english(say, YOU), "some money.");
+    // With a person's name given, *I* is that person, whom the world does not know: no handle, so no call.
+    assert.equal((await say(I)).outcome, "beyond");
+    // Where am I? Do you hold money?
+    assert.equal(await english(alone.say, "yel zuwen el blar."), "at a school.");
+    assert.equal(await english(alone.say, `yel zawan ${noun("d", "money")} vohurol.`), "Yes.");
+    assert.equal(alone.engine.log.entries.length, 0);
+    // A rule about the host by name holds for the player's handle.
+    const banned = start(SANDBOX, { policy: [{ speaker: "policy", at: 0, text: "zezuyon dezuyon voyol hwuvul." }] });
+    const where = await banned.say("yel zawan el blar.");
+    assert.match(where.readings[0]!.refused!, /^forbidden/);
+    assert.equal(await english(banned.say, "yel zuwen el blar."), "at a school.");
   });
 
   it("where a thing is: what it is at, in or held by, and no turn of the game", async () => {

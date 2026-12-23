@@ -19,7 +19,7 @@ const root = realpathSync(mkdtempSync(join(tmpdir(), "generic-ui-filesystem-")))
 let server: McpAdapter;
 before(warmSolver);
 before(async () => {
-  for (const dir of ["notes/old", "plans"]) mkdirSync(join(root, dir), { recursive: true });
+  for (const dir of ["notes/old", "plans", "empty"]) mkdirSync(join(root, dir), { recursive: true });
   writeFileSync(join(root, "notes/today.txt"), "Walk the dog.");
   writeFileSync(join(root, "plans/one.txt"), "One.");
   writeFileSync(join(root, "plans/two.txt"), "Two.");
@@ -58,6 +58,17 @@ describe("the filesystem server", () => {
     assert.deepEqual(await held("notes/"), ["notes/old", "notes/today.txt"]);
     assert.equal(english(await say("yel z<plans> d<plans/two.txt> vovonal."))[0], "Yes.");
     assert.equal(english(await say("yel z<plans> d<plans/six.txt> vovonal."))[0], "No.");
+  });
+
+  it("answers nothing for an empty folder, and a file? or a folder? by the kinds of what it holds", async () => {
+    const say = ui();
+    const first = async (text: string) => (await say(text)).replies[0]!;
+    const { ageben, english: nothing } = await first("yel dar z<empty> vovonal.");
+    assert.deepEqual([ageben, nothing], ["dal", "nothing."]);
+    const [FILE, FOLDER] = ["davonal", "dovonal"];
+    for (const [folder, noun, answer] of [["plans", FILE, "Yes."], ["plans", FOLDER, "No."], ["notes", FOLDER, "Yes."], ["empty", FILE, "No."]] as const) assert.equal((await first(`yel z<${folder}> ${noun} vovonal.`)).english, answer, `${folder} ${noun}`);
+    // A big file, files: the kinds do not say.
+    for (const noun of ["davonal guzemel", "davonalx"]) assert.equal((await say(`yel z<plans> ${noun} vovonal.`)).outcome, "refused", noun);
   });
 
   it("finds a described file with a list, once the policy grants it, and passes over a folder", async () => {
