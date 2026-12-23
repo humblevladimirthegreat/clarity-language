@@ -155398,5 +155398,225 @@
       "id": "tooling-follow-ups-2026-12-23",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T17:55:42.793Z",
+    "by": "runner",
+    "command": {
+      "id": "although-beside-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 0.75
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.75
+      }
+    },
+    "seq": 7987,
+    "subject": {
+      "id": "although-beside-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T17:55:43.183Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T17:55:43.167Z",
+      "id": "although-beside-frames",
+      "kind": "step-begun",
+      "main": "757596288003d102343afcb074c26536edaafde7",
+      "step": "rebase",
+      "tip": "d42ee7608408e6c29537a26d3047bebbf79cc527"
+    },
+    "seq": 7988,
+    "subject": {
+      "id": "although-beside-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T17:55:43.317Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T17:55:43.299Z",
+      "id": "although-beside-frames",
+      "kind": "step-begun",
+      "main": "757596288003d102343afcb074c26536edaafde7",
+      "step": "rebase",
+      "tip": "b0ab8aa5080350f735d69eebb4ea4bd928d8133a"
+    },
+    "seq": 7989,
+    "subject": {
+      "id": "although-beside-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T17:55:47.888Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T17:55:47.872Z",
+      "id": "although-beside-frames",
+      "kind": "step-begun",
+      "main": "757596288003d102343afcb074c26536edaafde7",
+      "step": "verify",
+      "tip": "66a2a706757d4279f4fcb397789061e5d554de15"
+    },
+    "seq": 7990,
+    "subject": {
+      "id": "although-beside-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T17:58:01.514Z",
+    "by": "runner",
+    "command": {
+      "id": "although-beside-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7991,
+    "subject": {
+      "id": "although-beside-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T17:58:01.578Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T17:58:01.564Z",
+      "id": "although-beside-frames",
+      "kind": "step-begun",
+      "main": "757596288003d102343afcb074c26536edaafde7",
+      "step": "merge",
+      "tip": "66a2a706757d4279f4fcb397789061e5d554de15"
+    },
+    "seq": 7992,
+    "subject": {
+      "id": "although-beside-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T17:58:01.773Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T17:58:01.762Z",
+      "id": "although-beside-frames",
+      "kind": "step-begun",
+      "main": "27eebcbf8edf96d98c39e67837ac454391d43087",
+      "step": "fold",
+      "tip": "66a2a706757d4279f4fcb397789061e5d554de15"
+    },
+    "seq": 7993,
+    "subject": {
+      "id": "although-beside-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T17:58:02.239Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T17:58:02.226Z",
+      "id": "although-beside-frames",
+      "kind": "step-begun",
+      "main": "27eebcbf8edf96d98c39e67837ac454391d43087",
+      "step": "cleanup",
+      "tip": "66a2a706757d4279f4fcb397789061e5d554de15"
+    },
+    "seq": 7994,
+    "subject": {
+      "id": "although-beside-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T17:58:02.821Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 8,
+        "files_changed": 15,
+        "lines": {
+          "backlog": {
+            "added": 88,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 49,
+            "moved": 0,
+            "removed": 30
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 63,
+            "moved": 0,
+            "removed": 5
+          }
+        },
+        "lines_added": 205,
+        "lines_modified": 35,
+        "lines_removed": 40
+      },
+      "id": "although-beside-frames",
+      "kind": "done"
+    },
+    "seq": 7995,
+    "subject": {
+      "id": "although-beside-frames",
+      "kind": "story"
+    }
   }
 ]
