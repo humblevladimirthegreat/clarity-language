@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { readText } from "./read.js";
-import { asMember, claimMemberLists, collective, compoundHeads, memberList, openCount, universalInstance } from "./steps.js";
+import { asMember, claimMemberLists, collective, compoundHeads, memberList, openCount, universalInstance, universalSet } from "./steps.js";
 import type { Reading, Term } from "./types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { claimRoleOfCode } from "./claim-roles.js";
@@ -103,5 +103,35 @@ describe("steps: infer", () => {
     assert.ok(instance?.kind === "thing" && instance.root === rootOf("penguin"));
     assert.equal(universalInstance(none), undefined);
     assert.equal(universalInstance(readText("zual gogozel vezuvel.", tables)[0]!.claim.roles.subject!, "not"), undefined);
+  });
+
+  const setOf = (text: string) => universalSet(readText(text, tables).at(-1)!.claim.roles.subject!);
+
+  it("joins.md#everything-ua: a closed zual with leftovers or no kind gives its kind, or none, and the items left out", () => {
+    const but = setOf("zazozon zual gogozel vezuvel.");
+    assert.ok(but?.row === 8 && but.kind.kind === "thing" && but.kind.root === rootOf("cat"));
+    assert.equal(but.leftovers.length, 1);
+    assert.deepEqual(setOf("zual vezuvel."), { row: 88, leftovers: [] });
+    const all = setOf("zalazun zazozon zual vezuvel.");
+    assert.ok(all?.row === 88 && all.leftovers.length === 2);
+  });
+
+  it("universals-domains.md#kind-domains: a role compound gives its event, its part and the other party", () => {
+    const known = setOf("zual gwedanam blayan vezuvel.");
+    assert.ok(known?.row === 89 && known.root === "ana" && known.part === "object" && known.party?.kind === "we");
+    const who = setOf("zazozon zual gwuzowurol vezuvel.");
+    assert.ok(who?.row === 89 && who.root === "owuro" && who.part === "subject" && !who.party);
+    assert.equal(who.leftovers.length, 1);
+  });
+
+  it("hooked-joins.md#hooked-joins: a hook gives its relation and its landmark, a point-back hook its relation on -l", () => {
+    const placed = setOf("zexual blohahal vezuvel.");
+    assert.ok(placed?.row === 92 && placed.relation === "el" && placed.landmark.kind === "thing" && placed.landmark.root === "ohaha");
+    const there = setOf("zazozon vehohel el blohahal. zerxual vezuvel.");
+    assert.ok(there?.row === 92 && there.relation === "el" && there.landmark.kind === "pronoun");
+  });
+
+  it("universals-domains.md#universals-domains-generics: a plain kind, an open zuam, zul and a name give no set", () => {
+    for (const text of ["zual gogozel vezuvel.", "zuam gogozel vezuvel.", "zul gobozal vewobol.", "zazozon vezuvel."]) assert.equal(setOf(text), undefined, text);
   });
 });

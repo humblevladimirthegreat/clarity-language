@@ -1,5 +1,5 @@
 /** The free steps a reading's translation calls: row combinations, heads' rows, and the accounting guard's inventory `readingParts`. */
-import { type ListTerm, claimMemberLists, memberList, verbPlaceList } from "./steps.js";
+import { type ListTerm, type UniversalSet, claimMemberLists, memberList, verbPlaceList } from "./steps.js";
 import { althoughAlone, expectationMay, wholeMay } from "./translate-although.js";
 import { causeOf } from "./translate-cause.js";
 import { resultAlone } from "./translate-result.js";
@@ -140,17 +140,17 @@ export function lit(h: { text: string; sign: number }): string {
   return h.sign < 0 ? `neg(${h.text})` : h.text;
 }
 
+/** The premise each universal set's row states, which the caller's body writes in its place. */
+const SET_PREMISE: Readonly<Record<UniversalSet["row"], string>> = { 8: "holds(isa(X, K))", 88: "holds(isa(X, K))", 89: "holds(C[X])", 92: "holds(B[X])" };
+
 /**
- * The row a head's rule is read from: a closed universal's member (row 8, its `isa` premise and exceptions the
- * caller's body; denied, a denied item too; row 88 with no kind; row 89 with a role compound's event, `C[X]`, as its
- * premise), each pair of two denial lists (row 26), each denied item of `ue` (row 25) or `u` (row 2), whose text
- * carries the denial, else the claim's (row 1); the caller's body before it.
+ * The row a head's rule is read from: a closed universal's member (its set's row, the premise and exceptions the
+ * caller's body; denied, a denied item too), each pair of two denial lists (row 26), each denied item of `ue` (row 25)
+ * or `u` (row 2), whose text carries the denial, else the claim's (row 1); the caller's body before it.
  */
 export function headRule(h: Head, frames: Frames, body: Literal[], shape: HeadShape, wrap: (t: string) => string): { row: number; how: RuleFill } {
   const lead = h.body ? [...body, ...h.body] : body;
-  if (frames.universal && shape.domain) return { row: 89, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(C[X])"], sign: h.sign, wrap } };
-  if (frames.universal && shape.bound) return { row: 92, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(B[X])"], sign: h.sign, wrap } };
-  if (frames.universal) return { row: shape.anyKind ? 88 : 8, how: { values: { "T[X]": h.text }, lead, leadFor: ["holds(isa(X, K))"], sign: h.sign, wrap } };
+  if (shape.row) return { row: shape.row, how: { values: { "T[X]": h.text }, lead, leadFor: [SET_PREMISE[shape.row]], sign: h.sign, wrap } };
   if (shape.second) return { row: 26, how: { values: { "T[a][b]": h.text }, lead, wrap } };
   if (shape.denial) return { row: denies(shape.denial, "joinSeries:anythingBut") ? 25 : 2, how: { values: { "T[k]": h.text }, lead, wrap } };
   return { row: 1, how: { values: { T: h.text }, lead, sign: h.sign, wrap } };
