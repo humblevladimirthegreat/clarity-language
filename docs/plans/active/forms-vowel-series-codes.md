@@ -1,43 +1,43 @@
 # Handoff: forms-vowel-series-codes
 
-**Status:** IN PROGRESS, 2026-12-22, phase 2 done (C1: the parser, the rows and the construction ids)
+**Status:** IN PROGRESS, 2026-12-22, phase 3 done (C5: the reader, the solver's bids and the realizer)
 
-**Landable cut:** C1: D2a, D2b1, D3a and D3b hold through it.
+**Landable cut:** C5: D2a, D2b1, D2b2, D3a and D3b hold through it.
 
 ## Work map
 
 - D1 (`form.vowelSeries` has a code table row, is in `src/grammar/sets.generated.ts`, and the drill trades it): C3, open.
 - D2a (the word tree's seam vowels are typed as `form.vowelSeries` jobs, and no parser code compares one with a letter): C1, holds.
 - D2b1 (the solver's atoms hold the vowel's job, and no solver code compares one with a letter): C2, holds.
-- D2b2 (no reader, realizer or round-trip code compares a seam vowel in a reading's values with a letter): C5, open.
+- D2b2 (no reader, realizer or round-trip code compares a seam vowel in a reading's values with a letter): C5, holds.
 - D3a (the rows' slots and the construction ids name a seam vowel by job, and their witnesses read as before): C1, holds.
 - D3b (the solver's program rows and the `say.clash.*` ids name it by job): C2, holds.
 - D4 (the follow-up of 2026-12-22 is deleted): C4, open.
 - D5 (`npm run forms -- --drill form.vowelSeries` reports the set row-driven): C3, open.
 - D6 (`npm run forms -- --drill --compare` passes, the baseline changed only by the new set's line): C4, open.
-- D7 (`npm run engine-diff -- --diff` reports no reading changed): C4, open; 0 differences after C2 and after C1; run it after C5 too.
+- D7 (`npm run engine-diff -- --diff` reports no reading changed): C4, open; 0 differences after C2, C1 and C5; run it after C3 too.
 
 Clusters:
 
 - C1 (D2a, D3a): landable, committed.
 - C2 (D2b1, D3b): landable, committed.
-- C5 (D2b2): landable. A reading's values hold the job, not text.
+- C5 (D2b2): landable, committed.
 - C3 (D1, D5): landable.
 - C4 (D4, D6, D7): landable.
 
-Forecast: phase 3 takes C5, C3 and C4, as the story's size of 3 says. C5's slices are about 41k by `outline --cluster`.
+Forecast: phase 4 takes C3 and C4. C3 is about 162k by `outline --cluster` with its files whole, so read them by the anchors under **Clusters left**.
 
 ## Done items that hold
 
 - D2a: phase 2, the type check (a letter compared with a seam vowel does not compile), the tests of `src/parse`, `src/find`, `src/forms` and `src/game`, and 0 differences in `engine-diff`.
 - D2b1: phase 1, `src/interpret/translate*.test.ts`, `solve*.test.ts` and the golden programs.
+- D2b2: phase 3, the tests of `src/interpret`, `src/realize`, `src/spec`, `src/agent` and `src/generic-ui`, the full `verify`, and 0 differences in `engine-diff`.
 - D3a: phase 2, `grammar-rows -- --check --render --prose`, and `src/grammar/fixtures/expand-rows.jsonl`, whose changed rows differ only by a vowel becoming its job.
 - D3b: phase 1, `src/grammar/every-program.test.ts` and `grammar-rows -- --check`.
 
 ## Closed files
 
 - `src/forms/vowel-parts.ts`
-- `src/forms/built.ts`
 - `src/forms/parts.ts`
 - `src/forms/word-shape-rules.ts`
 - `src/forms/word.peggy`
@@ -90,23 +90,48 @@ Forecast: phase 3 takes C5, C3 and C4, as the story's size of 3 says. C5's slice
 - `src/interpret/translate-types.ts`
 - `src/spec/check-solve.ts`
 - `docs/meta/solver.md`
+- `src/interpret/actions.ts`
+- `src/interpret/equal.ts`
+- `src/interpret/in-force.ts`
+- `src/interpret/match.ts`
+- `src/interpret/read.ts`
+- `src/interpret/read-context.ts`
+- `src/interpret/read-terms.ts`
+- `src/interpret/steps.ts`
+- `src/interpret/translate-bid.ts`
+- `src/interpret/translate-helpers.ts`
+- `src/interpret/view-told.ts`
+- `src/realize/acts.ts`
+- `src/realize/built.ts`
+- `src/realize/frames-sake.ts`
+- `src/realize/frames-say.ts`
+- `src/realize/meaning.test.ts`
+- `src/realize/tags.ts`
+- `src/realize/terms.ts`
+- `src/realize/terms-pronoun.ts`
+- `src/realize/words.ts`
+- `src/spec/check-frames.ts`
+- `src/agent/permissions/question.ts`
+- `src/agent/permissions/readback.ts`
+- `src/grammar/compounds.ts`
+- `docs/meta/realizer.md`
 
 ## Clusters left
 
-1. **C5, the reader and the realizer by job** (D2b2). In one commit, since the values flip together.
-   - The writers: `src/interpret/read-context.ts:134`, `:194`, `:201`, `:224`, `:489`, `:490` and `src/interpret/read-terms.ts:60`, `:63`, `:75`, `:87`, each a `memberText("form.vowelSeries", …)` that becomes the job itself.
-   - The reader's letter tests: `src/interpret/actions.ts:147` (`isTag`, and the type `ActionTag`, whose users in `view-told.ts:52`, `src/agent/` and `src/generic-ui/` follow it), `equal.ts:645`, `in-force.ts:57` (the opposed answers), `read-context.ts:302` (`STAKE_URGES`), `read.ts:958` (`DEPARTURE_VOWELS`), `steps.ts:191-192`, and the sites of phase 1's map not checked again: `equal.ts:247`, `match.ts:166` and `:182`, `normalize.ts:137-211`, `translate-bid.ts:37-49`. Then `translate-helpers.ts:51` (`seamVowelOf`).
-   - Outside the reader: `src/spec/check-frames.ts:56`, `src/agent/permissions/question.ts:19`.
-   - `src/realize/`: `built.ts:35` (`ROLE_REACH`) and `:49` (`ABILITY`), `words.ts:144-155` (the builders: `part(slot, vowel)` becomes `vowelPart(slot, vowel)`), `acts.ts:140` (`TALK_LENGTH`), `:161`, `:280` and `:284`, `terms.ts:302` and `:533-554`, `terms-pronoun.ts:44-64` (`POINTER_VOWEL`), `tags.ts:10` (`LETTER`), `frames-sake.ts:26-97`, `frames-ability.ts`.
-   - Tests that hold a value as a letter: `src/interpret/read-audit.test.ts:35` and `:373`, `normalize.test.ts:36-48`, `read.test.ts`, `src/realize/meaning.test.ts:397`, `link-linker.test.ts`, and `src/spec/fixtures/lending.findings.md`.
-2. **C3, the set in the code table and the drill** (D1, D5). `src/forms/code-table.ts`, `word-codes.ts`, `code-respell.ts`, `respell.ts` (`slotSpelledAs`), `drill-sets.ts`, `drill.ts`, `inventory.ts` (`movedFormInventory`), `boundary.test.ts`, `src/parse/slot-match.ts` (`SET_PARTS`), `scripts/grammar-sets.ts`, a committed-trade test beside `src/forms/series-trade.test.ts`.
-3. **C4, the docs and the full checks** (D4, D6, D7). `docs/meta/grammar-tables.md` (the code table, the drill), `docs/backlog/follow-ups.md` (delete the item of phase 3 of `forms-opaque-codes`, and turn round the one from `fragment-tags-same-form-pass`, leaf R7: the word grammar now reads a pointer's, an ability word's and a say answer's vowel from `form.vowelSeries`, so the stage pages' `form.letter.*` tags on them are the ones to correct), `src/forms/drill-baseline.json`.
+1. **C3, the set in the code table and the drill** (D1, D5).
+   - `src/forms/code-table.ts:95-123` (`CODE_TABLE`): the set's row. Its `part` is new, since a seam vowel stands in the slots `stance`, `reach`, `pointer`, `locus`, `answer` and `tag`, and none of them is `series`.
+   - `src/forms/respell.ts:72` (`slotSpelledAs`): send those six slots to one shared map, as `part` goes to `pos`.
+   - `src/forms/drill-sets.ts:76` (the slots) and `measureOne`, `src/forms/drill.ts`, `src/forms/code-respell.ts`, `src/forms/word-codes.ts:213` (`tailRoot`), `src/forms/inventory.ts` (`movedFormInventory`).
+   - `src/forms/built.ts:60` (`vowelPart`): a `codePart` once the set has its row.
+   - `src/parse/slot-match.ts:128` (`SET_PARTS`): it takes every code table row whose `slot` is not `false` on its own, so check what `codeJobReader` gives for the new `part`.
+   - `scripts/grammar-sets.ts:250-270` (`collectSets`): line 261 keeps only the `parser.*` tables, so `form.vowelSeries` needs a way in. Then `npm run grammar-sets -- --write`.
+   - `src/forms/boundary.test.ts`, and a committed-trade test beside `src/forms/series-trade.test.ts`.
+   - Then `npm run forms -- --drill form.vowelSeries`, and fix each site it names that still reads a traded vowel by its old letter.
+2. **C4, the docs and the full checks** (D4, D6, D7). `docs/meta/grammar-tables.md` (the code table, the drill), `docs/backlog/follow-ups.md` (delete the item of phase 3 of `forms-opaque-codes`, and turn round the one from `fragment-tags-same-form-pass`, leaf R7: the word grammar now reads a pointer's, an ability word's and a say answer's vowel from `form.vowelSeries`, so the stage pages' `form.letter.*` tags on them are the ones to correct), `src/forms/drill-baseline.json`.
 
 ## Open files
 
-- `src/interpret/read-context.ts`, `src/interpret/read-terms.ts`: they write a seam vowel into a reading's values as text; C5 writes the job.
-- `src/interpret/translate-helpers.ts`: `seamVowelOf` (line 51) reads a value's text with `memberOfTextIn`; when C5 makes the values jobs, it takes the job with `isMemberJob`, and no caller changes, the frame labels included.
-- `src/realize/meaning.test.ts`: line 397 spells each urge as text with `memberText`; C5 passes the job.
+- `src/forms/built.ts`: line 60, `vowelPart` becomes a `codePart` in C3; nothing else is left there.
 - `src/forms/word-codes.ts`: `tailRoot` takes jobs; C3 has its own edits there.
 - `src/parse/slot-match.ts`: its vowel slots compare jobs; C3 adds the set to `SET_PARTS`.
 - `scripts/grammar-sets.ts`: `VOWEL` is in `JOB_CONSTANTS`; C3 adds `form.vowelSeries` to `collectSets`.
@@ -118,8 +143,13 @@ Forecast: phase 3 takes C5, C3 and C4, as the story's size of 3 says. C5's slice
 - `VOWEL` (`src/grammar/jobs.generated.ts`) holds the ten jobs: compare with `VOWEL.close`, never `"u"`.
 - `src/forms/vowel-parts.ts` exports `VowelJob`, `SingleVowelJob` (the four), `VOWEL_PARTS` (each job's vowels in written order), `hasVowel(vowel, part)`, `isSingleVowel(vowel | undefined)` (a type guard) and `vowelOfParts(parts)` (a tag's vowels to their series member).
 - `src/forms/built.ts` exports `vowelPart(slot, vowel)`, the one place a builder spells a seam vowel; it is a `part` of `memberText` today, so C3 can make it a `codePart` there once the set has its code table row.
-- `src/parse/morph-gloss-tables.ts`: `ABILITY_STANCE`, `SAY_ANSWER`, `SAKE_STANCE`, `SAKE_GRAIN`, `GREETING_STANCE`, `POINTER_VOWEL` and `TAG_NAME` (a tag's letter name) are keyed by `SingleVowelJob`, `REACH_VOWEL` and `EMOTION_URGE` by `VowelJob`; `jobsByLabel(table)` reads one backward as a `Map`. `ROLE_REACH`, `ABILITY`, `POINTER_VOWEL`, `LETTER` and `TALK_LENGTH` of `src/realize/` are second copies of these, by letter.
-- `src/find/query.ts` exports `vowelLetters(vowel)` and `answerValue(word)`: `find` and the round trip's fields (`src/round-trip/fields.ts`) show the vowels as letters, from the word tree, so C5 changes neither.
+- `src/parse/morph-gloss-tables.ts`: `ABILITY_STANCE`, `SAY_ANSWER`, `SAKE_STANCE`, `SAKE_GRAIN`, `GREETING_STANCE`, `POINTER_VOWEL` and `TAG_NAME` (a tag's letter name) are keyed by `SingleVowelJob`, `REACH_VOWEL` and `EMOTION_URGE` by `VowelJob`; `jobsByLabel(table)` reads one backward as a `Map`. The realizer reads these same tables; it has no copies of its own.
+- `src/find/query.ts` exports `vowelLetters(vowel)` and `answerValue(word)`: `find` and the round trip's fields (`src/round-trip/fields.ts`) show the vowels as letters, from the word tree.
+- A reading's `values` hold the job under `stanceVowel`, `reach`, `answer`, `locus`, `pointer` and `tag` (a stacked tag's is the stack's, `openBack` for A+O). A hinge's MAY frame also uses `reach`, for `link` and `expectation`, which are no vowels.
+- `seamVowelOf(frame, key)` (`src/interpret/translate-helpers.ts`) gives a frame's vowel job, or undefined. `viewVowelText(value)` (`src/realize/words.ts`) gives its letters for a gap's text.
+- The bid's scale is the `token.greeting` row's `reads.values.scale`, `open>back>front>close`, and the solver's atoms are `bid(Who,open,4)` and `limit(front)`.
+- `plainWords` (`src/interpret/match.ts:160`) cuts an ability vowel out of a word's `raw` by the vowel's `memberText`. That is the one place in C5 that still matches a vowel's text against a written word, so look there first if a trade changes a match on `guzemexal`.
+- The realizer's import allowlist (`src/realize/meaning.test.ts:155-185`) names `VOWEL`, `VOWEL_PARTS`, `vowelPart` and the glosser's vowel tables.
 - In the shape rows, `{ job: "<part>" }` gives a set part's job, `{ text }` its letters, and `{ vowels: "<part>" }` the jobs of the vowels a series member is made of (`tagWord.1`); `{ letters }` is no value any more. `HookPrefixVowels.1` still gives text, since a hook's vowels are `forms-composed-members`'s.
 - The construction ids are `sake.stance.<job>`, `sake.ending.<job>.<ending>`, `role.scope.<job>`, `scope.vowel.<job>`, `pointer.vowel.<job>` and `pointer.scope.close`; `parser.SAKE_FEATURE_CONSTRUCTIONS` lists them as `stance.<job>` and `ending.<job>.<ending>`.
 - A row's `spell` positions (`pointers.ts:21`) stay letters, as the role letters beside them do: they are the written template.
