@@ -9365,3 +9365,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /\bsleep \d{3,}/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-175 Grep an old row id after the edit, in the grammar-row warning
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `3ee18130f`, `tips-from_stance-word-b-jobs.md` #1
+- **Cause:** in `stance-word-b-jobs` four row ids were replaced with one, and nobody listed the files that named them again after the edits: P1's full `verify` failed after 233 s on `agent-rulings.tsv`, two placement keys in `render-reserved.ts` and a new file that was not literals only (calls 57 to 60), and P2 found two more old ids as it started a full `verify`, which it then stopped (calls 54 to 58)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-row-edit` warning: grep an id that goes or is renamed after the edits and read the hits before a verify; run the two test files after a new grammar file or a removed row), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 100k to 155k weighted tokens and 4 to 5 critical-path minutes per run that removes or renames a row id
+- **Watch:** phase owners that remove or rename a row id, or add a file under `src/grammar/`: whether they grep the old id after the edits and read the hits before a verify starts, whether they run the two named test files first, and whether a full `verify` still fails on an old id or on either test
+- **Harm:** the grep or the two tests run after edits that remove no row, rename no id and add no file, or an old id rewritten where it stands as history
+- **Probe:** `phase-owner: bash /grep -[a-zA-Z]*r[^;]*(?:src scripts data|agent-rulings\.tsv)/` or `phase-owner: report /(?:stale|old|retired) ids?\b/`
+- **Status:** trial
+- **Runs:**
