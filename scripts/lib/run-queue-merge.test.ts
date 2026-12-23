@@ -273,12 +273,12 @@ describe("merge: a finished epic", () => {
 });
 
 describe("merge: the forms drill's compare after the rebase", () => {
-  it("runs the compare when the branch changes src/parse/, not when it changes docs/ alone; a failing one gets one run-merger fix, and stops the story when it fails again", async () => {
-    // `answers`: each compare's exit, in order; `fixes`: the run merger's launches, by tag.
+  it("runs the compare when the branch changes a file of the boundary, a file moved out of it included, not when it changes interior engine files alone; a failing one gets one run-merger fix, and stops the story when it fails again", async () => {
+    // `changes`: the branch's paths, a rename as both of its; `answers`: each compare's exit, in order; `fixes`: the run merger's launches, by tag.
     const cases = [
-      { changes: "src/parse/x.ts", answers: [true], fixes: [], status: "done" },
-      { changes: "docs/a.md", answers: [], fixes: [], status: "done" },
-      { changes: "src/parse/x.ts", answers: [false, false], fixes: ["drill"], status: "finishing" },
+      { changes: ["src/forms/x.ts", "src/parse/x.ts"], answers: [true], fixes: [], status: "done" },
+      { changes: ["src/interpret/x.ts", "src/parse/x.ts", "src/realize/x.ts"], answers: [], fixes: [], status: "done" },
+      { changes: ["src/grammar/forms/role-letter.ts"], answers: [false, false], fixes: ["drill"], status: "finishing" },
     ];
     for (const c of cases) {
       const w = world(["alpha"]);
@@ -292,14 +292,14 @@ describe("merge: the forms drill's compare after the rebase", () => {
         if (moved && line === "merge-base --is-ancestor main run/alpha") return { ok: false, out: "", reason: "other" };
         if (moved && args[0] === "diff" && args.at(-1) === "main") return { ok: true, out: "scripts/x.ts" };
         if (line === "rebase main") moved = false;
-        return cwd === wt && line === "diff --name-only -z main...HEAD" ? { ok: true, out: c.changes } : null;
+        return cwd === wt && line === "diff --name-only -z --no-renames main...HEAD" ? { ok: true, out: c.changes.join("\0") } : null;
       };
       let compares = 0;
       w.npmHook = (_cwd, script, args) => (script === "forms" && args.join(" ") === "--drill --compare" ? c.answers[compares++]! : null);
       const agent = w.deps.agent;
       w.deps.agent = async (launch) => ({ ...(await agent(launch)), ...(launch.role === "run-merger" ? { result: { outcome: "fixed" } } : {}) });
       assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0, w.lines.join("\n"));
-      const name = `${c.changes}, ${c.answers.join(" ")}`;
+      const name = `${c.changes.join(" ")}, ${c.answers.join(" ")}`;
       assert.deepEqual(w.lines.filter((l) => l.includes("forms drill compare")), c.answers.map((ok) => `run-queue: alpha forms drill compare ${ok ? "PASS" : "FAIL"}`), name);
       assert.deepEqual(w.agents.filter((a) => a.role === "run-merger").map((a) => a.tag), c.fixes, name);
       assert.equal(w.story("alpha").status, c.status, name);

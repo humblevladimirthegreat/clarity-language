@@ -5,6 +5,7 @@
  */
 import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, relative, join } from "node:path";
+import { isBoundaryPath } from "../../src/forms/boundary.ts";
 import type { QueueRun } from "../run-queue.ts";
 import { type Backlog, closeFinishedEpic, finishedEpic, loadBacklog, type Story } from "./backlog.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
@@ -924,8 +925,10 @@ function logAreaNotes(tr: QueueRun, id: string): void {
 
 /**
  * The checks after the merge's rebase onto main (`queues.md#the-merge`): the full verify, then, when the run branch
- * changes a path under `DRILL_PATHS`, the forms drill's compare with `src/forms/drill-baseline.json`, which no other
- * check keeps current on main. Each failure takes the same one fix (`fixOnce`).
+ * changes a path of the spelling boundary (`isBoundaryPath`), the forms drill's compare with
+ * `src/forms/drill-baseline.json`. Code outside the boundary holds codes alone, which `lint inventory sides` checks in
+ * the verify by the same list, so no trade of spellings can change what it computes. Each failure takes the same one fix
+ * (`fixOnce`).
  */
 async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string): Promise<void> {
   await fixOnce(tr, id, cwd, {
@@ -938,12 +941,13 @@ async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string): Promise
   });
   let changed: string[];
   try {
-    changed = changedFiles(cwd, "main...HEAD", tr.deps.git);
+    // A rename listed by its new path alone would hide a file moved out of the boundary.
+    changed = changedFiles(cwd, ["--no-renames", "main...HEAD"], tr.deps.git);
     // fallback: an unread diff stops the story with git's message
   } catch (e) {
     return stop(tr, id, `the paths ${runBranch(id)} changes could not be read for the forms drill: ${(e as Error).message}`, "story");
   }
-  if (!changed.some((p) => DRILL_PATHS.some((dir) => p.startsWith(dir)))) return;
+  if (!changed.some(isBoundaryPath)) return;
   const compare = async (): Promise<boolean> => {
     const ok = await tr.deps.npm(cwd, "forms", "--drill", "--compare");
     tr.deps.log(`run-queue: ${id} forms drill compare ${ok ? "PASS" : "FAIL"}`);
@@ -958,9 +962,6 @@ async function verifyAfterRebase(tr: QueueRun, id: string, cwd: string): Promise
     passes: "the forms drill's compare passes",
   });
 }
-
-/** The folders whose change on a run branch makes the merge run the forms drill's compare (`verifyAfterRebase`). */
-const DRILL_PATHS = ["src/parse/", "src/realize/", "src/forms/"] as const;
 
 /**
  * A check after the merge's rebase (`verifyAfterRebase`): its run, the words of its failure and where its output is,

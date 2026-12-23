@@ -2,9 +2,10 @@
 // (docs/meta/grammar-tables.md#by-id): engine code names a closed form by its set and job, never by its spelling. The
 // sets are every set of the default inventory (src/forms/inventory.ts): the data sets (`closed.*`, `overlay.*`) and the
 // form tables (`parser.*`, `form.*`). A member shorter than the shortest checked length also matches ordinary strings,
-// so it is left to the drill (`npm run forms -- --drill`). Read: the TypeScript and JavaScript files under the engine
-// folders, outside the inventories, generated files and tests. A literal whose line carries `// form: <reason>` (an IPA
-// table, a message that quotes a form) is not a finding; a `// form:` marker with no reason is one.
+// so it is left to `lint inventory sides` outside the spelling boundary (src/forms/boundary.ts) and to the drill
+// (`npm run forms -- --drill`) inside it. Read: the TypeScript and JavaScript files under the engine folders, outside the
+// inventories, generated files and tests. A literal whose line carries `// form: <reason>` (an IPA table, a message that
+// quotes a form) is not a finding; a `// form:` marker with no reason is one.
 // The word grammar (`src/forms/word.peggy`, docs/meta/grammar-tables.md#word-grammar) is read as a grammar: a literal or
 // class of its rules that holds a letter, outside a generated block, is a finding unless its line carries
 // `// form: <reason>`, and so is a generated block that differs from what `npm run grammar-sets -- --write` writes.
@@ -25,7 +26,7 @@ export const ENGINE_DIRS = ["src/forms", "src/parse", "src/interpret", "src/real
  * English word, a job name, an ordinal suffix). Measured 2026-12-17 over the engine folders: length 3, 49 matches, none
  * false; length 2, 389 matches, 22 false (`"or"` as a clause job and a parser rule, `"on"` and `"an"` as English, `"th"`
  * as an ordinal suffix); length 1, 1,993 matches, an English article or a single letter among them. Below this length
- * the drill (`npm run forms -- --drill`) is the check.
+ * `lint inventory sides` is the check outside the spelling boundary, and the drill (`npm run forms -- --drill`) inside it.
  */
 export const MIN_LENGTH = 3;
 const MARKER = /\/\/\s*form:(.*)$/;

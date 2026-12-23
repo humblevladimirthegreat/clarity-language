@@ -2128,10 +2128,11 @@
             "diff",
             "--name-only",
             "-z",
+            "--no-renames",
             "main...HEAD"
           ],
           "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "58afbd3244b70cd1"
         },
         {
@@ -3015,10 +3016,11 @@
             "diff",
             "--name-only",
             "-z",
+            "--no-renames",
             "main...HEAD"
           ],
           "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "1c9c2594887632f0"
         },
         {
@@ -3200,10 +3202,11 @@
             "diff",
             "--name-only",
             "-z",
+            "--no-renames",
             "main...HEAD"
           ],
           "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "1c9c2594887632f0"
         },
         {
@@ -4183,10 +4186,11 @@
             "diff",
             "--name-only",
             "-z",
+            "--no-renames",
             "main...HEAD"
           ],
           "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "58afbd3244b70cd1"
         },
         {
@@ -5177,10 +5181,11 @@
             "diff",
             "--name-only",
             "-z",
+            "--no-renames",
             "main...HEAD"
           ],
           "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "58afbd3244b70cd1"
         },
         {
@@ -6040,10 +6045,11 @@
             "diff",
             "--name-only",
             "-z",
+            "--no-renames",
             "main...HEAD"
           ],
           "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000work/alpha-1.md\u0000work/alpha-2.md\u0000",
           "tree": "58afbd3244b70cd1"
         },
         {
