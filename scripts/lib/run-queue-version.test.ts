@@ -13,7 +13,7 @@ import { sendSettings, storedSettings } from "./runner-settings-store.ts";
 import { endOnVersionClash, runOf, STORE_VERSION_EXIT, versionClash } from "./run-queue-store.ts";
 import { world } from "./run-queue-world.ts";
 import { replay, replayAsync } from "./git-replay.ts";
-import { RAISED, SCENES } from "./git-scenes/run-queue-version.ts";
+import { MERGED_RAISE, RAISED, SCENES } from "./git-scenes/run-queue-version.ts";
 import { storyId } from "./plan-paths.ts";
 
 /** The store's version error as its module throws it: its name, its message and the two versions. */
@@ -114,7 +114,7 @@ describe("a merge that raises the store's version", () => {
     // The runner's side. Two slots, three one-phase stories: one merges a raised version while two's phase still runs.
     const { result: r } = await replayAsync(SCENES, "raise");
     const { w } = r;
-    const reason = `store version ${raised} above the runner's ${own}`;
+    const reason = `store version ${MERGED_RAISE} above the runner's ${own}`;
     assert.ok(w.lines.includes("run-queue: a slot is free, but no story starts beside two: main holds a store version above this runner's; the runner reloads once they merge"), w.lines.join("\n"));
     assert.ok(w.mainGit.some((args) => args.join(" ") === `show ${r.oneMerge}:${STORE_VERSION_FILE}`), "the merge's log line reads the version from the merge commit");
     assert.ok(w.lines.some((l) => l.endsWith(` one asks the runner to reload: ${reason}`)), w.lines.join("\n"));

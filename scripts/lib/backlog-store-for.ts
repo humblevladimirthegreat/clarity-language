@@ -20,9 +20,23 @@ export { StoreRecordError };
 /** The backlog's store: a story's record by its id, an epic's by its file name, changed by the backlog's commands. */
 export type BacklogStore = Store<StoryRecord, EpicRecord, Command>;
 
+/** The store version code speaks at a root, where a test set one (`speakVersion`), by the root's absolute path. */
+const spoken = new Map<string, number>();
+
+/** The store version code speaks at `root`: `STORE_VERSION`, unless a test set another (`speakVersion`). */
+export const versionFor = (root: string): number => spoken.get(resolve(root)) ?? STORE_VERSION;
+
+/**
+ * Test support: has code speak store version `version` at the temp folder `root` until the process ends, whatever
+ * store is provided or forgotten there, so that what it writes there is the same after a raise of `STORE_VERSION`.
+ */
+export function speakVersion(root: string, version: number): void {
+  spoken.set(resolve(root), version);
+}
+
 /** Builds the store of a root nothing was provided for: the store of the clone the root is a checkout of. */
 const defaultProvider = (root: string, readOnly: boolean, run?: GitRun, upgraded?: (result: UpgradeResult) => void): BacklogStore =>
-  openClone(root, { readOnly, ...(run ? { git: { run, input: gitInput } } : {}), ...(upgraded ? { upgraded } : {}) });
+  openClone(root, { readOnly, version: versionFor(root), ...(run ? { git: { run, input: gitInput } } : {}), ...(upgraded ? { upgraded } : {}) });
 
 /** The environment variable that, set to `none`, has `storeFor` throw where it would build a store by default. */
 const DEFAULT_ENV = "BACKLOG_STORE_DEFAULT";
@@ -67,12 +81,12 @@ export function storeFor(root: string, opts: { readOnly?: boolean; git?: GitRun 
  */
 export function pendingUpgradeLine(root: string): string | null {
   const stored = storeVersion(storePath(resolve(root)));
-  return stored >= STORE_VERSION ? null : upgradeLine(stored, "this status");
+  return stored >= versionFor(root) ? null : upgradeLine(root, stored, "this status");
 }
 
-/** The line of a store at version `stored`, older than this code, that `reader` reads from an upgraded copy. */
-const upgradeLine = (stored: number, reader: string): string =>
-  `the backlog store is at version ${stored} and this code is at version ${STORE_VERSION}: ${reader} reads an upgraded copy; the runner upgrades the store at its next reload, and \`npm run backlog -- migrate --write\` does with no runner`;
+/** The line of the store of `root` at version `stored`, older than this code, that `reader` reads from an upgraded copy. */
+const upgradeLine = (root: string, stored: number, reader: string): string =>
+  `the backlog store is at version ${stored} and this code is at version ${versionFor(root)}: ${reader} reads an upgraded copy; the runner upgrades the store at its next reload, and \`npm run backlog -- migrate --write\` does with no runner`;
 
 /**
  * Opens the store of `root` for a process that only reads (`storeFor`'s `readOnly`), so a store older than the code
@@ -82,7 +96,7 @@ const upgradeLine = (stored: number, reader: string): string =>
 export function openForReading(root: string, git?: GitRun): string | null {
   let from: number | null = null;
   storeFor(root, { readOnly: true, git, upgraded: (r) => void (from = r.from) });
-  return from === null ? null : upgradeLine(from, "this command");
+  return from === null ? null : upgradeLine(root, from, "this command");
 }
 
 /** Makes `store` the store of `root` for this process, in place of any it had. The caller closes `store`. */

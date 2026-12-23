@@ -6,14 +6,12 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore } from "../git-scene.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
-import { world, writeWorldFiles } from "../run-queue-world.ts";
+import { SEEDED_VERSION_FILE, world, writeWorldFiles } from "../run-queue-world.ts";
 
 /** Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), the store version file at this code's version, which each merge reads, and `src/stray.ts`. */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n`, "src/stray.ts": "stray\n" } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE, "src/stray.ts": "stray\n" } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's merge lock holds its pid" },

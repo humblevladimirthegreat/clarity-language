@@ -10,7 +10,8 @@ import { backlogRules, type Command } from "../backlog-commands.ts";
 import type { EpicRecord, StoryRecord, Who } from "../backlog-record.ts";
 import { SNAPSHOT_REF } from "../backlog-snapshot.ts";
 import { backupBehind, backupStore, restoreStore, SNAPSHOT_ORIGIN_REF } from "../backlog-store-backup.ts";
-import { memoryStore, openStore, type Store, type StoreDump, STORE_VERSION } from "../backlog-store.ts";
+import { memoryStore, openStore, type Store, type StoreDump } from "../backlog-store.ts";
+import { SEED_VERSION } from "../backlog-store-seed.ts";
 import { defineScenes, type Ignore, must, type SceneContext } from "../git-scene.ts";
 import { phaseName } from "../plan-paths.ts";
 import { snapshotGit } from "./backlog-snapshot.ts";
@@ -32,7 +33,7 @@ function land(store: BacklogStore, command: Command, by: Who = "runner"): void {
 
 /** An in-memory store with a few commands by several writers, on stories, an epic and the runner's settings, over more than one month. */
 export function filled(): BacklogStore {
-  const store: BacklogStore = memoryStore(backlogRules, null, { now: daily("2026-11-27T09:00:00.000Z") });
+  const store: BacklogStore = memoryStore(backlogRules, null, { now: daily("2026-11-27T09:00:00.000Z"), version: SEED_VERSION });
   land(store, { kind: "planned", id: "walk", phases: [phaseName("1"), phaseName("2")], small: false, carryover: "walk-rest" });
   land(store, { kind: "priority-set", subject: { kind: "epic", id: "big.md" }, value: 1.5 }, "ui");
   land(store, { kind: "taken-up", id: "walk", at: "2026-11-28T09:00:00.000Z" });
@@ -54,7 +55,7 @@ export function grown(): BacklogStore {
 
 /** A store another clone backed up: one command. */
 function other(): BacklogStore {
-  const store: BacklogStore = memoryStore(backlogRules, null, { now: daily("2026-12-05T09:00:00.000Z") });
+  const store: BacklogStore = memoryStore(backlogRules, null, { now: daily("2026-12-05T09:00:00.000Z"), version: SEED_VERSION });
   land(store, { kind: "priority-set", subject: { kind: "story", id: "elsewhere" }, value: 1 }, "user");
   return store;
 }
@@ -70,7 +71,7 @@ const dbFile = (c: SceneContext, name: string): string => join(c.root, "tmp", na
 
 /** What the database at `file` holds. */
 function dumpOf(file: string): StoreDump {
-  const store = openStore(file, backlogRules);
+  const store = openStore(file, backlogRules, { version: SEED_VERSION });
   try {
     return store.dump();
   } finally {
@@ -143,22 +144,22 @@ export const SCENES = defineScenes("backlog-store-backup", {
       const read = (...args: string[]) => c.git(c.root, ...args).out;
       backupStore(c.root, filled(), git);
       git.calls.length = 0;
-      const local = restoreStore(c.root, dbFile(c, "local"), git);
+      const local = restoreStore(c.root, dbFile(c, "local"), git, SEED_VERSION);
       const localCalls = git.calls.splice(0).filter((a) => a[0] !== "cat-file");
       const localDump = dumpOf(dbFile(c, "local"));
       read("update-ref", "-d", SNAPSHOT_REF);
       read("update-ref", "-d", SNAPSHOT_ORIGIN_REF);
       const unlock = lockRef(c, SNAPSHOT_ORIGIN_REF);
-      const unmarked = restoreStore(c.root, dbFile(c, "unmarked"), git);
+      const unmarked = restoreStore(c.root, dbFile(c, "unmarked"), git, SEED_VERSION);
       unlock();
       read("update-ref", "-d", SNAPSHOT_REF);
       git.calls.length = 0;
-      const fetched = restoreStore(c.root, dbFile(c, "fetched"), git);
+      const fetched = restoreStore(c.root, dbFile(c, "fetched"), git, SEED_VERSION);
       const fetchedCalls = git.calls.splice(0).filter((a) => a[0] !== "cat-file");
       const fetchedDump = dumpOf(dbFile(c, "fetched"));
       const behind = backupBehind(c.root, git);
-      backupStore(c.root, { dump: () => ({ ...filled().dump(), version: STORE_VERSION + 1 }) }, git);
-      const later = restoreStore(c.root, dbFile(c, "later"), git);
+      backupStore(c.root, { dump: () => ({ ...filled().dump(), version: SEED_VERSION + 1 }) }, git);
+      const later = restoreStore(c.root, dbFile(c, "later"), git, SEED_VERSION);
       return { local, localCalls, localDump, unmarked, fetched, fetchedCalls, fetchedDump, behind, later, made: ["unmarked", "later"].filter((n) => existsSync(dirname(dbFile(c, n)))) };
     },
   },

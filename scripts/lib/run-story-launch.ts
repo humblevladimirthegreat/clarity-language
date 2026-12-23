@@ -27,7 +27,7 @@ import { allUnderWay, underWayNow } from "./backlog-queue.ts";
 import type { Who } from "./backlog-record.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { branchFileText } from "./backlog-store-branch.ts";
-import { stateOf, storeFor } from "./backlog-store-for.ts";
+import { stateOf, storeFor, versionFor } from "./backlog-store-for.ts";
 import { runBranch, runRecordFile, storyFile, storyId } from "./plan-paths.ts";
 import type { GitResult, GitRun } from "./git-run.ts";
 import { exceptCloudHolders, slotBlockers } from "./run-queue-slots.ts";
@@ -243,7 +243,7 @@ function seedBranch(root: Checkout, id: string, git: FireDeps["git"]): string | 
   // with the record on top, so the session carries on from it.
   const local = localTip(root, id, git);
   if (local !== null && (base === "main" || (local !== base && git(root, "merge-base", "--is-ancestor", base, local).ok))) base = local;
-  const pushed = pushBranchFiles(git, root, { id, base, files: [{ path: file, text: branchFileText(id, record) }], message: `${id}: the record at the launch` });
+  const pushed = pushBranchFiles(git, root, { id, base, files: [{ path: file, text: branchFileText(id, record, versionFor(root)) }], message: `${id}: the record at the launch` });
   return pushed.ok ? null : pushed.why;
 }
 

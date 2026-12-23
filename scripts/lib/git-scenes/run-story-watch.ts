@@ -11,7 +11,7 @@ import type { StoryState } from "../backlog.ts";
 import type { CloudHeld, StoryRecord } from "../backlog-record.ts";
 import { branchFileText } from "../backlog-store-branch.ts";
 import { storeFor } from "../backlog-store-for.ts";
-import { SEED_AT, seedCloud, seedState } from "../backlog-store-seed.ts";
+import { SEED_AT, SEED_VERSION, seedCloud, seedState } from "../backlog-store-seed.ts";
 import { type MainCheckout, mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
@@ -54,7 +54,7 @@ function parkRecord(): string {
   ];
   const park = { at: "2026-12-07T11:00:00.000Z", by: "phase" as const, phase: phaseName("1"), decisions };
   const life: Life = { status: "running", phases: PHASES, phase: phaseName("1"), rest: false, finished: [], park };
-  return branchFileText("w", { life, priority: null, skipRetro: false, created: null, staged: {} });
+  return branchFileText("w", { life, priority: null, skipRetro: false, created: null, staged: {} }, SEED_VERSION);
 }
 
 /** A state that is no lifecycle of `running`: a number for a phase, a string for points. */

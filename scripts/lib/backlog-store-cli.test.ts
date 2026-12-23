@@ -8,7 +8,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { CLOUD_OWNED } from "./backlog-commands.ts";
-import { STORE_VERSION, type StoreDump } from "./backlog-store.ts";
+import type { StoreDump } from "./backlog-store.ts";
+import { SEED_VERSION } from "./backlog-store-seed.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/backlog-store-cli.ts";
 
@@ -74,7 +75,7 @@ describe("the backlog command line on a story in the cloud", () => {
 describe("the backlog command line on a store of a newer version", () => {
   it("refuses each command with the line that says to rebase, and writes nothing", () => {
     const { result: r } = replay(SCENES, "newer");
-    const refused = stopped(`backlog: the backlog store is at version ${STORE_VERSION + 1} and this code is at version ${STORE_VERSION}: this checkout is behind the store, rebase it onto main`);
+    const refused = stopped(`backlog: the backlog store is at version ${SEED_VERSION + 1} and this code is at version ${SEED_VERSION}: this checkout is behind the store, rebase it onto main`);
     for (const [argv, outcome] of r.outcomes) assert.deepEqual(outcome, refused, argv);
     assert.equal(r.outcomes.length, 10);
     assert.ok(r.bytesKept, "the database is byte for byte as it was");

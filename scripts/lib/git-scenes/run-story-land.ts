@@ -19,7 +19,7 @@ import type { Cloud, StoryRecord } from "../backlog-record.ts";
 import { phaseStep } from "../backlog-schemas.ts";
 import { branchFileText } from "../backlog-store-branch.ts";
 import { storeFor } from "../backlog-store-for.ts";
-import { seedCloud, seedSessionBuild, seedState } from "../backlog-store-seed.ts";
+import { SEED_VERSION, seedCloud, seedSessionBuild, seedState } from "../backlog-store-seed.ts";
 import { type MainCheckout, mainCheckout, runCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, must, type SceneContext, type SceneSetup, type Vary } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
@@ -52,7 +52,7 @@ const WORKTREES: Ignore = { path: ".claude/worktrees", why: "the run worktree: g
 
 /** The text of `w`'s record file as a session's store writes it on the branch: `state` at `status`. */
 export const onBranch = (state: StoryState, status: Life["status"] = "finishing"): string =>
-  branchFileText("w", { life: { ...state, status } as Life, priority: null, skipRetro: false, created: null, staged: {} });
+  branchFileText("w", { life: { ...state, status } as Life, priority: null, skipRetro: false, created: null, staged: {} }, SEED_VERSION);
 
 const P1 = phaseStep(phaseName("1"));
 /** `w` running phase P2 of its plan. */
@@ -323,7 +323,7 @@ export const SCENES = defineScenes("run-story-land", {
       s.git("add", "--all");
       s.git("commit", "-q", "-m", "story w");
       s.git("push", "-q", "origin", "main");
-      s.commit({ "a.txt": "2\n", [`${RUN_STATE_DIR}/record.json`]: branchFileText("w", BRANCH_RECORD), [`${RUN_STATE_DIR}/cloud.log`]: "10:01 phase P1 started\n" }, "the session's work, its record and its log");
+      s.commit({ "a.txt": "2\n", [`${RUN_STATE_DIR}/record.json`]: branchFileText("w", BRANCH_RECORD, SEED_VERSION), [`${RUN_STATE_DIR}/cloud.log`]: "10:01 phase P1 started\n" }, "the session's work, its record and its log");
       s.git("push", "-q", "origin", "main:run/w");
       s.git("reset", "-q", "--hard", "origin/main");
       s.commit({ "b.txt": "2\n" }, "main moves");

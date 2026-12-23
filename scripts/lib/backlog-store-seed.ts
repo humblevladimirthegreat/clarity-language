@@ -3,21 +3,25 @@
  * epics stand for, and provides the store for that folder, so that `storeFor(root)` (`backlog-store-for.ts`) gives
  * it to the code under test. `seedState`, `seedCloud`, `seedPriority` and `seedDump` put a record in a state no test
  * wants to reach command by command. The clock is fixed at `SEED_AT`, so every time a seeded store writes is that one, unless
- * the seed names its own clock (`opts.now`), which the store keeps through every later seed.
+ * the seed names its own clock (`opts.now`), which the store keeps through every later seed. The store's version is fixed at
+ * `SEED_VERSION`, which code then speaks at that folder, so a raise of `STORE_VERSION` changes no git recording.
  */
 import type { Story, StoryState, StoryStatus } from "./backlog.ts";
 import { applyCommand, type Command } from "./backlog-commands.ts";
 import { parseSetting, type RunnerSettings } from "./run-queue-settings.ts";
 import { rowsOfSettings } from "./runner-settings-commands.ts";
 import { type Cloud, type EpicRecord, type SessionBuild, newEpicRecord, newStoryRecord, parseEpic, parseStory, type Priority, type StoryRecord, type Who } from "./backlog-record.ts";
-import { memoryStore, STORE_VERSION, type StoreDump, type StoreEvent, type StoreRules, type Subject } from "./backlog-store.ts";
-import { type BacklogStore, provideStore, storeFor } from "./backlog-store-for.ts";
+import { memoryStore, type StoreDump, type StoreEvent, type StoreRules, type Subject } from "./backlog-store.ts";
+import { type BacklogStore, provideStore, speakVersion, storeFor } from "./backlog-store-for.ts";
 import { type Life, parseRun, RunError } from "./run-queue-life.ts";
 import { type EpicFile, epicFile, type StoryId, storyId } from "./plan-paths.ts";
 import type { Checkout } from "./checkouts.ts";
 
 /** The one time of a seeded store's clock: when every seeded record was created and every seeded priority set. */
 export const SEED_AT = "2026-01-02T03:04:05.000Z";
+
+/** The one version of a seeded store, whatever `STORE_VERSION` is, and so of the snapshots and branch files a scene commits. */
+export const SEED_VERSION = 1;
 
 /** A seeded store's options: `now` is the clock its commands are stamped with, in place of the fixed `SEED_AT`. */
 export type SeedOptions = { now?: () => Date };
@@ -38,8 +42,8 @@ function build(dump: SeedDump, now: () => Date): BacklogStore {
     setting: (key, value) => (filled ? parseSetting(key, value) : value),
     apply: applyCommand,
   };
-  const whole: StoreDump = { version: STORE_VERSION, stories: dump.stories ?? {}, epics: dump.epics ?? {}, ...(dump.settings ? { settings: dump.settings } : {}), events: dump.events ?? [] };
-  const store = memoryStore(rules, whole, { now });
+  const whole: StoreDump = { version: SEED_VERSION, stories: dump.stories ?? {}, epics: dump.epics ?? {}, ...(dump.settings ? { settings: dump.settings } : {}), events: dump.events ?? [] };
+  const store = memoryStore(rules, whole, { now, version: SEED_VERSION });
   filled = true;
   return store;
 }
@@ -93,6 +97,13 @@ class SeededStore implements BacklogStore {
   }
 }
 
+/** Provides `store` for `root`, where code speaks its version from then on. */
+function provideSeeded(root: Checkout, store: SeededStore): BacklogStore {
+  speakVersion(root, SEED_VERSION);
+  provideStore(root, store);
+  return store;
+}
+
 /** The store seeded for `root`; throws when `root` has none, since only a seeded store can be refilled. */
 function seeded(root: Checkout, what: string): SeededStore {
   const found = storeFor(root);
@@ -129,9 +140,7 @@ export function seedRoot(root: Checkout, stories: Story[], states: Record<string
   const unlisted = Object.keys(states).filter((id) => !Object.hasOwn(dump.stories, id));
   if (unlisted.length) throw new Error(`seedRoot: a state for ${unlisted.join(", ")}, which the stories do not list`);
   for (const [name, value] of Object.entries(epics)) dump.epics[epicFile(name)] = parseEpic(epicFile(name), { priority: priorityOf(value), created: SEED_AT });
-  const store = new SeededStore(dump, opts);
-  provideStore(root, store);
-  return store;
+  return provideSeeded(root, new SeededStore(dump, opts));
 }
 
 /**
@@ -139,9 +148,7 @@ export function seedRoot(root: Checkout, stories: Story[], states: Record<string
  * that does not parse, a priority's `by` and `at`, or an event log. Returns the store.
  */
 export function seedDump(root: Checkout, dump: SeedDump, opts: SeedOptions = {}): BacklogStore {
-  const store = new SeededStore(dump, opts);
-  provideStore(root, store);
-  return store;
+  return provideSeeded(root, new SeededStore(dump, opts));
 }
 
 /**

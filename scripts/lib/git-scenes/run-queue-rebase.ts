@@ -7,13 +7,11 @@
 import { join } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { seedState } from "../backlog-store-seed.ts";
 import { defineScenes, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { SlotEnd, type StopScope } from "../run-queue-modes.ts";
 import { rebaseOntoMain } from "../run-queue-phases.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
-import { world, type World } from "../run-queue-world.ts";
+import { SEEDED_VERSION_FILE, world, type World } from "../run-queue-world.ts";
 
 /** Story alpha's run worktree, inside the repo and ignored by it. */
 const WT = "wt/alpha";
@@ -67,7 +65,7 @@ function conflicting({ git, commit, write }: SceneSetup): void {
   commit({ "a.ts": "a on main, by hand\n" }, "a hand edit");
 }
 
-const BASE = { files: { ".gitignore": "wt/\n", "a.ts": "a\n", "docs/a b.md": "doc\n", "scripts/x.ts": "x\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
+const BASE = { files: { ".gitignore": "wt/\n", "a.ts": "a\n", "docs/a b.md": "doc\n", "scripts/x.ts": "x\n", ...SEEDED_VERSION_FILE } };
 
 export const SCENES = defineScenes("run-queue-rebase", {
   /** Main renamed to `trunk`, so `merge-base main HEAD` finds no main. */

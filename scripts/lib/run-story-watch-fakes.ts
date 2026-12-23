@@ -11,7 +11,7 @@ import { storyFileText, type StoryFile } from "./backlog-files.ts";
 import { type Cloud, newStoryRecord, type StoryRecord } from "./backlog-record.ts";
 import { branchFileText } from "./backlog-store-branch.ts";
 import { storeFor } from "./backlog-store-for.ts";
-import { SEED_AT, seedCloud, seedRoot } from "./backlog-store-seed.ts";
+import { SEED_AT, SEED_VERSION, seedCloud, seedRoot } from "./backlog-store-seed.ts";
 import { type Story, type StoryState, storyText } from "./backlog.ts";
 import { type Checkout, runCheckout } from "./checkouts.ts";
 import { phaseStep } from "./backlog-schemas.ts";
@@ -94,7 +94,7 @@ export type FakeFiles = { record?: string | null; log?: string };
  * is not valid.
  */
 export function recordFileText(id: string, status: Story["status"], state: StoryState): string {
-  return branchFileText(id, { ...newStoryRecord(SEED_AT), life: { ...state, status } } as StoryRecord);
+  return branchFileText(id, { ...newStoryRecord(SEED_AT), life: { ...state, status } } as StoryRecord, SEED_VERSION);
 }
 
 /** The commit a fake `git commit-tree` makes: what `watchFakes` answers a branch commit with. */

@@ -10,13 +10,11 @@ import { QueueRun } from "../../run-queue.ts";
 import { loadBacklog, next, type Story } from "../backlog.ts";
 import { refillFileFront } from "../backlog-standing.ts";
 import { seedPriority } from "../backlog-store-seed.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { type Checkout, mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
 import { epicFile, EPICS_DIR, storyFile, storyId } from "../plan-paths.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
 import { ledgerFile } from "../run-queue-standing.ts";
-import { handoffWith, limitsOf, putStory, storyOf, world, type World, type WorldOptions, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
+import { handoffWith, limitsOf, putStory, SEEDED_VERSION_FILE, storyOf, world, type World, type WorldOptions, writeStoryFileOf, writeWorldFiles } from "../run-queue-world.ts";
 
 /** Standing epic `opt.md` at priority 1, with a one-phase `## Refill` section and no Done list. */
 export const STANDING_EPIC_BASE = [
@@ -83,7 +81,7 @@ export function putStanding(root: Checkout, epic: string = STANDING_EPIC): void 
 }
 
 /** Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), and the store version file at this code's version, which each merge reads. */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n` } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's merge lock and the auditor's log" },

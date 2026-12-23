@@ -18,7 +18,7 @@ import type { LandingStep, StoryRecord } from "./backlog-record.ts";
 import { type GateReport, retroGate } from "./retro-gate.ts";
 import { retroSizes } from "./retro-sizes.ts";
 import { recordOfBranchFile } from "./backlog-store-branch.ts";
-import { storeFor } from "./backlog-store-for.ts";
+import { storeFor, versionFor } from "./backlog-store-for.ts";
 import type { Checkout, RunCheckout } from "./checkouts.ts";
 import { runBranch, runLogFile, runRecordFile, runStateDir, storyId } from "./plan-paths.ts";
 import type { StoryRun } from "./run-queue-life.ts";
@@ -347,7 +347,7 @@ export function copyTip(root: Checkout, id: string, deps: WatchDeps): TipCopy {
     if (held?.cloud) return { tip: read.tip, record: held, fresh: false, lines: [] };
   }
   const at = `origin/${runBranch(id)} at ${read.tip.slice(0, 12)}`;
-  const parsed = recordOfBranchFile(read.text, id);
+  const parsed = recordOfBranchFile(read.text, id, versionFor(root));
   if (!parsed.ok) return { stop: `${at}: ${relative(root, file).split(sep).join("/")} is not the story's record: ${parsed.problem}` };
   const sent = storeFor(root).apply({ kind: "cloud-copied", id, tip: read.tip, life: parsed.record.life }, "watcher");
   const refusal = sent.ok ? null : sent.refusal;

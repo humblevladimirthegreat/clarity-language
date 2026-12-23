@@ -8,17 +8,15 @@ import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { QueueRun } from "../../run-queue.ts";
-import { STORE_VERSION } from "../backlog-store.ts";
 import { mainCheckout } from "../checkouts.ts";
 import { defineScenes, type Ignore, type SceneContext, type SceneSetup } from "../git-scene.ts";
-import { STORE_VERSION_FILE } from "../run-queue-reload.ts";
-import { world, writeWorldFiles } from "../run-queue-world.ts";
+import { SEEDED_VERSION_FILE, world, writeWorldFiles } from "../run-queue-world.ts";
 
 /** The runner's settings the scenes start from, besides the override. */
 export const DEFAULTS = {};
 
 /** Main's files: what git ignores (the world's run worktrees and the runner's `tmp/`), the store version file at this code's version, which each merge reads, and `x.md`. */
-const BASE = { files: { ".gitignore": "wt/\ntmp/\n", [STORE_VERSION_FILE]: `{ "version": ${STORE_VERSION} }\n`, "x.md": "x\n" } };
+const BASE = { files: { ".gitignore": "wt/\ntmp/\n", ...SEEDED_VERSION_FILE, "x.md": "x\n" } };
 
 const IGNORE: Ignore[] = [
   { path: "tmp", why: "the runner's merge lock holds its pid" },

@@ -13,7 +13,7 @@ import { type Checkout, cloneCheckouts } from "./checkouts.ts";
 import { parseStoryFile, type StoryFile } from "./backlog-files.ts";
 import { REFILL_KIND } from "./backlog-standing.ts";
 import { openBranchStore } from "./backlog-store-branch.ts";
-import { type BacklogStore, forgetStore, provideStore } from "./backlog-store-for.ts";
+import { type BacklogStore, forgetStore, provideStore, versionFor } from "./backlog-store-for.ts";
 import { lockDrift } from "./node-modules-sync.ts";
 import { runBranch, runRecordFile, STORIES_DIR, storyFile, storyId } from "./plan-paths.ts";
 import { queueDeps, ownSettings } from "./run-queue-deps.ts";
@@ -170,7 +170,7 @@ export async function runInCloud(root: Checkout, args: { id: string; ceiling: nu
   const file = runRecordFile(root, id);
   let store: BacklogStore;
   try {
-    store = openBranchStore(file);
+    store = openBranchStore(file, { version: versionFor(root) });
   } catch (e) { // fallback: the failure is logged with its message and the run exits 2
     const at = relative(root, file);
     if (!existsSync(file)) deps.log(`run-story: ${id}: ${branch} holds no record file ${at}: the launch seeds it when it pushes the branch; not run`);

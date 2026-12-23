@@ -147,23 +147,23 @@ export function createBranchStore(file: string, dump: StoreDump | null, opts: St
 }
 
 /**
- * The text of a new branch file for story `id`: a dump that holds `record` as the one record, and no event. The
+ * The text of a new branch file for story `id` at `version`: a dump that holds `record` as the one record, and no event. The
  * record's `cloud` part is left out, since it is about the local checkout's side and the branch's session never reads it.
  */
-export function branchFileText(id: string, record: StoryRecord): string {
+export function branchFileText(id: string, record: StoryRecord, version = STORE_VERSION): string {
   const kept = Object.fromEntries(Object.entries(record).filter(([key]) => key !== "cloud"));
-  return dumpText({ version: STORE_VERSION, stories: { [id]: kept }, epics: {}, events: [] });
+  return dumpText({ version, stories: { [id]: kept }, epics: {}, events: [] });
 }
 
 /**
  * Story `id`'s record in a branch file's `text`, parsed by the backlog's rules. The problem is given instead when the
- * text is no dump, when the dump is at another version than the code, when it holds no record of `id`, or when the
+ * text is no dump, when the dump is at another version than `version`, the code's, when it holds no record of `id`, or when the
  * rules refuse the record.
  */
-export function recordOfBranchFile(text: string, id: string): BranchRecord {
+export function recordOfBranchFile(text: string, id: string, version = STORE_VERSION): BranchRecord {
   const dump = dumpOfText(text);
   if (typeof dump === "string") return { ok: false, problem: `the text is no branch file: ${dump}` };
-  if (dump.version !== STORE_VERSION) return { ok: false, problem: new StoreVersionError(dump.version, STORE_VERSION, "the branch file").message };
+  if (dump.version !== version) return { ok: false, problem: new StoreVersionError(dump.version, version, "the branch file").message };
   if (!Object.hasOwn(dump.stories, id)) {
     const held = Object.keys(dump.stories);
     return { ok: false, problem: `the branch file holds no record of ${id}: ${held.length ? `it holds ${held.join(", ")}` : "it holds no story"}` };

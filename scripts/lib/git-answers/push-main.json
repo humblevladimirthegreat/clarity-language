@@ -69,8 +69,8 @@
           ],
           "input": "<root>/.snapshot-blobs/0\n",
           "ok": true,
-          "out": "aabb893fcacf1638fb477937e27688ad393dba75\n",
-          "tree": "7767609723aa7ce4"
+          "out": "61a2092b1b7fa0678466557b6fad95d67b50a112\n",
+          "tree": "51e14733fa869840"
         },
         {
           "runner": "gitInput",
@@ -79,9 +79,9 @@
             "mktree",
             "-z"
           ],
-          "input": "100644 blob aabb893fcacf1638fb477937e27688ad393dba75\tversion.json\u0000",
+          "input": "100644 blob 61a2092b1b7fa0678466557b6fad95d67b50a112\tversion.json\u0000",
           "ok": true,
-          "out": "ed26c3e51a3ef071b6bc0eb8217357b1880a02ba\n",
+          "out": "8e4229c7f8e7fd9a914bf766c12585dc76a663be\n",
           "tree": "de319ffbcc4ea71c"
         },
         {
@@ -89,12 +89,12 @@
           "cwd": "<root>",
           "args": [
             "commit-tree",
-            "ed26c3e51a3ef071b6bc0eb8217357b1880a02ba",
+            "8e4229c7f8e7fd9a914bf766c12585dc76a663be",
             "-m",
             "backlog snapshot: stories 0, epics 0, events 0"
           ],
           "ok": true,
-          "out": "d551391e53fbf342aa484c2cdec69246a71aea7d\n",
+          "out": "beb48f5815ad0dce325b9e6ae7d233a19f44e87a\n",
           "tree": "de319ffbcc4ea71c"
         },
         {
@@ -103,7 +103,7 @@
           "args": [
             "update-ref",
             "refs/backlog/state",
-            "d551391e53fbf342aa484c2cdec69246a71aea7d",
+            "beb48f5815ad0dce325b9e6ae7d233a19f44e87a",
             "0000000000000000000000000000000000000000"
           ],
           "ok": true,
@@ -128,7 +128,7 @@
           "args": [
             "update-ref",
             "refs/backlog/origin",
-            "d551391e53fbf342aa484c2cdec69246a71aea7d"
+            "beb48f5815ad0dce325b9e6ae7d233a19f44e87a"
           ],
           "ok": true,
           "out": "",
@@ -165,7 +165,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "d551391e53fbf342aa484c2cdec69246a71aea7d",
+          "out": "beb48f5815ad0dce325b9e6ae7d233a19f44e87a",
           "tree": "de319ffbcc4ea71c"
         },
         {
@@ -177,7 +177,7 @@
             "refs/backlog/state"
           ],
           "ok": true,
-          "out": "d551391e53fbf342aa484c2cdec69246a71aea7d",
+          "out": "beb48f5815ad0dce325b9e6ae7d233a19f44e87a",
           "tree": "de319ffbcc4ea71c"
         },
         {
@@ -190,7 +190,7 @@
             "refs/backlog/origin"
           ],
           "ok": true,
-          "out": "refs/backlog/origin d551391e53fbf342aa484c2cdec69246a71aea7d\nrefs/backlog/state d551391e53fbf342aa484c2cdec69246a71aea7d\n",
+          "out": "refs/backlog/origin beb48f5815ad0dce325b9e6ae7d233a19f44e87a\nrefs/backlog/state beb48f5815ad0dce325b9e6ae7d233a19f44e87a\n",
           "tree": "de319ffbcc4ea71c"
         }
       ]

@@ -9,7 +9,7 @@ import { existsSync } from "node:fs";
 import { backlogRules, type Command } from "./backlog-commands.ts";
 import type { EpicRecord, StoryRecord } from "./backlog-record.ts";
 import { commitEvents, commitSnapshot, dumpToFiles, fetchSnapshot, filesToDump, pushSnapshot, readSnapshot, type SnapshotEvent, SnapshotGitError, SNAPSHOT_REF, type SnapshotGit } from "./backlog-snapshot.ts";
-import { createStore, type Store } from "./backlog-store.ts";
+import { createStore, type Store, STORE_VERSION } from "./backlog-store.ts";
 import { gitInput, gitRaw } from "./git-run.ts";
 
 // Where a restore builds the clone's database, for a caller that names no path of its own.
@@ -107,10 +107,10 @@ export function backupStore(repo: string, store: DumpedStore, git: SnapshotGit =
 /**
  * Builds the database at `file` from the snapshot of `repo`, fetching the snapshot from `origin` when the clone has
  * none, and leaves it closed. Refuses when `file` exists, so it never replaces a database, and when no snapshot is
- * found. A snapshot the store does not accept (another version, a record the rules refuse) builds nothing. Returns
+ * found. A snapshot the store does not accept (another version than `version`, a record the rules refuse) builds nothing. Returns
  * what happened and throws nothing.
  */
-export function restoreStore(repo: string, file: string, git: SnapshotGit = REAL_GIT): RestoreOutcome {
+export function restoreStore(repo: string, file: string, git: SnapshotGit = REAL_GIT, version = STORE_VERSION): RestoreOutcome {
   if (existsSync(file)) return { ok: false, reason: "exists", message: `there is already a store at ${file}; a restore never replaces one` };
   try {
     let files = readSnapshot(repo, git);
@@ -128,7 +128,7 @@ export function restoreStore(repo: string, file: string, git: SnapshotGit = REAL
     }
     if (files === null) return { ok: false, reason: "no-snapshot", message: `there is no snapshot at ${SNAPSHOT_REF}, in this clone or on origin` };
     const dump = filesToDump(files);
-    createStore(file, backlogRules, dump).close();
+    createStore(file, backlogRules, dump, { version }).close();
     return { ok: true, fetched, stories: Object.keys(dump.stories).length, epics: Object.keys(dump.epics).length, events: dump.events.length };
     // fallback: a failed restore is returned as ok: false with its error, which the caller reports
   } catch (e) {
