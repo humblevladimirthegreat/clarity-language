@@ -1,18 +1,18 @@
 # Handoff: store-slice
 
-**Status:** IN PROGRESS, 2026-12-23, phase 1 at preflight.
-**Landable cut:** none (no cluster is built yet).
+**Status:** IN PROGRESS, 2026-12-23, phase 1 done.
+**Landable cut:** C2: D1, D2, D3, D4 and D5 hold through it.
 
 ## Work map
 
-- D1 (core pack of rules): C1, open
-- D2 (epic decision 2, the wizard pack reviewed against the core pack): C1, open
-- D3 (which rule's result feeds which rule's condition): C2, open
-- D4 (the slice, and only the slice goes to the solver's jobs): C2, open
-- D5 (same answers on the slice as on the whole store): C2, open
+- D1 (core pack of rules): C1, holds
+- D2 (epic decision 2, the wizard pack reviewed against the core pack): C1, holds
+- D3 (which rule's result feeds which rule's condition): C2, holds
+- D4 (the slice, and only the slice goes to the solver's jobs): C2, holds
+- D5 (same answers on the slice as on the whole store): C2, holds
 - D6 (candidates, no ranking): C3, open
 - D7 (worked example with a tool): C3, open
-- D8 (`docs/meta/knowledge-store.md` owns it all, with the measure): C4, open
+- D8 (`docs/meta/knowledge-store.md` owns it all, with the measure): C4, open; the core pack, the slice, the rule map and the measure are on the page, candidates are not
 - D9 (`npm run verify -- --changed`): C4, open
 
 Clusters:
@@ -22,41 +22,63 @@ Clusters:
 - C3 (D6, D7): landable
 - C4 (D8, D9): landable
 
-Forecast: about 20k for C1, 45k for C2, 25k for C3 and 20k for C4 on a map of about 170k, so one or two phases; the story's size of 2 stands.
-
 ## Done items that hold
 
-none
+- D1: `src/knowledge/core-pack.test.ts`
+- D2: `src/knowledge/core-pack.test.ts`, the wizard roots by group
+- D3: `src/knowledge/slice.test.ts`, *the rule map*
+- D4: `src/knowledge/slice.test.ts`, *a goal's slice*
+- D5: `src/knowledge/slice.test.ts`, six goals; a one-off run compared 119 more and found no difference
 
 ## Closed files
 
-none
+- `data/packs/core/pack.json`
+- `data/packs/core/possession.gloss`
+- `data/packs/core/transfer.gloss`
+- `data/packs/core/place.gloss`
+- `data/packs/core/containment.gloss`
+- `data/packs/core/telling.gloss`
+- `data/packs/core/bridges.gloss`
+- `src/knowledge/root-review.ts`
+- `src/knowledge/core-pack.test.ts`
+- `src/knowledge/store.ts`
+- `src/knowledge/rule-map.ts`
+- `src/knowledge/slice.ts`
+- `src/knowledge/slice.test.ts`
+- `src/knowledge/index-roots.ts`
+- `src/knowledge/pack.ts`
+- `src/knowledge/fixtures/wizard-episodes.gloss`
+- `src/knowledge/fixtures/wizard-goals.txt`
+- `src/interpret/translate-helpers.ts`
 
 ## Clusters left
 
-1. C1 (D1, D2): `data/packs/core/pack.json`, `data/packs/core/*.gloss`, `src/knowledge/root-review.ts`, `src/knowledge/core-pack.test.ts`.
-2. C2 (D3, D4, D5): `src/knowledge/store.ts` (packs joined as one store, the log the solver gets), `src/knowledge/rule-map.ts`, `src/knowledge/slice.ts`, and their tests, with the goal set and its episodic log as a fixture.
-3. C3 (D6, D7): `src/knowledge/candidates.ts`, `src/knowledge/candidates.test.ts`, `src/knowledge/worked-example.test.ts`.
-4. C4 (D8, D9): `docs/meta/knowledge-store.md`, the `knowledge-store.md` row of `AGENTS.md`, `docs/backlog/follow-ups.md`, the landing.
+1. C3 (D6, D7): `src/knowledge/candidates.ts`, `src/knowledge/candidates.test.ts`, `src/knowledge/worked-example.test.ts`. A search over a store that returns each candidate with how specific its match is (exact, or through a compound's head under `widen`) and its standing, in the store's order. Nothing ranks or picks, and counts wait for `store-hash`. Then the worked example as a test, with a tool in place of the method.
+2. C4 (D8, D9): `docs/meta/knowledge-store.md`, `AGENTS.md`. The candidates section of the page, the `knowledge-store.md` row of `AGENTS.md` (it names neither the core pack, the slice, the rule map nor candidates), then the landing.
 
 ## Open files
 
-none
+- `docs/meta/knowledge-store.md`: a section on candidates, after `## Index` and before `## Slice` (line 104 on), and `candidates` in the **Status:** line.
 
 ## Facts
 
-- The whole wizard pack (202 entries, 107 KB of program) solves in 200 to 400 ms, so a test can compare a slice with the whole store.
-- A tool line's roles are tags. The solver writes a tag as a constant of its own reading, which fits no named thing, so no tool line decides an answer about the world.
-- A hinge over several bound tags (`zual zwal dual dwol … thohem blarl …`) has no solver row (`noRow joinSeries:everythingBut`). A hinge on one closed `zual` + kind has (row 22 with rows 5 and 6).
-- On a universal, a verbless place outcome has no row, and `vuzuvem al` has one. As a condition, `vuzuvem al` is not met by a fact stated without the verb.
-- A question's *I* is the store's only with `asker: "store"`.
-- REPORTED with a source (`thebam bl-NAME`) gives the entry `commitment: "no"` and `owner.kind: "told"`, but the solver claims it plainly (row 30).
+- `joinPacks(packs): Store` (`src/knowledge/store.ts`), `Store = Pick<Pack, "entries" | "log" | "manifests">`; it throws a `PackError` on an id two packs share. `solverLog(store, entries): Log` leaves out withdrawn entries and those whose `owner.kind` is `"told"`.
+- `ruleMap(store, tables): RuleMap` (`src/knowledge/rule-map.ts`): `units` (`{ id, entries, gives, needs }`, a tool's `id` its function name), `fedBy` (by unit, for each need the units that can meet it), `givers(shape)`.
+- `sliceFor(store, map, goalReadings, tables): Slice` (`src/knowledge/slice.ts`): `entries`, a source's claims and the tools included, and `log` for `follows` and `clashes`. Ask with `{ lexicon: tables, widen: true, asker: STORE_SPEAKER }`.
+- `rootIndex(store, tables)` and `narrowLog(store, index, query, { tables, widen })` take a `Store`. The query is Ageben text; `spellGloss(gloss, tables)` spells one from gloss.
+- A match's `switches` holds `"widen"` when it went through a compound's head (`Binding` in `src/interpret/match.ts`). Structural search's `search(query, passages, { tables })` always widens and groups its matches by standing, so its order is not the store's.
+- The matcher fits no tag to a name, so *tools whose result is Y* is asked with blanks or with the act alone.
+- A test's own pack is loaded with `loadPack({ "pack.json": …, "e.gloss": … }, tables)`, a tool file with its `.binding.json` beside it (`TOOL` and `BINDING` in `src/knowledge/pack.test.ts` show one). An entry told by a source: `z-{lion} | [th-REPORTED | bl-{hibiscus}] | d-book | v-hold`, whose `owner` is `{ kind: "told", party }`. *Lee* is no published root's sense, so the test's teller needs a name that is.
+- Compounds under the head *book* in `data/lexicon-compounds.csv` include *textbook* and *dictionary*, for the worked example's *report* and *document*.
+- The slice's size: 15 to 161 of 229 entries in the test's goals, a median of 161 over the 119 of the one-off run. The rule map ignores a claim's sign, so a rule links to every rule and tool on either side of it; a map that kept signs would make smaller slices, and would have to keep what a clash needs.
+- Test budget: 5 s for a test file, not counting loading. `slice.test.ts` takes about 11 s with loading, and its own seconds were not measured.
+- No root-cause idea is open.
 
 ## Decisions settled
 
-- S1, the form of a core rule (autonomous, following the grammar): each is an *if* or *only if* hinge on a closed `zual` + kind, about one participant, since that is the form the solver runs. A rule about two participants at once waits for a solver row, logged as a follow-up.
+- S1, the form of a core rule (autonomous, following the grammar): each is an *if* or *only if* hinge on a closed `zual` + kind, about one participant, since that is the form the solver runs. A rule about two participants at once waits for a solver row (`follow-ups.md`).
 - S2, which way the slice walks (autonomous, code shape): the solver runs a hinge both ways, so a rule both gives and needs each of its claims, whatever their sign. A tool runs one way, from what it needs to what it gives.
-- S3, claims told by a source (autonomous, following `knowledge-store.md#finding`): the slice holds them, and they stay out of the log the solver gets as the store's own claims.
+- S3, claims told by a source (autonomous, following `knowledge-store.md#finding`): the slice holds them, and `solverLog` keeps them out of what the solver gets.
 
 ## Decisions for the user
 
