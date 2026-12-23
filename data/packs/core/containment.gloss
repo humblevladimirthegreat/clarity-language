@@ -1,0 +1,13 @@
+# Boxes and what is in them.
+
+@ box.opened
+[z-everything | g-box] | g-openness | [th-if | bl-that-clause] | d-←box | v-open
+= Every box is open if someone opens it.
+
+@ box.see-in
+[z-everything | g-animal] | v-see | [in | bl-box] | [th-only-if | bl-that-clause] | z-box | g-openness
+= Every animal sees something in a box only if the box is open.
+
+@ box.go-in
+[z-everything | g-animal] | v-exist | [in | bl-box] | [th-if | bl-that-clause] | z-←animal | v-go | [in | bl-box]
+= Every animal is in a box if it goes into a box.

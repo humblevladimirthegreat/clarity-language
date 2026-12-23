@@ -7885,6 +7885,19 @@
     ],
     "tracked": true
   },
+  "src/knowledge/core-pack.test.ts": {
+    "hash": "b379a1f16f71",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/core/",
+      "data/packs/wizard/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/knowledge/index-roots.test.ts": {
     "hash": "076f808aaa28",
     "reads": [

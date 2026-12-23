@@ -1,0 +1,13 @@
+# Holding and knowing: what an animal has, and how it came to have it.
+
+@ carry.holds
+[z-everything | g-animal] | v-hold | [th-if | bl-that-clause] | z-←animal | v-carry
+= Every animal holds something if it carries something.
+
+@ box.held
+[d-everything | g-box] | v-hold | [th-if | bl-that-clause] | d-←box | v-carry
+= Every box is held if someone carries it.
+
+@ find.knows
+[z-everything | g-animal] | v-knowledge | [th-if | bl-that-clause] | z-←animal | v-find
+= Every animal knows something if it finds something.

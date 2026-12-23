@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the taxonomy and the root index  
+**Status:** `src/knowledge/`: the entry format, the types, the pack loader, the core pack, the taxonomy and the root index  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every tool from its [manifest](generic-ui.md#manifests); this page says how entries are kept and teaches no form.
 
 The knowledge store keeps facts, rules, tools, methods and policies as text under git, in Ageben. Everything else made from them is rebuilt from the text. The store has no schema language: the grammar says what each entry is.
@@ -59,6 +59,28 @@ A **pack** is a folder, `data/packs/<name>/`. `loadPack` (`src/knowledge/pack.ts
 - **Loading refuses a pack whole**, with every problem at once: a line that does not spell, parse or read, an entry with no type, a tool with no binding.
 - **The first pack** is the [wizard game](wizard-game.md#pack), written from its engine.
 - **Nothing is deleted.** `liveEntries` gives the entries that [`inForce`](interpreter.md#in-force) says stand. `entryById` finds a withdrawn one too.
+
+## Core pack
+<a id="core-pack"></a>
+
+The `core` pack, `data/packs/core/`, holds rules that belong to no one domain. They cover holding, giving and paying, going, boxes, and telling. The rules are written by hand, a few for each root.
+
+- **A rule is an *if* or *only if* sentence about every one of a kind**: `[z-everything | g-animal] | v-hold | [th-if | bl-that-clause] | z-←animal | v-carry`, *every animal holds something if it carries something*. The solver has a row for this form, and `npm test` fails on a rule that it has none for.
+- **A rule follows one participant.** *If A gives O to E, E holds O* follows three. The solver has no row for that form yet, so the core says only that someone who is given something holds something.
+- **The kinds are the ones that packs state.** Each actor of the wizard world is said to be an animal, so the rules are about animals.
+
+### Shared roots
+<a id="shared-roots"></a>
+
+Two packs that use different roots for one idea do not find each other's entries. So each pack is reviewed against the core. `reviewRoots` (`src/knowledge/root-review.ts`) sorts the roots a pack declares into three groups:
+
+| Group | Meaning | What to do |
+|-------|---------|------------|
+| `core` | the core declares the root too | nothing |
+| `bridge` | only a **bridging rule** of `data/packs/core/bridges.gloss` uses the root: *every animal goes somewhere if it walks* | nothing |
+| `own` | the core never uses the root | check whether the core has another root for the idea |
+
+When the core has another root for the idea, use that root in the pack. When the two roots really mean different things, as *walk* and *go* do, write a bridging rule. `src/knowledge/core-pack.test.ts` lists each root of the wizard pack by its group, so a new root fails the test until someone has reviewed it.
 
 ## Taxonomy
 <a id="taxonomy"></a>
