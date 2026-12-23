@@ -45,13 +45,17 @@ function commandArgs(words, name) {
   return words.slice(i + 1).map(unquote);
 }
 
-/** The git subcommand of a segment and its arguments, or null when the segment does not run git. */
-function gitCall(words) {
+/** The git subcommand of a segment, its arguments and the folder its last `-C` names (null with none), or null when the segment does not run git. */
+export function gitCall(words) {
   const args = commandArgs(words, "git");
   if (!args) return null;
   let i = 0;
-  while (i < args.length && args[i].startsWith("-")) i += GIT_VALUE_OPTIONS.has(args[i]) ? 2 : 1;
-  return i < args.length ? { sub: args[i], args: args.slice(i + 1) } : null;
+  let dir = null;
+  while (i < args.length && args[i].startsWith("-")) {
+    if (args[i] === "-C") dir = args[i + 1] ?? null;
+    i += GIT_VALUE_OPTIONS.has(args[i]) ? 2 : 1;
+  }
+  return i < args.length ? { sub: args[i], args: args.slice(i + 1), dir } : null;
 }
 
 /** True when one command segment releases, tags, or pushes a release. */

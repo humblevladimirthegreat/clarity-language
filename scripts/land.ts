@@ -1,0 +1,118 @@
+// Lands a session's branch on main (docs/meta/procedures/conducting.md#rebasing-onto-main): the one check of the
+// branch, made while no runner merge, cloud landing or other session can move main under it. The rebase, the check and
+// the merge are `landBranch`'s (scripts/lib/land-branch.ts), which `npm run optimize` lands through too; its lines and
+// exit codes are in its help. A hook (scripts/hooks/deny-merge-main.mjs) denies a session the merge by hand.
+import { pathToFileURL } from "node:url";
+
+import { defineCli } from "../src/define-cli.mjs";
+import { REPO_ROOT } from "../src/repo-paths.js";
+import { checkoutAt, mainOf } from "./lib/checkouts.ts";
+import { git, gitRaw, type GitRun } from "./lib/git-run.ts";
+import { landBranch, LANDING_TRIES, type LandingDeps } from "./lib/land-branch.ts";
+import { buildReads } from "./lib/run-queue-state.ts";
+import { changedFiles, killActive, npmRun, pause } from "./lib/run-queue-procs.ts";
+import { parseWorktrees } from "./lib/worktree-gc.ts";
+
+export type LandDeps = LandingDeps & {
+  /** The checkout the command starts in, whose branch it lands when none is named. */
+  cwd: string;
+  /** `git` with its stdout untrimmed, for `changedFiles`. */
+  gitRaw: GitRun;
+};
+
+/** The branches another command lands, by prefix, with what lands them. */
+const LANDED_ELSEWHERE: readonly [string, string][] = [
+  ["run/", "a story's run branch lands with its done step: the runner merges it, or `npm run run-story -- <id> --land`"],
+  ["opt/", "`npm run optimize` lands its own branch"],
+  ["unit/", "a unit's commits go to its owner's branch: `npm run unit-worktree -- merge <ID>`"],
+];
+
+/** Lands branch `named`, or the branch of the checkout `deps.cwd`; returns the exit code. */
+export async function land(named: string | undefined, deps: LandDeps): Promise<number> {
+  const { root, log, git } = deps;
+  const refuse = (reason: string): number => {
+    log(`land: FAIL ${reason}`);
+    return 1;
+  };
+  const branch = named ?? git(deps.cwd, "symbolic-ref", "--short", "HEAD").out;
+  if (branch === "main") return refuse("main lands nowhere: run it in the branch's worktree, or name the branch");
+  const elsewhere = LANDED_ELSEWHERE.find(([prefix]) => branch.startsWith(prefix));
+  if (elsewhere) return refuse(`${branch}: ${elsewhere[1]}`);
+  const list = git(root, "worktree", "list", "--porcelain");
+  if (!list.ok) return refuse(`git worktree list: ${list.out}`);
+  const worktrees = parseWorktrees(list.out);
+  // git lists the main checkout first.
+  if (worktrees[0]?.branch !== "main") return refuse(`the main checkout is on ${worktrees[0]?.branch ?? "a detached HEAD"}, not main`);
+  const cwd = worktrees.find((w) => w.branch === branch)?.path;
+  if (cwd === undefined) return refuse(`no worktree has ${branch || "a branch"} checked out: land it from its own worktree`);
+  const status = git(cwd, "status", "--porcelain");
+  if (!status.ok) return refuse(`git status in ${cwd}: ${status.out}`);
+  if (status.out !== "") return refuse(`${cwd} has uncommitted changes, which would not land: commit or drop them first\n${status.out}`);
+  const ahead = git(cwd, "rev-list", "--count", "main..HEAD");
+  if (!ahead.ok) return refuse(`git rev-list main..HEAD: ${ahead.out}`);
+  if (ahead.out === "0") {
+    log(`land: ${branch} has no commit that main lacks`);
+    return 0;
+  }
+  const failed = await landBranch(
+    {
+      branch,
+      cwd,
+      name: "land",
+      readsMessage: `${branch}: record the changed tests' doc reads`,
+      // Nothing checked the branch as a whole before, so the first round checks all of it. A later one checks it again,
+      // with what main brought, only when main changed something the build reads, as the runner's merge does.
+      since: ({ attempt, base, moved }) => (attempt === 1 ? "main" : moved && buildReads(changedFiles(cwd, [base, "main"], deps.gitRaw)) ? base : null),
+    },
+    deps,
+  );
+  if (failed !== null) {
+    const next = failed === "the rebase onto main conflicts" ? "; it was aborted: run `git rebase main` in the worktree, settle it, and land again" : "";
+    return refuse(`${failed}${next}; nothing landed, and the merge lock is free; ${branch} is in ${cwd}`);
+  }
+  log(`land: ${branch} landed, main is ${git(root, "rev-parse", "--short", "main").out}`);
+  log(`land: once done with it: git worktree remove ${cwd} && git branch -d ${branch}`);
+  return 0;
+}
+
+/** The command line: the spec drives parsing, refusal and `--help`. */
+export const cli = defineCli({
+  summary:
+    "Lands a session's branch on main from its own worktree. It waits for the merge lock, which the runner's merges and\n" +
+    "the cloud landings hold too, and holding it rebases the branch onto main, records and commits the changed tests' doc\n" +
+    "reads, runs `npm run verify -- --since main` once and fast-forwards main, so nothing that lands makes the check\n" +
+    "stale. Commit everything first, and run no check or rebase of your own before it. A commit made straight on main\n" +
+    `meanwhile starts another round, up to ${LANDING_TRIES}, checked only when it changed something the build reads. The wait and the\n` +
+    "check can pass 10 minutes together: run it in the background. It pushes nothing and leaves the worktree.",
+  args: [{ name: "branch", optional: true, help: "the branch to land, checked out in a worktree; the current checkout's when left out" }],
+  exits: {
+    0: ["the branch landed", "the branch has no commit that main lacks"],
+    1: [
+      "each prints `land: FAIL …`, lands nothing and leaves the branch, its worktree and a free lock:",
+      "the branch is main, or one another command lands (run/, opt/, unit/)",
+      "no worktree has the branch checked out, or its worktree has uncommitted changes",
+      "the main checkout is not on main",
+      "the rebase onto main conflicts (it is aborted: settle it by hand, then land again)",
+      "the changed tests' doc reads could not be recorded",
+      "`npm run verify -- --since main` failed",
+      "`git merge --ff-only` refused, as when the main checkout holds an uncommitted edit to a file the branch changes",
+      `main moved after each of the ${LANDING_TRIES} rebases`,
+    ],
+    2: "a bad argument",
+    130: "stopped by Ctrl-C or SIGTERM (the lock left names a dead pid, which the next landing takes over)",
+  },
+});
+
+async function main(): Promise<void> {
+  const { args } = cli.parse(process.argv.slice(2));
+  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+    process.on(signal, () => {
+      killActive();
+      process.exit(130);
+    });
+  }
+  const root = mainOf(checkoutAt(REPO_ROOT), git);
+  process.exit(await land(args.branch, { root, cwd: REPO_ROOT, pid: process.pid, log: (line) => console.log(line), git, gitRaw, npm: npmRun, pause }));
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) void main();

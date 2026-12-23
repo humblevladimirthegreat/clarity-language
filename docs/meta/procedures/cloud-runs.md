@@ -83,7 +83,7 @@ A stop on the branch, or a landing that fails, is written into the cloud part's 
 ## The merge lock
 <!-- when: task=watch-and-land -->
 
-Every merge, the runner's and a landing's, holds `tmp/state/queues/merge.lock` for its whole length, so a landing and the runner's merge go one at a time. A merge that finds the lock held logs it and waits; a lock that names a dead process is taken over.
+Every merge, the runner's, a landing's, a session's `npm run land` ([a session's own branch](conducting.md#rebasing-onto-main)) and the optimization launcher's, holds `tmp/state/queues/merge.lock` for its whole length, so they go one at a time. A commit made straight on `main` takes no lock. A merge that finds the lock held logs it and waits; a lock that names a dead process is taken over.
 
 ## Status, landing by hand, and again
 <!-- when: task=watch-and-land, handle-held-launch -->

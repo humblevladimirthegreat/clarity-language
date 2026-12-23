@@ -2002,7 +2002,7 @@
     "tracked": true
   },
   "scripts/lib/main-commit-scan.test.ts": {
-    "hash": "93a689cbd510",
+    "hash": "c6a97f9d8d52",
     "reads": [
       "scripts/",
       "tsconfig.json"
@@ -2415,7 +2415,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-merge.test.ts": {
-    "hash": "cfb4a31052fc",
+    "hash": "e9530902f599",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3653,7 +3653,7 @@
     "tracked": true
   },
   "scripts/lint-unused-results.test.ts": {
-    "hash": "4e013baf9372",
+    "hash": "bdd20fdd5f98",
     "reads": [
       "tsconfig.json"
     ],
@@ -4122,7 +4122,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "dfeaef959e8c",
+    "hash": "80f11f68bf46",
     "reads": [
       "package.json",
       "tsconfig.json"

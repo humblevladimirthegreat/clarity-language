@@ -22,18 +22,14 @@ import { resolveAlias } from "./lib/models/registry.ts";
 import { IDEAS_DIR } from "./lib/plan-paths.ts";
 import { killActive, makeWorktree, npmRun, pause, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun } from "./lib/run-queue-procs.ts";
 import { DRIVER_EXIT } from "./lib/launch-requests.ts";
-import { git, gitPatient, type GitResult } from "./lib/git-run.ts";
+import { git, type GitResult } from "./lib/git-run.ts";
+import { landBranch } from "./lib/land-branch.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
-import { withMergeLock } from "./lib/runner-lock.ts";
 
 /** The folder retros write tips files to. */
 export const TIPS_DIR = `${IDEAS_DIR}/optimization`;
 /** The ledger the applier keeps. */
 export const LEDGER = "docs/meta/optimization-ledger.md";
-/** The record of the files each test reads, which `verify --since` wants current for each test file a branch changed. */
-const DOC_READS = "scripts/lib/test-doc-reads.json";
-/** How many times the landing rebases and merges before it gives up on a main that keeps moving. */
-export const LANDING_TRIES = 5;
 /** How long a launcher waiting for the lock sleeps between looks. */
 export const LOCK_POLL_MS = 5000;
 
@@ -119,18 +115,6 @@ export function findTips(root: string, arg: string): TipsLookup {
   const name = arg.replace(/\.md$/, "");
   const file = latestTips(root, name);
   return file ? { file, name } : { missing: `${TIPS_DIR}/tips-from_${name}*.md`, path: false };
-}
-
-/**
- * Records the doc reads of each test file the branch in `cwd` changed that has no current record, and commits the
- * record alone; returns why it failed, or null. The applier often leaves this out, and `verify --since` fails on it.
- */
-async function recordReads(cwd: string, deps: Deps): Promise<string | null> {
-  if (!(await deps.npm(cwd, "test-doc-reads", "--write", "--since", "main"))) return "npm run test-doc-reads -- --write --since main failed";
-  const changed = deps.git(cwd, "status", "--porcelain", "--", DOC_READS);
-  if (changed.ok && changed.out.trim() === "") return null;
-  const commit = changed.ok ? deps.git(cwd, "commit", "-q", "-m", "optimization: record the changed tests' doc reads", "--", DOC_READS) : changed;
-  return commit.ok ? null : `the commit of ${DOC_READS} was refused: ${commit.out}`;
 }
 
 /** The applier's prompt: it names the tips file, the worktree, the ledger and the result file. */
@@ -243,28 +227,8 @@ async function apply(arg: string, deps: Deps): Promise<number> {
 
   const head = deps.git(root, "symbolic-ref", "--short", "HEAD").out;
   if (head !== "main") return fail(`the main checkout is on ${head || "a detached HEAD"}, not main`);
-  // The merge lock of the runner's merges and the cloud landings (`withMergeLock`), held from the rebase to the merge:
-  // no merge of theirs lands in between, and none of theirs has this landing land during its own rebase or verify.
-  // Only a commit made on main by hand can still move it, which the tries below take in.
-  const landing = await withMergeLock(deps.main ?? root, async () => {
-    for (let attempt = 1; attempt <= LANDING_TRIES; attempt++) {
-      const base = deps.git(cwd, "merge-base", "main", "HEAD").out;
-      const tip = deps.git(root, "rev-parse", "main").out;
-      if (!deps.git(cwd, "rebase", "main").ok) {
-        // The abort only leaves the worktree clean for the next try; the stop below says what failed either way.
-        void deps.git(cwd, "rebase", "--abort");
-        return "the rebase onto main conflicts";
-      }
-      const unrecorded = await recordReads(cwd, deps);
-      if (unrecorded !== null) return unrecorded;
-      if (base !== tip && !(await deps.npm(cwd, "verify", "--since", base))) return `npm run verify -- --since ${base} failed after the rebase onto main; see tmp/logs/verify-last.log in the worktree`;
-      const merge = gitPatient(() => deps.git(root, "merge", "--ff-only", branch), deps.pause);
-      if (merge.ok) return null;
-      if (deps.git(root, "merge-base", "--is-ancestor", "main", branch).ok) return `git merge --ff-only ${branch} refused: ${merge.out}`;
-      log(`optimize: main moved after the rebase (try ${attempt} of ${LANDING_TRIES})`);
-    }
-    return `main moved after each of ${LANDING_TRIES} rebases`;
-  }, { log: (line) => log(line.replace(/^run-queue: /, "optimize: ")), pid: deps.pid });
+  // The tips' branch was checked by its applier, so only a main that moved owes a check: of both sides since the old base.
+  const landing = await landBranch({ branch, cwd, name: "optimize", readsMessage: "optimization: record the changed tests' doc reads", since: ({ base, moved }) => (moved ? base : null) }, deps);
   if (landing !== null) return fail(landing);
 
   let code = 0;

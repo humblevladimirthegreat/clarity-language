@@ -10,7 +10,7 @@ const MAIN_COMMIT = "scripts/lib/main-commit.ts";
 const SCENES_DIR = "scripts/lib/git-scenes/";
 
 /** The checkout a listed file's `commit` and `add` act on. */
-type Checkout = "main" | "run worktree" | "optimize worktree" | "throwaway worktree" | "temp repo" | "conductor's checkout";
+type Checkout = "main" | "run worktree" | "landing worktree" | "throwaway worktree" | "temp repo" | "conductor's checkout";
 
 /** Every file that may run git's `commit` or `add`, with the checkout it runs them in. */
 const COMMITTERS: Readonly<Record<string, Checkout>> = {
@@ -30,8 +30,8 @@ const COMMITTERS: Readonly<Record<string, Checkout>> = {
   "scripts/lib/run-story-session.ts": "run worktree",
   // The run worktree: `removeRunState`, the run-state folder taken off the branch before the merge.
   "scripts/lib/run-story-land.ts": "run worktree",
-  // The launcher's own worktree (`opt/<name>`): `recordReads`, the changed tests' doc-reads record, before the landing's merge.
-  "scripts/optimize.ts": "optimize worktree",
+  // The landing branch's own worktree (a session's, or `opt/<name>`): `recordReads`, the changed tests' doc-reads record, before the merge.
+  "scripts/lib/land-branch.ts": "landing worktree",
   // A throwaway worktree with no checkout, whose commit is pushed as a story's branch.
   "scripts/lib/run-story-branch.ts": "throwaway worktree",
   // A temp repo made under the system's temp folder: the legacy backlog's fixture.

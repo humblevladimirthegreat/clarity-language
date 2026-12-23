@@ -1,0 +1,931 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "d37495c9659fd93d",
+  "scenes": {
+    "lands": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "scripts/x.ts": "x\n",
+          "TODO.md": "todo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD eb3524667078a4c92078aa08b4a5e74972b5cf8f\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/topic\nHEAD cce5a4308a0a97b2ffd433e1b55ab51215be8576\nbranch refs/heads/topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rev-list",
+            "--count",
+            "main..HEAD"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": true,
+          "out": "Current branch topic is up to date.",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "topic"
+          ],
+          "ok": true,
+          "out": "Updating eb35246..cce5a43\nFast-forward",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--short",
+            "main"
+          ],
+          "ok": true,
+          "out": "cce5a43",
+          "tree": "ad0776d3ea079220"
+        }
+      ]
+    },
+    "red": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "scripts/x.ts": "x\n",
+          "TODO.md": "todo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD eb3524667078a4c92078aa08b4a5e74972b5cf8f\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/topic\nHEAD cce5a4308a0a97b2ffd433e1b55ab51215be8576\nbranch refs/heads/topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rev-list",
+            "--count",
+            "main..HEAD"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": true,
+          "out": "Current branch topic is up to date.",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ad0776d3ea079220"
+        }
+      ]
+    },
+    "movesCode": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "scripts/x.ts": "x\n",
+          "TODO.md": "todo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD eb3524667078a4c92078aa08b4a5e74972b5cf8f\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/topic\nHEAD cce5a4308a0a97b2ffd433e1b55ab51215be8576\nbranch refs/heads/topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rev-list",
+            "--count",
+            "main..HEAD"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": true,
+          "out": "Current branch topic is up to date.",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "main changes scripts/x.ts",
+            "--",
+            "scripts/x.ts"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "topic"
+          ],
+          "ok": false,
+          "out": "hint: Diverging branches can't be fast-forwarded, you need to either:\nhint:\nhint: \tgit merge --no-ff\nhint:\nhint: or:\nhint:\nhint: \tgit rebase\nhint:\nhint: Disable this message with \"git config set advice.diverging false\"\nfatal: Not possible to fast-forward, aborting.",
+          "reason": "other",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "topic"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "bb4d7b6a21160c61a195c4dbf43bbda49b40f6e9",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+            "main"
+          ],
+          "ok": true,
+          "out": "scripts/x.ts\u0000",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "topic"
+          ],
+          "ok": true,
+          "out": "Updating bb4d7b6..661e4c1\nFast-forward",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--short",
+            "main"
+          ],
+          "ok": true,
+          "out": "661e4c1",
+          "tree": "30df81a47e45b145"
+        }
+      ]
+    },
+    "movesNotes": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "scripts/x.ts": "x\n",
+          "TODO.md": "todo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD eb3524667078a4c92078aa08b4a5e74972b5cf8f\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/topic\nHEAD cce5a4308a0a97b2ffd433e1b55ab51215be8576\nbranch refs/heads/topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rev-list",
+            "--count",
+            "main..HEAD"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": true,
+          "out": "Current branch topic is up to date.",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "commit",
+            "-q",
+            "-m",
+            "main changes TODO.md",
+            "--",
+            "TODO.md"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ee3f8b086484a300"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "topic"
+          ],
+          "ok": false,
+          "out": "hint: Diverging branches can't be fast-forwarded, you need to either:\nhint:\nhint: \tgit merge --no-ff\nhint:\nhint: or:\nhint:\nhint: \tgit rebase\nhint:\nhint: Disable this message with \"git config set advice.diverging false\"\nfatal: Not possible to fast-forward, aborting.",
+          "reason": "other",
+          "tree": "ee3f8b086484a300"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge-base",
+            "--is-ancestor",
+            "main",
+            "topic"
+          ],
+          "ok": false,
+          "out": "",
+          "reason": "other",
+          "tree": "ee3f8b086484a300"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "ee3f8b086484a300"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "775e1660a93a54a61a1f966fc7ed588e9804d99c",
+          "tree": "ee3f8b086484a300"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ee3f8b086484a300"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain",
+            "--",
+            "scripts/lib/test-doc-reads.json"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ee3f8b086484a300"
+        },
+        {
+          "runner": "gitRaw",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "diff",
+            "--name-only",
+            "-z",
+            "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+            "main"
+          ],
+          "ok": true,
+          "out": "TODO.md\u0000",
+          "tree": "ee3f8b086484a300"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "merge",
+            "--ff-only",
+            "topic"
+          ],
+          "ok": true,
+          "out": "Updating 775e166..0355f5c\nFast-forward",
+          "tree": "ee3f8b086484a300"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--short",
+            "main"
+          ],
+          "ok": true,
+          "out": "0355f5c",
+          "tree": "ee3f8b086484a300"
+        }
+      ]
+    },
+    "conflict": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "scripts/x.ts": "x on main\n",
+          "TODO.md": "todo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "topic",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD 23f7cf3675abf4a696353559e015aaedff696bff\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/topic\nHEAD 751003752436d45d9802f5d349624299f008acf8\nbranch refs/heads/topic",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rev-list",
+            "--count",
+            "main..HEAD"
+          ],
+          "ok": true,
+          "out": "1",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "merge-base",
+            "main",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "eb3524667078a4c92078aa08b4a5e74972b5cf8f",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "main"
+          ],
+          "ok": true,
+          "out": "23f7cf3675abf4a696353559e015aaedff696bff",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rebase",
+            "main"
+          ],
+          "ok": false,
+          "out": "Rebasing (1/1)\rerror: could not apply 7510037... topic's work\nhint: Resolve all conflicts manually, mark them as resolved with\nhint: \"git add/rm <conflicted_files>\", then run \"git rebase --continue\".\nhint: You can instead skip this commit: run \"git rebase --skip\".\nhint: To abort and get back to the state before \"git rebase\", run \"git rebase --abort\".\nhint: Disable this message with \"git config set advice.mergeConflict false\"\nCould not apply 7510037... # topic's work",
+          "reason": "conflict",
+          "tree": "30df81a47e45b145"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rebase",
+            "--abort"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "30df81a47e45b145"
+        }
+      ]
+    },
+    "dirty": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "scripts/x.ts": "x\n",
+          "TODO.md": "todo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD eb3524667078a4c92078aa08b4a5e74972b5cf8f\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/topic\nHEAD cce5a4308a0a97b2ffd433e1b55ab51215be8576\nbranch refs/heads/topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "?? new.md",
+          "tree": "ad0776d3ea079220"
+        }
+      ]
+    },
+    "nothing": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "scripts/x.ts": "x\n",
+          "TODO.md": "todo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "list",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "worktree <root>\nHEAD eb3524667078a4c92078aa08b4a5e74972b5cf8f\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/topic\nHEAD eb3524667078a4c92078aa08b4a5e74972b5cf8f\nbranch refs/heads/topic",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "status",
+            "--porcelain"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "ad0776d3ea079220"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/.claude/worktrees/topic",
+          "args": [
+            "rev-list",
+            "--count",
+            "main..HEAD"
+          ],
+          "ok": true,
+          "out": "0",
+          "tree": "ad0776d3ea079220"
+        }
+      ]
+    },
+    "onMain": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "tmp/\n.claude/worktrees/\n",
+          "scripts/x.ts": "x\n",
+          "TODO.md": "todo\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "symbolic-ref",
+            "--short",
+            "HEAD"
+          ],
+          "ok": true,
+          "out": "main",
+          "tree": "ad0776d3ea079220"
+        }
+      ]
+    }
+  }
+}
