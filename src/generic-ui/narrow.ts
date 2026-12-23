@@ -84,18 +84,6 @@ export function preferred(root: string, log: Log, speaker: string, names: Names)
   return undefined;
 }
 
-/**
- * A condition's claim, with a denied kind (`zwer ganozal gul`) on `/g/`: inside a hinge's clause the reader hangs it on
- * the noun. Undefined for a claim that says nothing of its noun, which every sentence about the noun would fit.
- */
-function conditionClaim(claim: Claim): Claim | undefined {
-  if (claim.verb || claim.predicate.length || claim.details.length) return claim;
-  const subject = claim.roles.subject;
-  const [only, ...more] = subject && "details" in subject ? (subject.details ?? []) : [];
-  if (!subject || !only?.hosted || more.length || only.hosted.kind !== "list") return undefined;
-  return { ...claim, predicate: [only.hosted] };
-}
-
 /** A need's condition about the terms of the claim at hand, in place of its tags; undefined when a tag has no term, or stands for several. */
 function about(condition: Reading, terms: ReadonlyMap<string, Term>): Reading | undefined {
   let lost = false;
@@ -106,8 +94,9 @@ function about(condition: Reading, terms: ReadonlyMap<string, Term>): Reading | 
     if (!term || term.kind === "list") lost = true;
     return term ?? t;
   };
-  const claim = conditionClaim(condition.claim);
-  if (!claim) return undefined;
+  const { claim } = condition;
+  // A claim that says nothing of its noun: every sentence about the noun would fit it.
+  if (!claim.verb && !claim.predicate.length && !claim.details.length) return undefined;
   const roles = Object.fromEntries(Object.entries(claim.roles).map(([r, t]) => [r, put(t)]));
   const details = claim.details.map((d) => (d.hosted ? { ...d, hosted: put(d.hosted) } : d));
   return lost ? undefined : { ...condition, claim: { ...claim, roles, details } };

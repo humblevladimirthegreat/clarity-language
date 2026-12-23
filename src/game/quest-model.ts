@@ -12,7 +12,7 @@ import type { Bound, Referent } from "../interpret/host.js";
 import { throughAntecedent } from "../interpret/match.js";
 import type { Claim, Reading, Term } from "../interpret/types.js";
 import type { GameLexicon } from "./lexicon.js";
-import { abilityOf, deniedBy, DOER_STATES, EXISTS, HOLDING, isSo, KNOWS, placeDetails, qualitiesOf, stateNamed, THING_STATES, truthNow } from "./live.js";
+import { abilityOf, deniedBy, DOER_STATES, EXISTS, HOLDING, isSo, KNOWS, placeDetails, stateNamed, THING_STATES, truthNow } from "./live.js";
 import { whereIs } from "./memory.js";
 import type { Model, ModelState } from "./reachability.js";
 import { buildWorld, PLAYER, type SceneSpec } from "./scene.js";
@@ -64,7 +64,7 @@ function statesIn(claim: Claim, lex: GameLexicon): EntityState[] {
   const verb = deniedBy(claim.verb) ?? claim.verb;
   // *Can open* is what a thing is, not how it is now.
   const ofVerb = verb?.kind === "thing" && abilityOf(verb) === undefined ? (DOER_STATES[lex.concrete(verb.root)] ?? THING_STATES[lex.concrete(verb.root)]) : undefined;
-  const words = qualitiesOf(claim).flatMap((q) => (q.kind === "list" ? q.members : [q]));
+  const words = claim.predicate.flatMap((q) => (q.kind === "list" ? q.members : [q]));
   return [...(ofVerb ? [ofVerb] : []), ...words.flatMap((w) => (w.kind === "thing" ? (stateNamed(lex, w) ?? []) : []))];
 }
 
@@ -173,7 +173,7 @@ export function buildModel(quest: QuestModel, records: readonly ActionRecord[], 
         if (state === "open") setState(world, id, "closed", !on);
       });
     };
-    for (const quality of qualitiesOf(claim)) {
+    for (const quality of claim.predicate) {
       const word = deniedBy(quality) ?? quality;
       const state = word.kind === "thing" ? stateNamed(lex, word) : undefined;
       invariant(state, () => `the result ${label} is no state a quest model can bring about`);

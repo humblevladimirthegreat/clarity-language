@@ -337,6 +337,25 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
     }
   });
 
+  it("predication.md#property-is-adj: a denied or listed adjective is the predicate inside a dependent and before one", () => {
+    const listOf = ({ claim }: Reading) => {
+      const [only, ...more] = claim.predicate;
+      assert.ok(only?.kind === "list" && !more.length);
+      const { subject } = claim.roles;
+      assert.ok(subject && !("details" in subject && subject.details?.length));
+      return [only.values["series"], only.members.map((m) => (m.kind === "thing" ? m.root : m.kind))];
+    };
+    const inside = (text: string): Reading => {
+      const hosted = readText(text, tables)[0]!.frames.find((f) => f.hosted?.kind === "clause")?.hosted;
+      assert.ok(hosted?.kind === "clause", text);
+      return hosted.reading;
+    };
+    assert.deepEqual(listOf(inside("zazozon vowurol thebem blarl zalazun gelazem gul.")), ["not", ["elaze"]]);
+    assert.deepEqual(listOf(readText("zazozon gohovam gul thebem blarl zalazun vowurol.", tables)[0]!), ["not", ["ohova"]]);
+    assert.deepEqual(listOf(inside("zwal dwol velobal thebem blarl zwor gelazem gul.")), ["not", ["elaze"]]);
+    assert.deepEqual(listOf(inside("zazozon vowurol thebem blarl zalazun gelazem guzemel gal.")), ["and", ["elaze", "uzeme"]]);
+  });
+
   it("list-structure.md:113: *respectively* names its partner list", () => {
     const reading = one("[z-Azozon | z-Alazun | z-and] | [v-walk | v-run | w-respectively | v-and]");
     const pairing = reading.links.find((l) => l.kind === "pairing");

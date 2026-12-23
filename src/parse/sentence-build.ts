@@ -120,26 +120,33 @@ function namedStandInIn(unit: Unit, next: Unit | undefined): LexWord | undefined
   return startsContent(item.package.head, next) ? item.package.head : undefined;
 }
 
-function disambiguateClause(units: Unit[]): Unit[] {
-  // Verbless `zazawan godogol gul` / `zazawan garedel gumuzem gal`: the joined list is the predicate. `/h/` words may
-  // stand before or after it, as around a verb's `vul` (`zazozon godozel gul hual.` / `hual zazozon godozel gul.`,
-  // *never a dog*: label-reach.md#how-firmly-a-kind-holds).
+/**
+ * Verbless `zazawan godogol gul` / `zazawan garedel gumuzem gal`: the joined list {@link mergeAdjLists} put on the noun
+ * is the predicate (predication.md#property-is-adj). It runs on each clause after the split at a stand-in, so a
+ * dependent's clause and a main clause before its dependent read as a bare sentence does. `/h/` and `/th/` words may
+ * stand before or after the noun and its list, as around a verb's `vul` (`zazozon godozel gul hual.` /
+ * `hual zazozon godozel gul.`, *never a dog*: label-reach.md#how-firmly-a-kind-holds).
+ */
+function splitPredicateList(clause: Clause): Clause {
+  const { units } = clause;
   const npAt = units.findIndex((unit) => unit.kind !== ROLE.adverb);
   const subject = units[npAt];
-  if (subject?.kind === "np" && units.every((unit, i) => i === npAt || unit.kind === ROLE.adverb)) {
-    const coord = subject.coord;
-    const part = coord.parts[0];
-    const item = coord.parts.length === 1 && part && !part.join && part.items.length === 1 ? part.items[0] : undefined;
-    if (item?.kind === "package" && item.package.adjCoord) {
-      const { adjCoord, ...pkg } = item.package;
-      return [
-        ...units.slice(0, npAt),
-        { kind: "np", coord: { level: coord.level, parts: [{ items: [{ kind: "package", package: { ...pkg, adjs: [] } }], shared: [] }] } },
-        { kind: "gCoord", coord: adjCoord },
-        ...units.slice(npAt + 1),
-      ];
-    }
-  }
+  if (subject?.kind !== "np" || !units.every((unit, i) => i === npAt || unit.kind === ROLE.adverb)) return clause;
+  const coord = subject.coord;
+  const part = coord.parts[0];
+  const item = coord.parts.length === 1 && part && !part.join && part.items.length === 1 ? part.items[0] : undefined;
+  if (item?.kind !== "package" || !item.package.adjCoord) return clause;
+  const { adjCoord, ...pkg } = item.package;
+  clause.units = [
+    ...units.slice(0, npAt),
+    { kind: "np", coord: { level: coord.level, parts: [{ items: [{ kind: "package", package: { ...pkg, adjs: [] } }], shared: [] }] } },
+    { kind: "gCoord", coord: adjCoord },
+    ...units.slice(npAt + 1),
+  ];
+  return clause;
+}
+
+function disambiguateClause(units: Unit[]): Unit[] {
   // A trailing `/ɡ/` join fence (`zazawan godogol gul`) closes the predicate, not a second clause part.
   const rest = units.slice(1);
   const onlyGFences = rest.every((u) => u.kind === "predicate" && u.adj.word.family.kind === "joinMarker");
@@ -153,7 +160,8 @@ function disambiguateClause(units: Unit[]): Unit[] {
   if (item.kind !== "package") return units;
   const pkg = item.package;
   // Several `/ɡ/` words stay in the package, so a phrase with no end mark keeps its tree; `markPredicateAdj` marks the last.
-  if (pkg.adjs.length !== 1) return units;
+  // A joined list stays whole, for `splitPredicateList`.
+  if (pkg.adjs.length !== 1 || pkg.adjCoord) return units;
   // A named citation keeps its `/ɡ/` words: `ohun galuden` is a full name, not *Ohu is an Aluden* (proper-names.md#multipart-names).
   if (rest.length === 0 && !pkg.head.pos && pkg.head.ending === ENDING.named) return units;
 
@@ -251,7 +259,7 @@ function splitClause(units: Unit[], tables: ClassifyTables): Clause {
 
 /** Split resolved units at the first forward stand-in ({@link splitAtStandIn}). */
 function splitResolved(resolved: Unit[], tables: ClassifyTables): Clause {
-  return markPredicateAdj(foldBlankAdjs(splitUnits(resolved, tables)), tables);
+  return markPredicateAdj(splitPredicateList(foldBlankAdjs(splitUnits(resolved, tables))), tables);
 }
 
 /**
@@ -302,7 +310,7 @@ const isGenitiveForm = (unit: Unit | undefined, tables: ClassifyTables): boolean
 /**
  * A verbless clause of one noun with `/ɡ/` words, then only `/h/` words and point-back hooks: the last `/ɡ/` is the clause's predicate (a
  * stacked hinge before it joins it, `predicateAdjs` in ast-walk.ts), as in the bare `zazozon gamahum.`
- * ({@link disambiguateClause}), which splits it off only when nothing follows (predication.md#property-is-adj). A dependent's clause is not disambiguated, so a bare one is marked here too.
+ * ({@link disambiguateClause}), which splits it off only when nothing follows (predication.md#property-is-adj). That runs before the split at a stand-in, so a dependent's bare clause is marked here too, and a joined list is {@link splitPredicateList}'s.
  * When the last `/ɡ/` has its own `bl-` word (`zalazun gorel blazozon.`), hook and landmark pairs after it describe that
  * word ({@link landmarkTail}), so the `/ɡ/` stays the predicate: `zalazun gorel blazozon el blohahal.` is no place claim.
  */

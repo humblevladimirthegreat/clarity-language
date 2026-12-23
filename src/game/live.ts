@@ -59,12 +59,6 @@ export const opposite = (said: Truth): Truth => (said === "unknown" ? said : yes
 export const deniedBy = (term: Term | undefined): Term | undefined =>
   term?.kind === "list" && term.values["series"] === SERIES.not && term.members.length === 1 ? term.members[0] : undefined;
 
-/** What a claim says its subject is: its predicate, or in a clause of nothing else the adjectives on the subject (`zwor gelazem gul`). */
-export function qualitiesOf({ predicate, verb, roles: { subject } }: Claim): readonly Term[] {
-  if (predicate.length || verb || !subject || !("details" in subject)) return predicate;
-  return (subject.details ?? []).flatMap((d) => (d.kind === "adjective" && d.hosted ? [d.hosted] : []));
-}
-
 /** The state an adjective names (*asleep*, *open*), when it names one. */
 export function stateNamed(lex: GameLexicon, { root, head }: Thing): EntityState | undefined {
   const concrete = lex.concrete(root);
@@ -126,7 +120,7 @@ export function truthNow(c: Live, claim: Claim, bound: Bound<EntityId>, landmark
   if (subject && subject.kind !== "one") return subject.kind === "none" && !claim.verb ? "no" : "unknown";
   const id = subject?.kind === "one" ? subject.entity : undefined;
   if (id) {
-    for (const quality of qualitiesOf(claim)) {
+    for (const quality of claim.predicate) {
       const said = isSo(c, id, quality);
       if (said !== "yes") return said;
     }
