@@ -58,7 +58,7 @@ A command is checked by the claim the reader gave it (`src/agent/permissions/com
 - **`agent`** goes on `/z/`, in place of the listener or of nobody. A command whose `/z/` is someone else is `beyond`.
 - **`roles`** gives what `object` (`/d/`) and `extraNoun` (`/b/`) refer to, as the host resolved them: `{ name }`, a name word with no role letter (`alazun`), or `{ payload, kind?, folders? }`, as in a tool call. A role the command names itself, by a name or a span, needs none.
 
-The role's own noun is a fact of its value, beside those `kind` and `folders` give ([sets](#sets)): with `davonar` resolved to the payload of `d<src/a.ts>`, *that payload is a file*, and with `beyel` resolved to Alazun, *Alazun is a person*. So a grant over a kind needs no `kind`.
+The role's own noun is a fact of its value, beside those `kind` and `folders` give ([sets](#sets)): with `davonar` resolved to the payload of `d<src/a.ts>`, *that payload is a file*, and with `beyel` resolved to Alazun, *Alazun is a person*. So a grant over a kind needs no `kind`. The `/g/` form of some nouns is a function word (*door*'s, `gohel`, says *enough*), so no line can say that kind. The fact is then left out, and a rule over the kind, which reads as the function word too, comes back under `unread`.
 
 A role that names no one thing and has no value (a common noun, a pronoun, a list) denies with the basis `beyond`, and `reason` names the role. It is not silence: whether a ban over a set holds on *some file* depends on which file.
 

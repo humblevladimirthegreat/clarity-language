@@ -10,7 +10,7 @@ import { allReadings } from "../../interpret/read.js";
 import { sayStands, type SayEntry, type SayStanding, type SayTest, type SayVerdict } from "../../interpret/solve-browser.js";
 import { claimMemberLists, throughAntecedent } from "../../interpret/steps.js";
 import type { LeftOut } from "../../interpret/translate-types.js";
-import type { Reading } from "../../interpret/types.js";
+import type { Reading, Term } from "../../interpret/types.js";
 import { spell } from "../../interpret/reply.js";
 import type { ClassifyTables } from "../../parse/classify.js";
 import { project } from "../../realize/meaning.js";
@@ -174,6 +174,8 @@ export function verdictFor(s: SayStanding, silence: Silence): Pick<PermissionRes
  * reading the solver leaves out is, since a ban among them must not look like silence:
  * - two joined lists or sets that no *respectively* pairs: the solver keeps them whole (`claimMemberLists`) and gives no
  *   member its say (permission-consent.md#say-reach);
+ * - a set whose kind is said with a function word (`dual gohel`, *door*'s adjective, which says *enough*): no fact can put
+ *   a value in that kind (`saysKind`, command.ts);
  * - on a command, *me* or *us* in `/d/` or `/b/`: the solver keeps a turn's speaker apart from the name a command gives.
  */
 function missedBy(r: Reading, command: boolean): string | undefined {
@@ -181,9 +183,13 @@ function missedBy(r: Reading, command: boolean): string | undefined {
   const { object, extraNoun } = r.claim.roles;
   const lists = [...Object.values(r.claim.roles), ...r.claim.predicate].filter((t) => throughAntecedent(t).kind === "list");
   if (lists.length > 1 && claimMemberLists(r.claim, r).size < lists.length) return "two lists under one say word";
+  if (lists.some((t) => functionWordKind(throughAntecedent(t)))) return "a kind said with a function word";
   if (command && [object, extraNoun].some((t) => t?.kind === "speaker" || t?.kind === "we")) return "the speaker in a role under a say word";
   return undefined;
 }
+
+/** Whether a set's kind is a noun whose adjective is a function word. */
+const functionWordKind = (t: Term): boolean => t.kind === "list" && (t.sharedDetails ?? []).some((d) => d.values["role"] === "kind" && d.words.some((w) => w.overlay));
 
 /** The turns with a say word that {@link missedBy} names. */
 function missedTurns(log: Log, command: boolean): Unread[] {

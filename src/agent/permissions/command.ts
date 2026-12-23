@@ -67,6 +67,16 @@ function nounOf(term: Term): { root: string; ending: string | undefined } | unde
   return root === undefined ? undefined : { root, ending: undefined };
 }
 
+/**
+ * Whether *is a K* reads as the kind K. The adjective of some nouns is a function word (*door* on `/g/` is *enough*), so
+ * no line can say that kind: a rule over it reads as the function word too, and the check reports that rule unread.
+ */
+function saysKind(fact: Fact, root: string, tables: ClassifyTables): boolean {
+  const text = spell({ gloss: fact.gloss, english: "" }, tables);
+  // A fact that does not spell is a bug, which the check names when it states the fact.
+  return text === undefined || (readText(text, tables)[0]?.claim.predicate ?? []).some((t) => t.kind === "thing" && t.root === root && !t.head.overlay);
+}
+
 /** *VALUE is a K*, K the noun the role was said with; undefined when that noun has no gloss to write the fact from. */
 function kindFact(value: Term, word: string, noun: { root: string; ending: string | undefined }, tables: ClassifyTables): Fact | undefined {
   const kind = leaf(ROLE.adjective, noun.root, isPlainEnding(noun.ending, [ENDING.concrete, ENDING.abstract]) ? noun.ending : ENDING.concrete, tables);
@@ -104,7 +114,7 @@ export function commandAct(call: CommandCall, tables: ClassifyTables): Asked {
     const word = "payload" in value ? span(ROLE.subject, value.payload) : nameLeaf(ROLE.subject, value.name, tables)!;
     const fact = kindFact(term, word, noun, tables);
     if (!fact) return { basis: "beyond", reason: `the ${at(role)} noun's root ${noun.root} has no gloss, so its kind cannot be stated` };
-    facts.set(fact.gloss, fact);
+    if (saysKind(fact, noun.root, tables)) facts.set(fact.gloss, fact);
   }
   const reading: Reading = { id: "command", source: undefined as never, frames: [], order: [], unordered: [], claim: { ...call.claim, roles }, links: [], unread: [] };
   const written = realize(project([reading], tables)[0]!, tables);
