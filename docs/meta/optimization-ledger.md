@@ -280,6 +280,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### dead-branch-probed-before-delete
+
+- **Cause:** to learn whether an old branch is dead, a phase owner instruments it and runs the checks before it deletes it, though deleting it and running the tests that cover it names each case that still needs it; in `resume-antecedent-label` P1 calls 23 to 25 probed the old resume branches of `terms.ts` and `terms-pronoun.ts`, and the same tests after the deletion (calls 27 and 28) still found a case the probe had missed (medium confidence on the cause, low that it recurs)
+- **Estimate:** about 55k weighted tokens per run, 1 retro, about 55k weighted tokens in total
+- **Fix size:** small, a sentence in `.claude/agents/phase-owner.md`: to learn whether a branch is dead, delete it and run the tests that cover it, rather than instrument it first
+- **Source:** `tips-from_resume-antecedent-label.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
