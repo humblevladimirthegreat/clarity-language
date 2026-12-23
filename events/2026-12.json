@@ -141882,5 +141882,223 @@
       "id": "phase-report-field-reader",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T05:55:07.476Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "merge-waited",
+      "ms": 14385
+    },
+    "seq": 7349,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:55:07.629Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:55:07.612Z",
+      "id": "forms-vowel-series-codes",
+      "kind": "step-begun",
+      "main": "e3878587ae06bf250c6c8a42c267fa5db9ed0c46",
+      "step": "rebase",
+      "tip": "4ab7efd0f70eb7a3f6499f92d01ca03b70126857"
+    },
+    "seq": 7350,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:55:11.743Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:55:11.721Z",
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "taken-up"
+    },
+    "seq": 7351,
+    "subject": {
+      "id": "summaries-rehome-intermediate-1",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:56:32.738Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "session-added",
+      "session": "639ab6e1-3af5-40ee-87c8-8da2ad0d26e1"
+    },
+    "seq": 7352,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T05:56:32.772Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T05:56:32.760Z",
+      "id": "forms-vowel-series-codes",
+      "kind": "step-begun",
+      "main": "e3878587ae06bf250c6c8a42c267fa5db9ed0c46",
+      "step": "verify",
+      "tip": "1a3e770f7c8f434e0d6856a8bb7321398921ff41"
+    },
+    "seq": 7353,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:04:41.614Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 0.4
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.4
+      }
+    },
+    "seq": 7354,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:04:41.676Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:04:41.662Z",
+      "id": "forms-vowel-series-codes",
+      "kind": "step-begun",
+      "main": "e3878587ae06bf250c6c8a42c267fa5db9ed0c46",
+      "step": "merge",
+      "tip": "1a3e770f7c8f434e0d6856a8bb7321398921ff41"
+    },
+    "seq": 7355,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:04:42.217Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:04:42.204Z",
+      "id": "forms-vowel-series-codes",
+      "kind": "step-begun",
+      "main": "a9a6beb7b9b296c04484cd08cc1d8e11a9ec2e58",
+      "step": "fold",
+      "tip": "1a3e770f7c8f434e0d6856a8bb7321398921ff41"
+    },
+    "seq": 7356,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:04:42.737Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T06:04:42.720Z",
+      "id": "forms-vowel-series-codes",
+      "kind": "step-begun",
+      "main": "a9a6beb7b9b296c04484cd08cc1d8e11a9ec2e58",
+      "step": "cleanup",
+      "tip": "1a3e770f7c8f434e0d6856a8bb7321398921ff41"
+    },
+    "seq": 7357,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T06:04:43.525Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 22,
+        "files_changed": 182,
+        "lines": {
+          "backlog": {
+            "added": 149,
+            "moved": 0,
+            "removed": 2
+          },
+          "code": {
+            "added": 767,
+            "moved": 0,
+            "removed": 574
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 59,
+            "moved": 0,
+            "removed": 21
+          },
+          "grammar": {
+            "added": 87,
+            "moved": 0,
+            "removed": 87
+          },
+          "meta": {
+            "added": 17,
+            "moved": 0,
+            "removed": 14
+          },
+          "other": {
+            "added": 60,
+            "moved": 0,
+            "removed": 46
+          },
+          "test": {
+            "added": 2186,
+            "moved": 0,
+            "removed": 2038
+          }
+        },
+        "lines_added": 3325,
+        "lines_modified": 2700,
+        "lines_removed": 2782
+      },
+      "id": "forms-vowel-series-codes",
+      "kind": "done"
+    },
+    "seq": 7358,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
   }
 ]
