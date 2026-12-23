@@ -480,14 +480,21 @@ export function savedSet(r: SetResult): SavedSet {
   return { verdict: verdictOf(r), texts: r.texts, differ: r.differ, madeOf: madeOfText(r.madeOf), held: r.held.map((h) => h.member) };
 }
 
-/** The lines that say how `now` differs from the saved `was`, set by set; empty when nothing moved. */
-export function compareLines(was: Readonly<Record<string, SavedSet>>, now: Readonly<Record<string, SavedSet>>): string[] {
-  const out: string[] = [];
+/**
+ * How `now` differs from the saved `was`: a line for each set whose result `moved`, and the sets that have only
+ * `grown`, with more texts and every other field the same, as when the docs gain an example. Fewer texts is a move,
+ * since a text the drill stopped reading shows nowhere else.
+ */
+export function compareLines(was: Readonly<Record<string, SavedSet>>, now: Readonly<Record<string, SavedSet>>): { moved: string[]; grown: string[] } {
+  const moved: string[] = [];
+  const grown: string[] = [];
   for (const set of [...new Set([...Object.keys(was), ...Object.keys(now)])].sort()) {
     const a = was[set];
     const b = now[set];
     const show = (x: SavedSet | undefined): string => (x ? `${x.verdict} ${x.differ}/${x.texts}` : "absent");
-    if (JSON.stringify(a) !== JSON.stringify(b)) out.push(`${set}: ${show(a)} → ${show(b)}${a && b && a.madeOf !== b.madeOf ? ` (made of ${a.madeOf} → ${b.madeOf})` : ""}`);
+    if (JSON.stringify(a) === JSON.stringify(b)) continue;
+    if (a && b && b.texts > a.texts && JSON.stringify({ ...a, texts: b.texts }) === JSON.stringify(b)) grown.push(set);
+    else moved.push(`${set}: ${show(a)} → ${show(b)}${a && b && a.madeOf !== b.madeOf ? ` (made of ${a.madeOf} → ${b.madeOf})` : ""}`);
   }
-  return out;
+  return { moved, grown };
 }
