@@ -6156,3 +6156,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /cp [^;&|]*tmp\/logs\/(?:verify|test)-last\.log/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-144 Lay the summary-only pairs out by section
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `24205d91f`, `tips-from_summaries-rehome-intermediate-1.md` #2
+- **Cause:** in `summaries-rehome-intermediate-1` the owner wrote two scratch scripts (calls 17, 20 and 22) to group the `--summary-only` pairs by section with the section's prose and each row's summary and slots, which the report lacks; about 85k weighted tokens (an estimate)
+- **Change:** `scripts/grammar-rows.ts` (`--by-section`, with `--summary-only`), `scripts/lib/grammar-rows-own-text.ts` (`sectionLines`: under each section its pairs, each with its row's summary, status and slots, its quotes and candidates, then the section's prose once), `scripts/lib/grammar-rows-own-text.test.ts`, `scripts/grammar-rows.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** up to about 75k weighted tokens per run that rehomes summary-only quotes, from the scripts not written; the list itself is still long (about 225k characters for the 102 Intermediate pairs, over half of it prose)
+- **Watch:** phase owners that run `grammar-rows -- --summary-only`: whether they add `--by-section` and write no layout script of their own, and how many tokens reading the list carries
+- **Harm:** a cite judged wrong because a clipped table row or the prose left out what backs it, or an owner that reads the whole list at once and carries it to the phase's end
+- **Probe:** `phase-owner: bash /grammar-rows -- --summary-only/`
+- **Status:** trial
+- **Runs:**
