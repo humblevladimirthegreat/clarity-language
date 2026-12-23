@@ -81,8 +81,8 @@ describe("a story's run branch", () => {
 describe("pushBranchFiles tidying", () => {
   const { result: r } = replay(SCENES, "untidy");
 
-  it("deletes the folder and prunes when git cannot remove the worktree, and warns when it cannot prune either", () => {
-    const tidying = ["root: worktree remove --force <tree>", "root: worktree prune"];
+  it("deletes the folder and drops its record alone when git cannot remove the worktree, and warns when it cannot drop it either", () => {
+    const tidying = ["root: worktree remove --force <tree>", "root: worktree remove --force --force <tree>"];
     const { commit } = r.noRemove as { commit: string };
     assert.deepEqual(r.noRemove, { ok: true, commit });
     assert.deepEqual(r.neither, { ok: true, commit, warning: `the worktree record of ${r.neitherTree} is left: fatal: bad config line 21 in file .git/config` });

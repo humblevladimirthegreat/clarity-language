@@ -58,8 +58,9 @@ function dropWorktree(git: BranchGit, root: string, dir: string): string | null 
   const removed = git(root, "worktree", "remove", "--force", dir);
   if (removed.ok) return null;
   rmSync(dir, { recursive: true, force: true });
-  const pruned = git(root, "worktree", "prune");
-  return pruned.ok ? null : `the worktree record of ${dir} is left: ${pruned.out}`;
+  // Only this worktree's record, never `git worktree prune` (worktree-gc.ts says why); the second --force takes a locked one.
+  const dropped = git(root, "worktree", "remove", "--force", "--force", dir);
+  return dropped.ok ? null : `the worktree record of ${dir} is left: ${dropped.out}`;
 }
 
 /**

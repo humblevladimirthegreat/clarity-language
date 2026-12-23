@@ -49,7 +49,7 @@ const options = (root: string, now: Date, gitRun: GitRun): GcOptions => ({
 const lines = (out: string): string => out.trim();
 
 export const SCENES = defineScenes("worktree-gc", {
-  /** One worktree per case: merged, cherry-picked, unmerged, detached, dirty, locked, lock expired, a live story's, busy, folder gone. */
+  /** One worktree per case: merged, cherry-picked, unmerged, detached, dirty, locked, lock expired, a live story's, busy, folder gone, folder gone but locked, `.git` file gone, and one another machine recorded at its own path. */
   cases: {
     repo: BASE,
     setup: (s) => {
@@ -76,6 +76,14 @@ export const SCENES = defineScenes("worktree-gc", {
       git("worktree", "add", "-q", "-b", "busy", "wt/busy");
       git("worktree", "add", "-q", "-b", "gone", "wt/gone");
       rmSync(join(s.root, "wt/gone"), { recursive: true });
+      git("worktree", "add", "-q", "-b", "away", "wt/away");
+      git("worktree", "lock", "--reason", "exp", "wt/away");
+      rmSync(join(s.root, "wt/away"), { recursive: true });
+      git("worktree", "add", "-q", "-b", "cut", "wt/cut");
+      rmSync(join(s.root, "wt/cut/.git"));
+      git("worktree", "add", "-q", "-b", "theirs", "wt/theirs");
+      rmSync(join(s.root, "wt/theirs"), { recursive: true });
+      writeFileSync(join(s.root, ".git/worktrees/theirs/gitdir"), "/elsewhere/clone/wt/theirs/.git\n");
     },
     run: ({ root, git, clean }) => {
       const now = new Date(RECORDED + 10 * DAY);
@@ -87,7 +95,8 @@ export const SCENES = defineScenes("worktree-gc", {
       const orphan = lines(git(join(root, "wt", "orphan"), "rev-parse", "HEAD").out);
       must(git(root, "update-ref", `${ARCHIVE_PREFIX}2000-01-01/old`, orphan));
       const applied = applyGc(root, entries, now, removing(clean.gitRaw));
-      const worktrees = git(root, "worktree", "list", "--porcelain").out.split("\n").filter((line) => line.startsWith("worktree ")).length;
+      const recorded = git(root, "worktree", "list", "--porcelain").out.split("\n").filter((line) => line.startsWith("worktree "));
+      const worktrees = recorded.map((line) => line.slice("worktree ".length).replace(`${root}/`, ""));
       const left = ["merged", "picked", "unmerged", "orphan", "expired", "dirty", "locked"].map((name) => existsSync(join(root, "wt", name)));
       const branches = lines(git(root, "branch", "--list", "merged", "picked", "unmerged", "expired").out);
       const archived = lines(git(root, "rev-parse", archive).out) === orphan;

@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "ca9e66dc26b534df",
+  "sceneHash": "8b11880d472d62ec",
   "scenes": {
     "cases": {
       "tree": {
@@ -17,6 +17,9 @@
           "wt/busy/a.txt": "a\n",
           "wt/busy/m.txt": "m\n",
           "wt/busy/p.txt": "p\n",
+          "wt/cut/a.txt": "a\n",
+          "wt/cut/m.txt": "m\n",
+          "wt/cut/p.txt": "p\n",
           "wt/dirty/.git": "gitdir: <root>/.git/worktrees/dirty\n",
           "wt/dirty/a.txt": "changed\n",
           "wt/dirty/m.txt": "m\n",
@@ -58,8 +61,8 @@
             "--porcelain"
           ],
           "ok": true,
-          "out": "worktree <root>\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/story-a\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/run/story-a\n\nworktree <root>/wt/busy\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/busy\n\nworktree <root>/wt/dirty\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/dirty\n\nworktree <root>/wt/expired\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/expired\nlocked exp until 2000-01-01\n\nworktree <root>/wt/gone\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/gone\nprunable gitdir file points to non-existent location\n\nworktree <root>/wt/locked\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/locked\nlocked exp\n\nworktree <root>/wt/merged\nHEAD 87aafe3f984691d03fe1803e382df0c36ecb5084\nbranch refs/heads/merged\n\nworktree <root>/wt/orphan\nHEAD 90ba59ee55a957b774ffa7184a419cf694518ac5\ndetached\n\nworktree <root>/wt/picked\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/picked\n\nworktree <root>/wt/unmerged\nHEAD 85569967a2625aad3bb0968228d06fa194449b2a\nbranch refs/heads/unmerged\n\n",
-          "tree": "54b3aac66928e661"
+          "out": "worktree <root>\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/main\n\nworktree /elsewhere/clone/wt/theirs\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/theirs\nprunable gitdir file points to non-existent location\n\nworktree <root>/.claude/worktrees/story-a\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/run/story-a\n\nworktree <root>/wt/away\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/away\nlocked exp\n\nworktree <root>/wt/busy\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/busy\n\nworktree <root>/wt/cut\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/cut\nprunable gitdir file points to non-existent location\n\nworktree <root>/wt/dirty\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/dirty\n\nworktree <root>/wt/expired\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/expired\nlocked exp until 2000-01-01\n\nworktree <root>/wt/gone\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/gone\nprunable gitdir file points to non-existent location\n\nworktree <root>/wt/locked\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/locked\nlocked exp\n\nworktree <root>/wt/merged\nHEAD 87aafe3f984691d03fe1803e382df0c36ecb5084\nbranch refs/heads/merged\n\nworktree <root>/wt/orphan\nHEAD 90ba59ee55a957b774ffa7184a419cf694518ac5\ndetached\n\nworktree <root>/wt/picked\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/picked\n\nworktree <root>/wt/unmerged\nHEAD 85569967a2625aad3bb0968228d06fa194449b2a\nbranch refs/heads/unmerged\n\n",
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -71,7 +74,7 @@
           ],
           "ok": true,
           "out": " M a.txt\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -84,7 +87,7 @@
           ],
           "ok": true,
           "out": "1767225600\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -95,7 +98,7 @@
           ],
           "ok": true,
           "out": "<root>/.git/worktrees/dirty\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -107,7 +110,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -120,7 +123,7 @@
           ],
           "ok": true,
           "out": "1767225600\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -131,7 +134,7 @@
           ],
           "ok": true,
           "out": "<root>/.git/worktrees/expired\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -144,7 +147,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -156,7 +159,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -169,7 +172,7 @@
           ],
           "ok": true,
           "out": "1767225600\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -180,7 +183,7 @@
           ],
           "ok": true,
           "out": "<root>/.git/worktrees/merged\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -193,7 +196,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -205,7 +208,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -218,7 +221,7 @@
           ],
           "ok": true,
           "out": "1767225600\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -229,7 +232,7 @@
           ],
           "ok": true,
           "out": "<root>/.git/worktrees/orphan\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -243,7 +246,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -255,7 +258,7 @@
           ],
           "ok": true,
           "out": "+ 90ba59ee55a957b774ffa7184a419cf694518ac5\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -269,7 +272,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -281,7 +284,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -294,7 +297,7 @@
           ],
           "ok": true,
           "out": "1767225600\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -305,7 +308,7 @@
           ],
           "ok": true,
           "out": "<root>/.git/worktrees/picked\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -318,7 +321,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -330,7 +333,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -343,7 +346,7 @@
           ],
           "ok": true,
           "out": "1767225600\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -354,7 +357,7 @@
           ],
           "ok": true,
           "out": "<root>/.git/worktrees/unmerged\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -368,7 +371,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -380,7 +383,7 @@
           ],
           "ok": true,
           "out": "+ 85569967a2625aad3bb0968228d06fa194449b2a\n",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "git",
@@ -391,7 +394,7 @@
           ],
           "ok": true,
           "out": "90ba59ee55a957b774ffa7184a419cf694518ac5",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "git",
@@ -403,7 +406,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -415,7 +418,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -427,7 +430,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "54b3aac66928e661"
+          "tree": "16a33f9940f7d3c5"
         },
         {
           "runner": "clean.gitRaw",
@@ -439,7 +442,19 @@
           ],
           "ok": true,
           "out": "Deleted branch expired (was 24f974f).\n",
-          "tree": "e02d688d059ed475"
+          "tree": "9e782c35fde5b4d4"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "worktree",
+            "remove",
+            "<root>/wt/gone"
+          ],
+          "ok": true,
+          "out": "",
+          "tree": "9e782c35fde5b4d4"
         },
         {
           "runner": "clean.gitRaw",
@@ -451,7 +466,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e02d688d059ed475"
+          "tree": "9e782c35fde5b4d4"
         },
         {
           "runner": "clean.gitRaw",
@@ -463,7 +478,7 @@
           ],
           "ok": true,
           "out": "Deleted branch merged (was 87aafe3).\n",
-          "tree": "9482d685b366d946"
+          "tree": "04dfaa07c1cd3fdf"
         },
         {
           "runner": "clean.gitRaw",
@@ -474,7 +489,7 @@
           ],
           "ok": true,
           "out": "90ba59ee55a957b774ffa7184a419cf694518ac5\n",
-          "tree": "9482d685b366d946"
+          "tree": "04dfaa07c1cd3fdf"
         },
         {
           "runner": "clean.gitRaw",
@@ -486,7 +501,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "9482d685b366d946"
+          "tree": "04dfaa07c1cd3fdf"
         },
         {
           "runner": "clean.gitRaw",
@@ -498,7 +513,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "9482d685b366d946"
+          "tree": "04dfaa07c1cd3fdf"
         },
         {
           "runner": "clean.gitRaw",
@@ -510,7 +525,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "3ba20a0e2db8166d"
+          "tree": "3cade2ba8275c611"
         },
         {
           "runner": "clean.gitRaw",
@@ -522,7 +537,7 @@
           ],
           "ok": true,
           "out": "Deleted branch picked (was 24f974f).\n",
-          "tree": "e37b498de4e58419"
+          "tree": "6d43ce05b1ea876d"
         },
         {
           "runner": "clean.gitRaw",
@@ -534,18 +549,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "e37b498de4e58419"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "worktree",
-            "prune"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "b7db16e33e3eec61"
+          "tree": "6d43ce05b1ea876d"
         },
         {
           "runner": "clean.gitRaw",
@@ -557,7 +561,7 @@
           ],
           "ok": true,
           "out": "refs/archive/worktrees/2000-01-01/old\nrefs/archive/worktrees/2026-01-11/wt_orphan\n",
-          "tree": "b7db16e33e3eec61"
+          "tree": "06ad911c0d818892"
         },
         {
           "runner": "clean.gitRaw",
@@ -569,7 +573,7 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "b7db16e33e3eec61"
+          "tree": "06ad911c0d818892"
         },
         {
           "runner": "git",
@@ -580,8 +584,8 @@
             "--porcelain"
           ],
           "ok": true,
-          "out": "worktree <root>\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/main\n\nworktree <root>/.claude/worktrees/story-a\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/run/story-a\n\nworktree <root>/wt/busy\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/busy\n\nworktree <root>/wt/dirty\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/dirty\n\nworktree <root>/wt/locked\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/locked\nlocked exp",
-          "tree": "b7db16e33e3eec61"
+          "out": "worktree <root>\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/main\n\nworktree /elsewhere/clone/wt/theirs\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/theirs\nprunable gitdir file points to non-existent location\n\nworktree <root>/.claude/worktrees/story-a\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/run/story-a\n\nworktree <root>/wt/away\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/away\nlocked exp\n\nworktree <root>/wt/busy\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/busy\n\nworktree <root>/wt/cut\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/cut\nprunable gitdir file points to non-existent location\n\nworktree <root>/wt/dirty\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/dirty\n\nworktree <root>/wt/locked\nHEAD 24f974f3f3be34ef85e369b31605d62661b96f84\nbranch refs/heads/locked\nlocked exp",
+          "tree": "06ad911c0d818892"
         },
         {
           "runner": "git",
@@ -596,7 +600,7 @@
           ],
           "ok": true,
           "out": "unmerged",
-          "tree": "b7db16e33e3eec61"
+          "tree": "06ad911c0d818892"
         },
         {
           "runner": "git",
@@ -607,7 +611,7 @@
           ],
           "ok": true,
           "out": "90ba59ee55a957b774ffa7184a419cf694518ac5",
-          "tree": "b7db16e33e3eec61"
+          "tree": "06ad911c0d818892"
         }
       ]
     },
@@ -734,17 +738,6 @@
           ],
           "ok": true,
           "out": "worktree <root>\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/main\n\nworktree <root>/tmp/worktrees/story-a.C1\nHEAD 6490e4717f628e1e615d17a4f113e295626a2ae7\nbranch refs/heads/unit/story-a.C1\n\n",
-          "tree": "c364d07c44dc5e5d"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "worktree",
-            "prune"
-          ],
-          "ok": true,
-          "out": "",
           "tree": "c364d07c44dc5e5d"
         },
         {

@@ -2,6 +2,11 @@
  * Finds the clone's stale git worktrees and removes the ones that lose nothing: `unit-worktree gc` (code-layout keeps
  * the CLI there). A worktree is kept while it is in use (a process runs in it, its story is not done, it is locked, it
  * changed lately) and reported, never removed, while it has uncommitted changes.
+ *
+ * Machines may share the clone at different paths, such as WSL and the dev container. Git records a worktree by its
+ * absolute path, so on each side the other's live worktrees look gone. No script here runs `git worktree prune`,
+ * which drops every record that looks gone: each drops the one record it means, with `git worktree remove <path>`,
+ * which takes a worktree whose folder is gone too.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { basename, dirname, join, relative, resolve, sep } from "node:path";
@@ -75,7 +80,7 @@ export function liveStories(main: string): LiveStories {
 export type GcAction =
   | { kind: "keep"; why: string }
   | { kind: "report"; why: string; files: string[] }
-  | { kind: "prune" }
+  | { kind: "prune"; unlock: boolean }
   | { kind: "remove"; why: string; deleteBranch: boolean; archive: string | null; unlock: boolean };
 
 export interface GcEntry {
@@ -184,7 +189,8 @@ export function planGc(opts: GcOptions): GcEntry[] {
   });
   function decide(entry: WorktreeEntry, o: GcOptions): GcAction {
     const path = resolve(entry.path);
-    if (entry.prunable || !existsSync(path)) return { kind: "prune" };
+    const here = existsSync(path);
+    if (!here && !within(path, resolve(main))) return { kind: "keep", why: "its folder is not on this machine: it is another's, or gone" };
     if (within(resolve(o.self), path)) return { kind: "keep", why: "gc runs from it" };
     let unlock = false;
     if (entry.locked !== undefined) {
@@ -192,6 +198,8 @@ export function planGc(opts: GcOptions): GcEntry[] {
       if (until === undefined || until >= day(o.now)) return { kind: "keep", why: `locked${entry.locked ? `: ${entry.locked}` : ""}` };
       unlock = true;
     }
+    if (!here) return { kind: "prune", unlock };
+    if (entry.prunable) return { kind: "keep", why: "its .git file is gone: delete the folder, and the next gc drops its record" };
     if (o.cwds.some((cwd) => within(cwd, path))) return { kind: "keep", why: "a process runs in it" };
     if (live.claimed.has(path)) return { kind: "keep", why: "a session build claims it" };
     const story = storyOf(main, entry, live);
@@ -214,7 +222,7 @@ export function planGc(opts: GcOptions): GcEntry[] {
 /** One line per entry: the action, the path relative to main, and why. */
 export function gcLines(main: string, entries: GcEntry[]): string[] {
   return entries.map(({ path, action }) => {
-    const rel = relative(main, path);
+    const rel = within(path, main) ? relative(main, path) : path;
     if (action.kind === "prune") return `prune   ${rel} (its folder is gone)`;
     if (action.kind === "keep") return `keep    ${rel} (${action.why})`;
     if (action.kind === "report") return `report  ${rel} (${action.why}; remove it by hand: git worktree remove --force ${rel})`;
@@ -227,18 +235,19 @@ export type GcResult = { path: string; ok: true } | { path: string; ok: false; e
 
 /**
  * Applies the `remove` entries: unlocks an expired lock, writes the archive ref, removes the worktree (never with
- * --force, so git refuses one that changed since the plan), and deletes a merged branch; then prunes, and deletes
- * archive refs older than ARCHIVE_DAYS. A failed entry is reported and the rest go on.
+ * --force, so git refuses one that changed since the plan), and deletes a merged branch. Applies the `prune` entries
+ * the same way: git drops the record of a worktree whose folder is gone. Then deletes archive refs older than
+ * ARCHIVE_DAYS. A failed entry is reported and the rest go on.
  */
 export function applyGc(main: string, entries: GcEntry[], now: Date, gitRun: GitRun): { results: GcResult[]; expired: string[] } {
   const results: GcResult[] = [];
   for (const { path, branch, action } of entries) {
-    if (action.kind !== "remove") continue;
+    if (action.kind !== "remove" && action.kind !== "prune") continue;
     const steps: string[][] = [];
     if (action.unlock) steps.push(["worktree", "unlock", path]);
-    if (action.archive) steps.push(["update-ref", action.archive, gitOut(path, ["rev-parse", "HEAD"], gitRun)]);
+    if (action.kind === "remove" && action.archive) steps.push(["update-ref", action.archive, gitOut(path, ["rev-parse", "HEAD"], gitRun)]);
     steps.push(["worktree", "remove", path]);
-    if (action.deleteBranch && branch) steps.push(["branch", "-D", branch]);
+    if (action.kind === "remove" && action.deleteBranch && branch) steps.push(["branch", "-D", branch]);
     let failed: string | null = null;
     for (const step of steps) {
       const run = git(main, step, gitRun);
@@ -249,7 +258,6 @@ export function applyGc(main: string, entries: GcEntry[], now: Date, gitRun: Git
     }
     results.push(failed === null ? { path, ok: true } : { path, ok: false, error: failed });
   }
-  gitOut(main, ["worktree", "prune"], gitRun);
   const cutoff = day(new Date(now.getTime() - ARCHIVE_DAYS * DAY_MS));
   const expired: string[] = [];
   for (const ref of gitOut(main, ["for-each-ref", "--format=%(refname)", ARCHIVE_PREFIX], gitRun).split("\n").filter(Boolean)) {

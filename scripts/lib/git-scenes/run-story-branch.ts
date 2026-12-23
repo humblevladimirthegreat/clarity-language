@@ -100,8 +100,8 @@ export const SCENES = defineScenes("run-story-branch", {
     },
   },
   /**
-   * A push whose throwaway worktree is locked once added, so `worktree remove --force` fails and `prune` keeps its
-   * record; then one after which the repo's config is broken, so neither can run.
+   * A push whose throwaway worktree is locked once added, so `worktree remove --force` fails and a second `--force`
+   * drops its record; then one after which the repo's config is broken, so neither can run.
    */
   untidy: {
     repo: { files: { "a.txt": "a\n" } },

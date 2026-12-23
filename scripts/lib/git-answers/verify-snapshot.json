@@ -69,10 +69,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
           "tree": "092de6fdadd553db"
         },
         {
@@ -152,17 +156,6 @@
           "tree": "092de6fdadd553db"
         },
         {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "092de6fdadd553db"
-        },
-        {
           "runner": "clean.git",
           "cwd": "<root>",
           "args": [
@@ -206,10 +199,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
           "tree": "092de6fdadd553db"
         },
         {
@@ -810,10 +807,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
           "tree": "e6f47898911bddca"
         },
         {
@@ -864,17 +865,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "0f874abf2c000a74"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -937,10 +927,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
         {
@@ -991,17 +985,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "1b41ee1a62634bd7"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -1075,10 +1058,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
         {
@@ -1129,17 +1116,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "0c7d9e2bf3bbfa38"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -1202,10 +1178,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
         {
@@ -1256,17 +1236,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "0c7d9e2bf3bbfa38"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -1329,10 +1298,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
         {
@@ -1383,17 +1356,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "0c7d9e2bf3bbfa38"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -1456,10 +1418,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
         {
@@ -1510,17 +1476,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "5c4d8e29fc9e9672"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -1594,10 +1549,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
         {
@@ -1657,17 +1616,6 @@
           "runner": "clean.gitRaw",
           "cwd": "<root>/wt/unit",
           "args": [
-            "worktree",
-            "prune"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "22760242da682ab4"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
             "rev-parse",
             "--path-format=absolute",
             "--git-common-dir"
@@ -1712,17 +1660,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "efd4d86f551be82b"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -1785,10 +1722,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.engine-diff.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.engine-diff.baseline' is not a working tree",
+          "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
         {
@@ -1839,17 +1780,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.engine-diff.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "22760242da682ab4"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -1887,10 +1817,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.engine-diff.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.engine-diff.baseline' is not a working tree",
+          "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
         {
@@ -1941,17 +1875,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.engine-diff.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "0c7d9e2bf3bbfa38"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -1989,10 +1912,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.engine-diff.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.engine-diff.baseline' is not a working tree",
+          "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
         {
@@ -2043,17 +1970,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.engine-diff.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "0c7d9e2bf3bbfa38"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -2116,10 +2032,14 @@
           "cwd": "<root>/wt/unit",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<root>/tmp/worktrees/unit.baseline"
           ],
-          "ok": true,
-          "out": "",
+          "ok": false,
+          "out": "fatal: '<root>/tmp/worktrees/unit.baseline' is not a working tree",
+          "reason": "other",
           "tree": "0c7d9e2bf3bbfa38"
         },
         {
@@ -2170,17 +2090,6 @@
             "--force",
             "--force",
             "<root>/tmp/worktrees/unit.baseline"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "9399410e14d09a63"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>/wt/unit",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",

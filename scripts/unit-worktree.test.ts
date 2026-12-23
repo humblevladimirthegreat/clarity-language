@@ -283,7 +283,7 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
     assert.equal(result.branches, "unit/U2");
   });
 
-  it("refuses to remove the worktree it runs from, or a branch with pending commits unless forced; removes the registered worktree, prunes, and deletes the branch", () => {
+  it("refuses to remove the worktree it runs from, or a branch with pending commits unless forced; removes the registered worktree and deletes the branch, pruning no other", () => {
     const { result, root } = replay(SCENES, "units");
     const { ownWorktree, pending: refused, forced, runA } = result.removals;
     assert.deepEqual(ownWorktree, { removed: "run remove U1 from another checkout than its own worktree", ran: [] });
@@ -294,7 +294,7 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
       [runA, "run-a.U2"],
     ] as const) {
       const path = join(root, "tmp", "worktrees", key);
-      assert.deepEqual(removed, { removed: [path], ran: ["worktree list --porcelain", `worktree remove --force ${path}`, "worktree prune", `branch -D unit/${key}`] });
+      assert.deepEqual(removed, { removed: [path], ran: ["worktree list --porcelain", `worktree remove --force ${path}`, `branch -D unit/${key}`] });
     }
     assert.equal(result.branches, "unit/U2\nunit/run-a.U1\nunit/run-b.U1");
   });

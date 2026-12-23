@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "a12d8ae808541dda",
+  "sceneHash": "bd9e26eb24c24755",
   "scenes": {
     "pushes": {
       "tree": {
@@ -779,7 +779,10 @@
           "cwd": "<root>",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<tmp>/run-branch-s-<random>"
           ],
           "ok": true,
           "out": "",
@@ -893,7 +896,10 @@
           "cwd": "<root>",
           "args": [
             "worktree",
-            "prune"
+            "remove",
+            "--force",
+            "--force",
+            "<tmp>/run-branch-t-<random>"
           ],
           "ok": false,
           "out": "fatal: bad config line 21 in file .git/config",

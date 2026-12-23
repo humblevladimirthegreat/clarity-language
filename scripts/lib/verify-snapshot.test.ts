@@ -118,7 +118,7 @@ describe("the snapshot worktree and the shared store, on recorded git", () => {
     const { result: r, root } = replay(SCENES, "snapshot");
     const path = join(root, "tmp", "worktrees", "unit.baseline");
     assert.equal(r.failed, `git worktree add ${path} nosuch failed in ${r.unit}`);
-    assert.deepEqual(r.failedCalls, [COMMON_DIR, `worktree remove --force --force ${path}`, "worktree prune", COMMON_DIR, `worktree add --quiet --detach ${path} nosuch`]);
+    assert.deepEqual(r.failedCalls, [COMMON_DIR, `worktree remove --force --force ${path}`, `worktree remove --force --force ${path}`, COMMON_DIR, `worktree add --quiet --detach ${path} nosuch`]);
   });
 
   it("outside git, headOf throws and the snapshot is under the folder itself", () => {

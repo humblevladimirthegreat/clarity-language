@@ -117,11 +117,12 @@ export function snapshotPath(root: string, git: GitRun = STORE_GIT, suffix: stri
 /** Removes the checkout's snapshot worktree of `suffix` (snapshotPath), and git's entry for it, if either is there. */
 export function removeSnapshot(root: string, git: GitRun = STORE_GIT, suffix: string = SNAPSHOT_SUFFIX): void {
   const path = snapshotPath(root, git, suffix);
-  // Fails when no snapshot is there; the rmSync and the prune below clear whatever is.
-  void git(root, "worktree", "remove", "--force", "--force", path);
+  const remove = () => git(root, "worktree", "remove", "--force", "--force", path);
+  const removed = remove();
   rmSync(path, { recursive: true, force: true });
-  // Best-effort cleanup: a stale entry left here is pruned by the next snapshot's removal.
-  void git(root, "worktree", "prune");
+  // Best-effort cleanup: git refuses when no snapshot is there, or when its folder is damaged. With the folder gone it
+  // drops the entry alone, and never another worktree's, as `git worktree prune` would (worktree-gc.ts says why).
+  if (!removed.ok) void remove();
 }
 
 /** Makes the checkout's snapshot worktree of `suffix` (snapshotPath) of commit `head`, seeded; first removes one a killed run left behind. */

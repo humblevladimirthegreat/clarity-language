@@ -8,8 +8,11 @@ describe("worktree gc", () => {
   it("removes what loses nothing, reports changes, keeps what is in use, then applies the plan", () => {
     const { result } = replay(SCENES, "cases");
     assert.deepEqual(result.plan, [
+      "keep    /elsewhere/clone/wt/theirs (its folder is not on this machine: it is another's, or gone)",
       "keep    .claude/worktrees/story-a (story story-a is running)",
+      "keep    wt/away (locked: exp)",
       "keep    wt/busy (a process runs in it)",
+      "keep    wt/cut (its .git file is gone: delete the folder, and the next gc drops its record)",
       "report  wt/dirty (1 uncommitted file(s), idle 10 days; remove it by hand: git worktree remove --force wt/dirty)",
       "remove  wt/expired (merged into main; branch deleted)",
       "prune   wt/gone (its folder is gone)",
@@ -20,9 +23,9 @@ describe("worktree gc", () => {
       "remove  wt/unmerged (not merged; branch unmerged kept)",
     ]);
     assert.equal(result.archive, "refs/archive/worktrees/2026-01-11/wt_orphan");
-    assert.deepEqual(result.results, [true, true, true, true, true]);
+    assert.deepEqual(result.results, [true, true, true, true, true, true]);
     assert.deepEqual(result.expired, ["refs/archive/worktrees/2000-01-01/old"]);
-    assert.equal(result.worktrees, 5);
+    assert.deepEqual(result.worktrees.slice(1), ["/elsewhere/clone/wt/theirs", ".claude/worktrees/story-a", "wt/away", "wt/busy", "wt/cut", "wt/dirty", "wt/locked"], "another machine's record stays");
     assert.deepEqual(result.left, [false, false, false, false, false, true, true]);
     assert.equal(result.branches, "unmerged");
     assert.ok(result.archived, "the archive ref holds the detached worktree's commit");

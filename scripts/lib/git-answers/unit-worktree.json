@@ -1922,17 +1922,6 @@
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
-            "worktree",
-            "prune"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "0d974f7c3f6a6c70"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
             "rev-parse",
             "--verify",
             "--quiet",
@@ -2071,17 +2060,6 @@
             "remove",
             "--force",
             "<root>/tmp/worktrees/run-a.U2"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "0d974f7c3f6a6c70"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",
@@ -4425,17 +4403,6 @@
           "runner": "clean.gitRaw",
           "cwd": "<root>",
           "args": [
-            "worktree",
-            "prune"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "a9417d8612c5e7aa"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
             "rev-parse",
             "--verify",
             "--quiet",
@@ -6268,17 +6235,6 @@
             "remove",
             "--force",
             "<root>/tmp/worktrees/U1"
-          ],
-          "ok": true,
-          "out": "",
-          "tree": "24c303c0e8d3cf03"
-        },
-        {
-          "runner": "clean.gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "worktree",
-            "prune"
           ],
           "ok": true,
           "out": "",

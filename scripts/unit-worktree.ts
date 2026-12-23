@@ -424,7 +424,6 @@ export function removeUnits(cwd: string, ids: string[], force = false, gitRun: G
     const branch = unitBranch(key.get(id)!);
     if (registered.has(resolve(path))) git(main, ["worktree", "remove", "--force", path], gitRun);
     else if (existsSync(path)) throw new UnitWorktreeError(`${path} exists but is not a registered worktree; remove it by hand`);
-    git(main, ["worktree", "prune"], gitRun);
     if (branchExists(main, branch, gitRun)) git(main, ["branch", "-D", branch], gitRun);
     return path;
   });
@@ -591,7 +590,9 @@ export const cli = defineCli({
         "one with uncommitted changes. Removes the rest: a merged one with its branch, an unmerged one keeping its branch,\n" +
         "and a detached one no ref holds after saving its commit as `refs/archive/worktrees/<date>/<name>`. Then deletes each\n" +
         "merged `unit/`, `run/`, `exp/` or `opt/` branch no worktree uses, keeping one whose story is not done; no other\n" +
-        "branch. With --write it then prunes and deletes archive refs older than 90 days. Run by the runner at each launch.",
+        "branch. With --write it also drops the record of a worktree under this checkout whose folder is gone, and deletes\n" +
+        "archive refs older than 90 days. One elsewhere whose folder is not here is kept, since another machine may share\n" +
+        "the clone at a path of its own. Run by the runner at each launch.",
       flags: {
         write: { type: "boolean", help: "remove what the list says; without it, only list" },
         days: {
