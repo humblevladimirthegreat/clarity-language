@@ -19,7 +19,8 @@
 import { ask, type AskOptions, type Host, type Match } from "./ask.js";
 import type { ActionRecord } from "./actions.js";
 import { evidenceOf } from "./evidence.js";
-import { antecedentTurns, type Addressee, type Log, type LogEntry } from "./log.js";
+import { antecedentTurns, readAlone, type Addressee, type Log, type LogEntry } from "./log.js";
+import type { ClassifyTables } from "../parse/classify.js";
 import { throughAntecedent } from "./steps.js";
 import type { Reading, Term } from "./types.js";
 import { textAccess } from "./view-told.js";
@@ -194,4 +195,17 @@ export function askView<E>(question: Reading, view: View, log: Log, host: Host<E
     out.push({ ...m, turn, access: has.access, from: has.from, evidence: partyEvidence(m, has.access, has.from, has.reading), ...(unseen.length ? { unseen } : {}) });
   }
   return out;
+}
+
+/**
+ * Ask over a party's view, each turn read alone (`readAlone`), so the answer is the same once a turn has left the window.
+ * `askView` reads turns in their conversation, which binds a pronoun to what it resumes; here only the host's referents
+ * (`Turn.referents`) say what a resume stands for. It is for turns a host writes itself, and it skips a turn that needs
+ * the one before it, and one the party has only a reading of. Matches are in log order.
+ */
+export function recall<E>(question: Reading, view: View, log: Log, tables: ClassifyTables, host: Host<E> = {}, options: AskOptions = {}): Match[] {
+  return view.entries.flatMap((e) => {
+    const alone = e.reading ? undefined : readAlone(log.entries[e.turn]!, tables);
+    return alone ? ask(question, alone, host, options) : [];
+  });
 }

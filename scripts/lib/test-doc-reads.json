@@ -6488,7 +6488,7 @@
     "tracked": true
   },
   "src/interpret/log.test.ts": {
-    "hash": "335ff4f2d727",
+    "hash": "7a5aeb116ca7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7203,7 +7203,7 @@
     "tracked": true
   },
   "src/interpret/view.test.ts": {
-    "hash": "848340ff161c",
+    "hash": "4d7a362af235",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

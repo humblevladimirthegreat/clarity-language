@@ -3,6 +3,7 @@ import { describe, it } from "node:test";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { antecedentTurns, appendTurn, buildLog, readQuestion, sentenceSpeakers, type Log } from "./log.js";
+import { ROLE } from "../grammar/jobs.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 
 const tables = loadDefaultTables();
@@ -98,6 +99,15 @@ describe("log", () => {
       ["B", "A"],
     );
     assert.equal(readQuestion(log, spell("z-←Ahelan | v-run"), tables).length, 1);
+  });
+
+  it("a short reply says who said each person term it carries from another speaker's turn", () => {
+    const log = buildLog([{ speaker: "n", at: 0, text: "zawan dohel vayebel." }, { speaker: "A", at: 1, text: "deboral." }], tables);
+    const reply = log.entries[1]!.readings[0]!;
+    assert.equal(reply.claim.roles[ROLE.subject]?.kind, "listener");
+    assert.equal(reply.saidBy?.get(reply.claim.roles[ROLE.subject]!), "n");
+    const asked = readQuestion(buildLog([log.entries[0]!], tables), "deboral.", tables, { speaker: "A" })[0]!;
+    assert.equal(asked.saidBy?.get(asked.claim.roles[ROLE.subject]!), "n");
   });
 
   // evidentiality.md#carry-forward: the frame is yours; another speaker's reply neither takes nor ends it.

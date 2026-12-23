@@ -64,4 +64,6 @@ Access is `said` (the turn's speaker), `addressed` (its addressees), `heard` (a 
 | **content** | The role that the record's calls fill with a clause; a telling takes a quote there too |
 | **entries** | The receiver's entry is `told`; the teller and a REPORTED source get `said`, and the seer `saw`. Each carries the one content reading |
 
+`recall` asks over a view past the window. It reads each turn alone, so its answer does not change when a turn leaves the window, and a resume stands for what the host's `Turn.referents` says and not for what it bound to. It is for turns a host writes itself, such as a game event.
+
 `spellView` (`src/interpret/view-spell.ts`) spells a view match as an Ageben line under the party's own evidence, or declines with its reason. A channel it adds takes the ending for unsure strength, because the log does not say how strong the party's evidence is. A match whose entry carries a nested content reading declines as `nested`.

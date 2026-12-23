@@ -33,7 +33,7 @@ import { link } from "./read-context.js";
 import { normalize } from "./normalize.js";
 import { throughAntecedent } from "./steps.js";
 import { name, str } from "./translate-helpers.js";
-import type { Frame, Link, Reading, Term } from "./types.js";
+import type { ClaimRole, Frame, Link, Reading, Term } from "./types.js";
 
 /** One turn as the host gives it. `at` is the host's time or sequence number. */
 export type Turn = {
@@ -46,7 +46,15 @@ export type Turn = {
    * reads nothing from it; a party view does.
    */
   witnesses?: { party: string; how: "heard" | "saw" }[];
+  /**
+   * What the turn's words stand for in the host's world, for a turn the host itself writes: *the bell* does not say which
+   * bell. `roles` gives the entity in each role, and `place` the first place detail's landmark; `named` lists every
+   * entity the turn brings up. The log reads nothing from it; the host's `referent` does, from the entry it is handed.
+   */
+  referents?: TurnReferents;
 };
+
+export type TurnReferents = { roles: Partial<Record<ClaimRole | "place", string>>; named: string[] };
 
 /**
  * One the turn is for: the party of a call (speech-moves.md#vocative), with the call's frame and the log index of the
@@ -206,6 +214,20 @@ export function appendTurn(log: Log, turn: Turn, tables: ClassifyTables): Log {
   return reread(log, [...entries, { ...turn, readings: [] }], count, tables);
 }
 
+/** Name who said each person term a short reply carries (`Reading.saidBy`), from the parse's readings and their speakers. */
+function nameSpeakers(replies: readonly Reading[], all: readonly Reading[], speakerOf: (r: Reading) => string | undefined): void {
+  const byId = new Map(all.map((r) => [r.id, r]));
+  for (const reply of replies) {
+    if (!reply.people) continue;
+    const said = [...reply.people].flatMap(([term, id]): [Term, string][] => {
+      const from = byId.get(id);
+      const speaker = from && speakerOf(from);
+      return speaker === undefined ? [] : [[term, speaker]];
+    });
+    if (said.length) reply.saidBy = new Map(said);
+  }
+}
+
 /** Read the window again, with the new turn last, and hand each turn in it its readings. */
 function reread(log: Log, entries: LogEntry[], lastCount: number, tables: ClassifyTables): Log {
   const window = log.options.window;
@@ -217,6 +239,7 @@ function reread(log: Log, entries: LogEntry[], lastCount: number, tables: Classi
   const readings = log.options.asWritten ? read : normalize(read);
   const index = sentenceIndex(parse);
   const at = (r: Reading): number => index.get(`${r.source.utterance}.${r.source.body}`) ?? -1;
+  nameSpeakers(readings, readings, (r) => speakers[at(r)]);
   let first = 0;
   let firstWord = 0;
   const out = entries.map((entry): LogEntry => {
@@ -315,7 +338,9 @@ export function readQuestion(log: Log, text: string, tables: ClassifyTables, opt
     ownEdge(parse, index, before, reading);
     suppositionLink(log, reading);
   }
-  return log.options.asWritten ? question : normalize(question);
+  const out = log.options.asWritten ? question : normalize(question);
+  nameSpeakers(out, readings, (r) => speakers[index.get(`${r.source.utterance}.${r.source.body}`) ?? -1]);
+  return out;
 }
 
 /**
@@ -361,6 +386,21 @@ function suppositionLink(log: Log, reading: Reading): void {
   const supposed = notional.find((f) => f.words.includes(latest!.word)) ?? notional[0];
   if (!stated || !supposed) return;
   reading.links.push(link("supposition", "link:supposition", frame.words, { anchor: frame.anchor, to: stated.id, frame: supposed }));
+}
+
+const ALONE = new WeakMap<ClassifyTables, Map<string, Log>>();
+
+/**
+ * A logged turn read alone, as a log of that one turn: what it says whether or not it is still in the window. Its text is
+ * parsed once. Undefined for a turn that needs the one before it to read (a short reply, *yes*).
+ */
+export function readAlone(entry: LogEntry, tables: ClassifyTables): Log | undefined {
+  const cache = ALONE.get(tables) ?? new Map<string, Log>();
+  ALONE.set(tables, cache);
+  const log = cache.get(entry.text) ?? buildLog([{ speaker: entry.speaker, at: entry.at, text: entry.text }], tables);
+  cache.set(entry.text, log);
+  const read = log.entries[0];
+  return read && { ...log, entries: [{ ...entry, sentences: read.sentences!, words: read.words!, readings: read.readings }] };
 }
 
 /** A log of the given turns, in order. */
