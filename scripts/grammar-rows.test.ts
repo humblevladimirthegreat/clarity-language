@@ -114,6 +114,11 @@ describe("grammar-rows arguments", () => {
     assert.throws(() => parseArgs(["--summary-only", "--write"]), ArgError);
   });
 
+  it("takes --by-section only with --summary-only", () => {
+    assert.deepEqual(parseArgs(["--summary-only", "a.md", "--by-section"]), { summaryOnly: ["a.md"], bySection: true });
+    assert.throws(() => parseArgs(["--by-section"]), ArgError);
+  });
+
   it("refuses a page path the page-name lookup does not reach", () => {
     assert.throws(
       () => pageName("cheat-sheets/word-reach.md"),

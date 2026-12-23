@@ -335,7 +335,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "23f5106faaaa",
+    "hash": "6b4a1f4eee6e",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -1634,6 +1634,14 @@
     "hash": "838a6aa82498",
     "reads": [
       "docs/grammar/intermediate/topic.md",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/grammar-rows-own-text.test.ts": {
+    "hash": "d9d3faf4bbd7",
+    "reads": [
       "package.json",
       "tsconfig.json"
     ],

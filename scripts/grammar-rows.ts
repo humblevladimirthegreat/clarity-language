@@ -193,6 +193,12 @@ const cli = defineCli({
         "stage page. The list goes to tmp/out/summary-only.md; `npm run -s outline -- --prose PAGE#ID…` prints a section's\n" +
         "whole prose",
     },
+    "by-section": {
+      type: "boolean",
+      help:
+        "with --summary-only: the pairs laid out by section, for judging each: a pair's row (its summary, status and slots),\n" +
+        "its quotes and what it could cite, then the section's prose, once. The list goes to tmp/out/summary-only-sections.md",
+    },
     from: { type: "string", value: "TSV", help: "with --adopt-examples or --add-verdicts: the lines to write, one per line" },
     render: {
       type: "string",
@@ -278,6 +284,7 @@ export type Args = {
   ownSummaries?: string[];
   base?: string;
   summaryOnly?: string[];
+  bySection?: true;
   from?: string;
   rulings?: true;
   confirm?: string[];
@@ -299,6 +306,8 @@ export function parseArgs(argv: string[]): Args {
   if (flags["add-verdicts"]) args.addVerdicts = flags["add-verdicts"];
   if (flags["own-summaries"]) args.ownSummaries = flags["own-summaries"];
   if (flags["summary-only"]) args.summaryOnly = flags["summary-only"];
+  if (flags["by-section"]) args.bySection = true;
+  if (args.bySection && !args.summaryOnly) throw new ArgError("--by-section goes with --summary-only");
   if (flags.base !== undefined) args.base = flags.base;
   if (args.base && !args.ownSummaries) throw new ArgError("--base goes with --own-summaries");
   if (flags.from !== undefined) args.from = flags.from;
@@ -1169,7 +1178,7 @@ export function run(argv: string[]): void {
   const notCommit = args.base === undefined ? null : revRefusal(args.base);
   if (notCommit) throw new ArgError(`--base: ${notCommit}`);
   const named = (names: string[]) => (names.length ? pagesNamed(names) : stagePages().map((p) => p.page));
-  if (args.summaryOnly) reportSummaryOnly(named(args.summaryOnly), { inventory: loadInventory(), sectionsOf: sectionsReader(), bandOf });
+  if (args.summaryOnly) reportSummaryOnly(named(args.summaryOnly), { inventory: loadInventory(), sectionsOf: sectionsReader(), bandOf, bySection: args.bySection === true });
   if (args.ownSummaries) ok = ownSummaries(named(args.ownSummaries), { base: args.base, write: args.write === true, sectionsOf: sectionsReader() }) && ok;
   if (args.impact) runImpact(args.impact, args.trait);
   process.exitCode = ok ? 0 : 1;

@@ -7,22 +7,28 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
 import { invariant } from "../../src/assert.js";
+import { stripFormTags } from "../../src/forms/form-tag.js";
+import { citesIn } from "../../src/grammar/check.js";
 import { GRAMMAR_SOURCES } from "../../src/grammar/index.js";
 import { ownTextChanges, pairSentences, planOwnText, sentencesByHeading, type OwnTextPlan, type SentencePair } from "../../src/grammar/own-summaries.js";
-import type { Inventory } from "../../src/grammar/render.js";
-import { offers, summaryOnlyPairs, type SummaryOnlyPair } from "../../src/grammar/summary-only.js";
+import { slotString, type Inventory } from "../../src/grammar/render.js";
+import { holders, offers, summaryOnlyPairs, type SummaryOnlyPair } from "../../src/grammar/summary-only.js";
 import { pageSentences, renderedPages } from "../../src/grammar/summary-text.js";
 import type { SectionsOf } from "../../src/grammar/teaching.js";
 import { writeOwnText } from "../../src/grammar/write-own-text.js";
-import type { GrammarFile } from "../../src/grammar/types.js";
-import { BANDS } from "../../src/lint/learning-order.js";
+import type { GrammarFile, Slot } from "../../src/grammar/types.js";
+import { BANDS, withinSection } from "../../src/lint/learning-order.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../../src/tmp-paths.js";
+import { sectionProse } from "../outline.ts";
+import { clipTo } from "./build-output.ts";
 import { git } from "./git-run.ts";
 import { showAt } from "./grammar-git.ts";
 
 const COVERAGE = ["summary-coverage.md"] as const;
 const SUMMARY_ONLY = ["summary-only.md"] as const;
+const BY_SECTION = ["summary-only-sections.md"] as const;
+const TABLE_ROW_WIDTH = 160;
 const MAX_LINES = 30;
 
 function writeReport(parts: readonly string[], lines: readonly string[]): string {
@@ -125,10 +131,51 @@ const offeredLine = (pairs: readonly SummaryOnlyPair[]): string => {
   return `${pairs.length} pair(s) of ${new Set(pairs.map((p) => `${p.file} ${p.owner}`)).size} row(s): ${n.prose} with a prose sentence, ${n.example} with an example only, ${n.table} with a table row only, ${n.nothing} with none`;
 };
 
-/** `--summary-only`: the pairs on the pages, with their candidates in the report and the counts per page and per band printed. */
-export function reportSummaryOnly(pages: readonly string[], options: { inventory: Inventory; sectionsOf: SectionsOf; bandOf: (page: string) => string; files?: readonly GrammarFile[] }): void {
+/** What the row behind a pair says: its summary (a word rule's feature), its status and its slots, a member's own fields over its row's. */
+function rowSays(p: SummaryOnlyPair, files: readonly GrammarFile[]): string {
+  const named = files.filter((f) => f.file === p.file).flatMap(holders).filter((h) => h.owner === p.owner);
+  // Two holders may share a name: the one that quotes the section is the pair's.
+  const holder = named.find((h) => citesIn(h.value).some((c) => c.anchor === p.anchor && c.quote === p.quotes[0]));
+  invariant(holder, `${p.file}: no row ${p.owner} quotes ${p.anchor}`);
+  const row = { ...holder.source, ...holder.value } as { summary?: string; feature?: string; status?: string; slots?: Slot[] };
+  return [row.summary ?? row.feature ?? "no summary", row.status ?? "no status", `slots: ${row.slots?.map(slotString).join(", ") || "none"}`].join(" | ");
+}
+
+/** The pairs by section: each pair with what its row says, its quotes and its candidates, then the section's prose, once (a section inside another listed one points to it). */
+export function sectionLines(pairs: readonly SummaryOnlyPair[], files: readonly GrammarFile[], sectionsOf: SectionsOf): string[] {
+  const listed = [...Map.groupBy(pairs, (p) => p.anchor)].map(([anchor, own]) => {
+    const [page = "", id = ""] = anchor.split("#");
+    const sections = sectionsOf(page);
+    const section = sections?.anchors.get(id);
+    invariant(sections && section, `${anchor}: a pair's section is on its page`);
+    return { anchor, own, section, markdown: sections.markdown.slice(section.offset, section.end) };
+  });
+  return listed.flatMap(({ anchor, own, section, markdown }) => {
+    const outer = listed.find((o) => o.section !== section && o.section.page === section.page && withinSection(o.section, section));
+    return [
+      "",
+      `## ${anchor}: ${own.length} pair(s)`,
+      ...own.flatMap((p) => [
+        "",
+        `### ${p.owner} (${p.file})`,
+        `- row: ${rowSays(p, files)}`,
+        ...p.quotes.map((q) => `- quote: ${q}`),
+        ...p.prose.map((t) => `- prose: ${stripFormTags(t)}`),
+        ...p.examples.map((t) => `- example: ${t}`),
+        ...p.table.map((t) => `- table row: ${clipTo(stripFormTags(t), TABLE_ROW_WIDTH)}`),
+        ...(offers(p) === "nothing" ? ["- offers: nothing with one of its forms"] : []),
+      ]),
+      "",
+      ...(outer ? [`Prose: under ${outer.anchor}`] : ["Prose:", "", sectionProse(markdown)]),
+    ];
+  });
+}
+
+/** `--summary-only`: the pairs on the pages, with their candidates in the report and the counts per page and per band printed; with `bySection`, laid out by section in a report of its own. */
+export function reportSummaryOnly(pages: readonly string[], options: { inventory: Inventory; sectionsOf: SectionsOf; bandOf: (page: string) => string; bySection?: boolean; files?: readonly GrammarFile[] }): void {
+  const files = options.files ?? GRAMMAR_SOURCES;
   const pageOf = (p: SummaryOnlyPair) => p.anchor.slice(0, p.anchor.indexOf("#"));
-  const byPage = Map.groupBy(summaryOnlyPairs(options.files ?? GRAMMAR_SOURCES, options.inventory, options.sectionsOf), pageOf);
+  const byPage = Map.groupBy(summaryOnlyPairs(files, options.inventory, options.sectionsOf), pageOf);
   const held = pages.filter((p) => byPage.has(p));
   const lines = ["# Rows only an agent summary backs", "", "Each row and section where every quote of the row lies in the section's summary, with what the section offers to cite in its place."];
   for (const page of held) {
@@ -139,7 +186,9 @@ export function reportSummaryOnly(pages: readonly string[], options: { inventory
       if (offers(p) === "nothing") lines.push("- offers: nothing with one of its forms");
     }
   }
-  const report = writeReport(SUMMARY_ONLY, lines);
+  const report = options.bySection
+    ? writeReport(BY_SECTION, ["# Rows only an agent summary backs, by section", ...sectionLines(held.flatMap((p) => byPage.get(p)!), files, options.sectionsOf)])
+    : writeReport(SUMMARY_ONLY, lines);
   if (held.length <= MAX_LINES) for (const page of held) console.log(`grammar-rows --summary-only ${page}: ${offeredLine(byPage.get(page)!)}`);
   for (const [band, own] of Map.groupBy(pages, options.bandOf)) console.log(`grammar-rows --summary-only ${band}: ${offeredLine(own.flatMap((p) => byPage.get(p) ?? []))}`);
   console.log(`grammar-rows --summary-only: ${offeredLine(pages.flatMap((p) => byPage.get(p) ?? []))}, on ${pages.length} page(s); list in ${report}`);
