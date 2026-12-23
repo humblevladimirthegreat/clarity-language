@@ -7,11 +7,12 @@ import { Unrealized } from "./gaps.js";
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { HOSTED } from "../forms/leaf-front.js";
 
-const inner = { id: "r2" } as unknown as MeaningReading;
-const view = { links: [{ kind: "standIn", key: "standIn:1", to: "r2", values: { gloss: "that" } }] } as unknown as MeaningReading;
+const inner = { id: "r1/d" } as unknown as MeaningReading;
+const view = { id: "r1", links: [{ kind: "standIn", key: "standIn:1", to: "r1/d", values: { gloss: "that" } }] } as unknown as MeaningReading;
 const clause = { kind: "clause", reading: inner } as unknown as MeaningTerm;
 /** The tables the stand-in words read: only the inventory, for the point-back ending. */
 const tables = { inventory: defaultFormInventory() } as ClassifyTables;
@@ -31,6 +32,15 @@ describe("standInWords", () => {
     assert.deepEqual(words.trailing, ["d-that", "clause"]);
     words.check(["z-dog", "v-tell"]);
     assert.equal(words.role({ kind: "thing" } as unknown as MeaningTerm, ROLE.object), false);
+  });
+
+  it("writes a stand-in for the next sentence last, with no clause, and leaves its link to the period", () => {
+    const values = { series: "and", ending: "standInLocked" };
+    const rest = { id: "r1", links: [{ kind: "standIn", key: "standIn:1", to: "r2", values: { ...values, gloss: "that-clause" } }] } as unknown as MeaningReading;
+    const words = standInWords(rest, () => "clause", loadDefaultTables());
+    assert.equal(words.role({ kind: "pronoun", values } as unknown as MeaningTerm, ROLE.object), true);
+    assert.deepEqual(words.trailing, ["d-that-clause"]);
+    assert.doesNotThrow(() => words.skipUnwritten());
   });
 
   it("accepts a landmark's stand-in word on bl-", () => {

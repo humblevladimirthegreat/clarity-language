@@ -620,6 +620,25 @@ export function nextSentence(here: Here): ReadingId | undefined {
 }
 
 /**
+ * The sentence that fills a stand-in right before a period (sentence-linkers.md#past-a-period: "a period closes the main
+ * sentence right after the stand-in, and the sentence after the rest fills the stand-in's role"): the same speaker's next
+ * sentence. Not one that opens with a turn word, which "starts a new act", nor one that opens with a linker or a
+ * discourse hook, which reads the sentence before it, nor a goodbye or a bare reply, which is no clause.
+ */
+export function restSentence(here: Here): ReadingId | undefined {
+  const { sentences, result } = here.ctx;
+  const at = sentences.findIndex((s) => s.utterance === here.utterance && s.body === here.body);
+  const next = at >= 0 ? sentences[at + 1] : undefined;
+  const speakers = result.resolve?.speakers;
+  if (!next || next.goodbye || (speakers && speakers[at] !== speakers[at + 1])) return undefined;
+  const { left, bodies } = result.utterances[next.utterance]!;
+  const body = bodies[next.body];
+  if (!body || body.linker || body.fragment || body.wReply) return undefined;
+  const opens = next.body === 0 && (left.leadForce ?? left.force ?? left.hook ?? [...left.vocatives, ...left.interjections, ...left.polars][0]);
+  return opens ? undefined : next.id;
+}
+
+/**
  * The sentence before this one, if any: what a sentence linker, a discourse hook or a polar word reads
  * (sentence-linkers.md#past-a-period). A goodbye ends the conversation, so the sentence after one has none
  * (interpreter.md#discourse-slots).

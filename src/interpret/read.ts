@@ -31,7 +31,7 @@ import { overTermDenials } from "./read-joins.js";
 import { alwaysNotAsNever } from "./read-never.js";
 import { resumedAbility, resumedHinge } from "./read-resumed-frame.js";
 import { recastEvents, recastOf } from "./read-recast.js";
-import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, firstResumed, recordResumed, resumedRelation, takesParty, termValues, thing, unpick, unread, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
+import { constructionFor, copyScope, detailOf, frameOf, framedMember, holderHostValues, hostOnHead, link, memberFrame, nestedKinds, placeFrame, firstResumed, recordResumed, restSentence, resumedRelation, takesParty, termValues, thing, unpick, unread, valuedLink, wordKey, wordValues, type Ctx, type Here, type ReadOptions } from "./read-context.js";
 import { throughAntecedent } from "./steps.js";
 import { personTopic } from "./read-topic-person.js";
 import { placeTones } from "./tones.js";
@@ -904,7 +904,23 @@ function readClause(clause: Clause, utterance: number, body: number, id: Reading
     else reading.claim.details.push(detail);
     reading.links.push(valuedLink("standIn", "slot:dependent", [clause.dependent.orodo], here.ctx.options.tables, { to: dependent.id }));
   }
+  verbBeforePeriod(here);
   return reading;
+}
+
+/**
+ * A speech-act verb that ends its sentence with nothing said as its content (`zuwen vuorn. zalazun vehohel.`) takes the
+ * next sentence, as `darl` before a period does (stand-in-roles.md#speech-act-verbs), through a link of its own; with
+ * `darth` or another `/d/`, or with a word after it, the verb has its content or closes on none.
+ */
+function verbBeforePeriod(here: Here): void {
+  const { verb, roles } = here.reading.claim;
+  if (verb?.kind !== "thing" || verb.head.reading !== "standInNamed" || roles.object || verb.details.some((d) => d.content)) return;
+  let last: LexWord = verb.head;
+  const note = (w: LexWord): void => void ((w.at ?? 0) > (last.at ?? 0) && (last = w));
+  visitClause(here.ctx.result.utterances[here.utterance]!.bodies[here.body]!.clause, { word: note, join: note });
+  const to = last === verb.head ? restSentence(here) : undefined;
+  if (to) here.reading.links.push(valuedLink("standIn", "lexReading:standInNamed", [verb.head], here.ctx.options.tables, { to }));
 }
 
 /** The thing term headed by `word` among a clause's verb and its joined verbs. */

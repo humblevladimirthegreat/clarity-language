@@ -262,8 +262,9 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const sharedAdverbs = new Set(verbShared.filter((link) => link.values?.["part"] === ROLE.adverb).flatMap((link) => link.details ?? []));
   // A bare named stand-in (`dorn`, `dorl`) goes right after the verb (terms-stand-in.ts): before it, the body would read
   // as a short reply (`zazozon vayebel dorn.`).
-  const bare = claim.verb ? CLAIM_ROLES.filter((r) => r !== shared && claim.roles[r] && isBareStandIn(claim.roles[r]!, r, tables)) : [];
-  const roles = CLAIM_ROLES.filter((r) => r !== shared && claim.roles[r] && !bare.includes(r) && !standIns.role(claim.roles[r]!, r));
+  const last = CLAIM_ROLES.filter((r) => r !== shared && claim.roles[r] && standIns.role(claim.roles[r]!, r));
+  const bare = claim.verb ? CLAIM_ROLES.filter((r) => r !== shared && claim.roles[r] && !last.includes(r) && isBareStandIn(claim.roles[r]!, r, tables)) : [];
+  const roles = CLAIM_ROLES.filter((r) => r !== shared && claim.roles[r] && !bare.includes(r) && !last.includes(r));
   // Framed roles keep the default slots, filled in the order their frames cover each other.
   const rank = ranks(view, framed);
   const inFrameOrder = roles.filter((r) => rank.has(r)).sort((a, b) => rank.get(a)! - rank.get(b)!);

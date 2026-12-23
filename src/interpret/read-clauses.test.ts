@@ -111,6 +111,11 @@ describe("stand-in-roles.md#speech-act-verbs: a noun-letter -rn word and its con
     // With no sentence after it, the word is a term of its own and its link points nowhere.
     const [bare] = readText("zazozon vayebel darn.", tables);
     assert.deepEqual([bare!.claim.roles.object?.kind, bare!.links.find((l) => l.kind === "standIn")!.to], ["pronoun", undefined]);
+    // Before a period the next sentence is its content, through the link; so is a verb's (sentence-linkers.md#past-a-period).
+    for (const text of ["zazozon vayebel darn. zahelan vehohel.", "zuwen vuorn. zahelan vehohel."]) {
+      const [host, next] = readText(text, tables);
+      assert.deepEqual(host!.links.filter((l) => l.kind === "standIn").map((l) => [l.key, l.to]), [["lexReading:standInNamed", next!.id]], text);
+    }
   });
 });
 

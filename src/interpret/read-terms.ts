@@ -16,7 +16,7 @@ import { hostedJoin, hostedShared } from "../parse/scope.js";
 import { gradesRestrictor } from "../parse/mark-context.js";
 import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
-import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
+import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, Detail, Link, Frame, FragmentPart } from "./types.js";
@@ -325,14 +325,16 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
       const dependent = clause.dependent ? readDependent(clause, here) : undefined;
       // A bare `-rl` stand-in before a period stands for the next sentence, as a hinge's `blarl` does, through its link
       // (sentence-linkers.md#past-a-period, rule 2); a host that links the word itself (a hinge's grounds) keeps that link.
-      const next = !dependent && word.ending === ENDING.standInLocked && !here.reading.links.some((l) => l.words.includes(word)) ? nextSentence(here) : undefined;
+      const next = !dependent && word.ending === ENDING.standInLocked && !here.reading.links.some((l) => l.words.includes(word)) ? restSentence(here) : undefined;
       here.reading.links.push(valuedLink("standIn", "lexReading:standIn", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : next ? { to: next } : {}));
       return dependent ? { kind: "clause", reading: dependent } : pronoun(word, here);
     }
     case "standInNamed": {
-      // On a noun letter the sentence after it is its content, as after `darl` (stand-in-roles.md#speech-act-verbs).
+      // On a noun letter the sentence after it is its content, as after `darl` (stand-in-roles.md#speech-act-verbs), and
+      // before a period the next sentence is.
       const dependent = clause.dependent?.orodo === word ? readDependent(clause, here) : undefined;
-      here.reading.links.push(valuedLink("standIn", "lexReading:standInNamed", [word], here.ctx.options.tables, dependent ? { to: dependent.id } : {}));
+      const to = dependent?.id ?? restSentence(here);
+      here.reading.links.push(valuedLink("standIn", "lexReading:standInNamed", [word], here.ctx.options.tables, to ? { to } : {}));
       invariant(word.family.kind === "joinMarker", `a named stand-in is a join-series word: ${word.raw}`);
       return dependent ? { kind: "clause", reading: dependent, named: word.family.series } : pronoun(word, here);
     }

@@ -32,6 +32,7 @@ import { detailNumber, marginOf, wordStem, wordValue, type NumberValue } from ".
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
+import { fillStandIns } from "./translate-next-sentence.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
@@ -1423,11 +1424,19 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
   for (const reading of allReadings(readings)) {
     t.byId.set(reading.id, reading);
     for (const [term, id] of reading.people ?? []) t.people.set(term, id);
-  }  // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note.
+  }
+  // A sentence that a stand-in before a period stands for is written in the stand-in's place, and claims nothing itself.
+  const { stoodFor, restore } = fillStandIns(readings);
+  // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note.
   const dropped = dropAsides(readings);
   let program: string;
   try {
     for (const reading of readings) {
+      const held = stoodFor.get(reading.id);
+      if (held) {
+        if (!t.readings.includes(held.in)) t.leave(reading, { construction: held.link.key, key: held.link.key, reason: "noRow" });
+        continue;
+      }
       t.top = reading.id;
       t.reading(reading);
     }
@@ -1436,6 +1445,7 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     program = t.finish();
   } finally {
     dropped.restore();
+    restore();
   }
   return { program, readings: t.readings, terms: t.terms, asked: t.asked, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
 }

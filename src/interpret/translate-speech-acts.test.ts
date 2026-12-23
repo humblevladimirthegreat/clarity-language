@@ -119,3 +119,53 @@ describe("translate: a sentence after a speech-act verb is its own term (row 64,
     assert.deepEqual(tr("zazozon varn zalazun dodozel vayebel xal zahelan veruvol.").left.map((l) => `${l.reason} ${l.construction}`), ["noRow clauseJoin"]);
   });
 });
+
+describe("translate: a stand-in right before a period stands for the next sentence (sentence-linkers.md#past-a-period)", () => {
+  const same = async (before: string, inline: string, question: string, verdict: string) => {
+    assert.deepEqual(tr(before).left, [], before);
+    assert.deepEqual([await ask([before], question), await ask([inline], question)], [verdict, verdict], before);
+  };
+
+  it("a speech-act verb takes it as its content, as it takes the sentence right after it", async () => {
+    await same("zuwen vuorn. zodozel veruvol.", "zuwen vuorn zodozel veruvol.", "yel zodozel veruvol.", "no");
+    await same("zuwen varn. zalazun vehohel.", "zuwen varn zalazun vehohel.", "yel zalazun vehohel.", "yes");
+    await same("zuwen vuorn. zalazun vehohel vul.", "zuwen vuorn zalazun vehohel vul.", "yel zalazun vehohel.", "yes");
+    await same("zazozon varn. zalazun vehohel.", "zazozon varn zalazun vehohel.", "yel zalazun vehohel.", "unknown");
+    await same("zuwen vorn. zalazun vudurul.", "zuwen vorn zalazun vudurul.", "yel zalazun vudurul.", "unknown");
+    assert.deepEqual(await clashed("zuwen vuorn. zalazun veruvol.", "zalazun veruvol."), [["t:0.0", "t:0.2"]]);
+  });
+
+  it("a stand-in in a role, and a chain of them, leaves nothing claimed", async () => {
+    await same("zazozon vezuyol balazun darl. zodozel veruvol.", "zazozon vezuyol balazun darl zodozel veruvol.", "yel zodozel veruvol.", "unknown");
+    await same("zazozon vayebel darn. zahelan vehohel.", "zazozon vayebel darn zahelan vehohel.", "yel zazozon vayebel darn zahelan vehohel.", "yes");
+    await same("gagugom zarn. zalazun vehohel.", "gagugom zarn zalazun vehohel.", "yel zalazun vehohel.", "unknown");
+    await same("zazozon vezuyol darl. zahelan vezuyol darl. zalazun veruvol.", "zazozon vezuyol darl zahelan vezuyol darl zalazun veruvol.", "yel zahelan vezuyol darl zalazun veruvol.", "unknown");
+  });
+
+  it("only the one sentence is taken, and a later `darth` still reaches it", async () => {
+    const told = ["zuwen vuorn. zalazun vowurol. zahelan vaorn darth."];
+    assert.equal(await ask(told, "yel zalazun vowurol."), "no");
+    assert.equal(await ask(told, "yel zahelan vaorn zalazun vowurol."), "yes");
+    assert.equal(await ask(["zuwen vuorn. zalazun vowurol. zahelan veruvol."], "yel zahelan veruvol."), "yes");
+  });
+
+  it("a verb with its content, a verb with a word after it, a new act, a linker and another speaker take nothing", async () => {
+    for (const text of ["zuwen vuorn darth. zalazun vowurol.", "zuwen varn balazun. zalazun vowurol.", "zuwen vuorn. yal zalazun vowurol.", "zuwen vuorn. xezem zalazun vowurol."]) {
+      assert.equal(await ask([`zahelan veruvol. ${text}`], "yel zalazun vowurol."), "yes", text);
+    }
+    const two = buildLog([{ speaker: "a", at: 0, text: "zuwen vuorn." }, { speaker: "b", at: 1, text: "zalazun vowurol." }], tables);
+    assert.equal((await follows(two, readText("yel zalazun vowurol.", tables)[0]!, { lexicon: tables })).verdict, "yes");
+  });
+
+  it("a sentence whose holder has no row is left with it, and never claimed", () => {
+    const t = tr("zazozon vezuyol darl. zalazun thomam vehohel.");
+    assert.deepEqual(t.left.map((l) => [l.reading, l.reason]), [["t:0.0", "unused"], ["t:0.1", "noRow"]]);
+    assert.deepEqual(t.readings, []);
+  });
+
+  it("the readings are as they were once the program is written", () => {
+    const log = logOf("zuwen vuorn. zazozon vezuyol darl. zalazun vowurol.");
+    translate(log, { lexicon: tables });
+    assert.deepEqual(log.readings.map((r) => [r.claim.verb?.kind === "thing" && r.claim.verb.details.length, r.claim.roles.object?.kind]), [[0, undefined], [0, "pronoun"], [0, undefined]]);
+  });
+});

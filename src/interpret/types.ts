@@ -300,6 +300,7 @@ export type LinkKind =
   | "linker"
   | "discourse"
   | "hookResume"
+  /** A stand-in or a speech-act verb to its clause: the dependent after it, or the next sentence when a period comes right after it. */
   | "standIn"
   | "standInBack"
   | "shared"
