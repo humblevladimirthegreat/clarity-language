@@ -140021,5 +140021,563 @@
       "id": "summaries-owned-text",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T04:27:42.024Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7263,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:27:43.929Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T04:27:43.904Z",
+      "id": "summaries-rehome-beginner",
+      "kind": "taken-up"
+    },
+    "seq": 7264,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:27:45.452Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-beginner",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7265,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:27:45.497Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-beginner",
+      "kind": "run-started"
+    },
+    "seq": 7266,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:33:57.269Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-23T12:33:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 7267,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-23T04:35:00.905Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "summaries-from-rows.md",
+        "kind": "epic"
+      },
+      "value": 12
+    },
+    "seq": 7268,
+    "subject": {
+      "id": "summaries-from-rows.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-23T04:39:10.695Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "phase-started",
+      "session": "8fabd25b-9df9-4ab9-9aad-d39baa3870fb"
+    },
+    "seq": 7269,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:39:32.309Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.84
+      },
+      "finished": "2",
+      "id": "forms-vowel-series-codes",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/process": 4.84
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.84
+      }
+    },
+    "seq": 7270,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:39:36.316Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 7271,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:46:12.910Z",
+    "by": "ui",
+    "command": {
+      "keys": {
+        "stopAt": "2026-12-23T11:33:00.000Z"
+      },
+      "kind": "settings-set"
+    },
+    "seq": 7272,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-23T04:56:02.354Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-beginner",
+      "kind": "phase-started",
+      "session": "633e9398-06bd-4c4c-aa05-a121e310efed"
+    },
+    "seq": 7273,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:56:03.969Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.83
+      },
+      "finished": "1",
+      "id": "summaries-rehome-beginner",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 3.83
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.83
+      }
+    },
+    "seq": 7274,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:56:04.130Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-beginner",
+      "kind": "finishing"
+    },
+    "seq": 7275,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:56:04.166Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T04:56:04.156Z",
+      "id": "summaries-rehome-beginner",
+      "kind": "step-begun",
+      "main": "d0c60eda050ead1c5c7dd81d268b68b2cdabfa3c",
+      "step": "retro",
+      "tip": "e6919dbf50389e83583dd8a437c4a9199b88ad55"
+    },
+    "seq": 7276,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:56:16.932Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "phase-started",
+      "session": "224cbea8-35ee-4479-8714-b4b3fabb7760"
+    },
+    "seq": 7277,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:56:32.940Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 3.35
+      },
+      "finished": "3",
+      "id": "forms-vowel-series-codes",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 3.35
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 3.35
+      }
+    },
+    "seq": 7278,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:56:36.575Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-vowel-series-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 7279,
+    "subject": {
+      "id": "forms-vowel-series-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:58:56.322Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-beginner",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "cells": {
+          "opus/process": 1.42
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.42
+      }
+    },
+    "seq": 7280,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:58:56.358Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T04:58:56.344Z",
+      "id": "summaries-rehome-beginner",
+      "kind": "step-begun",
+      "main": "d0c60eda050ead1c5c7dd81d268b68b2cdabfa3c",
+      "step": "rebase",
+      "tip": "0516db3947b4b5c4a4f311ed938aeb520fc0ac7f"
+    },
+    "seq": 7281,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:58:56.451Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T04:58:56.440Z",
+      "id": "summaries-rehome-beginner",
+      "kind": "step-begun",
+      "main": "d0c60eda050ead1c5c7dd81d268b68b2cdabfa3c",
+      "step": "rebase",
+      "tip": "863ee991b79b7d6ffe8e358ff3f419894c89e1f2"
+    },
+    "seq": 7282,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:58:59.672Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-rehome-beginner",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 7283,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:58:59.730Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T04:58:59.715Z",
+      "id": "summaries-rehome-beginner",
+      "kind": "step-begun",
+      "main": "d0c60eda050ead1c5c7dd81d268b68b2cdabfa3c",
+      "step": "merge",
+      "tip": "26c61ce3e8c5e52ec4fefb65310470d0a279ca4e"
+    },
+    "seq": 7284,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:59:00.022Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T04:59:00.007Z",
+      "id": "summaries-rehome-beginner",
+      "kind": "step-begun",
+      "main": "13adc2f7a5de57cb3840e4980357d9195167c5db",
+      "step": "fold",
+      "tip": "26c61ce3e8c5e52ec4fefb65310470d0a279ca4e"
+    },
+    "seq": 7285,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:59:00.480Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T04:59:00.468Z",
+      "id": "summaries-rehome-beginner",
+      "kind": "step-begun",
+      "main": "13adc2f7a5de57cb3840e4980357d9195167c5db",
+      "step": "cleanup",
+      "tip": "26c61ce3e8c5e52ec4fefb65310470d0a279ca4e"
+    },
+    "seq": 7286,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T04:59:00.957Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 9,
+        "files_changed": 81,
+        "lines": {
+          "backlog": {
+            "added": 109,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 125,
+            "moved": 0,
+            "removed": 18
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 160,
+            "moved": 0,
+            "removed": 159
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 2,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 103,
+            "moved": 0,
+            "removed": 103
+          }
+        },
+        "lines_added": 499,
+        "lines_modified": 281,
+        "lines_removed": 281
+      },
+      "id": "summaries-rehome-beginner",
+      "kind": "done"
+    },
+    "seq": 7287,
+    "subject": {
+      "id": "summaries-rehome-beginner",
+      "kind": "story"
+    }
   }
 ]

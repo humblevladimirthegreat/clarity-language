@@ -13,7 +13,7 @@
   "reload": false,
   "skipRetro": false,
   "stopAfter": null,
-  "stopAt": null,
+  "stopAt": "2026-12-23T11:33:00.000Z",
   "stories": null,
   "transport": "process"
 }
