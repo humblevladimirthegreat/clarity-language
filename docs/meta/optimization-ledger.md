@@ -5897,3 +5897,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
+
+### OPT-139 Warn a page-readers run to chain the quick checks before the scoped verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `c8e2f8f57`, `tips-from_summaries-owned-text.md` #2
+- **Cause:** in `summaries-owned-text` three scoped verifies (P1 call 36, P2 calls 53 and 55) failed on checks that take seconds: `lint fallbacks`, `lint meta docs`, and twice `page readers` over a new file missing from `WHOLE_SITE`, whose exit code a `| tail -3; …` hid, so the verify started anyway; about 115k weighted tokens and 5.4 minutes
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a new script warning, `page-readers`: chain `page-readers -- --write`, `lint:fallbacks`, `lint:meta-docs` and `verify -- --changed` with `&&` and no pipe), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 115k weighted tokens and 4 critical-path minutes per run whose scoped verifies would fail on these checks
+- **Watch:** sessions that run `page-readers -- --write`: whether each later scoped verify starts behind the quick checks with `&&` and no pipe, and whether a scoped verify still fails on `page readers`, `lint fallbacks` or `lint meta docs` alone
+- **Harm:** quick checks run before verifies whose cluster touches nothing they read, or a leaf in a unit worktree that runs `page-readers -- --write` because the warning names it
+- **Probe:** `phase-owner: bash /page-readers -- --write[\s\S]*verify -- --changed/`
+- **Status:** trial
+- **Runs:**
