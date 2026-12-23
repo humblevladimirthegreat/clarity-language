@@ -1,0 +1,44 @@
+/** Row 95: soft `zayam` claims the speaker's own part and leaves the listener's open (translate-soft-we.ts). */
+import assert from "node:assert/strict";
+import { before, describe, it } from "node:test";
+
+import { buildLog, readQuestion } from "./log.js";
+import { clashes } from "./solve.js";
+import { follows } from "./solve-questions.js";
+import { ownProgram, translate } from "./translate.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { warmSolver } from "./solve-warm.js";
+
+before(warmSolver);
+
+const tables = loadDefaultTables();
+const logOf = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "ahelan", at, text })), tables);
+const ask = async (text: string, question: string) => {
+  const log = logOf(text);
+  return (await follows(log, readQuestion(log, question, tables, { speaker: "ahelan" })[0]!, { lexicon: tables, asker: { turn: 0 } })).verdict;
+};
+const held = (text: string) => ownProgram(translate(logOf(text), { lexicon: tables }).program).split("\n").filter((l) => /^\{? ?holds\(/.test(l));
+
+describe("translate: soft *we* (row 95, collectives.md#addressing-several-people)", () => {
+  it("claims the act of the speaker, and leaves open whether the listener shares it", async () => {
+    assert.deepEqual(held("yazozon zayam vowurol."), ['holds(may(owuro(z(we(ahela,azozo))))) :- on("t:0.0").', 'holds(owuro(z(ahela))) :- on("t:0.0").']);
+    assert.equal(await ask("yazozon zayam vowurol.", "yel zahelan vowurol."), "yes");
+    assert.equal(await ask("yazozon zayam vowurol.", "yel zuwen vowurol."), "yes");
+    assert.equal(await ask("yazozon zayam vowurol.", "yel zayan vowurol."), "unknown");
+    assert.equal(await ask("zayam vowurol xal zazozon veruvol.", "yel zahelan vowurol."), "yes");
+    assert.equal(await ask("yazozon zayan vowurol.", "yel zayan vowurol."), "yes");
+  });
+
+  it("denies the act of the speaker, in any role, and clashes with the speaker's own claim", async () => {
+    assert.equal(await ask("yazozon zayam vowurol vul.", "yel zahelan vowurol."), "no");
+    assert.equal(await ask("yazozon zalazun dayam vayebel.", "yel zalazun dahelan vayebel."), "yes");
+    assert.deepEqual((await clashes(logOf("yazozon zayam vowurol.", "zuwen vowurol vul."), { lexicon: tables })).clashes.map((c) => c.readings), [["t:0.0", "t:0.1"]]);
+  });
+
+  it("asks about both in a question, and is left where the hedge has no row", async () => {
+    assert.equal(await ask("yazozon zayan vowurol.", "yel zayam vowurol."), "yes");
+    for (const text of ["zayam vowurol hual.", "zazozon vezuyol darl zayam vowurol.", "zayam vowurol xel zazozon veruvol."]) {
+      assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["word:softWe"], text);
+    }
+  });
+});

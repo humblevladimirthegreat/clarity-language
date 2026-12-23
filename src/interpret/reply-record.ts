@@ -45,7 +45,7 @@ export function recordReply(reading: Reading, from: ReadingId, own: ReadonlySet<
 }
 
 /** Fields that point into another place (or into the parse) rather than hold a part: never walked when copying a path. */
-export const POINTERS = new Set(["source", "antecedent", "links", "order", "unordered", "stanceLists", "bind", "partners", "list", "tagged", "resumed", "shared", "occasions", "values", "unread"]);
+export const POINTERS = new Set(["source", "antecedent", "event", "links", "order", "unordered", "stanceLists", "bind", "partners", "list", "tagged", "resumed", "shared", "occasions", "values", "unread"]);
 
 /** Whether a part of a reading holds a word, and none of `own`, along its parts (never through a pointer field). */
 function allCarried(part: unknown, own: ReadonlySet<LexWord>): boolean {

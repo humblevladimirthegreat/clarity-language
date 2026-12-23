@@ -25,13 +25,15 @@ import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPerson
 import { plainWords, verbContent, type TermSite } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
-import { asMember, claimMemberLists, collective, memberList, throughAntecedent, type ListTerm, type UniversalSet } from "./steps.js";
+import { asMember, claimMemberLists, collective, eventPart, memberList, throughAntecedent, type ListTerm, type UniversalSet } from "./steps.js";
 import { normalize } from "./normalize.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { detailNumber, marginOf, wordStem, wordValue, type NumberValue } from "./value.js";
 
 import { sayOf, wrapText, type Conditional, type Ctx, type EveryHinge, type Frames, type LeftOut, type Literal, type MayOver, type Note, type Part, type Subst, type Talk, type TermSource, type TranslateOptions, type Translation, type Why, type Wrap } from "./translate-types.js";
 import { dropAsides } from "./translate-aside.js";
+import { fillStandIns } from "./translate-next-sentence.js";
+import { isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
 import { CONDITIONAL, HINGE_KEYS, bareFrames, becauseDenied, claimTerms, detailRange, CLIMATES, PHASE_KEYS, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
@@ -43,7 +45,7 @@ import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescript
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although } from "./translate-although.js";
 import { resultHinge, soResult } from "./translate-result.js";
-import { ABILITY_TITLE, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAct, noteQuality, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
+import { ABILITY_TITLE, abilityAct, abilityDetail, abilityOf, abilitySection, abilityTermFrame, deniedAbility, detailAbility, noteAct, noteQuality, noteUnable, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
@@ -325,6 +327,8 @@ export class Translator {
       case "speaker":
         return this.me(t, ctx);
       case "we":
+        // Row 95 writes a soft `zayam` through `ctx.subst`; anywhere else its hedge has no row.
+        if (isSoft(t)) throw new NoRow(SOFT_WE_WHY);
         return this.we(this.people.get(t) ?? ctx.reading);
       case "listener":
         return linkedListener(this, t, ctx) ?? this.listener(this.people.get(t) ?? ctx.reading);
@@ -332,10 +336,12 @@ export class Translator {
         // The generic pronoun in a role is written as the name its word is (pronouns.md#generic-pronoun); as a holder it is
         // `generic` (translate-say.ts).
         if (t.sort === "generic") return this.term(thing(t.word), place, ctx);
-        // A share is the participant's part in the event, "not the participant" (pronouns.md#share): a term of its own,
-        // by the event's reading and the part, so two shares of one part are one term and nothing said of the part is
-        // said of the person. With no event in the log it is the pronoun's own constant, below.
-        if (t.share?.event && t.values?.["part"]) return `part(${str(t.share.event.id)},${memberText("form.roleLetter", t.values["part"] as Pos)})`;
+        // A share is the participant's part in the event, "not the participant" (pronouns.md#share), and a pointer to a
+        // part no word fills is who or what filled it (row 96): each a term of its own, by the event's reading and the
+        // part, so two pointers to one part are one term and nothing said of it is said of the person or the event.
+        // With no event in the log it is the pronoun's own constant, below.
+        const part = eventPart(t);
+        if (part) return `${part.share ? "part" : "filled"}(${[str(part.event.id), memberText("form.roleLetter", part.part as Pos), ...(part.reach ? [memberText("form.vowelSeries", part.reach)] : [])].join(",")})`;
         // R4d-8 (stand-in-vowels.md#stand-in-back): a stand-in pointing back is the linked sentence's own term
         // (`sentenceTerm`), nested and not claimed again, as the forward stand-in's dependent is written.
         const back = ctx.reading.links.find((l) => l.kind === "standInBack" && l.words.includes(t.word) && l.to);
@@ -567,8 +573,11 @@ export class Translator {
 
   // ── Readings ──
 
-  /** Why a reading has no row, or undefined when every frame on it has one. */
-  unrowed(reading: Reading): { construction: string; key?: string | undefined; reason: string } | undefined {
+  /**
+   * Why a reading has no row, or undefined when every frame on it has one. `own`: the reading is written by itself, with
+   * row 61's wrap, and is no clause of a join, condition or content, where a denied *can* has no row.
+   */
+  unrowed(reading: Reading, own = false): { construction: string; key?: string | undefined; reason: string } | undefined {
     if (reading.unread.length) {
       const u = reading.unread[0]!;
       return { construction: u.construction, key: u.key, reason: u.reason };
@@ -581,8 +590,11 @@ export class Translator {
       // Row 61: the ability vowel in the verb, and on an adjective (also a verbless claim's one predicate word), where
       // the normal reading puts `oda` on `/w/` too. Row 69: FORMER as the bar.
       // Row 72: a phase word on `/w/` before an adjective of a role's noun; on a predicate's it would cover the claim.
-      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:not" || (f.key === "joinSeries:anythingBut" && reading.claim.verb))) && !abilityTermFrame(reading, t, f) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
-      for (const d of termDetails(t)) if ((d.frames?.length && !detailAbility(d) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) return { construction: d.construction, key: d.key, reason: "noRow" };
+      for (const f of termFrames(t)) if (!(t.kind === "list" && (f.key === "joinSeries:not" || (f.key === "joinSeries:anythingBut" && reading.claim.verb))) && !abilityTermFrame(reading, t, f, own) && f !== formerBarOf(reading.claim)) return { construction: f.construction, key: f.key, reason: "noRow" };
+      for (const d of termDetails(t)) if ((d.frames?.length && !abilityDetail(reading.claim, t, d, own) && !(t.kind === "thing" && !reading.claim.predicate.includes(t) && detailPhase(d))) || (d.content?.length && d !== verbContent(reading.claim))) {
+        const { construction, key } = detailAbility(d) ?? d;
+        return { construction, key, reason: "noRow" };
+      }
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
     return undefined;
@@ -698,7 +710,7 @@ export class Translator {
     // R4c decision 5: a verbless list is a fragment, with no claim term.
     const frag = reading.unread.length ? undefined : fragment(reading);
     if (frag) return this.leave(reading, frag);
-    const why = this.unrowed(reading);
+    const why = this.unrowed(reading, true);
     if (why) return this.leave(reading, why);
     // R4a-8: a call is read through `LogEntry.addressees`, so its frame is used; a reading with only a call claims nothing.
     const calls = reading.frames.filter((f) => f.key === "edge:vocative");
@@ -890,9 +902,10 @@ export class Translator {
     // Row 61: the act an ability names joins the `abl(T)` domain, and a stated quality gives *can* of it (`asact(Q, A)`):
     // `zazozon gozuyel.` answers `zazozon vozuyexal?`, which `zazozon gozuyexal.` and `zazozon wodaxal gozuyel.` are.
     if (wrapped?.kind === "ability") {
-      const act = this.claim(reading.claim, ctx);
+      const act = this.claim(abilityAct(reading.claim), ctx);
       const quality = qualityForm(reading.claim);
       noteAct(this, act);
+      if (wrapped.vowel === VOWEL.open && deniedAbility(reading.claim)) noteUnable(this, ctx.id, act);
       if (quality) noteQuality(this, this.claim(quality, ctx), act);
     }
     const may = frames.may ?? frames.mayHost;
@@ -940,6 +953,8 @@ export class Translator {
     // Whole-list denial (row 4): the items cannot all hold.
     if (whole && denial && inner) return wholeDenial(this, reading, claim, frames, ctx, denial, inner);
 
+    const soft = softWeOf(this, reading, claim, frames, ctx);
+    if (soft && "reason" in soft) return soft;
     // The heads: the claim, or each denied item (row 2); a rank or tie list claims its rank terms (R1-8, R4c-1, R4c-2).
     // R4c-5: a verb join's SHARED part goes into each verb's term; R4c-6, R4c-7: a likeness or a collective word on the members.
     const ranked: Ranked | undefined = denial ? undefined : (this.ranked(reading, claim, frames, ctx) ?? this.verbJoin(reading, claim, frames, ctx) ?? this.asOne(claim, frames, ctx));
@@ -949,6 +964,7 @@ export class Translator {
       ? denial.members.map((m) => ({ ...this.substituted(claim, denial, m, { ...ctx, asserted: false }), sign: -1 as const }))
       : (ranked?.heads ?? [{ text: this.claim(claim, ctx), claim }]).map((h) => ({ ...h, sign: ctx.deny ? -1 : sign }));
     if (frames.universal && denial) heads.forEach((h) => (h.sign = -1));
+    if (soft) softWeRows(this, reading, soft, heads, ctx);
     // Row 76: a same-role word's B, and each pair of members under a relation with no model, hold where the claim's term does.
     const more = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : memberClaimsOf(claim);
     if (more) memberClaimRows(this, reading, more, heads[0]!.text, ctx);
@@ -1416,11 +1432,19 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
   for (const reading of allReadings(readings)) {
     t.byId.set(reading.id, reading);
     for (const [term, id] of reading.people ?? []) t.people.set(term, id);
-  }  // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note.
+  }
+  // A sentence that a stand-in before a period stands for is written in the stand-in's place, and claims nothing itself.
+  const { stoodFor, restore } = fillStandIns(readings);
+  // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note.
   const dropped = dropAsides(readings);
   let program: string;
   try {
     for (const reading of readings) {
+      const held = stoodFor.get(reading.id);
+      if (held) {
+        if (!t.readings.includes(held.in)) t.leave(reading, { construction: held.link.key, key: held.link.key, reason: "noRow" });
+        continue;
+      }
       t.top = reading.id;
       t.reading(reading);
     }
@@ -1429,6 +1453,7 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     program = t.finish();
   } finally {
     dropped.restore();
+    restore();
   }
   return { program, readings: t.readings, terms: t.terms, asked: t.asked, slots: t.slots, left: t.left, notes: t.notes, wraps: t.wraps, witnesses: t.witnesses, holders: t.holders, accounting: t.accounting, site: (id) => t.site(id), conditionals: t.conditionals, conditionalFits: t.conditionalFits };
 }

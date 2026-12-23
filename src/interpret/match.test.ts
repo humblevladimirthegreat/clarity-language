@@ -36,6 +36,33 @@ describe("match", () => {
     }
   });
 
+  it("pronouns.md#whoever-it-was, role-parts.md#content-of-the-event: a pointer to a part of an event fits the same part of the same event, and neither the event nor the person", () => {
+    const last = (text: string): Claim => readText(text, tables).at(-1)!.claim;
+    const seen = last("dugedel vayebel. zwuzur veruvol.");
+    assert.ok(match(seen, last("dugedel vayebel. zwuzur veruvol.")));
+    // A later pointer reaches the same one, in whatever capacity.
+    assert.ok(match(last("dugedel vayebel. zwuzur vehohel. zwuzer veruvol."), seen));
+    assert.ok(match(last("dugedel vayebel. zwozur veruvol."), seen));
+    for (const other of ["zayebel veruvol.", "zayebel vowurol. zayeber veruvol.", "dugedel vabuvul. zwuzur veruvol.", "dugedel vayebel. zazozon veruvol."]) {
+      assert.equal(match(seen, last(other)), undefined, other);
+      assert.equal(match(last(other), seen), undefined, other);
+    }
+    // One event's qualities stay apart, from each other and from who took part.
+    const ran = (word: string): Claim => last(`zazozon veruvol. zahelan ${word} vayebel.`);
+    const words = ["dwuger", "dwuher", "dwuther", "dwuwer", "dwuver", "dwuzer", "dwuzem", "dwoger"];
+    for (const a of words) for (const b of words) assert.equal(match(ran(a), ran(b)) !== undefined, a === b, `${a} ${b}`);
+    // Another way (`-l`) is no way named, and a pointer into its own sentence compares it once.
+    assert.equal(match(ran("dwuhel"), ran("dwuhel")), undefined);
+    assert.ok(match(ran("dwuhor"), ran("dwuhor")));
+  });
+
+  it("pronouns.md#share: two events of one text are one only as one reading", () => {
+    const readings = readText("dugedel vayebel. zwuzur veruvol. dugedel vayebel. zwuzur veruvol. zwuzer veruvol.", tables);
+    const [, first, , second, later] = readings.map((r) => r.claim);
+    assert.equal(match(first!, second!), undefined);
+    assert.ok(match(later!, second!));
+  });
+
   it("already-still-yet.md#stage-of-change: a stage word on `/w/` keeps an adjective that is not yet or no longer so from saying the adjective", () => {
     const stated = (stage: string): Claim => readText(`zazozon dogozel ${stage}guzemel vayebel.`, tables)[0]!.claim;
     const plain = stated("");

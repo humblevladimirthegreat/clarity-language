@@ -169,7 +169,10 @@ export function clashPremises(model: Model, atom: string): string[] {
   if (name === "tie" && args.length === 4) return [atom, `more(${args[0]},${args[1]},${args[2]})`];
   // Row 61: *can never* against *can*, *can't for now* or *can't yet*, and *can't yet* against *can*, on one act.
   if (name === "able" && args.length === 2 && (args[0] === VOWEL.close || args[0] === VOWEL.front)) {
-    const other = (args[0] === VOWEL.close ? [VOWEL.open, VOWEL.back, VOWEL.front] : [VOWEL.open]).map((v) => `able(${v},${args[1]})`).find((t) => model.holds.has(t));
+    const other =
+      (args[0] === VOWEL.close ? [VOWEL.open, VOWEL.back, VOWEL.front] : [VOWEL.open]).map((v) => `able(${v},${args[1]})`).find((t) => model.holds.has(t)) ??
+      // The act itself, or its quality, when a denied *can* keeps it from giving *can*.
+      [args[1]!, ...[...model.holds].filter((q) => model.atoms.has(`asact(${q},${args[1]})`))].find((t) => model.holds.has(t));
     return other ? [atom, other] : [atom];
   }
   // D22: two places for one member on one scale.

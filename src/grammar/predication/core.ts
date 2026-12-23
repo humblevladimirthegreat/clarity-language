@@ -283,6 +283,7 @@ export const grammar = {
     ],
     pending: [
       { anchor: "predication.md#in-progress", quote: "A thing root on `/ɡ/` stays a kind", why: "a reading rule (only an event sense reads as under way): the predicate reads every `/ɡ/` root alike, as `isa`, and no field can state a root's sense as an event" },
+      { anchor: "predication.md#in-progress", quote: "One way: *is walking* gives *walks* and clashes with *doesn't walk*; *walks* does not give *is walking*.", why: "what follows from an event root (the user's decision 3 of story solver-reading-rulings): no solver row gives it yet, since no field states a root's sense as an event" },
     ],
   },
 } satisfies GrammarFile;

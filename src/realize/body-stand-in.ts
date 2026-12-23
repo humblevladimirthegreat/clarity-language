@@ -6,12 +6,13 @@
 import { built, frontParts } from "../forms/built.js";
 import { Unrealized, skip } from "./gaps.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import type { MeaningTerm, MeaningReading } from "./meaning.js";
+import type { MeaningLink, MeaningTerm, MeaningReading } from "./meaning.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { closedGloss } from "../parse/gloss-inverse.js";
 import { preferOf } from "./rows.js";
 import { viewEnding, viewSeries, hostedUnit } from "./words.js";
 import { adjectives } from "./terms.js";
+import { standInLeaf } from "./terms-stand-in.js";
 import { frontLeaf, frontPattern, HOSTED, type LeafFront } from "../forms/leaf-front.js";
 
 /**
@@ -36,7 +37,8 @@ export type StandInWords = {
   clause: (term: Extract<MeaningTerm, { kind: "clause" }>, letter: LeafFront) => string;
   /**
    * Whether a role term is a clause with a stand-in word: if so, its word on the role's letter and the clause both go
-   * after the body (the `standInClause` position), and the role is written nowhere else.
+   * after the body (the `standInClause` position), and the role is written nowhere else. A stand-in for the next sentence
+   * goes there alone, since the period comes right after it.
    */
   role: (term: MeaningTerm, letter: LeafFront) => boolean;
   /**
@@ -58,7 +60,12 @@ export type StandInWords = {
  * word on the role's letter, which ends the body, right before the clause.
  */
 export function standInWords(view: MeaningReading, write: (reading: MeaningReading) => string, tables: ClassifyTables): StandInWords {
-  const links = view.links.filter((link) => link.kind === "standIn" && link.to !== undefined && link.values?.["gloss"]);
+  // A stand-in right before a period points to the next sentence (sentence-linkers.md#past-a-period), which is realized
+  // on its own: the bare word before the period ties the two again, so that link writes no clause.
+  const tied = view.links.filter((link) => link.kind === "standIn" && link.to !== undefined && link.values?.["gloss"]);
+  const inside = (link: MeaningLink): boolean => link.to!.startsWith(`${view.id}/`);
+  const links = tied.filter(inside);
+  const rests = tied.filter((link) => !inside(link));
   // A point-back with no earlier clause to tie to (`zazozon vaorn darth.` alone) is still its word; reading it ties none.
   const backs = view.links.filter((link) => link.kind === "standInBack" && link.values?.["gloss"]);
   const trailing: string[] = [];
@@ -102,6 +109,11 @@ export function standInWords(view: MeaningReading, write: (reading: MeaningReadi
     phrase: (term, part) => (term.kind === "clause" && part === ROLE.extraNoun ? clause(term, ROLE.extraNoun) : pointBack(term, part)),
     clause,
     role: (term, letter) => {
+      if (term.kind === "pronoun" && !term.details?.length && rests.some((link) => (["series", "ending"] as const).every((key) => link.values![key] === term.values?.[key]))) {
+        const leaf = standInLeaf(term.values!, letter, tables);
+        if (leaf) trailing.push(leaf);
+        return leaf !== undefined;
+      }
       if (term.kind !== "clause" || !links.some((link) => link.to === term.reading.id)) return false;
       const word = clause(term, letter);
       trailing.unshift(word);

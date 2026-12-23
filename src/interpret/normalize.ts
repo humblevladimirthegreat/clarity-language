@@ -197,10 +197,13 @@ function adjectiveRow(detail: Detail): Detail[] | undefined {
  * "As a quality, the same word goes on `/ɡ/`" (can-and-cant.md#can-xa): a verbless claim whose one predicate is a plain
  * quality with *can* on it (`zazozon gozuyexal.`, `zazozon wodaxal gozuyel.`) is the verb with the vowel
  * (`zazozon vozuyexal.`), the word in the verb's place with the ability frame on it. A role word has no verb form
- * (`gwuzaruyoxam`, `/ɡ/` only), and a name is no quality.
+ * (`gwuzaruyoxam`, `/ɡ/` only), and a name is no quality. Denied, the quality is the verb denied: `gozuyexal gul` is
+ * `vozuyexal vul`, since the denial reaches its one item either way (joins.md#negation-u).
  */
 function rewriteClaim(claim: Claim): void {
-  const [term] = claim.predicate;
+  const [own] = claim.predicate;
+  const denial = own?.kind === "list" && own.values["series"] === SERIES.not && own.members.length === 1 && own.parts.length === 1 && !own.bound && !own.sharedDetails?.length ? own : undefined;
+  const term = denial ? denial.members[0] : own;
   if (claim.verb || claim.predicate.length !== 1 || term?.kind !== "thing" || term.named || term.values?.["built"] || term.frames?.length || term.details.length !== 1) return;
   const detail = term.details[0]!;
   const able = detail.frames?.length === 1 && detail.frames[0]!.family === "ability" ? detail.frames[0]! : undefined;
@@ -211,6 +214,6 @@ function rewriteClaim(claim: Claim): void {
   able.values = { ending, pos: ROLE.verb, stanceVowel: able.values["stanceVowel"] };
   term.details = [];
   term.frames = [able];
-  claim.verb = term;
+  claim.verb = denial ?? term;
   claim.predicate = [];
 }

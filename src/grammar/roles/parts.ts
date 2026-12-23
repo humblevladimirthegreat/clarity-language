@@ -118,6 +118,16 @@ export const grammar = {
       shape: "word",
       summary: "pointer to the manner",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      solve: {
+        fn: "Translator.term",
+        table: {
+          row: 97,
+          title: "A quality of an event: its own manner, state, reason or extent",
+          keys: "`anaphor:pointer` (link) with `names` `part`, on a quality part (`dwuher`, `dwuger`, `dwuther`, `dwuwer`)",
+          anchors: "`role-parts.md#content-of-the-event`",
+          program: "The role's term is the quality, `filled(E, P)` as in row 96, with the reach vowel after it for any but `u` (`zazozon veruvol. zahelan dwuger vayebel.`: `ayebe(z(ahela),d(filled(\"t:0.0\",g)))`). A `g` pointer is bound to the participant whose state it is, and `E` is the event that participant is in. So the state is never the person, nor the way the event. A pointer to a word the clause has (`dwuher` after `hadurom`) is that word. Another one, on `-l` (`dwuhel` *another way*), is a constant of its own, `pro(E, Word)`, which nothing else fits",
+        },
+      },
       status: "allowed",
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
@@ -135,6 +145,7 @@ export const grammar = {
       shape: "word",
       summary: "pointer to the resulting state",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      solve: { fn: "Translator.term" },
       status: "allowed",
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
@@ -152,6 +163,7 @@ export const grammar = {
       shape: "word",
       summary: "pointer to the stance",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      solve: { fn: "Translator.term" },
       status: "allowed",
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },
@@ -168,6 +180,7 @@ export const grammar = {
       shape: "word",
       summary: "pointer to the extent",
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "pointer" }],
+      solve: { fn: "Translator.term" },
       status: "allowed",
       cite: [
         { anchor: "role-parts.md#content-of-the-event", quote: "Pointers drop the stem and read the latest matching event, as [role pointers](/pronouns#role-pointers) do for people:" },

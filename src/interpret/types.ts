@@ -213,6 +213,13 @@ export type Term =
        */
       share?: { of: Term; event?: Reading };
       /**
+       * The event of a role pointer that names a part of it (`values.names` `part`: pronouns.md#whoever-it-was,
+       * role-parts.md#content-of-the-event): the reading whose claim holds the bound word, found as a share's is. The
+       * pointer keeps its `antecedent`, the event's predicate or the participant whose state it is, but never stands for
+       * it (`eventPart`, steps.ts).
+       */
+      event?: Reading;
+      /**
        * A bound pronoun's ending, which says which one it names (`ending`: `r` the same one, `l` a new one, `m` a share;
        * pronouns.md#a-new-one, #share), and a resume's pinned sense (`sense`: `l` / `m`; resume-sense.md#resume-sense).
        */
@@ -300,6 +307,7 @@ export type LinkKind =
   | "linker"
   | "discourse"
   | "hookResume"
+  /** A stand-in or a speech-act verb to its clause: the dependent after it, or the next sentence when a period comes right after it. */
   | "standIn"
   | "standInBack"
   | "shared"

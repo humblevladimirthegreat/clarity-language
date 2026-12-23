@@ -224,7 +224,7 @@ function multiset(values: Json[]): Json[] {
 }
 
 /** Fields that point at a term met elsewhere: it is compared in place, not again here. */
-const ELSEWHERE = new Set(["source", "bind", "antecedent", "partners", "list", "tagged", "resumed", "replyTo"]);
+const ELSEWHERE = new Set(["source", "bind", "antecedent", "event", "partners", "list", "tagged", "resumed", "replyTo"]);
 
 /** Every unread construction in a sentence's reading and the readings it holds: construction, key, reason and word. */
 function unreadOf(reading: Reading): Json | undefined {

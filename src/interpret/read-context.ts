@@ -47,6 +47,11 @@ export type ReadOptions = {
    * (spans.md#asides-th). The reader sets it on an aside's words only.
    */
   outerTerm?: (word: LexWord) => Term | undefined;
+  /**
+   * In a question of a log, which is read with the log's turns again: the log's own reading of a sentence, by the id the
+   * second read gives it, so a pointer to a part of an event names the event of the log (`shareEvents`).
+   */
+  logged?: (id: ReadingId) => Reading | undefined;
 };
 
 // ── Keys ────────────────────────────────────────────────────────────────────
@@ -617,6 +622,25 @@ export function unread(here: Here, reason: Unread["reason"], key: string, word?:
 export function nextSentence(here: Here): ReadingId | undefined {
   const at = here.ctx.sentences.findIndex((s) => s.utterance === here.utterance && s.body === here.body);
   return at >= 0 ? here.ctx.sentences[at + 1]?.id : undefined;
+}
+
+/**
+ * The sentence that fills a stand-in right before a period (sentence-linkers.md#past-a-period: "a period closes the main
+ * sentence right after the stand-in, and the sentence after the rest fills the stand-in's role"): the same speaker's next
+ * sentence. Not one that opens with a turn word, which "starts a new act", nor one that opens with a linker or a
+ * discourse hook, which reads the sentence before it, nor a goodbye or a bare reply, which is no clause.
+ */
+export function restSentence(here: Here): ReadingId | undefined {
+  const { sentences, result } = here.ctx;
+  const at = sentences.findIndex((s) => s.utterance === here.utterance && s.body === here.body);
+  const next = at >= 0 ? sentences[at + 1] : undefined;
+  const speakers = result.resolve?.speakers;
+  if (!next || next.goodbye || (speakers && speakers[at] !== speakers[at + 1])) return undefined;
+  const { left, bodies } = result.utterances[next.utterance]!;
+  const body = bodies[next.body];
+  if (!body || body.linker || body.fragment || body.wReply) return undefined;
+  const opens = next.body === 0 && (left.leadForce ?? left.force ?? left.hook ?? [...left.vocatives, ...left.interjections, ...left.polars][0]);
+  return opens ? undefined : next.id;
 }
 
 /**

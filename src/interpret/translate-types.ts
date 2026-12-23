@@ -1,6 +1,7 @@
 /** Translator types and the wrap helpers (docs/meta/solver.md): what `translate` takes and returns. */
 import type { VowelJob } from "../forms/vowel-parts.js";
 import { match, type TermSite } from "./match.js";
+import { splitAtom } from "./solve-clingo.js";
 import { type StepLexicon } from "./steps.js";
 import { fillRule, intentionTerm, rowRules, sceneTerm, viewTerm } from "./translate-rows.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
@@ -103,6 +104,12 @@ const CLIMATE = { residue: rowRules(67)[0]!, former: rowRules(68)[0]! };
 /** Row 72's rules, a stage's term over the claim: `holds(already(T)) :- on(Id).` and the like, one per stage. */
 const PHASE: Record<PhaseName, ReturnType<typeof rowRules>[number]> = { already: rowRules(72, "already")[0]!, still: rowRules(72, "still")[0]!, nolonger: rowRules(72, "nolonger")[0]!, notyet: rowRules(72, "notyet")[0]! };
 
+/** `T` of a denied term `neg(T)`, or undefined for any other term. */
+function deniedTerm(term: string): string | undefined {
+  const { name, args } = splitAtom(term);
+  return name === "neg" && args.length === 1 ? args[0] : undefined;
+}
+
 /** A claim term inside its wrap, as the program writes it. */
 export function wrapText(wrap: Wrap | undefined, inner: string): string {
   if (!wrap) return inner;
@@ -112,8 +119,13 @@ export function wrapText(wrap: Wrap | undefined, inner: string): string {
   if (wrap.kind === "view") return wrap.may ? viewTerm(wrap.holder, inner, true) : viewTerm(wrap.holder, wrapText(wrap.say, inner));
   // Rows 56 and 57: your intention, `W(T)`, and a holder's, from the holder over intention pair.
   if (wrap.kind === "intention") return wrap.holder ? intentionTerm(wrap.name, wrap.holder, inner) : fillRule(OWN_INTENTION, { values: { W: wrap.name, T: inner } }).head;
-  // Row 61: an ability, `able(V, T)`.
-  if (wrap.kind === "ability") return fillRule(ABILITY, { values: { V: wrap.vowel, T: inner } }).head;
+  // Row 61: an ability, `able(V, T)`. The vowel is inside the denied word (`vozuyexal vul`), so its denial covers the
+  // ability, `neg(able(V, T))`, where a holder's or a say word's is inside the wrap.
+  if (wrap.kind === "ability") {
+    const act = deniedTerm(inner);
+    const able = fillRule(ABILITY, { values: { V: wrap.vowel, T: act ?? inner } }).head;
+    return act === undefined ? able : `neg(${able})`;
+  }
   // Rows 67 and 68: RESIDUE, `residue(T)`, and FORMER, `former(T)`.
   if (wrap.kind === "climate") return fillRule(CLIMATE[wrap.name], { values: { T: inner } }).head;
   // Row 72: a stage of change, `already(T)`, `still(T)`, `nolonger(T)` or `notyet(T)`.
@@ -123,6 +135,11 @@ export function wrapText(wrap: Wrap | undefined, inner: string): string {
 
 /** The claim term inside an atom with this wrap, or undefined when the atom has another wrap or none. */
 export function unwrapText(wrap: Wrap, atom: string): string | undefined {
+  const denied = wrap.kind === "ability" ? deniedTerm(atom) : undefined;
+  if (denied !== undefined) {
+    const act = unwrapText(wrap, denied);
+    return act === undefined ? undefined : `neg(${act})`;
+  }
   const [before, after] = wrapText(wrap, "\u0000").split("\u0000") as [string, string];
   return atom.length > before.length + after.length && atom.startsWith(before) && atom.endsWith(after) ? atom.slice(before.length, atom.length - after.length) : undefined;
 }

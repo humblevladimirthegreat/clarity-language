@@ -32,7 +32,7 @@ Sections named by data:
 - #verbs-v: 1 construction home, 15 grammar row cites (src/grammar/)
 - #reciprocal: 1 interpreter class, 11 grammar row cites (src/grammar/)
 - #adjectives-g: 1 construction home, 1 interpreter class, 15 grammar row cites (src/grammar/)
-- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 6 grammar row cites (src/grammar/)
+- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 8 grammar row cites (src/grammar/)
 - #vocatives-y: 1 construction home, 1 rejection, 8 grammar row cites (src/grammar/)
 - #where-x-sits: 8 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
@@ -344,9 +344,9 @@ A character trait is likewise a plain `/ɡ/` word, plus `hual` *always*. Here th
 **Related form:** who is in the set uses [`-x`{data-form=form.pluralMark.plural} on the noun](/plurality#associative).
 
 ### Addressing several people
-<!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x`{data-form=form.pluralMark.plural} = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. *You and I* = `aya`; *Azozon and associates* = name + `-x`{data-form=form.pluralMark.plural}. -->
+<!-- Agent summary: English *you* → one addressee = `awa` (`zawan vehohel.`); listener root + associative `-x`{data-form=form.pluralMark.plural} = `awanx`, everyone this turn addresses = everyone the turn's calls named + anyone you were already addressing (`zawanx vehohel.`; `yazozon yalazun zawanx vehohel.`); a later call adds, never replaces (`yazozon. zawan vowurol. yalazun. zawanx vehohel.` = Azozon and Alazun); no call at all → everyone else in the conversation; as for `awa`, anyone's goodbye ends it, an aside keeps the outer addressees, a quote has the quoted person's. Inclusive *shall we* is still `aya`; soft `zayam` hedges whether you really share the act. `zayam vowurol.` → that you walk is claimed, that the listener walks too is left open (`zayan vowurol.` claims both). *You and I* = `aya`; *Azozon and associates* = name + `-x`{data-form=form.pluralMark.plural}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #addressing-several-people | rows a0d2f8718e3c | prose 579f1b82bfa7 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #addressing-several-people | rows 8032f289ac3e | prose f9ac1b52fdc2 | confirmed by agent 2026-12-23, prose changed
 rows: 2 (src/grammar/plurality.ts)
 form awanx = you all | job youAll | set closed.pronoun
 form ayam = soft we, shall we | job softWe | set closed.pronoun
@@ -360,7 +360,8 @@ row link.addressees | predicate | allowed
 row word.softWe | word | allowed
   slot: z|d|b root softWe {closed.pronoun}
   reads: label | key word:softWe
-  also cites: collectives.md#addressing-several-people
+  solve: fn softWeRows | holds(may(T)) :- on(Id).
+  also cites: collectives.md#addressing-several-people, collectives.md#addressing-several-people, collectives.md#addressing-several-people
   accept: zayam vowurol.
   teach: zayam vowurol.
 -->
@@ -404,6 +405,8 @@ Here *you all* is Azozon and Alazun. If you have called no one, `awanx` is every
 > z-co-participation | v-walk
 >
 > "We walk, if you're coming along."
+
+It's a claim about you and a guess about the listener: you do walk, and whether they walk too stays open. `zayan vowurol.` claims it of you both.
 
 **Compare with:** *you and I* is `aya`. *Azozon and associates* is name…`-x`{data-form=form.pluralMark.plural} ([plurality](/plurality#associative)).
 

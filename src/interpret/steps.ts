@@ -11,7 +11,8 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
-import { membersOfText } from "../forms/set-jobs.js";
+import { isMemberJob, membersOfText } from "../forms/set-jobs.js";
+import type { VowelJob } from "../forms/vowel-parts.js";
 import type { LexWord, Series } from "../parse/types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { columnHookText, HOOK_MEMBER_SETS, hookParts } from "../forms/hook-members.js";
@@ -21,15 +22,47 @@ export type StepLexicon = Pick<ClassifyTables, "compounds" | "published">;
 
 export type ListTerm = Extract<Term, { kind: "list" }>;
 
+type PronounTerm = Extract<Term, { kind: "pronoun" }>;
+
+/**
+ * A role pointer that names a part of its event, not the word it is bound to (reader rule 6, `names` `part`): whoever
+ * did it, the way it was done, the state it left someone in. A `y` pointer to an earlier turn is that remark, the
+ * `clause` its antecedent is, unless its ending makes it another one (role-parts.md#content-of-the-event).
+ */
+function namesPart(term: PronounTerm): boolean {
+  if (term.values?.["names"] !== "part") return false;
+  return !(term.values["part"] === ROLE.act && term.values["ending"] === ENDING.resume && term.antecedent?.kind === "clause");
+}
+
+/** A part of an event as a term of its own: a share (`dwuzem`), or what fills the part, unnamed (`zwuzur`, `dwuher`). */
+export type EventPart = { share: boolean; event: Reading; part: string; reach?: VowelJob };
+
+/**
+ * The part of its event a pointer names (pronouns.md#share, #whoever-it-was, role-parts.md#content-of-the-event):
+ * undefined for any other term, for a pointer whose event no reading holds, and for another one on `-l` (`dwuhel`
+ * *another way*), which is not the event's own. `reach` is there where it tells two parts apart: on a share (*this
+ * time*, or their practice) and on a quality of the event (a way, or the usual way), and left out for `u`; who took part
+ * is the same one in any capacity (role-parts.md#reach).
+ */
+export function eventPart(term: Term): EventPart | undefined {
+  if (term.kind !== "pronoun") return undefined;
+  const { part, reach, ending } = term.values ?? {};
+  const event = term.share ? term.share.event : namesPart(term) && ending === ENDING.resume ? term.event : undefined;
+  if (!event || !part) return undefined;
+  const person = part === ROLE.subject || part === ROLE.object || part === ROLE.extraNoun;
+  return { share: !!term.share, event, part, ...(isMemberJob("form.vowelSeries", reach) && reach !== VOWEL.close && (term.share || !person) ? { reach } : {}) };
+}
+
 /**
  * Follow a pronoun to the term it resumes, through a chain of pronouns (reader rule 6: the resolver's binding, never
- * re-derived). A noun recast on `/v/` is "the same action again" (resume-sense.md#resuming-in-a-different-role), so it
- * resumes the verb of the reading its event is (read-recast.ts).
+ * re-derived). A pointer that names a part of its event ends the chain: it is neither the event's verb nor the person
+ * whose state it is ({@link eventPart}). A noun recast on `/v/` is "the same action again"
+ * (resume-sense.md#resuming-in-a-different-role), so it resumes the verb of the reading its event is (read-recast.ts).
  */
 export function throughAntecedent(term: Term): Term {
   let out = term;
   for (let i = 0; i < 32; i++) {
-    const next = out.kind === "pronoun" ? out.antecedent : out.kind === "thing" && out.recast?.kind === "action" ? out.recast.event?.claim.verb : undefined;
+    const next = out.kind === "pronoun" ? (namesPart(out) ? undefined : out.antecedent) : out.kind === "thing" && out.recast?.kind === "action" ? out.recast.event?.claim.verb : undefined;
     if (!next) break;
     out = next;
   }

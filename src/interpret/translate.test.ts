@@ -168,6 +168,21 @@ describe("translate: encoding", () => {
     assert.match(program("zazozon dalazun vabuvul.", "zahelan dwudem vayebel.").program, /^holds\(ayebe\(z\(ahela\),d\(part\("t:0\.0",d\)\)\)\) :- /m);
   });
 
+  it("row 66: a practice (`dwozem`) is another part than what was done this time", () => {
+    assert.match(program("zazozon veduyol.", "zahelan dwozem vayebel.").program, /^holds\(ayebe\(z\(ahela\),d\(part\("t:0\.0",z,o\)\)\)\) :- /m);
+  });
+
+  it("rows 96 and 97: a pointer to a part no word fills is what filled it, by its event and part letter", () => {
+    const whoever = program("dugedel vayebel.", "zwuzur veruvol.", "zwuzer vowurol.");
+    assert.deepEqual(whoever.left, []);
+    assert.match(whoever.program, /^holds\(eruvo\(z\(filled\("t:0\.0",z\)\)\)\) :- on\("t:0\.1"\)\.$/m);
+    assert.match(whoever.program, /^holds\(owuro\(z\(filled\("t:0\.0",z\)\)\)\) :- on\("t:0\.2"\)\.$/m);
+    const sees = (word: string): string => /^holds\(ayebe\(z\(ahela\),d\((.*)\)\)\) :- /m.exec(program("zazozon veruvol.", `zahelan ${word} vayebel.`).program)![1]!;
+    assert.deepEqual(["dwuger", "dwuher", "dwuther", "dwuwer", "dwoher"].map(sees), ["g", "h", "th", "w", "h,o"].map((p) => `filled("t:0.0",${p})`));
+    assert.equal(sees("dwuhel"), 'pro("t:0.1","dwuhel")');
+    assert.equal(sees("dwuver"), "eruvo", "the event pointer is the event");
+  });
+
   it("here-there.md#deixis: *I* outside a quote, after `darl` too, is the turn's speaker, which its `speaker` link uses", () => {
     const darl = program("zalazun vezuyol darl zodozel vehohel em bluwen.");
     assert.deepEqual(darl.left, []);
