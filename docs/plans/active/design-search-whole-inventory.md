@@ -1,18 +1,18 @@
 # The design search on the engines' whole inventory: handoff
 
 **Status:** IN PROGRESS, 2026-12-23, phase 1.
-**Landable cut:** none (no cluster is committed yet).
+**Landable cut:** C4: D1, D2, D3, D4, D5, D6, D7 and D8 hold through it
 
 ## Work map
 
-- D1: C1, open.
-- D2: C1, open.
-- D3: C2, open.
-- D4: C2, open.
-- D5: C1, open.
-- D6: C3, open.
-- D7: C4, open (the outputs from before the story are in `tmp/scratch/dswi/`, untracked: `cost-before.txt`, `audit-before.txt`).
-- D8: C4, open.
+- D1: C1, holds.
+- D2: C1, holds.
+- D3: C2, holds.
+- D4: C2, holds.
+- D5: C1, holds.
+- D6: C3, holds.
+- D7: C4, holds.
+- D8: C4, holds.
 
 Clusters:
 
@@ -25,18 +25,22 @@ Forecast: one or two phases, as the story's size of 2 says.
 
 ## Done items that hold
 
-None yet.
+- D1, D2, D5: phase 1, `cost.test.ts` (*holds the engines' whole inventory*) and `grep` over the folder.
+- D3: phase 1, `cost.test.ts`, over every set the drill reports row-driven.
+- D4: phase 1, `program.test.ts`.
+- D6: phase 1, `sweep.test.ts`; `engine-diff -- --forms` on the swap of *and* and *rankMore* passes, all 2,668 placements placed.
+- D7: phase 1, `--cost` prints the same lines, whole language and each family; the audit's change is below.
+- D8: phase 1, `design-search.md`.
+
+**The audit's ranking, before and after.** Before: 29 improvements, 0 trades, none not robust, none blocked, all from the exceptions pass. After: 52 improvements and 10 trades. The 29 stay, with the same ids and terms, and every new line is a move of hooks: a hook is spelled in several sets, so a swap in one of them alone was a collision with the others. New in the slots pass: 10 improvements, first the exponent swap of `e` and `o` in `parser.HOOK_EXTRA_NOUN by ending` (exceptions -1, inventory -1), and 10 trades. New in the exceptions pass: 13 lines that say which departure (`parser.HOOK_EXTRA_NOUN.there`, `parser.TIME_HOOKS.there`) those moves remove. The full audit takes 95 s, from 25 s.
 
 ## Closed files
 
-None yet.
+None: the story lands in this phase.
 
 ## Clusters left
 
-- C1 (D1, D2, D5): `scripts/lib/design-search/cost.ts`, `scripts/lib/design-search/frequency.ts`, `scripts/lib/design-search/form-space.ts`, `scripts/lib/design-search/program.ts`, `scripts/lib/design-search/pins.ts`, `scripts/lib/design-search/dimensions.ts`, `scripts/lib/design-search/exceptions.ts`, `scripts/lib/design-search/feature.ts`, `scripts/lib/design-search/dossier.ts`, `scripts/lib/design-search/audit.ts`, `scripts/lib/design-search/moves.ts`, `scripts/lib/design-search/sweep.ts`, `scripts/design-search.ts`, and the tests beside them.
-- C2 (D3, D4): `src/forms/drill.ts` (`movedTables`), `scripts/lib/design-search/build.ts`, `scripts/lib/design-search/cost.ts`, `scripts/lib/design-search/program.ts`, `scripts/lib/design-search/moves.ts`, and their tests.
-- C3 (D6): `scripts/lib/design-search/sweep.ts`, `scripts/lib/design-search/sweep.test.ts`.
-- C4 (D7, D8): `docs/meta/design-search.md`.
+None.
 
 ## Open files
 
