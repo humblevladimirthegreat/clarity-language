@@ -14744,7 +14744,7 @@
     "net": []
   },
   "grammar rows": {
-    "hash": "3545b9826833",
+    "hash": "ae6e2103314b",
     "command": "tsx scripts/grammar-rows.ts --rulings --check --render --prose",
     "reads": [
       "data/closed-words.csv",
