@@ -6384,3 +6384,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --add-verdicts/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-146 Warn an edit of a test file to record its doc reads
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `ffceda2ef`, `tips-from_summaries-rehome-advanced.md` #2
+- **Cause:** in `summaries-rehome-advanced` P1's `verify -- --since origin/main` (call 38, 183 s) failed on `scripts/hooks/procedure-at-edit.test.ts`, which OPT-145's commit had changed on `main` with no doc-reads record; the record and the repeat (calls 39 and 40) cost 3.4 critical-path minutes and 57k weighted tokens. OPT-139's commit did the same to `summaries-rehome-beginner`
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a new path warning, `test-doc-reads`: an edit of a `*.test.ts` file under `src/` or `scripts/` is told to run `test-doc-reads -- --write` on it before the commit and commit the record), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/git-answers/procedure-at-edit.json`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 57k weighted tokens and 3.4 critical-path minutes per run whose branch-wide verify would fail on a missing record
+- **Watch:** sessions that edit a test file: whether they record it before the commit, and whether a `verify -- --since` still fails on a changed test with no doc-reads record, the branch's own or one from `main`
+- **Harm:** a record written after every edit in place of once before the commit, or a record conflict between unit worktrees that costs a merge
+- **Probe:** `report /no (?:current )?doc-reads record/` or `bash /test-doc-reads -- --write/`
+- **Status:** trial
+- **Runs:**
