@@ -1,7 +1,94 @@
 {
   "created": "2026-12-23T13:45:38.105Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.53
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 3.47
+      }
+    ],
+    "end": {
+      "at": "2026-12-23T22:54:01.905Z",
+      "main": "cd5b5adf9b1bf233ee5f41c97560ca85da618aba",
+      "step": "retro",
+      "tip": "203d9d356d3bb0c220047079e7aeade8171d1e2b"
+    },
+    "finished": [
+      "1",
+      "2"
+    ],
+    "phase": "2",
+    "phases": [
+      "1",
+      "2"
+    ],
+    "rest": true,
+    "sessions": [
+      "0983e7ab-aa5c-482e-982e-529c3b2160b6",
+      "a43e2f53-7fbf-415e-a3d4-f122882e0af1"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/process": 4.53
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.53
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/process": 3.47
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 3.47
+      }
+    ],
+    "status": "finishing",
+    "takenUp": "2026-12-23T22:09:21.023Z"
   },
   "priority": {
     "at": "2026-12-23T13:45:38.105Z",
