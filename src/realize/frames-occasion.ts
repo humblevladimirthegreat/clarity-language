@@ -100,7 +100,7 @@ function listSharedDetails(slots: FrameSlots): Set<MeaningDetail> {
  * restrictor covers another frame (the earlier word covers the later, clause.md#which-covers-which) or is asked
  * (`values.ask`, as a fill-ask blank goes first), else in the position its row names
  * (`word.reading.restrictor`'s `preferSlot`: after the verb). A `/w/` one
- * stands in the clause only as a reply's answer to an asked one (replies.ts: `yel war guzemel zazozon. wal.`).
+ * stands in the clause only in a reply of `/w/` words alone (fill-ask-jobs.md#short-replies: `yel war guzemel zazozon. wal.`).
  */
 export function occasionFrame(frame: MeaningFrame, index: number, slots: FrameSlots): boolean {
   if (frame.key !== "lexReading:restrictor" && frame.key !== "lexReading:restrictor:nextDescriber") return false;

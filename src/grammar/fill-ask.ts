@@ -40,8 +40,8 @@ export const grammar = {
       reader: "A sentence with no `v-` verb that is not a claim (a subject plus a `g-` predicate, an IDENTITY pair, or a place hook with its `b-`), whatever its nouns' endings, is a short reply: it rebuilds the clause of the sentence right before it (skipping a call, a polar word or an interjection) and its words fill the blank, replace the one word of their kind, or are added. `y-question | h-when | z-X | v-walk . h-never` = *When does X walk? Never.* It never says that something exists: that takes `v-exist`. A lone feeling or sake word, a name said alone, and a command with no command before it stand on their own; any other short reply with no sentence before it is not well formed. A lone `v-no` is a short reply too: it says the sentence before again with the `u` join in the letter of the word it denies added where a denial said in that sentence would go: `v-no` on its verb; after a claim with no verb, `g-no` on its `g-` word or list, or `bl-no` after a place claim's landmark (`z-X | at | bl-house . v-no` = `z-X | at | bl-house | bl-no`); a denial already there is the one it replaces.",
       predicate: "verblessKind",
       reads: { class: "structure", classKey: "reading:shortReply", classNote: "A verbless body that is not a claim: it reaches back to the sentence before" },
-      // The realizer writes a short reply as the parts it said, the parts it carries from the sentence before left out;
-      // a lone `/w/` reply keeps its adjective, which the reader rebuilds as a new word (replies.ts `saidPart`).
+      // The realizer writes a short reply as the reader recorded it, the parts it carries from the sentence before left
+      // out (replies.ts `saidPart`).
       prefer: { implied: "carried", realize: "saidPart" },
       status: "allowed",
       cite: [

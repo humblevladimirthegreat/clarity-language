@@ -96,7 +96,7 @@ export const REALIZE_FNS: Readonly<Record<string, RealizeEntry>> = {
   liftRanges: { fn: liftRanges, reason: "rewrite", why: "a count's ranges lifted out of the term to follow its phrase at clause level, each marked so the count's leaf leaves it out" },
   itemOrder: { fn: bodyPieces, reason: "rewrite", why: "a verb list's item ends at its verb; a local of `bodyPieces` (claim.ts), the statement order rebuilt with the verb after `detailsAfter`" },
   pronounLeaf: { fn: pronounLeaf, reason: "rewrite", why: "a pointer or resume rewritten as what it names: the resume of its referent, the noun a new one copies, a pinned root" },
-  saidPart: { fn: saidPart, reason: "rewrite", why: "a short reply rewritten as the parts it said; a lone `/w/` reply keeps its adjective as its own term" },
+  saidPart: { fn: saidPart, reason: "rewrite", why: "a short reply written as the reader's record of what it said" },
   standInLeaf: { fn: standInLeaf, reason: "rewrite", why: "a -rl stand-in bound to no term in its own sentence rewritten as its stand-in" },
   unspecifiedMemberOf: { fn: unspecifiedMemberOf, reason: "rewrite", why: "a join on -r with no items rewritten as its own new-member frame" },
 };

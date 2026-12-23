@@ -5,7 +5,7 @@
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isNounFirstMention, qualityCan, type MeaningDetail, type MeaningLink, type MeaningReading, type MeaningTerm } from "./meaning.js";
-import { adverb, landmarkOf, marked, ownFrames, plainWord, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
+import { adverb, degreeLeaf, landmarkOf, marked, ownFrames, predicateTerm, restrictorOnHook, roleTerm, toneMark, verbTerm } from "./terms.js";
 import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { placeDetails, type DetailWriters } from "./details.js";
 import type { ListStyle } from "./lists.js";
@@ -278,7 +278,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
       if (part === HOSTED) return landmarkOf(term, tables, style, ending);
       throw noRule(`a hook hosting a /${frontText(part)}/ phrase`);
     },
-    degree: (detail) => plainWord(detail, ROLE.nextDescriber, detail.values["root"], tables),
+    degree: (detail) => degreeLeaf(detail, "a claim", tables),
     endingOf: (term) => hostedEndings.get(term),
     restrictor: (frame) => restrictorOnHook(frame, tables),
     clause: (reading) => claimGloss(reading, tables),

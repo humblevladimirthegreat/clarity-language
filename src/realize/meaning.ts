@@ -9,7 +9,7 @@ import { memberText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import type { AnaphorKind, NumberStem, Pos, SharedRole } from "../parse/types.js";
 import type { Detail, Frame, FrameFamily, Link, LinkKind, PairKind, Reading, ReadingId, StanceList, Term } from "../interpret/types.js";
-import { carriedOf } from "../interpret/reply-clause.js";
+import { carriedOf } from "../interpret/reply-record.js";
 import { hookCompoundCode } from "../forms/hook-compounds.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 
@@ -40,9 +40,9 @@ export type MeaningReading = {
   /** The reader left a construction unplaced: the round trip skips the reading, with the reason `unread`. */
   unread?: true;
   /**
-   * A short reply's sentence before (fill-ask-jobs.md#short-replies, questions.md#fill-ask): the view of the turn's
-   * reading before this one, set when this reading's claim holds a role, verb or predicate term of that one. Each part
-   * both views hold is one object, carried by the reader from the sentence before; the reply said the rest.
+   * A short reply's sentence before (fill-ask-jobs.md#short-replies, questions.md#fill-ask): the view of the
+   * reading the reader put this one's words in (`carriedOf`, src/interpret/reply-record.ts). What the reply itself said is
+   * `saidOf` this view.
    */
   replyTo?: MeaningReading;
 };
@@ -193,33 +193,29 @@ export type MeaningLink = {
 export function project(readings: readonly Reading[], tables: ClassifyTables): MeaningReading[] {
   const projector = new Projector(tables);
   const views = readings.map((reading) => projector.reading(reading));
-  views.forEach((view, index) => {
-    const before = views[index - 1];
-    if (!before) return;
-    const theirs = new Set(claimTerms(before));
-    if (claimTerms(view).some((term) => theirs.has(term))) view.replyTo = before;
-  });
-  // A reply the reader read as its full sentence shares no object with the sentence before: the reader names what it carries.
   readings.forEach((reading, index) => {
-    const carried = carriedOf(reading);
-    const before = carried && views.find((view) => view.id === carried.from);
-    if (!carried || !before) return;
-    views[index]!.replyTo = before;
-    CARRIED.set(views[index]!, new Set([...carried.parts].flatMap((part) => projector.projected(part) ?? [])));
+    const record = carriedOf(reading);
+    const before = record && views.find((view) => view.id === record.from);
+    const view = views[index]!;
+    if (!record || !before) return;
+    view.replyTo = before;
+    // The reader puts each link on the full sentence's reading: the reply's are those the sentence before did not say.
+    const links = view.links.filter((_, at) => !record.parts.has(reading.links[at]!));
+    markSaid(view, { ...projector.reading(record.said.reading), links });
   });
   return views;
 }
 
-const CARRIED = new WeakMap<MeaningReading, ReadonlySet<object>>();
+const SAID = new WeakMap<MeaningReading, MeaningReading>();
 
-/** The parts of a reply's view that the sentence before said, when the reader read the reply as its full sentence (`carriedOf`). */
-export function carriedParts(view: MeaningReading): ReadonlySet<object> | undefined {
-  return CARRIED.get(view);
+/** What a reply said, as a view of its own (`Said`, src/interpret/reply-record.ts): the reply without the sentence before it. */
+export function saidOf(view: MeaningReading): MeaningReading | undefined {
+  return SAID.get(view);
 }
 
-/** Gives a copy of a reply's view, made out of the process that projected it, the carried parts `project` gave the view. */
-export function markCarried(view: MeaningReading, parts: ReadonlySet<object>): void {
-  CARRIED.set(view, parts);
+/** Gives a reply's view, or its copy made out of the process that projected it, the view of what it said. */
+export function markSaid(view: MeaningReading, said: MeaningReading): void {
+  SAID.set(view, said);
 }
 
 /** A claim's role, verb and predicate terms. */

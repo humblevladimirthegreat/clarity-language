@@ -18,6 +18,7 @@ import { DETAILS_FRONT_PIECE as body_front_DETAILS_FRONT_PIECE } from "./body-fr
 import { GROUNDS_PIECE as body_grounds_GROUNDS_PIECE } from "./body-grounds.js";
 import { RESUMES_PIECE as body_links_RESUMES_PIECE } from "./body-links.js";
 import { ADVERB_DETAILS as details_adverb_ADVERB_DETAILS } from "./details-adverb.js";
+import { DEGREE_DETAILS as details_adverb_DEGREE_DETAILS } from "./details-adverb.js";
 import { ASIDE_DETAILS as details_aside_ASIDE_DETAILS } from "./details-aside.js";
 import { TIME_HINGE_DETAILS as details_hinge_TIME_HINGE_DETAILS } from "./details-hinge.js";
 import { ISLAND_DETAILS as details_island_ISLAND_DETAILS } from "./details-island.js";
@@ -76,6 +77,7 @@ export const FRAME_ENTRIES: readonly Sourced<FrameEntry>[] = [
 /** Every detail entry, each with the file and constant that declare it, sorted by file, then name. */
 export const DETAIL_ENTRIES: readonly Sourced<DetailEntry>[] = [
   { file: "src/realize/details-adverb.ts", name: "ADVERB_DETAILS", get entry() { return details_adverb_ADVERB_DETAILS; } },
+  { file: "src/realize/details-adverb.ts", name: "DEGREE_DETAILS", get entry() { return details_adverb_DEGREE_DETAILS; } },
   { file: "src/realize/details-aside.ts", name: "ASIDE_DETAILS", get entry() { return details_aside_ASIDE_DETAILS; } },
   { file: "src/realize/details-hinge.ts", name: "TIME_HINGE_DETAILS", get entry() { return details_hinge_TIME_HINGE_DETAILS; } },
   { file: "src/realize/details-island.ts", name: "ISLAND_DETAILS", get entry() { return details_island_ISLAND_DETAILS; } },

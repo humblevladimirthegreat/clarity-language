@@ -10,6 +10,7 @@ import type { Ending } from "../parse/types.js";
 import { coverage } from "./coverage.js";
 import { readParse } from "./read.js";
 import { replyPredicates, type ReplyPredicate } from "./read-reply.js";
+import { carriedOf } from "./reply-record.js";
 import type { Detail, Reading, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 
@@ -362,5 +363,40 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
   it("fill-ask-jobs.md#short-replies: a lone `vul` with no sentence before keeps its reading", () => {
     const { verb, roles } = last("vul.").claim;
     assert.deepEqual([verb?.kind === "list" && verb.join?.raw, verb?.kind === "list" && verb.members, roles], ["vul", [], {}]);
+  });
+
+  /** Each unit of a text's last reply, as the record has it: its words, how they went in, and what they went into. */
+  const units = (text: string): string[] =>
+    carriedOf(last(text))!.said.units.map(({ words, how, into }) => [words, into].map((side) => side.map((word) => word.raw).join(" ")).join(` ${how} `));
+
+  it("fill-ask-jobs.md#short-replies: the record names where each unit of a reply went", () => {
+    const records: [string, string[]][] = [
+      // Filled: a blank's answer, an asked `/w/` restrictor, two blanks at once, a citation.
+      ["yel bar zahelan vowurol. bazozon.", ["bazozon filled bar"]],
+      ["yel war guzemel zazozon. wal.", ["wal filled war"]],
+      ["yel zar dar vayebel. zazozon dodozel.", ["zazozon filled zar", "dodozel filled dar"]],
+      ["yel dar zahelan vayebel. azozon.", ["azozon filled dar"]],
+      // Replaced: a predicate, an `om` + `bl-` pair, a degree word.
+      ["zodozer gelazem. gamezem.", ["gamezem replaced gelazem"]],
+      ["zodozel om blalazun veruvol. om blazozon.", ["om blazozon replaced om blalazun"]],
+      ["zodozer welazem gelazem. wamezem.", ["wamezem replaced welazem"]],
+      // Added: first in the clause, on a carried word, on the verb.
+      ["zazozon vowurol. hadurom.", ["hadurom added "]],
+      ["zodozel guzemel vowurol. welazem.", ["welazem added guzemel"]],
+      ["zazozon vowurol. vul.", ["vul added vowurol"]],
+      // A lone `vul` the splice puts in: a predicate, a place's landmark, a denial already said.
+      ["zodozer gelazem. vul.", ["vul added gelazem"]],
+      ["zazozon el blohahal. vul.", ["vul added blohahal"]],
+      ["zodozer gelazem gul. vul.", ["vul replaced gul"]],
+    ];
+    assert.deepEqual(records.map(([text]) => [text, units(text)]), records);
+  });
+
+  it("fill-ask-jobs.md#short-replies: the record keeps the reply's reading as said, with nothing of the sentence before", () => {
+    const said = (text: string): string => shape(carriedOf(last(text))!.said.reading);
+    assert.equal(said("zazozon el blohahal. vul."), "v:list");
+    assert.equal(said("zodozel guzemel vowurol. welazem."), "v:- h:welazem");
+    assert.equal(said("yel zar vowurol xal zogozel vehohel. zazozon."), "v:- z:zazozon");
+    assert.equal(carriedOf(last("zazozon vowurol. zalazun vowurol.")), undefined);
   });
 });

@@ -45,12 +45,15 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { wReplyHost, type WReplyHost } from "../parse/enforce-structure.js";
-import type { LeftEdge, LexWord, ParseResult } from "../parse/types.js";
-import { thing } from "./read-context.js";
+import type { LeftEdge, LexWord, ParseResult, Unit } from "../parse/types.js";
+import { wordsUnder } from "../parse/scope.js";
+import { thing, wordKey } from "./read-context.js";
 import type { Claim, Detail, Frame, FrameOrder, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { isClaimRole, type ClaimRole } from "./claim-roles.js";
+import { groupsOf, POINTERS, recordReply, spoken, type SaidUnit } from "./reply-record.js";
+import { termWords } from "./list-walk.js";
 
 const ANCHOR = "fill-ask-jobs.md#short-replies";
 
@@ -58,6 +61,7 @@ const ANCHOR = "fill-ask-jobs.md#short-replies";
 type Parts = { frames: Frame[]; order: FrameOrder[]; unordered: [Frame, Frame][]; claim: Claim };
 
 const isRestrictor = (frame: Frame): boolean => frame.key.startsWith("lexReading:restrictor");
+const isRestrictorWord = (word: LexWord): boolean => wordKey(word).startsWith("lexReading:restrictor");
 
 /** Every word of a turn's left edge: its act words, polar words, calls, reactions and hook. */
 function edgeWords(left: LeftEdge): Set<LexWord> {
@@ -129,9 +133,6 @@ function nestedOf(reading: Reading): Reading[] {
   if (clauses?.kind === "list") for (const member of clauses.members) if (member.kind === "clause") out.push(member.reading);
   return out;
 }
-
-/** Fields that point into another place (or into the parse) rather than hold a part: never walked when copying a path. */
-export const POINTERS = new Set(["source", "antecedent", "links", "order", "unordered", "stanceLists", "bind", "partners", "list", "tagged", "resumed", "shared", "occasions", "values", "unread"]);
 
 /** A frame after a swap: what was put in its place, its copy, or itself. */
 function after(frame: Frame, puts: ReadonlyMap<object, unknown>, done: ReadonlyMap<object, unknown>): Frame {
@@ -607,6 +608,41 @@ export function hostOf(result: ParseResult, context: VerblessContext, ui: number
   }
 }
 
+/** Where a lone `vul` goes: the denial the denied term ends in, which it replaces, or the term's words, which it is added to. */
+function denialUnit(vul: ListTerm, term: Term): SaidUnit[] {
+  if (!vul.join) return [];
+  return [isDenial(term) && term.join ? { words: [vul.join], how: "replaced", into: [term.join] } : { words: [vul.join], how: "added", into: termWords(term) }];
+}
+
+/** The term a lone `vul` denies in a claim with no verb. */
+function deniedTerm(found: ReplyPredicate): Term {
+  switch (found.kind) {
+    case "predicate":
+      return found.term;
+    case "place":
+      return found.detail.hosted;
+    case "shared":
+      return thing(found.detail.words[0]!);
+    default:
+      return assertNever(found);
+  }
+}
+
+/** Where each unit of a reply went, by the rule `merge` puts it in with: the blank of its letter, what the clause `main` holds in its place, or first in the clause. */
+function mergedUnits(units: readonly Unit[], main: Reading, blanks: readonly LexWord[], cited: boolean): SaidUnit[] {
+  return groupsOf(units).map(({ units: group, role }): SaidUnit => {
+    const words = spoken(group);
+    const blank = cited ? blanks[0] : blanks.find((word) => role !== undefined && word.pos === role);
+    if (blank) return { words, how: "filled", into: [blank] };
+    const { claim } = main;
+    const frame = main.frames.find((f) => words.some((word) => (isRestrictorWord(word) && isRestrictor(f)) || (f.family === "ability" && f.key === wordKey(word))));
+    const hooked = group[0]?.kind === "hook";
+    const held = role === ROLE.verb ? [claim.verb] : role === ROLE.adjective ? claim.predicate : isClaimRole(role) && !hooked ? [claim.roles[role]] : [];
+    const into = [...held.flatMap((term) => (term ? termWords(term) : [])), ...(frame?.words ?? [])];
+    return { words, how: into.length ? "replaced" : "added", into };
+  });
+}
+
 /**
  * Rebuild each short reply's reading (fill-ask-jobs.md#short-replies): a verbless body the parser reads as a short reply,
  * or a lone verb that fills a `var` blank. `readings` are the parse's sentence readings in text order, ids `<text>:<u>.<b>`.
@@ -631,23 +667,28 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const vul = kind === undefined && !answer && reply ? loneDenial(reply) : undefined;
       if (!(kind === "shortReply" || (kind === undefined && answer) || vul || cited)) return;
       if (!base || !reply) return;
+      // The reply as said, before the splice puts the sentence before in it, and its words (a turn's edge words are its first sentence's).
+      const said: Reading = { ...reply, claim: { ...reply.claim } };
+      const words = new Set([...(bi === 0 ? wordsUnder(utterance.left) : []), ...wordsUnder(body)]);
       if (vul) {
         const main = lastMain(base).at(-1)!.claim;
         const found = main.verb ? [] : replyPredicates(main);
-        const said = result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause;
+        const claimed = result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex ?? 0]!.clause;
         invariant(found.length <= 1, () => `${reply.id}: a lone vul reply after a claim with ${found.length} predicates (${found.map((f) => f.kind).join(", ")})`);
-        invariant(main.verb || found.length || !verblessClaim(said, context.shared), () => `${reply.id}: a lone vul reply after a claim with no verb and no predicate`);
+        invariant(main.verb || found.length || !verblessClaim(claimed, context.shared), () => `${reply.id}: a lone vul reply after a claim with no verb and no predicate`);
         // A sentence with no verb that claims nothing (a lone noun) has nothing to deny: the reply stays as it was read.
         if (!main.verb && !found.length) return;
         delete reply.claim.verb;
         rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), []);
         if (reply.claim.verb) reply.claim = { ...reply.claim, verb: deny(vul, reply.claim.verb) };
         else denyPredicate(reply, vul, found[0]!);
+        recordReply(reply, base.id, words, { reading: said, units: denialUnit(vul, main.verb ?? deniedTerm(found[0]!)) });
         return;
       }
       if (cited && letter) {
         cite(reply, letter);
         rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), cited.blanks);
+        recordReply(reply, base.id, words, { reading: said, units: mergedUnits(body.clause.units, base, cited.blanks, true) });
         return;
       }
       // A reply of `om` + `bl-` alone goes to the one `om` + `bl-` of the clause it rebuilds (`replyReader`); one the
@@ -661,6 +702,8 @@ export function rebuildReplies(result: ParseResult, readings: readonly Reading[]
       const word = host && host.kind === "word" ? host.word : undefined;
       rebuild(reply, base, edgeWords(result.utterances[before.utteranceIndex]!.left), blanks, thFrame(readings, host || undefined), word);
       if (host && w) placeW(reply, host, w, blanks);
+      const graded: SaidUnit[] = body.wReply && host ? [{ words: body.wReply, ...(blanks.length ? { how: "filled", into: [...blanks] } : { how: "added", into: word ? [word] : [] }) }] : [];
+      recordReply(reply, base.id, words, { reading: said, units: [...graded, ...mergedUnits(body.clause.units, lastMain(base, word).at(-1)!, blanks, false)] });
     });
   });
 }

@@ -12,7 +12,7 @@ export const isPlainAdverb = (detail: MeaningDetail): boolean =>
   detail.key === "unit:adverb" || detail.key === "lexReading:number" || detail.key === "xFamily:numeric" || (detail.kind === "adverb" && detail.values["ask"] === "fillAsk");
 
 /**
- * The `adverb` and `degree` detail realizer (details.ts): a plain adverb where its row places it, before the verb (a
+ * The `adverb` detail realizer (details.ts): a plain adverb where its row places it, before the verb (a
  * number by `word.reading.number`, any other by `sentence.unit.hCoord`).
  */
 export function adverbDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
@@ -31,7 +31,17 @@ function perLeaf(detail: MeaningDetail, hosted: NonNullable<MeaningDetail["hoste
 }
 
 /**
- * Plain adverbs among the claim's details. A number word is `adverb`, or `degree` on `/w/` (read.ts), and either is
- * written as an adverb on the claim, so the entry takes both kinds and keys on the detail's key.
+ * The `degree` detail realizer (details.ts): a `/w/` word is on the claim itself only in a reply of `/w/` words alone
+ * (fill-ask-jobs.md#short-replies: `zodozel guzemel vowurol. welazem.`), so it is the `/w/` word by itself, a number
+ * included (`wruwul.`), whatever word of the sentence before it grades.
  */
-export const ADVERB_DETAILS = detailEntry(["adverb", "degree"], adverbDetail);
+export function loneDegree(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
+  out.before.push(context.degree(detail));
+  return true;
+}
+
+/** Plain adverbs among the claim's details, a number on `/h/` included. */
+export const ADVERB_DETAILS = detailEntry(["adverb"], adverbDetail);
+
+/** The `/w/` words a reply says alone. */
+export const DEGREE_DETAILS = detailEntry(["degree"], loneDegree);

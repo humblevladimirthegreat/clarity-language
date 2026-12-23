@@ -65,13 +65,31 @@ describe("realizer: short replies", () => {
       // A stand-in for a clause an extra noun hosts as its word, the clause right after it.
       ["yel zazozon vowurol ul blar. ul blarl zalazun vezuvel."],
       ["zazozon vowurol ul blarl zalazun vezuvel."],
-      // A lone /w/ reply with the adjective it grades or restricts.
-      ["zodozer welazem gelazem. wamezem.", "wamezem gelazem."],
-      ["zazozon guzemel. wal.", "wal guzemel."],
+      // A lone /w/ reply as its /w/ word alone, the adjective it grades or restricts carried.
+      ["zodozer welazem gelazem. wamezem."],
+      ["zazozon guzemel. wal."],
+      ["zazozon gonumul. welazem."],
+      // Its host inside a carried noun, a carried landmark, or the hook before one; a number degree word stays on /w/.
+      ["zodozel guzemel vowurol. welazem."],
+      ["zodozel gonumul vowurol. wohalal."],
+      ["zazozon dodozel guzemel vayebel. welazem."],
+      ["zazozon vowurol el blohahal guzemel. welazem."],
+      ["zazozon vowurol hewem blodozel. welazem."],
+      ["zodozel guzemel vowurol. wruwul."],
       // A lone `om` + `bl-` reply as the pair alone, in place of the one before: a correction, a blank's answer, a chain.
       ["zodozel om blalazun veruvol. om blazozon."],
       ["yel zodozel om blar vowurol. om blazozon."],
       ["zodozel veruvol. zodozel om blazozon. om blalazun."],
+      // The pair inside a carried landmark, and in a clause join.
+      ["zazozon vowurol el blohahal om blahelan. om blazozon."],
+      ["zodozel om blalazun vowurol xal zogozel vehohel. om blazozon."],
+      // A blank's answer inside a clause join as the filler alone.
+      ["yel zar vowurol xal zogozel vehohel. zazozon."],
+      // A reply after a sentence with a dependent, which it carries whole.
+      ["zazozon vowurol ul blarl zalazun vezuvel. hal."],
+      ["zazozon vowurol ul blarl zalazun vezuvel. hanurul."],
+      // A lone vul after a place claim, its landmark carried.
+      ["zazozon el blohahal. vul."],
     ];
     for (const [text, realized = lastSentence(text)] of cases) assert.deepEqual(trip(text), { verdict: "ok", realized }, text);
   });

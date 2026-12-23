@@ -10,7 +10,7 @@ import { assertNever } from "../assert.js";
 import { FAMILY_TERMS } from "../interpret/inspect-notes.js";
 import { frameLabel } from "../interpret/labels.js";
 import { readingTree } from "../interpret/match.js";
-import { carriedOf } from "../interpret/reply-clause.js";
+import { carriedOf } from "../interpret/reply-record.js";
 import type { Detail, Frame, Reading, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossFor } from "../parse/morph-gloss.js";

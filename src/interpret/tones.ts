@@ -155,11 +155,10 @@ export function placeTones(readings: Reading[], all: Reading[], tones: readonly 
       for (const word of tone.words) placed += placeOnWord(readings, tone, word);
       if (placed > 0) continue;
     } else if (tone.scope === "island") {
-      const island = all.find((r) => islandOf(r, tone));
-      if (island) {
-        island.frames.push(toneFrame(tone));
-        continue;
-      }
+      // One reading holds the island, and a reply's record holds it once more, as said (`Said`, reply-record.ts).
+      const islands = new Set(all.filter((r) => islandOf(r, tone)));
+      for (const island of islands) island.frames.push(toneFrame(tone));
+      if (islands.size) continue;
     } else if (placeOnWord(readings, tone) > 0 || placeOnLink(all, tone) > 0) continue;
     const word = tone.words[0];
     const home = all.find((r) => r.links.some((l) => word && l.words.includes(word))) ?? readings[0];
