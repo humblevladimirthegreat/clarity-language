@@ -6064,3 +6064,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /grammar-rows -- --summary-only/` or `bash /outline -- --prose/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-142 Add only new sets to the forms drill's baseline
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `f2f9ea395`, `tips-from_forms-vowel-series-codes.md` #3
+- **Cause:** in `forms-vowel-series-codes` P4 ran `forms -- --drill --compare --save`, which writes the baseline before it reads it back, so the comparison always passes; the owner then compared with `HEAD`'s baseline by a scratch script and put back every entry but the new set's (calls 62 to 66), about 80k weighted tokens and 1 to 2 minutes
+- **Change:** `scripts/forms.ts` (`--save-new` with a full `--drill`: adds only the sets the baseline lacks, and `--compare` beside it reports them as new, not moved; the help of `--save` says that `--compare` beside it compares with what was just saved), `scripts/lib/forms-drill-run.ts` (`withNewSets`), `scripts/lib/forms-drill-run.test.ts`, `docs/meta/grammar-tables.md` (*The baseline*)
+- **Expected:** about 80k weighted tokens and 1 to 2 critical-path minutes per run that adds a set to the baseline
+- **Watch:** phase owners that save a drill baseline: whether one that adds a set uses `--save-new` and writes no scratch comparison, and whether any still runs `--save` with `--compare`
+- **Harm:** a set whose result moved on purpose left at its old entry, so a later `--compare` fails on it, or a full drill run again only to add a set
+- **Probe:** `phase-owner: bash /forms -- --drill[^;&|]*--save/`
+- **Status:** trial
+- **Runs:**
