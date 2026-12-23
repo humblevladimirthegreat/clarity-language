@@ -4987,7 +4987,7 @@
     "tracked": true
   },
   "src/forms/closed-trade.test.ts": {
-    "hash": "b931b7863db9",
+    "hash": "4fe0310bf266",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5157,7 +5157,7 @@
     "tracked": true
   },
   "src/forms/series-parts.test.ts": {
-    "hash": "bf1a6a8edf47",
+    "hash": "23162830203c",
     "reads": [
       "tsconfig.json"
     ],
@@ -7646,7 +7646,7 @@
     "tracked": true
   },
   "src/learner-name.test.ts": {
-    "hash": "254fb7da147a",
+    "hash": "40065d62d908",
     "reads": [
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
