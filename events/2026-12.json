@@ -159845,5 +159845,506 @@
       "id": "store-slice",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T21:46:09.269Z",
+    "by": "runner",
+    "command": {
+      "id": "store-slice",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8189,
+    "subject": {
+      "id": "store-slice",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:46:11.265Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T21:46:11.246Z",
+      "id": "store-admission",
+      "kind": "taken-up"
+    },
+    "seq": 8190,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:46:12.273Z",
+    "by": "runner",
+    "command": {
+      "id": "store-admission",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8191,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:46:12.344Z",
+    "by": "runner",
+    "command": {
+      "id": "store-admission",
+      "kind": "run-started"
+    },
+    "seq": 8192,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:56:58.019Z",
+    "by": "runner",
+    "command": {
+      "id": "stance-word-b-jobs",
+      "kind": "phase-started",
+      "session": "789756ea-152b-4cf0-9540-fa9b3e00018c"
+    },
+    "seq": 8193,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:56:59.936Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.76
+      },
+      "finished": "2",
+      "id": "stance-word-b-jobs",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/process": 4.76
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.76
+      }
+    },
+    "seq": 8194,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:57:00.165Z",
+    "by": "runner",
+    "command": {
+      "id": "stance-word-b-jobs",
+      "kind": "finishing"
+    },
+    "seq": 8195,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T21:57:00.221Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T21:57:00.201Z",
+      "id": "stance-word-b-jobs",
+      "kind": "step-begun",
+      "main": "8ffe62564210ea25055a71b0603ceaa69e3a7356",
+      "step": "retro",
+      "tip": "eee72cc8a66e12d4d4e6072c58d378ce013d06ca"
+    },
+    "seq": 8196,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:01:13.666Z",
+    "by": "runner",
+    "command": {
+      "id": "stance-word-b-jobs",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/process": 1.9
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.9
+      }
+    },
+    "seq": 8197,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:01:13.698Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:01:13.687Z",
+      "id": "stance-word-b-jobs",
+      "kind": "step-begun",
+      "main": "8ffe62564210ea25055a71b0603ceaa69e3a7356",
+      "step": "rebase",
+      "tip": "13b2270d13f130674652c1314f95ae7d076807e6"
+    },
+    "seq": 8198,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:01:13.798Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:01:13.783Z",
+      "id": "stance-word-b-jobs",
+      "kind": "step-begun",
+      "main": "8ffe62564210ea25055a71b0603ceaa69e3a7356",
+      "step": "rebase",
+      "tip": "4a88ea759453745ebee715dd897dd0faadd5dc87"
+    },
+    "seq": 8199,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:01:15.608Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:01:15.595Z",
+      "id": "stance-word-b-jobs",
+      "kind": "step-begun",
+      "main": "8ffe62564210ea25055a71b0603ceaa69e3a7356",
+      "step": "verify",
+      "tip": "616f161429bc6cecbec854d282958cc216262a8a"
+    },
+    "seq": 8200,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:01:15.666Z",
+    "by": "runner",
+    "command": {
+      "id": "store-admission",
+      "kind": "phase-started",
+      "session": "83c146e6-7bf8-41bc-9c06-2d1847c81b9b"
+    },
+    "seq": 8201,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:01:17.141Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.26
+      },
+      "finished": "1",
+      "id": "store-admission",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/process": 3.26
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.26
+      }
+    },
+    "seq": 8202,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:01:17.319Z",
+    "by": "runner",
+    "command": {
+      "id": "store-admission",
+      "kind": "finishing"
+    },
+    "seq": 8203,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:01:17.368Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:01:17.356Z",
+      "id": "store-admission",
+      "kind": "step-begun",
+      "main": "8ffe62564210ea25055a71b0603ceaa69e3a7356",
+      "step": "retro",
+      "tip": "1900fcc96d85cf6b252b628f3a581b8a6e13158c"
+    },
+    "seq": 8204,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:02:47.739Z",
+    "by": "runner",
+    "command": {
+      "id": "store-admission",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/process": 0.7
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.7
+      }
+    },
+    "seq": 8205,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:02:47.768Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:02:47.756Z",
+      "id": "store-admission",
+      "kind": "step-begun",
+      "main": "8ffe62564210ea25055a71b0603ceaa69e3a7356",
+      "step": "rebase",
+      "tip": "51f51452fb34e44d12c356b47489475fe773c5ce"
+    },
+    "seq": 8206,
+    "subject": {
+      "id": "store-admission",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:03:56.633Z",
+    "by": "runner",
+    "command": {
+      "id": "stance-word-b-jobs",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8207,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:03:56.689Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:03:56.674Z",
+      "id": "stance-word-b-jobs",
+      "kind": "step-begun",
+      "main": "8ffe62564210ea25055a71b0603ceaa69e3a7356",
+      "step": "merge",
+      "tip": "616f161429bc6cecbec854d282958cc216262a8a"
+    },
+    "seq": 8208,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:03:57.004Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:03:56.992Z",
+      "id": "stance-word-b-jobs",
+      "kind": "step-begun",
+      "main": "4bac0ff2a54a4f88c4fbcb8d504d2f2a6bbcee55",
+      "step": "fold",
+      "tip": "616f161429bc6cecbec854d282958cc216262a8a"
+    },
+    "seq": 8209,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:03:57.379Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T22:03:57.367Z",
+      "id": "stance-word-b-jobs",
+      "kind": "step-begun",
+      "main": "4bac0ff2a54a4f88c4fbcb8d504d2f2a6bbcee55",
+      "step": "cleanup",
+      "tip": "616f161429bc6cecbec854d282958cc216262a8a"
+    },
+    "seq": 8210,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T22:03:57.822Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 22,
+        "files_changed": 86,
+        "lines": {
+          "backlog": {
+            "added": 118,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 388,
+            "moved": 38,
+            "removed": 351
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 23,
+            "moved": 0,
+            "removed": 26
+          },
+          "grammar": {
+            "added": 166,
+            "moved": 6,
+            "removed": 157
+          },
+          "meta": {
+            "added": 8,
+            "moved": 0,
+            "removed": 26
+          },
+          "other": {
+            "added": 7,
+            "moved": 0,
+            "removed": 7
+          },
+          "test": {
+            "added": 181,
+            "moved": 0,
+            "removed": 195
+          }
+        },
+        "lines_added": 891,
+        "lines_modified": 367,
+        "lines_removed": 762
+      },
+      "id": "stance-word-b-jobs",
+      "kind": "done"
+    },
+    "seq": 8211,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
   }
 ]

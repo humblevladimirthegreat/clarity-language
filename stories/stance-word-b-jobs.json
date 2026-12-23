@@ -1,25 +1,81 @@
 {
   "created": "2026-12-23T03:02:42.315Z",
   "life": {
+    "changes": {
+      "commits": 22,
+      "files_changed": 86,
+      "lines": {
+        "backlog": {
+          "added": 118,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 388,
+          "moved": 38,
+          "removed": 351
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 23,
+          "moved": 0,
+          "removed": 26
+        },
+        "grammar": {
+          "added": 166,
+          "moved": 6,
+          "removed": 157
+        },
+        "meta": {
+          "added": 8,
+          "moved": 0,
+          "removed": 26
+        },
+        "other": {
+          "added": 7,
+          "moved": 0,
+          "removed": 7
+        },
+        "test": {
+          "added": 181,
+          "moved": 0,
+          "removed": 195
+        }
+      },
+      "lines_added": 891,
+      "lines_modified": 367,
+      "lines_removed": 762
+    },
     "costs": [
       {
         "model": "opus",
         "phase": "1",
         "units": 0,
         "usd": 5.24
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.76
       }
     ],
     "finished": [
-      "1"
+      "1",
+      "2"
     ],
-    "phase": "2",
+    "mergeWaitMs": 0,
     "phases": [
       "1",
       "2"
     ],
-    "rest": false,
     "sessions": [
-      "b5ad8aaf-ef53-46ae-aa2c-a6dfc9b54f50"
+      "b5ad8aaf-ef53-46ae-aa2c-a6dfc9b54f50",
+      "789756ea-152b-4cf0-9540-fa9b3e00018c"
     ],
     "spent": [
       {
@@ -39,9 +95,59 @@
         "shared": true,
         "step": "phase 1",
         "usd": 5.24
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 17
+        },
+        "cells": {
+          "opus/process": 4.76
+        },
+        "id": "runner-2",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.76
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "cells": {
+          "opus/process": 1.9
+        },
+        "exit": 0,
+        "id": "runner-3",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.9
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 18
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-23T21:02:53.036Z"
   },
   "priority": {
