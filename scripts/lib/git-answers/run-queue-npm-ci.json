@@ -262,10 +262,11 @@
             "diff",
             "--name-only",
             "-z",
+            "--no-renames",
             "main...HEAD"
           ],
           "ok": true,
-          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000",
+          "out": "docs/backlog/done/alpha.md\u0000docs/backlog/epics/alpha-epic.md\u0000docs/backlog/stories/alpha.md\u0000",
           "tree": "50c7a594ee81fb07"
         },
         {

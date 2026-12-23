@@ -995,10 +995,11 @@
             "diff",
             "--name-only",
             "-z",
+            "--no-renames",
             "main...HEAD"
           ],
           "ok": true,
-          "out": "docs/backlog/done/two.md\u0000work/two-1.md\u0000",
+          "out": "docs/backlog/done/two.md\u0000docs/backlog/stories/two.md\u0000work/two-1.md\u0000",
           "tree": "dc5c4c609155c387"
         },
         {
