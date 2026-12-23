@@ -1,6 +1,6 @@
 /**
- * Two stub applications behind stub MCP servers (docs/meta/generic-ui.md#stubs): the wizard's game, whose ten tools are
- * the verbs of the action description pilot, and a file store that shares the root of *burn* with it.
+ * Two stub applications behind stub MCP servers (docs/meta/generic-ui.md#stubs): the wizard's game, whose tools are
+ * the verbs of its action descriptions, and a file store that shares the root of *burn* with it.
  */
 import { readFileSync } from "node:fs";
 import { invariant } from "../assert.js";
@@ -8,6 +8,9 @@ import { buildGameData } from "../game/build.js";
 import { newCtx } from "../game/context.js";
 import { addTurns, takeTold } from "../game/memory.js";
 import { emptyLog, type Log } from "../interpret/log.js";
+import { readText } from "../interpret/read.js";
+import type { Reading } from "../interpret/types.js";
+import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { createEngine } from "../game/engine.js";
 import { SANDBOX, type SceneSpec } from "../game/scene.js";
 import type { Entity, EntityId, Line, World } from "../game/types.js";
@@ -29,7 +32,17 @@ let built: ReturnType<typeof buildGameData> | undefined;
 export const gameData = (): ReturnType<typeof buildGameData> => (built ??= buildGameData(tables));
 
 /** The verb each tool runs, by its concrete sense. */
-const TOOLS = { look: "eye", find: "magnify", talk: "speech", pay: "money", take: "luggage", go: "footprints", open: "door", eat: "silverware", burn: "fire", give: "present" } as const;
+const TOOLS = {
+  look: "eye", find: "magnify", talk: "speech", pay: "money", take: "luggage", go: "footprints", open: "door", eat: "silverware", burn: "fire", give: "present",
+  sit: "chair", walk: "walk", run: "run", write: "write", peek: "peek", sleep: "sleep", drink: "drink", pour: "pour", grow: "seedling", make: "construct", unmake: "eraser",
+} as const;
+
+/** What the *make* handler reads its object from: a line that names the kind to make, given by its concrete sense. */
+const making = (kind: string): Reading => {
+  const [reading] = readText(glossToAgeben(`z-speaker | d-${kind} | v-construct`, tables, bareGlossIndex(tables)), tables);
+  invariant(reading, () => `making ${kind} does not read`);
+  return reading;
+};
 
 const uriOf = (id: EntityId): string => `wizard:${id}`;
 
@@ -55,12 +68,14 @@ export function wizardServer(scene: SceneSpec = SANDBOX): StubServer & { world: 
   const act = (sense: string, args: Args) => {
     const things = inReach(world);
     const at = (param: string): EntityId | undefined => (args[param] === undefined ? undefined : things.find((e) => uriOf(e.id) === args[param])?.id);
-    const missing = Object.keys(args).find((param) => at(param) === undefined);
+    // A thing to be made is not there to be named by its handle, so its kind is a string.
+    const kind = sense === TOOLS.make ? String(args["what"]) : undefined;
+    const missing = kind === undefined ? Object.keys(args).find((param) => at(param) === undefined) : lex.has(kind) ? undefined : "what";
     if (missing) return refusal(`There is no ${String(args[missing])} here.`);
     const ctx = newCtx({ world, lex, gen, gateData: data.gate, progress, tables, logged: () => log });
     world.turn += 1;
     const [patient, recipient, landmark] = [at("what"), at("to"), at("where")];
-    const doing: Doing = { ctx, actor: world.player, verb: lex.root(sense), ...(patient ? { patient } : {}), ...(recipient ? { recipient } : {}), ...(landmark ? { place: { hook: placeHook("toward"), landmark } } : {}) };
+    const doing: Doing = { ctx, actor: world.player, verb: lex.root(sense), ...(kind === undefined ? {} : { reading: making(kind) }), ...(patient ? { patient } : {}), ...(recipient ? { recipient } : {}), ...(landmark ? { place: { hook: placeHook("toward"), landmark } } : {}) };
     const outcome = handlerFor(ctx, doing.verb)!.run(doing);
     log = addTurns(log, takeTold(ctx).told, tables);
     const lines = ctx.lines.map(said).join("\n");
@@ -93,8 +108,8 @@ export function filesServer(tools: StubSpec["tools"] = {}): StubServer {
 }
 
 export function wizardManifest(): Manifest {
-  const pilot = readFileSync(new URL("../interpret/fixtures/actions-wizard.txt", import.meta.url), "utf8");
-  return loadManifest(pilot, bindingOf("wizard"), tables);
+  const described = readFileSync(new URL("../interpret/fixtures/actions-wizard.txt", import.meta.url), "utf8");
+  return loadManifest(described, bindingOf("wizard"), tables);
 }
 
 /** The file store's manifest, its binding naming MCP in place of the in-process stub. */

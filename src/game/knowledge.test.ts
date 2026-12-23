@@ -114,6 +114,26 @@ describe("what a character knows", () => {
     assert.deepEqual(last(await play(engine, "y-command | v-sleep", "z-speaker | v-sit", "y-{guard}", asked)), ["guard: I can't say."]);
   });
 
+  it("how a thing is, what can be done to it and what is not so are answered from the world as it stands", async () => {
+    const engine = createEngine(tables, data);
+    await play(engine, "y-{guard}", "z-speaker | d-bell | v-carry", "z-speaker | v-write | d-table");
+    const answers: Record<string, string> = {
+      "y-question | z-door | g-openness": "No.",
+      "y-question | d-door | v-open-able": "Yes.",
+      "y-question | d-table | v-open-able": "No.",
+      "y-question | z-dog | g-animal": "Yes.",
+      "y-question | z-door | g-big": "Yes.",
+      "y-question | z-speaker | d-←bell | v-hold": "Yes.",
+      "y-question | z-dog | d-←bell | [v-hold | v-not]": "Yes.",
+      "y-question | z-dog | v-exist": "Yes.",
+      "y-question | z-speaker | h-already | d-←table | v-write": "Yes.",
+      "y-question | z-door | g-importance": "I can't say.",
+    };
+    const said: Record<string, string> = {};
+    for (const question of Object.keys(answers)) said[question] = last(await play(engine, question)).join().replace("guard: ", "");
+    assert.deepEqual(said, answers);
+  });
+
   it("a past act is answered on every role it names, and when the thing is gone", async () => {
     const answers: Record<string, string[]> = {
       "y-question | z-{guard} | d-←cookie | v-eat": ["guard: Yes."],

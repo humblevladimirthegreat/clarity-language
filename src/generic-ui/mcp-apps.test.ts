@@ -71,6 +71,39 @@ describe("the wizard over MCP", () => {
     assert.deepEqual([t.wizard.calls.at(-1), t.files.calls], [["burn", { what: "wizard:wood" }], []]);
   });
 
+  it("each of the other eleven runs its tool too", async () => {
+    const t = await ui();
+    const said: string[] = [];
+    for (const text of [
+      "yol vehohel.",
+      "yol dedohel varuyol.",
+      "yol dubogal vebumol.",
+      "yol vezuvel.",
+      "yol dubogal velol.",
+      // What is made has no handle yet, so its kind is said as a string.
+      "yol d<bell> voguyol.",
+      "yol dududal vobuvul balazun.",
+      "yol dodozel verewul.",
+      "yol dohel vohel.",
+      "yol vowurol oel blurahal.",
+      "yol veruvol oel bluzahal.",
+    ])
+      said.push(...made(await t.say(text)).map((c) => `${c.tool}: ${c.text!.split("\n")[0]}`));
+    assert.deepEqual(said, [
+      "sit: You sit down.",
+      "write: You write on a table.",
+      "peek: You peek at a box.",
+      "sleep: You doze for a moment and wake refreshed.",
+      "grow: You make the box grow.",
+      "make: You make a bell.",
+      "pour: You pour out a drink on Alazun.",
+      "unmake: You unmake a dog.",
+      "open: You open a door.",
+      "walk: You walk into a room.",
+      "run: You run into a school.",
+    ]);
+  });
+
   it("what the game refuses, it refuses with its own reason", async () => {
     const t = await ui();
     const r = await t.say("yol vavobol oel blurahal.");

@@ -160,7 +160,7 @@ The `riders` option names frames and claim details that ride on a move without c
 
 ## Action descriptions
 
-A verb handler's behaviour is described in Ageben, so a tool can read what an act needs and does from readings. `readActions` (`src/interpret/actions.ts`) reads a description file into one `ActionRecord` per verb, by the convention rows of `ACTION_PARTS`; the pilot file is `src/interpret/fixtures/actions-wizard.txt`.
+A verb handler's behaviour is described in Ageben, so a tool can read what an act needs and does from readings. `readActions` (`src/interpret/actions.ts`) reads a description file into one `ActionRecord` per verb, by the convention rows of `ACTION_PARTS`. The wizard's verbs are described in `src/interpret/fixtures/actions-wizard.txt`, and each handler is tested against its record ([verb descriptions](wizard-game.md#descriptions)).
 
 A part the grammar cannot say yet is left out of a description and not invented. A part the convention does not cover comes back in `gaps`, named and not guessed.
 

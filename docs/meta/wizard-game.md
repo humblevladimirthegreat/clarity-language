@@ -38,9 +38,22 @@ The interpreter's log is the one record of what happened: the world holds only h
 
 - **Name a row by its concrete sense** (`door`, `magnify`), never by its spelling. Code never spells a root ([closed roots](../../src/closed-roots.ts)).
 - **Write Ageben as morph gloss.** Gloss-inverse spells it, so a respelling reaches the game with no retie pass. A name is a `{concrete}` slot: `y-{guard}` calls the guard by title, `b-{hibiscus}` is the teacher by name.
-- **A verb handler belongs to a root.** Add it to `HANDLERS` ([`verbs.ts`](../../src/game/verbs.ts)) under the root's concrete sense. A verb with no handler gets the *beyond your power yet* message. A handler tells what was done with `report`, never `narrate`: an act that is only narrated is forgotten.
+- **A verb handler belongs to a root.** Add it to `HANDLERS` ([`verbs.ts`](../../src/game/verbs.ts)) under the root's concrete sense. A verb with no handler gets the *beyond your power yet* message. A handler tells what was done with `report`, never `narrate`: an act that is only narrated is forgotten. A new handler needs its [description](#descriptions) in the same change.
 - **A tail default that is odd in play** gets a row in `OVERRIDES` ([`objects.ts`](../../src/game/objects.ts)). The lexicon is never edited for the game.
 - **A quest** ([`quests.ts`](../../src/game/quests.ts)) names the constructions it is about in `needs`, and its area is the furthest one's section. It also needs a goal over world state or the log, checked after each turn, an abstract model for the reachability check, and at least one walkthrough. A thing the quest cannot lose gets the quest's id in `critical` ([`scene.ts`](../../src/game/scene.ts)).
+
+## Verb descriptions
+<a id="descriptions"></a>
+
+Every handler has an [action description](interpreter.md#action-descriptions) in [`actions-wizard.txt`](../../src/interpret/fixtures/actions-wizard.txt): what the verb needs and gives, in Ageben, for tools to read. [`descriptions.test.ts`](../../src/game/descriptions.test.ts) fails on a handler with no description and on a description with no handler, and holds each handler to its own.
+
+- **What it plays.** Each verb in small worlds: every sort of doer, thing and receiver, in the states a need may ask about. A need about something new (a state, a thing in hand) needs a world that has it, in `THINGS`, `RECEIVERS` or `SETTINGS`.
+- **What it checks.** The game's host says which needs hold ([`live.ts`](../../src/game/live.ts)). Where all do, the handler succeeds and each result then holds. Where one alone fails, the handler refuses and the world is unchanged.
+- **What it can't check** is named in the test with its reason: what the host can't say (`UNSAID`), a need that never fails alone (`NEVER_ALONE`), a doer the handler makes an exception for (`EXCEPT`), a call the game can't play (`UNPLAYED`). First try to teach the host the answer, since a player can ask the same question.
+- **When the two disagree,** what the handler does in play decides, and the description changes, unless a walkthrough or this note says otherwise.
+- **An effect left out.** What the grammar can't say yet is a comment above the verb's lines.
+
+The generic UI's stub application binds every described verb ([the stub servers](generic-ui.md#stubs)), so a new one needs a binding in `src/generic-ui/fixtures/wizard.json` and a tool in `stub-apps.ts` too.
 
 ## Checks
 
