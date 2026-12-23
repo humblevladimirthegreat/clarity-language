@@ -5,12 +5,12 @@ import type { FormTable } from "../types.js";
 export const NUMBER_WORD_FORMS = {
   name: "form.numberWord",
   members: [
-    { job: "exponentUp", form: "wa" },
-    { job: "exponentDown", form: "wu" },
-    { job: "exponentEnd", form: "ya" },
-    { job: "decimalPoint", form: "ye" },
-    { job: "percentagePoints", form: "yu" },
-    { job: "percent", form: "yo" },
-    { job: "groupSeparator", form: "the" },
+    { job: "exponentUp", form: "wa" }, // whole: a number word's own syllable
+    { job: "exponentDown", form: "wu" }, // whole: a number word's own syllable
+    { job: "exponentEnd", form: "ya" }, // whole: a number word's own syllable
+    { job: "decimalPoint", form: "ye" }, // whole: a number word's own syllable
+    { job: "percentagePoints", form: "yu" }, // whole: a number word's own syllable
+    { job: "percent", form: "yo" }, // whole: a number word's own syllable
+    { job: "groupSeparator", form: "the" }, // whole: a number word's own syllable
   ],
 } satisfies FormTable;

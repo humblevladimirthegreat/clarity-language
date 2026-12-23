@@ -18,7 +18,8 @@
  * A table named `form.<part>` is a part other tables name; it is checked like the rest and is no set, but for those of
  * `FORM_SETS`, which no set names, so that the drill trades them.
  * Every member of a spelling set (`closed.*`, `overlay.*`, a form table) has one job, unique in its set, none of whose
- * camelCase words is the member's spelling; a set that breaks this fails the run.
+ * camelCase words is the member's spelling; a set that breaks this fails the run. So does a form table that spells
+ * whole a member other members spell together (`wholeErrors`, scripts/lib/whole-members.ts).
  * Each set's type names are the set name in PascalCase plus `Member` or `Job` (`closed.discourseHook` →
  * `ClosedDiscourseHookMember`, `ClosedDiscourseHookJob`). Sets, members and jobs are sorted by code point, so the
  * output depends only on the inventories.
@@ -48,6 +49,7 @@ import { REJECTIONS as ROW_REJECTIONS } from "../src/grammar/registry.js";
 import type { FormTable } from "../src/grammar/types.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { readData } from "../src/repo-paths.js";
+import { tableSources, wholeErrors } from "./lib/whole-members.js";
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 /** The generated file, relative to the repo root. */
@@ -251,8 +253,8 @@ export function tableSet(table: FormTable, data: DataForms, value: unknown): { s
 
 /**
  * Every set from the repo's data, form tables and parser modules, sorted by name, and what is wrong with their jobs or
- * tables. A parser set with a form table is read from the table; a `form.*` table is checked, and is a set only in
- * {@link FORM_SETS}.
+ * tables, a member a table spells whole that is made of others included (`wholeErrors`). A parser set with a form table
+ * is read from the table; a `form.*` table is checked, and is a set only in {@link FORM_SETS}.
  */
 export async function collectSets(data: DataForms = dataForms(dataRows())): Promise<{ sets: GrammarSet[]; errors: string[] }> {
   const rows = dataRows();
@@ -267,6 +269,7 @@ export async function collectSets(data: DataForms = dataForms(dataRows())): Prom
     errors.push(...checked.errors);
     if (table.name.startsWith("parser.") || FORM_SETS.has(table.name)) tables.set(table.name, checked.set);
   }
+  errors.push(...wholeErrors(FORM_TABLES, data, tableSources(ROOT)));
   const sets = [
     ...kindSets("closed", rows.filter((r) => r.set.startsWith("closed.")).map((r) => ({ kind: r.set.slice("closed.".length), member: r.member, job: r.job }))),
     ...kindSets("overlay", rows.filter((r) => r.set.startsWith("overlay.")).map((r) => ({ kind: r.set.slice("overlay.".length), member: r.member, job: r.job }))),

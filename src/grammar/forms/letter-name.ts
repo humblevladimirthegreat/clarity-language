@@ -5,18 +5,18 @@ import type { FormTable } from "../types.js";
 export const LETTER_NAME_FORMS = {
   name: "form.letterName",
   members: [
-    { job: "labialStop", form: "bu" },
-    { job: "alveolarStop", form: "de" },
-    { job: "velarStop", form: "go" },
-    { job: "glottalFricative", form: "ha" },
-    { job: "alveolarFricative", form: "zu" },
-    { job: "labiodentalFricative", form: "ve" },
-    { job: "approximant", form: "ro" },
-    { job: "lateral", form: "la" },
-    { job: "alveolarNasal", form: "nu" },
-    { job: "labialNasal", form: "me" },
-    { job: "dentalFricative", form: "tho" },
-    { job: "labialGlide", form: "wa" },
-    { job: "palatalGlide", form: "yu" },
+    { job: "labialStop", form: "bu" }, // whole: a letter's own name
+    { job: "alveolarStop", form: "de" }, // whole: a letter's own name
+    { job: "velarStop", form: "go" }, // whole: a letter's own name
+    { job: "glottalFricative", form: "ha" }, // whole: a letter's own name
+    { job: "alveolarFricative", form: "zu" }, // whole: a letter's own name
+    { job: "labiodentalFricative", form: "ve" }, // whole: a letter's own name
+    { job: "approximant", form: "ro" }, // whole: a letter's own name
+    { job: "lateral", form: "la" }, // whole: a letter's own name
+    { job: "alveolarNasal", form: "nu" }, // whole: a letter's own name
+    { job: "labialNasal", form: "me" }, // whole: a letter's own name
+    { job: "dentalFricative", form: "tho" }, // whole: a letter's own name
+    { job: "labialGlide", form: "wa" }, // whole: a letter's own name
+    { job: "palatalGlide", form: "yu" }, // whole: a letter's own name
   ],
 } satisfies FormTable;

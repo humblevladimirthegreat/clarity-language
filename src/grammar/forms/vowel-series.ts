@@ -10,11 +10,11 @@ export const VOWEL_SERIES_FORMS = {
     { job: "front", same: "form.letter.frontVowel" },
     { job: "back", same: "form.letter.backVowel" },
     { job: "close", same: "form.letter.closeVowel" },
-    { job: "openBack", form: "ao" },
-    { job: "openFront", form: "ae" },
-    { job: "backFront", form: "oe" },
-    { job: "closeOpen", form: "ua" },
-    { job: "closeFront", form: "ue" },
-    { job: "closeBack", form: "uo" },
+    { job: "openBack", form: "ao" }, // whole: a vowel of its own, which a trade moves as one
+    { job: "openFront", form: "ae" }, // whole: a vowel of its own, which a trade moves as one
+    { job: "backFront", form: "oe" }, // whole: a vowel of its own, which a trade moves as one
+    { job: "closeOpen", form: "ua" }, // whole: a vowel of its own, which a trade moves as one
+    { job: "closeFront", form: "ue" }, // whole: a vowel of its own, which a trade moves as one
+    { job: "closeBack", form: "uo" }, // whole: a vowel of its own, which a trade moves as one
   ],
 } satisfies FormTable;
