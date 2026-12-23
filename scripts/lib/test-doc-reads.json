@@ -5091,8 +5091,11 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "b74baf477bf2",
+    "hash": "7b90bc5ecc00",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "package.json",
       "tsconfig.json"
     ],
@@ -8783,7 +8786,7 @@
     "tracked": true
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "714295fff79d",
+    "hash": "559d942ff63e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
