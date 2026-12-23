@@ -8,7 +8,7 @@
     "forms-vowel-series-codes"
   ],
   "effort": "xhigh",
-  "size": 5,
+  "size": 2,
   "defer_until": null,
   "cloud": true,
   "areas": [
