@@ -564,6 +564,15 @@ describe("source literals", () => {
     assert.equal(rewriteSourceLiterals(source, "src/grammar/x.ts", named).text, expected);
   });
 
+  it("reties a summary sentence a grammar file owns as the page's summary line, a tagged fragment beside the root kept", () => {
+    const says = (text: string) => `agentText: [{ anchor: "p.md#x", says: ${JSON.stringify(text)} }],\n`;
+    const line = (text: string) => `<!-- Agent summary: ${text} -->\n`;
+    const text = 'Subject `zazawan` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazawan vawalal.` = "a claim").';
+    const expected = text.replaceAll("zazawan", "zululon");
+    assert.equal(rewriteSourceLiterals(says(text), "src/grammar/x.ts", named).text, says(expected));
+    assert.equal(rewriteMarkdown(line(text), named.map).text, line(expected));
+  });
+
   it("reports one-word literals and root-table keys outside tests, real roots in a test with its own tables, and nothing it respelled", () => {
     const outside = 'const LANGUAGE_ROOT = "agala";\nconst CAST = {\n  azawa: "x",\n};\n// "azawa" in a comment\n';
     const own = `createClassifyTablesFromRows(rows, []);\n${body}`;
