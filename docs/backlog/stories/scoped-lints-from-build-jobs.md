@@ -57,12 +57,16 @@ Builds the lint list of `npm run verify -- --changed` from the build's own job t
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a). The commands already match but for the path to `tsx`, and a list of what is left out, with reasons, tells you what a green scoped check did not look at.
 
+   **User decision (2026-12-23):** (a). The commands already match but for the path to `tsx`, and a list of what is left out, with reasons, tells you what a green scoped check did not look at.
+
 2. **When the four run.** Timed one at a time on 2026-12-22 under load: `lint test git` 1.2 to 1.4 s, `lint cli entries` 1.1 to 1.2 s, `grammar exceptions` and `unassigned rows` 0.5 to 0.6 s. The first run after a cold start took 5.6 to 9.1 s each, as two lints already in the list did.
    - (a) Always, as every other lint in the list.
    - (b) Only when their inputs changed (a row file, a test file, `package.json`).
 
    **Class:** autonomous, Code shape.
    **Recommendation (medium):** (a). They run side by side with the rest and each is under the 2 s the idea set as its limit; a gate on inputs is one more list to forget.
+
+   **User decision (2026-12-23):** (a). They run side by side with the rest and each is under the 2 s the idea set as its limit; a gate on inputs is one more list to forget.
 
 ## The change
 
