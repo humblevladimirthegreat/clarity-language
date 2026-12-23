@@ -1,0 +1,30 @@
+{
+  "created": "2026-12-23T12:36:07.192Z",
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "a793660f-abc4-44cc-b120-4403146702a9"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-23T12:36:07.192Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-23T12:36:07.192Z",
+    "reading": {
+      "resets_at": "2026-12-29T03:00:00.000Z",
+      "used": 13
+    },
+    "sessions": [
+      "a793660f-abc4-44cc-b120-4403146702a9"
+    ],
+    "worktree": ".claude/worktrees/agent-ideas-refill-2026-12-23-2"
+  },
+  "skipRetro": false,
+  "staged": {}
+}

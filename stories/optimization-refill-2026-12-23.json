@@ -1,0 +1,41 @@
+{
+  "created": "2026-12-23T12:37:07.331Z",
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "3eaad15b-c178-43ad-8555-89198cadca06"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-23T12:37:07.331Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-23T12:37:07.331Z",
+    "reading": {
+      "resets_at": "2026-12-29T03:00:00.000Z",
+      "used": 13
+    },
+    "sessions": [
+      "3eaad15b-c178-43ad-8555-89198cadca06"
+    ],
+    "worktree": ".claude/worktrees/optimization-refill-2026-12-23"
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-23T12:38:24.417Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "map forecast: C1-C4 four scout leaves run at once (S1-S3 read-only researchers, S4 a worker in its own worktree, each its own fresh context), C5 the synthesizer in the owner's context (~40k: four scout files, at most five story bodies); no fixed phases",
+      "to": 1
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}

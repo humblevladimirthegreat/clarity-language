@@ -1,0 +1,30 @@
+{
+  "created": "2026-12-23T12:39:00.655Z",
+  "life": {
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "f9e6416c-d0c8-40dd-a9db-c50565fc675c"
+    ],
+    "status": "running",
+    "takenUp": "2026-12-23T12:39:00.655Z"
+  },
+  "priority": null,
+  "sessionBuild": {
+    "claimed": "2026-12-23T12:39:00.655Z",
+    "reading": {
+      "resets_at": "2026-12-29T03:00:00.000Z",
+      "used": 13
+    },
+    "sessions": [
+      "f9e6416c-d0c8-40dd-a9db-c50565fc675c"
+    ],
+    "worktree": ".claude/worktrees/hygiene-refill-2026-12-23"
+  },
+  "skipRetro": false,
+  "staged": {}
+}

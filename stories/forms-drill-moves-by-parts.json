@@ -4,9 +4,9 @@
     "status": "todo"
   },
   "priority": {
-    "at": "2026-12-23T00:13:58.504Z",
+    "at": "2026-12-23T12:34:00.852Z",
     "by": "agent",
-    "value": 4.23
+    "value": 4.6
   },
   "sizes": [
     {
@@ -34,6 +34,15 @@
       "phase": null,
       "reason": "same work as forms-composed-members, which ran 5 phases against a first estimate of 3: the drill, respell and trade-test files read again each phase, and member changes threaded through engine readers; here over 28 tables that become job lists and two job renames",
       "to": 5
+    },
+    {
+      "after": null,
+      "at": "2026-12-23T12:33:59.042Z",
+      "by": "agent",
+      "from": 5,
+      "phase": null,
+      "reason": "split in three: forms-no-copied-tables (1) and forms-subsets-as-job-lists (2) took the form tables, and the drill's one move rule is left",
+      "to": 2
     }
   ],
   "skipRetro": false,
