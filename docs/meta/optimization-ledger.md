@@ -6843,3 +6843,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook diagnose-background` or `phase-owner: bash /timeout \d+ npm test -- --test-timeout/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-149 Scope-check a last cluster before its engine-diff or drill
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `147bd62ac`, `tips-from_forms-composed-members.md` #4
+- **Cause:** in `forms-composed-members` P5 committed its last cluster (call 31) with no scoped check, ran the full drill and `engine-diff`, and then failed the full `verify` on `lint inventory sides`, a lint `verify --changed` runs; the fix took a second `engine-diff` and drill (8.1 minutes, 5.6 of them waiting for the heavy slot), about 8 critical-path minutes where a scoped check takes about 2; the line OPT-140 added named no `engine-diff` or drill in between
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: a last cluster that runs `engine-diff` or a drill before the full `verify` takes the `--changed` before its commit)
+- **Expected:** about 6 critical-path minutes per run whose full `verify` would fail after an `engine-diff` or a drill
+- **Watch:** phase owners that run `engine-diff` or a drill between the last cluster and the full `verify`: whether a `verify -- --changed` ran before that cluster's commit, and whether a failed full `verify` still made them repeat the `engine-diff` or the drill
+- **Harm:** a scoped check on a last cluster whose next check is the full `verify`, with no `engine-diff` or drill between
+- **Probe:** `phase-owner: bash /engine-diff -- --diff/` or `phase-owner: bash /forms -- --drill/`
+- **Status:** trial
+- **Runs:**
