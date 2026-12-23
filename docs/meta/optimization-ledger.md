@@ -1201,6 +1201,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1339,6 +1340,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1472,6 +1474,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1856,6 +1859,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -1972,6 +1976,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2087,6 +2092,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2270,6 +2276,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2381,6 +2388,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2557,6 +2565,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, the owner's heredoc calls ran with no hang or timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - permission-tool-word-roots 2026-12-23: not exercised, the owner's heredoc calls ran with no hang; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - store-taxonomy 2026-12-23: not exercised, the owner's heredoc calls ran with no hang or timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, no `deny-stdin-read` or `diagnose-background` fire; about 20 heredoc calls, none hung or ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2881,6 +2890,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, no follow-ups refill; the owner only read and appended to `follow-ups.md`
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, not a refill; the owner only read two items and appended two to `follow-ups.md`
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3017,6 +3027,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3188,6 +3199,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: helped, 1 `lookup-chain` fire (10:20:34, after the lookup turns of calls 26 to 28); the later lookups before the verify came as parallel calls (32 with 33) or several searches in one command (34), with no flagged chain after it
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: helped, 1 `lookup-chain` fire (15:45:49, after the lookup turns of calls 62 to 64, about 97k); calls 65 and 66 each held several searches in one command, and call 67 made the fix
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3289,6 +3301,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3473,6 +3486,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3596,6 +3610,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, no flagged chain after the first fire, so no second fire was due
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: helped, 1 `lookup-chain` fire, then no chain of three or more one-lookup turns
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3693,6 +3708,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3790,6 +3806,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -3886,6 +3903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -3982,6 +4000,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4173,6 +4192,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -4266,6 +4286,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4359,6 +4380,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -4452,6 +4474,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -4543,6 +4566,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -4634,6 +4658,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4725,6 +4750,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4815,6 +4841,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -4906,6 +4933,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -4996,6 +5024,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5085,6 +5114,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -5228,6 +5258,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -5310,6 +5341,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -5391,6 +5423,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -5471,6 +5504,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -5547,6 +5581,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -5622,6 +5657,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -5697,6 +5733,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -5783,6 +5820,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -5867,6 +5905,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -5934,6 +5973,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -6040,6 +6080,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -6104,6 +6145,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -6190,6 +6232,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -6253,6 +6296,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -6316,6 +6360,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -6490,6 +6535,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -6549,6 +6595,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -6661,6 +6708,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -6733,6 +6781,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, trigger not met: past 150k context the owner made 2 lookup-only turns in a row (calls 39 and 40, 40k)
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, past 150k context the owner made no run of 10 one-search lookup turns (the longest was 3)
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -6787,6 +6836,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -6841,6 +6891,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -6895,6 +6946,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -6906,7 +6958,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that check a cluster: whether they run `verify -- --changed` with its `npm test -- FILE` before each cluster's commit, and whether any `verify --since main` or full `verify` comes before the phase's end
 - **Harm:** an owner that skips a needed `--write` or test because the scoped check passed, so the end verify fails on more at once, or a cluster committed red
 - **Probe:** `phase-owner: bash /verify -- --since main/`
-- **Status:** dormant (was trial)
+- **Status:** kept
 - **Runs:**
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
   - cloud-push-probe 2026-12-21: not exercised, a docs-only cluster with no `npm test` file to scope
@@ -6948,6 +7000,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, the phase had one cluster, so no check between clusters came up; the full `verify` (call 29) passed first time, and the one `--since main` (call 34, 265 s) came after it, for a follow-up line and the handoff's deletion
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: helped, `verify -- --changed` ran before the commits of C1, C2 to C4 and C5 (calls 21, 44, 56) and of the late fix (call 67); the one `--since main` (call 68) came after the full `verify`
 
 ### OPT-128 One confirm line naming every stale section in grammar-rows --render
 
@@ -6997,6 +7050,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -7046,6 +7100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -7095,6 +7150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -7143,6 +7199,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -7186,6 +7243,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7267,6 +7325,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -7305,6 +7364,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -7343,6 +7403,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7440,6 +7501,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -7486,6 +7548,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -7512,6 +7575,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -7537,6 +7601,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -7575,6 +7640,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: helped, the warning came at 15:12:05, before the first probe (call 26); the later probes reran the same batch after edits, none because of a name
 
 ### OPT-148 Bound a run of several test files with timeout 300
 
@@ -7591,6 +7657,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, probe matched nothing
   - permission-tool-word-roots 2026-12-23: not exercised, no test run hung; call 34 carried `timeout 300` and `--test-timeout`, and call 19 ran two test folders under `timeout 600`
   - store-taxonomy 2026-12-23: helped, the `npm-test-file` warning fired at call 24, and the next run of several test files (call 25, 4 files) carried `timeout 300` and `--test-timeout=60000`; it passed, its slowest shard in 34 s, so no hang tested the bound
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, call 17 carried `timeout 300` and `--test-timeout=20000`, and no test run hung
 
 ### OPT-149 Scope-check a last cluster before its engine-diff or drill
 
@@ -7607,6 +7674,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-drill-at-boundary 2026-12-23: not exercised, the owner ran no `engine-diff` or drill; the probe matched the drill's name in other text
   - permission-tool-word-roots 2026-12-23: no effect, the owner ran `engine-diff` (call 22) with no `verify -- --changed` before C1's commit (call 20), only `npm test` on its folders (call 19); the full `verify` passed first time, so it forced no repeat, and the second `engine-diff` came from the label, which the lexicon lints passed
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: helped, a scoped verify came before the `engine-diff` of C1 (call 21, then 22) and of C5 (call 56, then 59); the full `verify` then failed on a pinned test and forced no repeat of the `engine-diff`
 
 ### OPT-150 Deny an empty tsx -e beside a heredoc
 
@@ -7622,6 +7690,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -7637,6 +7706,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -7651,6 +7721,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, the pack names no machine stop; another checkout's builds in the heavy-run log account for the 4.4 min of heavy-lock waits
   - store-taxonomy 2026-12-23: not exercised, no *Machine stops* section; the one long lock wait (6.3 min) names its holder, the baseline of `engine-follow-ups-2026-12-23`
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, no *Machine stops* section; the waits match runs in `heavy-runs.jsonl` and `shared-holds.jsonl` (the owner's own baseline 2.7 min and full `verify` 4.3 min, `store-taxonomy` 2.4 min)
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -7666,6 +7737,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -7681,6 +7753,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, the owner ran no `verify -- --changed`; the probe matched the handoff's text
   - store-taxonomy 2026-12-23: harm, by its **Harm:** line: `--changed --lints` passed first time (call 27, 94 s), then the scoped check passed at once (call 28, 55 s, 21k weighted), so the lint round caught nothing. The net cost is small and not measured: the scoped check took less time than the lints alone, so it probably ran them warm; the revert of `dcff54227` conflicted with later edits in `.claude/agents/phase-owner.md`, `scripts/verify.ts` and `scripts/verify.test.ts`, so the fix stays
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, no cluster added a file or edited a page, and no scoped check failed on a lint job
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -7696,6 +7769,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: helped, the owner typechecked its scripted edits (calls 24 and 25) before the scoped verify (call 28), which passed with no `tsc` error
+  - engine-follow-ups-2026-12-23 2026-12-23: helped, the owner typechecked its scripted edits (calls 13, 17, 29, 32, 37 to 39, 41, 53), and none of its four scoped verifies ended on a `tsc` error
 
 ### OPT-156 Name a wait that works on a background task's output
 
@@ -7711,6 +7785,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -7726,6 +7801,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-158 Time one test file alone against its budget
 
@@ -7741,6 +7817,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -7756,6 +7833,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -7784,6 +7862,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, trigger not met: `test-doc-reads -- --write` (call 20) named no failing test, and the full `verify` passed
   - store-taxonomy 2026-12-23: not exercised, trigger not met: the recording step (call 25) named no failing test, and the full `verify` passed
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, trigger not met: the full `verify` failed on `round-trip.test.ts`, which no recording step had run
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -7799,6 +7878,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
+  - engine-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
