@@ -15,7 +15,7 @@ export type Confidence = "high" | "medium" | "low";
 export const DECISION_CLASSES = {
   blocking: ["Language goals", "Contradiction", "Maintainability", "Weaker checks", "Process", "Public surface", "Spending", "Scope", "Language identity", "Overriding the user"],
   "review later": ["New learning", "Meanings", "Names", "Band"],
-  autonomous: ["Combining readings", "Lexicon detail", "Following the grammar", "Writing", "Code shape", "Stated by an owner", "Pages and tools in line"],
+  autonomous: ["Combining readings", "Lexicon detail", "Following the grammar", "Writing", "Code shape", "Stated by an owner", "Pages and tools in line", "General fix or case by case"],
 } as const satisfies Record<string, readonly string[]>;
 
 export type DecisionClass = keyof typeof DECISION_CLASSES;
