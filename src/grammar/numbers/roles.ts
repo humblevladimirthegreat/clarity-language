@@ -31,6 +31,8 @@ export const grammar = {
         { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "`h+N` / `h-N` stand alone or go with an ordinary multiply / divide verb; relative %-change factors use `h+…` (×1.5)." },
         { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "*Apiece* / *per person* = count on the object, then `hrubal` (÷1), then the member's kind as a `bl-` word (`zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.` three cats each); without it a group subject + plain verb leaves apiece or total open (collectives#verbs-v)." },
         { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "Endings: `-m` about that many times / that clock or date, `-r` resume (needs a digit); digitless `hrar` how many times?, `hrer` when? = blanks." },
+        { anchor: "number-markers.md#parts-of-speech-on-numbers", quote: "The marker and digits stay the same, and on these four role letters the number still means a plain amount, rank, or code." },
+        { anchor: "number-roles.md#number-as-adverb-by-marker", quote: "In Ageben both are the number word on `/h/`, and the marker decides what kind of adverb it is." },
       ],
       accept: [{ text: "zalazun dodoram vradol.", teach: true }, "zalazun vowurol hragel.", "zalazun dodoram v+2.", "zalazun h+12 vowurol.", "zalazun hrabadol vowurol.", { text: "zogozelx gragel vuzuvem.", teach: true }, { text: "zogozelx vehohel. zogozerx gragel veruvol.", teach: true }, { text: "zragel vezuvel.", teach: true },
         { text: "zalazun vowurol hrogel.", teach: true }, "zalazun vowurol hrugel.", "zalazun vowurol h+1.5.", "zalazun vowurol hragem.",
@@ -303,6 +305,7 @@ export const grammar = {
         { anchor: "number-roles.md#number-as-degree", quote: "Count or fraction on `/w/` (`w+3`) not used." },
         { anchor: "comparative-arity.md#place-on-a-scale", quote: "a factor (*twice as big*) goes on `/h/`" },
         { anchor: "special-values.md#special-values", quote: "`/w/` before adjective / adverb: `wrawul` *barely*, `wruwul` *almost*." },
+        { anchor: "comparative-arity.md#place-on-a-scale", quote: "A factor (*twice as big*) goes on `/h/`." },
       ],
       accept: [
         { text: "zazozon zol wrodol gelazem.", teach: true }, "zazozon zol wrar gelazem.", { text: "yel zodozel zol wror gelazem.", teach: true }, "zazozon zol wrawul gelazem.",
@@ -338,7 +341,7 @@ export const grammar = {
         anchor: "number-roles.md#number-as-degree",
         quote:
           "Where a role has its own word for first place, a rank number on that role counts from 2. On `/w/`, first place is the superlative itself: `zazozon zol gelazem`, with no number.",
-      }, { anchor: "number-roles.md#number-as-degree", quote: "Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number)." }, { anchor: "comparative-arity.md#place-on-a-scale", quote: "From second on; first place = the plain superlative." }],
+      }, { anchor: "number-roles.md#number-as-degree", quote: "Rank from 2 on any role with its own word for first place; on `/w/` that is the superlative itself (`zazozon zol gelazem`, no number)." }, { anchor: "comparative-arity.md#place-on-a-scale", quote: "From second on; first place = the plain superlative." }, { anchor: "comparative-arity.md#place-on-a-scale", quote: "Use the ordinal from *second* on, because first place is the plain superlative." }],
       accept: [{ text: "zazozon zol wrodol gelazem.", teach: true }, { text: "zazozon zol gelazem.", teach: true }],
       reject: [
         "zazozon zol wruodol gelazem.", "zazozon zol wrobal gelazem.", "zazozon zol w#2,3 gelazem.", "zazozon zol wrol gelazem.",
@@ -429,6 +432,7 @@ export const grammar = {
         { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "One marker per word → one kind of number." },
         { anchor: "stacked-markers.md#stacked-markers", quote: "These four are the whole set; `rao` and `rae` are not used." },
         { anchor: "stacked-markers.md#stacked-markers", quote: "A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words." },
+        { anchor: "number-markers.md#marker-vowel-referential-identity", quote: "Each number word is one kind of number, set by its marker." },
       ],
       accept: [],
       reject: ["zazozon dogozelx grazal graobal vayebel."],

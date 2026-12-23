@@ -96,6 +96,9 @@ export const grammar = {
         { anchor: "compound-families.md#which-family-is-this", quote: "`x` = combine, head on the right (the piece after `x` is what the word is): a full root → ordinary compound, the kind in a sense compound (`zuwedaxubudal`), labels in order in a name (`zogudaxedudaxowulan`)" },
         { anchor: "compounds.md#one-thing-or-two", quote: "Joined with `x` they name one person, and as two words with a join they name two people" },
         { anchor: "proper-names.md#multipart-names", quote: "A **hyphenated name** (*Mary-Kate*, *Coffee-Tea*) is one word: roots join left to right with mid-word `x`, and `-n` names the whole." },
+        { anchor: "compound-families.md#families-by-shape", quote: "When a full root follows `x`, the word is an ordinary compound." },
+        { anchor: "compound-families.md#ordinary-compound-order", quote: "To narrow a compound further, or to build a hyphenated name from several labels, add another root with another `x`." },
+        { anchor: "compound-families.md#which-family-is-this", quote: "With a full root after `x`, the word is an ordinary compound: in a word for a kind of thing that root is the kind (`zuwedaxubudal` *peanut butter*), and in a name the roots are labels in order (`zogudaxedudaxowulan`)." },
       ],
       accept: [
         { text: "zazozon dodozexohahal vayebel.", teach: true },
@@ -175,6 +178,8 @@ export const grammar = {
         { anchor: "conversation-length.md#conversation-length", quote: "One scale throughout a conversation: a smaller level narrows the remaining time." },
         { anchor: "compound-families.md#families-by-shape", quote: "one vowel + the ending → the vowel's meaning depends on the word: on a name with `-n`, as a greeting or a call = conversation length (`yalazuxon.`)" },
         { anchor: "compound-families.md#which-family-is-this", quote: "on a name with `-n` as a conversation-length bid = how long you can talk (`yalazuxon.`)" },
+        { anchor: "compound-families.md#families-by-shape", quote: "On a name with `-n`, said as a greeting or a call, the vowel says how long you can talk: `yalazuxon.` is *Alazun, I have a few minutes*." },
+        { anchor: "compound-families.md#which-family-is-this", quote: "On a name with `-n`, said as a conversation-length bid, it's how long you can talk (`yalazuxon.`)" },
       ],
       accept: [{ text: "alazuxen.", teach: true }, { text: "yalazuxon.", teach: true }, "azozoxan. alazuxen.", { text: "yalazuxun.", teach: true }, { text: "aloxon golowon.", teach: true }, "azozon. zazozon vowurol. azozoxon.", "azozon. zazozon vowurol. azozoxan."],
       reject: ["alazuxexon."],

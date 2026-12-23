@@ -130,6 +130,7 @@ export const grammar = {
         { anchor: "want-and-decide.md#want", quote: "Wanting a person or thing → name the act that would get it, the person or thing in `/d/`: `zuwen thalom dazozon vayebel.` Ending = how long the wanting lasts, the settled-to-passing scale read as duration: `thalol` (`-l`) a want that keeps coming back; `thalom` (`-m`) the middle, *these days*, holds through this stretch of life, the form when unsure (knowing.md#when-unsure); `thalor` (`-r`) a want that will pass, a whim" },
         { anchor: "want-and-decide.md#want", quote: "Contrast set: `zalazun thalol vozuyel.`, `zalazun thalom vozuyel.`, `zalazun thalor vozuyel.` WANT + PLAN stack, WANT first: `zuwen thalol thagom vowurol.` *Against my wishes* = WANT after the hook `uom`, and then the event is claimed: `zazozon vowurol uom thalom.`; someone else's wishes → a holder between `uom` and WANT." },
         { anchor: "want-and-decide.md#whose-intention", quote: "Someone else's *hopes* = holder + WANT: `zalazun theyomazozon thalom vowurol.` *Against their wishes* = `uom`, then the holder word, then the stance: `zalazun vezuvel uom theyomazozon thalom.`" },
+        { anchor: "want-and-decide.md#whose-intention", quote: "After a holder, WANT and DECISION are the holder's, just as PLAN is for [someone else's plan](/holder#holder-plans-and-motives)." },
       ],
       accept: [
         "zuwen th{member} vowurol.",
@@ -239,6 +240,7 @@ export const grammar = {
         { anchor: "stance-bars.md#who-sets-the-bar", quote: "A time offset in WANT's `/b/` says when, not whose, and is allowed: it dates the bar" },
         { anchor: "want-and-decide.md#whose-intention", quote: "A count changes nothing: *five dogs* in `/b/` right after WANT or PLAN would still say whose it is, so it isn't a sentence there." },
         { anchor: "want-and-decide.md#whose-intention", quote: "A counted noun (*five dogs*) in `/b/` right after WANT or PLAN = whose it is, so not a sentence." },
+        { anchor: "want-and-decide.md#want", quote: "WANT alone can't say that: you give it with a [holder](holder.md#naming-a-holder), the person whose view a sentence gives, with their name joined onto a channel or MAY." },
       ],
       accept: [
         "zazozon thalom blugorum grugel vowurol.",

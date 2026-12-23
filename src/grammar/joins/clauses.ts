@@ -43,6 +43,7 @@ export const grammar = {
         { anchor: "word-reach.md#earlier-covers-later", quote: "an *every* phrase and a first-mention noun take part (`zual godozel dogozel vayebel.` = each dog may see a different cat; `dogozel zual godozel vayebel.` = one cat for all)" },
         { anchor: "clause.md#which-covers-which", quote: "A noun that brings someone or something new into the talk, such as *a dog* the first time you mention it, takes part in this order too." },
         { anchor: "feelings.md#speaker-attitude", quote: "Next to a noun that brings in something new, such as *a jar*, a stance word follows the usual [order](/clause#which-covers-which): whichever comes first covers the other, which means it is about the other and the claim together." },
+        { anchor: "word-reach.md#earlier-covers-later", quote: "An *every* phrase and a noun you mention for the first time take part in the same order, so you choose which covers which by moving one of them to the front." },
       ],
       // A join on -r with no items brings one in in a statement under any act (a tone mark on it, a hook's landmark on a
       // noun, one member of a clause join), which the realizer writes (frames-binder.ts).

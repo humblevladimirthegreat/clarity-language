@@ -219,7 +219,7 @@ export const grammar = {
       decision: "D-66",
       advice: "Put a phrase of B's role on each side of the word, A right before it and B right after it; a lone listed word is the root's own citation (`abam.`).",
       site: "same-role-words.md#before-and-after",
-      cite: [{ anchor: "same-role-words.md#same-role-words", quote: "A phrase in another role can't stand between A and the word." }, { anchor: "same-role-words.md#same-role-words", quote: "A = the phrase right before the word, in B's role, the box's A rule: a phrase of another role between A and the word is an error" }, { anchor: "same-role-words.md#same-role-words", quote: "Alone as a one-word reply the word is its root's citation (`abal` = *backpack*)." }, { anchor: "same-role-words.md#same-role-while", quote: "Two events with their own doers and verbs → the hinge, each event its own sentence after `blarl` (`zazozon vowurol herom blarl zahelan vozuyel.`); `erom` when the two share the rest of the sentence." }],
+      cite: [{ anchor: "same-role-words.md#same-role-words", quote: "A phrase in another role can't stand between A and the word." }, { anchor: "same-role-words.md#same-role-words", quote: "A = the phrase right before the word, in B's role, the box's A rule: a phrase of another role between A and the word is an error" }, { anchor: "same-role-words.md#same-role-words", quote: "Alone as a one-word reply the word is its root's citation (`abal` = *backpack*)." }, { anchor: "same-role-words.md#same-role-while", quote: "Two events with their own doers and verbs → the hinge, each event its own sentence after `blarl` (`zazozon vowurol herom blarl zahelan vozuyel.`); `erom` when the two share the rest of the sentence." }, { anchor: "same-role-words.md#same-role-while", quote: "Use `erom` when the two share the rest of the sentence, so it is said once." }],
       accept: ["zazozon abam zahelan vowurol.", "abam.", "abal.", "zazozon abam zahelan dodozel vayebel.", "zahelan davogel vowuyal erom vowurol."],
       reject: [
         "zazozon abam vowurol.",
@@ -265,7 +265,7 @@ export const grammar = {
     },
     // A same-role form of a relation word other than the four: the root's citation in a clause, a questions-family id.
     {
-      id: "reserved.sameRoleOtherRelation", cite: [{ anchor: "same-role-words.md#same-role-words", quote: "Four words, open `-m` / closed `-l`" }],
+      id: "reserved.sameRoleOtherRelation", cite: [{ anchor: "same-role-words.md#same-role-words", quote: "Four words, open `-m` / closed `-l`" }, { anchor: "same-role-words.md#same-role-words", quote: "Four relation words have a same-role form." }],
       shape: "word",
       rejection: "citationInClause",
       status: "closed",

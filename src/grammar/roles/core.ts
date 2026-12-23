@@ -36,6 +36,7 @@ export const grammar = {
         { anchor: "compound-families.md#families-by-shape", quote: "Not a family: a role compound or role pointer (opens with `w`, a reach vowel and a part consonant: `zwuzeduyol`, `zwuzer`)" },
         { anchor: "roles.md#one-time-or-a-practice", quote: "A role compound always has one of these vowels, at the front, right after `w`." },
         { anchor: "roles.md#the-event-itself", quote: "Use `wuz`, `wud`, or `wub` only when you mean who fights, who is fought, or the extra `/b/` party." },
+        { anchor: "compound-families.md#families-by-shape", quote: "A [role compound](/roles#role-compounds), which names a participant from an event (`zwuzeduyol` *someone who teaches*), is not one of these families, and neither is a [role pointer](/pronouns#role-pointers) such as `zwuzer` *the latest doer*. Each opens with `w`, a reach vowel, and a part consonant, and only a noun inside its stem takes `x`." },
       ],
       accept: [
         { text: "zwuzeduyol", teach: true },
@@ -136,6 +137,7 @@ export const grammar = {
         { anchor: "roles.md#one-time-or-a-practice", quote: "`u` never claims a practice: one fight → `zwuzuvuvul`, not a fighter." },
         { anchor: "roles.md#saying-someone-does-it", quote: "`u`: only that they do it, no claim about how often (`zazozon gwuzeduyol.` = Azozon is someone who teaches; `-m` sense: `zazozon gwuzuvuvum.` = is someone who struggles)." },
         { anchor: "role-parts.md#reach", quote: "Unsure which reach → `u`: one act is enough, no claim about how often." },
+        { anchor: "role-parts.md#reach", quote: "When you can't tell which reach fits, use `u`: one act is enough for it, and it says nothing about how often (`zwuzeduyol` *someone who teaches*)." },
       ],
       accept: [
         { text: "zwuzuvuvul vezuvel.", teach: true },
@@ -293,7 +295,7 @@ export const grammar = {
     },
     // The § Role compounds hand entry: a `th` reach after the stem; the word grammar gives no word.
     {
-      id: "reserved.roleReachAfterStem", cite: [{ anchor: "role-parts.md#reach", quote: "What differs on a role word: the reach comes first, no `th` reach after its stem (`zwuzeduyothel` is not a word); a role word always has a reach (a plain label can leave it out)." }],
+      id: "reserved.roleReachAfterStem", cite: [{ anchor: "role-parts.md#reach", quote: "What differs on a role word: the reach comes first, no `th` reach after its stem (`zwuzeduyothel` is not a word); a role word always has a reach (a plain label can leave it out)." }, { anchor: "role-parts.md#reach", quote: "Its reach comes first, so a `th` reach after a role word's stem (`zwuzeduyothel`) is not a word." }],
       shape: "word",
       status: "closed",
       decision: "design-decisions.md#role-reach-at-the-front",
@@ -381,6 +383,12 @@ export const grammar = {
         { anchor: "compound-families.md#families-by-shape", quote: "a root on both sides, a direction then the person or thing whose facing counts → viewpoint lateral (`gewuhothazozon`)." },
         { anchor: "compound-families.md#which-family-is-this", quote: "a root → viewpoint lateral, whose facing it is measured from (`gewuhothazozon`)." },
         { anchor: "compound-families.md#which-family-is-this", quote: "after a sake root, letters that look like a root are always the feeling tail (urge vowel + last ending), never a lateral (`guwathamel` = `guwatham` + tail)" },
+        { anchor: "viewpoint.md#viewpoint-vs-landmark", quote: "Put the facing person after `th`, and put the landmark (the tree, door, or wall) in a `/b/` word." },
+        { anchor: "viewpoint.md#the-eight-arrow-roots", quote: "alone, each is a compass heading; with `th` and a facing person, it is that direction from the person’s body." },
+        { anchor: "viewpoint.md#gravity", quote: "A gravity word takes `th` and a person too, as an arrow word does. It's then up or down from that person's body: *up* is the way the top of their head points." },
+        { anchor: "viewpoint.md#endings-and-resume", quote: "In a viewpoint lateral, that root is the viewpoint anchor (the person or thing whose facing counts), so the ending applies to the anchor, not to the direction root (DIR)." },
+        { anchor: "compound-families.md#families-by-shape", quote: "A viewpoint lateral has a root on both sides of `th`: a direction, then the person or thing whose facing counts, as in `gewuhothazozon` *Azozon's left*." },
+        { anchor: "compound-families.md#which-family-is-this", quote: "After any other root, a root says whose facing the root is measured from: a [viewpoint lateral](viewpoint.md#a-side-of-a-facing-person) such as `gewuhothazozon`, where the root is Azozon's name." },
       ],
       accept: [
         { text: "gewuhothazozon", teach: true },

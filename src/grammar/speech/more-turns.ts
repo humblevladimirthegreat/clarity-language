@@ -66,6 +66,8 @@ export const grammar = {
         { anchor: "more-turn-words.md#stacked-acts", quote: "`yom yel` soft request that sounds like a question" },
         { anchor: "word-reach.md#earlier-covers-later", quote: "of two act words the first is the act really done (`yol yel vabuvul dubogal zawan.` = a request)" },
         { anchor: "word-reach.md#doubling", quote: "Two different act words are not doubling: text order, the first is the act really done." },
+        { anchor: "word-reach.md#earlier-covers-later", quote: "Of two different act words, the first is the act you really do and covers the second:" },
+        { anchor: "word-reach.md#doubling", quote: "Two different act words aren't a doubling: they follow *text* order, and the first is the act you really do." },
       ],
       accept: [
         { text: "yol yel vabuvul dubogal zawan.", teach: true },
