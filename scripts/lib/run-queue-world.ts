@@ -219,8 +219,8 @@ export type World = {
   driverGone: string | null;
   /** Answers a git call before the default success, its stdout untrimmed, or null to fall through. */
   gitHook: ((cwd: string, args: string[]) => GitResult | null) | null;
-  /** Answers an npm script before the default success, or null to fall through. */
-  npmHook: ((cwd: string, script: string, args: string[]) => boolean | null) | null;
+  /** Answers an npm script before the default success, with whether it passes or its exit code, or null to fall through. */
+  npmHook: ((cwd: string, script: string, args: string[]) => boolean | number | null) | null;
   /** Answers an `npm ci` before the default success, or null to fall through. */
   npmCiHook: ((checkout: string, log: string) => boolean | null) | null;
   /** Each `npm ci` the run started, in order. */
@@ -618,9 +618,11 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       return r.ok ? { ok: true, out: r.out.trim() } : r;
     }),
     gitRaw,
-    npm: async (cwd, script, ...args) => {
-      if (await held(basename(cwd), script)) return false;
-      return w.npmHook?.(cwd, script, args) ?? true;
+    npm: async (cwd, script, ...args) => (await w.deps.npmExit(cwd, script, ...args)) === 0,
+    npmExit: async (cwd, script, ...args) => {
+      if (await held(basename(cwd), script)) return 143;
+      const answer = w.npmHook?.(cwd, script, args) ?? true;
+      return typeof answer === "number" ? answer : answer ? 0 : 1;
     },
     npmCi: async (checkout, log) => {
       w.npmCis.push({ checkout, log });

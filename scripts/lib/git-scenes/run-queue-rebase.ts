@@ -48,7 +48,7 @@ async function rebasing({ root, git, gitRaw }: SceneContext, merger: unknown = n
   const tr = new QueueRun(w.deps, { resume: false });
   const ran = { w, tr, wt, calls };
   try {
-    return { ...ran, changed: await rebaseOntoMain(tr, "alpha", wt, "rebase"), error: null, stops: [] };
+    return { ...ran, changed: (await rebaseOntoMain(tr, "alpha", wt, "rebase")).changed, error: null, stops: [] };
   } catch (e) { // fallback: the stop is what the scene reports
     const stops: StopScope[] = e instanceof SlotEnd && (e.kind === "story-stop" || e.kind === "stop") ? [e.kind === "story-stop" ? "story" : "runner"] : [];
     return { ...ran, changed: null, error: e as Error, stops };

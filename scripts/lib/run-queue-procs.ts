@@ -672,12 +672,16 @@ export function tick(ms: number, alive = false): Promise<void> {
   });
 }
 
-/** Runs an npm script in `cwd` and waits for it, in a process group of its own; true when it exits 0. Its output goes to this process's. */
-export async function npmRun(cwd: string, script: string, ...args: string[]): Promise<boolean> {
+/** Runs an npm script in `cwd` and waits for it, in a process group of its own: its exit code, 127 when it did not start. Its output goes to this process's. */
+export async function npmExit(cwd: string, script: string, ...args: string[]): Promise<number> {
   const child = track(spawn("npm", ["run", "-s", script, ...(args.length ? ["--", ...args] : [])], { cwd, env: childEnv(), stdio: ["ignore", "inherit", "inherit"], detached: true }));
-  const exit = await new Promise<number>((resolve) => {
+  return await new Promise<number>((resolve) => {
     child.on("error", () => resolve(127));
     child.on("close", (code) => resolve(code ?? 1));
   });
-  return exit === 0;
+}
+
+/** {@link npmExit}, true when the script exits 0. */
+export async function npmRun(cwd: string, script: string, ...args: string[]): Promise<boolean> {
+  return (await npmExit(cwd, script, ...args)) === 0;
 }

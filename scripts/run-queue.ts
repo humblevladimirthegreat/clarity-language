@@ -107,7 +107,7 @@ import { opportunitySummary, statusLines } from "./lib/run-queue-status.ts";
 import { unitCap } from "./lib/unit-cap.ts";
 import { askReload, askStop, DRIVER_WAIT, isRunning, launchRefusal, lockPath, QUEUE_CHILD_ENV, QUEUE_RELOAD_ENV, readLock, runnerLogPath, takeLock } from "./lib/runner-lock.ts";
 import type { RunStep } from "./lib/story-stage.ts";
-import { heldHeavySlots, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
+import { heldHeavySlots, LOW_MEMORY, mainCheckoutRoot } from "./lib/heavy-lock.mjs";
 import { startSampler } from "./lib/machine-load.ts";
 import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
 import { gcAtLaunch } from "./lib/worktree-gc.ts";
@@ -147,6 +147,8 @@ export type Deps = {
   /** `git` with its stdout untrimmed: the run for the readers (`statusEntries`, `changedFiles`), whose first field may open with a space. */
   gitRaw(cwd: string, ...args: string[]): GitResult;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
+  /** `npm`, giving the exit code, for a caller that tells a check that failed from one that gave up waiting for memory (`LOW_MEMORY`). */
+  npmExit(cwd: string, script: string, ...args: string[]): Promise<number>;
   /** Runs `npm ci` in `checkout`, its output in `log` (scripts/lib/node-modules-sync.ts); false when it fails. */
   npmCi(checkout: string, log: string): Promise<boolean>;
   /** Runs a process and waits for it, its output in `log`; its exit code, or null when it did not start. */
@@ -445,13 +447,14 @@ export class QueueRun {
           await this.waitInSlot(launch.id, DRIVER_WAIT, `the ${launch.role} was given up on the driver session's side (${run.driver}); it launches again from its start once a driver session is there`);
         }
       },
-      npm: async (cwd, script, ...args) => {
+      npm: async (cwd, script, ...args) => (await out.npmExit(cwd, script, ...args)) === 0,
+      npmExit: async (cwd, script, ...args) => {
         const what = `npm run ${[script, ...args].join(" ")}`;
         const since = base.now();
         log(`run-queue: ${what} running in ${relative(base.root, cwd) || "the main checkout"}`);
-        const ok = await base.npm(cwd, script, ...args);
-        log(`run-queue: ${what} ${ok ? "PASS" : "FAIL"}, ${elapsed(since)}`);
-        return ok;
+        const exit = await base.npmExit(cwd, script, ...args);
+        log(`run-queue: ${what} ${exit === 0 ? "PASS" : exit === LOW_MEMORY ? "GAVE UP waiting for memory" : "FAIL"}, ${elapsed(since)}`);
+        return exit;
       },
       phase: async (cwd, id, phase, launch) => {
         const since = base.now();

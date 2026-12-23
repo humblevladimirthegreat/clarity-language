@@ -308,6 +308,86 @@ describe("merge: the forms drill's compare after the rebase", () => {
   });
 });
 
+/**
+ * Alpha's run whose main moves once its last phase has run, and again during each of the merge's first `during` checks,
+ * always in a file the build reads. `exits` answers the merge's checks in order (0 once they run out); gives the world,
+ * the run's exit code and each of those checks, `verify` for the full one.
+ */
+async function movingMerge(during: number, exits: number[] = [], conflicts = 0): Promise<{ w: World; exit: number; checks: string[] }> {
+  const w = world(["alpha"]);
+  w.usage = [10];
+  const wt = w.deps.worktree("alpha");
+  let main = 0;
+  let base = 0;
+  let toConflict = conflicts;
+  w.afterPhase = (n) => n === 2 && main++;
+  w.gitHook = (cwd, args) => {
+    const line = args.join(" ");
+    if (line === "merge-base --is-ancestor main run/alpha") return base < main ? { ok: false, out: "", reason: "other" } : null;
+    if (cwd === wt && line === "merge-base main HEAD") return { ok: true, out: `main${base}` };
+    if (args[0] === "diff" && args.at(-1) === "main" && base < main) return { ok: true, out: "scripts/x.ts" };
+    if (line !== "rebase main") return null;
+    const settles = base > 0 && toConflict-- > 0;
+    base = main;
+    return settles ? { ok: false, out: "CONFLICT", reason: "conflict" } : null;
+  };
+  const checks: string[] = [];
+  w.npmHook = (_cwd, script, args) => {
+    // The merge's checks; the gate after a handoff runs `verify --since main --reuse`.
+    if (script !== "verify" || args.includes("--reuse")) return null;
+    checks.push([script, ...args].join(" "));
+    if (checks.length <= during) main++;
+    return exits[checks.length - 1] ?? 0;
+  };
+  const agent = w.deps.agent;
+  w.deps.agent = async (launch) => ({ ...(await agent(launch)), ...(launch.role === "run-merger" ? { result: { outcome: launch.tag === "verify" ? "fixed" : "rebased" } } : {}) });
+  return { w, checks, exit: await new QueueRun(w.deps, { resume: false }).run() };
+}
+
+const mergerTags = (w: World) => w.agents.filter((a) => a.role === "run-merger").map((a) => a.tag);
+
+describe("merge: main moves again after the full verify", () => {
+  it("checks a later round with the scoped verify since main's commit the last check took in", async () => {
+    const { w, checks } = await movingMerge(2);
+    assert.deepEqual(checks, ["verify", "verify --since main1", "verify --since main2"]);
+    assert.equal(w.story("alpha").status, "done");
+  });
+
+  it("runs the full verify when the scoped one does not pass, whatever its exit, and starts no fix for it", async () => {
+    for (const exit of [1, 69]) {
+      const { w, checks } = await movingMerge(1, [0, exit]);
+      assert.deepEqual(checks, ["verify", "verify --since main1", "verify"], `exit ${exit}`);
+      assert.deepEqual(mergerTags(w), []);
+      assert.equal(w.story("alpha").status, "done");
+    }
+  });
+
+  it("runs the full verify after a later round's rebase whose conflict the run merger settled", async () => {
+    const { w, checks } = await movingMerge(1, [], 1);
+    assert.deepEqual(checks, ["verify", "verify"]);
+    assert.deepEqual(mergerTags(w), [undefined]);
+    assert.equal(w.story("alpha").status, "done");
+  });
+});
+
+describe("merge: a verify that gives up waiting for memory", () => {
+  it("runs it once more, with no fix, and merges when it passes", async () => {
+    const { w, checks } = await movingMerge(0, [69]);
+    assert.deepEqual(checks, ["verify", "verify"]);
+    assert.deepEqual(mergerTags(w), []);
+    assert.equal(w.story("alpha").status, "done");
+    assert.ok(w.lines.some((l) => l.endsWith("npm run verify GAVE UP waiting for memory, 0s")), w.lines.join("\n"));
+  });
+
+  it("gives a failure of the second run its fix, and stops the story on a second give-up, with no fix", async () => {
+    const failed = await movingMerge(0, [69, 1]);
+    assert.deepEqual([failed.checks.length, mergerTags(failed.w), failed.w.story("alpha").status], [3, ["verify"], "done"]);
+    const twice = await movingMerge(0, [69, 69]);
+    assert.deepEqual([twice.checks.length, mergerTags(twice.w), twice.w.story("alpha").status], [2, [], "finishing"]);
+    assert.match(twice.w.story("alpha").stop!.reason, /^the full verify gave up waiting for memory twice after the rebase onto main, so nothing was checked/);
+  });
+});
+
 describe("runPhases: finishing only on evidence", () => {
   it("stops a running story whose run worktree is removed, and leaves it running", async () => {
     const { result: { w, error } } = await replayAsync(SCENES, "wtGone");

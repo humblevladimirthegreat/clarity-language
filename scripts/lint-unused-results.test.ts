@@ -44,6 +44,7 @@ const DEPS = `import type { Git } from "./lib/git-run.ts";
 export type Deps = {
   git(cwd: string, ...args: string[]): Git;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
+  npmExit(cwd: string, script: string, ...args: string[]): Promise<number>;
   other(cwd: string): Promise<boolean>;
 };
 `;
@@ -78,14 +79,15 @@ describe("unusedResults", () => {
     assert.deepEqual(findings(body), ["scripts/use.ts:4: git", "scripts/use.ts:5: git", "scripts/use.ts:6: git"]);
   });
 
-  it("finds a discarded `Deps.npm` result, awaited or not, but not another `Promise<boolean>`", () => {
+  it("finds a discarded `Deps.npm` or `Deps.npmExit` result, awaited or not, but not another `Promise<boolean>`", () => {
     const body = `export async function f(deps: Deps): Promise<void> {
   await deps.npm(".", "verify");
   deps.npm(".", "verify");
   await deps.other(".");
+  await deps.npmExit(".", "verify");
 }
 `;
-    assert.deepEqual(findings(body), ["scripts/use.ts:4: npm", "scripts/use.ts:5: npm"]);
+    assert.deepEqual(findings(body), ["scripts/use.ts:4: npm", "scripts/use.ts:5: npm", "scripts/use.ts:7: npm"]);
   });
 
   it("passes a `void` discard with a comment on the line above, and refuses one without", () => {

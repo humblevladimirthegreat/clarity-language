@@ -214,6 +214,7 @@ export const cli = defineCli({
       "a step failed with an error, printed on stderr",
     ],
     2: ["a bad argument", "flags that do not combine", "a flag npm took for itself (give it after `--`)"],
+    69: "gave up waiting for memory (HEAVY_MEMORY_WAIT_MS), so nothing, or not everything, was checked: run it again",
     129: "--snapshot stopped by SIGHUP (it removes its worktree first)",
     130: "--snapshot stopped by SIGINT (it removes its worktree first)",
     143: "--snapshot stopped by SIGTERM (it removes its worktree first)",
@@ -315,8 +316,8 @@ type Run = {
   assertions: Map<string, string>;
   testFiles: Map<string, string>;
   locations: Map<ErrorKey, string[]>;
-  /** The build exited nonzero with no failed job line: it never reached its jobs ({@link buildCrashed}). */
-  crashed?: string;
+  /** The build exited nonzero with no failed job line: it never reached its jobs ({@link buildCrashed}). `exit` is verify's own. */
+  crashed?: { reason: string; exit: number };
 };
 
 /**
@@ -326,6 +327,15 @@ type Run = {
 export function buildEnv(fast: boolean, baseline: boolean): Record<string, string> {
   if (fast) return { BUILD_SKIP_TEST: "1", BUILD_VERBOSE: "" };
   return baseline ? { BUILD_VERBOSE: "", TEST_NO_CACHE: "1", [NO_CACHE_ENV]: "1" } : { BUILD_VERBOSE: "" };
+}
+
+/**
+ * Why a build that exited `code` never reached its jobs, and verify's exit for it: `LOW_MEMORY` when the build gave up
+ * waiting for memory, which says nothing about the tree, so a caller can tell it from a failure; else 1.
+ */
+export function buildCrash(code: number): { reason: string; exit: number } {
+  if (code === LOW_MEMORY) return { reason: `the build gave up waiting for memory (exit ${code}): it never reached its jobs, so nothing was checked`, exit: LOW_MEMORY };
+  return { reason: `the build exited ${code} with no failed job line: it never reached its jobs`, exit: 1 };
 }
 
 function run(fast: boolean, baseline: boolean): Run {
@@ -346,7 +356,7 @@ function run(fast: boolean, baseline: boolean): Run {
   const label = "cheat-sheet-blocks --write";
   jobs.unshift({ label, ok: blocks.code === 0, lines: blocks.out.split("\n") });
   const result = summarize(jobs, buildOut, new Set(jobs.map((j) => j.label)));
-  if (buildCrashed(build.code, jobs.slice(1))) result.crashed = `the build exited ${build.code} with no failed job line: it never reached its jobs`;
+  if (buildCrashed(build.code, jobs.slice(1))) result.crashed = buildCrash(build.code);
   return result;
 }
 
@@ -800,9 +810,9 @@ async function main(options: VerifyOptions): Promise<void> {
   // A build that never reached its jobs is no key: a baseline that saved one would let a later run that crashed the same way pass.
   if (whole.crashed) {
     if (full) recordFullRun(REPO_ROOT, { ...startState!, keys: [], crashed: true });
-    console.log(`verify${options.baseline ? " --baseline" : ""}: FAIL, ${whole.crashed}${options.baseline ? "; no baseline saved" : ""} (${secs})`);
+    console.log(`verify${options.baseline ? " --baseline" : ""}: FAIL, ${whole.crashed.reason}${options.baseline ? "; no baseline saved" : ""} (${secs})`);
     console.log(`  full log: ${LAST_LOG_REL}`);
-    process.exit(1);
+    process.exit(whole.crashed.exit);
   }
 
   // A snapshot's build files its record for the checkout it builds for.

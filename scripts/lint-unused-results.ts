@@ -64,14 +64,17 @@ function ownerName(decl: ts.Declaration): string | undefined {
   return undefined;
 }
 
-/** True when `call` calls the `npm` member of a `Deps` type: a method signature, or a property of function type. */
+/** The members of a `Deps` type that run an npm script, whose result must be read. */
+const NPM_MEMBERS: ReadonlySet<string> = new Set(["npm", "npmExit"]);
+
+/** True when `call` calls an `NPM_MEMBERS` member of a `Deps` type: a method signature, or a property of function type. */
 function callsDepsNpm(call: ts.CallExpression, checker: ts.TypeChecker): boolean {
   const decl = checker.getResolvedSignature(call)?.getDeclaration();
   if (!decl) return false;
   // A property `npm: (...) => Promise<boolean>` resolves to the function type node; its member is the parent.
   const member = ts.isFunctionTypeNode(decl) && ts.isPropertySignature(decl.parent) ? decl.parent : decl;
   if (!ts.isMethodSignature(member) && !ts.isPropertySignature(member)) return false;
-  return !!member.name && ts.isIdentifier(member.name) && member.name.text === "npm" && ownerName(member) === "Deps";
+  return !!member.name && ts.isIdentifier(member.name) && NPM_MEMBERS.has(member.name.text) && ownerName(member) === "Deps";
 }
 
 /** What the expression's value is, when it is a result that must be read; undefined otherwise. */

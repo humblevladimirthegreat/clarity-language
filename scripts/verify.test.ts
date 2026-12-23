@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 import { CliRefusal } from "../src/define-cli.mjs";
 import type { DocReads } from "./lib/doc-reads.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
-import { buildEnv, lintJobsAtOnce, readOptions, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged } from "./verify.ts";
+import { buildCrash, buildEnv, lintJobsAtOnce, readOptions, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -88,6 +88,12 @@ describe("verify's command line", () => {
     assert.equal(buildEnv(false, true)["BUILD_NO_CACHE"], "1");
     assert.equal(buildEnv(false, false)["TEST_NO_CACHE"], undefined);
     assert.equal(buildEnv(false, false)["BUILD_NO_CACHE"], undefined);
+  });
+
+  it("exits 69 for a build that gave up waiting for memory, and 1 for one that crashed", () => {
+    assert.equal(buildCrash(69).exit, 69);
+    assert.match(buildCrash(69).reason, /gave up waiting for memory/);
+    assert.equal(buildCrash(127).exit, 1);
   });
 });
 
