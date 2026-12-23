@@ -262,6 +262,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### done-item-repeats-full-build
+
+- **Cause:** a story's Definition of Done names a full build (`npm run build`, `verify -- --baseline`) as an item's proof, beside the full `verify` that every run ends with, so the owner builds a commit that has just passed; in `tsx-cache-per-checkout` calls 27 to 29 ran both after the full `verify` and found nothing, where a test of the shared run-folder helper would have done, though the standalone build did run a case of its own (medium confidence, not tried)
+- **Estimate:** about 8 critical-path minutes per run whose Definition of Done names extra full builds, 1 retro, about 8 critical-path minutes in total
+- **Fix size:** small, a sentence in `docs/meta/procedures/planning.md#what-a-plan-holds`: an item names another full build only for a path that `verify` does not take, and otherwise names a test (medium confidence, from one run)
+- **Source:** `tips-from_tsx-cache-per-checkout.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
