@@ -15,7 +15,8 @@
  *   order; the engines read most tables by job alone, so most have none. Any other set is an exported parser inventory
  *   of the probe, named by its export as written: its members are a set's or an array's values (an
  *   object element gives its `name`), or a record's keys; jobs are the records' `job` fields, where they have one.
- * A table named `form.<part>` is a part other tables name; it is checked like the rest and is no set.
+ * A table named `form.<part>` is a part other tables name; it is checked like the rest and is no set, but for those of
+ * `FORM_SETS`, which no set names, so that the drill trades them.
  * Every member of a spelling set (`closed.*`, `overlay.*`, a form table) has one job, unique in its set, none of whose
  * camelCase words is the member's spelling; a set that breaks this fails the run.
  * Each set's type names are the set name in PascalCase plus `Member` or `Job` (`closed.discourseHook` →
@@ -60,6 +61,11 @@ export const JOB_CONSTANTS: Readonly<Record<string, string>> = {
   SERIES: "parser.JOIN_SERIES_CONSTRUCTIONS",
   VOWEL: "form.vowelSeries",
 };
+/**
+ * The `form.*` tables that are sets: a word spells their members and no `parser.*` set names those members, so a trade
+ * reaches them only as a set of their own (the role letters are traded through `parser.JOIN_BY_POS`, which names them).
+ */
+export const FORM_SETS: ReadonlySet<string> = new Set(["form.vowelSeries"]);
 /** The generated rejection ids, relative to the repo root. */
 export const IDS_OUTPUT = "src/grammar/ids.generated.ts";
 /** The generated data spellings by job, relative to the repo root: what a form table's `same` reads for a data set. */
@@ -245,7 +251,8 @@ export function tableSet(table: FormTable, data: DataForms, value: unknown): { s
 
 /**
  * Every set from the repo's data, form tables and parser modules, sorted by name, and what is wrong with their jobs or
- * tables. A parser set with a form table is read from the table; a `form.*` table is checked, and is no set.
+ * tables. A parser set with a form table is read from the table; a `form.*` table is checked, and is a set only in
+ * {@link FORM_SETS}.
  */
 export async function collectSets(data: DataForms = dataForms(dataRows())): Promise<{ sets: GrammarSet[]; errors: string[] }> {
   const rows = dataRows();
@@ -258,7 +265,7 @@ export async function collectSets(data: DataForms = dataForms(dataRows())): Prom
   for (const table of FORM_TABLES) {
     const checked = tableSet(table, data, inventories[table.name.slice("parser.".length)]);
     errors.push(...checked.errors);
-    if (table.name.startsWith("parser.")) tables.set(table.name, checked.set);
+    if (table.name.startsWith("parser.") || FORM_SETS.has(table.name)) tables.set(table.name, checked.set);
   }
   const sets = [
     ...kindSets("closed", rows.filter((r) => r.set.startsWith("closed.")).map((r) => ({ kind: r.set.slice("closed.".length), member: r.member, job: r.job }))),
@@ -329,8 +336,8 @@ export function renderSets(sets: readonly GrammarSet[]): string {
   out.push("/** Every set name. */");
   out.push(union("SetName", sorted.map((set) => set.name)));
   out.push("");
-  out.push("/** Every job id on an inventory row (\`closed.*\`, \`overlay.*\`); a parser set's jobs keep their own union. */");
-  out.push(union("JobId", sortedUnique(sorted.filter((set) => !set.name.startsWith("parser.")).flatMap((set) => set.jobs))));
+  out.push("/** Every job id on an inventory row (\`closed.*\`, \`overlay.*\`); a form table's jobs keep their own union. */");
+  out.push(union("JobId", sortedUnique(sorted.filter((set) => /^(closed|overlay)\./.test(set.name)).flatMap((set) => set.jobs))));
   out.push("");
   out.push("/** Each set's members (and jobs, where it has them), for tools that read them at run time. */");
   out.push("export const GRAMMAR_SETS = {");
@@ -356,7 +363,7 @@ export function renderSets(sets: readonly GrammarSet[]): string {
  */
 export function renderJobs(sets: readonly GrammarSet[], tables: readonly FormTable[] = FORM_TABLES, constants: Readonly<Record<string, string>> = JOB_CONSTANTS): string {
   const jobsOf = new Map(tables.map((table): [string, string[]] => [table.name, table.members.map((m) => m.job)]));
-  const named = sets.filter((set) => set.jobs.length > 0 && (!set.name.startsWith("parser.") || jobsOf.has(set.name))).map((set) => set.name);
+  const named = sets.filter((set) => set.jobs.length > 0 && (/^(closed|overlay)\./.test(set.name) || jobsOf.has(set.name))).map((set) => set.name);
   const parts = [...jobsOf.keys()].filter((name) => !named.includes(name)).sort(byCodePoint);
   const types = named.map((name) => `${typeBase(name)}Job`).sort(byCodePoint);
   const out = [

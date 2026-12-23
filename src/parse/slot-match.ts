@@ -104,6 +104,9 @@ function codePartReader(row: CodeSetRow): (word: LexWord) => Code | undefined {
     }
     case "roleLetter":
       return (word) => (word.pos === undefined ? undefined : memberCode("form.roleLetter", word.pos));
+    // A word may hold several (`zwaduduyel`), so no one part of it is the set's member: a slot names the field.
+    case "seamVowel":
+      throw new Error(`${row.set} is read by the slot fields that hold a seam vowel, never as a slot's set`);
     default:
       return assertNever(row.part);
   }

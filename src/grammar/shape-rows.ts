@@ -168,8 +168,9 @@ export const grammar = {
         fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "hookPrefix" }, "family.leftRoots": { constant: [] }, "family.hook": { concat: [{ given: "vowels" }, { first: [{ text: "zone" }], default: { constant: "l" } }] }, "family.rightRoots": { list: "roots" }, "family.reachVowel": { given: "reach" } },
       },
     },
-    // The extra-noun hooks' vowels (hooks.md#extra-noun-intermediate); other pairs (`ea`, `ou`, …) have no hook.
-    { id: "HookPrefixVowels.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { text: "vowels" } } },
+    // The extra-noun hooks' vowels (hooks.md#extra-noun-intermediate); other pairs (`ea`, `ou`, …) have no hook. The hook
+    // sets spell a hook whole, so its vowels are read as written.
+    { id: "HookPrefixVowels.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { written: "vowels" } } },
     // Simplex or stacked seam after mid-word `th` (sakes.md; label-seams.md#label-reach).
     { id: "SeamVowel.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { job: "vowels" } } },
     // Sakes: sake root + `th` + stance vowel (sakes.md); optional emotion tail = horizon letter + urge hook vowel(s)

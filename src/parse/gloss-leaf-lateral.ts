@@ -1,11 +1,11 @@
 /** Leaf family: viewpoint laterals ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)). */
-import { built, frontPartsOf, part, TH_SEAM, type BuiltWord, endingPart } from "../forms/built.js";
+import { built, frontPartsOf, part, TH_SEAM, type BuiltWord, endingPart, vowelPart } from "../forms/built.js";
 import { type GlossIndex } from "./gloss-inverse.js";
 import { codeCandidates } from "./gloss-leaf.js";
 import { onRole } from "./gloss-leaf-holder.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { frontLeaf, HOSTED, leafPattern, LEFT_BOUND, type LeafFront } from "../forms/leaf-front.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import { membersIn } from "../forms/set-jobs.js";
 
 /** The fronts a lateral takes (viewpoint.md#a-side-of-a-facing-person): every role but a stance, a joiner and an act, and the bound two. */
@@ -23,7 +23,7 @@ export function lateralCandidates(core: string, index: GlossIndex): BuiltWord[] 
   const front = frontPartsOf(leaf[1]);
   const anchors =
     leaf[3] === "landmark"
-      ? membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS").map((ending): BuiltWord => [part("root", "e"), endingPart(ending)])
+      ? membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS").map((ending): BuiltWord => [vowelPart("reach", VOWEL.front), endingPart(ending)])
       : onRole(codeCandidates(frontLeaf(ROLE.subject, leaf[3]!), index, false), ROLE.subject).map((form) => form.slice(1));
   return [...(index.roots.get(leaf[2]!) ?? [])].flatMap((root) => anchors.map((anchor) => built(front, part("root", root), TH_SEAM, anchor)));
 }

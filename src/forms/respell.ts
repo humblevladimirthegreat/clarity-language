@@ -19,7 +19,7 @@ import { defaultFormInventory } from "./inventory.js";
 import { asSpelling } from "./spelling.js";
 
 /** A slot an inventory can trade: every slot but the opaque ones, which keep their letters. */
-export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign">;
+export type TradeSlot = Exclude<PartSlot, "digits" | "span" | "foreign"> | "seamVowel";
 
 /**
  * An inventory: how it spells each member. `words` is the whole-word rule, checked first: a whole word (`uwen`, `yal`)
@@ -67,10 +67,26 @@ function requireDefault(from: Inventory): void {
  * grammar spells from the endings (the row `ValueCompound.1`, src/grammar/shape-rows.ts; how-you-feel.md#feeling-word),
  * and a hook compound's left ending is its left word's cited ending (hook-compounds.md#hook-compounds), so the ending
  * map trades each; and a part consonant is a role letter (the rows `RoleCompound.1`, `sayWord.1`;
- * roles.md#role-compounds), so the role letter map trades it.
+ * roles.md#role-compounds), so the role letter map trades it. A stance, a reach, a pointer, a locus, an answer and a tag
+ * are each a member of the vowel series (`form.vowelSeries`), so the one map `seamVowel` trades them all.
  */
-function slotSpelledAs(slot: TradeSlot): TradeSlot {
-  return slot === "horizon" || slot === "leftEnding" ? "ending" : slot === "part" ? "pos" : slot;
+export function slotSpelledAs(slot: TradeSlot): TradeSlot {
+  switch (slot) {
+    case "horizon":
+    case "leftEnding":
+      return "ending";
+    case "part":
+      return "pos";
+    case "stance":
+    case "reach":
+    case "pointer":
+    case "locus":
+    case "answer":
+    case "tag":
+      return "seamVowel";
+    default:
+      return slot;
+  }
 }
 
 /**

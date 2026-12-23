@@ -140,6 +140,21 @@ export type ClosedTurnMember = "yal" | "yel" | "yol" | "yul";
 /** The job ids the `closed.turn` set's rows carry. */
 export type ClosedTurnJob = "command" | "prohibition" | "question" | "statement";
 
+/** The members of the `form.vowelSeries` set. */
+export type FormVowelSeriesMember = "a" | "ae" | "ao" | "e" | "o" | "oe" | "u" | "ua" | "ue" | "uo";
+/** The job ids the `form.vowelSeries` set's rows carry. */
+export type FormVowelSeriesJob =
+  | "back"
+  | "backFront"
+  | "close"
+  | "closeBack"
+  | "closeFront"
+  | "closeOpen"
+  | "front"
+  | "open"
+  | "openBack"
+  | "openFront";
+
 /** The members of the `overlay.ability` set. */
 export type OverlayAbilityMember = "odam";
 /** The job ids the `overlay.ability` set's rows carry. */
@@ -1138,6 +1153,7 @@ export type SetName =
   | "closed.pronoun"
   | "closed.stance"
   | "closed.turn"
+  | "form.vowelSeries"
   | "overlay.ability"
   | "overlay.attempt"
   | "overlay.cause"
@@ -1219,7 +1235,7 @@ export type SetName =
   | "parser.WORD_READING_CONSTRUCTIONS"
   | "parser.WORD_XFAMILY_CONSTRUCTIONS";
 
-/** Every job id on an inventory row (`closed.*`, `overlay.*`); a parser set's jobs keep their own union. */
+/** Every job id on an inventory row (`closed.*`, `overlay.*`); a form table's jobs keep their own union. */
 export type JobId =
   | "ability"
   | "about"
@@ -1471,6 +1487,12 @@ export const GRAMMAR_SETS = {
   "closed.turn": {
     members: ["yal", "yel", "yol", "yul"],
     jobs: ["command", "prohibition", "question", "statement"],
+  },
+  "form.vowelSeries": {
+    members: ["a", "ae", "ao", "e", "o", "oe", "u", "ua", "ue", "uo"],
+    jobs: [
+      "back", "backFront", "close", "closeBack", "closeFront", "closeOpen", "front", "open", "openBack", "openFront",
+    ],
   },
   "overlay.ability": {
     members: ["odam"],

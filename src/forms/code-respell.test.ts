@@ -29,6 +29,7 @@ const CASES: Record<CodePart, [set: string, a: string, b: string, word: string, 
   seriesEnding: ["parser.TIME_JOINS", "al", "am", "hal", "ham"],
   hook: ["parser.HOOK_EXTRA_NOUN", "ar", "er", "ar", "er"],
   roleLetter: ["form.roleLetter", "z", "d", "zazozon", "dazozon"],
+  seamVowel: ["form.vowelSeries", "a", "e", "dowurolahathal", "dowurolahathel"],
 };
 
 describe("code respell", () => {

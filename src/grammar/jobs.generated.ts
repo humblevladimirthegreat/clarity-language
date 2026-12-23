@@ -9,6 +9,7 @@ import type {
   ClosedPronounJob,
   ClosedStanceJob,
   ClosedTurnJob,
+  FormVowelSeriesJob,
   OverlayAbilityJob,
   OverlayAttemptJob,
   OverlayCauseJob,
@@ -91,7 +92,7 @@ export type SetJobs = {
   "form.numberWord": "decimalPoint" | "exponentDown" | "exponentEnd" | "exponentUp" | "groupSeparator" | "percent" | "percentagePoints";
   "form.pluralMark": "plural";
   "form.roleLetter": "act" | "adjective" | "adverb" | "extraNoun" | "joiner" | "nextDescriber" | "object" | "stance" | "subject" | "verb";
-  "form.vowelSeries": "back" | "backFront" | "close" | "closeBack" | "closeFront" | "closeOpen" | "front" | "open" | "openBack" | "openFront";
+  "form.vowelSeries": FormVowelSeriesJob;
   "form.wordMark": "approximateSeam" | "compoundSeam" | "hosted" | "reachSeam" | "roleMarker";
   "form.writingMark": "abstract" | "nameInstance" | "named";
   "form.writtenExponent": "exponentDown" | "exponentUp";

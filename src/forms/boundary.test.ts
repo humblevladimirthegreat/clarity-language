@@ -91,6 +91,7 @@ const WORDS = [...new Set([
   ...membersText("form.roleLetter").flatMap((letter) => membersText("parser.WORD_ENDING_CONSTRUCTIONS").map((ending) => `${letter}azozo${ending}`)),
   ...membersText("parser.JOIN_SERIES").flatMap((series) => ["l", "m", "r"].map((ending) => role(ROLE.subject) + series + ending)),
   ...JOINED_HOOKS.map((hook) => `${role(ROLE.subject)}${writtenHookForm(hook)}xual`),
+  ...membersText("form.vowelSeries").map((vowel) => `${role(ROLE.subject)}azozo${memberText("form.wordMark", "reachSeam")}${vowel}l`),
   ...membersText("parser.EXTRA_NOUN_HOOKS").map((hook) => `${role(ROLE.verb)}owurol${hook}`),
   ...["+", "-", "#", "#-", "_", "_#", "_-", "+-"].flatMap((marker) => [`${role(ROLE.adjective)}${spokenOfWritten(marker, base)}bal`, `${role(ROLE.adjective)}${marker}3`]),
   ...DRAWN.words,
