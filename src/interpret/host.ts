@@ -127,6 +127,8 @@ export type Question<E> =
       about: string;
       candidates: E[];
       role?: ClaimRole;
+      /** The place's landmark is asked, not the role's own term: `role` is then only the letter the reply takes. */
+      place?: true;
       pick?: (reply: Reading, session: Session<E>) => E | undefined | Promise<E | undefined>;
       gloss?: string;
       english: string;
@@ -135,6 +137,9 @@ export type Question<E> =
 
 /** The person's answer to a step's question: the candidate picked, or *yes* / *no*. */
 export type Answer<E> = { kind: "which"; entity: E } | { kind: "may"; yes: boolean };
+
+/** A question the person has answered, with the answer. */
+export type Answered<E> = { question: Question<E>; answer: Answer<E> };
 
 /** The step asks the person before it runs: the turn ends with `ask`, and the reply calls the handler again with its answer. */
 export type Asking<E> = { ok: false; ask: Question<E> };
@@ -178,10 +183,11 @@ export type Host<E = string> = {
   handler?: (root: string) => Handler<E> | undefined;
   /**
    * What a statement does beyond being logged. Called before the turn is logged; a {@link Refusal} makes the reading
-   * `refused`, and the turn then leaves the log as it was. It may answer later (a promise); the loop awaits it before the
-   * turn's next statement.
+   * `refused`, and the turn then leaves the log as it was. An {@link Asking} asks the person first, as a handler's does:
+   * the reply calls it again, with each of its questions answered so far in `answers`, in order. It may answer later (a
+   * promise); the loop awaits it before the turn's next statement.
    */
-  told?: (reading: Reading, session: Session<E>) => Effect[] | Refusal | Promise<Effect[] | Refusal>;
+  told?: (reading: Reading, session: Session<E>, answers: readonly Answered<E>[]) => Effect[] | Refusal | Asking<E> | Promise<Effect[] | Refusal | Asking<E>>;
   /**
    * Which frames count, and who wins. Unset: the loop's default verdict (run.ts). It may answer later (a promise); the
    * loop awaits it before the turn's next reading.
@@ -216,7 +222,7 @@ export type Session<E = string> = {
   at: number;
   /** The standing orders' last trigger answers and spent once-orders (standing-orders.ts); unset, nothing asked yet. */
   standing?: StandingState;
-  /** A command waiting on the person's reply to a step's question (run.ts): the next turn that parses answers it or drops it. */
+  /** A command or a told statement waiting on the person's reply to its question (run.ts): the next turn that parses answers it or drops it. */
   pending?: Pending<E>;
 };
 

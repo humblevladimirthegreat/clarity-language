@@ -8,6 +8,7 @@ import { classify, type ClassifyTables } from "../parse/classify.js";
 import { GlossSpellError } from "../forms/gloss-assemble.js";
 import { glossToAgeben, indexRootForms, seriesGlossIndex, type GlossIndex } from "../parse/gloss-inverse.js";
 import { morphGlossFor } from "../parse/morph-gloss.js";
+import { parseWithTables } from "../parse/parse-core.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
 import { parseWords } from "../forms/word.js";
 import { checkLine, closed } from "../interpret/reply.js";
@@ -56,6 +57,25 @@ export function unknownWordsIn(result: ParseResult): string[] {
   };
   visit(result.utterances);
   return [...found];
+}
+
+/** What reading a line needs, and the words in it the lexicon does not know. */
+export type LineUse = { constructions: string[]; roots: string[]; unknown: string[] };
+
+/**
+ * What a line needs that does not parse alone (a short reply, fill-ask-jobs.md#short-replies), read after `before`: what
+ * the two parse to together, less what `before` needs by itself. Throws the parser's rejection when they do not parse.
+ */
+export function readAfter(before: string, ageben: string, tables: ClassifyTables): LineUse {
+  const use = (text: string): LineUse => {
+    const result = parseWithTables(text, tables, { constructions: true, afterSentence: true });
+    return { constructions: result.constructions ?? [], roots: lineRoots(result), unknown: unknownWordsIn(result) };
+  };
+  if (!before) return use(ageben);
+  const both = use(`${before} ${ageben}`);
+  const had = use(before);
+  const added = (key: keyof LineUse) => both[key].filter((each) => !had[key].includes(each));
+  return { constructions: added("constructions"), roots: added("roots"), unknown: added("unknown") };
 }
 
 /** A line the game is about to show, with what reading it needs; undefined unless it reads one way. */

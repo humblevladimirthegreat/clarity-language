@@ -660,7 +660,8 @@ function isLateOdoAt(before: IToken[]): boolean {
     while (before[i]?.tokenType === B) i -= 1;
   }
   const offset = before[i];
-  const number = (offset?.payload as LexWord | undefined)?.family.kind === "number";
+  // The end mark of the sentence before has a payload with no family.
+  const number = (offset?.payload as Partial<LexWord> | undefined)?.family?.kind === "number";
   return !!offset && tokenIs(offset, HostedBNumber, HostedBJoined) && number && !!before[i - 1] && tokenIs(before[i - 1]!, HTh, HZone);
 }
 

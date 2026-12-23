@@ -23,7 +23,7 @@ import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { throughAntecedent } from "./match.js";
 import { thing } from "./read-context.js";
 import type { ParseResult } from "../parse/types.js";
-import type { BlankSite } from "./host.js";
+import type { BlankSite, Question } from "./host.js";
 import type { Reading, Term } from "./types.js";
 import { claimRoleOfCodeIn, isClaimRole, type ClaimRole } from "./claim-roles.js";
 import { ROLE } from "../grammar/jobs.generated.js";
@@ -36,7 +36,15 @@ export type Draft = { gloss: string; english: string };
 export type ReplyShape = "yes" | "no" | "cannotSay" | "fillFragment" | "fillClause" | "whichOne" | "why" | "clash" | "giveUp" | "handler" | "stepRefused" | "standingLoop" | "firingCap" | "ask";
 
 /** A line the interpreter shows: spelled and parsed. A *why* reply carries `because` and no line. */
-export type Reply = { shape: ReplyShape; english: string; ageben?: string; gloss?: string; because?: string[] };
+export type Reply = {
+  shape: ReplyShape;
+  english: string;
+  ageben?: string;
+  gloss?: string;
+  because?: string[];
+  /** The line it was checked after: a short reply (*which one?*) does not parse without it. */
+  before?: string;
+};
 
 
 /** A spelled line, parsed: `ok` when it reads as one tree; otherwise why not, with the parse when it read several ways. */
@@ -116,7 +124,7 @@ function spellOnce(gloss: string, tables: ClassifyTables, options: SpellOptions)
 export function firstReply(shape: ReplyShape, drafts: readonly Draft[], tables: ClassifyTables, options: SpellOptions = {}): Reply | undefined {
   for (const draft of drafts) {
     const ageben = spell(draft, tables, options);
-    if (ageben) return { shape, english: draft.english, ageben, gloss: draft.gloss };
+    if (ageben) return { shape, english: draft.english, ageben, gloss: draft.gloss, ...(options.before?.trim() ? { before: closed(options.before.trim()) } : {}) };
   }
   return undefined;
 }
@@ -186,6 +194,15 @@ export function askReply(question: { gloss?: string; english: string }, tables: 
 /** *Which one?*: a fill-ask blank in the role the ambiguous term fills (fill-ask-roles.md#who-which-and-any). */
 export function whichOneDraft(role: ClaimRole): Draft {
   return { gloss: `${frontLeaf(ROLE.act, "question")} | ${frontLeaf(role, "wh")}`, english: "Which one?" };
+}
+
+/**
+ * The question *which one?* for a role that refers to several, the one way the loop and a host ask it. `name` says what
+ * was asked in `about`; `place` marks the first place detail's landmark, asked with the letter of `role`.
+ */
+export function whichQuestion<E>(role: ClaimRole, candidates: E[], { name, place }: { name?: string; place?: boolean } = {}): Extract<Question<E>, { kind: "which" }> {
+  const asked = name ?? (place ? "place" : memberText("form.roleLetter", role));
+  return { kind: "which", about: `${asked}: several referents`, candidates, role, ...(place ? { place } : {}), ...whichOneDraft(role) };
 }
 
 /**

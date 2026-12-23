@@ -13,7 +13,8 @@
  * list (host.ts). Outcomes: `parse` (did not parse), `beyond` (parsed, but something on it is not read, not ordered,
  * not accepted, not handled, or framed off the list; always named), `refused` (the host or its verdict said no), `ok`.
  * A turn with any reading beyond dispatches nothing and leaves the log as it was; a turn with a refused statement
- * dispatches the rest and leaves the log as it was. A turn is logged whole or not at all.
+ * dispatches the rest and leaves the log as it was. A turn is logged whole or not at all: one whose statement asks the
+ * person waits outside the log ({@link Unlogged}), and enters it with the reply once every statement is told.
  */
 import { invariant } from "../assert.js";
 import { ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -32,6 +33,7 @@ import {
   passThrough,
   thenNotVerb,
   type Answer,
+  type Answered,
   type Bound,
   type ClaimRole,
   type Effect,
@@ -42,7 +44,7 @@ import {
   type Session,
   type Verdict,
 } from "./host.js";
-import { appendTurn, emptyLog, readQuestion, ruleBroken, type RuleBroken } from "./log.js";
+import { appendTurn, emptyLog, readQuestion, ruleBroken, type Log, type RuleBroken } from "./log.js";
 import { allReadings } from "./read.js";
 import { plain } from "./standing.js";
 import { checkStanding, emptyStanding, isStanding, withdraws, type Firing } from "./standing-orders.js";
@@ -125,13 +127,13 @@ export type TurnResult = RuleBroken & {
   /** The standing orders that fired after the turn, in log order, each with its own steps (standing-orders.ts). */
   firings: Firing[];
   /**
-   * The question a step asked the person, which ended the turn: the command waits on the next turn's reply (the
+   * The question a step or a told statement asked the person, which ended the turn: it waits on the next turn's reply (the
    * session's `pending`), and its reading is `refused` with the question's `about` until then.
    */
   asked?: { reading: ReadingId; question: Question<unknown> };
-  /** The command this turn replied to: its result is among `readings`, with what ran from the step that asked. */
+  /** The command or statement this turn replied to: its result is among `readings`, with what ran from the step that asked. */
   resumed?: ReadingId;
-  /** The command this turn did not reply to: it, and the rest of its turn, were dropped with no host call. */
+  /** The command or statement this turn did not reply to: it, and the rest of its turn, were dropped with no host call. */
   dropped?: ReadingId;
 };
 
@@ -334,9 +336,57 @@ type Turn = { readings: readonly Reading[]; text: string; referred: Referred };
  * A command waiting on the person's reply to a step's question (interpreter-hosts.md#the-host): the turn it was given
  * in, and its place there (`index`). The next turn that parses replies to it, and the walk goes on, then the rest of
  * that turn; or it does not, and the command and the rest of its turn are dropped. `reply` is the turn that answered the
- * question before this one, which the next reply comes right after.
+ * question before this one, which the next reply comes right after. A told statement waits the same way, and its turn
+ * is `unlogged` until it is told.
  */
-export type Pending<E> = Turn & { sentence: Reading; index: number; asked: Asked<E>; reply?: readonly Reading[] };
+export type Pending<E> = Turn & { sentence: Reading; index: number; asked: Asked<E>; reply?: readonly Reading[]; unlogged?: Unlogged };
+
+/**
+ * A turn whose statement waits on the person: the log as it will be once the statement is told (the reply is read
+ * against it), the next turn's `at`, and whether another statement of the turn was refused, which keeps it all out.
+ */
+type Unlogged = { log: Log; at: number; refused: boolean };
+
+/** The conversation the next turn is read in: the session's log, with the turn that waits outside it on a question. */
+export const conversation = <E>(session: Session<E>): Log => session.pending?.unlogged?.log ?? session.log;
+
+/** Tell the host one statement. A question of its own (`asked`) calls it again with the answer; a *no* to *may I?* refuses it. */
+async function tell<E>(reading: Reading, text: string, session: Session<E>, answers: readonly Answered<E>[] = []): Promise<Evaluation<E>> {
+  const none = { steps: [], conditions: [], effects: [], replies: [] };
+  const said = (await session.host.told?.(reading, session, answers)) ?? [];
+  if (Array.isArray(said)) return { ...none, outcome: "ok", effects: said.map((e) => ({ reading: reading.id, ...e })) };
+  if (!("ask" in said)) return { ...none, outcome: "refused", refused: said.reason };
+  const question = said.ask;
+  const asked: Asked<E> = {
+    step: reading,
+    sentence: reading,
+    question,
+    resume: async (answer) =>
+      answer.kind === "may" && !answer.yes ? { ...none, outcome: "refused", refused: `${question.about}: no` } : tell(reading, text, session, [...answers, { question, answer }]),
+    drop: async () => {},
+  };
+  return { ...none, outcome: "refused", refused: question.about, replies: [askReply(question, session.tables, text)], asked };
+}
+
+/** A told statement's result. */
+function toldResult<E>(reading: Reading, done: Evaluation<E>): ReadingResult {
+  return { reading, force: forceOf(reading)!, outcome: done.outcome, ...(done.refused !== undefined ? { refused: done.refused } : {}), effects: done.effects, replies: done.replies };
+}
+
+/** Tell a turn's statements from `from` on, in text order; one that asks the person stops there, and is returned. */
+async function tellFrom<E>(turn: Turn, from: number, session: Session<E>, results: (ReadingResult | undefined)[], told: (r: Reading) => boolean): Promise<{ index: number; asked: Asked<E> } | undefined> {
+  for (let i = from; i < turn.readings.length; i++) {
+    const reading = turn.readings[i]!;
+    if (!told(reading)) continue;
+    const done = await tell(reading, turn.text, session);
+    results[i] = toldResult(reading, done);
+    if (done.asked) return { index: i, asked: done.asked };
+  }
+  return undefined;
+}
+
+/** Whether a statement told so far was refused for good; one that only waits on its question (`waits`) is not. */
+const anyRefused = (results: readonly (ReadingResult | undefined)[], waits?: number): boolean => results.some((r, i) => i !== waits && r?.outcome === "refused");
 
 /**
  * Dispatch a turn's questions and commands from `from` on, in text order. A command whose step asks the person ends
@@ -383,6 +433,8 @@ function isShortReply(text: string, reading: Reading, tables: ClassifyTables): b
 /**
  * The term a short reply puts in the asked role: the reply says the command again, so the step's reading is found in
  * it at the step's place in the command's clause join; the place (`/b/` with no role term) is its first place detail's landmark.
+ * An adjective said with the noun, or alone (`deboral gerulol.`, *a red bell*), is the reading's predicate, since the
+ * reply's own words have no verb: the clause it answers has one, so the adjective says which one is meant.
  */
 function replyTerm(reply: Reading, asked: Asked<unknown>, role: ClaimRole): { reading: Reading; term: Term } | undefined {
   const { step, sentence } = asked;
@@ -393,7 +445,10 @@ function replyTerm(reply: Reading, asked: Asked<unknown>, role: ClaimRole): { re
   const at = step === sentence ? reply : members(reply)[members(sentence).indexOf(step)];
   if (!at || stepVerb(at, reply)?.root !== stepVerb(step, sentence)?.root) return undefined;
   const term = at.claim.roles[role] ?? (role === ROLE.extraNoun ? firstPlace(at.claim)?.hosted : undefined);
-  return term ? { reading: at, term } : undefined;
+  if (!term) return undefined;
+  const adjectives = at.claim.predicate.flatMap((p) => ("details" in p && p.details ? p.details.filter((d) => d.kind === "adjective") : []));
+  if (!adjectives.length || (term.kind !== "thing" && term.kind !== "pronoun")) return { reading: at, term };
+  return { reading: at, term: { ...term, details: [...(term.details ?? []), ...adjectives] } };
 }
 
 /**
@@ -519,16 +574,17 @@ async function question<E>(reading: Reading, text: string, session: Session<E>):
  * the log stays a function of its turns.
  */
 export async function run<E>(text: string, session: Session<E>): Promise<TurnResult> {
-  const { host, tables } = session;
+  const { tables } = session;
   const empty = { beyond: [], readings: [], effects: [], replies: [], steps: [], firings: [] };
   let read: Reading[];
   try {
-    read = readQuestion(session.log, text, tables, { speaker: session.speaker });
+    read = readQuestion(conversation(session), text, tables, { speaker: session.speaker });
   } catch (error) {
     if (!isParseRejection(error)) throw error;
     return { outcome: "parse", error: error.message, ...ruleBroken(error), ...empty };
   }
   if (!read.length) return { outcome: "parse", error: "the turn holds no sentence", ...empty };
+  if (session.pending?.unlogged) return replyToTold(text, read, session, session.pending, session.pending.unlogged);
   // A command waiting on a step's question: this turn replies to it, or drops it (a turn that does not parse keeps it).
   const waiting = session.pending;
   delete session.pending;
@@ -573,16 +629,16 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
 
   // Statements (and turn words that make no claim) first: `told` runs before the turn is logged, and a refusal keeps the turn out of the log.
   const results: (ReadingResult | undefined)[] = readings.map(() => undefined);
-  for (const [i, reading] of readings.entries()) {
-    const force = forceOf(reading);
-    if ((force !== "statement" && force !== "said") || !told(reading)) continue;
-    const said = (await host.told?.(reading, session)) ?? [];
-    results[i] = Array.isArray(said)
-      ? { reading, force, outcome: "ok", effects: said.map((e) => ({ reading: reading.id, ...e })), replies: [] }
-      : { reading, force, outcome: "refused", refused: said.reason, effects: [], replies: [] };
+  // The turn's referred terms: a later step's role that points back to one takes its entity (decision 7).
+  const turn: Turn = { readings, text, referred: new Map() };
+  const asks = await tellFrom(turn, 0, session, results, told);
+  if (asks) {
+    invariant(logged, "a statement was told in a turn whose log holds a condition");
+    session.pending = { ...turn, sentence: readings[asks.index]!, ...asks, unlogged: { log: logged, at: session.at + 1, refused: anyRefused(results, asks.index) } };
+    return endTurn(results, [], session, undefined, dropped ?? {});
   }
   let given: number | undefined;
-  if (logged && !results.some((r) => r?.outcome === "refused")) {
+  if (logged && !anyRefused(results)) {
     session.log = logged;
     given = session.at;
     session.at += 1;
@@ -599,9 +655,51 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
     else await dispatch(was, was.index + 1, session, resumed, late);
     return endTurn(resumed, late, session, given, { resumed: was.sentence.id });
   }
-  // The turn's referred terms: a later step's role that points back to one takes its entity (decision 7).
-  await dispatch({ readings, text, referred: new Map() }, 0, session, results, late);
+  await dispatch(turn, 0, session, results, late);
   return endTurn(results, late, session, given, dropped ?? {});
+}
+
+/**
+ * A turn said while a told statement waits on its question. A reply calls `told` again, then the rest of that turn is
+ * told and dispatched, and both turns are logged unless a statement was refused. Any other turn drops the statement,
+ * which was never logged, and is run as if it had not been said; one that does not parse then keeps the question open.
+ */
+async function replyToTold<E>(text: string, read: readonly Reading[], session: Session<E>, waiting: Pending<E>, unlogged: Unlogged): Promise<TurnResult> {
+  const beyond: BeyondPart[] = [];
+  for (const r of read) beyond.push(...(await beyondBefore(r, session, read)));
+  const log = appendTurn(unlogged.log, { speaker: session.speaker, at: unlogged.at, text }, session.tables);
+  const reply = log.entries.length > unlogged.log.entries.length ? log.entries[log.entries.length - 1]!.readings : [];
+  const answer = beyond.length ? undefined : await replyTo(waiting, reply, text, session);
+  delete session.pending;
+  if (!answer) {
+    const result = await run(text, session);
+    if (result.outcome === "parse") {
+      session.pending = waiting;
+      return result;
+    }
+    return { ...result, dropped: waiting.sentence.id };
+  }
+  const results: (ReadingResult | undefined)[] = [];
+  const done = await waiting.asked.resume(answer);
+  results[waiting.index] = toldResult(waiting.sentence, done);
+  const asks = done.asked ? { index: waiting.index, asked: done.asked } : await tellFrom(waiting, waiting.index + 1, session, results, (r) => isTold(forceOf(r)));
+  const refused = unlogged.refused || anyRefused(results, asks?.index);
+  const extra = { resumed: waiting.sentence.id };
+  if (asks) {
+    session.pending = { ...waiting, sentence: waiting.readings[asks.index]!, ...asks, reply, unlogged: { log, at: unlogged.at + 1, refused } };
+    return endTurn(results, [], session, undefined, extra);
+  }
+  let given: number | undefined;
+  if (!refused) {
+    // An order given in the waiting turn is first checked after the next one, as any order is.
+    given = session.at;
+    session.log = log;
+    session.at = unlogged.at + 1;
+  }
+  const late: BeyondPart[] = [];
+  const { readings, text: said, referred } = waiting;
+  await dispatch({ readings, text: said, referred }, 0, session, results, late);
+  return endTurn(results, late, session, given, extra);
 }
 
 /**
