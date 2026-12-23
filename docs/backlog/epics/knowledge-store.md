@@ -108,6 +108,7 @@ These wait on `ageben-plan.md` becoming an epic, and get their story then:
 - **Gap ledger.** Each *I have no method for this* is logged by root, and says what to write next.
 - **Late binding in a method, early binding in a plan.** A method names its steps by shape, and the matcher finds every fit when it is used, so a new, more specific method serves old callers unedited. The instantiated plan (`ageben-plan.md`) records the hash of each tool and method its planner picked, so a run does what was approved, the run log says which pick a later solve would change, and a grant approved for a plan covers those hashes, not whatever a description says by the time the step runs.
 - **Methods first written:** by hand, or generalised from successful wizard runs.
+- **Whether a method may pin a step**, a question for the story that builds methods. Late binding lets a new, more specific tool or method take a step over unasked, which a person who tested one exact chain may not want. (a) Never: pinning is the plan's alone. (b) A method may name a step by hash where its author says so; such a method breaks when its tool changes, and the store has two kinds of step reference. The risk is small, since an approved plan keeps the hashes it recorded and the store only offers a new candidate, which the next plan's approval shows. **Recommendation (low):** (a), until a stored method fails because a new candidate took over a step.
 
 A store meta page, `docs/meta/knowledge-store.md`, owns the design above once it is built, with its row in `AGENTS.md`'s editor notes table.
 
@@ -138,27 +139,19 @@ A store meta page, `docs/meta/knowledge-store.md`, owns the design above once it
    **Class:** blocking, Scope.
    **Recommendation (medium):** (a), with (b) where two roots truly differ.
 
-3. **When the canonical form changes.** A new rewrite in `normalize`, or a new comparison in `sameReadings`, changes many hashes at once.
-   - (a) Store a canonical-form version beside each hash, and rehash the store when it changes.
-   - (b) Hash the text and the parse only, and compare meaning as now.
+3. **When the canonical form changes.** A new rewrite in `normalize`, a new comparison in `sameReadings`, or a lexicon row's `concrete` sense renamed (the hash keys each root by it) changes many hashes at once. Names, caches, and later the hashes a plan records and the grants approved for them are keyed by hash, so a silent change would leave an approved plan matching no tool.
+   - (a) Store a version beside each hash, covering the canonical form and the `concrete` senses, and rehash the store when it changes, keeping a map from each old hash to its new one so plan records and grants carry over; two entries a new rewrite makes equal show as duplicates for review. A test pins sample hashes, so a change to the canonical form fails until the version is raised.
+   - (b) Hash the gloss text and the parse only, and compare meaning in full at admission, over the candidates the root index names.
 
    **Class:** blocking, Scope.
-   **Recommendation (medium):** (a): rehashing is a rebuild like any cache's, and (b) loses the lookup in admission.
+   **Recommendation (medium):** (a): rehashing is a rebuild like any cache's, and (b) gives a reordered sentence another hash, which loses identity by meaning.
 
-4. **What a hash covers.**
-   - (a) The reading alone.
-   - (b) The reading and the sidecar's source and batch.
-
-   **Class:** blocking, Scope.
-   **Recommendation (medium):** (a): the same claim told by two sources is one claim with two owners in the log, and a confirmation is a record of its own, not a change to the entry.
-
-5. **Whether a method may pin a step.** Late binding lets a better method take over unasked, which a person who tested one exact chain may not want.
-   - (a) Never: pinning is the plan's alone.
-   - (b) A method may name a step by hash where its author says so.
+4. **What a hash covers.** A source is a frame in the sentence, so *Lee says X* and *Kim says X* already hash apart; the question is provenance. The same bare claim can arrive from two import batches, or be derived from two sets of entries.
+   - (a) The reading alone. A duplicate is not stored again: its batch and derived-from join the stored entry's provenance, and the entry stays while any of them still supports it, so dropping one bad batch never deletes a claim another batch gave too.
+   - (b) The reading and the sidecar's derived-from and batch, so each batch keeps its own copy of the claim.
 
    **Class:** blocking, Scope.
-   **Recommendation (low):** (a) until a stored method fails because a new, more specific one took over a step.
-   **Settled by:** a stored method that fails that way, once methods are stored.
+   **Recommendation (medium):** (a): one claim is one entry, and its provenance says everything that supports it; (b) stores the same claim many times.
 
 ## Not checked
 
