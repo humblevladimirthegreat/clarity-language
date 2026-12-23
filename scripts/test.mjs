@@ -24,7 +24,8 @@
 // A full run skips each test file whose inputs are unchanged since it last passed, and carries its times over
 // (scripts/lib/test-cache.ts, docs/meta/test-caches.md#result-cache); --no-cache runs every file.
 // Each run makes its own temp folder and points TMPDIR at it for everything it starts, then removes it on exit, so a
-// test's temp folders never pile up in the machine's (scripts/lib/test-tmpdir.ts).
+// test's temp folders never pile up in the machine's; a run started by a build or verify uses theirs
+// (scripts/lib/test-tmpdir.ts).
 import { spawn } from "node:child_process";
 import { globSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -42,7 +43,7 @@ import { testCostReport, timeAlone } from "./lib/test-cost.ts";
 import { PRELOAD, summarizeLog } from "./lib/test-processes.ts";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
-import { makeRunTmp, removeRunTmp, sweepRunTmps } from "./lib/test-tmpdir.ts";
+import { holdRunTmp } from "./lib/test-tmpdir.ts";
 
 
 const cli = defineCli({
@@ -143,10 +144,7 @@ else await holdTestSlot(root);
 
 sweepScratch();
 // After the slot: a run that waits holds no folder. Before any shard: each inherits TMPDIR.
-sweepRunTmps();
-const runTmp = makeRunTmp();
-process.env.TMPDIR = runTmp;
-process.on("exit", () => removeRunTmp(runTmp));
+holdRunTmp(root);
 
 let files;
 try {

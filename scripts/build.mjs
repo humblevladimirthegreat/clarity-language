@@ -31,6 +31,7 @@ import { holdHeavyLock } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { fullRunRefusal } from "./lib/wave-active.ts";
 import { mtime } from "./lib/run-bundled.mjs";
+import { holdRunTmp } from "./lib/test-tmpdir.ts";
 import { strayTmpEntries, sweepScratch, tmpPath, tmpRel } from "../src/tmp-paths.ts";
 
 const cli = defineCli({
@@ -155,6 +156,8 @@ await holdHeavyLock(root);
 const t0 = performance.now();
 
 sweepScratch();
+// Under the lock: a build that waits holds no folder. Before any job: each inherits TMPDIR (scripts/lib/test-tmpdir.ts).
+holdRunTmp(root);
 const stray = strayTmpEntries();
 if (stray.length) {
   const line = `warning: tmp/ holds ${stray.join(", ")} outside its tier folders; move each into one (src/tmp-paths.ts)`;
