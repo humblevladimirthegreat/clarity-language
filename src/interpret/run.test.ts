@@ -277,6 +277,13 @@ describe("run: questions and shared replies", () => {
     });
   }
 
+  it("a fill question between other sentences is answered with its own clause", async () => {
+    const session = createSession(toy().host, tables);
+    await run("zazozon balazun varal.", session);
+    const r = await run("zuwen vowurol. yel zar balazun varal. yel zahelan vehohel.", session);
+    assert.deepEqual(r.replies.filter((x) => x.shape === "fillClause").map((x) => x.ageben), ["zazozon balazun varal."]);
+  });
+
   it("a held answer that no line spells shows its English alone, not I can't say", async () => {
     const holds: Host["holds"] = () => [{ holds: true, source: "files", answers: { object: { leaf: "d<a>b.txt>", english: "a>b.txt" }, d: { leaf: "d<a>b.txt>", english: "a>b.txt" } } }];
     const [r] = await say(toy({ holds }), "y-question | z-Azozon | v-carry | d-wh");

@@ -59,6 +59,13 @@ function cutText(text: string, count: number, of: number, tables: ClassifyTables
   return { head: text.slice(0, next.start).trimEnd(), tail: text.slice(next.start), words: segments.slice(0, end).filter((s) => s.kind === "word").length };
 }
 
+/** One sentence of a part, as it was said; the whole text when it cannot be cut there. */
+export function sentenceText({ text, readings }: Part, index: number, tables: ClassifyTables): string {
+  const from = index ? cutText(text, index, readings.length, tables)?.tail : text;
+  if (from === undefined || index === readings.length - 1) return from ?? text;
+  return cutText(from, 1, readings.length - index, tables)?.head ?? text;
+}
+
 /** A turn stopped at a sentence that asks: the parts up to it, the log up to it, the parts still to come, and how the question is said. */
 export type Stop = LogAt & { parts: Part[]; rest: Part[]; asks: AskedAfter };
 

@@ -65,7 +65,7 @@ import {
   type PlaceBlank,
   type Reply,
 } from "./reply.js";
-import { logPart, logRest, referNoun, sentencesFrom, stopAt, type LogAt, type Part, type Place, type Stop, type Turn } from "./turn-parts.js";
+import { logPart, logRest, referNoun, sentencesFrom, sentenceText, stopAt, type LogAt, type Part, type Place, type Stop, type Turn } from "./turn-parts.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 
@@ -407,7 +407,7 @@ async function dispatch<E>(turn: Turn, from: Place, session: Session<E>, results
     const force = forceOf(reading)!;
     if (force === "statement" || force === "said") continue;
     if (force === "question") {
-      results.set(reading, await question(reading, part.text, session));
+      results.set(reading, await question(reading, part.text, sentenceText(part, place.index, session.tables), session));
       continue;
     }
     const stop = stopOnce(turn, place, () => session, session);
@@ -589,8 +589,8 @@ export async function askVerdict<E>(reading: Reading, session: Session<E>): Prom
   return { matches, held, verdict };
 }
 
-/** A question: ask the log, then live state, then the verdict, then replies. */
-async function question<E>(reading: Reading, text: string, session: Session<E>): Promise<ReadingResult> {
+/** A question: ask the log, then live state, then the verdict, then replies. `text` is what the person said, and `line` the question's own sentence of it. */
+async function question<E>(reading: Reading, text: string, line: string, session: Session<E>): Promise<ReadingResult> {
   const { tables } = session;
   const { matches, held, verdict } = await askVerdict(reading, session);
   const base = { reading, force: "question" as const, effects: [], matches, held, verdict };
@@ -609,7 +609,7 @@ async function question<E>(reading: Reading, text: string, session: Session<E>):
     const sites = blankSites(reading.claim);
     const placeAt = (at: string): PlaceBlank | undefined => {
       const site = sites.find((s) => s.at === at);
-      return site ? placeBlank(text, site, sites, tables) : undefined;
+      return site ? placeBlank(line, site, sites, tables) : undefined;
     };
     const leaves = verdict.answers.flatMap((a) => {
       const place = placeAt(a.at);
@@ -620,7 +620,7 @@ async function question<E>(reading: Reading, text: string, session: Session<E>):
     const fragments = fillFragmentDrafts(unique);
     push(firstReply("fillFragment", fragments, tables, { phrase: true }));
     if (unique.length === 1) {
-      const clause = fillClauseDraft(text, unique[0]!.at, unique[0]!, tables, unique[0]!.place);
+      const clause = fillClauseDraft(line, unique[0]!.at, unique[0]!, tables, unique[0]!.place);
       if (clause) push(firstReply("fillClause", [clause], tables));
     }
     // An answer no line spells (a value such as `a>b.txt`) shows its English alone, as a host's question does.
