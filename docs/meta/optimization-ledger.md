@@ -1243,6 +1243,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1396,6 +1397,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1544,6 +1546,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1943,6 +1946,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2074,6 +2078,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2204,6 +2209,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2402,6 +2408,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2528,6 +2535,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2719,6 +2727,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; none of the 5 matched heredoc calls ran to its timeout
   - solver-reading-rulings 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; the probe matched about 52 heredoc calls, and the pack flags no timeout
   - hygiene-untangle-translate 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires in P1, and no heredoc call hung or timed out
+  - summaries-flip 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 17 matched heredoc calls, none flagged as a timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3058,6 +3067,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3209,6 +3219,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3395,6 +3406,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: helped, 1 `lookup-chain` fire (P2, 19:35:37, after calls 43 to 45, about 77k); calls 46, 47 and 49 each held several lookups in one command
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3511,6 +3523,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3710,6 +3723,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3848,6 +3862,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: helped, the same fire; no chain of three or more one-lookup turns after it (calls 46 to 71)
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3960,6 +3975,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4072,6 +4088,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4183,6 +4200,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -4294,6 +4312,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4500,6 +4519,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -4608,6 +4628,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4716,6 +4737,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -4824,6 +4846,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -4930,6 +4953,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -5036,6 +5060,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -5142,6 +5167,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -5247,6 +5273,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -5353,6 +5380,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -5458,6 +5486,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5562,6 +5591,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -5720,6 +5750,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -5817,6 +5848,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -5913,6 +5945,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -6008,6 +6041,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -6099,6 +6133,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -6189,6 +6224,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -6279,6 +6315,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -6380,6 +6417,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -6479,6 +6517,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -6561,6 +6600,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -6682,6 +6722,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, trigger not met: no wave of leaves; P2 and P3 each raised `TABLE_ROWS` once for their own rows
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -6761,6 +6802,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -6862,6 +6904,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -6940,6 +6983,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -7018,6 +7062,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -7207,6 +7252,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -7281,6 +7327,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -7408,6 +7455,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -7495,6 +7543,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, trigger not met: P2's one chain past 150k was 3 turns and about 77k, under 10 turns and 200k
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -7564,6 +7613,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -7633,6 +7683,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -7702,6 +7753,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -7821,6 +7873,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -7885,6 +7938,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: helped, P1 ran its one `verify -- --changed` (call 28, 70 s, 17 test files) on C3's uncommitted file, before C3's commit, and none on a committed tree; C1 and C2 were committed on their tests alone and the full `verify` covered them (199 s, passed)
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -7949,6 +8003,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -8012,6 +8067,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -8070,6 +8126,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -8166,6 +8223,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -8219,6 +8277,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -8272,6 +8331,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -8351,7 +8411,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `grammar-rows -- --summary-only`: whether they read sections with `outline -- --prose` and write no section printer of their own, and how many tokens those reads carry
 - **Harm:** a cite the owner gets wrong because the prose left out the example or table row that backs it, or a page's top anchor that prints the whole page where one subsection would do
 - **Probe:** `phase-owner: bash /grammar-rows -- --summary-only/` or `bash /outline -- --prose/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: helped, the owner's script took each section's prose from `outline -- --prose`, with no prose printer of its own; the pairs file with that prose was about 60k tokens (about 231k carry)
@@ -8384,6 +8444,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: helped, the owner read the three sections of the 5 quotes to rehome with one `outline -- --prose` (call 28, about 5k tokens with the handoff check and two greps, 27k of carry) and wrote no section printer
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -8445,6 +8506,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -8486,6 +8548,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, `--summary-only` ran only for its closing counts (calls 10 and 15), which were 0 pairs, so there was nothing to lay out
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -8526,6 +8589,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -8579,6 +8643,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: helped, the warning came with the first probe in each phase (18:51:52, 19:22:13, 19:52:19), and no probe call examined was rerun because of a name; one P2 batch misled for another reason, a question's *we* (finding 3)
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-148 Bound a run of several test files with timeout 300
 
@@ -8656,6 +8721,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -8686,6 +8752,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -8715,6 +8782,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, the pack names no machine stop; its 1.4 min of heavy-lock waits include `engine-diff --diff` behind `solver-reading-rulings`, a real wait
   - solver-reading-rulings 2026-12-23: not exercised, the pack names no machine stop, and the heavy lock was waited on for 0.0 min
   - hygiene-untangle-translate 2026-12-23: not exercised, the pack has no *Machine stops* section, and the 5.5 min lock wait was another story's baseline (`forms-subsets-as-job-lists`, 332 s)
+  - summaries-flip 2026-12-23: not exercised, the pack names no machine stop, and the heavy lock was waited on for 0.0 min
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -8745,6 +8813,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8775,6 +8844,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, C1 added no file and touched no page; its one scoped check (call 20, 80 s) passed first time, with no `--lints` run
   - solver-reading-rulings 2026-12-23: harm, by its **Harm:** line: `--changed --lints` passed first time in P1 C1 (call 41, 73 s) and P3 C5 (call 51, 79 s), and the scoped checks after them passed at once (196 s and 206 s), so 152 s of lint rounds caught nothing; P1's C6 ran none, and its scoped check failed only on `page readers` (call 57)
   - hygiene-untangle-translate 2026-12-23: not exercised, no cluster added a file or edited a page, and the one scoped check passed first time
+  - summaries-flip 2026-12-23: no effect, C4 edited docs, but its scoped check (call 60) ran with no `--lints` before it and failed only on `lint fallbacks`, after 67 s; the next one (call 62, 52 s) passed
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -8822,6 +8892,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -8852,6 +8923,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-158 Time one test file alone against its budget
 
@@ -8882,6 +8954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -8893,7 +8966,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners the `guard-long-output` hook nudged: whether their later `cat` calls stay under 30,000 characters, by parallel calls or ranges, and how many of their outputs Bash still saves
 - **Harm:** an owner that splits a read into turns one after another, or that skips a file it needed
 - **Probe:** `hook guard-long-output`
-- **Status:** dormant (was trial)
+- **Status:** kept
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
@@ -8912,6 +8985,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: helped, 1 `guard-long-output` fire (20:33:16), beside two outputs Bash saved (calls 9 and 10, 37.5 KB and 40.2 KB); the owner read the files again in one turn of four parallel calls (12 to 15, each under 20,000 characters), and Bash saved no later output
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -8955,6 +9029,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, trigger not met: the recording step of call 14 named `live-stats.test.ts` as failing, the owner dropped that test case, and the full `verify` passed
   - solver-reading-rulings 2026-12-23: not exercised, trigger not met: every full `verify` passed
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, trigger not met: the one full `verify` (call 65) passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -8985,6 +9060,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9048,6 +9124,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -9091,6 +9168,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-168 outline --cluster names the open follow-ups on its files
 
@@ -9108,6 +9186,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, the one `outline --cluster` call (call 10) printed no `open follow-up` line
   - solver-reading-rulings 2026-12-23: not exercised, `outline --cluster` printed open follow-ups in P1 and P2 (`follow-ups.md` lines 15 and 31), none of which the clusters' changes fixed, and no owner met one later
   - hygiene-untangle-translate 2026-12-23: not exercised, `outline --cluster` (call 5) printed open follow-ups, one of them on `universalBody` in `translate-body.ts`, but the split changes no output and fixed none, and the owner did not widen the story
+  - summaries-flip 2026-12-23: not exercised, the one `outline --cluster` call (call 8) printed no `open follow-up` line
 
 ### OPT-169 Warn when a saved search is cut by head
 
@@ -9125,6 +9204,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, probe matched nothing
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -9136,12 +9216,13 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run a cluster's tests and `verify -- --changed`: whether they send them as one call joined by `&&`, and whether any runs `verify -- --since … --reuse` after a full `verify` that failed
 - **Harm:** a joined call that outlasts its Bash timeout, or a full `verify` rerun only to make `--reuse` pass
 - **Probe:** `phase-owner: bash /verify -- --since \S+ --reuse/` or `phase-owner: bash /verify -- --changed/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - build-jobs-seed-lookahead 2026-12-23: not exercised, probe matched nothing
   - hygiene-small-smells-2 2026-12-23: helped, a test failed in call 14 and no `verify` started until the tests passed; call 19 joined the tests and the full `verify` with `&&`, and no `verify -- --since … --reuse` ran
   - solver-reading-rulings 2026-12-23: helped, P3 joined C5's tests and its scoped `verify` with `&&` (call 52), and no `--since main --reuse` followed a failed full `verify`
   - hygiene-untangle-translate 2026-12-23: not exercised, no test run failed ahead of a check; the scoped check (call 28) started after C3's tests had passed (call 24), and no `--since … --reuse` ran
+  - summaries-flip 2026-12-23: no effect, call 60 piped `lint:fallbacks` into `tail` before `&&`, which hid its failure, so `verify -- --changed` ran for 67 s to report the same finding; `verify -- --since origin/main --reuse` (call 66) did wait for the full `verify` to pass
 
 ### OPT-171 Name the CLI entry lint when a script is edited
 
@@ -9158,6 +9239,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - hygiene-small-smells-2 2026-12-23: not exercised, probe matched nothing
   - solver-reading-rulings 2026-12-23: not exercised, no script directly under `scripts/` was edited; the probe matched P3's own run of `lint:cli-entries` (1 s)
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: helped, the `cli-entry` note was shown, the owner ran `lint:cli-entries` once (call 60, after C3's commit of `scripts/grammar-rows.ts` but before the full `verify`), and the full `verify` passed
 
 ### OPT-172 Name the round trip before the first scoped verify
 
@@ -9172,6 +9254,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hygiene-untangle-translate 2026-12-23: not exercised, P1 edited no parser, realizer or `read*.ts` file; `round-trip -- --check` ran once, as a Done item, and passed
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-173 Say how a question asks with we in the reading-probe warning
 
@@ -9186,3 +9269,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
+  - summaries-flip 2026-12-23: not exercised, probe matched nothing
