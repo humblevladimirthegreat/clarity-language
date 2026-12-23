@@ -4970,7 +4970,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "5064d9a91994",
+    "hash": "a09ab75ddb28",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
