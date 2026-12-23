@@ -5834,3 +5834,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
   - generic-ui-mcp 2026-12-22: not exercised, probe matched nothing
   - generic-ui-filesystem 2026-12-22: not exercised, probe matched nothing
+
+### OPT-139 Time one test file alone against its budget
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `e2de898ef`, `tips-from_forms-opaque-codes.md` #1
+- **Cause:** in `forms-opaque-codes` P7 the owner tuned `src/forms/boundary.test.ts` and gave it a cost row (calls 79 to 88) for 6.6 s in a full verify on a busy machine, though it took 3.8 s alone, under the 5 s file budget; that a new file within its budget alone is no finding stood only in the header of `scripts/lib/test-cost.ts`
+- **Change:** `scripts/test-times.ts` (`--alone FILE`), `scripts/lib/test-cost.ts` (`aloneVerdict`), `scripts/lib/test-cost.test.ts`, `docs/meta/testing.md` (*The check* names the flag and the rule)
+- **Expected:** about 340k weighted tokens and 9 critical-path minutes per run whose new test file is over its budget only in a full run
+- **Watch:** phase owners that see a test file over its budget in a full run: whether they run `test-times -- --alone` before they tune it or add a row to `test-cost-allow.tsv`, and whether they stop when it is within budget
+- **Harm:** a file that is slow on a quiet machine too, left with no fix and no row because one timing cleared it
+- **Probe:** `phase-owner: bash /test-cost-allow\.tsv|test-times .*--alone/`
+- **Status:** trial
+- **Runs:**
