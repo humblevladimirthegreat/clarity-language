@@ -6,9 +6,9 @@ export const WRITTEN_MARKER_FORMS = {
   name: "form.writtenMarker",
   written: true,
   members: [
-    { job: "negativeLabel", form: "_-" },
-    { job: "errorBound", form: "+-" },
-    { job: "rankFromEnd", form: "#-" },
+    { job: "negativeLabel", form: "_-" }, // whole: a glyph of the shorthand, which no trade moves
+    { job: "errorBound", form: "+-" }, // whole: a glyph of the shorthand, which no trade moves
+    { job: "rankFromEnd", form: "#-" }, // whole: a glyph of the shorthand, which no trade moves
     { job: "rank", form: "#" },
     { job: "plus", form: "+" },
     { job: "minus", form: "-" },

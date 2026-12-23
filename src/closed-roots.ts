@@ -115,6 +115,14 @@ export function closedDerived<T>(build: () => T): () => T {
   };
 }
 
+const NAME_BY_ROOT: ReadonlyMap<string, ClosedName> = new Map(CLOSED_NAMES.map((name) => [CLOSED_ROWS[name].root, name]));
+
+/** A root of the tree as {@link CLOSED} spells it now: a closed root in the lexicon being read, any other root as it is. */
+export function closedRootNow(root: string): string {
+  const name = NAME_BY_ROOT.get(root);
+  return name === undefined ? root : CLOSED[name];
+}
+
 type LexiconRows = ReadonlyMap<string, { emoji: string; root: string }>;
 
 const ROOTS_BY_LEXICON = new WeakMap<object, Record<ClosedName, string>>();

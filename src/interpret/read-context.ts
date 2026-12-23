@@ -2,7 +2,7 @@
 import { invariant } from "../assert.js";
 import { type ClassifyTables } from "../parse/classify.js";
 import { overlayConstructionId } from "../parse/construction-trace.js";
-import { CLOSED } from "../closed-roots.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
 import { endsAt } from "../parse/discourse-slots.js";
 import { linkerEnglish } from "../parse/linkers.js";
 import { hookLabel, joinMarkerLabel, listVerbLabel } from "../parse/morph-gloss-labels.js";
@@ -365,7 +365,7 @@ function callTerm(word: LexWord, ctx: Ctx): Term {
 }
 
 /** The listener root as a name (`awan`, `awanx`): *you*, whatever letter it is on. */
-const isListenerWord = (word: LexWord): boolean => word.family.kind === "content" && word.ending === ENDING.named && word.family.roots.length === 1 && word.family.roots[0] === CLOSED.headphones;
+const isListenerWord = (word: LexWord): boolean => word.family.kind === "content" && word.ending === ENDING.named && word.family.roots.length === 1 && word.family.roots[0] === pronounRoot("listener");
 
 /** Copy a scope record's frames, orders and unsettled pairs into a reading (reader rule 3); returns the frames copied, the clause's whole-clause frames. */
 export function copyScope(reading: Reading, scope: ClauseScope | undefined, ctx: Ctx): Frame[] {

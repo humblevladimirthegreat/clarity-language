@@ -19,11 +19,11 @@ export const grammar = {
       id: "sentence.hookUnit.zone",
       shape: "placement",
       summary: "uom + a /th/ stance: the zone the event goes contrary to",
-      slots: [{ kind: "hook", vowels: ["against"], endings: ["abstract"], job: ["zone"] }],
+      slots: [{ kind: "hook", vowels: ["closeBack"], endings: ["abstract"], job: ["zone"] }],
       placement: {
         scope: "clause",
         positions: [
-          { name: "hook", slot: { kind: "hook", vowels: ["against"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
+          { name: "hook", slot: { kind: "hook", vowels: ["closeBack"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
           { name: "stance", slot: { roles: ["stance", "adverb"] }, min: 1, max: 1 },
         ],
       },
@@ -151,7 +151,7 @@ export const grammar = {
       placement: {
         scope: "clause",
         positions: [
-          { name: "hook", slot: { kind: "hook", vowels: ["against"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
+          { name: "hook", slot: { kind: "hook", vowels: ["closeBack"], endings: ["abstract"], job: ["zone"] }, min: 1, max: 1 },
           { name: "holder", slot: { roles: ["stance"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }, min: 1, max: 1 },
           { name: "intention", slot: { roles: ["stance"] }, min: 1, max: 1 },
         ],

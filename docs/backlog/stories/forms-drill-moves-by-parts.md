@@ -36,6 +36,13 @@ Written on 2026-12-22, split from `forms-composed-members`, on which it waits: o
 2. **Subsets are lists of jobs.** A table that spells nothing and keeps its base set's jobs becomes `{ name, of: SET, jobs: [...] }`, or a filter on a part (`{ name, of: SET, where: { ending: "resume" } }`). It holds no codes of its own, has no drill entry, and its readers test the base set's job. `same` is kept only for a member whose job differs from the one it names.
 3. **No copies.** `parser.JOIN_SERIES` takes camelCase jobs and its copy goes. `parser.SPAN_ENDPOINT_KIND` names the markers by job, and their written and spoken twins come from the marker tables.
 
+**What `forms-composed-members` left (2026-12-23).** `partsOfMember` (`src/forms/tables.ts`) gives a member's parts by job, `partsOf` and `stemParts` (`src/forms/series-parts.ts`) a closed word's by its parse, and `movedFormInventory` spells each member again from its parts, so the one rule has its lookups. Where this changes the text above:
+
+- `dropStart` is gone, a linker being `same` with `part: "rootEnding"`. `cutStartMembers` still holds the joiner letter `x` back, though every text reads the same when it trades, only because the baseline does. It is held back in `parser.JOIN_BY_POS`, `parser.STACKED_JOIN_R_POS` and `parser.WORD_PLURAL_CONSTRUCTIONS`, and with it released their three baseline entries change. All three are subsets, so make them lists of jobs before `cutStartMembers` goes, and the baseline loses their entries and changes no other.
+- Two more functions carry a traded part to other words: `closedHookMoves` (`src/forms/drill.ts`) to the closed hooks, and `recomposedPlaced` to the act, stance and polar words. The one rule takes both in.
+- `recomposedPlaced` still moves `parser.TIME_JOINS` under a trade of `parser.JOIN_SERIES`, which the time joins do not name as a part: they name `form.vowelSeries`.
+- `composedMembers` still holds the composed endings out of the cycle, by their spelling and not by their parts.
+
 **Design authority:** none. No spelling, reading, rejection or message changes, and `npm run engine-diff -- --diff` gives zero differences.
 
 **Why `xhigh`:** the drill is the check every other story of the epic leans on. A move rule that misses a word makes the drill pass on a trade that changes readings, and nothing else would show it.

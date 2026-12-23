@@ -119,19 +119,20 @@ function walkPart(part: ShapePart, what: string, scope: ShapeScope, field: Field
   } else checkAtom(part, at, scope, field);
 }
 
-/** The part names a field value reads, and the named functions it calls. */
-function valueRefs(value: ShapeValue): { parts: string[]; fns: string[] } {
+/** The part names a field value reads, the named functions it calls, and the members it names (`SET.JOB`). */
+function valueRefs(value: ShapeValue): { parts: string[]; fns: string[]; members: string[] } {
   if ("concat" in value || "first" in value) {
     const values = "concat" in value ? value.concat : [...value.first, ...(value.default ? [value.default] : [])];
     const refs = values.map(valueRefs);
-    return { parts: refs.flatMap((r) => r.parts), fns: refs.flatMap((r) => r.fns) };
+    return { parts: refs.flatMap((r) => r.parts), fns: refs.flatMap((r) => r.fns), members: refs.flatMap((r) => r.members) };
   }
-  if ("fn" in value) return { parts: value.of ?? [], fns: [value.fn] };
-  if ("constant" in value || "unset" in value) return { parts: [], fns: [] };
-  if ("carried" in value) return { parts: [value.carried], fns: [] };
-  if ("given" in value) return { parts: [value.given], fns: [] };
+  if ("fn" in value) return { parts: value.of ?? [], fns: [value.fn], members: [] };
+  if ("member" in value) return { parts: [], fns: [], members: [value.member] };
+  if ("constant" in value || "unset" in value) return { parts: [], fns: [], members: [] };
+  if ("carried" in value) return { parts: [value.carried], fns: [], members: [] };
+  if ("given" in value) return { parts: [value.given], fns: [], members: [] };
   const [ref] = Object.values(value) as string[];
-  return { parts: [ref!], fns: [] };
+  return { parts: [ref!], fns: [], members: [] };
 }
 
 /** A row's `wordShape`: each part passes ({@link walkPart}), and each field, `value`, `inherit` and priority holds. */
@@ -144,6 +145,7 @@ export function checkWordShape(shape: WordShape, field: Field, shapes?: Readonly
     const refs = valueRefs(value);
     for (const ref of refs.parts) if (!scope.names.has(ref)) field(`wordShape field ${key} reads the part ${ref}, which the shape does not name`);
     for (const fn of refs.fns) if (!(fn in WORD_SHAPE_FNS)) field(`wordShape field ${key} names the function ${fn}, which is no key of WORD_SHAPE_FNS`);
+    for (const member of refs.members) checkSet(member.slice(0, member.lastIndexOf(".")), [member.slice(member.lastIndexOf(".") + 1)], undefined, `wordShape field ${key}`, field);
     if ("carried" in value && "from" in value) checkSet(value.from, undefined, value.twin && Object.values(value.twin), `wordShape field ${key}`, field);
   }
   for (const fn of shape.rewrite ?? []) if (!(fn in WORD_SHAPE_FNS)) field(`wordShape rewrite names the function ${fn}, which is no key of WORD_SHAPE_FNS`);

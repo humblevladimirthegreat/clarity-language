@@ -40,7 +40,7 @@ describe("the oracle", () => {
     const line = (verdict: Judged["verdict"], i: number, declared = false): Judged => ({ source: "parse", text: `t${i}`, respelled: `t${i}`, verdict, expected: "accept a", got: "reject b", declared });
     const report: OracleReport = { candidate: "c", skipped: 2, judged: [...[0, 1, 2, 3, 4, 5].map((i) => line("lost", i)), line("changed", 6, true), line("same", 7)] };
     const lines = oracleLines(report);
-    assert.equal(lines[0], "oracle: c: same 1, changed 1, lost 6, gained 0; 2 skipped (a word the base parser rejects, or a homograph of an act word)");
+    assert.equal(lines[0], "oracle: c: same 1, changed 1, lost 6, gained 0; 2 skipped (a word the base parser rejects)");
     assert.equal(lines[1], "lost (6, the first 5):");
     assert.equal(lines.filter((l) => l.startsWith("  parse: t")).length, 6, "five lost lines and the declared one");
     assert.ok(lines.includes("declared (1, apart from the failures):"));

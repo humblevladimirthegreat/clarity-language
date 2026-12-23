@@ -9,13 +9,13 @@ export const SPAN_ENDPOINT_KIND_FORMS = {
     { job: "plusSpoken", same: "form.numberMarker.plus" },
     { job: "minusSpoken", same: "form.numberMarker.minus" },
     { job: "rank", form: "#" },
-    { job: "rankFromEnd", form: "#-" },
+    { job: "rankFromEnd", form: "#-" }, // whole: a glyph of the shorthand, which no trade moves
     { job: "rankSpoken", same: "form.numberMarker.rank" },
     { job: "rankFromEndSpoken", same: "form.numberMarker.rankFromEnd" },
     { job: "label", form: "_" },
     { job: "labelSpoken", same: "form.numberMarker.label" },
     { job: "labelRankSpoken", same: "form.numberMarker.labelRank" },
-    { job: "negativeLabel", form: "_-" },
+    { job: "negativeLabel", form: "_-" }, // whole: a glyph of the shorthand, which no trade moves
     { job: "negativeLabelSpoken", same: "form.numberMarker.negativeLabel" },
   ],
 } satisfies FormTable;

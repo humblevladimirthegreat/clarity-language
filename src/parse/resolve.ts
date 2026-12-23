@@ -14,7 +14,8 @@ import { actWord, isDigitless, joinHook } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
-import { CLOSED, closedDerived } from "../closed-roots.js";
+import { closedDerived } from "../closed-roots.js";
+import { pronounRoot } from "./pronoun-parts.js";
 import { isAsOfOverlay, isStandIn, type ClassifyTables } from "./classify.js";
 import { clauseScopes, hingeSense, hostedJoin, hostedShared, isBareEdge, turnEnded } from "./scope.js";
 import { carriedFrames } from "./carry.js";
@@ -25,7 +26,8 @@ import { bindLatest, bindContent } from "./resolve-anaphor.js";
 import { writtenMarkerJob, type NumberMarkerJob } from "../forms/number-marker.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
-import { STACKED_COLUMNS, hookParts, isTimeHook, type HookColumn } from "../forms/hook-members.js";
+import { hookParts, isTimeHook } from "../forms/hook-members.js";
+import { isSingleVowel, type VowelJob } from "../forms/vowel-parts.js";
 import type { NpLevel, Pos } from "./types.js";
 
 const ROLE_FRAME_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.stance]);
@@ -65,9 +67,9 @@ type Topic = { word: LexWord; key: string };
 
 /**
  * A landmark in play (in-clause-hooks.md#hook-resume, hooked-joins.md#hooked-joins-point-back): a hook's `/b/`, a hosted
- * `bl-` word, or a hooked join's. `vowels` are the column of the extra-noun hook that named it (`using` for `aol`, hook-members.ts `HookColumn`).
+ * `bl-` word, or a hooked join's. `vowels` are the column of the extra-noun hook that named it (`openBack` for `aol`, hook-members.ts `HookParts`).
  */
-type Landmark = { word: LexWord; time: boolean; vowels?: HookColumn | undefined };
+type Landmark = { word: LexWord; time: boolean; vowels?: VowelJob | undefined };
 
 /** An as-of pair (as-of.md#as-of): its introducing word (`henam`, `hunom`) and the `/b/` snapshot right after it. */
 type AsOfPair = { word: LexWord; snapshot?: LexWord | undefined };
@@ -97,7 +99,7 @@ export type Ctx = {
   /** The last head word, whose hosted `/b/` comes next. */
   host?: LexWord;
   /** The `/b/` heads that extra-noun hooks take as their landmarks, each with its hook's vowels and whether the hook reads it as a time. */
-  hookLandmarks: Map<LexWord, { time: boolean; vowels: HookColumn | undefined }>;
+  hookLandmarks: Map<LexWord, { time: boolean; vowels: VowelJob | undefined }>;
   /** The free point-back hooks (`er`, `aor`; in-clause-hooks.md#hook-resume), as their unit lists are entered. */
   resumeHooks: Set<LexWord>;
   /** Each free point-back hook that found a landmark in play, with that landmark. */
@@ -263,7 +265,7 @@ function isNumberAnaphor(word: LexWord): boolean {
 }
 
 /** Special pronouns name conversation roles, not people, so they take no number. */
-export const rolePronounRoots = closedDerived(() => new Set([CLOSED.microphone, CLOSED.headphones, CLOSED.handshake]));
+export const rolePronounRoots = closedDerived(() => new Set([pronounRoot("speaker"), pronounRoot("listener"), pronounRoot("youAndMe")]));
 
 export function isNounSlot(word: LexWord): boolean {
   return word.pos === ROLE.subject || word.pos === ROLE.object || word.pos === ROLE.extraNoun;
@@ -274,7 +276,7 @@ function singleRoot(word: LexWord): string | undefined {
 }
 
 /** The root a pronoun is built on: the noun's own, or the one a holder seam names (`thunemozan`, holder.md#naming-a-holder). */
-function pronounRoot(word: LexWord): string | undefined {
+function namedRoot(word: LexWord): string | undefined {
   if (word.ending !== ENDING.named) return undefined;
   if (isNounSlot(word)) return singleRoot(word);
   const { family } = word;
@@ -283,12 +285,12 @@ function pronounRoot(word: LexWord): string | undefined {
 
 /** The topic pronoun: the star root + **-n** on `/z/` `/d/` `/b/`, or as a holder (`zozan`, topic.md#topic-pronoun). */
 export function isTopicPronoun(word: LexWord): boolean {
-  return pronounRoot(word) === CLOSED.star;
+  return namedRoot(word) === pronounRoot("topic");
 }
 
 /** The generic pronoun: the person root + **-n** on `/z/` `/d/` `/b/`, or as a holder (`zoben`, pronouns.md#generic-pronoun). */
 export function isGenericPronoun(word: LexWord): boolean {
-  return pronounRoot(word) === CLOSED.person;
+  return namedRoot(word) === pronounRoot("generic");
 }
 
 /** Who a topic word or a name picks out: its whole stem, plus `-x` for a group. */
@@ -711,8 +713,8 @@ function hostsTime(host: LexWord | undefined): boolean {
   return host.overlay?.kind === "clause_hinge" && RESOLVE_TIME_HINGES.has(hingeSense(host.overlay.gloss));
 }
 
-/** A hook's vowels, without its ending, by its member's column (`using` for `aol`); undefined for a word that is no hook. */
-function hookVowels(word: LexWord): HookColumn | undefined {
+/** A hook's vowels, without its ending, by its member's column (`openBack` for `aol`); undefined for a word that is no hook. */
+function hookVowels(word: LexWord): VowelJob | undefined {
   return word.family.kind === "hook" ? hookParts(word.family.members).column : undefined;
 }
 
@@ -795,7 +797,7 @@ function noteHookLandmark(ctx: Ctx, word: LexWord): void {
 function bindPointBack(ctx: Ctx, hook: LexWord): void {
   const vowels = hookVowels(hook);
   const latest = [...ctx.landmarks].reverse();
-  const found = (vowels !== undefined && STACKED_COLUMNS.has(vowels) ? latest.find((landmark) => landmark.vowels === vowels) : undefined) ?? latest[0];
+  const found = (vowels !== undefined && !isSingleVowel(vowels) ? latest.find((landmark) => landmark.vowels === vowels) : undefined) ?? latest[0];
   if (found) ctx.pointBacks.push({ hook, landmark: found.word });
 }
 

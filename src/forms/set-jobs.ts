@@ -8,6 +8,7 @@
  */
 import { codeOfJob, codesByJob, codesIn, codeText, formOfJob, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText, type FormInventory } from "./inventory.js";
 import type { Code, CodeText, Spelling } from "./spelling.js";
+import { partsOfMember } from "./tables.js";
 import type { SetJobs } from "../grammar/jobs.generated.js";
 import { membersOf } from "../grammar/sets.generated.js";
 
@@ -85,6 +86,17 @@ export function isMemberIn<S extends JobSet>(subset: JobSet, set: S, job: Member
 /** The members of `set` that `subset` names by `same`, in `subset`'s order; throws on one that is no member of `set`. */
 export function membersIn<S extends JobSet>(subset: JobSet, set: S): MemberJob<S>[] {
   return [...codesIn(subset)].map((code) => memberOfCode(set, code));
+}
+
+/**
+ * The member of `partSet` that the member `job` of `set` is made of (`parts`, src/grammar/types.ts): the vowels or the
+ * ending of a hook; undefined when it has no part of that set. Throws on a member with two, whose parts
+ * `partsOfMember` (tables.ts) lists.
+ */
+export function memberPart<S extends JobSet, P extends JobSet>(set: S, job: MemberJob<S>, partSet: P): MemberJob<P> | undefined {
+  const found = (partsOfMember(set, job) ?? []).flatMap((part) => ("set" in part && part.set === partSet ? [part.job] : []));
+  if (found.length > 1) throw new Error(`${set}.${job} has ${found.length} parts of ${partSet}: ${found.join(", ")}`);
+  return found[0] === undefined ? undefined : memberJob(partSet, found[0]);
 }
 
 /** The members of a grammar set that spells nothing (word kinds, construction ids: `parser.HOLDER_HOST_KINDS`); throws on a spelling set, whose members are read by job. */

@@ -1,6 +1,6 @@
 /** The person a person topic word sets as the topic (topic.md#topic, row `resolve.topic.bound`). */
 
-import { CLOSED } from "../closed-roots.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
 import type { LexWord } from "../parse/types.js";
 import { termValues, type Ctx, type Here } from "./read-context.js";
 import type { Term } from "./types.js";
@@ -20,11 +20,11 @@ export function personTopicTerm(word: LexWord, ctx: Ctx): Term | undefined {
   if (family.kind !== "content" || word.ending !== ENDING.named || word.plural || family.roots.length !== 1) return undefined;
   const root = family.roots[0];
   const term: Term | undefined =
-    root === CLOSED.microphone
+    root === pronounRoot("speaker")
       ? { kind: "speaker", word, values: termValues(word) }
-      : root === CLOSED.headphones
+      : root === pronounRoot("listener")
         ? { kind: "listener", word, values: termValues(word) }
-        : root === CLOSED.handshake
+        : root === pronounRoot("youAndMe")
           ? { kind: "we", word }
           : undefined;
   if (term) ctx.terms.set(word, term);

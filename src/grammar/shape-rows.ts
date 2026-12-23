@@ -165,12 +165,11 @@ export const grammar = {
       id: "HookPrefix.1",
       shape: {
         parts: [{ name: "vowels", shape: "HookPrefixVowels" }, { optional: { name: "zone", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract"] } }, { set: "form.wordMark", jobs: ["compoundSeam"] }, { name: "roots", repeat: { shape: "ContentRoot" }, separator: { set: "form.wordMark", jobs: ["compoundSeam"] } }, { optional: { seq: [{ set: "form.wordMark", jobs: ["reachSeam"] }, { name: "reach", shape: "SeamVowel" }] } }, { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", notJobs: ["nameInstance", "standInBack"] }, { optional: { name: "plural", shape: "PluralSuffix" } }, { notFollowedBy: { rest: true } }],
-        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "hookPrefix" }, "family.leftRoots": { constant: [] }, "family.hook": { concat: [{ given: "vowels" }, { first: [{ text: "zone" }], default: { constant: "l" } }] }, "family.rightRoots": { list: "roots" }, "family.reachVowel": { given: "reach" } },
+        fields: { ending: { job: "ending" }, plural: { present: "plural" }, "family.kind": { constant: "x" }, "family.xFamily": { constant: "hookPrefix" }, "family.leftRoots": { constant: [] }, "family.hook": { concat: [{ given: "vowels" }, { first: [{ text: "zone" }], default: { member: "parser.WORD_ENDING_CONSTRUCTIONS.concrete" } }] }, "family.rightRoots": { list: "roots" }, "family.reachVowel": { given: "reach" } },
       },
     },
-    // The extra-noun hooks' vowels (hooks.md#extra-noun-intermediate); other pairs (`ea`, `ou`, …) have no hook. The hook
-    // sets spell a hook whole, so its vowels are read as written.
-    { id: "HookPrefixVowels.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { written: "vowels" } } },
+    // The extra-noun hooks' vowels (hooks.md#extra-noun-intermediate); other pairs (`ea`, `ou`, …) have no hook.
+    { id: "HookPrefixVowels.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { text: "vowels" } } },
     // Simplex or stacked seam after mid-word `th` (sakes.md; label-seams.md#label-reach).
     { id: "SeamVowel.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries" }], value: { job: "vowels" } } },
     // Sakes: sake root + `th` + stance vowel (sakes.md); optional emotion tail = horizon letter + urge hook vowel(s)
@@ -234,7 +233,7 @@ export const grammar = {
     // A hooked join's hook as its text: a hook the hook sets hold by its written form, any other by its vowels and
     // ending, which classify.ts rejects or reads as written.
     { id: "HookedJoinHook.1", shape: { parts: [{ name: "hook", shape: "GeneratedHookedJoinHook" }, { followedBy: { set: "form.wordMark", jobs: ["compoundSeam"] } }], value: { given: "hook" }, priority: 2 } },
-    { id: "HookedJoinHook.2", shape: { parts: [{ name: "vowels", shape: "HookPrefixVowels" }, { optional: { name: "end", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract", "resume"] } }], value: { concat: [{ given: "vowels" }, { first: [{ text: "end" }], default: { constant: "l" } }] }, priority: 1 } },
+    { id: "HookedJoinHook.2", shape: { parts: [{ name: "vowels", shape: "HookPrefixVowels" }, { optional: { name: "end", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["abstract", "resume"] } }], value: { concat: [{ given: "vowels" }, { first: [{ text: "end" }], default: { member: "parser.WORD_ENDING_CONSTRUCTIONS.concrete" } }] }, priority: 1 } },
     {
       id: "joinMarker.1",
       shape: {

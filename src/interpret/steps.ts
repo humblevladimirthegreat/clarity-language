@@ -11,10 +11,10 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
-import { membersOfText, memberText } from "../forms/set-jobs.js";
+import { membersOfText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import type { Claim, Reading, Term } from "./types.js";
-import { HOOK_MEMBER_SETS, hookParts, hookVowelsText } from "../forms/hook-members.js";
+import { columnHookText, HOOK_MEMBER_SETS, hookParts } from "../forms/hook-members.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots. */
 export type StepLexicon = Pick<ClassifyTables, "compounds" | "published">;
@@ -209,6 +209,6 @@ export function universalBound(target: Term): UniversalBound | undefined {
   const join = bound?.words[0];
   const hook = bound?.values["hook"];
   if (!bound?.hosted || !join || !hook || target.frames?.length || target.parts.length > 1 || target.members.length || target.sharedDetails?.length) return undefined;
-  const relation = bound.hosted.kind === "pronoun" ? `${hookVowelsText(hookParts(membersOfText(HOOK_MEMBER_SETS, hook)).column)}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)}` : hook;
+  const relation = bound.hosted.kind === "pronoun" ? columnHookText(hookParts(membersOfText(HOOK_MEMBER_SETS, hook)).column) : hook;
   return { join, relation, landmark: bound.hosted, anchor: bound.anchor, leftovers: [] };
 }

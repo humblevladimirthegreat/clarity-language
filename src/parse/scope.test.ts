@@ -6,6 +6,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { isAskingAct, type ClauseScope } from "./scope.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
+import { inventoryMovedBy } from "../forms/drill.js";
 import { type FormInventory, formOfJob, movedFormInventory } from "../forms/inventory.js";
 import type { LexWord } from "./types.js";
 import { addReadingConstructions } from "./construction-trace.js";
@@ -377,7 +378,7 @@ describe("act and hook words are named by job in the given inventory (forms-from
   it("the genitive hook is the discourse hook of the job `rewordOpen`", () => {
     assert.equal(isGenitiveHookWord(word(reword)), true);
     assert.equal(isGenitiveHookWord(word(add)), false);
-    const traded = movedFormInventory(inventory, "closed.discourseHook", spellingMoves([[reword, add], [add, reword]]), "traded");
+    const traded = inventoryMovedBy(inventory, new Map([["closed.discourseHook", spellingMoves([[reword, add], [add, reword]])]]), "traded");
     assert.equal(isGenitiveHookWord(word(add, traded)), true);
     assert.equal(isGenitiveHookWord(word(reword, traded)), false);
   });

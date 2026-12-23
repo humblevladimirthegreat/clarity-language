@@ -23,8 +23,8 @@
  * - **Agent summaries count**, flagged `summary`: a retie respells a summary as its page's prose.
  *
  * A fragment's letters are a member's spelling when a form table (`FORM_TABLES`) or a data set (`DATA_FORMS`) spells
- * one of its members so. Two members are one form when one is `same` as the other (transitively) with no `drop` or
- * `dropStart`, so a spelling shared that way is no ambiguity. A section's sets are the sets every grammar file that
+ * one of its members so. Two members are one form when one is `same` as the other whole (transitively, with no
+ * `part`), so a spelling shared that way is no ambiguity. A section's sets are the sets every grammar file that
  * judges the page (`prose.judged`) names in a `set` or `notSet` field anywhere in its rows.
  *
  * The tag is an attribute right after the span's closing backticks, `` `-r`{data-form=SET.JOB} ``, or
@@ -103,7 +103,7 @@ function spellings(): Spelling[] {
   return out;
 }
 
-/** Each member's form: the member it is `same` as, followed to the end, where no `drop` or `dropStart` cuts it. */
+/** Each member's form: the member it is `same` as, followed to the end, where it names the whole of it. */
 function formRoots(): Map<MemberRef, MemberRef> {
   const parent = new Map<MemberRef, MemberRef>();
   const find = (ref: MemberRef): MemberRef => {
@@ -112,7 +112,7 @@ function formRoots(): Map<MemberRef, MemberRef> {
   };
   for (const table of FORM_TABLES) {
     for (const member of table.members) {
-      if (!("same" in member) || member.drop !== undefined || member.dropStart !== undefined) continue;
+      if (!("same" in member) || member.part !== undefined) continue;
       const a = find(`${table.name}.${member.job}`);
       const b = find(member.same);
       if (a !== b) parent.set(a, b);

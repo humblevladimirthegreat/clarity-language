@@ -143,9 +143,9 @@ describe("respellMarkdownForms on a trade of concrete and named", () => {
   };
   const ctx = formsRetieContext(ENDINGS, new Set(["run", "story", "cloud", "ceiling", "id", "hal"]));
 
-  it("respells a hook compound at its cited ending, its hook kept", () => {
+  it("respells a hook compound at its cited ending and its hook's", () => {
     const page = "`owurolul` *leave*: `zazozon dezahol vowurolul.` and `zazozon dabowum vowuroluel.` and `zalazun guoxowurolul.`";
-    assert.equal(respellMarkdownForms(page, ctx).text, "`owuronul` *leave*: `zazozol dezahon vowuronul.` and `zazozol dabowum vowuronuel.` and `zalazul guoxowuronul.`");
+    assert.equal(respellMarkdownForms(page, ctx).text, "`owuronun` *leave*: `zazozol dezahon vowuronun.` and `zazozol dabowum vowuronuen.` and `zalazul guoxowuronun.`");
   });
 
   it("leaves a heading's span with English in it, and respells a heading's one-word span", () => {

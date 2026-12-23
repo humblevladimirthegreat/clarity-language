@@ -69,13 +69,16 @@ describe("renderShapeRules", () => {
       '  = reach:("mx" { return "mx"; } / "x" { return "x"; }) _g1:(("th" { return "th"; }) plural:PluralSuffix { return { plural: plural }; })? WordEnd',
       '    { return shapeFields([["reach", reach], ["plural", (_g1?.plural != null)], ["family.kind", "x"]]); }',
     ].join("\n"));
-    assert.match(ruleText(rows, movedFormInventory(base, "form.wordMark", spellingMoves([["x", "th"], ["th", "x"]]), "traded")), /reach:\("mx" \{ return "mx"; \} \/ "th" \{ return "x"; \}\)/);
+    assert.match(ruleText(rows, movedFormInventory(base, "form.wordMark", spellingMoves([["x", "th"], ["th", "x"]]), "traded")), /reach:\("mth" \{ return "mx"; \} \/ "th" \{ return "x"; \}\)/);
   });
 
-  it("gives a set part's member as the inventory writes it, where its value is the written one", () => {
-    const rows: ShapeRow[] = [{ id: "HookPrefixVowels.1", shape: { parts: [{ name: "vowels", set: "form.vowelSeries", jobs: ["open", "front"] }], value: { written: "vowels" } } }];
-    assert.match(ruleText(rows), /\{ return vowels; \}/);
-    assert.match(ruleText(rows, movedFormInventory(base, "form.vowelSeries", spellingMoves([["a", "e"], ["e", "a"]]), "traded")), /\{ return \(\{"a":"e","e":"a"\}\)\[vowels\]; \}/);
+  it("gives a member a value names as the tree spells it, whatever the inventory writes", () => {
+    const rows: ShapeRow[] = [{
+      id: "HookPrefixVowels.1",
+      shape: { parts: [{ name: "vowels", set: "form.vowelSeries", jobs: ["open", "front"] }], value: { concat: [{ text: "vowels" }, { member: "parser.WORD_ENDING_CONSTRUCTIONS.concrete" }] } },
+    }];
+    assert.match(ruleText(rows), /\{ return shapeConcat\(\[vowels, "l"\]\); \}/);
+    assert.match(ruleText(rows, movedFormInventory(base, "parser.WORD_ENDING_CONSTRUCTIONS", spellingMoves([["l", "n"], ["n", "l"]]), "traded")), /\{ return shapeConcat\(\[vowels, "l"\]\); \}/);
   });
 
   it("writes a repeat with its separator, a capture's code and a check of the parts before it", () => {

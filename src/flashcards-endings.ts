@@ -14,7 +14,7 @@ import {
 } from "./flashcards.js";
 import { anchorUrl } from "./flashcards-overlays.js";
 import { STANCE_GRADE_BY_ENDING } from "./parse/overlay-grade.js";
-import type { OverlayRow } from "./lexicon-search.js";
+import { type OverlayRow, senseFormRoot } from "./lexicon-search.js";
 import { ENDING } from "./grammar/jobs.generated.js";
 import { memberSpelling, memberText } from "./forms/set-jobs.js";
 import { defaultFormInventory } from "./forms/inventory.js";
@@ -75,8 +75,8 @@ export function scaleNote(inputs: Pick<FlashcardInputs, "checkpoints">): SetNote
 export function endingNote(kind: string, inputs: EndingNoteInputs): SetNote {
   const covered = inputs.overlays.filter((r) => r.kind === kind && coveredByEndingNote(r));
   if (covered.length === 0) throw new Error(`ending note ${kind}: no -l / -r rows`);
-  const stems = new Set(covered.map((r) => r.senseForm.slice(0, -1)));
-  const members = inputs.overlays.filter((r) => r.kind === kind && stems.has(r.senseForm.slice(0, -1)) && ENDINGS.some((e) => r.senseForm.endsWith(memberText("parser.WORD_ENDING_CONSTRUCTIONS", e))));
+  const stems = new Set(covered.map((r) => senseFormRoot(r.senseForm)));
+  const members = inputs.overlays.filter((r) => r.kind === kind && stems.has(senseFormRoot(r.senseForm)) && ENDINGS.some((e) => r.senseForm.endsWith(memberText("parser.WORD_ENDING_CONSTRUCTIONS", e))));
   const readings: Record<string, string> = {};
   for (const e of ENDINGS) {
     const found = new Set(members.filter((r) => r.senseForm.endsWith(memberText("parser.WORD_ENDING_CONSTRUCTIONS", e))).map((r) => endingReading(r.gloss) ?? SCALE_READINGS[ENDING.abstract]!));

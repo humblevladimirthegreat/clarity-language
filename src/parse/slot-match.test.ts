@@ -24,9 +24,9 @@ const OVERLAY_SETS = Object.keys(GRAMMAR_SETS).filter((set) => set.startsWith("o
 describe("slot-match: slotMatches", () => {
   it("reads a hook's vowels as its member's column and its ending as its member's", () => {
     const word = { raw: "aor", pos: undefined, ending: "resume", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "aor") } } as never;
-    assert.equal(slotMatches({ vowels: ["using"], endings: ["resume"] }, word), true);
-    assert.equal(slotMatches({ vowels: ["using"], endings: ["concrete"] }, word), false);
-    assert.equal(slotMatches({ vowels: ["toward"] }, word), false);
+    assert.equal(slotMatches({ vowels: ["openBack"], endings: ["resume"] }, word), true);
+    assert.equal(slotMatches({ vowels: ["openBack"], endings: ["concrete"] }, word), false);
+    assert.equal(slotMatches({ vowels: ["backFront"] }, word), false);
   });
 
   it("reads the hook kind: any hook form, with its ending", () => {

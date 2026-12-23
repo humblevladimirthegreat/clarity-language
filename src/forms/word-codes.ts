@@ -5,14 +5,15 @@
  * from its set's row.
  */
 import { invariant } from "../assert.js";
-import { codeOfJob, codesByJob, codeText, defaultSpelling, type FormInventory, formOfJob, heldSpelling, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText } from "./inventory.js";
+import { codeOfJob, codesByJob, codeText, defaultFormInventory, defaultSpelling, type FormInventory, formOfJob, heldSpelling, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText } from "./inventory.js";
 import { asSpelling, type Code, type Spelling } from "./spelling.js";
-import { memberCode, memberOfText, memberText } from "./set-jobs.js";
+import { hookSpellingParts } from "./hook-members.js";
+import { memberCode, memberSpelling, memberText } from "./set-jobs.js";
 import type { VowelJob } from "./vowel-parts.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./code-table.js";
-import { isPartsSet, jobOfParts, partsOf, type SeriesParts } from "./series-parts.js";
+import { isPartsSet, jobOfParts, memberStemParts, partsOf, type SeriesParts, stemParts } from "./series-parts.js";
 import type { Ending, LexWord, Pos, Series } from "../parse/types.js";
 
 /** One set of the code table, or several tried in order. */
@@ -107,10 +108,11 @@ export function spellCode(sets: CodeSets, code: Code, inventory: FormInventory, 
 
 /** A member as its set holds it (`heldSpelling`: `uwen`, `ubom`), its ending written as `inventory` spells it. */
 function endingWritten(form: Spelling, inventory: FormInventory): Spelling {
-  const split = /^(.*[aeiou])([lmnr])(x?)$/.exec(form);
-  invariant(split, () => `a pronoun or overlay sense form is a stem, a one-letter ending and an optional -x: ${form}`);
-  const ending = memberCode("parser.WORD_ENDING_CONSTRUCTIONS", memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", split[2]!));
-  return asSpelling(`${split[1]!}${spellCode("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory)}${split[3]!}`);
+  // default inventory: a set holds the ending as the tree spells it
+  const parts = stemParts(form, defaultFormInventory());
+  invariant(parts, () => `a pronoun or overlay sense form is a stem, a one-letter ending and an optional -x: ${form}`);
+  const plural = parts.plural ? memberSpelling("form.pluralMark", "plural", inventory) : "";
+  return asSpelling(`${parts.stem}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", parts.ending, inventory)}${plural}`);
 }
 
 /** The set and job of an act word's spelling in `inventory` (the `word` sets of the code table); undefined for any other. */
@@ -119,19 +121,18 @@ export function actWordJob(form: Spelling, inventory: FormInventory): { set: Cod
 }
 
 /**
- * The series and ending of a whole-spelled word (series-parts.ts: an act word, a bare restrictor) that the first of
+ * The series and ending of a word made of both (series-parts.ts: an act word, a bare restrictor) that the first of
  * `sets` holding `form` at `at` names by its job, `form` spelled as `inventory` spells the set; undefined when none
- * holds it. The parts come from the job, never from the letters, so a trade of the series or the endings, which leaves
- * the set's spellings as they are, leaves the word's parts as they are.
+ * holds it. The parts are the job's, so a trade that moves the set's spellings leaves the word's parts as they are.
  */
 export function wholeWordParts(sets: CodeSets, form: Spelling, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): SeriesParts | undefined {
   for (const set of setsOf(sets)) {
     if (!placedAt(codeRow(set, table), at) || !holds(inventory, set)) continue;
     const job = jobOfFormIn(inventory, set, form);
     if (job === undefined) continue;
-    invariant(isPartsSet(set), () => `${set} is no set of whole-spelled series and endings (series-parts.ts)`);
+    invariant(isPartsSet(set), () => `the words of ${set} are no series and ending (series-parts.ts)`);
     const parts = partsOf(set, job);
-    invariant(parts, () => `series-parts.ts names no parts for ${set}.${job}`);
+    invariant(parts, () => `series-parts.ts reads no parts for ${set}.${job}`);
     return parts;
   }
   return undefined;
@@ -223,12 +224,16 @@ export function distinctlySpelled(codes: Iterable<Code>): Code[] {
   return [...byText.values()];
 }
 
+/** The endings a hooked join's hook takes (hooked-joins.md#hooked-joins): **-l**, which its seam stands for, **-m** and **-r**. */
+export const JOINED_HOOK_ENDINGS: ReadonlySet<Ending> = new Set([ENDING.concrete, ENDING.abstract, ENDING.resume]);
+
 /**
- * The codes of every hook a hooked join can be written with: each member of the `hook` sets that the tree spells on
- * **-l**, **-m** or **-r** (`HookedJoinHook`, word.peggy), in the sets' order, one for each spelling.
+ * The codes of every hook a hooked join can be written with: each member of the `hook` sets on one of
+ * {@link JOINED_HOOK_ENDINGS} (`HookedJoinHook`, word.peggy), in the sets' order, one for each spelling.
  */
 export function hookedJoinHookCodes(): Code[] {
-  return distinctlySpelled(codeSets("hook").flatMap((set) => Object.values(codesByJob(set)))).filter((code) => /[lmr]$/.test(codeText(code)));
+  // default inventory: a code's text is the tree's spelling of it
+  return distinctlySpelled(codeSets("hook").flatMap((set) => Object.values(codesByJob(set)))).filter((code) => JOINED_HOOK_ENDINGS.has(hookSpellingParts(defaultSpelling(code), defaultFormInventory()).ending));
 }
 
 /** The code of the member that the tree's own data or a reading writes as `text` (`codeText`), in the first of `sets` that holds it; undefined when none does. */
@@ -242,9 +247,9 @@ export function codeOfText(sets: CodeSets, text: string): Code | undefined {
 
 /** A `sense` member's stem, as text, and its ending, by its job (`overlay.clauseHinge` *iff*): what the reader gives a word of it as its root and its ending. */
 export function senseParts(set: CodeSetName, job: string): { stem: string; ending: Ending } {
-  const split = /^(.*[aeiou])([lmnr])$/.exec(codeText(codeOfJob(set, job)));
-  invariant(split, () => `an overlay's sense form is a stem and a one-letter ending: ${set} ${job}`);
-  return { stem: split[1]!, ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", split[2]!) };
+  const { stem, ending, plural } = memberStemParts(set, job);
+  invariant(!plural, () => `an overlay's sense form takes no plural mark: ${set} ${job}`);
+  return { stem, ending };
 }
 
 /** An overlay row's sense form as its stem and ending ({@link senseParts}), by its job in its kind's set. */

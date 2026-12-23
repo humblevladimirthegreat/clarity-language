@@ -4,11 +4,11 @@ import type { FormTable } from "../types.js";
 export const DEGREE_WORDS_FORMS = {
   name: "parser.DEGREE_WORDS",
   members: [
-    { job: "slightly", form: "wamezem" },
-    { job: "quite", form: "wadowem" },
-    { job: "very", form: "welazem" },
-    { job: "extremely", form: "wohalal" },
-    { job: "completely", form: "wuhuram" },
-    { job: "sortOf", form: "waburom" },
+    { job: "slightly", parts: ["form.roleLetter.nextDescriber", "'ameze'", "parser.WORD_ENDING_CONSTRUCTIONS.abstract"] },
+    { job: "quite", parts: ["form.roleLetter.nextDescriber", "'adowe'", "parser.WORD_ENDING_CONSTRUCTIONS.abstract"] },
+    { job: "very", parts: ["form.roleLetter.nextDescriber", "'elaze'", "parser.WORD_ENDING_CONSTRUCTIONS.abstract"] },
+    { job: "extremely", parts: ["form.roleLetter.nextDescriber", "'ohala'", "parser.WORD_ENDING_CONSTRUCTIONS.concrete"] },
+    { job: "completely", parts: ["form.roleLetter.nextDescriber", "'uhura'", "parser.WORD_ENDING_CONSTRUCTIONS.abstract"] },
+    { job: "sortOf", parts: ["form.roleLetter.nextDescriber", "'aburo'", "parser.WORD_ENDING_CONSTRUCTIONS.abstract"] },
   ],
 } satisfies FormTable;

@@ -8,7 +8,7 @@ import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { senseFormRoot } from "../lexicon-search.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { frontOf, frontSpelling } from "./leaf-front.js";
-import type { SeriesParts } from "./series-parts.js";
+import { type SeriesParts, stemParts } from "./series-parts.js";
 import { memberCode, memberOfCode, memberSpelling, memberText } from "./set-jobs.js";
 import type { Ending, LexWord, MorphWord, Pos, Series } from "../parse/types.js";
 import { codeSets, overlayKey, type OverlayRole, readCode, wholeWordParts } from "./word-codes.js";
@@ -94,7 +94,10 @@ export function wholeStem(word: MorphWord, inventory: FormInventory): string {
   else if ("overlay" in word && word.overlay) body = withoutWrittenEnding(body, inventory);
   // So does a pronoun read as its job's code (`pronounShape`, classify.ts): a written `-x` its code lacks comes off with
   // its written ending (`zawanx` read as `awan`, `awa`).
-  else if (word.family.kind === "content" && /[mn]x$/.test(body)) body = body.slice(0, -2);
+  else if (word.family.kind === "content") {
+    const parts = stemParts(body, inventory);
+    if (parts?.plural) body = parts.stem;
+  }
   return body;
 }
 

@@ -7,7 +7,7 @@
  * moved member in every witness of the families naming its set. A candidate passes with no *changed*, *lost* or
  * *gained* line it did not declare.
  */
-import { forward, hasUnreadWord, madeActHomograph, wordTrade, type DrillContext } from "../../../src/forms/drill.js";
+import { forward, hasUnreadWord, wordTrade, type DrillContext } from "../../../src/forms/drill.js";
 import { membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
 import { DEFAULT_INVENTORY, respellText, type Inventory } from "../../../src/forms/respell.js";
 import type { ClassifyTables } from "../../../src/parse/classify.js";
@@ -100,9 +100,8 @@ function judged(candidate: Candidate, to: Inventory, source: Source, text: strin
 /**
  * Builds a candidate in this process and judges it (docs/meta/design-search.md#building): the base sentences recorded
  * under the drill context's tables and the respelled ones under the candidate's, values kept whole, then with `design`
- * the sweep over its witnesses for `budget` seconds. A text with a word the base word parser rejects, or one the trade
- * respells onto an act, stance or polar word, is counted as skipped, as the drill leaves it out. Throws
- * `NotBuildableError` (build.ts) on a set that is not buildable.
+ * the sweep over its witnesses for `budget` seconds. A text with a word the base word parser rejects is counted
+ * as skipped, as the drill leaves it out. Throws `NotBuildableError` (build.ts) on a set that is not buildable.
  */
 export async function judgeCandidate(
   candidate: Candidate,
@@ -113,7 +112,6 @@ export async function judgeCandidate(
 ): Promise<OracleReport> {
   const { tables, to } = buildCandidate(candidate, ctx, options.verdicts);
   const respell = (text: string): string => respellText(text, DEFAULT_INVENTORY, to);
-  const skip = (text: string): boolean => hasUnreadWord(text) || madeActHomograph(text, to, tables.inventory);
   return withWholeValues(async () => {
     const base = await record(ctx.tables, input.kinds, input.examples, realizeTextsFor(input.realize));
     const subs = [...(base.records.sub?.keys() ?? [])].map((key) => base.texts.get(key)!);
@@ -122,7 +120,7 @@ export async function judgeCandidate(
     for (const kind of input.kinds) {
       for (const [key, value] of base.records[kind] ?? []) {
         const text = base.texts.get(key)!;
-        if (skip(text)) {
+        if (hasUnreadWord(text)) {
           report.skipped += 1;
           continue;
         }
@@ -134,7 +132,7 @@ export async function judgeCandidate(
       const placements = sweepPlacements(options.design, movedSets(ctx.tables.inventory, tables.inventory));
       report.sweep = await runSweep(
         placements,
-        async (p) => (skip(p.text) ? undefined : judged(candidate, to, "sweep", p.text, respell(p.text), parseOne(p.text, ctx.tables).value, parseOne(respell(p.text), tables).value)),
+        async (p) => (hasUnreadWord(p.text) ? undefined : judged(candidate, to, "sweep", p.text, respell(p.text), parseOne(p.text, ctx.tables).value, parseOne(respell(p.text), tables).value)),
         options.budget!,
       );
     }
@@ -180,7 +178,7 @@ function countLine(list: readonly Judged[]): string {
 /** The oracle's report as lines: the count per verdict, the sweep's share and counts, five examples of each failure, the declared changes apart, and the verdict. */
 export function oracleLines(report: OracleReport): string[] {
   const sweep = report.sweep?.results.flatMap((r) => (r.result ? [r.result] : [])) ?? [];
-  const out = [`oracle: ${report.candidate}: ${countLine(report.judged)}; ${report.skipped} skipped (a word the base parser rejects, or a homograph of an act word)`];
+  const out = [`oracle: ${report.candidate}: ${countLine(report.judged)}; ${report.skipped} skipped (a word the base parser rejects)`];
   if (report.sweep) out.push(sweepLine(report.sweep), `sweep: ${countLine(sweep)}; ${report.sweep.ran - sweep.length} skipped`);
   const failed = failures(report);
   for (const verdict of VERDICTS.slice(1)) {

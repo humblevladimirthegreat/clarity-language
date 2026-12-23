@@ -6,7 +6,7 @@
 import type { BoundaryColumn, BoundaryVia, NestedKind } from "../parse/boundaries.js";
 import type { RejectionId } from "./ids.generated.js";
 import type { HookJob } from "../parse/hook-jobs.js";
-import type { HookColumn } from "../forms/hook-members.js";
+import type { VowelJob } from "../forms/vowel-parts.js";
 import type { FamilyOrder, Seat } from "../parse/scope-profiles.js";
 import type { FrameFamily, FrameMember, FrameReach } from "../parse/scope.js";
 import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, Pos, ReachVowel, SayAnswer, Series, Unit, WritingBracket } from "../parse/types.js";
@@ -192,10 +192,10 @@ export type Slot = {
   /** The word is of none of these kinds ({@link WORD_KINDS}): `{ notKind: ["hook", "linker"] }` is any word but a hook or a linker. */
   notKind?: WordKind[];
   /**
-   * A hook's vowel part, apart from its ending, named by its column of the extra-noun grid (`on` for `ael` … `aer`,
-   * hook-members.ts `HookColumn`): one of these. A hooked join's hook reads the same.
+   * A hook's vowel part, apart from its ending, its column of the extra-noun grid, named by its member of the vowel
+   * series (`openFront` for `ael` … `aer`, hook-members.ts `HookParts`): one of these. A hooked join's hook reads the same.
    */
-  vowels?: HookColumn[];
+  vowels?: VowelJob[];
   /** The hook's job (the hook-job pass gives it): one of these. A position names a site only, so a rule on a job says it here. */
   job?: HookJob[];
   /** The word is never a hosted `bl-` word. */
@@ -642,15 +642,15 @@ export type ShapePart =
 /**
  * The value of one field of a word's analysis, read off the parts it names by their `name`:
  * - `text`: the letters the part read, a set's member as the tree spells it; `job`: the job of the set member it read;
- *   `written`: the set member it read as the inventory spells it, for letters another set spells whole (a hook prefix's
- *   vowels, which the hook sets hold inside each hook);
  * - `constant`: a value the shape gives whatever it read (`gl: true`, the family `kind`, an empty `leftRoots`);
+ *   `member`: the text of a set's member, named by its `SET.JOB`, whatever the shape read (a hook prefix's **-l**, which
+ *   the seam stands for);
  * - `present`: whether the part read anything (an optional `plural`);
  * - `list`: what each time of a `repeat` read, in order (`rightRoots`), or a list of the one thing a part that is no
  *   repeat read (a lateral's `leftRoots`); `vowels`: the vowels of the vowel-series member the part read, each by its
  *   job, in written order (a tag's `vowels`);
  * - `concat`: the values joined, with a `default` when every one is missing (a hook prefix's hook: its vowels, then its
- *   zone, else `l`);
+ *   zone, else **-l**);
  * - `carried`: a value the member the part read carries: the text of the member of `from` with its job, or with the
  *   job `twin` gives it (a spoken marker's written twin, the calendar ordinal's the label's), or the value `values`
  *   gives its job (a digit syllable's digit, `true` for the calendar ordinal), a job it names none for giving no value;
@@ -664,9 +664,9 @@ export type ShapePart =
  */
 export type ShapeValue =
   | { text: string }
-  | { written: string }
   | { job: string }
   | { constant: string | number | boolean | readonly [] }
+  | { member: string }
   | { present: string }
   | { list: string }
   | { vowels: string }
@@ -1351,12 +1351,16 @@ export type ArityCell = {
 
 /**
  * A member of a form table: its job (an English id in camelCase, unique in its table, never the spelling), and either
- * its spelling (`form`, this table spells it) or the member of another set that spells it (`same`, `"<set>.<job>"`:
- * `"closed.turn.command"`, `"parser.JOIN_SERIES.and"`). With `drop` (`"<set>.<job>"`, a part's member) the member is
- * that spelling less the part's, cut off its end; with `dropStart`, less a part's spelling cut off its start (the
- * linker's `x`). `src/forms/tables.ts` resolves members to spellings.
+ * its spelling (`form`, this table spells it), the member of another set that spells it (`same`, `"<set>.<job>"`:
+ * `"closed.turn.command"`, `"parser.JOIN_SERIES.and"`), or the parts it is made of (`parts`), in the order the word
+ * spells them, each written as a sequence tag writes one (src/forms/form-tag.ts): a member's `"<set>.<job>"`, or letters
+ * no member owns in single quotes (`"'elaze'"`). A member made of parts is spelled by joining them, so it follows a
+ * trade of any of them, and it has a code of its own, also when it has one part. With `part: "rootEnding"` the member is
+ * the root and the ending of the closed word `same` names (`xahom`: `aho` and **-m**), the parts after the role letter in
+ * that word's parse, so its data file stays the one place that spells it. `src/forms/tables.ts` resolves members to
+ * spellings.
  */
-export type FormMember = { job: string; form: string } | { job: string; same: string; drop?: string; dropStart?: string };
+export type FormMember = { job: string; form: string } | { job: string; same: string; part?: "rootEnding" } | { job: string; parts: readonly string[] };
 
 /**
  * A form table under `src/grammar/forms/`: an inventory of spellings, each written once. A table named `parser.*` is

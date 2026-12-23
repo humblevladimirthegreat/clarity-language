@@ -7,6 +7,7 @@
  * frame and an `unread` entry.
  */
 import { CLOSED } from "../closed-roots.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
 import { type ClassifyTables } from "../parse/classify.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { crosses, type NestedKind } from "../parse/boundaries.js";
@@ -223,14 +224,14 @@ export function holderParty(word: LexWord, here: Here): Term | undefined {
   if (word.ending === ENDING.resume && bind === "content") {
     const term = pronoun(word, here);
     const end = throughAntecedent(term);
-    if (end.kind === "thing" && end.named && end.root === CLOSED.handshake) return { kind: "we", word: end.head };
+    if (end.kind === "thing" && end.named && end.root === pronounRoot("youAndMe")) return { kind: "we", word: end.head };
     if (end.kind !== "pronoun" || end.sort === "generic") return term;
   }
   const root = family.rightRoots.length === 1 ? family.rightRoots[0] : undefined;
-  if (root === CLOSED.microphone) return { kind: "speaker", word, values: termValues(word) };
-  if (root === CLOSED.headphones) return word.ending === ENDING.named ? { kind: "listener", word, values: termValues(word) } : undefined;
+  if (root === pronounRoot("speaker")) return { kind: "speaker", word, values: termValues(word) };
+  if (root === pronounRoot("listener")) return word.ending === ENDING.named ? { kind: "listener", word, values: termValues(word) } : undefined;
   const named = word.ending === ENDING.named || word.ending === ENDING.nameInstance || word.ending === ENDING.resume;
-  if (root === CLOSED.handshake && named) return { kind: "we", word };
+  if (root === pronounRoot("youAndMe") && named) return { kind: "we", word };
   return { kind: "thing", head: word, root: family.rightRoots.join(""), named, values: termValues(word), details: [] };
 }
 
@@ -944,8 +945,8 @@ function edgeDetails(left: LeftEdge, here: Here, clause: Clause): void {
     const family = word.family;
     const roots = family.kind === "content" ? family.roots : family.kind === "x" && !family.rightRoots?.length ? family.leftRoots : [];
     const root = roots.length === 1 ? roots[0] : undefined;
-    if (root === CLOSED.microphone) frame.hosted = { kind: "speaker", word, values: termValues(word) };
-    else if (root === CLOSED.headphones) frame.hosted = { kind: "listener", word, values: termValues(word) };
+    if (root === pronounRoot("speaker")) frame.hosted = { kind: "speaker", word, values: termValues(word) };
+    else if (root === pronounRoot("listener")) frame.hosted = { kind: "listener", word, values: termValues(word) };
     else frame.hosted = thing(word);
     // The same speaker's later bid, which the resolve stage reads as a goodbye, is a departure on `o`, `e` or `u`
     // (`bid: departure`, the token.greeting row's `reads.values`); `a` has no departure reading.

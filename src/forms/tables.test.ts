@@ -7,25 +7,44 @@ import { DIGIT_FORMS } from "../grammar/forms/digit.ts";
 import { loadDefaultTables } from "../parse/default-tables.ts";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { tryParseWord } from "../parse/try-parse.ts";
-import { FORM_TABLES, formOf, formsByJob, formsOf, memberForm } from "./tables.ts";
+import { FORM_TABLES, formOf, formsByJob, formsOf, memberForm, partsOfMember } from "./tables.ts";
+import type { FormTable } from "../grammar/types.ts";
 
 describe("form tables", () => {
   const data = { "closed.linker": { therefore: "xahom" }, "closed.turn": { command: "yol" } };
 
-  it("gives a member's own spelling, or the one its reference names, less a part", () => {
+  it("gives a member's own spelling, or the one its reference names, whole or the root and the ending of a closed word", () => {
     assert.equal(memberForm({ job: "two", form: "do" }), "do");
     assert.equal(memberForm({ job: "command", same: "closed.turn.command" }, data), "yol");
     assert.equal(memberForm({ job: "two", same: "form.digit.two" }), "do");
-    assert.equal(memberForm({ job: "therefore", same: "closed.linker.therefore", drop: "closed.turn.command" }, { ...data, "closed.turn": { command: "om" } }), "xah");
-    assert.equal(memberForm({ job: "therefore", same: "closed.linker.therefore", dropStart: "form.roleLetter.joiner" }, data), "ahom");
+    assert.equal(memberForm({ job: "therefore", same: "closed.linker.therefore", part: "rootEnding" }, data), "ahom");
+    assert.equal(memberForm({ job: "therefore", same: "closed.linker.therefore", part: "rootEnding" }, { "closed.linker": { therefore: "thahom" } }), "ahom", "the role letter is read whole, not as its first letter");
   });
 
-  it("throws on a reference to no set or no job, and on a part the spelling does not end in", () => {
+  it("spells a member made of parts by joining them, so it follows a trade of a part", () => {
+    const hook = { job: "in", parts: ["form.series.open", "form.ends.concrete"] };
+    const word = { job: "very", parts: ["'w'", "'elaze'", "form.ends.nameInstance"] };
+    const table = (ends: { concrete: string; named: string }): ReadonlyMap<string, FormTable> =>
+      new Map<string, FormTable>([
+        ["form.series", { name: "form.series", members: [{ job: "open", form: "a" }] }],
+        ["form.ends", { name: "form.ends", members: [{ job: "concrete", form: ends.concrete }, { job: "named", form: ends.named }, { job: "nameInstance", parts: ["form.ends.concrete", "form.ends.named"] }] }],
+      ]);
+    const tree = table({ concrete: "l", named: "n" });
+    const traded = table({ concrete: "n", named: "l" });
+    assert.deepEqual([memberForm(hook, data, [], tree), memberForm(word, data, [], tree)], ["al", "welazeln"]);
+    assert.deepEqual([memberForm(hook, data, [], traded), memberForm(word, data, [], traded)], ["an", "welazenl"]);
+    assert.throws(() => memberForm({ job: "none", parts: ["''"] }, data, [], tree), /the part '' of none spells nothing/);
+    assert.throws(() => memberForm({ job: "lost", parts: ["form.series.shut"] }, data, [], tree), /form.series has no member with job shut/);
+    assert.equal(partsOfMember("form.digit", "two"), undefined, "a member with a spelling of its own has no parts");
+    assert.deepEqual(partsOfMember("parser.LINKER_ENGLISH", "next"), [{ literal: "evewo" }, { set: "parser.WORD_ENDING_CONSTRUCTIONS", job: "abstract" }], "a linker has its closed word's root and ending");
+    assert.deepEqual(partsOfMember("parser.CLEARING_LINKERS", "next"), partsOfMember("parser.LINKER_ENGLISH", "next"), "and so has a member that names one");
+  });
+
+  it("throws on a reference to no set or no job, and on a part of a word with no role letter", () => {
     assert.throws(() => formOf("closed.turn.ask", data), /closed.turn has no member with job ask/);
     assert.throws(() => formOf("nowhere.x", data), /nowhere is neither a form table nor a data set/);
     assert.throws(() => formOf("form.digit.eleven", data), /form.digit has no member with job eleven/);
-    assert.throws(() => memberForm({ job: "c", same: "closed.turn.command", drop: "form.digit.two" }, data), /does not end in/);
-    assert.throws(() => memberForm({ job: "c", same: "closed.turn.command", dropStart: "form.digit.two" }, data), /does not start with/);
+    assert.throws(() => memberForm({ job: "c", same: "closed.turn.command", part: "rootEnding" }, { "closed.turn": { command: "ol" } }), /ol starts with no role letter/);
   });
 
   it("lists a table's spellings in order, and by job", () => {
@@ -35,7 +54,7 @@ describe("form tables", () => {
 
   it("spells each degree word on a published root, so a root's respelling that leaves the table stale fails here", () => {
     const { published } = loadDefaultTables();
-    for (const { job, form } of DEGREE_WORDS_FORMS.members) {
+    for (const [job, form] of Object.entries(formsByJob(DEGREE_WORDS_FORMS))) {
       const word = tryParseWord(form);
       assert.equal(word?.pos, ROLE.nextDescriber, `${job}: ${form} is no /w/ word`);
       const roots = word.family.kind === "content" ? word.family.roots : [];

@@ -5,8 +5,8 @@
  * the one family of set-jobs.ts, by set and job (`memberCode("form.roleLetter", role)`), with the job constants generated
  * from the form tables (`ROLE`, `ENDING`, `SERIES`, `VOWEL`, src/grammar/jobs.generated.ts). What a member is made of is in
  * pronoun-parts.ts (a pronoun's root, ending and plural by job), hook-members.ts (a hook word's member in each hook set,
- * `HookMembers`, and its extra-noun column and ending, `hookParts`), series-parts.ts (the parts of a word spelled whole,
- * by job) and leaf-front.ts (the front of a morph gloss leaf: a role, a left-bound `gl` or a
+ * `HookMembers`, and its extra-noun column and ending, `hookParts`), series-parts.ts (the parts of a word made of a
+ * series and an ending, by job) and leaf-front.ts (the front of a morph gloss leaf: a role, a left-bound `gl` or a
  * hosted `bl`). A member's code, its set and job, is what `readCode` reads from a word part and what a built word's part
  * holds (`codePart`); its letters as the tree spells them (`codeText`) are what a value, an atom or a message shows, so
  * after a committed trade they are the traded ones. The classify shapes, the slot readers of `SET_PARTS`

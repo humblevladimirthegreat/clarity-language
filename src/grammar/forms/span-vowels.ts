@@ -1,13 +1,13 @@
-// The stacked vowels of the range hooks (ranges.md#ranges).
+// The stacked vowels of the range hooks (ranges.md#ranges), each a pair of the vowel series.
 import type { FormTable } from "../types.js";
 
 export const SPAN_VOWELS_FORMS = {
   name: "parser.SPAN_VOWELS",
   members: [
-    { job: "bothEndsIn", form: "oe" },
-    { job: "secondEndOut", form: "ue" },
-    { job: "outsideOnly", form: "ua" },
-    { job: "bothEndsOut", form: "uo" },
-    { job: "inOrder", form: "ao" },
+    { job: "bothEndsIn", parts: ["form.vowelSeries.backFront"] },
+    { job: "secondEndOut", parts: ["form.vowelSeries.closeFront"] },
+    { job: "outsideOnly", parts: ["form.vowelSeries.closeOpen"] },
+    { job: "bothEndsOut", parts: ["form.vowelSeries.closeBack"] },
+    { job: "inOrder", parts: ["form.vowelSeries.openBack"] },
   ],
 } satisfies FormTable;

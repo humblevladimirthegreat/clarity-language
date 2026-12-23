@@ -6,9 +6,6 @@
  * spelling step (`spellBuilt`) and read back by the traded word parser and `classify`, and reads to the jobs its
  * untraded spelling reads to. The engines past the boundary see jobs alone, so no engine runs here; the drill
  * (`npm run forms -- --drill`) runs them all over the docs' examples.
- *
- * What it cannot see is a member spelled whole that is made of another set's parts, which is written two ways once
- * those parts trade (docs/meta/grammar-tables.md#boundary-test).
  */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
@@ -28,7 +25,7 @@ import { parseOverlayCsv } from "../lexicon-search.js";
 import { spellBuilt } from "./code-respell.js";
 import { drillContext, tradedTables } from "./drill.js";
 import { cycleOf, tradedInventory } from "./drill-sets.js";
-import { defaultFormInventory, holdsCodes, membersByJob, spellingRoot } from "./inventory.js";
+import { defaultFormInventory, holdsCodes, membersByJob } from "./inventory.js";
 import { spokenOfWritten } from "./number-marker.js";
 import { UnspelledWord } from "./parts.js";
 import { DEFAULT_INVENTORY, respellerParts, respellWordAlone } from "./respell.js";
@@ -137,17 +134,12 @@ function readingOf(text: string, tables: ClassifyTables): unknown {
 }
 
 const UNTRADED = new Map(WORDS.map((word) => [word, readingOf(word, ctx.tables)]));
-const HOOK_SETS: readonly string[] = codeSets("hook");
-const isHookPrefix = (word: string): boolean => {
-  const { family } = parseWord(word);
-  return family.kind === "x" && family.xFamily === "hookPrefix";
-};
 
 describe("the boundary under each set's trade", () => {
   it("covers every member of every set that spells one, every rule of the word grammar, and every set the drill trades", () => {
     // A same-role word (`abal`) is a whole word, though its set's members are measured after a role letter.
     const missing = SPELLED.filter((set) => ctx.madeOf.get(set)!.members.some((member) => !ctx.madeOf.get(set)!.covered.includes(member) && !ctx.index.words.has(member)));
-    // The range hooks' vowels: each range hook is a member of a hook set, which spells it whole.
+    // The range hooks' vowels: each range hook is a member of a hook set, which takes its vowels from the series.
     assert.deepEqual(missing, ["parser.SPAN_VOWELS"]);
     assert.deepEqual(SHAPES.wordShapes.filter((row) => !DRAWN.reached.has(row.id)).map((row) => row.id), []);
     const { sets } = JSON.parse(readRequired(`${REPO_ROOT}/src/forms/drill-baseline.json`)) as { sets: Record<string, { verdict: string }> };
@@ -174,14 +166,12 @@ describe("the boundary under each set's trade", () => {
       }
       assert.deepEqual(faults, []);
 
-      // A number marker is no part of the code table: a number's builder spells it (spoken-number.ts), so the word is
-      // traded by the respeller's slot rule. A hook prefix is its column's vowels and its own ending, which a trade
-      // of whole hooks leaves as they are.
-      const markers = set === "parser.SPAN_ENDPOINT_KIND" ? tradedInventory(ctx.madeOf.get(set)!, ctx.held.filter((one) => one.set === set), ctx.index, ctx.overlays)! : undefined;
-      const hooks = memberJobs(set).every((job) => HOOK_SETS.includes(spellingRoot(base, set, job).set));
+      // A number marker is no part of the code table: a number's builder spells it (spoken-number.ts), so where the trade
+      // moves the markers, a word with one is traded by the respeller's slot rule.
+      const trade = tradedInventory(ctx.madeOf.get(set)!, ctx.held.filter((one) => one.set === set), ctx.index, ctx.overlays);
+      const markers = trade?.slots.marker ? trade : undefined;
       const spell = (word: string): string =>
-        markers ? respellWordAlone(word, DEFAULT_INVENTORY, markers)
-        : hooks && isHookPrefix(word) ? word
+        markers && respellerParts(parseWord(word)).some((part) => part.slot === "marker") ? respellWordAlone(word, DEFAULT_INVENTORY, markers)
         : spellBuilt([{ slot: "written", text: word }], tables);
       // A trade that leaves the word grammar as it is moves whole words alone, and the other words parse as before.
       for (const word of tables.wordParser.grammar === DEFAULT_WORD_GRAMMAR ? WHOLE_WORDS : WORDS) {

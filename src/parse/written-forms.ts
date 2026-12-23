@@ -4,6 +4,7 @@
  */
 import type { MorphWord } from "./types.js";
 import { memberText } from "../forms/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 
 /** The PoS prefix as written: the letter, with its `l` on a `gl-` / `bl-` word. */
 export function posPrefix(word: MorphWord): string {
@@ -12,9 +13,9 @@ export function posPrefix(word: MorphWord): string {
 }
 
 /**
- * Written extra-noun hook: **-l** is the `x` seam; any other last letter is written (**-m**, **-r**, and under an
- * inventory that spells a hook so, any other letter).
+ * A hook as written before an `x` seam: the seam stands for the concrete ending (**-l**), and any other ending is
+ * written. `concrete` is how the inventory that spells `hook` spells that ending, the tree's when none is given.
  */
-export function writtenHookForm(hook: string): string {
-  return hook.endsWith("l") ? hook.slice(0, -1) : hook;
+export function writtenHookForm(hook: string, concrete: string = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)): string {
+  return hook.endsWith(concrete) ? hook.slice(0, -concrete.length) : hook;
 }

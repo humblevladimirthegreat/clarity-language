@@ -5,13 +5,13 @@
 import { memberText } from "./set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { parseHookCompoundCite } from "./hook-compounds.js";
+import { hookSpellingParts } from "./hook-members.js";
 import { writtenHookForm } from "../parse/written-forms.js";
 import { lowerNative, spanFrontAt, writingSpanEnd } from "./span-scan.js";
 import { segmentUtterance } from "./tokenize.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "./word.js";
-import { actWordJob } from "./word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
 import type { Pos } from "../parse/types.js";
 import { builtText, locatedParts, type BuiltWord } from "./built.js";
@@ -118,37 +118,42 @@ export function respellerParts(word: MorphWord, isRoot?: (root: string) => boole
   return [...parts.slice(0, at), ...split, ...parts.slice(at + 2)];
 }
 
-/**
- * A part's letters under `to`: its value traded by the slot's map (`slotSpelledAs`). A hook before an `x` seam (a hooked join's or a hook
- * prefix's, `seamHook`) is written as such a hook is, an `-l` hook without its `l`, whatever the hook it replaces; a
- * hook word's and a hook compound's are written whole. A hooked join's hook (`joinHook`) is a hook word, so the
- * whole-word rule trades it too (`al` → `am` makes `zaxual` `zamxual`).
- */
+/** A part's letters under `to`: its value traded by the slot's map (`slotSpelledAs`), a hook's by `spellHook`. */
 function spellPart(part: WordPart, to: Inventory, { seamHook, joinHook }: { seamHook: boolean; joinHook: boolean }): string {
   if (OPAQUE_SLOTS.has(part.slot)) return part.letters;
-  const hookWord = joinHook && part.slot === "hook" ? to.words.get(part.value) : undefined;
-  const next = hookWord ?? to.slots[slotSpelledAs(part.slot as TradeSlot)]?.get(part.value);
-  if (next === undefined || next === part.value) return seamHook && !joinHook && part.slot === "hook" ? prefixZone(part.letters, to) : part.letters;
-  return part.slot === "hook" && seamHook ? writtenHookForm(next) : next;
+  if (part.slot === "hook") return spellHook(part.value, to, seamHook ? (joinHook ? "join" : "prefix") : "whole");
+  const next = to.slots[slotSpelledAs(part.slot as TradeSlot)]?.get(part.value);
+  return next === undefined || next === part.value ? part.letters : next;
 }
 
 /**
- * A hook prefix's hook as `to` spells it when the hook itself is not traded: an `m` before the seam is the hook's
- * **-m** (hook-compounds.md#hook-prefixes: `gemxohahal` *near the house*), which the word grammar reads as the abstract
- * ending (`HookZoneEnding`, word-blocks.ts), so the ending map trades it (`gemx` → `genx` when **-m** is written **-n**).
+ * The hook the tree spells `hook` as `to` spells it, where it stands in a word. A hooked join's (`join`) is a hook word,
+ * so the whole-word rule trades it (`al` → `am` makes `zaxual` `zamxual`), and it and a hook compound's (`whole`) take the
+ * hook map. A hook is its column's vowels and its ending (hooks.md#extra-noun), so one no map trades whole is spelled by
+ * the maps of those parts (`vowurolul` → `vowuronun` when **-l** is written **-n**). A hook prefix's (`prefix`) is always
+ * spelled so, since the word grammar reads its vowels and its zone (`gemxohahal` *near the house*, whose `m` is the
+ * hook's **-m**, hook-compounds.md#hook-prefixes) and no hook. Before the seam a hook is written without the ending the
+ * seam stands for (`writtenHookForm`).
  */
-function prefixZone(letters: string, to: Inventory): string {
-  const abstract = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract);
-  const zone = letters.endsWith(abstract) ? to.slots.ending?.get(abstract) : undefined;
-  return zone === undefined ? letters : letters.slice(0, -abstract.length) + zone;
+function spellHook(hook: string, to: Inventory, place: "join" | "prefix" | "whole"): string {
+  const whole = place === "prefix" ? undefined : ((place === "join" ? to.words.get(hook) : undefined) ?? to.slots.hook?.get(hook));
+  const endingAs = (ending: string): string => to.slots.ending?.get(ending) ?? ending;
+  let spelled = whole;
+  if (spelled === undefined) {
+    // default inventory: the word is the tree's, read before it is respelled
+    const parts = hookSpellingParts(asSpelling(hook), defaultFormInventory());
+    const vowels = memberText("form.vowelSeries", parts.vowels);
+    spelled = (to.slots.seamVowel?.get(vowels) ?? vowels) + endingAs(memberText("parser.WORD_ENDING_CONSTRUCTIONS", parts.ending));
+  }
+  return place === "whole" ? spelled : writtenHookForm(spelled, endingAs(memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)));
 }
 
 /**
  * The word spelled under `to` from its parts: the whole-word rule first, then the sense rule (the role letter and the
  * word less its role letter and `gl-` / `bl-` `l`), else each part by the per-slot rule, and a hooked join's hook by
- * the whole-word rule. An act, stance or polar word is a closed word spelled whole, whatever series its vowels are, so
- * only the whole-word rule respells it. A bare restrictor that `parser.TIME_JOINS` spells (`hual`) is its series and
- * ending, so a trade of either respells it as any join word (the drill's traded tables spell that set so too).
+ * the whole-word rule. An act, stance or polar word (`yel`) and a bare restrictor that `parser.TIME_JOINS` spells
+ * (`hual`) are a series and an ending on their role letter (series-parts.ts), so a trade of either part respells them as
+ * any join word (the drill's traded tables spell those sets so too).
  */
 export function spellParts(parts: readonly WordPart[], to: Inventory): string {
   return spelledPieces(parts, to).join("");
@@ -159,8 +164,6 @@ function spelledPieces(parts: readonly WordPart[], to: Inventory): [front: strin
   const raw = lettersOf(parts);
   const whole = to.words.get(raw);
   if (whole !== undefined) return ["", whole];
-  // default inventory: the word is the tree's, read before it is respelled
-  if (actWordJob(asSpelling(raw), defaultFormInventory())) return ["", raw];
   const joinHook = parts.some((part, i) => part.slot === "hook" && parts[i + 1]?.slot === "seam") && parts.some((part) => part.slot === "series");
   const found = parts.findIndex((part) => !PREFIX_SLOTS.has(part.slot));
   const at = found < 0 ? parts.length : found;

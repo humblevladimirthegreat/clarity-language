@@ -2,8 +2,9 @@
  * Form tables: the list of the tables under `src/grammar/forms/`, and the resolver that turns a table's members into
  * spellings ([grammar tables § Inventories](../../docs/meta/grammar-tables.md#inventories)). A member that names
  * another set's member (`same`) takes its spelling, from another table or from a data file through
- * `src/grammar/data-forms.generated.ts`, less the spelling `drop` names off its end and `dropStart` off its start. The site bundles the parser, which reads these,
- * so this module uses no Node API.
+ * `src/grammar/data-forms.generated.ts`, or with `part` the root and the ending of the closed word that names. A member
+ * made of parts (`parts`) is spelled by joining them. The site bundles the parser, which reads these, so this module uses
+ * no Node API.
  */
 import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import { BAR_SERIES_FORMS } from "../grammar/forms/bar-series.js";
@@ -57,6 +58,7 @@ import { WRITTEN_EXPONENT_FORMS } from "../grammar/forms/written-exponent.js";
 import { CODE_BREAK_FORMS } from "../grammar/forms/code-break.js";
 import { DEGREE_WORDS_FORMS } from "../grammar/forms/degree-words.js";
 import type { FormMember, FormTable } from "../grammar/types.js";
+import { partOf } from "./form-tag.js";
 
 /** The spellings of the data sets, by set name and then job (`closed.turn` → `command` → `yol`). */
 export type DataForms = Readonly<Record<string, Readonly<Record<string, string>>>>;
@@ -115,7 +117,7 @@ export const FORM_TABLES: readonly FormTable[] = [
   DEGREE_WORDS_FORMS,
 ];
 
-/** The form tables by name: what a `same`, `drop` or `dropStart` reference resolves against. */
+/** The form tables by name: what a `same` reference, or a part, resolves against. */
 export type FormTables = ReadonlyMap<string, FormTable>;
 
 const TABLE_BY_NAME: FormTables = new Map(FORM_TABLES.map((table) => [table.name, table]));
@@ -147,19 +149,73 @@ export function formOf(ref: string, data: DataForms = DATA_FORMS, seen: readonly
   return form;
 }
 
+/** One of a member's parts as `spell` writes a member's; throws on a part that spells nothing. */
+export function partForm(member: FormMember, part: string, spell: (ref: string) => string): string {
+  const its = partOf(part);
+  const form = "literal" in its ? its.literal : spell(its.ref);
+  if (form === "") throw new Error(`form tables: the part ${part} of ${member.job} spells nothing`);
+  return form;
+}
+
+/**
+ * The member of `forms` (a set's spellings by job) that a word starts or ends with as the word grammar reads it, more of
+ * the word being left: the longest one, so **th** is not read as **h**, nor **-rl** as **-l**. Undefined when it is none.
+ */
+export function partAt(word: string, at: "start" | "end", forms: Readonly<Record<string, string>>): { readonly job: string; readonly form: string } | undefined {
+  let found: { job: string; form: string } | undefined;
+  for (const [job, form] of Object.entries(forms)) {
+    if (form.length >= word.length || form.length <= (found?.form.length ?? 0)) continue;
+    if (at === "start" ? word.startsWith(form) : word.endsWith(form)) found = { job, form };
+  }
+  return found;
+}
+
+/** A closed word's role letter, by job and as `forms` (the role letters by job) spells it; throws on a word that starts with none. */
+export function roleLetterOf(word: string, forms: Readonly<Record<string, string>>): { readonly job: string; readonly form: string } {
+  const letter = partAt(word, "start", forms);
+  if (!letter) throw new Error(`form tables: ${word} starts with no role letter`);
+  return letter;
+}
+
+/** The spellings by job of the form table `name` among `tables`; throws on a table they do not hold. */
+function tableForms(name: string, data: DataForms, tables: FormTables): Record<string, string> {
+  const table = tables.get(name);
+  if (!table) throw new Error(`form tables: there is no table ${name}`);
+  return formsByJob(table, data, tables);
+}
+
+/** A part of a member made of parts: another member, by its set and job, or letters no member owns. */
+export type MemberPart = { readonly set: string; readonly job: string } | { readonly literal: string };
+
+/**
+ * The parts of a set's member, in the order the word spells them; undefined for a member that is not made of parts. A
+ * member that names another's spelling whole (`same`) is made of that member's parts, and one that names a closed word's
+ * root and ending of those two, from the word's parse.
+ */
+export function partsOfMember(set: string, job: string): readonly MemberPart[] | undefined {
+  const member = TABLE_BY_NAME.get(set)?.members.find((m) => m.job === job);
+  if (!member || "form" in member) return undefined;
+  if ("same" in member && member.part === undefined) return partsOfMember(...splitRef(member.same));
+  if ("same" in member) {
+    const form = memberForm(member);
+    const ending = partAt(form, "end", tableForms("parser.WORD_ENDING_CONSTRUCTIONS", DATA_FORMS, TABLE_BY_NAME));
+    if (!ending) throw new Error(`form tables: ${member.same} ends in no word ending`);
+    return [{ literal: form.slice(0, -ending.form.length) }, { set: "parser.WORD_ENDING_CONSTRUCTIONS", job: ending.job }];
+  }
+  return member.parts.map((part): MemberPart => {
+    const its = partOf(part);
+    if ("literal" in its) return its;
+    const [partSet, partJob] = splitRef(its.ref);
+    return { set: partSet, job: partJob };
+  });
+}
+
 /** One member's spelling, its references resolved against `data` and `tables`. */
 export function memberForm(member: FormMember, data: DataForms = DATA_FORMS, seen: readonly string[] = [], tables: FormTables = TABLE_BY_NAME): string {
   if ("form" in member) return member.form;
-  let whole = formOf(member.same, data, seen, tables);
-  if (member.dropStart !== undefined) {
-    const start = formOf(member.dropStart, data, seen, tables);
-    if (!whole.startsWith(start) || whole.length === start.length) throw new Error(`form tables: ${member.same} (${whole}) does not start with ${member.dropStart} (${start})`);
-    whole = whole.slice(start.length);
-  }
-  if (member.drop === undefined) return whole;
-  const part = formOf(member.drop, data, seen, tables);
-  if (!whole.endsWith(part) || whole.length === part.length) throw new Error(`form tables: ${member.same} (${whole}) does not end in ${member.drop} (${part})`);
-  return whole.slice(0, -part.length);
+  if ("parts" in member) return member.parts.map((part) => partForm(member, part, (ref) => formOf(ref, data, seen, tables))).join("");
+  const whole = formOf(member.same, data, seen, tables);
+  return member.part === undefined ? whole : whole.slice(roleLetterOf(whole, tableForms("form.roleLetter", data, tables)).form.length);
 }
 
 /** A table's spellings, in its order. */

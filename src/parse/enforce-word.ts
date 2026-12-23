@@ -1,7 +1,7 @@
 /** Word-shape checks, run on the token stream before the sentence grammar: each word's slot, ending and plural, tone marks, and `bl-` hosts. */
 import { writtenBeside } from "../forms/word-reads.js";
 import type { IToken } from "chevrotain";
-import { CLOSED } from "../closed-roots.js";
+import { pronounRoot } from "./pronoun-parts.js";
 import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn } from "./classify.js";
 import { enforceAfterRow, enforceWordRow, wordRuleAllows } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
@@ -280,7 +280,7 @@ function enforceNameInstance(word: LexWord): void {
   if (word.ending !== ENDING.nameInstance) return;
   if (word.gl || (word.pos && !wordRuleAllows("nameInstanceSlot", word.pos))) throw new ConstructionError("nameInstanceSlot", word.raw);
   const roots = word.family.kind === "content" ? word.family.roots : [];
-  if (roots.some((root) => rolePronounRoots().has(root) || root === CLOSED.star || root === CLOSED.person)) {
+  if (roots.some((root) => rolePronounRoots().has(root) || root === pronounRoot("topic") || root === pronounRoot("generic"))) {
     throw new ConstructionError("nameInstanceSlot", word.raw);
   }
 }
@@ -379,7 +379,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   enforceWordRow("holderSeamW", word, tables);
   enforceWordRow("holderHost", word, tables);
   // The speaker is never a holder: your own view needs no seam (D-68, holder.md#what-the-holder-covers).
-  if (holder && word.family.kind === "x" && word.family.rightRoots?.[0] === CLOSED.microphone) throw new ConstructionError("holderSeamSpeaker", word.raw);
+  if (holder && word.family.kind === "x" && word.family.rightRoots?.[0] === pronounRoot("speaker")) throw new ConstructionError("holderSeamSpeaker", word.raw);
   enforceWordRow("joinPlural", word, tables);
   enforceWordRow("retiredSomeone", word, tables);
   enforceWordRow("retiredChannelRoot", word, tables);

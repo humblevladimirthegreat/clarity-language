@@ -25,6 +25,7 @@ const CLOSED = [
   "uwen,*I* (the speaker),pronoun,pronouns.md#special-pronouns,🎤: the live voice of the person talking,speaker",
   "awan,*you* (the listener),pronoun,pronouns.md#special-pronouns,🎧: the one receiving the sound,listener",
   'uwenx,*I and my people* (not you),pronoun,plurality.md#person-role-x,"the speaker plus that person\'s people, without the listener",meAndMine',
+  "yel,*?* (a question),turn,speech-moves.md#turns,❓: a cue,question",
   "",
 ].join("\n");
 
@@ -51,11 +52,12 @@ describe("respellClosedWordsCsv", () => {
   it("respells each form that holds a moved ending, every other byte kept", () => {
     assert.equal(lines[1], "uwel,*I* (the speaker),pronoun,pronouns.md#special-pronouns,🎤: the live voice of the person talking,speaker");
     assert.equal(lines[3], 'uwelx,*I and my people* (not you),pronoun,plurality.md#person-role-x,"the speaker plus that person\'s people, without the listener",meAndMine');
-    assert.equal(result.text, CLOSED.replace("\nuwen,", "\nuwel,").replace("\nawan,", "\nawal,").replace("\nuwenx,", "\nuwelx,"));
+    assert.equal(result.text, CLOSED.replace("\nuwen,", "\nuwel,").replace("\nawan,", "\nawal,").replace("\nuwenx,", "\nuwelx,").replace("\nyel,", "\nyen,"));
     assert.deepEqual(result.changes, [
       { line: 2, column: "form", from: "uwen", to: "uwel" },
       { line: 3, column: "form", from: "awan", to: "awal" },
       { line: 4, column: "form", from: "uwenx", to: "uwelx" },
+      { line: 5, column: "form", from: "yel", to: "yen" },
     ]);
     assert.deepEqual(result.lines, []);
   });

@@ -8,10 +8,12 @@
  * the site bundles the parser.
  */
 import { invariant } from "../assert.js";
-import { codesIn, perInventory } from "./inventory.js";
+import { codesIn, defaultFormInventory, type FormInventory, perInventory } from "./inventory.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { ParserSpanVowelsJob } from "../grammar/sets.generated.js";
-import { firstMemberKey, type GroupMembers, memberCode, memberCodeAt, type MemberJob, memberOfTextIn, membersOfCode, memberText } from "./set-jobs.js";
+import { firstMemberKey, type GroupMembers, memberCode, memberCodeAt, type MemberJob, memberJobs, memberOfTextIn, memberPart, membersOfCode, memberSpelling, memberText } from "./set-jobs.js";
+import type { Spelling } from "./spelling.js";
+import type { VowelJob } from "./vowel-parts.js";
 import type { Ending } from "../parse/types.js";
 
 /** Each key of `HookMembers` and the `hook` set it holds the member of, in the code table's order. */
@@ -66,93 +68,43 @@ export function hookMemberKey(set: string): HookMemberKey | undefined {
 const SAME_AS_EXTRA_NOUN: ReadonlySet<string> = new Set(["parser.POINT_BACK_HOOKS", "parser.TIME_HOOKS", "parser.EXTRA_NOUN_HOOKS"]);
 
 /**
- * A hook's vowel part, named by its column of the extra-noun grid (hooks.md#extra-noun): the job of the column's `-l`
- * hook (`on` for `ael`, `aem`, `aen` and `aer`). A row's hook `vowels` and each reader that compares a hook's vowels
- * with a group or with another hook's name the column, never letters, so a trade of a hook set moves none of them.
+ * A hook member's column of the extra-noun grid and its ending, by its job (`hookParts`). The column is the hook's vowels,
+ * a member of the vowel series (hooks.md#extra-noun; `openFront` for `ael`, `aem`, `aen` and `aer`), which a row's hook
+ * `vowels` and each reader that compares a hook's vowels with a group or with another hook's name by job, never by
+ * letters. A trade of the vowel series or the endings moves no hook's parts, and one that gives a hook another's parts
+ * gives it that hook's column too.
  */
-export type HookColumn = "in" | "at" | "from" | "for" | "on" | "toward" | "outOf" | "through" | "using" | "against";
+export type HookParts = { readonly column: VowelJob; readonly ending: Ending };
 
-/** A hook member's column and ending, by its job (`hookParts`). */
-export type HookParts = { readonly column: HookColumn; readonly ending: Ending };
+/**
+ * Each hook set's members' parts, by job, read once: a form table's from the parts it states, a closed hook's from the
+ * parse of the word its data file spells (`hookSpellingParts`).
+ */
+const partsByJob = perInventory((inventory): ReadonlyMap<HookMemberKey, ReadonlyMap<string, HookParts>> => {
+  const stated = <S extends "parser.HOOK_EXTRA_NOUN" | "parser.RANGE_MEMBER_CONSTRUCTIONS">(set: S): Map<string, HookParts> =>
+    new Map(memberJobs(set).map((job) => {
+      const [column, ending] = [memberPart(set, job, "form.vowelSeries"), memberPart(set, job, "parser.WORD_ENDING_CONSTRUCTIONS")];
+      invariant(column && ending, () => `${set}.${job} states no vowels and ending, as a hook is made of`);
+      return [job, { column, ending }];
+    }));
+  const parsed = <S extends "closed.discourseHook" | "closed.pointBackHook">(set: S): Map<string, HookParts> =>
+    new Map(memberJobs(set).map((job) => {
+      const { vowels, ending } = hookSpellingParts(memberSpelling(set, job, inventory), inventory);
+      return [job, { column: vowels, ending }];
+    }));
+  return new Map([
+    ["discourseHook", parsed(HOOK_MEMBER_SETS.discourseHook)],
+    ["pointBackHook", parsed(HOOK_MEMBER_SETS.pointBackHook)],
+    ["extraNoun", stated(HOOK_MEMBER_SETS.extraNoun)],
+    ["range", stated(HOOK_MEMBER_SETS.range)],
+  ]);
+});
 
-const parts = (column: HookColumn, ending: Ending): HookParts => ({ column, ending });
-
-/** Each hook set's members' parts, by job: as the tree spelled them when the hook sets were first read by job. */
-const HOOK_PARTS: { readonly [K in HookMemberKey]: Readonly<Record<MemberJob<HookMemberSet<K>>, HookParts>> } = {
-  discourseHook: {
-    add: parts("in", ENDING.concrete),
-    addOpen: parts("in", ENDING.abstract),
-    addToEarlier: parts("in", ENDING.resume),
-    backToMain: parts("at", ENDING.resume),
-    dropLast: parts("from", ENDING.resume),
-    except: parts("from", ENDING.concrete),
-    exceptOpen: parts("from", ENDING.abstract),
-    goFurther: parts("using", ENDING.concrete),
-    goFurtherOpen: parts("using", ENDING.abstract),
-    instance: parts("on", ENDING.concrete),
-    instanceOpen: parts("on", ENDING.abstract),
-    replace: parts("at", ENDING.concrete),
-    replaceOpen: parts("at", ENDING.abstract),
-    restate: parts("for", ENDING.resume),
-    reword: parts("for", ENDING.concrete),
-    rewordOpen: parts("for", ENDING.abstract),
-  },
-  pointBackHook: {
-    forThat: parts("for", ENDING.resume),
-    fromThere: parts("from", ENDING.resume),
-    inThere: parts("in", ENDING.resume),
-    onIt: parts("on", ENDING.resume),
-    there: parts("at", ENDING.resume),
-    throughThere: parts("through", ENDING.resume),
-    withIt: parts("using", ENDING.resume),
-  },
-  extraNoun: {
-    against: parts("against", ENDING.concrete),
-    againstNamed: parts("against", ENDING.named),
-    amid: parts("in", ENDING.abstract),
-    at: parts("at", ENDING.concrete),
-    atNamed: parts("at", ENDING.named),
-    awayFrom: parts("from", ENDING.abstract),
-    by: parts("using", ENDING.abstract),
-    byWayOf: parts("through", ENDING.abstract),
-    contraryTo: parts("against", ENDING.abstract),
-    for: parts("for", ENDING.concrete),
-    forNamed: parts("for", ENDING.named),
-    forThat: parts("for", ENDING.resume),
-    from: parts("from", ENDING.concrete),
-    fromNamed: parts("from", ENDING.named),
-    fromThere: parts("from", ENDING.resume),
-    in: parts("in", ENDING.concrete),
-    inNamed: parts("in", ENDING.named),
-    inTheDirectionOf: parts("toward", ENDING.abstract),
-    inThere: parts("in", ENDING.resume),
-    near: parts("at", ENDING.abstract),
-    on: parts("on", ENDING.concrete),
-    onIt: parts("on", ENDING.resume),
-    onNamed: parts("on", ENDING.named),
-    outFromAmong: parts("outOf", ENDING.abstract),
-    outOf: parts("outOf", ENDING.concrete),
-    outOfNamed: parts("outOf", ENDING.named),
-    over: parts("on", ENDING.abstract),
-    there: parts("at", ENDING.resume),
-    through: parts("through", ENDING.concrete),
-    throughNamed: parts("through", ENDING.named),
-    throughThere: parts("through", ENDING.resume),
-    toward: parts("toward", ENDING.concrete),
-    towardNamed: parts("toward", ENDING.named),
-    usedBy: parts("for", ENDING.abstract),
-    using: parts("using", ENDING.concrete),
-    usingNamed: parts("using", ENDING.named),
-    withIt: parts("using", ENDING.resume),
-  },
-  range: {
-    againstThere: parts("against", ENDING.resume),
-    outOfThere: parts("outOf", ENDING.resume),
-    throughThere: parts("through", ENDING.resume),
-    towardThere: parts("toward", ENDING.resume),
-    withIt: parts("using", ENDING.resume),
-  },
-};
+/** The parts of the members of the hook set `key` names, by job. */
+function partsOfSet(key: HookMemberKey): ReadonlyMap<string, HookParts> {
+  // default inventory: a member's parts are the tree's, and a traded inventory moves its spelling alone
+  return partsByJob(defaultFormInventory()).get(key)!;
+}
 
 /** Whether a hook gives its landmark a time reading (*since*, *while*; hooks.md#since): its extra-noun member is in `parser.TIME_HOOKS`. */
 export function isTimeHook(members: HookMembers): boolean {
@@ -163,7 +115,7 @@ export function isTimeHook(members: HookMembers): boolean {
 /** The parts of `members`' member in the set `key` names, or undefined when it has none there. */
 export function hookPartsIn(members: HookMembers, key: HookMemberKey): HookParts | undefined {
   const job = members[key];
-  return job === undefined ? undefined : (HOOK_PARTS[key] as Readonly<Record<string, HookParts>>)[job];
+  return job === undefined ? undefined : partsOfSet(key).get(job);
 }
 
 /**
@@ -176,49 +128,62 @@ export function hookParts(members: HookMembers): HookParts {
 
 /** The member of the set `key` names whose parts are `found`, or undefined when the set has none. */
 export function hookMemberOfParts<K extends HookMemberKey>(key: K, found: HookParts): MemberJob<HookMemberSet<K>> | undefined {
-  for (const [job, its] of Object.entries(HOOK_PARTS[key] as Readonly<Record<string, HookParts>>)) {
+  for (const [job, its] of partsOfSet(key)) {
     if (its.column === found.column && its.ending === found.ending) return job as MemberJob<HookMemberSet<K>>;
   }
   return undefined;
 }
 
-/** The column's **-l** extra-noun hook. */
-function columnHook(column: HookColumn): MemberJob<"parser.HOOK_EXTRA_NOUN"> {
-  const job = hookMemberOfParts("extraNoun", { column, ending: ENDING.concrete });
-  invariant(job !== undefined, () => `the hook column ${column} has no extra-noun hook on ${ENDING.concrete}`);
-  return job;
+/** A column's vowels as text (`ae`), as a reading's `values.series` shows a hook's. */
+export function hookVowelsText(column: VowelJob): string {
+  return memberText("form.vowelSeries", column);
 }
 
-/** A column's vowels as text (`ae`), as a reading's `values.series` shows a hook's. */
-export function hookVowelsText(column: HookColumn): string {
-  return memberText("parser.HOOK_EXTRA_NOUN", columnHook(column)).slice(0, -memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete).length);
+/** A column's extra-noun hook on **-l** as text (`ael`): its relation as a free hook writes it. */
+export function columnHookText(column: VowelJob): string {
+  const job = hookMemberOfParts("extraNoun", { column, ending: ENDING.concrete });
+  invariant(job !== undefined, () => `the hook column ${column} has no extra-noun hook on ${ENDING.concrete}`);
+  return memberText("parser.HOOK_EXTRA_NOUN", job);
 }
 
 /** The column whose vowels a reading's `values.series` writes as `vowels` (`hookVowelsText`), or undefined when none has them. */
-export function hookColumnOfText(vowels: string): HookColumn | undefined {
-  const job = memberOfTextIn("parser.HOOK_EXTRA_NOUN", `${vowels}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete)}`);
-  return job && hookPartsIn({ extraNoun: job }, "extraNoun")!.column;
+export function hookColumnOfText(vowels: string): VowelJob | undefined {
+  return memberOfTextIn("form.vowelSeries", vowels);
+}
+
+/** Each hook an inventory can spell, by its spelling: a member of the vowel series, then an ending a hook word takes (`HookForm`, shape-rows.ts). */
+const partsBySpelling = perInventory((inventory): ReadonlyMap<string, { readonly vowels: VowelJob; readonly ending: Ending }> => {
+  const endings = [ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.resume];
+  return new Map(
+    memberJobs("form.vowelSeries").flatMap((vowels) =>
+      endings.map((ending) => [memberSpelling("form.vowelSeries", vowels, inventory) + memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory), { vowels, ending }] as const),
+    ),
+  );
+});
+
+/**
+ * The vowels and the ending of a hook spelled `form` in `inventory`, by job: the parse of the hook, which a trade of
+ * whole hooks gives the parts of the hook whose spelling it takes. Throws on a spelling that is no hook's.
+ */
+export function hookSpellingParts(form: Spelling, inventory: FormInventory): { readonly vowels: VowelJob; readonly ending: Ending } {
+  const found = partsBySpelling(inventory).get(form);
+  invariant(found, () => `inventory ${inventory.name}: ${form} is no vowels of the series and an ending, as a hook is`);
+  return found;
 }
 
 /** A hook table's label by its hook's parts; undefined for a hook the table does not list. */
 export type HookLabels = (found: HookParts) => string | undefined;
 
-/** The two-vowel columns, whose hooks are the stacked hooks (extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m). */
-export const STACKED_COLUMNS: ReadonlySet<HookColumn> = new Set(["on", "toward", "outOf", "through", "using", "against"]);
-
-/** The range hooks' columns, by their `parser.SPAN_VOWELS` job (ranges.md#ranges). */
-export const SPAN_COLUMNS = {
-  bothEndsIn: "toward",
-  secondEndOut: "through",
-  outsideOnly: "outOf",
-  bothEndsOut: "against",
-  inOrder: "using",
-} as const satisfies Record<ParserSpanVowelsJob, HookColumn>;
-
-/** The range hooks' columns (`SPAN_COLUMNS`). */
-export const SPAN_COLUMN_SET: ReadonlySet<HookColumn> = new Set(Object.values(SPAN_COLUMNS));
+/** Each range hook column's `parser.SPAN_VOWELS` job, from the vowels its member is made of (ranges.md#ranges). */
+const spanJobs = perInventory((_inventory): ReadonlyMap<VowelJob, ParserSpanVowelsJob> =>
+  new Map(memberJobs("parser.SPAN_VOWELS").map((job) => {
+    const column = memberPart("parser.SPAN_VOWELS", job, "form.vowelSeries");
+    invariant(column, () => `parser.SPAN_VOWELS.${job} names no member of the vowel series`);
+    return [column, job];
+  })));
 
 /** The `parser.SPAN_VOWELS` job of a range hook's column, or undefined for a column no range hook has. */
-export function spanJobOfColumn(column: HookColumn): ParserSpanVowelsJob | undefined {
-  return (Object.keys(SPAN_COLUMNS) as ParserSpanVowelsJob[]).find((job) => SPAN_COLUMNS[job] === column);
+export function spanJobOfColumn(column: VowelJob): ParserSpanVowelsJob | undefined {
+  // default inventory: a member's parts are the tree's, and a traded inventory moves its spelling alone
+  return spanJobs(defaultFormInventory()).get(column);
 }

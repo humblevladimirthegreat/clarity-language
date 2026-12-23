@@ -3,7 +3,7 @@
  * one that parses but has no handler (or uses grammar the engine cannot read yet) says so in the game's
  * voice; a character who cannot act says so in character. The three failures always look different.
  */
-import { CLOSED } from "../closed-roots.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { GlossSpellError } from "../forms/gloss-assemble.js";
@@ -109,10 +109,10 @@ export function createEngine(tables: ClassifyTables, data: EngineData, options: 
   const voice = createVoice(tables, data.spelled);
   const gen = createGenerator(voice, lex);
   const scene = options.scene ?? SANDBOX;
-  const playerRoot = options.playerRoot ?? CLOSED.microphone;
+  const playerRoot = options.playerRoot ?? pronounRoot("speaker");
   const rules = [...SEED_RULES, ...data.rules];
   // The discourse specials gloss by role (*speaker*, *listener*), not by their row's sense, so a typed gloss finds them here.
-  for (const root of [CLOSED.microphone, CLOSED.headphones, CLOSED.handshake, CLOSED.person]) voice.learn(root);
+  for (const root of [pronounRoot("speaker"), pronounRoot("listener"), pronounRoot("youAndMe"), pronounRoot("generic")]) voice.learn(root);
 
   const engine: Engine = {
     world: buildWorld(scene, lex, playerRoot),

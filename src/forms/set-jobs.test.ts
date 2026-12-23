@@ -15,6 +15,7 @@ import {
   memberCodeAt,
   memberJob,
   memberJobs,
+  memberPart,
   memberOfCode,
   memberOfCodeIn,
   memberOfSpelling,
@@ -72,6 +73,15 @@ describe("the spelling sets by job", () => {
     assert.deepEqual(membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS"), [ENDING.concrete, ENDING.abstract, ENDING.named]);
     assert.ok(isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", SERIES.rankMore));
     assert.ok(!isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES_CONSTRUCTIONS", SERIES.and));
+  });
+
+  it("give the member of a set another member is made of, by job", () => {
+    const [endings, degrees] = ["parser.WORD_ENDING_CONSTRUCTIONS", "parser.DEGREE_WORDS"] as const;
+    assert.deepEqual([memberPart(degrees, "extremely", endings), memberPart(degrees, "extremely", "form.roleLetter")], [ENDING.concrete, ROLE.nextDescriber]);
+    assert.equal(memberPart(endings, "standInBack", endings), ENDING.resume);
+    assert.equal(memberPart(degrees, "very", "form.vowelSeries"), undefined, "no part of that set");
+    assert.equal(memberPart(endings, "concrete", endings), undefined, "a member with a spelling of its own has no parts");
+    assert.throws(() => memberPart(endings, "nameInstance", endings), /nameInstance has 2 parts of parser\.WORD_ENDING_CONSTRUCTIONS: concrete, named/);
   });
 
   it("read a word that is a member of several sets in each, and spell it by the first", () => {

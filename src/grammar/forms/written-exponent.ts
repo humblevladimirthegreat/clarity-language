@@ -7,6 +7,6 @@ export const WRITTEN_EXPONENT_FORMS = {
   written: true,
   members: [
     { job: "exponentUp", form: "e" },
-    { job: "exponentDown", form: "e-" },
+    { job: "exponentDown", form: "e-" }, // whole: a glyph of the shorthand, which no trade moves
   ],
 } as const satisfies FormTable;

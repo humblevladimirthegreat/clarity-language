@@ -19,7 +19,7 @@ import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { scanWordTokens } from "./span-scan.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { actWordJob, codeSets } from "./word-codes.js";
+import { codeSets } from "./word-codes.js";
 import { wordParserFor } from "./word-grammar.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
@@ -40,9 +40,10 @@ import {
   type MadeOf,
   type PartIndex,
 } from "./drill-sets.js";
-import { defaultFormInventory, type FormInventory, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
+import { defaultFormInventory, type FormInventory, formOfJob, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
+import { hookSpellingParts } from "./hook-members.js";
 import { respellNameLabels } from "./name-labels.js";
-import { DEFAULT_INVENTORY, respelledWords, respellText, respellWord, textWords, type Inventory } from "./respell.js";
+import { DEFAULT_INVENTORY, respelledWords, respellerParts, respellText, respellWord, textWords, type Inventory } from "./respell.js";
 import { type Spelling, asSpelling, spellingMoves } from "./spelling.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
@@ -232,14 +233,20 @@ export function movedTables(moves: ReadonlyMap<string, ReadonlyMap<string, strin
   return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
 }
 
-/** The words a set's moves take along by their spelling, by set: the closed words on a moved role letter (`closedWordMoves`), and the same hook in another set (`hookWordMoves`). */
-export function wordsMovedWith(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): Map<string, Map<Spelling, Spelling>> {
+/** The words a set's moves take along by the moved spelling, by set: the closed words on a moved role letter (`closedWordMoves`), and the same hook in another set (`hookWordMoves`). */
+function wordsSpelledWith(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): Map<string, Map<Spelling, Spelling>> {
   return new Map([...closedWordMoves(set, cycle, inventory), ...hookWordMoves(set, cycle, inventory)]);
+}
+
+/** The words a set's moves take along, by set: those of `wordsSpelledWith`, and the closed hooks made of a moved part (`closedHookMoves`). */
+export function wordsMovedWith(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): Map<string, Map<Spelling, Spelling>> {
+  const words = wordsSpelledWith(set, cycle, inventory);
+  return new Map([...words, ...closedHookMoves(inventory, movedFormInventory(inventory, set, spellingMoves(cycle), `${set} moved`, words))]);
 }
 
 /**
  * The inventory with some sets' members moved, each form of a set's map to its value: every member that takes its
- * spelling from the same place moves too (`movedFormInventory`), and so do the words `wordsMovedWith` gives. The sets move in one pass, so two sets that
+ * spelling from the same place moves too (`movedFormInventory`), and so do the words `wordsSpelledWith` gives, and the closed hooks made of a moved part (`closedHookMoves`). The sets move in one pass, so two sets that
  * name one member never move it twice. Throws when a member asked to move does not end up as asked, since another
  * set of the trade moves its spelling elsewhere. The drill, a candidate's build and the design search's cost
  * (docs/meta/design-search.md#candidate) all move an inventory by it.
@@ -247,11 +254,17 @@ export function wordsMovedWith(set: string, cycle: ReadonlyMap<string, string>, 
 export function inventoryMovedBy(inventory: FormInventory, moves: ReadonlyMap<string, ReadonlyMap<string, string>>, name: string): FormInventory {
   const all = new Map<string, Map<Spelling, Spelling>>();
   const add = (set: string, setMoves: ReadonlyMap<Spelling, Spelling>) => all.set(set, new Map([...(all.get(set) ?? []), ...setMoves]));
-  for (const [set, cycle] of moves) for (const [other, words] of wordsMovedWith(set, cycle, inventory)) add(other, words);
+  for (const [set, cycle] of moves) for (const [other, words] of wordsSpelledWith(set, cycle, inventory)) add(other, words);
   for (const [set, cycle] of moves) add(set, spellingMoves(cycle));
   const [first, ...rest] = all;
   if (!first) return inventory;
-  const moved = movedFormInventory(inventory, ...first, name, new Map(rest));
+  let moved = movedFormInventory(inventory, ...first, name, new Map(rest));
+  const closed = closedHookMoves(inventory, moved);
+  if (closed.size > 0) {
+    for (const [set, setMoves] of closed) add(set, setMoves);
+    const [start, ...others] = all;
+    moved = movedFormInventory(inventory, ...start!, name, new Map(others));
+  }
   for (const [set, cycle] of moves) {
     const after = membersByJob(moved, set);
     for (const [job, form] of Object.entries(membersByJob(inventory, set))) {
@@ -282,25 +295,53 @@ function hookWordMoves(host: string, cycle: ReadonlyMap<string, string>, invento
 }
 
 /**
+ * What the closed hooks move by when a trade of their parts moves the hooks of the form tables, by set: a hook is its
+ * column's vowels and an ending (hooks.md#extra-noun), which `parser.HOOK_EXTRA_NOUN` states by parts, and a closed hook
+ * set (`closed.discourseHook`, `closed.pointBackHook`), whose data file spells the same word, takes the spelling the
+ * parts give it. Holds each closed hook that `after` leaves behind the form tables' hook of its spelling in `before`.
+ */
+function closedHookMoves(before: FormInventory, after: FormInventory): Map<string, Map<Spelling, Spelling>> {
+  const sets = codeSets("hook").filter((set) => Object.hasOwn(before.sets, set));
+  const moves = new Map(
+    sets.filter((set) => !set.startsWith("closed.")).flatMap((set) => {
+      const now = membersByJob(after, set);
+      return Object.entries(membersByJob(before, set)).flatMap(([job, form]) => (now[job] === form ? [] : [[form, now[job]!] as const]));
+    }),
+  );
+  const out = new Map<string, Map<Spelling, Spelling>>();
+  for (const set of sets.filter((s) => s.startsWith("closed."))) {
+    const now = membersByJob(after, set);
+    const its = Object.entries(membersByJob(before, set)).flatMap(([job, form]) => (moves.has(form) && now[job] !== moves.get(form) ? [[form, moves.get(form)!] as const] : []));
+    if (its.length > 0) out.set(set, new Map(its));
+  }
+  return out;
+}
+
+/**
  * The inventory with each set the rows place after role letters (`placedAfter`) spelled as the respeller writes its
- * words under the trade `to`: such a set spells each member whole, but its words are made of parts a trade of another
- * set moves (`parser.TIME_JOINS` holds `hual`, series `ua` and ending `l`), so a series or ending trade moves them too,
- * and no traded word on `/h/` is spelled as one of them. So does each set of whole content words (`contentWordSet`):
- * `parser.DEGREE_WORDS` spells `welazem`, whose ending an ending trade moves as it does any content word's.
+ * words under the trade `to`: such a set's words hold a part its members do not name (`parser.TIME_JOINS` makes `hual` of
+ * the vowels `ua` and **-l**, and the word grammar reads those vowels as a join series), so a trade of that part moves
+ * them too, and no traded word on `/h/` is spelled as one of them. So does each set of whole words the respeller spells
+ * from their parts: the act, stance and polar words, each a series and an ending (`yel`; series-parts.ts), and the whole
+ * content words (`contentWordSet`): `parser.DEGREE_WORDS` spells `welazem`, whose ending an ending trade moves as it does
+ * any content word's.
  */
 function recomposedPlaced(inventory: FormInventory, hosts: ReadonlySet<string>, to: Inventory | undefined): FormInventory {
   if (!to) return inventory;
   let out = inventory;
+  const actSets = new Set<string>(codeSets("word"));
   for (const placed of Object.keys(inventory.sets)) {
     if (hosts.has(placed)) continue;
     const letters = placedAfter(placed);
-    if (!letters && !contentWordSet(placed)) continue;
+    if (!letters && !contentWordSet(placed) && !actSets.has(placed)) continue;
     const moves = new Map<Spelling, Spelling>();
-    for (const form of Object.values(membersByJob(inventory, placed))) {
+    // default inventory: the respeller reads the tree's spelling; a member made of a moved part has moved already
+    for (const [job, form] of Object.entries(membersByJob(defaultFormInventory(), placed))) {
       const next = letters ? new Set(letters.map((pos) => withoutFront(respellWord(pos + form, DEFAULT_INVENTORY, to), to.slots.pos?.get(pos) ?? pos))) : new Set([respellWord(form, DEFAULT_INVENTORY, to)]);
       invariant(next.size === 1, () => `forms drill: ${placed} member ${form} respells differently after ${letters?.join(", ")}`);
       const [spelled] = next;
-      if (spelled !== form) moves.set(form, asSpelling(spelled!));
+      const now = formOfJob(inventory, placed, job);
+      if (spelled !== now) moves.set(now, asSpelling(spelled!));
     }
     if (moves.size > 0) out = movedFormInventory(out, placed, moves, out.name);
   }
@@ -416,7 +457,7 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
   const respelledValues = new Map<string, string>();
   for (const item of ctx.corpus) {
     const respelled = respellText(item.text, DEFAULT_INVENTORY, inventory);
-    if (respelled === item.text || hasUnreadWord(item.text) || madeActHomograph(item.text, inventory, tables.inventory)) continue;
+    if (respelled === item.text || hasUnreadWord(item.text) || brokenPrefixStem(item.text, inventory)) continue;
     result.texts += 1;
     const diff = await firstDifference(item, respelled, inventory, tables, ctx, respelledValues);
     if (!diff) continue;
@@ -439,14 +480,22 @@ export function hasUnreadWord(text: string): boolean {
 }
 
 /**
- * Whether the trade respells a word of the text onto an act, stance or polar word it was not: those sets spell their
- * words whole (`actWordJob`), so a trade of a part they are made of leaves them as written, and a word it respells onto
- * one (`yan`, a turn-series call on **-n**, as `yal` when **-n** is written **-l**) is a homograph the trade made, which
- * no reading tells apart; the drill leaves the text out.
+ * Whether the trade writes the hook of a hook prefix's hook-compound stem with another number of vowels. The word grammar
+ * reads such a stem as one long root (`HookPrefix.1`, shape-rows.ts), vowel and consonant in turn, so only a hook of one
+ * vowel closes it: `guoxowurolul` is a word and `guoxowuroluel` is none, in the tree too. A trade that gives the hook two
+ * vowels makes a word no rule reads, and the drill leaves the text out.
  */
-export function madeActHomograph(text: string, to: Inventory, inventory: FormInventory): boolean {
-  // default inventory: the text is the tree's, read before the trade respells it
-  return respelledWords(text, DEFAULT_INVENTORY, to).some(({ word, next }) => next !== word && actWordJob(asSpelling(next), inventory) !== undefined && actWordJob(asSpelling(word), defaultFormInventory()) === undefined);
+export function brokenPrefixStem(text: string, to: Inventory): boolean {
+  return respelledWords(text, DEFAULT_INVENTORY, to).some(({ word }) => {
+    const parsed = tryParseWord(word);
+    if (parsed?.family.kind !== "x" || parsed.family.xFamily !== "hookPrefix") return false;
+    const parts = respellerParts(parsed, to.isRoot);
+    const hook = parts.find((part, at) => part.slot === "hook" && parts[at - 1]?.slot === "leftEnding");
+    if (!hook) return false;
+    // default inventory: the word is the tree's, read before the trade respells it
+    const vowels = memberText("form.vowelSeries", hookSpellingParts(asSpelling(hook.value), defaultFormInventory()).vowels);
+    return (to.slots.seamVowel?.get(vowels) ?? vowels).length !== vowels.length;
+  });
 }
 
 /** A made-of in a few words: `words 5/5`, `slot ending 3/3, shared with parser.WORD_ENDING_CONSTRUCTIONS`. */
