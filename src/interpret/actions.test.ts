@@ -20,19 +20,30 @@ const root = (reading: Reading | undefined): string | undefined =>
 const roleText = (role: ActionRole): string =>
   `${"role" in role.place ? memberText("form.roleLetter", role.place.role) : `${role.place.detail}/${role.place.values["series"]}`}${role.tag ? `=${memberText("form.vowelSeries", role.tag)}` : ""}${role.kind ? `:${role.kind}` : ""}`;
 
-describe("readActions on the wizard pilot", () => {
-  // P1's table: the verb root, the role each call gives, and the labels of its needs, gives and yields.
+describe("readActions on the wizard's verbs", () => {
+  // The verb root, the role each call gives, and the labels of its needs, gives and yields.
   const table: [string, string, string[], string[], string[], number][] = [
     ["see", "ayebe", ["z=a:anoza", "d=o"], [], ["see.gives"], 2],
     ["find", "umewe", ["z=a:anoza", "d=o"], ["find.needs-known", "find.needs-magnifier"], ["find.gives-known", "find.gives-seen"], 1],
-    ["tell", "ezuyo", ["z=a", "b=e", "d"], [], ["tell.gives"], 1],
+    ["tell", "ezuyo", ["z=a", "b=e:anoza", "d"], ["tell.needs-awake"], ["tell.gives"], 1],
     ["pay", "ara", ["z=a", "d:ara", "b=e:anoza"], ["pay.needs-money", "pay.needs-animate"], ["pay.gives"], 1],
-    ["carry", "eloba", ["z=a", "d=o"], ["carry.needs-inanimate", "carry.needs-size"], ["carry.gives"], 0],
-    ["go", "avobo", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["go.needs"], ["go.gives"], 1],
+    ["carry", "eloba", ["z=a", "d=o"], ["carry.needs-inanimate", "carry.needs-size", "carry.needs-able", "carry.needs-free"], ["carry.gives"], 0],
+    ["go", "avobo", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["go.needs", "go.needs-elsewhere"], ["go.gives"], 1],
     ["open", "ohe", ["z=a", "d=o"], ["open.needs-able", "open.needs-shut"], ["open.gives"], 1],
-    ["eat", "ozeda", ["z=a:anoza", "d=o"], ["eat.needs"], ["eat.gives"], 0],
+    ["eat", "ozeda", ["z=a:anoza", "d=o"], ["eat.needs", "eat.needs-spare"], ["eat.gives"], 0],
     ["burn", "avulu", ["z=a", "d=o"], ["burn.needs-able", "burn.needs-inanimate", "burn.needs-unburnt"], ["burn.gives"], 0],
-    ["give", "ewa", ["z=a", "d=o", "b=e:eye"], ["give.needs"], ["give.gives"], 1],
+    ["give", "ewa", ["z=a", "d=o", "b=e:eye"], ["give.needs", "give.needs-talk", "give.needs-other"], ["give.gives"], 1],
+    ["sit", "ehohe", ["z=a:anoza"], [], ["sit.gives"], 0],
+    ["walk", "owuro", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["walk.needs", "walk.needs-elsewhere"], ["walk.gives"], 1],
+    ["run", "eruvo", ["z=a:anoza", "hookJob:extraNoun/oe=e:uraha"], ["run.needs", "run.needs-elsewhere"], ["run.gives"], 1],
+    ["write", "aruyo", ["z=a", "d=o"], [], ["write.gives"], 0],
+    ["peek", "ebumo", ["z=a:anoza", "d=o"], [], ["peek.gives"], 1],
+    ["sleep", "ezuve", ["z=a:anoza"], [], ["sleep.gives-asleep", "sleep.gives-lying"], 0],
+    ["drink", "ududa", ["z=a:anoza", "d=o"], ["drink.needs"], ["drink.gives"], 0],
+    ["pour", "obuvu", ["z=a", "d=o", "b=e"], ["pour.needs"], ["pour.gives-gone", "pour.gives-out"], 0],
+    ["grow", "elo", ["z=a", "d=o"], ["grow.needs"], ["grow.gives"], 0],
+    ["make", "oguyo", ["z=a", "d=o"], ["make.needs"], ["make.gives"], 0],
+    ["unmake", "erewu", ["z=a", "d=o"], ["unmake.needs-mute", "unmake.needs-spare"], ["unmake.gives"], 0],
   ];
 
   it("gives one record per described verb, in text order, with its verb, roles, needs, gives, yields and no gaps", () => {

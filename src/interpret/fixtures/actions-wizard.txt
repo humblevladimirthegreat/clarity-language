@@ -1,4 +1,5 @@
-# Action descriptions: the pilot (shared-interpretation, decision 4), on ten of the wizard's verb handlers.
+# Action descriptions of the wizard's verbs, one record per handler (HANDLERS, src/game/verbs.ts).
+# src/game/descriptions.test.ts plays each handler against its record.
 # Format: each entry is a label line "@ <id>", then one Ageben line, then "= <English>". Lines starting with # are comments; blank lines separate entries.
 # Labels are "<verb>.<part>[-<what>]". Parts: call (the call shape, and the kind each role takes), needs, gives, yields.
 # The parts use the statement kinds where they fit and the convention otherwise:
@@ -8,6 +9,8 @@
 #   yields a fill question, `yel` + a blank (the question kind): what the act tells the doer.
 # Each entry assigns its own tags, so an entry reads alone. A part with no entry has nothing to say (see has no needs).
 # Ageben's tell is the talk root (speech), so the talk handler is described as tell.
+# A verb is named here by its English, and its root is the handler's: sit is chair, grow is seedling, make is construct, unmake is eraser.
+# What the grammar cannot say of an effect yet is a comment under the verb's name.
 
 # see: the eye root. With no object, the doer looks around.
 @ see.call
@@ -40,8 +43,8 @@ zwal dwol vumewel thebem blarl zwar dwor vanam thohem blarl zwor gohovam.
 = If O is hidden, A finds O only if A knows O.
 
 @ find.needs-magnifier
-zwal dwol vumewel thebem blarl zwar dumewel velobal thohem blarl zwor gamezem.
-= If O is small, A finds O only if A carries a magnifier.
+zwal dwol vumewel thebem blarl zwar dumewel velobal thohem blarl zwor gohovam gamezem gal.
+= If O is hidden and small, A finds O only if A carries a magnifier.
 
 @ find.gives-known
 zwal dwol vanam thewom thohem blarl zwar dwor vumewel.
@@ -57,8 +60,8 @@ yel el blar zwal dwol vumewel.
 
 # tell: the speech root (the talk handler). A thing told as an object is refused by the handler today.
 @ tell.call
-theyul zwal vezuyol bwel.
-= Suppose A talks to E.
+theyul zwal vezuyol banozal bwel.
+= Suppose A talks to an animal, E.
 
 @ tell.call-that
 theyul zwal vezuyol bwel darl zazozon vowurol.
@@ -67,6 +70,10 @@ theyul zwal vezuyol bwel darl zazozon vowurol.
 @ tell.call-to
 theyul zwal vezuyol bwel dorl vehohel.
 = Suppose A tells E to sit.
+
+@ tell.needs-awake
+zwal vezuyol bwel thebem blarl zwer gezuvel gul.
+= A talks to E only if E is not asleep.
 
 @ tell.gives
 zwel dwal vebal thewom thohem blarl zwar vezuyol bwer.
@@ -110,6 +117,14 @@ zwal dwol velobal thebem blarl zwor ganozal gul.
 zwal dwol velobal thebem blarl zwor gelazem gul.
 = A carries O only if O is not big.
 
+@ carry.needs-able
+zwal dwol velobal thebem blarl dwor velobaxal.
+= A carries O only if O can be carried.
+
+@ carry.needs-free
+zwal dwol velobal thebem blarl dwor vohurol vul.
+= A carries O only if no one holds O.
+
 @ carry.gives
 zwal dwol vohurol thewom thohem blarl zwar dwor velobal.
 = If A carries O, that makes A hold O.
@@ -122,6 +137,10 @@ theyul zanozal zwal vavobol oel blurahal bwel.
 @ go.needs
 zwal vavobol oel blwel thebem blarl zohel gowobam.
 = A goes to E only if the door is open.
+
+@ go.needs-elsewhere
+zwal vavobol oel blwel thebem blarl zwar vuzuvem vul al blwer.
+= A goes to E only if A is not in E.
 
 @ go.gives
 zwal al blwel thewom thohem blarl zwar vavobol oel blwer.
@@ -165,6 +184,10 @@ theyul zanozal zwal dwol vozedal.
 zwal dwol vozedal thebem blarl dwor vozedaxal.
 = A eats O only if O can be eaten.
 
+@ eat.needs-spare
+zwal dwol vozedal thebem blarl zwor gagugom gul.
+= A eats O only if O is not important.
+
 @ eat.gives
 zwol vuzuvem vul thewom thohem blarl zwal dwor vozedal.
 = If A eats O, that makes O not exist.
@@ -203,6 +226,14 @@ theyul zwal dwol vewal beyel bwel.
 zwal dwol vewal bwel thebem blarl zwar dwor vohurol.
 = A gives O to E only if A holds O.
 
+@ give.needs-talk
+zwal dwol vewal bwel thebem blarl zwer vezuyoxal.
+= A gives O to E only if E can talk.
+
+@ give.needs-other
+zwal dwol vewal bwel thebem blarl zwer dwor vohurol vul.
+= A gives O to E only if E does not hold O.
+
 @ give.gives
 zwel dwol vohurol thewom thohem blarl zwal dwor vewal bwer.
 = If A gives O to E, that makes E hold O.
@@ -210,3 +241,182 @@ zwel dwol vohurol thewom thohem blarl zwal dwor vewal bwer.
 @ give.yields
 yel dar zwel vezuyol bwal.
 = What does E tell A?
+
+# sit: the chair root.
+@ sit.call
+theyul zanozal zwal vehohel.
+= Suppose an animal, A, sits.
+
+@ sit.gives
+zwal vehohel thewom thohem blarl zwar vehohel.
+= If A sits down, that makes A sit.
+
+# walk: the walk root. The place is where the doer goes.
+@ walk.call
+theyul zanozal zwal vowurol oel blurahal bwel.
+= Suppose an animal, A, walks to a room, E.
+
+@ walk.needs
+zwal vowurol oel blwel thebem blarl zohel gowobam.
+= A walks to E only if the door is open.
+
+@ walk.needs-elsewhere
+zwal vowurol oel blwel thebem blarl zwar vuzuvem vul al blwer.
+= A walks to E only if A is not in E.
+
+@ walk.gives
+zwal al blwel thewom thohem blarl zwar vowurol oel blwer.
+= If A walks to E, that makes A be in E.
+
+@ walk.yields
+yel dar zwal vayebel.
+= What does A see?
+
+# run: the run root. The place is where the doer goes. A chase that starts when the doer comes in is left out.
+@ run.call
+theyul zanozal zwal veruvol oel blurahal bwel.
+= Suppose an animal, A, runs to a room, E.
+
+@ run.needs
+zwal veruvol oel blwel thebem blarl zohel gowobam.
+= A runs to E only if the door is open.
+
+@ run.needs-elsewhere
+zwal veruvol oel blwel thebem blarl zwar vuzuvem vul al blwer.
+= A runs to E only if A is not in E.
+
+@ run.gives
+zwal al blwel thewom thohem blarl zwar veruvol oel blwer.
+= If A runs to E, that makes A be in E.
+
+@ run.yields
+yel dar zwal vayebel.
+= What does A see?
+
+# write: the write root. The object is what is written on.
+@ write.call
+theyul zwal dwol varuyol.
+= Suppose A writes on O.
+
+@ write.call-bare
+theyul zwal varuyol.
+= Suppose A writes.
+
+@ write.gives
+dwol varuyol thewom thohem blarl zwal dwor varuyol.
+= If A writes on O, that makes O written on.
+
+# peek: the peek root. With no object, the doer peeks around. A box need not be open to peek into.
+@ peek.call
+theyul zanozal zwal dwol vebumol.
+= Suppose an animal, A, peeks at O.
+
+@ peek.call-bare
+theyul zanozal zwal vebumol.
+= Suppose an animal, A, peeks around.
+
+@ peek.gives
+zwal havem dwol vayebel thewom thohem blarl zwar dwor vebumol.
+= If A peeks at O, that makes A have seen O.
+
+@ peek.yields
+yel dar zwal vayebel al blwol.
+= What does A see in O?
+
+# sleep: the sleep root. The player only dozes, and is awake again when the act is over.
+@ sleep.call
+theyul zanozal zwal vezuvel.
+= Suppose an animal, A, sleeps.
+
+@ sleep.gives-asleep
+zwal gezuvel thewom thohem blarl zwar vezuvel.
+= If A sleeps, that makes A asleep.
+
+@ sleep.gives-lying
+zwal vehohel vul thewom thohem blarl zwar vezuvel.
+= If A sleeps, that makes A not sit.
+
+# drink: the drink root.
+@ drink.call
+theyul zanozal zwal dwol vududal.
+= Suppose an animal, A, drinks O.
+
+@ drink.needs
+zwal dwol vududal thebem blarl dwor vududaxal.
+= A drinks O only if O can be drunk.
+
+@ drink.gives
+zwol vuzuvem vul thewom thohem blarl zwal dwor vududal.
+= If A drinks O, that makes O not exist.
+
+# pour: the pour root. The receiver is optional. That a fire put out leaves E wet is left out.
+@ pour.call
+theyul zwal dwol vobuvul bwel.
+= Suppose A pours O on E.
+
+@ pour.call-out
+theyul zwal dwol vobuvul.
+= Suppose A pours O out.
+
+@ pour.needs
+zwal dwol vobuvul thebem blarl dwor vobuvuxal.
+= A pours O only if O can be poured.
+
+@ pour.gives-gone
+zwol vuzuvem vul thewom thohem blarl zwal dwor vobuvul.
+= If A pours O, that makes O not exist.
+
+@ pour.gives-out
+dwel vavulul vul thewom thohem blarl zwal dwol vobuvul bwer.
+= If A pours O on E, that makes E not burn.
+
+# grow: the seedling root. With no doer, the thing grows by itself. That a held thing drops once it is too big to hold is left out.
+@ grow.call
+theyul zwal dwol velol.
+= Suppose A makes O grow.
+
+@ grow.call-self
+theyul dwol velol.
+= Suppose O grows.
+
+@ grow.needs
+zwal dwol velol thebem blarl dwor veloxal.
+= A makes O grow only if O can grow.
+
+@ grow.gives
+dwol velol thewom thohem blarl zwal dwor velol.
+= If A makes O grow, that makes O grow.
+
+# make: the construct root. The object is a kind of thing, and the act makes a new one.
+@ make.call
+theyul zwal dwol voguyol.
+= Suppose A makes O.
+
+@ make.needs
+zwal dwol voguyol thebem blarl dwor voguyoxal.
+= A makes O only if O can be made.
+
+@ make.gives
+zwol vuzuvem thewom thohem blarl zwal dwor voguyol.
+= If A makes O, that makes O exist.
+
+# unmake: the eraser root. With no doer, the thing fades by itself. That what O held drops into the room is left out.
+@ unmake.call
+theyul zwal dwol verewul.
+= Suppose A unmakes O.
+
+@ unmake.call-self
+theyul dwol verewul.
+= Suppose O unmakes itself.
+
+@ unmake.needs-mute
+zwal dwol verewul thebem blarl zwor vezuyoxal vul.
+= A unmakes O only if O cannot talk.
+
+@ unmake.needs-spare
+zwal dwol verewul thebem blarl zwor gagugom gul.
+= A unmakes O only if O is not important.
+
+@ unmake.gives
+zwol vuzuvem vul thewom thohem blarl zwal dwor verewul.
+= If A unmakes O, that makes O not exist.

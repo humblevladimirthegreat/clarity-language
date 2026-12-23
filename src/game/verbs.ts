@@ -179,6 +179,7 @@ export const HANDLERS: Record<string, Handler> = {
       const { ctx } = d;
       if (d.patient) return refuse(ctx, "Telling someone a particular thing is beyond the game for now; talk to them, then ask or command.");
       if (!d.recipient) return report(d, clause(who(d), ["talk", "talks"]));
+      if (has(ctx.world, d.recipient, "asleep")) return refuse(ctx, `${capitalize(the(d, d.recipient))} is asleep. Call them to wake them.`);
       const outcome = report(d, clause(who(d), ["talk", "talks"], `to ${the(d, d.recipient)}`));
       const listener = entity(ctx.world, d.recipient);
       if (d.actor === ctx.world.player && listener.talks) {
