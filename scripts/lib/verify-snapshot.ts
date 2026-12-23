@@ -120,9 +120,10 @@ export function removeSnapshot(root: string, git: GitRun = STORE_GIT, suffix: st
   const remove = () => git(root, "worktree", "remove", "--force", "--force", path);
   const removed = remove();
   rmSync(path, { recursive: true, force: true });
+  if (removed.ok) return;
   // Best-effort cleanup: git refuses when no snapshot is there, or when its folder is damaged. With the folder gone it
   // drops the entry alone, and never another worktree's, as `git worktree prune` would (worktree-gc.ts says why).
-  if (!removed.ok) void remove();
+  void remove();
 }
 
 /** Makes the checkout's snapshot worktree of `suffix` (snapshotPath) of commit `head`, seeded; first removes one a killed run left behind. */
