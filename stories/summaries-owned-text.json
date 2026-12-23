@@ -1,6 +1,55 @@
 {
   "created": "2026-12-23T01:07:36.592Z",
   "life": {
+    "changes": {
+      "commits": 14,
+      "files_changed": 32,
+      "lines": {
+        "backlog": {
+          "added": 105,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 1119,
+          "moved": 2,
+          "removed": 94
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 9,
+          "moved": 0,
+          "removed": 10
+        },
+        "meta": {
+          "added": 25,
+          "moved": 0,
+          "removed": 3
+        },
+        "other": {
+          "added": 44,
+          "moved": 0,
+          "removed": 16
+        },
+        "test": {
+          "added": 457,
+          "moved": 0,
+          "removed": 5
+        }
+      },
+      "lines_added": 1759,
+      "lines_modified": 106,
+      "lines_removed": 128
+    },
     "costs": [
       {
         "model": "opus",
@@ -15,22 +64,15 @@
         "usd": 5.31
       }
     ],
-    "end": {
-      "at": "2026-12-23T02:52:30.087Z",
-      "main": "6474577730bf4e7e26cc31066836ae024a176972",
-      "step": "verify",
-      "tip": "1c15c0686c0b68b50da299d332dc25f0684e4af0"
-    },
     "finished": [
       "1",
       "2"
     ],
-    "phase": "2",
+    "mergeWaitMs": 0,
     "phases": [
       "1",
       "2"
     ],
-    "rest": true,
     "sessions": [
       "79f4382a-4be4-42ae-af0e-328fe0a3b164",
       "b5f2cb43-f2c2-48b6-aa09-d5d9d33e938b",
@@ -167,9 +209,23 @@
         "id": "runner-8",
         "step": "rebase",
         "usd": 0.47
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 10
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "id": "runner-9",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "finishing",
+    "status": "done",
     "stops": 1,
     "takenUp": "2026-12-23T01:08:00.494Z"
   },
