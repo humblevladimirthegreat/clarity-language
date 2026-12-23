@@ -366,7 +366,7 @@
     "tracked": true
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "3fe036701026",
+    "hash": "c0fab910eb4f",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -433,7 +433,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-stdin-read.test.ts": {
-    "hash": "8d7c98fb6156",
+    "hash": "340f6093cd81",
     "reads": [
       "package.json",
       "tsconfig.json"
