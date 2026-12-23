@@ -155618,5 +155618,406 @@
       "id": "although-beside-frames",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T18:00:50.096Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-follow-ups-2026-12-23",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7996,
+    "subject": {
+      "id": "tooling-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:01:32.966Z",
+    "by": "runner",
+    "command": {
+      "id": "although-beside-frames",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7997,
+    "subject": {
+      "id": "although-beside-frames",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:01:35.467Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-23T18:01:35.451Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 34,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 7998,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-23T18:01:39.099Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:01:39.087Z",
+      "id": "forms-no-copied-tables",
+      "kind": "taken-up"
+    },
+    "seq": 7999,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:01:39.293Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:01:39.275Z",
+      "id": "hygiene-split-cli-tests",
+      "kind": "taken-up"
+    },
+    "seq": 8000,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:01:40.696Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-no-copied-tables",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8001,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:01:40.738Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8002,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:01:40.756Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-no-copied-tables",
+      "kind": "run-started"
+    },
+    "seq": 8003,
+    "subject": {
+      "id": "forms-no-copied-tables",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:01:40.782Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "run-started"
+    },
+    "seq": 8004,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:16:57.949Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "phase-started",
+      "session": "5d2a688d-9970-445f-9ba4-e8f861c322c5"
+    },
+    "seq": 8005,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:16:59.714Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.29
+      },
+      "finished": "1",
+      "id": "hygiene-split-cli-tests",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 1.29
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.29
+      }
+    },
+    "seq": 8006,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:16:59.925Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "finishing"
+    },
+    "seq": 8007,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:16:59.979Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:16:59.965Z",
+      "id": "hygiene-split-cli-tests",
+      "kind": "step-begun",
+      "main": "b7c06062e90d824bb0639ee5d79c769e067dc367",
+      "step": "retro",
+      "tip": "f40865a8f4d68a31100a44ed6fff53daa2a94dc8"
+    },
+    "seq": 8008,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:19:34.762Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 16
+        },
+        "cells": {
+          "opus/process": 0.88
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.88
+      }
+    },
+    "seq": 8009,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:19:34.793Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:19:34.780Z",
+      "id": "hygiene-split-cli-tests",
+      "kind": "step-begun",
+      "main": "b7c06062e90d824bb0639ee5d79c769e067dc367",
+      "step": "rebase",
+      "tip": "41323cd4fe8f0b1f4fbaf6a61464f3027e08d120"
+    },
+    "seq": 8010,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:19:34.918Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:19:34.902Z",
+      "id": "hygiene-split-cli-tests",
+      "kind": "step-begun",
+      "main": "b7c06062e90d824bb0639ee5d79c769e067dc367",
+      "step": "merge",
+      "tip": "9aab1c871a61482b598e50b5ec003fe0a739f68b"
+    },
+    "seq": 8011,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:19:35.063Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:19:35.052Z",
+      "id": "hygiene-split-cli-tests",
+      "kind": "step-begun",
+      "main": "a83a1275d44c0d6d7e4bfbae309f1662319cbc5b",
+      "step": "fold",
+      "tip": "9aab1c871a61482b598e50b5ec003fe0a739f68b"
+    },
+    "seq": 8012,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:19:35.496Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T18:19:35.484Z",
+      "id": "hygiene-split-cli-tests",
+      "kind": "step-begun",
+      "main": "a83a1275d44c0d6d7e4bfbae309f1662319cbc5b",
+      "step": "cleanup",
+      "tip": "9aab1c871a61482b598e50b5ec003fe0a739f68b"
+    },
+    "seq": 8013,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T18:19:35.839Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 9,
+        "lines": {
+          "backlog": {
+            "added": 2,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 42,
+            "moved": 18,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 19,
+            "moved": 0,
+            "removed": 2
+          },
+          "test": {
+            "added": 871,
+            "moved": 844,
+            "removed": 879
+          }
+        },
+        "lines_added": 935,
+        "lines_modified": 9,
+        "lines_removed": 882
+      },
+      "id": "hygiene-split-cli-tests",
+      "kind": "done"
+    },
+    "seq": 8014,
+    "subject": {
+      "id": "hygiene-split-cli-tests",
+      "kind": "story"
+    }
   }
 ]
