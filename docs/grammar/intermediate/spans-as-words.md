@@ -60,7 +60,7 @@ Use <code>&lt;…&gt;</code> when the inside is foreign, code, or a name you do 
 ### Mention {#mention}
 <!-- Agent summary: mention marker (the *letters* root `ego` as a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective) directly before a span = the word or phrase as spelling: about the letters, not their meaning, not a quote. `glegol` = word or phrase as spelling; `glegon` = a name as spelling. Span = cite when the spelling is Ageben, opaque when not; marker + span fills a role like a noun: `glegol z[odoze] gamezem.` = the word "odoze" is small, `zodozel gamezem.` = a dog is small. English: *the word …* / *the phrase …*, keep the Ageben spelling. `glegon d[onuren]` = only the name, even a one-word name; `donuren` = Onuren (the work or person); `d@[onuren alazun]` = the work, a span for a title of several words. Marker only directly before a span, because the root is *letters*: a span is already letters, so *lettered* on it can only pick out its spelling; before any other noun the same spelling = ordinary adjective *lettered* (`glegol zodozel vowurol.` = a dog with letters on it); `glegon` the same for a name's spelling. No marker under `/y/`; a `/w/` word is never a marker. Before a topic span it works the same: `glegol x[odoze] zalen gamezem.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mention | rows cd8089fe5b02 | prose 4f19ad6678ba | confirmed by agent 2026-12-22, prose unchanged
+stamp: #mention | rows 214066f70858 | prose 9434e47a246e | confirmed by agent 2026-12-22, prose unchanged
 rows: 4 (src/grammar/spans/words.ts)
 form gegol = MENTION | job mention | set overlay.mention
 form gegon = NAME.MENTION | job nameMention | set overlay.mention
@@ -239,7 +239,7 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 ### One of a title (`^@`) {#one-of-a-title}
 <!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} ending; like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. Two-row table: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`dazozon`) ↔ `@`, `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} (`dazozoln`) ↔ `^@`. Cue: `^` points up to the name the thing falls under. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #one-of-a-title | rows e842b3cec578 | prose bef500cfd659 | first stamp by agent 2026-12-12
+stamp: #one-of-a-title | rows 0e547d851916 | prose bef500cfd659 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/words.ts)
 row span.mark.^@ | word | allowed
   also cites: spans-as-words.md#one-of-a-title, proper-names.md#name-instance--ln

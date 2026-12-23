@@ -45,7 +45,7 @@ A pronoun stands in for a noun. English *he*, *she*, *it*, and *they* point back
 <a id="resume-r-beginner"></a>
 <!-- Agent summary: resume = role letter (role in the new sentence) + antecedent's whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; means the most recent word with that stem (`zazozon vowurol. zazozor vehohel.`); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the content is not in this word, it was said earlier. Common noun: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} again = a new one (`zodozel vowurol. zodozel vehohel.` = a second dog), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the same one, English *the* (`zodozel vowurol. zodozer vehohel.`); no separate article. Role letter may differ from the antecedent's (`dodozel`, then `zodozer`). *The guard who sits* (which one, by a clause) → the clause as its own sentence, then resume the noun with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in its role there (`zagayul vehohel. zazozon vezuyol bagayur.` = Azozon talks to the guard who sits); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} again = a second guard, so the pair says nothing about which one; no *who / that / which* word. Two-root word resumes with its whole stem: `debahehar` the bedroom; `debaher` = the bed, never a bedroom. No earlier match → the one you both know (`zodozer vowurol.`; a name too, even one the lexicon doesn't list), so `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} can open a conversation. Reaches back across topic changes to the last goodbye (`word-endings.md#greeting`), never past it; quoted words neither reach out nor are reached. One line: key = the stem, selector = the latest word with it, window = the conversation since the last goodbye, fallback = the one you both know. Cue: `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} ≈ resume. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows 75bdf3bf7b9a | prose 1d2278ca0adb | confirmed by agent 2026-12-21, prose unchanged
+stamp: #resume-r | rows 1a855da9ed1d | prose 277b2b79491d | confirmed by agent 2026-12-21, prose unchanged
 rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.resume | word | allowed
   slot: -r
@@ -87,7 +87,7 @@ row resolve.role.bound | binding | allowed
   teach: zazozon vehohel. zwuzehoher vowurol. ; zalazun voguyol. zazozon dwudoguyor vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #resume-r | rows f48d90e11543 | prose 1d2278ca0adb | confirmed by agent 2026-12-21, prose unchanged
+stamp: #resume-r | rows 41825d0d5494 | prose 277b2b79491d | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 row resolve.role.unbound | binding | allowed
   slot: -r
@@ -177,7 +177,7 @@ A resume looks back through the whole conversation, across any change of topic, 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} + part consonant (role letter the person had in the earlier event: `z`{data-form=form.roleLetter.subject} doer, `d`{data-form=form.roleLetter.object} the one it happens to, `b`{data-form=form.roleLetter.extraNoun} the one told) + pointer vowel + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; the word ends there. Shorter than a resume. Resume = the usual form; role pointer = a run of sentences about the same people, and *the other one* (`a`{data-form=form.letter.openVowel}). Vowel `e`{data-form=form.letter.frontVowel} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x`{data-form=form.pluralMark.plural} like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). Vowel cues: `e`{data-form=form.letter.frontVowel} pick the one (the latest), `a`{data-form=form.letter.openVowel} add another (the other one), `o`{data-form=form.letter.backVowel} own (this sentence), `u`{data-form=form.letter.closeVowel} not said (unsaid); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-pointers | rows 9afa3676913f | prose 8397db945052 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #role-pointers | rows 994ab10cc3e2 | prose 8ab731f5ee2c | confirmed by agent 2026-12-23, prose unchanged
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
@@ -318,7 +318,7 @@ A pointer takes associative `-x`{data-form=form.pluralMark.plural} (the ending i
 ### Themself (`o`{data-form=form.letter.backVowel}) {#themself}
 <!-- Agent summary: pointer vowel `o`{data-form=form.letter.backVowel} = this sentence's own event (reflexive): `zazozon dwuzor vayebel.` = Azozon sees themself. vs `e`{data-form=form.letter.frontVowel}, which looks in an earlier sentence: `zalazun vowurol. zazozon dwuzer vayebel.` = Azozon sees Alazun; `zalazun vowurol. zazozon dwuzor vayebel.` = Azozon still sees themself. Other role letters work too: `zazozon vezuyol bwuzor.` = talks to themself. A pointer never points at its own role: `zwuzor` as the subject is not a sentence. Cue: `o`{data-form=form.letter.backVowel} = own (this sentence). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #themself | rows bab64771d552 | prose 111fc392efc0 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #themself | rows 9fa14726339e | prose 300576abcb09 | confirmed by agent 2026-12-23, prose unchanged
 rows: 2 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.back | word | allowed
@@ -368,7 +368,7 @@ A pointer never points at its own role: `zwuzor` as the subject would be the sub
 ### The other one (`a`{data-form=form.letter.openVowel}) {#the-other-one}
 <!-- Agent summary: pointer vowel `a`{data-form=form.letter.openVowel} = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*). It skips a person, however many sentences in a row they have: after `zazozon vowurol. zalazun veruvol. zalazun vehohel.`, `zwuzar` = Azozon, `zwuzer` = Alazun. All three part consonants: `zwuzar`, `zwudar`, `zwubar` (`zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.` = Alazun runs). Cue: `a`{data-form=form.letter.openVowel} = add another (the other one). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #the-other-one | rows 0372d41ab501 | prose 60088ee13420 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #the-other-one | rows 06c930ff68d5 | prose 4d95e2a97822 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.open | word | allowed
@@ -405,7 +405,7 @@ English *the other one* skips the person you just mentioned. Pointer vowel `a`{d
 ### Whoever it was (`u`{data-form=form.letter.closeVowel}) {#whoever-it-was}
 <!-- Agent summary: pointer vowel `u`{data-form=form.letter.closeVowel} = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e`{data-form=form.letter.frontVowel} rule turned around: `e`{data-form=form.letter.frontVowel} skips a sentence with nobody in that part, `u`{data-form=form.letter.closeVowel} looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie). Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain. Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it. Same three part consonants: `zwudur` = whatever it happened to. Cue: `u`{data-form=form.letter.closeVowel} = not said (unsaid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #whoever-it-was | rows b7b288cc3bbb | prose 9d9dec835e85 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #whoever-it-was | rows 06aec3034e5c | prose 5ee829e7a899 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.vowel.close | word | allowed
@@ -461,7 +461,7 @@ Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches
 ### A new one (-l) {#a-new-one}
 <!-- Agent summary: pointer + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (the first-mention ending) = a new one of the kind the pointer reaches, English *one*; pointer + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = the same one. `zazozon dugedel vayebel. zalazun dwudel vayebel.` = Alazun sees one too (a different cookie); `zazozon dugedel vayebel. zalazun dwuder vayebel.` = Alazun sees it (the same cookie). `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} copies only the noun, never its describing words: a `/ɡ/` word after the pointer gives a new property (`gubulel` after `dwudel`: a black one) or repeats the old one (`gerulol` after `dwudel`: a red one). Same meaning in a yes/no question. Vowels `e`{data-form=form.letter.frontVowel}, `a`{data-form=form.letter.openVowel}, `o`{data-form=form.letter.backVowel} and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`{data-form=form.letter.closeVowel}, none after a special pronoun. After a name: a new thing that name applies to; after a joined list: a new group of the same make-up. Common noun: writing it out (`dugedel`) says the same as `dwudel`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-new-one | rows 793c219ead9a | prose 6e9ccc62c6c3 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #a-new-one | rows 405243f7252f | prose 3882500fe0cc | confirmed by agent 2026-12-23, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.new | word | allowed
@@ -540,7 +540,7 @@ It has no reading with `u`{data-form=form.letter.closeVowel}, because an unsaid 
 ### Share (-m) {#share}
 <!-- Agent summary: pointer + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = a share: the participant's part in the event, not the participant (on a pointer `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person. `zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun. `zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told. Vowels `e`{data-form=form.letter.frontVowel}, `a`{data-form=form.letter.openVowel}, `u`{data-form=form.letter.closeVowel} as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o`{data-form=form.letter.backVowel} has no reading with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; no `-x`{data-form=form.pluralMark.plural}: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #share | rows b0b8884824ec | prose 59038841233b | confirmed by agent 2026-12-23, prose unchanged
+stamp: #share | rows 2941cd6cf2b6 | prose dc2761a61fd8 | confirmed by agent 2026-12-23, prose unchanged
 rows: 3 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row pointer.share | word | allowed
@@ -642,7 +642,7 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 ### Generic pronoun {#generic-pronoun}
 <!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. The speaker chooses between a general claim (`zeyen`) and their own experience. No number, no `-x`{data-form=form.pluralMark.plural}. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. Cue: same root as `eyel` *person*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #generic-pronoun | rows 136a874f84e0 | prose 60fad7632c24 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #generic-pronoun | rows ab5667e43048 | prose d31e4cfdac68 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/pronouns/resume.ts)
 form eye
 row genericPlural | word | allowed | rejects genericPlural

@@ -37,7 +37,7 @@ English *is* does two jobs that look alike. You can say someone is a kind or rol
 <a id="classification-property"></a>
 <!-- Agent summary: *X is ADJ* = noun + `/ɡ/` word, no verb and no word for *is* (`zazozon gamahum.` = Azozon is challenging). The same two words inside a longer sentence = the phrase *challenging Azozon*. Several bare `/ɡ/` words with no verb: only the last is the predicate, the earlier ones describe the noun (`zodozel gonumul gelazem.` = an angry dog is big); *angry and big* needs a join word after the two (lists, later). A `/ɡ/` word right after the verb has no reading (no *left tired*), since `/ɡ/` binds left, to a noun (clause.md#role-letters): give the state its own sentence (`zalazun gadamul. zalazur vudurul.`). Belonging to a country or tradition = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`gazabanam` = Japanese). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #property-is-adj | rows c62533afa1ec | prose 1158b7db1ba8 | first stamp by agent 2026-12-12
+stamp: #property-is-adj | rows ac2739fc9e71 | prose 3ba88a8299e0 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/predication/core.ts)
 row predicateAfterVerb | partner | closed | rejects predicateAfterVerb
   slot: unit predicate !hosts
@@ -169,7 +169,7 @@ Only a sense that is an event has this meaning. A thing root stays a kind (`godo
 ### Existence (`vuzuvem`) {#existence}
 <!-- Agent summary: *there is X* / *X exists* / *X is here* = noun + verb `vuzuvem` (root `uzuve` *stand* + abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = presence): `zodozel vuzuvem.` = there is a dog. Always write the verb: a noun with no verb and no `/ɡ/` word, or a noun + feeling word with no verb, is not a sentence. Yes/no question: `yel` in front (`yel zodozel vuzuvem.`). When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or resumed noun (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) is already known (`zodozer gelazem.` = the dog is big). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #existence | rows e1397e6ac29e | prose 1e08cfa6ee3b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #existence | rows 343e2cfa42ba | prose ff0564ea1f91 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/predication/core.ts)
 form uzuve
 row reading.existence | word | allowed
@@ -227,7 +227,7 @@ With a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or a resume
 ### Identity {#identity}
 <!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z`{data-form=form.roleLetter.subject} or `d`{data-form=form.roleLetter.object} is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #identity | rows 7c19eac3be9f | prose a2ca4446ed67 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #identity | rows 22bd454a17f6 | prose 030d1edbf843 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/predication/core.ts)
 form gorel = IDENTITY | job identity | set overlay.identity
 row sentence.unit.predicate | placement | allowed

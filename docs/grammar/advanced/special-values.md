@@ -66,7 +66,7 @@ row numeric.reserved.negativeLabelSpecial | word | closed | rejects specialValue
   reject: zruewaxobewom vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-values | rows ae56ddaaf9d1 | prose 65a76b2929a3 | confirmed by agent 2026-12-21, prose changed
+stamp: #special-values | rows 77b4250c0e2b | prose 65a76b2929a3 | confirmed by agent 2026-12-21, prose changed
 rows: 5 (src/grammar/numbers/special-values.ts)
 form exp.landmark | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.landmark | word | allowed
@@ -134,7 +134,7 @@ A few cells mean more than the value and the role together predict, such as `hra
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#special-referential}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-referential | rows 5562e6a9e70a | prose 2299390097af | confirmed by agent 2026-12-22, prose unchanged
+stamp: #special-referential | rows 640b404d43f8 | prose 2299390097af | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.shortfall | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.shortfall | word | allowed
@@ -399,7 +399,7 @@ The marker vowel tells the last two apart, `ru`{data-form=form.numberMarker.minu
 
 #### Number as discourse {#special-number-as-discourse}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #special-number-as-discourse | rows 5883188ea005 | prose 18cfdec5ccde | confirmed by agent 2026-12-22, prose unchanged
+stamp: #special-number-as-discourse | rows 2b83be5aa88c | prose 18cfdec5ccde | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/numbers/special-values.ts)
 row number.reserved.discourseFromEnd | word | open | rejects specialValueMarker
   slot: x family number body(markers ruo, digits 0, special)
@@ -455,7 +455,7 @@ It is the one amount landmark with a discourse form: `xrawal`, `xruwal` and `xra
 <a id="annihilate"></a>
 <!-- Agent summary: Mantissa `0` + digitless exponent = stressed zero, stronger than plain `gramol`. Marker: `ra`{data-form=form.numberMarker.plus} wipe, `ru`{data-form=form.numberMarker.minus} residue that will not wipe. Exponent: digitless `wa`{data-form=form.numberWord.exponentUp} total, digitless `wu`{data-form=form.numberWord.exponentDown} at seed / grain scale. `gramowal` absolute zero, `gramowul` sterile, `grumowal` absolute residue, `grumowul` micro-residue; same on `/z/` `/d/` `/b/`. Mantissa `0` + exponent with digits (`g+0eK`, `g-0eK`) = an ordinary number: `+0eK` zero measured to the 10ᴷ place (`g+0e-1` zero to the tenths, `g+0e0` zero to the ones), `-0eK` residue at that precision, not zero but too small for that place to show (`g-0e-1`); on any role letter it reads as zero reads there, with its place stated. On a rank the exponent with digits is a generation, not a place (generations page, later; named in words, no link): mantissa `0` = zeroth member of that generation (`g#0e0` zeroth of the current generation, `g#0e-1` zeroth of the generation above). `/v/`: `vramowal` annihilate, `vrumowal` leave irreducible residue. `/h/`: `hramowal` zero times, totally; applicability *never* = restrictor `hal`. `/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*, `yrumowul` *A trace remains!* (micro-residue). Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `v#0e` disqualify, `h#0e` for a struck turn, `y#0e` *Disqualified!*, `x#0e` (`xromowal`) *Struck:* = a point taken off the list (drop the point just made = hook `ur`); under `/x/` it is the one zero with a digitless exponent: the amounts `xramowal`, `xrumowul` are not words (a wiped amount numbers no item). Near miss: `grawamol` (`mo`{data-form=form.digit.zero} after `wa`{data-form=form.numberWord.exponentUp}) = ones decade band, ordinary bare OoM. Soft `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} hedges; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as on special values. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #zero-exponent | rows 8c037b08b2aa | prose d38e280e7dbb | confirmed by agent 2026-12-18, prose unchanged
+stamp: #zero-exponent | rows 56d2853ed179 | prose 0bad1501ecff | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.zero | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.zero | word | allowed
@@ -609,7 +609,7 @@ On a free-standing number, `grawamol` is a bare order of magnitude and `g+Ne0` a
 <a id="hyperbole-gazillion"></a>
 <!-- Agent summary: Nonzero mantissa + digitless `wa`{data-form=form.numberWord.exponentUp}/`wu`{data-form=form.numberWord.exponentDown} = hyperbole. Amount: `grabawal` *one gazillion*, `g+1e-` *one gazillionth*, `grubawal` *minus one gazillion*; the mantissa counts the gazillions. Rank: `grobawal` *the umpteenth* (comic late place), `g#1e-` comic early place; the place is still finite. Not hyperbole: no mantissa → `grawal` +∞ / `growal` last place; mantissa classes stated once in the page lead (linked back); digitful exponent `g+1e9` → real power of ten; from the end → marker `#-`. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} committed, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} hedged (`grabawam` *about a gazillion*), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} proper name, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume and keep the mantissa (`g=+1e`; `g=+e` resumes +∞). Same on `/z/` `/d/` `/b/` and on `/v/` `/h/` `/y/` `/x/`: `hrabawal` *a gazillion times*, `hrobawal` *for the gazillionth time*. The digitless exponent sits in its own group: no `ye`{data-form=form.numberWord.decimalPoint} / `yo`{data-form=form.numberWord.percent} / `yu`{data-form=form.numberWord.percentagePoints} stacked in it. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hyperbole | rows 4d2d254f8c21 | prose 48fc47c1148a | confirmed by agent 2026-12-18, prose unchanged
+stamp: #hyperbole | rows 0e63d79a2c6a | prose 6c8c7e7231f3 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/special-values.ts)
 form exp.hyperbole | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.exp.hyperbole | word | allowed

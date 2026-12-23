@@ -70,7 +70,7 @@ Inside the cite, the same word is part of what Azozon said: `zazozon d[thevemem 
 ### Topics in a quote {#topic-quotes}
 <!-- Agent summary: a cite is a closed box, so a topic never carries into it or out of it. Inside a cite: no topic at the start, no tags, its own targets for role pointers; it may open with a topic word of its own (`zalazun d[xodozel zalen gamezem] vezuyol.` = Alazun said, "Now, about the dog: it is small."); a `zalen` in a cite with no `/x/` word = the quoted speaker's unshown topic (`zalazun d[zalen gamezem] vezuyol.` = Alazun said, "It is small.", never your topic); an `/x/` word in front of your sentence does not set the quoted topic. When the cite ends, your own topic and tags are as they were. A `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} inside a cite cannot point back to a word outside it. Aside: starts with your topic, no topic words inside. A cite or opaque span can itself be a topic word under `/x/`: a titled work (`x@[onuren alazun] dalen vozuyel.`), a word as spelling with the mention marker before it (`glegol x[odoze] zalen gamezem.`), or a foreign name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #topic-quotes | rows 487ad47abd3b | prose ce43656628dc | first stamp by agent 2026-12-16
+stamp: #topic-quotes | rows d74016631ce4 | prose 2bc8648514c5 | first stamp by agent 2026-12-16
 rows: 1 (src/grammar/spans/words.ts)
 row asideTopic | predicate | allowed | rejects asideTopic
   predicate: enforceAsideTopics (kept as code)

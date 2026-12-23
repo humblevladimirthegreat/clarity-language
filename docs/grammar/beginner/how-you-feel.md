@@ -107,7 +107,7 @@ One root, `uremel` *relief*, gives two labels that differ in the last letter: `g
 ### A feeling word {#feeling-word}
 <!-- Agent summary: feeling word = sake word (sake root + `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met / `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet + ending) + urge vowel + last `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; alone on `/th/` = whole sentence about you. `thudathum` + `u`{data-form=form.vowelSeries.close} + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = `thudathumum`. Contrast: `thudathum.` (a need of mine is unmet) vs `thudathumum.` (… and I want to get away). The sake word's ending sits mid-word and keeps its meaning; last ending = how long the feeling lasts, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} *lingering* (stays a while, then passes). Can't tell which need → `uda`; naming it changes nothing else (`thunathumum`). In a command it still says how the speaker feels; the command asks only for the act (`yol vowurol thudathumum.`). Four-ways table: body → label → feeling word with `uda` → named sake; stop where what you can tell stops. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #feeling-word | rows bc56a99d668c | prose f7068531fa08 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #feeling-word | rows b56a060545a0 | prose 972c915252a7 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/feelings/core.ts)
 form emotion | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.emotion | word | allowed

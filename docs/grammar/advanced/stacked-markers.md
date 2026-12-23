@@ -30,7 +30,7 @@ To name a place counted from the last one, as in *second-to-last*, you give a ra
 <a id="negative-ordinal"></a>
 <!-- Agent summary: place counted from the last one = rank number with marker `uo`{data-form=form.vowelSeries.closeBack}, written `#-`, spelled and spoken `ruo`{data-form=form.numberMarker.rankFromEnd} before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Role letter + `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} → a number, not the join word `uo`{data-form=parser.JOIN_SERIES.rankLess}. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = the last one, framed as counting from the end. Counts back among peers at one level, so no digitless exponent on `#-` and no landmark or special value of its own (the ends are `#e` / `#e-`): on a rank, an `/x/` point, or a prefix before a root. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #from-the-end-end-relative-ordinal-marker-uo | rows e6434e349e42 | prose 979172cbd68c | first stamp by agent 2026-12-18
+stamp: #from-the-end-end-relative-ordinal-marker-uo | rows dc4636b9fa3a | prose a93006ccda04 | first stamp by agent 2026-12-18
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.reserved.rankFromEndSpecial | word | open | rejects specialValueMarker
   slot: family x body(markers ruo, tails mowa|mowu|bawa|bawu|wa|wu)
@@ -39,7 +39,7 @@ row numeric.reserved.rankFromEndSpecial | word | open | rejects specialValueMark
   reject: zruowaxobewom vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #from-the-end-end-relative-ordinal-marker-uo | rows 43c12e9cf293 | prose 979172cbd68c | confirmed by agent 2026-12-18, prose unchanged
+stamp: #from-the-end-end-relative-ordinal-marker-uo | rows 3ccc3688ca54 | prose a93006ccda04 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/roles.ts)
 form marker.ordinalEnd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalEnd | word | allowed
@@ -107,7 +107,7 @@ The `/v/` form is the whole verb: `zazozon vruodol.` is *Azozon comes in second 
 ### Stacked markers {#stacked-markers}
 <!-- Agent summary: two marker symbols on one number word; a stack writes the symbols of its two vowels, and the vowels are spoken `u`{data-form=form.vowelSeries.close} first. `_-` = `rue`{data-form=form.numberMarker.negativeLabel}, a digit-string label whose value is negative (`gruebal` = floor −1; `al blurahal grebal` room 1 vs `al blurahal gruebal` room −1); `+-` = `rua`{data-form=form.numberMarker.errorBound}, a symmetric error bound ±N: a `/w/` word right before the number word it bounds, a `ra`{data-form=form.numberMarker.plus} / `ru`{data-form=form.numberMarker.minus} number with digits on `/ɡ/` or `/h/` (`wruagel` = ±3; `dogozelx wruabal grazal` = five cats, give or take one; `bozerom wruabal gradol` = two meters, give or take one); it grades that word alone, with anything else after it it has no reading, and `rua`{data-form=form.numberMarker.errorBound} on `/ɡ/` is not used; a plain bound is in the figure's units, `yo`{data-form=form.numberWord.percent} (`%`) makes it a percent of the figure, `yu`{data-form=form.numberWord.percentagePoints} (`%*`) percentage points before a figure in percent or points (`wruadoyul g+40%` = 40%, give or take two points); `#-` = `ruo`{data-form=form.numberMarker.rankFromEnd}, count from the end; `_#` = `roe`{data-form=form.numberMarker.labelRank}, a calendar date, day then month then year. Word = role letter, symbol stack, digits, ordinary number ending. These four are the whole set; `rao`{data-form=none} and `rae`{data-form=none} are not used. A plain label has no sign (`+44` → `_44`); a count and a rank are separate markers on separate words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-markers | rows 3133190d87ee | prose 3d53b338d1e3 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #stacked-markers | rows 381ec444e99f | prose 4aed9aec3b5c | confirmed by agent 2026-12-22, prose unchanged
 rows: 7 (src/grammar/numbers/roles.ts)
 form marker.negativeLabel / marker.errorBound | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.negativeLabel | word | allowed
@@ -155,7 +155,7 @@ row number.reserved.stackRae | word | open
   reject: zazozon dogozelx grazal graebal vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stacked-markers | rows b5d64925b79e | prose 3d53b338d1e3 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #stacked-markers | rows 2ba259bac886 | prose 4aed9aec3b5c | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/numbers/markers.ts)
 row number.reserved.labelStackReversed | word | closed
   slot: family number body(markers rue)

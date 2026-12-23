@@ -33,7 +33,7 @@ Inbound links: npm run page-refs -- word-endings.md
 
 # Word endings
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-endings | rows 1131cfb8f922 | prose 94f4ad1ae122 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #word-endings | rows 6f92c991d19e | prose 94f4ad1ae122 | confirmed by agent 2026-12-21, prose unchanged
 rows: 2 (src/grammar/endings.ts)
 row word.family.content | word | allowed
   slot: -l|m|n|ln|r|rl|rm|rn
@@ -57,7 +57,7 @@ Outside a sentence (a list, a heading, a dictionary line) you write root + endin
 <a id="literal-l"></a>
 <!-- Agent summary: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = first mention of a kind in the root's everyday concrete meaning (a scene you could point at); the listener takes a new, ordinary instance of the kind. Citation = root + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: `azozo` → `azozol` *swan*. Cue: `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ look. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #concrete-l | rows b86f60408a28 | prose aaa4ca84e53c | confirmed by agent 2026-12-21, prose unchanged
+stamp: #concrete-l | rows b39c9415e919 | prose 6b078775d5e0 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/endings.ts)
 row word.ending.concrete | word | allowed
   slot: -l
@@ -76,7 +76,7 @@ A root's everyday meaning is **concrete**: a thing or a scene you could point at
 <a id="metaphor-m"></a>
 <!-- Agent summary: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = first mention of the root's abstract sense: an idea you can't point at, grown out of the concrete picture. Many roots have one; the lexicon lists it as the root's published abstract. A root with no published abstract has no `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} word (`ovemel` *face*, nothing on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}). Same root, last letter picks the sense: `azozol` *swan* vs `azozom` *grace*; `anal` *book* vs `anam` *knowledge*. Memory aid: the picture behind the abstract (the glide of a swan; a book holds knowledge). Cue: `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} ≈ meaning. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #abstract-m | rows f4f89951c6ec | prose 9fd70640ff25 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #abstract-m | rows 9ea0aa86c488 | prose c476c178b7f4 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/endings.ts)
 row word.ending.abstract | word | allowed
   slot: -m
@@ -111,7 +111,7 @@ A root with no published abstract has no `-m`{data-form=parser.WORD_ENDING_CONST
 <a id="named-n-beginner"></a>
 <!-- Agent summary: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = the word is a name for one particular person or place, not an instance of a kind. Citation = root + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `azozon` *Azozon*; English keeps the name, not the root's meaning. Three endings, one root: `azozol` *swan*, `azozom` *grace*, `azozon` *Azozon*. Content scale = these three endings on a content word: the ending picks the lexicon reading (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} concrete, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} published abstract, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a name). Most roots can be a name, including the reader's own (name helper or lexicon). Cue: `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} ≈ name. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #named-n-beginner | rows 7de141c9b4b2 | prose a0742e88ee69 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #named-n-beginner | rows 78d7401570a5 | prose 485bd6fae4f4 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/endings.ts)
 row word.ending.named | word | allowed
   slot: -n
@@ -137,7 +137,7 @@ Most roots can be a name this way, and one of them can be yours. Pick a root her
 ### Greeting {#greeting}
 <!-- Agent summary: greeting / simple goodbye = the speaker's own named citation + period, no first letter: `SELFn.`. Said on arriving = hello; on leaving = goodbye. In a text, a name's first greeting = its hello, the same name's greeting again = its goodbye, and what follows starts a new conversation. It names the speaker, not the person greeted: `azozon.` = Azozon saying hello, not hello to Azozon. Same form to a stranger or a group (`SELFn.` to a group = *hi, all*). No period (list, heading) → plain citation, not a greeting or goodbye. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #greeting | rows 20c3c90da724 | prose c25c9e068822 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #greeting | rows 2903c4a46f10 | prose ced49053370f | confirmed by agent 2026-12-22, prose unchanged
 rows: 12 (src/grammar/endings.ts)
 row sentence.document.sentence | placement | allowed
   template: [sentence] sentence:…+
@@ -225,7 +225,7 @@ In a written text, the first time a name greets is its hello. When the same name
 <a id="prefix-less-citation"></a>
 <!-- Agent summary: citation = lowercase root + ending, no first letter: `azozol`, `azozom`, `azozon` (a name is lowercase too). English for a citation = the bare sense, no article: *swan*, *grace*, *Azozon*. In a sentence, a first letter for the word's role is added. Greeting = named citation + period (`SELFn.`). Table: the three endings on `azozo`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #citation-forms | rows 372a18eaef9b | prose b72e8d8ca8b0 | first stamp by agent 2026-12-12
+stamp: #citation-forms | rows de26d1da9a70 | prose bff25c591393 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/endings.ts)
 row token.citationFallback | word | allowed
   slot: *

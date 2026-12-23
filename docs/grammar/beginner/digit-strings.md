@@ -27,7 +27,7 @@ English writes some numbers as codes rather than amounts, such as a phone or roo
 ### Digit-strings {#digit-strings}
 <!-- Agent summary: number as a code (phone, room, channel, serial), not an amount → digit-string marker `re`{data-form=form.numberMarker.label}, written `_`: `danalx gragel` three books vs `danal g_3` book 3. Spoken like a count word with `re`{data-form=form.numberMarker.label} for `ra`{data-form=form.numberMarker.plus}: role letter + `re`{data-form=form.numberMarker.label} + digit syllables + ending; a comma is spoken `the`{data-form=form.numberWord.groupSeparator}. No exponent, no percent. Any role (`/d/`, `/b/`, `/ɡ/`): to keep the noun the code labels → code on that noun as `/ɡ/`; to place an event by a code → code in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a relation word. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact label (usual), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} official designation. Digits kept exactly as written (`d_007` ≠ `d_7`). Fields: comma between fields, part of the code (`d_15,30` ≠ `d_1530`); no comma inside one long field; version = separate fields. Plural label `-x`{data-form=form.pluralMark.plural} = the run of labels starting with it (`z_90x` 90–99); a count takes no `-x`{data-form=form.pluralMark.plural}. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #digit-strings | rows bb2895bd9589 | prose 744e7b195023 | confirmed by agent 2026-12-19, prose unchanged
+stamp: #digit-strings | rows 10045f26dc05 | prose 91549f7ff8d1 | confirmed by agent 2026-12-19, prose unchanged
 rows: 2 (src/grammar/numbers/core.ts)
 form marker.label / groups | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.label | word | allowed
@@ -97,7 +97,7 @@ A comma in a code marks a **field**: a part that is a value of its own, such as 
 
 #### Plural labels {#plural-labels}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #plural-labels | rows 9abab80a7afa | prose 9b38d8d6da02 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #plural-labels | rows 758b81b8c068 | prose 9b38d8d6da02 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/numbers/core.ts)
 row numberPlural | word | allowed | rejects numberPlural
   slot: z|d|b family number body(markers re, groups 1..)
@@ -122,7 +122,7 @@ Only a label with digits takes `-x`{data-form=form.pluralMark.plural}; a count d
 ### Time {#time}
 <!-- Agent summary: clock or calendar time = a digit string under `/h/`, no relation word before it; fields read by position. Clock: marker `re`{data-form=form.numberMarker.label}, spoken `hre`{data-form=form.roleLetter.adverb+form.numberMarker.label}, written `h_…`; default 24h; hour, minute, optional seconds (`h_15,30`, `h_15,30,00`). Date: calendar-ordinal `oe`{data-form=form.vowelSeries.backFront}, spoken `hroe`{data-form=form.roleLetter.adverb+form.numberMarker.labelRank}, written `h_#…`; day, month, optional year (`h_#22,7`, `h_#22,7,2026`); year = one digit group; zero-padding optional; may stop after the day (`h_#12`, context gives the month); modifier `g_#22,7`. `h_9` at 9:00 vs `h_#9` on the 9th. Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a year → the year's label in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `herom` (`zazozon vowurol herom bl_1962.`), as the decade. Endings: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} exact, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} fuzzy, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named schedule or date. No past or future ending. Timezone, era, calendar system = lexicon `/h/` beside the number word. *From … to*: `ul` + `/b/`, `oel` + `/b/`; adjacent = one unit, or split around one verb; any two endpoints. Decade → plural label. Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #time | rows e75e0f4d71a9 | prose 58df1bba4cec | confirmed by agent 2026-12-22, prose unchanged
+stamp: #time | rows b5b83e70e354 | prose 6c3d5584620f | confirmed by agent 2026-12-22, prose unchanged
 rows: 4 (src/grammar/numbers/core.ts)
 form calendar / pos.adverb | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.calendar | word | allowed

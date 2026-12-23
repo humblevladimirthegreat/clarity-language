@@ -40,7 +40,7 @@ English grades with words like *very* and *kind of*, and Ageben puts such a word
 ### Grading a quality {#grading-a-quality}
 <!-- Agent summary: degree word = `/w/`, right before the adjective or adverb it grades; it grades the word right after it. Six fixed words. Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`). No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure). A degree word keeps the claim that the quality holds; grading against a model (*about as big as a house*, taught later on relations.md#likeness) does not: there the adjective names the scale and claims only the match. Before an adjective → how much of the quality (`welazem gonumul` = very angry); before an adverb → how something is done (`welazem hadurom` = very hastily). Before a restrictor (`/h/` or `/w/`) it grades the restrictor as it grades an adverb: the restrictor's claim stands (`welazem hual` = always, very much so; `wamezem hal` still = never). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #grading-a-quality | rows c218310b69bf | prose 4a65bbe0c1d4 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #grading-a-quality | rows 839c2df4b8a6 | prose e67a3d36278c | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/restrictors/core.ts)
 row restrictor.degree | placement | allowed
   template: [clause] degree:w restrictor:h|w

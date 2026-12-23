@@ -42,7 +42,7 @@ To start a new speech move (one statement, question, command, or other act), use
 ### Turn (`/y/`): start a new speech move {#turn-y}
 <!-- Agent summary: turn = one speech move (statement, question, command, other act; also talk only to yourself). A `/y/` word starts a new turn → `/y/` words sit at the turn's start, before the body (subject, object, verb, rest of the clause). A `/y/` word after a finished body never belongs to that body: it starts the next turn. A period closes the body; spoken, a period = a rest, one silent beat. Every sentence ends with a period; only a text of one sentence may leave it off, so the last of two or more sentences takes its period too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #turn-y | rows 15b446ddf0fa | prose 6842539e398d | confirmed by agent 2026-12-22, prose unchanged
+stamp: #turn-y | rows 6b88b9171970 | prose cc84df5c7d31 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/speech/turns.ts)
 row turnMidSentence | predicate | allowed | rejects turnMidSentence
   slot: y
@@ -74,7 +74,7 @@ Every sentence ends with a period. Only a text of a single sentence may leave it
 ### Call someone (`/y/` + name) {#vocative}
 <!-- Agent summary: call = `/y/` + a name in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; the whole turn, or before a clause. A `/y/` word in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `yagayun`. A call only says who is addressed, never changes the claim → it changes nothing a stance word says. Like every `/y/` word, the call goes before the clause, so before a stance word too. *you*: `zawan` = the one called, until the next call or a goodbye (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows d9d5dd857b8b | prose 8602c0e576c9 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vocative | rows cc4f6d29a19a | prose 2bf1e71d1a8b | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/clause/modifiers.ts)
 row sentence.turnWord.glAdj | placement | allowed
   template: [sentence] adjectives:g+ call:y
@@ -85,7 +85,7 @@ row sentence.turnWord.glAdj | placement | allowed
   teach: glonumul yalazun.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows c0cd43753997 | prose 8602c0e576c9 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vocative | rows b7f1202822fb | prose 2bf1e71d1a8b | confirmed by agent 2026-12-22, prose unchanged
 rows: 6 (src/grammar/speech/turns.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 form awan = you (the listener) | job listener | set closed.pronoun
@@ -135,7 +135,7 @@ row link.listener | predicate | allowed
   teach: yalazun. zawan vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows 994076e25566 | prose 8602c0e576c9 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vocative | rows 994076e25566 | prose 2bf1e71d1a8b | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/speech/frames.ts)
 family call | seat edge | order commutes | forms edge:vocative/clause
   in a short reply: dropped
@@ -190,7 +190,7 @@ The second sentence has no call of its own, and its `zawan` is still Alazun: in 
 ### Interjections: reactions
 <!-- Agent summary: interjection = a short reaction or exclamation standing on its own: the reaction under `/y/` with an ordinary ending, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract sense: `yemel.` = What a surprise!, `yemem.` = Amazing!. The ending tells a reaction from a call: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} calls (`yalazun`, `yagayun`), `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} react: `yagayul` = Guard! shouted as an alarm, `yagayun` calls the guard over. A `/ɡ/` word right after a reaction describes it: `yemel gelazem.` = What a big surprise!, still one reaction. To react and then say something is big: period after the reaction, then a new sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #interjections-reactions | rows f0736aa9888d | prose 38f0762753b4 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #interjections-reactions | rows ebbaaf2e26e7 | prose 27597b5c5759 | confirmed by agent 2026-12-22, prose unchanged
 rows: 4 (src/grammar/speech/turns.ts)
 row sentence.leftEdge.reaction | placement | allowed
   template: [sentence] reaction:y
@@ -256,7 +256,7 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y`{data-form=form.roleLetter.act} + a vowel + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 8ee0488b65d1 | prose 9b029b383f23 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #speech-act-statement-question-command | rows e1b03cf76d9a | prose b0c97a72cae6 | confirmed by agent 2026-12-22, prose unchanged
 rows: 7 (src/grammar/speech/turns.ts)
 form and / orExactlyOne / rankMore / not | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
@@ -308,7 +308,7 @@ row force.not | word | allowed
   teach: yul vowurol. ; yum vowurol. ; yur vowurol. ; yum zayan vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 9b029b383f23 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose b0c97a72cae6 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/speech/frames.ts)
 family force | seat edge | order text | forms edge:force/clause, ask:yesNo/clause, ask:fillAsk/clause, ask:rhetorical/clause, reading:bareQuestion/clause, reading:greeting/clause, lexReading:greeting/clause
   in a short reply: dropped

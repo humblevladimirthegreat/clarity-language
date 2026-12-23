@@ -41,7 +41,7 @@ English *contrary to the plan*, *against the rules*, and *contrary to what I was
 ### Contrary to a stance (`uom`) {#contrary-to-stance}
 <!-- Agent summary: hook `uom` *contrary to* right before a `/th/` stance word or an intention adverb → `uom` + that word = one unit, about just that word: it says what the event goes against and no longer applies to the claim: `zazozon vowurol thagom.` = I plan for Azozon to walk (no claim that the walk happens); `zazozon vowurol uom thagom.` = Azozon walks, contrary to my plan. The stance keeps its endings (`thagor` / `thagom` / `thagol`); a plan after `uom` is your own. On a command, request or prohibition = a reluctant or defiant order: `yol vowurol uom thagom.` In a question, `uom` + its stance stay yours and outside what is asked: `yel zazozon vowurol uom thagom.` Only the stance right after `uom` is what the event goes against; a stance or plan anywhere else in the clause still applies to the claim on its own, and neither it nor the `uom` pair covers the other: `zazozon vowurol uom thagom thomam.` = may be walking, contrary to my plan. Before a fence (`uom thagom zual godozel vowurol.`) the pair still goes with each member. The word after `uom` must say something the event can go against: a plan, a say word, a channel, or hope, the one speaker attitude there: `zazozon vowurol uom theguyom.` = Azozon walks, against my hopes (the outcome was still open); no other attitude (`tholezem`) follows `uom`. Not a sake word → an unmet sake word on the clause: `zazozon vowurol thudathum blalazun.` ≠ *despite the rain* = `uom` or `thezem` + a noun in `/b/` (`zazozon vowurol uom blerulal.`); ≠ *although* + sentence = `thezem blarl` + that sentence (goes against an event; a stance word alone cannot fill the sentence after `blarl`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-stance | rows a59960317582 | prose 3a3026484d41 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #contrary-to-stance | rows 8b642884a229 | prose 79087cae9c04 | confirmed by agent 2026-12-23, prose unchanged
 rows: 3 (src/grammar/residue/contrary.ts)
 family contrary | seat body | order text | forms hookJob:zone/clause
   composes with: stance.may, force, stance.channel, intention, attitude, sake, mirative
@@ -136,7 +136,7 @@ Sake words cannot follow `uom`: to say an act goes against someone's interest, p
 ### Say words after `uom` {#contrary-to-say}
 <!-- Agent summary: `uom` right before a say word for a rule or a refusal → that word names what the event goes against and no longer applies to the claim: `zazozon vowurol hwuvul.` = the rules forbid Azozon to walk; `zazozon vowurol uom hwuvul.` = Azozon walks against the rules; `zazozon vezuyol balazun uom hwubum.` = Azozon tells Alazun, against Alazun's will (Alazun said no). No say word with answer `a`{data-form=form.letter.openVowel} after `uom`, since a yes only lifts a restriction: not permission `hwuvam`, not consent `hwudam`, `hwuzal`. Answer `e`{data-form=form.letter.frontVowel} (their call) sets nothing to go against either. A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `thezem blarl` *although*: `zuwen vezuvel thezem blarl zuwen vowurol hwuzal.` = I sleep, although I promised to walk. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-say | rows b333338dba87 | prose b81da00994ec | first stamp by agent 2026-12-12
+stamp: #contrary-to-say | rows b333338dba87 | prose cc213de827d0 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/knowing/say.ts)
 pair say over contrary: data-driven
 -->
@@ -240,13 +240,13 @@ A channel after `uom` keeps its [source](/evidentiality#source) too, as it does 
 ### Whose plan or view (`uom` + holder) {#contrary-to-holder}
 <!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder owns only that expectation and the event is still your claim. *Despite* the rain, against someone else's expectation → the rain as its own sentence, then `uom` + holder: `verulal. zazozon vowurol uom theyomalazun.` ≠ a holder right before `thezem`, which covers the whole clause as anywhere (holder.md#what-the-holder-covers): `zazozon vowurol theyomalazun thezem blerulal.` = I gather Alazun thinks Azozon walks despite the rain. MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` MAY earlier hedges the event, the obstacle and the expectation together: `thomam zazozon vowurol thezem blerulal.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-holder | rows 91c2d1ae9310 | prose 12fa0f6a7178 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #contrary-to-holder | rows 91c2d1ae9310 | prose a3ea8d18dc7b | confirmed by agent 2026-12-23, prose unchanged
 rows: 2 (src/grammar/knowing/may.ts)
 pair stance.may right before hinge.although: holds(Out) :- on(Id). holds(Cond) :- on(Id). { maybe(Id) } :- on(Id). holds(although(Cond, Out)) :- maybe(Id), on(Id). holds(may(although(Cond, Out))) :- on(Id).
 pair stance.may over hinge.although: holds(may(Out)) :- on(Id). holds(may(Cond)) :- on(Id). holds(may(although(Cond, Out))) :- on(Id). { maybe(Id) } :- on(Id). holds(Out) :- maybe(Id), on(Id). holds(Cond) :- maybe(Id), on(Id). holds(although(Cond, Out)) :- maybe(Id), on(Id).
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-holder | rows 4c81e4928792 | prose 12fa0f6a7178 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #contrary-to-holder | rows 3abd38f1a224 | prose a3ea8d18dc7b | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/residue/contrary.ts)
 row sentence.hUnitRule.Held | placement | allowed
   slot: th
