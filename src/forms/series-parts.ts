@@ -5,11 +5,11 @@
  * (`partsOf`). A bare restrictor of `parser.TIME_JOINS` (`al`) states its vowels and its ending, and its series is the
  * join series on those vowels. A trade of the series or of the endings respells such a word with its parts (respell.ts),
  * so no reading of it moves, and a word given another word's spelling has that word's parts. Any other closed word is a
- * stem and an ending (`stemParts`). Uses no Node API, since the site bundles the parser.
+ * stem and an ending (`stemParts`, `memberStemParts`). Uses no Node API, since the site bundles the parser.
  */
 import { invariant } from "../assert.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { defaultFormInventory, type FormInventory, membersByJob, perInventory } from "./inventory.js";
+import { defaultFormInventory, type FormInventory, formOfJob, membersByJob, perInventory } from "./inventory.js";
 import { type JobSet, memberCode, type MemberJob, memberJobs, memberOfCode, memberPart, memberSpelling } from "./set-jobs.js";
 import { partAt } from "./tables.js";
 import type { Ending, Series } from "../parse/types.js";
@@ -116,6 +116,16 @@ export function stemParts(form: string, inventory: FormInventory): StemParts | u
   const found = partAt(body, "end", membersByJob(inventory, "parser.WORD_ENDING_CONSTRUCTIONS"));
   const ending = CLOSED_ENDINGS.find((job) => job === found?.job);
   return found && ending && { stem: body.slice(0, -found.form.length), ending, plural };
+}
+
+/** The parts of the member of `set` whose job is `job`, a stem and a one-letter ending (a pronoun, an overlay's sense form): the parse of the spelling its data file gives. */
+export function memberStemParts(set: string, job: string): StemParts {
+  // default inventory: a member's parts are the tree's, and a traded inventory moves its spelling alone
+  const tree = defaultFormInventory();
+  const form = formOfJob(tree, set, job);
+  const parts = stemParts(form, tree);
+  invariant(parts, () => `${set}.${job} (${form}) is no stem and one-letter ending`);
+  return parts;
 }
 
 /** A series set's jobs by series (`parser.STAND_IN_CONSTRUCTIONS`: `and` → `that`), whose members name theirs by `same`; throws on one that names none. */

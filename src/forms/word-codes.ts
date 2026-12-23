@@ -13,7 +13,7 @@ import type { VowelJob } from "./vowel-parts.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import { CODE_TABLE, type CodePart, type CodeSetName, type CodeSetRow } from "./code-table.js";
-import { isPartsSet, jobOfParts, partsOf, type SeriesParts, stemParts } from "./series-parts.js";
+import { isPartsSet, jobOfParts, memberStemParts, partsOf, type SeriesParts, stemParts } from "./series-parts.js";
 import type { Ending, LexWord, Pos, Series } from "../parse/types.js";
 
 /** One set of the code table, or several tried in order. */
@@ -247,10 +247,9 @@ export function codeOfText(sets: CodeSets, text: string): Code | undefined {
 
 /** A `sense` member's stem, as text, and its ending, by its job (`overlay.clauseHinge` *iff*): what the reader gives a word of it as its root and its ending. */
 export function senseParts(set: CodeSetName, job: string): { stem: string; ending: Ending } {
-  // default inventory: a member's parts are the tree's
-  const parts = stemParts(codeText(codeOfJob(set, job)), defaultFormInventory());
-  invariant(parts && !parts.plural, () => `an overlay's sense form is a stem and a one-letter ending: ${set} ${job}`);
-  return { stem: parts.stem, ending: parts.ending };
+  const { stem, ending, plural } = memberStemParts(set, job);
+  invariant(!plural, () => `an overlay's sense form takes no plural mark: ${set} ${job}`);
+  return { stem, ending };
 }
 
 /** An overlay row's sense form as its stem and ending ({@link senseParts}), by its job in its kind's set. */
