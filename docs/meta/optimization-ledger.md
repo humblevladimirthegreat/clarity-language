@@ -6602,3 +6602,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - wizard-descriptions 2026-12-23: helped, the `test-doc-reads` warning fired once (08:23, on the first new test file); the owner recorded all 4 changed test files in one `--write` (08:29) and committed the record with them; no `verify -- --since` ran in the phase to test that part
+
+### OPT-147 Give the reading-probe warning at the first probe, with the safe names
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `c36419bec`, `tips-from_solver-question-goals-by-parts.md` #2
+- **Cause:** in `solver-question-goals-by-parts` probe batches were rerun for badly chosen names: `zazozor` resumed `zazozon` (call 15), words the lexicon does not list left cases unread (call 22), and `dodozel` was a new dog at each mention (call 26); the `reading-probe` warning fired only on an edit under `src/interpret/`, at call 21, after three probe batches; about 65k weighted tokens avoidable (medium confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `reading-probe` warning also fires on a Bash call that runs `node scripts/reading.mjs probe`, and names the safe people, unlisted words, **-r** and **-l**), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 65k weighted tokens per run that probes readings in batches
+- **Watch:** phase owners that run `reading.mjs probe`: whether the warning comes at the first probe, and whether a batch is still rerun because a name resumed another, was not in the lexicon or was new at each mention
+- **Harm:** a probe that needed another name or ending (a test of resuming, or of an unlisted word) and avoided it because of the warning
+- **Probe:** `phase-owner: bash /reading\.mjs probe/`
+- **Status:** trial
+- **Runs:**
