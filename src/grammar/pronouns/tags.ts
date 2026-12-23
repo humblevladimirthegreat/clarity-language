@@ -396,8 +396,8 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "tag-pronouns.md#naming-with-a-tag", says: "Leave it out when a name does the job (`zazozor` resumes from anywhere); use it for something with no name, a long compound stem, two of the same kind, or where a role pointer would pick someone newer.", name: "leave-it-out", kind: "noise", why: "advice on when to use a tag; every choice parses, so no form is ruled out" },
-      { anchor: "tag-pronouns.md#naming-with-a-tag", says: "Cue: `w`{data-form=form.wordMark.roleMarker} ≈ *we call it*.", name: "cue-we-call", kind: "noise", why: "a memory cue for the letter `w`; no form rule" },
+      { anchor: "tag-pronouns.md#naming-with-a-tag", says: "Leave it out when a name does the job (`zazozor` resumes from anywhere); use it for something with no name, a long compound stem, two of the same kind, or where a role pointer would pick someone newer.", name: "leave-it-out", kind: "noise", about: "advice", why: "advice on when to use a tag; every choice parses, so no form is ruled out" },
+      { anchor: "tag-pronouns.md#naming-with-a-tag", says: "Cue: `w`{data-form=form.wordMark.roleMarker} ≈ *we call it*.", name: "cue-we-call", kind: "noise", about: "cue", why: "a memory cue for the letter `w`; no form rule" },
     ],
     order: [
       { anchor: "tag-pronouns.md#naming-with-a-tag", order: ["tagSlot", "tagEnding", "word.family.tag#vowels-tags-o", "sentence.npPackage.tag#right-after-same", "token.tagAssign", "word.family.tag#tag-only-vowels", "resolve.tag.bound#newer-or-phrase", "tagUnbound", "sentence.npPackage.tag#pseudonym-one-real", "sentence.npPackage.tag#assigned-like-after", "tagPlural#as-on-noun", "sentence.npCoordPart.groupTag", "resolve.tag.bound#share-s-part", "tagPronoun#no-tag-on", "tagPlural#takes-no-share", "tagPronoun#topic-pronoun-topic", "reserved.tagSlot.yx", "resolve.tag.bound#tag-lasts-until", "noise#leave-it-out", "noise#cue-we-call"] },

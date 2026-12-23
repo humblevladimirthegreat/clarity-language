@@ -705,12 +705,12 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "speech-moves.md#turn-y", says: "turn = one speech move (statement, question, command, other act; also talk only to yourself).", kind: "noise", why: "a definition of *turn*; no form is ruled out" },
-      { anchor: "speech-moves.md#vocative", says: "Greeting = the speaker's own name as a citation, no role letter (`SELFn.`).", kind: "noise", why: "a pointer to the greeting of word-endings.md, whose own rows state its form" },
-      { anchor: "speech-moves.md#turn-edge", says: "Later pages add their own slot to this template.", kind: "noise", why: "a pointer to later pages; no form is ruled out" },
-      { anchor: "speech-moves.md#continue-x", says: "Therefore a cat runs.", name: "therefore-cat-runs", kind: "noise", why: "the second sentence of the example's English gloss; no rule" },
-      { anchor: "speech-moves.md#continue-x", says: "Does a cat run?", name: "does-cat-run", kind: "noise", why: "the second sentence of the example's English gloss; no rule" },
-      { anchor: "firm-soft.md#firm-or-soft-act", says: "Unsure how firmly to hold an act → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing.md#when-unsure).", kind: "noise", why: "advice on which ending to choose; no form is ruled out" },
+      { anchor: "speech-moves.md#turn-y", says: "turn = one speech move (statement, question, command, other act; also talk only to yourself).", kind: "noise", about: "remark", why: "a definition of *turn*; no form is ruled out" },
+      { anchor: "speech-moves.md#vocative", says: "Greeting = the speaker's own name as a citation, no role letter (`SELFn.`).", kind: "noise", about: "contrast", why: "a pointer to the greeting of word-endings.md, whose own rows state its form" },
+      { anchor: "speech-moves.md#turn-edge", says: "Later pages add their own slot to this template.", kind: "noise", about: "pointer", why: "a pointer to later pages; no form is ruled out" },
+      { anchor: "speech-moves.md#continue-x", says: "Therefore a cat runs.", name: "therefore-cat-runs", kind: "noise", about: "remark", why: "the second sentence of the example's English gloss; no rule" },
+      { anchor: "speech-moves.md#continue-x", says: "Does a cat run?", name: "does-cat-run", kind: "noise", about: "remark", why: "the second sentence of the example's English gloss; no rule" },
+      { anchor: "firm-soft.md#firm-or-soft-act", says: "Unsure how firmly to hold an act → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing.md#when-unsure).", kind: "noise", about: "advice", why: "advice on which ending to choose; no form is ruled out" },
       { anchor: "speech-moves.md#vocative", says: "A call only says who is addressed, never changes the claim → it changes nothing a stance word says.", kind: "pending", why: "only the `call` family's `order: commutes` (`speech/frames.ts`) says a call and a stance word cover each other either way, and `--prose` counts no family row's cite as backing" },
     ],
     order: [

@@ -286,7 +286,7 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "join-relations.md#join-relations", says: "The pair is optional: unsure which of the ten fits → leave it out.", kind: "noise", why: "Usage advice to leave the pair out when unsure; it rules out no form." },
+      { anchor: "join-relations.md#join-relations", says: "The pair is optional: unsure which of the ten fits → leave it out.", kind: "noise", about: "advice", why: "Usage advice to leave the pair out when unsure; it rules out no form." },
     ],
     order: [
       { anchor: "join-relations.md#join-relations", order: ["token.joinRelationG#join-relation-adjective", "token.joinRelationH", "token.joinRelationG#any-join-relation", "noise", "token.joinRelationG#one-fixed-unit", "sentence.hUnitRule.boundJoinTail", "overlay.joinRelation.adjective#ten-pairs-including", "overlay.joinRelation.adjective#close-pairs", "token.joinRelationG#near-misses-tool"] },

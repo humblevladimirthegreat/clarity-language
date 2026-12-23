@@ -506,8 +506,8 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "more-hinges.md#result-hinge", says: "Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun.", kind: "noise", why: "a pointer to the Beginner hinges, whose rows dependents.md's sections state; no form is ruled out here" },
-      { anchor: "more-hinges.md#time-hinge-on-noun", says: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack.", kind: "noise", why: "a memory cue and the root's noun reading; no form is ruled out" },
+      { anchor: "more-hinges.md#result-hinge", says: "Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun.", kind: "noise", about: "pointer", why: "a pointer to the Beginner hinges, whose rows dependents.md's sections state; no form is ruled out here" },
+      { anchor: "more-hinges.md#time-hinge-on-noun", says: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack.", kind: "noise", about: "cue", why: "a memory cue and the root's noun reading; no form is ruled out" },
       { anchor: "more-hinges.md#result-hinge", says: "`hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence.", kind: "pending", why: "the reader does so (a front `thevemem` orders over the hinge, `slot:stance > overlay:clause_hinge:adverb`, and after `xahom` stays on the first sentence), but by the stance and hinge families' `order: text`, family row fields whose cites back no sentence; no construction row states it" },
     ],
     order: [

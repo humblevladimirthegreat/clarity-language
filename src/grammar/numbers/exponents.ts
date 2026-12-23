@@ -204,11 +204,11 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "digitless-exponents.md#a-number-with-no-digits", says: "*Many*, *few*, *enough*, *too much* = comparatives, not number words.", kind: "noise", why: "a pointer: these English words are comparatives, taught on their own pages; no Ageben form is ruled out" },
-      { anchor: "digitless-exponents.md#how-many", says: "Cue: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} names this member; marker vowel = count, place, or code.", kind: "noise", why: "a memory aid; it states no rule" },
-      { anchor: "digitless-exponents.md#exponents", says: "Default: engineering notation, exponents usually multiples of 3 (`27e6`).", name: "default-engineering-notation", kind: "noise", why: "advice on style: the exponent a writer usually picks; every exponent is accepted" },
-      { anchor: "digitless-exponents.md#exponents", says: "Cues: `a`{data-form=form.vowelSeries.open} ≈ add, `u`{data-form=form.vowelSeries.close} ≈ undo.", name: "cues-add-undo", kind: "noise", why: "a memory aid; it states no rule" },
-      { anchor: "digitless-exponents.md#group-separator", says: "Cue: `e`{data-form=form.vowelSeries.front} of `the`{data-form=form.numberWord.groupSeparator} = the vowel of order.", kind: "noise", why: "a memory aid; it states no rule" },
+      { anchor: "digitless-exponents.md#a-number-with-no-digits", says: "*Many*, *few*, *enough*, *too much* = comparatives, not number words.", kind: "noise", about: "contrast", why: "a pointer: these English words are comparatives, taught on their own pages; no Ageben form is ruled out" },
+      { anchor: "digitless-exponents.md#how-many", says: "Cue: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} names this member; marker vowel = count, place, or code.", kind: "noise", about: "cue", why: "a memory aid; it states no rule" },
+      { anchor: "digitless-exponents.md#exponents", says: "Default: engineering notation, exponents usually multiples of 3 (`27e6`).", name: "default-engineering-notation", kind: "noise", about: "advice", why: "advice on style: the exponent a writer usually picks; every exponent is accepted" },
+      { anchor: "digitless-exponents.md#exponents", says: "Cues: `a`{data-form=form.vowelSeries.open} ≈ add, `u`{data-form=form.vowelSeries.close} ≈ undo.", name: "cues-add-undo", kind: "noise", about: "cue", why: "a memory aid; it states no rule" },
+      { anchor: "digitless-exponents.md#group-separator", says: "Cue: `e`{data-form=form.vowelSeries.front} of `the`{data-form=form.numberWord.groupSeparator} = the vowel of order.", kind: "noise", about: "cue", why: "a memory aid; it states no rule" },
     ],
     order: [
       { anchor: "digitless-exponents.md#a-number-with-no-digits", order: ["number.digitless#digitless-number-role (src/grammar/numbers/core.ts)", "number.digitless#unspecified-positive-amount (src/grammar/numbers/core.ts)", "number.digitless#endings-leave-amount (src/grammar/numbers/core.ts)", "number.digitless#soft-count-few (src/grammar/numbers/core.ts)", "number.digitless#mass-noun-some (src/grammar/numbers/core.ts)", "number.digitless#on-noun-group (src/grammar/numbers/core.ts)", "noise", "hostedJob (src/grammar/knowing/core.ts)", "numberResumeUnbound (src/grammar/numbers/markers.ts)"] },

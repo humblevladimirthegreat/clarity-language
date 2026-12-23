@@ -388,8 +388,8 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "scope-islands.md#scope-islands", says: "Quoting, asides, mentions and opaque text use spans, not islands.", kind: "noise", why: "a contrast with spans (spans.md#writing); no form is ruled out" },
-      { anchor: "scope-islands.md#clause-groups", says: "Aloud: a break before the first clause and after the last.", kind: "noise", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
+      { anchor: "scope-islands.md#scope-islands", says: "Quoting, asides, mentions and opaque text use spans, not islands.", kind: "noise", about: "contrast", why: "a contrast with spans (spans.md#writing); no form is ruled out" },
+      { anchor: "scope-islands.md#clause-groups", says: "Aloud: a break before the first clause and after the last.", kind: "noise", about: "sound", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
       { anchor: "scope-islands.md#scope-islands", says: "Box: open, the opposite of a cite: whatever reaches the clause reaches inside; the binder alone stops at the braces.", kind: "pending", why: "the island box's traits (word-reach.md#boxes): the binder's stop is `sentence.unit.islandUnit`'s, but no row field states what a box lets in, such as an act or stance word outside reaching the words inside (run-state R2, Fields)" },
     ],
     order: [
