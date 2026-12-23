@@ -65,9 +65,26 @@ function formSpans(text: string): string[] {
 
 const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** `form` occurs in `text` as whole words (whitespace-insensitive). */
+const ONE_RUN = /^[\p{L}\p{N}]+$/u;
+
+/** Each text's maximal runs of letters and digits, filled the first time a text is asked about. */
+const textRuns = new Map<string, Set<string>>();
+
+function runsOf(text: string): Set<string> {
+  let runs = textRuns.get(text);
+  if (!runs) textRuns.set(text, (runs = new Set(text.match(/[\p{L}\p{N}]+/gu) ?? [])));
+  return runs;
+}
+
+/**
+ * `form` occurs in `text` as whole words (whitespace-insensitive). A form of letters and digits only is looked up in
+ * the text's runs: the regex bars a letter or digit on either side of the form, so it matches exactly when a maximal
+ * run equals the form.
+ */
 function occursIn(form: string, text: string): boolean {
-  const pattern = form.trim().split(/\s+/).map(escape).join("\\s+");
+  const trimmed = form.trim();
+  if (ONE_RUN.test(trimmed)) return runsOf(text).has(trimmed);
+  const pattern = trimmed.split(/\s+/).map(escape).join("\\s+");
   return new RegExp(`(?<![\\p{L}\\p{N}])${pattern}(?![\\p{L}\\p{N}])`, "u").test(text);
 }
 

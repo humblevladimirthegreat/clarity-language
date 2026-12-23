@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { commandLine, readHelpRun, scriptEntries, sourceClosure, specFlags, specImports, usesDefineCli } from "./script-specs.ts";
+import { commandLine, readHelpRun, relativeImports, scriptEntries, sourceClosure, specFlags, specImports, usesDefineCli } from "./script-specs.ts";
 
 const SCRIPTS = { verify: "tsx scripts/verify.ts --quiet", parse: "node scripts/parse.mjs" };
 
@@ -39,6 +39,20 @@ describe("the sources a command runs", () => {
       "src/parse/cli-args.ts",
       "src/parse/cli.ts",
     ]);
+  });
+
+  it("gives targets that share a file the same closures when each file's imports are kept", () => {
+    const kept = new Map<string, string[]>();
+    let reused = 0;
+    const importsOf = (file: string, source: string) => {
+      if (kept.has(file)) reused++;
+      else kept.set(file, relativeImports(file, source, read));
+      return kept.get(file)!;
+    };
+    for (const entry of ["scripts/verify.ts", "scripts/lib/deep.ts"]) {
+      assert.deepEqual(sourceClosure([entry], read, importsOf), sourceClosure([entry], read));
+    }
+    assert.equal(reused, 2);
   });
 });
 

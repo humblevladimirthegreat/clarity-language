@@ -124,8 +124,15 @@ function entriesOf(target: CommandTarget, scripts: Readonly<Record<string, strin
   return target.kind === "script" ? scriptEntries(scripts[target.target]!, read) : withBundled([target.target], read);
 }
 
-/** Every file the entries import by a relative path, followed to every level: all a spec can be built from. Sorted. */
-export function sourceClosure(entries: readonly string[], read: ReadSource): string[] {
+/**
+ * Every file the entries import by a relative path, followed to every level: all a spec can be built from. Sorted.
+ * `importsOf` gives a file's imports from its source; a caller that walks many closures passes one that keeps them.
+ */
+export function sourceClosure(
+  entries: readonly string[],
+  read: ReadSource,
+  importsOf: (file: string, source: string) => readonly string[] = (file, source) => relativeImports(file, source, read),
+): string[] {
   const seen = new Set<string>();
   const todo = [...entries];
   while (todo.length) {
@@ -134,7 +141,7 @@ export function sourceClosure(entries: readonly string[], read: ReadSource): str
     const source = read(file);
     if (source === undefined) continue;
     seen.add(file);
-    todo.push(...relativeImports(file, source, read));
+    todo.push(...importsOf(file, source));
   }
   return [...seen].sort();
 }
@@ -222,6 +229,11 @@ export function repoSpecs(
     if (!fileHashes.has(file)) fileHashes.set(file, createHash("sha256").update(read(file) ?? "").digest("hex"));
     return fileHashes.get(file)!;
   };
+  const fileImports = new Map<string, string[]>();
+  const importsOf = (file: string, source: string) => {
+    if (!fileImports.has(file)) fileImports.set(file, relativeImports(file, source, read));
+    return fileImports.get(file)!;
+  };
   return (targets) => {
     const fresh = [...new Map(targets.map((t) => [targetKey(t), t])).values()].filter((t) => !known.has(targetKey(t)));
     if (fresh.length) {
@@ -241,7 +253,7 @@ export function repoSpecs(
           continue;
         }
         const hash = createHash("sha256").update(command);
-        for (const file of sourceClosure(entries, read)) hash.update(`\0${file}\0${fileHash(file)}`);
+        for (const file of sourceClosure(entries, read, importsOf)) hash.update(`\0${file}\0${fileHash(file)}`);
         const key = hash.digest("hex").slice(0, 32);
         const hit = cache.specs[name];
         if (hit?.key === key) known.set(name, { spec: hit.spec });
