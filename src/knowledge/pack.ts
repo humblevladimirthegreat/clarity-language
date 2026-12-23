@@ -1,0 +1,163 @@
+/**
+ * Packs (docs/meta/knowledge-store.md#packs): a folder of entry files in morph gloss, loaded as one interpreter log.
+ * Everything wrong with a pack is reported at once. Browser-safe: the caller passes the files' texts (read-pack.ts reads
+ * a folder in Node) and the tables.
+ */
+import { loadManifest, ManifestError, type BindingFile, type Manifest } from "../generic-ui/manifest.js";
+import { inForce } from "../interpret/in-force.js";
+import { buildLog, type Log } from "../interpret/log.js";
+import { allReadings } from "../interpret/read.js";
+import type { Reading } from "../interpret/types.js";
+import type { ClassifyTables } from "../parse/classify.js";
+import { rootOf } from "../realize/words.js";
+import { parseEntries, type EntryText } from "./entries.js";
+import { isHow, isMethod, readingStanding, type EntryStanding, type EntryType } from "./entry-type.js";
+import { spellGloss } from "./spell.js";
+
+/** Who says every entry: the store. An entry's *I* is whoever uses the pack. */
+export const STORE_SPEAKER = "store";
+
+/** `pack.json`: the pack's name, its layer, the concrete senses of the roots it gives rules for, and whether what it does not say is false. */
+export type PackDeclaration = { name: string; layer: "core" | "domain"; roots: readonly string[]; closed: boolean };
+
+/** What the sidecar may say of an entry: the ids it was derived from, and the import batch it came in. */
+export type SidecarRow = { from?: readonly string[]; batch?: string };
+
+/** One entry, loaded. `turn` is its place in the pack's log; `tool` names the manifest function a tool's line describes. */
+export type Entry = EntryText & EntryStanding & SidecarRow & { type: EntryType; text: string; turn: number; readings: Reading[]; tool?: string };
+
+export type Pack = { declaration: PackDeclaration; entries: Entry[]; log: Log; manifests: Manifest[] };
+
+/** A pack's files by name: `pack.json`, `*.gloss`, `<file>.binding.json`, `sidecar.json`. */
+export type PackFiles = Readonly<Record<string, string>>;
+
+/** The files do not make a pack: every problem, each naming its file or entry. */
+export class PackError extends Error {
+  constructor(readonly problems: readonly string[]) {
+    super(problems.join("; "));
+    this.name = "PackError";
+  }
+}
+
+const GLOSS = ".gloss";
+const bindingOf = (file: string): string => `${file.slice(0, -GLOSS.length)}.binding.json`;
+const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
+const isStrings = (x: unknown): x is string[] => Array.isArray(x) && x.every((s) => typeof s === "string");
+
+const DECLARED: Record<keyof PackDeclaration, (x: unknown) => boolean> = {
+  name: (x) => typeof x === "string" && x !== "",
+  layer: (x) => x === "core" || x === "domain",
+  roots: isStrings,
+  closed: (x) => typeof x === "boolean",
+};
+const SIDECAR: Record<keyof SidecarRow, (x: unknown) => boolean> = { from: isStrings, batch: (x) => typeof x === "string" && x !== "" };
+
+/** Each field of `row` that `fields` does not name or that has another shape. */
+const fieldProblems = (where: string, row: Record<string, unknown>, fields: Record<string, (x: unknown) => boolean>): string[] =>
+  Object.entries(row).flatMap(([key, value]) => (!Object.hasOwn(fields, key) ? [`${where}: no field \`${key}\``] : fields[key]!(value) ? [] : [`${where}: \`${key}\` has the wrong shape`]));
+
+function readJson(files: PackFiles, file: string, problems: string[]): Record<string, unknown> | undefined {
+  const text = files[file];
+  if (text === undefined) return undefined;
+  try {
+    const data: unknown = JSON.parse(text);
+    if (isObject(data)) return data;
+    problems.push(`${file}: not an object`);
+  } catch (error) {
+    // fallback: a pack's file is input, and the loader reports it with the pack's other problems
+    if (!(error instanceof SyntaxError)) throw error;
+    problems.push(`${file}: ${error.message}`);
+  }
+  return undefined;
+}
+
+function declarationOf(files: PackFiles, tables: ClassifyTables, problems: string[]): void {
+  const data = readJson(files, "pack.json", problems);
+  if (!data) return void (files["pack.json"] === undefined && problems.push("pack.json: missing"));
+  problems.push(...fieldProblems("pack.json", data, DECLARED), ...Object.keys(DECLARED).flatMap((key) => (key in data ? [] : [`pack.json: \`${key}\` is missing`])));
+  if (isStrings(data["roots"])) for (const sense of data["roots"]) if (rootOf({ sense }, tables) === undefined) problems.push(`pack.json: no one published root has the sense ${sense}`);
+}
+
+/** What an entry's readings say it is, or why no type fits. */
+function typed(id: string, text: string, readings: readonly Reading[], tables: ClassifyTables): (EntryStanding & { type: EntryType }) | { why: string } {
+  const all = readings.map(readingStanding);
+  const { type, ...standing } = all[0]!;
+  if (isHow(id)) return isMethod(text, tables) ? { ...standing, type: "method" } : { why: "a `how` entry is a result with a sequence of acts as its cause" };
+  if (all.some((s) => s.type !== type)) return { why: "its sentences are of more than one type" };
+  return type ? { ...standing, type } : { why: "it is no fact, rule or policy" };
+}
+
+/** Load a pack from its files; throws a {@link PackError} with everything wrong in them. */
+export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
+  const problems: string[] = [];
+  const known = (file: string): boolean => file === "pack.json" || file === "sidecar.json" || file.endsWith(GLOSS) || (file.endsWith(".binding.json") && Object.keys(files).some((f) => f.endsWith(GLOSS) && bindingOf(f) === file));
+  for (const file of Object.keys(files)) if (!known(file)) problems.push(`${file}: a pack has no such file`);
+  declarationOf(files, tables, problems);
+  const sidecar = readJson(files, "sidecar.json", problems) ?? {};
+  const entries: Entry[] = [];
+  const manifests: Manifest[] = [];
+  const log: Log = { options: { window: 0 }, entries: [], rejected: [], readings: [] };
+  const seen = new Map<string, EntryText>();
+  for (const file of Object.keys(files).filter((f) => f.endsWith(GLOSS)).sort()) {
+    const read = parseEntries(file, files[file]!);
+    problems.push(...read.problems);
+    const binding = readJson(files, bindingOf(file), problems);
+    const described: string[] = [];
+    for (const entry of read.entries) {
+      const bad = (why: string): void => void problems.push(`${file}:${entry.line}: ${entry.id}: ${why}`);
+      const before = seen.get(entry.id);
+      if (before) {
+        bad(`the id is already the entry at ${before.file}:${before.line}`);
+        continue;
+      }
+      seen.set(entry.id, entry);
+      const spelled = spellGloss(entry.gloss, tables);
+      if ("why" in spelled) {
+        bad(spelled.why);
+        continue;
+      }
+      const { text } = spelled;
+      const turn = log.entries.length;
+      // Each entry is read alone, so what it says never depends on its neighbours; its id starts its reading ids.
+      const own = buildLog([{ speaker: STORE_SPEAKER, at: turn, text }], tables, { window: 0, text: entry.id });
+      const { readings } = own;
+      const unread = allReadings(readings).flatMap((r) => r.unread.map((u) => u.construction));
+      if (own.rejected.length || !readings.length) bad(own.rejected[0]?.error.split("\n")[0] ?? "it holds no sentence");
+      else if (unread.length) bad(`the reader could not place ${unread.join(", ")}`);
+      else {
+        const { type: _type, ...standing } = readingStanding(readings[0]!);
+        const what = binding ? { ...standing, type: "tool" as const, tool: entry.id.split(".")[0]! } : typed(entry.id, text, readings, tables);
+        if ("why" in what) bad(what.why);
+        else {
+          const row = Object.hasOwn(sidecar, entry.id) ? (sidecar[entry.id] as SidecarRow) : {};
+          entries.push({ ...entry, ...what, ...row, text, turn, readings });
+          log.entries.push(...own.entries);
+          log.readings.push(...readings);
+          described.push(`@ ${entry.id}\n${text}\n`);
+        }
+      }
+    }
+    if (binding)
+      try {
+        manifests.push(loadManifest(described.join("\n"), binding as BindingFile, tables));
+      } catch (error) {
+        // fallback: the manifest's problems are the pack's, reported with the rest
+        if (!(error instanceof ManifestError)) throw error;
+        problems.push(...error.problems.map((p) => `${file}: ${p}`));
+      }
+  }
+  for (const [id, row] of Object.entries(sidecar))
+    if (!seen.has(id)) problems.push(`sidecar.json: no entry \`${id}\``);
+    else problems.push(...(isObject(row) ? fieldProblems(`sidecar.json: ${id}`, row, SIDECAR) : [`sidecar.json: ${id}: not an object`]));
+  if (problems.length) throw new PackError(problems);
+  return { declaration: JSON.parse(files["pack.json"]!) as PackDeclaration, entries, log, manifests };
+}
+
+/** The entry an `@ id` names, live or withdrawn. */
+export const entryById = (pack: Pack, id: string): Entry | undefined => pack.entries.find((e) => e.id === id);
+
+/** The entries that stand: those with no reading a later entry withdraws ({@link inForce}). */
+export function liveEntries(pack: Pack): Entry[] {
+  const standing = new Set(inForce(pack.log, () => true));
+  return pack.entries.filter((e) => e.readings.every((r) => standing.has(r)));
+}

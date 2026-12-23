@@ -5,7 +5,6 @@
  * by gloss-inverse, so a respelling needs no retie).
  * A name in a gloss is a `{concrete}` slot (`y-{guard}`), filled from the lexicon by {@link expandGloss}.
  */
-import { namedEnglish } from "../closed-roots.js";
 import type { GameLexicon } from "./lexicon.js";
 import type { QuestModel } from "./quest-model.js";
 import { ROLE } from "../grammar/jobs.generated.js";
@@ -14,10 +13,11 @@ import { forceOf } from "../interpret/run.js";
 import { ASKER, NARRATOR } from "./memory.js";
 import { SANDBOX } from "./scene.js";
 import type { World } from "./types.js";
+import { fillNames } from "../knowledge/spell.js";
 
 /** Fill each `{concrete}` slot with the name label of that row's root (`y-{guard}` is the guard called by title). */
 export function expandGloss(gloss: string, lex: GameLexicon): string {
-  return gloss.replace(/\{([a-z-]+)\}/g, (_, concrete: string) => namedEnglish(lex.root(concrete)));
+  return fillNames(gloss, (concrete) => lex.root(concrete));
 }
 
 export type Quest = {
