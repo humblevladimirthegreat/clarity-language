@@ -322,6 +322,7 @@ export const POST_MERGE_GENERATORS: readonly PostMergeGenerator[] = [
     onlyIfTouched: ["data/lexicon-published.csv", "data/lexicon-compounds.csv", "data/lexicon-overlays.csv"],
   },
   { script: "taxonomy-pack", args: ["--write"], onlyIfTouched: ["data/lexicon-published.csv"] },
+  { script: "pack-hashes", args: ["--write"], onlyIfTouched: ["data/packs/", "data/lexicon-published.csv", "data/lexicon-compounds.csv"] },
 ];
 
 /** The command line a generator runs as: `npm run <script>`, then `-- <args>` when it has any. */
@@ -370,7 +371,7 @@ export function runGenerators(
   const steps: GeneratorStep[] = [];
   for (const generator of POST_MERGE_GENERATORS) {
     const { script } = generator;
-    if (generator.onlyIfTouched && !generator.onlyIfTouched.some((file) => touched.has(file))) {
+    if (generator.onlyIfTouched && !generator.onlyIfTouched.some((file) => (file.endsWith("/") ? [...touched].some((path) => path.startsWith(file)) : touched.has(file)))) {
       steps.push({ script, result: "skipped" });
       continue;
     }

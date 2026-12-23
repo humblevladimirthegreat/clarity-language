@@ -1,0 +1,72 @@
+/** The hashes kept beside the packs (docs/meta/knowledge-store.md#hash-version): the file is current, and an old hash is followed to its new one. */
+import assert from "node:assert/strict";
+import { dirname, join } from "node:path";
+import { describe, it } from "node:test";
+
+import { readRequired } from "../fs-required.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { hashOf, HASH_VERSION } from "./hash.js";
+import { loadPack } from "./pack.js";
+import { packFolder, readPack } from "./read-pack.js";
+import { currentHash, rehash, storedHashesText, type HashedPack, type StoredHashes } from "./stored-hashes.js";
+
+const tables = loadDefaultTables();
+const pack = (gloss: string, of = tables): HashedPack => ({ name: "p", entries: loadPack({ "pack.json": '{"name":"p","layer":"domain","roots":[],"closed":false}', "e.gloss": gloss }, of).entries });
+const none: StoredHashes = { version: 1, senses: [], samples: {}, packs: {}, moved: {} };
+const DOG = "@ dog\nz-dog | g-animal\n";
+const [hex, other] = ["a".repeat(64), "b".repeat(64)];
+
+describe("data/packs/hashes.json", () => {
+  it("holds the hash of every entry and sample, under the code's version", async () => {
+    const text = readRequired(join(dirname(packFolder("core")), "hashes.json"));
+    const stored = JSON.parse(text) as StoredHashes;
+    assert.equal(stored.version, HASH_VERSION);
+    const { next, problems } = await rehash(stored, ["core", "taxonomy", "wizard"].map((name) => ({ name, entries: readPack(name, tables).entries })), tables);
+    assert.deepEqual(problems, []);
+    assert.ok(storedHashesText(next) === text, "stale: run npm run pack-hashes -- --write");
+  });
+});
+
+describe("rehashing", () => {
+  it("takes a changed text for an edit, and moves nothing", async () => {
+    const { next: before } = await rehash(none, [pack(DOG)], tables, { version: 1 });
+    const { next, edited, problems } = await rehash(before, [pack("@ dog\nz-dog | g-big\n")], tables, { version: 1 });
+    assert.deepEqual([edited, problems, next.moved], [["p: dog"], [], {}]);
+    assert.notEqual(next.packs["p"]!["dog"]![0], before.packs["p"]!["dog"]![0]);
+  });
+
+  it("refuses another hash for the same text until the version goes up, then follows the old hash through each version", async () => {
+    const { next: now } = await rehash(none, [pack(DOG)], tables, { version: 1 });
+    const [hash, gloss] = now.packs["p"]!["dog"]!;
+    // The file as the canonical form before this one would have written it.
+    const stored: StoredHashes = { ...now, version: 2, packs: { p: { dog: [`2.${hex}`, gloss] } }, moved: { [`1.${other}`]: `2.${hex}` } };
+    assert.match((await rehash(stored, [pack(DOG)], tables, { version: 2 })).problems.join(), /Raise HASH_VERSION/);
+    const { next, problems } = await rehash(stored, [pack(DOG)], tables, { version: 3 });
+    const want = hash.replace("1.", "3.");
+    assert.deepEqual(problems, []);
+    assert.deepEqual(next.moved, { [`1.${other}`]: want, [`1.${hex}`]: want, [`2.${hex}`]: want });
+    assert.equal(currentHash(`2.${hex}`, next), want);
+    // A hash that no version changed is the same one under the new version.
+    assert.equal(currentHash(`1.${"c".repeat(64)}`, next), `3.${"c".repeat(64)}`);
+  });
+
+  it("follows a renamed sense, and asks for its new name when nobody gave it", async () => {
+    const { next: before } = await rehash(none, [pack(DOG)], tables, { version: 1 });
+    const row = [...tables.published].find(([, r]) => r.concrete === "dog")!;
+    const later = { ...tables, published: new Map(tables.published).set(row[0], { ...row[1], concrete: "hound" }) };
+    const packs = [pack("@ dog\nz-hound | g-animal\n", later)];
+    assert.match((await rehash(before, packs, later, { version: 2 })).problems.join(), /--renamed dog=NEW/);
+    const { next, edited, problems } = await rehash(before, packs, later, { version: 2, renamed: new Map([["dog", "hound"]]) });
+    assert.deepEqual([edited, problems], [[], []]);
+    assert.equal(currentHash(before.packs["p"]!["dog"]![0], next), next.packs["p"]!["dog"]![0]);
+    assert.notEqual(await hashOf(packs[0]!.entries[0]!.readings, later), before.packs["p"]!["dog"]![0]);
+  });
+
+  it("shows two entries whose hashes are one now", async () => {
+    const both = pack(`${DOG}\n@ again\ng-animal | z-dog\n`);
+    const { next } = await rehash(none, [both], tables, { version: 1 });
+    const { dog, again } = next.packs["p"]!;
+    const stored = { ...next, packs: { p: { dog: dog!, again: [`1.${hex}`, again![1]] as const } } };
+    assert.deepEqual((await rehash(stored, [both], tables, { version: 2 })).equal, [["p: dog", "p: again"]]);
+  });
+});

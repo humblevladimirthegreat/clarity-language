@@ -4163,7 +4163,7 @@
     "tracked": true
   },
   "scripts/unit-worktree.test.ts": {
-    "hash": "02f919452b2d",
+    "hash": "906a07c50228",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -7969,6 +7969,21 @@
       "package.json",
       "src/knowledge/fixtures/wizard-episodes.gloss",
       "src/knowledge/fixtures/wizard-goals.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/knowledge/stored-hashes.test.ts": {
+    "hash": "d13e2102b825",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/core/",
+      "data/packs/hashes.json",
+      "data/packs/taxonomy/",
+      "data/packs/wizard/",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true

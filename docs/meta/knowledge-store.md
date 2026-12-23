@@ -71,6 +71,23 @@ An entry's **hash** (`hashOf`, `src/knowledge/hash.ts`) is a digest of what the 
 - **It covers the reading alone**: not the `@ id`, the English, the sidecar or a tool's binding.
 - **It is made when asked for**, and is a promise, since Web Crypto makes the digest.
 
+### When a hash changes
+<a id="hash-version"></a>
+
+A hash also changes when what it is made from changes: the canonical form, or the name of a `concrete` sense. So each hash starts with a version, `HASH_VERSION`, and `data/packs/hashes.json` keeps the hash of every entry of every pack. The file lets an old hash be followed to its new one: `currentHash` (`src/knowledge/stored-hashes.ts`) says what a hash recorded earlier is now.
+
+`npm run pack-hashes -- --write` writes the file, and `npm test` fails while it is stale.
+
+| What changed | What to do |
+|--------------|------------|
+| an entry's text | write the file. The old hash is not followed, since the entry says something else |
+| the canonical form | raise `HASH_VERSION` by one, then write the file. The command refuses until then |
+| the name of a sense | the same, with `--renamed OLD=NEW` |
+
+- **An old hash is followed only when the entry still says the same**: its gloss line is as it was, or a renamed sense is all that differs.
+- **Two entries that a change makes equal** are printed, for a person to review.
+- **The samples** in the file are glosses with constructions that the packs lack, so that a change to the canonical form shows there too. To add one, add its gloss with an empty hash and write the file.
+
 ## Core pack
 <a id="core-pack"></a>
 
