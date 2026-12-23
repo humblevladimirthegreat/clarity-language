@@ -212,7 +212,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 7ed988f30c44 | prose 447c69b6616e | confirmed by agent 2026-12-23, prose unchanged
+stamp: #hinges | rows 6d5ca9ae85bf | prose 447c69b6616e | confirmed by agent 2026-12-23, prose unchanged
 rows: 15 (src/grammar/dependents/hinges.ts)
 form thahum = because | job because | set overlay.clauseHinge
 form thezem = although | job although | set overlay.clauseHinge
@@ -235,9 +235,9 @@ row overlay.although.stance | word | allowed
   slot: th root although {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn although
-  also cites: dependents.md#hinges, dependents.md#hinges, because-and-iff.md#unless-and-even-if, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, because-and-iff.md#unless-and-even-if
+  also cites: dependents.md#hinges, dependents.md#hinges, because-and-iff.md#unless-and-even-if, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, because-and-iff.md#unless-and-even-if
   accept: zazozon vozuyel thezem blarl zalazun vowurol.
-  teach: zazozon vozuyel thezem blarl zalazun vowurol. ; zazozon vowurol thezem blalazun. ; zazozon vowurol thezem blarl zalazun vezuvel. ; zazozon vowurol thomam thezem blerulal.
+  teach: zazozon vozuyel thezem blarl zalazun vowurol. ; zazozon vowurol thezem blalazun. ; zazozon vowurol thezem blarl zalazun vezuvel. ; zazozon vowurol thomam thezem blerulal. ; thomam zazozon vowurol thezem blerulal.
 row overlay.soThat.stance | word | allowed
   slot: th root soThat {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance

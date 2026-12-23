@@ -29,7 +29,7 @@ Sections named by data:
 - #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 21 grammar row cites (src/grammar/)
 - #contrary-to-say: 9 grammar row cites (src/grammar/)
 - #channel-zone: 12 grammar row cites (src/grammar/)
-- #contrary-to-holder: 1 construction home, 11 grammar row cites (src/grammar/)
+- #contrary-to-holder: 1 construction home, 14 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- contrary-to.md
 -->
@@ -238,14 +238,15 @@ A channel after `uom` keeps its [source](/evidentiality#source) too, as it does 
 *Off schedule* goes against a plan: `uom thagom` ([contrary to a stance](#contrary-to-stance)). MAY does not follow `uom`: it is not something the event could go against.
 
 ### Whose plan or view (`uom` + holder) {#contrary-to-holder}
-<!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder owns only that expectation and the event is still your claim, by the expectation-word rule of holder.md#what-the-holder-covers, which `thezem` follows too: `zazozon vowurol theyomalazun thezem blerulal.` makes the hinge's expectation Alazun's. MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` -->
+<!-- Agent summary: a plan or a channel after `uom` is yours unless a holder word names someone else's. Someone else's plan = `uom` + holder word + plan: `zazozon vowurol uom theyomalazun thagom.` = Azozon walks, against Alazun's plan, as far as I can tell (vs `zazozon vowurol uom thagom.`, my plan). A holder on a channel after `uom` = whose view the event goes against: `zazozon vowurol uom thebamalazun.` = contrary to what I hear Alazun thinks. The holder owns only that expectation and the event is still your claim, by the expectation-word rule of holder.md#what-the-holder-covers, which `thezem` follows too: `zazozon vowurol theyomalazun thezem blerulal.` makes the hinge's expectation Alazun's. MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` MAY earlier hedges the event, the obstacle and the expectation together: `thomam zazozon vowurol thezem blerulal.` -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-holder | rows 64959972659d | prose 7282ca5a6d74 | confirmed by agent 2026-12-23, prose unchanged
-rows: 1 (src/grammar/knowing/may.ts)
+stamp: #contrary-to-holder | rows 91c2d1ae9310 | prose 690bd7d62c68 | confirmed by agent 2026-12-23, prose changed
+rows: 2 (src/grammar/knowing/may.ts)
 pair stance.may right before hinge.although: holds(Out) :- on(Id). holds(Cond) :- on(Id). { maybe(Id) } :- on(Id). holds(although(Cond, Out)) :- maybe(Id), on(Id). holds(may(although(Cond, Out))) :- on(Id).
+pair stance.may over hinge.although: holds(may(Out)) :- on(Id). holds(may(Cond)) :- on(Id). holds(may(although(Cond, Out))) :- on(Id). { maybe(Id) } :- on(Id). holds(Out) :- maybe(Id), on(Id). holds(Cond) :- maybe(Id), on(Id). holds(although(Cond, Out)) :- maybe(Id), on(Id).
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #contrary-to-holder | rows 18236c01c7ad | prose 7282ca5a6d74 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #contrary-to-holder | rows 18236c01c7ad | prose 690bd7d62c68 | confirmed by agent 2026-12-23, prose changed
 rows: 1 (src/grammar/residue/contrary.ts)
 row sentence.hUnitRule.Held | placement | allowed
   slot: th
@@ -280,6 +281,14 @@ The hinge `thezem` *although* / *despite* goes against an expectation too, yours
 > z-Azozon | v-walk | th-MAY | [th-although | bl-rain]
 >
 > "Azozon walks despite the rain, which might have stopped them."
+
+Earlier in the sentence, MAY hedges everything together: the walk, the rain, and the expectation. You claim none of them as fact:
+
+> `thomam zazozon vowurol thezem blerulal.`
+>
+> th-MAY | z-Azozon | v-walk | [th-although | bl-rain]
+>
+> "It may be that it's raining and Azozon is walking despite it."
 
 ### Practice {#intermediate-practice}
 

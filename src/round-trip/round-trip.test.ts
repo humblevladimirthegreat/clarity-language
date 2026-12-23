@@ -240,6 +240,9 @@ describe("round trip", () => {
       ["zazozon vowurol thewom thohem blerulal.", ["zazozon vowurol thewom thohem blerulal."]],
       // MAY right before `thezem` hedges only its expectation, and stays there (contrary-to.md#contrary-to-holder).
       ["zazozon vowurol thomam thezem blerulal.", ["zazozon vowurol thomam thezem blerulal."]],
+      // Earlier it hedges the whole claim, and stays off the hinge, in a question too.
+      ["thomam zazozon vowurol thezem blerulal.", ["zazozon thomam vowurol thezem blerulal."]],
+      ["yel thomam zazozon vowurol thezem blerulal.", ["yel thomam zazozon vowurol thezem blerulal."]],
       // MAY right before `thahum` hedges only the link and stays there; earlier it hedges the whole claim (fault.md#fault).
       ["zazozon vowurol thomam thahum blerulal.", ["zazozon vowurol thomam thahum blerulal."]],
       ["thomam zazozon vowurol thahum blerulal.", ["zazozon thomam vowurol thahum blerulal."]],

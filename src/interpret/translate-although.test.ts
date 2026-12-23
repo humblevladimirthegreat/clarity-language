@@ -62,14 +62,33 @@ describe("translate: row 59, *although* (dependents.md#hinges, holder.md#what-th
     assert.equal(await ask([text], "zazozon vowurol."), "yes");
   });
 
-  it("MAY elsewhere in the clause beside `thezem` stays left", () => {
-    const t = translate(logOf("thomam zazozon vowurol thezem blerulal."), { lexicon: tables });
-    assert.deepEqual(t.left.map((l) => l.key), ["overlay:clause_hinge:stance"]);
+  it("MAY earlier than `thezem` hedges the event, the obstacle and the marker together", async () => {
+    const event = "owuro(z(azozo))";
+    for (const text of ["thomam zazozon vowurol thezem blerulal.", "zazozon thomam vowurol thezem blerulal."]) {
+      const t = translate(logOf(text), { lexicon: tables });
+      assert.deepEqual(t.left, []);
+      for (const term of [event, "erula", `although(erula,${event})`]) {
+        assert.match(t.program, rule(`may(${term})`));
+        assert.doesNotMatch(t.program, rule(term));
+        assert.ok(t.program.includes(`\nholds(${term}) :- maybe("t:0.0"), on("t:0.0").\n`), term);
+      }
+      assert.match(t.program, /^\{ maybe\("t:0\.0"\) \} :- on\("t:0\.0"\)\.$/m);
+    }
+    assert.equal(await ask(["thomam zazozon vowurol thezem blerulal."], "zazozon vowurol."), "unknown");
+    assert.equal(await ask(["thomam zazozon vowurol thezem blarl zalazun vezuvel."], "zalazun vezuvel."), "unknown");
   });
 
-  it("MAY right before `thezem` with *even if* stays left", () => {
-    const t = translate(logOf("zazozon vowurol thomam thezem thohem blarl zalazun vezuvel."), { lexicon: tables });
-    assert.deepEqual(t.left.map((l) => l.key), ["overlay:clause_hinge:stance"]);
+  it("MAY earlier than `thezem` before a name claims nothing of the name; beside a holder it stays left", () => {
+    const t = translate(logOf("thomam zazozon vowurol thezem blalazun."), { lexicon: tables });
+    assert.deepEqual(t.left, []);
+    assert.match(t.program, rule("may(although(alazu,owuro(z(azozo))))"));
+    assert.doesNotMatch(t.program, /holds\((may\()?alazu\)/);
+    assert.equal(translate(logOf("thomam zazozon theyomalazun vowurol thezem blerulal."), { lexicon: tables }).left.length, 1);
+  });
+
+  it("MAY before `thezem` with *even if* stays left, right before it or earlier", () => {
+    for (const text of ["zazozon vowurol thomam thezem thohem blarl zalazun vezuvel.", "thomam zazozon vowurol thezem thohem blarl zalazun vezuvel."])
+      assert.deepEqual(translate(logOf(text), { lexicon: tables }).left.map((l) => l.key), ["overlay:clause_hinge:stance"]);
   });
 });
 

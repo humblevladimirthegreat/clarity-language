@@ -187,7 +187,7 @@ export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: 
 export type Why = { construction: string; key?: string | undefined; reason: string };
 /**
  * Where MAY sits against a hinge: over it (a gate), under it (the outcome), right before *because* or *although* (only
- * the link), or earlier than a *because* hinge (the whole: the outcome, the condition and the link).
+ * the link), or earlier than either (the whole: the outcome, the condition and the link).
  */
 export type MayOver = "gate" | "outcome" | "link" | "whole";
 export type Frames = { hinge?: Frame; universal?: Frame; restrictor?: Frame; holder?: Frame; channel?: Frame; say?: Frame; says?: Frame[]; may?: Frame; mayHost?: Frame; likely?: Frame; because?: Frame; although?: Frame; cause?: Frame; result?: Frame; zone?: Frame; notional?: Frame; heldChannel?: Frame; attitude?: Frame; mirative?: Frame; intention?: Frame; motive?: Frame; ability?: Frame; climate?: Frame; phase?: Frame; standalone: Frame[]; other?: Frame | undefined };

@@ -115,7 +115,7 @@ export const grammar = {
     {
       // Row 59: MAY right before `thezem` (marked `values.reach: "expectation"` when the reading copies its scope) hedges
       // only the hinge's expectation, as MAY right before *because* hedges only the link; the event and the obstacle stay
-      // claimed. MAY elsewhere in the clause beside `thezem` has no row (`althoughAlone`, translate-although.ts).
+      // claimed.
       over: "stance.may",
       under: "hinge.although",
       rightBefore: true,
@@ -128,6 +128,22 @@ export const grammar = {
         { head: "holds(may(although(Cond, Out)))", body: ["on(Id)"], kind: "holds" },
       ],
       cite: { anchor: "contrary-to.md#contrary-to-holder", quote: "[MAY](/knowing#may) right before `thezem` hedges only the expectation in the same way." },
+    },
+    {
+      // MAY earlier in the clause than `thezem` covers it by text order: one gate takes the event, the obstacle and the
+      // expectation together, as MAY earlier than *because* does.
+      over: "stance.may",
+      under: "hinge.although",
+      rules: [
+        { head: "holds(may(Out))", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(may(Cond))", body: ["on(Id)"], kind: "holds" },
+        { head: "holds(may(although(Cond, Out)))", body: ["on(Id)"], kind: "holds" },
+        { head: "{ maybe(Id) }", body: ["on(Id)"], kind: "gate" },
+        { head: "holds(Out)", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
+        { head: "holds(Cond)", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
+        { head: "holds(although(Cond, Out))", body: ["maybe(Id)", "on(Id)"], kind: "holds" },
+      ],
+      cite: { anchor: "contrary-to.md#contrary-to-holder", quote: "Earlier in the sentence, MAY hedges everything together: the walk, the rain, and the expectation." },
     },
   ],
 } satisfies GrammarFile;

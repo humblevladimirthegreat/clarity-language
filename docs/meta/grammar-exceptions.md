@@ -98,7 +98,7 @@ Fixed phrases: a join grid cell whose reading the vowel and the ending do not gi
 | `src/grammar/joins/arity.ts` (no cite) | `join arity` | `ao` + `-l`, no item before: closed empty route, *in no particular order* / *any order* |
 | `src/grammar/joins/arity.ts` (no cite) | `join arity` | `u` + `-n`, no item before: fixed empty deny, *No* (fixed phrase) |
 
-### Solver pairs (37)
+### Solver pairs (38)
 
 Solver pairs: two frames whose claims the solver writes by rules of their own, or not at all. No page teaches one as an exception, so the design search does not count them.
 
@@ -106,6 +106,7 @@ Solver pairs: two frames whose claims the solver writes by rules of their own, o
 |-------|-----|-----------|
 | [because-and-iff.md#unless-and-even-if](../grammar/intermediate/because-and-iff.md#unless-and-even-if) | `pair` | hinge.although over hinge.if: 2 rules of its own |
 | [causation.md#if](../grammar/beginner/causation.md#if) | `pair` | hinge.if over stance.may (in the condition): 3 rules of its own |
+| [contrary-to.md#contrary-to-holder](../grammar/intermediate/contrary-to.md#contrary-to-holder) | `pair` | stance.may over hinge.although: 7 rules of its own |
 | [contrary-to.md#contrary-to-say](../grammar/intermediate/contrary-to.md#contrary-to-say) | `pair` | say over contrary: data-driven |
 | [contrary-to.md#contrary-to-stance](../grammar/intermediate/contrary-to.md#contrary-to-stance) | `pair` | attitude over sake: data-driven |
 | [holder.md#holder-plans-and-motives](../grammar/intermediate/holder.md#holder-plans-and-motives) | `pair` | holder over intention: 1 rule of its own |

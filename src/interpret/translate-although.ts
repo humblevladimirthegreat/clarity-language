@@ -6,14 +6,15 @@
  * `view(H, although(Cond, Out))`, and the event and the obstacle stay your claim (holder.md#what-the-holder-covers); a
  * holder elsewhere in the clause wraps all three. MAY right before `thezem` (marked the same way) hedges only the marker,
  * as MAY right before *because* hedges only the link (contrary-to.md#contrary-to-holder): the event and the obstacle stay
- * your claim, the marker waits on the gate `maybe(Id)`, and `may(although(Cond, Out))` holds; MAY elsewhere in the clause
- * stays left, as does MAY with *even if*. A `bl-` name as the obstacle (`thezem blalazun`, *despite Alazun*) is
+ * your claim, the marker waits on the gate `maybe(Id)`, and `may(although(Cond, Out))` holds. MAY earlier in the clause
+ * hedges the whole, as before *because*: one gate takes the event, the obstacle and the marker, and each is claimed as
+ * `may(..)`. MAY after the hinge stays left, as does MAY with *even if* or, earlier in the clause, beside a holder. A `bl-` name as the obstacle (`thezem blalazun`, *despite Alazun*) is
  * the named one: the event and the marker are claimed, and nothing says the name is there, which no row claims of a name.
  * *Even if* (`thezem thohem`, because-and-iff.md#unless-and-even-if) claims the event and the marker, not the condition.
  */
 import type { Claim, Reading } from "./types.js";
 import type { Ctx, Frames, Literal, Why } from "./translate-types.js";
-import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
+import { claimTerms, isOrList, over, termFrames } from "./translate-helpers.js";
 import { condition, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Translator } from "./translate.js";
@@ -31,12 +32,12 @@ export function evenIf(reading: Reading, frames: Frames): boolean {
 }
 
 /**
- * Whether the reading's other frames leave *although* a row: only a holder with its seam channel beside it, MAY right
- * before `thezem`, or *even if*'s hinge.
+ * Whether the reading's other frames leave *although* a row: only a holder with its seam channel beside it, MAY before
+ * `thezem` (right before it, or earlier with no holder), or *even if*'s hinge.
  */
 export function althoughAlone(reading: Reading, frames: Frames): boolean {
   const even = evenIf(reading, frames);
-  const others = [even ? undefined : frames.hinge, frames.universal, frames.restrictor, expectationMay(frames) && !even ? undefined : frames.may, frames.mayHost, frames.likely, frames.because, frames.zone, frames.say, frames.notional, frames.intention, frames.motive, frames.attitude, frames.heldChannel];
+  const others = [even ? undefined : frames.hinge, frames.universal, frames.restrictor, (expectationMay(frames) || wholeMay(reading, frames)) && !even ? undefined : frames.may, frames.mayHost, frames.likely, frames.because, frames.zone, frames.say, frames.notional, frames.intention, frames.motive, frames.attitude, frames.heldChannel];
   return !others.some(Boolean) && !frames.standalone.length && (!frames.holder || !!frames.channel);
 }
 
@@ -48,6 +49,11 @@ export function expectationHolder(frames: Frames): boolean {
 /** MAY as its own word right before `thezem`: it hedges only the hinge's expectation. */
 export function expectationMay(frames: Frames): boolean {
   return !!frames.although && frames.may?.values["reach"] === "expectation";
+}
+
+/** MAY as its own word earlier in the clause than `thezem`, with no holder: it hedges the event, the obstacle and the expectation. */
+export function wholeMay(reading: Reading, frames: Frames): boolean {
+  return !!frames.although && !!frames.may && !frames.holder && !expectationMay(frames) && over(reading, frames.may, frames.although);
 }
 
 /** Row 59's rules into `ctx.out`; true, or why the reading is left out. */
@@ -77,9 +83,16 @@ export function although(tr: Translator, reading: Reading, frames: Frames, heads
   }
   if (!named) pool(tr, cond ?? reading, condText, noun?.claim ?? cond!.claim, 1);
   pool(tr, reading, h.text, h.claim, h.sign);
+  const marker = `although(${condText},${h.text})`;
+  if (wholeMay(reading, frames)) {
+    // MAY earlier than `thezem` covers the event, the obstacle and the marker, one choice together, as R4b-5's MAY
+    // earlier than *because* does.
+    for (const t of named ? [h.text, marker] : [h.text, condText, marker]) tr.rule(ctx, `may(${t})`, []);
+    tr.rule(ctx, `maybe(${ctx.id})`, [], "gate");
+    ctx.gate = `maybe(${ctx.id})`;
+  }
   tr.rule(ctx, own(h.text), []);
   if (!named && !even) tr.rule(ctx, own(condText), []);
-  const marker = `although(${condText},${h.text})`;
   if (may) {
     // MAY right before `thezem` hedges only the marker, as R4b-5's MAY right before *because* hedges only the link.
     tr.rule(ctx, `may(${marker})`, []);

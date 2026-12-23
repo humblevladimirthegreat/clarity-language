@@ -1,6 +1,6 @@
 /** The free steps a reading's translation calls: row combinations, heads' rows, and the accounting guard's inventory `readingParts`. */
 import { type ListTerm, claimMemberLists, memberList, verbPlaceList } from "./steps.js";
-import { althoughAlone, expectationMay } from "./translate-although.js";
+import { althoughAlone, expectationMay, wholeMay } from "./translate-although.js";
 import { causeOf } from "./translate-cause.js";
 import { resultAlone } from "./translate-result.js";
 import { over, becauseDenied, raws, claimTerms } from "./translate-helpers.js";
@@ -64,7 +64,7 @@ export function frameCombinationWhy(reading: Reading, frames: Frames): Why | und
   // R4b-15 (D14, R4e decision 3): with a hinge. One of these at a time.
   const zoneOk = !(frames.mayHost || frames.likely || frames.holder || frames.say) && [frames.may, frames.hinge, frames.universal, frames.restrictor].filter(Boolean).length <= 1;
   if (frames.zone && !zoneOk) return combination;
-  // Row 59: *although* beside a holder only, or over *if* as *even if*.
+  // Row 59: *although* beside a holder or MAY only, or over *if* as *even if*.
   if (frames.although && !althoughAlone(reading, frames)) return { construction: frames.although.construction, key: frames.although.key, reason: "noRow" };
   // Row 79: the result hinge alone.
   if (frames.result && !resultAlone(frames)) return { construction: frames.result.construction, key: frames.result.key, reason: "noRow" };
@@ -99,8 +99,9 @@ export function mayCombinationClash(reading: Reading, frames: Frames, notional: 
 /** How MAY sits over a hinge, *because*, a universal or a restrictor; false when the pair has no row. */
 export function mayOverOf(reading: Reading, frames: Frames): MayOver | undefined | false {
   // Row 59 (contrary-to.md#contrary-to-holder): MAY right before `thezem` hedges only the expectation, as MAY right
-  // before *because* hedges only the link (the `stance.may` over `hinge.although` pair's own rules).
-  if (expectationMay(frames) && !frames.hinge && readingPair(reading, frames, frames.may!, frames.although!).rule === "rules") return "link";
+  // before *because* hedges only the link, and MAY earlier hedges the whole claim (the `stance.may` over
+  // `hinge.although` pairs' own rules).
+  if ((expectationMay(frames) || wholeMay(reading, frames)) && !frames.hinge && readingPair(reading, frames, frames.may!, frames.although!).rule === "rules") return expectationMay(frames) ? "link" : "whole";
   if (frames.may && (frames.because || frames.hinge)) {
     // R4b-5 (D3): MAY right before *because* (marked `values.reach: "link"`) hedges only the link, and MAY earlier hedges
     // the whole claim (fault.md#fault); R4b-6 (D11): *because* over MAY makes the outcome possible. R4e-6: MAY over a hinge gates the term; a hinge over MAY makes the outcome possible.
