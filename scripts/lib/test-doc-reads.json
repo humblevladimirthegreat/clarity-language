@@ -3669,7 +3669,7 @@
     "tracked": true
   },
   "scripts/outline.test.ts": {
-    "hash": "bc81f2ce9020",
+    "hash": "4e73dc8e13bb",
     "reads": [
       "docs/grammar/terminology.md",
       "package.json",

@@ -11,7 +11,8 @@
  * not overlap. Three or more short entries in a row (two lines or fewer, such
  * as one-line parser rules) print as one line naming the first and last.
  * A directory: its Markdown and code files, largest first. It can also dump pages' agent summaries in
- * reading order, print a code map of exports, or size a phase owner's cluster.
+ * reading order, print stage-page sections as a learner's prose, print a code map of exports, or size a phase owner's
+ * cluster.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
@@ -21,6 +22,8 @@ import ts from "typescript";
 import { BANNER } from "./lib/deps.ts";
 import { clusterMain, tokensOf } from "./lib/cluster-size.ts";
 import { advancedLessons, beginnerLessons, intermediateLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
+import { stripFormTags } from "../src/forms/form-tag.ts";
+import { pageSections, withinSection, type Section as PageSection } from "../src/lint/learning-order.ts";
 import { sectionRules, type SectionRule } from "../src/lint/section-rules.ts";
 import { defineCli } from "../src/define-cli.mjs";
 import { GRAMMAR_DIR } from "../src/repo-paths.ts";
@@ -67,6 +70,14 @@ export const cli = defineCli({
     },
     band: { type: "string", value: "B", choices: BANDS, help: "with --summaries: the band's sittings in path order" },
     through: { type: "string", value: "PAGE", path: true, help: "with --summaries: the reading path up to and including PAGE, a file name such as clause.md or a path" },
+    prose: {
+      type: "string",
+      value: "PAGE#ID",
+      gathers: true,
+      help:
+        "each named section of a stage page (can-and-cant.md#ability), its subsections included, as prose alone: no comments,\n" +
+        "tables, example lines or {data-form=…} marks; an anchor it can't find is named on stderr and the rest still print",
+    },
     exports: {
       type: "boolean",
       help: "code map of a code file or a directory: each file's header sentence, then one line per export with its kind, name, line range and doc comment's first sentence (`—` if none)",
@@ -84,7 +95,7 @@ export const cli = defineCli({
   args: [{ name: "FILE", optional: true, variadic: true, path: true, help: "a Markdown or code file, or a directory (directory mode); with --cluster, PATH or PATH:START-END" }],
   exits: {
     0: "the outline printed",
-    1: ["a FILE does not exist", "--through names a page off the reading path", "--cluster names something other than a file or range"],
+    1: ["a FILE does not exist", "--through names a page off the reading path", "--cluster names something other than a file or range", "--prose names a section no stage page has"],
   },
 });
 
@@ -370,6 +381,16 @@ function main(): void {
     cluster: flags.cluster,
   };
   const files = args.FILE.map(argPath);
+  if (flags.prose) {
+    if (files.length > 0 || flags.prose.length === 0) cli.refuse("--prose wants PAGE#ID… and no FILE");
+    const { lines, missing } = proseDump(flags.prose);
+    if (lines.length > 0) console.log(lines.join("\n"));
+    if (missing.length > 0) {
+      console.error(`No such stage-page section: ${missing.join(", ")}`);
+      process.exitCode = 1;
+    }
+    return;
+  }
   if (opts.cluster) {
     if (files.length === 0) cli.refuse("--cluster wants at least one FILE");
     clusterMain(files, tokensOf);
@@ -514,6 +535,35 @@ export function summariesMain(files: readonly string[], opts: Options): void {
   selected = orderPages(selected);
   if (selected.length > 0) for (const line of deliverDump(summariesDump(selected, opts.depth), selected.length)) console.log(line);
   for (const file of code) for (const line of outlineCode(file, readFileSync(file, "utf8"), opts)) console.log(line);
+}
+
+// ── Section prose (--prose) ──
+
+/** A section's Markdown as a learner's prose: comments, tables, example lines, anchor lines and form marks dropped, blank runs folded. */
+export function sectionProse(markdown: string): string {
+  return stripFormTags(markdown.replace(/<!--[\s\S]*?-->/g, ""))
+    .split("\n")
+    .filter((line) => !/^\s*(?:[|>]|<a id="[^"]*"><\/a>\s*$)/.test(line))
+    .join("\n")
+    .replace(/\n\s*\n/g, "\n\n")
+    .trim();
+}
+
+/** Each named section's prose under its anchor, a section inside another named one printed once, and the anchors no stage page has. */
+export function proseDump(anchors: readonly string[], grammarDir = GRAMMAR_DIR): { lines: string[]; missing: string[] } {
+  const missing: string[] = [];
+  const found: { anchor: string; section: PageSection; text: string }[] = [];
+  for (const anchor of new Set(anchors)) {
+    const [page = "", id = ""] = anchor.split("#");
+    // The band folders only: a cheat sheet may share a stage page's file name.
+    const file = BANDS.map((band) => join(grammarDir, band, page)).find((path) => page.endsWith(".md") && existsSync(path));
+    const markdown = file === undefined ? "" : readFileSync(file, "utf8");
+    const section = pageSections(page, markdown).anchors.get(id);
+    if (section) found.push({ anchor, section, text: sectionProse(markdown.slice(section.offset, section.end)) });
+    else missing.push(anchor);
+  }
+  const shown = found.filter((f, i) => !found.some((o, j) => o.section.page === f.section.page && withinSection(o.section, f.section) && (o.section.offset !== f.section.offset || j < i)));
+  return { lines: shown.flatMap((f, i) => [...(i > 0 ? [""] : []), `== ${f.anchor}`, f.text]), missing };
 }
 
 /** Exit quietly when the reader closes the pipe (`outline … | head`); any other stdout error is rethrown. */

@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { beginnerLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { ROW_BLOCK_END, ROW_BLOCK_START } from "../src/lint/section-rules.ts";
-import { bandPages, cli, deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineExports, outlineMarkdown, summariesDump, summariesMain, throughPages } from "./outline.ts";
+import { bandPages, cli, deliverDump, dirPages, exportLines, orderPages, outlineCode, outlineExports, outlineMarkdown, proseDump, summariesDump, summariesMain, throughPages } from "./outline.ts";
 
 /** Outline lines without the token estimates. */
 const lines = (opts: { depth: number; summaries?: boolean }, text = md) => outlineMarkdown("p.md", text, opts).slice(1).map((l) => l.replace(/  ~\d+t  /, "  "));
@@ -254,5 +254,45 @@ describe("outline --exports --undocumented", () => {
       log.mock.restore();
     }
     assert.deepEqual(out, [`${join(dir, "gap.ts")} — (no header comment)`, "  1-1 const x"]);
+  });
+});
+
+describe("outline --prose", () => {
+  const stage = [
+    "# Can {#can}",
+    "<!-- Agent summary: hidden. -->",
+    "## Ability {#ability}",
+    '<a id="incapability"></a>',
+    "<!-- grammar-rows (generated)",
+    "row hidden",
+    "-->",
+    "",
+    "Write `x`{data-form=form.letter.x} after the root.",
+    "",
+    "> `zazozon.`",
+    ">",
+    '> "Azozon."',
+    "",
+    "| a | b |",
+    "|---|---|",
+    "",
+    "### Never {#never}",
+    "Use `xu`.",
+    "## Next {#next}",
+    "Other text.",
+  ].join("\n");
+  const dir = join(fixture, "prose");
+  page("prose/beginner/can.md", stage);
+  page("prose/cheat-sheets/can.md", "# Sheet {#sheet}\nSheet text.");
+
+  it("prints a named section's prose with no comments, tables, examples or form marks", () => {
+    const out = proseDump(["can.md#incapability"], dir);
+    assert.deepEqual(out, { lines: ["== can.md#incapability", "## Ability {#ability}\n\nWrite `x` after the root.\n\n### Never {#never}\nUse `xu`."], missing: [] });
+  });
+
+  it("names the anchors no stage page has and prints the rest, a nested or repeated section once", () => {
+    const out = proseDump(["can.md#sheet", "can.md#never", "can.md#ability", "can.md#incapability", "no.md#x", "can.md#next"], dir);
+    assert.deepEqual(out.missing, ["can.md#sheet", "no.md#x"]);
+    assert.deepEqual(out.lines.filter((l) => l.startsWith("==")), ["== can.md#ability", "== can.md#next"]);
   });
 });

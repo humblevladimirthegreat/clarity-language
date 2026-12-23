@@ -190,7 +190,8 @@ const cli = defineCli({
         "(src/grammar/summary-only.ts), with what the section offers to cite in its place: the prose sentences and the table\n" +
         "rows that hold one of the row's forms, and the examples that are its witnesses; counted per page and per band, by\n" +
         "the first of prose, example, table row or nothing it offers. Names as --summaries takes them, and with none every\n" +
-        "stage page. The list goes to tmp/out/summary-only.md",
+        "stage page. The list goes to tmp/out/summary-only.md; `npm run -s outline -- --prose PAGE#ID…` prints a section's\n" +
+        "whole prose",
     },
     from: { type: "string", value: "TSV", help: "with --adopt-examples or --add-verdicts: the lines to write, one per line" },
     render: {
