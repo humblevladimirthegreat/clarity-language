@@ -196,7 +196,7 @@ row reading.feelingLandmark | predicate | allowed
   predicate: addFeelingHost (kept as code)
   solve: takes slot:stance | no rule of its own
   solve: takes slot:stance, xFamily:holder | no rule of its own
-  also cites: how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose, feelings.md#feeling-whose-stake, how-you-feel.md#feeling-about-a-thing
+  also cites: how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#urge-landmark, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose, feelings.md#feeling-whose-stake, how-you-feel.md#feeling-about-a-thing, feelings.md#emotion-compose
   accept: thunathulem blazozon.
   teach: thunathulem blazozon. ; thewathumum blalazun. ; thunathumuom blalazun. ; thunathumuam blalazun. ; thewathumom blalazun. ; thawethamem blalazun. ; zonal wawethumem goyom blalazun.
   reject: zonal wawethumem blalazun goyom. (blNoHost)

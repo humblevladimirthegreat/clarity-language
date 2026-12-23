@@ -274,7 +274,7 @@ form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row reading.namedList | word | allowed
   slot: z|d|b {parser.JOIN_SERIES} -n
   reads: structure | key reading:namedList
-  also cites: set-joins.md#named-phrase-n, set-joins.md#named-phrase-n, proper-names.md#titled-phrases, proper-names.md#titled-phrases
+  also cites: set-joins.md#named-phrase-n, set-joins.md#named-phrase-n, proper-names.md#titled-phrases, proper-names.md#titled-phrases, proper-names.md#titled-phrases, set-joins.md#named-phrase-n
   accept: zobodel zubudal zan
   teach: zobodel zubudal zan ; zalazun zahelan zan ; zalazun dogudal dedudal dan vayebel.
 -->

@@ -49,7 +49,7 @@ stamp: #naming-with-a-tag | rows 11c961d390b4 | prose ca452635cd8f | confirmed b
 rows: 14 (src/grammar/pronouns/tags.ts)
 row word.family.tag | word | allowed
   reads: link | key wordFamily:tag
-  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs, tag-pronouns.md#tag-pairs
+  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs, tag-pronouns.md#tag-pairs, tag-pronouns.md#tag-pairs
   accept: zwal vowurol.
   teach: zwal vowurol. ; zeyel zwan deyel dwon vezuyol. zwaon vowurol.
   reject: zodozel zwal zogozel zwol zam vowurol. zwoar veruvol.
@@ -69,7 +69,7 @@ row sentence.npPackage.tag | placement | allowed
 row sentence.npCoordPart.groupTag | placement | allowed
   template: [list] items:z|d|b+ join:{parser.JOIN_SERIES} tag:z|d|b
   reads: link | key slot:tag
-  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, universals-domains.md#bound-tags
+  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, universals-domains.md#bound-tags, universals-domains.md#bound-tags
   accept: zodozel zogozel zam zwal vowurol.
   teach: zodozel zogozel zam zwal
 row resolve.tag.bound | binding | allowed
@@ -82,7 +82,7 @@ row tagUnbound | binding | allowed | rejects tagUnbound
   slot: !-l
   depends on: antecedent
   bind: tag unbound
-  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs, tag-pronouns.md#tag-pairs, spans-as-words.md#span-noun, spans-as-words.md#span-noun
+  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs, tag-pronouns.md#tag-pairs, spans-as-words.md#span-noun, spans-as-words.md#span-noun, tag-pronouns.md#tag-pairs
   accept: zwal vowurol. zwar veruvol.
   teach: zazozon zwal dalazun vabuvul. zahelan dwam vayebel. ; zodozel zwal zogozel zwol zam vowurol. zwaor veruvol.
   reject: zazozon d[zodozel zwal vowurol] vezuyol. zwar veruvol.
@@ -122,7 +122,7 @@ row tagPlural | word | open | rejects tagPlural
   slot: -m plural
   note: A share is a part, not a set; after a phrase, the phrase already says how many.
   advice: Write the share with no `-x`; to tag a group, tag its plural phrase (`zodozelx zwal`).
-  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs
+  also cites: tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#naming-with-a-tag, tag-pronouns.md#tag-pairs, tag-pronouns.md#tag-pairs
   accept: zodozelx zwal vowurol.
   teach: zwalx vowurol.
   reject: zazozon zwal vowurol. zahelan dwamx vayebel.

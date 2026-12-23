@@ -65,7 +65,7 @@ row hingeStack | predicate | open | rejects hingeStack
   predicate: enforceHingeStack (kept as code)
   note: Two hinges in a row, other than `thebem thahum` (*only because*) and `thezem thohem` (*even if*), whatever follows the second, and a hinge right before CAUSE: no page says what such a stack means yet.
   advice: Stack only `thebem thahum` (*only because*) or `thezem thohem` (*even if*), and put CAUSE before the hinge, `thewom` + hinge (`thewom thahum`).
-  also cites: because-and-iff.md#choosing-a-hinge, cause.md#mechanism
+  also cites: because-and-iff.md#choosing-a-hinge, cause.md#mechanism, cause.md#mechanism
   accept: zazozon vowurol thebem thahum blarl zalazun vezuvel.
   teach: zazozon vowurol thebem thahum blerulal. ; zerulal gebem gahum blugalal.
   reject: zazozon vowurol thahum thebem blarl zalazun vezuvel.
@@ -226,7 +226,7 @@ form herol / gerol = while.only | job whileOnly | set overlay.clauseHinge
 row overlay.iffEnough.stance | word | allowed
   slot: th root iffEnough {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
-  also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#choosing-a-hinge, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges
+  also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#choosing-a-hinge, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#choosing-a-hinge
   accept: zazozon vowurol thohel blarl zalazun vezuvel.
   teach: zazozon vowurol thohel blarl zalazun vezuvel.
 row overlay.iffEnough.adjective | word | allowed

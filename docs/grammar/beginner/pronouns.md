@@ -50,7 +50,7 @@ rows: 5 (src/grammar/pronouns/resume.ts)
 row word.ending.resume | word | allowed
   slot: -r
   reads: link | key ending:resume
-  also cites: pronouns.md#resume-r, pronouns.md#resume-r, universals-domains.md#not-every
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r, universals-domains.md#not-every, universals-domains.md#not-every
   accept: zazozon vowurol. zazozor vehohel.
   teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zodozer vowurol. ; zogozel vowurol. zogozer guzemel.
 row resolve.content.bound | binding | allowed
@@ -60,7 +60,7 @@ row resolve.content.bound | binding | allowed
   prefer: realizer pronounLeaf
   solve: fn recastActionOf | holds(involving(T, E)) :- holds(T), on(Id).
   solve: fn recastUnderwayOf | holds(sameevent(T, E)) :- holds(T), on(Id).
-  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resume-sense, resume-sense.md#resume-sense, resume-sense.md#resume-sense, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, proper-names.md#multipart-names, collectives.md#reciprocal
+  also cites: pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, pronouns.md#resume-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#how-english-approximates-r, resume-sense.md#resume-sense, resume-sense.md#resume-sense, resume-sense.md#resume-sense, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, resume-sense.md#resuming-in-a-different-role, proper-names.md#multipart-names, collectives.md#reciprocal, proper-names.md#multipart-names, resume-sense.md#resume-sense, resume-sense.md#resume-sense, collectives.md#reciprocal
   accept: zazozon vowurol. zazozor vehohel.
   teach: zazozon vowurol. zazozor vehohel. ; zodozel vowurol. zodozer vehohel. ; zazozon dodozel vayebel. zodozer veruvol. ; zazozon debahehal vayebel. zalazun debahehar vayebel. ; zazozon welazem gugowul. zalazun welazer gerulol. ; zazozon welazem gelazem. zalazun welazer gugowul. ; zalazun vowurol thohem blerulal. zazozon vowurol thoher. ; zazozon vehohel. zalazun vazozor. ; zagayul vehohel. zazozon vezuyol bagayur. ; zalazun vowurol. zazozon vowuror. ; zazozon dogozel vayebel. zazozon dodozel vayeber. ; zazozon dodozel vayebel. zalazun dodozem vayebel. zazozon dodozerl vayebel. zalazun dodozerm vayebel. ; zazozon dodozel gerulol vayebel. zalazun dar godozer gubulel vayebel. ; zalazun vowurol. zazozon dowuror vayebel. ; zalazun vowurol. zalazur dodozel vayebel howuror. ; zazozon gugowul. zalazun dugowur vayebel. ; zazozon zalazun zal dazozor vayebel.
 row resolve.content.unbound | binding | allowed
@@ -225,7 +225,7 @@ row pointerSlot | word | allowed | rejects pointerSlot
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   depends on: antecedent
   bind: pointer unbound
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, topic.md#topic-resets, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun
+  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, topic.md#topic-resets, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun, spans-as-words.md#span-noun, topic.md#topic-resets
   accept: zazozon vowurol. zwuzer vehohel.
   teach: zazozon vowurol. zwuzer vehohel. ; xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol.
   reject: zazozon vowurol th(zalazun dodozel vayebel). zahelan dwuder vayebel.

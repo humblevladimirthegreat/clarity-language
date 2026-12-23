@@ -424,7 +424,7 @@ rows: 5 (src/grammar/numbers/markers.ts)
 form code | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.code | word | allowed
   slot: root code {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: number-markers.md#letter-codes, number-markers.md#letter-codes, phonotactics.md#number-word-exception, letter-names.md#letter-names, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, initials.md#initials, initials.md#initials, initials.md#initials, initials.md#initials
+  also cites: number-markers.md#letter-codes, number-markers.md#letter-codes, phonotactics.md#number-word-exception, letter-names.md#letter-names, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, number-markers.md#letter-codes, initials.md#initials, initials.md#initials, initials.md#initials, initials.md#initials, phonotactics.md#number-word-exception, letter-names.md#letter-names
   accept: zrenulan vezuyol.
   teach: zazozon debebul g_b12 vozedal. ; zazozon debebul grebubadol vozedal. ; zre'ebal ; zre'e'el ; zrethowal ; z@_nl vezuyol.
   reject: zreebal vowurol.

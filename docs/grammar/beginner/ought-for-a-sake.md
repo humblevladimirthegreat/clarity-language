@@ -32,7 +32,7 @@ form stance.front / ending.front.concrete / ending.front.abstract / ending.front
 row sake.stance.front | word | allowed
   slot: root stance.front {parser.SAKE_FEATURE_CONSTRUCTIONS}
   solve: fn prescriptionRow
-  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#whose-stake, for-a-sake.md#whose-stake
+  also cites: ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake, for-a-sake.md#whose-stake, for-a-sake.md#motive-tho-time-horizon, for-a-sake.md#whose-stake, for-a-sake.md#whose-stake, for-a-sake.md#motive-tho-time-horizon
   accept: zahelan vozuyel thobathel blwuzor.
   teach: zahelan vozuyel thobathel blwuzor. ; zazozon vezuyol thawethem. ; zalazun vabuyol thawethem blazozon.
 row sake.ending.front.concrete | word | allowed

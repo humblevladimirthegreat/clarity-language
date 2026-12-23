@@ -125,7 +125,7 @@ form o / u | set parser.STAND_IN_CONSTRUCTIONS
 row standIn.to | word | allowed
   slot: z|d|b root rankMore {parser.STAND_IN_CONSTRUCTIONS} -rl|rm
   reads: link | key lexReading:standIn
-  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, cause.md#make
+  also cites: stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, stand-in-vowels.md#stand-in, cause.md#make, cause.md#make
   accept: zazozon vezuyol balazun dorl vehohel.
   teach: zazozon vezuyol balazun dorl vehohel. ; zazozon vezuyol balazun dorm vehohel. ; zazozon valom dorl zazozon vehohel. ; zazozon valom dorl vehohel. ; zazozon vezuyol balazun dorl vezuyol.
 row standIn.lest | word | allowed
@@ -235,7 +235,7 @@ row overlay.although.stance | word | allowed
   slot: th root although {overlay.clauseHinge}
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   solve: fn although
-  also cites: dependents.md#hinges, dependents.md#hinges, because-and-iff.md#unless-and-even-if, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, because-and-iff.md#unless-and-even-if
+  also cites: dependents.md#hinges, dependents.md#hinges, because-and-iff.md#unless-and-even-if, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, contrary-to.md#contrary-to-holder, because-and-iff.md#unless-and-even-if, because-and-iff.md#unless-and-even-if
   accept: zazozon vozuyel thezem blarl zalazun vowurol.
   teach: zazozon vozuyel thezem blarl zalazun vowurol. ; zazozon vowurol thezem blalazun. ; zazozon vowurol thezem blarl zalazun vezuvel. ; zazozon vowurol thomam thezem blerulal. ; thomam zazozon vowurol thezem blerulal.
 row overlay.soThat.stance | word | allowed

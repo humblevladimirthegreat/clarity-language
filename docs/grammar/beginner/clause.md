@@ -120,7 +120,7 @@ row sentence.unit.objectCoord | placement | allowed
   template: [clause] object:d+
   reads: structure | key unit:np
   prefer: slot before
-  also cites: clause.md#direct-object-d, clause.md#direct-object-d, clause.md#direct-object-d, clause.md#direct-object-d, speech-moves.md#act-word-order, tone-marks.md#emphasis-and-clefts, speech-moves.md#act-word-order
+  also cites: clause.md#direct-object-d, clause.md#direct-object-d, clause.md#direct-object-d, clause.md#direct-object-d, speech-moves.md#act-word-order, tone-marks.md#emphasis-and-clefts, speech-moves.md#act-word-order, tone-marks.md#emphasis-and-clefts
   accept: zodozel dogozel vayebel.
   teach: zodozel dogozel vayebel. ; dogozel zodozel vayebel. ; zazozon dubogal vabuvul. ; zazozon dogozel vayebel. ; dogozel zazozon vayebel.
 row sentence.npPackage.D | placement | allowed
@@ -166,7 +166,7 @@ row sentence.npPackage.gPackage | placement | allowed
   template: [clause] noun:z|d|b adjectives:g+
   reads: detail:adjective | key slot:adj
   prefer: slot afterHost | realizer beforeNounAdjectives
-  also cites: clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, left-bound-adjectives.md#left-bound-adjectives, compounds.md#one-thing-or-two, predication.md#property-is-adj, predication.md#in-progress, joins.md#right-close, dependents.md#which-noun, label-reach.md#identity-endings, compounds.md#one-thing-or-two, dependents.md#which-noun, joins.md#right-close, left-bound-adjectives.md#left-bound-adjectives, predication.md#property-is-adj, predication.md#in-progress
+  also cites: clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, clause.md#adjectives-ɡ, left-bound-adjectives.md#left-bound-adjectives, compounds.md#one-thing-or-two, predication.md#property-is-adj, predication.md#in-progress, joins.md#right-close, dependents.md#which-noun, label-reach.md#identity-endings, compounds.md#one-thing-or-two, dependents.md#which-noun, joins.md#right-close, left-bound-adjectives.md#left-bound-adjectives, predication.md#property-is-adj, predication.md#in-progress, label-reach.md#identity-endings
   accept: zodozel gonumul vowurol.
   teach: zodozel gonumul vowurol. ; zodozel dogozel gonumul vayebel. ; glonumul zodozel vowurol. ; zodozel gobulol ; zazozon gamahum dodozel vayebel. ; zazozon dodozel gowurol vayebel. ; zodozel gerulol zogozel zal ; zazozon vezuyol bagayul gonumul. ; zeyel gorel blazozon vehohel.
 row sentence.gPackage.G | placement | allowed
@@ -234,7 +234,7 @@ row sentence.gPackage.W | placement | allowed
   template: [clause] degree:w+ adjective:g
   reads: detail:degree | key slot:nextDescriber
   prefer: realizer plainWord
-  also cites: clause.md#adjective-detail-w, clause.md#adjective-detail-w, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-a-quality, restrictors.md#on-the-following-adjective-w, comparatives.md#degree-much-slightly, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, for-a-sake.md#attachment-sites, comparatives.md#degree-much-slightly, restrictors.md#on-the-following-adjective-w, very-and-slightly.md#grading-a-quality
+  also cites: clause.md#adjective-detail-w, clause.md#adjective-detail-w, very-and-slightly.md#grading-a-quality, very-and-slightly.md#grading-a-quality, restrictors.md#on-the-following-adjective-w, comparatives.md#degree-much-slightly, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, for-a-sake.md#attachment-sites, comparatives.md#degree-much-slightly, restrictors.md#on-the-following-adjective-w, very-and-slightly.md#grading-a-quality, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, for-a-sake.md#attachment-sites
   accept: zodozel welazem gonumul vowurol.
   teach: zodozel welazem gonumul vowurol. ; zodozel wamezem gonumul vowurol. ; zodozel welazem gonumul hadurom vowurol. ; zazozon welazem guzemel. ; zazozon zalazun zol wohalal gamahum. ; zagayul welazem gorel blazozon ; zazozon waburom godozel. ; zewal welazem gawethal.
 row sentence.hUnitRule.W | placement | allowed
@@ -273,7 +273,7 @@ row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
   reads: detail:adverb | key unit:adverb
   prefer: slot detailsBefore
-  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, restrictors.md#again, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling, clause.md#stance-th, restrictors.md#again
+  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, clause.md#which-covers-which, restrictors.md#again, longer-chains.md#complex-chaining, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, label-reach.md#how-firmly-a-kind-holds, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list, word-reach.md#earlier-covers-later, word-reach.md#earlier-covers-later, word-reach.md#doubling, clause.md#stance-th, restrictors.md#again, longer-chains.md#complex-chaining, tone-marks.md#speech-manner, list-structure.md#a-word-for-the-whole-list
   accept: thevemem thomam zazozon vowurol.
   teach: thevemem thomam zazozon vowurol. ; zodozel hadurom vowurol. ; zodozel vowurol hadurom. ; thevemem zodozel vowurol. ; thewemum thevemem zodozel vowurol. ; thevemem thewemum zodozel vowurol. ; zazozon thevemem vowurol. ; thevemem zazozon vowurol. ; zodozel herugom veruvol. ; zazozon hadurom hewem blodozel vowurol. ; zazozon godozel hual. ; zazozon hual godozel. ; zazozon godozel gul hual. ; zazozon hual godozel gul. ; thagebem zazozon vowurol. ; zazozon thagebem vowurol. ; zazozon zalazun zal hahunom vowurol.
 row sentence.hCoordPart.hUnitRule | placement | allowed
@@ -285,7 +285,7 @@ row sentence.hUnitRule.H | placement | allowed
   template: [clause] adverb:h|th
   reads: detail:adverb | key unit:adverb
   prefer: realizer plainWord
-  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, tone-marks.md#speech-manner, tone-marks.md#speech-manner, feelings.md#speaker-attitude, feelings.md#speaker-attitude, feelings.md#speaker-attitude, clause.md#stance-th
+  also cites: clause.md#adverbs-h, clause.md#adverbs-h, clause.md#stance-th, tone-marks.md#speech-manner, tone-marks.md#speech-manner, feelings.md#speaker-attitude, feelings.md#speaker-attitude, feelings.md#speaker-attitude, clause.md#stance-th, tone-marks.md#speech-manner, feelings.md#speaker-attitude
   accept: zodozel hadurom vowurol.
   teach: zodozel hadurom vowurol. ; zodozel hevemem vowurol. ; thagebem zazozon vowurol. ; zazozon vowurol hagebem. ; zazozon theguyom vowurol. ; zazozon tholezem vowurol. ; zazozon thewemum vowurol. ; zazozon thonumum vowurol. ; zazozon heguyom vowurol.
 -->
@@ -446,7 +446,7 @@ row sentence.unit.extraNounCoord | placement | allowed
 row sentence.npPackage.B | placement | allowed
   template: [clause] receiver:(b !bl)
   reads: structure | key unit:np
-  also cites: clause.md#extra-nouns, clause.md#extra-nouns, clause.md#extra-nouns, no-subject.md#no-subject, proper-names.md#multipart-names, no-subject.md#no-subject
+  also cites: clause.md#extra-nouns, clause.md#extra-nouns, clause.md#extra-nouns, no-subject.md#no-subject, proper-names.md#multipart-names, no-subject.md#no-subject, proper-names.md#multipart-names
   accept: zazozon daral varal balazun.
   teach: zazozon daral varal balazun. ; zazozon hadurom balazun varal. ; varal balazun. ; zalon golowon balazun vezuyol.
 row sentence.hUnitRule.B | placement | allowed
@@ -461,7 +461,7 @@ row word.bl | partner | allowed
   partner: before g|h|th [required, adjacent]
   reads: structure | key slot:hosted
   predicate: enforceLocks (kept as code)
-  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun, clause.md#extra-nouns, fill-ask-jobs.md#how, spans.md#pos, phonotactics.md#syllabic-l, spans-as-words.md#span-noun, generations.md#kin-generations, fill-ask-jobs.md#how
+  also cites: clause.md#extra-nouns, spans.md#pos, spans.md#pos, spans-as-words.md#span-noun, clause.md#extra-nouns, fill-ask-jobs.md#how, spans.md#pos, phonotactics.md#syllabic-l, spans-as-words.md#span-noun, generations.md#kin-generations, fill-ask-jobs.md#how, phonotactics.md#syllabic-l
   accept: zodozel vezuvel hewem blazozon.
   teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>. ; zazozon hewem blodozel bl@<Ann> bal vezuvel. ; yel hewem blar zazozon vowurol. ; zalazun growamol blazozon vowurol.
 row overlay.like.adverb | word | allowed
@@ -501,7 +501,7 @@ row sentence.gPackage.B | placement | allowed
   template: [clause] host:g label:b
   at: hosted
   reads: structure | key slot:hosted
-  also cites: predication.md#identity, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#social-relations, social-ties.md#social-relations, social-ties.md#social-relations, label-reach.md#identity-endings, label-reach.md#identity-endings, label-reach.md#identity-endings, viewpoint.md#viewpoint-vs-landmark, viewpoint.md#viewpoint-vs-landmark, social-ties.md#social-relations
+  also cites: predication.md#identity, social-ties.md#genitive, social-ties.md#genitive, social-ties.md#social-relations, social-ties.md#social-relations, social-ties.md#social-relations, label-reach.md#identity-endings, label-reach.md#identity-endings, label-reach.md#identity-endings, viewpoint.md#viewpoint-vs-landmark, viewpoint.md#viewpoint-vs-landmark, social-ties.md#social-relations, label-reach.md#identity-endings
   accept: zanal gewuhol bledalol.
   teach: zanal gewuhol bledalol. ; zebezel vehohel gabuhol blodozel. ; zalazun gorel blazozon. ; zazozon gorel blebayol. ; zalazun gorem blazozon. ; zazozon gegunum blalazun vowurol. ; zalazun gamayam blazozon. ; zazozon dalazun gegobom blazozon vayebel. ; zalazun gabolem blazozon.
 -->

@@ -38,7 +38,7 @@ rows: 2 (src/grammar/endings.ts)
 row word.family.content | word | allowed
   slot: -l|m|n|ln|r|rl|rm|rn
   reads: structure | key wordFamily:content
-  also cites: phonology.md#word-edges, word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, knowing.md#ending-traits, phonotactics.md#phonotactics, phonotactics.md#phonotactics, phonotactics.md#phonotactics, phonotactics.md#phonotactics, proper-names.md#countries-traditions, proper-names.md#countries-traditions, place-name-roots.md#place-name-roots, singability.md#word-shapes-that-are-easy-to-sing, knowing.md#ending-traits, phonology.md#word-edges, word-endings.md#named-n-beginner
+  also cites: phonology.md#word-edges, word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, knowing.md#ending-traits, phonotactics.md#phonotactics, phonotactics.md#phonotactics, phonotactics.md#phonotactics, phonotactics.md#phonotactics, proper-names.md#countries-traditions, proper-names.md#countries-traditions, place-name-roots.md#place-name-roots, singability.md#word-shapes-that-are-easy-to-sing, knowing.md#ending-traits, phonology.md#word-edges, word-endings.md#named-n-beginner, phonotactics.md#phonotactics, proper-names.md#countries-traditions, place-name-roots.md#place-name-roots
   accept: azozol
   teach: azozol ; azozom ; azozon ; zazozon ; zazozon dazabanal vayebel. ; zazozon gavranzam.
   reject: zazozob vowurol.
@@ -82,7 +82,7 @@ rows: 1 (src/grammar/endings.ts)
 row word.ending.abstract | word | allowed
   slot: -m
   reads: label | key ending:abstract
-  also cites: word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, predication.md#property-is-adj, proper-names.md#countries-traditions, proper-names.md#countries-traditions, predication.md#property-is-adj
+  also cites: word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, word-endings.md#abstract-m, predication.md#property-is-adj, proper-names.md#countries-traditions, proper-names.md#countries-traditions, predication.md#property-is-adj, proper-names.md#countries-traditions
   accept: azozom
   teach: azozom ; anam ; zazozon gazabanam.
   reject: ovemem
@@ -116,7 +116,7 @@ stamp: #named-n-beginner | rows 7de141c9b4b2 | prose a0742e88ee69 | confirmed by
 rows: 1 (src/grammar/endings.ts)
 row word.ending.named | word | allowed
   slot: -n
-  also cites: word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, pronouns.md#special-pronouns, proper-names.md#proper-name--n, proper-names.md#proper-name--n, proper-names.md#titled-phrases, proper-names.md#multipart-names, pronouns.md#special-pronouns
+  also cites: word-endings.md#named-n-beginner, word-endings.md#named-n-beginner, pronouns.md#special-pronouns, proper-names.md#proper-name--n, proper-names.md#proper-name--n, proper-names.md#titled-phrases, proper-names.md#multipart-names, pronouns.md#special-pronouns, proper-names.md#multipart-names, proper-names.md#proper-name--n
   accept: azozon
   teach: azozon ; zahelan vozuyen. ; zuwen vowurol. ; zalon golowon vowurol.
 -->

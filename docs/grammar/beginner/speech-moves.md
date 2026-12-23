@@ -130,7 +130,7 @@ row link.listener | predicate | allowed
   slot: root listener {closed.pronoun}
   reads: link | key slot:listener
   predicate: buildHeadTerm (kept as code)
-  also cites: speech-moves.md#vocative, word-reach.md#past-the-period, word-reach.md#past-the-period, speech-moves.md#vocative, sentence-linkers.md#past-a-period, word-reach.md#past-the-period
+  also cites: speech-moves.md#vocative, word-reach.md#past-the-period, word-reach.md#past-the-period, speech-moves.md#vocative, sentence-linkers.md#past-a-period, word-reach.md#past-the-period, sentence-linkers.md#past-a-period
   accept: yalazun. zawan vowurol.
   teach: yalazun. zawan vowurol.
 -->

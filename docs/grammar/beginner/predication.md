@@ -234,14 +234,14 @@ row sentence.unit.predicate | placement | allowed
   template: [clause] subject:z predicate:g
   reads: structure | key unit:predicate
   prefer: slot predicate
-  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#identity, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds, numbers.md#counts
+  also cites: predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#property-is-adj, predication.md#property-is-adj, predication.md#classification, predication.md#classification, predication.md#existence, predication.md#identity, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds, numbers.md#counts, label-reach.md#how-firmly-a-kind-holds
   accept: zazozon gebayol.
   teach: zazozon gebayol. ; zazozon gamahum. ; zazozon godozel. ; zodozel gonumul gelazem. ; zazozon godozel gelazem. ; zodozel gelazem. ; zodozer gelazem. ; zogozelx gragel.
 row overlay.identity.adjective | word | allowed
   slot: g {overlay.identity}
   reads: structure | key overlay:identity:adjective
   prefer: slot afterHost | realizer beforeNounRelations
-  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, predication.md#identity, predication.md#identity, predication.md#identity, label-reach.md#identity-endings, collectives.md#adjectives-g, universals-domains.md#not-every
+  also cites: predication.md#identity, predication.md#identity, collectives.md#adjectives-g, predication.md#identity, predication.md#identity, predication.md#identity, label-reach.md#identity-endings, collectives.md#adjectives-g, universals-domains.md#not-every, label-reach.md#identity-endings, universals-domains.md#not-every
   accept: zalazun gorel blazozon.
   teach: zalazun gorel blazozon. ; zagayul gorel blazozon. ; zagayul gorel blebayol. ; zagayul gorel bluwen. ; zalazun danal gorel varuyol. ; zalazun zazozon zal gorelx blagayulx. ; zazozon zalazun zal danal gorel varuyol.
 row reserved.identityEnding | word | closed

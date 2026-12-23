@@ -59,7 +59,7 @@ row shared.kind | partner | allowed
   at: afterListJoin
   reads: link | key shared:kind
   solve: fn Translator.body | holds(T[X]) :- holds(C[X]), on(Id).
-  also cites: set-joins.md#set-joins-with-one-item-or-none, universals-domains.md#universals-domains-generics, universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#kind-domains, universals-domains.md#kind-domains, universals-domains.md#kind-domains, rank-joins.md#invert-u-stacks
+  also cites: set-joins.md#set-joins-with-one-item-or-none, universals-domains.md#universals-domains-generics, universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#kind-domains, universals-domains.md#kind-domains, universals-domains.md#kind-domains, rank-joins.md#invert-u-stacks, rank-joins.md#invert-u-stacks, universals-domains.md#not-every, universals-domains.md#kind-domains
   accept: zual gogozel vezuvel.
   teach: yol duel gogozel vohurol. ; zual gogozel vehohel. ; zual gwuzowurol vozuyel. ; zual gwedanam blayan vezuvel. ; zual gwedanam bluwen vezuvel. ; zual gogozel
 row pluralKindAfterUniversal | partner | allowed | rejects pluralKindAfterUniversal
@@ -75,7 +75,7 @@ row scope.joinSeries.not.kind | partner | allowed
   partner: after g [required, adjacent]
   reads: frame:binder | family binder | reach clause | key joinSeries:not:kind
   solve: fn Translator.body | clash(none(Id)) :- holds(isa(X, K)), on(Id).
-  also cites: universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every
+  also cites: universals-domains.md#universals-domains-generics, universals-domains.md#not-every, universals-domains.md#not-every, universals-domains.md#not-every
   accept: zul gogozel vehohel.
   teach: zul gogozel vehohel. ; zul godozel vuzuvem. ; zul gogozel vezuvel. ; zul godozel gubulel.
 -->

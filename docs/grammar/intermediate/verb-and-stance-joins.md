@@ -378,7 +378,7 @@ rows: 1 (src/grammar/joins/verbs.ts)
 row sentence.hCoordPart.lateBound | placement | allowed
   template: [list] hinge:th join:(th {parser.JOIN_SERIES}) standIn:standIn
   reads: detail:adverb | key unit:adverb
-  also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-joins
+  also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thahum thul blarl zalazun veruvol.
   teach: zazozon vowurol thahum thul blarl zalazun veruvol.
   reject: zazozon vowurol thahum blerulal thul blarl zalazun veruvol.
@@ -556,7 +556,7 @@ row sentence.hCoordPart.hJoinClose | placement | allowed
   at: listLast
   reads: structure | key wordFamily:joinMarker
   prefer: slot stanceList
-  also cites: verb-and-stance-joins.md#stance-joins
+  also cites: verb-and-stance-joins.md#stance-joins, verb-and-stance-joins.md#stance-joins
   accept: zazozon vowurol thahum blerulal thul.
   teach: zazozon vowurol thomam thul.
 -->

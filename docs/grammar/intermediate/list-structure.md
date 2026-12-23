@@ -83,7 +83,7 @@ row shared.scale | partner | allowed
   predicate: classifySharedRole (kept as code)
   solve: fn Translator.ranked | heads most(S, A) over one
   solve: fn Translator.ranked | heads place(S, A, N) over one
-  also cites: comparatives.md#superlatives-zol-one-name, comparatives.md#superlatives-zol-one-name, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, rank-joins.md#rank-joins, rank-joins.md#rank-joins, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale, comparatives.md#superlatives-zol-one-name
+  also cites: comparatives.md#superlatives-zol-one-name, comparatives.md#superlatives-zol-one-name, list-structure.md#a-word-for-the-whole-list, list-structure.md#a-word-for-the-whole-list, rank-joins.md#rank-joins, rank-joins.md#rank-joins, rank-joins.md#rank-single-standalone, comparative-arity.md#full-comparative-arity, comparative-arity.md#full-comparative-arity, comparative-arity.md#amount-scale, comparatives.md#superlatives-zol-one-name, rank-joins.md#rank-single-standalone, rank-joins.md#rank-joins
   accept: zol gamahum.
   teach: zodozel zogozel zol garolem. ; zazozon zol gamahum. ; zazozon zalazun zol gamahum. ; zazozon zuol gamahum.
 row shared.equative | partner | allowed
@@ -92,7 +92,7 @@ row shared.equative | partner | allowed
   at: afterListJoin
   reads: link | key shared:equative
   predicate: classifySharedRole (kept as code)
-  also cites: rank-joins.md#rank-joins
+  also cites: rank-joins.md#rank-joins, rank-joins.md#rank-joins
   accept: zodozel zogozel zoel garolem.
   teach: zodozel zogozel zoel garolem. ; zazozon zalazun zoel gamahum.
 row shared.ordinary | partner | allowed

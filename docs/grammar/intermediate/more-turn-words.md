@@ -67,7 +67,7 @@ row sentence.leftEdge.ForceEcho | placement | allowed
   template: [sentence] act:y echo:y
   act: agree word
   reads: frame:force | family force | key edge:force
-  also cites: more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#insisting
+  also cites: more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#doubled-act, more-turn-words.md#insisting, more-turn-words.md#insisting
   accept: yul yul vozuyul.
   teach: yul yul vozuyul. ; yol yol vabuvul dubogal. ; yel yel zazozon vowurol. ; yal yal zazozon vowurol.
 -->
@@ -392,7 +392,7 @@ row sentence.reaction.W | partner | allowed
   reads: frame:attitude | key edge:interjection
   prefer: slot beforeHost | realizer thingLeaf
   predicate: turnWord (kept as code)
-  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#describe-turn-word, more-turn-words.md#describe-turn-word, more-turn-words.md#insisting
+  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#describe-turn-word, more-turn-words.md#describe-turn-word, more-turn-words.md#insisting, more-turn-words.md#insisting
   accept: welazem yemem.
   teach: welazem yemem. ; yemem. ; welazem glugomam yuburol.
 row sentence.reaction.glAdj | placement | allowed
@@ -407,7 +407,7 @@ row turnWordModifier | partner | open | rejects turnWordModifier
   partner: after y -n [forbidden, adjacent]
   note: The person called is not more or less called.
   advice: Grade a reaction with `/w/`; a call takes no degree word (`yalazun.`, or an adjective with `gl-`: `glolamam yalazun.`).
-  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#insisting
+  also cites: more-turn-words.md#describe-turn-word, more-turn-words.md#insisting, more-turn-words.md#insisting
   accept: welazem glolamam yalazun.
   teach: welazem yemem.
   reject: welazem yalazun.

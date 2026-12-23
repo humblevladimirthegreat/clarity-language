@@ -42,12 +42,12 @@ row word.family.number | word | allowed
   slot: *
   reads: structure | key wordFamily:number
   solve: fn Translator.finish
-  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#word-shape, number-markers.md#word-shape, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#writing-preferred-shorthand, measures-and-percent.md#measure-phrases, measures-and-percent.md#measure-phrases, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, digit-strings.md#digit-strings, digit-strings.md#time
+  also cites: numbers.md#counts, numbers.md#ordinals, numbers.md#counts, numbers.md#counts, numbers.md#ordinals, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception, number-markers.md#word-shape, number-markers.md#word-shape, number-markers.md#number-endings, number-markers.md#number-endings, number-markers.md#writing-preferred-shorthand, measures-and-percent.md#measure-phrases, measures-and-percent.md#measure-phrases, stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo, digit-strings.md#digit-strings, digit-strings.md#time, phonotactics.md#number-word-exception
   accept: zazozon bozerom gradom vowurol.
   teach: zazozon bozerom gradom vowurol. ; h_15,30 zazozon vowurol. ; zanal grodol vuzuvem. ; zogozelx gragel vuzuvem. ; ragel. ; zazozon d_555,123,4567 vayebel. ; +12 ; zahelan dodoralx gragel vayebel. ; gradomol
 row number.marker.scalarPos | word | allowed
   slot: root marker.scalarPos {parser.NUMBER_FEATURE_CONSTRUCTIONS}
-  also cites: numbers.md#counts, phonotactics.md#number-word-exception, measures-and-percent.md#measure-phrases
+  also cites: numbers.md#counts, phonotactics.md#number-word-exception, measures-and-percent.md#measure-phrases, phonotactics.md#number-word-exception
   accept: zazozon bozerom gradol vowurol.
   teach: zazozon bozerom gradol vowurol. ; zogozelx gragel vuzuvem.
 -->
