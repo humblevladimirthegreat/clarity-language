@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #property-is-adj: 1 rejection, 11 grammar row cites (src/grammar/)
 - #classification: 7 grammar row cites (src/grammar/)
-- #in-progress: 8 grammar row cites (src/grammar/)
+- #in-progress: 9 grammar row cites (src/grammar/)
 - #existence: 1 construction home, 1 rejection, 1 interpreter class, 11 grammar row cites (src/grammar/)
 - #identity: 1 overlay row, 2 interpreter classes, 14 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -129,7 +129,7 @@ A kind word followed by a quality is the case above: the last `/ɡ/` word is the
 > "A dog walks."
 
 ### In the middle of an event {#in-progress}
-<!-- Agent summary: event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it (`zazozon gowurol.` = Azozon is walking). The same root as the verb reports the event without saying it is under way (`zazozon vowurol.` = Azozon walks). Ending picks the sense as always: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday event, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its abstract sense (`guvuvum` = struggling). After a noun in a longer sentence it works like any adjective, and the event is under way at the time the sentence talks about. A thing root on `/ɡ/` stays a kind (`godozel` = is a dog). -->
+<!-- Agent summary: event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it (`zazozon gowurol.` = Azozon is walking). The same root as the verb reports the event without saying it is under way (`zazozon vowurol.` = Azozon walks). One way: *is walking* gives *walks* and clashes with *doesn't walk*; *walks* does not give *is walking*. Ending picks the sense as always: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday event, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its abstract sense (`guvuvum` = struggling). After a noun in a longer sentence it works like any adjective, and the event is under way at the time the sentence talks about. A thing root on `/ɡ/` stays a kind (`godozel` = is a dog). -->
 
 Some roots name an event (*walk*, *fight*, *sing*). On `/ɡ/`, such a root says the noun is in the middle of that event, as the one doing it. English says this with *is walking*.
 
@@ -146,6 +146,8 @@ Put the same root on `/v/`, and the sentence reports the walking without saying 
 > z-Azozon | v-walk
 >
 > "Azozon walks."
+
+*Is walking* tells you that Azozon walks, so it clashes with *Azozon doesn't walk*. It doesn't work the other way: *Azozon walks* leaves open whether the walk is under way.
 
 The ending picks the sense as always, so `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is the everyday event and `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} is its abstract sense. The root for *fight* means *struggle* on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}:
 
