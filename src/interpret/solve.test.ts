@@ -696,6 +696,53 @@ describe("solve: or (R3-1 rows 7 and 8, R3-3, R3-4)", () => {
   });
 });
 
+describe("solve: a list asked by its parts (solver-jobs.md#how-a-question-is-answered)", () => {
+  /** Each case: the turns, then each question with its verdict. */
+  const cases: [string, string[], [string, string][]][] = [
+    ["an and list by each member, in any order", ["zazozon vowurol.", "zalazun vowurol."], [
+      ["zazozon zalazun zal vowurol.", "yes"],
+      ["zalazun zazozon zal vowurol.", "yes"],
+      ["zazozon zalazun zahelan zal vowurol.", "unknown"],
+      ["zazozon zalazun zael vowurol.", "yes"],
+      ["zazozon zalazun zel vowurol.", "no"],
+    ]],
+    ["an and/or list by one member, the others not", ["zazozon vowurol."], [
+      ["zazozon zalazun zael vowurol.", "yes"],
+      ["zazozon zalazun zal vowurol.", "unknown"],
+      ["zazozon zalazun zel vowurol.", "unknown"],
+      ["zahelan zalazun zael vowurol.", "unknown"],
+    ]],
+    ["a denied member", ["zazozon vowurol.", "zalazun vowurol vul."], [["zazozon zalazun zal vowurol.", "no"], ["zazozon zalazun zael vowurol.", "yes"]]],
+    ["respectively keeps its pairs, and without it the pairs are not said", ["zazozon dogozel vayebel.", "zalazun dodozel vayebel."], [
+      ["zazozon zalazun zal dogozel dodozel wubam dal vayebel.", "yes"],
+      ["zazozon zalazun zal dodozel dogozel wubam dal vayebel.", "unknown"],
+      ["zazozon zalazun zal dogozel dodozel dal vayebel.", "unknown"],
+    ]],
+    ["pick one says at least one and at most one; at least one does not say pick one", ["zazozon zalazun zel vowurol."], [
+      ["zalazun zazozon zel vowurol.", "yes"],
+      ["zazozon zalazun zael vowurol.", "yes"],
+      ["zazozon zalazun zem vowurol.", "yes"],
+      ["zazozon zahelan zel vowurol.", "unknown"],
+      ["zazozon zalazun zal vowurol.", "no"],
+    ]],
+    ["and/or stated", ["zazozon zalazun zael vowurol."], [["zazozon zalazun zael vowurol.", "yes"], ["zazozon zalazun zel vowurol.", "unknown"]]],
+    ["one reading states the whole list, not two a rule each", ["zazozon zahelan zel vowurol.", "zodozel zalazun zel vowurol."], [["zazozon zalazun zel vowurol.", "unknown"], ["zazozon zalazun zael vowurol.", "unknown"]]],
+  ];
+  for (const [name, turns, asked] of cases) {
+    it(name, async () => {
+      const l = log("or", [], turns);
+      for (const [text, verdict] of asked) assert.equal((await follows(l, q(text), base)).verdict, verdict, text);
+    });
+  }
+
+  it("could it be both? only when one world holds both", async () => {
+    const either = log("or", [], ["zazozon zalazun zel vowurol."]);
+    for (const text of ["zazozon zalazun zal vowurol.", "zazozon vowurol xal zalazun vowurol."]) assert.equal((await couldBe(either, q(text), base)).verdict, "no", text);
+    const any = log("or", [], ["zazozon zalazun zael vowurol."]);
+    for (const text of ["zazozon zalazun zal vowurol.", "zazozon vowurol xal zalazun vowurol."]) assert.equal((await couldBe(any, q(text), base)).verdict, "yes", text);
+  });
+});
+
 describe("solve: because, fault, contrary to (R2-1 rows 5 to 9, R2-10, R2-11)", () => {
   const c = (labels: string[]) => log("because", labels);
   const pairs = async (labels: string[]) => (await clashes(c(labels), base)).clashes.map((x) => x.readings);
