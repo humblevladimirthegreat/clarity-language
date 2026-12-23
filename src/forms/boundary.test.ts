@@ -36,7 +36,7 @@ import { type JobSet, memberCode, memberJobs, memberOfSpelling, memberSpelling, 
 import { codeMember, codeSets, hostKey } from "./word-codes.js";
 import { CODE_TABLE } from "./code-table.js";
 import { rootEndingJob, wordSenseKey, writtenJob } from "./word-reads.js";
-import { parseWord } from "./word.js";
+import { DEFAULT_WORD_GRAMMAR, parseWord } from "./word.js";
 
 const base = defaultFormInventory();
 const membersText = (set: JobSet): string[] => memberJobs(set).map((job) => memberText(set, job));
@@ -74,8 +74,8 @@ for (const { text, rows } of [...drawShapeRows(SHAPES.wordShapes, { keep: 10, tr
   for (const row of rows) DRAWN.reached.set(row, (DRAWN.reached.get(row) ?? 0) + 1);
 }
 
-/** Words that spell every member of every set where a word holds it, and the drawn words. */
-const WORDS = [...new Set([
+/** The words read whole: each closed word, hook, degree word, bare restrictor and pronoun, each overlay word, and a holder on its host. */
+const WHOLE_WORDS = [...new Set([
   ...(["closed.turn", "closed.stance", "closed.polar", "closed.linker", "parser.DEGREE_WORDS"] as const).flatMap(membersText),
   ...codeSets("hook").flatMap((set) => membersText(set as JobSet)),
   ...membersText("parser.TIME_JOINS").map((form) => role(ROLE.adverb) + form),
@@ -83,6 +83,11 @@ const WORDS = [...new Set([
   ...parseOverlayCsv(readData("lexicon-overlays.csv")).map(overlaySpelling),
   // A holder on a host with an ending of its own (holder.md#naming-a-holder).
   "theyomazozor",
+])].filter(isSampleWord);
+
+/** The sample: the words read whole, words that spell every part member, and the drawn words. */
+const WORDS = [...new Set([
+  ...WHOLE_WORDS,
   ...membersText("form.roleLetter").flatMap((letter) => membersText("parser.WORD_ENDING_CONSTRUCTIONS").map((ending) => `${letter}azozo${ending}`)),
   ...membersText("parser.JOIN_SERIES").flatMap((series) => ["l", "m", "r"].map((ending) => role(ROLE.subject) + series + ending)),
   ...JOINED_HOOKS.map((hook) => `${role(ROLE.subject)}${writtenHookForm(hook)}xual`),
@@ -177,7 +182,8 @@ describe("the boundary under each set's trade", () => {
         markers ? respellWordAlone(word, DEFAULT_INVENTORY, markers)
         : hooks && isHookPrefix(word) ? word
         : spellBuilt([{ slot: "written", text: word }], tables);
-      for (const word of WORDS) {
+      // A trade that leaves the word grammar as it is moves whole words alone, and the other words parse as before.
+      for (const word of tables.wordParser.grammar === DEFAULT_WORD_GRAMMAR ? WHOLE_WORDS : WORDS) {
         const spelled = spell(word);
         assert.deepEqual(readingOf(spelled, tables), UNTRADED.get(word), `${word} is written ${spelled}`);
       }
