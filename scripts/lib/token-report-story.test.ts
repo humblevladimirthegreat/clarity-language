@@ -232,6 +232,45 @@ describe("resolveStory", () => {
   });
 });
 
+describe("a driver launch that ended without the driver's answer", () => {
+  it("takes the id, the file and the cost of the agent whose transcript names its request; a request no transcript names stays missing", () => {
+    const root6 = tempCheckout("story-root-");
+    const projects6 = mkdtempSync(join(tmpdir(), "story-projects-"));
+    try {
+      storyFileIn(root6, "stories", "six", null);
+      seedRoot(root6, [story("six", { status: "running", priority: 1 })], { six: { phases: ["1"], phase: "1", spent: [], sessions: [] } });
+      mkdirSync(join(root6, "tmp", "state"), { recursive: true });
+      const line = { schema: 2, role: "phase", story: "six", proposal: "six.md", phase: "P1", transport: "session" };
+      writeFileSync(
+        join(root6, "tmp", "state", "full-runs.jsonl"),
+        jsonl([
+          { ...line, session: "six-phase-owner-p1-aaaa", start: at("10:00"), end: at("11:00"), exit: 3 },
+          { ...line, session: "six-phase-owner-p1-bbbb", start: at("11:05"), end: at("11:10"), exit: 3 },
+        ]),
+      );
+      const subs = join(projects6, root6.replace(/[^A-Za-z0-9]/g, "-"), "driver-6", "subagents");
+      mkdirSync(subs, { recursive: true });
+      const asks = (request: string) => JSON.stringify({ type: "user", timestamp: at("10:00"), message: { content: `Your launch request is \`${request}\`. Go.` } }) + "\n";
+      writeFileSync(join(subs, "agent-other.jsonl"), asks("seven-phase-owner-p1-cccc") + transcript("10:00", "10:30"));
+      writeFileSync(join(subs, "agent-own.jsonl"), asks("six-phase-owner-p1-aaaa") + transcript("10:01", "10:50"));
+      writeFileSync(join(subs, "agent-leaf.jsonl"), transcript("10:10", "10:20"));
+      writeFileSync(join(subs, "agent-leaf.meta.json"), JSON.stringify({ agentType: "worker", description: "leaf", parentAgentId: "own", spawnDepth: 2 }));
+      const six = resolveStory(root6, "six", projects6);
+      assert.deepEqual(six.sessions.map((s) => [s.id, s.file, s.agents]), [
+        ["own", join(subs, "agent-own.jsonl"), ["leaf"]],
+        ["six-phase-owner-p1-bbbb", null, undefined],
+      ]);
+      assert.deepEqual(six.missing, ["six-phase-owner-p1-bbbb"]);
+      const analyses = storyAnalyses(six);
+      assert.deepEqual(analyses.map((a) => [a.session, a.sub, (a.usd ?? 0) > 0]), [["own", false, true], ["own", true, true]]);
+    } finally {
+      forgetStore(root6);
+      rmSync(root6, { recursive: true, force: true });
+      rmSync(projects6, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("runner sessions", () => {
   it("adds a main transcript that runs `npm run conduct -- <id>` in the run's window as a runner, and no other", () => {
     const root5 = tempCheckout("story-root-");
@@ -454,6 +493,14 @@ describe("phaseLines", () => {
     const late = (kind: HeavyRun["kind"]) => rowsOf(kind, [1, 1]).slice(2);
     const lines = phaseLines(run, storyAnalyses(run), [], late("parent"), late("shared"));
     assert.equal(lines[2], `${critical} · heavy lock: no runs · parent lock: no waits · shared holds: no holds`);
+  });
+
+  it("leaves a `--wait` on the session's own running check out of the shared holds", () => {
+    const row = (command: string, waitedMs: number): HeavyRun => ({ ...rowsOf("shared", [waitedMs, 0])[0]!, command });
+    const wait = row("scripts/verify.ts --wait", 300000);
+    const holds = (rows: HeavyRun[]) => phaseLines(run, storyAnalyses(run), [], [], rows)[2]!.split(" · ").at(-1);
+    assert.equal(holds([wait, row("scripts/verify.ts --changed", 6000)]), "shared holds: waited 0.1 min over 1 holds");
+    assert.equal(holds([wait]), "shared holds: no holds");
   });
 });
 

@@ -10,8 +10,7 @@ import { closeSync, existsSync, openSync, readdirSync, readSync, statSync } from
 import { homedir } from "node:os";
 import { join } from "node:path";
 
-// @ts-expect-error: a plain .mjs hook with no type declarations
-import { readHead, REQUEST_SENTENCE } from "../hooks/launch-of.mjs";
+import { findRequestAgent } from "./agent-tree.ts";
 import { parseJsonl, readJsonl } from "./jsonl.ts";
 import { worktreePath } from "./run-queue-procs.ts";
 
@@ -134,33 +133,19 @@ export function openSession(file: string, id: string): OpenSession | null {
 const agentFiles = new Map<string, string>();
 
 /**
- * The transcript of the agent that runs launch request `request`: the `subagents/agent-<id>.jsonl` under a session
- * folder of a project folder of `projects` whose head names the request (`REQUEST_SENTENCE`); only files written since
- * `start` are opened. Null while none is found; a found one is kept (`agentFiles`).
+ * The transcript of the agent that runs launch request `request`, in any project folder of `projects`
+ * (`findRequestAgent`), of the files written since `start`. Null while none is found; a found one is kept (`agentFiles`).
  */
 export function agentTranscript(request: string, start: string | null, projects = projectsDir()): string | null {
   const known = agentFiles.get(request);
   if (known && existsSync(known)) return known;
   if (!existsSync(projects)) return null;
-  const since = start ? Date.parse(start) : 0;
-  for (const dir of readdirSync(projects)) {
-    const project = join(projects, dir);
-    if (!statSync(project).isDirectory()) continue;
-    for (const session of readdirSync(project)) {
-      const folder = join(project, session, "subagents");
-      if (!existsSync(folder)) continue;
-      for (const name of readdirSync(folder)) {
-        if (!/^agent-.+\.jsonl$/.test(name)) continue;
-        const file = join(folder, name);
-        if (statSync(file).mtimeMs < since) continue;
-        const head: string | null = readHead(file);
-        if (head === null || (REQUEST_SENTENCE as RegExp).exec(head)?.[1] !== request) continue;
-        agentFiles.set(request, file);
-        return file;
-      }
-    }
-  }
-  return null;
+  const dirs = readdirSync(projects, { withFileTypes: true }).flatMap((d) => (d.isDirectory() ? [join(projects, d.name)] : []));
+  const found = findRequestAgent(dirs, request, start ? Date.parse(start) : 0);
+  if (!found) return null;
+  const file = join(found.home.dir, found.home.session, "subagents", `agent-${found.agent}.jsonl`);
+  agentFiles.set(request, file);
+  return file;
 }
 
 /** The transcript of open session `open`: a `claude -p` session's own file, or the agent's under the `session` transport. */

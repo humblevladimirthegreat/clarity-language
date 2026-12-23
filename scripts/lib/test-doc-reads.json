@@ -2999,7 +2999,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-clusters.test.ts": {
-    "hash": "585e17bd75c9",
+    "hash": "29191085a816",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3130,7 +3130,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-story.test.ts": {
-    "hash": "62aa63ee31ee",
+    "hash": "129d680b16df",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
