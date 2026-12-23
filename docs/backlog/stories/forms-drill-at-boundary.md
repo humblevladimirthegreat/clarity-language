@@ -2,7 +2,8 @@
 {
   "epic": "forms-from-rows.md",
   "after": [
-    "forms-opaque-codes"
+    "forms-opaque-codes",
+    "forms-composed-members"
   ],
   "related": [],
   "effort": "xhigh",
