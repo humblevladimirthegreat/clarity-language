@@ -4255,7 +4255,7 @@
     "tracked": true
   },
   "src/browser-entries.test.ts": {
-    "hash": "eb30a5badcb6",
+    "hash": "b6622fe7ae77",
     "reads": [
       "docs/grammar/.vitepress/config.ts",
       "tsconfig.json"
@@ -7886,7 +7886,7 @@
     "tracked": true
   },
   "src/knowledge/admission.test.ts": {
-    "hash": "e1c2a3110464",
+    "hash": "ee4cf2017afb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7899,7 +7899,7 @@
     "tracked": true
   },
   "src/knowledge/candidates.test.ts": {
-    "hash": "b0f1bc4c950a",
+    "hash": "4616d9f4f0d2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7917,6 +7917,17 @@
       "data/lexicon-published.csv",
       "data/packs/core/",
       "data/packs/wizard/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/knowledge/derived.test.ts": {
+    "hash": "654fb8d6b0a0",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "package.json",
       "tsconfig.json"
     ],
@@ -7958,6 +7969,17 @@
     ],
     "tracked": true
   },
+  "src/knowledge/runs.test.ts": {
+    "hash": "a2e7e680040b",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/knowledge/slice.test.ts": {
     "hash": "be1cb1b861cb",
     "reads": [
@@ -7974,7 +7996,7 @@
     "tracked": true
   },
   "src/knowledge/stored-hashes.test.ts": {
-    "hash": "d13e2102b825",
+    "hash": "9ee46e48ff5c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8000,8 +8022,19 @@
     ],
     "tracked": true
   },
+  "src/knowledge/users.test.ts": {
+    "hash": "6863e33579cd",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/knowledge/worked-example.test.ts": {
-    "hash": "10a39e15a6c5",
+    "hash": "40765c5eaa0b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

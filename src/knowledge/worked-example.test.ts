@@ -86,8 +86,8 @@ const slice = sliceFor(store, ruleMap(store, tables), read("z-{hibiscus} | d-tex
 
 describe("the worked example: Hibiscus is to hold a textbook", () => {
   it("offers the tools for books, through the head, and Lion's claim as Lion's", () => {
-    const index = rootIndex(store, tables);
-    const found = candidates(store, index, spell("y-question | z-wh | d-textbook | v-hold"), tables);
+    const caches = { index: rootIndex(store, tables), counts: new Map() };
+    const found = candidates(store, caches, spell("y-question | z-wh | d-textbook | v-hold"), tables);
     assert.deepEqual(
       found.map((c) => [c.entry.id, c.entry.tool, c.fit, c.standing.commitment, c.standing.owner?.kind]),
       [
@@ -97,7 +97,7 @@ describe("the worked example: Hibiscus is to hold a textbook", () => {
       ],
     );
     // A tool's roles are tags, which fit no name.
-    assert.deepEqual(candidates(store, index, spell("z-{hibiscus} | d-textbook | v-hold"), tables), []);
+    assert.deepEqual(candidates(store, caches, spell("z-{hibiscus} | d-textbook | v-hold"), tables), []);
   });
 
   it("slices to the tools, the rules of possession and transfer, and Lion's claim", () => {

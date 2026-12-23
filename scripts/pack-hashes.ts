@@ -7,7 +7,9 @@ import { dirname, join } from "node:path";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { packFolder, readPack } from "../src/knowledge/read-pack.js";
+import { joinPacks } from "../src/knowledge/store.js";
 import { rehash, storedHashesText, type StoredHashes } from "../src/knowledge/stored-hashes.js";
+import { usersOf } from "../src/knowledge/users.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 
 const cli = defineCli({
@@ -28,15 +30,24 @@ const tables = loadDefaultTables();
 const file = join(dirname(packFolder("core")), "hashes.json");
 const text = readFileSync(file, "utf8");
 const names = readdirSync(dirname(file), { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name).sort();
-const packs = names.map((name) => ({ name, entries: readPack(name, tables).entries }));
+const loaded = names.map((name) => readPack(name, tables));
+const packs = names.map((name, i) => ({ name, entries: loaded[i]!.entries }));
 const renamed = new Map((flags.renamed?.split(",") ?? []).map((pair): [string, string] => {
   const [before, now, ...rest] = pair.split("=");
   if (!before || !now || rest.length) return cli.refuse(`--renamed takes OLD=NEW, not ${pair}`);
   return [before, now];
 }));
-const { next, edited, equal, problems } = await rehash(JSON.parse(text) as StoredHashes, packs, tables, { renamed });
+const { next, edited, tools, equal, problems } = await rehash(JSON.parse(text) as StoredHashes, packs, tables, { renamed });
 
 if (edited.length) console.log(`these say something else now: ${edited.join(", ")}`);
+if (tools.length) {
+  // The text as it was is gone, so these are the entries that use the tool as it is now described.
+  const store = joinPacks(loaded);
+  for (const tool of tools) {
+    const users = usersOf(store, tool, tables).map((e) => e.id);
+    console.log(`the tool ${tool} changed, and ${users.length ? `these use it, so review them: ${users.join(", ")}` : "no entry uses it"}`);
+  }
+}
 for (const group of equal) console.log(`these say the same now, so review them: ${group.join(", ")}`);
 if (problems.length) {
   console.error(problems.map((problem) => `pack-hashes: ${problem}`).join("\n"));

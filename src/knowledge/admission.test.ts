@@ -6,6 +6,7 @@ import { sameReadings } from "../interpret/equal.js";
 import { warmSolver } from "../interpret/solve-warm.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { admit, type Admission, type Outcome } from "./admission.js";
+import { derivedResults } from "./derived.js";
 import { dropBatch, layerOver, propose, say, type Layer } from "./layer.js";
 import { hashOf } from "./hash.js";
 import { byHash, hashesOf } from "./names.js";
@@ -143,6 +144,15 @@ describe("names and hashes", () => {
     assert.notEqual((await hashesOf(moved.entries, tables))[0], old);
   });
 
+  it("report what uses a tool whose description changes, before anyone confirms it", async () => {
+    const HOW = "@ know.how\nz-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-←tag.O | v-open | x-and-then | z-←tag.A | d-←tag.O | v-see]\n";
+    const { store } = await admitted(propose(empty, { name: "a", into: "wizard", at: 0, pack: packOf("a", { ...TOOL("g-openness"), "e.gloss": `${HOW}\n${DOG}` }) }));
+    const changed = (need: string, moves: string[]) => admitted(propose(layerOver(store), { name: "b", into: "notes", at: 0, pack: packOf("b", TOOL(need)), moves }));
+    assert.deepEqual((await changed("g-big", ["open"])).entries.map((e) => [e.outcome, e.gate.usedBy]), [["waits", ["know.how"]], ["waits", ["know.how"]]]);
+    // The same description again changes nothing.
+    assert.deepEqual((await changed("g-openness", ["open"])).entries.map((e) => [e.outcome, e.gate.usedBy]), [["duplicate", undefined], ["duplicate", undefined]]);
+  });
+
   it("are looked up before anything is compared", async () => {
     let compared = 0;
     const layer = batch(batch(empty, "a", DOG), "b", "@ dog-too\ng-animal | z-dog\n\n@ lion\nz-{lion} | g-guard\n");
@@ -200,6 +210,15 @@ describe("the gate, on the wizard pack", () => {
     const { entries, store } = await admitted(layer);
     assert.deepEqual(entries.map((e) => [e.outcome, e.gate.follows]), [["stored", undefined], ["follows", ["paid.holds-money", "guard.animal", "paid"]]]);
     assert.equal(store.entries.at(-1)?.id, "paid");
+  });
+
+  it("works no slice out again when it is asked again with the results it kept", async () => {
+    const derived = derivedResults(tables);
+    const layer = batch(wizard, "b", "@ dog-walks\nz-dog | v-walk\n\n@ lion-walks\nz-{lion} | v-walk\n");
+    const first = await admit(layer, { tables, confirmer: "Ana", agent: "azozon", derived });
+    const made = { ...derived.made };
+    assert.deepEqual(await admit(layer, { tables, confirmer: "Ana", agent: "azozon", derived }), first);
+    assert.deepEqual([made, derived.made], [{ slice: 2, rules: 2, run: 0 }, made]);
   });
 
   it("flags a denial and reports a clash with its core, and leaves both to the confirmer", async () => {

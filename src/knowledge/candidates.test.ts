@@ -1,4 +1,4 @@
-/** Candidates (docs/meta/knowledge-store.md#candidates): every fit, how specific it is, its standing, and the store's order. */
+/** Candidates (docs/meta/knowledge-store.md#candidates): every fit, how specific it is, its standing, its counts, and the store's order. */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
@@ -7,8 +7,11 @@ import { readQuestion } from "../interpret/log.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { rootOf } from "../realize/words.js";
 import { candidates } from "./candidates.js";
+import { derivedResults, type EntryCounts } from "./derived.js";
+import { hashOf } from "./hash.js";
 import { rootIndex } from "./index-roots.js";
-import { loadPack } from "./pack.js";
+import { entryById, loadPack } from "./pack.js";
+import { usedGloss } from "./runs.js";
 import { spellGloss } from "./spell.js";
 
 const tables = loadDefaultTables();
@@ -48,7 +51,7 @@ const spell = (gloss: string): string => {
   assert.ok("text" in spelled, gloss);
   return spelled.text;
 };
-const found = (gloss: string) => candidates(store, index, spell(gloss), tables);
+const found = (gloss: string, counts: EntryCounts = new Map()) => candidates(store, { index, counts }, spell(gloss), tables);
 
 describe("candidates", () => {
   it("gives every fit in the store's order, with how specific it is and its standing", () => {
@@ -74,6 +77,14 @@ describe("candidates", () => {
     const party = found("y-question | z-wh | d-book | v-hold")[1]!.standing.owner?.party;
     assert.equal(party?.kind === "thing" && party.root, rootOf({ sense: "lion" }, tables));
     assert.deepEqual(found("z-{lion} | v-walk").map((c) => [c.entry.id, c.live]), [["if-reads", true], ["may-walk", false], ["no-walk", true]]);
+  });
+
+  it("carries how often a run used the entry, and how often that run reached its goal", async () => {
+    const used = `@ used\n${usedGloss(await hashOf(entryById(store, "textbook")!.readings, tables))}\n`;
+    const goal = "@ goal\nz-speaker | th-WANT-these-days | d-{lion} | v-see\n\n";
+    const counts = await derivedResults(tables).counts(store, [`${goal}${used}\n@ seen\nz-speaker | d-{lion} | v-see\n`, `${goal}${used}`]);
+    const rows = found("y-question | z-wh | d-textbook | v-hold", counts).map((c) => [c.entry.id, c.counts.uses, c.counts.successes]);
+    assert.deepEqual(rows.slice(0, 3), [["textbook", 2, 1], ["told", 0, 0], ["book", 0, 0]]);
   });
 
   it("asks only the entries the root index names, and loses no fit", () => {
