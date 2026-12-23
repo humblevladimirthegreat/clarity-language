@@ -5,7 +5,8 @@ import { describe, it } from "node:test";
 
 import { builtText, part, textParts } from "../forms/built.js";
 import { codeTables } from "../forms/code-respell.js";
-import { defaultFormInventory, movedFormInventory } from "../forms/inventory.js";
+import { inventoryMovedBy } from "../forms/drill.js";
+import { defaultFormInventory } from "../forms/inventory.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { readData } from "../repo-paths.js";
@@ -174,7 +175,7 @@ describe("restrictorGloss", () => {
 describe("bareGlossIndex: hooked joins filled on lookup", () => {
   it("finds what the eager index finds for a hooked join key under each front, with two hooks traded", () => {
     // `el` (at) and `uel` (through) traded, as a drill trades a set: the index keeps codes, each under its job's label.
-    const inventory = movedFormInventory(defaultFormInventory(), "parser.HOOK_EXTRA_NOUN", spellingMoves([["el", "uel"], ["uel", "el"]]), "el and uel traded");
+    const inventory = inventoryMovedBy(defaultFormInventory(), new Map([["parser.HOOK_EXTRA_NOUN", spellingMoves([["el", "uel"], ["uel", "el"]])]]), "el and uel traded");
     const traded = createClassifyTablesFromRows([], parseOverlayCsv(readData("lexicon-overlays.csv")), [], inventory, wordParserFor(inventory));
     const lazy = bareGlossIndex(traded);
     const eager = buildGlossIndex(traded);
@@ -196,7 +197,7 @@ describe("bareGlossIndex: shared across tables with the same code tables", () =>
     // The roots the pronouns begin with, whose rows give a resumed pronoun its sense.
     const hosts = parsePublishedCsv(readData("lexicon-published.csv")).filter((row) => ["uwen", "awan"].some((form) => form.startsWith(row.root)));
     const tradedTables = (set: string, a: string, b: string) => {
-      const inventory = movedFormInventory(defaultFormInventory(), set, spellingMoves([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
+      const inventory = inventoryMovedBy(defaultFormInventory(), new Map([[set, spellingMoves([[a, b], [b, a]])]]), `${set}: ${a} and ${b} traded`);
       return createClassifyTablesFromRows(hosts, overlays, [], inventory, wordParserFor(inventory));
     };
     // Two drill sets: the pronouns `uwen` and `awan` traded, and the hooks `el` and `uel`; neither moves a code row.

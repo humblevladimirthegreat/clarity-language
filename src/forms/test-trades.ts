@@ -23,11 +23,11 @@ export async function commitPartTrade({ vowels = {}, endings = {} }: PartTrade):
       forms[job] = (vowels[parts[1]!] ?? parts[1]!) + (endings[parts[2]!] ?? parts[2]!);
     }
   }
-  const { defaultFormInventory, membersByJob } = await import("./inventory.js");
-  const inventory = defaultFormInventory();
+  const inventories = await import("./inventory.js");
+  const inventory = inventories.defaultFormInventory(); // default inventory: the trade is committed, so the default is the traded one
   for (const [set, entry] of Object.entries(GRAMMAR_SETS)) {
     if (!Object.hasOwn(inventory.sets, set)) continue;
     const members = entry.members as unknown as string[];
-    members.splice(0, members.length, ...[...new Set<string>(Object.values(membersByJob(inventory, set)))].sort());
+    members.splice(0, members.length, ...[...new Set<string>(Object.values(inventories.membersByJob(inventory, set)))].sort());
   }
 }
