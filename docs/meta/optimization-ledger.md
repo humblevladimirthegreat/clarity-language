@@ -9270,3 +9270,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
+
+### OPT-174 Run a one-off script's long set last, beside the checks
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `1ddc509f8`, `tips-from_store-slice.md` #2
+- **Cause:** in `store-slice` P1 the owner ran a one-off solver script over 119 goals in the foreground on a rule map no run had tested yet; it hit its 300 s timeout (call 49), though six goals had already shown the map wrong, and the later background run was waited on with `sleep 100` and `sleep 200` (calls 57 and 58) before the lints and the scoped check started (medium confidence)
+- **Change:** `.claude/agents/phase-owner.md` (*Harness*, the bullet on calls that time out: a few cases first, then the full set in the background, with the scoped check run meanwhile)
+- **Expected:** about 7 critical-path minutes per run with a long one-off script
+- **Watch:** phase owners that run a one-off script over a long set: whether a few cases come out right first, and whether the full set runs in the background beside the scoped check, with no `sleep` turns
+- **Harm:** a scoped check that fails or slows down because the script runs beside it, or an owner that ends its turn or commits before it has read the script's result
+- **Probe:** `phase-owner: bash /\bsleep \d{3,}/`
+- **Status:** trial
+- **Runs:**
