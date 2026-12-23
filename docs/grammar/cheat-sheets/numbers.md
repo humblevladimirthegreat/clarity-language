@@ -39,10 +39,10 @@ A number word is one word: role letter, marker, one syllable per digit, ending. 
 <!-- cheat-sheet: numbers -->
 | Marker | Writing | Use | Example | Stage |
 |--------|---------|-----|---------|-------|
-| [`a`{data-form=form.forceVowel.and}](/number-markers#marker-vowel-referential-identity) | `+` | positive count or amount | `g+3` *three cats*; `b+12` *of size 12* | B |
-| [`u`{data-form=form.forceVowel.not}](/number-markers#marker-vowel-referential-identity) | `-` | negative amount | `d-3` *−3* (object); `z-`{data-form=form.roleLetter.subject+form.writtenMarker.minus} *some negative amount*; `g-2` a signed measure | I |
-| [`o`{data-form=form.forceVowel.rankMore}](/number-markers#marker-vowel-referential-identity) | `#` | rank from the start | `g#2` *the second page*; `z#2` *second* (as subject) | B |
-| [`e`{data-form=form.forceVowel.orExactlyOne}](/number-markers#marker-vowel-referential-identity) | `_` | digit-string label or code | `g_12` *room 12*; `d_5551234`; `d_` *some code* | I |
+| [`a`{data-form=parser.JOIN_SERIES.and}](/number-markers#marker-vowel-referential-identity) | `+` | positive count or amount | `g+3` *three cats*; `b+12` *of size 12* | B |
+| [`u`{data-form=parser.JOIN_SERIES.not}](/number-markers#marker-vowel-referential-identity) | `-` | negative amount | `d-3` *−3* (object); `z-`{data-form=form.roleLetter.subject+form.writtenMarker.minus} *some negative amount*; `g-2` a signed measure | I |
+| [`o`{data-form=parser.JOIN_SERIES.rankMore}](/number-markers#marker-vowel-referential-identity) | `#` | rank from the start | `g#2` *the second page*; `z#2` *second* (as subject) | B |
+| [`e`{data-form=parser.JOIN_SERIES.orExactlyOne}](/number-markers#marker-vowel-referential-identity) | `_` | digit-string label or code | `g_12` *room 12*; `d_5551234`; `d_` *some code* | I |
 
 A sign applies once to the whole word; a label never takes one. In other roles the number stays an amount, rank, or code:
 
@@ -441,7 +441,7 @@ Marker `uo`{data-form=form.vowelSeries.closeBack} (written `#-`, spoken `ruo`{da
 | [Penultimate](/stacked-markers#from-the-end) | `zanal gruodol vuzuvem.` | *There is a second-to-last book.* | A |
 | [Penultimate time](/stacked-markers#from-the-end) | `h#-2` | *the penultimate time* | A |
 
-Two marker vowels in one word: speak `u`{data-form=form.forceVowel.not} first.
+Two marker vowels in one word: speak `u`{data-form=parser.JOIN_SERIES.not} first.
 
 <!-- cheat-sheet: numbers -->
 | Stack | Spoken | Use | Stage |

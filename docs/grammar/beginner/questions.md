@@ -69,7 +69,7 @@ row reading.bareQuestion | placement | allowed
 *Reach: [the whole sentence](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Makes the sentence a statement, a question or another act](clause.md#which-covers-which) · [Yours in any view](clause.md#which-covers-which) · Carry: [either speaker can take it up](clause.md#which-covers-which) · Doubling: stronger*
 <!-- /trait-badge -->
 
-A **question** asks for a reply instead of stating a fact, and English marks one by moving words around (*Azozon walks* becomes *Does Azozon walk?*). Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement. When the body names every person and action, the reply you're asking for is *yes* or *no*. (cue: think of `e`{data-form=form.forceVowel.orExactlyOne} as *choice*: the reply chooses an answer.)
+A **question** asks for a reply instead of stating a fact, and English marks one by moving words around (*Azozon walks* becomes *Does Azozon walk?*). Ageben puts the act word **`yel`** at the start of the turn, then the body (subject, verb, and so on), and every word keeps the form it would have in a statement. When the body names every person and action, the reply you're asking for is *yes* or *no*. (cue: think of `e`{data-form=parser.JOIN_SERIES.orExactlyOne} as *choice*: the reply chooses an answer.)
 
 > `yel zazozon vowurol.`
 >
@@ -449,9 +449,9 @@ After a *yes* / *no* question, you often answer with a short word that means *ye
 <!-- cheat-sheet: talking -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| **`yaol`** / soft **`yaom`** | the claim matches, or *got it* | *yes* / *true* · *I think so* / *yeah* | `a`{data-form=form.forceVowel.and} add + `o`{data-form=form.forceVowel.rankMore} the claim or order (the claim lines up) |
-| **`yuol`** / soft **`yuom`** | the claim does not match | *no* / *false* · *I don’t think so* / *nah* | `u`{data-form=form.forceVowel.not} not + `o`{data-form=form.forceVowel.rankMore} the claim or order (the claim does not line up) |
-| **`yael`** / soft **`yaem`** | take up an offered option | *sure* / *I’ll take that* · *okay* / *sure, I guess* | `a`{data-form=form.forceVowel.and} add + `e`{data-form=form.forceVowel.orExactlyOne} this option |
+| **`yaol`** / soft **`yaom`** | the claim matches, or *got it* | *yes* / *true* · *I think so* / *yeah* | `a`{data-form=parser.JOIN_SERIES.and} add + `o`{data-form=parser.JOIN_SERIES.rankMore} the claim or order (the claim lines up) |
+| **`yuol`** / soft **`yuom`** | the claim does not match | *no* / *false* · *I don’t think so* / *nah* | `u`{data-form=parser.JOIN_SERIES.not} not + `o`{data-form=parser.JOIN_SERIES.rankMore} the claim or order (the claim does not line up) |
+| **`yael`** / soft **`yaem`** | take up an offered option | *sure* / *I’ll take that* · *okay* / *sure, I guess* | `a`{data-form=parser.JOIN_SERIES.and} add + `e`{data-form=parser.JOIN_SERIES.orExactlyOne} this option |
 
 The two vowels are the part to learn, and the Cue column explains them one at a time. `yaol` and `yuol` are a pair: both say whether the claim matches, and the first vowel says which way. `yael` does a different job, taking up an option someone offered, as English *sure* does. Here are all six, each firm word followed by its soft form, and each after the question or offer it answers:
 

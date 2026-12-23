@@ -86,7 +86,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-vowels", says: "When the claim counts: a restrictor on `/w/` immediately before the `/ɡ/` word (`zalazun wanurul wal gwozeduyol.`); on `/h/` it limits the whole sentence." },
         { anchor: "restrictors.md#always-hual", says: "Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*); the excepted times are left out, not denied (walking in the rain is neither claimed nor denied).", name: "occasion-words-before" },
         { anchor: "restrictors.md#always-hual", says: "Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can.", name: "bare-covers-time" },
-        { anchor: "restrictors.md#always-hual", says: "`hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u`{data-form=form.forceVowel.not} ≈ undo, then `a`{data-form=form.forceVowel.and} ≈ add.", name: "before-may-possible" },
+        { anchor: "restrictors.md#always-hual", says: "`hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo, then `a`{data-form=parser.JOIN_SERIES.and} ≈ add.", name: "before-may-possible" },
         { anchor: "restrictors.md#on-the-following-adjective-w", says: "a restrictor on `w`{data-form=form.roleLetter.nextDescriber} right before an adjective limits when that adjective holds, with the same vowels and endings as on `h`{data-form=form.roleLetter.adverb}: `wal` never, `wual` always, `war` sometimes, `wer` anytime, `wur` some other time (`zazozon wal guzemel.`)." },
       ],
       accept: [{ text: "zazozon vowurol herulal hal.", teach: true }, { text: "zahelan vozuyel hual.", teach: true }, { text: "zalazun veruvol har.", teach: true }, { text: "zazozon wal guzemel.", teach: true }, { text: "zazozon werulal wal guzemel.", teach: true }, { text: "zalazun wanurul wal gwozeduyol.", teach: true }, { text: "yel war guzemel zahelan.", teach: true }, { text: "hual zazozon vowurol thomam.", teach: true }],
@@ -164,7 +164,7 @@ export const grammar = {
         { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "To say the kind holds at every time, add `hual` (*always*) after the kind word:" },
       ],
       agentText: [
-        { anchor: "restrictors.md#always-hual", says: "*always* = bare `hual` (vowels `u`{data-form=form.forceVowel.not} then `a`{data-form=form.forceVowel.and}, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`).", name: "always-bare-vowels" },
+        { anchor: "restrictors.md#always-hual", says: "*always* = bare `hual` (vowels `u`{data-form=parser.JOIN_SERIES.not} then `a`{data-form=parser.JOIN_SERIES.and}, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`).", name: "always-bare-vowels" },
         { anchor: "restrictors.md#always-hual", saidBy: "word.reading.restrictor#occasion-words-before" },
         { anchor: "restrictors.md#always-hual", says: "Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains).", name: "listed-exception-one" },
         { anchor: "restrictors.md#always-hual", says: "Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`).", name: "open-leaves-room" },
@@ -321,7 +321,7 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "restrictors.md#only-when-never-hal", says: "Cue: `a`{data-form=form.forceVowel.and} ≈ add.", kind: "noise", why: "a mnemonic for the vowel `a`; no form rule" },
+      { anchor: "restrictors.md#only-when-never-hal", says: "Cue: `a`{data-form=parser.JOIN_SERIES.and} ≈ add.", kind: "noise", why: "a mnemonic for the vowel `a`; no form rule" },
       { anchor: "restrictors.md#sometimes-anytime-some-other-time", says: "Table: `har` / `her` / `hur`.", kind: "noise", why: "a pointer to the section's table; the three words are backed by the sentences before" },
       { anchor: "restrictors.md#on-the-following-adjective-w", says: "Table: `/h/` vs `/w/`.", kind: "noise", why: "a pointer to the section's table; the two letters are backed by the sentences before" },
       { anchor: "restrictors.md#listed-occasions-open", says: "Same ending choice as on a join or a hook (hooks#closed-open).", name: "same-ending-choice", kind: "noise", why: "a pointer to the join and hook endings; the `hal` / `ham` choice is the sentence before's" },

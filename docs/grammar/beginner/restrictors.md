@@ -45,7 +45,7 @@ A restrictor is built like a [join](joins.md) word, with the adverb letter `h`{d
 **Compare with:** a [sake](sakes.md) names what a claim is *for*. A restrictor on `/h/` says *when* it counts.
 
 ### Only when / never (`hal`)
-<!-- Agent summary: *only when X* = occasion words (times or cases, each on `/h/` and made from a lexicon root, not a grammar word), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words made from a lexicon root right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a`{data-form=form.forceVowel.and} ≈ add. -->
+<!-- Agent summary: *only when X* = occasion words (times or cases, each on `/h/` and made from a lexicon root, not a grammar word), then the restrictor `hal` last, as a join closes its list: `zazozon vowurol herulal hal.` Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the listed occasions are all the times the claim holds. No occasion → empty closed list → *never*: `zalazun vowurol hal.` The list = the whole run of `/h/` words made from a lexicon root right before the restrictor; with no restrictor after them, `/h/` words are manner adverbs (`zazozon vowurol hadurom halozum.` = quickly and quietly). Near misses: *only Azozon* limits who, not when → single-item join (`zazozon zal vowurol.`); *the guard who sits* picks out a person and is not a restrictor. Cue: `a`{data-form=parser.JOIN_SERIES.and} ≈ add. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #only-when-never-hal | rows 8b5269f5be04 | prose 7b077eb34e34 | confirmed by agent 2026-12-22, prose unchanged
 rows: 3 (src/grammar/restrictors/core.ts)
@@ -71,7 +71,7 @@ row restrictor.onlyWhen | word | allowed
 *Reach: [the whole claim](clause.md#which-covers-which) · Order: [the earlier covers the later](clause.md#which-covers-which) · [Part of the claim](clause.md#which-covers-which)*
 <!-- /trait-badge -->
 
-English *only when it rains* names the times when a claim is true and rules out every other time. In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`{data-form=form.roleLetter.adverb}, and then end the list with the restrictor **`hal`**. It comes last, the way a [join](joins.md) word comes after its items, and its closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} means what it means on a join: the list is complete, so these are all the times the claim holds. (cue: think of `a`{data-form=form.forceVowel.and} as *add*: the listed times add up to all the times you mean)
+English *only when it rains* names the times when a claim is true and rules out every other time. In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`{data-form=form.roleLetter.adverb}, and then end the list with the restrictor **`hal`**. It comes last, the way a [join](joins.md) word comes after its items, and its closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} means what it means on a join: the list is complete, so these are all the times the claim holds. (cue: think of `a`{data-form=parser.JOIN_SERIES.and} as *add*: the listed times add up to all the times you mean)
 
 > `zazozon vowurol herulal hal.`
 >
@@ -110,7 +110,7 @@ English *only* has another use that isn't about time. *Only Azozon walks* limits
 **Compare with:** English *the guard who sits* picks out which person you mean ([which person or thing](dependents.md#which-noun)). It says nothing about when a claim holds, so it isn't a restrictor.
 
 ### Always (`hual`)
-<!-- Agent summary: *always* = bare `hual` (vowels `u`{data-form=form.forceVowel.not} then `a`{data-form=form.forceVowel.and}, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*); the excepted times are left out, not denied (walking in the rain is neither claimed nor denied). Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u`{data-form=form.forceVowel.not} ≈ undo, then `a`{data-form=form.forceVowel.and} ≈ add. Command + `hual` (bare or with exceptions) = standing order: stays in force, done again after each turn (`yol vowurol hual.`); a later *don't* of the same act ends it (`yul vowurol.`). -->
+<!-- Agent summary: *always* = bare `hual` (vowels `u`{data-form=parser.JOIN_SERIES.not} then `a`{data-form=parser.JOIN_SERIES.and}, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*); the excepted times are left out, not denied (walking in the rain is neither claimed nor denied). Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Cue: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo, then `a`{data-form=parser.JOIN_SERIES.and} ≈ add. Command + `hual` (bare or with exceptions) = standing order: stays in force, done again after each turn (`yol vowurol hual.`); a later *don't* of the same act ends it (`yul vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #always-hual | rows 61b0a746f24c | prose a38dbfa62bbd | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/restrictors/core.ts)
@@ -122,7 +122,7 @@ row restrictor.always | word | allowed
   teach: zahelan vozuyel hual. ; zahelan vozuyel huam. ; zazozon vowurol herulal hual. ; zazozon vowurol herulal huam. ; zalazun vuvuvul hanurul hual. ; zalazun vowurol hanurul huam. ; zazozon godozel hual.
 -->
 
-To say a claim holds at every time, use **`hual`**, the restrictor with the two vowels `u`{data-form=form.forceVowel.not} then `a`{data-form=form.forceVowel.and}. It works like the join `zual` *everything* ([everything](joins.md#everything-ua)): on its own it covers every time, and items before it are the ones left out. (cue: think of `u`{data-form=form.forceVowel.not} as *undo*, then `a`{data-form=form.forceVowel.and} as *add*)
+To say a claim holds at every time, use **`hual`**, the restrictor with the two vowels `u`{data-form=parser.JOIN_SERIES.not} then `a`{data-form=parser.JOIN_SERIES.and}. It works like the join `zual` *everything* ([everything](joins.md#everything-ua)): on its own it covers every time, and items before it are the ones left out. (cue: think of `u`{data-form=parser.JOIN_SERIES.not} as *undo*, then `a`{data-form=parser.JOIN_SERIES.and} as *add*)
 
 > `zahelan vozuyel hual.`
 >
@@ -193,8 +193,8 @@ To say *sometimes*, *anytime* or *some other time*, you don't name an occasion a
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
 | `har` | unspecified member of the time inventory | *sometimes* / *at some time* | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} names a member |
-| `her` | unspecified member of a one-choice time menu | *anytime* (any one particular time, whichever you pick) | `e`{data-form=form.forceVowel.orExactlyOne} ≈ choice |
-| `hur` | unspecified leftover occasion | *some other time* | `u`{data-form=form.forceVowel.not} ≈ undo |
+| `her` | unspecified member of a one-choice time menu | *anytime* (any one particular time, whichever you pick) | `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice |
+| `hur` | unspecified leftover occasion | *some other time* | `u`{data-form=parser.JOIN_SERIES.not} ≈ undo |
 
 > `zalazun veruvol har.`
 >
@@ -339,8 +339,8 @@ To say *when it rains, among other times*, end the list with open **`ham`** inst
 <!-- cheat-sheet: restrictors-spans -->
 | Ageben | Use | English | Cue |
 |--------|-----|---------|-----|
-| `hal` / `ham` | listed times; empty list is *never* | *only when…* / *when…, among other occasions* · bare *never* / *never, as far as I know* | `a`{data-form=form.forceVowel.and} ≈ add |
-| `hual` / `huam` | every time minus listed exceptions | *always except when…* · bare *always* / *usually* (*always, as far as I know*) | `u`{data-form=form.forceVowel.not} ≈ undo then `a`{data-form=form.forceVowel.and} ≈ add |
+| `hal` / `ham` | listed times; empty list is *never* | *only when…* / *when…, among other occasions* · bare *never* / *never, as far as I know* | `a`{data-form=parser.JOIN_SERIES.and} ≈ add |
+| `hual` / `huam` | every time minus listed exceptions | *always except when…* · bare *always* / *usually* (*always, as far as I know*) | `u`{data-form=parser.JOIN_SERIES.not} ≈ undo then `a`{data-form=parser.JOIN_SERIES.and} ≈ add |
 
 A list can hold more than one occasion. Here are two, closed with `hal` and then left open with `ham`:
 
