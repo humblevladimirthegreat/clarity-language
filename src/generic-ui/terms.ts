@@ -8,7 +8,7 @@ import { isAndList, isEvery } from "../interpret/host.js";
 import { termValue } from "../interpret/value.js";
 import type { Detail, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { Look } from "./adapter.js";
 import { holderIn, type Names } from "./narrow.js";

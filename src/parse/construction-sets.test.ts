@@ -3,37 +3,31 @@ import { describe, it } from "node:test";
 
 import { CONSTRUCTIONS } from "../grammar/registry.js";
 import * as lists from "./construction-sets.js";
-import { jobsBySeries } from "./series-parts.js";
-import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
-import { HOOK_MEMBER_SETS, hookMemberName } from "./hook-members.js";
-import { memberOfText, membersOfText } from "./set-jobs.js";
+import { holdsCodes } from "../forms/inventory.js";
+import { HOOK_MEMBER_SETS, hookMemberName } from "../forms/hook-members.js";
+import { type JobSet, memberJobs, membersOfText, memberText } from "../forms/set-jobs.js";
 
 
-/** The 15 groups `scripts/grammar-sets.ts` reads as parser sets, each with the prefix its members' ids take in the row registry. */
+/** The 15 groups whose members are construction ids, each with the prefix its members' ids take in the row registry. */
 const PREFIXES = lists.CONSTRUCTION_ID_PREFIXES;
 const NAMES = Object.keys(PREFIXES) as (keyof typeof PREFIXES)[];
 
 describe("construction sets", () => {
-  it("holds a list for each of the 15 groups, and no other", () => {
+  it("holds a list for each group whose members are no form table's, and no other", () => {
     const listed = Object.entries(lists).filter(([, value]) => Array.isArray(value)).map(([name]) => name);
-    assert.deepEqual(listed.sort(), [...NAMES].sort());
+    assert.deepEqual(listed.sort(), NAMES.filter((name) => !holdsCodes(`parser.${name}`)).sort());
   });
 
   it("lists in each group ids of the row registry, under the group's prefix", () => {
-    // The ending, plural, series, stand-in, hook and range groups keep the form table's spellings; their row ids take the job
-    // (a hook's, the job in the first hook set holding it: `hook.add` for `al`).
-    const standIn = jobsBySeries(STAND_IN_CONSTRUCTIONS_FORMS);
-    const member = (name: keyof typeof PREFIXES, key: string) =>
-      name === "WORD_ENDING_CONSTRUCTIONS" ? memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", key) : name === "WORD_PLURAL_CONSTRUCTIONS" ? memberOfText("form.roleLetter", key) : name === "JOIN_SERIES_CONSTRUCTIONS" ? memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", key) : name === "STAND_IN_CONSTRUCTIONS" ? standIn.get(memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", key))
-        : name === "HOOK_FORM_CONSTRUCTIONS" ? hookMemberName(membersOfText(HOOK_MEMBER_SETS, key))
-        : name === "RANGE_MEMBER_CONSTRUCTIONS" ? memberOfText("parser.RANGE_MEMBER_CONSTRUCTIONS", key)
-        : key;
-    const missing = NAMES.flatMap((name) => (lists[name] as readonly string[]).map((key) => `${PREFIXES[name]}.${member(name, key)}`).filter((id) => !CONSTRUCTIONS.has(id)));
+    // A form table's group is its members' jobs; a hook's id takes the job in the first hook set holding it (`hook.add` for `al`).
+    const jobs = (set: JobSet) => memberJobs(set).map((job) => (set === "parser.HOOK_FORM_CONSTRUCTIONS" ? hookMemberName(membersOfText(HOOK_MEMBER_SETS, memberText(set, job))) : job));
+    const members = (name: keyof typeof PREFIXES): readonly string[] => (holdsCodes(`parser.${name}`) ? jobs(`parser.${name}` as JobSet) : (lists as unknown as Record<string, readonly string[]>)[name]!);
+    const missing = NAMES.flatMap((name) => members(name).map((key) => `${PREFIXES[name]}.${key}`).filter((id) => !CONSTRUCTIONS.has(id)));
     assert.deepEqual(missing, []);
   });
 
   it("maps each series to a member of its group", () => {
-    const series = lists.JOIN_SERIES_CONSTRUCTIONS.map((code) => memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", code)) as readonly string[];
+    const series = memberJobs("parser.JOIN_SERIES_CONSTRUCTIONS") as readonly string[];
     const strays = (group: Record<string, string>, members: readonly string[]) =>
       Object.entries(group).filter(([from, key]) => !series.includes(from) || !members.includes(key));
     assert.deepEqual(strays(lists.POLAR_GROUP, lists.POLAR_CONSTRUCTIONS), []);

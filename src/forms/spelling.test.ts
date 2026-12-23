@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { readCode, spellCode } from "../parse/word-codes.js";
+import { readCode, spellCode } from "./word-codes.js";
 import { codeOfJob, codesByJob, defaultFormInventory, formOfJob, membersByJob, jobOfCodeIn, jobOfFormIn, movedFormInventory, defaultSpelling, heldSpelling, codeText, codesIn, jobOfText } from "./inventory.js";
 import { asSpelling, spellingMoves, type Code, type Spelling } from "./spelling.js";
 

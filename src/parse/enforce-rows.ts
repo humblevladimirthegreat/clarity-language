@@ -3,6 +3,7 @@
 // it names (`enforceAt`); a row whose partner has a `scope` runs over that scope (`enforceScope`). The sites
 // (enforce-structure.ts) hand over the word and name no row. A row whose `count` names a counted scope runs over the
 // scope's units (`enforceCount`). A `word` row is still run by its id (`enforceWordRow`).
+import { writtenBeside } from "../forms/word-reads.js";
 import { expandFiles } from "../grammar/expand.js";
 import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
@@ -15,9 +16,9 @@ import { ConstructionError } from "./enforce.js";
 import { type HookJob, mixedSpanEnds } from "./hook-jobs.js";
 import type { AnaphorBind, Clause, ClauseCoord, LexWord, Pos, Unit } from "./types.js";
 import { checkSlot, type SlotTables, slotMatches, unitMatches, unitWord } from "./slot-match.js";
-import { likelihoodOutOfRange } from "./number-body.js";
+import { likelihoodOutOfRange } from "../forms/number-body.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { memberSpelling } from "./set-jobs.js";
+import { memberSpelling } from "../forms/set-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 
 /** A rule a row names as `predicate`: a test no row field can state, kept as code under the row's id. */
@@ -310,7 +311,7 @@ function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables):
   // A pair the rule does not hold for: the host and the word after it are one of `except` (`ul` + `barl`).
   const after = placed.after;
   if (after && partner.except?.some((pair) => slotMatches(pair.host, placed.word, placed.job, undefined, tables) && hostedFound(pair.partner, pair.amount, after, placed, tables, pair.amountOn))) return;
-  if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? `${placed.word.raw} ${placed.after?.raw ?? ""}`.trim());
+  if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? writtenBeside(placed.word, placed.after));
 }
 
 /** The row fields `partnerHolds` reads or lets pass: its slots and partner, and what only documents the row. */

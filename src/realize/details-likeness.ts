@@ -11,7 +11,7 @@ import { detailsAt, unit, type DetailContext, type PlacedDetails } from "./detai
 import { detailEntry } from "./entries.js";
 import { isSameRole, rangeDetail } from "./details-range.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { frontLeaf, type LeafFront } from "../forms/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 

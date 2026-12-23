@@ -7,7 +7,7 @@
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { tryParseWord, unlessRejected } from "../parse/try-parse.js";
 

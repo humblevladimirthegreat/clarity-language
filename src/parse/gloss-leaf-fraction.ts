@@ -3,7 +3,7 @@ import { built, endingPart, frontPartsOf, part, type BuiltWord } from "../forms/
 import type { GlossIndex } from "./gloss-inverse.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { plainSpokenPart } from "../forms/spoken-number.js";
-import { leafPattern } from "./leaf-front.js";
+import { leafPattern } from "../forms/leaf-front.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 const FRACTION_DIGITS: Record<string, string> = { half: "2", third: "3", quarter: "4" };

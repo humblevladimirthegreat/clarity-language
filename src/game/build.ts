@@ -21,13 +21,13 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { looksLikeMorphLine } from "../parse/morph-gloss-blocks.js";
 import { unknownWords } from "../parse/lexicon-check.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import { DEFAULT_WORD_PARSER, parseWords, WordParseError } from "../parse/word.js";
+import { DEFAULT_WORD_PARSER, parseWords, WordParseError } from "../forms/word.js";
 import { REPO_ROOT } from "../repo-paths.js";
 import type { EngineData } from "./engine.js";
 import { FIXED } from "./generate.js";
 import type { GateData } from "./gating.js";
 import type { RecastRule } from "./recast.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 
 const GRAMMAR_DIR = join(REPO_ROOT, "docs", "grammar");

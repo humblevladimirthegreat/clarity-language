@@ -3,20 +3,20 @@
 import { assertNever, invariant } from "../assert.js";
 import { codeOfJob, codesByJob, defaultFormInventory, holdsCodes, jobOfCodeIn, jobOfText } from "../forms/inventory.js";
 import { rootEndingJob } from "../forms/word-reads.js";
-import { type SetName, membersOf } from "../grammar/sets.generated.js";
+import type { SetName } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { type ClassifyTables, isStandIn } from "./classify.js";
-import { CODE_TABLE, type CodeSetRow } from "./code-table.js";
-import { actJobOf, codeRow, codeSets, hostKey, overlayCode } from "./word-codes.js";
+import { CODE_TABLE, type CodeSetRow } from "../forms/code-table.js";
+import { actJobOf, codeRow, codeSets, hostKey, overlayCode } from "../forms/word-codes.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { isPartsSet, jobOfParts } from "./series-parts.js";
-import { memberCode, memberCodeAt } from "./set-jobs.js";
+import { isPartsSet, jobOfParts } from "../forms/series-parts.js";
+import { memberCode, memberCodeAt, kindsIn } from "../forms/set-jobs.js";
 import { isKeyedByJob } from "../grammar/expand.js";
 import type { HookJob } from "./hook-jobs.js";
-import { BODY_FIELDS, bodyMatches } from "./number-body.js";
+import { BODY_FIELDS, bodyMatches } from "../forms/number-body.js";
 import { isLinkerWord } from "./tokens.js";
 import type { AnaphorBind, Ending, LexWord, PointerVowel, RolePart, Unit } from "./types.js";
-import { HOOK_MEMBER_SETS, hookMemberKey, type HookMembers, hookParts, type HookParts } from "./hook-members.js";
+import { HOOK_MEMBER_SETS, hookMemberKey, type HookMembers, hookParts, type HookParts } from "../forms/hook-members.js";
 import { type Code } from "../forms/spelling.js";
 
 /**
@@ -129,7 +129,7 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
   // A holder's host kind (`evidential` for `thabel` in `thabelazawan`), as `holderKind` reads it.
   "parser.HOLDER_HOST_KINDS": (word, tables) => {
     const kind = holderKind(word, tablesFor("parser.HOLDER_HOST_KINDS", tables));
-    return kind !== undefined && membersOf("parser.HOLDER_HOST_KINDS").includes(kind) ? kind : undefined;
+    return kind !== undefined && kindsIn("parser.HOLDER_HOST_KINDS").includes(kind) ? kind : undefined;
   },
   // The directive act words (`yol`, `yum`), as `isDirectiveAct` reads them (enforce-structure.ts).
   "parser.DIRECTIVE_ACTS": (word) => {
@@ -148,7 +148,7 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
  */
 function memberRootJob({ set, root }: Slot): string | undefined {
   if (set === undefined || root === undefined) return undefined;
-  if (!holdsCodes(set)) return membersOf(set).includes(root) ? root : undefined;
+  if (!holdsCodes(set)) return kindsIn(set).includes(root) ? root : undefined;
   return isKeyedByJob(set) ? (Object.hasOwn(codesByJob(set), root) ? root : undefined) : jobOfText(set, root);
 }
 

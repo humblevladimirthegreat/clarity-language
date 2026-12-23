@@ -5,12 +5,12 @@
  * or a pointer into the parse.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import type { AnaphorKind, NumberStem, Pos, SharedRole } from "../parse/types.js";
 import type { Detail, Frame, FrameFamily, Link, LinkKind, PairKind, Reading, ReadingId, StanceList, Term } from "../interpret/types.js";
 import { carriedOf } from "../interpret/reply-clause.js";
-import { hookCompoundCode } from "../parse/hook-compounds.js";
+import { hookCompoundCode } from "../forms/hook-compounds.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 
 /** The field types the view names, so a realizer file needs no import from the parser's types. */

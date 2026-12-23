@@ -8,7 +8,7 @@
  * This module holds every cast to either type: a cast to one elsewhere fails `lint inventory sides`
  * (scripts/lint-inventory-sides.ts). `asSpelling` starts a spelling on text whose side its reader knows, and refuses a
  * value already typed; a code is only looked up (`codeOfJob`, inventory.ts), never made of text. `formJob`, `readCode`
- * and `spellCode` (src/parse/word-codes.ts) turn a spelling into a code and back, through a member's job. Uses no Node
+ * and `spellCode` (src/forms/word-codes.ts) turn a spelling into a code and back, through a member's job. Uses no Node
  * API, since the site bundles the parser.
  */
 
@@ -16,6 +16,9 @@ declare const SIDE: unique symbol;
 
 /** Letters as an inventory spells them: a word as written, a set's member, an overlay row's sense form. */
 export type Spelling = string & { readonly [SIDE]: "spelling" };
+
+/** What a parsed word keeps of its letters, for the type of `LexWord` (src/parse/types.ts): itself as written, and its overlay row's sense form. */
+export type WrittenLetters = { readonly raw: Spelling; readonly senseForm: Spelling };
 
 /** A member's code, as `codeOfJob` and `readCode` return one: its set and job, opaque, with no letters to read. */
 export type Code = { readonly [SIDE]: "code" };

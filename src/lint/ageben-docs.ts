@@ -9,14 +9,14 @@ import {
   classify,
   type ClassifyTables,
 } from "../parse/classify.js";
-import { toneRunLength } from "../parse/span-scan.js";
+import { toneRunLength } from "../forms/span-scan.js";
 import { wordConstructions } from "../parse/construction-trace.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { visitResult } from "../parse/ast-walk.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
 import { classifyTokenBranch } from "../parse/tokens.js";
-import { parseWord } from "../parse/word.js";
-import { actWordJob } from "../parse/word-codes.js";
+import { parseWord } from "../forms/word.js";
+import { actWordJob } from "../forms/word-codes.js";
 import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { traceFragment, traceTemplate, TraceError } from "./template-trace.js";
 import { fixPromptRanges } from "./practice-items.js";

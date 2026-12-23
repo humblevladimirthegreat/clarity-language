@@ -20,8 +20,8 @@ import {
   stanceValue,
 } from "./query.js";
 import { writtenHookForm, posPrefix } from "../parse/written-forms.js";
-import { firstMemberText, memberText } from "../parse/set-jobs.js";
-import { HOOK_MEMBER_SETS } from "../parse/hook-members.js";
+import { firstMemberText, memberText } from "../forms/set-jobs.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 
 export const MAP_FIELDS = ["series", "form", "marker", "scope", "answer", "stance", "pointer", "locus"] as const;
 export type MapField = (typeof MAP_FIELDS)[number];

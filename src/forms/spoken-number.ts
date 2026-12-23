@@ -6,7 +6,7 @@
  * the site bundles the glosser, which reads this.
  */
 import { invariant } from "../assert.js";
-import { spokenOfWritten } from "../parse/number-marker.js";
+import { spokenOfWritten } from "./number-marker.js";
 import { part, type BuiltPart } from "./built.js";
 import { codeOfJob, codeText, formOfJob, type FormInventory, membersByJob, perInventory } from "./inventory.js";
 

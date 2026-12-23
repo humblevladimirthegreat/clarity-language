@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { isTreeRoot } from "../parse/default-tables.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
-import { parseWord } from "../parse/word.js";
+import { parseWord } from "./word.js";
 import { formsCorpus, formsSource } from "./corpus.js";
 import { UnspelledWord, wordParts } from "./parts.js";
 import { DEFAULT_INVENTORY, respellerParts, respellText, respellWord, textWords, type Inventory } from "./respell.js";

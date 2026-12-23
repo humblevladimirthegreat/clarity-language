@@ -6,7 +6,7 @@ import { grammar as discourseHooks } from "./hooks/discourse.js";
 import { citesOf, compareList, decisionAnchor, expandFiles, expandRows, firstSolve, rowSite, sideString, solvesOf } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { GRAMMAR_SETS } from "./sets.generated.js";
-import { memberText, memberOfText } from "../parse/set-jobs.js";
+import { memberText, memberOfText } from "../forms/set-jobs.js";
 import type { ConstructionRow, GrammarFile } from "./types.js";
 const cite = { anchor: "fixture.md#ends", quote: "q" };
 

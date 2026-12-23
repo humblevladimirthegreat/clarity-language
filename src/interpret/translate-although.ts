@@ -17,7 +17,7 @@ import { claimTerms, isOrList, termFrames } from "./translate-helpers.js";
 import { condition, namedObstacle, nounCondition, pool } from "./translate-conditions.js";
 import { readingPair } from "./translate-pairs.js";
 import type { Translator } from "./translate.js";
-import { frontText, HOSTED } from "../parse/leaf-front.js";
+import { frontText, HOSTED } from "../forms/leaf-front.js";
 
 /**
  * *Even if* (because-and-iff.md#unless-and-even-if): the *if* hinge right under `thezem`, sharing its condition, as the

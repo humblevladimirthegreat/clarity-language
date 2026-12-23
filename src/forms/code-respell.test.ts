@@ -5,12 +5,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { CODE_TABLE, type CodePart } from "../parse/code-table.js";
+import { CODE_TABLE, type CodePart } from "./code-table.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { built, endingPart, frontParts, part } from "./built.js";
 import { codeTables, respellerInventory, spellBuilt } from "./code-respell.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { HOSTED } from "../parse/leaf-front.js";
+import { HOSTED } from "./leaf-front.js";
 import { stemOn } from "../parse/gloss-inverse.js";
 import { defaultFormInventory, movedFormInventory, type FormInventory } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellWord, respellWordAlone } from "./respell.js";

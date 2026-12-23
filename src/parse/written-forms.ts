@@ -3,7 +3,7 @@
  * the rewriters can share them without loading the example search.
  */
 import type { MorphWord } from "./types.js";
-import { memberText } from "./set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /** The PoS prefix as written: the letter, with its `l` on a `gl-` / `bl-` word. */
 export function posPrefix(word: MorphWord): string {

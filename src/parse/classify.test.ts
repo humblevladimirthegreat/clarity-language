@@ -13,8 +13,8 @@ import {
   lexiconContentRoots,
   unknownLexiconContentRoots,
 } from "./classify.js";
-import { parseWord } from "./word.js";
-import { memberText } from "./set-jobs.js";
+import { parseWord } from "../forms/word.js";
+import { memberText } from "../forms/set-jobs.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const publishedPath = join(rootDir, "data", "lexicon-published.csv");

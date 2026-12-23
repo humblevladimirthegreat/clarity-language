@@ -4,9 +4,9 @@
  */
 import { jobOfCodeIn } from "../forms/inventory.js";
 import type { ParserJoinSeriesJob } from "../grammar/sets.generated.js";
-import { isMemberJob, memberCode } from "./set-jobs.js";
+import { isMemberJob, memberCode } from "../forms/set-jobs.js";
 import type { LexWord, NumberStem, Series } from "./types.js";
-import type { HookMembers } from "./hook-members.js";
+import type { HookMembers } from "../forms/hook-members.js";
 
 /** Each join series job's name in word cards. */
 const JOIN_SERIES_ENGLISH: Readonly<Record<ParserJoinSeriesJob, string>> = {

@@ -17,7 +17,7 @@ const context = (): DetailContext => ({
 const detail = (kind: string, key: string, values: Record<string, string> = {}, hosted?: MeaningTerm): MeaningDetail => ({ kind, key, values, hosted });
 import { placeDetail } from "./details-place.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 
 describe("placeDetail", () => {
   it("writes a locative relation before the verb", () => {

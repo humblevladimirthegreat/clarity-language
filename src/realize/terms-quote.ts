@@ -13,7 +13,7 @@ import type { Ending } from "./words.js";
 import { claimGloss } from "./claim.js";
 import { nameLabel, spanLabel, spellsAs } from "./terms-literal.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { frontLeaf, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** Each cite's span values (`bracket`, `marks`, `close`), set by its `quote` frame (frames-span.ts) before its term is written. */

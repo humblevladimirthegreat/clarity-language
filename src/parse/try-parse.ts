@@ -7,7 +7,7 @@
 import { UnknownWordError } from "./morph-gloss-tables.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import type { MorphWord } from "./types.js";
-import { parseWord, WordParseError } from "./word.js";
+import { parseWord, WordParseError } from "../forms/word.js";
 
 /** A parse rejection: a word the word grammar refuses, a sentence (or construction) the parser refuses, or a word the lexicon cannot gloss. */
 export function isParseRejection(error: unknown): error is WordParseError | SentenceParseError | UnknownWordError {

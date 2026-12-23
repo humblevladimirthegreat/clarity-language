@@ -14,7 +14,7 @@ import type { FrameSlots } from "./frames.js";
 import { frameEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
 import type { Pos } from "../parse/types.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /** The say words' grammar row: its `implied` is the party a say word leaves unwritten. */
 const SAY_ROW = "word.family.say";

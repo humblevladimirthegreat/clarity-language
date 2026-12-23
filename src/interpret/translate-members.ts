@@ -27,7 +27,7 @@ import type { Translator } from "./translate.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
 import { isClaimRole } from "./claim-roles.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /** The keys of a same-role word's detail (`sameRoleKey`, read.ts). */
 const MEMBER_KEYS: ReadonlySet<string> = new Set(["lexReading:sameRole", "overlay:likeness:cite"]);

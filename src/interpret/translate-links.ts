@@ -21,8 +21,8 @@ import { filledRules, hookJobs } from "./translate-rows.js";
 import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
-import { extraNounMembers, hookMemberOfParts, hookParts } from "../parse/hook-members.js";
+import { memberText } from "../forms/set-jobs.js";
+import { extraNounMembers, hookMemberOfParts, hookParts } from "../forms/hook-members.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { writtenAs } from "../forms/word-reads.js";
 

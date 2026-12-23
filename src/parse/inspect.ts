@@ -12,17 +12,17 @@ import type { WordBrackets } from "./gloss-structure.js";
 import { visitResult, type Visitor } from "./ast-walk.js";
 import { parseWithTables } from "./parse-core.js";
 import { SentenceParseError } from "./sentence-shapes.js";
-import { firstMemberText, memberJob, memberSpelling, memberText } from "./set-jobs.js";
+import { firstMemberText, memberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { AnaphorBind, Ending, LexWord, MorphWordFamily, ParseResult, Pos, PunctKind, Series, SharedRecord, SharedRole } from "./types.js";
-import { scanChunks } from "./span-scan.js";
-import { parseWord, WordParseError } from "./word.js";
-import { shapeMissApplies, withShape, wordShapeHit, type WordShapeHit } from "./word-shape-rows.js";
+import { scanChunks } from "../forms/span-scan.js";
+import { parseWord, WordParseError } from "../forms/word.js";
+import { shapeMissApplies, withShape, wordShapeHit, type WordShapeHit } from "../forms/word-shape-rows.js";
 import { isParseRejection } from "./try-parse.js";
 import { shownExpected } from "./expected-list.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { HOOK_MEMBER_SETS } from "./hook-members.js";
-import { frontOf, frontSpelling } from "./leaf-front.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
+import { frontOf, frontSpelling } from "../forms/leaf-front.js";
 
 /** A join's series as a word card shows it: the default inventory's spelling. */
 const spellSeries = (series: Series): string => memberSpelling("parser.JOIN_SERIES_CONSTRUCTIONS", series, defaultFormInventory()); // default inventory: the tree's spelling, as the word card shows it

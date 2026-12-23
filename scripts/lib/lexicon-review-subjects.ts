@@ -11,7 +11,7 @@ import {
   type PublishedRow,
 } from "../../src/lexicon-search.js";
 import { ROLE } from "../../src/grammar/jobs.generated.js";
-import { isMemberJob, memberText } from "../../src/parse/set-jobs.js";
+import { isMemberJob, memberText } from "../../src/forms/set-jobs.js";
 import type { Pos } from "../../src/parse/types.js";
 import { invariant } from "../../src/assert.js";
 import { REPO_ROOT, dataPath } from "../../src/repo-paths.js";

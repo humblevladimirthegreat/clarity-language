@@ -20,7 +20,7 @@
   // A field stated `unset`: present in the analysis with no value (a stand-in's `plural`).
   const shapeUnset = Symbol("unset");
 
-  // The analysis a generated shape rule gives (src/parse/word-shape-rules.ts, grammar-tables.md#shape-terms): its fields
+  // The analysis a generated shape rule gives (src/forms/word-shape-rules.ts, grammar-tables.md#shape-terms): its fields
   // in order, each keyed by its path, an object made for a path's head where it first stands, and a field whose value is
   // missing (undefined, null) or false dropped; an unset field stays, undefined.
   function shapeFields(fields) {
@@ -94,7 +94,7 @@
 
   // A mantissa + bare wa / wu is one digitless-exp stem (`bawa` = `1e`), in both spellings (`g+1e`): a `0` or `1` on
   // any marker, and any mantissa, several digits or a decimal, on a hyperbole's marker `+`, `-`, `#` (`gewa` = `3e`,
-  // `bayebawa` = `1.1e`; special-values.md#hyperbole). A number stem's rewrite (src/parse/word-shape-fns.ts): it takes
+  // `bayebawa` = `1.1e`; special-values.md#hyperbole). A number stem's rewrite (src/forms/word-shape-fns.ts): it takes
   // the stem its row's fields give and returns it.
 function foldDigitlessTail(stem) {
   const digitless = stem.digitlessExp;
@@ -153,7 +153,7 @@ function numericBodyOk(stem) {
 }
 
 // A lone exponent group is the writing's digitless-exp body (`rawage` = `+e3`), on a stem with no digitless exponent
-// of its own. A number stem's rewrite (src/parse/word-shape-fns.ts): it takes the stem and returns it.
+// of its own. A number stem's rewrite (src/forms/word-shape-fns.ts): it takes the stem and returns it.
 function foldBareExponent(stem) {
   if (stem.digitlessExp) return stem;
   const only = stem.groups.length === 1 ? stem.groups[0] : null;

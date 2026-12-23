@@ -13,7 +13,7 @@ import { landmarkOf, roleTerm } from "./terms.js";
 import type { StandInWords } from "./body-stand-in.js";
 import { FRAME_ENTRIES } from "./tables.generated.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { frontText, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, HOSTED, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** What the frame stage collects from the reading's frames, for the later stages to place around the body. */

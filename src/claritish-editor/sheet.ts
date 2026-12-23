@@ -5,7 +5,7 @@
 // by its job (`concrete`), which the sheet heads with the tree's spelling (`-l`).
 import { stripFormTags } from "../forms/form-tag.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { isMemberJob, memberSpelling } from "../parse/set-jobs.js";
+import { isMemberJob, memberSpelling } from "../forms/set-jobs.js";
 import { cells, spans, tables } from "../lint/cheat-sheet-tables.js";
 
 /** A place on the sheet. String fields may hold `{question}`, filled from the writer's answers. */

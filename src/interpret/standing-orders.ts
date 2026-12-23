@@ -33,7 +33,7 @@ import { cascadeStopReply, type Reply } from "./reply.js";
 import { askVerdict, commandFrames, forceOf } from "./run.js";
 import type { Detail, Frame, Reading } from "./types.js";
 import { type ClaimRole } from "./claim-roles.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /** What an order waits for: its listed occasions or exceptions, or the clause of its hinge or time hinge. */
 export type Trigger =

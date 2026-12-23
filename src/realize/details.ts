@@ -7,7 +7,7 @@
  * its `values.gloss`.
  */
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { isMemberJob } from "../parse/set-jobs.js";
+import { isMemberJob } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { namedInPackage, extraNounHookLabel, spanHookLabel } from "../parse/morph-gloss-labels.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
@@ -20,9 +20,9 @@ import { DETAIL_ENTRIES } from "./tables.generated.js";
 import { besideHost, preferOf } from "./rows.js";
 import { sayGloss } from "./frames-say.js";
 import { stanceWordGloss } from "./frames-stance.js";
-import { frontLeaf, HOSTED, type LeafFront } from "../parse/leaf-front.js";
-import type { HookLabels } from "../parse/hook-members.js";
-import { spanJobOfColumn } from "../parse/hook-members.js";
+import { frontLeaf, HOSTED, type LeafFront } from "../forms/leaf-front.js";
+import type { HookLabels } from "../forms/hook-members.js";
+import { spanJobOfColumn } from "../forms/hook-members.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -114,7 +114,7 @@ function sameRoleLabel(gloss: string, ending: string | undefined): string {
 
 /**
  * A hook's label by its job, with its degree words before it (in-clause-hooks.md#hook-w). The reader gives a hook's
- * `series` and `ending` off its members, so `table` is read by the hook's column and ending (`HookLabels`, src/parse/hook-members.ts).
+ * `series` and `ending` off its members, so `table` is read by the hook's column and ending (`HookLabels`, src/forms/hook-members.ts).
  */
 export function hookWord(detail: MeaningDetail, table: HookLabels, writers: DetailWriters): string {
   const { series, ending, gloss } = detail.values;

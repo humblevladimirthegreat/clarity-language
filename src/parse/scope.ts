@@ -12,7 +12,7 @@
  * row states one, nothing where the pair commutes, and an `unordered` entry where the pair is still unsettled.
  */
 import { invariant } from "../assert.js";
-import { writtenMarkerJob } from "./number-marker.js";
+import { writtenMarkerJob } from "../forms/number-marker.js";
 import { fillsStandIn, isAsOfOverlay, isSoftWe, type ClassifyTables } from "./classify.js";
 import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
@@ -21,9 +21,9 @@ import { actWord } from "./series.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit } from "./ast-walk.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { isMemberIn } from "./set-jobs.js";
+import { isMemberIn } from "../forms/set-jobs.js";
 import type { BodyClause, Clause, Ending, GPackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, Series, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
-import { actJobOf, hostKey } from "./word-codes.js";
+import { actJobOf, hostKey } from "../forms/word-codes.js";
 
 /**
  * The family a whole-clause frame belongs to: what kind of frame it is (force, stance, holder, hinge, …), as the

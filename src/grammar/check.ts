@@ -18,9 +18,9 @@
  */
 import { type ClassifyTables, classify } from "../parse/classify.js";
 import { withLexiconClosedRoots } from "../closed-roots.js";
-import { parseWord } from "../parse/word.js";
+import { parseWord } from "../forms/word.js";
 import { ENDING } from "./jobs.generated.js";
-import { memberSpelling } from "../parse/set-jobs.js";
+import { memberSpelling } from "../forms/set-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { OVERLAY_KINDS } from "../lexicon-search.js";
 import { boundaryCell } from "../parse/boundaries.js";

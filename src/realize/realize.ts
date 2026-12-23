@@ -12,7 +12,7 @@ import { collecting, isSpellMiss, keepError, PLACEHOLDER, Unrealized, type Found
 import { saidPart } from "./replies.js";
 import { bracketInside } from "./brackets.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { frontText } from "../parse/leaf-front.js";
+import { frontText } from "../forms/leaf-front.js";
 
 /**
  * Why the realizer wrote nothing: `noRule`, no rule for this key yet; `missingValue`, the view lacks what is needed to

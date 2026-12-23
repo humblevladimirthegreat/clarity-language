@@ -1,4 +1,5 @@
 /** Structure checks on the parsed tree: units in a clause, joins and lists, hosted words, offsets, channels and islands. */
+import { writtenBeside } from "../forms/word-reads.js";
 import { CLOSED } from "../closed-roots.js";
 import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
@@ -8,7 +9,7 @@ import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
 import { isGenitiveHookWord, itemHookJob, nextUnit } from "./hook-jobs.js";
 import { codeOfJob, codesIn } from "../forms/inventory.js";
-import { bodySign } from "./number-body.js";
+import { bodySign } from "../forms/number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, actWord } from "./series.js";
@@ -18,11 +19,11 @@ import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord,
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
-import { jobOfParts } from "./series-parts.js";
-import { actJobOf } from "./word-codes.js";
-import { isMemberIn, memberSpelling } from "./set-jobs.js";
-import { HOSTED, frontSpelling } from "./leaf-front.js";
-import { hookParts } from "./hook-members.js";
+import { jobOfParts } from "../forms/series-parts.js";
+import { actJobOf } from "../forms/word-codes.js";
+import { isMemberIn, memberSpelling } from "../forms/set-jobs.js";
+import { HOSTED, frontSpelling } from "../forms/leaf-front.js";
+import { hookParts } from "../forms/hook-members.js";
 
 /**
  * A hooked join on hook **-l** or **-m** takes its landmark, the `bl-` word right after it (hooked-joins.md#hooked-joins).
@@ -69,10 +70,10 @@ export function enforceRespectively(units: Unit[]): void {
     // The unpicked marker `wohevem` before a tie or hooked join on `-m` is `enforceUnpicked`'s, not a list marker.
     const joinModifiers = part.joinModifiers.filter((w) => w.overlay?.kind !== "unpicked" || !isUnpickedJoinHost(part.join));
     for (const w of joinModifiers) {
-      if (!isRespectively(w)) throw new ConstructionError("joinDetail", `${w.raw} ${part.join?.raw ?? ""}`.trim());
+      if (!isRespectively(w)) throw new ConstructionError("joinDetail", writtenBeside(w, part.join));
     }
     if (series(part.join) !== SERIES.and || part.items < 2) {
-      if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", `${joinModifiers[0]!.raw} ${part.join?.raw ?? ""}`.trim());
+      if (joinModifiers.length > 0) throw new ConstructionError("joinDetail", writtenBeside(joinModifiers[0]!, part.join));
       continue;
     }
     if (joinModifiers.length > 0 && !(part.join!.ending && isMemberIn("parser.RESPECTIVELY_ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS", part.join!.ending))) {
@@ -264,7 +265,7 @@ export function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
     // A holder word right before a PLAN or WANT bar is that bar's holder, built onto it, and no bar of its own.
     const words = part.items.flatMap((item) => (item.kind === "bar" ? [...(item.holder ? [item.holder.word.raw] : []), item.bar.word.raw] : []));
     for (const bar of bars) {
-      if (!isBarStance(bar.word, tables)) throw new ConstructionError("barKind", `${bar.word.raw} ${part.join?.raw ?? ""}`.trim());
+      if (!isBarStance(bar.word, tables)) throw new ConstructionError("barKind", writtenBeside(bar.word, part.join));
       enforceChannelSign(bar.word, bar.hosted, tables);
       enforceOffsetHost(bar.word, bar.hosted, tables);
       enforceAfterRow("channelRankOffset", { word: bar.word, after: bar.hosted?.bound }, tables);
@@ -274,7 +275,7 @@ export function enforceBars(coord: NpCoord, tables: ClassifyTables): void {
       }
     }
     if (bars.length > 1 || part.items.length - bars.length > 1) {
-      throw new ConstructionError("barCount", `${words.join(" ")} ${part.join?.raw ?? ""}`.trim());
+      throw new ConstructionError("barCount", [...words, ...(part.join ? [part.join.raw] : [])].join(" "));
     }
   }
 }

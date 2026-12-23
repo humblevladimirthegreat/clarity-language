@@ -27,7 +27,7 @@
  * row 64's. So does a sentence after the verb with a frame other than a standalone stance join, or with a list other
  * than its verb's denial and the join between its clauses.
  */
-import { isMemberJob } from "../parse/set-jobs.js";
+import { isMemberJob } from "../forms/set-jobs.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { verbContent } from "./match.js";
 import { pool } from "./translate-conditions.js";

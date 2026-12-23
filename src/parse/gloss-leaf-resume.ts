@@ -6,7 +6,7 @@ import { nameRoot, partCode, POINTER_BY_LABEL, REACH_BY_LABEL, ROLE_FRONT } from
 import type { Leaf, LeafForms } from "./gloss-leaf.js";
 import { unquote } from "./gloss-tree.js";
 import { leafEntry } from "./gloss-leaf-entry.js";
-import { leafPattern } from "./leaf-front.js";
+import { leafPattern } from "../forms/leaf-front.js";
 
 /** A resume's built words: a role pointer (the last family tried), a role-compound resume, or a resumed root or built stem on **-r**. */
 export function resumeLeaf({ core, suffix, index }: Leaf): LeafForms {

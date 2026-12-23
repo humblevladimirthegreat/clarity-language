@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { formatReadings } from "../interpret/cli.js";
 import { readText } from "../interpret/read.js";
 import { parseOverlayCsv } from "../lexicon-search.js";
-import { memberOfText } from "../parse/set-jobs.js";
+import { memberOfText } from "./set-jobs.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";

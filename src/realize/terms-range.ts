@@ -9,7 +9,7 @@ import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import { hookWord, hostedOf, spanLabels, titledHookWord, type DetailWriters } from "./details.js";
 import { numberTermLeaf } from "./numbers.js";
 import { Unrealized } from "./gaps.js";
-import { refront } from "../parse/leaf-front.js";
+import { refront } from "../forms/leaf-front.js";
 
 /** The ranges lifted out of a count, which the count's own leaf leaves out. */
 const lifted = new WeakSet<MeaningDetail>();

@@ -87,9 +87,9 @@ import {
 import { isScaleStem } from "./series.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { writtenJob } from "../forms/word-reads.js";
-import { writtenMarkerJob } from "./number-marker.js";
+import { writtenMarkerJob } from "../forms/number-marker.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { isMemberIn } from "./set-jobs.js";
+import { isMemberIn } from "../forms/set-jobs.js";
 import type { LexWord, NumberMarker, Series } from "./types.js";
 import { allowsImpliedSubject, isNamedNounStandIn } from "./classify.js";
 import { NP_HEAD, NP_JOIN, NP_SLOTS, tokenIs } from "./sentence-shapes.js";

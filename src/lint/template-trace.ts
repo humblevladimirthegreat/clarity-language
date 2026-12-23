@@ -16,7 +16,7 @@
 import { CLOSED, closedDerived } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
-import { type MemberJob, memberText } from "../parse/set-jobs.js";
+import { type MemberJob, memberText } from "../forms/set-jobs.js";
 
 /** A template or fragment with no filling that parses: the span's finding, not a bug. */
 export class TraceError extends Error {}

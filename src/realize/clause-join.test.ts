@@ -6,7 +6,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { memberOfText } from "../parse/set-jobs.js";
+import { memberOfText } from "../forms/set-jobs.js";
 import type { MeaningReading, MeaningTerm } from "./meaning.js";
 import { clauseJoinGloss, clauseJoinLeaf, joinedBody } from "./clause-join.js";
 import type { FrameSlots } from "./frames.js";

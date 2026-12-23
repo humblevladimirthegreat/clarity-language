@@ -3,14 +3,14 @@
  * the sentence tree (stage 3), and the discourse layer that resolve adds (stage 4), with the parse options and result.
  */
 
-import type { Spelling } from "../forms/spelling.js";
+import type { WrittenLetters } from "../forms/spelling.js";
 import type { ClauseScope } from "./scope.js";
 import type { AsideContext } from "./resolve.js";
 import type { OverlayKind } from "../lexicon-search.js";
 import type { StanceGrade } from "./overlay-grade.js";
 import type { SetJobs } from "../grammar/jobs.generated.js";
-import type { JobSet, MemberJob } from "./set-jobs.js";
-import type { HookMembers } from "./hook-members.js";
+import type { JobSet, MemberJob } from "../forms/set-jobs.js";
+import type { HookMembers } from "../forms/hook-members.js";
 
 /** An extra-noun hook, by its job in `parser.HOOK_EXTRA_NOUN` (`in` for `al`): a hook prefix's, a hook compound's. */
 export type ExtraNounMember = MemberJob<"parser.HOOK_EXTRA_NOUN">;
@@ -29,7 +29,7 @@ export type PointerVowel = "a" | "e" | "o" | "u";
 /** Label-reach seam: simplex or the six stacks (label-seams.md#reach-vowels). */
 export type ReachVowel = "a" | "e" | "o" | "u" | "ae" | "ao" | "oe" | "ua" | "ue" | "uo";
 
-/** A word's role, by its job in `form.roleLetter` (the role stamp; its letters come from the lookups of `src/parse/set-jobs.ts`). */
+/** A word's role, by its job in `form.roleLetter` (the role stamp; its letters come from the lookups of `src/forms/set-jobs.ts`). */
 export type Pos = SetJobs["form.roleLetter"];
 
 /** Word endings, plus the name instance `-ln` and the stand-in clusters: the members of `parser.WORD_ENDING_CONSTRUCTIONS`. */
@@ -185,7 +185,7 @@ export type TagVowel = "a" | "e" | "o" | "u";
  */
 export type MorphWord = {
   /** The word as written. */
-  raw: Spelling;
+  raw: WrittenLetters["raw"];
   pos?: Pos;
   /** Left-bound `/ɡ/` only (`gl-`). */
   gl?: boolean;
@@ -240,7 +240,7 @@ export type LexOverlay = {
   /** The row's job (its `job`), what a reader and a construction id (`overlay.<job>.<role>`) name. */
   job: OverlayJob;
   /** The row's listed form (its `sense_form`), as the tree spells it: for showing, never for a test. */
-  senseForm: Spelling;
+  senseForm: WrittenLetters["senseForm"];
   /** The row's `pos` letters as the CSV writes them (`th`, `cite`): for showing, never for a test or a key. */
   pos: string;
   /** The role the row's `pos` spells, by job (`stance`), or its `pos` when it names none (`cite`): what ids and keys name. */

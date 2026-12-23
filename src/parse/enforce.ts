@@ -20,10 +20,10 @@ import { isSequenceLinker, topicEffect } from "./linkers.js";
 import { isVerbListAt, markContext } from "./mark-context.js";
 import { SentenceParseError } from "./sentence-shapes.js";
 import { isAgebenRootShape, isPlaceRootShape } from "../root-shape.js";
-import { spanInside } from "./span-scan.js";
-import { segmentUtterance } from "./tokenize.js";
+import { spanInside } from "../forms/span-scan.js";
+import { segmentUtterance } from "../forms/tokenize.js";
 import { unlessRejected } from "./try-parse.js";
-import { parseWord } from "./word.js";
+import { parseWord } from "../forms/word.js";
 import {
   B,
   Bang,

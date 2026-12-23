@@ -9,9 +9,9 @@ import { detailsAt, type DetailContext, type PlacedDetails } from "./details.js"
 import { detailEntry } from "./entries.js";
 import { Unrealized } from "./gaps.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { Pos } from "../parse/types.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 
 /** Where an aside on `pos` goes among the placed details: on `/th/` or `/h/`, where its row (`spanSlot.aside`) places it. */
 function placeOf(pos: string, out: PlacedDetails): string[] | undefined {

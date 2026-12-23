@@ -13,7 +13,7 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { corpus } from "../round-trip/corpus.js";
 import type { MeaningDetail } from "./meaning.js";
 import { fractionLeaf, numberValuesLeaf, numberStemLeaf, sharedNumberLeaf } from "./numbers.js";
-import { LEFT_BOUND } from "../parse/leaf-front.js";
+import { LEFT_BOUND } from "../forms/leaf-front.js";
 
 // test-shard-group: doc-example-index
 

@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { isMemberJob, memberText } from "../../parse/set-jobs.js";
+import { isMemberJob, memberText } from "../../forms/set-jobs.js";
 import { JOIN_ARITY } from "./arity.js";
 
 describe("JOIN_ARITY", () => {

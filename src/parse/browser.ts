@@ -5,8 +5,8 @@
 
 export { classifyAll, createClassifyTables } from "./classify.js";
 // A word's ending and its role are jobs; the site shows each as the tree spells it (the default inventory's spelling).
-export { memberText } from "./set-jobs.js";
-export { parseWords } from "./word.js";
+export { memberText } from "../forms/set-jobs.js";
+export { parseWords } from "../forms/word.js";
 export { parseWithTables as parse, tryParseWithTables as tryParse } from "./parse-core.js";
 export { isParseRejection, tryParseWord, unlessRejected } from "./try-parse.js";
 export {

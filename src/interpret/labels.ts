@@ -9,7 +9,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { FAMILY_TERMS } from "./inspect-notes.js";
 import type { Frame, FrameFamily } from "./types.js";
 import { ENDING } from "../grammar/jobs.generated.js";
-import { isMemberJob } from "../parse/set-jobs.js";
+import { isMemberJob } from "../forms/set-jobs.js";
 
 /** Lowercase, with a gloss's `-` and `.` joins as spaces: `only-if` → *only if*. */
 const words = (s: string): string => s.toLowerCase().replace(/[-.]+/g, " ").trim();

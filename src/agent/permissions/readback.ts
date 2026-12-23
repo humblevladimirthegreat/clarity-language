@@ -16,7 +16,7 @@ import { rootOf } from "../../realize/words.js";
 import { checkPermission, readTurns, type CheckOptions, type PermissionResult } from "./check.js";
 import { ACTION_SENSES, type ActionClass, type ToolCall } from "./act.js";
 import { ENDING, ROLE } from "../../grammar/jobs.generated.js";
-import { memberText } from "../../parse/set-jobs.js";
+import { memberText } from "../../forms/set-jobs.js";
 
 /** The check's options, and the facts of the act's resource as a call gives them. */
 export type AskStateOptions = CheckOptions & Pick<ToolCall, "kind" | "folders">;

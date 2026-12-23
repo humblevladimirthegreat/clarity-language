@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { parseWord } from "./parse/word.ts";
+import { parseWord } from "./forms/word.ts";
 import { finishPlaceLetters, isPlaceRootShape, placeRoot } from "./place-root.ts";
 import { ROLE } from "./grammar/jobs.generated.js";
 

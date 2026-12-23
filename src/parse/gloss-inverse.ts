@@ -28,18 +28,18 @@ import { hookedJoinHookLabel, hyphenEnglish, rootSense, sameRoleLabel } from "./
 import { morphGlossFor, morphGlossWords } from "./morph-gloss.js";
 import { normalizeMorphLine } from "./morph-gloss-blocks.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { memberCode, memberJobs, memberOfText, membersIn, membersOfCode } from "./set-jobs.js";
+import { memberCode, memberJobs, memberOfText, membersIn, membersOfCode } from "../forms/set-jobs.js";
 import type { Ending, ParseResult, Pos, Series } from "./types.js";
 import { GlossLabelError, type MorphGlossContext, UnknownWordError } from "./morph-gloss-tables.js";
-import { codeOfText, codeSets, distinctlySpelled, hookedJoinHookCodes, overlayCode } from "./word-codes.js";
-import { parseHookCompoundCite } from "./hook-compounds.js";
-import { HOOK_MEMBER_SETS, type HookColumn, hookMemberOfParts } from "./hook-members.js";
+import { codeOfText, codeSets, distinctlySpelled, hookedJoinHookCodes, overlayCode } from "../forms/word-codes.js";
+import { parseHookCompoundCite } from "../forms/hook-compounds.js";
+import { HOOK_MEMBER_SETS, type HookColumn, hookMemberOfParts } from "../forms/hook-members.js";
 import { GlossReader } from "./gloss-tree.js";
-import { assemble, resolve } from "./gloss-assemble.js";
+import { assemble, resolve } from "../forms/gloss-assemble.js";
 import { isParseRejection } from "./try-parse.js";
-import { shapeRowsOverridden } from "./word-shape-rows.js";
+import { shapeRowsOverridden } from "../forms/word-shape-rows.js";
 import { FilledMap } from "./filled-map.js";
-import { frontText, frontLeaf, HOSTED, LEAF_FRONTS, LEFT_BOUND, leafLabel, leafPattern, NAME_FRONTS, ROLE_FRONTS, type LeafFront } from "./leaf-front.js";
+import { frontText, frontLeaf, HOSTED, LEAF_FRONTS, LEFT_BOUND, leafLabel, leafPattern, NAME_FRONTS, ROLE_FRONTS, type LeafFront } from "../forms/leaf-front.js";
 import type { Code } from "../forms/spelling.js";
 
 /** The join series, in the order the index tries them. */

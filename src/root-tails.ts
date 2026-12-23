@@ -10,7 +10,7 @@ import { ENGLISH_IN_CODE } from "./english-in-code.ts";
 import { isFlagLabel } from "./flag-label.ts";
 import { isPlaceRootShape } from "./root-shape.ts";
 import type { OverlayRow, PublishedRow } from "./lexicon-search.ts";
-import { memberOfTextIn } from "./parse/set-jobs.js";
+import { memberOfTextIn } from "./forms/set-jobs.js";
 import { ROLE } from "./grammar/jobs.generated.js";
 
 

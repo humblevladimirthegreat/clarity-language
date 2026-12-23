@@ -1,5 +1,5 @@
 /** Digit pegs both ways (src/digit-pegs.ts; docs/grammar/pegs.md): digits to roots, or words to digits. */
-import { DEFAULT_WORD_PARSER } from "../parse/word.js";
+import { DEFAULT_WORD_PARSER } from "../forms/word.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { readFileSync } from "node:fs";
 

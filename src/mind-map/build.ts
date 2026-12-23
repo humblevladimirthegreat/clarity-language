@@ -4,7 +4,7 @@
  * sits on, details and nested readings are children, a list term is a bracket over its members, and a label is the
  * node's own wording. Cross-links and shared items are placed later (`placeLinks`).
  */
-import { isMemberIn, memberJob, memberText } from "../parse/set-jobs.js";
+import { isMemberIn, memberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { assertNever } from "../assert.js";
 import { FAMILY_TERMS } from "../interpret/inspect-notes.js";

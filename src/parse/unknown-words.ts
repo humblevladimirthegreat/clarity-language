@@ -2,7 +2,7 @@
 
 import type { ClassifyTables } from "./classify.js";
 import { parseWithTables } from "./parse-core.js";
-import { type WordShapeHit, shapeMissApplies, wordShapeHit } from "./word-shape-rows.js";
+import { type WordShapeHit, shapeMissApplies, wordShapeHit } from "../forms/word-shape-rows.js";
 import { isParseRejection } from "./try-parse.js";
 
 /** Words in a parse result that the lexicon does not know, with the compound reading the parser would offer. */

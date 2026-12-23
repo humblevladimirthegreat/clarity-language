@@ -4,7 +4,7 @@
  */
 
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { isMemberJob } from "../parse/set-jobs.js";
+import { isMemberJob } from "../forms/set-jobs.js";
 import { isPlainEnding, hostedUnit } from "./words.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningDetail, MeaningFrame, MeaningReading, MeaningStanceList } from "./meaning.js";
@@ -25,7 +25,7 @@ import { isStanceNumber, numberStanceGloss } from "./frames-number.js";
 import { offsetGroundsOf } from "./grounds-offset.js";
 import { preferOf } from "./rows.js";
 import { degreeSpan } from "./details-g-span.js";
-import { frontLeaf, HOSTED, splitLeaf } from "../parse/leaf-front.js";
+import { frontLeaf, HOSTED, splitLeaf } from "../forms/leaf-front.js";
 
 /**
  * The grammar rows whose `preferSlot` places the stance words: the holder seam word

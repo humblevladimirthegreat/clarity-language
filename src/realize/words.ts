@@ -12,15 +12,15 @@
 import { built, builtText, endingPart, frontParts, codePart, part, TH_SEAM, W_SEAM, X_SEAM, type BuiltPart, type BuiltWord, textParts } from "../forms/built.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { isMemberJob, memberCode } from "../parse/set-jobs.js";
+import { isMemberJob, memberCode } from "../forms/set-jobs.js";
 import type { Pos } from "../parse/types.js";
 import { fillAskGloss, indexRootForms, restrictorGloss, seamGloss, type GlossIndex } from "../parse/gloss-inverse.js";
 import type { MeaningRoot } from "./meaning.js";
-import { HOSTED, refront, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { HOSTED, refront, splitLeaf, type LeafFront } from "../forms/leaf-front.js";
 import type { Code } from "../forms/spelling.js";
-import type { HookLabels } from "../parse/hook-members.js";
-import { codeOfText, codeSets } from "../parse/word-codes.js";
-import { hookColumnOfText } from "../parse/hook-members.js";
+import type { HookLabels } from "../forms/hook-members.js";
+import { codeOfText, codeSets } from "../forms/word-codes.js";
+import { hookColumnOfText } from "../forms/hook-members.js";
 
 /** The word endings a plain content word takes: first mention concrete, abstract, and named (word-endings.md). */
 export type Ending = Extract<WordEnding, "concrete" | "abstract" | "named">;
@@ -113,7 +113,7 @@ export function rootOf(root: MeaningRoot, tables: ClassifyTables): string | unde
  * The leaf gloss of `root` under the front `pos` with `ending` (`z-dog`, `v-see`, `h-haste`), as the gloss index
  * glosses that form; undefined when the index has no such form. The form is only a key into the index: the
  * line the realizer writes is spelled from the gloss by `spell`. A pronoun's or an overlay word's root and ending are
- * its code, which the reader reads it as (`readCode`, src/parse/word-codes.ts), and the index holds it so.
+ * its code, which the reader reads it as (`readCode`, src/forms/word-codes.ts), and the index holds it so.
  */
 export function leaf(pos: LeafFront, root: string, ending: WordEnding, tables: ClassifyTables): string | undefined {
   return formsOf(root, tables).get(builtText(built(frontParts(pos), part("root", root), endingPart(ending))));
@@ -182,7 +182,7 @@ function formsOf(root: string, tables: ClassifyTables): Map<string, string> {
  * `pos`, the series and the ending, a hooked one's hook before the seam (`hoexual`, hooked-joins.md#hooked-joins), read
  * off the gloss index as it reads with occasions before it (`listed`) or bare (restrictors.md#only-when-never-hal); an
  * asked one (`values.ask`, questions.md#fill-ask, fill-ask-jobs.md#when) by its fill-ask gloss (`har` → `h-when`). The
- * hook, series and ending are codes, as the reader read them (`readHookMembers`, src/parse/word.ts; `restrictorShape`, src/parse/classify.ts).
+ * hook, series and ending are codes, as the reader read them (`readHookMembers`, src/forms/word.ts; `restrictorShape`, src/parse/classify.ts).
  */
 export function restrictorLeaf(values: Readonly<Record<string, string>>, pos: LeafFront, listed: boolean, tables: ClassifyTables): string | undefined {
   const { series, ending, hook } = values;

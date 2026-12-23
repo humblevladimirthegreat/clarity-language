@@ -9,10 +9,10 @@ import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../repo-paths.js";
 import type { ClassifyTables } from "./classify.js";
 import { buildGlossIndex, type GlossIndex, glossToAgeben } from "./gloss-inverse.js";
-import { GlossSpellError } from "./gloss-assemble.js";
+import { GlossSpellError } from "../forms/gloss-assemble.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { isParseRejection } from "./try-parse.js";
-import { frontLeaf, splitLeaf } from "./leaf-front.js";
+import { frontLeaf, splitLeaf } from "../forms/leaf-front.js";
 
 /** One doc line `glossToAgeben` could not spell: where, the line, its gloss, the leaf it stopped on and its family. */
 export type SpellMiss = {

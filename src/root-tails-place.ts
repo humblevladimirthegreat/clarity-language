@@ -8,7 +8,7 @@
 import { echo } from "./echo-metric.ts";
 import type { CompoundRow } from "./lexicon-compounds.ts";
 import { defaultFormInventory } from "./forms/inventory.ts";
-import { isExtraNounHook } from "./parse/hook-compounds.ts";
+import { isExtraNounHook } from "./forms/hook-compounds.ts";
 import { PHONEME_MAP } from "./pronunciation-map.ts";
 import { holderClash, KIND_LETTERS, SHAPE_VOWELS, SIZE_VOWELS, type Kind, type Shape, type Size } from "./root-tails.ts";
 import { asSpelling } from "./forms/spelling.js";

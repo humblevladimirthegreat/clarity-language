@@ -5,7 +5,7 @@
  * gloss, a morph line or a recorded value as the traded inventory labels its names. Uses no Node API, since the site
  * bundles the parser, which reads this.
  */
-import { memberSpelling, memberText } from "../parse/set-jobs.js";
+import { memberSpelling, memberText } from "./set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { AGEBEN_CONSONANTS, AGEBEN_VOWELS } from "../root-shape.js";
 import type { FormInventory } from "./inventory.js";

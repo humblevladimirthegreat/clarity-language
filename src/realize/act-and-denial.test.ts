@@ -8,7 +8,7 @@ import { before, describe, it } from "node:test";
 import { formOfJob, movedFormInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { memberOfText } from "../parse/set-jobs.js";
+import { memberOfText } from "../forms/set-jobs.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { actOrder, isStatementAct } from "./acts.js";
 import { project, type MeaningFrame } from "./meaning.js";

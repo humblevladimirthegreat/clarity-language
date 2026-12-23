@@ -14,7 +14,7 @@ import { isSpellMiss } from "./gaps.js";
 import { citeGloss } from "./terms-quote.js";
 import { noRule, ownFrames } from "./terms.js";
 import type { Ending } from "./words.js";
-import { frontText, frontLeaf, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, frontLeaf, LEFT_BOUND, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A span's package label by its bracket (spans.md#writing): `[…]` a cite, `<…>` opaque writing, `(…)` an aside. */

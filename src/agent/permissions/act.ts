@@ -9,7 +9,7 @@ import type { Claim, Reading, Term } from "../../interpret/types.js";
 import type { ClassifyTables } from "../../parse/classify.js";
 import type { Pos } from "../../parse/types.js";
 import { ENDING, ROLE } from "../../grammar/jobs.generated.js";
-import { memberText } from "../../parse/set-jobs.js";
+import { memberText } from "../../forms/set-jobs.js";
 import { payloadGloss } from "../../realize/terms-literal.js";
 import { leaf, nameLeaf, rootOf } from "../../realize/words.js";
 

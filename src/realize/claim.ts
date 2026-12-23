@@ -29,7 +29,7 @@ import { joinedBody } from "./clause-join.js";
 import { tableOf, type PieceEntry, type Sourced } from "./entries.js";
 import { LINK_ENTRIES, PIECE_ENTRIES } from "./tables.generated.js";
 import { movedBodies, type FilledPosition } from "./placement.js";
-import { frontText, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, HOSTED, type LeafFront } from "../forms/leaf-front.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);

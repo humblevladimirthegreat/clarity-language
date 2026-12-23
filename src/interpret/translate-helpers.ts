@@ -8,7 +8,7 @@ import { type Conditional, type Ctx, type Frames, type Literal, type Part, type 
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 
 // ── Atoms ───────────────────────────────────────────────────────────────────

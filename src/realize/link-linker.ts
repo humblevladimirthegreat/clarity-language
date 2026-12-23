@@ -9,7 +9,7 @@
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { builtLeaf } from "./built.js";
 import { linkEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
@@ -17,7 +17,7 @@ import { leafOf, noRule, stemLabel, withPlural } from "./terms.js";
 import { isPlainEnding, leaf } from "./words.js";
 import { linkerNumberLeaf } from "./numbers.js";
 import { payloadGloss } from "./terms-literal.js";
-import { frontLeaf, leafLabel } from "../parse/leaf-front.js";
+import { frontLeaf, leafLabel } from "../forms/leaf-front.js";
 
 /**
  * A topic word's leaf (topic.md#topic): an introduce on `-l`, `-m` or `-n` as the noun on its ending (`x-dog`,

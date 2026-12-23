@@ -11,9 +11,9 @@ import { listGroup, whatIsItLikeDraft, type Draft as ReplyDraft } from "../inter
 import type { GameLexicon } from "./lexicon.js";
 import type { Voice } from "./voice.js";
 import { entity } from "./world.js";
-import { type MemberJob, memberText } from "../parse/set-jobs.js";
+import { type MemberJob, memberText } from "../forms/set-jobs.js";
 import type { EntityId, Spoken, World, WorldEvent } from "./types.js";
-import { frontLeaf, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { frontLeaf, HOSTED, type LeafFront } from "../forms/leaf-front.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 
 /** English for a thing whose concrete sense is not a noun (`magnify` is a *magnifier*). */

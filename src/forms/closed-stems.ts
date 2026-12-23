@@ -4,7 +4,7 @@
  * the index gets an answer, never a form. Uses no Node API, since the site bundles the glosser.
  */
 import { ENDING } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "./set-jobs.js";
 import type { SenseEnding } from "../parse/types.js";
 import { codesByJob, codeText, defaultFormInventory, type FormInventory, formOfJob } from "./inventory.js";
 

@@ -307,7 +307,7 @@ export interface PostMergeGenerator {
  * WordNet when `tmp/cache/` lacks it, so it runs only after a change to the lexicon files it reads.
  */
 export const POST_MERGE_GENERATORS: readonly PostMergeGenerator[] = [
-  { script: "generate:word", args: [], onlyIfTouched: ["src/parse/word.peggy"] },
+  { script: "generate:word", args: [], onlyIfTouched: ["src/forms/word.peggy"] },
   { script: "grammar-sets", args: ["--write"] },
   { script: "grammar-rows", args: ["--render", "--write"] },
   { script: "grammar-exceptions", args: ["--write"] },
@@ -522,7 +522,7 @@ export const cli = defineCli({
           check: (plan) => plan.trim() !== "" || "a plan id or file name",
           help:
             "after a clean merge, run the post-merge generators in order (`generate:word` only when a picked commit touches\n" +
-            "`src/parse/word.peggy`, `english-helper-wordnet` only when one touches a lexicon file it reads) and commit each one that\n" +
+            "`src/forms/word.peggy`, `english-helper-wordnet` only when one touches a lexicon file it reads) and commit each one that\n" +
             "wrote anything alone, as `<PLAN's file name>: npm run <script> [-- args]`; prints `<script>: committed <sha>`\n" +
             "or `<script>: nothing` for each, and stops at a failing one, leaving its writes uncommitted. Give it on the\n" +
             "last merge call of a phase only",

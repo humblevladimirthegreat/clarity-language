@@ -5,7 +5,7 @@
  * sentence the log rejected) are listed after the groups. Every text is escaped.
  */
 import type { Finding, SpecRecord, SpecTopic } from "./types.js";
-import { isMemberJob, memberSpelling } from "../parse/set-jobs.js";
+import { isMemberJob, memberSpelling } from "../forms/set-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 
 const LEVELS: Finding["level"][] = ["fail", "warn", "note"];

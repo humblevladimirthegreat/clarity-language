@@ -10,8 +10,8 @@ import { type FormInventory, formOfJob, movedFormInventory } from "../forms/inve
 import type { LexWord } from "./types.js";
 import { addReadingConstructions } from "./construction-trace.js";
 import { classify } from "./classify.js";
-import { parseWord } from "./word.js";
-import { wordParserFor } from "./word-grammar.js";
+import { parseWord } from "../forms/word.js";
+import { wordParserFor } from "../forms/word-grammar.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { spellingMoves } from "../forms/spelling.js";
 

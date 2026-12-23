@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { createClassifyTables } from "../parse/classify.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 import { evidenceOf, type Evidence } from "./evidence.js";
 import { framePath, readingTree } from "./match.js";

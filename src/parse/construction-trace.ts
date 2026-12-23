@@ -19,9 +19,8 @@ import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext 
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 import { gradesRestrictor } from "./mark-context.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { jobsBySeries } from "./series-parts.js";
-import { STAND_IN_CONSTRUCTIONS_FORMS } from "../grammar/forms/stand-in-constructions.js";
-import { extraNounMembers, hookMemberName, type HookMembers } from "./hook-members.js";
+import { jobsBySeries } from "../forms/series-parts.js";
+import { extraNounMembers, hookMemberName, type HookMembers } from "../forms/hook-members.js";
 import { invariant } from "../assert.js";
 import type { Pos } from "./types.js";
 
@@ -142,7 +141,7 @@ function xFeatures(word: LexWord, family: XFamily): string[] {
 }
 
 /** The stand-in job of each one-vowel series, for the `standIn.*` ids (`standIn.that`). */
-const STAND_IN_JOBS = jobsBySeries(STAND_IN_CONSTRUCTIONS_FORMS);
+const STAND_IN_JOBS = jobsBySeries("parser.STAND_IN_CONSTRUCTIONS");
 
 /** Features of a join-marker word that is no overlay: stand-in, restrictor, polar, act word or join. */
 function joinMarkerFeatures(word: LexWord, family: Extract<Family, { kind: "joinMarker" }>): string[] {

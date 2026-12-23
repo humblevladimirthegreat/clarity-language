@@ -13,11 +13,11 @@ import { sensePieces } from "./morph-gloss.js";
 import { jobOfCodeIn, type FormInventory } from "../forms/inventory.js";
 import type { ParserHookInClauseJob } from "../grammar/sets.generated.js";
 import { nameLabel, writtenNameRoot } from "../forms/name-labels.js";
-import { writtenMarkerJob } from "./number-marker.js";
+import { writtenMarkerJob } from "../forms/number-marker.js";
 import { houseCast, NUMBER_MARK_SUFFIX, specialPronoun, markedPronoun, STANCE_FILL_ASK, LIST_VERB, JOIN_RELATION, DISCOURSE_HOOK_GLOSS, DISCOURSE_ADD_NAMED, HOOK_IN_CLAUSE_GLOSS, EXTRA_NOUN_LABEL, TURN_JOB_GLOSS, STANCE_JOB_GLOSS, POLAR_JOB_GLOSS, degreeLabel, ABILITY_STANCE, ABIL_ABSTRACT, REACH_VOWEL, SAKE_STANCE, SAKE_GRAIN, EMOTION_URGE, EMOTION_DURATION, GREETING_STANCE, roleFront, POINTER_ENDING, POINTER_VOWEL, labelOf, GlossLabelError, UnknownWordError, type MorphGlossContext, formatNumberGroup, cardinalEnglish, ordinalEnglish, HOOK_EXTRA_NOUN_GLOSS, standaloneJoinGloss } from "./morph-gloss-tables.js";
-import { firstMemberText, isMemberJob, memberCode, type MemberJob, memberSpelling, memberText } from "./set-jobs.js";
-import { HOOK_MEMBER_SETS, type HookLabels, hookMemberOfParts, type HookMembers, hookParts, type HookParts, spanJobOfColumn } from "./hook-members.js";
-import { actPartsJob, hostKey, sensePartsOf } from "./word-codes.js";
+import { firstMemberText, isMemberJob, memberCode, type MemberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
+import { HOOK_MEMBER_SETS, type HookLabels, hookMemberOfParts, type HookMembers, hookParts, type HookParts, spanJobOfColumn } from "../forms/hook-members.js";
+import { actPartsJob, hostKey, sensePartsOf } from "../forms/word-codes.js";
 import { joinSeriesNames } from "./series.js";
 
 /** English / TAG body of one word (no PoS prefix). Overlay chips use this. */
@@ -953,12 +953,11 @@ export function markShorthandRuns(words: LexWord[], ctxByIndex: MorphGlossContex
 }
 
 /**
- * Marks a number word written in its non-preferred surface: `.spelled` on a spelled word
+ * Marks a number word written in its non-preferred surface, letters (`spelled`) or digits: `.spelled` on a spelled word
  * that prefers shorthand (`grababal` for `g+11`), `.short` on shorthand that prefers
  * spelling (`g+`, `g+3`). The preferred surface is unmarked.
  */
-export function numberSurfaceSuffix(raw: string, stem: NumberStem, ctx: MorphGlossContext): string {
-  const spelled = /^[a-z][a-z']*$/.test(raw);
+export function numberSurfaceSuffix(spelled: boolean, stem: NumberStem, ctx: MorphGlossContext): string {
   const short = ctx.shorthandRun || prefersNumberShorthand(stem);
   if (spelled) return short ? ".spelled" : "";
   return short ? "" : ".short";

@@ -6,7 +6,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { compareMorphGloss } from "./morph-gloss-blocks.js";
 import { unknownWordsWith } from "./unknown-words.js";
-import { parseNumberStem } from "./word.js";
+import { parseNumberStem } from "../forms/word.js";
 
 const tables = loadDefaultTables();
 /** Tables whose sake roots throw a `TypeError`: the parse's word checks read them on a lateral (enforce-word.ts), classify does not. */

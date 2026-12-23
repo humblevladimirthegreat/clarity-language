@@ -12,7 +12,7 @@ import { closedGloss } from "../parse/gloss-inverse.js";
 import { preferOf } from "./rows.js";
 import { viewEnding, viewSeries, hostedUnit } from "./words.js";
 import { adjectives } from "./terms.js";
-import { frontLeaf, frontPattern, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { frontLeaf, frontPattern, HOSTED, type LeafFront } from "../forms/leaf-front.js";
 
 /**
  * The leaf gloss (`v-confirm`) of the speech-act verb with a view's `series` and `ending` (`vaorn`,

@@ -3,7 +3,7 @@
  */
 import { anchorCheckpoint, coveredByEndingNote, noteGuid, SCALE_ENDING_KINDS, SET_MODEL, type FlashcardInputs, type OverlayNote, type SetNote } from "./flashcards.js";
 import type { OverlayRow } from "./lexicon-search.js";
-import { memberText } from "./parse/set-jobs.js";
+import { memberText } from "./forms/set-jobs.js";
 import { ENDING } from "./grammar/jobs.generated.js";
 
 /** Fewest word notes that make a set. */

@@ -288,15 +288,15 @@ export const SCENES = defineScenes("unit-worktree", {
     },
   },
   /**
-   * runGenerators after two picks: `c1` touches `b.txt`, `c2` `src/parse/word.peggy`. With `c1`, grammar-rows edits
+   * runGenerators after two picks: `c1` touches `b.txt`, `c2` `src/forms/word.peggy`. With `c1`, grammar-rows edits
    * `a.txt` and page-readers creates `docs/new.md` and `tmp/logs/x.log`; then with `c2`, generate:word creates
    * `src/generated/word-parser.js` and unassigned-rows edits `a.txt` and fails. `stray.txt` is untracked throughout.
    */
   generate: {
-    repo: { files: { "a.txt": "one\n", "b.txt": "b\n", "src/parse/word.peggy": "w\n" } },
+    repo: { files: { "a.txt": "one\n", "b.txt": "b\n", "src/forms/word.peggy": "w\n" } },
     setup: ({ commit, write }) => {
       commit({ "b.txt": "b2\n" }, "c1");
-      commit({ "src/parse/word.peggy": "w2\n" }, "c2");
+      commit({ "src/forms/word.peggy": "w2\n" }, "c2");
       write({ "stray.txt": "stray\n" });
     },
     run: ({ root, clean }) => {

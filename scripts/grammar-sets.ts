@@ -23,7 +23,7 @@
  * output depends only on the inventories.
  *
  * It writes `src/grammar/jobs.generated.ts` with them: `SetJobs`, each set's job union by set name, the `form.*` tables
- * included, which types the lookups by set and job (`memberCode`, src/parse/set-jobs.ts), and the job constants of
+ * included, which types the lookups by set and job (`memberCode`, src/forms/set-jobs.ts), and the job constants of
  * `JOB_CONSTANTS` (`ROLE.subject`). It holds no spelling, so an engine module may import it.
  *
  * It writes `src/grammar/data-forms.generated.ts` first: each data set's spellings by job, which a form table's `same`
@@ -31,9 +31,9 @@
  * It also writes `src/grammar/ids.generated.ts`: the union `RejectionId` and the list `REJECTION_IDS` of the rejection
  * ids the row registry gives (`REJECTIONS`, src/grammar/registry.ts: one per row with a `message`), sorted by code
  * point.
- * And it writes the generated blocks of the word grammar, `src/parse/word.peggy` (docs/meta/grammar-tables.md#word-grammar):
+ * And it writes the generated blocks of the word grammar, `src/forms/word.peggy` (docs/meta/grammar-tables.md#word-grammar):
  * each rule or preamble table that lists spellings, written from the default inventory's form tables
- * (`fillWordGrammar`, src/parse/word-blocks.ts); the text outside the blocks is kept as it is.
+ * (`fillWordGrammar`, src/forms/word-blocks.ts); the text outside the blocks is kept as it is.
  */
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -64,11 +64,11 @@ export const IDS_OUTPUT = "src/grammar/ids.generated.ts";
 /** The generated data spellings by job, relative to the repo root: what a form table's `same` reads for a data set. */
 export const DATA_FORMS_OUTPUT = "src/grammar/data-forms.generated.ts";
 /** The word grammar, relative to the repo root: its generated blocks are written from the form tables. */
-export const WORD_GRAMMAR = "src/parse/word.peggy";
+export const WORD_GRAMMAR = "src/forms/word.peggy";
 
 /** The word grammar's text with its generated blocks written from the default inventory. */
 export async function renderWordGrammar(root: string = ROOT): Promise<string> {
-  const [{ fillWordGrammar }, { defaultFormInventory }] = await Promise.all([import("../src/parse/word-blocks.js"), import("../src/forms/inventory.js")]);
+  const [{ fillWordGrammar }, { defaultFormInventory }] = await Promise.all([import("../src/forms/word-blocks.js"), import("../src/forms/inventory.js")]);
   return fillWordGrammar(readFileSync(resolve(root, WORD_GRAMMAR), "utf8"), defaultFormInventory());
 }
 
@@ -97,24 +97,18 @@ export async function parserInventories(): Promise<Record<string, unknown>> {
     FORCE_CONSTRUCTIONS: constructions.FORCE_CONSTRUCTIONS,
     GRADED_STANCE_KINDS: overlayGrade.GRADED_STANCE_KINDS,
     HOLDER_HOST_KINDS: classify.HOLDER_HOST_KINDS,
-    HOOK_FORM_CONSTRUCTIONS: constructions.HOOK_FORM_CONSTRUCTIONS,
     HOOK_JOBS: hookJobs.HOOK_JOBS,
     JOIN_PLURAL_CONSTRUCTIONS: constructions.JOIN_PLURAL_CONSTRUCTIONS,
-    JOIN_SERIES_CONSTRUCTIONS: constructions.JOIN_SERIES_CONSTRUCTIONS,
     NESTED_KINDS: boundaries.NESTED_KINDS,
     NUMBER_FEATURE_CONSTRUCTIONS: constructions.NUMBER_FEATURE_CONSTRUCTIONS,
     PAIRING_JOINS: enforce.PAIRING_JOINS,
     POLAR_CONSTRUCTIONS: constructions.POLAR_CONSTRUCTIONS,
-    RANGE_MEMBER_CONSTRUCTIONS: constructions.RANGE_MEMBER_CONSTRUCTIONS,
     READ_TIME_HINGES: readTerms.READ_TIME_HINGES,
     RESOLVE_TIME_HINGES: resolvePointers.RESOLVE_TIME_HINGES,
     RESTRICTOR_CONSTRUCTIONS: constructions.RESTRICTOR_CONSTRUCTIONS,
     SAKE_FEATURE_CONSTRUCTIONS: constructions.SAKE_FEATURE_CONSTRUCTIONS,
     SCOPE_TIME_HINGES: scope.SCOPE_TIME_HINGES,
-    STAND_IN_CONSTRUCTIONS: constructions.STAND_IN_CONSTRUCTIONS,
-    WORD_ENDING_CONSTRUCTIONS: constructions.WORD_ENDING_CONSTRUCTIONS,
     WORD_FAMILY_CONSTRUCTIONS: constructions.WORD_FAMILY_CONSTRUCTIONS,
-    WORD_PLURAL_CONSTRUCTIONS: constructions.WORD_PLURAL_CONSTRUCTIONS,
     WORD_READING_CONSTRUCTIONS: constructions.WORD_READING_CONSTRUCTIONS,
     WORD_XFAMILY_CONSTRUCTIONS: constructions.WORD_XFAMILY_CONSTRUCTIONS,
   };
@@ -425,7 +419,7 @@ const cli = defineCli({
     "Grammar sets: writes, or checks, src/grammar/sets.generated.ts (every inventory a grammar row may name as a set),\n" +
     "src/grammar/jobs.generated.ts (each set's jobs, and the job constants), src/grammar/ids.generated.ts (the\n" +
     "rejection ids the row registry gives) and the generated blocks of\n" +
-    "src/parse/word.peggy (the rules that list spellings, from the form tables). With no flag it writes nothing and\n" +
+    "src/forms/word.peggy (the rules that list spellings, from the form tables). With no flag it writes nothing and\n" +
     "fails when a file on disk differs from what it would write.",
   flags: { write: { type: "boolean", help: "write each file that is stale" } },
   exits: { 0: "every file current, or written", 1: "a file is stale (no --write)" },

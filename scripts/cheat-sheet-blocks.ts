@@ -44,7 +44,7 @@ import { join } from "node:path";
 import { defineCli } from "../src/define-cli.mjs";
 import { loadClosedWords } from "../src/closed-words.js";
 import { defaultFormInventory } from "../src/forms/inventory.js";
-import { memberSpelling, memberText } from "../src/parse/set-jobs.js";
+import { memberSpelling, memberText } from "../src/forms/set-jobs.js";
 import { ENDING } from "../src/grammar/jobs.generated.js";
 import { parseOverlayCsv, type OverlayRow } from "../src/lexicon-search.js";
 import { overlaySpelling } from "../src/parse/classify.js";

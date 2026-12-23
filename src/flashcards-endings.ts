@@ -16,7 +16,7 @@ import { anchorUrl } from "./flashcards-overlays.js";
 import { STANCE_GRADE_BY_ENDING } from "./parse/overlay-grade.js";
 import type { OverlayRow } from "./lexicon-search.js";
 import { ENDING } from "./grammar/jobs.generated.js";
-import { memberSpelling, memberText } from "./parse/set-jobs.js";
+import { memberSpelling, memberText } from "./forms/set-jobs.js";
 import { defaultFormInventory } from "./forms/inventory.js";
 
 export type EndingNoteInputs = Pick<FlashcardInputs, "overlays" | "checkpoints" | "anchorSection">;

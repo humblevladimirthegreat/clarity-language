@@ -11,7 +11,7 @@
  * it), `broader` (a sense is a hypernym one or two levels up). Routes name a class the lexicon
  * leaves out on purpose: kin terms, and young or sexed animals.
  */
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { lookupLexicon, type LexiconIndex, type LexiconSuggestion } from "./lexicon.js";
 
 export const WORDNET_INDEX_VERSION = 1;

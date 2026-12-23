@@ -26,10 +26,10 @@ import { defaultFormInventory } from "../forms/inventory.js";
 import { toneFrame } from "./tones.js";
 import type { Detail, Frame, Link, LinkKind, Reading, ReadingId, Term, Unread } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { firstMemberText, memberText } from "../parse/set-jobs.js";
-import { HOOK_MEMBER_SETS, hookParts, hookVowelsText } from "../parse/hook-members.js";
-import { frontText, LEFT_BOUND } from "../parse/leaf-front.js";
-import { hostKey } from "../parse/word-codes.js";
+import { firstMemberText, memberText } from "../forms/set-jobs.js";
+import { HOOK_MEMBER_SETS, hookParts, hookVowelsText } from "../forms/hook-members.js";
+import { frontText, LEFT_BOUND } from "../forms/leaf-front.js";
+import { hostKey } from "../forms/word-codes.js";
 
 /** What a caller may pass the reader beyond the parse. */
 export type ReadOptions = {

@@ -14,7 +14,7 @@ import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { analyzeEnglish, type Analysis, type HelperData, type Suggestion } from "./analyze.js";
-import { memberSpelling, memberText } from "../parse/set-jobs.js";
+import { memberSpelling, memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 

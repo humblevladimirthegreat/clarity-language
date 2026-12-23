@@ -18,7 +18,7 @@ import type { Ending } from "./words.js";
 import { isTimeHinge, timeHingeGloss } from "./details-hinge.js";
 import { hingeGloss, isHinge } from "./frames-hinge.js";
 import type { HostedWriters } from "./frames.js";
-import { frontText, HOSTED, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, HOSTED, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 import { extraNounHookLabel } from "../parse/morph-gloss-labels.js";
 

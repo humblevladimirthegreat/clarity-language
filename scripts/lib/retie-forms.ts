@@ -13,7 +13,7 @@ import { CLARITISH_KEYWORDS_FILE, respellKeywordForms } from "../../src/claritis
 import { parseFormsMap, type FormsMap } from "../../src/forms/map.js";
 import { respellNameLabels } from "../../src/forms/name-labels.js";
 import { extractMorphPairs } from "../../src/lint/morph-gloss-docs.js";
-import { memberJob } from "../../src/parse/set-jobs.js";
+import { memberJob } from "../../src/forms/set-jobs.js";
 import { ENDING } from "../../src/grammar/jobs.generated.js";
 import { RETIE_DATA_FILES, respellDataCsv } from "../../src/forms/retie-data.js";
 import { formsRetieContext, mapProblems, respellMarkdownForms, respellSourceForms, type FormsRetieLevel, type FormsRetieResult } from "../../src/forms/retie.js";

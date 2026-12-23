@@ -7,13 +7,13 @@
  * number stands, never what it is called.
  */
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { isMemberJob } from "../parse/set-jobs.js";
+import { isMemberJob } from "../forms/set-jobs.js";
 import type { Pos } from "../parse/types.js";
 import type { MeaningDetail, MeaningTerm, NumberStem } from "./meaning.js";
 import { numberLabel, numericKindLabel } from "../parse/morph-gloss-labels.js";
 import { fractionLabel, numberBlankLabel, numberEndingSuffix, scaleLabel } from "../parse/morph-gloss-tables.js";
 import { Unrealized } from "./gaps.js";
-import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { frontLeaf, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);

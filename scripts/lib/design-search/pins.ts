@@ -9,7 +9,7 @@ import { join } from "node:path";
 
 import { parseCsv } from "../../../src/csv.js";
 import { FORM_TABLES, formsOf } from "../../../src/forms/tables.js";
-import { memberText } from "../../../src/parse/set-jobs.js";
+import { memberText } from "../../../src/forms/set-jobs.js";
 import { ENDING } from "../../../src/grammar/jobs.generated.js";
 import { parsePublishedCsv } from "../../../src/lexicon-search.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";

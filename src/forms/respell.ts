@@ -2,16 +2,16 @@
  * The respeller: writes a text as a second inventory spells it, word by word, by parsing each word under the first
  * inventory and spelling its located parts (parts.ts) under the second.
  */
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "./set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { parseHookCompoundCite } from "../parse/hook-compounds.js";
+import { parseHookCompoundCite } from "./hook-compounds.js";
 import { writtenHookForm } from "../parse/written-forms.js";
-import { lowerNative, spanFrontAt, writingSpanEnd } from "../parse/span-scan.js";
-import { segmentUtterance } from "../parse/tokenize.js";
+import { lowerNative, spanFrontAt, writingSpanEnd } from "./span-scan.js";
+import { segmentUtterance } from "./tokenize.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
-import { parseWord } from "../parse/word.js";
-import { actWordJob } from "../parse/word-codes.js";
+import { parseWord } from "./word.js";
+import { actWordJob } from "./word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
 import type { Pos } from "../parse/types.js";
 import { builtText, locatedParts, type BuiltWord } from "./built.js";

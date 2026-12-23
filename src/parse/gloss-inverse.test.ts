@@ -15,8 +15,8 @@ import { loadDefaultTables } from "./default-tables.js";
 import { tryCorpusParse } from "./corpus-parse.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
-import { wordParserFor } from "./word-grammar.js";
-import { withWordShapeRows } from "./word-shape-rows.js";
+import { wordParserFor } from "../forms/word-grammar.js";
+import { withWordShapeRows } from "../forms/word-shape-rows.js";
 import { spellingMoves } from "../forms/spelling.js";
 
 // test-shard-group: doc-example-index

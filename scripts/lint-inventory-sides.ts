@@ -8,7 +8,10 @@
 //   itself, an element, a key or a value of a container of it, or a field of a type that has one. Matched by the
 //   checker, so an alias of either type counts, and narrowing a value that is typed already does not;
 // - an import of `codeNamed` or `namedBy`, which make a code of a set and job and take one apart, outside
-//   src/forms/inventory.ts.
+//   src/forms/inventory.ts;
+// - what an engine module outside the boundary (src/forms/boundary.ts) could read of a spelling: an import of the
+//   spelling type or a spelling table, a read of an inventory, a string operation on a spelling or a code, a spelling
+//   given where plain text is wanted (scripts/lib/spelling-boundary.ts, which states each rule).
 import { relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import ts from "typescript";
@@ -16,6 +19,7 @@ import ts from "typescript";
 import { defineCli } from "../src/define-cli.mjs";
 import { readProject } from "./lib/deps.ts";
 import { bareMarkers, isMarked, lineMarkers } from "./lib/line-markers.ts";
+import { boundaryReader, type BoundaryRule, boundaryTypes, isInterior, PRINTED } from "./lib/spelling-boundary.ts";
 import { isTest, lintProgram } from "./lint-fallbacks.ts";
 
 const ANCHOR = "docs/meta/grammar-tables.md#code-table";
@@ -23,15 +27,18 @@ const ANCHOR = "docs/meta/grammar-tables.md#code-table";
 const cli = defineCli({
   summary:
     "Fails on a `defaultFormInventory()` call under src/ with no `// default inventory: <reason>` on its line or the line\n" +
-    "above, and on a cast to a `Spelling` or a `Code` outside src/forms/spelling.ts; prints each finding as\n" +
+    "above, on a cast to a `Spelling` or a `Code` outside src/forms/spelling.ts, and on an engine module outside src/forms/\n" +
+    "that could read a spelling's letters; prints each finding as\n" +
     `\`file:line: rule: message\` (${ANCHOR}).`,
   args: [{ name: "root", optional: true, path: true, help: "the repo to read (default the working directory)" }],
   exits: { 0: "no finding", 1: "a finding; each is listed on stdout" },
 });
 
-export type Rule = "unmarked" | "uncalled" | "bare-marker" | "cast" | "code-maker";
+export type Rule = "unmarked" | "uncalled" | "bare-marker" | "cast" | "code-maker" | BoundaryRule;
 export type Finding = { file: string; line: number; rule: Rule; message: string };
 
+/** The module that lists the slots a spelling is printed in. */
+const PRINTED_MODULE = "scripts/lib/spelling-boundary.ts";
 /** The module that defines the two types, the only one that may cast to them. */
 export const SPELLING_MODULE = "src/forms/spelling.ts";
 /** The module of the default inventory, whose code lookups read it with no marker. */
@@ -50,6 +57,10 @@ const MESSAGES: Record<Rule, string> = {
   "bare-marker": `a \`// ${MARKER}:\` marker with no reason; say why the tree's own spelling is wanted`,
   cast: `a cast to a spelling or a code; start a spelling with \`asSpelling\`, look a code up by its job (\`codeOfJob\`), or turn one into the other through its job (\`readCode\`, \`spellCode\`)`,
   "code-maker": "`codeNamed` or `namedBy` imported; a code is made and read by a code lookup of the inventory module (`codeOfJob`, `jobOfCodeIn`)",
+  "spelling-import": "an engine module outside src/forms/ imports a spelling, a table of them or a function that gives one; ask a lookup by set and job (src/forms/set-jobs.ts), or put the read in src/forms/word-reads.ts",
+  "inventory-read": "an engine module outside src/forms/ reads an inventory's spellings; ask a lookup by set and job (src/forms/set-jobs.ts)",
+  letters: "an engine module outside src/forms/ reads the letters of a spelling or a code; compare jobs, or put the read in src/forms/word-reads.ts",
+  "as-string": "a spelling given as plain text, which no later check can follow; when the slot only prints or carries it, list it in `PRINTED` (scripts/lib/spelling-boundary.ts)",
 };
 
 /** Whether giving a value of type `from` the type `to` makes text a spelling or a code. */
@@ -162,12 +173,25 @@ export function inventorySides(root: string, program?: ts.Program): Finding[] {
     const file = relative(root, resolve(sf.fileName)).split(sep).join("/");
     if (!sf.isDeclarationFile && /^(src|scripts)\//.test(file)) out.push(...fileFindings(sf, file, checker, sides, casts));
   }
+  const types = boundaryTypes(program, root, SPELLING_MODULE);
+  if (types) {
+    const slots = new Set<string>();
+    const read = boundaryReader(program, root, types, slots);
+    for (const sf of program.getSourceFiles()) {
+      const file = relative(root, resolve(sf.fileName)).split(sep).join("/");
+      if (sf.isDeclarationFile || !isInterior(file)) continue;
+      for (const { node, rule, what } of read(sf, file)) out.push({ file, line: sf.getLineAndCharacterOfPosition(node.getStart(sf)).line + 1, rule, message: `${what}: ${MESSAGES[rule]}` });
+    }
+    // The list holds no slot the tree has lost, so none waits there for a new read.
+    if (program.getSourceFile(resolve(root, PRINTED_MODULE)))
+      for (const slot of PRINTED) if (!slots.has(slot)) out.push({ file: PRINTED_MODULE, line: 1, rule: "as-string", message: `\`${slot}\` is in \`PRINTED\` and no module gives a spelling there; delete it` });
+  }
   return out.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
 }
 
 /** The lint's output for its findings, and its exit code. */
 export function inventorySidesOutput(findings: readonly Finding[]): { lines: string[]; code: number } {
-  if (!findings.length) return { lines: ["OK: every read of the default inventory says why, and no value is cast to a spelling or a code."], code: 0 };
+  if (!findings.length) return { lines: ["OK: every read of the default inventory says why, no value is cast to a spelling or a code, and no engine module outside the boundary reads a spelling."], code: 0 };
   const n = findings.length;
   return { lines: [...findings.map((f) => `${f.file}:${f.line}: ${f.rule}: ${f.message}`), `${n} finding${n === 1 ? "" : "s"} (${ANCHOR})`], code: 1 };
 }

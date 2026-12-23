@@ -1,7 +1,7 @@
 /** Gloss labels back to their letters ([glosses.md § Round trip](../../docs/meta/glosses.md#round-trip)): role parts, reaches and pointers, and a name's root. */
 import { nameLabelStem } from "../forms/name-labels.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { memberCode, memberText } from "./set-jobs.js";
+import { memberCode, memberText } from "../forms/set-jobs.js";
 import { ROLE_PART, REACH_VOWEL, POINTER_VOWEL } from "./morph-gloss-tables.js";
 import type { RolePart } from "./types.js";
 import type { Code } from "../forms/spelling.js";

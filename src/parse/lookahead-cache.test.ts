@@ -14,7 +14,7 @@ import { docExamples, grammarPages, tableExamples } from "./llm-examples.js";
 import { AgebenSentenceParser } from "./sentence-grammar.js";
 import { lookaheadHost, parseSentenceTokens } from "./sentence-parser.js";
 import { SentenceParseError } from "./sentence-shapes.js";
-import { tokenizeUtterance } from "./tokenize.js";
+import { tokenizeUtterance } from "../forms/tokenize.js";
 
 const dir = mkdtempSync(join(tmpdir(), "lookahead-cache-"));
 after(() => rmSync(dir, { recursive: true, force: true }));

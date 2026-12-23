@@ -7,7 +7,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";
 import { ACTION_PARTS, readActions, type ActionRecord, type ActionRole } from "./actions.js";
 import type { Reading } from "./types.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 const tables = loadDefaultTables();
 const wizard = readActions(readFileSync(new URL("./fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);

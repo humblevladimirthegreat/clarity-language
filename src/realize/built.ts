@@ -9,11 +9,11 @@
  */
 import { EXTRA_NOUN_LABEL } from "../parse/morph-gloss-tables.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { membersOfText } from "../parse/set-jobs.js";
-import { HOOK_MEMBER_SETS } from "../parse/hook-members.js";
+import { membersOfText } from "../forms/set-jobs.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 import { numericLabel } from "./numbers.js";
 import { Unrealized } from "./gaps.js";
-import { frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { frontLeaf, type LeafFront } from "../forms/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 

@@ -187,12 +187,12 @@ function unitNodes(cur: Cursor, unit: Unit): GlossNode[] {
       // Mid joins: a repeated join word extends the flat list; a new join word closes it as one group.
       const { first, links } = unit.coord;
       let kids: (GlossNode | undefined)[] = first ? clauseNodes(cur, first) : [];
-      let prev: string | undefined;
+      let prev: LexWord | undefined;
       for (const link of links) {
-        if (prev !== undefined && link.join.raw !== prev) kids = [group(kids)];
+        if (prev !== undefined && link.join.raw !== prev.raw) kids = [group(kids)];
         kids.push(cur.take(link.join));
         if (link.clause) kids.push(...clauseNodes(cur, link.clause));
-        prev = link.join.raw;
+        prev = link.join;
       }
       return one(group(kids));
     }

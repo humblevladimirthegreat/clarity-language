@@ -25,7 +25,7 @@ import type { RejectionId } from "../grammar/ids.generated.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ConstructionError } from "../parse/enforce.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import { segmentUtterance } from "../parse/tokenize.js";
+import { segmentUtterance } from "../forms/tokenize.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import type { ParseOptions, ParseResult } from "../parse/types.js";
 import { allReadings, readParse } from "./read.js";

@@ -29,18 +29,19 @@
  * | ordinary lexicon (`vejel`, `vajul`, …) | packed `english_by_pos` when present for this role + sense, else literal / metaphor | [glosses.md](../../docs/meta/glosses.md#role-english) |
  */
 
+import { writtenInLetters } from "../forms/word-reads.js";
 import { isKindReference, isScaleShared, visitResult } from "./ast-walk.js";
 import { hookJobsByPosition, type HookJob } from "./hook-jobs.js";
 import { classifyAll, isAsOfOverlay, type ClassifyTables } from "./classify.js";
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { buildGlossTree, renderGlossNodes, tokenGlossTree, unwrapLoneBracket, bracketsByWord, type GlossNode, type WordBrackets } from "./gloss-structure.js";
-import { scanChunks, spanInside, toneMarkLength } from "./span-scan.js";
+import { scanChunks, spanInside, toneMarkLength } from "../forms/span-scan.js";
 import { parseWithTables } from "./parse-core.js";
 import { ConstructionError } from "./enforce.js";
 import { isDigitlessNumberBlank } from "./resolve.js";
 import { restrictorOccasions, unlistedAfterFrameWord } from "./scope.js";
 import { gradesRestrictor } from "./mark-context.js";
-import { parseWords } from "./word.js";
+import { parseWords } from "../forms/word.js";
 import { isParseRejection, unlessRejected } from "./try-parse.js";
 import { assertNever } from "../assert.js";
 import { type AnaphorBind, type AskRecord, type LexWord, type ParseResult, type ResolveInfo } from "./types.js";
@@ -49,7 +50,7 @@ import { houseCast, numberBlankLabel, numberMarkSuffix, REACH_VOWEL, SAY_PART, S
 import { normalizeAgeben } from "./morph-gloss-blocks.js";
 import { senseLabel, WRITTEN_SPAN, hookLabel, hookedJoinHookLabel, joinMarkerLabel, numberLabel, xPieces, writingSpanLabel, contentBody, roleStemPieces, markShorthandRuns, numberSurfaceSuffix, namedInPackage } from "./morph-gloss-labels.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { frontLeaf, frontOf } from "./leaf-front.js";
+import { frontLeaf, frontOf } from "../forms/leaf-front.js";
 import type { Pos } from "./types.js";
 
 /** One morph-gloss word: `{PoS}-{english}(-x-…)*[-x]`, or prefix-less English. */
@@ -579,7 +580,7 @@ export function sensePieces(
         if (blank) return [blank];
       }
       return [
-        `${numberLabel(family.stem, word.pos)}${numberMarkSuffix(word, ctx)}${numberSurfaceSuffix(word.raw, family.stem, ctx)}`,
+        `${numberLabel(family.stem, word.pos)}${numberMarkSuffix(word, ctx)}${numberSurfaceSuffix(writtenInLetters(word), family.stem, ctx)}`,
       ];
     case "x":
       return xPieces(word, tables, ctx.antecedent);

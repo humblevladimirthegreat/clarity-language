@@ -6,7 +6,7 @@ import { type ClassifyTables, knownLexiconRoots, classifiedShape, unknownLexicon
 import { peelWordChunk } from "../parse/peel.js";
 import { wholeStem } from "../forms/word-reads.js";
 import { tryParseWord, isParseRejection } from "../parse/try-parse.js";
-import { parseWord, WordParseError } from "../parse/word.js";
+import { parseWord, WordParseError } from "../forms/word.js";
 import { forEachMarkdownCodeToken } from "../retie/tokens.js";
 import { isAgebenRootShape } from "../root-shape.js";
 import { ENDING } from "../grammar/jobs.generated.js";

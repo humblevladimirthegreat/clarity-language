@@ -4,9 +4,9 @@ import type { GlossIndex } from "./gloss-inverse.js";
 import { sequenceOf } from "../forms/respell.js";
 import { codeCandidates } from "./gloss-leaf.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { frontLeaf, splitLeaf } from "./leaf-front.js";
+import { frontLeaf, splitLeaf } from "../forms/leaf-front.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { memberCode } from "./set-jobs.js";
+import { memberCode } from "../forms/set-jobs.js";
 
 /** The endings a holder's host word takes (holder.md#naming-whose-view-a-sentence-gives). */
 const HOST_ENDINGS = [ENDING.concrete, ENDING.abstract, ENDING.resume] as const;

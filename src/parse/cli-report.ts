@@ -8,8 +8,8 @@ import { errorShape } from "./inspect.js";
 import { morphGlossLine } from "./morph-gloss.js";
 import { parseWithTables } from "./parse-core.js";
 import { unknownWordsWith, type UnknownWord } from "./unknown-words.js";
-import { WordParseError } from "./word.js";
-import { withShape } from "./word-shape-rows.js";
+import { WordParseError } from "../forms/word.js";
+import { withShape } from "../forms/word-shape-rows.js";
 import { isParseRejection } from "./try-parse.js";
 
 /** Which extra lines `reportInput` adds to an input's block, and whether an unknown word fails it. */

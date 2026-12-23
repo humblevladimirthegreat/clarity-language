@@ -3,9 +3,9 @@ import { built, frontPartsOf, part, X_SEAM, type BuiltWord, endingPart } from ".
 import type { GlossIndex } from "./gloss-inverse.js";
 import { ABIL_ABSTRACT, ABILITY_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { membersIn } from "./set-jobs.js";
+import { membersIn } from "../forms/set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
-import { leafPattern } from "./leaf-front.js";
+import { leafPattern } from "../forms/leaf-front.js";
 
 /** Ability stance label → its vowel after the `x` seam (can-and-cant.md#ability), reversed from `ABILITY_STANCE`. */
 const ABILITY_VOWEL = new Map(Object.entries(ABILITY_STANCE).map(([vowel, label]) => [label, vowel]));

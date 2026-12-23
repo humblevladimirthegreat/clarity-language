@@ -20,7 +20,7 @@ for (const member of ROLE_LETTER_FORMS.members as { job: string; form: string }[
 
 const { defaultFormInventory } = await import("../forms/inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
-const { builtWordParser } = await import("../parse/word-grammar.js");
+const { builtWordParser } = await import("../forms/word-grammar.js");
 const { readData } = await import("../repo-paths.js");
 const { isPhrase, readTurn } = await import("../round-trip/corpus.js");
 const { realizeViews } = await import("../round-trip/round-trip.js");

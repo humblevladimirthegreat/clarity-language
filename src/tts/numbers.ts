@@ -1,5 +1,5 @@
 import type { MorphWord, NumberGroup, NumberMarker, NumberStem } from "../parse/types.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /** Spoken digit syllables and exponent sign (numbers.md § Counts, § Exponents). */
 export type NumberSyllables = {

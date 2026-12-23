@@ -10,7 +10,7 @@ import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { isTreeRoot } from "../parse/default-tables.js";
-import { isMemberJob, memberJob, memberText } from "../parse/set-jobs.js";
+import { isMemberJob, memberJob, memberText } from "./set-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import { defaultFormInventory, jobOfForm, membersByJob, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";

@@ -9,7 +9,7 @@ import { it } from "node:test";
 import { expandFiles, witnessText } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { DEFAULT_WORD_PARSER, parseWords, WordParseError } from "./word.js";
+import { DEFAULT_WORD_PARSER, parseWords, WordParseError } from "../forms/word.js";
 
 const FILE = "src/grammar/numeric-prefixes.ts";
 

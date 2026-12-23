@@ -4,7 +4,7 @@
  * doc examples picked by shared constructions, and the task. Pure: the example index and the
  * label glosses come in from llm-examples.ts.
  */
-import { frontText, type LeafFront } from "./leaf-front.js";
+import { frontText, type LeafFront } from "../forms/leaf-front.js";
 import { MORPH_FORM_SUFFIXES } from "./morph-gloss-labels.js";
 import { ROLE_PART } from "./morph-gloss-tables.js";
 

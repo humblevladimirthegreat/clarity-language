@@ -7,7 +7,7 @@ import type { OverlayKind } from "../lexicon-search.js";
 
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { Ending } from "./types.js";
-import { overlaySetOf, senseParts } from "./word-codes.js";
+import { overlaySetOf, senseParts } from "../forms/word-codes.js";
 
 /** Where a graded `/th/` stance sits on the settled-to-passing scale. */
 export type StanceGrade = "settled" | "middle" | "passing";

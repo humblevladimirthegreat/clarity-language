@@ -19,7 +19,7 @@ import { statementKind } from "./kinds.js";
 import { readText } from "./read.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 export type ActionPart = "call" | "needs" | "gives" | "yields";
 

@@ -60,7 +60,7 @@ export async function runBundled(name, extraEntries = []) {
   const entries = ["cli.ts", ...extraEntries];
   const bundles = entries.map((entry) => join(outdir, entry.replace(/\.ts$/, ".bundle.mjs")));
 
-  const grammar = join(root, "src", "parse", "word.peggy");
+  const grammar = join(root, "src", "forms", "word.peggy");
   if (mtime(join(root, "src", "generated", "word-parser.js")) < mtime(grammar)) {
     // stdout would mix into the JSON output; send npm's chatter to stderr.
     execSync("npm run -s generate:word", { cwd: root, stdio: ["ignore", 2, 2] });

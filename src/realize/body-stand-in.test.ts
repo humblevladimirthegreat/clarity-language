@@ -8,7 +8,7 @@ import type { MeaningReading, MeaningTerm } from "./meaning.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { HOSTED } from "../parse/leaf-front.js";
+import { HOSTED } from "../forms/leaf-front.js";
 
 const inner = { id: "r2" } as unknown as MeaningReading;
 const view = { links: [{ kind: "standIn", key: "standIn:1", to: "r2", values: { gloss: "that" } }] } as unknown as MeaningReading;

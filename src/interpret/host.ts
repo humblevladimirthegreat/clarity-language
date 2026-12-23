@@ -13,7 +13,7 @@ import type { Log } from "./log.js";
 import type { MatchOptions, Switch, TermSite } from "./match.js";
 import type { Match } from "./ask.js";
 import type { Claim, ClaimRole, Detail, Frame, Reading, ReadingId, Term } from "./types.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { contraryToStance } from "./standing.js";
 import { detailNumber } from "./value.js";

@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { CLOSED_WORD_KINDS, loadClosedWords, parseClosedWordsCsv } from "./closed-words.ts";
 import { stripFormTags } from "./forms/form-tag.ts";
 import { pageSections } from "./lint/learning-order.ts";
-import { parseWord } from "./parse/word.ts";
+import { parseWord } from "./forms/word.ts";
 import { grammarFile } from "./repo-paths.ts";
 
 const rows = loadClosedWords();

@@ -7,7 +7,7 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { built, frontParts, part } from "../forms/built.js";
-import { isMemberJob, memberText } from "../parse/set-jobs.js";
+import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
@@ -38,7 +38,7 @@ import { afterNounSpan, degreeSpan } from "./details-g-span.js";
 import { degreeLabel } from "../parse/morph-gloss-tables.js";
 import { spanVerb } from "./terms-literal.js";
 import { besideHost, hostSide } from "./rows.js";
-import { frontText, frontLeaf, leafLabel, refront, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, frontLeaf, leafLabel, refront, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 import { extraNounHookLabel } from "../parse/morph-gloss-labels.js";
 

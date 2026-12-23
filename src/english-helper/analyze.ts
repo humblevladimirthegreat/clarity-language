@@ -10,7 +10,7 @@ import type { EnglishEntry } from "../find/english.js";
 import { searchEnglish } from "../find/english.js";
 import type { Band } from "../lint/learning-order.js";
 import { BANDS } from "../lint/learning-order.js";
-import { frontText, HOSTED } from "../parse/leaf-front.js";
+import { frontText, HOSTED } from "../forms/leaf-front.js";
 import type { Pos } from "../parse/types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { markerToSpeech, digitsToSyllables } from "../tts/numbers.js";
@@ -22,7 +22,7 @@ import type { ParadigmBlock } from "./paradigms.js";
 import { doerVerb, tagEnglish, type ClauseFeatures, type TaggedTerm, type WordClass } from "./tag.js";
 import { lookupRoute, lookupWordnet, senseSuggestions, type RouteClass, type WordnetIndex, type WordnetPos } from "./wordnet-index.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { memberSpelling, memberText } from "../parse/set-jobs.js";
+import { memberSpelling, memberText } from "../forms/set-jobs.js";
 
 /** Every tier, best first. */
 export const TIERS = ["root", "alias", "compound", "overlay", "grammar", "synonym", "broader", "route", "live", "gap"] as const;

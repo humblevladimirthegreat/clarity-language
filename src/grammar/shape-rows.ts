@@ -1,13 +1,13 @@
 // The shape rows of the word grammar (grammar-tables.md#shape-rows): each alternative of the 59 rules of
-// src/parse/word.peggy that state a word's shape or its number body, as a row in the shape terms, in the rule's order.
+// src/forms/word.peggy that state a word's shape or its number body, as a row in the shape terms, in the rule's order.
 // Two choices whose order matters are rules of their own: `PlainRoot` (a cluster root before a plain one) and
 // `CitedCompound` (citation's compounds). A `shape` part names a rule of these rows, or a rule that stays hand-written
-// (src/parse/word-shape-fns.ts): a span's payload, a hook compound, the hooked join's generated hooks, and the frame's
+// (src/forms/word-shape-fns.ts): a span's payload, a hook compound, the hooked join's generated hooks, and the frame's
 // end of input and whitespace. `{ notFollowedBy: { rest: true } }` is the word's end, `WordEnd`. The number body's
 // glyphs are the written form tables (`form.writtenMarker`, `form.writingMark`, `form.numberEndingMark`,
 // `form.writtenPercent`, `form.writtenExponent`, `form.codeBreak`), each member with the job of the spoken form it
 // writes, so a row names a twin by job; its folds are the rewrites `foldDigitlessTail` and `foldBareExponent`. Every rule
-// of these rows is generated from them into the grammar (src/parse/word-shape-rules.ts), with the word's `raw` and the
+// of these rows is generated from them into the grammar (src/forms/word-shape-rules.ts), with the word's `raw` and the
 // probes.
 import type { GrammarFile } from "./types.js";
 

@@ -15,7 +15,7 @@ import {
 } from "./map.js";
 import { rewriteSourceLiterals, sourceLiterals } from "./source.js";
 import { retieCore, rewriteParsedWord } from "./rebuild.js";
-import { parseWord } from "../parse/word.js";
+import { parseWord } from "../forms/word.js";
 import { followProse } from "./follow.js";
 import { lineIndex, lineNumberAt, peelChunk } from "./tokens.js";
 import { retieTables as bridgeTables } from "./tables.js";

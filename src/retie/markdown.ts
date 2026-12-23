@@ -30,7 +30,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";
 import { morphPairsMatching, reglossMarkdown, type ReglossEdit } from "../regloss.js";
 import { followPairs, followProse, mergeFollowPairs, type FollowPairs } from "./follow.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { retieCore } from "./rebuild.js";
 import { asRetieTables, type RetieTables } from "./tables.js";

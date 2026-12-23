@@ -37,7 +37,7 @@ import type {
 import type { LexWord } from "./types.js";
 import { SentenceParseError, tokenIs } from "./sentence-shapes.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { isMemberIn } from "./set-jobs.js";
+import { isMemberIn } from "../forms/set-jobs.js";
 
 function punctFromToken(token: IToken): PunctKind {
   if (token.tokenType === Period) return "period";

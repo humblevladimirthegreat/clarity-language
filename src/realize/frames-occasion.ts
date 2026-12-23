@@ -6,7 +6,7 @@
  * is no restrictor but a blank in the occasion place (claim.ts).
  */
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { membersOfText } from "../parse/set-jobs.js";
+import { membersOfText } from "../forms/set-jobs.js";
 import type { MeaningDetail, MeaningFrame } from "./meaning.js";
 import { hostedLandmark, type FrameSlots } from "./frames.js";
 import { adverb, degreeLeaf, landmarkOf, unit } from "./terms.js";
@@ -15,8 +15,8 @@ import { Unrealized } from "./gaps.js";
 import { coversLater } from "./frames-order.js";
 import { frameEntry } from "./entries.js";
 import { preferOf } from "./rows.js";
-import { frontLeaf } from "../parse/leaf-front.js";
-import { HOOK_MEMBER_SETS, hookParts } from "../parse/hook-members.js";
+import { frontLeaf } from "../forms/leaf-front.js";
+import { HOOK_MEMBER_SETS, hookParts } from "../forms/hook-members.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 

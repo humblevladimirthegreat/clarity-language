@@ -6,7 +6,7 @@
 import { CLOSED } from "../closed-roots.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ConstructionError } from "../parse/enforce.js";
-import { GlossSpellError } from "../parse/gloss-assemble.js";
+import { GlossSpellError } from "../forms/gloss-assemble.js";
 import { glossToAgeben } from "../parse/gloss-inverse.js";
 import { errorShape, inspectErrorFrom } from "../parse/inspect.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
@@ -14,7 +14,7 @@ import { parseWithTables } from "../parse/parse-core.js";
 import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ParseResult } from "../parse/types.js";
-import { WordParseError } from "../parse/word.js";
+import { WordParseError } from "../forms/word.js";
 import { readQuestion } from "../interpret/log.js";
 import { createSession, run } from "../interpret/run.js";
 import type { Session } from "../interpret/host.js";
@@ -34,7 +34,7 @@ import { createVoice, lineRoots, unknownWordsIn, type Voice } from "./voice.js";
 import { entity, roomOf, sees, setState } from "./world.js";
 import type { EntityId, ErrorCard, Line, Outcome, Spoken, TurnResult, World } from "./types.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
-import { leafLabel } from "../parse/leaf-front.js";
+import { leafLabel } from "../forms/leaf-front.js";
 
 /** What the engine reads from the build: gate data, the doc-derived error table, and fixed lines already spelled. */
 export type EngineData = {

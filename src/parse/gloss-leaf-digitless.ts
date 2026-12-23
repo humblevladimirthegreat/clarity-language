@@ -3,7 +3,7 @@ import { built, endingPart, frontPartsOf, type BuiltWord } from "../forms/built.
 import type { GlossIndex } from "./gloss-inverse.js";
 import { plainSpokenPart } from "../forms/spoken-number.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { HOSTED, leafPattern } from "./leaf-front.js";
+import { HOSTED, leafPattern } from "../forms/leaf-front.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /**

@@ -11,7 +11,7 @@ import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
-import { frontText, HOSTED } from "../parse/leaf-front.js";
+import { frontText, HOSTED } from "../forms/leaf-front.js";
 
 /**
  * A hinge's condition: its hosted clause, the sentence a backward stand-in (`blarth`, stand-in-vowels.md#stand-in-back)

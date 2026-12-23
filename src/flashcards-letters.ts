@@ -19,9 +19,9 @@ import { onlyPage, roleLetterTable, rootTailTables } from "./page-contracts.js";
 import { GRAMMAR_DIR } from "./repo-paths.js";
 import { KIND_LETTERS, PLACE_KIND, SHAPE_VOWELS, SIZE_VOWELS, UNSIZED_KINDS, type Kind, type Size } from "./root-tails.js";
 import { defaultFormInventory } from "./forms/inventory.js";
-import { firstMemberText, type JobSet, type MemberJob, memberSpelling, memberText } from "./parse/set-jobs.js";
+import { firstMemberText, type JobSet, type MemberJob, memberSpelling, memberText } from "./forms/set-jobs.js";
 import type { Ending } from "./parse/types.js";
-import { HOOK_MEMBER_SETS } from "./parse/hook-members.js";
+import { HOOK_MEMBER_SETS } from "./forms/hook-members.js";
 
 /** One explained piece: the letters, and what they say, with `*…*` for an English word. */
 export type LetterLine = { letters: string; text: string; /** The line naming the host root, shown apart from the letters. */ host?: true };

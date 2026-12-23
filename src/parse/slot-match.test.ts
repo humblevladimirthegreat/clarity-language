@@ -3,15 +3,15 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { overlayKey } from "./classify.js";
-import { memberOfText, membersOfText } from "./set-jobs.js";
+import { memberOfText, membersOfText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
-import { tokenizeUtterance } from "./tokenize.js";
+import { tokenizeUtterance } from "../forms/tokenize.js";
 import type { LexWord } from "./types.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { jobOfText } from "../forms/inventory.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { HOOK_MEMBER_SETS } from "./hook-members.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 
 /** The overlay whose row's sense form the tree writes as `form`: of the first of `sets` that holds it. */
 const overlayOf = (form: string, sets: readonly string[] = OVERLAY_SETS) => {

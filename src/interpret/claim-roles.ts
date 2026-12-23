@@ -5,7 +5,7 @@
  * `values.part` and `values.pos` hold too.
  */
 import { ROLE } from "../grammar/jobs.generated.js";
-import { memberOfTextIn } from "../parse/set-jobs.js";
+import { memberOfTextIn } from "../forms/set-jobs.js";
 import type { ClaimRole } from "./types.js";
 
 

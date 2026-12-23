@@ -17,7 +17,7 @@
  */
 import { invariant } from "../assert.js";
 import { ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { parseWithTables } from "../parse/parse-core.js";

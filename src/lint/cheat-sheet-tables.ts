@@ -1,7 +1,7 @@
 // Pipe-table parsing shared by the cheat sheet lint (scripts/lint-cheat-sheets.ts) and the
 // Claritish editor data (src/claritish-editor/data.ts), which reads its forms from the sheet.
 import { ENDING } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /** Code spans in `text`, without the backticks. */
 export function spans(text: string): string[] {

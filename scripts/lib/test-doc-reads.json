@@ -269,13 +269,13 @@
       "src/parse/boundaries.ts",
       "src/parse/classify.ts",
       "src/parse/discourse-slots.ts",
-      "src/parse/hook-compounds.ts",
+      "src/forms/hook-compounds.ts",
       "src/parse/overlay-grade.ts",
       "src/parse/peel.ts",
       "src/parse/scope-profiles.ts",
       "src/parse/scope-rows.ts",
       "src/parse/series.ts",
-      "src/parse/span-scan.ts",
+      "src/forms/span-scan.ts",
       "src/repo-paths.ts",
       "src/retie/tokens.ts",
       "src/root-shape.ts",
@@ -537,7 +537,7 @@
       "src/lint/section-rules.ts",
       "src/page-contracts.ts",
       "src/parse/peel.ts",
-      "src/parse/span-scan.ts",
+      "src/forms/span-scan.ts",
       "src/repo-paths.ts",
       "src/retie/tokens.ts",
       "tsconfig.json"
@@ -3288,7 +3288,7 @@
       "src/parse/enforce-structure.ts",
       "src/parse/enforce-word.ts",
       "src/parse/enforce.ts",
-      "src/parse/gloss-assemble.ts",
+      "src/forms/gloss-assemble.ts",
       "src/parse/gloss-built.ts",
       "src/parse/gloss-doc-misses.ts",
       "src/parse/gloss-inverse.ts",
@@ -3321,7 +3321,7 @@
       "src/parse/grammar/package-rules.ts",
       "src/parse/grammar/unit-rules.ts",
       "src/parse/grammar/vp-rules.ts",
-      "src/parse/hook-compounds.ts",
+      "src/forms/hook-compounds.ts",
       "src/parse/hook-jobs.ts",
       "src/parse/linkers.ts",
       "src/parse/llm-examples.ts",
@@ -3332,7 +3332,7 @@
       "src/parse/morph-gloss-labels.ts",
       "src/parse/morph-gloss-tables.ts",
       "src/parse/morph-gloss.ts",
-      "src/parse/number-body.ts",
+      "src/forms/number-body.ts",
       "src/parse/overlay-grade.ts",
       "src/parse/parse-core.ts",
       "src/parse/peel.ts",
@@ -3347,18 +3347,18 @@
       "src/parse/sentence-shapes.ts",
       "src/parse/series.ts",
       "src/parse/slot-match.ts",
-      "src/parse/span-scan.ts",
+      "src/forms/span-scan.ts",
       "src/parse/stance-joins.ts",
       "src/parse/stock-units.ts",
-      "src/parse/tokenize.ts",
+      "src/forms/tokenize.ts",
       "src/parse/tokens.ts",
       "src/parse/try-parse.ts",
       "src/parse/types.ts",
       "src/parse/verb-items.ts",
       "src/parse/verbless.ts",
-      "src/parse/word-shape-rows.ts",
-      "src/parse/word-shape.ts",
-      "src/parse/word.ts",
+      "src/forms/word-shape-rows.ts",
+      "src/forms/word-shape.ts",
+      "src/forms/word.ts",
       "src/realize/acts.ts",
       "src/realize/body-details.ts",
       "src/realize/body-framed-early.ts",
@@ -3560,7 +3560,7 @@
   "scripts/lint-form-literals.test.ts": {
     "hash": "2cbbf75b8092",
     "reads": [
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -4940,7 +4940,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -4963,7 +4963,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -4975,7 +4975,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5003,7 +5003,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5015,7 +5015,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5078,7 +5078,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5090,7 +5090,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -5919,7 +5919,7 @@
     "hash": "00821b044b1a",
     "reads": [
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -7505,7 +7505,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -7518,7 +7518,7 @@
       "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -7563,7 +7563,7 @@
     ],
     "tracked": true
   },
-  "src/parse/leaf-front.test.ts": {
+  "src/forms/leaf-front.test.ts": {
     "hash": "8a79b98e2756",
     "reads": [
       "tsconfig.json"
@@ -7629,7 +7629,7 @@
     ],
     "tracked": true
   },
-  "src/parse/number-body.test.ts": {
+  "src/forms/number-body.test.ts": {
     "hash": "34def4db8ec9",
     "reads": [
       "tsconfig.json"
@@ -7687,7 +7687,7 @@
     "hash": "366b79fe76d8",
     "reads": [
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -7713,7 +7713,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -7736,14 +7736,14 @@
     ],
     "tracked": true
   },
-  "src/parse/series-parts.test.ts": {
+  "src/forms/series-parts.test.ts": {
     "hash": "4c612925fb41",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
-  "src/parse/set-jobs.test.ts": {
+  "src/forms/set-jobs.test.ts": {
     "hash": "75c1c6ae22e3",
     "reads": [
       "tsconfig.json"
@@ -7783,15 +7783,15 @@
     ],
     "tracked": true
   },
-  "src/parse/word-blocks.test.ts": {
+  "src/forms/word-blocks.test.ts": {
     "hash": "ebfb60822e1a",
     "reads": [
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
   },
-  "src/parse/word-codes.test.ts": {
+  "src/forms/word-codes.test.ts": {
     "hash": "fa0a26408d94",
     "reads": [
       "package.json",
@@ -7799,25 +7799,25 @@
     ],
     "tracked": true
   },
-  "src/parse/word-diff.test.ts": {
+  "src/forms/word-diff.test.ts": {
     "hash": "1c33b8aabdce",
     "reads": [
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
   },
-  "src/parse/word-grammar.test.ts": {
+  "src/forms/word-grammar.test.ts": {
     "hash": "2bf69d92a70a",
     "reads": [
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
   },
-  "src/parse/word-shape-rows.test.ts": {
+  "src/forms/word-shape-rows.test.ts": {
     "hash": "a92ac95454e5",
     "reads": [
       "data/lexicon-compounds.csv",
@@ -7828,21 +7828,21 @@
     ],
     "tracked": true
   },
-  "src/parse/word-shape-rules.test.ts": {
+  "src/forms/word-shape-rules.test.ts": {
     "hash": "f9b9caac8a46",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
-  "src/parse/word-shape.test.ts": {
+  "src/forms/word-shape.test.ts": {
     "hash": "bb4a2a5df243",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
-  "src/parse/word.test.ts": {
+  "src/forms/word.test.ts": {
     "hash": "319de85aaac6",
     "reads": [
       "tsconfig.json"
@@ -8353,7 +8353,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
@@ -8365,7 +8365,7 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
-      "src/parse/word.peggy",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true

@@ -7,12 +7,12 @@
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { senseFormRoot } from "../lexicon-search.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { frontOf, frontSpelling } from "../parse/leaf-front.js";
-import type { SeriesParts } from "../parse/series-parts.js";
-import { memberCode, memberOfCode, memberSpelling, memberText } from "../parse/set-jobs.js";
+import { frontOf, frontSpelling } from "./leaf-front.js";
+import type { SeriesParts } from "./series-parts.js";
+import { memberCode, memberOfCode, memberSpelling, memberText } from "./set-jobs.js";
 import type { Ending, LexWord, MorphWord, Pos, Series } from "../parse/types.js";
-import { codeSets, overlayKey, type OverlayRole, readCode, wholeWordParts } from "../parse/word-codes.js";
-import { parseWords, type WordParser } from "../parse/word.js";
+import { codeSets, overlayKey, type OverlayRole, readCode, wholeWordParts } from "./word-codes.js";
+import { parseWords, type WordParser } from "./word.js";
 import { type FormInventory, heldSpelling, jobOfFormIn } from "./inventory.js";
 import { asSpelling, type Spelling } from "./spelling.js";
 
@@ -145,4 +145,20 @@ export function withDenialAfter(text: string, word: { readonly raw: Spelling }, 
 export function writtenEndingOf(word: { readonly ending?: Ending | undefined; readonly resumeSense?: Ending | undefined }): Ending | undefined {
   if (word.resumeSense === undefined) return word.ending;
   return word.resumeSense === ENDING.concrete ? ENDING.standInLocked : ENDING.standInOpen;
+}
+
+/** Whether a number word is written in letters (`grababal`), not in digits and marks (`g+11`). */
+export function writtenInLetters(word: { readonly raw: Spelling }): boolean {
+  return /^[a-z][a-z']*$/.test(word.raw);
+}
+
+/** A word named by its role letter's sound, for a message: *an /h/ word*, *a /ɡ/ word*. */
+export function roleLetterWord(role: Pos, inventory: FormInventory): string {
+  const letter = memberSpelling("form.roleLetter", role, inventory);
+  return `${letter === "h" ? "an" : "a"} /${letter === "g" ? "ɡ" : letter}/ word`;
+}
+
+/** Two words as written, side by side, for a message; the first alone when there is no second. */
+export function writtenBeside(first: { readonly raw: Spelling }, second: { readonly raw: Spelling } | undefined): string {
+  return second ? `${first.raw} ${second.raw}` : first.raw;
 }

@@ -6,10 +6,10 @@ import { ANAPHORS } from "./anaphors.js";
 import type { RejectionId } from "./ids.generated.js";
 import { RETIRED_ROOTS } from "./retired-roots.js";
 import { membersOf } from "./sets.generated.js";
-import { CODE_TABLE } from "../parse/code-table.js";
+import { CODE_TABLE } from "../forms/code-table.js";
 import type { Pos } from "../parse/types.js";
 import { ROLE } from "./jobs.generated.js";
-import { type JobSet, memberJob, memberText, memberOfText } from "../parse/set-jobs.js";
+import { type JobSet, memberJob, memberText, memberOfText } from "../forms/set-jobs.js";
 import type { Accept, AnaphorEntry, AnchorCite, AnchorCites, Cites, Compare, ConstructionRow, FrameRef, GrammarFile, JobId, Partner, PairSide, Reject, RetiredRoot, SetName, SolverField } from "./types.js";
 
 

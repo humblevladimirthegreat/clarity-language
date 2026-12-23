@@ -6,7 +6,7 @@
 // commits to the first alternative that matches.
 import { invariant } from "../assert.js";
 import { type ShapeDraw, drawShapeRows } from "../parse/shape-draw.js";
-import { ruleOf, shapeRules, wordShapeEnds } from "../parse/word-shape.js";
+import { ruleOf, shapeRules, wordShapeEnds } from "../forms/word-shape.js";
 import { checkWordShape } from "./check-word-shape.js";
 import type { ShapeRow } from "./types.js";
 
@@ -24,7 +24,7 @@ export function checkShapeRows(rows: readonly ShapeRow[], add: (row: string, mes
   let problems = 0;
   const problem = (row: string, message: string) => (problems++, add(row, message));
   const well = rows.filter((row) => ROW_ID.test(row.id));
-  for (const row of rows) if (!ROW_ID.test(row.id)) problem(row.id, "a shape row's id is <rule>.<n>: the rule of src/parse/word.peggy, then the row's place among its rows from 1");
+  for (const row of rows) if (!ROW_ID.test(row.id)) problem(row.id, "a shape row's id is <rule>.<n>: the rule of src/forms/word.peggy, then the row's place among its rows from 1");
   const names = new Set(well.map(ruleOf));
   for (const row of rows) checkWordShape(row.shape, (message) => problem(row.id, message), names);
   const byRule = new Map<string, ShapeRow[]>();

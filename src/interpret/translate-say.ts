@@ -14,9 +14,9 @@ import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { filledRules, fillRule } from "./translate-rows.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { isMemberJob, memberText } from "../parse/set-jobs.js";
+import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import { isClaimRole } from "./claim-roles.js";
-import { frontText, HOSTED } from "../parse/leaf-front.js";
+import { frontText, HOSTED } from "../forms/leaf-front.js";
 
 // ── Say words and wraps ─────────────────────────────────────────────────────
 

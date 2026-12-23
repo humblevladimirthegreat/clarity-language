@@ -6,7 +6,7 @@
  * so they stand before the bracket (`y-command | [v-sit | x-and-then | v-walk]`).
  */
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { Pos } from "../parse/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { MeaningClaim, MeaningDetail, MeaningFrame, MeaningReading, MeaningTerm } from "./meaning.js";
@@ -14,7 +14,7 @@ import { hookWord, hostedOf, type DetailWriters } from "./details.js";
 import type { FrameSlots } from "./frames.js";
 import { joinLeaf } from "./lists.js";
 import { Unrealized } from "./gaps.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 import { inClauseHookLabel } from "../parse/morph-gloss-labels.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);

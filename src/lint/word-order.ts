@@ -34,7 +34,7 @@ import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { BodyClause, Clause, ParseResult, Pos, Unit, Utterance } from "../parse/types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 export type ActKind = "statement" | "question" | "command" | "prohibition";
 

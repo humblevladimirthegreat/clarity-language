@@ -3,7 +3,7 @@
  * written by the list it closes, and a first mention's new-member frame, written by its noun on the frame's ending.
  */
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
-import { isMemberJob } from "../parse/set-jobs.js";
+import { isMemberJob } from "../forms/set-jobs.js";
 import type { Series } from "../parse/types.js";
 import { isPlainEnding } from "./words.js";
 import type { MeaningFrame, MeaningTerm, MeaningDetail } from "./meaning.js";

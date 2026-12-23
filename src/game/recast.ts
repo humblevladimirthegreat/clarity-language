@@ -6,10 +6,10 @@
  */
 import { defaultFormInventory } from "../forms/inventory.js";
 import { unlessRejected } from "../parse/try-parse.js";
-import { DEFAULT_WORD_PARSER, parseWords } from "../parse/word.js";
-import { frontText, frontPattern, HOSTED, leafPattern, NAME_FRONTS, type LeafFront } from "../parse/leaf-front.js";
+import { DEFAULT_WORD_PARSER, parseWords } from "../forms/word.js";
+import { frontText, frontPattern, HOSTED, leafPattern, NAME_FRONTS, type LeafFront } from "../forms/leaf-front.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /**
  * One row of the error table. `prefix` swaps a word's role letter, `ending` its ending, `word` one whole

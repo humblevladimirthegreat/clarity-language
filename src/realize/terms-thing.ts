@@ -12,7 +12,7 @@ import { relationWord } from "./details-likeness.js";
 import type { Ending } from "./words.js";
 import { beforeNounSpan, isBeforeNounSpan } from "./details-g-span.js";
 import { fractionLeaf, isPlainCount, isPlainCountEnd } from "./numbers.js";
-import { LEFT_BOUND } from "../parse/leaf-front.js";
+import { LEFT_BOUND } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A `/ɡ/` relation word that hosts a `bl-` word (`gorel blazozon`, `guvam blodozel`), which a later `/ɡ/` word after it would describe. */

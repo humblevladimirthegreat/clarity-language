@@ -3,7 +3,7 @@
  * the claim as the reader gave it, with the agent on `/z/` and each role the host resolved written as its value. A
  * role's own noun says what kind of thing the value is. No word is spelled by hand: each value is spelled from its gloss.
  */
-import { memberText } from "../../parse/set-jobs.js";
+import { memberText } from "../../forms/set-jobs.js";
 import { ENDING, ROLE } from "../../grammar/jobs.generated.js";
 import type { ClassifyTables } from "../../parse/classify.js";
 import { CLAIM_ROLES, type ClaimRole } from "../../interpret/claim-roles.js";

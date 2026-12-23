@@ -1,7 +1,7 @@
 /** Peels the punctuation, quotes, tone marks and emphasis that wrap a written word, for the doc lint and retie. */
 
 import { defaultFormInventory } from "../forms/inventory.js";
-import { toneMarkLength, writingSpanEnd } from "./span-scan.js";
+import { toneMarkLength, writingSpanEnd } from "../forms/span-scan.js";
 
 /** A chunk split three ways: what wraps the word before it, the word itself, and what wraps it after. */
 export type PeeledChunk = { prefix: string; core: string; suffix: string };

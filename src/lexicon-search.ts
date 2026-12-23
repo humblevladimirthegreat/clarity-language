@@ -6,7 +6,7 @@
 
 import { parseCsv } from "./csv.js";
 import { ENDING, ROLE } from "./grammar/jobs.generated.js";
-import { memberOfTextIn, memberText } from "./parse/set-jobs.js";
+import { memberOfTextIn, memberText } from "./forms/set-jobs.js";
 import type { Pos } from "./parse/types.js";
 import type { Spelling } from "./forms/spelling.js";
 import { asSpelling } from "./forms/spelling.js";

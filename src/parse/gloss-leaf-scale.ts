@@ -3,9 +3,9 @@ import { built, endingPart, frontParts, type BuiltWord } from "../forms/built.js
 import type { GlossIndex } from "./gloss-inverse.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
 import { plainSpokenPart } from "../forms/spoken-number.js";
-import { splitLeaf } from "./leaf-front.js";
+import { splitLeaf } from "../forms/leaf-front.js";
 import { SCALE_GLOSS } from "./morph-gloss-tables.js";
-import { isMemberJob } from "./set-jobs.js";
+import { isMemberJob } from "../forms/set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 
 /**

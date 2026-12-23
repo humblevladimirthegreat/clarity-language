@@ -10,7 +10,7 @@ import { GRAMMAR_FILES } from "../grammar/index.js";
 import type { ConstructionRow, Ending, NumberBody, Partner, Slot } from "../grammar/types.js";
 import { classify } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
-import { isMemberJob, memberOfText, membersOfText, memberText } from "./set-jobs.js";
+import { isMemberJob, memberOfText, membersOfText, memberText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { enforceAfterRow, enforceAt, enforceMainClause, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, enforceWordRow, openingAt, readAfterRow, readPlacedRow, readScopeRow, readSidesRow, readWordRow, rowPredicate, SITED_POSITIONS, SITED_SCOPES, UNIT_POSITIONS, wordRuleAllows } from "./enforce-rows.js";
 import { slotMatches } from "./slot-match.js";
@@ -18,9 +18,9 @@ import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
 import { parse } from "./index.js";
 import { jobOfText } from "../forms/inventory.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { parseWord } from "./word.js";
+import { parseWord } from "../forms/word.js";
 import type { IslandUnit, LexWord, Unit } from "./types.js";
-import { HOOK_MEMBER_SETS } from "./hook-members.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 const tables = loadDefaultTables();
 
 /** The overlay whose row's sense form the tree writes as `form`: of the first of `sets` that holds it. */

@@ -9,7 +9,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { plainSpokenPart, spokenPart, type WrittenNumber } from "../forms/spoken-number.js";
 import { NUMBER_BLANK, cardinalEnglish } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { frontOfText, leafPattern, type LeafFront } from "./leaf-front.js";
+import { frontOfText, leafPattern, type LeafFront } from "../forms/leaf-front.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** A stance `/th/` number's label → its written number (numbers.md § Number as stance). */

@@ -16,7 +16,7 @@ import { commandBeyond, commandFrames, forceOf } from "../interpret/run.js";
 import type { Claim, Frame, Reading, Term } from "../interpret/types.js";
 import { invariant } from "../assert.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { rootOf as publishedRoot } from "../realize/words.js";
 import type { Adapter, Look } from "./adapter.js";

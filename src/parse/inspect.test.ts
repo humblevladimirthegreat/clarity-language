@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import type { WordShape } from "../grammar/types.js";
 import { inspectErrorFrom, inspectText } from "./inspect.js";
 import { SentenceParseError } from "./sentence-shapes.js";
-import { type WordShapeRow, withWordShapeRows } from "./word-shape-rows.js";
+import { type WordShapeRow, withWordShapeRows } from "../forms/word-shape-rows.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 

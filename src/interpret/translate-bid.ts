@@ -18,7 +18,7 @@ import type { Ctx } from "./translate-types.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import type { Frame, Reading } from "./types.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 
 /** The size series from the most time down (`a>o>e>u`), as the token.greeting row's `reads.values.scale` gives it. */

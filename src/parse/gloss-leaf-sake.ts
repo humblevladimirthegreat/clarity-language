@@ -3,9 +3,9 @@ import { built, frontParts, part, TH_SEAM, type BuiltWord, codePart, endingPart 
 import type { GlossIndex } from "./gloss-inverse.js";
 import { EMOTION_DURATION, EMOTION_URGE, SAKE_GRAIN, SAKE_STANCE } from "./morph-gloss-tables.js";
 import { leafEntry, ofCore } from "./gloss-leaf-entry.js";
-import { splitLeaf } from "./leaf-front.js";
+import { splitLeaf } from "../forms/leaf-front.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { memberCode } from "./set-jobs.js";
+import { memberCode } from "../forms/set-jobs.js";
 import type { Ending } from "./types.js";
 
 /** Label → its letters, from a letters → label table. */

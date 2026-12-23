@@ -25,7 +25,7 @@ import {
   type WordReplacement,
 } from "./rewrite.js";
 import { posPrefix } from "../parse/written-forms.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /** One `--insert-before` / `--insert-after` flag: `text` goes next to the hit's term `index` (1-based). */
 export type IndexedText = { index: number; text: string };

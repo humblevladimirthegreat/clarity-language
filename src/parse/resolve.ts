@@ -5,11 +5,11 @@
  */
 
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { isMemberIn, memberSpelling } from "./set-jobs.js";
+import { isMemberIn } from "../forms/set-jobs.js";
 import type { AnaphorBind, AnswerRecord, AskKind, AskRecord, BodyClause, CoordShared, LexWord, NpCoord, NumberMarker, NumberStem, PairingRecord, ParseResult, PointBack, ResolveInfo, RolePart, Series, SharedRecord, SharedRole, TagVowel, ToneRecord, Unit, Utterance } from "./types.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
-import { wholeStem } from "../forms/word-reads.js";
-import { frontSpelling, HOSTED } from "./leaf-front.js";
+import { wholeStem, roleLetterWord } from "../forms/word-reads.js";
+import { frontSpelling, HOSTED } from "../forms/leaf-front.js";
 import { actWord, isDigitless, joinHook } from "./series.js";
 import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
@@ -22,10 +22,10 @@ import { crosses } from "./boundaries.js";
 import { type EndEvent, endsAt, type SlotId, SLOT_IDS, slotEnd, slotRow } from "./discourse-slots.js";
 import { linkerEnglish, topicEffect } from "./linkers.js";
 import { bindLatest, bindContent } from "./resolve-anaphor.js";
-import { writtenMarkerJob, type NumberMarkerJob } from "./number-marker.js";
+import { writtenMarkerJob, type NumberMarkerJob } from "../forms/number-marker.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
-import { STACKED_COLUMNS, hookParts, isTimeHook, type HookColumn } from "./hook-members.js";
+import { STACKED_COLUMNS, hookParts, isTimeHook, type HookColumn } from "../forms/hook-members.js";
 import type { NpLevel, Pos } from "./types.js";
 
 const ROLE_FRAME_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun, ROLE.verb, ROLE.adjective, ROLE.adverb, ROLE.stance]);
@@ -1154,7 +1154,7 @@ export function fillAnswers(
     // A blank answer keeps its blank's letter (fill-ask-jobs.md#short-replies): a short reply whose lettered words match
     // no blank is rejected. A `/th/` stance word (`thomam.` *maybe*) answers how sure, not the blank.
     else if (kind === "shortReply" && said.size > 0 && ![...said].some((letter) => letter === ROLE.stance || letters.some((want) => want === letter))) {
-      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : letterWord(memberSpelling("form.roleLetter", letter, inventory)))).join(" and ");
+      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : roleLetterWord(letter, inventory))).join(" and ");
       const words: LexWord[] = [];
       for (const unit of units) visitUnit(unit, { word: (word) => void words.push(word) });
       words.push(...(body.wReply ?? []));
@@ -1163,11 +1163,6 @@ export function fillAnswers(
     }
   });
   return { answers, ...(held !== undefined ? { heldRejection: { rejection: "replyHookMismatch", detail: held } } : {}) };
-}
-
-/** A word named by its role letter's sound: *an /h/ word*, *a /ɡ/ word*. */
-function letterWord(letter: string): string {
-  return `${letter === "h" ? "an" : "a"} /${letter === "g" ? "ɡ" : letter}/ word`;
 }
 
 /** Each `bl-` word with the hook right before it (`om` in `zodozel om blar`), in the order a walk reaches them. */

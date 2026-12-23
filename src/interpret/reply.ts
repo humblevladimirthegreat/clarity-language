@@ -13,7 +13,7 @@ import { namedEnglish, withLexiconClosedRoots } from "../closed-roots.js";
 import { collectAmbiguity } from "../parse/ambiguity.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { heldCorpusParse } from "../parse/corpus-parse.js";
-import { GlossSpellError } from "../parse/gloss-assemble.js";
+import { GlossSpellError } from "../forms/gloss-assemble.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { morphGlossFor, morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
@@ -27,8 +27,8 @@ import type { BlankSite } from "./host.js";
 import type { Reading, Term } from "./types.js";
 import { claimRoleOfCodeIn, isClaimRole, type ClaimRole } from "./claim-roles.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
-import { frontLeaf, HOSTED, leafLabel, refront, splitLeaf } from "../parse/leaf-front.js";
+import { memberText } from "../forms/set-jobs.js";
+import { frontLeaf, HOSTED, leafLabel, refront, splitLeaf } from "../forms/leaf-front.js";
 
 /** A line before it is spelled: morph gloss and its English. */
 export type Draft = { gloss: string; english: string };

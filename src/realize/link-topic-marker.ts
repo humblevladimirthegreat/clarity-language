@@ -7,7 +7,7 @@
 import { linkEntry } from "./entries.js";
 import { linkWordsAt } from "./link-linker.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { frontLeaf, LEFT_BOUND, splitLeaf } from "../parse/leaf-front.js";
+import { frontLeaf, LEFT_BOUND, splitLeaf } from "../forms/leaf-front.js";
 
 /**
  * A `topic` link: its `gl-` marker joined to the topic span written before it, in the position its row places the

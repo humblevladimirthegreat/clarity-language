@@ -5,7 +5,7 @@ import { CLOSED } from "../closed-roots.js";
 import { parseWithTables } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
-import { parseWord } from "../parse/word.js";
+import { parseWord } from "../forms/word.js";
 import { analyzeEnglish } from "./analyze.js";
 import { coverWord, parseAnswers, promptShows, treeWords, type TreeWord } from "./coverage.js";
 import { buildHelperPrompt } from "./llm-prompt.js";

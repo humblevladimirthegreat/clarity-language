@@ -14,7 +14,7 @@ import { landmarkOf, plainWord, unit } from "./terms.js";
 import { Unrealized } from "./gaps.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
-import { frontText, frontLeaf } from "../parse/leaf-front.js";
+import { frontText, frontLeaf } from "../forms/leaf-front.js";
 
 /** The values a sake frame carries (read-context.ts `sakeValues`): which sake, its letter, stance, grain and feeling tail. */
 const SAKE_VALUES: ReadonlySet<string> = new Set(["root", "pos", "stanceVowel", "ending", "horizon", "locus"]);

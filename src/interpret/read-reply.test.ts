@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { parse } from "../parse/index.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { verblessClaim } from "../parse/verbless.js";
-import { memberJob, memberText } from "../parse/set-jobs.js";
+import { memberJob, memberText } from "../forms/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 import { coverage } from "./coverage.js";
 import { readParse } from "./read.js";

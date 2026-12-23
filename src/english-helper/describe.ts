@@ -4,7 +4,7 @@
 import type { Analysis, HelperData, RoleSuggestion, RootSuggestion, SectionExample, Slot, Suggestion, Tier } from "./analyze.js";
 import { COMPOUND_LINKS } from "./detectors.js";
 import { SAME_ROLE_POS } from "../parse/classify.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { ClauseFeatures } from "./tag.js";
 
 /** How a WordNet lead relates to its sense: *similar to glad*, *a kind of sibling*. */

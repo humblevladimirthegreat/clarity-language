@@ -5,7 +5,7 @@
  */
 import { isActFrameKey } from "../parse/scope.js";
 import type { Series } from "../parse/types.js";
-import { memberJob } from "../parse/set-jobs.js";
+import { memberJob } from "../forms/set-jobs.js";
 import { SERIES } from "../grammar/jobs.generated.js";
 import type { Frame, Reading } from "./types.js";
 

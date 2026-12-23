@@ -15,7 +15,7 @@ import { cellEnglish, plain, readFormula, readSheet, type Sheet } from "./clarit
 import { spans, swapEnding } from "./lint/cheat-sheet-tables.js";
 import { CLARITISH_FOLDER, claritishSheetTables, onlyPage } from "./page-contracts.js";
 import { GRAMMAR_DIR } from "./repo-paths.js";
-import { memberText } from "./parse/set-jobs.js";
+import { memberText } from "./forms/set-jobs.js";
 import { ENDING } from "./grammar/jobs.generated.js";
 
 /** The Claritish note type: its own model, never shared with the Ageben packs. */

@@ -12,7 +12,7 @@ import { sameReadings, sameText } from "../interpret/equal.js";
 import { assertNever } from "../assert.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { ConstructionError } from "../parse/enforce.js";
-import { WordParseError } from "../parse/word.js";
+import { WordParseError } from "../forms/word.js";
 import { SentenceParseError } from "../parse/sentence-shapes.js";
 import { ERROR_MARKER, practiceItems, type PracticeItem, type SpoilerLine } from "./practice-items.js";
 

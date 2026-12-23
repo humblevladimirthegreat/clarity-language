@@ -5,7 +5,7 @@
  * standalone join (joins.md#standalone-phrase).
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { isMemberJob, membersOfText } from "../parse/set-jobs.js";
+import { isMemberJob, membersOfText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { fenceJoinLabel, namedInPackage, hookedJoinHookLabel } from "../parse/morph-gloss-labels.js";
 import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
@@ -15,8 +15,8 @@ import { attempt, PLACEHOLDER, skip, Unrealized } from "./gaps.js";
 import { unpickedJoin } from "./unpicked.js";
 import { type Ending, hostedUnit } from "./words.js";
 import { preferOf } from "./rows.js";
-import { frontText, frontLeaf, type LeafFront } from "../parse/leaf-front.js";
-import { HOOK_MEMBER_SETS } from "../parse/hook-members.js";
+import { frontText, frontLeaf, type LeafFront } from "../forms/leaf-front.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 
@@ -112,7 +112,7 @@ function unspecifiedLeaf(values: Record<string, string>, pos: LeafFront, tables:
 
 /**
  * A join's front: its letter, with a hooked join's hook before the seam (`z-at-x`, hooked-joins.md#hooked-joins), by
- * the glosser's `hookedJoinHookLabel`. The hook is its code, as the reader read it (`readHookMembers`, src/parse/word.ts),
+ * the glosser's `hookedJoinHookLabel`. The hook is its code, as the reader read it (`readHookMembers`, src/forms/word.ts),
  * so it is read in codes: a label names the hook's job, which its spelling does not change.
  */
 export function hookFront(pos: LeafFront, hook: string | undefined, tables: ClassifyTables): string {

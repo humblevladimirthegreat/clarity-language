@@ -38,7 +38,7 @@ import {
   type WTarget,
   Z,
 } from "./tokens.js";
-import type { WordShapeHit } from "./word-shape-rows.js";
+import type { WordShapeHit } from "../forms/word-shape-rows.js";
 import type { NpLevel } from "./types.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 

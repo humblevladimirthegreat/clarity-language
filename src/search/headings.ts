@@ -5,7 +5,7 @@
 import { throughAntecedent } from "../interpret/match.js";
 import { commitment, type Mode, type Step } from "../interpret/standing.js";
 import type { Term } from "../interpret/types.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 
 /** The modes in the order of `Mode` in standing.ts: the order of the mode headings. */

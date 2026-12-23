@@ -6,7 +6,7 @@ import type { MeaningDetail, MeaningReading, MeaningTerm } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { islandDetail } from "./details-island.js";
 import { Unrealized } from "./gaps.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 
 const DOG = { kind: "thing", stem: [], named: false, values: { ending: "l" }, details: [] } as MeaningTerm;
 const out = (): PlacedDetails => ({ lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() });

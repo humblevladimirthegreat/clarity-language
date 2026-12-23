@@ -18,7 +18,7 @@
  * Adding a row: docs/meta/solver.md#adding-a-row lists every place a row touches.
  */
 import { invariant } from "../assert.js";
-import { memberJob, memberText } from "../parse/set-jobs.js";
+import { memberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { LexWord, Pos, Series } from "../parse/types.js";
 import { speakerId, turnPersons, youOf, type Log, type LogEntry, type TurnPersons } from "./log.js";

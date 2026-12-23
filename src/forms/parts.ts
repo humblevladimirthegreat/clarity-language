@@ -4,11 +4,11 @@
  */
 import { assertNever } from "../assert.js";
 import { writtenEndingOf } from "./word-reads.js";
-import { firstMemberText, memberText } from "../parse/set-jobs.js";
+import { firstMemberText, memberText } from "./set-jobs.js";
 import { posPrefix, writtenHookForm } from "../parse/written-forms.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord, NumberStem } from "../parse/types.js";
-import { HOOK_MEMBER_SETS } from "../parse/hook-members.js";
+import { HOOK_MEMBER_SETS } from "./hook-members.js";
 
 /**
  * Where a part's letters come from: the `MorphWord` field that records them.

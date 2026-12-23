@@ -5,7 +5,7 @@ import type { MeaningDetail, MeaningTerm } from "./meaning.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { likenessDetail, relationWord } from "./details-likeness.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 
 const HOSTED = { kind: "thing", stem: [], named: false, values: {}, details: [] } as MeaningTerm;
 const out = (): PlacedDetails => ({ lead: [], before: [], after: [], attached: new Map(), hinges: [], named: new Set() });

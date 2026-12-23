@@ -7,9 +7,9 @@ import { spokenNumberStems } from "./gloss-leaf-number-label.js";
 import { spokenPart } from "../forms/spoken-number.js";
 import { numberOfLabel, chainStems } from "./gloss-numbers.js";
 import { type FormInventory } from "../forms/inventory.js";
-import { leafPattern } from "./leaf-front.js";
+import { leafPattern } from "../forms/leaf-front.js";
 import { HOOK_EXTRA_NOUN_GLOSS } from "./morph-gloss-tables.js";
-import { memberCode, type MemberJob, membersIn } from "./set-jobs.js";
+import { memberCode, type MemberJob, membersIn } from "../forms/set-jobs.js";
 
 /** Hook prefix label → the hooks it labels, by job (`contrary-to` → `contraryTo`). */
 const HOOKS_BY_LABEL: ReadonlyMap<string, readonly MemberJob<"parser.HOOK_EXTRA_NOUN">[]> = Map.groupBy(

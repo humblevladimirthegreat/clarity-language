@@ -16,7 +16,7 @@ import { handlerFor, type Doing } from "./verbs.js";
 import { entity, has, heldBy, knownTo, learn, roomOf, sees, setState, visibleTo } from "./world.js";
 import type { Entity, EntityId, EntityState, Outcome, Scope, World } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 
 /** The referent of a command's object whose verb makes it (`construct`): nothing in the scene yet. */

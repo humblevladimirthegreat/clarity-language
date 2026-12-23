@@ -6,8 +6,8 @@ import type { ParserHookInClauseJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, namedEnglish } from "../closed-roots.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Ending, LexWord, NumberGroup, Pos, RolePart, SayPart, Series } from "./types.js";
-import { frontLeaf } from "./leaf-front.js";
-import { isMemberJob, memberCode, type MemberJob } from "./set-jobs.js";
+import { frontLeaf } from "../forms/leaf-front.js";
+import { isMemberJob, memberCode, type MemberJob } from "../forms/set-jobs.js";
 
 /** A closed gloss table has no row for a key; the gloss index, which tries every spelling in every context, skips these. */
 export class GlossLabelError extends Error {

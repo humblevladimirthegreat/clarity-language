@@ -1,6 +1,6 @@
 import { defaultFormInventory } from "../forms/inventory.js";
 import { parse as peggyParse, SyntaxError as PeggySyntaxError } from "../generated/word-parser.js";
-import { segmentUtterance, type TokenizeSegment } from "../parse/tokenize.js";
+import { segmentUtterance, type TokenizeSegment } from "../forms/tokenize.js";
 import type { MorphWord, PunctKind } from "../parse/types.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import {

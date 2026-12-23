@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { parseWord } from "../parse/word.js";
+import { parseWord } from "../forms/word.js";
 import { grammarFile } from "../repo-paths.js";
 
 const page = grammarFile("initials.md");

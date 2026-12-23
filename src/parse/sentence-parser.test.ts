@@ -3,9 +3,9 @@ import { describe, it } from "node:test";
 
 import { parseSentenceTokens } from "./sentence-parser.js";
 import { SentenceParseError } from "./sentence-shapes.js";
-import { tokenizeUtterance, tokensFromLexWords, punctToken } from "./tokenize.js";
+import { tokenizeUtterance, tokensFromLexWords, punctToken } from "../forms/tokenize.js";
 import { classify } from "./classify.js";
-import { parseWord } from "./word.js";
+import { parseWord } from "../forms/word.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 

@@ -13,10 +13,10 @@ import { resolve } from "./resolve.js";
 import { addCstConstructions, addReadingConstructions, addResolveConstructions } from "./construction-trace.js";
 import { parseSentenceTokensWithCst } from "./sentence-parser.js";
 import { SentenceParseError } from "./sentence-shapes.js";
-import { tokenizeUtterance } from "./tokenize.js";
+import { tokenizeUtterance } from "../forms/tokenize.js";
 import type { ParseOptions, ParseResult } from "./types.js";
-import { WordParseError } from "./word.js";
-import { wordShapeHit } from "./word-shape-rows.js";
+import { WordParseError } from "../forms/word.js";
+import { wordShapeHit } from "../forms/word-shape-rows.js";
 import { isParseRejection, unlessRejected } from "./try-parse.js";
 
 /** End-to-end parse with caller-supplied lexicon tables (browser-safe). Closed roots read as `tables` spell them. */

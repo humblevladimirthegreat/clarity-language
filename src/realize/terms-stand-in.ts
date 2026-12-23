@@ -5,12 +5,12 @@
  */
 import { built, frontParts } from "../forms/built.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { isMemberJob } from "../parse/set-jobs.js";
+import { isMemberJob } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { closedGloss } from "../parse/gloss-inverse.js";
 import type { MeaningTerm } from "./meaning.js";
 import { viewEnding, viewSeries, type WordEnding } from "./words.js";
-import { splitLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { splitLeaf, type LeafFront } from "../forms/leaf-front.js";
 
 /** The endings of a stand-in pronoun that stands for a clause: locked, open and named. */
 const STAND_IN_ENDINGS: readonly WordEnding[] = [ENDING.standInLocked, ENDING.standInOpen, ENDING.standInNamed];

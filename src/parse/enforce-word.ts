@@ -1,4 +1,5 @@
 /** Word-shape checks, run on the token stream before the sentence grammar: each word's slot, ending and plural, tone marks, and `bl-` hosts. */
+import { writtenBeside } from "../forms/word-reads.js";
 import type { IToken } from "chevrotain";
 import { CLOSED } from "../closed-roots.js";
 import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn } from "./classify.js";
@@ -13,7 +14,7 @@ import { isUnitWord } from "./stock-units.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
 import type { LexWord, RolePart, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { hookParts } from "./hook-members.js";
+import { hookParts } from "../forms/hook-members.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
 const SLOT_PARTS: ReadonlySet<RolePart> = new Set([ROLE.subject, ROLE.object, ROLE.extraNoun]);
@@ -351,8 +352,8 @@ function enforceUnpickedJoin(word: LexWord, join: LexWord): void {
 
 /** `gohevem` right after, or `glohevem` right before, a stand-in (`dorm gohevem`); the stand-in ends in `-rm`. */
 function enforceUnpickedStandIn(word: LexWord, standIn: LexWord | undefined): void {
-  const pair = word.gl ? `${word.raw} ${standIn?.raw ?? ""}` : `${standIn?.raw ?? ""} ${word.raw}`;
-  if (!standIn || !isStandIn(standIn)) throw new ConstructionError("unpickedStandIn", pair.trim());
+  const pair = !standIn ? word.raw : word.gl ? writtenBeside(word, standIn) : writtenBeside(standIn, word);
+  if (!standIn || !isStandIn(standIn)) throw new ConstructionError("unpickedStandIn", pair);
   if (standIn.ending !== ENDING.standInOpen) throw new ConstructionError("unpickedEnding", pair);
 }
 

@@ -7,8 +7,8 @@
 // through, so a row that only lays inside another (a hook followed by the seam after it) is reached through that one.
 import { assertNever } from "../assert.js";
 import type { ShapePart, ShapeRow, WordShape } from "../grammar/types.js";
-import { atomKind, atomSpellings, classLetters, matchWordShape, ruleOf, shapeRules } from "./word-shape.js";
-import { WORD_SHAPE_FNS } from "./word-shape-fns.js";
+import { atomKind, atomSpellings, classLetters, matchWordShape, ruleOf, shapeRules } from "../forms/word-shape.js";
+import { WORD_SHAPE_FNS } from "../forms/word-shape-fns.js";
 import { seeded, rowSeed } from "./seeded.js";
 
 /** A string drawn from a row, with the ids of the rows its walk passed through: the row's own, then each row a `shape` part took. */

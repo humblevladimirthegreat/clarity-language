@@ -12,7 +12,7 @@
  */
 import type { Detail, Frame, Link, Reading, StanceList, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { LexWord } from "../parse/types.js";
 import { formValues, locusValue, numberStem, pointerValue, scopeValue, seriesValue, stanceValue } from "../find/query.js";
 import { Projector } from "../realize/meaning.js";

@@ -3,9 +3,9 @@
  * frame in the meaning view. An act word's gloss is read off the gloss index by its series and ending, so the realizer
  * names no act itself.
  */
-import { actPartsCode, actPartsJob } from "../parse/word-codes.js";
+import { actPartsCode, actPartsJob } from "../forms/word-codes.js";
 import type { ClassifyTables } from "../parse/classify.js";
-import { isMemberJob, memberText } from "../parse/set-jobs.js";
+import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { closedGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningLink } from "./meaning.js";
@@ -18,7 +18,7 @@ import { pronounWordLeaf } from "./terms-special.js";
 import { payloadGloss } from "./terms-literal.js";
 import { preferOf } from "./rows.js";
 import { reactionNumberLeaf } from "./numbers.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 import { codePart } from "../forms/built.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);

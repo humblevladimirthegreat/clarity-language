@@ -7,7 +7,7 @@ import { grammar as hooksDiscourse } from "../grammar/hooks/discourse.js";
 import { grammar as joinsRelations } from "../grammar/joins/relations.js";
 import { grammar as knowingHolder } from "../grammar/knowing/holder.js";
 import { membersOf } from "../grammar/sets.generated.js";
-import { memberOfText } from "../parse/set-jobs.js";
+import { memberOfText } from "../forms/set-jobs.js";
 import type { ConstructionRow, GrammarFile } from "../grammar/types.js";
 import { type PreferRow, preferOf, preferRows, preferRowsOf, withPreferRows } from "./rows.js";
 

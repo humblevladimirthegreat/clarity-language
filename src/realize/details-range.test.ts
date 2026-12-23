@@ -17,7 +17,7 @@ const context = (): DetailContext => ({
 const detail = (kind: string, key: string, values: Record<string, string> = {}, hosted?: MeaningTerm): MeaningDetail => ({ kind, key, values, hosted });
 import { rangeDetail } from "./details-range.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 
 describe("rangeDetail", () => {
   it("attaches a span hook and its phrase after the part", () => {

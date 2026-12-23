@@ -5,7 +5,7 @@
 
 import { defaultFormInventory } from "../forms/inventory.js";
 import { peelWordChunk } from "../parse/peel.js";
-import { writingSpanEnd } from "../parse/span-scan.js";
+import { writingSpanEnd } from "../forms/span-scan.js";
 
 export type RetieChange = {
   from: string;

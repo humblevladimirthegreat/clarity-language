@@ -16,7 +16,7 @@ import { unit, withPlural, adjectives, noRule, thingLeaf, leafOf, stemLabel } fr
 import type { Ending } from "./words.js";
 import { standInLeaf } from "./terms-stand-in.js";
 import { degreeLabel } from "../parse/morph-gloss-tables.js";
-import { frontLeaf, leafLabel, type LeafFront } from "../parse/leaf-front.js";
+import { frontLeaf, leafLabel, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A pronoun term: its head word, then its adjectives. */

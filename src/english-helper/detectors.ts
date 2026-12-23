@@ -8,7 +8,7 @@ import type { ClauseFeatures, TaggedTerm } from "./tag.js";
 import type { RouteClass } from "./wordnet-index.js";
 import type { Pos } from "../parse/types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { type MemberJob, memberText } from "../parse/set-jobs.js";
+import { type MemberJob, memberText } from "../forms/set-jobs.js";
 
 export type DetectorHit = {
   /** Detector id (`past`, `modal-can`, …). */

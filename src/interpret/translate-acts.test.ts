@@ -7,7 +7,7 @@ import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { memberJob, memberText } from "../parse/set-jobs.js";
+import { memberJob, memberText } from "../forms/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 import { warmSolver } from "./solve-warm.js";
 

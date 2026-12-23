@@ -4,12 +4,12 @@
  * code-respell.ts). A builder never joins codes into text, so no step has to parse them apart again. Uses no Node API:
  * the site bundles the glosser and the realizer (code-layout.md#browser-entries).
  */
-import { memberCode, memberOfText } from "../parse/set-jobs.js";
+import { memberCode, memberOfText } from "./set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { frontOfText, HOSTED, LEFT_BOUND, type LeafFront } from "../parse/leaf-front.js";
+import { frontOfText, HOSTED, LEFT_BOUND, type LeafFront } from "./leaf-front.js";
 import type { Ending } from "../parse/types.js";
 import { writtenHookForm } from "../parse/written-forms.js";
-import { codeOfText } from "../parse/word-codes.js";
+import { codeOfText } from "./word-codes.js";
 import { codeText } from "./inventory.js";
 import type { Code } from "./spelling.js";
 import type { PartSlot, WordPart } from "./parts.js";

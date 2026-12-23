@@ -9,7 +9,7 @@ import { ROLE } from "../grammar/jobs.generated.js";
 import { detailsAt, hostedOf, unit, type DetailContext, type PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { joinRelationGloss } from "../interpret/read.js";
-import { frontLeaf } from "../parse/leaf-front.js";
+import { frontLeaf } from "../forms/leaf-front.js";
 import { hookValueLabel } from "./words.js";
 import { extraNounHookLabel } from "../parse/morph-gloss-labels.js";
 

@@ -3,7 +3,7 @@
 // is against the forms the editor's flows produce, never against the parser. Pure and browser-safe.
 import { defaultFormInventory } from "../forms/inventory.js";
 import { ENDING } from "../grammar/jobs.generated.js";
-import { memberSpelling } from "../parse/set-jobs.js";
+import { memberSpelling } from "../forms/set-jobs.js";
 import type { Span } from "./match.js";
 
 export type FoundDropIn = Span & {

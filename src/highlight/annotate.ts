@@ -10,7 +10,7 @@ import { readingTree } from "../interpret/match.js";
 import { topicStretches } from "../interpret/topic-stretches.js";
 import type { Frame, Reading, StanceList, Term } from "../interpret/types.js";
 import { linkLayer, type Source } from "../mind-map/links.js";
-import { memberJob, memberSpelling } from "../parse/set-jobs.js";
+import { memberJob, memberSpelling } from "../forms/set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import type { TextRange } from "./ranges.js";

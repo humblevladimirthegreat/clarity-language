@@ -30,10 +30,10 @@
 import { invariant } from "../assert.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
-import { isMemberJob, memberSpelling, memberText } from "../parse/set-jobs.js";
+import { isMemberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
 import type { Pos } from "../parse/types.js";
 import { ROLE } from "./jobs.generated.js";
-import { atomSpellings } from "../parse/word-shape.js";
+import { atomSpellings } from "../forms/word-shape.js";
 import { citesOf, compareList, memberKey, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import { teachingTexts } from "./teaching.js";

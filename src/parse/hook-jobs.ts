@@ -20,12 +20,12 @@ import { visitResult, visitUnit, vpUnitLists } from "./ast-walk.js";
 import { assertNever } from "../assert.js";
 import { type NextUnit, type OpeningPosition, openingAt, unitPartnerFound } from "./enforce-rows.js";
 import { topicEffect } from "./linkers.js";
-import { type NumberMarkerJob, writtenMarkerJob } from "./number-marker.js";
-import type { MemberJob } from "./set-jobs.js";
+import { type NumberMarkerJob, writtenMarkerJob } from "../forms/number-marker.js";
+import type { MemberJob } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "./classify.js";
 import type { LexWord, ParseResult, Unit } from "./types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { SPAN_COLUMN_SET, hookParts } from "./hook-members.js";
+import { SPAN_COLUMN_SET, hookParts } from "../forms/hook-members.js";
 
 /** Every hook job, in the order of the list above (a run-time list, for the grammar sets). */
 export const HOOK_JOBS = ["discourse", "clause", "extraNoun", "genitive", "stray", "plainLandmark", "span", "resume", "zone"] as const;

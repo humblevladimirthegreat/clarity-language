@@ -8,7 +8,7 @@ import { basename, join, relative, sep } from "node:path";
 import { classify, type ClassifyTables } from "../parse/classify.js";
 import { peelWordChunk } from "../parse/peel.js";
 import { unlessRejected } from "../parse/try-parse.js";
-import { parseWord } from "../parse/word.js";
+import { parseWord } from "../forms/word.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { reservedEntries } from "../grammar/render-reserved.js";
 import { REPO_ROOT } from "../repo-paths.js";

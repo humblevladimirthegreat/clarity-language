@@ -13,7 +13,7 @@ import { ENGLISH_IN_CODE } from "./english-in-code.ts";
 import { potentialCompoundSplits, type CompoundRow } from "./lexicon-compounds.ts";
 import { isJoinOverlayKind, type OverlayRow } from "./lexicon-search.ts";
 import { defaultFormInventory } from "./forms/inventory.ts";
-import { isExtraNounHook } from "./parse/hook-compounds.ts";
+import { isExtraNounHook } from "./forms/hook-compounds.ts";
 import { placeRoot } from "./place-root.ts";
 import { holderHostForms, PLACE_KIND, sizeFieldError, tailFieldsError, tailOf, type Kind, type Shape, type Size } from "./root-tails.ts";
 import { placeTailRoots, tailCompounds, type TailPlaceRow } from "./root-tails-place.ts";

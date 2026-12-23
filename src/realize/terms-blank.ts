@@ -12,7 +12,7 @@ import type { MeaningTerm } from "./meaning.js";
 import { STANDALONE, ownFrames, noRule, marked, withPlural, landmarkOf, unit, adjectives } from "./terms.js";
 import { viewEnding, viewSeries, type Ending } from "./words.js";
 import { numberBlankLeaf } from "./numbers.js";
-import { frontText, leafLabel, splitLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, leafLabel, splitLeaf, type LeafFront } from "../forms/leaf-front.js";
 import type { ClaimRole } from "../interpret/claim-roles.js";
 
 /** A fill-ask blank in a role (blankTerm). */

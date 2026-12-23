@@ -20,7 +20,7 @@ import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
 import type { Detail, Term } from "./types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
-import { type MemberJob, memberText } from "../parse/set-jobs.js";
+import { type MemberJob, memberText } from "../forms/set-jobs.js";
 
 export type NumberValue =
   | { kind: "scalar"; value: number; percent?: "percent" | "points" }

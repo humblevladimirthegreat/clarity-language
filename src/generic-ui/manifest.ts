@@ -6,7 +6,7 @@
 import { KIND_SENSES, type ResourceKind } from "../agent/permissions/act.js";
 import { readActions, type ActionRecord, type ActionRole } from "../interpret/actions.js";
 import { CLAIM_ROLES } from "../interpret/claim-roles.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { WrittenAs } from "./adapter.js";
 import { isNameWord } from "./values.js";

@@ -4,7 +4,7 @@ import type { LexWord } from "../parse/types.js";
 import { frameOf, wordValues, type Here } from "./read-context.js";
 import type { Reading, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 /** `xun` (*and then not*, clause-sequence.md#clause-sequence): a clause join on the `u` series with the `n` ending. */
 export function isThenNot(join: LexWord | undefined): join is LexWord {

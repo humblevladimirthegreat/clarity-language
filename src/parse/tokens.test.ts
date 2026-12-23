@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { scanChunks } from "./span-scan.js";
-import { segmentUtterance, tokenizeUtterance } from "./tokenize.js";
+import { scanChunks } from "../forms/span-scan.js";
+import { segmentUtterance, tokenizeUtterance } from "../forms/tokenize.js";
 import { classifyToTokenType, Force, HPlain, JoinV, OdoD, Polar, VPlain } from "./tokens.js";
 import { classify } from "./classify.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { parseWord } from "./word.js";
+import { parseWord } from "../forms/word.js";
 import { loadDefaultTables } from "./default-tables.js";
 
 const tables = loadDefaultTables();

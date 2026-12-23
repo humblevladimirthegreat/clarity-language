@@ -11,10 +11,10 @@
  */
 import type { ClassifyTables } from "../parse/classify.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
-import { membersOfText, memberText } from "../parse/set-jobs.js";
+import { membersOfText, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import type { Claim, Reading, Term } from "./types.js";
-import { HOOK_MEMBER_SETS, hookParts, hookVowelsText } from "../parse/hook-members.js";
+import { HOOK_MEMBER_SETS, hookParts, hookVowelsText } from "../forms/hook-members.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots. */
 export type StepLexicon = Pick<ClassifyTables, "compounds" | "published">;

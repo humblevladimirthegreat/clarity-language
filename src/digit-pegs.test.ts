@@ -5,7 +5,7 @@ import { chunkDigits, emptyCells, isDigitInput, pegBank, rootPayload, suggestPeg
 import { parsePublishedCsv } from "./lexicon-search.ts";
 import { classifyAll } from "./parse/classify.js";
 import { defaultFormInventory } from "./forms/inventory.js";
-import { DEFAULT_WORD_PARSER, parseWords } from "./parse/word.js";
+import { DEFAULT_WORD_PARSER, parseWords } from "./forms/word.js";
 import { loadDefaultTables } from "./parse/default-tables.js";
 import { readData } from "./repo-paths.ts";
 

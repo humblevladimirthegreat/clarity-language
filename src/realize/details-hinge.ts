@@ -13,7 +13,7 @@ import { Unrealized } from "./gaps.js";
 import type { DetailContext, PlacedDetails } from "./details.js";
 import { detailEntry } from "./entries.js";
 import { isSameRole, rangeDetail } from "./details-range.js";
-import { frontText, frontLeaf, type LeafFront } from "../parse/leaf-front.js";
+import { frontText, frontLeaf, type LeafFront } from "../forms/leaf-front.js";
 
 const noRule = (detail: string): Unrealized => new Unrealized("noRule", detail);
 

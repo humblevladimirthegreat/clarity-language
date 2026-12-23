@@ -4,7 +4,7 @@
  * the caller passes the lexicon tables; nothing here loads them.
  *
  * A passage with a sentence that does not parse still maps: the text is split where the parser counts sentences (each
- * end mark, `sentenceIndexes` in src/parse/tokenize.ts), each sentence is parsed alone to find the ones that fail, and
+ * end mark, `sentenceIndexes` in src/forms/tokenize.ts), each sentence is parsed alone to find the ones that fail, and
  * the rest are parsed together, so links between them survive. Each failure is a *doesn't parse* leaf in its place.
  */
 import { defaultFormInventory } from "../forms/inventory.js";
@@ -12,8 +12,8 @@ import { readParse } from "../interpret/read.js";
 import { topicStretches } from "../interpret/topic-stretches.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossContexts } from "../parse/morph-gloss.js";
-import { lowerNative } from "../parse/span-scan.js";
-import { segmentUtterance } from "../parse/tokenize.js";
+import { lowerNative } from "../forms/span-scan.js";
+import { segmentUtterance } from "../forms/tokenize.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
 import type { ParseResult } from "../parse/types.js";
 import { buildMap } from "./build.js";

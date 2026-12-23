@@ -27,7 +27,7 @@ import { askView, nameKey, view, type ViewMatch } from "./view.js";
 import { formatSearch } from "../search/format.js";
 import { search } from "../search/search.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "../forms/set-jobs.js";
 
 const word = (w: LexWord): string => w.raw;
 const words = (ws: LexWord[]): string => ws.map(word).join(" ");

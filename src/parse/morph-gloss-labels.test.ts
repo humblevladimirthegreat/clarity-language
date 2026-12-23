@@ -5,9 +5,9 @@ import { loadDefaultTables } from "./default-tables.js";
 import { hookedJoinHookLabel, hookLabel, joinMarkerLabel, rootSense, xPieces } from "./morph-gloss-labels.js";
 import { labelOf, pointerFront, roleFront, UnknownWordError } from "./morph-gloss-tables.js";
 import type { LexWord } from "./types.js";
-import { membersOfText } from "./set-jobs.js";
+import { membersOfText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
-import { HOOK_MEMBER_SETS } from "./hook-members.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 
 const tables = loadDefaultTables();
 const ROOT = [...tables.published.keys()][0]!;

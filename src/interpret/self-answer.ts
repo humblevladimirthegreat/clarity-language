@@ -7,7 +7,7 @@ import { withDenialAfter } from "../forms/word-reads.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { SERIES } from "../grammar/jobs.generated.js";
-import { memberSpelling } from "../parse/set-jobs.js";
+import { memberSpelling } from "../forms/set-jobs.js";
 import { blankSites } from "./host.js";
 import { buildLog, readQuestion } from "./log.js";
 import type { SolveVerdict } from "./solve.js";

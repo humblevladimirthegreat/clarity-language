@@ -16,7 +16,7 @@
  */
 import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
-import { isMemberJob, memberText } from "../parse/set-jobs.js";
+import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { detailNumber, inRange, numberRange, marginOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";

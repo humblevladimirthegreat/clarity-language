@@ -5,7 +5,7 @@
 
 import { escapeCsvField, parseCsv } from "./csv.js";
 import { defaultFormInventory } from "./forms/inventory.js";
-import { isExtraNounHook } from "./parse/hook-compounds.js";
+import { isExtraNounHook } from "./forms/hook-compounds.js";
 import { isAgebenRootShape } from "./root-shape.js";
 import { SHAPE_VOWELS, type Shape } from "./root-tails.js";
 import { asSpelling } from "./forms/spelling.js";

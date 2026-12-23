@@ -7,9 +7,9 @@ import { wordConstructions } from "../parse/construction-trace.js";
 import type { LexWord, NumberMarker, NumberStem } from "../parse/types.js";
 import { wordFrames, type FrameEntry } from "./frames.js";
 import { TERM_KEYS, type TermKey } from "./term-keys.js";
-import { firstMemberText, isMemberJob, memberSpelling, memberText } from "../parse/set-jobs.js";
+import { firstMemberText, isMemberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
 import { defaultFormInventory } from "../forms/inventory.js";
-import { HOOK_MEMBER_SETS } from "../parse/hook-members.js";
+import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
 
 /** One word of a parsed example, tagged with its clause unit and surface position. */
 export type FoundWord = {

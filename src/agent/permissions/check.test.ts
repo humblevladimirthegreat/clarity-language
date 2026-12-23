@@ -6,7 +6,7 @@ import type { Turn } from "../../interpret/log.js";
 import type { SayStanding } from "../../interpret/solve-say.js";
 import { warmSolver } from "../../interpret/solve-warm.js";
 import { loadDefaultTables } from "../../parse/default-tables.js";
-import { memberText } from "../../parse/set-jobs.js";
+import { memberText } from "../../forms/set-jobs.js";
 import { checkPermission, verdictFor, type CheckOptions } from "./check.js";
 import { type ActionClass, type ToolCall } from "./act.js";
 

@@ -13,14 +13,14 @@ import { parseOverlayCsv, parsePublishedCsv, type OverlayRow } from "../lexicon-
 import { createClassifyTablesFromRows, type ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { ConstructionError } from "../parse/enforce.js";
-import { memberText } from "../parse/set-jobs.js";
+import { memberText } from "./set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import { scanWordTokens } from "../parse/span-scan.js";
+import { scanWordTokens } from "./span-scan.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { actWordJob, codeSets } from "../parse/word-codes.js";
-import { wordParserFor } from "../parse/word-grammar.js";
+import { actWordJob, codeSets } from "./word-codes.js";
+import { wordParserFor } from "./word-grammar.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
 import { isPhrase, readTurn } from "../round-trip/corpus.js";

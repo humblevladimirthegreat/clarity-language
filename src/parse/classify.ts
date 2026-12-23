@@ -23,20 +23,20 @@ import {
   hookCompoundEnding,
   readHookCompound,
   type HookCompoundParts,
-} from "./hook-compounds.js";
+} from "../forms/hook-compounds.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Ending, LexOverlay, LexReading, LexWord, MorphWord, OverlaySet, Pos, Series } from "./types.js";
-import { isMemberJob, memberJob, memberOfText, memberOfTextIn } from "./set-jobs.js";
+import { isMemberJob, memberJob, memberOfText, memberOfTextIn } from "../forms/set-jobs.js";
 import { type PronounParts, pronounParts } from "./pronoun-parts.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { CLOSED, closedDerived, withLexiconClosedRoots } from "../closed-roots.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { actWordParts, overlayRoot, pronounOn, restrictorParts, senseKey, wordSenseKey } from "../forms/word-reads.js";
 import { stanceGrade } from "./overlay-grade.js";
-import { type HostGrade, hostKey, hostSplits, type NonRolePos, overlayKey, type OverlayRole, overlaySetOf, senseParts, tailRoot } from "./word-codes.js";
-import { spellsWordsAsDefault } from "./word-blocks.js";
-import { DEFAULT_WORD_GRAMMAR, type WordParser, wordParserOf } from "./word.js";
-import { isPartsSet, partsOf } from "./series-parts.js";
+import { type HostGrade, hostKey, hostSplits, type NonRolePos, overlayKey, type OverlayRole, overlaySetOf, senseParts, tailRoot } from "../forms/word-codes.js";
+import { spellsWordsAsDefault } from "../forms/word-blocks.js";
+import { DEFAULT_WORD_GRAMMAR, type WordParser, wordParserOf } from "../forms/word.js";
+import { isPartsSet, partsOf } from "../forms/series-parts.js";
 import { joinSeriesNames } from "./series.js";
 
 function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
@@ -93,7 +93,7 @@ export type ClassifyTables = {
   wordParser: WordParser;
 };
 
-export { overlayKey } from "./word-codes.js";
+export { overlayKey } from "../forms/word-codes.js";
 
 /**
  * An overlay row as the tables hold it: its `pos` letters read once as the role they spell, by job (`ROLE.stance`), or
@@ -470,7 +470,7 @@ function finishTables(
  */
 function defaultWordParserFor(inventory: FormInventory): WordParser {
   if (!spellsWordsAsDefault(inventory)) {
-    throw new Error(`inventory ${inventory.name} spells words otherwise than the default: pass its word parser, wordParserFor(inventory) from src/parse/word-grammar.ts`);
+    throw new Error(`inventory ${inventory.name} spells words otherwise than the default: pass its word parser, wordParserFor(inventory) from src/forms/word-grammar.ts`);
   }
   return wordParserOf(DEFAULT_WORD_GRAMMAR, inventory);
 }

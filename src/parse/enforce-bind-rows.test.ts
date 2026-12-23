@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import type { BindCondition, ConstructionRow, Slot } from "../grammar/types.js";
 import { ConstructionError } from "./enforce.js";
 import { enforceBindRow, readBindRow } from "./enforce-bind-rows.js";
-import { memberOfText } from "./set-jobs.js";
+import { memberOfText } from "../forms/set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import type { AnaphorBind, AnaphorKind } from "./types.js";
 const raised = (run: () => void): string | undefined => {

@@ -18,7 +18,7 @@ const fixtureTsv = join(here, "fixtures/map-write.tsv");
 describe("listFindFiles", () => {
   it("skips src/retie and find fixtures on a directory walk", () => {
     const listed = listFindFiles("src").map((f) => f.replace(/\\/g, "/"));
-    assert.ok(listed.some((f) => f.endsWith("src/parse/word.test.ts")));
+    assert.ok(listed.some((f) => f.endsWith("src/forms/word.test.ts")));
     assert.ok(!listed.some((f) => f.includes("src/retie/")));
     assert.ok(!listed.some((f) => f.includes("src/find/fixtures/")));
   });
@@ -30,7 +30,7 @@ describe("listFindFiles", () => {
 
 describe("isFindTestFile", () => {
   it("matches *.test.ts and *.spec.ts, not fixtures or cases.tsv", () => {
-    assert.equal(isFindTestFile("src/parse/word.test.ts"), true);
+    assert.equal(isFindTestFile("src/forms/word.test.ts"), true);
     assert.equal(isFindTestFile("src/find/walk.spec.mts"), true);
     assert.equal(isFindTestFile("src/find/fixtures/map-write.ts"), false);
     assert.equal(isFindTestFile("src/english-helper/cases.tsv"), false);

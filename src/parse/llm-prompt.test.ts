@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { PRACTICE } from "../lint/practice-fixtures.js";
 import { glossLabels as printableLabels } from "../lint/terminology-docs.js";
 import { loadDefaultTables } from "./default-tables.js";
-import { frontText, frontOfText, LEAF_FRONTS } from "./leaf-front.js";
+import { frontText, frontOfText, LEAF_FRONTS } from "../forms/leaf-front.js";
 import {
   buildExampleIndex,
   buildTestSet,
