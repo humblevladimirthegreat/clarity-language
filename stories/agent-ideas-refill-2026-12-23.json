@@ -1,0 +1,42 @@
+{
+  "created": "2026-12-23T01:57:38.330Z",
+  "life": {
+    "sessions": [
+      "18ad4a60-50a5-4fda-9208-efa96db2151f"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "id": "session-1",
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 16.4597784
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "id": "session-2",
+        "sessionBuild": true,
+        "step": "phase 2",
+        "usd": 0.945977199999998
+      }
+    ],
+    "status": "done"
+  },
+  "priority": null,
+  "skipRetro": false,
+  "staged": {}
+}

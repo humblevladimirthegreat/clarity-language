@@ -138304,5 +138304,1103 @@
       "id": "forms-opaque-codes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-23T01:57:38.330Z",
+    "by": "session",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "session-claimed",
+      "reading": {
+        "resets_at": "2026-12-29T03:00:00.000Z",
+        "used": 9
+      },
+      "session": "18ad4a60-50a5-4fda-9208-efa96db2151f",
+      "worktree": ".claude/worktrees/agent-ideas-refill-2026-12-23"
+    },
+    "seq": 7178,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:01:41.702Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-opaque-codes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 7179,
+    "subject": {
+      "id": "forms-opaque-codes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:05:51.497Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "phase-started",
+      "session": "b5f2cb43-f2c2-48b6-aa09-d5d9d33e938b"
+    },
+    "seq": 7180,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:05:53.215Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.31
+      },
+      "finished": "2",
+      "id": "summaries-owned-text",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 8
+        },
+        "cells": {
+          "opus/process": 5.31
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.31
+      }
+    },
+    "seq": 7181,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:05:53.376Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "finishing"
+    },
+    "seq": 7182,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:05:53.425Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T02:05:53.407Z",
+      "id": "summaries-owned-text",
+      "kind": "step-begun",
+      "main": "f2ff786b13c294ba2966e63a42840a78dbffccf3",
+      "step": "retro",
+      "tip": "e4dee7719bd452e8c902b23e69986349b13e95ab"
+    },
+    "seq": 7183,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:08:37.585Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/process": 1.37
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.37
+      }
+    },
+    "seq": 7184,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:08:37.617Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T02:08:37.605Z",
+      "id": "summaries-owned-text",
+      "kind": "step-begun",
+      "main": "f2ff786b13c294ba2966e63a42840a78dbffccf3",
+      "step": "rebase",
+      "tip": "10ffcc96862ccfa8d614a286aa597848aa6d6947"
+    },
+    "seq": 7185,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:08:37.725Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T02:08:37.712Z",
+      "id": "summaries-owned-text",
+      "kind": "step-begun",
+      "main": "f2ff786b13c294ba2966e63a42840a78dbffccf3",
+      "step": "rebase",
+      "tip": "01ed3f31e0604a4602a74c3161ae1a08c55b1323"
+    },
+    "seq": 7186,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:09:57.148Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "session-added",
+      "session": "df39bd79-cb1e-4738-a751-7e71a0261d92"
+    },
+    "seq": 7187,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:09:57.216Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T02:09:57.187Z",
+      "id": "summaries-owned-text",
+      "kind": "step-begun",
+      "main": "f2ff786b13c294ba2966e63a42840a78dbffccf3",
+      "step": "verify",
+      "tip": "29a45ceb9d18db1ae2f473b64300031dfc706a13"
+    },
+    "seq": 7188,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:22:17.973Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/process": 0.37
+        },
+        "step": "rebase",
+        "usd": 0.37
+      }
+    },
+    "seq": 7189,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:22:19.715Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T02:22:19.703Z",
+      "id": "summaries-owned-text",
+      "kind": "step-begun",
+      "main": "b18facf40453cc06172f7eddfbf74d25b431b545",
+      "step": "verify",
+      "tip": "0acb8d9d93f3d5e452e92dfaf3b652cc292c7f67"
+    },
+    "seq": 7190,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:28:49.268Z",
+    "by": "session",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "sessionBuild": true,
+        "step": "phase 1",
+        "usd": 16.4597784
+      }
+    },
+    "seq": 7191,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:28:49.435Z",
+    "by": "session",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "finishing"
+    },
+    "seq": 7192,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:28:49.475Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-23T02:28:49.458Z",
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "step-begun",
+      "main": "6bfa90a069b63b521477908b09cfd18f433fb737",
+      "step": "rebase",
+      "tip": "dcceed3f5b69042a5a23c2a6a1618cd3ffda2ff9"
+    },
+    "seq": 7193,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:28:49.520Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-23T02:28:49.497Z",
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "session-landing-begun",
+      "main": "6bfa90a069b63b521477908b09cfd18f433fb737",
+      "step": "merged",
+      "tip": "dcceed3f5b69042a5a23c2a6a1618cd3ffda2ff9"
+    },
+    "seq": 7194,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:28:49.569Z",
+    "by": "session",
+    "command": {
+      "at": "2026-12-23T02:28:49.549Z",
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "step-begun",
+      "main": "6bfa90a069b63b521477908b09cfd18f433fb737",
+      "step": "rebase",
+      "tip": "dcceed3f5b69042a5a23c2a6a1618cd3ffda2ff9"
+    },
+    "seq": 7195,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:42:46.250Z",
+    "by": "ui",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "manual"
+    },
+    "seq": 7196,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-23T02:44:10.875Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "session-added",
+      "session": "75998577-67ea-470b-a618-9b4b5267562f"
+    },
+    "seq": 7197,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:52:28.051Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/process": 0.57
+        },
+        "step": "rebase",
+        "usd": 0.57
+      }
+    },
+    "seq": 7198,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T02:52:30.102Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T02:52:30.087Z",
+      "id": "summaries-owned-text",
+      "kind": "step-begun",
+      "main": "6474577730bf4e7e26cc31066836ae024a176972",
+      "step": "verify",
+      "tip": "1c15c0686c0b68b50da299d332dc25f0684e4af0"
+    },
+    "seq": 7199,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:19.997Z",
+    "by": "session",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "session-spent",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "sessionBuild": true,
+        "step": "phase 2",
+        "usd": 0.945977199999998
+      }
+    },
+    "seq": 7200,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:20.081Z",
+    "by": "session",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "session-ended",
+      "reset": true
+    },
+    "seq": 7201,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:26.096Z",
+    "by": "agent",
+    "command": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "marked-done",
+      "reason": "refill built in session: 12 stories from 12 ideas, 1 stale, 8 left; merged by hand in 13df627e0"
+    },
+    "seq": 7202,
+    "subject": {
+      "id": "agent-ideas-refill-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:37.090Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "drill-compare-passes-corpus-growth",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 7203,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:37.931Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "reserved-placement-by-page",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 7204,
+    "subject": {
+      "id": "reserved-placement-by-page",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:38.822Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "scoped-lints-from-build-jobs",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 7205,
+    "subject": {
+      "id": "scoped-lints-from-build-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:39.725Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-question-goals-by-parts",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 7206,
+    "subject": {
+      "id": "solver-question-goals-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:40.568Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "realizer-new-member-walk",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 7207,
+    "subject": {
+      "id": "realizer-new-member-walk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:41.473Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "realizer-short-reply-said-parts",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 7208,
+    "subject": {
+      "id": "realizer-short-reply-said-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:42.315Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "stance-word-b-jobs",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 7209,
+    "subject": {
+      "id": "stance-word-b-jobs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:43.171Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-universal-set-step",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 7210,
+    "subject": {
+      "id": "solver-universal-set-step",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:44.107Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "backlog-store-field-raises",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 7211,
+    "subject": {
+      "id": "backlog-store-field-raises",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:44.992Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-ui-refuses-sessions",
+        "kind": "story"
+      },
+      "value": 10
+    },
+    "seq": 7212,
+    "subject": {
+      "id": "runner-ui-refuses-sessions",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:45.881Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "phase-report-field-reader",
+        "kind": "story"
+      },
+      "value": 11
+    },
+    "seq": 7213,
+    "subject": {
+      "id": "phase-report-field-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:02:46.756Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "permission-tool-word-roots",
+        "kind": "story"
+      },
+      "value": 12
+    },
+    "seq": 7214,
+    "subject": {
+      "id": "permission-tool-word-roots",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:09:17.369Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "drill-compare-passes-corpus-growth",
+        "kind": "story"
+      },
+      "value": 4.2
+    },
+    "seq": 7215,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:11:30.524Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "session-added",
+      "session": "0d468563-404c-4d08-9469-51ddc4335032"
+    },
+    "seq": 7216,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:17:06.609Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/process": 0.47
+        },
+        "step": "rebase",
+        "usd": 0.47
+      }
+    },
+    "seq": 7217,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:17:06.637Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-owned-text",
+      "kind": "stopped",
+      "reason": "main moved past run/summaries-owned-text during each of 3 rebases; resume to rebase again"
+    },
+    "seq": 7218,
+    "subject": {
+      "id": "summaries-owned-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:17:09.523Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-23T03:17:09.499Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 24,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 7219,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-23T03:17:10.520Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:17:10.509Z",
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "taken-up"
+    },
+    "seq": 7220,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:17:10.661Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:17:10.649Z",
+      "id": "wizard-talk",
+      "kind": "taken-up"
+    },
+    "seq": 7221,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:17:13.319Z",
+    "by": "runner",
+    "command": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7222,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:17:13.352Z",
+    "by": "runner",
+    "command": {
+      "id": "wizard-talk",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 7223,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:17:13.368Z",
+    "by": "runner",
+    "command": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "run-started"
+    },
+    "seq": 7224,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:17:13.399Z",
+    "by": "runner",
+    "command": {
+      "id": "wizard-talk",
+      "kind": "run-started"
+    },
+    "seq": 7225,
+    "subject": {
+      "id": "wizard-talk",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:47.513Z",
+    "by": "runner",
+    "command": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "phase-started",
+      "session": "c00d4cac-1c5f-4f3a-b734-8d443d730156"
+    },
+    "seq": 7226,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:49.256Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.33
+      },
+      "finished": "1",
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 9
+        },
+        "cells": {
+          "opus/process": 1.33
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.33
+      }
+    },
+    "seq": 7227,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:49.441Z",
+    "by": "runner",
+    "command": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "finishing"
+    },
+    "seq": 7228,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:49.477Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:41:49.466Z",
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "step-begun",
+      "main": "a2dee4a0411f93bffd7f9a9fab9646a8edbffa06",
+      "step": "retro",
+      "tip": "e7adb1581186934f5f06bed026f259a1e65a3ccb"
+    },
+    "seq": 7229,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:49.527Z",
+    "by": "runner",
+    "command": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 7230,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:49.557Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:41:49.545Z",
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "step-begun",
+      "main": "a2dee4a0411f93bffd7f9a9fab9646a8edbffa06",
+      "step": "rebase",
+      "tip": "e7adb1581186934f5f06bed026f259a1e65a3ccb"
+    },
+    "seq": 7231,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:49.688Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:41:49.671Z",
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "step-begun",
+      "main": "a2dee4a0411f93bffd7f9a9fab9646a8edbffa06",
+      "step": "merge",
+      "tip": "7732a04e0489fc4e19aae1b278b96f909a606208"
+    },
+    "seq": 7232,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:49.865Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:41:49.852Z",
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "step-begun",
+      "main": "59190c1d0038657b93464371c5dd961e2f5bba4a",
+      "step": "fold",
+      "tip": "7732a04e0489fc4e19aae1b278b96f909a606208"
+    },
+    "seq": 7233,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:50.404Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-23T03:41:50.390Z",
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "step-begun",
+      "main": "59190c1d0038657b93464371c5dd961e2f5bba4a",
+      "step": "cleanup",
+      "tip": "7732a04e0489fc4e19aae1b278b96f909a606208"
+    },
+    "seq": 7234,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-23T03:41:50.804Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 8,
+        "lines": {
+          "backlog": {
+            "added": 0,
+            "moved": 0,
+            "removed": 38
+          },
+          "code": {
+            "added": 21,
+            "moved": 0,
+            "removed": 11
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 12,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 35,
+        "lines_modified": 14,
+        "lines_removed": 52
+      },
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "done"
+    },
+    "seq": 7235,
+    "subject": {
+      "id": "drill-compare-passes-corpus-growth",
+      "kind": "story"
+    }
   }
 ]
