@@ -11444,7 +11444,7 @@
     "net": []
   },
   "lint agent summaries": {
-    "hash": "7bbb09c34843",
+    "hash": "8f72ac1417c7",
     "command": "tsx scripts/lint-agent-summaries.ts",
     "reads": [
       "data/lexicon-compounds.csv",
@@ -11460,6 +11460,7 @@
       "docs/grammar/advanced/hooked-joins.md",
       "docs/grammar/advanced/initials.md",
       "docs/grammar/advanced/join-limits.md",
+      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/nested-dependents.md",
       "docs/grammar/advanced/numeric-derivation.md",
       "docs/grammar/advanced/open-ranges.md",
@@ -11471,7 +11472,6 @@
       "docs/grammar/advanced/stance-bars.md",
       "docs/grammar/advanced/stand-in-roles.md",
       "docs/grammar/advanced/tail-suffixes.md",
-      "docs/grammar/advanced/mood-on-one-adjective.md",
       "docs/grammar/advanced/usually-vs-must.md",
       "docs/grammar/beginner",
       "docs/grammar/beginner/",
@@ -11644,7 +11644,9 @@
     "spawns": [],
     "trees": [],
     "git": false,
-    "tmp": [],
+    "tmp": [
+      "tmp/cache/lookahead.json"
+    ],
     "net": []
   },
   "lint cheat sheets": {
@@ -14742,7 +14744,7 @@
     "net": []
   },
   "grammar rows": {
-    "hash": "a5f4088996e7",
+    "hash": "3545b9826833",
     "command": "tsx scripts/grammar-rows.ts --rulings --check --render --prose",
     "reads": [
       "data/closed-words.csv",
@@ -14954,7 +14956,9 @@
     "spawns": [],
     "trees": [],
     "git": false,
-    "tmp": [],
+    "tmp": [
+      "tmp/cache/lookahead.json"
+    ],
     "net": []
   },
   "grammar exceptions": {
