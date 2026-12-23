@@ -56,6 +56,10 @@ A story's proof commands are its Definition of Done: its phase owner runs each b
 ## Refill
 <a id="refill"></a>
 
+**Effort:** xhigh
+
+The effort is above `high` because the refill settles decisions itself ([decisions the refill settles](#settled-decisions)), and the auditor checks a story's rules and evidence, not whether its ruling is right.
+
 Agent ideas refill `{story}` reads the idea files in `docs/backlog/ideas/agent-created/` and `docs/backlog/ideas/root-cause/`, drops the stale ones, and turns the rest into at most **Standing:**'s `stories` stories of this epic, deleting each idea a story takes. Every story costs the same overhead however many ideas it holds (an audit or the user's review, a phase owner's start, a retro, a merge), so the refill groups the small ones and fills each story; only a `feature` or a `root-cause` story stands alone, on one feature or one cause.
 
 Terms are the backlog's (`docs/meta/procedures/backlog.md`, `docs/meta/procedures/standing-epics.md`): epic, story, **standing epic**, **refill**, **kind**, **audit** (`auto` or `review`). Procedure: `backlog#stories` and `backlog#commands-and-checks`; `read-ageben#parsing` for the probes.
