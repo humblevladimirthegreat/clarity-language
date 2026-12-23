@@ -68,7 +68,7 @@ The 12 corpus texts that hold a hook compound are skipped under six hook trades,
 
 Written for the recommended pick. Under (b), steps 1 to 5 alone.
 
-1. Run `npm run engine-diff -- --save --reuse`, then `npm run forms -- --drill --save`, committed alone. The saved baseline is older than the corpus (`form.vowelSeries` holds 1377 texts and reads 5705), and `--compare` passes growth, so without a fresh one it would not see texts lost.
+1. Run `npm run engine-diff -- --save --reuse`, then `npm run forms -- --drill --save`, committed alone when it changes the file. `--compare` passes growth, so a baseline older than the corpus would not show texts lost.
 2. In `src/forms/drill-sets.ts`, `movedInventory` returns, for a `words` set of hooks, `slots: { hook: new Map(moves) }` beside `words`. Tell a set of hooks by the root set of its members being in `codeSets("hook")`, as the hook moves of `src/forms/drill.ts` do, never by its spelling: `parser.EXTRA_NOUN_HOOKS` and its like name their hooks by `same`, or are lists of jobs once `forms-subsets-as-job-lists` has landed. It needs the set's name from its callers (`tradedInventory` and `withPartMoves`).
 3. `mapInventory` (`src/forms/map.ts:256`) calls the same function, so a committed respelling of a hook has the same gap: read, not probed. Pass it the set too, with a case in `src/forms/map.test.ts`.
 4. In `src/forms/drill.test.ts`, under the trade of `parser.HOOK_EXTRA_NOUN`, `zazozon dezahol vowurolul.` is counted and reads the same.

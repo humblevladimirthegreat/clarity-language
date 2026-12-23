@@ -28,7 +28,7 @@ Written on 2026-12-22, split from `forms-composed-members`: once a member names 
 
 ## The change
 
-A trade of a set moves every member made of its parts, in every set, and every closed word whose parse holds a traded part. The trade still cycles only members that differ in the one job (`forms-from-rows.md#drill`). A member made of parts follows its parts and is never itself in a cycle.
+A trade of a set moves every member made of its parts, in every set, and every closed word whose parse holds a traded part. The trade still cycles only members that differ in the one job (`forms-from-rows.md#drill`). A member made of parts of its own set follows them and is never itself in that set's cycle: `ln` is **-l** and **-n**, both word endings. A member made only of other sets' parts still trades within its own set, as those of `parser.JOIN_SERIES`, `parser.HOOK_EXTRA_NOUN`, `parser.TIME_JOINS` and `parser.DEGREE_WORDS` do today.
 
 **What it builds on.** `partsOfMember` (`src/forms/tables.ts`) gives a member's parts by job, `partsOf` and `stemParts` (`src/forms/series-parts.ts`) a closed word's by its parse, and `movedFormInventory` spells each member again from its parts, so the one rule has its lookups.
 
@@ -41,7 +41,7 @@ A trade of a set moves every member made of its parts, in every set, and every c
 ## Definition of Done
 
 - The drill moves every member made of a traded set's parts, and every closed word whose parse holds one, by one rule.
-- A member made of parts is kept out of a cycle by its parts, never by comparing spellings.
+- A member made of parts of its own set is kept out of that set's cycle by its parts, never by comparing spellings, and a member made only of other sets' parts still trades.
 - `composedMembers`, `closedWordMoves`, `hookWordMoves`, `closedHookMoves`, `recomposedPlaced` and `contentWordSet` are gone.
 - The idea `drill-trade-moves-one-word.md` is deleted.
 - `docs/meta/grammar-tables.md` states what the drill moves along with a traded set.
