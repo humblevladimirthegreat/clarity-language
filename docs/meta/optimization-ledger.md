@@ -5860,3 +5860,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook guard-long-output`
 - **Status:** trial
 - **Runs:**
+
+### OPT-141 Except the phase's last cluster from the scoped check in the phase owner's file
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `4ecb5bafd`, `tips-from_forms-opaque-codes.md` #6
+- **Cause:** in `forms-opaque-codes` P1 (call 58), P3 (call 49) and P4 (call 48) a scoped verify of the last cluster passed just before the phase's full `verify`, about 9 critical-path minutes; `conducting.md#quiet-verification` says such a cluster takes none (OPT-113), but the *Check a cluster scoped* rule OPT-127 added to the agent file left the exception out
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: the phase's last cluster takes no `verify -- --changed` when the full `verify` comes next, only its `--write`s and `npm test -- FILE`)
+- **Expected:** about 1 to 4 critical-path minutes per phase whose last cluster is checked twice, about 9 per run of seven phases
+- **Watch:** phase owners' last cluster before the full `verify`: whether it skips `verify -- --changed` and still runs its `npm test -- FILE`, and whether that full `verify` fails on an error the scoped check would have shown
+- **Harm:** a full `verify` that fails on an error a scoped check would have shown sooner, costing more than the scoped run saved, or an earlier cluster committed without its scoped check
+- **Probe:** `phase-owner: bash /verify -- --changed/`
+- **Status:** trial
+- **Runs:**
