@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { devNull, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { isSelfMatchingWait } from "./guard-wait-loop.mjs";
+import { isSelfMatchingWait, REASON } from "./guard-wait-loop.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -41,6 +41,23 @@ describe("guard-wait-loop", () => {
       "npm test -- scripts/hooks/guard-wait-loop.test.ts",
     ]) {
       assert.ok(!isSelfMatchingWait(command), command);
+    }
+  });
+
+  it("names a wait on a background task's output that ends on its last line and is not denied itself", () => {
+    const wait: string | undefined = /`(until [^`]+)`/.exec(REASON)?.[1];
+    assert.ok(wait, REASON);
+    assert.ok(!isSelfMatchingWait(wait), wait);
+    const dir = mkdtempSync(join(tmpdir(), "wait-loop-"));
+    try {
+      for (const last of ["[exited with code 0]", "[exited with code 1]", "[killed]"]) {
+        const file = join(dir, "task.output");
+        writeFileSync(file, `done\n${last}\n`);
+        const out: string = execFileSync("bash", ["-c", wait.replaceAll("FILE", file)], { encoding: "utf8", timeout: 4000 });
+        assert.equal(out, `done\n${last}\n`);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
   });
 

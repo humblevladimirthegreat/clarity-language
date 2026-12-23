@@ -235,6 +235,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### missing-imports-after-scripted-edit
+
+- **Cause:** no script applies TypeScript's own "add all missing imports" fix to given files, so an owner whose scripted edit leaves names unimported settles the imports by hand; in `forms-spelling-code-types` the P1 owner's own import script wrote wrong relative paths, and repairing them took calls 51 and 52 (83k at 275k of context), and P2 fixed two missing names after a full scoped verify
+- **Estimate:** about 80k weighted tokens per run with a type change across many files, 1 retro, about 80k weighted tokens in total
+- **Fix size:** small, a new script that applies the language service's missing-imports fix to the files given
+- **Source:** `tips-from_forms-spelling-code-types.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
@@ -1145,6 +1154,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -1277,6 +1287,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -1404,6 +1415,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -1782,6 +1794,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -1892,6 +1905,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, the probe matched call 30's detached worktree, which built the site at the base commit to compare browser timings, not round-trip runs
   - forms-words-as-parts 2026-12-22: not exercised, the 1 matched `git worktree add --detach` (P2 call 59) compared forms drills at the fork commit, not round-trip runs, with no scratch comparer
@@ -2001,6 +2015,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -2178,6 +2193,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -2283,6 +2299,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -2453,6 +2470,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, 21 heredoc calls by the owner, none ran to its timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - rulings-member-claims 2026-12-22: helped, 1 `diagnose-background` fire, on the chained `sweep` of call 53 at its 600 s timeout; the owner started no second copy, did not poll, and read the output once (call 55); 0 `deny-stdin-read` fires, and no heredoc call hung
   - fragment-tags-same-form-pass 2026-12-22: harm, 1 `deny-stdin-read` fire on the owner (call 48) denied `sed -i '…' $f` though the same command had set `f=$B.R5/…/polar-inventory.md`, so the read was never unfed; the script was written again (calls 49 and 50, about 33k). 7 `diagnose-background` fires, one per leaf, on the moved scoped verifies: no second copy was started, and each leaf polled
+  - forms-spelling-code-types 2026-12-22: not exercised, about 30 heredoc calls matched the probe; 0 `deny-stdin-read` and 0 `diagnose-background` fires, and no heredoc call ran to its timeout
   - rulings-solver-terms 2026-12-22: helped, 1 `diagnose-background` fire in P1 on a `tsx` call left idle past its 120 s timeout; it named the idle pid, and the next call (59) killed it with no rerun; 0 `deny-stdin-read` fires, which did not catch the hang (about 2 min)
   - inspect-search-worker 2026-12-22: not exercised, no `deny-stdin-read` or `diagnose-background` fire, and none of the 18 matched calls ran to its timeout
   - forms-words-as-parts 2026-12-22: not exercised, 16 heredoc calls matched the probe; 0 `deny-stdin-read` and 0 `diagnose-background` fires, and no call ran to its timeout
@@ -2771,6 +2789,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -2901,6 +2920,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -3066,6 +3086,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, the one `lookup-chain` fire was in a worker (R6, 19:47:13, after its verify polls), no phase owner
+  - forms-spelling-code-types 2026-12-22: helped, 1 fire for the P1 owner (19:25:19, during calls 56 to 58, about 99k); no chain of three one-lookup turns came after it (calls 59 to 65)
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -3161,6 +3182,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -3339,6 +3361,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -3456,6 +3479,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, the one `lookup-chain` fire was in a worker (R6), no phase owner
+  - forms-spelling-code-types 2026-12-22: not exercised, the P1 owner's single fire came near its end, with no later chain to re-arm for
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -3547,6 +3571,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -3638,6 +3663,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -3728,6 +3754,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -3818,6 +3845,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4003,6 +4031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4090,6 +4119,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4177,6 +4207,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4264,6 +4295,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4349,6 +4381,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4434,6 +4467,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, 7 workers ran at once under a leaf cap of 8 and no nudge fired; scoped checks waited for memory, and the memory guard stopped no job
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4519,6 +4553,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4603,6 +4638,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4688,6 +4724,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4772,6 +4809,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4855,6 +4893,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -4992,6 +5031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5068,6 +5108,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5143,6 +5184,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5217,6 +5259,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5287,6 +5330,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5356,6 +5400,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5425,6 +5470,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5505,6 +5551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, the matched `git log` (call 18) was in a preflight that did not park; no parked handoff was written
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5583,6 +5630,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5644,6 +5692,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5744,6 +5793,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5802,6 +5852,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5882,6 +5933,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5939,6 +5991,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -5996,6 +6049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6133,6 +6187,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: helped, the resumed owner's first procedure call named `apply-user-decision`, and it never pulled `conducting#open-decisions` on its own (call 10 loaded `settle-decision`, which prints that section again)
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
 
 ### OPT-118 Fixture names and cross-file renames in the npm-test-file warning
 
@@ -6163,6 +6218,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, no fixture named an epic or story; the one `xargs sed -i` (call 52) listed only files under `src` and `docs/grammar`, so no tool-written JSON was in reach
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6216,6 +6272,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6268,6 +6325,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, no runner test file ran; the probe matched the `diagnose-background` fire on `sweep`
   - fragment-tags-same-form-pass 2026-12-22: not exercised, the 7 `diagnose-background` fires were on scoped verifies, and no runner test file ran
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, its probe matched only the `diagnose-background` fire; no runner test file ran
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6319,6 +6377,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6385,6 +6444,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, no phase-owner fire, and the owner made no run of 10 one-search turns past 150k context
+  - forms-spelling-code-types 2026-12-22: not exercised, past 150k context neither owner made 10 one-search turns in a row; the longest chain seen was 3 (P1 calls 56 to 58, about 99k)
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6433,6 +6493,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6481,6 +6542,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6529,6 +6591,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6576,6 +6639,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: helped, both owners ran `verify -- --changed` before the commits of C1, C2 and C3 (P1 calls 36, 55 and 60; P2 calls 34 and 38); full verifies came only at phase end (P1 call 62, P2 call 60), and the one `--since main` was the landing check (P2 call 76)
   - rulings-solver-terms 2026-12-22: helped, C1 was checked with `verify --changed` and its `npm test -- FILE` before its commit; neither owner used a full `verify` or `--since main` as a mid-phase check, and each phase's one full `verify` passed first time; P2's `--since main` (call 58, 2.6 min) came after it, once only the handoff was deleted
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6619,6 +6683,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6662,6 +6727,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6705,6 +6771,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6747,6 +6814,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - generic-ui-host 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6784,6 +6852,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** dormant (was trial)
 - **Runs:**
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: not exercised, probe matched nothing
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6821,6 +6890,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** kept
 - **Runs:**
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: helped, both owners ran `grammar-rows -- --summaries` before any verify that read their page edits (P1 calls 50 and 52, P2 calls 50 and 51), and no verify failed on a summary sentence
   - inspect-search-worker 2026-12-22: helped, the owner edited the agent summary in `inspect.md` and ran `grammar-rows -- --summaries` on it (call 23) before the scoped verify (call 47), which passed; it added no verdicts
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6839,6 +6909,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** superseded by OPT-138
 - **Runs:**
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: helped, both owners refreshed the golden (P1 calls 50 and 52, P2 calls 50 and 51) and the row blocks, ran the confirm line, and started the full `verify` in a later call (P1 call 56, P2 call 56), which passed first time
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -6857,6 +6928,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - fragment-tags-same-form-pass 2026-12-22: not exercised, probe matched nothing
+  - forms-spelling-code-types 2026-12-22: not exercised, probe matched nothing
   - rulings-solver-terms 2026-12-22: helped, but only in P2: it chained the two diffs in the call the warning fired on (call 40, 2.6 min), then ran them side by side (calls 54 and 55), about 1 min saved; P1 had the warning at call 5 and still chained them at call 54 (2.4 min)
   - inspect-search-worker 2026-12-22: not exercised, probe matched nothing
   - forms-words-as-parts 2026-12-22: not exercised, probe matched nothing
@@ -7235,5 +7307,44 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that check a cluster which adds a file or edits docs: whether they run `verify -- --changed --lints` first, and how many full scoped checks then fail only on lint jobs
 - **Harm:** an owner that commits a cluster on a `--lints` pass alone, or a lint round added to clusters whose scoped check would have passed at once
 - **Probe:** `phase-owner: bash /verify -- --changed/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-154 Typecheck a scripted edit before the scoped verify
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `af2da9e7f`, `tips-from_forms-spelling-code-types.md` #1
+- **Cause:** in `forms-spelling-code-types` P2 a scripted edit left two names unimported and no typecheck ran before `verify -- --changed`, which reported the `tsc` errors only at the end of its run with 204 test files (221 s); fixing them and verifying again cost 79k weighted tokens at calls 36 to 38, about 50k of it avoidable
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: after a scripted edit of `.ts` files, `npm run -s typecheck` before `verify -- --changed`)
+- **Expected:** about 50k weighted tokens and 3 minutes per phase whose scripted edit leaves a type error
+- **Watch:** phase owners that edit `.ts` files with a script: whether they typecheck before `verify -- --changed`, and whether a scoped verify still ends on a `tsc` error the script caused
+- **Harm:** a typecheck (about 25 s) before every scoped verify, with no scripted edit before it, or one that takes the verify's place
+- **Probe:** `phase-owner: bash /npm run -s typecheck|tsc --noEmit/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-155 Name a wait that works on a background task's output
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `af46f52ad`, `tips-from_forms-spelling-code-types.md` #2
+- **Cause:** in `forms-spelling-code-types` P2 calls 64, 65, 67 and 68 each slept 60 to 110 s and then read two background drills' outputs at 260k to 275k of context, about 140k weighted tokens where one blocking wait costs about 40k; the owner had tried one wait by process name, which `guard-wait-loop` denied, and its reason named no loop that works on a background task's output
+- **Change:** `scripts/hooks/guard-wait-loop.mjs` (its reason names one foreground `until` loop on the last line of the task's output, `[exited with code N]` or `[killed]`; what it denies is unchanged), `scripts/hooks/guard-wait-loop.test.ts`
+- **Expected:** about 100k weighted tokens per run whose owner waits on a long background check
+- **Watch:** agents the `guard-wait-loop` hook fired for: whether their next wait is one foreground `until` loop on the task's output file, or `sleep N; tail` turns
+- **Harm:** a wait on a wrong or missing output file that runs to its 600 s timeout, or an agent that waits while other work was ready
+- **Probe:** `hook guard-wait-loop` or `phase-owner: bash /sleep \d{2,}; .*\/tasks/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-156 Save the last full forms drill as the baseline without a rerun
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `241bef04d`, `tips-from_forms-spelling-code-types.md` #3
+- **Cause:** in `forms-spelling-code-types` P2 call 70 ran the full forms drill again with `--save`, 6.2 minutes with nothing else running, only to write the results call 41 had already computed
+- **Change:** `scripts/forms.ts` (`--drill --save-last`), `scripts/lib/forms-drill-last.ts` (the last full drill's results in `tmp/state/forms-drill-last.json`, keyed by the committed `src/`, `data/` and `docs/grammar/` less the baseline), `scripts/lib/forms-drill-last.test.ts`, `docs/meta/grammar-tables.md` (*The baseline*)
+- **Expected:** about 6 critical-path minutes per run that saves a new drill baseline
+- **Watch:** sessions that save the drill baseline: whether they use `--save-last` after a full `--drill --compare`, or run a full `--drill --save` on inputs a full drill already ran on; whether `--save-last` refuses because the drill ran before the commit
+- **Harm:** a baseline saved by `--save-last` that the next full `--drill --compare` on the same inputs does not match
+- **Probe:** `bash /forms -- --drill --save/`
 - **Status:** trial
 - **Runs:**
