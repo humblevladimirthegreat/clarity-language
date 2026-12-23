@@ -264,13 +264,37 @@ const namesPart = (term: Extract<MeaningTerm, { kind: "pronoun" }>): boolean => 
 const isFirstMention = (frame: MeaningFrame): boolean =>
   isNounFirstMention(frame) || (frame.family === "binder" && frame.key === "slot:newMember" && frame.values["series"] === SERIES.and && frame.values["ending"] === ENDING.resume);
 
+/** What holds a `values` bag: a frame, a detail or a link by what it is, or any term. */
+type ValuesOf = { of: "frame"; family: string; key: string } | { of: "detail" | "link"; kind: string; key: string } | { of: "term" };
+
+/** A form-only value: `value`, on each holder that has the fields `on` names. */
+type FormOnlyValue = { on: { of: ValuesOf["of"]; family?: string; kind?: string; key?: string }; value: string };
+
 /**
- * A carried act compares as the act itself: an `/x/` word "continues the speech move you already started instead of
- * starting a new one, so the new sentence keeps that move's speech act and needs no act word of its own, not even
- * `yal`" (speech-moves.md#continue-x), so the act a linker or topic carries (`carried`) is the later sentence's own,
- * as a written or omitted one is.
+ * The values that say only how a word was written, which no comparison reads (interpreter.md#equal-readings); the
+ * reader keeps them, since the realizer writes from them. A new one is a line here with its page's cite. A link's
+ * `answer` is a field, not a value, so `Canon.link` keeps its blanks alone itself.
  */
-const actValues = ({ carried: _carried, ...values }: Record<string, string | undefined>): Obj => ({ ...values });
+const FORM_ONLY: readonly FormOnlyValue[] = [
+  // A bare citation (`citation: "bare"`): "`yel zar vowurol. zazozon.` answers as well as `yel zar vowurol. azozon.`"
+  // (fill-ask-jobs.md#short-replies).
+  { on: { of: "term" }, value: "citation" },
+  // Where a tone mark's frame sits is its reach: a free-standing mark colors each word after it as an attached one colors
+  // its word (tone-marks.md#showing-your-tone), so `! zazozon % dodozel vayebel.` and `!zazozon % dodozel vayebel.` read
+  // alike.
+  { on: { of: "frame", key: "edge:tone" }, value: "scope" },
+  // The act a linker or topic carries is the later sentence's own, as a written or omitted one is: an `/x/` word
+  // "continues the speech move you already started instead of starting a new one, so the new sentence keeps that move's
+  // speech act and needs no act word of its own, not even `yal`" (speech-moves.md#continue-x).
+  { on: { of: "frame", family: "force" }, value: "carried" },
+];
+
+/** The `values` of `holder` as they compare: the form-only ones left out (`FORM_ONLY`), a count by its value (`countValues`). */
+function meantValues(holder: ValuesOf, values: Record<string, string>): Obj {
+  const fields: Record<string, string> = holder;
+  const dropped = new Set(FORM_ONLY.filter(({ on }) => Object.entries(on).every(([field, want]) => fields[field] === want)).map(({ value }) => value));
+  return { ...countValues(Object.fromEntries(Object.entries(values).filter(([name]) => !dropped.has(name)))) };
+}
 
 /** A sentence-opening discourse hook's link (`edge:hook`); a run after a join or linker (`hookJob:discourse`) is not one. */
 const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" && link.key === "edge:hook";
@@ -280,13 +304,6 @@ const isOpeningHook = (link: MeaningLink): boolean => link.kind === "discourse" 
  * A range is a hook's, so its `series` holds the hook's vowels, not a join series' job.
  */
 const isEvenRange = (detail: MeaningDetail): boolean => detail.kind === "range" && ["oe", "uo", "ua"].includes(detail.values["series"] ?? "") && detail.hosted !== undefined;
-
-/**
- * A tone mark compares by its mark alone, where its frame sits being its reach: a free-standing mark colors each word
- * after it as an attached one colors its word (tone-marks.md#showing-your-tone), so `! zazozon % dodozel vayebel.` and
- * `!zazozon % dodozel vayebel.` read alike.
- */
-const toneValues = ({ scope: _scope, ...values }: Record<string, string | undefined>): Obj => ({ ...values });
 
 /**
  * A count's shorthand body as its value where it has one (`numberValue`): a free count's `number` with its `marker` `+`
@@ -464,7 +481,7 @@ class Canon {
     const value: Json = {
       family: frame.family,
       key: frame.key,
-      values: frame.key === "edge:tone" ? toneValues(frame.values) : frame.family === "force" ? actValues(frame.values) : { ...countValues(frame.values) },
+      values: meantValues({ of: "frame", family: frame.family, key: frame.key }, frame.values),
       party: frame.party ? this.term(frame.party) : undefined,
       // A quote frame's content is talk with its own act word; other content is a nested clause.
       content: this.readings(frame.content, frame.family === "quote"),
@@ -496,7 +513,7 @@ class Canon {
     return {
       kind: detail.kind,
       key: detail.key,
-      values: { ...countValues(detail.values) },
+      values: meantValues({ of: "detail", kind: detail.kind, key: detail.key }, detail.values),
       content: this.readings(detail.content, false),
       hosted: detail.hosted ? this.term(detail.hosted) : undefined,
       details: detail.details ? this.details(detail.details) : undefined,
@@ -515,15 +532,16 @@ class Canon {
   }
 
   private link(link: MeaningLink): Json {
+    const values = link.values && meantValues({ of: "link", kind: link.kind, key: link.key }, link.values);
     // A pairing compares by the lists it pairs, the one its `wubam` is on among them (list-structure.md#respectively).
     if (link.kind === "pairing") {
       const lists = [...(link.list ? [link.list] : []), ...(link.partners ?? [])];
-      return { kind: link.kind, key: link.key, values: link.values ? { ...link.values } : undefined, lists: multiset(lists.map((t) => this.term(t))) };
+      return { kind: link.kind, key: link.key, values, lists: multiset(lists.map((t) => this.term(t))) };
     }
     return {
       kind: link.kind,
       key: link.key,
-      values: link.values ? { ...link.values } : undefined,
+      values,
       bind: link.bind,
       shared: link.shared ? { role: link.shared.role } : undefined,
       // An answer by the blanks it fills, not its form (`citation` or `sameRole`), which says only how it was written:
@@ -558,10 +576,7 @@ class Canon {
   }
 
   private termBody(term: MeaningTerm): Json {
-    const values = "values" in term && term.values ? { ...countValues(term.values) } : undefined;
-    // A bare citation (`citation: "bare"`) says only how the word was written: "`yel zar vowurol. zazozon.` answers as
-    // well as `yel zar vowurol. azozon.`" (fill-ask-jobs.md#short-replies).
-    if (values) delete values["citation"];
+    const values = "values" in term && term.values ? meantValues({ of: "term" }, term.values) : undefined;
     switch (term.kind) {
       case "thing":
         // A number head (`grodol`, `g#2`) has its writing for a stem; it compares as a number does, by its values. A numeric
