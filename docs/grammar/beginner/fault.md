@@ -33,18 +33,20 @@ rows: 1 (src/grammar/knowing/may.ts)
 pair stance.may right before hinge.because: holds(Out) :- on(Id). holds(Cond) :- on(Id). { maybe(Id) } :- on(Id). holds(cause(Cond, Out)) :- maybe(Id), on(Id). holds(may(cause(Cond, Out))) :- on(Id).
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #fault | rows 6628004ddac2 | prose 594abf5fdb82 | confirmed by agent 2026-12-23, prose changed
+stamp: #fault | rows 2d79df57c6da | prose 594abf5fdb82 | confirmed by agent 2026-12-23, prose unchanged
 rows: 2 (src/grammar/causation/because.ts)
 form thahul = because.fault | job becauseFault | set overlay.clauseHinge
 form thahur = because.share | job becauseShare | set overlay.clauseHinge
 row overlay.becauseFault.stance | word | allowed
   slot: th root becauseFault {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   also cites: fault.md#fault, because-and-iff.md#closed-hinges, review.md#beginner-pick-one, fault.md#fault, fault.md#fault, fault.md#fault
   accept: zazozon vudurul thahul blarl zalazun vezuyol.
   teach: zazozon vudurul thahul blarl zalazun vezuyol. ; zazozon vudurul thomam thahul blarl zalazun vezuyol. ; thomam zazozon vudurul thahul blarl zalazun vezuyol. ; zazozon vudurul thahul blalazun. ; zazozon vudurul thahul blerulal.
 row overlay.becauseShare.stance | word | allowed
   slot: th root becauseShare {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   also cites: fault.md#fault, fault.md#fault
   accept: zazozon vudurul thahur blarl zalazun vezuyol.

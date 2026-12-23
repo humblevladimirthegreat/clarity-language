@@ -216,7 +216,7 @@ With `thohem` after it, you don't claim that Alazun sleeps, and the walk holds e
 ### Closed hinges {#closed-hinges}
 <!-- Agent summary: a hinge takes a B (the `/b/` word after it) as a hook does, so the hook endings apply, by their traits (knowing#ending-traits): open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = room for more than B, pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = B is the whole of it. A closed hinge keeps its own reading and adds *and B is the only one*; use `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} to rule the other conditions out in the same word; unsure whether B is the only one → keep `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing.md#when-unsure). `thohel` = B is enough and the only route = *if and only if* (`zazozon vowurol thohel blarl zalazun vezuvel.`; `thohem` leaves other routes open). `herol` = during B and at no other time, *only while* / *as long as* (`zazozon vowurol herol blozulul.` vs `zazozon vowurol herom blozulul.` = *while*, other times left open). `thebel` = B is needed and the only requirement = *all it takes is B*, so also *if and only if* (`thebem`: other things may be needed too). `thoval` = B is the whole aim, *only so that* / *just so that* (`thovam` = *so that*). `/ɡ/` forms `gerol`, `gohel`, `gebel`, `goval`: the same reading attached to a noun (`zalazun dowurol gerol blozulul vayebel.`) or as the predicate (`zerulal gohel blugalal.`, `zerulal gebel blugalal.`, `zalazun goval blugalal.`). Closing *if* → *if and only if*; for *only if* keep `thebem`. Pick `thohel` starting from *B is enough*, `thebel` from *B is needed*, `thewum` when neither comes first. Exception: on the *because* hinge the endings grade the claim about the reason, so `thahul` keeps its fault reading, so *only because* stays `thebem thahum`. No closed form: *until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, the *as of* hinges. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #closed-hinges | rows f9e4b3600b13 | prose fe5bd03de1f3 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #closed-hinges | rows 593990b856a9 | prose fe5bd03de1f3 | confirmed by agent 2026-12-23, prose unchanged
 rows: 8 (src/grammar/causation/because.ts)
 form thohel / gohel = iff.enough | job iffEnough | set overlay.clauseHinge
 form thebel / gebel = iff.needed | job iffNeeded | set overlay.clauseHinge
@@ -224,6 +224,7 @@ form thoval / goval = so-that.only | job soThatOnly | set overlay.clauseHinge
 form herol / gerol = while.only | job whileOnly | set overlay.clauseHinge
 row overlay.iffEnough.stance | word | allowed
   slot: th root iffEnough {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges, because-and-iff.md#choosing-a-hinge
   accept: zazozon vowurol thohel blarl zalazun vezuvel.
@@ -235,6 +236,7 @@ row overlay.iffEnough.adjective | word | allowed
   teach: zerulal gohel blugalal.
 row overlay.iffNeeded.stance | word | allowed
   slot: th root iffNeeded {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   also cites: because-and-iff.md#closed-hinges, because-and-iff.md#closed-hinges
   accept: zazozon vowurol thebel blarl zalazun vezuvel.
@@ -246,6 +248,7 @@ row overlay.iffNeeded.adjective | word | allowed
   teach: zerulal gebel blugalal.
 row overlay.soThatOnly.stance | word | allowed
   slot: th root soThatOnly {overlay.clauseHinge}
+  its /b/: partner
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   also cites: because-and-iff.md#closed-hinges
   accept: zazozon vowurol thoval blarl zalazun vezuvel.
@@ -257,6 +260,7 @@ row overlay.soThatOnly.adjective | word | allowed
   teach: zalazun goval blugalal.
 row overlay.whileOnly.adverb | word | allowed
   slot: h root whileOnly {overlay.clauseHinge}
+  its /b/: partner, offset, date
   reads: detail:time | key overlay:clause_hinge:*:while.only
   also cites: because-and-iff.md#closed-hinges
   accept: zazozon vowurol herol blozulul.

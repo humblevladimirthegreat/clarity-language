@@ -35,7 +35,7 @@ To report what someone else thinks or feels, you join their name onto the word t
 ### Naming whose view a sentence gives {#naming-a-holder}
 <!-- Agent summary: holder = whose view the sentence gives: their name joined onto a channel or MAY after that word's own last letter (the seam: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): `theyom` + `azozon` → `theyomazozon`. `zalazun theyomazozon vudurul.` = I gather Azozon thinks Alazun left, vs no holder `zalazun theyom vudurul.` (your own claim). The only way to name a holder, so a report of someone's view always says how you know it. Other hosts: `zalazun thebamazozon vudurul.` (I hear), `zalazun thomamazozon vudurul.` (maybe). Holder ≠ source: `zalazun thebam blazozon vudurul.` = according to Azozon, the claim stays yours. The seam letter keeps its meaning: evidence strength on a channel (`theyolazozon` strong clues, `thebarazozon` rumor; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} when unsure of the strength), follow-up ending on MAY (`thomarazozon`); the name keeps its `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, never a seam. A holder's seam word is a ground frame, as a channel is (evidentiality#carry-forward): your later statements keep it until a new frame, a question skips it; on MAY the holder carries, the MAY (part of the claim) covers only its own sentence. Holder word ending: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} a name; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} someone already named (`zazozon vowurol. zalazun theyomazozor vudurul.`); `-x`{data-form=form.pluralMark.plural} after the ending = the person and their associates (`theyomazozonx`); `-lx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete+form.pluralMark.plural} on a kind of person = some people of that kind (`theyomeyelx`); unnamed holder = the kind of person (`theyomeyel` someone). No tag in the seam. The topic pronoun (`theyomalen`) and the generic pronoun (`theyomeyen`, no `-x`{data-form=form.pluralMark.plural}) can be the holder. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #naming-a-holder | rows 3d55908fed80 | prose 31bf8ce832a0 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #naming-a-holder | rows 162754b923a0 | prose 31bf8ce832a0 | confirmed by agent 2026-12-23, prose unchanged
 rows: 6 (src/grammar/knowing/holder.ts)
 form evidential / may | set parser.HOLDER_HOST_KINDS
 family holder | seat body | order covers | forms xFamily:holder/clause
@@ -47,6 +47,7 @@ family holder | seat body | order covers | forms xFamily:holder/clause
   boundary: holder | member blocks, standInDependent passes (nesting), slotDependent passes (nesting), grounds passes (link), island passes (nesting), quote blocks, aside blocks
 row word.xFamily.holder | word | allowed
   slot: th {parser.HOLDER_HOST_KINDS} +x
+  its /b/: source, offset, date for holder on evidential ; none for holder on may
   reads: frame:holder | family holder | reach clause | key xFamily:holder
   compare: byReferent then byRoot
   prefer: slot late | implied when absent: carried | realizer placeStanceWords

@@ -64,13 +64,14 @@ English *I think* can be a guess, a memory, or a conclusion from clues, and the 
 ### MAY {#may}
 <!-- Agent summary: MAY = `oma` + ending as a `/th/` stance word: "could be so"; claims neither that it happens nor why you think so. Most often `thomam` (*we'll see*). Contrast: `zalazun thomam dahelan vudurul.` (may be leaving) vs `zalazun dahelan vudurul.` (reported as happening). Matters most for painful guesses (rejection, blow, loss). A later plain sentence settles the guess, never contradicts it. *I think* as a guess → MAY (test: *could be* fits in its place); *I think* as the act of thinking → verb `vevemel` (`zazozon vevemel.`). Noun `zomal` = a thought. Claims only: no reading on a command, request or prohibition, so leave it off them (it does not soften `yol vowurol.`). A counted noun (*five dogs*) in `/b/` right after MAY = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #may | rows bfdb1a1e1452 | prose 6c777e0adfc1 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #may | rows 792c9232bfaf | prose 5fad3af0e5c6 | confirmed by agent 2026-12-23, prose changed
 rows: 2 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
 form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.may.stance | word | allowed
   slot: th root may {overlay.may}
+  its /b/: date
   reads: frame:stance | family stance | reach clause | key overlay:may:stance
   accept: zahelan thomam vagamul.
   teach: zalazun thomam dahelan vudurul.
@@ -120,13 +121,14 @@ A counted noun such as *five dogs* has no job in `/b/` right after MAY, so it is
 <a id="settled-to-passing"></a>
 <!-- Agent summary: ending on MAY = follow-up on the guess. `thomal` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}): you will find out; `thomam` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the middle and most common): *we'll see*, you'll take the answer if it comes but won't go looking for it; the one to say when unsure (#when-unsure); `thomar` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): passing thought, not pursuing it. None is better. The order is the settled-to-passing scale (taught here first): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled (the question will be settled, not a firmer guess), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle and most common reading, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing; later stance endings reuse it, each with its own gloss. Contrast set: `zahelan thomal vagamul.`, `zahelan thomam vagamul.`, `zahelan thomar vagamul.` `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name. Yes/no question + MAY asks whether it could be so: `yel zazozon vabuvul thomal dalazun.` (might Azozon be punching Alazun? let's find out) vs `yel zazozon vabuvul dalazun.` (is Azozon punching Alazun?); `thomal` on a question = asking in order to find out. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #follow-up-endings-may | rows 586e1b5b1cd0 | prose 1a1953cee716 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #follow-up-endings-may | rows 9faf0929892a | prose 1a1953cee716 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/knowing/may.ts)
 form thomam = MAY | job may | set overlay.may
 form thomal = MAY-find-out | job mayFindOut | set overlay.may
 form thomar = MAY-who-knows | job mayWhoKnows | set overlay.may
 row overlay.may.stance | word | allowed | each member of overlay.may
   slot: th {overlay.may}
+  its /b/: date
   reads: frame:stance | family stance | reach clause | key overlay:may:stance
   also cites: knowing.md#follow-up-endings-may, evidentiality.md#evidence-clause
   accept: zahelan th{member} vagamul.

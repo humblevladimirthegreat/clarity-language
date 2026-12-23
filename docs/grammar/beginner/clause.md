@@ -266,7 +266,7 @@ Keep the `/w/` word in front. After `gonumul`, `welazem` would stand right befor
 ### Adverbs (`/h/`) {#adverbs-h}
 <!-- Agent summary: adverb (how, when or where the action happens) = `/h/`, anywhere in the sentence; moving it changes nothing (`zodozel hadurom vowurol.` = `zodozel vowurol hadurom.`). Several may sit together (`hadurom halozum` = hastily and quietly). Same root in `/ɡ/` describes the noun instead (`zodozel gadurom` = a hasty dog). A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adverbs-h | rows 40e40922386e | prose 6efd00ccbd9e | confirmed by agent 2026-12-22, prose unchanged
+stamp: #adverbs-h | rows 78ce05759a5e | prose 6efd00ccbd9e | confirmed by agent 2026-12-23, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.unit.hCoord | placement | allowed
   template: [clause] adverbs:h|th+
@@ -281,6 +281,7 @@ row sentence.hCoordPart.hUnitRule | placement | allowed
   accept: zodozel hadurom vowurol.
   teach: zodozel hadurom vowurol.
 row sentence.hUnitRule.H | placement | allowed
+  its /b/: none for th ; landmark for h
   template: [clause] adverb:h|th
   reads: detail:adverb | key unit:adverb
   prefer: realizer plainWord
@@ -432,7 +433,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action; anywhere an adverb may sit, usually right before the verb (`zodozel hewem blazozon vezuvel.` = `zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows f17bd9478b3b | prose 32f85c1c4145 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #extra-nouns | rows abfe7f3e70a0 | prose 32f85c1c4145 | confirmed by agent 2026-12-23, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
 row sentence.unit.extraNounCoord | placement | allowed
@@ -465,6 +466,7 @@ row word.bl | partner | allowed
   teach: zodozel vezuvel hewem blazozon. ; zagayul gorel bl@<Sam>. ; zazozon hewem blodozel bl@<Ann> bal vezuvel. ; yel hewem blar zazozon vowurol. ; zalazun growamol blazozon vowurol.
 row overlay.like.adverb | word | allowed
   slot: h root like {overlay.likeness}
+  its /b/: model
   reads: detail:likeness | key overlay:likeness:adverb
   prefer: slot detailsBefore | realizer likenessDetail
   also cites: clause.md#extra-nouns, clause.md#extra-nouns, clause.md#extra-nouns, relations.md#likeness, fill-ask-jobs.md#how
@@ -494,7 +496,7 @@ row blListItem | word | open | rejects blListItem
   reject: hazam blodahal bozedel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows d7e377ee833e | prose 32f85c1c4145 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #extra-nouns | rows d7e377ee833e | prose 32f85c1c4145 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
 row sentence.gPackage.B | placement | allowed
   template: [clause] host:g label:b
@@ -505,7 +507,7 @@ row sentence.gPackage.B | placement | allowed
   teach: zanal gewuhol bledalol. ; zebezel vehohel gabuhol blodozel. ; zalazun gorel blazozon. ; zazozon gorel blebayol. ; zalazun gorem blazozon. ; zazozon gegunum blalazun vowurol. ; zalazun gamayam blazozon. ; zazozon dalazun gegobom blazozon vayebel. ; zalazun gabolem blazozon.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows aeec17a97b19 | prose 32f85c1c4145 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #extra-nouns | rows aeec17a97b19 | prose 32f85c1c4145 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/numbers/measures.ts)
 row sentence.hUnitRule.G | placement | allowed
   template: [word] host:h|th hosted:b amount:(g family number body(markers ra|ru))
@@ -515,11 +517,12 @@ row sentence.hUnitRule.G | placement | allowed
   teach: zazozon danal heham bluberem grazal veham.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 2910c10c50ea | prose 32f85c1c4145 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #extra-nouns | rows 25207026b001 | prose 32f85c1c4145 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/relations/core.ts)
 form hewel = like.closed | job likeClosed | set overlay.likeness
 row overlay.likeClosed.adverb | word | allowed
   slot: h root likeClosed {overlay.likeness}
+  its /b/: model
   reads: detail:likeness | key overlay:likeness:adverb
   prefer: slot detailsBefore | realizer likenessDetail
   also cites: relations.md#like-nothing-else, relations.md#like-nothing-else, same-role-words.md#same-role-like, same-role-words.md#same-role-like

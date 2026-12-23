@@ -275,11 +275,12 @@ On `/w/`, `wewel` is not a word. A dog as big as a duck is as big as everything 
 <a id="in-exchange-for"></a>
 <!-- Agent summary: the other side of a swap, *for* = relation word `heham` + what is given in return in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the same hosted pair as *like* (`zazozon danal heham blohowel veham.` = Azozon trades a book for a hammer). The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = the other half of the trade; who gets the thing = the recipient, a plain `/b/` word (stated once at #likeness, linked) (`zazozon daral heham blanal varal balazun.` = Azozon pays Alazun money for a book). On a noun: `geham` (`danal geham blohowel`). Ordinary `zehal` = a currency exchange; `veham` = to trade. Cue: same root as `ehal` *currency exchange*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #exchange | rows 5d76eb3c3e8d | prose 7362282ecab9 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #exchange | rows 836fcee717f2 | prose 7362282ecab9 | confirmed by agent 2026-12-23, prose unchanged
 rows: 2 (src/grammar/relations/core.ts)
 form heham / geham = in-exchange-for | job inExchangeFor | set overlay.exchange
 row overlay.inExchangeFor.adverb | word | allowed
   slot: h root inExchangeFor {overlay.exchange}
+  its /b/: price
   reads: detail:relation | key overlay:exchange:adverb
   prefer: slot detailsBefore
   also cites: relations.md#likeness
@@ -329,11 +330,12 @@ On a noun, the same root is **`geham`** (`danal geham blohowel` *a book for a ha
 ### Proxy (*on behalf of*) {#proxy}
 <!-- Agent summary: acting as another person's agent, *on behalf of* = relation word `hanem` + that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, the same hosted pair as *like* (`zazozon hanem blalazun vezuyol.` = Azozon speaks on behalf of Alazun). The subject does the act; the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = the person they act for; who hears the telling = the recipient, a plain `/b/` word (#likeness, linked) (`zazozon vezuyol balazun.` = Azozon tells Alazun). A recipient `/b/` can follow once the pair is complete (`zazozon hanem blalazun vezuyol bahelan` = tells Ahelan on behalf of Alazun). On a noun: `ganem` (`danal ganem blalazun` = a book on behalf of Alazun): the noun stands or acts for B, held, sent or used in B's name, as an id card stands for its holder. Not the benefit hook: *for Alazun* (meant to benefit Alazun) = `ol` + `/b/` (`zazozon dogobal vuruyel ol blalazun.`): Alazun gains, but Azozon is not Alazun's agent. Ordinary `zanel` = an id. Cue: same root as `anel` *id*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #proxy | rows c8c76f85a64f | prose 552ce453b70b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #proxy | rows ed694f74d1d0 | prose 552ce453b70b | confirmed by agent 2026-12-23, prose unchanged
 rows: 2 (src/grammar/relations/core.ts)
 form hanem / ganem = on-behalf-of | job onBehalfOf | set overlay.proxy
 row overlay.onBehalfOf.adverb | word | allowed
   slot: h root onBehalfOf {overlay.proxy}
+  its /b/: person
   reads: detail:relation | key overlay:proxy:adverb
   prefer: slot detailsBefore
   also cites: relations.md#proxy, relations.md#likeness

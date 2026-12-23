@@ -31,7 +31,7 @@ Sections named by data:
 - #feeling-whose-stake: 1 construction home, 2 interpreter classes, 9 grammar row cites (src/grammar/)
 - #feeling-strength: 6 grammar row cites (src/grammar/)
 - #feeling-suggests: 11 grammar row cites (src/grammar/)
-- #speaker-attitude: 1 interpreter class, 1 frame key, 7 pair-table rules, 19 grammar row cites (src/grammar/)
+- #speaker-attitude: 1 interpreter class, 1 frame key, 7 pair-table rules, 18 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- feelings.md
 -->
 
