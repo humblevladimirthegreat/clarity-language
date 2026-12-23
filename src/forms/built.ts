@@ -4,14 +4,15 @@
  * code-respell.ts). A builder never joins codes into text, so no step has to parse them apart again. Uses no Node API:
  * the site bundles the glosser and the realizer (code-layout.md#browser-entries).
  */
-import { memberCode, memberOfText } from "./set-jobs.js";
+import { memberCode } from "./set-jobs.js";
 import type { VowelJob } from "./vowel-parts.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { frontOfText, HOSTED, LEFT_BOUND, type LeafFront } from "./leaf-front.js";
 import type { Ending } from "../parse/types.js";
 import { writtenHookForm } from "../parse/written-forms.js";
 import { codeOfText } from "./word-codes.js";
-import { codeText } from "./inventory.js";
+import { codeText, defaultFormInventory } from "./inventory.js";
+import { stemParts } from "./series-parts.js";
 import type { Code } from "./spelling.js";
 import type { PartSlot, WordPart } from "./parts.js";
 
@@ -81,12 +82,13 @@ export function memberParts(code: Code): BuiltWord {
 
 /** The parts of a stem and an ending the tree writes as `text` (`memberParts`): a member's, or a name word's. */
 export function textParts(text: string): BuiltWord {
-  const split = /^(.*[aeiou])([lmnr])(x?)$/.exec(text);
-  if (!split) return [part("root", text)];
-  const [stem, ending] = [split[1]!, endingPart(memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", split[2]!))];
+  // default inventory: the text is the tree's own
+  const parts = stemParts(text, defaultFormInventory());
+  if (!parts) return [part("root", text)];
+  const { stem } = parts;
   const series = /^[aeiou]+$/.test(stem) ? codeOfText("parser.JOIN_SERIES_CONSTRUCTIONS", stem) : undefined;
   const front = series ? codePart("series", series) : part(/^[aeiou]+$/.test(stem) ? "series" : "root", stem);
-  return built(front, ending, part("plural", split[3]!));
+  return built(front, endingPart(parts.ending), parts.plural ? PLURAL : []);
 }
 
 /** A part located as the respeller spells it (`WordPart`): a hook before a seam is written without its **-l**. */

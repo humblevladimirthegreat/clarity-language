@@ -1355,11 +1355,12 @@ export type ArityCell = {
  * `"closed.turn.command"`, `"parser.JOIN_SERIES.and"`), or the parts it is made of (`parts`), in the order the word
  * spells them, each written as a sequence tag writes one (src/forms/form-tag.ts): a member's `"<set>.<job>"`, or letters
  * no member owns in single quotes (`"'elaze'"`). A member made of parts is spelled by joining them, so it follows a
- * trade of any of them, and it has a code of its own, also when it has one part. With `drop` (`"<set>.<job>"`, a part's member) the member is
- * that spelling less the part's, cut off its end; with `dropStart`, less a part's spelling cut off its start (the
- * linker's `x`). `src/forms/tables.ts` resolves members to spellings.
+ * trade of any of them, and it has a code of its own, also when it has one part. With `part: "rootEnding"` the member is
+ * the root and the ending of the closed word `same` names (`xahom`: `aho` and **-m**), the parts after the role letter in
+ * that word's parse, so its data file stays the one place that spells it. `src/forms/tables.ts` resolves members to
+ * spellings.
  */
-export type FormMember = { job: string; form: string } | { job: string; same: string; drop?: string; dropStart?: string } | { job: string; parts: readonly string[] };
+export type FormMember = { job: string; form: string } | { job: string; same: string; part?: "rootEnding" } | { job: string; parts: readonly string[] };
 
 /**
  * A form table under `src/grammar/forms/`: an inventory of spellings, each written once. A table named `parser.*` is

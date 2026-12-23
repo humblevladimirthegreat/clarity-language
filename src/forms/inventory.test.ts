@@ -75,7 +75,7 @@ describe("form inventory", () => {
     assert.deepEqual([formOfJob(later, "parser.HOOK_EXTRA_NOUN", "in"), formOfJob(later, "parser.HOOK_EXTRA_NOUN", "at")], ["am", "en"]);
   });
 
-  it("moves a reference's root with the part it cuts kept", () => {
+  it("moves a reference's root with the role letter it leaves off kept", () => {
     const base = defaultFormInventory();
     const [a, b] = [formOfJob(base, "parser.LINKER_ENGLISH", "next"), formOfJob(base, "parser.LINKER_ENGLISH", "byTheWay")];
     const moved = movedFormInventory(base, "parser.LINKER_ENGLISH", spellingMoves([[a, b], [b, a]]), "traded");
@@ -98,7 +98,6 @@ describe("form inventory", () => {
     const base = defaultFormInventory();
     const [joiner, subject] = [formOfJob(base, "form.roleLetter", "joiner"), formOfJob(base, "form.roleLetter", "subject")];
     const letters = new Map([[joiner, subject], [subject, joiner]]);
-    assert.throws(() => movedFormInventory(base, "parser.JOIN_BY_POS", letters, "letters alone"), /does not start with form.roleLetter.joiner/);
     const closed = closedWordMoves("parser.JOIN_BY_POS", letters, base);
     const next = formOfJob(base, "closed.linker", "next");
     assert.equal(closed.get("closed.linker")?.get(next), subject + next.slice(joiner.length));

@@ -31,7 +31,7 @@ function actOfParts(series: string | undefined, ending: string | undefined): { s
 
 /**
  * The leaf gloss (`y-question`, `y-yes`) of the act word or polar word whose series and ending are the view's: its job's
- * code (`yel`), a word spelled whole, from the gloss index's closed forms; undefined for parts none has.
+ * code (`yel`), a closed word, from the gloss index's closed forms; undefined for parts none has.
  */
 function actLeaf(series: string | undefined, ending: string | undefined, tables: ClassifyTables): string | undefined {
   const code = isMemberJob("parser.JOIN_SERIES_CONSTRUCTIONS", series) && isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending) ? actPartsCode(series, ending) : undefined;

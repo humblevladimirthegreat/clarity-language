@@ -4,7 +4,7 @@
  * in ending-trade.test.ts: the form table traded before anything reads it, the word parser built from it. A trade of
  * the endings respells a hook compound's cited ending and its hook's (`owurolul` → `owuronun`), since a hook is its
  * column's vowels and an ending. The word splits by its parts, and each traded word reads as its untraded spelling does
- * on the tree as it stands. The closed hooks and the dictionary compounds are respelled as the retie respells them
+ * on the tree as it stands. The closed words and the dictionary compounds are respelled as the retie respells them
  * (`respellCompoundsCsv`, which parses under the tree's grammar and so cannot run in this process): a hook row's `join`
  * and its hook `right` by the trade, its stem from its parts.
  */
@@ -19,7 +19,7 @@ const concrete = members.find((member) => member.job === "concrete")!;
 const named = members.find((member) => member.job === "named")!;
 assert.deepEqual([concrete.form, named.form], ["l", "n"], "the test trades the tree's -l and -n");
 [concrete.form, named.form] = [named.form!, concrete.form!];
-await commitPartTrade({ endings: { l: "n", n: "l" } });
+const tradedOverlays = await commitPartTrade({ endings: { l: "n", n: "l" } });
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -49,7 +49,7 @@ function tradedCompounds(text: string): string {
 const inventory = defaultFormInventory();
 const tables = createClassifyTables(
   readData("lexicon-published.csv"),
-  readData("lexicon-overlays.csv"),
+  tradedOverlays(readData("lexicon-overlays.csv")),
   tradedCompounds(readData("lexicon-compounds.csv")),
   inventory,
   builtWordParser(inventory),

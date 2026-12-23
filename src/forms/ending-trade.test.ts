@@ -3,7 +3,8 @@
  * A trade of two word endings committed to the tree (grammar-tables.md#code-table): `concrete` and `named` of
  * `parser.WORD_ENDING_CONSTRUCTIONS` trade spellings in the form table itself, before anything reads it, so the default
  * inventory is the traded one, as after a committed trade, and the word parser is built from it, as
- * `npm run generate:word` would write it, and the closed hooks are respelled with it (test-trades.ts). Every reading and row key stays as it was: a word's ending is its job, and
+ * `npm run generate:word` would write it, and the closed words and overlay senses are respelled with it (test-trades.ts).
+ * Every reading and row key stays as it was: a word's ending is its job, and
  * only its spelling moved. A name's gloss label is the name as written, so it takes the traded ending (`zazozol` is
  * `z-Azozol`), and the glosser reads it back to the traded word. The file runs in a process of its own, since the trade
  * is the process's default.
@@ -20,7 +21,7 @@ const concrete = members.find((member) => member.job === "concrete")!;
 const named = members.find((member) => member.job === "named")!;
 assert.deepEqual([concrete.form, named.form], ["l", "n"], "the test trades the tree's -l and -n");
 [concrete.form, named.form] = [named.form!, concrete.form!];
-await commitPartTrade({ endings: { l: "n", n: "l" } });
+const tradedOverlays = await commitPartTrade({ endings: { l: "n", n: "l" } });
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -37,7 +38,7 @@ const { buildGlossIndex, glossToAgeben } = await import("../parse/gloss-inverse.
 const { nameLabel } = await import("./name-labels.js");
 
 const inventory = defaultFormInventory();
-const tables = createClassifyTables(readData("lexicon-published.csv"), readData("lexicon-overlays.csv"), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
+const tables = createClassifyTables(readData("lexicon-published.csv"), tradedOverlays(readData("lexicon-overlays.csv")), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
 
 /** What a text gives: each word's ending, its morph gloss, the word constructions it used, and its readings. */
 function valuesOf(text: string) {
@@ -97,6 +98,28 @@ const CASES = [
     gloss: "z-Alazul | g-through-x-fight",
     words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.family.x", "word.reading.ordinary", "word.xFamily.hookPrefix"],
     readings: ["t:0.0", "claim verb - | z zalazul (named) | pred guexuvuvun {adjective slot:adj guexuvuvun}"],
+  },
+  // An act and a polar word, a list verb's sense form, and a linker with a listener pronoun: each word of a data file on its traded ending.
+  {
+    text: "yen zazozol vowuron. yaon.",
+    endings: ["concrete", "named", "concrete", "concrete"],
+    gloss: "y-question | z-Azozol | v-walk . y-yes",
+    words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.family.joinMarker", "word.reading.ordinary"],
+    readings: ["t:0.0", 'frame force edge:force "yen"', "claim verb vowuron | z zazozol (named)", "t:1.0", "claim verb -", 'link polar edge:polar "yaon" -> t:0.0'],
+  },
+  {
+    text: "zazozol daleden val.",
+    endings: ["named", "concrete", "named"],
+    gloss: "z-Azozol | d-apple | v-includes",
+    words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.family.joinMarker", "word.reading.ordinary"],
+    readings: ["t:0.0", 'frame binder slot:newMember "daleden" hosted daleden', "claim verb val | z zazozol (named) | d daleden"],
+  },
+  {
+    text: "zazozol vowuron. xahon zawal vehohen.",
+    endings: ["named", "concrete", "concrete", "named", "concrete"],
+    gloss: "z-Azozol | v-walk . x-it-follows | z-listener | v-sit",
+    words: ["word.ending.concrete", "word.ending.named", "word.family.content", "word.reading.ordinary"],
+    readings: ["t:0.0", "claim verb vowuron | z zazozol (named)", "t:0.1", "claim verb vehohen | z listener zawal", 'link listener slot:listener "zawal"', 'link linker unit:linker "xahon" -> t:0.0'],
   },
 ];
 

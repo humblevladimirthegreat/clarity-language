@@ -144,7 +144,7 @@ function overlayCodeShape(word: MorphWord, row: OverlayTableRow): MorphWord {
   invariant(row.job, () => `an overlay row of the kind ${row.kind} has no job`);
   if (family.kind === "joinMarker" && isPartsSet(set)) {
     const parts = partsOf(set, row.job);
-    invariant(parts, () => `series-parts.ts names no parts for the join overlay ${set} ${row.job}`);
+    invariant(parts, () => `series-parts.ts reads no parts for the join overlay ${set} ${row.job}`);
     return withSeries(word, family, parts.series, parts.ending);
   }
   const { stem, ending } = senseParts(set, row.job);

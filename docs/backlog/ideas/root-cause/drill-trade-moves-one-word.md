@@ -13,9 +13,10 @@
 - the closed words on a traded role letter (`closedWordMoves`, `forms-word-drill` C1, *a role-letter trade moves the closed words on its letters*);
 - the hook words that `closed.discourseHook`, `closed.pointBackHook` and `parser.HOOK_EXTRA_NOUN` spell apart (`hookWordMoves`, `forms-word-drill` C6, *a hook trade moves the hook word in every hook set that spells it*);
 - the whole content words of `parser.DEGREE_WORDS` (`welazem`), whose ending an ending trade moves (`contentWordSet` in `recomposedPlaced`, `forms-drill-follow-ups-2026-12-20` C3, *the ending trades are row-driven again*): the fifth;
-- the closed hooks, whose data files spell a hook that a trade of the endings or the vowel series moves by its parts (`closedHookMoves`, `forms-composed-members` C7): the sixth.
+- the closed hooks, whose data files spell a hook that a trade of the endings or the vowel series moves by its parts (`closedHookMoves`, `forms-composed-members` C7): the sixth;
+- the act, stance and polar words, each a series and an ending that its data file spells whole (one more kind of set in `recomposedPlaced`, `forms-composed-members` C5): the seventh.
 
-Each says the same thing in its own shape: one word, written in several sets, is moved where the trade names it and nowhere else. The next set whose words another set spells apart will need a seventh.
+Each says the same thing in its own shape: one word, written in several sets, is moved where the trade names it and nowhere else. The next set whose words another set spells apart will need an eighth.
 
 ## Sketch
 

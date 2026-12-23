@@ -4,8 +4,8 @@
  * trade spellings (`a` and `e`, `o` and `ue`, `u` and `ae`) in the form table itself, before anything reads it, so the
  * default inventory is the traded one, as after a committed trade, and the word parser is built from it, as
  * `npm run generate:word` would write it. Every reading, construction id and gloss stays as it was: a seam vowel is its
- * job in the word tree, and only its spelling moved. A hook takes its column's vowels, the closed hooks respelled with
- * them (test-trades.ts), and a join word, a bare restrictor and a number marker take theirs; the roots keep their
+ * job in the word tree, and only its spelling moved. A hook takes its column's vowels, and a join word, a bare restrictor and
+ * a number marker theirs, the closed words and overlay senses respelled with them (test-trades.ts); the roots keep their
  * spellings. The file runs in a process of its own, since the trade is the process's default.
  */
 import assert from "node:assert/strict";
@@ -21,7 +21,8 @@ const members: { job: string; form?: string; same?: string }[] = VOWEL_SERIES_FO
 members.forEach(({ job }, i) => {
   if (Object.hasOwn(TRADED, job)) members[i] = { job, form: TRADED[job]! };
 });
-await commitPartTrade({ vowels: { a: "e", e: "a", o: "ue", ue: "o", u: "ae", ae: "u" } });
+const VOWEL_MOVES = { a: "e", e: "a", o: "ue", ue: "o", u: "ae", ae: "u" };
+const tradedOverlays = await commitPartTrade({ vowels: VOWEL_MOVES, series: VOWEL_MOVES });
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -36,7 +37,7 @@ const { ConstructionError } = await import("../parse/enforce.js");
 const { readData } = await import("../repo-paths.js");
 
 const inventory = defaultFormInventory();
-const tables = createClassifyTables(readData("lexicon-published.csv"), readData("lexicon-overlays.csv"), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
+const tables = createClassifyTables(readData("lexicon-published.csv"), tradedOverlays(readData("lexicon-overlays.csv")), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
 
 /** The construction ids of a word a seam vowel stands in, and those that name one or a hook by its job. */
 const VOWEL_IDS = /^(sake|pointer|scope|resolve|hook|rangeMember)\.|^word\.(xFamily|family\.(say|tag))/;
@@ -74,6 +75,19 @@ const CASES = [
     gloss: "z-Azozon | v-walk | h-episode-event-ALLOW-said",
     ids: "word.family.say",
     readings: ["t:0.0", 'frame say wordFamily:say "hwaevem" party speaker hwaevem', "claim verb vowurol | z zazozon (named)"],
+  },
+  // An act word and a list verb, each its data file's word on its traded vowels.
+  {
+    text: "yuem zazozon vowurol.",
+    gloss: "y-request | z-Azozon | v-walk",
+    ids: "",
+    readings: ["t:0.0", 'frame force edge:force "yuem"', "claim verb vowurol | z zazozon (named)"],
+  },
+  {
+    text: "zazozon daledel ven.",
+    gloss: "z-Azozon | d-apple | v-includes",
+    ids: "",
+    readings: ["t:0.0", 'frame binder slot:newMember "daledel" hosted daledel', "claim verb ven | z zazozon (named) | d daledel"],
   },
   // A tag.
   {

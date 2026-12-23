@@ -19,7 +19,7 @@ import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { scanWordTokens } from "./span-scan.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { actWordJob, codeSets } from "./word-codes.js";
+import { codeSets } from "./word-codes.js";
 import { wordParserFor } from "./word-grammar.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
@@ -321,16 +321,19 @@ function closedHookMoves(before: FormInventory, after: FormInventory): Map<strin
  * The inventory with each set the rows place after role letters (`placedAfter`) spelled as the respeller writes its
  * words under the trade `to`: such a set's words hold a part its members do not name (`parser.TIME_JOINS` makes `hual` of
  * the vowels `ua` and **-l**, and the word grammar reads those vowels as a join series), so a trade of that part moves
- * them too, and no traded word on `/h/` is spelled as one of them. So does each set of whole content words (`contentWordSet`):
- * `parser.DEGREE_WORDS` spells `welazem`, whose ending an ending trade moves as it does any content word's.
+ * them too, and no traded word on `/h/` is spelled as one of them. So does each set of whole words the respeller spells
+ * from their parts: the act, stance and polar words, each a series and an ending (`yel`; series-parts.ts), and the whole
+ * content words (`contentWordSet`): `parser.DEGREE_WORDS` spells `welazem`, whose ending an ending trade moves as it does
+ * any content word's.
  */
 function recomposedPlaced(inventory: FormInventory, hosts: ReadonlySet<string>, to: Inventory | undefined): FormInventory {
   if (!to) return inventory;
   let out = inventory;
+  const actSets = new Set<string>(codeSets("word"));
   for (const placed of Object.keys(inventory.sets)) {
     if (hosts.has(placed)) continue;
     const letters = placedAfter(placed);
-    if (!letters && !contentWordSet(placed)) continue;
+    if (!letters && !contentWordSet(placed) && !actSets.has(placed)) continue;
     const moves = new Map<Spelling, Spelling>();
     // default inventory: the respeller reads the tree's spelling; a member made of a moved part has moved already
     for (const [job, form] of Object.entries(membersByJob(defaultFormInventory(), placed))) {
@@ -454,7 +457,7 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
   const respelledValues = new Map<string, string>();
   for (const item of ctx.corpus) {
     const respelled = respellText(item.text, DEFAULT_INVENTORY, inventory);
-    if (respelled === item.text || hasUnreadWord(item.text) || madeActHomograph(item.text, inventory, tables.inventory) || brokenPrefixStem(item.text, inventory)) continue;
+    if (respelled === item.text || hasUnreadWord(item.text) || brokenPrefixStem(item.text, inventory)) continue;
     result.texts += 1;
     const diff = await firstDifference(item, respelled, inventory, tables, ctx, respelledValues);
     if (!diff) continue;
@@ -474,17 +477,6 @@ export async function drillSet(set: string, ctx: DrillContext, all = false): Pro
  */
 export function hasUnreadWord(text: string): boolean {
   return textWords(text).some(({ word, inSpan }) => !inSpan && !tryParseWord(word));
-}
-
-/**
- * Whether the trade respells a word of the text onto an act, stance or polar word it was not: those sets spell their
- * words whole (`actWordJob`), so a trade of a part they are made of leaves them as written, and a word it respells onto
- * one (`yan`, a turn-series call on **-n**, as `yal` when **-n** is written **-l**) is a homograph the trade made, which
- * no reading tells apart; the drill leaves the text out.
- */
-export function madeActHomograph(text: string, to: Inventory, inventory: FormInventory): boolean {
-  // default inventory: the text is the tree's, read before the trade respells it
-  return respelledWords(text, DEFAULT_INVENTORY, to).some(({ word, next }) => next !== word && actWordJob(asSpelling(next), inventory) !== undefined && actWordJob(asSpelling(word), defaultFormInventory()) === undefined);
 }
 
 /**

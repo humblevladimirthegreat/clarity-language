@@ -13,10 +13,10 @@ import { isTreeRoot } from "../parse/default-tables.js";
 import { CODE_TABLE } from "./code-table.js";
 import { isMemberJob, memberJob, memberText } from "./set-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { defaultFormInventory, jobOfForm, membersByJob, movedFormInventory, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
+import { defaultFormInventory, formOfJob, jobOfForm, membersByJob, movedFormInventory, spellingRoot, type FormInventory, type SpellingRoot } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./respell.js";
-import { FORM_TABLES } from "./tables.js";
+import { FORM_TABLES, partAt, roleLetterOf } from "./tables.js";
 import { type Spelling, asSpelling, spellingMoves } from "./spelling.js";
 
 /** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
@@ -174,10 +174,12 @@ export function measureSets(index: PartIndex, sets: Readonly<Record<string, { me
   }));
 }
 
+/** The role letters, the set every role-letter set names its members from. */
+const ROLE_LETTERS = "form.roleLetter";
+
 /**
  * A member held back from its set's trade, since a row gives its spelling a second job, a row spells it as another
- * member and more (a composed ending), a form table cuts it off the start of closed words the trade leaves as
- * written, or it is written with no letter (a written number marker); `row` names the row, or the form tables.
+ * member and more (a composed ending), a form table leaves it off the start of the closed words it names, or it is written with no letter (a written number marker); `row` names the row, or the form tables.
  */
 export type HeldBack = { set: string; member: string; row: string; why: string };
 
@@ -190,7 +192,7 @@ function eachMemberSet(row: { slots?: readonly { set?: string }[] }): string | u
  * The members held back: on a set row (`eachMember`), each member whose `reads.toByMember` gives it a discourse slot to
  * point at that the set's other members do not (the resume hooks `ar`, `er`, `or`, which also point at the sentence
  * before), named with the row's file and id; each composed ending ({@link composedMembers}); each member a form
- * table cuts off the start of its members ({@link cutStartMembers}); and each member written with no letter
+ * table leaves off the closed words it names ({@link cutStartMembers}); and each member written with no letter
  * ({@link writtenMembers}).
  */
 export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
@@ -247,20 +249,20 @@ export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
 }
 
 /**
- * The members held back since a form table cuts their spelling off the start of its members (`dropStart`): a trade
- * moves the cut spelling but not the closed words spelled with it, so the cut no longer fits. `parser.LINKER_ENGLISH`
- * cuts `form.roleLetter.joiner` off each `closed.linker` word, and a trade of the role letters (`parser.JOIN_BY_POS`)
- * moves the joiner's letter while every linker still starts with it. Held back in each set whose member has that
- * spelling root whole, named with the tables that cut it.
+ * The role letters held back since a form table names closed words less that letter (`part`): `parser.LINKER_ENGLISH` is
+ * the root and the ending of each `closed.linker` word, all on `form.roleLetter.joiner`. A trade of the letter would move
+ * the linkers with it (`closedWordMoves`), and no text reads differently when it trades, but the saved baseline holds
+ * it back. Held back in each set whose member has that spelling root whole, named with the tables that leave it off.
  */
 export function cutStartMembers(inventory: FormInventory = defaultFormInventory()): HeldBack[] { // default inventory: the drill plans its trades from the tree's spellings
   const rootRef = (root: SpellingRoot) => `${root.set}.${root.job}`;
   const cutBy = new Map<string, Set<string>>();
   for (const table of FORM_TABLES) {
     for (const member of table.members) {
-      if (!("same" in member) || member.dropStart === undefined) continue;
-      const at = member.dropStart.lastIndexOf(".");
-      const ref = rootRef(spellingRoot(inventory, member.dropStart.slice(0, at), member.dropStart.slice(at + 1)));
+      if (!("same" in member) || member.part === undefined) continue;
+      const at = member.same.lastIndexOf(".");
+      const letter = roleLetterOf(formOfJob(inventory, member.same.slice(0, at), member.same.slice(at + 1)), membersByJob(inventory, ROLE_LETTERS));
+      const ref = rootRef(spellingRoot(inventory, ROLE_LETTERS, letter.job));
       cutBy.set(ref, (cutBy.get(ref) ?? new Set()).add(table.name));
     }
   }
@@ -269,9 +271,9 @@ export function cutStartMembers(inventory: FormInventory = defaultFormInventory(
     for (const [job, member] of Object.entries(membersByJob(inventory, set))) {
       const root = spellingRoot(inventory, set, job);
       const tables = cutBy.get(rootRef(root));
-      if (!tables || root.start !== "" || root.end !== "") continue;
+      if (!tables || root.start !== "") continue;
       const names = [...tables].join(", ");
-      out.push({ set, member, row: names, why: `dropStart: ${names} cuts ${rootRef(root)} off the start of closed words the trade leaves as written` });
+      out.push({ set, member, row: names, why: `${names} names closed words less ${rootRef(root)}` });
     }
   }
   return out;
@@ -324,8 +326,8 @@ export function cycleOf(members: readonly string[]): Map<string, string> {
 }
 
 /**
- * The one set every member of `set` takes its spelling from whole, through `same` (`spellingRoot`), with the same part
- * cut off its start and none off its end; undefined when the members' roots differ so.
+ * The one set every member of `set` takes its spelling from, through `same` (`spellingRoot`), with the same role letter
+ * left off its start or none; undefined when the members' roots differ so.
  */
 function rootSetOf(set: string): { set: string; start: string } | undefined {
   // default inventory: the drill plans its trades from the tree's spellings
@@ -333,8 +335,8 @@ function rootSetOf(set: string): { set: string; start: string } | undefined {
   if (!Object.hasOwn(inventory.sets, set)) return undefined;
   const roots = Object.keys(membersByJob(inventory, set)).map((job) => spellingRoot(inventory, set, job));
   const first = roots[0];
-  if (!first || first.set === set || first.end) return undefined;
-  return roots.every((root) => root.set === first.set && root.start === first.start && !root.end) ? { set: first.set, start: first.start } : undefined;
+  if (!first || first.set === set) return undefined;
+  return roots.every((root) => root.set === first.set && root.start === first.start) ? { set: first.set, start: first.start } : undefined;
 }
 
 /**
@@ -443,27 +445,23 @@ export function tradedInventory(
   return withPartMoves(closed.length > 0 ? { ...moved, words: new Map([...moved.words, ...closed]) } : moved, followed, index, overlays);
 }
 
-/** The role letters, the set every role-letter set names its members from. */
-const ROLE_LETTERS = "form.roleLetter";
-
 /**
  * The closed words a trade of role letters moves, by set: a word's first letter is its role letter, closed words
  * included (clause.md#role-letters: the linkers on `x`, the act, stance and polar words on `y`), so each closed word
  * that starts with a traded letter takes that letter's new spelling, the rest kept. The trade stays a bijection on
- * first letters, so no spelling is new, and a table that cuts the letter off such a word (`parser.LINKER_ENGLISH`)
+ * first letters, so no spelling is new, and a table that names such a word less its letter (`parser.LINKER_ENGLISH`)
  * still finds it there. Empty for a trade of anything but role letters.
  */
 export function closedWordMoves(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory = defaultFormInventory()): Map<string, Map<Spelling, Spelling>> { // default inventory: the drill plans its trades from the tree's spellings
   const out = new Map<string, Map<Spelling, Spelling>>();
   if (cycle.size === 0 || set === ROLE_LETTERS || !Object.hasOwn(inventory.sets, set)) return out;
   const roots = Object.keys(membersByJob(inventory, set)).map((job) => spellingRoot(inventory, set, job));
-  if (!roots.every((root) => root.set === ROLE_LETTERS && !root.start && !root.end)) return out;
-  // Longest first, so a word on `th` is not read as one on `h`.
-  const letters = Object.values(membersByJob(inventory, ROLE_LETTERS)).sort((a, b) => b.length - a.length);
+  if (!roots.every((root) => root.set === ROLE_LETTERS && !root.start)) return out;
+  const letters = membersByJob(inventory, ROLE_LETTERS);
   for (const [closed, words] of Object.entries(inventory.sets)) {
     if (!closed.startsWith("closed.")) continue;
     for (const word of Object.values(words)) {
-      const letter = letters.find((l) => word.startsWith(l));
+      const letter = partAt(word, "start", letters)?.form;
       const to = letter === undefined ? undefined : cycle.get(letter);
       if (to === undefined) continue;
       if (!out.has(closed)) out.set(closed, new Map());

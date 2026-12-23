@@ -1,13 +1,12 @@
 // test-process: own
 /**
- * A trade of the join series and of the time joins committed to the tree (grammar-tables.md#code-table): three pairs of
- * `parser.JOIN_SERIES` trade spellings (`a` and `e`, `o` and `uo`, `ua` and `ue`), which the series sets that name it by
- * `same` (`parser.KIND_SERIES`, `parser.RANK_SERIES`, `parser.STAND_IN_CONSTRUCTIONS`, …) follow, and `never` and
- * `always` of `parser.TIME_JOINS` trade theirs, each member the parts of the other in the form tables themselves, before
- * anything reads them: the default inventory is the traded one, as after a committed trade, and the word parser is built
- * from it, as `npm run generate:word` would write it. A time join is made of the vowel series and not of the join series,
- * and the act, stance and polar words and the list verbs' and join relations' sense forms are spelled whole, so all keep
- * their spellings and their words read by job (series-parts.ts).
+ * A trade of the join series committed to the tree (grammar-tables.md#code-table): three pairs of `parser.JOIN_SERIES`
+ * trade spellings (`a` and `e`, `o` and `uo`, `ua` and `ue`), each member the parts of the other in the form table
+ * itself, before anything reads it: the default inventory is the traded one, as after a committed trade, and the word
+ * parser is built from it, as `npm run generate:word` would write it. The series sets that name it by `same`
+ * (`parser.KIND_SERIES`, `parser.RANK_SERIES`, `parser.STAND_IN_CONSTRUCTIONS`, …) follow. A bare restrictor is made of the
+ * vowel series and not of the join series, so `parser.TIME_JOINS` trades the same vowels, and the act, stance and polar
+ * words and the list verbs' and join relations' sense forms are respelled with their series (test-trades.ts).
  * Every reading, row key, classification key and gloss stays as it was: a join word's series is its job, and only its
  * spelling moved. The file runs in a process of its own, since the trade is the process's default.
  */
@@ -16,7 +15,7 @@ import { describe, it } from "node:test";
 
 import { JOIN_SERIES_FORMS } from "../grammar/forms/join-series.js";
 import { TIME_JOINS_FORMS } from "../grammar/forms/time-joins.js";
-
+import { commitPartTrade } from "./test-trades.js";
 
 /** Trades the parts of each pair of jobs in a form table's members, after checking the tree makes them of the vowels `before`. */
 function trade(members: { job: string; parts: string[] }[], pairs: readonly (readonly [string, string])[], before: readonly string[]): void {
@@ -28,7 +27,12 @@ function trade(members: { job: string; parts: string[] }[], pairs: readonly (rea
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
 trade(JOIN_SERIES_FORMS.members, [["and", "or-exactly-one"], ["rank/more", "rank/less"], ["everything-but", "anything-but"]], ["open", "front", "back", "closeBack", "closeOpen", "closeFront"]);
-trade(TIME_JOINS_FORMS.members, [["never", "always"]], ["open", "closeOpen"]);
+const VOWEL_TRADE: Readonly<Record<string, string>> = { open: "front", front: "open", back: "closeBack", closeBack: "back", closeOpen: "closeFront", closeFront: "closeOpen" };
+for (const member of TIME_JOINS_FORMS.members as { job: string; parts: string[] }[]) {
+  const vowels = member.parts[0]!.slice("form.vowelSeries.".length);
+  member.parts = [`form.vowelSeries.${VOWEL_TRADE[vowels] ?? vowels}`, ...member.parts.slice(1)];
+}
+const tradedOverlays = await commitPartTrade({ series: { a: "e", e: "a", o: "uo", uo: "o", ua: "ue", ue: "ua" } });
 
 const { defaultFormInventory } = await import("./inventory.js");
 const { createClassifyTables } = await import("../parse/classify.js");
@@ -44,9 +48,9 @@ const { readData } = await import("../repo-paths.js");
 const { visitResult } = await import("../parse/ast-walk.js");
 
 const inventory = defaultFormInventory();
-const tables = createClassifyTables(readData("lexicon-published.csv"), readData("lexicon-overlays.csv"), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
+const tables = createClassifyTables(readData("lexicon-published.csv"), tradedOverlays(readData("lexicon-overlays.csv")), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
 
-/** The construction ids that name a series, a time join or a whole-spelled join word by its job. */
+/** The construction ids that name a series, a time join, a polar word or an overlay sense by its job. */
 const SERIES_IDS = /^(join|joinSeries|standIn|force|restrictor|polar|overlay)\./;
 
 /** What a text gives: each join word's series, its morph gloss, the series' construction ids and their classification keys, and its readings. */
@@ -65,8 +69,7 @@ function valuesOf(text: string) {
 }
 
 // Each traded text, and what its untraded spelling gives on the tree as it stands (`zazozon zalazun zol gahunom.` for
-// the first; `hal` for `hual`, and an act, polar, stance or overlay word as it is), its readings spelled as the trade
-// spells their words.
+// the first), its readings spelled as the trade spells their words.
 const CASES = [
   {
     text: "zazozon zalazun zuol gahunom.",
@@ -133,72 +136,72 @@ const CASES = [
     readings: ["t:0.0", "frame binder slot:newMember \"duwedal\" hosted list del(duwedal, dubudal)", "claim verb vumewel | z zazozon (named) | d list del(duwedal, dubudal)"],
   },
   {
-    text: "zazozon vowurol herulal hual.",
+    text: "zazozon vowurol herulal hel.",
     series: ["and"],
     gloss: "z-Azozon | v-walk | h-rain | h-only-when",
     ids: ["restrictor.onlyWhen"],
     keys: ["lexReading:restrictor"],
-    readings: ["t:0.0", "frame occasion lexReading:restrictor \"hual\" occasions \"herulal\"", "claim verb vowurol | z zazozon (named)", "detail adverb unit:adverb herulal"],
+    readings: ["t:0.0", "frame occasion lexReading:restrictor \"hel\" occasions \"herulal\"", "claim verb vowurol | z zazozon (named)", "detail adverb unit:adverb herulal"],
   },
   {
-    text: "zazozon vowurol hual.",
+    text: "zazozon vowurol hel.",
     series: ["and"],
     gloss: "z-Azozon | v-walk | h-never",
     ids: ["restrictor.onlyWhen"],
     keys: ["lexReading:restrictor"],
-    readings: ["t:0.0", "frame occasion lexReading:restrictor \"hual\"", "claim verb vowurol | z zazozon (named)"],
+    readings: ["t:0.0", "frame occasion lexReading:restrictor \"hel\"", "claim verb vowurol | z zazozon (named)"],
   },
   {
-    text: "zahelan vozuyel hal.",
+    text: "zahelan vozuyel huel.",
     series: ["everythingBut"],
     gloss: "z-Ahelan | v-sing | h-always",
     ids: ["restrictor.always"],
     keys: ["lexReading:restrictor"],
-    readings: ["t:0.0", "frame occasion lexReading:restrictor \"hal\"", "claim verb vozuyel | z zahelan (named)"],
+    readings: ["t:0.0", "frame occasion lexReading:restrictor \"huel\"", "claim verb vozuyel | z zahelan (named)"],
   },
   {
-    text: "yel zer vowurol.",
+    text: "yal zer vowurol.",
     series: ["orExactlyOne"],
     gloss: "y-question | z-wh | v-walk",
     ids: ["force.orExactlyOne", "join.and"],
     keys: ["edge:force", "joinSeries:and"],
-    readings: ["t:0.0", "frame force edge:force \"yel\"", "claim verb vowurol | z blank zer"],
+    readings: ["t:0.0", "frame force edge:force \"yal\"", "claim verb vowurol | z blank zer"],
   },
   {
-    text: "yel zazozon vowurol. yuol.",
+    text: "yal zazozon vowurol. yol.",
     series: ["orExactlyOne", "rankLess"],
     gloss: "y-question | z-Azozon | v-walk . y-no",
     ids: ["force.orExactlyOne", "polar.starter"],
     keys: ["edge:force", "edge:polar"],
-    readings: ["t:0.0", "frame force edge:force \"yel\"", "claim verb vowurol | z zazozon (named)", "t:1.0", "claim verb -", "link polar edge:polar \"yuol\" -> t:0.0"],
+    readings: ["t:0.0", "frame force edge:force \"yal\"", "claim verb vowurol | z zazozon (named)", "t:1.0", "claim verb -", "link polar edge:polar \"yol\" -> t:0.0"],
   },
   {
-    text: "yom zazozon vowurol.",
+    text: "yuom zazozon vowurol.",
     series: ["rankMore"],
     gloss: "y-request | z-Azozon | v-walk",
     ids: ["force.rankMore", "force.soft"],
     keys: ["edge:force"],
-    readings: ["t:0.0", "frame force edge:force \"yom\"", "claim verb vowurol | z zazozon (named)"],
+    readings: ["t:0.0", "frame force edge:force \"yuom\"", "claim verb vowurol | z zazozon (named)"],
   },
   {
-    text: "zazozon daledel van.",
+    text: "zazozon daledel ven.",
     series: ["and"],
     gloss: "z-Azozon | d-apple | v-includes",
     ids: ["overlay.includes.verb"],
     keys: [],
-    readings: ["t:0.0", "frame binder slot:newMember \"daledel\" hosted daledel", "claim verb van | z zazozon (named) | d daledel"],
+    readings: ["t:0.0", "frame binder slot:newMember \"daledel\" hosted daledel", "claim verb ven | z zazozon (named) | d daledel"],
   },
   {
-    text: "zazozon han blalazun vowurol.",
+    text: "zazozon hen blalazun vowurol.",
     series: ["and"],
     gloss: "z-Azozon | [h-including | bl-Alazun] | v-walk",
     ids: ["overlay.include.adverb"],
     keys: [],
-    readings: ["t:0.0", "claim verb vowurol | z zazozon (named)", "detail relation lexReading:joinRelation job:include han of blalazun (named)"],
+    readings: ["t:0.0", "claim verb vowurol | z zazozon (named)", "detail relation lexReading:joinRelation job:include hen of blalazun (named)"],
   },
 ];
 
-describe("a trade of three join series pairs and of never and always committed to the tree", () => {
+describe("a trade of three join series pairs committed to the tree", () => {
   it("spells each traded series and reads each spelling back as its job", () => {
     assert.deepEqual([SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut].map((series) => memberText("parser.JOIN_SERIES_CONSTRUCTIONS", series)), ["e", "a", "uo", "o", "ue", "ua"]);
     assert.deepEqual(["e", "a", "uo", "o", "ue", "ua"].map((code) => memberOfText("parser.JOIN_SERIES_CONSTRUCTIONS", code)), [SERIES.and, SERIES.orExactlyOne, SERIES.rankMore, SERIES.rankLess, SERIES.everythingBut, SERIES.anythingBut]);

@@ -12,7 +12,6 @@ import { segmentUtterance } from "./tokenize.js";
 import { tryParseWord } from "../parse/try-parse.js";
 import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "./word.js";
-import { actWordJob } from "./word-codes.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot, type WordPart } from "./parts.js";
 import type { Pos } from "../parse/types.js";
 import { builtText, locatedParts, type BuiltWord } from "./built.js";
@@ -152,9 +151,9 @@ function spellHook(hook: string, to: Inventory, place: "join" | "prefix" | "whol
 /**
  * The word spelled under `to` from its parts: the whole-word rule first, then the sense rule (the role letter and the
  * word less its role letter and `gl-` / `bl-` `l`), else each part by the per-slot rule, and a hooked join's hook by
- * the whole-word rule. An act, stance or polar word is a closed word spelled whole, whatever series its vowels are, so
- * only the whole-word rule respells it. A bare restrictor that `parser.TIME_JOINS` spells (`hual`) is its series and
- * ending, so a trade of either respells it as any join word (the drill's traded tables spell that set so too).
+ * the whole-word rule. An act, stance or polar word (`yel`) and a bare restrictor that `parser.TIME_JOINS` spells
+ * (`hual`) are a series and an ending on their role letter (series-parts.ts), so a trade of either part respells them as
+ * any join word (the drill's traded tables spell those sets so too).
  */
 export function spellParts(parts: readonly WordPart[], to: Inventory): string {
   return spelledPieces(parts, to).join("");
@@ -165,8 +164,6 @@ function spelledPieces(parts: readonly WordPart[], to: Inventory): [front: strin
   const raw = lettersOf(parts);
   const whole = to.words.get(raw);
   if (whole !== undefined) return ["", whole];
-  // default inventory: the word is the tree's, read before it is respelled
-  if (actWordJob(asSpelling(raw), defaultFormInventory())) return ["", raw];
   const joinHook = parts.some((part, i) => part.slot === "hook" && parts[i + 1]?.slot === "seam") && parts.some((part) => part.slot === "series");
   const found = parts.findIndex((part) => !PREFIX_SLOTS.has(part.slot));
   const at = found < 0 ? parts.length : found;

@@ -11,24 +11,27 @@ describe("forms map", () => {
   it("reads a revision's form tables from their text and resolves them against its own tables and data", () => {
     const table = formTableOfSource(
       'import type { FormTable } from "../types.js";\n\nexport const X_FORMS = {\n  name: "parser.X",\n  members: [\n' +
-        '    { job: "command", same: "closed.turn.command" },\n    { job: "cut", same: "form.y.long", drop: "form.y.end" },\n  ],\n} satisfies FormTable;\n',
+        '    { job: "command", same: "closed.turn.command" },\n    { job: "rest", same: "closed.turn.command", part: "rootEnding" },\n  ],\n} satisfies FormTable;\n',
       "src/grammar/forms/x.ts",
     );
-    const part = { name: "form.y" as const, members: [{ job: "long", form: "dazo" }, { job: "end", form: "zo" }] };
+    const part = { name: "form.y" as const, members: [{ job: "long", form: "dazo" }] };
+    const letters = { name: "form.roleLetter" as const, members: [{ job: "act", form: "y" }] };
     const inventory = spellingInventory(
-      [table, part],
+      [table, part, letters],
       "form,english,kind,anchor,cue,job\nyul,command,turn,speech-moves.md#turns,cue,command\n",
       "sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job\nalom,th,🌠,want,WANT-these-days,want these days,a star,want-and-decide.md#want,wantTheseDays\n",
     );
     assert.deepEqual(inventory.sets, {
       "closed.turn": { command: "yul" },
       "overlay.want": { wantTheseDays: "alom" },
-      "parser.X": { command: "yul", cut: "da" },
-      "form.y": { long: "dazo", end: "zo" },
+      "parser.X": { command: "yul", rest: "ul" },
+      "form.y": { long: "dazo" },
+      "form.roleLetter": { act: "y" },
     });
     const joined = formTableOfSource('export const J = {\n  name: "parser.J",\n  members: [{ job: "both", parts: ["form.y.long", "\'q\'"] }],\n} satisfies FormTable;\n', "j.ts");
     assert.equal(spellingInventory([joined, part], "form,english,kind,anchor,cue,job\n", "sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job\n").sets["parser.J"]!["both"], "dazoq");
     assert.throws(() => formTableOfSource('export const J = { name: "parser.J", members: [{ job: "both", parts: [] }] };', "j.ts"), /is none of \{ job, form \}/);
+    assert.throws(() => formTableOfSource('export const J = { name: "parser.J", members: [{ job: "both", same: "form.y.long", part: "half" }] };', "j.ts"), /is none of \{ job, form \}/);
     assert.throws(() => formTableOfSource("export const X = { name: NAME, members: [] };", "x.ts"), /x\.ts:1 is no literal/);
     const glyphs = formTableOfSource('export const G = {\n  name: "form.g",\n  written: true,\n  members: [{ job: "dot", form: "." }],\n} as const;\n', "g.ts");
     assert.deepEqual(glyphs, { name: "form.g", written: true, members: [{ job: "dot", form: "." }] });
