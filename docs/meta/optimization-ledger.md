@@ -1225,6 +1225,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1369,6 +1370,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1508,6 +1510,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1898,6 +1901,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2020,6 +2024,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, trigger not met: the owner's detached worktree (call 16, removed in call 19) held a stripped copy of the tree to compare two versions of a lint, with no round-trip run
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2141,6 +2146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2330,6 +2336,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2447,6 +2454,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2629,6 +2637,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, no `deny-stdin-read` or `diagnose-background` fire; none of the owner's heredoc calls hung or ran to its timeout
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; the probe matched heredoc calls (18 over both owners), none of which hung
   - letter-sheet-forms-memo 2026-12-23: not exercised, no `deny-stdin-read` or `diagnose-background` fire; none of the owner's heredoc calls (7 to 10, 12, 13) hung or ran to its timeout
+  - equal-form-value-table 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; none of the owner's heredoc calls hung or ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -2959,6 +2968,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, no follow-ups refill; the owner only read the top of `follow-ups.md` before adding two items
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3101,6 +3111,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3278,6 +3289,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3385,6 +3397,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3575,6 +3588,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3704,6 +3718,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -3807,6 +3822,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -3910,6 +3926,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4012,6 +4029,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -4114,6 +4132,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4311,6 +4330,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -4410,6 +4430,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4509,6 +4530,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -4608,6 +4630,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -4705,6 +4728,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -4802,6 +4826,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -4899,6 +4924,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -4995,6 +5021,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -5092,6 +5119,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -5188,6 +5216,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5283,6 +5312,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -5432,6 +5462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -5520,6 +5551,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -5607,6 +5639,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -5693,6 +5726,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -5775,6 +5809,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -5856,6 +5891,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -5937,6 +5973,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -6029,6 +6066,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -6119,6 +6157,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -6192,6 +6231,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -6304,6 +6344,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -6374,6 +6415,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -6466,6 +6508,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -6535,6 +6578,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -6604,6 +6648,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -6784,6 +6829,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -6849,6 +6895,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -6967,6 +7014,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -7045,6 +7093,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -7105,6 +7154,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -7165,6 +7215,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -7225,6 +7276,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -7335,6 +7387,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -7390,6 +7443,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -7445,6 +7499,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -7499,6 +7554,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -7548,6 +7604,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -7635,6 +7692,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -7679,6 +7737,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -7723,6 +7782,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -7826,6 +7886,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -7878,6 +7939,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -7910,6 +7972,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -7941,6 +8004,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -7985,6 +8049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-148 Bound a run of several test files with timeout 300
 
@@ -8007,6 +8072,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: helped, the two runs of several test files after the first edits (P1 call 39, 9 files; P2 call 40, 4 files) carried `timeout 300` and `--test-timeout=20000`; each shard took under 6 s, so no hang tested the bound
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-149 Scope-check a last cluster before its engine-diff or drill
 
@@ -8050,6 +8116,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -8071,6 +8138,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -8091,6 +8159,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, no *Machine stops* section; the heavy lock and the shared hold each waited only 0.3 min, and `heavy-runs.jsonl` and `shared-holds.jsonl` account for both
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, no *Machine stops* section, and the one long slot wait P2 printed names another story's build as the holder
   - letter-sheet-forms-memo 2026-12-23: not exercised, no *Machine stops* section; the one wait on the heavy lock (82 s, before the full `verify`) matches a build of `conversation-follow-ups-2026-12-23` in `heavy-runs.jsonl`
+  - equal-form-value-table 2026-12-23: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for the 3.7 min of slot waits (baseline 69 s, `engine-diff --diff` 153 s behind the baseline of `tooling-follow-ups-2026-12-23`) and `shared-holds.jsonl` for the 2.7 min of `verify -- --wait`
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -8112,6 +8181,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, the owner edited no grammar page and wrote no foreign-word fence; the probe matched a grep pattern
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -8133,6 +8203,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: harm, by its **Harm:** line: C3 added a file and edited a page, `--changed --lints` passed first time (P2 call 29, 31 s) and the scoped check then passed at once (call 30, 67 s), so the lint round caught nothing; the cost is one turn at 213k of context and 31 s
   - letter-sheet-forms-memo 2026-12-23: not exercised, C1 edited one existing script, added no file and touched no page; its one scoped check (call 11, 71 s) passed first time, with no `--lints` run
+  - equal-form-value-table 2026-12-23: no effect, C2 edited `docs/meta/interpreter.md` and the owner did not run `--changed --lints`; it ran `lint:meta-docs` by name instead, which caught a dead link (call 29), and the one scoped check after the fix passed (call 30), so no full scoped check failed on a lint job
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -8171,6 +8242,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, `guard-wait-loop` did not fire; the probe matched one `sleep 60` before a read of the task's output (P1 call 38)
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -8192,6 +8264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-158 Time one test file alone against its budget
 
@@ -8213,6 +8286,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -8234,6 +8308,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: helped, 1 `guard-long-output` fire, on call 5 (three files, 31.3 KB, saved by Bash); the owner read the same files again in three parallel calls of one message (7 to 9, 12k to 17k characters each), all shown whole, and Bash saved no later output
   - conversation-follow-ups-2026-12-23 2026-12-23: helped, 1 `guard-long-output` fire (P1, on `cat src/interpret/run.ts`, call 8); the owner then read that file by ranges in parallel calls (17 to 19), and Bash saved no later output
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-160 Except the phase's last cluster from the scoped check in the phase owner's file
 
@@ -8268,6 +8343,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, trigger not met: the recording step (call 21) named no failing test, and the full `verify` passed
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, trigger not met: no full `verify` failed
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, trigger not met: `test-doc-reads -- --write` (calls 28 to 30) named no failing test, and the full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -8289,6 +8365,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -8319,6 +8396,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-165 Give realize -- view a --short flag and - for stdin
 
@@ -8336,6 +8414,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -8370,3 +8449,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - unused-results-signature-first 2026-12-23: not exercised, probe matched nothing
   - conversation-follow-ups-2026-12-23 2026-12-23: no effect, P1's caller grep for `readQuestion(` (call 15), which C1 changes, still left the tests out; it cost nothing, since C1's scoped verify passed first time
   - letter-sheet-forms-memo 2026-12-23: not exercised, probe matched nothing
+  - equal-form-value-table 2026-12-23: not exercised, probe matched nothing
