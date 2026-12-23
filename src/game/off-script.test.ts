@@ -34,7 +34,7 @@ const OFF_SCRIPT: Record<Exclude<Outcome, "ok">, string[]> = {
   parse: [
     "=qqq zzz.", "=deborar deborar deborar.", "=yol.yol", "=zodozel", "=vowurol xan.", "=thohem.", "=zodozel zodozel zodozel vowurol vowurol.",
     "=yol vohel xan.", "=yol vaxqol dubogal.", "=[zodozel", "=welazem.", "=zuwen howr vayebel.", "=yol vohel dubogal blarl zodozel vowurol.",
-    // The line before and the first here: a command under a condition with no *if*, and its clause alone. The last: a binder said twice.
+    // A condition with no *if* before it, alone and in a command (above), and a command with a binder said twice.
     "=blarl zodozel vowurol.", "=yol velobal dual dual gebogal.",
   ],
   beyond: [

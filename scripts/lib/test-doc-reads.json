@@ -5664,7 +5664,7 @@
     "tracked": true
   },
   "src/game/off-script.test.ts": {
-    "hash": "71ece52271f9",
+    "hash": "c224b38b7454",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
