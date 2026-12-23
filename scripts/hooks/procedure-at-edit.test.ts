@@ -171,7 +171,8 @@ describe("procedure-at-edit", () => {
     assert.ok(warning.applies("scripts/lib/run-queue-world.ts"));
     assert.ok(warning.applies("scripts/run-queue.test.ts"));
     assert.ok(!warning.applies("scripts/lib/run-queue-settings.ts"));
-    assert.match(warning.text, /--test-timeout=20000/);
+    assert.match(warning.text, /`timeout 300 npm test -- --test-timeout=20000 FILE…`/);
+    assert.match(warning.text, /top-level `await` can outlast `--test-timeout`/);
     assert.match(warning.text, /stops a test at 60 s by default/);
   });
 

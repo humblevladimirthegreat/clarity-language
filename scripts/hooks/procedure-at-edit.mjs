@@ -80,10 +80,11 @@ export const WARNINGS = [
     // The runner's fake world: a change there hangs the runner's tests before any test file is edited.
     applies: (path) => /\.test\.(?:ts|mjs)$/.test(path) || path === "scripts/lib/run-queue-world.ts",
     text:
-      "npm-test-file: run one test file as `timeout 90 npm test -- FILE`, since a test file runs in seconds, and several files with " +
-      "`--test-timeout=20000`, so a hung test fails and names itself in the one run (a named run stops a test at 60 s by default; " +
-      "`--test-timeout=0` turns that off). A run that reaches the limit, or that Bash " +
-      "moves to the background, is hung, most often on a loop in a fake you just wrote: kill it, rerun it with `--test-timeout=20000`, and " +
+      "npm-test-file: run one test file as `timeout 90 npm test -- FILE`, since a test file runs in seconds, and several files as " +
+      "`timeout 300 npm test -- --test-timeout=20000 FILE…`, so a hung test fails and names itself in the one run (a named run stops a test at " +
+      "60 s by default; `--test-timeout=0` turns that off); a hang in a file's top-level `await` can outlast " +
+      "`--test-timeout`, so keep the `timeout 300`. A run that reaches the limit, or that Bash moves to the background, is hung, " +
+      "most often on a loop in a fake you just wrote: kill it, rerun it with `--test-timeout=20000`, and " +
       "never wait for it or poll its output file. `npm test` and `npm run build` end with a failure footer (`file:line`, the fix, the rule's anchor): " +
       "read it instead of rerunning. Name an epic or story in a fixture with a made-up name (`my-epic.md`): the cite-backlog lint and " +
       "`epic-folders.test.ts` reject a real one. To rename across files, list the files with `git grep -l` and leave out tool-written JSON " +
