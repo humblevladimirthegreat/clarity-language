@@ -62,6 +62,8 @@ The retros put the cost at about 14 critical-path minutes and 150k weighted toke
    **Class:** blocking, Weaker checks.
    **Recommendation (medium):** (a). A text that is read wrongly still shows in `differ`, and all four saves so far were pure growth. The cost is that the saved counts lag until the next save, so a later fall that stays above the saved count goes unseen.
 
+   **User decision (2026-12-23):** (a). A text that is read wrongly still shows in `differ`, and all four saves so far were pure growth. The cost is that the saved counts lag until the next save, so a later fall that stays above the saved count goes unseen.
+
 2. **When the count falls.** The idea's sketch and the tips disagree. A respeller that stops moving a word would show only as fewer texts.
    - (a) Any fall fails.
    - (b) Only a fall to 0 fails, which already changes the verdict to `unused`.
