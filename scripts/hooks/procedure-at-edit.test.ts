@@ -264,6 +264,13 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /For people use `zazozon`, `zalazun` and `zahelan`/);
   });
 
+  it("warns a grammar-page edit how to escape a foreign-word fence, and names the fast check for it", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "grammar-markdown");
+    assert.ok(warning.applies("docs/grammar/joins.md"));
+    assert.match(warning.text, /`<code>d&lt;kimchi&gt;<\/code>`/);
+    assert.match(warning.text, /`node scripts\/lint-md-balance\.mjs`/);
+  });
+
   it("warns a recall run that a baseline write needs --unchecked while --check is deferred", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "english-helper-recall");
     assert.match(warning.text, /`--write-baseline --unchecked`/);

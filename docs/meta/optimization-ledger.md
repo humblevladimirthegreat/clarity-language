@@ -1139,6 +1139,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: helped, C5a (call 32) and C5b (call 72) each found the failed `grammar rows` key (`resolve.topic.bound`) in one grep of `verify-last.log`, under the 3 calls it watches for
   - forms-job-role-letters-rows 2026-12-22: not exercised, no worker hunted a `no verdict` sentence: C1's four verify-log greps (calls 67-70, about 57k) sorted changed-row lines, and C2's (106-109) looked for failing test bodies
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -1269,6 +1270,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -1394,6 +1396,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -1770,6 +1773,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -1878,6 +1882,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -1985,6 +1990,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -2160,6 +2166,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -2263,6 +2270,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, the two workers' one log grep each was for a real new key their phase caused, not an unbaselined job
   - forms-job-role-letters-rows 2026-12-22: not exercised, the baseline reached every job; the workers searched `verify-last.log` for failing tests and kinds of row change, not for whether keys were theirs
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -2431,6 +2439,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: helped, `diagnose-background` fired 9 times in 8 leaves; after each fire the leaf waited on its verify output with bounded `until` loops (2-3 polls of about 5k each) and read the verdict, with no rerun; 0 `deny-stdin-read` fires
   - forms-job-closed-sets 2026-12-21: not exercised, 0 `deny-stdin-read` or `diagnose-background` fires, and none of the ~94 heredoc calls ran to its timeout
   - forms-job-role-letters-rows 2026-12-22: helped, 4 diagnose-background fires (C1 1, C2 2, C3 1), each followed by one wait on the task's output and no rerun; no deny-stdin-read fires, and none of the 44 heredoc calls ran to its timeout
+  - rulings-cites-and-counts 2026-12-22: helped, 1 `diagnose-background` fire, on the `find.mjs` loop of call 18 at its 120 s timeout; the owner started no second copy and did not poll, read the output once (call 24) and put its next queries in one `--batch` (call 25); 0 `deny-stdin-read` fires, and no heredoc call hung
   - generic-ui-gate 2026-12-22: not exercised, 17 heredoc calls matched the probe; 0 `deny-stdin-read` and 0 `diagnose-background` fires, and none ran to its timeout
   - forms-job-role-letters-close 2026-12-22: helped, `diagnose-background` fired 3 times in leaves (C4 twice, C3 once); each was followed by one `until grep` wait and one read, with no kill or rerun; the 1 `deny-stdin-read` fire (C3, 17:50:32) stopped `grep … $f` with an unquoted `$f` set from a search that could have come back empty, and the next turn went on; no heredoc call ran to its timeout
   - rulings-member-claims 2026-12-22: helped, 1 `diagnose-background` fire, on the chained `sweep` of call 53 at its 600 s timeout; the owner started no second copy, did not poll, and read the output once (call 55); 0 `deny-stdin-read` fires, and no heredoc call hung
@@ -2747,6 +2756,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, no follow-ups refill phase; the one read of `follow-ups.md` was P6 appending items
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, no follow-ups refill; the probe matched a read of 11 lines of `follow-ups.md` (call 53)
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -2875,6 +2885,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -3038,6 +3049,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: no effect, `lookup-chain` fired in P1 at 17:48 (calls 10-12) and 18:26; the owner still made one-lookup chains at calls 35-37 (36k) and 63-65 (40k)
   - forms-job-closed-sets 2026-12-21: no effect, 12 fires over 6 owners, and one-lookup chains after the fires still cost about 370k weighted (P1 calls 35-42 102k, P2 calls 44-74 171k, P4 117-119 50k, P5 59-61 48k); the third `no effect` in a row, but `git revert` of `b6335c93f` conflicted in `scripts/hooks/context-threshold.mjs` and its test (OPT-071 reworked them), so the fix stays
   - forms-job-role-letters-rows 2026-12-22: no effect, 2 fires for the owner (15:27, 15:29), and its later one-lookup chains (calls 33-35, 38-40, 42-45, 106-109) still cost 207k
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: helped, `lookup-chain` fired once for the P2 owner (18:37:54, after calls 40-42, about 97k); no chain of three one-lookup turns came after it
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -3131,6 +3143,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -3307,6 +3320,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -3422,6 +3436,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: no effect, the re-armed second fire (18:26, after call 37) was followed by the chain at calls 63-65 (40k)
   - forms-job-closed-sets 2026-12-21: no effect, each owner's second fire came early in its phase, and the same chains (about 370k over P1, P2, P4, P5) followed it
   - forms-job-role-letters-rows 2026-12-22: no effect, the re-armed second fire for the owner (15:29) was followed by 4 chains (207k); C3 and C2 made 10 chains (392k) after their second fires; three exercised runs in a row with no effect, but its revert of `5b6317db4` conflicted in `scripts/hooks/context-threshold.mjs` and its test (that commit also holds the `decisions-agent-context` C1 threshold cap and `count-calls.mjs` changes), so it stays, for the user
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: helped, the P2 owner's one-lookup chains of three or more turns cost 0 after its fire (calls 43-57)
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -3511,6 +3526,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -3600,6 +3616,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -3688,6 +3705,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -3776,6 +3794,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -3959,6 +3978,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4044,6 +4064,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4129,6 +4150,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4214,6 +4236,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4297,6 +4320,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4380,6 +4404,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, trigger not met: P1 started 8 leaves, which equals `unit-cap` 8, and the memory guard stopped no job
   - forms-job-closed-sets 2026-12-21: not exercised, at most 2 workers ran at once (P3, P6)
   - forms-job-role-letters-rows 2026-12-22: not exercised, the owner ran at most two leaves at once (C1, C3), then C2 alone
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, P1 started 3 leaves in the foreground, under the leaf cap of 8; the memory guard stopped no job
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4463,6 +4488,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4545,6 +4571,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4628,6 +4655,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4710,6 +4738,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4791,6 +4820,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -4926,6 +4956,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5000,6 +5031,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5073,6 +5105,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5145,6 +5178,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5213,6 +5247,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, trigger not met: all 8 leaves started in one wave, at the cap
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5280,6 +5315,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, no leaf trimmed or rewrote tests; the probe matched the report's line on C2, a source conversion (sketch 1)
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5347,6 +5383,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5425,6 +5462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, P1's `git show` of the `forms-job-series` plan was a model read, and no parked handoff was written
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, no owner parked; the matched `git log` and `git show` calls looked up earlier stories' handoffs in an ordinary preflight
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5501,6 +5539,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5560,6 +5599,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5658,6 +5698,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5714,6 +5755,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, the `resolve.topic.bound` break was the owner's C4, and no leaf stopped on fixtures
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5792,6 +5834,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5847,6 +5890,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -5902,6 +5946,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6037,6 +6082,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6065,6 +6111,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, no fixture named an epic or story; the one `xargs sed -i` (call 52) listed only files under `src` and `docs/grammar`, so no tool-written JSON was in reach
@@ -6116,6 +6163,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6166,6 +6214,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, no phase owner ran runner test files; the probe matched only workers' `diagnose-background` fires
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, no runner test file ran; all four of the owner's named test runs carried `--test-timeout`
+  - rulings-cites-and-counts 2026-12-22: not exercised, no runner test file ran; the probe matched the `diagnose-background` fire on a `find.mjs` loop
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, no runner test file was run; the probe matched `diagnose-background` fires on leaves' other checks
   - rulings-member-claims 2026-12-22: not exercised, no runner test file ran; the probe matched the `diagnose-background` fire on `sweep`
@@ -6215,6 +6264,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6279,6 +6329,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, trigger not met: the owner past 150k context made one 3-turn lookup chain (calls 63-65, 40k), far under 10 turns and 200k
   - forms-job-closed-sets 2026-12-21: not exercised, trigger not met: no owner past 150k context made 10 or more one-search turns in a row (longest 3, P4 calls 117-119, 50k)
   - forms-job-role-letters-rows 2026-12-22: promote, past 198k context the owner made 12 one-search lookup turns in a row (calls 105-116, about 275k weighted) chasing the full-verify failure in `glossCollisions`; not applied: its sketch (`tips-from_forms-role-letter-readers.md` #2) gives low confidence, under the *Unattended* envelope's medium, so it stays deferred
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, the P2 owner made about 5 lookup turns past 150k (calls 40-43 and 46), under the trigger's 10
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6325,6 +6376,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6371,6 +6423,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6417,6 +6470,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6462,6 +6516,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - engine-follow-ups-2026-12-20 2026-12-21: not exercised, probe matched nothing
   - forms-job-closed-sets 2026-12-21: not exercised, probe matched nothing
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6503,6 +6558,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-job-role-letters-rows 2026-12-22: helped, C1 pasted the one `confirm (156):` line for its 156 stale sections (commit 26486561a), with no `--render` loop
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6544,6 +6600,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** dormant (was trial)
 - **Runs:**
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6585,6 +6642,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** dormant (was trial)
 - **Runs:**
   - forms-job-role-letters-rows 2026-12-22: not exercised, probe matched nothing
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -6625,6 +6683,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `worker: bash /engine-diff -- --diff/`
 - **Status:** dormant (was deferred: a later retro finds a leaf whose `engine-diff -- --diff` computed its fork's base record and either held up its phase 5 critical-path minutes or more, or was followed by a cache rewrite of 150k weighted or more)
 - **Runs:**
+  - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
   - forms-job-role-letters-close 2026-12-22: not exercised, probe matched nothing
   - rulings-member-claims 2026-12-22: not exercised, probe matched nothing
@@ -7092,4 +7151,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a denial of a call whose search would have found a file, at the cost of a resend (about 15k to 33k)
 - **Probe:** `bash /grep [^|;]*\$\((git )?(grep|rg) -[a-zA-Z]*l/`
 - **Status:** deferred: a later retro finds another call that hung because a `$(…)` file list came back empty
+- **Runs:**
+
+### OPT-152 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
+
+- **Tier:** unattended
+- **Applied:** 2026-12-22, `1cf92f07d`, `tips-from_rulings-cites-and-counts.md` #1
+- **Cause:** a phase owner respelled a foreign-word fence on a grammar page until the checks took it: it wrote a raw `<count>` in backticks, `lint:ageben` passed it, and the scoped verify failed on `lint md balance` after 275 s and ran again (139 s), since the warning named neither the escape nor the check
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `grammar-markdown` warning: write the fence as `<code>d&lt;kimchi&gt;</code>`, pick no HTML tag name as the example word, and run `node scripts/lint-md-balance.mjs` before the scoped verify), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 65k weighted tokens and 5 critical-path minutes per run that writes a foreign-word fence on a grammar page
+- **Watch:** sessions the `grammar-markdown` warning reached that write a foreign-word fence: whether they escape it on the first draft and run `lint-md-balance.mjs` before the scoped verify, and whether a scoped verify still fails on `lint md balance`
+- **Harm:** `lint-md-balance.mjs` runs that found nothing on edits with no fence or HTML, costing more than the verifies they save
+- **Probe:** `bash /&lt;|lint-md-balance/`
+- **Status:** trial
 - **Runs:**
