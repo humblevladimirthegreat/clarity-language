@@ -1,7 +1,7 @@
 # Handoff: wizard-log
 
-**Status:** IN PROGRESS, 2026-12-23, phase 1 done.
-**Landable cut:** C1: no Done item holds through it yet (it is the interpreter's part of D1, D3 and D5).
+**Status:** IN PROGRESS, 2026-12-23, phase 2 done: C2, C3 and C4 are in, and every Done item holds.
+**Landable cut:** C4: D1, D2, D3, D4, D5, D6, D7, D8, D9, D10 and D11 hold through it.
 
 ## Work map
 
@@ -67,6 +67,8 @@ Seen in the code:
 - `off-script.test.ts` compares `engine.world` before and after a failed turn, and reads `engine.world.events` once (*a place that names several asks too*). `engine.test.ts` calls `quest.goal(engine.world)`.
 - `WizardSandbox.vue` reads `world.turn`, `world.addressee` and `world.facts.includes("quest:…")`, and calls `reset`, `opening` and `turn`. The exported log is built from `TurnResult`, not from the session.
 - Turn time before the change, with no window, over the eight-line cycle below after `opening()` (mean ms per turn): turns 1-8 41, 9-16 17, 17-24 23, 25-32 31, 33-40 30, 41-48 40, 49-56 38, 57-64 46, 65-72 50, 73-80 56. The cycle: `y-{guard}`; `y-question | z-←book | [at | bl-wh]`; `z-speaker | d-←magnify | v-carry`; `y-command | v-open | d-box`; `z-speaker | d-←dog | v-see`; `y-question | z-←book | g-red`; `z-speaker | v-sit`; `y-question | z-{guard} | v-sleep`. Lines that are refused later in the cycle are part of it.
+
+Turn time after the change, `WINDOW` 16, the same cycle (mean ms per turn): turns 1-8 37, 9-16 19, 17-24 17, 25-32 16, 33-40 15, 41-48 15, 49-56 14, 57-64 15, 65-72 14, 73-80 15; over 240 turns it stays at 15 to 18. The new log with no window: 63 at turns 49-56, 116 at 97-104, 264 at 233-240. Other windows, late in the session: 4 gives 5, 8 gives 10, 12 gives 11, 24 gives 22 to 25.
 
 Planned for C2, not yet tried in code:
 
