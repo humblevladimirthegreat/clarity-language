@@ -244,6 +244,24 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### wide-greps-while-mapping
+
+- **Cause:** a phase owner that maps a cluster's sites prints every hit of a wide grep, or reads a saved grep output back, where counting hits per file first and then printing the files that matter would do; in `forms-vowel-series-codes` such calls of P1 to P3 carried about 365k, about half of it avoidable, and each phase searched again for the same comparisons (medium confidence on the cause, low on the total). `phase-owner.md` already says to map with `grep`, and most of these greps left out tests and generated files
+- **Estimate:** about 180k weighted tokens per run of three mapping phases, 1 retro, about 180k weighted tokens in total
+- **Fix size:** small to medium, a nudge on a first long grep result, or a search that groups hits by file with counts (low confidence)
+- **Source:** `tips-from_forms-vowel-series-codes.md`
+- **Notified:** none
+- **Status:** open
+
+### scoped-verify-misses-indirect-tests
+
+- **Cause:** `verify -- --changed` selects, of the tests that use a changed file, only those that import it directly, so a change to what a shared value holds passes it and then fails the full `verify` on a test that reaches the value through other modules; in `forms-vowel-series-codes` P1 a change to the solver's say entries broke `src/agent/permissions/check.test.ts`, and the fix took a second full `verify` (307 s, 183 s of it waiting for the heavy lock)
+- **Estimate:** about 95k weighted tokens and 5.5 critical-path minutes per run that changes a shared value's contents, 1 retro, about 95k weighted tokens and 5.5 critical-path minutes in total
+- **Fix size:** medium, `scripts/verify.ts` and `scripts/lib/changed-scope.ts`: a flag that also selects the tests that reach a changed file through other modules; for the solver that may be most of the suite, so its time has to be measured first (low confidence)
+- **Source:** `tips-from_forms-vowel-series-codes.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
@@ -1166,6 +1184,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -1300,6 +1319,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -1429,6 +1449,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -1809,6 +1830,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -1921,6 +1943,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -2032,6 +2055,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -2211,6 +2235,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -2318,6 +2343,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -2490,6 +2516,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 16 calls matched the probe, none ran to its timeout
   - summaries-owned-text 2026-12-22: harm, 1 `deny-stdin-read` fire (P2 call 44) on `f=$(ls docs/grammar/*/knowing.md); sed -n 176p $f` beside a heredoc; the page exists, so it would not have blocked; 1 retry, about 26k; 0 heredoc calls hung
   - summaries-rehome-beginner 2026-12-23: not exercised, 5 heredoc calls, none ran to a timeout; no `deny-stdin-read` or `diagnose-background` fire
+  - forms-vowel-series-codes 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 46 matched heredoc calls, none flagged as a timeout
   - design-search-whole-inventory 2026-12-23: helped, 1 `diagnose-background` fire, on call 34 (a heredoc call that ran to its 600 s timeout), which named the search as using CPU; the next call (35) went to stop it by that pid and reran under `timeout 200`, with no `ps` or poll; 0 `deny-stdin-read` fires, and no call hung on stdin
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; 9 calls matched the probe, none ran to its timeout
   - design-search-letters-and-landing 2026-12-23: not exercised, about 13 heredoc calls by the phase owner, none hung or timed out; 0 `deny-stdin-read` and 0 `diagnose-background` fires
@@ -2810,6 +2837,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, no follow-ups refill; the owners only looked up this story's own follow-up items
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -2942,6 +2970,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -3109,6 +3138,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: helped, 1 fire at call 44 (245k context); no chain of one-lookup turns in the 12 calls after it, and later lookups came chained in one command (calls 49 and 55); weak evidence, since mapping was already over
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, the one `lookup-chain` fire came at call 49 of 50, and no lookup followed it
+  - forms-vowel-series-codes 2026-12-23: helped, 1 fire (P4, 05:24:04, after calls 59 to 61, 72k); no one-lookup chain is flagged in calls 62 to 70, and the lookups in 63, 64 and 68 were chained in one command
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: helped, 1 fire at 06:25:53, after three one-lookup turns (calls 40-42, about 89k); the next lookups came in pairs (43 and 44, 45 and 46, 47 and 48)
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -3206,6 +3236,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -3386,6 +3417,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -3505,6 +3537,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: helped, the same fire; 0 tokens in one-lookup chains of three or more turns after it; weak evidence, as for OPT-065
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, one fire, at call 49 of 50, with no chain after it
+  - forms-vowel-series-codes 2026-12-23: not exercised, P4's single fire had no later chain for a second fire to catch
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: helped, 0 tokens in one-lookup chains of three or more turns after the fire; weak evidence, since only 9 calls followed it
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -3598,6 +3631,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -3691,6 +3725,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -3783,6 +3818,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -3875,6 +3911,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4062,6 +4099,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4151,6 +4189,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, the matched line is a parser crash the story fixed; no phase ended without a report
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4240,6 +4279,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4329,6 +4369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, the matched line is a parser crash; the memory guard stopped no job
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4416,6 +4457,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4503,6 +4545,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4590,6 +4633,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4676,6 +4720,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4763,6 +4808,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4849,6 +4895,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -4934,6 +4981,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5073,6 +5121,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5151,6 +5200,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5228,6 +5278,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5304,6 +5355,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5376,6 +5428,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5447,6 +5500,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5518,6 +5572,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5600,6 +5655,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, the handoff was not parked; call 23 read an earlier story's handoff in one batched call
+  - forms-vowel-series-codes 2026-12-23: not exercised, no phase parked; P1 calls 9, 33, 37 and 46 looked up earlier stories' handoffs for an ordinary one
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, no handoff was parked; calls 6 and 8 looked up the Beginner story's handoff as a model
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5680,6 +5736,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5743,6 +5800,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5845,6 +5903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5905,6 +5964,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, no leaves ran; the match is P1's report naming its fixture pages
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -5987,6 +6047,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6046,6 +6107,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6105,6 +6167,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6275,6 +6338,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6330,6 +6394,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6384,6 +6449,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, its probe matched only the `diagnose-background` fire on a design search; no runner test file ran
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6437,6 +6503,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6505,6 +6572,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, past 150k context the owner batched its lookups (calls 28 to 34, 3 turns); no run of one-search turns
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, past 150k context (from call 24) the owner made no run of one-search turns
+  - forms-vowel-series-codes 2026-12-23: not exercised, the one flagged chain past 150k of context was 3 turns (P4 calls 59 to 61, 72k), under the trigger's 10; P1's long hunt batched several searches a turn
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, trigger not met: past 150k context the longest one-lookup chain was 3 turns (calls 40-42, about 89k)
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6555,6 +6623,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6605,6 +6674,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6655,6 +6725,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6704,6 +6775,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6749,6 +6821,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6794,6 +6867,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6839,6 +6913,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6883,6 +6958,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6922,6 +6998,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -6999,6 +7076,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -7033,6 +7111,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -7067,6 +7146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: not exercised, probe matched nothing
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -7100,6 +7180,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - wizard-talk 2026-12-22: not exercised, probe matched nothing
   - summaries-owned-text 2026-12-22: helped, P1 call 36 put `grammar-rows -- --check --render --prose --lint` before its verify with `&&`; P2 ran the row check (call 57) before C4's verify (call 59, passed), though in an earlier call; 0 of the run's scoped verifies failed on `grammar rows` or the golden
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: helped, P2 chained the row check before its scoped verify with `&&` (call 63) and it passed; no scoped verify was seen to fail on the `grammar rows` job
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: helped, the row check ran (call 32) before the full `verify`, which passed; no verify failed on `grammar rows` or the golden
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -7118,6 +7199,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** kept
 - **Runs:**
   - summaries-rehome-beginner 2026-12-23: not exercised, probe matched nothing
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: not exercised, probe matched nothing
   - design-search-letters-and-landing 2026-12-23: no effect, the warning fired once in C1 (call 36), yet call 46 joined `page-readers -- --write`, the two lints and the scoped verify with `;` and `| tail`; the quick checks passed, and that verify failed on `lint inventory sides` alone (130 s), a check the warning does not name
@@ -7141,6 +7223,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** kept
 - **Runs:**
   - summaries-rehome-beginner 2026-12-23: no effect, no `--changed` ran before the full `verify`, but two branch-wide verifies followed it (172 s and 173 s), the second after a test-record commit
+  - forms-vowel-series-codes 2026-12-23: not exercised, probe matched nothing
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
   - summaries-rehome-intermediate-1 2026-12-23: no effect, every edit but the handoff's deletion came before the full `verify` and no `--changed` ran before it, but two branch-wide verifies followed (2.0 and 2.7 min), for the Done item that names one
   - design-search-letters-and-landing 2026-12-23: not exercised, probe matched nothing
@@ -7462,4 +7545,30 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a recording step whose non-zero exit stops a chained command that did not depend on the failing test
 - **Probe:** `phase-owner: bash /test-doc-reads -- --write/`
 - **Status:** deferred: a later retro finds a full verify that failed on a test the recording step had named
+- **Runs:**
+
+### OPT-161 Add only new sets to the forms drill's baseline
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `59703490b`, `tips-from_forms-vowel-series-codes.md` #3
+- **Cause:** in `forms-vowel-series-codes` P4 ran `forms -- --drill --compare --save`, which writes the baseline before it reads it back, so the comparison always passes; the owner then compared with `HEAD`'s baseline by a scratch script and put back every entry but the new set's (calls 62 to 66), about 80k weighted tokens and 1 to 2 minutes
+- **Change:** `scripts/forms.ts` (`--save-new` with a full `--drill`: adds only the sets the baseline lacks, and `--compare` beside it reports them as new, not moved; the help of `--save` says that `--compare` beside it compares with what was just saved), `scripts/lib/forms-drill-run.ts` (`withNewSets`), `scripts/lib/forms-drill-run.test.ts`, `docs/meta/grammar-tables.md` (*The baseline*)
+- **Expected:** about 80k weighted tokens and 1 to 2 critical-path minutes per run that adds a set to the baseline
+- **Watch:** phase owners that save a drill baseline: whether one that adds a set uses `--save-new` and writes no scratch comparison, and whether any still runs `--save` with `--compare`
+- **Harm:** a set whose result moved on purpose left at its old entry, so a later `--compare` fails on it, or a full drill run again only to add a set
+- **Probe:** `phase-owner: bash /forms -- --drill[^;&|]*--save/`
+- **Status:** trial
+- **Runs:**
+
+### OPT-162 Skip the last cluster's scoped verify only when the full verify is the very next check
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `37c4b0a38`, `tips-from_forms-vowel-series-codes.md` #5
+- **Cause:** replaces OPT-140: in `forms-vowel-series-codes` P4 committed C3 and C4 with no scoped verify, then ran the full drill, `engine-diff` and the full `verify`, which failed on one `lint fallbacks` finding that `verify -- --changed` would have shown; the fix came after the drill, so three sets were drilled again and the checks rerun, about 7 critical-path minutes and 60k weighted tokens (medium confidence; the transcript does not say whether OPT-140's sentence led the owner to skip the check)
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*: a last cluster takes no `--changed` only when the full `verify` is the very next check; before a full drill or an `engine-diff`, `--changed` runs first). OPT-140's other sentence, every other edit before the full `verify` at a landing, stays
+- **Expected:** about 7 critical-path minutes and 60k weighted tokens per run whose last cluster needs a full drill or an `engine-diff`
+- **Watch:** phase owners that run a full drill or an `engine-diff`: whether a `verify -- --changed` passed on the cluster before it, and whether a fix after it made them run it again; and, from OPT-140, phase owners that land a story: whether any edit but the handoff's deletion comes after the full `verify`, and whether a branch-wide verify follows it
+- **Harm:** a scoped verify run right before the full `verify` with no drill or `engine-diff` between them, or an edit made after the full `verify` and landed unchecked
+- **Probe:** `phase-owner: bash /forms -- --drill --compare/` or `phase-owner: bash /engine-diff -- --diff/` or `phase-owner: bash /verify -- --since origin\/main/`
+- **Status:** superseded by OPT-149
 - **Runs:**

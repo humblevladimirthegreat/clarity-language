@@ -3,7 +3,7 @@
  * each set's drill, in turn or over several workers, a set whose drill throws recorded with its message rather than
  * ending the run.
  */
-import type { DrillContext, SetResult } from "../../src/forms/drill.ts";
+import type { DrillContext, SavedSet, SetResult } from "../../src/forms/drill.ts";
 
 /** One set's drill: its result, or the first line of what its drill threw. */
 export type SetOutcome = { set: string; result: SetResult; error?: undefined } | { set: string; result?: undefined; error: string };
@@ -61,6 +61,24 @@ export async function drillSetsOn(workers: readonly SetWorker[], sets: readonly 
 /** A throwing set's report line, as the drill prints and logs it. */
 export function throwLine(outcome: { set: string; error: string }): string {
   return `${outcome.set}: throws ${outcome.error}`;
+}
+
+/**
+ * What `--save-new` writes: the baseline's entries as they are, and each set of `now` it lacks (`added`), placed after
+ * the set before it in `now`, so a later `--save` moves no line.
+ */
+export function withNewSets(was: Readonly<Record<string, SavedSet>>, now: Readonly<Record<string, SavedSet>>): { sets: Record<string, SavedSet>; added: string[] } {
+  const order = Object.keys(was);
+  const added: string[] = [];
+  let before: string | undefined;
+  for (const set of Object.keys(now)) {
+    if (!Object.hasOwn(was, set)) {
+      order.splice(before === undefined ? 0 : order.indexOf(before) + 1, 0, set);
+      added.push(set);
+    }
+    before = set;
+  }
+  return { sets: Object.fromEntries(order.map((set) => [set, was[set] ?? now[set]!])), added };
 }
 
 /** The first line of a throw's message. */

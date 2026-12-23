@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 
-import type { DrillContext, SetResult } from "../../src/forms/drill.ts";
-import { drillSets, drillSetsOn, throwLine, type SetOutcome, type SetWorker } from "./forms-drill-run.ts";
+import type { DrillContext, SavedSet, SetResult } from "../../src/forms/drill.ts";
+import { drillSets, drillSetsOn, throwLine, withNewSets, type SetOutcome, type SetWorker } from "./forms-drill-run.ts";
 
 /** The loop never reads the context; only the drill it is handed does. */
 const CTX = {} as DrillContext;
@@ -80,5 +80,19 @@ describe("drillSetsOn", () => {
   it("ends the run when a worker dies", async () => {
     const dead: SetWorker = { drill: () => Promise.reject(new Error("a child exited")) };
     await assert.rejects(drillSetsOn([dead], ["a"]), /a child exited/);
+  });
+});
+
+describe("withNewSets", () => {
+  const saved = (texts: number): SavedSet => ({ verdict: "row-driven", texts, differ: 0, madeOf: "words 1/1", held: [] });
+
+  it("adds only the sets the baseline lacks, in the drill's order, and leaves the other entries as they are", () => {
+    const { sets, added } = withNewSets({ b: saved(1), gone: saved(2), d: saved(3) }, { a: saved(4), b: saved(9), c: saved(5), d: saved(9) });
+    assert.deepEqual(added, ["a", "c"]);
+    assert.deepEqual(Object.entries(sets).map(([set, s]) => [set, s.texts]), [["a", 4], ["b", 1], ["c", 5], ["gone", 2], ["d", 3]]);
+  });
+
+  it("adds nothing when the baseline has every set", () => {
+    assert.deepEqual(withNewSets({ a: saved(1) }, { a: saved(2) }), { sets: { a: saved(1) }, added: [] });
   });
 });
