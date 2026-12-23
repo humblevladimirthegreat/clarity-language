@@ -20,7 +20,7 @@ export const tagOf = (term: Term, reading: Reading): string | undefined =>
   (term.kind === "pronoun" ? term.values?.["tag"] : undefined) ?? reading.links.find((l) => l.kind === "tag" && l.tagged === term)?.values?.["tag"];
 
 /** Whether a term may be of the kind a role of the call takes: only a noun that names another kind is not. */
-export function kindFits(slot: ActionRole | undefined, term: Term | undefined, tables: ClassifyTables): boolean {
+export function kindFits(slot: Pick<ActionRole, "kind"> | undefined, term: Term | undefined, tables: ClassifyTables): boolean {
   const t = term && throughAntecedent(term);
   return slot?.kind === undefined || t?.kind !== "thing" || t.named || [t.root, ...compoundHeads(t, tables)].includes(slot.kind);
 }

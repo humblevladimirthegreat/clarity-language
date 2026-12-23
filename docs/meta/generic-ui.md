@@ -2,7 +2,7 @@
 
 <!-- retie: skip -->
 
-**Status:** `src/generic-ui/`: the host, with an in-process adapter and one for the [Model Context Protocol](#mcp). It has run only the tests' stub applications, no real one  
+**Status:** `src/generic-ui/`: the host, with an in-process adapter and one for the [Model Context Protocol](#mcp). It has run in tests only, over stub applications and one real one, a [filesystem server](#filesystem) held to reads  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every permission from the [permissions check](agent-permissions.md); this page says what the host does with them and teaches no form.
 
 The generic UI turns Ageben sentences into calls to applications. It is an interpreter [host](interpreter-hosts.md#the-host) with no verbs of its own: each application describes its functions in a **manifest**, and the host's handlers and queries come from those descriptions. The same words in the same conversation make the same calls, and no language model is in the path.
@@ -25,10 +25,11 @@ A function with a yields line and no gives line is a **query**: it answers, and 
 | `functions` | one binding for each function, keyed by the name in the manifest's labels |
 | `protocol` | which of the application's [adapters](#adapters) makes the call; `pure` for a tool with no effect on the world, run in process |
 | `tool` | the tool's own name |
-| `params` | for each parameter of the tool, `from`, where its value sits in the call (`z`, `d`, `b`, or `place` for the landmark of the call's place detail); `as`, how it is written (`handle`, `string` or `number`); and `optional` |
+| `params` | for each parameter of the tool, `from`, where its value sits in the call (`z`, `d`, `b`, or `place` for the landmark of the call's place detail); `as`, how it is written (`handle`, `string` or `number`); `optional`; and `resource`, what the value is to [the gate](#the-gate) (`file`, `folder` or `command`) |
 | `returns` | on a query only, what its values are: `handle`, `string` or `number` |
+| `lines` | on a query whose tool lists its values in one text, a line each: `kinds`, what a line starts with and the kind of resource that says the rest of it is; and `under`, the parameter that gave the folder each line's path is relative to. A line that starts with none of them refuses the call |
 
-Loading refuses the application, listing every problem by function name, when a binding has no action description or a description has no binding, when a description has a part the convention does not read, when a parameter takes a role no call gives or a role of the call has no parameter, or when two functions have one verb. A value that would be dropped in silence is a problem at load, not at the call.
+Loading refuses the application, listing every problem by function name, when a binding has no action description or a description has no binding, when a description has a part the convention does not read, when a parameter takes a role no call gives or a role of the call has no parameter (but for the one a query is asked for), or when two functions have one verb. A value that would be dropped in silence is a problem at load, not at the call.
 
 The host does not evaluate a function's needs: the tool refuses what it cannot do, and its reason is the turn's.
 
@@ -56,7 +57,7 @@ A person often says which thing they mean in a sentence of its own: *Azozon gave
 - **One query finds it.** The description is held to the yields line of each query, by verb root and role letter, as a question is (`queryFit`, `src/generic-ui/query.ts`). A tag on that line takes the description's term as an input, the blank must sit in the unknown's role, and a noun must be of the kind that the query's call names, if it names one.
 - **Inputs are looked up, never queried.** An input that is itself described would need a second query, so the turn is `beyond`.
 
-The query runs once in a command, after [the gate](#the-gate), and its values are the candidates:
+The query runs once in a command, after [the gate](#the-gate), and its values are the candidates. A value that its binding's `lines` says is of another kind than the noun names is none: *the folder holds a file* passes over a folder in it.
 
 | The host finds | The turn |
 |----------------|----------|
@@ -120,6 +121,9 @@ Every call goes through `checkPermission`, over the standing policy's turns and 
 - **A query the person did not ask for**, here the one that finds [a described role](#described), runs only on *allow*. Under the *deny* silence setting, the default, silence refuses the command. Under *ask*, the turn ends with the check's *may I?*: *yes* runs the query, with `agreed` as the basis on its effect, and *no* refuses the step. In a standing order's firing nobody can answer, so the firing is refused.
 - **A rule the check cannot read** changes no verdict, so the call's effect names it under `unreadRules`: a ban that was missed is never silent. A norm that holds a say word (`yul yal … hwovul`) is one of these. The same ban as a plain statement is read.
 
+- **A value that no span can hold,** such as a path with `>` in it, cannot be asked about, so no rule is held to it, a ban over the whole verb included. The person's own command runs, and its effect has the basis `payload`.
+- **What the check knows of a value** is its kind, from the parameter's `resource` or the query's `lines`, so a rule over *every file* is held to a path. It is not told the folders that a path sits in, so a rule over what a folder holds is not.
+
 ## Adapters
 <a id="adapters"></a>
 
@@ -154,3 +158,25 @@ Two applications behind stub MCP servers show the whole path from a sentence to 
 - **The file store**, `avonan`: the in-process files stub over the protocol. It shares the root of *burn* with the wizard, and its *give* is the one query.
 
 `stubServer` (`src/generic-ui/stub-server.ts`) writes the protocol's messages by hand, because only the adapter may import the SDK. The SDK's client checks each of its answers.
+
+### The filesystem server
+<a id="filesystem"></a>
+
+The first real application is the MCP project's reference [filesystem server](https://github.com/modelcontextprotocol/servers), `@modelcontextprotocol/server-filesystem`, a development dependency (`src/generic-ui/filesystem.ts`; its tests, in `filesystem.test.ts`, run it over a temporary folder). Its name word is `ovonan`, and its manifest (`src/generic-ui/fixtures/filesystem.txt`) has two functions, in roots that the [permissions check](agent-permissions.md#the-act) uses already:
+
+| Function | Root | Tool | Said as |
+|----------|------|------|---------|
+| read, an action | *eye*, the class *read* | `read_text_file` | `yol d<notes/today.txt> vayebel.` (*see notes/today.txt*); the file's text is the effect's `text` |
+| list, a query | *folder*, the verb for what a folder holds | `list_directory` | `yel dar z<notes> vovonal.` (*what does notes hold?*) |
+
+A path is a string, absolute or relative to the folder the server was given. The server lists no resources, so nothing in it is found by a noun: a file is named by its path, or [described](#described) by the folder it is in, as in `z<notes> davonal vovonal. yol davonar vayebel.` (*Notes holds a file. See the file.*).
+
+The server's other reading tools are left out. Most read or list in another way, and an application has one function for a verb. A search by pattern and a file's details have no role to sit in.
+
+Three things hold it to reads:
+
+- **The manifest** describes no function that changes anything.
+- **The policy** (`filesystemPolicy`) bans the host from writing, sending and running, one plain statement for each class (`zezuyon varuyol hwuvul.`, for a host named Ezuyon). It stands in the host's turns, so it holds for every application beside this one too.
+- **The server** is started with `--read-only`, and then has no writing tool to call.
+
+The policy grants nothing. A list that the person asks for needs no grant, but one that finds a described file does (`zezuyon vovonal hwuval.`), as any query the person did not ask for.

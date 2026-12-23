@@ -3,6 +3,7 @@
  * come from the applications' manifests, its values from their adapters, and every call goes through the permissions
  * check. The loop (src/interpret/run.ts) dispatches; this file reads readings only.
  */
+import { KIND_SENSES } from "../agent/permissions/act.js";
 import { checkPermission, type Silence } from "../agent/permissions/check.js";
 import type { CommandCall } from "../agent/permissions/command.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
@@ -18,13 +19,14 @@ import { ENDING } from "../parse/ending-jobs.js";
 import { ROLE, roleCode } from "../parse/role-jobs.js";
 import { SERIES } from "../parse/series-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { rootOf as publishedRoot } from "../realize/words.js";
 import type { Adapter, Look } from "./adapter.js";
 import { describedBy, isValue, type Described, type Entity, type Open } from "./described.js";
 import { requiredSlots, slotOf, type Manifest, type Slot, type UiFunction } from "./manifest.js";
 import { namesIn, namesOn, needDenied, preferred, whichApplication, withoutNamed, type Names } from "./narrow.js";
 import { kindFits, queryFit, type QueryFit } from "./query.js";
 import { soughtBy, unreadIn } from "./terms.js";
-import { answerLeaf, isNameWord, nameTerm, roleValue, show, valueKey, valueOf, written, type Value } from "./values.js";
+import { answerLeaf, isNameWord, linesOf, nameTerm, roleValue, show, valueKey, valueOf, written, type Value } from "./values.js";
 
 /** An application: its manifest, and an adapter for each protocol its binding names. */
 export type Application = { manifest: Manifest; adapters: Readonly<Record<string, Adapter>> };
@@ -333,8 +335,8 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
   async function gate(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>, asker: Asker): Promise<Pick<CallMade, "basis" | "unreadRules"> | Refusal | Asking<Entity>> {
     const turns = [...policy, ...session.log.entries].map(({ speaker, text }, at) => ({ speaker, at, text }));
     const roles: NonNullable<CommandCall["roles"]> = {};
-    if (slots.d) roles.object = roleValue(slots.d);
-    if (slots.b) roles.extraNoun = roleValue(slots.b);
+    if (slots.d) roles.object = roleValue(slots.d, slots.d.resource ?? paramAt(fn, "d")?.resource);
+    if (slots.b) roles.extraNoun = roleValue(slots.b, slots.b.resource ?? paramAt(fn, "b")?.resource);
     const { verdict, basis, act, unread, question } = await checkPermission(turns, { claim, agent: name, roles }, { tables, ...(silence ? { silence } : {}) });
     const named = act === undefined ? "" : `: ${act}`;
     if (basis === "forbidden") return { ok: false, reason: `forbidden${named}` };
@@ -354,8 +356,9 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     if ("why" in given) return { ok: false, reason: given.why };
     const gated = await gate(fn, claim, slots, session, asker);
     if ("ok" in gated) return gated;
-    const { tool, returns } = fn.binding;
-    const result = await adapterOf(fn).call(tool, given.args, returns);
+    const { tool, returns, lines } = fn.binding;
+    const answer = await adapterOf(fn).call(tool, given.args, returns);
+    const result = answer.ok && lines ? linesOf(answer.values ?? [], lines, given.args) : answer;
     if (!result.ok) return { ok: false, reason: `${fn.application} ${tool}: ${result.reason}` };
     const values = returns ? (result.values ?? []).map((raw) => intern(valueOf(raw, returns, fn.application))) : [];
     return { made: { application: fn.application, tool, args: given.args, ...gated, ...(result.text === undefined ? {} : { text: result.text }) }, values };
@@ -400,7 +403,12 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
       return done;
     }
     d.made = done.made;
-    const candidates = [...new Set(done.values)];
+    // The description's noun may name one kind of what the query lists: *a file*, of all that a folder holds.
+    const noun = d.reading.claim.roles[fit.role];
+    const candidates = [...new Set(done.values)].filter(({ resource }) => {
+      const kind = resource && publishedRoot({ sense: KIND_SENSES[resource] }, tables);
+      return kind === undefined || kindFits({ kind }, noun, tables);
+    });
     if (!candidates.length) return { ok: false, reason: `nothing fits «${text}»` };
     if (candidates.length === 1) return (d.value = candidates[0]!);
     d.asked = "which";

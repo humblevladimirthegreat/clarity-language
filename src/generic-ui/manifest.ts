@@ -3,7 +3,9 @@
  * that `readActions` reads, one record per function; the binding is a sidecar that says, per function, which tool to
  * call and how each role is written. The two must name the same functions, and everything wrong is reported at once.
  */
+import { KIND_SENSES, type ResourceKind } from "../agent/permissions/act.js";
 import { readActions, type ActionRecord, type ActionRole } from "../interpret/actions.js";
+import { CLAIM_ROLES } from "../interpret/claim-roles.js";
 import { roleCode } from "../parse/role-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { WrittenAs } from "./adapter.js";
@@ -12,10 +14,17 @@ import { isNameWord } from "./values.js";
 /** Where a parameter's value sits in the call: a role letter, or the landmark of the call's place detail. */
 export type Slot = "z" | "d" | "b" | "place";
 
-export type ParamBinding = { from: Slot; as: WrittenAs; optional?: boolean };
+/** `resource` says what the value is to the permissions check: the path of a file or a folder, or a command. */
+export type ParamBinding = { from: Slot; as: WrittenAs; optional?: boolean; resource?: ResourceKind };
+
+/**
+ * How a query's text lists its values, one to a line: `kinds` gives what each line starts with, and the kind of resource
+ * that says the rest of the line is. With `under`, each is a path relative to the folder that this parameter was given.
+ */
+export type LinesBinding = { kinds: Readonly<Record<string, ResourceKind>>; under?: string };
 
 /** One function's binding: the protocol, its tool, its parameters by name, and on a query what its values are. */
-export type FunctionBinding = { protocol: string; tool: string; params: Readonly<Record<string, ParamBinding>>; returns?: WrittenAs };
+export type FunctionBinding = { protocol: string; tool: string; params: Readonly<Record<string, ParamBinding>>; returns?: WrittenAs; lines?: LinesBinding };
 
 /** The sidecar file: the application's name word, and one binding per name of the manifest's labels. */
 export type BindingFile = { application: string; functions: Readonly<Record<string, FunctionBinding>> };
@@ -40,6 +49,7 @@ export const slotOf = (role: ActionRole): Slot => ("role" in role.place ? (roleC
 
 const SLOTS = new Set<unknown>(["z", "d", "b", "place"]);
 const WRITTEN = new Set<unknown>(["handle", "string", "number"]);
+const RESOURCES = new Set<unknown>(Object.keys(KIND_SENSES));
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 
 /** What is wrong with one function's binding as data, before it is held to its record. */
@@ -48,6 +58,12 @@ function shapeProblems(name: string, b: unknown): string[] {
   const out = b["returns"] === undefined || WRITTEN.has(b["returns"]) ? [] : [`${name}: returns is handle, string or number`];
   for (const [param, p] of Object.entries(b["params"]))
     if (!isObject(p) || !SLOTS.has(p["from"]) || !WRITTEN.has(p["as"])) out.push(`${name}: the parameter ${param} gives from (z, d, b or place) and as (handle, string or number)`);
+    else if (p["resource"] !== undefined && !RESOURCES.has(p["resource"])) out.push(`${name}: the parameter ${param}'s resource is file, folder or command`);
+  const { lines } = b;
+  if (lines === undefined) return out;
+  if (!isObject(lines) || !isObject(lines["kinds"]) || !Object.values(lines["kinds"]).every((k) => RESOURCES.has(k))) out.push(`${name}: lines gives kinds, each file, folder or command`);
+  else if (lines["under"] !== undefined && !Object.hasOwn(b["params"], String(lines["under"]))) out.push(`${name}: lines are under ${String(lines["under"])}, which is no parameter`);
+  if (b["returns"] !== "string") out.push(`${name}: lines split a text, so returns is string`);
   return out;
 }
 
@@ -56,9 +72,11 @@ function functionProblems(record: ActionRecord, binding: FunctionBinding, query:
   const out: string[] = [];
   const slots = new Set(record.roles.map(slotOf));
   const taken = new Set(Object.values(binding.params).map((p) => p.from));
+  // What a query is asked for comes back from the tool, so no parameter has to take it.
+  const asked = new Set(query ? record.yields.flatMap(({ question, blanks }) => CLAIM_ROLES.filter((r) => blanks.length === 1 && question.claim.roles[r] === blanks[0]).map((r) => roleCode(r) as Slot)) : []);
   const letter = (slot: Slot): string => (slot === "place" ? "the place" : `/${slot}/`);
   for (const [param, p] of Object.entries(binding.params)) if (!slots.has(p.from)) out.push(`${name}: the parameter ${param} takes ${letter(p.from)}, which no call gives`);
-  for (const slot of slots) if (slot !== "z" && !taken.has(slot)) out.push(`${name}: no parameter takes the call's ${letter(slot)}`);
+  for (const slot of slots) if (slot !== "z" && !taken.has(slot) && !asked.has(slot)) out.push(`${name}: no parameter takes the call's ${letter(slot)}`);
   if (!query && taken.has("z")) out.push(`${name}: a parameter takes /z/, which is the host in a command`);
   if (query && !binding.returns) out.push(`${name}: a query's binding says what it returns`);
   if (!query && binding.returns) out.push(`${name}: only a query returns values, and this has ${record.yields.length ? "a gives line" : "no yields line"}`);

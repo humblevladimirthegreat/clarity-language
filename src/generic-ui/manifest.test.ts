@@ -55,4 +55,15 @@ describe("loadManifest", () => {
     assert.deepEqual(problems(files, changed((f) => (f.functions["burn"] = { tool: "delete_file" }))), ["burn: a binding gives a protocol, a tool and params"]);
     assert.deepEqual(problems(files, changed((f) => (f.application = "files"))), ["the binding's application is no name word"]);
   });
+
+  it("a query's answered role needs no parameter, and its lines name a parameter and the kinds of a text's values", () => {
+    const give = (change: object): readonly string[] => {
+      const params = { from: { from: "z", as: "string" }, to: { from: "b", as: "string" } };
+      return problems(files, changed((f) => (f.functions["give"] = { protocol: "stub", tool: "list_gifts", params, returns: "string", ...change })));
+    };
+    assert.deepEqual(give({ lines: { under: "from", kinds: { "- ": "file" } } }), []);
+    assert.deepEqual(give({ lines: { under: "folder", kinds: {} } }), ["give: lines are under folder, which is no parameter"]);
+    assert.deepEqual(give({ returns: "handle", lines: { kinds: { "- ": "book" } } }), ["give: lines gives kinds, each file, folder or command", "give: lines split a text, so returns is string"]);
+    assert.deepEqual(give({ params: { from: { from: "z", as: "string", resource: "book" }, to: { from: "b", as: "string" } } }), ["give: the parameter from's resource is file, folder or command"]);
+  });
 });
