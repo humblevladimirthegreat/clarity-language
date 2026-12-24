@@ -243,7 +243,7 @@ export const grammar = {
   },
   claims: [
     { cite: { anchor: "for-a-sake.md#whose-stake", quote: "In the same way, the motive `zazozon vezuyol thawethom` is about your relatedness." }, works: "zazozon vezuyol ….", fill: [{ roles: ["stance"], reading: ["sake"], horizon: false, stanceVowel: ["back"], endings: ["concrete", "abstract", "resume"], plural: false }] },
-    { cite: { anchor: "for-a-sake.md#whose-stake", quote: "In the same way, the motive `zazozon vezuyol thawethom` is about your relatedness." }, untestable: "Whose sake a motive speaks of: the solver leaves the sake words out." },
+    { cite: { anchor: "for-a-sake.md#whose-stake", quote: "In the same way, the motive `zazozon vezuyol thawethom` is about your relatedness." }, given: "zazozon vezuyol ….", follows: "zazozon vezuyol … bluwen.", fill: [{ roles: ["stance"], reading: ["sake"], horizon: false, stanceVowel: ["back"], endings: ["concrete", "abstract", "resume"], plural: false }] },
   ],
   summaries: {
     texts: [
