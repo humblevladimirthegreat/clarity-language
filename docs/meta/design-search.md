@@ -55,14 +55,14 @@ A candidate is compared with its base term by term, in order, and the first rank
 ```json
 {
   "name": "swap two join vowels",
-  "trade": { "parser.JOIN_SERIES": { "and": "o", "rank/more": "a" } },
+  "trade": { "parser.JOIN_SERIES": { "and": "o", "rankMore": "a" } },
   "rows": { "remove": ["some.row.id"], "add": [{ "file": "src/grammar/joins/core.ts", "row": {} }] }
 }
 ```
 
 `trade` respells inventory members by set and job; `rows` removes written rows by id and adds rows to a grammar file. The candidate is counted by the same function as its base, and a set, job, row or file that does not exist fails the run.
 
-A trade moves what the engines move (`inventoryMovedBy`, `src/forms/drill.ts`): every member of any set that takes its spelling from the same place as a traded one, the closed words on a traded role letter, and the same hook in another hook set. So the swap above moves nine sets, and each of them counts. Two traded sets that name one member move it once, and a trade that spells it two ways fails the run. Only the [build](#building) also respells the sets that hold whole words made of parts, such as `parser.TIME_JOINS`.
+A trade moves what the engines move (`inventoryMovedBy`, `src/forms/moved-inventory.ts`): every member of any set that takes its spelling from the same place as a traded one, and every member, closed word and overlay sense made of a moved part ([the forms drill](grammar-tables.md#forms-drill)). So the swap above moves eight sets, the act words, the bare restrictors, the list verbs and the join relations among them, and each of them counts. Two traded sets that name one member move it once, and a trade that spells it two ways fails the run.
 
 ## Frequency
 <a id="frequency"></a>
