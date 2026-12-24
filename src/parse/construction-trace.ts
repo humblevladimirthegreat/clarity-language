@@ -223,6 +223,7 @@ function traceRuleOf(name: string): string {
   if (/^hUnit(Open|Closed)$/.test(name) || /^(hStandIn|hScale(Open|Closed)?|zoneUnit(Open|Closed)?|barUnit|fenceBarUnit|barStandIn)$/.test(name)) return "hUnitRule";
   if (/^(sharedAdj(Open|Closed)|sharedScale(Open)?)$/.test(name)) return "sharedAfterJoin";
   if (/^(subject|object|extraNoun)Coord(Part)?(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/.test(name)) return name.replace(/(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/, "");
+  if (/^(subject|object|extraNoun)Run$/.test(name)) return name.replace(/Run$/, "CoordPart");
   if (/^(subject|object|extraNoun)JoinClose(Open|Closed|Shared|Bare)$/.test(name)) return "npJoinClose";
   return name;
 }

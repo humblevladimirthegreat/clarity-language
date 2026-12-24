@@ -337,6 +337,9 @@ export function enforceOnePerRole(units: Unit[], standIn?: LexWord): void {
     if (!slot || (before?.kind === "hook" && before.job !== "resume" && before.job !== "discourse")) return;
     const first = filled.get(slot);
     if (first) throw new ConstructionError("joinlessRun", `${firstWord(first)} … ${firstWord(unit)}`);
+    // Two nouns and an island after them, with no join of their role after it (`subjectRun`, np-rules.ts).
+    const last = unit.kind === "np" && units[i + 1]?.kind === "island" ? unit.coord.parts.at(-1) : undefined;
+    if (last && !last.join && last.items.length > 1) throw new ConstructionError("joinlessRun", `${firstWord(unit)} … { … }`);
     if (slot === ROLE.object && holder) throw new ConstructionError("joinlessRun", `${firstWord(unit)} … ${holder.raw}`);
     filled.set(slot, unit);
   });

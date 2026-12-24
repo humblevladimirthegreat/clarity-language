@@ -8,7 +8,7 @@ import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceHosted, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
-import { isGenitiveHookWord, itemHookJob, nextUnit } from "./hook-jobs.js";
+import { isGenitiveHookWord, itemHookJob, nextUnit, phraseRole, sameRolePhrases } from "./hook-jobs.js";
 import { bodySign } from "../forms/number-body.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, isQuantifierFence } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
@@ -16,7 +16,7 @@ import { joinHook, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { hasVowel } from "../forms/vowel-parts.js";
-import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, ParseResult, Pos, Series, TurnWordMods, Unit } from "./types.js";
+import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, ParseResult, Series, TurnWordMods, Unit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, hostedJoin, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
@@ -335,14 +335,6 @@ function edgeWord(unit: Unit | undefined, edge: "first" | "last"): LexWord | und
   return edge === "first" ? content[0] : content.at(-1);
 }
 
-/** The role a clause unit fills: a noun phrase's slot, a verb phrase, or its first word's letter; none for a hook or a clause. */
-function unitRole(unit: Unit | undefined): Pos | undefined {
-  if (!unit || unit.kind === "hook" || unit.kind === "clauseCoord" || unit.kind === "island" || unit.kind === "linker") return undefined;
-  if (unit.kind === "np") return unit.coord.level;
-  if (unit.kind === "vp") return ROLE.verb;
-  return edgeWord(unit, "first")?.pos;
-}
-
 /** A fill-ask blank as a whole phrase: one join word on **-r** with no items (`zar`, `dar`, `var`). */
 function isBlankUnit(unit: Unit | undefined): boolean {
   const parts = unit?.kind === "np" || unit?.kind === "vp" ? unit.coord.parts : undefined;
@@ -359,7 +351,7 @@ function isBlankUnit(unit: Unit | undefined): boolean {
 function enforceSameRoleWord(units: Unit[], at: number, position: Position | undefined, tables: ClassifyTables): void {
   const unit = units[at] as Extract<Unit, { kind: "hook" }>;
   const next = units[at + 1];
-  const role = unitRole(next);
+  const role = phraseRole(next);
   const run = [unit.word.raw, edgeWord(next, "first")?.raw].filter(Boolean).join(" ");
   // Code, not the rows `reserved.sameRoleExtraNoun` and its `.b`: their slot kind `hook` does not pick out a same-role
   // word, whose family is a content word's (run-state E13, Fields).
@@ -369,9 +361,9 @@ function enforceSameRoleWord(units: Unit[], at: number, position: Position | und
   // An opening hook opens its clause, so no clause word stands before it.
   if (position) enforceAt(position, { word: unit.word, job: unit.job, detail: run }, tables);
   if (!role) throw new ConstructionError("sameRoleSides", run);
-  const before = unitRole(units[at - 1]) === role;
-  const fronted = isBlankUnit(next) && !units.slice(0, at).some((u) => unitRole(u) === role);
-  const after = fronted && units.slice(at + 2).some((u) => unitRole(u) === role);
+  const before = phraseRole(units[at - 1]) === role;
+  const fronted = isBlankUnit(next) && !units.slice(0, at).some((u) => phraseRole(u) === role);
+  const after = fronted && units.slice(at + 2).some((u) => phraseRole(u) === role);
   if (!before && !after) throw new ConstructionError("sameRoleSides", run);
 }
 
@@ -548,9 +540,15 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     if (unit.kind === "hook") enforcePlacementRow("hookPlainLandmark", { word: unit.word, job: unit.job }, tables);
     // A hook on a noun, or an extra-noun hook, ends its list: the same role after its landmark would be a list going on past the hook (list-structure.md#a-word-for-the-whole-list).
     if (unit.kind === "hook" && (unit.onLeft || unit.job === "extraNoun") && sameRoleNps(units[i - 1], units[i + 2])) throw new ConstructionError("listHookNotLast", unit.word.raw);
-    // A clause hook between two phrases of one role (hooks.md#including-am-al).
+    // A clause hook between two phrases of one role (hooks.md#including-am-al): the phrases' roles agree (`zuvayal gelazem
+    // ul zazozon`), or the words right beside the hook do (`zodozel gelazem al gonumul`, two adjectives of one noun).
     if (unit.kind === "hook") {
-      const sides = { before: unitWords(units[i - 1]).reverse(), after: unitWords(units[i + 1]), afterClauseJoin: units[i - 1]?.kind === "clauseCoord" };
+      const sides = {
+        before: unitWords(units[i - 1]).reverse(),
+        after: unitWords(units[i + 1]),
+        afterClauseJoin: units[i - 1]?.kind === "clauseCoord",
+        sameRole: sameRolePhrases(units[i - 1], units[i + 1]),
+      };
       enforceSidesRow("hookSameRole", { word: unit.word, job: unit.job }, sides, tables);
       // Two number ends of a range share one line (ranges.md#number-ranges).
       if (unit.job === "span") enforceSidesRow("rangeEndpointKind", { word: unit.word, job: unit.job }, sides, tables);

@@ -56,6 +56,7 @@ export function npRules(p: GrammarParser, level: NpLevel) {
     list: Object.fromEntries(
       starts.map((start) => [start, Object.fromEntries(LIST_ENDS.map((end) => [end, npCoordRule(p, level, start, end)]))]),
     ) as Record<PartStart, Record<ListEnd, ParserRule>>,
+    run: npRunRule(p, level),
     pkg: npPackageRule(p, level, "Package"),
     noun: npPackageRule(p, level, "Noun"),
     nounTagged: npPackageRule(p, level, "NounTagged"),
@@ -70,6 +71,21 @@ export function npRules(p: GrammarParser, level: NpLevel) {
     coordOpen: rules.list.First.Open,
     coordBare: rules.list.First.Bare,
   };
+}
+
+/**
+ * Two nouns or more and an island right after them, before the join that closes them all as one list (`zazozon zalazun
+ * { zahelan zal } zam`, scope-islands.md#scope-islands): two units, the nouns and the island, which the build puts in the
+ * list as it does one noun and an island (`mergeIslandJoins`, sentence-build.ts). A run no join closes is rejected
+ * after parsing (`enforceOnePerRole`, enforce.ts).
+ */
+function npRunRule(p: GrammarParser, level: NpLevel) {
+  return p.RULE(`${level}Run`, () => {
+    const { pkg } = npSet(p, level);
+    p.SUBRULE(pkg, { LABEL: "npConjunct" });
+    p.AT_LEAST_ONE(() => p.SUBRULE2(pkg, { LABEL: "npConjunct" }));
+    p.SUBRULE(p.islandUnit, { LABEL: "npConjunct" });
+  });
 }
 
 /**

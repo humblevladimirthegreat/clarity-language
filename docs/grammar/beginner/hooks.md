@@ -30,7 +30,7 @@ Sections named by data:
 - #rather-ol: 1 construction home, 5 grammar row cites (src/grammar/)
 - #instead-el: 1 construction home, 9 grammar row cites (src/grammar/)
 - #except-ul: 1 construction home, 7 grammar row cites (src/grammar/)
-- #closed-open: 3 construction homes, 9 grammar row cites (src/grammar/)
+- #closed-open: 3 construction homes, 10 grammar row cites (src/grammar/)
 - #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 27 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #extra-noun: 1 rejection, 25 grammar row cites (src/grammar/)
 - #since: 1 rejection, 13 grammar row cites (src/grammar/)
@@ -51,7 +51,7 @@ The same spellings work in all three places. You tell them apart by what comes r
 <a id="including"></a>
 <!-- Agent summary: a hook goes between two phrases in the same clause role (both subjects, both objects, both adjectives, …): A, hook, B. `al` = *including*: B is added in A's role, and A and B are not a two-item list (`zuvayal al zazozon` = the family, including Azozon). B comes after the hook: a hook that ends its clause, with no B on its right, is not a sentence. A list of two is a join, not a hook (`zuvayal zazozon zal vowurol.` = the family and Azozon walk; `zodozel zogozel zam`). Sound: a hook starts with a vowel, so the last consonant of the word before may start the hook's syllable; they are still two words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #including-am-al | rows 782367391f47 | prose 98e3c4d7db7f | confirmed by agent 2026-12-22, prose unchanged
+stamp: #including-am-al | rows 9312adf90d5b | prose 98e3c4d7db7f | confirmed by agent 2026-12-24, prose unchanged
 rows: 4 (src/grammar/hooks/core.ts)
 row word.family.hook | word | allowed
   slot: hook
@@ -77,9 +77,9 @@ row hookSameRole | partner | open | rejects hookSameRole
   partner: both * [optional, adjacent, skipping w, sides agree in letter] in unitList
   predicate: enforceSameRole (kept as code)
   note: A hook between two phrases of different roles has no reading: *including*, *rather*, *instead* and *except* each add to, restate, replace or take from a phrase in the same role.
-  also cites: hooks.md#closed-open, hooks.md#instead-el, hooks.md#except-ul, hooks.md#extra-noun
+  also cites: hooks.md#closed-open, hooks.md#closed-open, hooks.md#instead-el, hooks.md#except-ul, hooks.md#extra-noun
   accept: zuvayal al zazozon vowurol.
-  teach: zuvayal al zazozon vowurol.
+  teach: zuvayal al zazozon vowurol. ; zuvayal gelazem ul zazozon vezuvel.
   reject: zazozon al gadamul vowurol.
 -->
 
@@ -217,6 +217,14 @@ English adds *and maybe more* when B may not be the whole list. In Ageben, the e
 - A is the phrase right before the hook, and it plays the same role as B.
 - With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, B is the whole of it. With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, there may be more than B. These are the pinned and open endings of the [ending traits](knowing.md#ending-traits).
 :::
+
+The words that describe A's noun are part of A, so the hook comes after them. Here A is `zuvayal gelazem`, all of it the subject:
+
+> `zuvayal gelazem ul zazozon vezuvel.`
+>
+> [z-family | g-big] | except | z-Azozon | v-sleep
+>
+> "The big family, except Azozon, sleeps."
 
 With `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the hook reads like plain English *including B* or *except B*. When you're unsure whether B is complete, use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the same advice as for any ending chosen from a set ([when you're not sure](knowing.md#when-unsure)).
 

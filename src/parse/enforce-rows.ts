@@ -790,9 +790,11 @@ export function enforceUnitListHook(placed: Placed, tables?: SlotTables): void {
 
 /**
  * The words on each side of a word, nearest first, as far as its site reads them (the unit before and the unit after,
- * or the run of word tokens on each side). `afterClauseJoin`: the unit before is a clause join.
+ * or the run of word tokens on each side). `afterClauseJoin`: the unit before is a clause join. `sameRole`: the phrases
+ * on the two sides play one role, whatever letter the nearest words carry (`zuvayal gelazem ul zazozon`: a noun
+ * phrase's last word may be its adjective, or that word's `bl-` partner).
  */
-export type Sides = { before: readonly LexWord[]; after: readonly LexWord[]; afterClauseJoin?: boolean };
+export type Sides = { before: readonly LexWord[]; after: readonly LexWord[]; afterClauseJoin?: boolean; sameRole?: boolean };
 
 /** How the word before and the word after agree (`Partner.agree`). A word with no letter is no partner for `letter`. */
 const AGREE: Record<NonNullable<Partner["agree"]>, { has: (word: LexWord) => boolean; same: (a: LexWord, b: LexWord, tables: ClassifyTables) => boolean }> = {
@@ -804,7 +806,8 @@ const AGREE: Record<NonNullable<Partner["agree"]>, { has: (word: LexWord) => boo
 /** A rule no partner field holds on a both-sides row, by the row's `predicate`: whether the row runs here. */
 export const SIDE_PREDICATES: Record<string, (sides: Sides) => boolean> = {
   // An in-clause hook after a stand-in clause (`xual ul …`) hooks the clause after it (joins.md#clause-joins).
-  enforceSameRole: (sides) => !sides.afterClauseJoin,
+  // Two phrases of one role agree with no look at their nearest words (hooks.md#including-am-al).
+  enforceSameRole: (sides) => !sides.afterClauseJoin && !sides.sameRole,
 };
 
 const sidesRows = new Map<string, RejectionRow>();
