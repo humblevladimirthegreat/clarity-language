@@ -276,7 +276,6 @@ export const grammar = {
       message: "a state pointer takes no other vowel (a): no clause names a resulting state for the other to differ from",
       cite: [{ anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." }],
       agentText: [
-        { anchor: "role-parts.md#content-of-the-event", says: "No `a`{data-form=form.vowelSeries.open} pointer on `g`{data-form=form.roleLetter.adjective} or `w`{data-form=form.roleLetter.nextDescriber}.", home: ["pointerOtherState#slots", "pointerOtherExtent#slots"] },
         { anchor: "role-parts.md#content-of-the-event", template: "slots", name: "slots" },
       ],
       accept: ["zazozon dodozel vowurol. zahelan dwuger vayebel.", { text: "zazozon veruvol. zahelan dwuger vayebel.", teach: true }],
@@ -292,7 +291,6 @@ export const grammar = {
       message: "an extent pointer takes no other vowel (a): no clause names an amount for the other to differ from",
       cite: [{ anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." }],
       agentText: [
-        { anchor: "role-parts.md#content-of-the-event", saidBy: "pointerOtherState" },
         { anchor: "role-parts.md#content-of-the-event", template: "slots", name: "slots" },
       ],
       accept: [{ text: "zazozon vowurol. zahelan dwuwer vayebel.", teach: true }],
@@ -340,7 +338,7 @@ export const grammar = {
       { anchor: "role-parts.md#reach", order: ["role.scope.open (src/grammar/predication/reach.ts)", "reserved.roleReachAfterStem (src/grammar/roles/core.ts)", "role.scope.close (src/grammar/roles/core.ts)", "pointer.share (src/grammar/pronouns/pointers.ts)", "pointer.new (src/grammar/pronouns/pointers.ts)"] },
       { anchor: "role-parts.md#acting-as", order: ["role.actingAs#role-compound-with", "role.actingAs#reach-as-usual", "role.actingAs#other-parts-as", "role.actingAs#near-miss"] },
       { anchor: "role-parts.md#places-tools-times", order: ["reader word.xFamily.role#role-compound-names (src/grammar/roles/core.ts)", "choose word.xFamily.role#kind-of-tool (src/grammar/roles/core.ts)", "choose word.xFamily.role#landmark-clause-named (src/grammar/roles/core.ts)", "choose word.xFamily.role#that-landmark-as (src/grammar/roles/core.ts)", "choose word.xFamily.role#landmark-nobody-named (src/grammar/roles/core.ts)", "choose word.xFamily.role#who-pays-who (src/grammar/roles/core.ts)"] },
-      { anchor: "role-parts.md#content-of-the-event", order: ["role.part.adverb#role-word-shape", "roleCompoundEventPart (src/grammar/roles/core.ts)", "pointer.part.adverb", "role.part.adverb#reach-still-applies", "pointer.part.adjective", "pointer.part.nextDescriber", "pointerOtherState", "pointer.part.stance", "pointer.part.act", "pointer.part.joiner", "role.part.adverb#landmark-is-thing"] },
+      { anchor: "role-parts.md#content-of-the-event", order: ["role.part.adverb#role-word-shape", "roleCompoundEventPart (src/grammar/roles/core.ts)", "pointer.part.adverb", "role.part.adverb#reach-still-applies", "pointer.part.adjective", "pointer.part.nextDescriber", "pointerOtherState#slots", "pointerOtherExtent#slots", "pointer.part.stance", "pointer.part.act", "pointer.part.joiner", "role.part.adverb#landmark-is-thing"] },
     ],
   },
 } satisfies GrammarFile;

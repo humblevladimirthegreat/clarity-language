@@ -336,10 +336,10 @@ export const grammar = {
     texts: [
     ],
     order: [
-      { anchor: "notional.md#notional-as-if-framing", order: ["overlay.notional.stance", "choose overlay.notional.stance#could-be-may", "resolve.carry.notional", "resolve.supposition", "overlay.notional.stance#legend-passed-on", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "notional.md#notional-as-if-framing", order: ["overlay.notional.stance", "choose overlay.notional.stance#could-be-may", "resolve.carry.notional", "resolve.supposition", "overlay.notional.stance#legend-passed-on", "overlay.notional.stance#hosted"] },
       { anchor: "notional.md#follow-up-endings-notional", order: ["overlay.notional.stance#ending-on-notional", "overlay.notional.stance#ordinary-name", "resolve.carry.notional", "overlay.notional.stance#beside-holder-word", "sake.emotion (src/grammar/feelings/core.ts)", "reader overlay.notional.stance", "overlay.notional.stance#as-comparison-bar"] },
       { anchor: "residue-and-former.md#residue", order: ["overlay.residue.adverb#residue-root-outcome", "overlay.residue.adverb#no-no-claim", "overlay.residue.adverb#it-does-not", "choose overlay.residue.adverb#result-as-property", "reader overlay.residue.adverb#after-norm-breaking"] },
-      { anchor: "residue-and-former.md#former-climate", order: ["overlay.former.adverb#former-root-usual", "overlay.former.adverb#azozon-always-sings", "overlay.former.adverb#not-past-tense", "overlay.former.adverb#before-also-works", "overlay.former.adverb#as-comparison-bar", "overlay.residue.adverb#both-and-on", "overlay.former.adverb#near-miss", "overlay.residue.adverb#neither-follows", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "residue-and-former.md#former-climate", order: ["overlay.former.adverb#former-root-usual", "overlay.former.adverb#azozon-always-sings", "overlay.former.adverb#not-past-tense", "overlay.former.adverb#before-also-works", "overlay.former.adverb#as-comparison-bar", "overlay.residue.adverb#both-and-on", "overlay.former.adverb#near-miss", "overlay.residue.adverb#neither-follows", "overlay.residue.adverb#hosted", "overlay.former.adverb#hosted"] },
     ],
   },
 } satisfies GrammarFile;

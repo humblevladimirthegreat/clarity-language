@@ -261,7 +261,6 @@ export const grammar = {
       messageAt: "can-and-cant.md#ability-fallback",
       cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "The special word takes only these three letters, `/h/`, `/w/` and `/v/`." }],
       agentText: [
-        { anchor: "can-and-cant.md#ability-fallback", says: "Only these three letters take `oda`.", home: "odaSlot#letters" },
         { anchor: "can-and-cant.md#ability-fallback", template: "letters", name: "letters" },
       ],
       accept: [{ text: "zazozon hodaxol.", teach: true }, { text: "zazozon dogozel wodaxam guzemel vayebel.", teach: true }, { text: "zazozon vodaxol.", teach: true }],
@@ -281,7 +280,6 @@ export const grammar = {
       messageAt: "can-and-cant.md#ability-fallback",
       cite: [{ anchor: "can-and-cant.md#ability-fallback", quote: "Its ending is `-l`, `-m` or `-r`, and works as a verb's does." }],
       agentText: [
-        { anchor: "can-and-cant.md#ability-fallback", says: "Its ending is `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}.", home: "odaEnding#endings" },
         { anchor: "can-and-cant.md#ability-fallback", template: "endings", name: "endings" },
       ],
       accept: ["zazozon hodaxal.", "zazozon dogozel wodaxam guzemel vayebel.", { text: "zazozon vodaxol. zalazun vodaxor.", teach: true }],
@@ -416,7 +414,7 @@ export const grammar = {
     ],
     order: [
       { anchor: "can-and-cant.md#ability", order: ["word.xFamily.ability#can-can-t", "abilitySlot#for-action-for", "abilitySlot#only-verb-or", "word.xFamily.ability#vowels-can-can", "word.xFamily.ability#contrast-can-sing", "word.xFamily.ability#so-can-i", "word.xFamily.ability#denied-isn-t", "role.ability", "word.xFamily.sake (src/grammar/sakes/core.ts)"] },
-      { anchor: "can-and-cant.md#ability-fallback", order: ["overlay.ability.adverb#no-single-root", "odaSlot", "odaEnding", "overlay.ability.verb", "overlay.ability.adverb#contrast-names-activity", "choose overlay.ability.verb", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "can-and-cant.md#ability-fallback", order: ["overlay.ability.adverb#no-single-root", "odaSlot#letters", "odaEnding#endings", "overlay.ability.verb", "overlay.ability.adverb#contrast-names-activity", "choose overlay.ability.verb", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "can-and-cant.md#intention-adverbs", order: ["token.clauseAdverb#intention-adverb-word", "token.clauseAdverb#is-intention-adverb", "token.clauseAdverb#it-may-sit"] },
     ],
   },
