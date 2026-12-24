@@ -31,8 +31,7 @@ import {
   extractJsonPayload,
   type LlmClientConfig,
 } from "./lib/models/adapters/openai-compatible.js";
-import { ModelIdUnsetError, openAiConfigOf, resolveModelName } from "./lib/models/registry.js";
-import { localServerConfig } from "./lib/lexicon-review-runner.js";
+import { ModelIdUnsetError, openAiConfigOf, resolveModelName, serverConfigOf } from "./lib/models/registry.js";
 import {
   parsePass1Response,
   parsePass2Response,
@@ -370,7 +369,7 @@ function requireLocalConfig(): LlmClientConfig {
 }
 
 async function cmdPing(smokeTest: boolean): Promise<void> {
-  const config = localConfig() ?? localServerConfig();
+  const config = localConfig() ?? serverConfigOf(MODEL);
   const health = await checkLlmHealth(config);
 
   console.log(`Base URL: ${health.baseUrl}`);

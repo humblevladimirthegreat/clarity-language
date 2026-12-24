@@ -1793,7 +1793,7 @@
     "tracked": true
   },
   "scripts/lib/lexicon-review.test.ts": {
-    "hash": "f1be81f39c8d",
+    "hash": "a00bb72ea34b",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -2176,7 +2176,7 @@
     "tracked": true
   },
   "scripts/lib/models/registry.test.ts": {
-    "hash": "220c7c040ceb",
+    "hash": "ed963120605b",
     "reads": [
       "package.json",
       "tsconfig.json"

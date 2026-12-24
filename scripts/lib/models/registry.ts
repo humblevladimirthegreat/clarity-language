@@ -6,7 +6,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 
-import { assertNever } from "../../../src/assert.js";
+import { assertNever, invariant } from "../../../src/assert.js";
 import { readEnvFile } from "../load-env.js";
 import { mainEnvFile } from "../unit-cap.js";
 import { claudeCliProvider } from "./adapters/claude-cli.js";
@@ -167,6 +167,15 @@ export function openAiConfigOf(model: ResolvedModel, opts: RegistryEnv = {}): Ll
   const defaults = resolveLlmConfig({ LLM_REQUEST_TIMEOUT_MS: env["LLM_REQUEST_TIMEOUT_MS"] });
   const baseUrl = (firstSet(env, entry.baseUrlEnv)?.[1] ?? entry.baseUrl ?? defaults.baseUrl).replace(/\/$/, "");
   return { baseUrl, apiKey, model: model.id, requestTimeoutMs: defaults.requestTimeoutMs };
+}
+
+/** The chat config of `alias`'s server with no model id, for a health check when no id is set. */
+export function serverConfigOf(alias: string, opts: RegistryEnv = {}): LlmClientConfig {
+  const file = opts.file ?? loadModels();
+  invariant(Object.hasOwn(file.aliases, alias), `models.json has no alias ${alias}`);
+  const { provider, price } = file.aliases[alias]!;
+  const model: ResolvedModel = { name: alias, tier: null, override: null, alias, provider, entry: file.providers[provider]!, id: "", price };
+  return openAiConfigOf(model, opts);
 }
 
 /** How a caller's provider runs: the Claude CLI's empty `cwd`, an OpenAI-compatible server's sampling options. */

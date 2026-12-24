@@ -122,7 +122,7 @@ export function roleSubjects(data: LexiconData): Subject[] {
         if (!lemma) continue;
         out.push({
           kind: "role",
-          key: `${row.emoji}#${sense}.${memberText("form.roleLetter", pos)}`,
+          key: `${row.emoji}#${sense}.${pos}`,
           label: `${row.root}#${sense}.${memberText("form.roleLetter", pos)}`,
           protected: isProtectedRow(row, hosts),
           data: {

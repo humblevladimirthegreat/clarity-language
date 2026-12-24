@@ -118,40 +118,40 @@
 {"check": "mnemonic-sound", "key": "☠️", "label": "good", "note": "", "view": {"root": "ogozo", "what": "crossbones → danger", "mnemonic": "skull warns danger"}}
 {"check": "mnemonic-sound", "key": "🫗", "label": "good", "note": "", "view": {"root": "obohe", "what": "pour → loss-of-control", "mnemonic": "pour directs liquid; loss-of-control is the unobservable slip"}}
 {"check": "mnemonic-sound", "key": "🍬", "label": "good", "note": "", "view": {"root": "agede", "what": "candy → sugar", "mnemonic": "candy is sweetened; sugar is what sweetens"}}
-{"check": "role-english", "key": "🔒#concrete.v", "label": "good", "note": "", "view": {"root": "alage#concrete.v", "what": "locked → shut (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🧳#concrete.v", "label": "good", "note": "", "view": {"root": "alaga#concrete.v", "what": "luggage → carry (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🚏#abstract.v", "label": "good", "note": "", "view": {"root": "abaze#abstract.v", "what": "waiting → wait (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🐘#abstract.w", "label": "good", "note": "", "view": {"root": "elava#abstract.w", "what": "big → very (adverb modifying an adjective or adverb (degree word))", "mnemonic": ""}}
-{"check": "role-english", "key": "🪑#concrete.v", "label": "good", "note": "", "view": {"root": "ehahe#concrete.v", "what": "chair → sit (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🏴‍☠️#abstract.v", "label": "good", "note": "", "view": {"root": "abeba#abstract.v", "what": "exploitation → exploit (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🔆#concrete.v", "label": "good", "note": "", "view": {"root": "abawe#concrete.v", "what": "bright → shine (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🍴#concrete.v", "label": "good", "note": "", "view": {"root": "agude#concrete.v", "what": "cutlery → eat (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "👣#concrete.v", "label": "good", "note": "", "view": {"root": "uvude#concrete.v", "what": "footprints → go (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "👀#abstract.v", "label": "good", "note": "", "view": {"root": "azahe#abstract.v", "what": "attention → look (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🛝#abstract.v", "label": "good", "note": "", "view": {"root": "eboga#abstract.v", "what": "recreation → play (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🏴‍☠️#concrete.v", "label": "good", "note": "", "view": {"root": "abeba#concrete.v", "what": "robbery → rob (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🔍#concrete.v", "label": "borderline", "note": "search would fit better", "view": {"root": "amega#concrete.v", "what": "magnify → find (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🚪#concrete.v", "label": "good", "note": "", "view": {"root": "odo#concrete.v", "what": "door → open (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "📈#abstract.h", "label": "borderline", "note": "", "view": {"root": "abedu#abstract.h", "what": "degree → kind-of (adverb)", "mnemonic": ""}}
-{"check": "role-english", "key": "👁️#concrete.v", "label": "good", "note": "", "view": {"root": "ahaha#concrete.v", "what": "eye → see (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "💬#concrete.v", "label": "good", "note": "", "view": {"root": "ezebe#concrete.v", "what": "speech → tell (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "💳#concrete.v", "label": "borderline", "note": "", "view": {"root": "agavo#concrete.v", "what": "credit-card → lend (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "👂#concrete.v", "label": "good", "note": "", "view": {"root": "ema#concrete.v", "what": "ear → hear (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "👃#abstract.v", "label": "good", "note": "", "view": {"root": "onoza#abstract.v", "what": "intuition → intuit (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "👃#concrete.v", "label": "good", "note": "", "view": {"root": "onoza#concrete.v", "what": "nose → smell (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🔊#concrete.v", "label": "good", "note": "", "view": {"root": "alude#concrete.v", "what": "loudspeaker → shout (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🪃#concrete.v", "label": "good", "note": "", "view": {"root": "ubuve#concrete.v", "what": "boomerang → throw (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "💰#concrete.v", "label": "good", "note": "", "view": {"root": "amo#concrete.v", "what": "money → pay (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "💯#abstract.w", "label": "good", "note": "", "view": {"root": "ahadu#abstract.w", "what": "perfection → completely (adverb modifying an adjective or adverb (degree word))", "mnemonic": ""}}
-{"check": "role-english", "key": "⏩#abstract.h", "label": "good", "note": "", "view": {"root": "avazo#abstract.h", "what": "speed → quickly (adverb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🦝#abstract.v", "label": "good", "note": "", "view": {"root": "aregu#abstract.v", "what": "theft → steal (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🔁#abstract.h", "label": "good", "note": "", "view": {"root": "erebe#abstract.h", "what": "repetition → again (adverb)", "mnemonic": ""}}
-{"check": "role-english", "key": "⏬#concrete.v", "label": "good", "note": "", "view": {"root": "adahe#concrete.v", "what": "down → fall (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "💼#concrete.z", "label": "borderline", "note": "", "view": {"root": "ebeve#concrete.z", "what": "briefcase → job (noun (subject))", "mnemonic": ""}}
-{"check": "role-english", "key": "🔉#abstract.w", "label": "bad", "note": "voice has no degree link", "view": {"root": "adeha#abstract.w", "what": "voice → quite (adverb modifying an adjective or adverb (degree word))", "mnemonic": ""}}
-{"check": "role-english", "key": "🦘#concrete.v", "label": "good", "note": "", "view": {"root": "aguge#concrete.v", "what": "kangaroo → jump (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🥤#concrete.v", "label": "good", "note": "", "view": {"root": "ozode#concrete.v", "what": "soda → drink (verb)", "mnemonic": ""}}
-{"check": "role-english", "key": "🏹#concrete.v", "label": "borderline", "note": "", "view": {"root": "arehe#concrete.v", "what": "archery → hunt (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🔒#concrete.verb", "label": "good", "note": "", "view": {"root": "alage#concrete.v", "what": "locked → shut (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🧳#concrete.verb", "label": "good", "note": "", "view": {"root": "alaga#concrete.v", "what": "luggage → carry (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🚏#abstract.verb", "label": "good", "note": "", "view": {"root": "abaze#abstract.v", "what": "waiting → wait (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🐘#abstract.nextDescriber", "label": "good", "note": "", "view": {"root": "elava#abstract.w", "what": "big → very (adverb modifying an adjective or adverb (degree word))", "mnemonic": ""}}
+{"check": "role-english", "key": "🪑#concrete.verb", "label": "good", "note": "", "view": {"root": "ehahe#concrete.v", "what": "chair → sit (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🏴‍☠️#abstract.verb", "label": "good", "note": "", "view": {"root": "abeba#abstract.v", "what": "exploitation → exploit (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🔆#concrete.verb", "label": "good", "note": "", "view": {"root": "abawe#concrete.v", "what": "bright → shine (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🍴#concrete.verb", "label": "good", "note": "", "view": {"root": "agude#concrete.v", "what": "cutlery → eat (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "👣#concrete.verb", "label": "good", "note": "", "view": {"root": "uvude#concrete.v", "what": "footprints → go (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "👀#abstract.verb", "label": "good", "note": "", "view": {"root": "azahe#abstract.v", "what": "attention → look (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🛝#abstract.verb", "label": "good", "note": "", "view": {"root": "eboga#abstract.v", "what": "recreation → play (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🏴‍☠️#concrete.verb", "label": "good", "note": "", "view": {"root": "abeba#concrete.v", "what": "robbery → rob (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🔍#concrete.verb", "label": "borderline", "note": "search would fit better", "view": {"root": "amega#concrete.v", "what": "magnify → find (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🚪#concrete.verb", "label": "good", "note": "", "view": {"root": "odo#concrete.v", "what": "door → open (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "📈#abstract.adverb", "label": "borderline", "note": "", "view": {"root": "abedu#abstract.h", "what": "degree → kind-of (adverb)", "mnemonic": ""}}
+{"check": "role-english", "key": "👁️#concrete.verb", "label": "good", "note": "", "view": {"root": "ahaha#concrete.v", "what": "eye → see (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "💬#concrete.verb", "label": "good", "note": "", "view": {"root": "ezebe#concrete.v", "what": "speech → tell (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "💳#concrete.verb", "label": "borderline", "note": "", "view": {"root": "agavo#concrete.v", "what": "credit-card → lend (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "👂#concrete.verb", "label": "good", "note": "", "view": {"root": "ema#concrete.v", "what": "ear → hear (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "👃#abstract.verb", "label": "good", "note": "", "view": {"root": "onoza#abstract.v", "what": "intuition → intuit (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "👃#concrete.verb", "label": "good", "note": "", "view": {"root": "onoza#concrete.v", "what": "nose → smell (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🔊#concrete.verb", "label": "good", "note": "", "view": {"root": "alude#concrete.v", "what": "loudspeaker → shout (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🪃#concrete.verb", "label": "good", "note": "", "view": {"root": "ubuve#concrete.v", "what": "boomerang → throw (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "💰#concrete.verb", "label": "good", "note": "", "view": {"root": "amo#concrete.v", "what": "money → pay (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "💯#abstract.nextDescriber", "label": "good", "note": "", "view": {"root": "ahadu#abstract.w", "what": "perfection → completely (adverb modifying an adjective or adverb (degree word))", "mnemonic": ""}}
+{"check": "role-english", "key": "⏩#abstract.adverb", "label": "good", "note": "", "view": {"root": "avazo#abstract.h", "what": "speed → quickly (adverb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🦝#abstract.verb", "label": "good", "note": "", "view": {"root": "aregu#abstract.v", "what": "theft → steal (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🔁#abstract.adverb", "label": "good", "note": "", "view": {"root": "erebe#abstract.h", "what": "repetition → again (adverb)", "mnemonic": ""}}
+{"check": "role-english", "key": "⏬#concrete.verb", "label": "good", "note": "", "view": {"root": "adahe#concrete.v", "what": "down → fall (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "💼#concrete.subject", "label": "borderline", "note": "", "view": {"root": "ebeve#concrete.z", "what": "briefcase → job (noun (subject))", "mnemonic": ""}}
+{"check": "role-english", "key": "🔉#abstract.nextDescriber", "label": "bad", "note": "voice has no degree link", "view": {"root": "adeha#abstract.w", "what": "voice → quite (adverb modifying an adjective or adverb (degree word))", "mnemonic": ""}}
+{"check": "role-english", "key": "🦘#concrete.verb", "label": "good", "note": "", "view": {"root": "aguge#concrete.v", "what": "kangaroo → jump (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🥤#concrete.verb", "label": "good", "note": "", "view": {"root": "ozode#concrete.v", "what": "soda → drink (verb)", "mnemonic": ""}}
+{"check": "role-english", "key": "🏹#concrete.verb", "label": "borderline", "note": "", "view": {"root": "arehe#concrete.v", "what": "archery → hunt (verb)", "mnemonic": ""}}
 {"check": "bias-prone", "key": "⚙️", "label": "good", "note": "", "view": {"root": "ege", "what": "gear → mechanism", "mnemonic": "gear drives mechanism"}}
 {"check": "bias-prone", "key": "🧑‍🤝‍🧑", "label": "borderline", "note": "", "view": {"root": "ohoha", "what": "holding-hands → partnership", "mnemonic": "couple forms partnership"}}
 {"check": "bias-prone", "key": "🤬", "label": "bad", "note": "", "view": {"root": "egeze", "what": "curse → profanity", "mnemonic": "cursing shows profanity"}}
