@@ -584,7 +584,7 @@ export function leftNote(left: readonly string[]): string {
 const NO_BASELINE = "no baseline: run npm run verify -- --baseline first; every error counts as new";
 
 /** Build jobs that no scoped job covers, which `--since` runs as the build does: only when the build job cache holds no pass of their key. */
-const SINCE_BUILD_JOBS: readonly string[] = ["round-trip variants"];
+const SINCE_BUILD_JOBS: readonly string[] = ["round-trip variants", "word test"];
 
 /**
  * --since: the jobs of {@link SINCE_BUILD_JOBS} the build job cache would not skip (`planJobs`; every one when it cannot

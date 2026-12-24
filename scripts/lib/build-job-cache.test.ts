@@ -127,7 +127,8 @@ describe("the build job cache", () => {
   });
 
   it("keys a job that reads the pages' examples on them alone: an edit to prose skips it, an edit to an example runs it", () => {
-    const WORDS: BuildJob = { label: "word test", command: "tsx", args: ["scripts/lint-words.ts"], cache: { entry: "scripts/lint-words.ts", pages: "examples" } };
+    const WORDS = BUILD_JOBS.find((job) => job.label === "word test")!;
+    write("scripts/word-test.ts", "export {};\n");
     const PAGE = "docs/grammar/beginner/joins.md";
     const page = (prose: string, example: string) => write(PAGE, `# Joins\n\n<!-- A note on \`zul\`. -->\n\n${prose}\n\n> \`${example}\`\n`);
     page("Close the list.", "zazozon zalazun zal vowurol.");
