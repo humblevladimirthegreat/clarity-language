@@ -12672,3 +12672,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /\.write_(?:text|bytes)\(/` or `worker: bash /\.write_(?:text|bytes)\(/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-199 Write the guess test's results as JSON with --json
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `08da7af4c`, `tips-from_form-guess-runs.md` #1
+- **Cause:** in `form-guess-runs` the guess test's results existed only as a long Markdown report, so the owner printed it in slices, wrote four parsers to read its tables and headings back, and repaired two entries matched wrongly, since a heading gives a form and its source but no number; about 180k weighted avoidable (an estimate, medium confidence)
+- **Change:** `scripts/guess-test.ts` (`--json FILE`), `scripts/lib/guess-test/report.ts` (`resultJson`; numbers in the headings of *What each reader said* with the flag only), `scripts/lib/guess-test/run.test.ts`, `scripts/lib/test-doc-reads.json`, `docs/meta/procedures/fresh-reader.md` (*Reading the guess test's report*: query the JSON, don't print or parse the report)
+- **Expected:** about 180k weighted tokens per run that works through a guess test's results
+- **Watch:** owners that run `guess-test` on a set: whether they pass `--json` and query the file, and whether any still prints the report in slices or writes a parser for it
+- **Harm:** an owner that prints the whole JSON file, or a rerun for `--json` that pays for calls
+- **Probe:** `phase-owner: bash /guess-test -- --set/`
+- **Status:** trial
+- **Runs:**
