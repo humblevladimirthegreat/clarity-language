@@ -1,0 +1,45 @@
+# The plans of the trial that settled what a plan may hold (docs/meta/ageben-plan.md#plans): each is read with no refusal.
+
+@ send.plan
+y-command | [[d-file-box | d-tag.O] | v-find | x-and-then | d-←tag.O | v-post-box | b-{lion}]
+= Find a file, O, and then send O to Alazun.
+
+@ find-or-make.plan
+y-command | [[[d-page | d-tag.O] | v-find | x-or-else | d-←tag.O | v-construct] | x-and-then | d-←tag.O | v-post-box | b-{lion}]
+= Find a page, O, or failing that make O; and then send O to Alazun.
+
+@ send-or-tell.plan
+y-command | [d-file-box | d-tag.O] | v-find . y-command | x-and-then | [d-←tag.O | v-post-box | b-{lion} | x-or-else | v-tell | b-{lion}]
+= Find a file, O. Then send O to Alazun; failing that, talk to Alazun.
+
+@ retry.plan
+y-command | [[d-door | d-tag.O] | v-open | x-or-else | d-←tag.O | h-again | v-open | x-or-else | d-←tag.O | h-again | v-open | x-or-else | v-tell | b-{lion}]
+= Open a door, O; failing that, open O again; failing that, open O again; failing that, talk to Alazun.
+
+@ wait-send.plan
+y-command | [v-wait | [h-until | [bl-day | g-one]] | x-and-then | d-file-box | v-post-box | b-{lion}]
+= Wait until tomorrow, and then send a file to Alazun.
+
+@ wait-answer.plan
+y-command | v-wait | [h-by | [bl-day | g-one]] | [h-until | bl-that-clause] | z-{hibiscus} | v-west . y-command | x-and-then | d-file-box | v-post-box | b-{lion}
+= By tomorrow, wait until Ahelan answers. Then send a file to Alazun.
+
+@ each-then-once.plan
+y-command | [[[d-everything | g-file-box] | d-tag.O] | v-monkey | x-and-then | d-←tag.O | v-post-box | b-{lion}] . y-command | x-and-then | v-tell | b-{hibiscus}
+= For every file O: copy O, and then send O to Alazun. Then talk to Ahelan.
+
+@ if-else.plan
+y-command | d-file-box | v-post-box | b-{lion} | [th-if | bl-that-clause] | z-{hibiscus} | v-west . y-command | v-stop | [th-if | bl-that-clause] | z-{hibiscus} | [v-west | v-not]
+= Send a file to Alazun if Ahelan answers. Stop if Ahelan does not answer.
+
+@ ask-who.plan
+y-command | [d-file-box | d-tag.O] | v-find . y-question | [b-wh | b-tag.E] | z-speaker | d-←tag.O | v-post-box . y-command | x-and-then | d-←tag.O | v-post-box | b-←tag.E
+= Find a file, O. Who, call them E, do I send O to? Then send O to E.
+
+@ send-check.plan
+y-command | [d-file-box | d-tag.O] | v-post-box | b-{lion} . y-command | x-and-then | v-see | d-whether-clause | z-{lion} | d-←tag.O | v-hold . y-command | v-tell | b-{hibiscus} | [th-if | bl-that-clause] | z-{lion} | d-←tag.O | [v-hold | v-not]
+= Send a file, O, to Alazun. Then see whether Alazun holds O. Talk to Ahelan if Alazun does not hold O.
+
+@ send-or-tell-one.plan
+y-command | [[d-file-box | d-tag.O] | v-find | x-and-then | SCOPE[d-←tag.O | v-post-box | b-{lion} | x-or-else | v-tell | b-{lion}]]
+= Find a file, O, and then send O to Alazun or, failing that, talk to Alazun.

@@ -2,8 +2,14 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { inForce } from "../interpret/in-force.js";
+import { forceOf } from "../interpret/run.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { readPlanGloss } from "../plan/read-gloss.js";
+import { refusalText } from "../plan/read-plan.js";
 import { entryById, liveEntries, loadPack, PackError, STORE_SPEAKER, type PackFiles } from "./pack.js";
+import { ruleMap } from "./rule-map.js";
+import { joinPacks, solverLog } from "./store.js";
 
 const tables = loadDefaultTables();
 const declaration = JSON.stringify({ name: "test", layer: "domain", roots: ["door"], closed: false });
@@ -92,6 +98,34 @@ z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←ta
     const facts = { "f.gloss": "@ a\nz-{lion} | g-guard\n" };
     assert.deepEqual(entryById(pack({ ...facts, "sidecar.json": '{"a":{"from":["b"],"batch":"x"}}' }), "a")?.from, ["b"]);
     assert.deepEqual(problems({ ...facts, "sidecar.json": '{"a":{"status":"confirmed","batch":3},"c":{}}' }), ["sidecar.json: a: no field `status`", "sidecar.json: a: `batch` has the wrong shape", "sidecar.json: no entry `c`"]);
+  });
+
+  const SEND = "y-command | [d-door | d-tag.O] | v-find . y-command | x-and-then | d-←tag.O | v-open";
+
+  it("takes a plan by its label, and a command under no other", () => {
+    const loaded = pack({ "p.gloss": `@ send.plan\n${SEND}\n` });
+    assert.deepEqual(loaded.entries.map((e) => [e.type, e.commitment, e.readings.length]), [["plan", "no", 2]]);
+    for (const id of ["send", "send.how", "plan"]) assert.equal(problems({ "p.gloss": `@ ${id}\n${SEND}\n` }).length, 1, id);
+  });
+
+  it("refuses a plan for the reader's own reasons", () => {
+    for (const gloss of ["y-command | v-wait . z-{lion} | v-walk", "y-command | v-walk . y-command | d-←tag.O | v-find"]) {
+      const read = readPlanGloss(gloss, tables);
+      assert.ok("refusals" in read);
+      assert.deepEqual(problems({ "p.gloss": `@ a.plan\n${gloss}\n` }), read.refusals.map((r) => `p.gloss:1: a.plan: ${refusalText(r)}`));
+    }
+  });
+
+  it("holds a plan that is never an order, a claim or a withdrawal", () => {
+    const loaded = pack({ "p.gloss": `@ guard\nz-{lion} | g-guard\n@ send.plan\n${SEND}\n` });
+    const store = joinPacks([loaded]);
+    for (const log of [loaded.log, store.log]) {
+      assert.deepEqual(inForce(log, (r) => forceOf(r) === "command"), []);
+      assert.equal(inForce(log, () => true).length, 1);
+    }
+    assert.deepEqual(liveEntries(store).map((e) => e.id), ["guard", "send.plan"]);
+    assert.deepEqual(solverLog(store, store.entries).entries.map((e) => e.at), [0]);
+    assert.deepEqual(ruleMap(store, tables).units.map((u) => u.id), ["guard"]);
   });
 
   it("reports every problem at once", () => {

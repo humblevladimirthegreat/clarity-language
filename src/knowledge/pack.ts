@@ -9,9 +9,11 @@ import { buildLog, type Log } from "../interpret/log.js";
 import { allReadings } from "../interpret/read.js";
 import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { readPlanGloss } from "../plan/read-gloss.js";
+import { refusalText } from "../plan/read-plan.js";
 import { rootOf } from "../realize/words.js";
 import { parseEntries, type EntryText } from "./entries.js";
-import { isHow, isMethod, readingStanding, type EntryStanding, type EntryType } from "./entry-type.js";
+import { isHow, isMethod, isPlan, readingStanding, type EntryStanding, type EntryType } from "./entry-type.js";
 import { spellGloss } from "./spell.js";
 
 /** Who says every entry: the store. An entry's *I* is whoever uses the pack. */
@@ -89,6 +91,7 @@ function typed(id: string, text: string, readings: readonly Reading[], tables: C
   const all = readings.map(readingStanding);
   const { type, ...standing } = all[0]!;
   if (isHow(id)) return isMethod(text, tables) ? { ...standing, type: "method" } : { why: "a `how` entry is a result with a sequence of acts as its cause" };
+  if (isPlan(id)) return { ...standing, type: "plan" };
   if (all.some((s) => s.type !== type)) return { why: "its sentences are of more than one type" };
   return type ? { ...standing, type } : { why: "it is no fact, rule or policy" };
 }
@@ -117,6 +120,11 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
         continue;
       }
       seen.set(entry.id, entry);
+      const plan = !binding && isPlan(entry.id) ? readPlanGloss(entry.gloss, tables, entry.id) : undefined;
+      if (plan && !("sentences" in plan)) {
+        for (const why of "why" in plan ? [plan.why] : plan.refusals.map(refusalText)) bad(why);
+        continue;
+      }
       const spelled = spellGloss(entry.gloss, tables);
       if ("why" in spelled) {
         bad(spelled.why);
@@ -137,7 +145,7 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
         else {
           const row = Object.hasOwn(sidecar, entry.id) ? (sidecar[entry.id] as SidecarRow) : {};
           entries.push({ ...entry, ...what, ...row, text, turn, readings });
-          log.entries.push(...own.entries);
+          log.entries.push(...(plan ? own.entries.map((e) => ({ ...e, plan: true as const })) : own.entries));
           log.readings.push(...readings);
           described.push(`@ ${entry.id}\n${text}\n`);
         }
@@ -166,12 +174,12 @@ export const namesOf = (entry: Pick<Entry, "id" | "joined">): string[] => [entry
 export const entryById = (pack: Pick<Pack, "entries">, id: string): Entry | undefined => pack.entries.find((e) => namesOf(e).includes(id));
 
 /**
- * The entries that stand: those with no reading a later entry withdraws ({@link inForce}), and with a source that still
+ * The entries that stand: those with no reading a later entry withdraws ({@link inForce}; nothing withdraws a plan), and with a source that still
  * holds. A source holds while everything it was derived from stands, so two entries derived only from each other do not.
  */
 export function liveEntries(pack: Pick<Pack, "entries" | "log">): Entry[] {
   const standing = new Set(inForce(pack.log, () => true));
-  const kept = pack.entries.filter((e) => e.readings.every((r) => standing.has(r)));
+  const kept = pack.entries.filter((e) => e.type === "plan" || e.readings.every((r) => standing.has(r)));
   const live = new Set<Entry>();
   const names = new Set<string>();
   for (let before = -1; before < live.size; ) {

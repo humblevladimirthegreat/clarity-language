@@ -44,11 +44,12 @@ export function joinPacks(packs: readonly Pack[]): Store {
 
 /**
  * The log the solver's jobs get for `entries`: those that stand, less what a source told. The solver claims a channel's
- * sentence plainly (solver.md#translation-table, row 30), so a told claim in its log would become the store's own.
+ * sentence plainly (solver.md#translation-table, row 30), so a told claim in its log would become the store's own. A plan
+ * claims nothing, so it is left out too.
  */
 export function solverLog(store: Store, entries: readonly Entry[]): Log {
   const live = new Set(liveEntries(store).map((e) => e.turn));
-  const turns = new Set(entries.filter((e) => live.has(e.turn) && e.owner?.kind !== "told").map((e) => e.turn));
+  const turns = new Set(entries.filter((e) => live.has(e.turn) && e.owner?.kind !== "told" && e.type !== "plan").map((e) => e.turn));
   const kept = store.log.entries.filter((e) => turns.has(e.at));
   return { ...store.log, entries: kept, readings: kept.flatMap((e) => e.readings) };
 }

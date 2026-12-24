@@ -165,7 +165,7 @@ A **statement kind** (`StatementKind`) is what a reading is as a move, read from
 
 ## In force
 
-A later reading **withdraws** an earlier move when it is the opposite act, or the same move said again under *no longer*. `inForce` (`src/interpret/in-force.ts`) gives the readings its caller picks that no later reading withdraws, by the rows of `WITHDRAWALS`.
+A later reading **withdraws** an earlier move when it is the opposite act, or the same move said again under *no longer*. `inForce` (`src/interpret/in-force.ts`) gives the readings its caller picks that no later reading withdraws, by the rows of `WITHDRAWALS`. A turn marked `plan` is a [stored plan](knowledge-store.md#types): it is never in force, and it withdraws nothing.
 
 The `riders` option names frames and claim details that ride on a move without changing the act: a restrictor, a condition hinge, a time hinge. They are left out when a move is placed and when two acts are compared, so that an order and a grant end by the act alone.
 

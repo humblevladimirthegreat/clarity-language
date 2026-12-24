@@ -140,8 +140,9 @@ function actOf(reading: Reading, riders: Riders = {}): Claim {
 /** One picked or withdrawing reading in log order, with its turn, the matcher's site for it, and its act without the riders' details. */
 type Placed = { reading: Reading; entry: LogEntry; turn: number; site: TermSite; act: Claim; move?: Move };
 
+/** Every reading of the log that is said: a stored plan orders nothing and withdraws nothing. */
 function placed(log: Log, riders?: Riders): Placed[] {
-  return log.entries.flatMap((entry, turn) => entry.readings.map((reading) => place(reading, entry, turn, riders)));
+  return log.entries.flatMap((entry, turn) => (entry.plan ? [] : entry.readings.map((reading) => place(reading, entry, turn, riders))));
 }
 
 function place(reading: Reading, entry: LogEntry, turn: number, riders?: Riders): Placed {

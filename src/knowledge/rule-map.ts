@@ -141,7 +141,7 @@ export function ruleMap(store: Store, lexicon: StepLexicon, index: RootIndex = r
   const units = [
     ...tools.map((fn) => toolUnit(fn, store.entries.filter((e) => e.tool === fn.name), lexicon)),
     ...store.entries.flatMap((e): Unit[] => {
-      if (e.type === "tool") return [];
+      if (e.type === "tool" || e.type === "plan") return [];
       const { claims, kinds, nouns } = shapesOf(e.readings, lexicon);
       // A lone claim about no variable is stated, and needs nothing; its nouns are members a universal reaches.
       return claims.length > 1 || kinds.length ? [{ id: e.id, entries: [e], gives: claims, needs: [...claims, ...kinds] }] : [{ id: e.id, entries: [e], gives: [...claims, ...nouns], needs: [] }];
