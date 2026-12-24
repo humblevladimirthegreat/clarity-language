@@ -263,8 +263,8 @@ function mergeMoves(into: Map<string, string>, entries: ReadonlyMap<string, stri
 
 /**
  * The respeller's inventory the map gives: each changed set's moved members in the place its made-of names (a sense
- * set's keys are each stored role letter plus the old sense form, and a set of hooks moves the `hook` slot too). A set no word spells adds nothing; two sets that
- * move one spelling in one place to two spellings throw.
+ * set's keys are each stored role letter plus the old sense form, and a set of hooks moves the `hook` slot too). A set
+ * no word spells adds nothing; two sets that move one spelling in one place to two spellings throw.
  */
 export function mapInventory(map: FormsMap): Inventory {
   const words = new Map<string, string>();
