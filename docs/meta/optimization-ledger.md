@@ -1294,6 +1294,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, the probe matched follow-up text the S4 worker wrote (call 20), not a search of the verify log
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1471,6 +1472,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1643,6 +1645,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2066,6 +2069,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2221,6 +2225,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2375,6 +2380,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2597,6 +2603,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2747,6 +2754,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, the same text match; S4's one scoped verify passed with 0 new keys
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2962,6 +2970,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, heredoc calls by the phase owner matched the probe, 0 `deny-stdin-read` and 0 `diagnose-background` fires, and the pack flags no timeout
   - summaries-drop-cues 2026-12-24: not exercised, 11 matched heredoc calls, no `deny-stdin-read` or `diagnose-background` fire, none ran to its timeout
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, 10 matched heredoc calls by the phase owner, 0 `deny-stdin-read` and 0 `diagnose-background` fires, and the pack flags no timeout
+  - optimization-refill-2026-12-23-2 2026-12-24: harm, `deny-stdin-read` fired once (S1 call 18) on `grep … $F`, where `$F` came from a `grep -rl` that does find a file (`src/define-cli.mjs`, call 20), so it would not have blocked; it cost one resend of a 2k-character call. `diagnose-background` fired twice (S2 call 44, S3 about call 18), and neither agent ran `ps`; still `regressed`
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3325,6 +3334,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, the owner ran `follow-ups-prune --stale` (call 11), which listed 0 of 55 items, so there was none to mark, and no writer ran
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3500,6 +3510,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3710,6 +3721,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3850,6 +3862,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4073,6 +4086,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -4235,6 +4249,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4371,6 +4386,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4507,6 +4523,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4642,6 +4659,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -4777,6 +4795,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -5007,6 +5026,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -5139,6 +5159,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -5271,6 +5292,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -5403,6 +5425,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -5533,6 +5556,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -5663,6 +5687,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, one `worker` leaf ran, beside three read-only researchers
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -5793,6 +5818,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -5922,6 +5948,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -6052,6 +6079,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -6181,6 +6209,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -6309,6 +6338,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -6491,6 +6521,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -6612,6 +6643,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -6732,6 +6764,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -6851,6 +6884,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -6966,6 +7000,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -7080,6 +7115,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -7194,6 +7230,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -7319,6 +7356,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, the phase did not park; the matched `git log` over `docs/plans/active/` (call 21) came before an ordinary handoff, which passed `handoff-check` first time (call 27)
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, the phase did not park; the matched `git log` over `docs/plans/active/` (call 29) came before an ordinary preflight handoff
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, the phase did not park; the matched `git show` calls read the last refill's handoff
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -7442,6 +7480,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -7548,6 +7587,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -7693,6 +7733,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -7796,6 +7837,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -7921,6 +7963,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -8023,6 +8066,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -8125,6 +8169,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -8338,6 +8383,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -8436,6 +8482,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -8587,6 +8634,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -8698,6 +8746,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -8791,6 +8840,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -8884,6 +8934,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -8977,6 +9028,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -9120,6 +9172,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -9208,6 +9261,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -9296,6 +9350,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -9383,6 +9438,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, the probe matched proof commands quoted in S4's report; no leaf ran `engine-diff`
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -9465,6 +9521,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -9585,6 +9642,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -9662,6 +9720,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -9739,6 +9798,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -9875,6 +9935,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, the owner never ran `grammar-rows -- --summary-only`; its two `outline -- --prose` calls (24 and 39, about 32k of carry with the other commands in them) read sections for the stories' rulings
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -9960,6 +10021,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -10025,6 +10087,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -10089,6 +10152,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -10250,6 +10314,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -10304,6 +10369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -10357,6 +10423,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, no *Machine stops* section, and the pack shows no heavy-lock wait and no gap over 2 min
   - summaries-drop-cues 2026-12-24: not exercised, no *Machine stops* section, and the heavy lock was waited on for 0.0 min
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, no *Machine stops* section, and the pack shows no heavy-lock run and no gap over 2 min
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, no *Machine stops* section; the 108-minute gap was S2 at work
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -10411,6 +10478,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, no foreign-word fence was written; the match was S2 profiling the `lint-md-balance` job
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -10465,6 +10533,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: no effect, the change added four story files and edited docs, but the owner never ran `--changed --lints`; of its three `--changed` checks (calls 33, 37 and 38; 47 s, 31 s and 38 s) the first failed on a test, not on lint, and the others passed; still `regressed`
   - summaries-drop-cues 2026-12-24: no effect, the clusters edited docs, but the owner never ran `--changed --lints`; it ran `lint:meta-docs` by name in the same call as the full scoped check, which passed first time (call 33, 164 s)
   - agent-ideas-refill-2026-12-23-3 2026-12-24: no effect, cluster S added four files under `docs/`, but the owner never ran `--changed --lints`; of its three `--changed` checks (calls 58, 59 and 64; 38 s, 32 s and 31 s) the first failed on a test, not on lint, and the others passed; still `regressed`
+  - optimization-refill-2026-12-23-2 2026-12-24: no effect, the owner wrote five story files and ran `verify -- --changed` (call 41) without `--lints` first; it passed at once, so nothing was lost; still `regressed`
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -10493,7 +10562,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** agents the `guard-wait-loop` hook fired for: whether their next wait is one foreground `until` loop on the task's output file, or `sleep N; tail` turns
 - **Harm:** a wait on a wrong or missing output file that runs to its 600 s timeout, or an agent that waits while other work was ready
 - **Probe:** `hook guard-wait-loop` or `phase-owner: bash /sleep \d{2,}; .*\/tasks/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
@@ -10536,6 +10605,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: helped, `guard-wait-loop` denied S3's wait by process name, and its next wait was one `until` loop on the task's output file (call 20, 12k)
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -10636,6 +10706,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, no test file was over its budget; the probe matched only the text of a quoted item in the script that wrote the stories (call 29)
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -10734,6 +10805,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, trigger not met: the recording step (call 32) named no failing test in the output shown, and the one full `verify` passed
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -10788,6 +10860,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -10875,6 +10948,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: no effect, the auditor ran `realize -- view` on three texts in one call (call 14) without `--short`, and took the full JSON (about 7k of carry with the two greps beside it); no wrapper script and no filter
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -11002,6 +11076,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -11101,6 +11176,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -11135,6 +11211,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -11168,6 +11245,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-176 Name the backlog test when a story or an epic is edited
 
@@ -11198,6 +11276,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -11265,6 +11344,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -11286,6 +11366,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -11320,6 +11401,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -11338,6 +11420,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+  - optimization-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
