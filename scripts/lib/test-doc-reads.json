@@ -10150,7 +10150,7 @@
     "tracked": true
   },
   "src/spec/ir.test.ts": {
-    "hash": "b4a0d88a012f",
+    "hash": "745fcaa91160",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
