@@ -8943,8 +8943,21 @@
     ],
     "tracked": true
   },
+  "src/plan/machine.test.ts": {
+    "hash": "8ac419610751",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/plan/fixtures/machine.gloss",
+      "src/plan/fixtures/trial.gloss",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/plan/read-plan.test.ts": {
-    "hash": "76b40c10fab7",
+    "hash": "d26735c30a08",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

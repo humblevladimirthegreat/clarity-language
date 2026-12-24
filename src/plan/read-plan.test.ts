@@ -67,6 +67,14 @@ describe("what a plan may hold", () => {
     assert.deepEqual(once!.steps.map((s) => s.repeats), [[]]);
   });
 
+  it("each of two sets reaches the steps after it, the later one inside the earlier", () => {
+    const EVERY_FILE = "[[d-everything | g-file-box] | d-tag.O]";
+    const EVERY_PERSON = "[[b-everything | g-person] | b-tag.E]";
+    const reach = (gloss: string): string[][] => plan(gloss)[0]!.steps.map((s) => s.repeats.map((t) => (t.kind === "list" ? t.join!.raw[0]! : "")));
+    assert.deepEqual(reach(`y-command | [${EVERY_FILE} | v-post-box | ${EVERY_PERSON} | x-and-then | d-←tag.O | v-monkey]`), [["d", "b"], ["d", "b"]]);
+    assert.deepEqual(reach(`y-command | [v-walk | x-and-then | ${EVERY_FILE} | v-monkey | x-and-then | v-tell | ${EVERY_PERSON} | x-and-then | d-←tag.O | v-post-box | b-←tag.E]`), [[], ["d"], ["d", "b"], ["d", "b"]]);
+  });
+
   it("a condition, with what a clause under it recalls", () => {
     assert.deepEqual(trialPlan("if-else").map((s) => s.steps.map((step) => [step.path, step.conditions.length])), [[["if", 1]], [["if", 1]]]);
     assert.deepEqual(trialPlan("send-check")[2]!.recalls.map((r) => [r.tag, r.from]), [["back", "p:0.0"]]);
