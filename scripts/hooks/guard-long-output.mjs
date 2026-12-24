@@ -295,47 +295,55 @@ export function check(command, cwd, root, agentType) {
   return { markdown: !exempt && total > LIMIT ? offenders : [], rawTest, catChars, stagePage };
 }
 
+/** `check` on a Bash call's hook input. */
+function checkCall(input) {
+  const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
+  return check(input.tool_input.command, input.cwd || root, root, input.agent_type);
+}
+
+/** The block reason for a Bash call's hook input, or null to let it run; `checked` is its `check`. */
+export function denial(input, checked = checkCall(input)) {
+  const { command } = input.tool_input;
+  if (chainBlocked(command, input.agent_type)) {
+    return (
+      `Blocked: this call chains ${longChecks(command).join(", ")}. Your prompt cache lasts five minutes, and chained checks ` +
+      "can run past that, so the next call would write your whole context again. Run each check in its own Bash call.\n"
+    );
+  }
+  if (checked.rawTest) {
+    return (
+      "Blocked: a direct tsx --test / node --test run prints each failure's whole input (a failed assert.match prints the full program). " +
+      "Run npm test -- FILE (add --test-name-pattern=NAME for one test; env vars such as UPDATE_GOLDEN=1 pass through): " +
+      "it prints a capped footer and saves the full output to tmp/logs/test-last.log. " +
+      "To keep the raw run, pipe it into a filter (| grep -E '^# (pass|fail)') or redirect it to a file under tmp/scratch/.\n"
+    );
+  }
+  const offenders = checked.markdown;
+  return offenders.length === 0 ? null : markdownRefusal(offenders, procedureArg(offenders[0][2], offenders[0][3]));
+}
+
 function main() {
   const input = JSON.parse(readFileSync(0, "utf8"));
-  const command = input?.tool_input?.command;
-  if (typeof command !== "string") process.exit(0);
-  const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
-  const { markdown: offenders, rawTest, catChars, stagePage } = check(command, input.cwd || root, root, input.agent_type);
-  if (chainBlocked(command, input.agent_type)) {
+  if (typeof input?.tool_input?.command !== "string") process.exit(0);
+  const checked = checkCall(input);
+  const blocked = denial(input, checked);
+  if (blocked !== null) {
     logFire("guard-long-output", "deny", input);
-    process.stderr.write(
-      `Blocked: this call chains ${longChecks(command).join(", ")}. Your prompt cache lasts five minutes, and chained checks ` +
-        "can run past that, so the next call would write your whole context again. Run each check in its own Bash call.\n",
-    );
+    process.stderr.write(blocked);
     process.exit(2);
   }
-  if (rawTest) {
-    logFire("guard-long-output", "deny", input);
-    process.stderr.write(
-      "Blocked: a direct tsx --test / node --test run prints each failure's whole input (a failed assert.match prints the full program). " +
-        "Run npm test -- FILE (add --test-name-pattern=NAME for one test; env vars such as UPDATE_GOLDEN=1 pass through): " +
-        "it prints a capped footer and saves the full output to tmp/logs/test-last.log. " +
-        "To keep the raw run, pipe it into a filter (| grep -E '^# (pass|fail)') or redirect it to a file under tmp/scratch/.\n",
-    );
-    process.exit(2);
+  const agent = input.agent_id || input.session_id;
+  const marks = process.env.LONG_OUTPUT_NUDGE_DIR || tmpPath("cache", "long-output-nudge");
+  const nudges = [
+    ["guard-long-output", savedAdvice(checked.catChars, input.agent_type), agent],
+    ["grammar-prose", proseAdvice(checked.stagePage, input.agent_type), `${agent}-grammar-prose`],
+  ].filter(([, advice, mark]) => advice && typeof agent === "string" && agent && firstFire(marks, mark));
+  for (const [name] of nudges) logFire(name, "nudge", input);
+  if (nudges.length > 0) {
+    const additionalContext = nudges.map(([, advice]) => advice).join("\n");
+    process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext } }));
   }
-  if (offenders.length === 0) {
-    const agent = input.agent_id || input.session_id;
-    const marks = process.env.LONG_OUTPUT_NUDGE_DIR || tmpPath("cache", "long-output-nudge");
-    const nudges = [
-      ["guard-long-output", savedAdvice(catChars, input.agent_type), agent],
-      ["grammar-prose", proseAdvice(stagePage, input.agent_type), `${agent}-grammar-prose`],
-    ].filter(([, advice, mark]) => advice && typeof agent === "string" && agent && firstFire(marks, mark));
-    for (const [name] of nudges) logFire(name, "nudge", input);
-    if (nudges.length > 0) {
-      const additionalContext = nudges.map(([, advice]) => advice).join("\n");
-      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext } }));
-    }
-    process.exit(0);
-  }
-  logFire("guard-long-output", "deny", input);
-  process.stderr.write(markdownRefusal(offenders, procedureArg(offenders[0][2], offenders[0][3])));
-  process.exit(2);
+  process.exit(0);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

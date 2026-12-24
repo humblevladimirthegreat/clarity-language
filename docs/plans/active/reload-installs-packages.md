@@ -34,9 +34,9 @@ None yet.
 
 ## Clusters left
 
-1. C1: `scripts/lib/node-modules-sync.ts`, `scripts/lib/run-queue-npm-ci.test.ts`, `scripts/lib/reload-commands.ts` (new), `scripts/run-queue.ts` (the end of `main()`), `docs/meta/procedures/queues.md`.
-2. C2: `scripts/lib/reload-commands.ts` and its test, `scripts/hooks/bash-denials.mjs` (new) and its test, `scripts/hooks/deny-run-queue.mjs` and its test, `scripts/hooks/guard-long-output.mjs`, `scripts/hooks/guard-worktree-cd.mjs`, `scripts/lib/run-queue-args.ts` and its test, `scripts/run-queue.ts`, `scripts/lib/runner-status.ts` and its test, `docs/meta/procedures/queues.md`.
-3. C3: `scripts/lib/runner-api.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/controls.ts`, `scripts/runner-ui/page.ts`, `scripts/runner-ui/index.html`, `scripts/runner-ui/style.css`, `scripts/lib/git-scenes/runner-ui.ts`, `scripts/runner-ui.test.ts`, `docs/meta/procedures/runner-ui.md`.
+1. C1 (D1, D2, D9): `scripts/lib/node-modules-sync.ts`, `scripts/lib/run-queue-npm-ci.test.ts`, `scripts/lib/reload-commands.ts` (new), `scripts/run-queue.ts` (the end of `main()`), `docs/meta/procedures/queues.md`.
+2. C2 (D3, D4, D5, D6, D7, D8, D9): `scripts/lib/reload-commands.ts` and its test, `scripts/hooks/bash-denials.mjs` (new) and its test, `scripts/hooks/deny-run-queue.mjs` and its test, `scripts/hooks/guard-long-output.mjs`, `scripts/hooks/guard-worktree-cd.mjs`, `scripts/lib/run-queue-args.ts` and its test, `scripts/run-queue.ts`, `scripts/lib/runner-status.ts` and its test, `docs/meta/procedures/queues.md`.
+3. C3 (D8, D9, D10, D11): `scripts/lib/runner-api.ts`, `scripts/runner-ui.ts`, `scripts/runner-ui/controls.ts`, `scripts/runner-ui/page.ts`, `scripts/runner-ui/index.html`, `scripts/runner-ui/style.css`, `scripts/lib/git-scenes/runner-ui.ts`, `scripts/runner-ui.test.ts`, `docs/meta/procedures/runner-ui.md`.
 
 ## Open files
 

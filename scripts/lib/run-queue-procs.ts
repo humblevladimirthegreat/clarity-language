@@ -88,7 +88,7 @@ export function track(child: ChildProcess, story: string | null = null): ChildPr
 }
 
 /** Sends `signal` to `child`'s process group: false when the group has already gone. */
-function signalGroup(child: ChildProcess, signal: NodeJS.Signals): boolean {
+export function signalGroup(child: ChildProcess, signal: NodeJS.Signals): boolean {
   try {
     if (child.pid) process.kill(-child.pid, signal);
     return true;

@@ -50,7 +50,9 @@
 // changes a file in the runner's import closure, at any `parallel`, only makes the runner log that it goes on with its
 // launch code until a reload, and keep a stale-code note in the lock, which the status and the runner UI show as
 // `runner code changed since launch (by <id>: <files>); reload to pick it up` until any reload, whose new child starts
-// a fresh lock. Between the two children the launcher runs the UI's command at reload.
+// a fresh lock. The old child's last act is `beforeReload` (scripts/lib/reload-commands.ts): the main checkout's packages
+// brought in step, then the waiting commands of `--at-reload`; a sync that fails twice ends the run with exit 2. Between
+// the two children the launcher runs the UI's command at reload.
 import { AsyncLocalStorage } from "node:async_hooks";
 import { type ChildProcess, spawn } from "node:child_process";
 import { createWriteStream, mkdirSync, rmSync } from "node:fs";
@@ -114,6 +116,7 @@ import { startSampler } from "./lib/machine-load.ts";
 import { launchSync, realNpmCi } from "./lib/node-modules-sync.ts";
 import { gcAtLaunch } from "./lib/worktree-gc.ts";
 import { runReloadCommand } from "./lib/reload-command.ts";
+import { askAtReload, beforeReload } from "./lib/reload-commands.ts";
 import { runnerLine, runnerStatus } from "./lib/runner-status.ts";
 import { countMerge, type PhaseLaunch } from "./lib/run-queue-phases.ts";
 import { endOwedNow } from "./lib/run-queue-stop-now.ts";
@@ -1212,6 +1215,12 @@ async function main(): Promise<void> {
     if (!asked.ok) process.exit(2);
     return;
   }
+  if (args.mode === "at-reload" || args.mode === "at-reload-remove") {
+    const asked = await askAtReload(REPO_ROOT, args, { env: process.env, standing: (main, id) => storyStanding(loadBacklog(checkoutAt(main), new Date()), id) });
+    (asked.ok ? console.log : console.error)(asked.message);
+    if (!asked.ok) process.exit(2);
+    return;
+  }
   if (args.mode === "reload" || args.mode === "stop") {
     const asked = args.mode === "reload" ? askReload(REPO_ROOT) : askStop(REPO_ROOT, args.when ?? "now");
     if (!asked.ok) {
@@ -1246,7 +1255,7 @@ async function main(): Promise<void> {
       out.write(text);
     };
     out.write(`\n${logStamp()} run-queue: launch: npm run run-queue -- ${process.argv.slice(2).join(" ")}\n`);
-    // The main checkout is brought in step here only, at a launch or resume: a reload restarts the child below.
+    // The main checkout is brought in step here at a launch or resume; at a reload the old child does it (`beforeReload`).
     const unsynced = await launchSync({ log: (line) => emit(`${logStamp()} ${line}\n`), npmCi: realNpmCi }, REPO_ROOT);
     if (unsynced) {
       console.error(unsynced);
@@ -1364,7 +1373,22 @@ async function main(): Promise<void> {
   stopSampler = startSampler({ mainRoot: mainCheckoutRoot(REPO_ROOT) ?? REPO_ROOT, stories: () => readLock(REPO_ROOT)?.stories ?? [], slotsHeld: () => heldHeavySlots(REPO_ROOT) });
   try {
     launchTracking(deps, { env: process.env, resume: args.resume });
-    code = await new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling, fired: held.lock.stopAfter ?? null }).run();
+    const run = new QueueRun(deps, { resume: args.resume, merged: mergedBefore, defaultCeiling: runCeiling, fired: held.lock.stopAfter ?? null });
+    code = await run.run();
+    if (code === RELOAD_EXIT) {
+      const ended = await beforeReload({
+        root: checkout,
+        log: deps.log,
+        emit: (chunk) => void process.stdout.write(chunk),
+        sync: { log: deps.log, npmCi: deps.npmCi },
+        builds: () => run.claims(loadBacklog(checkout, new Date())).map((s) => s.id),
+        standing: (id) => storyStanding(loadBacklog(checkout, new Date()), id),
+        stopAsked: () => asked,
+        doing: held.idle,
+      });
+      code = ended.code;
+      if (ended.why !== null) console.error(`run-queue: ${ended.why}; the run ends here, so launch it again once npm ci passes`);
+    }
   } finally {
     stopSampler();
     if (code === RELOAD_EXIT) {

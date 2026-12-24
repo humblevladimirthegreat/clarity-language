@@ -32,6 +32,7 @@ import { parallelAdvice, type ParallelAdvice, type StoriesRow } from "./parallel
 import { readAdviceMark } from "./advice-mark.ts";
 import { staleLine } from "./run-queue-reload.ts";
 import { readReloadCommand, type ReloadCommand } from "./reload-command.ts";
+import { waitingCommands, waitingLine, type WaitingCommand } from "./reload-commands.ts";
 import { latestUsage, type RunnerUsage } from "./usage-latest.ts";
 import { epicFile, formatPhase, storyId } from "./plan-paths.ts";
 import { type Checkout, runCheckout } from "./checkouts.ts";
@@ -155,6 +156,8 @@ export type RunnerStatus = {
   backupBehind: BackupLag | null;
   /** The command the launcher runs at the runner's next reload (scripts/lib/reload-command.ts); null with none. */
   reloadCommand: ReloadCommand | null;
+  /** The commands the runner's child runs at a reload, set with `run-queue --at-reload` (scripts/lib/reload-commands.ts), in the order set. */
+  waitingCommands: WaitingCommand[];
 };
 
 /** The runner's stale-code note: the merge `by` that first skipped a reload, the runner files changed since, its line. */
@@ -421,6 +424,8 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     const step = spec.status === "finishing" ? nextEndStep(spec.kind === REFILL_KIND, stateOf(spec.id).spent ?? [], skipRetro) : null;
     return slotOf(spec, spec.id, { step, stop: null, held: null, park: null, since: sinceOf(spec.id), wait: null });
   });
+  const load = loadOf(root, parallel, opts.claims?.now ?? new Date(), env, opts.git);
+  const main = mainCheckoutRoot(root, opts.git) ?? root;
   return {
     running,
     pid: running ? pid : null,
@@ -442,14 +447,15 @@ export function runnerStatus(root: Checkout, env: NodeJS.ProcessEnv = process.en
     cloudCap: read?.cloudCap ?? 0,
     cloudStop: lock?.cloudStop?.why ?? null,
     sessionBuilds,
-    load: loadOf(root, parallel, opts.claims?.now ?? new Date(), env, opts.git),
-    usage: latestUsage(mainCheckoutRoot(root, opts.git) ?? root, opts.claims?.now ?? new Date()),
+    load,
+    usage: latestUsage(main, opts.claims?.now ?? new Date()),
     staleCode: lock?.stale ? { by: lock.stale.by, files: [...lock.stale.files], line: staleLine(lock.stale.by, lock.stale.files, read?.autoReload === true) } : null,
     stopAfterFired: lock?.stopAfter ?? null,
     slotHold: running ? (lock?.hold ?? null) : null,
     idleReason: running ? (lock?.idle ?? null) : null,
     backupBehind: reportedLag(opts.backupBehind ? opts.backupBehind(root) : backupBehind(root, opts.git ? { run: opts.git, input: opts.gitInput ?? gitInput } : undefined), opts.claims?.now ?? new Date()),
     reloadCommand: readReloadCommand(root),
+    waitingCommands: waitingCommands(main),
   };
 }
 
@@ -556,7 +562,8 @@ export function runnerLine(status: RunnerStatus, now: Date = new Date()): string
   const cloud = [...headLines, ...(status.cloud.length ? cloudLines(status.cloud) : [])].map((l) => `\n${l}`).join("");
   const builds = status.sessionBuilds.length ? claimLines(status.sessionBuilds, now).map((l) => `\n${l}`).join("") : "";
   const command = status.reloadCommand ? `\ncommand at next reload: ${status.reloadCommand.command}` : "";
-  return `${lockLine(status)}${idle}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${cloud}${builds}`;
+  const waiting = status.waitingCommands.map((c) => `\n${waitingLine(c)}`).join("");
+  return `${lockLine(status)}${idle}${lockError}${stops}${stale}${backup ? `\n${backup}` : ""}${load}${command}${waiting}${cloud}${builds}`;
 }
 
 /** `lag` when it is past the backup's limits at `now`, else null. */

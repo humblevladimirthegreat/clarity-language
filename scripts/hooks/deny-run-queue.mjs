@@ -10,7 +10,9 @@
  * (`npm --prefix . run run-queue`, `npm run -w x run-queue`), or `scripts/run-queue.ts` run by `tsx`, `node` or a
  * runner. Passes: `--status` (it only reads the backlog, its store and the lock), `--help` or `-h` anywhere after
  * the script (it prints the help and exits before any lock; the same for `run-story` and `runner-ui`), and any mention as an argument
- * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`).
+ * (`grep run-queue`, `npm test -- scripts/run-queue.test.ts`, `sed -n 1,20p scripts/run-queue.ts`). So does a call that
+ * sets a command at reload or takes one back (`--at-reload`, `--reason`, `--after`, `--at-reload-remove`), when it is
+ * the whole command (`atReloadCall`); `run-queue` itself puts the command through every denying hook (`bash-denials.mjs`).
  *
  * `run-story` (`scripts/run-story.ts`) is guarded the same way: a launch (`<id> --cloud`, with or without `--again`),
  * `--watch` and `--cancel` are denied, since each spends the window unattended or ends a held launch and its watcher;
@@ -45,9 +47,10 @@
  * `grep "a\|b"` pattern) is never read as a command; `$(…)` and backticks outside quotes still split.
  *
  * Also denied, by Edit, Write or MultiEdit, or by a Bash command that names it and is not a plain read (`cat`, `head`,
- * `tail`, `less`, `grep`, `jq`, `wc`, `ls`, `stat`, `diff`, with no `>` redirect): a write to the command at reload
- * (`tmp/state/queues/reload-command.json`), the shell command the launcher runs at the runner's next reload, outside
- * any session's permissions; the user sets it from the runner UI. Wired on Bash and on Edit|Write|MultiEdit. The
+ * `tail`, `less`, `grep`, `jq`, `wc`, `ls`, `stat`, `diff`, with no `>` redirect): a write to the runner UI's command at
+ * reload (`tmp/state/queues/reload-command.json`) or to the waiting commands (`tmp/state/queues/reload-commands/`),
+ * which the runner runs at a reload, outside any session's permissions: the command line is a session's one way to set
+ * one. Wired on Bash and on Edit|Write|MultiEdit. The
  * runner's settings need no rule here: they live in the backlog's store, which refuses every settings command from a
  * Claude Code session (docs/meta/procedures/queues.md#the-settings).
  *
@@ -379,8 +382,24 @@ export function segments(command) {
 /** True when one of `words` is `--help` or `-h`, which each guarded script answers before any other work. */
 const asksHelp = (words) => words.some((w) => ["--help", "-h"].includes(unquote(w)));
 
-/** True when a shell command starts, resumes or stops a run queue anywhere in it (a `--status` or `--help` call passes). */
+/** A flag's value in `atReloadCall`: a plain word or one quoted string that the shell expands nothing in, not starting with `-`. */
+const LITERAL_VALUE = String.raw`(?:[\w./:@%+,=][\w./:@%+,=-]*|'(?!-)[^']+'|"(?!-)(?:[^"\\$\x60]|\\[\\"$\x60])+")`;
+
+const AT_RELOAD_CALL = new RegExp(
+  String.raw`^[ \t]*npm(?:[ \t]+(?:-s|--silent))?[ \t]+run(?:[ \t]+(?:-s|--silent))?[ \t]+run-queue[ \t]+--` +
+    String.raw`(?:[ \t]+--(?:at-reload|at-reload-remove|reason|after)[ \t]+${LITERAL_VALUE})+[ \t]*$`,
+);
+
+/**
+ * True when the whole command is one `npm run run-queue --` call whose only flags are those of the commands at reload,
+ * each followed by its value (`LITERAL_VALUE`): no `VAR=` in front, which could hide the session, no `$(…)` in double
+ * quotes, which this session's shell would run unseen by a hook, and no other command, pipe or redirect beside it.
+ */
+export const atReloadCall = (command) => AT_RELOAD_CALL.test(command);
+
+/** True when a shell command starts, resumes or stops a run queue anywhere in it (a `--status` or `--help` call, or a lone `atReloadCall`, passes). */
 export function runsQueue(command) {
+  if (atReloadCall(command)) return false;
   return segments(command).some((words) => {
     const at = scriptWordIndex(words, "run-queue");
     return at >= 0 && !words.slice(at + 1).some((w) => unquote(w) === "--status") && !asksHelp(words.slice(at + 1));
@@ -560,10 +579,10 @@ export function startsUi(command) {
 export const callsUiControl = (command) =>
   /(?:^|[^\w.-])(?:127\.0\.0\.1|localhost)(?::\d+)?\/api\/control\//i.test(command);
 
-/** True when a path is the command at reload, which the launcher runs at the runner's next reload. */
-export const isReloadCommandFile = (path) => /(?:^|\/)tmp\/state\/queues\/reload-command\.json$/.test(path);
+/** True when a path is the runner UI's command at reload or in the folder of the waiting ones, which the runner runs at a reload. */
+export const isReloadCommandFile = (path) => /(?:^|\/)tmp\/state\/queues\/reload-command(?:\.json$|s\/)/.test(path);
 
-const COMMAND_MENTION = /\breload-command\.json\b/;
+const COMMAND_MENTION = /\breload-command\.json\b|\bqueues\/reload-commands\b/;
 const READERS = new Set(["cat", "head", "tail", "less", "more", "grep", "rg", "jq", "wc", "ls", "stat", "diff", "file"]);
 
 /** True when a path is in the grants folder, which only the grant hook and the grant launcher write (`run-queue-grant.ts`). */
@@ -576,7 +595,7 @@ export function writesGrant(command) {
   return writesMentioned(command, GRANT_MENTION);
 }
 
-/** True when a shell command may write the command at reload: it names it outside a plain read. */
+/** True when a shell command may write a command at reload: it names its file or folder outside a plain read. */
 export function writesReloadCommand(command) {
   return writesMentioned(command, COMMAND_MENTION);
 }
@@ -601,7 +620,9 @@ export const REASON =
   "and starts its own claude -p sessions, and a session's Bash call is killed after two hours. Give the user the command " +
   "from docs/meta/procedures/queues.md#starting-stopping-resuming to run instead; with no terminal, the user may grant one " +
   "command by sending `authorize run-queue [flags]` as a message of its own (queues.md#granted-commands). " +
-  "`npm run run-queue -- --status` is allowed.";
+  "`npm run run-queue -- --status` is allowed, and so is a command for the runner's next reload, as the whole command with each value " +
+  "one plain or quoted word and no $ or backtick in double quotes: `npm run run-queue -- --at-reload '<command>' --reason '<why>' [--after <story>]`, " +
+  "or `--at-reload-remove <n>` (queues.md#commands-at-reload).";
 
 export const LONE_CLAIM_REASON =
   "A claim (npm run run-story -- <id> --session, with or without --force or --again) must be the whole command: no cd, pipe, " +
@@ -629,9 +650,9 @@ export const CONTROL_REASON =
   "instead. Reading /api/status, /api/backlog and /api/logs is allowed.";
 
 export const COMMAND_REASON =
-  "The command at reload (tmp/state/queues/reload-command.json) is a shell command the runner's launcher runs at its next " +
-  "reload, outside this session's permissions: the user sets it in the runner UI's At next reload part. Give the user the " +
-  "command to set there instead. Reading it (Read, cat, jq) is allowed.";
+  "The commands at reload (tmp/state/queues/reload-command.json and reload-commands/) are shell commands the runner runs at a " +
+  "reload, outside this session's permissions, so no session writes the files. Set one with `npm run run-queue -- --at-reload " +
+  "'<command>' --reason '<why>' [--after <story>]` as the whole command (queues.md#commands-at-reload). Reading them (Read, cat, jq) is allowed.";
 
 export const GRANT_REASON =
   "The grants folder (tmp/state/queues/run-queue-grants/) holds the runner commands the user granted, which the grant " +

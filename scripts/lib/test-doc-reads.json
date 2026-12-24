@@ -383,6 +383,15 @@
     ],
     "tracked": true
   },
+  "scripts/hooks/bash-denials.test.ts": {
+    "hash": "ceb761dddd68",
+    "reads": [
+      ".claude/settings.json",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/hooks/check-new-skills.test.ts": {
     "hash": "764f7114ba37",
     "reads": [
@@ -449,7 +458,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "c9bb27c7680a",
+    "hash": "5f4f0396ba14",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2831,6 +2840,28 @@
     ],
     "tracked": true
   },
+  "scripts/lib/reload-commands.test.ts": {
+    "hash": "b9666c73dc36",
+    "reads": [
+      "package.json",
+      "scripts/hooks/bash-denials.mjs",
+      "scripts/hooks/deny-merge-main.mjs",
+      "scripts/hooks/deny-pattern-kill.mjs",
+      "scripts/hooks/deny-prettier.mjs",
+      "scripts/hooks/deny-release.mjs",
+      "scripts/hooks/deny-stdin-read.mjs",
+      "scripts/hooks/grant-run-queue.mjs",
+      "scripts/hooks/guard-long-output.mjs",
+      "scripts/hooks/guard-wait-loop.mjs",
+      "scripts/hooks/guard-worktree-cd.mjs",
+      "scripts/hooks/nudge-read-before-edit.mjs",
+      "scripts/lib/backlog-priority-grant.ts",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/reload-commands.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/retarget-id.test.ts": {
     "hash": "5d6636273ecc",
     "reads": [
@@ -2923,7 +2954,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-args.test.ts": {
-    "hash": "8853d138deaf",
+    "hash": "a0877e3c5d3a",
     "reads": [
       "tsconfig.json"
     ],
