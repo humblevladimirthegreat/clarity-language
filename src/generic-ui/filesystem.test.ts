@@ -13,7 +13,7 @@ import { connectFilesystem, filesystemManifest, filesystemPolicy } from "./files
 import { createUiHost, type CallMade } from "./host.js";
 import { loadManifest } from "./manifest.js";
 import { MCP, type McpAdapter } from "./mcp.js";
-import { tables } from "./test-apps.js";
+import { stubApplications, tables } from "./test-apps.js";
 
 const root = realpathSync(mkdtempSync(join(tmpdir(), "generic-ui-filesystem-")));
 let server: McpAdapter;
@@ -93,6 +93,59 @@ describe("the filesystem server", () => {
   it("a ban over every file holds for a file the person names", async () => {
     const say = ui([...POLICY, { speaker: "policy", at: POLICY.length, text: "zezuyon dual gavonal vanalayebel hwuvul." }]);
     assert.match(reasons(await say("yol d<notes/today.txt> vanalayebel."))[0]!, /^forbidden/);
+  });
+});
+
+/** A rule of the policy, after its own bans. */
+const rules = (...texts: string[]): Turn[] => [...POLICY, ...texts.map((text, i) => ({ speaker: "policy", at: POLICY.length + i, text }))];
+
+describe("a rule over a folder or a path", () => {
+  const READ = (path: string) => `yol d<${path}> vanalayebel.`;
+  const HELD = (folder: string) => `zezuyon dual gwedovonal bl<${folder}> vanalayebel hwuvul.`;
+  const FORBIDDEN = /^forbidden: zezuyon /;
+
+  it("holds back a read of a file in a banned folder, however the file and the folder are written", async () => {
+    for (const folder of ["notes", "notes/", join(root, "notes")]) {
+      const say = ui(rules(HELD(folder)));
+      for (const path of ["notes/today.txt", join(root, "notes/today.txt"), "plans/../notes/today.txt", "notes/old/none.txt"]) assert.match(reasons(await say(READ(path)))[0] ?? "it ran", FORBIDDEN, `${folder} ${path}`);
+      assert.deepEqual(made(await say(READ("plans/one.txt"))), [["read_text_file", "plans/one.txt", "One."]]);
+    }
+  });
+
+  it("holds back a read of a file that a list found in a banned folder", async () => {
+    for (const folder of ["notes", join(root, "notes")]) {
+      const say = ui(rules(HELD("notes"), "zezuyon vovonal hwuval."));
+      await say(`z<${folder}> davonal vovonal.`);
+      const r = await say("yol davonar vanalayebel.");
+      assert.deepEqual([made(r), reasons(r)], [[], [`forbidden: zezuyon d<${folder}/today.txt> vanalayebel.`]]);
+    }
+  });
+
+  it("lets a later leave for one file through a ban over its folder, and a later ban over that leave", async () => {
+    const leave = (path: string) => `zezuyon d<${path}> vanalayebel hwuval.`;
+    for (const path of ["notes/today.txt", join(root, "notes/today.txt")]) {
+      assert.equal(made(await ui(rules(HELD("notes"), leave(path)))(READ("notes/today.txt"))).length, 1, path);
+      assert.match(reasons(await ui(rules(leave(path), HELD("notes")))(READ("notes/today.txt")))[0] ?? "it ran", FORBIDDEN, path);
+    }
+  });
+
+  it("holds back one banned file in either spelling, and shows the act in the rule's", async () => {
+    const [near, full] = ["notes/today.txt", join(root, "notes/today.txt")];
+    for (const [rule, path] of [[near, full], [full, near]] as const) assert.deepEqual(reasons(await ui(rules(`zezuyon d<${rule}> vanalayebel hwuvul.`))(READ(path))), [`forbidden: zezuyon d<${rule}> vanalayebel.`]);
+  });
+});
+
+describe("a path given to an application that knows no paths", () => {
+  it("is held to the folders that the filesystem server's adapter says", async () => {
+    const { post, calls } = stubApplications();
+    const send = async (...texts: string[]) => {
+      const applications = [{ manifest: filesystemManifest(tables), adapters: { [MCP]: server } }, post];
+      const session = createSession(createUiHost({ applications, tables, name: "ezuyon", policy: [GRANT, ...texts.map((text) => ({ speaker: "policy", at: 1, text }))] }), tables);
+      await run("z<notes> davonal vovonal.", session);
+      return run("yol davonar vobohal balazun.", session);
+    };
+    assert.match(reasons(await send(`zezuyon dual gwedovonal bl<${join(root, "notes")}> vobohal hwuvul.`))[0]!, /^forbidden/);
+    assert.deepEqual([(await send()).outcome, calls], ["ok", [["post_text", { text: "notes/today.txt", to: "alazun" }]]]);
   });
 });
 

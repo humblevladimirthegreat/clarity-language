@@ -20,6 +20,9 @@ export type Found = RawValue & { own?: true };
 /** What a command or question calls something: a name word (`alazun`), or a noun's root with its adjectives' roots. */
 export type Look = { name: string } | { noun: string; traits: readonly string[] };
 
+/** One path in every spelling a rule may use for it, and every folder it sits in, at any depth, in every spelling too. */
+export type PathSpellings = { paths: readonly string[]; folders: readonly string[] };
+
 export type Args = Readonly<Record<string, string | number>>;
 
 /** What a call gave: a query's values, or what an action's tool said of it as `text`; or why it was refused. */
@@ -27,11 +30,13 @@ export type CallResult = { ok: true; values?: readonly RawValue[]; text?: string
 
 /**
  * One protocol's way to an application. `call` is told what a query's values are (`returns`), and nothing for an action.
- * `find` answers from what the adapter already knows, and calls no tool.
+ * `find` answers from what the adapter already knows, and calls no tool. `spellings` is there when the application's
+ * strings can be paths, and tells the gate what else a path is called; it calls no tool either.
  */
 export type Adapter = {
   call: (tool: string, args: Args, returns?: WrittenAs) => CallResult | Promise<CallResult>;
   find?: (look: Look) => readonly Found[] | Promise<readonly Found[]>;
+  spellings?: (path: string) => PathSpellings | Promise<PathSpellings>;
 };
 
 /** The protocol of a tool with no effect on the world, run in process. */

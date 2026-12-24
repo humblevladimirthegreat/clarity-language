@@ -137,12 +137,14 @@ Every call goes through `checkPermission`, over the standing policy's turns and 
 - **A rule the check cannot read** changes no verdict, so the call's effect names it under `unreadRules`: a ban that was missed is never silent. A norm that holds a say word (`yul yal … hwovul`) is one of these. The same ban as a plain statement is read.
 
 - **A value that no span can hold,** such as a path with `>` in it, is left out of the act that is asked about. A ban over the whole verb, or over the verb and another role, still holds the call back. No other rule is held to such a value, a ban over *every file* included: the person's own command runs, and its effect has the basis `payload`.
-- **What the check knows of a value** is its kind, from the parameter's `resource` or the query's `lines`, so a rule over *every file* is held to a path. It is not told the folders that a path sits in, so a rule over what a folder holds is not.
+- **What the check knows of a value** is its kind, from the parameter's `resource` or the query's `lines`, so a rule over *every file* is held to a path. Of a string that is a file's or a folder's path it is told every folder the path sits in, at any depth, so a rule over what a folder holds is held to it too.
+- **A path has several spellings,** and a rule may use any: relative to a folder the server was given, or absolute. The function's [adapter](#adapters) says them, or every adapter that knows paths when its own does not. The check is given each folder in every spelling, and is asked about the call once for each spelling of the path. *Forbidden* for one spelling holds the call back, and *allow* for one is enough for a query the person did not ask for. The call itself keeps the path as the person wrote it.
+- **What the spellings leave out.** A path in a rule has no `./` in front, and the exact path of one file or folder no slash at its end. A later leave for one file takes back a ban over its folder, whichever spelling each uses; between two rules on one exact path, the leave takes the ban back only in the ban's own spelling.
 
 ## Adapters
 <a id="adapters"></a>
 
-An `Adapter` (`src/generic-ui/adapter.ts`) is one protocol's way to one application. `call` makes a tool call. It gives a query's values, or what an action's tool said, which goes on the call's effect as `text`; or a refusal, whose reason the person sees. `find` says what the application knows by a name or a noun; it answers from what the adapter already holds and calls no tool, since a lookup passes no gate.
+An `Adapter` (`src/generic-ui/adapter.ts`) is one protocol's way to one application. `call` makes a tool call. It gives a query's values, or what an action's tool said, which goes on the call's effect as `text`; or a refusal, whose reason the person sees. `find` says what the application knows by a name or a noun; it answers from what the adapter already holds and calls no tool, since a lookup passes no gate. `spellings` is there when the application's strings can be paths: it gives a path in every spelling, and every folder the path sits in, which [the gate](#the-gate) passes on.
 
 An `Application` holds its manifest, its adapters, and in `self` the handle of the thing there that the host acts as, when there is one ([values and handles](#handles)).
 
@@ -186,7 +188,7 @@ The first real application is the MCP project's reference [filesystem server](ht
 | read, an action | *read*, the class *read* | `read_text_file` | `yol d<notes/today.txt> vanalayebel.` (*read notes/today.txt*); the file's text is the effect's `text` |
 | list, a query | *folder*, the verb for what a folder holds | `list_directory` | `yel dar z<notes> vovonal.` (*what does notes hold?*) |
 
-A path is a string, absolute or relative to the folder the server was given. The server lists no resources, so nothing in it is found by a noun: a file is named by its path, or [described](#described) by the folder it is in, as in `z<notes> davonal vovonal. yol davonar vanalayebel.` (*Notes holds a file. Read the file.*).
+A path is a string, absolute or relative to a folder the server was given; the adapter's `spellings` gives both, for the path and for its folders. The server lists no resources, so nothing in it is found by a noun: a file is named by its path, or [described](#described) by the folder it is in, as in `z<notes> davonal vovonal. yol davonar vanalayebel.` (*Notes holds a file. Read the file.*).
 
 The server's other reading tools are left out. Most read or list in another way, and an application has one function for a verb. A search by pattern and a file's details have no role to sit in.
 

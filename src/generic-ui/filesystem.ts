@@ -5,6 +5,8 @@
  * and tools import this.
  */
 import { readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { ACTION_SENSES, senseLeaf, type ActionClass } from "../agent/permissions/act.js";
 import { invariant } from "../assert.js";
@@ -13,6 +15,7 @@ import { spell } from "../interpret/reply.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { nameLeaf } from "../realize/words.js";
+import type { Adapter, PathSpellings } from "./adapter.js";
 import { loadManifest, type BindingFile, type Manifest } from "./manifest.js";
 import { connectMcp, type McpAdapter } from "./mcp.js";
 
@@ -33,8 +36,40 @@ export function filesystemPolicy(host: string, tables: ClassifyTables): Turn[] {
   });
 }
 
+const expandHome = (path: string): string => (path === "~" || path.startsWith("~/") ? join(homedir(), path.slice(1)) : path);
+
+/** Whether `path` is `folder` or sits in it, both absolute. */
+function isWithin(folder: string, path: string): boolean {
+  const way = relative(folder, path);
+  return way !== ".." && !way.startsWith(`..${sep}`) && !isAbsolute(way);
+}
+
+/** Every folder an absolute path sits in. */
+function foldersOver(path: string): string[] {
+  const over = dirname(path);
+  return over === path ? [] : [over, ...foldersOver(over)];
+}
+
+/** The absolute path the server takes `path` for: a relative one is under the first of its folders that it stays inside. */
+function absoluteOf(path: string, served: readonly string[]): string {
+  const said = expandHome(path);
+  const under = served.map((folder) => resolve(folder, said));
+  return under.find((p) => served.some((folder) => isWithin(folder, p))) ?? under[0] ?? resolve(said);
+}
+
+/** A path and the folders it sits in, each absolute and relative to each folder of `served` that it is in; a folder with a slash at its end too. */
+function spellingsOf(path: string, served: readonly string[]): PathSpellings {
+  const spelled = (p: string): string[] => [p, ...served.filter((folder) => isWithin(folder, p)).map((folder) => relative(folder, p) || ".")];
+  const at = absoluteOf(path, served);
+  return { paths: [...new Set(spelled(at))], folders: [...new Set(foldersOver(at).flatMap(spelled).flatMap((f) => (f.endsWith("/") ? [f] : [f, `${f}/`])))] };
+}
+
+export type FilesystemAdapter = McpAdapter & Required<Pick<Adapter, "spellings">>;
+
 /** Start the server over some folders. With `writes` it serves its writing tools too, which only a test of the ban wants. */
-export function connectFilesystem(folders: readonly string[], { writes = false }: { writes?: boolean } = {}): Promise<McpAdapter> {
+export async function connectFilesystem(folders: readonly string[], { writes = false }: { writes?: boolean } = {}): Promise<FilesystemAdapter> {
   const program = fileURLToPath(import.meta.resolve("@modelcontextprotocol/server-filesystem/dist/index.js"));
-  return connectMcp({ command: process.execPath, args: [program, ...(writes ? [] : ["--read-only"]), "--", ...folders], stderr: "ignore" });
+  const server = await connectMcp({ command: process.execPath, args: [program, ...(writes ? [] : ["--read-only"]), "--", ...folders], stderr: "ignore" });
+  const served = folders.map((folder) => resolve(expandHome(folder)));
+  return { ...server, spellings: (path) => spellingsOf(path, served) };
 }
