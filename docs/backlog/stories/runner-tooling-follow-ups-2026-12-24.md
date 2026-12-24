@@ -58,6 +58,10 @@ Parts, in order: Part 1, The runner; Part 2, Hooks, reports and checks; Part 3, 
 
 **Files:** `docs/backlog/epics/agent-ideas.md`, `scripts/page-refs.ts`, `docs/meta/procedures/conducting.md`, `docs/meta/optimization-ledger.md`
 
+## Dropped
+
+- 2026-12-24 (optimization-refill-2026-12-23-2, tips `tips-from_forms-drill-at-boundary.md` sketch 1 and `tips-from_wizard-quest-models.md` sketch 2): the machine stopped for about 2 hours on 2026-12-23 …: sent on to the idea `host-sleep-stops-the-runner.md`. The repo runs in a container with no Windows interop, so neither the host's setting, its power log nor a wake request can be reached from here; the setting is the user's to change.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason
