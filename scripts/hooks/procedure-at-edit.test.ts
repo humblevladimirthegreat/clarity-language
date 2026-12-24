@@ -328,6 +328,22 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due(`grep -c JOIN_SERIES ${saved}; git log --oneline | head -5`), [], "a `head` of another pipeline");
   });
 
+  it("warns once a call that writes or runs a timing batch, in a heredoc's body too, to time old and new source in turn", () => {
+    const due = (command: string, delivered = new Set<string>()): string[] => {
+      const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, command).keys : [];
+    };
+    const key = "warning:timed-pairs";
+    const batch =
+      "cat > tmp/scratch/kt/run.sh <<'EOF'\n#!/bin/bash\nd=tmp/scratch/kt; L=$1; TIMEFORMAT='%U user %R real'\n" +
+      "t() { local n=$1; shift; { time \"$@\" >\"$d/$L-$n.out\" 2>\"$d/$L-$n.err\"; } 2>>\"$d/$L-times.txt\"; }\nEOF\nchmod +x tmp/scratch/kt/run.sh";
+    assert.deepEqual(due(batch), [key]);
+    assert.deepEqual(due(batch, new Set([key])), []);
+    assert.deepEqual(due("npm test -- --memory >tmp/scratch/kt/mem.out 2>&1"), [key]);
+    assert.deepEqual(due("npm run -s test-times -- --memory"), [], "printing the figures is no batch");
+    assert.deepEqual(due("grep -rn TIMEFORMAT scripts"), [], "a search for the name is no batch");
+  });
+
   it("warns once at the first reading.mjs probe, before any edit, which names are safe", () => {
     const due = (command: string, delivered = new Set<string>()): string[] => {
       const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));

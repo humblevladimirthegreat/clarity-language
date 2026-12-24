@@ -712,7 +712,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "3a8d4efc1778",
+    "hash": "4d9cd0e8ba9c",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -758,6 +758,7 @@
       "docs/meta/procedures/conducting.md",
       "docs/meta/procedures/design-search.md",
       "docs/meta/procedures/drill-generation.md",
+      "docs/meta/procedures/driver-session.md",
       "docs/meta/procedures/english-helper-eval.md",
       "docs/meta/procedures/english-helper.md",
       "docs/meta/procedures/fresh-reader.md",
@@ -770,9 +771,12 @@
       "docs/meta/procedures/read-ageben.md",
       "docs/meta/procedures/restructure-sittings.md",
       "docs/meta/procedures/retie.md",
+      "docs/meta/procedures/runner-ui.md",
       "docs/meta/procedures/runs.md",
       "docs/meta/procedures/session-builds.md",
+      "docs/meta/procedures/slots.md",
       "docs/meta/procedures/standing-epics.md",
+      "docs/meta/procedures/stops.md",
       "docs/meta/realizer.md",
       "docs/meta/releases.md",
       "docs/meta/round-trip.md",

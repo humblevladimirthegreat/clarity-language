@@ -76,6 +76,15 @@ export const WARNINGS = [
       "(`cut -d/ -f1,2 FILE | sort | uniq -c`), then print the folders that matter.",
   },
   {
+    id: "timed-pairs",
+    // Raw, not masked: a timing batch is written as a script in a heredoc.
+    command: (command) => /\bTIMEFORMAT=|\bnpm test -- --memory\b/.test(command),
+    text:
+      "timed-pairs: before and after figures need no run before the first edit: commit the change, warm the caches with one run, then run the old " +
+      "source (`git restore --source=<base> --worktree -- FILES`, restored on exit) and the new in turn in one script that also keeps each side's " +
+      "output to compare. A batch on a cold worktree is not comparable.",
+  },
+  {
     id: "store",
     applies: (path) => path === STORE_SCHEMAS,
     text:
