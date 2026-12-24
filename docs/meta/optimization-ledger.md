@@ -11434,3 +11434,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook long-turn`
 - **Status:** trial
 - **Runs:**
+
+### OPT-185 Warn a timing batch to run old and new source in turn
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `969d5127c`, `tips-from_round-trip-keep-turn-parses.md` #1
+- **Cause:** in `round-trip-keep-turn-parses` P1 the owner timed the unedited tree on a cold worktree before its first edit (8.3 minutes), then the changed tree warm (6.7 minutes); the two were not comparable, so it ran old and new source in turn as well (11.7 minutes) and reported only that run (high confidence on the cause, medium on the fix)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (a `timed-pairs` command warning, on `TIMEFORMAT=` or `npm test -- --memory`, heredoc bodies included), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 13 critical-path minutes per run that reports before and after figures
+- **Watch:** phase owners that take before and after figures: whether they edit first and run old and new source in turn in one script, or still time a batch before the first edit, and whether one that wrote the batch and its run in one message stops it
+- **Harm:** a fire on a call that takes no before and after figures and changes what the agent does, or old source left in the tree or committed after a paired run
+- **Probe:** `phase-owner: bash /TIMEFORMAT|npm test -- --memory/`
+- **Status:** trial
+- **Runs:**
