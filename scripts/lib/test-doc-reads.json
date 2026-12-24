@@ -9508,7 +9508,7 @@
     "tracked": true
   },
   "src/parse/enforce-bind-rows.test.ts": {
-    "hash": "e341c86bde8c",
+    "hash": "84b7d8cf5669",
     "reads": [
       "tsconfig.json"
     ],
@@ -9537,7 +9537,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "a97291f01a64",
+    "hash": "b4e65e4d0a68",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
