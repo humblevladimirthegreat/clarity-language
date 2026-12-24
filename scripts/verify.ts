@@ -15,15 +15,18 @@ import { hasCheckpointEntry, loadAllowlist } from "../src/lint/allowlist.js";
 import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
-import { keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
+import { firstFailureLines, keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
 import { changedScope, GRAMMAR_REGISTRY, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, porcelainPaths, rowFilesOf, scopedJobs, staleBlockFixes, testJob, type ChangedScope } from "./lib/changed-scope.ts";
+import { changedReach } from "./lib/changed-reach.ts";
 import { directImporterIndex, readProject, readSiteAliases } from "./lib/deps.ts";
 import { docTests, recorded, sourceHash, type DocReads } from "./lib/doc-reads.ts";
+import { failedLogOf, keepFailedLog } from "./lib/failed-log.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
 import { isSceneFile } from "./lib/git-scene.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
+import { readImportGraph } from "./lib/test-imports.ts";
 import { holdRunTmp } from "./lib/test-tmpdir.ts";
 import { holdHeavyLock, LOW_MEMORY, waitForMemory } from "./lib/heavy-lock.mjs";
 import { guardJob, noteGuardedJob } from "./lib/mem-guard.mjs";
@@ -41,6 +44,8 @@ import { baselineLine, buildCrashed, jobsNotRun, VERIFY_JOB_ENV, cleanTreeLine, 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
 const LAST_LOG_REL = tmpRel("logs", "verify-last.log");
+/** The tests the last scoped check left to the full run, one a line (`leftNote`). */
+const LEFT_OUT = ["logs", "verify-left-out.txt"] as const;
 const BUILD_LOG = tmpPath("logs", "build-last.log");
 const DOC_READS = join(REPO_ROOT, "scripts", "lib", "test-doc-reads.json");
 const SHOW = 22;
@@ -50,7 +55,10 @@ export const INHERITED_HEADING = "inherited from main (the fork point fails them
 const FULL_RUN_TIME = "about 2 min; a cold cache or a busy machine can pass 5";
 /** Places listed under one new lint key; the rest are counted. */
 const LOCATIONS = 8;
-/** In a wave, a changed source with more direct importing tests than this leaves them to the phase's `npm test`. */
+/**
+ * In a wave, a changed source with more direct importing tests than this leaves them to the phase's `npm test`. In any
+ * check, one with more importing modules than this leaves the tests beside those modules to the full run (`changedReach`).
+ */
 const HUB_IMPORTERS = 10;
 /**
  * How many of a scoped check's lint jobs run at once, unless VERIFY_LINT_JOBS says otherwise. Outside a wave a check
@@ -160,7 +168,8 @@ export const cli = defineCli({
         "It runs build.mjs's lint jobs under the same labels (`tsc` only when something other than Markdown or plain text\n" +
         "changed) and `lint ageben` on the changed grammar pages, side by side as the build does but at most\n" +
         `VERIFY_LINT_JOBS at once (default ${LINT_JOBS_AT_ONCE}; ${LINT_JOBS_IN_A_WAVE} while unit worktrees of this run exist, below), after the\n` +
-        "spoiler-blank padding alone; then, alone, one-shard `npm test` on the changed test files, each changed source's sibling test, the test files that import a changed source directly, the test files\n" +
+        "spoiler-blank padding alone; then, alone, one-shard `npm test` on the changed test files, each changed source's sibling test, the test files that import a changed source directly, the tests beside the\n" +
+        "modules that import one (when 10 or fewer do; the summary names or counts the rest it reaches), the test files\n" +
         "that list a changed file's folder (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code\n" +
         "change, and the tests recorded as reading a changed file, a doc or not, such as a data file, the store's version file\n" +
         "or a scene folder (scripts/lib/changed-scope.ts, scripts/lib/doc-reads.ts; package.json and tsconfig.json select none;\n" +
@@ -504,7 +513,7 @@ export function summaryLine(options: Pick<VerifyOptions, "changed" | "lints" | "
  * --changed: the scoped lint jobs side by side (runJobs), then, without --lints, the test job alone, logged in
  * build.mjs's format so keys match the baseline.
  */
-async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[] }> {
+async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRaw): Promise<Run & { scope: ChangedScope; paths: string[]; unrecorded: string[]; wave: boolean; hubs: string[]; left: string[] }> {
   const hasCheckpoint = (rel: string) => {
     const markdown = readFileSync(join(REPO_ROOT, rel), "utf8");
     return hasCheckpointEntry(markdown) || markdown.split(/\r?\n/).some((line) => PRACTICE_H3_RE.test(line));
@@ -519,7 +528,8 @@ async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRa
   // While this run's unit worktrees exist each check must stay small: the doc-reading tests and a hub's importers wait for the phase's full verify.
   const wave = waveActive(REPO_ROOT);
   const hubs: string[] = [];
-  const scope = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf(), rowFilesOf(readFileSync(join(REPO_ROOT, GRAMMAR_REGISTRY), "utf8")));
+  const direct = changedScope(paths, (rel) => existsSync(join(REPO_ROOT, rel)), hasCheckpoint, wave ? undefined : docTestsFor(unrecorded), importerTestsOf(wave, hubs), folderTestsOf(), rowFilesOf(readFileSync(join(REPO_ROOT, GRAMMAR_REGISTRY), "utf8")));
+  const { scope, left } = lintsOnly ? { scope: direct, left: [] } : withReach(direct, paths, wave ? 0 : HUB_IMPORTERS);
   // The test step, always last, waits for the free-memory floor a heavy run needs and takes no heavy slot; its `npm test`
   // then takes one of the machine's test slots, and says so on stderr while it waits for one (heavy-lock.mjs).
   const steps = scopedSteps(scopedJobs(scope), lintsOnly);
@@ -549,7 +559,24 @@ async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRa
   // A scoped job checked only part of the tree, so its baseline keys stay not checked.
   const partial = partialJobs(scope);
   const ran = new Set(results.map((j) => j.label).filter((label) => !partial.has(label)));
-  return { ...summarize(results, text, ran), scope, paths, unrecorded, wave, hubs };
+  return { ...summarize(results, text, ran), scope, paths, unrecorded, wave, hubs, left };
+}
+
+/**
+ * A scope with the tests beside the changed sources' importers added (`changedReach`, `cap` importers at most), and the
+ * tests that reach the change and still do not run, listed in {@link LEFT_OUT}.
+ */
+function withReach(scope: ChangedScope, paths: readonly string[], cap: number): { scope: ChangedScope; left: string[] } {
+  const { near, left } = scope.code ? changedReach(paths, scope.tests, readImportGraph(globSync(TEST_PATTERNS, { cwd: REPO_ROOT }), REPO_ROOT), cap) : { near: [], left: [] };
+  mkdirSync(tmpPath("logs"), { recursive: true });
+  writeFileSync(tmpPath(...LEFT_OUT), left.map((test) => `${test}\n`).join(""));
+  return { scope: { ...scope, tests: [...scope.tests, ...near].sort() }, left };
+}
+
+/** What a scoped check says of the tests it left out: those named when they are few, else counted, all in {@link LEFT_OUT}. */
+export function leftNote(left: readonly string[]): string {
+  if (!left.length) return "";
+  return `, ${left.length} more reach the change through other modules and did not run (${left.length <= 3 ? left.join(" ") : tmpRel(...LEFT_OUT)}): the full verify runs them`;
 }
 
 /** What a check says when there is no baseline to compare with. */
@@ -753,6 +780,7 @@ async function reuseSince(since: string, allowGenerate: boolean): Promise<"pass"
   if (failure) {
     for (const line of failure.printed) console.log(line);
     appendFileSync(LAST_LOG, failure.closing);
+    keepFailedLog(LAST_LOG);
     return "fail";
   }
   if ("unkeyed" in reruns) {
@@ -889,6 +917,7 @@ async function main(options: VerifyOptions): Promise<void> {
   if (whole.crashed) {
     if (full) recordFullRun(REPO_ROOT, { ...startState!, keys: [], crashed: true });
     console.log(`verify${options.baseline ? " --baseline" : ""}: FAIL, ${whole.crashed.reason}${options.baseline ? "; no baseline saved" : ""} (${secs})`);
+    keepFailedLog(LAST_LOG);
     console.log(`  full log: ${LAST_LOG_REL}`);
     process.exit(whole.crashed.exit);
   }
@@ -940,7 +969,7 @@ async function main(options: VerifyOptions): Promise<void> {
   const stale = changed?.unrecorded.length ? ` (${changed.unrecorded.length} test files in the checkout, not only this change, with no current doc-reads record: npm run -s test-doc-reads lists them)` : "";
   const waiting = changed?.wave && changed.scope.docs.length ? ", doc-reading tests left to the full verify (unit worktrees exist)" : "";
   const hubs = changed?.hubs.length ? `, importing tests of ${changed.hubs.join(" ")} left to the phase's npm test (more than ${HUB_IMPORTERS} each)` : "";
-  const scoped = options.lints ? [`${changed!.scope.pages.length} pages${corpus}`] : changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${stale}${corpus}${waiting}${hubs}`] : [];
+  const scoped = options.lints ? [`${changed!.scope.pages.length} pages${corpus}`] : changed ? [`${changed.scope.pages.length} pages, ${changed.scope.tests.length} test files${leftNote(changed.left)}${stale}${corpus}${waiting}${hubs}`] : [];
   console.log(summaryLine(options, pass, parts, [...notes, ...scoped, secs]));
   for (const line of shownWarnings(warnings, pass, tmpRel("logs", "test-cost.txt"))) console.log(`  ${line}`);
   if (read.warning) console.log(`  warning: ${read.warning}`);
@@ -951,6 +980,7 @@ async function main(options: VerifyOptions): Promise<void> {
   const { lines, shown } = keyLines(ordered, assertions, locations, SHOW);
   for (const line of lines) console.log(`  ${line}`);
   if (fresh.length > shown) console.log(`  ... ${fresh.length - shown} more new; all of them: npm run verify -- --last`);
+  for (const line of firstFailureLines(ordered, shown, assertions)) console.log(`  ${line}`);
   const reruns = [rerunLine(ordered, testFiles), metaDocsRerunLine(ordered, locations)].filter((line): line is string => line !== null);
   for (const line of reruns) console.log(`  ${line}`);
   const fixes = changed && !unit ? staleBlockFixes(fresh) : [];
@@ -964,7 +994,10 @@ async function main(options: VerifyOptions): Promise<void> {
   const all = keyLines(ordered, assertions, locations, Infinity).lines;
   appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (${fresh.length})\n${[...all, ...reruns, ...fixes, ...kept, ...unbaselinedNotes].map((l) => `  ${l}`).join("\n")}\n`);
   for (const line of unbaselinedNotes) console.log(`  ${line}`);
-  if (!pass) console.log(`  full log: ${LAST_LOG_REL}`);
+  if (!pass) {
+    keepFailedLog(LAST_LOG);
+    console.log(`  full log: ${LAST_LOG_REL}, kept past the next run that passes as ${failedLogOf(LAST_LOG_REL)}`);
+  }
   process.exit(pass ? 0 : 1);
 }
 

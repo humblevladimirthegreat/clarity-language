@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, exitNote, jobFooter, keysWithAssertions, metaDocsRerunLine, parseTestFailures, rerunLine, testAssertions, testFailureClose, testFailureLines, testFilesByName } from "./build-output.ts";
+import { ASSERTION_LIMIT, LINE_WIDTH, buildFooter, exitNote, firstFailureLines, jobFooter, keysWithAssertions, metaDocsRerunLine, parseTestFailures, rerunLine, testAssertions, testFailureClose, testFailureLines, testFilesByName } from "./build-output.ts";
 import { jobKeys, splitJobs } from "./verify.ts";
 
 const LOG = "tmp/logs/build-last.log";
@@ -249,5 +249,19 @@ describe("exitNote", () => {
     const bare = splitJobs("vitepress warning: x\n✗ lint ageben (1.0s)\n");
     const noted = splitJobs(`vitepress warning: x\n${exitNote(1, null)}\n✗ lint ageben (1.0s)\n`);
     assert.deepEqual(jobKeys(noted[0]!), jobKeys(bare[0]!));
+  });
+});
+
+describe("firstFailureLines", () => {
+  const keys = ["lint x | a", "test | one", "test | two"];
+  it("prints the first error text of a test key past those shown", () => {
+    assert.deepEqual(firstFailureLines(keys, 2, new Map([["two", "1 !== 2"]])), ["first test failure with an error text:", "test | two", "    1 !== 2"]);
+  });
+
+  it("says that the log holds none, and nothing when every key or the text was shown", () => {
+    assert.match(firstFailureLines(keys, 1, new Map()).join("\n"), /no error text for any of the 2 new test keys/);
+    assert.deepEqual(firstFailureLines(keys, 3, new Map()), []);
+    assert.deepEqual(firstFailureLines(keys, 2, new Map([["one", "x"]])), []);
+    assert.deepEqual(firstFailureLines(["lint x | a", "lint x | b"], 1, new Map()), []);
   });
 });

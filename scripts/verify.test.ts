@@ -10,7 +10,7 @@ import { CliRefusal } from "../src/define-cli.mjs";
 import type { DocReads } from "./lib/doc-reads.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
 import { verifyIssues } from "./lib/phase-gate.ts";
-import { buildCrash, buildEnv, lintJobsAtOnce, readOptions, reusedFailure, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged, unrecordedRefusal } from "./verify.ts";
+import { buildCrash, buildEnv, leftNote, lintJobsAtOnce, readOptions, reusedFailure, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged, unrecordedRefusal } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -85,6 +85,12 @@ describe("verify's command line", () => {
     const since = readOptions(["--since", "main", "--lints"], {});
     assert.deepEqual([since.changed, since.lints, since.since], [true, true, "main"]);
     assert.equal(summaryLine(since, true, ["0 new"], ["9s"]), "verify --since main --lints: PASS, 0 new (9s); tests not run");
+  });
+
+  it("names the tests a scoped check left out when they are few, and counts them when they are many", () => {
+    assert.equal(leftNote([]), "");
+    assert.match(leftNote(["a.test.ts", "b.test.ts"]), /^, 2 more reach .* \(a\.test\.ts b\.test\.ts\)/);
+    assert.match(leftNote(["a.test.ts", "b.test.ts", "c.test.ts", "d.test.ts"]), /^, 4 more reach .* \(tmp\/logs\/verify-left-out\.txt\)/);
   });
 
   it("runs a baseline's tests and build jobs with no result cache, and a later full run's with it", () => {

@@ -48,6 +48,16 @@ describe("expandTestArgs", () => {
     });
   });
 
+  it("throws one error listing every path not on disk, each with the test files of a like name", () => {
+    withRoot((root) => {
+      writeFileSync(join(root, "src", "x", "word-shape.test.ts"), "");
+      assert.throws(() => expandTestArgs(root, ["src/word-shape.test.ts", "src/x/a.test.ts", "src/zz.test.ts"]), (error: Error) => {
+        assert.deepEqual(error.message.split("\n"), ["npm test: not on disk, so nothing ran:", "  src/word-shape.test.ts; like it: src/x/word-shape.test.ts", "  src/zz.test.ts"]);
+        return true;
+      });
+    });
+  });
+
   it("throws an error naming a directory with no test files", () => {
     withRoot((root) => {
       assert.throws(() => expandTestArgs(root, ["src/empty"]), /no test files under src\/empty\b/);

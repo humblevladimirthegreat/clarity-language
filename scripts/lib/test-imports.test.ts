@@ -22,6 +22,13 @@ describe("test imports", () => {
     assert.deepEqual(importSpecifiers(text), ["./a.js", "../c.ts", "./side.js", "./d.js", "./f.js", "./gh.js", "./lazy.js", "node:fs"]);
   });
 
+  it("leaves out an import a comment writes, and keeps one after a `//` inside a string", () => {
+    const comments = ["/**", " * Follows an `import(` of any path, as import(name) does, and import(\"./gone.js\").", " */", "// import { a } from \"./a.js\"; await import(path)", "const n = 1; // then import(n)"].join("\n");
+    assert.deepEqual(scanImports(comments), { specs: [], dynamic: false });
+    assert.deepEqual(scanImports('const url = "https://x"; const m = await import(url);'), { specs: [], dynamic: true });
+    assert.deepEqual(scanImports('/* lazy */ const m = await import("./m.js");'), { specs: ["./m.js"], dynamic: false });
+  });
+
   it("resolves a relative specifier to the file tsx loads, and no package", () => {
     const files = new Set(["src/a.ts", "src/b.mjs", "src/dir/index.ts", "src/c.js"]);
     const exists = (path: string) => files.has(path);

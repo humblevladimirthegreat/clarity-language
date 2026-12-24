@@ -173,6 +173,18 @@ export function keysWithAssertions(keys: readonly string[], assertions: Readonly
   });
 }
 
+/**
+ * For a run with more new keys than it prints, of which it showed `shown`: the first new test key the log holds an error
+ * text for, with that text, or a line saying it holds none. Nothing when a shown key has its text, or no key is a test's.
+ */
+export function firstFailureLines(keys: readonly string[], shown: number, assertions: ReadonlyMap<string, string>): string[] {
+  const tests = keys.filter((key) => key.startsWith("test | "));
+  if (keys.length <= shown || !tests.length) return [];
+  const withText = tests.find((key) => assertions.has(key.slice("test | ".length)));
+  if (withText === undefined) return [`the log holds no error text for any of the ${tests.length} new test keys: a crash or an error outside a test, most likely`];
+  return keys.indexOf(withText) < shown ? [] : ["first test failure with an error text:", ...keysWithAssertions([withText], assertions)];
+}
+
 /** One block per failing test: `✖ name`, its location, the assertion, and the command that reruns its file. */
 export function testFailureLines(output: string, root = process.cwd()): string[] {
   const failures = parseTestFailures(output, root);

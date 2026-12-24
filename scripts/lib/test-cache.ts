@@ -18,7 +18,7 @@ import { dirname, join } from "node:path";
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { sourceHash, type DocReads } from "./doc-reads.ts";
 import { git as realGit, type GitRun } from "./git-run.ts";
-import { scanGraph, scanImports, type GraphNode, type ImportScan } from "./test-imports.ts";
+import { scanGraph, scanImports, scanKey, type GraphNode, type ImportScan } from "./test-imports.ts";
 
 /** Bumped when the key's recipe changes, so every stored key misses. */
 const CACHE_VERSION = 1;
@@ -394,8 +394,9 @@ export function planFromCache(root: string, files: readonly string[], git: GitRu
   };
   const scan = (path: string): ImportScan => {
     const hash = tree.get(path) ?? outside(path)!;
-    scans[hash] ??= stored[hash] ?? scanImports(readFileSync(join(root, path), "utf8"));
-    return scans[hash]!;
+    const key = scanKey(hash);
+    scans[key] ??= stored[key] ?? scanImports(readFileSync(join(root, path), "utf8"));
+    return scans[key]!;
   };
   const graph = new Map<string, GraphNode>();
   const keys = fileKeys(files, { tree, scan, reads, source: (test) => readFileSync(join(root, test), "utf8"), node: process.version, outside }, graph);

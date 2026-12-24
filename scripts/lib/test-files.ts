@@ -1,5 +1,5 @@
 import { globSync, statSync } from "node:fs";
-import { relative, resolve, sep } from "node:path";
+import { basename, relative, resolve, sep } from "node:path";
 
 // The test files `npm test` runs, as globs from the repo root; scripts/test.mjs and scripts/test-doc-reads.ts share them.
 // Recursive, so a test file in a new subfolder runs; test-files.test.ts fails on a test file in a root none names.
@@ -7,10 +7,13 @@ export const TEST_PATTERNS = ["src/**/*.test.ts", "scripts/**/*.test.ts", "docs/
 
 // The files `npm test -- ARG…` runs: a named file passes through as given; a named directory
 // becomes the test files under it that match TEST_PATTERNS, sorted, as paths from `root`.
-// A named directory with no test files under it throws an error naming it.
+// A named directory with no test files under it throws an error naming it, and paths not on disk one that lists each
+// with the test files of a like name.
 export function expandTestArgs(root: string, named: readonly string[]): string[] {
-  let all: string[] | undefined;
+  let found: string[] | undefined;
+  const all = () => (found ??= globSync(TEST_PATTERNS, { cwd: root }).map((file) => file.split(sep).join("/")).sort());
   const files: string[] = [];
+  const missing: string[] = [];
   for (const arg of named) {
     const abs = resolve(root, arg);
     let isDir = false;
@@ -18,17 +21,44 @@ export function expandTestArgs(root: string, named: readonly string[]): string[]
       isDir = statSync(abs).isDirectory();
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
-      // fallback: user input that is reported: a path not on disk goes to the runner, which reports it
+      // fallback: user input that is reported: every path not on disk is named in one error below
+      missing.push(arg);
+      continue;
     }
     if (!isDir) {
       files.push(arg);
       continue;
     }
-    all ??= globSync(TEST_PATTERNS, { cwd: root }).map((file) => file.split(sep).join("/")).sort();
     const rel = relative(root, abs).split(sep).join("/");
-    const under = rel === "" ? all : all.filter((file) => file.startsWith(`${rel}/`));
+    const under = rel === "" ? all() : all().filter((file) => file.startsWith(`${rel}/`));
     if (!under.length) throw new Error(`npm test: no test files under ${arg} (matching TEST_PATTERNS in scripts/lib/test-files.ts)`);
     files.push(...under);
   }
+  if (missing.length) {
+    const lines = missing.map((arg) => {
+      const like = likeNames(arg, all());
+      return `  ${arg}${like.length ? `; like it: ${like.join(" ")}` : ""}`;
+    });
+    throw new Error(`npm test: not on disk, so nothing ran:\n${lines.join("\n")}`);
+  }
   return files;
+}
+
+/** How many like names a missing path gets. */
+const LIKE_NAMES = 3;
+
+/** The test files whose name is most like a missing path's: those that share the most of its words, at least half of them. */
+function likeNames(arg: string, tests: readonly string[]): string[] {
+  const words = (path: string) => new Set(basename(path).replace(/(?:\.test)?\.\w+$/, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean));
+  const wanted = words(arg);
+  return tests
+    .map((file) => {
+      const own = words(file);
+      const shared = [...wanted].filter((word) => own.has(word)).length;
+      return { file, shared, extra: own.size - shared };
+    })
+    .filter(({ shared }) => shared > 0 && shared * 2 >= wanted.size)
+    .sort((a, b) => b.shared - a.shared || a.extra - b.extra)
+    .slice(0, LIKE_NAMES)
+    .map(({ file }) => file);
 }
