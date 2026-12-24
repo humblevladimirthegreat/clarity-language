@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import { registryOf } from "./registry.js";
 import { adviceText, nearText } from "./summary-homes.js";
 import { ownedSentences, renderedSummaries, summaryTextProblems } from "./summary-text.js";
+import { templateProblem, templateSay } from "./summary-templates.js";
 import type { ConstructionRow, GrammarFile, SummaryTexts, UnbackedText } from "./types.js";
 
 const FILE = "src/grammar/a.ts";
@@ -19,7 +20,8 @@ const HOMES: ConstructionRow[] = [
 ];
 const files = (summaries: SummaryTexts): GrammarFile[] => [{ file: FILE, constructions: HOMES, summaries }];
 const owned = (home: string): UnbackedText => ({ anchor: AT, says: "By hand.", kind: "noise", about: "reading", why: "a reading", home });
-const problems = (summaries: SummaryTexts) => summaryTextProblems(files(summaries), STAGE).map((p) => p.message);
+const say = templateSay([], {});
+const problems = (summaries: SummaryTexts) => summaryTextProblems(files(summaries), templateProblem, STAGE).map((p) => p.message);
 
 describe("the words of a home", () => {
   it("name each form after what picks it, then what to do when unsure", () => {
@@ -38,7 +40,7 @@ describe("a section rendered from homes", () => {
     const order = ["reader end", "near bad", "choose pick"];
     assert.deepEqual(problems({ texts: [], order: [{ anchor: AT, order }] }), []);
     assert.equal(
-      renderedSummaries("fixture.md", files({ texts: [], order: [{ anchor: AT, order }] }), STAGE)!.get("ends"),
+      renderedSummaries("fixture.md", files({ texts: [], order: [{ anchor: AT, order }] }), say, STAGE)!.get("ends"),
       "<!-- Agent summary: It closes the claim. Near miss: Write `-l`. It is settled → `-l`; it may change → `-m`; unsure → `-m`. -->",
     );
   });
@@ -46,7 +48,7 @@ describe("a section rendered from homes", () => {
   it("lets a home wait while the owned sentence it is to replace still renders", () => {
     const summaries = (home: string): SummaryTexts => ({ texts: [owned(home)], order: [{ anchor: AT, order: ["noise", "choose pick"] }] });
     assert.deepEqual(problems(summaries("reader end")), []);
-    assert.match(renderedSummaries("fixture.md", files(summaries("reader end")), STAGE)!.get("ends")!, /By hand\. It is settled/);
+    assert.match(renderedSummaries("fixture.md", files(summaries("reader end")), say, STAGE)!.get("ends")!, /By hand\. It is settled/);
     assert.deepEqual(problems(summaries("near end")), [
       "noise names the home near end: end is no one rejection row with an `advice`",
       "leaves out reader end, which owns a sentence there",

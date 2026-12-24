@@ -611,8 +611,8 @@ export const grammar = {
         { anchor: "discourse-hooks.md#stacked-discourse", quote: "No other two-vowel hook opens a sentence" },
       ],
       agentText: [
-        { anchor: "discourse-hooks.md#discourse", says: "A hook on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`an`, `on`, `en`, `un`) has no reading there." },
         { anchor: "discourse-hooks.md#stacked-discourse", saidBy: "hookDiscourseStack" },
+        { anchor: "discourse-hooks.md#discourse", template: "at", name: "at" },
       ],
       accept: [],
       reject: [
@@ -674,7 +674,7 @@ export const grammar = {
     order: [
       { anchor: "here-there.md#place-indefinites", order: ["sentence.hookUnit.ExtraNoun#somewhere-nowhere-everywhere (src/grammar/hooks/core.ts)", "sentence.hookUnit.ExtraNoun#somewhere-some-unnamed (src/grammar/hooks/core.ts)", "noise"] },
       { anchor: "here-there.md#deixis", order: ["sentence.hookUnit.ExtraNoun#here-there-this (src/grammar/hooks/core.ts)", "sentence.hookUnit.ExtraNoun#near-speaker-here (src/grammar/hooks/core.ts)", "sentence.hookUnit.ExtraNoun#in-place-of (src/grammar/hooks/core.ts)", "choose link.speaker#prefer-name-as (src/grammar/pronouns/resume.ts)", "sentence.hookUnit.ExtraNoun#come-go-plain (src/grammar/hooks/core.ts)", "link.speaker (src/grammar/pronouns/resume.ts)", "sentence.hookUnit.ExtraNoun#near-miss-that (src/grammar/hooks/core.ts)"] },
-      { anchor: "discourse-hooks.md#discourse", order: ["hook#discourse-hook-hook", "hook#additionally-in-other", "hook#this-sentence-is", "hook#points-back-to", "hook.replace", "choose hook", "discourseHookCall"] },
+      { anchor: "discourse-hooks.md#discourse", order: ["hook#discourse-hook-hook", "hook#additionally-in-other", "hook#this-sentence-is", "hook#points-back-to", "hook.replace", "choose hook", "discourseHookCall#at"] },
       { anchor: "discourse-hooks.md#stacked-discourse", order: ["hook#two-vowel-hook", "hook#with-adds-among", "hookDiscourseStack", "hook#adds-separate-point", "choose hook"] },
       { anchor: "discourse-hooks.md#discourse-placements", order: ["sentence.leftEdge.Hook#discourse-hook-keeps", "choose hook#one-connective-enough", "sentence.leftEdge.Hook#sentence-opening-can", "sentence.hookUnit.SecondHook", "sentence.hookUnit.Hook", "sentence.leftEdge.Hook#hook-later-in", "choose hook#packaging-list-prefixed"] },
     ],

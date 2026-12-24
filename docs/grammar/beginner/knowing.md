@@ -288,9 +288,9 @@ The traits are separate from the [content scale](word-endings.md#named-n-beginne
 <a id="record-past"></a>
 <a id="live"></a>
 <a id="reconstructive-catch"></a>
-<!-- Agent summary: evidential = `/th/` stance word naming the channel a claim reached you through. `thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present; `thevum` MEMORY: you remember sensing it → past. Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember. Nothing is behind the claim → MAY (`thomam`). Never both on one claim. Seeing as an act → the verb `vayebel` (`zazozon thevum dunobal vayebel.` = Azozon saw a boot, as I remember); *I witnessed it* → MEMORY. Screen or recording: `thugem` while you watch, `thevum` after, device as `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} partner (`thugem blugewel` / `thevum blugewel`). -->
+<!-- Agent summary: evidential = `/th/` stance word naming the channel a claim reached you through. `thugem` LIVE: in your senses as you speak, any sense (sight, sound, touch, an ache) → present; `thevum` MEMORY: you remember sensing it → past. Verbs have no past or future form, so the channel places the event in time: `zazozon thugem vowurol.` = is walking, I see it; `zazozon thevum vowurol.` = walked, I remember. Nothing is behind the claim → MAY (`thomam`). A `/th/` MEMORY channel never shares a clause with a `/th/` LIVE channel. Seeing as an act → the verb `vayebel` (`zazozon thevum dunobal vayebel.` = Azozon saw a boot, as I remember); *I witnessed it* → MEMORY. Screen or recording: `thugem` while you watch, `thevum` after, device as `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} partner (`thugem blugewel` / `thevum blugewel`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #live-vs-memory | rows 990fab4d2822 | prose 1b50e8f4c03d | confirmed by agent 2026-12-22, prose unchanged
+stamp: #live-vs-memory | rows 9d73c9874b35 | prose 1b50e8f4c03d | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/knowing/core.ts)
 form evul / evum / evur | set parser.MEMORY_CHANNELS
 row liveWithMemory | partner | allowed | rejects liveWithMemory

@@ -233,8 +233,8 @@ export const grammar = {
         { anchor: "more-turn-words.md#insisting", quote: "call | only a louder voice: the person you call is not more or less called" },
       ],
       agentText: [
-        { anchor: "more-turn-words.md#describe-turn-word", says: "A call takes no degree word." },
         { anchor: "more-turn-words.md#insisting", saidBy: "sentence.leftEdge.ForceEcho" },
+        { anchor: "more-turn-words.md#describe-turn-word", template: "partner", name: "partner" },
       ],
       accept: ["welazem glolamam yalazun.", { text: "welazem yemem.", teach: true }],
       reject: ["welazem yalazun."],
@@ -357,7 +357,7 @@ export const grammar = {
       { anchor: "more-turn-words.md#doubled-act", order: ["sentence.leftEdge.ForceEcho#act-word-said", "sentence.leftEdge.ForceEcho#insisted-statement-pressing", "sentence.leftEdge.ForceEcho#both-words-take", "sentence.leftEdge.ForceEcho#contrast-don-t", "choose sentence.leftEdge.ForceEcho#use-it-most", "choose sentence.leftEdge.ForceEcho#alone-is-usually", "turnMidSentence (src/grammar/speech/turns.ts)", "reading.bareQuestion (src/grammar/questions/core.ts)", "reader sentence.leftEdge.ForceEcho#doubled-act-word"] },
       { anchor: "more-turn-words.md#stacked-acts", order: ["sentence.leftEdge.ForceStack#two-different-act", "reserved.betweenStackedActs", "reading.bareQuestion (src/grammar/questions/core.ts)", "sentence.leftEdge.ForceStack#verb-first-vs", "sentence.leftEdge.ForceStack#named-cells-rhetorical", "sentence.leftEdge.ForceStack#ending-pairs-soft"] },
       { anchor: "more-turn-words.md#command-property", order: ["pending#word-with-no", "pending#word-takes-verb", "choose sentence.leftEdge.Force (src/grammar/speech/turns.ts)", "pending#word-don-t"] },
-      { anchor: "more-turn-words.md#describe-turn-word", order: ["sentence.reaction.glAdj", "sentence.reaction.W#reaction-also-takes", "turnWordModifier", "sentence.reaction.W#degree-word-reaction", "reserved.bOnTurnWord"] },
+      { anchor: "more-turn-words.md#describe-turn-word", order: ["sentence.reaction.glAdj", "sentence.reaction.W#reaction-also-takes", "turnWordModifier#partner", "sentence.reaction.W#degree-word-reaction", "reserved.bOnTurnWord"] },
       { anchor: "more-turn-words.md#insisting", order: ["sentence.leftEdge.ForceEcho"] },
     ],
   },

@@ -225,6 +225,7 @@ export const grammar = {
         { anchor: "mirative.md#mirative", says: "With a holder the surprise is the holder's (`zalazun themem theyomazozon vudurul.`). ≠ *even* (`wemem` before the hook `al`: the one unexpected member of a set, `zalazun wemem al zazozon vowurol.`); *surprisingly* on one adjective → `wemem` on `/w/` right before it (`zazozon wemem gadamul vowurol.`), a degree word (tired to an unexpected degree), not MIRATIVE on the adjective; *tired, which I didn't expect* → `themem` on the clause.", name: "with-holder-surprise" },
         { anchor: "mirative.md#mirative", says: "Never a comparison bar; never after `uom`; never on a command, request or prohibition.", name: "never-comparison-bar" },
         { anchor: "mirative.md#mirative", says: "Against expectation, one table of three: MIRATIVE `themem` (you are surprised by the news: `zazozon themem vowurol.`), `uom` + stance (the event goes against that plan, source or rule, surprised or not: `zazozon vowurol uom thabem.`), `thezem` (against the expectation that what the hinge names would stop it: `zazozon vowurol thezem blerulal.`).", name: "near-miss" },
+        { anchor: "mirative.md#mirative", template: "hosted", name: "hosted" },
       ],
       accept: [
         "zalazun th{member} vudurul.",
@@ -384,7 +385,7 @@ export const grammar = {
       { anchor: "contrary-to.md#contrary-to-say", order: ["sentence.hookUnit.zone#right-before-say", "sentence.hookUnit.zone#no-say-word", "sentence.hookUnit.zone#answer-their-call", "choose sentence.hookUnit.zone"] },
       { anchor: "contrary-to.md#channel-zone", order: ["sentence.hookUnit.zone#channel-after-pair", "sentence.hookUnit.zone#after-live-contrary", "sentence.hookUnit.zone#channel-that-takes", "sentence.hookUnit.zone#channel-after-keeps", "choose sentence.hookUnit.zone", "sentence.hookUnit.zone#may-does-not"] },
       { anchor: "contrary-to.md#contrary-to-holder", order: ["sentence.hUnitRule.Held#plan-or-channel", "sentence.hUnitRule.Held#someone-else-s", "sentence.hUnitRule.Held#holder-on-channel", "sentence.hUnitRule.Held#holder-owns-only", "sentence.hUnitRule.Held#despite-rain-against", "overlay.although.stance (src/grammar/dependents/hinges.ts)"] },
-      { anchor: "mirative.md#mirative", order: ["overlay.mirative.stance#mirative-stance-word", "overlay.mirative.stance#not-channel-says", "overlay.mirative.stance#in-question-surprise", "overlay.mirative.stance#does-not-end", "overlay.mirative.stance#says-unexpected-never", "overlay.mirative.stance#with-holder-surprise", "overlay.mirative.stance#never-comparison-bar", "overlay.mirative.stance#near-miss", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "mirative.md#mirative", order: ["overlay.mirative.stance#mirative-stance-word", "overlay.mirative.stance#not-channel-says", "overlay.mirative.stance#in-question-surprise", "overlay.mirative.stance#does-not-end", "overlay.mirative.stance#says-unexpected-never", "overlay.mirative.stance#with-holder-surprise", "overlay.mirative.stance#never-comparison-bar", "overlay.mirative.stance#near-miss", "overlay.mirative.stance#hosted"] },
     ],
   },
 } satisfies GrammarFile;

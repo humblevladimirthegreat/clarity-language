@@ -22,7 +22,8 @@ import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, 
 import { headingSummaries } from "../src/lint/agent-summaries.js";
 import { expandFiles, expandRows } from "../src/grammar/expand.js";
 import { HOME_KINDS, type HomeKind } from "../src/grammar/summary-homes.js";
-import { pageSentences, renderedSummaries, STAGE_PAGES, textRef } from "../src/grammar/summary-text.js";
+import { pageSentences, renderedSummaries, STAGE_PAGES, textRef, type SayTemplate } from "../src/grammar/summary-text.js";
+import { templateSay } from "../src/grammar/summary-templates.js";
 import { parseWithTables } from "../src/parse/parse-core.js";
 import { unlessRejected } from "../src/parse/try-parse.js";
 import { adoptTeaching, markTeaching, type Adoption } from "../src/grammar/mark-teaching.js";
@@ -116,7 +117,7 @@ const cli = defineCli({
       help:
         "how many agent summary sentences of each stage page come from row text and how many from sentences no row states,\n" +
         "of kind noise or pending (src/grammar/summary-text.ts), and how many from each data home (a reader note, choice\n" +
-        "advice, a rejection's near miss; src/grammar/summary-homes.ts), per page and per band; with no name, every stage page, and\n" +
+        "advice, a rejection's near miss; src/grammar/summary-homes.ts) and from a template (src/grammar/summary-templates.ts), per page and per band; with no name, every stage page, and\n" +
         "a band name (`beginner`) names its stage pages. A page whose summaries are written by hand is counted as such.\n" +
         "A report, never a failure. The list, each sentence with its owner, goes to tmp/logs/grammar-rows-summaries.txt",
     },
@@ -505,38 +506,45 @@ export function pagesNamed(names: readonly string[]): string[] {
 }
 
 /** How many summary sentences of a page or a band come from a row's text and from each kind no row states, and how many of the rows' have a part no field states. */
-type Sources = { pages: number; row: number; noise: number; pending: number; part: number } & Record<HomeKind, number>;
+type Sources = { pages: number; template: number; row: number; noise: number; pending: number; part: number } & Record<HomeKind, number>;
 const sourcesLine = (t: Sources) =>
-  `${t.row + t.noise + t.pending + HOME_KINDS.reduce((n, k) => n + t[k], 0)} summary sentence(s): ${t.row} from row text${t.part ? ` (${t.part} with a pending part)` : ""}, ${t.noise} from noise-kind text, ${t.pending} from pending-kind text` +
+  `${t.template + t.row + t.noise + t.pending + HOME_KINDS.reduce((n, k) => n + t[k], 0)} summary sentence(s): ${t.template} from a template, ${t.row} from row text${t.part ? ` (${t.part} with a pending part)` : ""}, ${t.noise} from noise-kind text, ${t.pending} from pending-kind text` +
   `, ${t.reader} from a reader note, ${t.choose} from choice advice, ${t.near} from a near miss`;
 
-/** `--summaries`: where each agent summary sentence of the pages comes from, counted per page and per band. A report. */
+/** `--summaries`: where each agent summary sentence of the pages comes from, counted per page and per band, and the rules no field states (`pending`), by row. A report. */
 function runSummaries(names: string[]): void {
   const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
   const lines: string[] = [];
   const pageLines: string[] = [];
   const bands = new Map<string, Sources>();
+  const missing: string[] = [];
+  const say = sayTemplate();
   for (const page of pages) {
     if (!STAGE_PAGES.has(page)) {
       const held = headingSummaries(readFileSync(grammarPath(page)!, "utf8")).flatMap((h) => (h.text === undefined ? [] : splitTagged(h.text)));
       pageLines.push(`grammar-rows --summaries ${page}: ${held.length} summary sentence(s), written by hand`);
       continue;
     }
-    const own = [...pageSentences(page, GRAMMAR_SOURCES)].flatMap(([id, sentences]) => sentences.map((s) => ({ id, s })));
-    const from = (k: "row" | "noise" | "pending" | HomeKind) => own.filter(({ s }) => s.kind === k).length;
+    const own = [...pageSentences(page, GRAMMAR_SOURCES, say)].flatMap(([id, sentences]) => sentences.map((s) => ({ id, s })));
+    const from = (k: "row" | "noise" | "pending" | "template" | HomeKind) => own.filter(({ s }) => s.kind === k).length;
     const homes = Object.fromEntries(HOME_KINDS.map((k) => [k, from(k)])) as Record<HomeKind, number>;
-    const count: Sources = { pages: 1, row: from("row"), noise: from("noise"), pending: from("pending"), part: own.filter(({ s }) => s.pending !== undefined).length, ...homes };
-    const band = bands.get(bandOf(page)) ?? { pages: 0, row: 0, noise: 0, pending: 0, part: 0, reader: 0, choose: 0, near: 0 };
+    const count: Sources = { pages: 1, template: from("template"), row: from("row"), noise: from("noise"), pending: from("pending"), part: own.filter(({ s }) => s.pending !== undefined).length, ...homes };
+    const band = bands.get(bandOf(page)) ?? { pages: 0, template: 0, row: 0, noise: 0, pending: 0, part: 0, reader: 0, choose: 0, near: 0 };
     for (const k of Object.keys(count) as (keyof Sources)[]) band[k] += count[k];
     bands.set(bandOf(page), band);
     pageLines.push(`grammar-rows --summaries ${page}: ${sourcesLine(count)}`);
-    for (const { id, s } of own) lines.push(`${page} #${id} [${textRef(s, "")}]${s.why ?? s.pending ? ` why: ${s.why ?? s.pending}` : ""}\n    ${s.says}`);
+    for (const { id, s } of own) {
+      lines.push(`${page} #${id} [${textRef(s, "")}]${s.why ?? s.pending ? ` why: ${s.why ?? s.pending}` : ""}\n    ${s.says}`);
+      const lacks = s.kind === "pending" ? s.why : s.pending;
+      if (lacks !== undefined) missing.push(`${s.kind === "pending" ? `no row (${s.file})` : s.owner} | ${page}#${id} | ${lacks}\n    ${s.says}`);
+    }
   }
   if (pageLines.length <= MAX_PRINTED) for (const l of pageLines) console.log(l);
   for (const [band, t] of bands) console.log(`grammar-rows --summaries ${band}: ${t.pages} page(s), ${sourcesLine(t)}`);
   const path = tmpPath("logs", ...SUMMARIES_LOG);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${[...pageLines, "", ...lines].join("\n")}\n`);
+  writeFileSync(path, `${[...pageLines, "", `missing fields: ${missing.length} rule(s) only owned text states, by row, with the field each lacks`, ...missing.sort(), "", "every sentence:", ...lines].join("\n")}\n`);
+  console.log(`grammar-rows --summaries: ${missing.length} rule(s) only owned text states, each with the field it lacks`);
   console.log(`list in ${tmpRel("logs", ...SUMMARIES_LOG)}`);
 }
 
@@ -755,6 +763,10 @@ function loadInventory(): Inventory {
   return inventory;
 }
 
+let written: SayTemplate | undefined;
+/** The writer of the template sentences, over the inventory read once. */
+const sayTemplate = (): SayTemplate => (written ??= templateSay(GRAMMAR_SOURCES, loadInventory()));
+
 /** A grammar page's path, or undefined for a page outside docs/grammar/ (solver.md, design-decisions.md). */
 function grammarPath(page: string): string | undefined {
   const path = grammarFile(page);
@@ -872,7 +884,7 @@ function runRender(args: string[], write: boolean): boolean {
     const markdown = readFileSync(path, "utf8");
     const rel = relative(REPO_ROOT, path);
     stampProblems.push(...stampFindings(rel, markdown, byPage.get(page) ?? []));
-    const summaries = renderedSummaries(page, GRAMMAR_SOURCES);
+    const summaries = renderedSummaries(page, GRAMMAR_SOURCES, sayTemplate());
     const placed = placeBlocks(markdown, stampBlocks(markdown, byPage.get(page) ?? [], ctx), summaries);
     blocks += (byPage.get(page) ?? []).filter((b) => !placed.unplaced.includes(b.anchor)).length;
     unplaced.push(...placed.unplaced);
@@ -991,7 +1003,7 @@ function runConfirm(targets: string[]): boolean {
       lines.push(`${rel}#${blockSite(b.anchor).id} (${b.file}): the rows are as stamped`);
     }
     lines.push(...stampFindings(rel, markdown, blocks).filter((l) => !l.startsWith("  confirm: ")));
-    const placed = placeBlocks(markdown, stampBlocks(markdown, byPage.get(page) ?? [], ctx, inSection), renderedSummaries(page, GRAMMAR_SOURCES));
+    const placed = placeBlocks(markdown, stampBlocks(markdown, byPage.get(page) ?? [], ctx, inSection), renderedSummaries(page, GRAMMAR_SOURCES, sayTemplate()));
     const badged = placeBadges(placed.markdown, badgesByPage.get(page) ?? []);
     writeFileSync(path, badged.markdown);
     const now = pageBlocksOf(badged.markdown).filter((b) => b.stamp && blocks.some((x) => blockSite(x.anchor).id === b.stamp!.id && x.file === b.file));
@@ -1120,7 +1132,7 @@ function runArgs(args: Args): void {
   if (notCommit) throw new ArgError(`--base: ${notCommit}`);
   const named = (names: string[]) => (names.length ? pagesNamed(names) : stagePages().map((p) => p.page));
   if (args.summaryOnly) reportSummaryOnly(named(args.summaryOnly), { inventory: loadInventory(), sectionsOf: sectionsReader(), bandOf, bySection: args.bySection === true });
-  if (args.homes) reportHomes(named(args.homes));
+  if (args.homes) reportHomes(named(args.homes), sayTemplate());
   if (args.ownSummaries) ownSummaries(named(args.ownSummaries), { base: args.base, readPage: readGrammarPage });
   if (args.impact) runImpact(args.impact, args.trait);
   process.exitCode = ok ? 0 : 1;

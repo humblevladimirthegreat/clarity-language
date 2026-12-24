@@ -34,6 +34,7 @@ import { MEMBER_JOBS } from "../interpret/read-rows.js";
 import { pageSections, type PageSections, type Section } from "../lint/learning-order.js";
 import { GRAMMAR_SOURCES } from "./index.js";
 import { pairName, summaryTextProblems } from "./summary-text.js";
+import { templateProblem } from "./summary-templates.js";
 import { DECISIONS_PAGE, MEMBER, citesOf, memberKey, decisionAnchor, expandRows, rowSite, sideRefs, solvesOf, witnessText } from "./expand.js";
 import { teachingGaps, teachingProblems } from "./teaching.js";
 import { effectiveTraits, groundCases, seatOf, shortReplyOfLayer, type Traits } from "./traits.js";
@@ -192,7 +193,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
   const fileOfRow = new Map(slotted.map(({ file, row }) => [row.id, file]));
   for (const { row, message } of slotRuleProblems(slotted, PREFIX_FILE)) findings.push({ file: fileOfRow.get(row)!, row, kind: "field", message });
   const checked = new Set(files.map((file) => file.file));
-  for (const p of summaryTextProblems(sources)) if (checked.has(p.file)) findings.push({ file: p.file, row: p.entry, kind: "summary", message: p.message });
+  for (const p of summaryTextProblems(sources, templateProblem)) if (checked.has(p.file)) findings.push({ file: p.file, row: p.entry, kind: "summary", message: p.message });
   findings.push(...checkWordRuleKeys(files));
   findings.push(...checkRegistryFields(files, sectionsOf));
   findings.push(...checkClassFields(files, sectionsOf));

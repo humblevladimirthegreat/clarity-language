@@ -1730,7 +1730,7 @@
     "tracked": true
   },
   "scripts/lib/grammar-rows-own-text.test.ts": {
-    "hash": "698042779bdf",
+    "hash": "80c81f3d5d2e",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -7017,7 +7017,7 @@
     "tracked": true
   },
   "src/grammar/summary-homes.test.ts": {
-    "hash": "990c511e3575",
+    "hash": "b2d0a47f64bb",
     "reads": [
       "tsconfig.json"
     ],
@@ -7030,8 +7030,15 @@
     ],
     "tracked": true
   },
+  "src/grammar/summary-templates.test.ts": {
+    "hash": "6918d61ed0d6",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/summary-text.test.ts": {
-    "hash": "67307bd272a0",
+    "hash": "d2f60893882c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

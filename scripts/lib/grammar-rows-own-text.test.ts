@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import { summaryOnlyPairs } from "../../src/grammar/summary-only.js";
 import type { ConstructionRow, GrammarFile } from "../../src/grammar/types.js";
 import { pageSections } from "../../src/lint/learning-order.js";
+import { templateSay } from "../../src/grammar/summary-templates.js";
 import { homePairs, sectionLines } from "./grammar-rows-own-text.ts";
 
 const PAGE = [
@@ -67,7 +68,7 @@ describe("grammar-rows --homes", () => {
       },
     ];
     const at = { anchor: "ends.md#ends" };
-    assert.deepEqual(homePairs(files), [
+    assert.deepEqual(homePairs(files, templateSay(files, {})), [
       { ...at, about: "advice", home: "choose a", says: "A mark takes `gan`, not `zohel`.", gives: "A mark → `gan`.", leavesOut: ["zohel"] },
       { ...at, about: "pointer", home: "drop", says: "See the table.", leavesOut: [] },
     ]);

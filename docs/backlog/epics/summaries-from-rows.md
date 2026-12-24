@@ -113,7 +113,9 @@ In priority order. Each cites its part above.
 | `summaries-data-homes` | [Step 3](#step-3-a-home-for-each-kind-of-noise-decision-2): readings, cues, choice advice and contrasts rendered from their homes, pointers dropped, after the user's review of the coverage report |
 | `summaries-drop-cues` | Decision 2 as amended: the memory cues leave the summaries, a rule a cue sentence states stays, and the `cue` home goes |
 | `summaries-sound-lexicon` | Step 3: the sound rows, and root shape from the lexicon's columns and the tail rules, after the user's review |
-| `summaries-templates` | [Step 2](#step-2-templates-over-the-structured-fields): the template renderer and its first families, the per-source counts, after the user's review; a follow-on story for each family left |
+| `summaries-templates` | [Step 2](#step-2-templates-over-the-structured-fields): the template renderer in one pass over every family, and the per-source counts, after the user's review |
+
+**The templates' dry-run count.** The templates carry 12 of the 2,142 hand-written rule sentences on the rows: 14 template sentences on 11 pages, 5 of them on Beginner pages and 9 on Intermediate ones. No family holds more than a few, so `summaries-templates` took every family in one pass and no follow-on story is left. The other sentences stay owned text, because no field holds what they say (a reading, an example with its English, a contrast, advice) or because the template would say more or less than its section teaches. `npm run grammar-rows -- --summaries` lists the 126 rules that only owned text states, each with the field it lacks.
 
 ## Open decisions
 

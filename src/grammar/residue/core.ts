@@ -40,6 +40,7 @@ export const grammar = {
         { anchor: "residue-and-former.md#residue", says: "It does not say when or how you know, so a channel goes beside it: `zalazun thevum vudurul.` = I remember Alazun leaving; `zalazun thevum haram vudurul.` = …and Alazun is still gone; `zalazun thugem haram vudurul.` = what is left over is in view. ≠ *after* (`halam blohel` orders two events; `haram` does not say the leaving was earlier). ≠ LIVE (how you know, not what is left over).", name: "it-does-not" },
         { anchor: "residue-and-former.md#former-climate", says: "Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause; next to another such word, the earlier covers the later, except that FORMER covers a restrictor such as `hual` though it comes after it. mood words (already-still-yet#stage-of-change): `/w/` only when the word applies to the one `/ɡ/` adjective right after it.", name: "both-and-on" },
         { anchor: "residue-and-former.md#former-climate", says: "Neither follows `uom`.", name: "neither-follows" },
+        { anchor: "residue-and-former.md#former-climate", template: "hosted", name: "hosted" },
       ],
       accept: [{ text: "zalazun haram vudurul.", teach: true }, { text: "zalazun thevum haram vudurul.", teach: true }, { text: "zalazun thugem haram vudurul.", teach: true }, { text: "zalazun vudurul haram.", teach: true }],
       reject: [{ text: "zazozon vowurol uom haram.", rejection: "zoneKind" }],
@@ -103,6 +104,7 @@ export const grammar = {
         { anchor: "residue-and-former.md#former-climate", says: "As a comparison bar: `helam` right before the rank word = than it used to be (`zazozon helam zol guzemel.` = sleepier than they used to be).", name: "as-comparison-bar" },
         { anchor: "residue-and-former.md#former-climate", saidBy: "overlay.residue.adverb#neither-follows" },
         { anchor: "residue-and-former.md#former-climate", says: "Both always end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.", name: "near-miss" },
+        { anchor: "residue-and-former.md#former-climate", template: "hosted", name: "hosted" },
       ],
       accept: [
         { text: "zazozon hual vozuyel helam.", teach: true },
@@ -158,6 +160,7 @@ export const grammar = {
         { anchor: "notional.md#follow-up-endings-notional", says: "Beside a holder word, in either order, the holder's view covers the scene, so the imagining is the holder's: `zalazun theyomazozon theyum vudurul.` = going by clues, Azozon pictures Alazun leaving; no claim that Alazun left or that Azozon thinks so.", name: "beside-holder-word" },
         { anchor: "notional.md#follow-up-endings-notional", says: "As a comparison bar NOTIONAL ranks against the imagined case (*than imagined*); never after `uom`.", name: "as-comparison-bar" },
         { anchor: "notional.md#notional-as-if-framing", says: "A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`).", name: "legend-passed-on" },
+        { anchor: "notional.md#notional-as-if-framing", template: "hosted", name: "hosted" },
       ],
       accept: [
         "zahelan th{member} vozuyel.",
@@ -333,10 +336,10 @@ export const grammar = {
     texts: [
     ],
     order: [
-      { anchor: "notional.md#notional-as-if-framing", order: ["overlay.notional.stance", "choose overlay.notional.stance#could-be-may", "resolve.carry.notional", "resolve.supposition", "overlay.notional.stance#legend-passed-on", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "notional.md#notional-as-if-framing", order: ["overlay.notional.stance", "choose overlay.notional.stance#could-be-may", "resolve.carry.notional", "resolve.supposition", "overlay.notional.stance#legend-passed-on", "overlay.notional.stance#hosted"] },
       { anchor: "notional.md#follow-up-endings-notional", order: ["overlay.notional.stance#ending-on-notional", "overlay.notional.stance#ordinary-name", "resolve.carry.notional", "overlay.notional.stance#beside-holder-word", "sake.emotion (src/grammar/feelings/core.ts)", "reader overlay.notional.stance", "overlay.notional.stance#as-comparison-bar"] },
       { anchor: "residue-and-former.md#residue", order: ["overlay.residue.adverb#residue-root-outcome", "overlay.residue.adverb#no-no-claim", "overlay.residue.adverb#it-does-not", "choose overlay.residue.adverb#result-as-property", "reader overlay.residue.adverb#after-norm-breaking"] },
-      { anchor: "residue-and-former.md#former-climate", order: ["overlay.former.adverb#former-root-usual", "overlay.former.adverb#azozon-always-sings", "overlay.former.adverb#not-past-tense", "overlay.former.adverb#before-also-works", "overlay.former.adverb#as-comparison-bar", "overlay.residue.adverb#both-and-on", "overlay.former.adverb#near-miss", "overlay.residue.adverb#neither-follows", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "residue-and-former.md#former-climate", order: ["overlay.former.adverb#former-root-usual", "overlay.former.adverb#azozon-always-sings", "overlay.former.adverb#not-past-tense", "overlay.former.adverb#before-also-works", "overlay.former.adverb#as-comparison-bar", "overlay.residue.adverb#both-and-on", "overlay.former.adverb#near-miss", "overlay.residue.adverb#neither-follows", "overlay.residue.adverb#hosted", "overlay.former.adverb#hosted"] },
     ],
   },
 } satisfies GrammarFile;
