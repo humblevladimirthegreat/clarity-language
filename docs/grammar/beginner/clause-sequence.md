@@ -14,7 +14,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #clause-sequence: 1 rejection, 15 grammar row cites (src/grammar/)
+- #clause-sequence: 1 rejection, 15 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 Inbound links: npm run page-refs -- clause-sequence.md
 -->
 

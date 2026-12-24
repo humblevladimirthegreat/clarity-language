@@ -31,7 +31,7 @@ Sections named by data:
 - #instead-el: 1 construction home, 7 grammar row cites (src/grammar/)
 - #except-ul: 1 construction home, 6 grammar row cites (src/grammar/)
 - #closed-open: 3 construction homes, 9 grammar row cites (src/grammar/)
-- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 22 grammar row cites (src/grammar/)
+- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 22 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #extra-noun: 1 rejection, 25 grammar row cites (src/grammar/)
 - #since: 1 rejection, 13 grammar row cites (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
