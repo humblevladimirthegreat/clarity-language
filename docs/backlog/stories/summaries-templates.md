@@ -2,7 +2,8 @@
 {
   "epic": "summaries-from-rows.md",
   "after": [
-    "summaries-data-homes"
+    "summaries-data-homes",
+    "summaries-drop-cues"
   ],
   "related": [],
   "effort": "xhigh",

@@ -36,14 +36,14 @@ The grammar rows are the design authority, but on the grammar pages they depend 
 - No row's cite quotes an agent summary, and the build fails one that does.
 - On a stage page, every agent summary is written by `grammar-rows --render --write` from the grammar files and the data, between the same markers its row blocks use, and never by hand.
 - Each sentence of a generated summary comes from a field: at first a row-owned text, then a template over the row's structured fields where one carries the same content.
-- Each kind of noise sentence has a home in the data, and the summary renders it from there.
+- Each kind of noise sentence has a home in the data, and the summary renders it from there; pointers and memory cues are dropped.
 - A coverage report pairs each hand-written sentence with the generated sentence that carries it, and the user reviews it before the hand-written text is deleted.
 
 ## Non-goals
 
 - **Pages with no rows** keep hand-written summaries under today's rules and checks (decision 3): the recipe track (127 summaries on 6 pages), the Claritish lessons (33 on 10 pages), and the orientation, terminology and tool pages (33 on 9 pages).
 - **No paid check.** The fresh-reader test and the English helper eval are not run for this epic (decision 4); either can still be run later on request.
-- **No change to what the summaries say**, beyond what a template or a data home words differently and pointer sentences that are dropped.
+- **No change to what the summaries say**, beyond what a template or a data home words differently, and the pointers and memory cues that are dropped.
 - **No change to row blocks or trait badges**, apart from where the summary line sits relative to them.
 
 ## Design
@@ -77,7 +77,7 @@ The flip is mechanical, because each sentence is already a literal in some gramm
 | Kind | Home |
 |------|------|
 | Reading or meaning | the row's reader note (`reader`), or the classification key's note |
-| Memory cue | the inventory's cue column: `cue` in `closed-words.csv`, `mnemonic` in `lexicon-overlays.csv`, and a cue on a form table member where the cue is for one |
+| Memory cue | dropped by `summaries-drop-cues` (decision 2, as amended); until it lands, the inventory's cue column: `cue` in `closed-words.csv`, `mnemonic` in `lexicon-overlays.csv`, and a cue on a form table member where the cue is for one |
 | Advice on a choice between accepted forms | a row field beside `prefer`, the realizer's canonical choice, naming the forms, the job that picks between them, and what to do when unsure |
 | Rule of sound or singing | sound rows: a grammar file of literals that no engine reads, owned by [phonology](../../grammar/beginner/phonology.md) and [singability](../../grammar/intermediate/singability.md), so that sound rules are row content too |
 | Root shape and other lexicon notes | the lexicon's own columns (`kind`, `shape`, `size`) and `convert-word`'s rules, rendered from there; this covers `root-tails.md` and `tail-suffixes.md`, the two stage pages no row cites |
@@ -111,6 +111,7 @@ In priority order. Each cites its part above.
 | `summaries-rehome-advanced` | Decision 5 on the Advanced pages (about 63 pairs) |
 | `summaries-flip` | Step 1 on every stage page: the bulk command's `--write`, every summary quote dropped, the summary verdicts removed, the stamps rewritten, the docs and the hook |
 | `summaries-data-homes` | [Step 3](#step-3-a-home-for-each-kind-of-noise-decision-2): readings, cues, choice advice and contrasts rendered from their homes, pointers dropped, after the user's review of the coverage report |
+| `summaries-drop-cues` | Decision 2 as amended: the memory cues leave the summaries, a rule a cue sentence states stays, and the `cue` home goes |
 | `summaries-sound-lexicon` | Step 3: the sound rows, and root shape from the lexicon's columns and the tail rules, after the user's review |
 | `summaries-templates` | [Step 2](#step-2-templates-over-the-structured-fields): the template renderer and its first families, the per-source counts, after the user's review; a follow-on story for each family left |
 
@@ -135,6 +136,8 @@ In priority order. Each cites its part above.
    **Recommendation (medium):** (a). Agents act on readings, cues and choice advice, so dropping them loses what the summaries are read for, and a hand-written tail keeps a second source.
 
    **User decision (2026-12-23):** (a). Agents act on readings, cues and choice advice, so dropping them loses what the summaries are read for, and a hand-written tail keeps a second source.
+
+   **Amended by the user (2026-12-24):** memory cues are dropped from the summaries rather than rendered from the data, since agents don't need them; learners keep them on the pages, the cheat sheets and the flashcards. Readings, choice advice and contrasts stay as decided. `summaries-drop-cues` builds this.
 
 3. **Summaries on pages no row cites.** The recipe track (127), the Claritish lessons (33), and the orientation, terminology and tool pages (33).
    - (a) They stay hand-written, out of scope.
