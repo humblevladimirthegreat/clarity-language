@@ -104,7 +104,7 @@ export function readItems(path: string): GuessItem[] {
 
 const TABLE_HEAD = "| Form | Proposed meaning | Rating |";
 /** The files of the audit's folder that are no report, so they have no such table. */
-const NO_REPORT: readonly string[] = ["00-summary.md", "bugs-met.md"];
+const NO_REPORT: readonly string[] = ["00-summary.md", "bugs-met.md", "guess-results.md"];
 const RATINGS: readonly string[] = ["strong", "possible", "weak"];
 
 /** The ideas a report's table rates, in its order; a row rated `none` is left out, and a report with no table throws. */
