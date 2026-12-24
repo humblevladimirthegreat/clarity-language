@@ -383,6 +383,15 @@
     ],
     "tracked": true
   },
+  "scripts/hooks/bash-denials.test.ts": {
+    "hash": "ceb761dddd68",
+    "reads": [
+      ".claude/settings.json",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/hooks/check-new-skills.test.ts": {
     "hash": "764f7114ba37",
     "reads": [
@@ -449,7 +458,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "c9bb27c7680a",
+    "hash": "5f4f0396ba14",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2831,6 +2840,28 @@
     ],
     "tracked": true
   },
+  "scripts/lib/reload-commands.test.ts": {
+    "hash": "b9666c73dc36",
+    "reads": [
+      "package.json",
+      "scripts/hooks/bash-denials.mjs",
+      "scripts/hooks/deny-merge-main.mjs",
+      "scripts/hooks/deny-pattern-kill.mjs",
+      "scripts/hooks/deny-prettier.mjs",
+      "scripts/hooks/deny-release.mjs",
+      "scripts/hooks/deny-stdin-read.mjs",
+      "scripts/hooks/grant-run-queue.mjs",
+      "scripts/hooks/guard-long-output.mjs",
+      "scripts/hooks/guard-wait-loop.mjs",
+      "scripts/hooks/guard-worktree-cd.mjs",
+      "scripts/hooks/nudge-read-before-edit.mjs",
+      "scripts/lib/backlog-priority-grant.ts",
+      "scripts/lib/backlog-store-version.json",
+      "scripts/lib/git-answers/reload-commands.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/retarget-id.test.ts": {
     "hash": "5d6636273ecc",
     "reads": [
@@ -2923,7 +2954,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-args.test.ts": {
-    "hash": "8853d138deaf",
+    "hash": "a0877e3c5d3a",
     "reads": [
       "tsconfig.json"
     ],
@@ -4557,7 +4588,7 @@
     "tracked": true
   },
   "scripts/runner-ui-marks.test.ts": {
-    "hash": "0c54d6bceeb0",
+    "hash": "3783405879f6",
     "reads": [
       "scripts/lib/agent-words.ts",
       "scripts/lib/block-kinds.ts",
@@ -4567,6 +4598,7 @@
       "scripts/lib/runner-stops.ts",
       "scripts/lib/story-stage.ts",
       "scripts/runner-ui/advice-view.ts",
+      "scripts/runner-ui/agent-options-view.ts",
       "scripts/runner-ui/agent-selects.ts",
       "scripts/runner-ui/backlog-panel.ts",
       "scripts/runner-ui/card-row.ts",
@@ -4676,14 +4708,17 @@
     "tracked": true
   },
   "scripts/runner-ui-read-only-page.test.ts": {
-    "hash": "ce05033836be",
+    "hash": "2aa141b14ebe",
     "reads": [
       "scripts/lib/agent-words.ts",
       "scripts/lib/block-kinds.ts",
       "scripts/lib/calculated-points.ts",
+      "scripts/lib/models/models.json",
+      "scripts/lib/models/names.ts",
       "scripts/lib/runner-stops.ts",
       "scripts/lib/story-stage.ts",
       "scripts/runner-ui/advice-view.ts",
+      "scripts/runner-ui/agent-options-view.ts",
       "scripts/runner-ui/agent-selects.ts",
       "scripts/runner-ui/backlog-panel.ts",
       "scripts/runner-ui/card-row.ts",
@@ -4726,7 +4761,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "7a9196c5b35e",
+    "hash": "ca6c5a091c1a",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

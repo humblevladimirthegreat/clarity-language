@@ -931,6 +931,22 @@ button.stop-after:disabled {
   overflow-wrap: anywhere;
 }
 
+/* The commands set from the command line: a row each, its writer and reason above it. */
+#waiting-commands {
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+#waiting-commands li {
+  margin-bottom: 0.4rem;
+  overflow-wrap: anywhere;
+}
+
+#waiting-commands button {
+  margin-left: 0.4rem;
+}
+
 /* A park's decisions, on a parked story's card, a parked epic's head, or a parked story's backlog row: a pink rule at
    the left, each decision's text as written, its recommendation, then its answer or the box to answer it. */
 .park {

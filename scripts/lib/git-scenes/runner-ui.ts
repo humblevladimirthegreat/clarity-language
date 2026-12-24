@@ -24,6 +24,7 @@ import { sendSettings } from "../runner-settings-store.ts";
 import { storyFlagReason } from "../runner-settings-commands.ts";
 import { landingLockPath, writeWatcherPid } from "../run-story-record.ts";
 import { MAX_COMMAND, readReloadCommand, reloadCommandPath } from "../reload-command.ts";
+import { setWaitingCommand, waitingFolder, type WaitingCommand } from "../reload-commands.ts";
 import { createRunnerUi } from "../../runner-ui.ts";
 
 /** The server's clock in every case but the doctor's. */
@@ -184,6 +185,19 @@ const CASES = {
     const kept = readReloadCommand(s.root)?.command;
     const cleared = await set(null);
     return { before, sets, set: set2, shownTwo, refused, kept, cleared: { status: cleared.status, body: JSON.parse(cleared.text) }, file: existsSync(reloadCommandPath(s.root)), after: await shown() };
+  },
+  /** Two commands set from the command line, in the status with their writers and reasons, and one taken back from the page, twice. */
+  waitingCommands: async (s: Served) => {
+    const shown = async (): Promise<WaitingCommand[]> => (await json(s.send("GET", "/api/status"))).waitingCommands;
+    const opts = { standing: () => "open" as const, denial: async () => null, now: new Date("2026-01-02T03:04:05Z") };
+    await setWaitingCommand(s.root, { command: "echo one", reason: "for the user", after: null }, { ...opts, env: {} });
+    await setWaitingCommand(s.root, { command: "echo two", reason: "for foo", after: "foo" }, { ...opts, env: { CLAUDECODE: "1", CLAUDE_CODE_SESSION_ID: "s1" } });
+    const both = await shown();
+    const remove = async (): Promise<number> => (await s.send("POST", "/api/control/reload-command-remove", JSON.stringify({ n: 2 }))).status;
+    const removed = [await remove(), await remove()];
+    const left = await shown();
+    rmSync(waitingFolder(s.root), { recursive: true });
+    return { both, removed, left };
   },
   /** A story in the cloud, in the status and then in the backlog as running, stopped and held. */
   cloud: async (s: Served) => {

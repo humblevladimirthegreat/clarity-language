@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "26c8ae868130d579",
+  "sceneHash": "aa84df460b7becb2",
   "scenes": {
     "server": {
       "tree": {
@@ -281,6 +281,99 @@
             "--format=%(refname) %(objectname)",
             "refs/backlog/state",
             "refs/backlog/origin"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state",
+            "refs/backlog/origin"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state",
+            "refs/backlog/origin"
+          ],
+          "ok": false,
+          "out": "fatal: not a git repository (or any of the parent directories): .git",
+          "reason": "other",
+          "tree": "e3b0c44298fc1c14"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            "refs/backlog/state"
           ],
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",

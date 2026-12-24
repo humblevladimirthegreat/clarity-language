@@ -1,0 +1,88 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "c646730106bffcba",
+  "scenes": {
+    "checkouts": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          ".gitignore": "wt/\ntmp/\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "a08c64897d3757fa"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "a08c64897d3757fa"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "a08c64897d3757fa"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/side",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "a08c64897d3757fa"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/side",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "a08c64897d3757fa"
+        },
+        {
+          "runner": "git",
+          "cwd": "<root>/wt/side",
+          "args": [
+            "rev-parse",
+            "--path-format=absolute",
+            "--git-common-dir"
+          ],
+          "ok": true,
+          "out": "<root>/.git",
+          "tree": "a08c64897d3757fa"
+        }
+      ]
+    }
+  }
+}

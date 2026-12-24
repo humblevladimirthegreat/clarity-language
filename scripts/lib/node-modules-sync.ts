@@ -2,7 +2,7 @@
 // compares the lockfile with npm's record of what it installed, node_modules/.package-lock.json, read through the link
 // when node_modules is one; it reads files only. `syncCheckout` runs `npm ci` in a checkout that is out of step, after
 // unlinking a linked node_modules so the install never reaches through the link into the main checkout's packages.
-// `launchSync` is that step for the main checkout at launch and resume.
+// `launchSync` is that step for the main checkout at launch and resume, and `reloadSync` at a reload.
 import { existsSync, lstatSync, readFileSync, realpathSync, unlinkSync } from "node:fs";
 import { join } from "node:path";
 
@@ -89,6 +89,11 @@ export async function syncCheckout(io: SyncIo, id: string | null, checkout: stri
   const who = id === null ? "run-queue:" : `run-queue: ${id}`;
   const more = changed.length > 3 ? `, +${changed.length - 3} more` : "";
   io.log(`${who} node_modules out of step with package-lock.json (${changed.slice(0, 3).join(", ")}${more}); running npm ci in ${checkout}`);
+  return install(io, who, checkout, logFile);
+}
+
+/** `syncCheckout`'s install, whatever `lockDrift` says: the link removed, `npm ci`, and the time line, which starts with `who`. */
+async function install(io: SyncIo, who: string, checkout: string, logFile: string): Promise<{ ok: true; ran: true } | { ok: false; reason: string }> {
   const modules = join(checkout, "node_modules");
   if (lstatSync(modules, { throwIfNoEntry: false })?.isSymbolicLink() === true) unlinkSync(modules);
   const now = io.now ?? Date.now;
@@ -113,4 +118,21 @@ export async function realNpmCi(checkout: string, log: string): Promise<boolean>
 export async function launchSync(io: SyncIo, root: string): Promise<string | null> {
   const synced = await syncCheckout(io, null, root, npmCiLog(root, null));
   return synced.ok ? null : synced.reason;
+}
+
+/**
+ * The sync of the main checkout `root` at a reload, by the child that ends for it, once every slot has ended: null when
+ * the reload may go on, else the reason the run ends with. Nothing happens while the packages are in step. `builds`
+ * names the session builds under way, which the log says lose the packages while `npm ci` runs, as every worktree
+ * linked to them does. A failed `npm ci` has already removed the packages, so it runs once more, in step or not by then.
+ */
+export async function reloadSync(io: SyncIo, root: string, builds: () => readonly string[]): Promise<string | null> {
+  if (!lockDrift(root).stale) return null;
+  const linked = builds();
+  if (linked.length > 0) io.log(`run-queue: session builds under way lose the main checkout's packages while npm ci runs: ${linked.join(", ")}`);
+  const failed = await launchSync(io, root);
+  if (failed === null) return null;
+  io.log(`run-queue: ${failed}; running it once more`);
+  const again = await install(io, "run-queue:", root, npmCiLog(root, null));
+  return again.ok ? null : again.reason;
 }

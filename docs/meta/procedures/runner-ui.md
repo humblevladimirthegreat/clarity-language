@@ -18,7 +18,8 @@ What the local page at `npm run runner-ui` shows, what it writes, and its read-o
 - a story's move into another `READY` epic, or out of its epic as a lone story, its `global`, `reload` and `cloud` [flags](backlog.md#frontmatter-fields), and its `effort` and `model`, each its story file committed alone (`scripts/lib/backlog-story-edit.ts`). Only a `todo` story that is not in the cloud or claimed by a session build moves or has its effort or model changed, and never a refill story moves; one that took its areas from the epic it leaves keeps them as its own;
 - the release of a stale or stopped session-build claim, which runs `npm run run-story -- <id> --session --release` in the main checkout: it records the build's `spent` and drops the claim, leaving the story at its phase for the runner, or back at `todo`, its worktree and branch removed, when `run/<id>` holds no commits ([stopping](session-builds.md#stopping));
 - the mark the [advice on `parallel`](slots.md#overload) measures from, set to now or cleared (`scripts/lib/advice-mark.ts`);
-- the **command at next reload**: one shell command, set only from this machine, that the launcher runs once in the main checkout between the old child and the new at the runner's next reload. It asks for no reload, and the hook denies a session's write to its file (`scripts/lib/reload-command.ts`).
+- the **command at next reload**: one shell command of the user's, which the page takes only from this machine, that the launcher runs once in the main checkout between the old child and the new at the runner's next reload. It asks for no reload, and the hook denies a session's write to its file (`scripts/lib/reload-command.ts`);
+- the [commands at reload](queues.md#commands-at-reload) that the user or a session set from the command line, listed below it, each with who set it, why, and the story it waits for; **Take back** removes any of them before it runs.
 
 ### Badges, stages and cards
 

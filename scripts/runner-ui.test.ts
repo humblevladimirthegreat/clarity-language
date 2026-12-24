@@ -775,6 +775,15 @@ describe("runner-ui server, on recorded git", () => {
     assert.equal(r.after, null);
   });
 
+  it("shows each waiting command with its writer and reason in the status, and takes back a session's", async () => {
+    const { both, removed, left } = (await cases()).waitingCommands;
+    const setAt = "2026-01-02T03:04:05.000Z";
+    const user = { n: 1, command: "echo one", session: null, reason: "for the user", after: null, setAt };
+    assert.deepEqual(both, [user, { n: 2, command: "echo two", session: "s1", reason: "for foo", after: "foo", setAt }]);
+    assert.deepEqual(removed, [200, 409]);
+    assert.deepEqual(left, [user]);
+  });
+
   it("shows a story in the cloud in the status and the backlog, and a held launch as held", async () => {
     const { cloud } = await cases();
     const parsed = statusBodySchema.parse(cloud.status);

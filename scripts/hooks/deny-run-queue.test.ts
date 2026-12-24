@@ -414,6 +414,37 @@ describe("deny-run-queue", () => {
     }
   });
 
+  it("lets a call that sets or takes back a command at reload through as the whole command, and no other spelling of it", () => {
+    for (const command of [
+      "npm run run-queue -- --at-reload 'npm run hygiene && echo $HOME' --reason 'see the size'",
+      'npm run -s run-queue -- --at-reload "echo \\"hi\\"" --reason why --after my-story',
+      "npm run run-queue -- --at-reload-remove 3",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), null, command);
+    }
+    for (const command of [
+      "npm run run-queue -- --at-reload 'x' --reason y --stop",
+      "npm run run-queue -- --at-reload --stop --reason y",
+      "npm run run-queue -- --at-reload '--stop' --reason y",
+      'npm run run-queue -- --at-reload "$(npm run release)" --reason y',
+      "npm run run-queue -- --at-reload x --reason `npm run release`",
+      "CLAUDECODE= npm run run-queue -- --at-reload x --reason y",
+      "env -u CLAUDECODE npm run run-queue -- --at-reload x --reason y",
+      "npm run run-queue -- --at-reload x --reason y && npm run run-queue -- --stop",
+      "npm run run-queue -- --at-reload x --reason y > out.txt",
+      "npm run run-queue -- --at-reload-remove 3\nnpm run run-queue",
+    ]) {
+      assert.equal(denial({ tool_input: { command } }), REASON, command);
+    }
+  });
+
+  it("denies a write to the waiting commands' folder, by a tool or the shell, and lets a read through", () => {
+    const file = "tmp/state/queues/reload-commands/1.json";
+    assert.equal(denial({ tool_input: { file_path: `/workspaces/x/${file}` } }), COMMAND_REASON);
+    for (const command of [`echo '{}' > ${file}`, "rm -r tmp/state/queues/reload-commands"]) assert.equal(denial({ tool_input: { command } }), COMMAND_REASON, command);
+    for (const command of [`cat ${file}`, "npm test -- scripts/lib/reload-commands.test.ts"]) assert.equal(denial({ tool_input: { command } }), null, command);
+  });
+
   it("denies a write to the command at reload, by a tool or the shell, and lets a read through", () => {
     const file = "tmp/state/queues/reload-command.json";
     assert.equal(denial({ tool_input: { file_path: `/workspaces/x/${file}` } }), COMMAND_REASON);

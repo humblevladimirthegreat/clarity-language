@@ -35,7 +35,7 @@ function statusOf(readOnly: boolean): StatusBody {
   return {
     running: false, pid: null, started: null, stories: [], idle: [], settings: null, reload: null, lockError: null, merged: [], parallel: 1, stops: [], canResume: false,
     cloud: [], cloudCount: 0, cloudCap: 0, cloudStop: null, sessionBuilds: [], load: { at: "2026-12-19T10:00:00Z", line: "load 1.0", overloaded: [], units: null, advice, guard: null }, usage: null, staleCode: null,
-    stopAfterFired: null, slotHold: null, idleReason: null, backupBehind: null, reloadCommand: null, doctor: [], live: {}, readOnly,
+    stopAfterFired: null, slotHold: null, idleReason: null, backupBehind: null, reloadCommand: null, waitingCommands: [], doctor: [], live: {}, readOnly,
   };
 }
 
@@ -63,6 +63,22 @@ describe("runner-ui read-only page", () => {
     status = statusOf(false);
     await pollStatus();
     globalThis.fetch = foundFetch;
+  });
+
+  it("lists each waiting command with its writer, story and reason, its Take back disabled while the status says readOnly", async () => {
+    const waiting = [
+      { n: 1, command: "echo one", session: null, reason: "for the user", after: null, setAt: "2026-01-02T03:04:05Z" },
+      { n: 2, command: "echo two", session: "s1", reason: "for foo", after: "foo", setAt: "2026-01-02T03:04:05Z" },
+    ];
+    const rows = () => [...doc.querySelectorAll("#waiting-commands li")].map((li) => [...li.children].map((c) => c.textContent));
+    status = { ...statusOf(true), waitingCommands: waiting };
+    await pollStatus();
+    assert.deepEqual(rows(), [
+      ["1. next reload, set by the user: for the user", "echo one", "Take back"],
+      ["2. first reload after foo merges, set by session s1: for foo", "echo two", "Take back"],
+    ]);
+    const backs = [...doc.querySelectorAll("#waiting-commands button")] as unknown as Button[];
+    assert.deepEqual(backs.map((b) => b.disabled), [true, true]);
   });
 
   it("shows the banner and disables every write control while the status says readOnly, and gives each its own state back once it does not", async () => {

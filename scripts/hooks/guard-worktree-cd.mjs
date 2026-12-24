@@ -54,18 +54,30 @@ export function check(command, cwd, root, agentType, agentId) {
   return bareWorktreeCd(command, cwd, root);
 }
 
+/** The worktree a Bash call's hook input would move the session into, or null. */
+function enteredWorktree(input) {
+  const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
+  return check(input.tool_input.command, input.cwd || root, root, input.agent_type, input.agent_id);
+}
+
+const reason = (wt) =>
+  `Blocked: a bare cd into ${wt} would move this session into the worktree and the change persists. ` +
+  `Use git -C ${wt} … for git, or a subshell: ( cd ${wt} && … ).`;
+
+/** The block reason for a Bash call's hook input, or null to let it run. */
+export function denial(input) {
+  const wt = enteredWorktree(input);
+  return wt === null ? null : reason(wt);
+}
+
 function main() {
   const input = JSON.parse(readFileSync(0, "utf8"));
   const command = input?.tool_input?.command;
   if (typeof command !== "string") process.exit(0);
-  const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
-  const wt = check(command, input.cwd || root, root, input.agent_type, input.agent_id);
-  if (wt === null) process.exit(0);
+  const blocked = denial(input);
+  if (blocked === null) process.exit(0);
   logFire("guard-worktree-cd", "deny", input);
-  process.stderr.write(
-    `Blocked: a bare cd into ${wt} would move this session into the worktree and the change persists. ` +
-      `Use git -C ${wt} … for git, or a subshell: ( cd ${wt} && … ).\n`,
-  );
+  process.stderr.write(`${blocked}\n`);
   process.exit(2);
 }
 

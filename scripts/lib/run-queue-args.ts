@@ -14,9 +14,10 @@ export { logStamp } from "./run-queue-settings.ts";
 export type QueueArgs = {
   /**
    * `parallel`: `--parallel N --now`, a settings command that sets `parallel` and ends at once the steps it owes;
-   * `cloud-cap`: `--cloud-cap N`, a settings command that sets `cloudCap`.
+   * `cloud-cap`: `--cloud-cap N`, a settings command that sets `cloudCap`; `at-reload` and `at-reload-remove`: a
+   * command at reload set or taken back.
    */
-  mode: "run" | "stop" | "reload" | "status" | "focus" | "parallel" | "cloud-cap";
+  mode: "run" | "stop" | "reload" | "status" | "focus" | "parallel" | "cloud-cap" | "at-reload" | "at-reload-remove";
   resume: boolean;
   ceiling?: number;
   stories?: number;
@@ -38,6 +39,10 @@ export type QueueArgs = {
   focusEpic?: string | null;
   /** `--cloud-cap N`: how many stories the runner keeps in the cloud, 0 to `MAX_CLOUD_CAP`. */
   cloudCap?: number;
+  /** `--at-reload COMMAND --reason WHY [--after STORY]`: the command to run at a reload. */
+  atReload?: { command: string; reason: string; after: string | null };
+  /** `--at-reload-remove N`: the number of the command to take back. */
+  atReloadRemove?: number;
 };
 
 /** The runner's command line; `scripts/run-queue.ts` reads it through `defineCli`, and `queueArgs` turns the reading into `QueueArgs`. */
@@ -179,6 +184,24 @@ export const QUEUE_SPEC = {
         "it at its next poll; lowering it stops no session. Setting it again starts the runner's cloud launches again\n" +
         "after a missing .env key or a failed fire stopped them",
     },
+    "at-reload": {
+      type: "string",
+      value: "COMMAND",
+      help:
+        "never a launch, and asks for no reload: set the shell command COMMAND (one line) to run once in the main checkout\n" +
+        "as the runner ends for its next reload, once every slot has ended, for at most 30 minutes; needs --reason. Several may\n" +
+        "wait, each with a number, and run in the order set; one that fails is logged and the reload goes on. A Claude Code\n" +
+        "session may set one too, but for a command a hook would deny it, and its command runs as an agent's\n" +
+        "(docs/meta/procedures/queues.md#commands-at-reload)",
+    },
+    reason: { type: "string", value: "WHY", help: "with --at-reload: why the command is to run, shown beside it in --status and the runner UI" },
+    after: { type: "string", value: "STORY", help: "with --at-reload: hold the command until the first reload after story STORY has merged" },
+    "at-reload-remove": {
+      type: "string",
+      value: "N",
+      check: (value) => /^[1-9]\d*$/.test(value) || "the number of a waiting command",
+      help: "never a launch: take back the waiting command N before it runs; a Claude Code session may take back only what it set itself",
+    },
     status: {
       type: "boolean",
       help:
@@ -186,8 +209,8 @@ export const QUEUE_SPEC = {
         "slot's story and stage, held stories, idle stories with no slot, parked stories and epics, the stories merged\n" +
         "in this run and, with `parallel` above 1, the workers line; or `not running`. Then, each on its own line when\n" +
         "there is one: an unusable lock, the stops (`stop at`, `stop after`), `runner code changed since launch`,\n" +
-        "`backlog backup: origin is N snapshots behind`, the machine load (`load at HH:MM`), the command at the next\n" +
-        "reload, one line per story in the cloud, and the **Session** block: each claim's story, its sessions, when it\n" +
+        "`backlog backup: origin is N snapshots behind`, the machine load (`load at HH:MM`), the runner UI's command at\n" +
+        "the next reload, each waiting command at reload with who set it and why, one line per story in the cloud, and the **Session** block: each claim's story, its sessions, when it\n" +
         "was claimed, its last activity (or `stale`), its branch's tip, and `forced` and `stop` when set. Then the\n" +
         "product backlog, each open epic or lone story by priority, an epic's head\n" +
         "with its open count, `standing`, its open and last refill, `no priority` or what holds its stories back\n" +
@@ -206,7 +229,7 @@ export const QUEUE_SPEC = {
   exits: {
     0: [
       "the run ended: no story open, the stories limit reached, a graceful stop, or a stop-at or stop-after reached",
-      "--status printed, --stop or --reload asked, --focus-epic set, --parallel N --now set, or --cloud-cap N set",
+      "--status printed, --stop or --reload asked, --focus-epic set, --parallel N --now set, --cloud-cap N set, or a command at reload set or taken back",
     ],
     1: ["the runner's child could not start", "an unexpected error"],
     2: [
@@ -217,7 +240,8 @@ export const QUEUE_SPEC = {
       "--focus-epic refused: no epic file has that name, or the store refused it (a Claude Code session's)",
       "--parallel N --now refused: the store refused it (a Claude Code session's)",
       "--cloud-cap N refused: the store refused it (a Claude Code session's)",
-      "node_modules could not be brought in step with the lock file",
+      "--at-reload refused: a hook's reason for a Claude Code session's command, or no story --after names; or --at-reload-remove refused: no such command, or not the session's own",
+      "node_modules could not be brought in step with the lock file, at the launch or at a reload",
       "the backlog's store is not ready (its doctor stops), or at another version than this code",
       "MAX_WORKERS is not a whole number of at least 1",
     ],
@@ -260,6 +284,7 @@ export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, arg
   if (flags["focus-epic"] !== undefined) out.focusEpic = focusWord(flags["focus-epic"]);
   if (flags["cloud-cap"] !== undefined) out.cloudCap = Number(flags["cloud-cap"]);
   if (out.mode === "parallel" && out.parallel === undefined) throw new CliRefusal("--now goes with --parallel N: it ends at once the steps the lowering owes");
+  readAtReload(out, flags, given.map((g) => g.name));
   const words = [args.when, args.story].filter((w): w is string => w !== undefined);
   if (words.length) {
     if (!flags.stop) throw new CliRefusal(`the runner takes no queue name (there is one queue, the product backlog): ${words[0]}`);
@@ -272,6 +297,24 @@ export function queueArgs({ flags, args, given }: Parsed<typeof QUEUE_SPEC>, arg
     if (args.story !== undefined) out.stopAfter = args.story;
   }
   return out;
+}
+
+/** The flags of the commands at reload, which go with no other flag. */
+const AT_RELOAD_FLAGS: readonly string[] = ["at-reload", "reason", "after"];
+
+/** Reads the flags of a command at reload into `out`, `given` being each flag's name; refuses them beside any other flag. */
+function readAtReload(out: QueueArgs, flags: { "at-reload"?: string | undefined; reason?: string | undefined; after?: string | undefined; "at-reload-remove"?: string | undefined }, given: readonly string[]): void {
+  const { "at-reload": command, reason, after, "at-reload-remove": remove } = flags;
+  if (remove !== undefined) {
+    if (given.length > 1) throw new CliRefusal("--at-reload-remove goes with no other flag");
+    out.mode = "at-reload-remove";
+    out.atReloadRemove = Number(remove);
+  } else if (command !== undefined) {
+    if (!given.every((name) => AT_RELOAD_FLAGS.includes(name))) throw new CliRefusal("--at-reload goes with --reason and --after only");
+    if (reason === undefined) throw new CliRefusal("--at-reload needs --reason: why the command is to run");
+    out.mode = "at-reload";
+    out.atReload = { command, reason, after: after ?? null };
+  } else if (reason !== undefined || after !== undefined) throw new CliRefusal("--reason and --after go with --at-reload");
 }
 
 /** `--focus-epic`'s word as an epic's file name, `.md` added when left off, or null for `none`; any other word is refused. */

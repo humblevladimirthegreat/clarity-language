@@ -81,4 +81,18 @@ describe("run-queue args", () => {
     assert.deepEqual(parseArgs(["--stop", "now", "--status"]), { mode: "status", resume: false, when: "now" });
     assert.deepEqual(parseArgs(["--status", "--reload"]), { mode: "reload", resume: false });
   });
+
+  it("--at-reload takes a command with its reason and story, --at-reload-remove a number, and neither any other flag", () => {
+    assert.deepEqual(parseArgs(["--at-reload", "echo hi", "--reason", "why"]), { mode: "at-reload", resume: false, atReload: { command: "echo hi", reason: "why", after: null } });
+    assert.equal(parseArgs(["--at-reload", "x", "--reason", "why", "--after", "foo"]).atReload?.after, "foo");
+    assert.deepEqual(parseArgs(["--at-reload-remove", "3"]), { mode: "at-reload-remove", resume: false, atReloadRemove: 3 });
+    const refusals: [string[], RegExp][] = [
+      [["--at-reload", "x"], /^--at-reload needs --reason/],
+      [["--at-reload", "x", "--reason", "y", "--status"], /^--at-reload goes with --reason and --after only$/],
+      [["--at-reload-remove", "3", "--stop"], /^--at-reload-remove goes with no other flag$/],
+      [["--at-reload-remove", "0"], /^--at-reload-remove wants the number of a waiting command/],
+      [["--after", "foo"], /^--reason and --after go with --at-reload$/],
+    ];
+    for (const [argv, message] of refusals) assert.throws(() => parseArgs(argv), { message }, argv.join(" "));
+  });
 });

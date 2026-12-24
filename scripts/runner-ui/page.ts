@@ -23,7 +23,7 @@ import { setCollapsed, itemNames, pollBacklog } from "./backlog-panel.ts";
 import { storyClose, openStory, pollStory } from "./story-viewer.ts";
 import { pollDone } from "./done-panel.ts";
 import { lastStatus, pollStatus } from "./status-panel.ts";
-import { settingsInputs, typing, applySettings, form, stopButtons, reloadButton, pauseAllNowButton, commandForm, commandInput, commandClear, stopAfterMark, stopAtWord, startButton, resumeButton } from "./controls.ts";
+import { settingsInputs, typing, applySettings, form, stopButtons, reloadButton, pauseAllNowButton, commandForm, commandInput, waitingList, commandClear, stopAfterMark, stopAtWord, startButton, resumeButton } from "./controls.ts";
 import { pollLive } from "./live-log-panel.ts";
 import { post, stamp } from "./server.ts";
 
@@ -79,6 +79,11 @@ commandForm.addEventListener("submit", (event) => {
 });
 
 commandClear.addEventListener("click", () => void post("reload-command", { command: null }));
+
+waitingList.addEventListener("click", (event) => {
+  const n = event.target instanceof HTMLButtonElement ? event.target.dataset["command"] : undefined;
+  if (n !== undefined) void post("reload-command-remove", { n: Number(n) });
+});
 
 stopAfterMark.addEventListener("click", () => {
   const id = stopAfterMark.dataset["story"];
