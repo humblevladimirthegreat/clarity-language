@@ -9992,3 +9992,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
+
+### OPT-178 Wait for the start baseline only before a scoped check
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `8a414acbc`, `tips-from_summaries-data-homes.md` #2
+- **Cause:** in `summaries-data-homes` P2 the owner blocked 2.2 min in `verify -- --wait` (call 25), then applied a script, ran the typecheck, rendered pages and ran `npm test -- FILE` (calls 26 to 33), none of which needs the baseline; its first scoped check came 2.6 min after the wait ended (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (*Quiet verification*: only the first scoped check and `engine-diff -- --diff` wait for the baseline; scripts, generators, `npm run typecheck` and `npm test -- FILE` run while it builds, and `--wait` comes only when a scoped check is the next step)
+- **Expected:** about 2 critical-path minutes per run whose owner has other work ready while the baseline builds
+- **Watch:** phase owners that run `verify -- --wait` on the start baseline: whether the next call is a scoped check, or work that could have run during the wait
+- **Harm:** an owner that starts a scoped check or a poll of the log in place of `--wait` and loses the call to the Bash timeout, or a typecheck or test run beside the baseline that runs the machine short of memory
+- **Probe:** `phase-owner: bash /verify -- --wait/`
+- **Status:** trial
+- **Runs:**
