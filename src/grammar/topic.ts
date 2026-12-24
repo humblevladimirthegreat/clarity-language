@@ -16,7 +16,7 @@ export const grammar = {
       shape: "binding",
       summary: "topic pronoun: the one the talk is about now",
       anaphor: { kind: "topic", side: "bound" },
-      slots: [{ roles: ["subject", "object", "extraNoun"], root: "ale", endings: ["named"] }],
+      slots: [{ roles: ["subject", "object", "extraNoun"], root: { pronoun: "topic" }, endings: ["named"] }],
       reads: {
         class: "link",
         classNote: "A person topic word (`xuwen`, `xawan`, `xayan`) binds the topic to the person its role names in the turn that sets it, whoever speaks the pronoun later",
@@ -166,8 +166,8 @@ export const grammar = {
       shape: "word",
       rejection: "topicOfTopic",
       slots: [
-        { roles: ["subject", "object", "extraNoun", "joiner"], root: "ale", endings: ["resume"] },
-        { roles: ["joiner"], root: "ale", endings: ["named"] },
+        { roles: ["subject", "object", "extraNoun", "joiner"], root: { pronoun: "topic" }, endings: ["resume"] },
+        { roles: ["joiner"], root: { pronoun: "topic" }, endings: ["named"] },
       ],
       slotsList: "rejected",
       status: "open",

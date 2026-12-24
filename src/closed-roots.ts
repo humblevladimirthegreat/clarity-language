@@ -170,7 +170,11 @@ export function withLexiconClosedRoots<T>(published: LexiconRows, fn: () => T): 
   }
 }
 
-/** English name of a named root: the root + **-n**, capitalised (`azawa` → *Azawan*). */
+/**
+ * English name of a named root: the root + a literal *n*, capitalised (`azawa` → *Azawan*). A trade of the `named` ending
+ * leaves it, as it leaves the English prose that names the person; a name in a gloss is a label, which follows the
+ * trade: `nameLabel` (forms/name-labels.ts).
+ */
 export function namedEnglish(root: string): string {
   return `${root.charAt(0).toUpperCase()}${root.slice(1)}n`;
 }

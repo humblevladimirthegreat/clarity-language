@@ -725,6 +725,7 @@ function checkSlot(slot: Slot, what: string, inList: InList, field: (message: st
   if (slot.hosts !== undefined && !slot.unit?.every((unit) => unit === "predicate" || unit === "adverb")) field(`${what} hosts is read on a predicate or adverb unit: name it in unit`);
   if (slot.roots?.length === 0) field(`${what} roots names no root; omit it`);
   if (slot.roots !== undefined && slot.root !== undefined) field(`${what} names both root and roots; give the one root in roots, or roots alone`);
+  if (typeof slot.root === "object" && slot.set !== undefined) field(`${what} names the root of the pronoun ${slot.root.pronoun} beside the set ${slot.set}: a set's member is named by its job in root, and a pronoun's root goes with no set`);
   if (slot.bracket?.length === 0) field(`${what} bracket names no bracket; omit it`);
   if (slot.bl && slot.notBl) field(`${what} names both bl and notBl; no word is both`);
   if (Array.isArray(slot.stanceVowel) && slot.stanceVowel.length === 0) field(`${what} stanceVowel names no vowel; omit it`);

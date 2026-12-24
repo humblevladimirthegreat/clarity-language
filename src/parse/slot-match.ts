@@ -6,6 +6,7 @@ import { isJobList, listedSet, listHolds, setsBehind } from "../forms/job-lists.
 import { rootEndingJob } from "../forms/word-reads.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
+import { slotRootText } from "./pronoun-parts.js";
 import { type ClassifyTables, isStandIn } from "./classify.js";
 import { CODE_TABLE, type CodeSetRow } from "../forms/code-table.js";
 import { actJobOf, codeRow, codeSets, hostKey, overlayCode } from "../forms/word-codes.js";
@@ -147,7 +148,7 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
  * else the member the row writes as the tree spells it (`abel`).
  */
 function memberRootJob({ set, root }: Slot): string | undefined {
-  if (set === undefined || root === undefined) return undefined;
+  if (set === undefined || typeof root !== "string") return undefined;
   if (isJobList(set)) return listedSet(set, root) === undefined ? undefined : root;
   if (!holdsCodes(set)) return kindsIn(set).includes(root) ? root : undefined;
   return isKeyedByJob(set) ? (Object.hasOwn(codesByJob(set), root) ? root : undefined) : jobOfText(set, root);
@@ -240,7 +241,7 @@ function holderKind(word: LexWord, tables: Pick<ClassifyTables, "overlays">): st
  */
 function rootMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
   const job = memberRootJob(slot);
-  return job === undefined ? slotRoot(word) === slot.root : setPart(slot.set!, word, tables) === job;
+  return job === undefined ? slot.root !== undefined && slotRoot(word) === slotRootText(slot.root) : setPart(slot.set!, word, tables) === job;
 }
 
 /** A slot's form fields: role, ending, root, bracket, set, hook vowels, seam and `bl`. */
@@ -278,8 +279,8 @@ function partsMatch(slot: Slot, word: LexWord, bind?: AnaphorBind): boolean {
   if (slot.stanceVowel !== undefined && !stanceMatches(slot.stanceVowel, word)) return false;
   if (slot.horizon !== undefined && !(xParts(word) && Boolean(xParts(word)!.horizon) === slot.horizon)) return false;
   // Any root on that side, not the whole list (`labelReachArrow`'s `some`); a holder has one root on each side.
-  if (slot.leftRoots && !xParts(word)?.leftRoots.some((root) => slot.leftRoots!.includes(root))) return false;
-  if (slot.rightRoots && !xParts(word)?.rightRoots?.some((root) => slot.rightRoots!.includes(root))) return false;
+  if (slot.leftRoots && !xParts(word)?.leftRoots.some((root) => slot.leftRoots!.some((named) => slotRootText(named) === root))) return false;
+  if (slot.rightRoots && !xParts(word)?.rightRoots?.some((root) => slot.rightRoots!.some((named) => slotRootText(named) === root))) return false;
   // A role pointer's event vowel and a part consonant (pronouns.md#role-pointers, roles.md#role-compounds): a word with none never matches.
   if (slot.pointerVowel && !listed(slot.pointerVowel, pointerVowelOf(word, bind))) return false;
   if (slot.part && !listed(slot.part, partOf(word, bind))) return false;

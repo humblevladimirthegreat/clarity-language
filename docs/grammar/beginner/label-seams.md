@@ -243,7 +243,7 @@ On a [role compound](roles.md#one-time-or-a-practice) the same vowel goes after 
 
 #### On a role compound {#reach-role}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reach-role | rows 9e4f9113c25f | prose ffff65e8948a | confirmed by agent 2026-12-21, prose unchanged
+stamp: #reach-role | rows e125ee23a52b | prose ffff65e8948a | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/predication/reach.ts)
 row reserved.labelReachStem | word | open | rejects labelReachStem
   slot: -n left uwe|awa|aya

@@ -65,8 +65,8 @@ After the role letter, look at both sides of the *first* `x`{data-form=form.word
 | Left of `x`{data-form=form.wordMark.compoundSeam} | Right of `x`{data-form=form.wordMark.compoundSeam} | Reading | Example | Stage |
 |-----------------|------------------|---------|---------|-------|
 | [full root](/compound-families#families-by-shape) | full root | one ordinary compound | `zuwedaxubudal` *peanut butter*; `zaloxolowon` (a hyphenated name) | B |
-| [name](/conversation-length#conversation-length) | `a`{data-form=form.letter.openVowel} / `o`{data-form=form.letter.backVowel} / `e`{data-form=form.letter.frontVowel} / `u`{data-form=form.letter.closeVowel}, then `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} | conversation length | *Azozon, I have time* | I |
-| [longer root](/compound-families#families-by-shape) | `a`{data-form=form.letter.openVowel} / `e`{data-form=form.letter.frontVowel} / `o`{data-form=form.letter.backVowel} / `u`{data-form=form.letter.closeVowel} | [ability](/can-and-cant#ability) | *can't sing right now* | I |
+| [name](/conversation-length#conversation-length) | `a`{data-form=form.vowelSeries.open} / `o`{data-form=form.vowelSeries.back} / `e`{data-form=form.vowelSeries.front} / `u`{data-form=form.vowelSeries.close}, then `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} | conversation length | *Azozon, I have time* | I |
+| [longer root](/compound-families#families-by-shape) | `a`{data-form=form.vowelSeries.open} / `e`{data-form=form.vowelSeries.front} / `o`{data-form=form.vowelSeries.back} / `u`{data-form=form.vowelSeries.close} | [ability](/can-and-cant#ability) | *can't sing right now* | I |
 | [hook vowels](/hook-compounds#hook-prefixes), maybe `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} | a stem | hook prefix | `guoxuvuvul` *anti-fighting*; `gamxohalal` *mid-ocean* | A |
 | [hook vowels](/hooked-joins#hooked-joins), maybe `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | a join: vowels and an ending | hooked join, landmark after it | `zexual blohahal` *everyone at the house* | A |
 

@@ -28,7 +28,7 @@ import {
 } from "./lexicon-review-report.js";
 import { runCheck, selectSubjects } from "./lexicon-review-runner.js";
 import { aggregate, cacheKeyFor, ReviewStore, storedTag } from "./lexicon-review-store.js";
-import { compoundSubjects, isCountryRow, loadLexiconData, rowSubjects, type LexiconData } from "./lexicon-review-subjects.js";
+import { compoundSubjects, isCountryRow, loadLexiconData, roleSubjects, rowSubjects, type LexiconData } from "./lexicon-review-subjects.js";
 import type { ReviewRecord, Subject } from "./lexicon-review-types.js";
 import { asSpelling } from "../../src/forms/spelling.js";
 
@@ -356,7 +356,7 @@ test("a lone pass near the boundary stays missing; modelTag separates reasoning 
 });
 
 test("the review's model defaults to local, takes LEXICON_REVIEW_MODEL as its id, and refuses the rest", async () => {
-  const { NotChatModelError, localServerConfig, reviewModel } = await import("./lexicon-review-runner.js");
+  const { NotChatModelError, reviewModel } = await import("./lexicon-review-runner.js");
   const { ModelIdUnsetError, UnknownModelError } = await import("./models/registry.js");
   const at = (env: Record<string, string>) => ({ env, dotenv: {} });
   const local = reviewModel(undefined, at({ LM_STUDIO_MODEL: "openai:q", LM_STUDIO_BASE_URL: "http://h:1/v1/" }));
@@ -367,7 +367,11 @@ test("the review's model defaults to local, takes LEXICON_REVIEW_MODEL as its id
   assert.throws(() => reviewModel("qwen/qwen3.8-27b", at({ LM_STUDIO_MODEL: "q" })), UnknownModelError);
   assert.throws(() => reviewModel("fast", at({ LM_STUDIO_MODEL: "q" })), NotChatModelError);
   assert.equal(reviewModel("fast", at({ LM_STUDIO_MODEL: "q", MODEL_TIER_FAST: "local" })).model.id, "q");
-  assert.deepEqual([localServerConfig(at({})).model, localServerConfig(at({ LM_STUDIO_BASE_URL: "http://h:2" })).baseUrl], ["", "http://h:2"]);
+});
+
+test("a role subject's key ends in its job, which no respelling moves, and its label in the letter", () => {
+  const row = { ...published("A", "aba", "smile", "goodwill"), posEnglish: { concrete: { verb: "smile" }, abstract: {} } };
+  assert.deepEqual(roleSubjects({ ...data, published: [row] }).map((s) => [s.key, s.label]), [["A#concrete.verb", "aba#concrete.v"]]);
 });
 
 test("country and territory flag rows are excluded from loaded lexicon data", () => {

@@ -4,7 +4,7 @@ import { describe, it } from "node:test";
 import { modelLines } from "../../models.ts";
 import { FABLE_OVERRIDE_MAP, isAlias, MODEL_NAMES, UNRECORDED_MODEL } from "./names.js";
 import type { CompleteResult, ModelProvider } from "./provider.js";
-import { costFrom, costKnown, knownModelNames, loadModels, modelCaller, ModelIdUnsetError, openAiConfigOf, resolveAlias, resolveModelName, TIERS, UnknownModelError, type ModelsFile } from "./registry.js";
+import { costFrom, costKnown, knownModelNames, loadModels, modelCaller, ModelIdUnsetError, openAiConfigOf, resolveAlias, resolveModelName, serverConfigOf, TIERS, UnknownModelError, type ModelsFile } from "./registry.js";
 
 /** A registry file of its own, so the tests do not move with `models.json`'s prices. */
 const file: ModelsFile = loadModels(
@@ -87,6 +87,12 @@ describe("the model registry", () => {
     const config = openAiConfigOf(resolveModelName("small", none), { env: { EXAMPLE_KEY: "secret" }, dotenv: {} });
     assert.deepEqual([config.baseUrl, config.apiKey, config.model], ["https://api.example.com/v1", "secret", "small-1"]);
     assert.throws(() => openAiConfigOf(resolveModelName("small", none), none), /needs EXAMPLE_KEY/);
+  });
+
+  it("serverConfigOf gives an alias's server with no model id, and refuses an unknown alias", () => {
+    const at = (env: Record<string, string>) => serverConfigOf("local", { env, dotenv: {} });
+    assert.deepEqual([at({}).model, at({ LM_STUDIO_BASE_URL: "http://h:2" }).baseUrl], ["", "http://h:2"]);
+    assert.throws(() => serverConfigOf("nowhere", none), /no alias nowhere/);
   });
 });
 

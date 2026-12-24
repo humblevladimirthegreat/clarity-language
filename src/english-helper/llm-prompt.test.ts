@@ -101,6 +101,12 @@ describe("English helper prompt", () => {
     assert.equal(examplesIn(prompt).length, 0);
   });
 
+  it("takes an adjective apart too, its role letter as the word writes it", () => {
+    const analysis = analyzeEnglish(data, "red/adj");
+    const prompt = buildHelperPrompt([{ english: "red/adj", analysis }], data, context, { examples: 0 });
+    assert.ok(prompt.includes("`gerulol` = role letter `g` + root `erulo`"));
+  });
+
   it("among the examples it would show, prefers one with a construction an example in a linked section uses", () => {
     const english = "The dog and the cat sleep.";
     const analysis = analyzeEnglish(data, english);

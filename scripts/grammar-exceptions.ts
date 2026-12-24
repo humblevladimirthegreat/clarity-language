@@ -56,7 +56,7 @@ const rootShown = (root: string): string => (isMemberJob("parser.JOIN_SERIES", r
 
 /** A slot as the page shows it, its series roots spelled (`rootShown`). */
 const shownSlot = (slot: Slot): string =>
-  slotString({ ...slot, ...(slot.root === undefined ? {} : { root: rootShown(slot.root) }), ...(slot.roots === undefined ? {} : { roots: slot.roots.map(rootShown) }) });
+  slotString({ ...slot, ...(typeof slot.root !== "string" ? {} : { root: rootShown(slot.root) }), ...(slot.roots === undefined ? {} : { roots: slot.roots.map(rootShown) }) });
 
 const slots = (ss: readonly Slot[]): string => ss.map(shownSlot).join(", ");
 function partnerExceptions(p: Partner): string[] {

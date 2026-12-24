@@ -825,7 +825,7 @@ For *how much* they differ, use a [measured differential](say-amounts.md#measure
 ## Pointing back across roles {#pointing-back}
 
 ### *Himself*, *herself*, *themselves* {#reflexive}
-<!-- Agent summary: *himself / herself / itself / themself* = the subject's resume (role letter + whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) in `/d/`: `zazozon dazozor vayebel.` = Azozon sees themself; no sex or number in the resume. `-x`{data-form=form.pluralMark.plural} on the subject and the resume = *themselves* (`zodozelx dodozerx vayebel.`); inclusive *we* `zayan` = *ourselves* (`zayan dayar vebal.`). A role pointer with `o`{data-form=form.letter.backVowel} says the same: `zazozon dwuzor vayebel.` ≠ *each other*: join the people + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); a `/d/` resume there = that one person again (`zazozon zalazun zal dazozor vayebel.` = they see Azozon). -->
+<!-- Agent summary: *himself / herself / itself / themself* = the subject's resume (role letter + whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) in `/d/`: `zazozon dazozor vayebel.` = Azozon sees themself; no sex or number in the resume. `-x`{data-form=form.pluralMark.plural} on the subject and the resume = *themselves* (`zodozelx dodozerx vayebel.`); inclusive *we* `zayan` = *ourselves* (`zayan dayar vebal.`). A role pointer with `o`{data-form=form.vowelSeries.back} says the same: `zazozon dwuzor vayebel.` ≠ *each other*: join the people + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); a `/d/` resume there = that one person again (`zazozon zalazun zal dazozor vayebel.` = they see Azozon). -->
 
 **Needs:** [Resume](/pronouns#resume-r)
 
@@ -851,7 +851,7 @@ With plural `-x`{data-form=form.pluralMark.plural} on the subject and the resume
 >
 > "We hear ourselves." (you and I)
 
-A [role pointer](/pronouns#themself) with the vowel `o`{data-form=form.letter.backVowel} is a second way to say it: `zazozon dwuzor vayebel.` is also *Azozon sees themself*.
+A [role pointer](/pronouns#themself) with the vowel `o`{data-form=form.vowelSeries.back} is a second way to say it: `zazozon dwuzor vayebel.` is also *Azozon sees themself*.
 
 **Compare with:** *each other* is a different recipe. For *Azozon and Alazun see each other*, join the people and put `hewum` after the verb ([each other](/collectives#reciprocal)):
 

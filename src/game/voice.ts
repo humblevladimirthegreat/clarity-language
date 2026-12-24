@@ -9,7 +9,8 @@ import { GlossSpellError } from "../forms/gloss-assemble.js";
 import { glossToAgeben, indexRootForms, seriesGlossIndex, type GlossIndex } from "../parse/gloss-inverse.js";
 import { morphGlossFor } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import type { LexWord, ParseResult } from "../parse/types.js";
+import type { Ending, LexWord, ParseResult } from "../parse/types.js";
+import { memberSpelling } from "../forms/set-jobs.js";
 import { parseWords } from "../forms/word.js";
 import { checkLine, closed } from "../interpret/reply.js";
 import type { Spoken } from "./types.js";
@@ -19,7 +20,7 @@ export type Voice = {
   /** Spell a gloss, parse it, and list what reading it needs; undefined when it does not spell or parses two ways. */
   say(gloss: string, english: string): Spoken | undefined;
   /** The gloss of one word: front + root + ending (`z-←book` for the subject, the book root, `r`), with no front a citation. */
-  leaf(front: LeafFront | undefined, root: string, ending: string): string;
+  leaf(front: LeafFront | undefined, root: string, ending: Ending): string;
   /** Make the index spell `root` (callers that build glosses from labels, such as a typed gloss). */
   learn(root: string): void;
   index: GlossIndex;
@@ -98,7 +99,7 @@ export function createVoice(tables: ClassifyTables, spelled: Record<string, stri
     learn,
     leaf(front, root, ending) {
       learn(root);
-      const surface = `${front ? frontText(front) : ""}${root}${ending}`;
+      const surface = `${front ? frontText(front) : ""}${root}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, tables.inventory)}`;
       const words = parseWords(surface, tables.wordParser, tables.inventory);
       if (words.length !== 1) throw new Error(`not one word: ${surface}`);
       return morphGlossFor(classify(words[0]!, tables), tables, {});

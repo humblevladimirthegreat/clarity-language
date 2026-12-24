@@ -202,7 +202,7 @@ function foldBareExponent(stem) {
       const leftEnding = ENDING_JOBS_SPELLED[leftCite.charAt(leftCite.length - 1)];
       if (leftEnding !== "concrete" && leftEnding !== "abstract") continue;
       const leftRoot = leftCite.slice(0, -1);
-      if (!isVcvRoot(leftRoot) || leftRoot.length < 3) continue;
+      if (!isVcvRoot(leftRoot) || leftRoot.length !== 5) continue;
       return { leftRoot: leftRoot, leftEnding: leftEnding, hook: EXTRA_NOUN_HOOKS[hook] };
     }
     return null;

@@ -68,7 +68,7 @@ A part consonant can name a quality of the event, not a person in it. Pointers d
 
 ### Without the stem {#pointers}
 
-A role pointer drops the stem. The pointer vowel picks the event by position: `e`{data-form=form.letter.frontVowel} the latest, `a`{data-form=form.letter.openVowel} the other, `o`{data-form=form.letter.backVowel} this sentence's own, `u`{data-form=form.letter.closeVowel} the one that left the part unsaid. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is the participant, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a new one of its kind, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its part.
+A role pointer drops the stem. The pointer vowel picks the event by position: `e`{data-form=form.vowelSeries.front} the latest, `a`{data-form=form.vowelSeries.open} the other, `o`{data-form=form.vowelSeries.back} this sentence's own, `u`{data-form=form.vowelSeries.close} the one that left the part unsaid. `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is the participant, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a new one of its kind, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its part.
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|

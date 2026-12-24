@@ -42,12 +42,12 @@ A role pointer is the role letter for its role now, then `wu`{data-form=form.wor
 
 | Pointer vowel | Picks | Example | English | Stage |
 |---------------|-------|---------|---------|-------|
-| `e`{data-form=form.letter.frontVowel} | [the latest sentence with someone in that part](/pronouns#role-pointers) | `zwuzer` | *they* | B |
-| `a`{data-form=form.letter.openVowel} | [the nearest one other than the last](/pronouns#the-other-one) | `zwuzar` | *the other one* | B |
-| `o`{data-form=form.letter.backVowel} | [this sentence's own event](/pronouns#themself) | `dwuzor` | *themself* | B |
-| `u`{data-form=form.letter.closeVowel} | [the latest sentence that left the part unsaid](/pronouns#whoever-it-was) | `zwuzur` | *whoever did it* | B |
+| `e`{data-form=form.vowelSeries.front} | [the latest sentence with someone in that part](/pronouns#role-pointers) | `zwuzer` | *they* | B |
+| `a`{data-form=form.vowelSeries.open} | [the nearest one other than the last](/pronouns#the-other-one) | `zwuzar` | *the other one* | B |
+| `o`{data-form=form.vowelSeries.back} | [this sentence's own event](/pronouns#themself) | `dwuzor` | *themself* | B |
+| `u`{data-form=form.vowelSeries.close} | [the latest sentence that left the part unsaid](/pronouns#whoever-it-was) | `zwuzur` | *whoever did it* | B |
 
-Endings: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the same one, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} [a new one](/pronouns#a-new-one) (not with `u`{data-form=form.letter.closeVowel}), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} [their part](/pronouns#share) (not with `o`{data-form=form.letter.backVowel}). A pointer never names its own role. It reaches across a [topic change](/topic#topic-resets), and a [goodbye](/pronouns#role-pointers) ends its reach.
+Endings: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the same one, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} [a new one](/pronouns#a-new-one) (not with `u`{data-form=form.vowelSeries.close}), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} [their part](/pronouns#share) (not with `o`{data-form=form.vowelSeries.back}). A pointer never names its own role. It reaches across a [topic change](/topic#topic-resets), and a [goodbye](/pronouns#role-pointers) ends its reach.
 
 <PageBreak />
 

@@ -194,6 +194,7 @@ Source: [hooks.md](/hook-compounds#hook-compounds)
 
 <!-- generated:unassigned-rows hooks -->
 - **closed ([D-50](design-decisions.md)):** A three-letter root takes the free hook as its own word (`ul blanal`). Spellings: `zazozon vanalul.`, `analul.`; parser: no word. Row `reserved.hookCompound.threeLetterRoot`.
+- **closed ([D-50](design-decisions.md)):** A three-letter root takes the free hook as its own word (`ul blanal`). Spellings: `zazozon vabamuel.`, `zazozon vabaluel.`; parser: no word. Row `reserved.hookCompound.threeLetterRootStackedHook`.
 <!-- /generated -->
 
 ## Hook prefixes {#hook-prefixes}

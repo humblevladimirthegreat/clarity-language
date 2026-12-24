@@ -1793,7 +1793,7 @@
     "tracked": true
   },
   "scripts/lib/lexicon-review.test.ts": {
-    "hash": "f1be81f39c8d",
+    "hash": "a00bb72ea34b",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -2176,7 +2176,7 @@
     "tracked": true
   },
   "scripts/lib/models/registry.test.ts": {
-    "hash": "220c7c040ceb",
+    "hash": "ed963120605b",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -4627,7 +4627,7 @@
     "tracked": true
   },
   "src/english-helper/llm-prompt.test.ts": {
-    "hash": "b7638f150abe",
+    "hash": "487e1f408479",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -5058,7 +5058,7 @@
     "tracked": true
   },
   "src/forms/closed-trade.test.ts": {
-    "hash": "4fe0310bf266",
+    "hash": "42969bb05282",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5342,7 +5342,7 @@
     "tracked": true
   },
   "src/forms/word-shape-rows.test.ts": {
-    "hash": "6f057a10d19a",
+    "hash": "ff4d860b989c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -5360,14 +5360,14 @@
     "tracked": true
   },
   "src/forms/word-shape.test.ts": {
-    "hash": "bb4a2a5df243",
+    "hash": "733f1d485a2a",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/forms/word.test.ts": {
-    "hash": "ae9ba7db07e9",
+    "hash": "7386480ac4c8",
     "reads": [
       "tsconfig.json"
     ],
@@ -6773,7 +6773,7 @@
     "tracked": true
   },
   "src/grammar/add-verdicts.test.ts": {
-    "hash": "c2f6fb82de72",
+    "hash": "39a43d42a116",
     "reads": [
       "tsconfig.json"
     ],
@@ -6791,7 +6791,7 @@
     "tracked": true
   },
   "src/grammar/check.test.ts": {
-    "hash": "81d03adb93d1",
+    "hash": "668403181433",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6863,7 +6863,7 @@
     "tracked": true
   },
   "src/grammar/render.test.ts": {
-    "hash": "e161ee64ba3c",
+    "hash": "86063c96a72f",
     "reads": [
       "tsconfig.json"
     ],
@@ -8868,7 +8868,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "7d054eedd920",
+    "hash": "f737b75029a1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

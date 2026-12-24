@@ -18,7 +18,7 @@ import {
   embedTexts,
   type LlmClientConfig,
 } from "./lib/models/adapters/openai-compatible.js";
-import { ModelIdUnsetError, UnknownModelError, type ResolvedModel } from "./lib/models/registry.js";
+import { ModelIdUnsetError, serverConfigOf, UnknownModelError, type ResolvedModel } from "./lib/models/registry.js";
 import { loadProjectEnv } from "./lib/load-env.js";
 import { CHECKS, getCheck } from "./lib/lexicon-review-checks.js";
 import { goldPath, readGold, sampleForGold, scoreCalibration } from "./lib/lexicon-review-calibrate.js";
@@ -41,11 +41,11 @@ import {
   type Finding,
 } from "./lib/lexicon-review-report.js";
 import {
+  DEFAULT_REVIEW_MODEL,
   NotChatModelError,
   llmAsk,
   modelTag,
   reviewModel,
-  localServerConfig,
   runCheck,
   selectSubjects,
   type Reasoning,
@@ -250,7 +250,7 @@ function subjectsFor(model: string): Subject[] {
 }
 
 async function cmdPing(args: Args): Promise<void> {
-  const cfg = modelOf(args)?.config ?? localServerConfig();
+  const cfg = modelOf(args)?.config ?? serverConfigOf(DEFAULT_REVIEW_MODEL);
   const health = await checkLlmHealth(cfg);
   console.log(`Base URL: ${health.baseUrl}\nModel: ${cfg.model || "(not set)"}\nHealth: ${health.ok ? "ok" : "failed"}`);
   for (const id of health.models) console.log(`  - ${id}${id === cfg.model ? " *" : ""}`);

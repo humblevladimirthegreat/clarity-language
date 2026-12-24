@@ -50,4 +50,26 @@ describe("addVerdicts", () => {
     assert.equal(result.source, group.replace(`quote: "q" }]`, `quote: "q" }, { anchor: "a.md#y", quote: "r" }]`));
     assert.deepEqual([result.cites, result.unfound], [1, []]);
   });
+
+  describe("on a file whose two rows share an id", () => {
+    const shared = (first: string, second: string) =>
+      `const rows = [\n  { id: "one", cite: [{ anchor: "${first}", quote: "First." }] },\n  { id: "one", cite: [{ anchor: "${second}", quote: "Second." }] },\n];\n`;
+    const next = new Map([["one", [{ anchor: "a.md#y", quote: "Next." }]]]);
+
+    it("writes a cite once, to the one row that already cites its anchor", () => {
+      const text = shared("a.md#x", "a.md#y");
+      const result = addVerdicts("fixture.ts", text, next);
+      assert.equal(result.source, text.replace(`quote: "Second." }]`, `quote: "Second." }, { anchor: "a.md#y", quote: "Next." }]`));
+      assert.deepEqual([result.cites, result.unfound], [1, []]);
+      assert.equal(addVerdicts("fixture.ts", result.source, next).cites, 0, "a second run finds the cite held");
+    });
+
+    it("refuses a cite whose anchor neither row cites, naming both rows", () => {
+      assert.throws(() => addVerdicts("fixture.ts", shared("a.md#x", "a.md#x"), next), /fixture\.ts: 2 rows have the id one \(line 2, line 3\), and none of them cite a\.md#y/);
+    });
+
+    it("refuses a cite whose anchor both rows cite", () => {
+      assert.throws(() => addVerdicts("fixture.ts", shared("a.md#y", "a.md#y"), next), /\(line 2, line 3\), and 2 of them cite a\.md#y/);
+    });
+  });
 });

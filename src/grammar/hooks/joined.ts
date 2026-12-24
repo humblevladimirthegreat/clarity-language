@@ -46,6 +46,35 @@ export const grammar = {
       reject: ["zazozon vanalul.", "analul."],
     },
     {
+      // The row above on a stacked hook: seven letters or more spell no other word, so the word grammar gives no parse and
+      // the shape is laid over a word error, which never sees a `wordShapeMiss` row.
+      id: "reserved.hookCompound.threeLetterRootStackedHook",
+      feature: "a three-letter root + -l / -m + a stacked extra-noun hook",
+      status: "closed",
+      decision: "D-50",
+      site: "hook-compounds.md#hook-compounds",
+      cite: [
+        { anchor: "hook-compounds.md#hook-compounds", quote: "A three-letter root leaves you no choice: it takes the free hook, the hook written as its own word." },
+        { anchor: "hook-compounds.md#hook-compounds", quote: "Three-letter roots never fuse, so a word that starts with one is never a hook compound." },
+        { anchor: "hook-compounds.md#hook-compounds", quote: "`anal` *book* has a three-letter root, so *from a book* is always the two words, `ul blanal`." },
+      ],
+      advice: "A three-letter root takes the free hook as its own word (`ul blanal`).",
+      wordShape: {
+        parts: [
+          { optional: { name: "PoS", set: "form.roleLetter" } },
+          { name: "V", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] },
+          { name: "onset", set: "form.letter", notJobs: ["openVowel", "frontVowel", "backVowel", "closeVowel", "dentalFricative", "postalveolarFricative"] },
+          { name: "V", set: "form.letter", jobs: ["openVowel", "frontVowel", "backVowel", "closeVowel"] },
+          { name: "ending", set: "parser.WORD_ENDING_CONSTRUCTIONS", jobs: ["concrete", "abstract"] },
+          { name: "HOOK", set: "parser.EXTRA_NOUN_HOOKS", jobs: ["on", "over", "using", "by", "toward", "inTheDirectionOf", "outOf", "outFromAmong", "through", "byWayOf", "against", "contraryTo"] },
+          { optional: { name: "plural", set: "form.pluralMark" } },
+        ],
+      },
+      noWord: true,
+      accept: [],
+      reject: ["zazozon vabamuel.", "zazozon vabaluel."],
+    },
+    {
       id: "reserved.hookPrefix.noHookVowels",
       feature: "a vowel pair that is no hook before x or mx",
       status: "open",

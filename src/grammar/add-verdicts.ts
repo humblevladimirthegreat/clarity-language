@@ -37,46 +37,66 @@ const textOf = (node: ts.Expression | undefined): string | undefined => (node &&
 const keyOf = (anchor: string | undefined, quote: string | undefined): string => `${anchor}\u0000${quote}`;
 const citeLiteral = (c: NewCite): string => `{ anchor: ${JSON.stringify(c.anchor)}, quote: ${JSON.stringify(c.quote)} }`;
 
-/** The anchor-and-quote keys of an array literal's object elements. */
-function heldKeys(array: ts.ArrayLiteralExpression): Set<string> {
-  return new Set(array.elements.map((e) => (ts.isObjectLiteralExpression(e) ? keyOf(textOf(property(e, "anchor")), textOf(property(e, "quote"))) : "")));
+/** A row's object literal, with its `cite` literal and the cites that holds, by anchor and by anchor and quote. */
+type RowNode = { node: ts.ObjectLiteralExpression; cite: ts.ArrayLiteralExpression | ts.ObjectLiteralExpression | undefined; anchors: Set<string>; keys: Set<string> };
+
+function rowNode(file: string, id: string, node: ts.ObjectLiteralExpression): RowNode {
+  const cite = property(node, "cite");
+  if (cite && !ts.isArrayLiteralExpression(cite) && !ts.isObjectLiteralExpression(cite)) throw new Error(`${file}: row ${id}: \`cite\` is neither an array nor an object literal`);
+  const held = !cite ? [] : ts.isArrayLiteralExpression(cite) ? cite.elements.filter(ts.isObjectLiteralExpression) : [cite];
+  return {
+    node,
+    cite,
+    anchors: new Set(held.flatMap((c) => textOf(property(c, "anchor")) ?? [])),
+    keys: new Set(held.map((c) => keyOf(textOf(property(c, "anchor")), textOf(property(c, "quote"))))),
+  };
 }
 
-/** Write, in `text` (the source of `file`), the cites of `wantedCites`, by row id. */
+/**
+ * Write, in `text` (the source of `file`), the cites of `wantedCites`, by row id. Where rows of the file share an id, a
+ * cite goes to the one that already cites its anchor; when none or more than one does, it throws and names them, since
+ * the id does not say which row is meant.
+ */
 export function addVerdicts(file: string, text: string, wantedCites: ReadonlyMap<string, readonly NewCite[]>): VerdictsResult {
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
-  const edits: Edit[] = [];
-  const found = new Set<string>();
-  let cites = 0;
-
+  const rowsById = new Map<string, RowNode[]>();
   const visit = (node: ts.Node): void => {
     if (ts.isObjectLiteralExpression(node)) {
       const id = rowId(node);
-      const wanted = id === undefined ? undefined : wantedCites.get(id);
-      if (id !== undefined && wanted) {
-        const cite = property(node, "cite");
-        if (cite && !ts.isArrayLiteralExpression(cite) && !ts.isObjectLiteralExpression(cite)) throw new Error(`${file}: row ${id}: \`cite\` is neither an array nor an object literal`);
-        found.add(id);
-        const keys = !cite ? new Set<string>() : ts.isArrayLiteralExpression(cite) ? heldKeys(cite) : new Set([keyOf(textOf(property(cite, "anchor")), textOf(property(cite, "quote")))]);
-        const fresh = wanted.filter((c) => {
-          const key = keyOf(c.anchor, c.quote);
-          if (keys.has(key)) return false;
-          keys.add(key);
-          return true;
-        });
-        const literals = fresh.map(citeLiteral);
-        if (cite && ts.isArrayLiteralExpression(cite)) edits.push(...appendElements(text, source, cite, literals));
-        else if (cite && literals.length) edits.push({ start: cite.getStart(source), end: cite.getEnd(), text: `[${[cite.getText(source), ...literals].join(", ")}]` });
-        else if (literals.length) {
-          const idProp = node.properties.find((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === "id");
-          invariant(idProp, `${file}: row ${id}: no \`id\` property to write \`cite\` after`);
-          edits.push({ start: idProp.getEnd(), end: idProp.getEnd(), text: `, cite: [${literals.join(", ")}]` });
-        }
-        cites += fresh.length;
-      }
+      if (id !== undefined && wantedCites.has(id)) rowsById.set(id, [...(rowsById.get(id) ?? []), rowNode(file, id, node)]);
     }
     ts.forEachChild(node, visit);
   };
   visit(source);
-  return { source: applyEdits(text, edits), cites, unfound: [...wantedCites.keys()].filter((id) => !found.has(id)) };
+
+  const fresh = new Map<RowNode, NewCite[]>();
+  let cites = 0;
+  for (const [id, rows] of rowsById) {
+    for (const c of wantedCites.get(id)!) {
+      const key = keyOf(c.anchor, c.quote);
+      if (rows.some((row) => row.keys.has(key))) continue;
+      const citing = rows.length === 1 ? rows : rows.filter((row) => row.anchors.has(c.anchor));
+      if (citing.length !== 1) {
+        const lines = rows.map((row) => `line ${source.getLineAndCharacterOfPosition(row.node.getStart(source)).line + 1}`).join(", ");
+        throw new Error(`${file}: ${rows.length} rows have the id ${id} (${lines}), and ${citing.length === 0 ? "none" : citing.length} of them cite ${c.anchor}: write this cite by hand on the row it is for`);
+      }
+      const row = citing[0]!;
+      row.keys.add(key);
+      fresh.set(row, [...(fresh.get(row) ?? []), c]);
+      cites += 1;
+    }
+  }
+
+  const edits: Edit[] = [];
+  for (const [{ node, cite }, added] of fresh) {
+    const literals = added.map(citeLiteral);
+    if (cite && ts.isArrayLiteralExpression(cite)) edits.push(...appendElements(text, source, cite, literals));
+    else if (cite) edits.push({ start: cite.getStart(source), end: cite.getEnd(), text: `[${[cite.getText(source), ...literals].join(", ")}]` });
+    else {
+      const idProp = node.properties.find((p) => ts.isPropertyAssignment(p) && ts.isIdentifier(p.name) && p.name.text === "id");
+      invariant(idProp, () => `${file}: row ${rowId(node)}: no \`id\` property to write \`cite\` after`);
+      edits.push({ start: idProp.getEnd(), end: idProp.getEnd(), text: `, cite: [${literals.join(", ")}]` });
+    }
+  }
+  return { source: applyEdits(text, edits), cites, unfound: [...wantedCites.keys()].filter((id) => !rowsById.has(id)) };
 }

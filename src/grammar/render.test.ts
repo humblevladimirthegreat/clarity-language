@@ -137,6 +137,7 @@ describe("grammar block render", () => {
     assert.equal(slotString({ stanceVowel: 2 }), "stance 2 letters");
     assert.equal(slotString({ roles: ["stance"], seam: "x", rightRoots: ["eye"], endings: ["named"], plural: true }), "th -n plural +x right eye");
     assert.equal(slotString({ leftRoots: ["uwe", "awa"], endings: ["named"] }), "-n left uwe|awa");
+    assert.equal(slotString({ roles: ["joiner"], root: { pronoun: "topic" }, rightRoots: [{ pronoun: "generic" }], leftRoots: [{ pronoun: "speaker" }, "awa"] }), "x root ale left uwe|awa right eye");
     assert.equal(slotString({ roles: ["extraNoun"], bl: true }), "b bl");
     assert.equal(slotString({ roles: ["stance"], family: ["content"], reading: ["overlay"], overlayKind: ["plan", "want"] }), "th family content reading overlay overlay plan|want");
     assert.equal(slotString({ roles: ["stance"], seam: "x", holderKind: ["evidential"] }), "th holder on evidential +x");

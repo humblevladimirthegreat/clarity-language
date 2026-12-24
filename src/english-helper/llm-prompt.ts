@@ -11,6 +11,7 @@ import { BANDS } from "../lint/learning-order.js";
 import { GLOSS_READER, renderCore, type ExamplePair, type PromptContext } from "../parse/llm-prompt.js";
 import { analyzeEnglish, type Analysis, type AnalyzeOptions, type HelperData, type Suggestion } from "./analyze.js";
 import { analysisLines } from "./describe.js";
+import { writtenRole } from "./detectors.js";
 import { paradigmLines, type ParadigmBlock } from "./paradigms.js";
 
 export type HelperInput = { english: string; analysis: Analysis };
@@ -309,10 +310,12 @@ export function selectHelperExamples(
 function illustration(inputs: readonly HelperInput[]): string | undefined {
   for (const { analysis } of inputs) {
     for (const s of analysis.clauses.flatMap((clause) => clause.slots.flatMap((slot) => slot.suggestions))) {
-      if (s.kind !== "lexicon" || !s.word || !s.role || s.name || !s.word.startsWith(s.role + s.form)) continue;
-      const ending = s.word.slice(s.role.length + s.form.length);
+      if (s.kind !== "lexicon" || !s.word || !s.role || s.name) continue;
+      const letter = writtenRole(s.role);
+      if (!s.word.startsWith(letter + s.form)) continue;
+      const ending = s.word.slice(letter.length + s.form.length);
       if (ending.length !== 1) continue;
-      return `\`${s.word}\` = role letter \`${s.role}\` + root \`${s.form}\` (${JSON.stringify(s.sense)}) + ending \`-${ending}\``;
+      return `\`${s.word}\` = role letter \`${letter}\` + root \`${s.form}\` (${JSON.stringify(s.sense)}) + ending \`-${ending}\``;
     }
   }
   return undefined;

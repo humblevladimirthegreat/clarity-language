@@ -717,6 +717,8 @@ describe("grammar row fields", () => {
   it("reads a slot's x-family parts and bl: lists that name one at least, a count of 0 to 2, and bl not beside notBl", () => {
     const slotted = (slot: object) => fieldsOf({ ...partner, partner: { ...partner.partner!, slot } } as ConstructionRow);
     assert.deepEqual(slotted({ stanceVowel: ["open"], horizon: false, leftRoots: ["uwe"], rightRoots: ["eye"], bl: true }), []);
+    assert.deepEqual(slotted({ root: { pronoun: "topic" }, rightRoots: [{ pronoun: "generic" }] }), []);
+    assert.deepEqual(slotted({ root: { pronoun: "topic" }, set: "parser.LINKER_ENGLISH" }), ["partner slot names the root of the pronoun topic beside the set parser.LINKER_ENGLISH: a set's member is named by its job in root, and a pronoun's root goes with no set"]);
     assert.deepEqual(slotted({ stanceVowel: 2 }), []);
     assert.deepEqual(slotted({ stanceVowel: [] }), ["partner slot stanceVowel names no vowel; omit it"]);
     assert.deepEqual(slotted({ stanceVowel: 3 }), ["partner slot stanceVowel count 3 is not 0, 1 or 2"]);

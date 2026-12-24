@@ -1,6 +1,5 @@
 import { chatCompletionJson, type ChatMessage, type ChatOptions, type LlmClientConfig } from "./models/adapters/openai-compatible.js";
-import { invariant } from "../../src/assert.js";
-import { loadModels, openAiConfigOf, registryEnv, resolveModelName, type RegistryEnv, type ResolvedModel } from "./models/registry.js";
+import { openAiConfigOf, registryEnv, resolveModelName, type RegistryEnv, type ResolvedModel } from "./models/registry.js";
 import { parseVerdict } from "./lexicon-review-checks.js";
 import { cacheKeyFor, nearFlag, type ReviewStore } from "./lexicon-review-store.js";
 import type { Check, Subject, Verdict } from "./lexicon-review-types.js";
@@ -36,16 +35,6 @@ export function reviewModel(name: string | undefined, opts: RegistryEnv = {}): {
     );
   }
   return { model, config: openAiConfigOf(model, scoped) };
-}
-
-/** The chat config of the `local` alias's server with no model id, for a health check when no id is set. */
-export function localServerConfig(opts: RegistryEnv = {}): LlmClientConfig {
-  const file = opts.file ?? loadModels();
-  const alias = file.aliases[DEFAULT_REVIEW_MODEL];
-  invariant(alias !== undefined, `models.json has no alias ${DEFAULT_REVIEW_MODEL}`);
-  const entry = file.providers[alias.provider]!;
-  const model: ResolvedModel = { name: DEFAULT_REVIEW_MODEL, tier: null, override: null, alias: DEFAULT_REVIEW_MODEL, provider: alias.provider, entry, id: "", price: alias.price };
-  return openAiConfigOf(model, opts);
 }
 
 /** Temperature 0 and a fixed seed so a rerun of the same prompt gives the same answer. */

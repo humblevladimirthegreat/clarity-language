@@ -19,7 +19,7 @@ export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 
 /** An inventory set's name, and a job id from an inventory row (`closed-words.csv` or `lexicon-overlays.csv`, column `job`): `npm run grammar-sets -- --write`. */
 export type { JobId, SetName } from "./sets.generated.js";
-import type { JobId, ParserWordEndingConstructionsJob, SetName } from "./sets.generated.js";
+import type { ClosedPronounJob, JobId, ParserWordEndingConstructionsJob, SetName } from "./sets.generated.js";
 /** The id of a function kept in an engine's code, registered under the row that names it. */
 export type FnName = string;
 
@@ -166,6 +166,9 @@ export type WordKind = (typeof WORD_KINDS)[number];
 export const UNIT_KINDS = ["np", "vp", "predicate", "gCoord", "adverb", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly Unit["kind"][];
 export type UnitKind = (typeof UNIT_KINDS)[number];
 
+/** A root a slot names: its letters, or the root of a pronoun by the pronoun's job, whatever root the data gives it (`pronounRoot`). */
+export type SlotRoot = string | { pronoun: ClosedPronounJob };
+
 /** One word as a row picks it out. Every field given must hold. */
 export type Slot = {
   /** The word's role, by its job, is one of these. */
@@ -176,8 +179,8 @@ export type Slot = {
   notEndings?: Ending[];
   /** The word is a member of this inventory set. */
   set?: SetName;
-  /** The word's root, or its join series, where the set is not enough; a hook's vowels are `vowels`. */
-  root?: string;
+  /** The word's root, or its join series, where the set is not enough; a hook's vowels are `vowels`. A pronoun's root goes with no `set`. */
+  root?: SlotRoot;
   /** The word's root, as `root` reads it, is one of these closed roots (`root` takes one). */
   roots?: string[];
   /** The word is a writing span opened by one of these brackets (`[` in `d[azozon`). */
@@ -215,13 +218,13 @@ export type Slot = {
    * Some root left of an x-family word's seam (the host: `uwe` in `zuwethan`) is one of these: any of the word's
    * roots there, not the whole list (`labelReachArrow` reads `some`).
    */
-  leftRoots?: string[];
+  leftRoots?: SlotRoot[];
   /**
    * Some root right of an x-family word's seam (a role compound's stem `uwe` in `zwazuwen`, a holder's `eye` in
    * `theyomeyenx`) is one of these, as `leftRoots` reads its side. A holder has one right root, so on a holder
-   * (`seam: "x"`) `["eye"]` is that root exactly.
+   * (`seam: "x"`) `[{ pronoun: "generic" }]` is that root exactly.
    */
-  rightRoots?: string[];
+  rightRoots?: SlotRoot[];
   /** The word is a lateral with a landmark (a viewpoint lateral, `DIR th e`: `gewuhothel`); a lateral with an anchor root has none. */
   landmark?: true;
   /** The word carries the plural `-x` (`true`: `zwalx`) or does not (`false`); the ending before it is `endings`' to name. */

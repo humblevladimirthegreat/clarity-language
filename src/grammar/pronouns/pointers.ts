@@ -125,7 +125,7 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "*It rains* has no doer, so `zwuzer` reaches past it:" },
       ],
       agentText: [
-        { anchor: "pronouns.md#role-pointers", says: "Vowel `e`{data-form=form.letter.frontVowel} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`.", name: "vowel-latest-sentence" },
+        { anchor: "pronouns.md#role-pointers", says: "Vowel `e`{data-form=form.vowelSeries.front} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`.", name: "vowel-latest-sentence" },
         { anchor: "pronouns.md#role-pointers", says: "A sentence with nobody in that part does not count (`verulal.` has no doer).", name: "sentence-with-nobody" },
       ],
       accept: [{ text: "zazozon vowurol. verulal. zwuzer vehohel.", teach: true }, "zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzer vezuvel."],
@@ -140,7 +140,7 @@ export const grammar = {
       status: "allowed",
       cite: [{ anchor: "pronouns.md#themself", quote: "Pointer vowel `o` does that: it picks *this* sentence's own event, so a pointer as the object can name this sentence's doer." }],
       agentText: [
-        { anchor: "pronouns.md#themself", says: "pointer vowel `o`{data-form=form.letter.backVowel} = this sentence's own event (reflexive): `zazozon dwuzor vayebel.` = Azozon sees themself. vs `e`{data-form=form.letter.frontVowel}, which looks in an earlier sentence: `zalazun vowurol. zazozon dwuzer vayebel.` = Azozon sees Alazun; `zalazun vowurol. zazozon dwuzor vayebel.` = Azozon still sees themself.", name: "pointer-vowel-this" },
+        { anchor: "pronouns.md#themself", says: "pointer vowel `o`{data-form=form.vowelSeries.back} = this sentence's own event (reflexive): `zazozon dwuzor vayebel.` = Azozon sees themself. vs `e`{data-form=form.vowelSeries.front}, which looks in an earlier sentence: `zalazun vowurol. zazozon dwuzer vayebel.` = Azozon sees Alazun; `zalazun vowurol. zazozon dwuzor vayebel.` = Azozon still sees themself.", name: "pointer-vowel-this" },
         { anchor: "pronouns.md#themself", says: "Other role letters work too: `zazozon vezuyol bwuzor.` = talks to themself.", name: "other-role-letters" },
       ],
       accept: [{ text: "zazozon dwuzor vayebel.", teach: true }, { text: "zalazun vowurol. zazozon dwuzor vayebel.", teach: true }, { text: "zazozon vezuyol bwuzor.", teach: true }],
@@ -158,7 +158,7 @@ export const grammar = {
         { anchor: "pronouns.md#the-other-one", quote: "`a` goes with the three part consonants above: `zwuzar`, `zwudar`, `zwubar`." },
       ],
       agentText: [
-        { anchor: "pronouns.md#the-other-one", says: "pointer vowel `a`{data-form=form.letter.openVowel} = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*).", name: "pointer-vowel-skip" },
+        { anchor: "pronouns.md#the-other-one", says: "pointer vowel `a`{data-form=form.vowelSeries.open} = skip whoever had that part last, pick the nearest earlier sentence with someone else in that part (*the other one*).", name: "pointer-vowel-skip" },
         { anchor: "pronouns.md#the-other-one", says: "It skips a person, however many sentences in a row they have: after `zazozon vowurol. zalazun veruvol. zalazun vehohel.`, `zwuzar` = Azozon, `zwuzer` = Alazun.", name: "it-skips-person" },
         { anchor: "pronouns.md#the-other-one", says: "All three part consonants: `zwuzar`, `zwudar`, `zwubar` (`zazozon dalazun vayebel. zazozon dahelan vayebel. zwudar veruvol.` = Alazun runs).", name: "all-three-part" },
       ],
@@ -193,7 +193,7 @@ export const grammar = {
         { anchor: "pronouns.md#whoever-it-was", quote: "`zwudur` is *whatever it happened to*, when no sentence said what:" },
       ],
       agentText: [
-        { anchor: "pronouns.md#whoever-it-was", says: "pointer vowel `u`{data-form=form.letter.closeVowel} = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e`{data-form=form.letter.frontVowel} rule turned around: `e`{data-form=form.letter.frontVowel} skips a sentence with nobody in that part, `u`{data-form=form.letter.closeVowel} looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie).", name: "pointer-vowel-latest" },
+        { anchor: "pronouns.md#whoever-it-was", says: "pointer vowel `u`{data-form=form.vowelSeries.close} = the latest sentence that left that part unsaid; points at whoever filled it, without saying who (*whoever did it*): `dugedel vayebel. zwuzur veruvol.` The `e`{data-form=form.vowelSeries.front} rule turned around: `e`{data-form=form.vowelSeries.front} skips a sentence with nobody in that part, `u`{data-form=form.vowelSeries.close} looks for it (after `zazozon vowurol. dugedel vayebel.`, `zwuzer` = Azozon, `zwuzur` = whoever saw the cookie).", name: "pointer-vowel-latest" },
         { anchor: "pronouns.md#whoever-it-was", says: "Does not ask whether the verb could have that part: after *it rains*, `zwuzur` = whatever made it rain.", name: "does-not-ask" },
         { anchor: "pronouns.md#whoever-it-was", says: "Once used, `zwuzur` fills the subject like any noun, so a later `zwuzer` reaches it.", name: "once-used-fills" },
         { anchor: "pronouns.md#whoever-it-was", says: "Same three part consonants: `zwudur` = whatever it happened to.", name: "same-three-part" },
@@ -239,7 +239,7 @@ export const grammar = {
         { anchor: "pronouns.md#a-new-one", says: "`zazozon dugedel vayebel. zalazun dwudel vayebel.` = Alazun sees one too (a different cookie); `zazozon dugedel vayebel. zalazun dwuder vayebel.` = Alazun sees it (the same cookie).", name: "alazun-sees-one" },
         { anchor: "pronouns.md#a-new-one", says: "`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} copies only the noun, never its describing words: a `/ɡ/` word after the pointer gives a new property (`gubulel` after `dwudel`: a black one) or repeats the old one (`gerulol` after `dwudel`: a red one).", name: "copies-only-noun" },
         { anchor: "pronouns.md#a-new-one", says: "Same meaning in a yes/no question.", name: "same-meaning-in" },
-        { anchor: "pronouns.md#a-new-one", says: "Vowels `e`{data-form=form.letter.frontVowel}, `a`{data-form=form.letter.openVowel}, `o`{data-form=form.letter.backVowel} and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`{data-form=form.letter.closeVowel}, none after a special pronoun.", name: "vowels-and-every" },
+        { anchor: "pronouns.md#a-new-one", says: "Vowels `e`{data-form=form.vowelSeries.front}, `a`{data-form=form.vowelSeries.open}, `o`{data-form=form.vowelSeries.back} and every part consonant (`zodozel vowurol. zwuzel veruvol.` = another one runs); no reading with `u`{data-form=form.vowelSeries.close}, none after a special pronoun.", name: "vowels-and-every" },
         { anchor: "pronouns.md#a-new-one", says: "After a name: a new thing that name applies to; after a joined list: a new group of the same make-up.", name: "after-name-new" },
         { anchor: "pronouns.md#a-new-one", says: "Common noun: writing it out (`dugedel`) says the same as `dwudel`.", name: "common-noun-writing" },
         { anchor: "role-parts.md#reach", says: "On `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (a new one) the reach changes nothing: `zwozel` = `zwuzel`." },
@@ -299,7 +299,7 @@ export const grammar = {
         { anchor: "pronouns.md#share", says: "pointer + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = a share: the participant's part in the event, not the participant (on a pointer `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} names a part, not a looser sense of the person); lets you praise or criticize an act without a claim about the person.", name: "pointer-share-participant" },
         { anchor: "pronouns.md#share", says: "`zazozon dalazun vabuvul. zahelan dwuzer vayebel.` = Ahelan sees them (Azozon); `zazozon dalazun vabuvul. zahelan dwuzem vayebel.` = sees what they did; `zazozon dalazun vabuvul. zahelan dwudem vayebel.` = sees what happened to Alazun.", name: "ahelan-sees-them" },
         { anchor: "pronouns.md#share", says: "`zwuzem` the doing, `zwudem` what it was for the one it happened to, `zwubem` what reached the one told.", name: "doing-what-it" },
-        { anchor: "pronouns.md#share", says: "Vowels `e`{data-form=form.letter.frontVowel}, `a`{data-form=form.letter.openVowel}, `u`{data-form=form.letter.closeVowel} as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o`{data-form=form.letter.backVowel} has no reading with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; no `-x`{data-form=form.pluralMark.plural}: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*).", name: "vowels-as-before" },
+        { anchor: "pronouns.md#share", says: "Vowels `e`{data-form=form.vowelSeries.front}, `a`{data-form=form.vowelSeries.open}, `u`{data-form=form.vowelSeries.close} as before (`zwuzam` what the other one did, `zwuzum` what was done, by whoever); `o`{data-form=form.vowelSeries.back} has no reading with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; no `-x`{data-form=form.pluralMark.plural}: a share is a part, not a set. vs a resumed event noun = the whole event with everyone in it (*that punch*).", name: "vowels-as-before" },
         { anchor: "role-parts.md#reach", says: "Role pointers take reach too: `zwuzer` the latest doer, `zwozer` the latest doer in their practiced role; with `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `dwuzem` what they did (this time), `dwozem` their practice, their craft." },
       ],
       accept: [

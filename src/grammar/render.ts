@@ -34,6 +34,7 @@ import { anchorTags, grammarHeadings } from "../lint/grammar-anchors.js";
 import { isMemberJob, memberSpelling, memberText } from "../forms/set-jobs.js";
 import type { Pos } from "../parse/types.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
+import { slotRootText } from "../parse/pronoun-parts.js";
 import { ROLE } from "./jobs.generated.js";
 import { atomSpellings } from "../forms/word-shape.js";
 import { citesOf, compareList, memberKey, rowSite, sideString, solvesOf, witnessText } from "./expand.js";
@@ -118,7 +119,7 @@ export function slotString(slot: Slot): string {
   if (slot.roles?.length) parts.push(roleSpellings(slot.roles).join("|"));
   if (slot.kind) parts.push(slot.kind);
   if (slot.notKind?.length) parts.push(`not ${slot.notKind.join("|")}`);
-  if (slot.root) parts.push(`root ${slot.root}`);
+  if (slot.root) parts.push(`root ${slotRootText(slot.root)}`);
   if (slot.roots?.length) parts.push(`root ${slot.roots.join("|")}`);
   if (slot.bracket?.length) parts.push(`span ${slot.bracket.join("|")}`);
   if (slot.vowels?.length) parts.push(`vowels ${slot.vowels.join("|")}`);
@@ -134,8 +135,8 @@ export function slotString(slot: Slot): string {
   if (slot.plural !== undefined) parts.push(slot.plural ? "plural" : "!plural");
   if (slot.seam) parts.push(`+${slot.seam}`);
   if (slot.landmark) parts.push("landmark");
-  if (slot.leftRoots?.length) parts.push(`left ${slot.leftRoots.join("|")}`);
-  if (slot.rightRoots?.length) parts.push(`right ${slot.rightRoots.join("|")}`);
+  if (slot.leftRoots?.length) parts.push(`left ${slot.leftRoots.map(slotRootText).join("|")}`);
+  if (slot.rightRoots?.length) parts.push(`right ${slot.rightRoots.map(slotRootText).join("|")}`);
   if (typeof slot.stanceVowel === "number") parts.push(`stance ${slot.stanceVowel} letters`);
   else if (slot.stanceVowel?.length) parts.push(`stance ${vowelSpellings(slot.stanceVowel).join("|")}`);
   if (slot.horizon !== undefined) parts.push(slot.horizon ? "horizon" : "!horizon");
@@ -357,7 +358,8 @@ export function slotForms(slot: Slot, inventory: Inventory, english: readonly Me
     return [{ set, entries: membersOf(set).filter(named).map((m) => memberEntry(m, given(m))) }];
   }
   if (slot.root) {
-    const form = isMemberJob("parser.JOIN_SERIES", slot.root) ? memberText("parser.JOIN_SERIES", slot.root) : slot.root;
+    const root = slotRootText(slot.root);
+    const form = isMemberJob("parser.JOIN_SERIES", root) ? memberText("parser.JOIN_SERIES", root) : root;
     return [{ set: "", entries: [{ member: form, form, english: "" }] }];
   }
   return [];

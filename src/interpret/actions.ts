@@ -151,8 +151,14 @@ const isTag = (value: string | undefined): value is ActionTag => value === VOWEL
 /** A tag's vowels as a gap's text shows them. */
 const tagText = (tag: string | undefined): string => (isMemberJob("form.vowelSeries", tag) ? memberText("form.vowelSeries", tag) : String(tag));
 
-const placeKey = (place: RolePlace): string =>
-  "role" in place ? memberText("form.roleLetter", place.role) : `${place.detail}:${Object.entries(place.values).map(([k, v]) => `${k}=${v}`).join(",")}`;
+const detailKey = (place: Exclude<RolePlace, { role: unknown }>): string =>
+  `${place.detail}:${Object.entries(place.values).map(([k, v]) => `${k}=${v}`).join(",")}`;
+
+/** What two calls' roles are compared by: the role's job, or the detail with its values. */
+const placeKey = (place: RolePlace): string => ("role" in place ? place.role : detailKey(place));
+
+/** A place as a gap's text shows it: a role by its letter. */
+const placeText = (place: RolePlace): string => ("role" in place ? memberText("form.roleLetter", place.role) : detailKey(place));
 
 /** The terms anywhere on the claim a blank can stand in: roles, predicate, and details' hosted words. */
 function blanksOf(reading: Reading): Term[] {
@@ -325,7 +331,7 @@ function settle(record: ActionRecord): void {
       const same = record.roles.find((seen) => placeKey(seen.place) === placeKey(role.place) && seen.tag === role.tag);
       if (!same) record.roles.push({ ...role });
       else if (role.kind !== undefined && same.kind !== undefined && same.kind !== role.kind)
-        record.gaps.push({ part: "call", why: `the calls give the ${placeKey(role.place)} role two kinds: ${same.kind}, ${role.kind}`, entry: call.entry });
+        record.gaps.push({ part: "call", why: `the calls give the ${placeText(role.place)} role two kinds: ${same.kind}, ${role.kind}`, entry: call.entry });
       else if (same.kind === undefined && role.kind !== undefined) same.kind = role.kind;
     }
   if (record.verb === undefined) return;
