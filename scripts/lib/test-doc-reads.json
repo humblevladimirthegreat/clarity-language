@@ -2132,14 +2132,14 @@
     "tracked": true
   },
   "scripts/lib/guess-test/sets.test.ts": {
-    "hash": "8c847f760f47",
+    "hash": "ffe2ea695efe",
     "reads": [
       "tsconfig.json"
     ],
     "tracked": true
   },
   "scripts/lib/guess-test/taught.test.ts": {
-    "hash": "c6399a307166",
+    "hash": "9a0299b096d1",
     "reads": [
       "data/sound-names.csv",
       "docs/grammar/advanced/as-of.md",

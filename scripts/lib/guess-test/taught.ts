@@ -85,6 +85,42 @@ export function wordPattern(raw: string): string | undefined {
     .join("-");
 }
 
+/** What a reader must have met to work a word out: each part's slot and letters. A content root is left out, since the prompt gives its English, as are plain digits and payloads. */
+function partsToMeet(raw: string): string[] | undefined {
+  const word = tryParseWord(raw);
+  if (!word) return undefined;
+  let parts;
+  try {
+    parts = wordParts(word);
+  } catch (error) {
+    if (!(error instanceof UnspelledWord)) throw error;
+    return [`word ${raw}`]; // fallback: a word the parts table cannot spell is met only as itself
+  }
+  const ending = parts.find((p) => p.slot === "ending")?.letters ?? "";
+  return parts
+    .filter((p) => p.slot !== "span" && p.slot !== "foreign" && !(p.slot === "root" && isContent(p.letters, ending)) && !(p.slot === "digits" && isPlainNumber(p.letters)))
+    .map((p) => `${p.slot} ${p.letters}`);
+}
+
+const met = new Map<string, readonly string[]>();
+const shownParts = new Map<string, ReadonlySet<string>>();
+
+/** The parts of a form that no word in the code spans of `text` has in the same slot: a reader of `text` could not know them. */
+export function unmetParts(form: string, text: string): string[] {
+  let shown = shownParts.get(text);
+  if (!shown) {
+    const all = new Set<string>();
+    for (const span of text.matchAll(/`([^`\n]+)`/g)) {
+      for (const w of words(span[1]!)) {
+        if (!met.has(w)) met.set(w, partsToMeet(w) ?? []);
+        for (const part of met.get(w)!) all.add(part);
+      }
+    }
+    shownParts.set(text, (shown = all));
+  }
+  return words(form).flatMap((w) => partsToMeet(w) ?? [`word ${w}`]).filter((part) => !shown.has(part));
+}
+
 /** The kind of word the shortlist spreads its taught forms over: the role letter and the family of the parse. */
 export function wordKind(raw: string): string {
   const word = tryParseWord(raw);
