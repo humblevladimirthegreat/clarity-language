@@ -7,13 +7,14 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { isMethod } from "./entry-type.js";
 import { loadPack, PackError } from "./pack.js";
 import { readPack } from "./read-pack.js";
+import { joinPacks } from "./store.js";
 
 const tables = loadDefaultTables();
 const HINGE = "th-CAUSE | [th-if | bl-that-clause]";
 const HOLD = `z-tag.A | d-tag.O | v-hold | ${HINGE}`;
 const act = (verb: string): string => `z-←tag.A | d-←tag.O | v-${verb}`;
-const pack = (lines: Record<string, string>) =>
-  loadPack({ "pack.json": JSON.stringify({ name: "test", layer: "domain", roots: [], closed: false }), "m.gloss": Object.entries(lines).map(([id, gloss]) => `@ ${id}\n${gloss}\n`).join("\n") }, tables);
+const pack = (lines: Record<string, string>, name = "test") =>
+  loadPack({ "pack.json": JSON.stringify({ name, layer: "domain", roots: [], closed: false }), "m.gloss": Object.entries(lines).map(([id, gloss]) => `@ ${id}\n${gloss}\n`).join("\n") }, tables);
 function problems(lines: Record<string, string>): readonly string[] {
   try {
     pack(lines);
@@ -73,6 +74,12 @@ describe("methods that use each other", () => {
     assert.deepEqual(cycles({ "get.how": `${HOLD} | ${act("open")}`, "open.how": `${OPEN} | [${act("see")} | x-or-else | ${act("hold")}]` }), ["get.how, open.how, get.how"]);
     // In a group, and through one of two ways to do a task.
     assert.deepEqual(cycles({ "get.how": `${HOLD} | [${act("see")} | x-and-then | SCOPE[${act("open")} | x-or-else | ${act("carry")}]]`, "open.how-a": `${OPEN} | ${act("carry")}`, "open.how-b": `${OPEN} | ${act("hold")}` }), ["get.how, open.how-b, get.how"]);
+  });
+
+  it("are refused when the packs that hold them are joined", () => {
+    const packs = [pack({ "get.how": `${HOLD} | ${act("open")}` }, "a"), pack({ "open.how": `${OPEN} | ${act("hold")}` }, "b")];
+    assert.throws(() => joinPacks(packs, tables), (e) => e instanceof PackError && e.problems.length === 1 && /^a: get\.how: .*: get\.how, open\.how, get\.how$/.test(e.problems[0]!));
+    assert.equal(joinPacks([packs[0]!, pack({ "open.how": `${OPEN} | ${act("carry")}` }, "b")], tables).entries.length, 2);
   });
 
   it("are found by the task's call line, and by its result only when it has none", () => {

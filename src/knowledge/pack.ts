@@ -14,7 +14,7 @@ import { refusalText } from "../plan/read-plan.js";
 import { rootOf } from "../realize/words.js";
 import { parseEntries, type EntryText } from "./entries.js";
 import { callFault, clauseStandings, entryStanding, isCall, isHow, isPlan, readMethod, taskOf, type EntryStanding, type EntryType } from "./entry-type.js";
-import { askingStep, methodCycles } from "./methods.js";
+import { askingStep, cycleFault, methodCycles } from "./methods.js";
 import { spellGloss } from "./spell.js";
 
 /** Who says every entry: the store. An entry's *I* is whoever uses the pack. */
@@ -169,10 +169,9 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
         problems.push(...error.problems.map((p) => `${file}: ${p}`));
       }
   }
-  const described = entries.filter((e) => tasks.has(taskOf(e.id)) && (isHow(e.id) || isCall(e.id)));
-  for (const cycle of tasks.size ? methodCycles(described, tables) : []) {
+  for (const cycle of methodCycles(entries, tables)) {
     const { file, line } = seen.get(cycle[0]!)!;
-    problems.push(`${file}:${line}: ${cycle[0]}: a method may not use itself, directly or through others: ${cycle.join(", ")}`);
+    problems.push(`${file}:${line}: ${cycleFault(cycle)}`);
   }
   for (const [id, row] of Object.entries(sidecar))
     if (!seen.has(id)) problems.push(`sidecar.json: no entry \`${id}\``);

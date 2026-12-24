@@ -42,7 +42,7 @@ const { next, edited, tools, equal, problems } = await rehash(JSON.parse(text) a
 if (edited.length) console.log(`these say something else now: ${edited.join(", ")}`);
 if (tools.length) {
   // The text as it was is gone, so these are the entries that use the tool as it is now described.
-  const store = joinPacks(loaded);
+  const store = joinPacks(loaded, tables);
   for (const tool of tools) {
     const users = usersOf(store, tool, tables).map((e) => e.id);
     console.log(`the tool ${tool} changed, and ${users.length ? `these use it, so review them: ${users.join(", ")}` : "no entry uses it"}`);

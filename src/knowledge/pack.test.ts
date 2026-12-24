@@ -134,7 +134,7 @@ z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←ta
 
   it("holds a plan that is never an order, a claim or a withdrawal", () => {
     const loaded = pack({ "p.gloss": `@ guard\nz-{lion} | g-guard\n@ send.plan\n${SEND}\n` });
-    const store = joinPacks([loaded]);
+    const store = joinPacks([loaded], tables);
     for (const log of [loaded.log, store.log]) {
       assert.deepEqual(inForce(log, (r) => forceOf(r) === "command"), []);
       assert.equal(inForce(log, () => true).length, 1);

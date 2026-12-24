@@ -87,7 +87,7 @@ A method that leads back to itself would never end, so a pack that holds one is 
 - **A stance or phase word makes another claim.** A method whose result is *A has already changed O* may hold the step *A changes O*.
 - **A step not to take uses nothing.**
 
-For a structure of unknown depth, such as folders inside folders, a tool walks it and gives a closed set, and the method repeats over the set. The check looks at one pack at a time.
+For a structure of unknown depth, such as folders inside folders, a tool walks it and gives a closed set, and the method repeats over the set. Two packs, or two batches, can close a cycle that neither holds alone, so `joinPacks` refuses such packs, and the [gate](knowledge-store.md#admission) refuses the entry whose method closes the cycle.
 
 ## Every plan ends
 <a id="termination"></a>

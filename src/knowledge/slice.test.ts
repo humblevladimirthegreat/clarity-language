@@ -23,7 +23,7 @@ before(warmSolver);
 const tables = loadDefaultTables();
 const fixture = (name: string): string => readRequired(new URL(`./fixtures/${name}`, import.meta.url).pathname);
 const packOf = (name: string, gloss: string) => loadPack({ "pack.json": JSON.stringify({ name, layer: "domain", roots: [], closed: false }), "e.gloss": gloss }, tables);
-const store = joinPacks([readPack("core", tables), readPack("wizard", tables), packOf("episodes", fixture("wizard-episodes.gloss"))]);
+const store = joinPacks([readPack("core", tables), readPack("wizard", tables), packOf("episodes", fixture("wizard-episodes.gloss"))], tables);
 const map = ruleMap(store, tables);
 const read = (gloss: string): Reading => {
   const spelled = spellGloss(gloss, tables);
@@ -79,6 +79,6 @@ describe("packs joined as one store", () => {
   it("keep one turn for each entry, and refuse an id two packs use", () => {
     assert.ok(store.entries.every((e, i) => e.turn === i && store.log.entries[i]!.at === i && store.log.entries[i]!.readings[0] === e.readings[0]));
     const a = packOf("a", "@ x\nz-dog | g-animal\n");
-    assert.throws(() => joinPacks([a, packOf("b", "@ x\nz-dog | g-big\n")]), (e) => e instanceof PackError && e.problems.length === 1);
+    assert.throws(() => joinPacks([a, packOf("b", "@ x\nz-dog | g-big\n")], tables), (e) => e instanceof PackError && e.problems.length === 1);
   });
 });

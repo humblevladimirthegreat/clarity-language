@@ -75,7 +75,7 @@ z-{bear} | [th-REPORTED | bl-{lion}] | d-textbook | v-hold
 = Bear holds a textbook, Lion says.
 `;
 
-const store = joinPacks([readPack("core", tables), pack("library", { "tools.gloss": TOOLS, "tools.binding.json": BINDING }), pack("episode", { "seen.gloss": EPISODE })]);
+const store = joinPacks([readPack("core", tables), pack("library", { "tools.gloss": TOOLS, "tools.binding.json": BINDING }), pack("episode", { "seen.gloss": EPISODE })], tables);
 const spell = (gloss: string): string => {
   const spelled = spellGloss(gloss, tables);
   assert.ok("text" in spelled, gloss);

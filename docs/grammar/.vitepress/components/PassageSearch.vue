@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, ref, shallowRef, watch } from 'vue'
 import { withBase } from 'vitepress'
-import { exampleLink, passageOf, search, shownResult, spanIndexes, type ExampleSpan, type ShownMatch, type ShownResult } from '@search-browser'
+import { exampleLink, forceTally, passageOf, search, shownResult, spanIndexes, type ExampleSpan, type ShownMatch, type ShownResult } from '@search-browser'
 import { useClassifyTables } from '../composables/useClassifyTables'
 import { useInspectorText } from '../composables/useInspectorText'
 import { useSearchHighlight } from '../composables/useSearchHighlight'
@@ -173,11 +173,11 @@ const clauseOf = (m: ShownMatch) => m.words.map((w) => w.raw).join(' ')
 const tally = computed(() => {
   const r = result.value
   if (!r || !r.any) return null
-  const { byOwner, byHand, inForce, former } = r.tally
+  const { byOwner, byHand } = r.tally
   return {
     owner: Object.entries(byOwner).map(([who, n]) => `${who} ${n}`).join(', '),
     hand: `first-hand ${byHand.first}, by report ${byHand.report}, not stated ${byHand['not stated']}`,
-    force: `in force ${inForce}, former ${former}`,
+    force: forceTally(r.tally),
   }
 })
 </script>

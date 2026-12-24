@@ -302,6 +302,7 @@ The **gate** compares each proposed entry with the store as it stands, including
 | the [hash](#hash) is stored | an entry that says this already | `duplicate`: not stored, and its [source](#names) joins that entry |
 | [`sameReadings`](interpreter.md#equal-readings) is `unsettled` | an entry that may say this already | reported, and nothing else |
 | the entry's [name](#names) moves | the entries it labels now, and [what uses them](#users) | `waits` for the confirmer |
+| it is a method that [would use itself](ageben-plan.md#method-cycles) through the store's methods | each cycle | `refused`: not stored, and no one can confirm it |
 | something in its `from` does not stand | the ids | `waits` for the confirmer |
 | the entry denies a stored claim | the entry with that claim | `waits` for the confirmer |
 | [`clashes`](solver-jobs.md) on the entry's [slice](#slice) | the other entries in the clash's core | `waits` for the confirmer |

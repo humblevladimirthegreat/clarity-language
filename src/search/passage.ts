@@ -89,7 +89,7 @@ export function shownResult({ question, any, headings, notRead, tally }: SearchR
     words: matchWords(m),
     answer: m.answer.map((a) => a.text),
     steps: m.steps.map(stepWords),
-    labels: [...m.evidenceLabels, ...m.switchLabels, m.inForce ? "in force" : "former"],
+    labels: [...m.evidenceLabels, ...m.switchLabels, m.force],
   });
   return { question, any, headings: headings.map((g) => ({ title: g.heading.title, matches: g.matches.map(shown) })), notRead, tally };
 }
