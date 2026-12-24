@@ -12023,3 +12023,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /performance\.now\(\)/` or `worker: bash /performance\.now\(\)/`
 - **Status:** deferred: a later retro finds another owner or leaf that timed solver code for over 2 minutes after a smaller size had already shown it too slow
 - **Runs:**
+
+### OPT-191 Read and draft the next cluster before waiting for the baseline
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `31511cea3`, `tips-from_prose-claims-trial.md` #3
+- **Cause:** in `prose-claims-trial` P2 the owner finished C8's code at 16:02 and blocked in `verify -- --wait` until 16:09 (call 19), then read pages and wrote scratch drafts for C4 (calls 22 to 37), which could have run during the wait; the wording of OPT-178, which stays in force, allowed the wait because a scoped check was the next step (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (*Quiet verification*: with a scoped check next and another cluster left, the owner first reads for that cluster and drafts it under `tmp/scratch/`, and runs `--wait` only with nothing left to read or draft)
+- **Expected:** about 5 critical-path minutes per run whose owner waits for the start baseline with another cluster left
+- **Watch:** phase owners that run `verify -- --wait` on the start baseline with another cluster left: whether they read for that cluster and draft it under `tmp/scratch/` first, and how long the wait then blocks
+- **Harm:** an owner that edits the next cluster's tracked files before the first cluster's scoped check, or reads for a cluster it then hands to the next phase
+- **Probe:** `phase-owner: bash /verify -- --wait/`
+- **Status:** trial
+- **Runs:**
