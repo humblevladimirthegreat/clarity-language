@@ -118,8 +118,14 @@ Uzozen sees cats up to but not including five.	to	shape:oel / uel	the number-ran
 Uzozen sees at most five cats.	at most five	form:gruwal	*at most* reaches the ray on −∞
 Uzozen sees at most five cats.	at most five	form:oel	*at most* keeps five in with `oel`
 Uzozen sees at least two cats.	at least two	form:oel	*at least* keeps two in with `oel`
-Uzozen's second child runs.	second child	form:g#2e1	a kin birth-order row keeps its generation and takes the input's rank
-Uzozen's fourth child runs.	fourth child	form:g#4e1	a kin birth-order row keeps its generation and takes the input's rank
+Uzozen's second child runs.	second child	form:growabal	birth order is an ordinary rank before the kin number
+Uzozen's fourth child runs.	fourth child	form:growabal	a birth-order row leaves the kin number alone
+Uzozen's aunt runs.	aunt	form:growubayadol	*aunt* has a kin row
+Uzozen's uncle runs.	uncle	form:growubayadol	*uncle* has a kin row
+Uzozen's cousin runs.	cousin	form:growamoyadol	*cousin* has a kin row
+Uzozen's second cousin runs.	second cousin	form:growamoyagel	*second cousin* is a kin number of its own, not a rank before *cousin*
+Uzozen's niece runs.	niece	form:growabayadol	*niece* has a kin row
+Uzozen's nephew runs.	nephew	form:growabayadol	*nephew* has a kin row
 Uzozen is Ahelan's sibling.	sibling	link:say-people-places.md#kin-words	*sibling* has a kin row
 # Initials
 The BZ writes.	BZ	form:z@_bz	capital initials are spelled as a letter code with `@`
