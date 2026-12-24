@@ -10621,3 +10621,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- [^;&|]*(?:--since [^;&|]*--lints|--lints [^;&|]*--since)/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-181 Say that the handoff's folder may be missing
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `6b9c1ebff`, `tips-from_plan-methods.md` #2
+- **Cause:** in `plan-methods` P1 no other story had a handoff open, and git keeps no empty folder, so `docs/plans/active/` was missing in the worktree; the preflight handoff's heredoc (call 29) failed with *no such file or directory*, and call 30 wrote the whole handoff again at 187k of context (high confidence)
+- **Change:** `.claude/agents/phase-owner.md` (*Preflight, parking and the handoff*: `mkdir -p docs/plans/active` before the command that first writes the handoff)
+- **Expected:** about 55k weighted tokens per run whose worktree has no other handoff open
+- **Watch:** phase owners that write a story's first handoff by a Bash command: whether `mkdir -p docs/plans/active` comes before it, and whether any still writes the handoff twice because the folder was missing
+- **Harm:** an owner that spends an API call of its own on the `mkdir`
+- **Probe:** `phase-owner: bash /cat > docs\/plans\/active\//` or `phase-owner: edit docs/plans/active/*.md`
+- **Status:** trial
+- **Runs:**
