@@ -8198,7 +8198,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "74a5192b8b40",
+    "hash": "16b2b4f5a438",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8293,7 +8293,7 @@
     "tracked": true
   },
   "src/knowledge/core-pack.test.ts": {
-    "hash": "b379a1f16f71",
+    "hash": "8e54426c528c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
