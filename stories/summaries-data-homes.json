@@ -1,6 +1,55 @@
 {
   "created": "2026-12-23T01:07:43.825Z",
   "life": {
+    "changes": {
+      "commits": 21,
+      "files_changed": 195,
+      "lines": {
+        "backlog": {
+          "added": 121,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 1469,
+          "moved": 0,
+          "removed": 948
+        },
+        "data": {
+          "added": 7,
+          "moved": 0,
+          "removed": 7
+        },
+        "generated": {
+          "added": 295,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 270,
+          "moved": 0,
+          "removed": 270
+        },
+        "meta": {
+          "added": 16,
+          "moved": 0,
+          "removed": 2
+        },
+        "other": {
+          "added": 10,
+          "moved": 0,
+          "removed": 3
+        },
+        "test": {
+          "added": 246,
+          "moved": 0,
+          "removed": 138
+        }
+      },
+      "lines_added": 2434,
+      "lines_modified": 952,
+      "lines_removed": 1368
+    },
     "costs": [
       {
         "model": "opus",
@@ -13,40 +62,29 @@
         "phase": "2",
         "units": 0,
         "usd": 5.34
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 1.2
       }
     ],
     "finished": [
-      "1"
+      "1",
+      "2"
     ],
-    "park": {
-      "at": "2026-12-24T00:26:24.943Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": false,
-            "at": "2026-12-24T01:00:15.725Z",
-            "text": "(b), with two of the three sentences moved into the data: replace every sentence as the report lists, but these three, which state a rule the replacement loses. (1) `thanks-and-sorry.md#saying-thanks` (`pick-sake-actually`): the `choose` entry on `link.sakeAct` gains a general pick beside its two examples, so that any other sake gives the met word of the sake the help served. (2) `numeric-derivation.md#numeric-derivation` (*Own tables only where the sense does not follow …*): it lists the exceptions to the rule, so it is not a pointer: it becomes a reader note of `word.xFamily.numeric`, word for word, in the same place in the summary. (3) `knowing.md#ending-traits` (`few-later-words`): it stays owned text, about a remark, since it says the traits have exceptions. The mnemonics of `ewem` and `ewel` stay as the branch has them."
-          },
-          "confidence": "medium",
-          "n": 1,
-          "recommendation": "(a). The choices and readings all carry over and the page lints pass on the result. The main loss is the \"same root as\" wording of some cues, and the mnemonic that takes its place tells the same picture.",
-          "text": "**Review of the summary sentences the data homes replace.** 353 agent-summary sentences wait to be replaced by text rendered from the data. The full list, old beside new, is `tmp/out/summary-homes-review.md` in the run worktree (`npm run grammar-rows -- --homes` writes it again). Agent summaries are read by agents, not learners. By kind:\n   - Readings (146): moved word for word.\n   - Advice (140): 14 the same, 126 reworded into *when → form* lines, such as \"One of the ten fits → the pair; unsure → leave the pair out.\"\n   - Cues (46): 18 the same, 28 reworded. Seven sections lose their \"same root as …\" cue and get the mnemonic from the data instead, for example `relations.md#exchange`: \"same root as `ehal` *currency exchange*\" becomes \"`eham` = currency arrows swap one for another; in-exchange-for is the other side of the swap in /b/\".\n   - Contrasts (1): `number-roles.md#number-as-degree` takes the near miss of the row that rejects a factor there.\n   - Pointers (20): dropped. Most only name a table; `numeric-derivation.md#numeric-derivation` also lists which bodies have a table of their own.\n\n   Two things the story did not say: the reading sentences are kept out of the translation prompt, though they sit in the row's reader note; and the flashcard mnemonics of `ewem` and `ewel` (*like*, *like nothing else*) now have one wording each, where they had several.\n   - (a) Accept the report: every sentence is replaced as listed.\n   - (b) Keep some: name the sentences (by section) that keep their owned text; the rest are replaced.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). The choices and readings all carry over and the page lints pass on the result. The main loss is the \"same root as\" wording of some cues, and the mnemonic that takes its place tells the same picture."
-        }
-      ],
-      "lifted": "2026-12-24T01:00:15.725Z",
-      "phase": "2"
-    },
-    "phase": "2",
+    "mergeWaitMs": 0,
     "phases": [
       "1",
       "2"
     ],
-    "rest": true,
     "sessions": [
       "25cbd235-7839-4ac4-984d-77ac9c37345f",
       "ff9987f2-15b6-420e-842b-2efe381d0f28",
-      "b22aeccb-afc7-416e-aaa2-fb115156a5f2"
+      "b22aeccb-afc7-416e-aaa2-fb115156a5f2",
+      "6c18e669-f95d-4222-83e8-26fb21cec2d3",
+      "6f752f3e-575d-49be-8ba3-2d253cff11a3"
     ],
     "spent": [
       {
@@ -101,9 +139,76 @@
         "shared": true,
         "step": "phase 2",
         "usd": 5.34
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 1.3
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase before phase 2, the user's decisions",
+        "usd": 1.31
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 1.2
+        },
+        "id": "runner-5",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 1.2
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 1.66
+        },
+        "exit": 0,
+        "id": "runner-6",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.66
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "id": "runner-7",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-23T23:07:27.450Z"
   },
   "priority": {

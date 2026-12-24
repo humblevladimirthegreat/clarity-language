@@ -162957,5 +162957,433 @@
       "id": "forms-follow-ups-2026-12-23",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T01:19:33.022Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8331,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:19:35.247Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-24T01:19:35.227Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 34,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 8332,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-24T01:19:43.424Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 8333,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:24:05.759Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "session-added",
+      "session": "6c18e669-f95d-4222-83e8-26fb21cec2d3"
+    },
+    "seq": 8334,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:24:05.802Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "park-cleared"
+    },
+    "seq": 8335,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:24:07.912Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 1.3
+        },
+        "shared": true,
+        "step": "rebase before phase 2, the user's decisions",
+        "usd": 1.31
+      }
+    },
+    "seq": 8336,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:34:24.200Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "summaries-drop-cues",
+        "kind": "story"
+      },
+      "value": 7.5
+    },
+    "seq": 8337,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:36:54.295Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "phase-started",
+      "session": "6f752f3e-575d-49be-8ba3-2d253cff11a3"
+    },
+    "seq": 8338,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:36:55.873Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 1.2
+      },
+      "finished": "2",
+      "id": "summaries-data-homes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 1.2
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 1.2
+      }
+    },
+    "seq": 8339,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:36:56.075Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "finishing"
+    },
+    "seq": 8340,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:36:56.116Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:36:56.103Z",
+      "id": "summaries-data-homes",
+      "kind": "step-begun",
+      "main": "f7d623a2ac57216471c69e3bcdaa64eaa902354f",
+      "step": "retro",
+      "tip": "5de55b2a4b44635a2f6ca53be770c5be3e1b7ab1"
+    },
+    "seq": 8341,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:40:00.353Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 1.66
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.66
+      }
+    },
+    "seq": 8342,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:40:00.390Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:40:00.377Z",
+      "id": "summaries-data-homes",
+      "kind": "step-begun",
+      "main": "f7d623a2ac57216471c69e3bcdaa64eaa902354f",
+      "step": "rebase",
+      "tip": "722e690f7d05e22ef0a16f4f2678f2f7a615e312"
+    },
+    "seq": 8343,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:40:00.530Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:40:00.516Z",
+      "id": "summaries-data-homes",
+      "kind": "step-begun",
+      "main": "f7d623a2ac57216471c69e3bcdaa64eaa902354f",
+      "step": "rebase",
+      "tip": "379dc4eef4f387138cefdbc7f4657ded3f00ab7b"
+    },
+    "seq": 8344,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:42:14.962Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8345,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:42:15.027Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:42:15.009Z",
+      "id": "summaries-data-homes",
+      "kind": "step-begun",
+      "main": "f7d623a2ac57216471c69e3bcdaa64eaa902354f",
+      "step": "merge",
+      "tip": "331a0fcbe077c92d609161bc59297f0f5dee0e72"
+    },
+    "seq": 8346,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:42:15.639Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:42:15.623Z",
+      "id": "summaries-data-homes",
+      "kind": "step-begun",
+      "main": "07e867634a152d6fa28507f9da21cabfdcff0320",
+      "step": "fold",
+      "tip": "331a0fcbe077c92d609161bc59297f0f5dee0e72"
+    },
+    "seq": 8347,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:42:16.158Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:42:16.142Z",
+      "id": "summaries-data-homes",
+      "kind": "step-begun",
+      "main": "07e867634a152d6fa28507f9da21cabfdcff0320",
+      "step": "cleanup",
+      "tip": "331a0fcbe077c92d609161bc59297f0f5dee0e72"
+    },
+    "seq": 8348,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:42:16.901Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 21,
+        "files_changed": 195,
+        "lines": {
+          "backlog": {
+            "added": 121,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1469,
+            "moved": 0,
+            "removed": 948
+          },
+          "data": {
+            "added": 7,
+            "moved": 0,
+            "removed": 7
+          },
+          "generated": {
+            "added": 295,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 270,
+            "moved": 0,
+            "removed": 270
+          },
+          "meta": {
+            "added": 16,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 10,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 246,
+            "moved": 0,
+            "removed": 138
+          }
+        },
+        "lines_added": 2434,
+        "lines_modified": 952,
+        "lines_removed": 1368
+      },
+      "id": "summaries-data-homes",
+      "kind": "done"
+    },
+    "seq": 8349,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
   }
 ]
