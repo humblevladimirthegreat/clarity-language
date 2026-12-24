@@ -2,13 +2,153 @@
   "created": "2026-12-23T14:24:45.937Z",
   "last": true,
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 9,
+      "files_changed": 8,
+      "lines": {
+        "backlog": {
+          "added": 477,
+          "moved": 108,
+          "removed": 56
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 477,
+      "lines_modified": 2,
+      "lines_removed": 56
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.76
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "refill": {
+      "at": "2026-12-24",
+      "auto": 0,
+      "written": 4
+    },
+    "sessions": [
+      "84ca9dd7-9238-475e-9d7b-4830957a8436",
+      "c6d3ade9-65d3-439f-b5aa-a1cf1bf86a0c"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "cells": {
+          "opus/process": 2.76
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.76
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "cells": {
+          "opus/process": 0.32
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "audit",
+        "usd": 0.32
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "cells": {
+          "opus/process": 0.65
+        },
+        "exit": 0,
+        "id": "runner-3",
+        "shared": true,
+        "step": "retro",
+        "usd": 0.65
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-24T05:29:24.683Z"
   },
   "priority": {
     "at": "2026-12-23T14:24:45.937Z",
     "by": "ui",
     "value": 96
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-24T05:33:29.734Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "map forecast: C1 writes four stories and S.md from 55 items, C2 clears the items; one session holds both",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
