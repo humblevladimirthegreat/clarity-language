@@ -136,9 +136,6 @@ const inputOf = (reading: Reading): KindInput => ({ forces: reading.frames.filte
 /** Whether the reading is a command or a prohibition, stacked or not: it states nothing, a say word in it included. */
 export const isDirected = (reading: Reading): boolean => directed(inputOf(reading));
 
-/** Whether the reading holds a say word, one that a command or prohibition word covers included. */
-export const holdsSay = (reading: Reading): boolean => has(inputOf(reading), SAY);
-
 /**
  * Every kind the reading's frames give, in `KIND_ROWS` order; `["other"]` when no row fits. A question with a say word
  * gives two kinds (`yel … hwovol`: question, then requirement); a command or prohibition with one gives its own alone.

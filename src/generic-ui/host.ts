@@ -53,7 +53,10 @@ export type UiHostOptions = {
  * I?*), what an action's tool said of it, and each rule (a norm or a requirement, or a turn of the policy) that the check
  * could not read, so that a ban it missed is never silent.
  */
-export type CallMade = { application: string; tool: string; args: Record<string, string | number>; basis: string; text?: string; unreadRules?: string[] };
+export type CallMade = { application: string; tool: string; args: Record<string, string | number>; basis: string; text?: string; unreadRules?: UnreadRule[] };
+
+/** A rule that changed no verdict: its text, and why the check did not read it. */
+export type UnreadRule = { text: string; why: string[] };
 
 /**
  * One step of a dry run: the call it would make, and what each role refers to. A query that finds a described role is a
@@ -407,7 +410,7 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     const isRule = (at: number): boolean => at < policy.length || session.log.entries[at - policy.length]!.readings.some((r) => statementKind(r).some((k) => k === "norm" || k === "requirement"));
     // The same turns were read for each act, and one act can miss a rule that another did not.
     const unread = new Map(results.flatMap((r) => r.unread).map((u) => [u.at, u]));
-    const unreadRules = [...unread.values()].filter((u) => isRule(u.at)).sort((a, b) => a.at - b.at).map((u) => u.text);
+    const unreadRules = [...unread.values()].filter((u) => isRule(u.at)).sort((a, b) => a.at - b.at).map(({ text, why }) => ({ text, why }));
     return { basis: asker === "agreed" && verdict !== "allow" ? "agreed" : basis, ...(unreadRules.length ? { unreadRules } : {}) };
   }
 

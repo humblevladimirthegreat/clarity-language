@@ -93,9 +93,11 @@ describe("the generic UI host: each statement kind", () => {
       assert.deepEqual([r.outcome, r.effects, r.steps, t.session.log.entries.length], ["ok", [], [], 1]);
     }
     const t = ui();
-    const rules = ["yol yal danal vobohal balazun.", "yul yal danal vobohal balazun hwovul."];
+    const rules = ["yol yal danal vobohal balazun.", "yul yal danal vobohal balazun hwovul.", "yul yal zazozon davonal vobohal hwovul."];
+    // With one act word it is the person's own turn, refused at once and never logged.
+    assert.deepEqual([(await ui().say("yul danal vobohal bahelan hwovul.")).outcome], ["beyond"]);
     const r = await t.say(...rules, "yol danal vobohal balazun.");
-    assert.deepEqual([(r.effects[0]!.data as CallMade).unreadRules, t.calls], [rules, [sent("alazun")]]);
+    assert.deepEqual([(r.effects[0]!.data as CallMade).unreadRules, t.calls], [rules.map((text) => ({ text, why: ["a command or prohibition states no say"] })), [sent("alazun")]]);
   });
 
   it("fact, decision, wish: logged, and run nothing", async () => {
