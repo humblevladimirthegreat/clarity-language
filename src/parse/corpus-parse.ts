@@ -1,9 +1,10 @@
 /**
  * One parse of each doc-corpus text a process: the doc example index (`llm-examples.ts`), the find walk the accounting
- * guard runs over the grammar pages (`CORPUS_PARSER`, `src/find/examples.ts`), the reader sweep and the gloss index's
- * test read their parses here, so a shard parses each text once (docs/meta/testing.md#test-hooks, shard groups). A parse
- * is made with its constructions, as the index and the find walk need; a rejection is kept and thrown again. A caller
- * never changes a parse it reads, since every other reader of the text gets the same one.
+ * guard runs over the grammar pages (`CORPUS_PARSER`, `src/find/examples.ts`), the page lint
+ * (`src/lint/ageben-docs.ts`, `src/lint/word-bank-docs.ts`), the reader sweep and the gloss index's test read their
+ * parses here, so a shard or a lint run parses each text once (docs/meta/testing.md#test-hooks, shard groups). A parse is
+ * made with its constructions, as the index and the find walk need; a rejection is kept and thrown again. A caller never
+ * changes a parse it reads, since every other reader of the text gets the same one.
  */
 import type { ClassifyTables } from "./classify.js";
 import { parseWithTables } from "./parse-core.js";
