@@ -62,16 +62,28 @@ export function frontPattern(fronts: readonly LeafFront[] = LEAF_FRONTS): string
   return `(?:${fronts.map(frontText).sort((a, b) => b.length - a.length).join("|")})`;
 }
 
-const patterns = new Map<string, RegExp>();
+const FRONT_PATTERNS = new WeakMap<readonly LeafFront[], string>();
+
+/** `frontPattern`, built once per array of fronts. */
+function keptFrontPattern(fronts: readonly LeafFront[]): string {
+  let pattern = FRONT_PATTERNS.get(fronts);
+  if (pattern === undefined) FRONT_PATTERNS.set(fronts, (pattern = frontPattern(fronts)));
+  return pattern;
+}
+
+/** The whole-leaf patterns, by their fronts' pattern, then by label. */
+const patterns = new Map<string, Map<string, RegExp>>();
 
 /**
  * A whole leaf whose label matches the pattern source `label`: its front's text (`z`, no hyphen) is group 1, undefined
  * for a leaf with none, and the label's own groups follow. `fronts` are the fronts it may have.
  */
 export function leafPattern(label: string, fronts: readonly LeafFront[] = LEAF_FRONTS): RegExp {
-  const source = `^(?:(${frontPattern(fronts)})-)?${label}$`;
-  let pattern = patterns.get(source);
-  if (!pattern) patterns.set(source, (pattern = new RegExp(source)));
+  const front = keptFrontPattern(fronts);
+  let byLabel = patterns.get(front);
+  if (!byLabel) patterns.set(front, (byLabel = new Map()));
+  let pattern = byLabel.get(label);
+  if (!pattern) byLabel.set(label, (pattern = new RegExp(`^(?:(${front})-)?${label}$`)));
   return pattern;
 }
 
