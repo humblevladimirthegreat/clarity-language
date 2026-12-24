@@ -25,7 +25,7 @@ None beyond those the opportunity already holds.
 
 ## Ledger watch
 
-OPT-051: not exercised, 18 heredoc calls, no `deny-stdin-read` or `diagnose-background` fire, none ran to its timeout
+OPT-051: not exercised, 19 matched heredoc calls, no `deny-stdin-read` or `diagnose-background` fire, none ran to its timeout
 OPT-101: not exercised, the preflight did not park; the matched `git log` over `docs/plans/active/` (call 16) looked for a handoff to copy for an ordinary one, and `handoff-check` failed on no id range
 OPT-136: helped, the `site-probe` warning came at the first component edit (call 42); the owner started both servers through `node`, stopped the dev server, and started the preview after its build; two browser walks (calls 44 and 51), no rerun for a fault in the probe or its servers
 OPT-137: not exercised, trigger not met: no browser probe was rerun for a probe or server fault
