@@ -20,6 +20,7 @@ import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./respell.js";
 import { FORM_TABLES, partsOfMember, writtenTwin } from "./tables.js";
 import { inventoryMovedBy } from "./moved-inventory.js";
+import { codeSets } from "./word-codes.js";
 import { type Spelling, asSpelling } from "./spelling.js";
 
 /** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
@@ -308,20 +309,34 @@ export function senseRoles(set: string, index: PartIndex, overlays: readonly Ove
   return (sense) => [...new Set(overlays.filter((row) => row.kind === kind && row.pos !== "cite" && row.senseForm === sense).map((row) => row.pos))];
 }
 
+/** The sets that spell hooks themselves. */
+const HOOK_SETS: ReadonlySet<string> = new Set(codeSets("hook"));
+
+/**
+ * Whether `set` is a set of hooks: each member's spelling root (`spellingRoot`) is in a set that spells hooks, so a set
+ * that names its hooks by `same` (`parser.HOOK_IN_CLAUSE`) is one too. A set the tree does not hold is none.
+ */
+function isHookSet(set: string): boolean {
+  // default inventory: which sets hold hooks is the tree's
+  const inventory = defaultFormInventory();
+  return Object.hasOwn(inventory.sets, set) && Object.keys(membersByJob(inventory, set)).every((job) => HOOK_SETS.has(spellingRoot(inventory, set, job).set));
+}
+
 /**
  * The inventory that moves a set's members, each key of `moves` to its value, in the place `madeOf` names. A sense
- * set's keys are each role letter `rolesOf` gives the old sense form, plus that form. Undefined when nothing moves, or
- * for a set no word spells.
+ * set's keys are each role letter `rolesOf` gives the old sense form, plus that form. A hook is a whole word, and a part
+ * of a hook compound (`vowurolul`, hook-compounds.md#hook-compounds), so a set of hooks moves its members as words and in
+ * the `hook` slot. Undefined when nothing moves, or for a set no word spells.
  */
 export function movedInventory(
   name: string,
-  madeOf: Pick<MadeOf, "kind" | "slot">,
+  madeOf: Pick<MadeOf, "set" | "kind" | "slot">,
   moves: ReadonlyMap<string, string>,
   rolesOf: (sense: string) => Iterable<string>,
 ): Inventory | undefined {
   if (moves.size === 0 || madeOf.kind === "none") return undefined;
   const base = { name, words: new Map<string, string>(), senses: new Map<string, string>(), slots: {}, isRoot: isTreeRoot };
-  if (madeOf.kind === "words") return { ...base, words: new Map(moves) };
+  if (madeOf.kind === "words") return { ...base, words: new Map(moves), slots: isHookSet(madeOf.set) ? { hook: new Map(moves) } : {} };
   if (madeOf.kind === "slot") return { ...base, slots: { [madeOf.slot!]: new Map(moves) } };
   const senses = new Map<string, string>();
   for (const [sense, next] of moves) for (const pos of rolesOf(sense)) senses.set(pos + sense, next);

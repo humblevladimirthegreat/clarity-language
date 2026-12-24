@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 import type { OverlayRow } from "../lexicon-search.js";
 import { asSpelling } from "./spelling.js";
 import { partIndex } from "./drill-sets.js";
+import { DEFAULT_INVENTORY, respellText } from "./respell.js";
 import type { FormTable } from "../grammar/types.js";
 import { formTableOfSource, formsMap, mapChanges, mapInventory, parseFormsMap, serializeFormsMap, spellingInventory, type SpellingInventory } from "./map.js";
 
@@ -89,5 +90,15 @@ describe("forms map", () => {
     assert.deepEqual([...inventory.senses], [["thalol", "alom"], ["thalom", "alol"]]);
     const clash = { ...map, sets: [...map.sets, { ...map.sets[0]!, set: "closed.other", moved: [{ job: "a", from: "yal", to: "yul" }] }] };
     assert.throws(() => mapInventory(clash), /closed\.turn moves the word yal to yel, closed\.other to yul/);
+  });
+
+  it("moves a hook in a hook compound too, for a set that spells its hooks and for one that names them", () => {
+    for (const set of ["parser.HOOK_EXTRA_NOUN", "parser.HOOK_IN_CLAUSE"]) {
+      const moved = [{ job: "leave", from: "ul", to: "um" }, { job: "recede", from: "um", to: "ul" }];
+      const inventory = mapInventory({ rev: "HEAD", commit: "abc", sets: [{ set, madeOf: { kind: "words" }, moved, added: [], removed: [] }] });
+      assert.deepEqual([...inventory.slots.hook!], [["ul", "um"], ["um", "ul"]], set);
+      assert.equal(respellText("zazozon vowurol ul blohahal. zazozon dezahol vowurolul.", DEFAULT_INVENTORY, inventory), "zazozon vowurol um blohahal. zazozon dezahol vowurolum.", set);
+    }
+    assert.deepEqual(mapInventory(map).slots.hook, undefined);
   });
 });

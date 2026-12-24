@@ -2,7 +2,7 @@
   "sets": {
     "closed.discourseHook": {
       "verdict": "row-driven",
-      "texts": 578,
+      "texts": 588,
       "differ": 0,
       "madeOf": "words 16/16, shared with closed.pointBackHook, parser.HOOK_EXTRA_NOUN, parser.HOOK_IN_CLAUSE",
       "held": [
@@ -300,14 +300,14 @@
     },
     "parser.HOOK_EXTRA_NOUN": {
       "verdict": "row-driven",
-      "texts": 870,
+      "texts": 882,
       "differ": 0,
       "madeOf": "words 37/37, shared with closed.discourseHook, closed.pointBackHook, parser.HOOK_IN_CLAUSE and 1 more",
       "held": []
     },
     "parser.HOOK_IN_CLAUSE": {
       "verdict": "row-driven",
-      "texts": 531,
+      "texts": 541,
       "differ": 0,
       "madeOf": "words 12/12, shared with closed.discourseHook, parser.HOOK_EXTRA_NOUN",
       "held": []

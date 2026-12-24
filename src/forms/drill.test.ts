@@ -180,6 +180,22 @@ describe("forms drill", () => {
     assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
   });
 
+  it("moves the hook of a hook compound with the hook sets, and leaves out a hook prefix on one whose hook the trade gives two vowels", async () => {
+    const ctx = drillContext([
+      { kind: "doc", text: "zazozon dezahol vowurolul.", page: "p.md", line: 1 },
+      // The hook words the trade cycles (`ul` → `um` → `ul`).
+      { kind: "doc", text: "zazozon vowurol ul blohahal.", page: "p.md", line: 2 },
+      { kind: "doc", text: "zazozon vowurol um blohahal.", page: "p.md", line: 3 },
+    ]);
+    const to = tradedInventory(ctx.madeOf.get("parser.HOOK_EXTRA_NOUN")!, [], ctx.index, ctx.overlays)!;
+    assert.equal(respellText("zazozon dezahol vowurolul.", DEFAULT_INVENTORY, to), "zazozon dezahol vowurolum.");
+    const result = await drillSet("parser.HOOK_EXTRA_NOUN", ctx);
+    assert.equal(result.texts, 3);
+    assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));
+    const hooks = (next: string): Inventory => ({ ...to, slots: { hook: new Map([["ul", next]]) } });
+    assert.deepEqual(["um", "uel"].map((next) => brokenPrefixStem("zalazun guoxowurolul.", hooks(next))), [false, true]);
+  });
+
   it("moves a hook word and a degree word with its ending under an ending trade", async () => {
     const ctx = drillContext([
       // A hook word, whose ending the trade moves in every hook set (`al` → `am`, still `in`).

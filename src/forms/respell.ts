@@ -62,17 +62,32 @@ function requireDefault(from: Inventory): void {
   }
 }
 
-/** Each slot another slot's map trades (`slotSpelledAs`). */
-const SPELLED_AS: Partial<Record<TradeSlot, TradeSlot>> = {
-  horizon: "ending",
-  leftEnding: "ending",
-  part: "pos",
-  stance: "seamVowel",
-  reach: "seamVowel",
-  pointer: "seamVowel",
-  locus: "seamVowel",
-  answer: "seamVowel",
-  tag: "seamVowel",
+/**
+ * Every slot, with the slot whose map trades its values (`by`), its own or another's, or why no trade moves it (`kept`).
+ * The record names each slot, so a new one fails the type check until its line says which it is; the respeller's tests
+ * hold each line to the set the shape rows read the slot's field from (src/grammar/shape-rows.ts).
+ */
+export const SLOT_TRADES: Readonly<Record<TradeSlot, { readonly by: TradeSlot } | { readonly kept: string }>> = {
+  pos: { by: "pos" },
+  part: { by: "pos" },
+  series: { by: "series" },
+  hook: { by: "hook" },
+  ending: { by: "ending" },
+  horizon: { by: "ending" },
+  leftEnding: { by: "ending" },
+  seamVowel: { by: "seamVowel" },
+  stance: { by: "seamVowel" },
+  reach: { by: "seamVowel" },
+  pointer: { by: "seamVowel" },
+  locus: { by: "seamVowel" },
+  answer: { by: "seamVowel" },
+  tag: { by: "seamVowel" },
+  seam: { by: "seam" },
+  marker: { by: "marker" },
+  root: { kept: "the alphabet spells the roots, and no inventory moves a letter (`form.letter`)" },
+  bound: { kept: "the hosted `l` is a mark of `form.wordMark`, which the drill trades no member of" },
+  plural: { kept: "the plural `x` is the one member of `form.pluralMark`, so there is none to trade it with" },
+  endingMark: { kept: "a written mark is a symbol of the shorthand, which an inventory of spoken spellings holds none of" },
 };
 
 /**
@@ -81,10 +96,12 @@ const SPELLED_AS: Partial<Record<TradeSlot, TradeSlot>> = {
  * and a hook compound's left ending is its left word's cited ending (hook-compounds.md#hook-compounds), so the ending
  * map trades each; and a part consonant is a role letter (the rows `RoleCompound.1`, `sayWord.1`;
  * roles.md#role-compounds), so the role letter map trades it. A stance, a reach, a pointer, a locus, an answer and a tag
- * are each a member of the vowel series (`form.vowelSeries`), so the one map `seamVowel` trades them all.
+ * are each a member of the vowel series (`form.vowelSeries`), so the one map `seamVowel` trades them all. A slot no
+ * trade moves (`SLOT_TRADES`) is its own.
  */
 export function slotSpelledAs(slot: TradeSlot): TradeSlot {
-  return SPELLED_AS[slot] ?? slot;
+  const trade = SLOT_TRADES[slot];
+  return "by" in trade ? trade.by : slot;
 }
 
 /**

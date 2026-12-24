@@ -7,7 +7,8 @@ import type { MorphWord } from "../parse/types.js";
 import { parseWord } from "./word.js";
 import { formsCorpus, formsSource } from "./corpus.js";
 import { UnspelledWord, wordParts } from "./parts.js";
-import { DEFAULT_INVENTORY, respellerParts, respellText, respellWord, textWords, type Inventory } from "./respell.js";
+import { DEFAULT_INVENTORY, respellerParts, respellText, respellWord, SLOT_TRADES, slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./respell.js";
+import { grammar as shapeRows } from "../grammar/shape-rows.js";
 import { ROLE } from "../grammar/jobs.generated.js";
 import { asSpelling } from "./spelling.js";
 
@@ -63,6 +64,76 @@ describe("wordParts", () => {
     assert.throws(() => wordParts(misplaced), (error) => error instanceof UnspelledWord && error.word === "zual");
     const leftover: MorphWord = { raw: asSpelling("zualx"), pos: ROLE.subject, ending: "concrete", family: { kind: "joinMarker", series: "everythingBut" } };
     assert.throws(() => wordParts(leftover), UnspelledWord);
+  });
+});
+
+/** The set each slot that is its own trades by: the code table's for a part it reads, else the form table that spells it. */
+const SLOT_SETS: Partial<Record<TradeSlot, string>> = {
+  pos: "form.roleLetter",
+  series: "parser.JOIN_SERIES",
+  ending: "parser.WORD_ENDING_CONSTRUCTIONS",
+  seamVowel: "form.vowelSeries",
+  seam: "form.wordMark",
+  marker: "form.numberMarker",
+};
+
+/** The slot each named part of the shape rows is laid out in, where a set in `SLOT_SETS` spells it. */
+const PART_SLOTS: Readonly<Record<string, TradeSlot>> = {
+  pos: "pos", part: "part", series: "series", ending: "ending", horizon: "horizon", reach: "reach", stance: "stance",
+  pointer: "pointer", locus: "locus", answer: "answer", vowels: "tag", approx: "seam", marker: "marker", label: "marker", m: "marker",
+};
+
+/** The parts of a hook, which the respeller spells as one slot (`spellHook`, respell.ts). */
+const HOOK_PIECES: ReadonlySet<string> = new Set(["HookPrefixVowels vowels", "HookPrefix zone", "HookedJoinHook end"]);
+/** The rule that reads a seam vowel: a part that names it as its shape is spelled by that rule's set. */
+const SEAM_VOWEL_RULE = "SeamVowel";
+
+/** Each named part of the shape rows that a set in `SLOT_SETS` spells, as its rule, its name and the set, a part of the shape `SeamVowel` by that rule's set. */
+function namedSetParts(): { rule: string; name: string; set: string }[] {
+  const sets = new Set(Object.values(SLOT_SETS));
+  const out: { rule: string; name: string; set: string }[] = [];
+  const seamSets: string[] = [];
+  const walk = (node: unknown, rule: string): void => {
+    if (typeof node !== "object" || node === null) return;
+    const { name, set, shape } = node as { name?: unknown; set?: unknown; shape?: unknown };
+    if (typeof name === "string") {
+      if (shape === SEAM_VOWEL_RULE) out.push({ rule, name, set: SEAM_VOWEL_RULE });
+      else if (typeof set === "string" && sets.has(set)) {
+        if (rule === SEAM_VOWEL_RULE) seamSets.push(set);
+        else out.push({ rule, name, set });
+      }
+    }
+    for (const child of Object.values(node)) walk(child, rule);
+  };
+  for (const row of shapeRows.wordShapes) walk(row.shape.parts, row.id.slice(0, row.id.lastIndexOf(".")));
+  assert.equal(seamSets.length, 1, "SeamVowel reads one set");
+  return out.map((part) => (part.set === SEAM_VOWEL_RULE ? { ...part, set: seamSets[0]! } : part));
+}
+
+/** What the shape rows say otherwise than `spelledAs`: a part in no known slot, or in one that trades by another set. */
+function slotFindings(spelledAs: (slot: TradeSlot) => TradeSlot): string[] {
+  return namedSetParts().flatMap(({ rule, name, set }) => {
+    if (HOOK_PIECES.has(`${rule} ${name}`)) return [];
+    const slot = PART_SLOTS[name];
+    if (!slot) return [`${rule} ${name}: in no slot`];
+    const by = SLOT_SETS[spelledAs(slot)];
+    return by === set ? [] : [`${rule} ${name}: read from ${set}, traded by ${by ?? "no set"}`];
+  });
+}
+
+describe("slotSpelledAs", () => {
+  it("trades each slot by the set the shape rows read its field from", () => {
+    assert.deepEqual(slotFindings(slotSpelledAs), []);
+    // A slot left on its own map is found.
+    assert.deepEqual(slotFindings((slot) => (slot === "horizon" ? slot : slotSpelledAs(slot))), ["ValueCompound horizon: read from parser.WORD_ENDING_CONSTRUCTIONS, traded by no set"]);
+  });
+
+  it("finds a row for every slot a trade moves, but for the two of a hook compound, which no row reads", () => {
+    const read = new Set(namedSetParts().filter(({ rule, name }) => !HOOK_PIECES.has(`${rule} ${name}`)).map(({ name }) => PART_SLOTS[name]));
+    // `seamVowel` is the map the seam vowels' slots share, and no part of a word.
+    const moved = (Object.keys(SLOT_TRADES) as TradeSlot[]).filter((slot) => "by" in SLOT_TRADES[slot] && slot !== "seamVowel");
+    assert.deepEqual(moved.filter((slot) => !read.has(slot)).sort(), ["hook", "leftEnding"]);
+    assert.deepEqual([slotSpelledAs("leftEnding"), slotSpelledAs("hook")], ["ending", "hook"]);
   });
 });
 
