@@ -22,7 +22,7 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "generations.md#generation-counting", quote: "On a rank number the exponent is not a power of ten." },
-        { anchor: "generations.md#generation-counting", quote: "A letter that names a person or a thing asks how close a relative is, and every other letter counts:" },
+        { anchor: "generations.md#generation-counting", quote: "On a letter that names or describes a person or a thing, it says how close a relative is, and on every other letter it counts:" },
         { anchor: "generations.md#generation-counting", quote: "With no mantissa there's no `ya` either, as in `xrowadol`." },
       ],
       agentText: [

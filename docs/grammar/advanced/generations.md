@@ -66,7 +66,7 @@ The exponent's sign gives the direction. `eK` names the generation K steps deepe
 
 You say the exponent the way you say [any exponent](/digitless-exponents#exponents), before the other digits: `wa`{data-form=form.numberWord.exponentUp} for a positive one or `wu`{data-form=form.numberWord.exponentDown} for a negative one, then the exponent's digits, then `ya`{data-form=form.numberWord.exponentEnd}, then the ordinary digits (the mantissa). That makes `xrowadoyagel` `x`{data-form=form.roleLetter.joiner} + `ro`{data-form=form.numberMarker.rank} + `wa`{data-form=form.numberWord.exponentUp} `do`{data-form=form.digit.two} + `ya`{data-form=form.numberWord.exponentEnd} + `ge`{data-form=form.digit.three} + `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}. With no mantissa there's no `ya`{data-form=form.numberWord.exponentEnd} either, as in `xrowadol`.
 
-The mantissa has two jobs, and the role letter picks between them. A letter that names a person or a thing asks how close a relative is, and every other letter counts:
+The mantissa does one of two jobs, and which one depends on the role letter. On a letter that names or describes a person or a thing, it says how close a relative is, and on every other letter it counts:
 
 | Role letter | What the mantissa says |
 |-------------|------------------------|
@@ -119,7 +119,9 @@ row number.reserved.kinZero | word | open | rejects kinZero
   reject: zalazun g#0e0 blazozon vowurol.
 -->
 
-English has a separate word for each relative: *parent*, *cousin*, *great-aunt*. In Ageben a **kin number** names any blood relative by two things, the generation and how close the relative is. The exponent is the generation, one step up for parents and one step down for children. The digit in front of it is the closeness, counted outward from the closest relatives of that generation. With no digit, the number names the closest.
+English has a separate word for each relative: *parent*, *cousin*, *great-aunt*. In Ageben a **kin number** names any blood relative by two things, the generation and how close the relative is. That lets you name a relative that English needs a whole phrase for, such as a grandparent's first cousin, with the same two counts.
+
+The exponent is the generation, one step up for parents and one step down for children. The other digit, the mantissa, is the closeness, counted outward from the closest relatives of that generation. With no digit, the number names the closest.
 
 <!-- cheat-sheet: numbers -->
 | Generation | Closest (no digit) | 2 | 3 |
@@ -164,7 +166,7 @@ Add a digit and you go outward in the same generation. The parents are the close
 
 One rule gives every cell of the table, and it goes on past 3. Go up from the person to the ancestor they share with the relative, then down to the relative, and take the smaller of the two step counts, plus one. For an aunt you go two steps up, to the grandparent, and one step down, so the smaller count is one and the closeness is 2.
 
-In the person's own generation the two counts are the same and you add nothing, because nobody is their own relative and the count starts at siblings. A sibling is one up and one down, so 1. A first cousin is two up and two down, so 2.
+In the person's own generation the two counts are the same and you add nothing, because nobody is their own relative and the count starts at siblings. A sibling is one step up and one down, which makes the closeness 1, and a first cousin is two up and two down, which makes it 2.
 
 A closeness of 1 may be written out, and it changes nothing: `growubayabal` is a parent, as `growubal` is.
 
@@ -176,7 +178,7 @@ With no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word aft
 >
 > "Azozon and Alazun are siblings."
 
-Kin numbers also fit other things whose generations branch, such as the versions of a document: `growubal` is the version this one was made from, and `growubayadol` is a version made from the same one as that.
+A kin number also names other things whose generations branch, such as the versions of a document: `growubal` is the version this one was made from, and `growubayadol` is another version made from the one that version was made from.
 
 For birth order, put an ordinary rank right before the kin number. It counts only the relatives that number names, so `grobal` in that place is the eldest and `gruobal` the youngest.
 
@@ -232,7 +234,7 @@ On an amount, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} says *ab
 >
 > "Alazun is like a sibling to Azozon."
 
-With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} the number is a name, and it doesn't tell *Mom* from *Dad*:
+With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} the number is a name, and it's the same name for *Mom* and for *Dad*:
 
 > `zrowuban vowurol.`
 >

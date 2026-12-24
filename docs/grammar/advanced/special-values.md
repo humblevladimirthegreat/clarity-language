@@ -493,7 +493,7 @@ The exponent says at what scale, with `wa`{data-form=form.numberWord.exponentUp}
 
 An exponent with digits names a place instead, as in any number with an exponent, and the word is an ordinary number. `+0eK` is zero measured to the 10ᴷ place: `grawubayamol` (`g+0e-1`) is zero to the tenths, `g+0e-2` zero to the hundredths, and `g+0e0` zero to the ones. With `ru`{data-form=form.numberMarker.minus}, `-0eK` is a residue at that precision: `gruwubayamol` (`g-0e-1`) is not zero, but too small for the tenths to show. Whatever its role letter, such a word reads as the number zero reads there, with its place stated.
 
-On a rank, an exponent with digits is a generation, not a place (a later lesson teaches generations). Where the digit counts members, as on `/x/`, the mantissa `0` is the zeroth of them. On a noun or `/ɡ/` that digit does another job, and `0` has no reading there.
+On a rank, an exponent with digits doesn't name a place. It names a generation, a level counted up or down from the one in focus, which a later lesson teaches. Where the digit counts members, as on `/x/`, the mantissa `0` is the zeroth of them. On a noun or `/ɡ/` that digit does another job, and `0` has no reading there.
 
 #### Referential (`/ɡ/` `/z/` `/d/` `/b/`) {#zero-exponent-referential}
 

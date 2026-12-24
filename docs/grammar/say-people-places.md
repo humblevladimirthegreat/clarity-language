@@ -339,7 +339,7 @@ English *as a teacher, I …* puts the practiced-role compound on `/h/`: `hwozed
 
 **Needs:** [Kin](/generations#kin-generations) · [Adjectives `/ɡ/`](/clause#adjectives-ɡ) · [Counts](/numbers#counts)
 
-English *sister*, *aunt* and *grandmother* each say two things at once: that the relative is a woman, and where she stands in the family. Ageben says them one at a time. Start with `zawayol` *woman*, `zamayol` *man* or `zeyel` *person*, then add the kin number for the place in the family. The person whose relative it is follows the number in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. One number covers each place, so *aunt* and *uncle* differ only in the first word.
+English *sister*, *aunt* and *grandmother* each say two things at once: that the relative is a woman, and what her place in the family is. Ageben says them one at a time. Start with `zawayol` *woman*, `zamayol` *man* or `zeyel` *person*, then add the kin number for the place in the family. The person whose relative it is follows the number in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. One number covers each place, so *aunt* and *uncle* differ only in the first word.
 
 > `zawayol growubayadol blazozon`
 >
@@ -403,7 +403,7 @@ With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, the number is the n
 
 **Needs:** [Adjectives `/ɡ/`](/clause#adjectives-ɡ)
 
-English *puppy*, *kitten*, *mare* and *ewe* each pack an animal together with its age or sex. Ageben says the animal's root, then an adjective: **`gohoyol`** *young* (the child root), **`geboyol`** *newborn* (the baby root), **`guvugel`** *female*, **`gemugel`** *male*.
+English *puppy*, *kitten*, *mare* and *ewe* each name an animal together with its age or sex. Ageben says the animal's root, then an adjective: **`gohoyol`** *young* (the child root), **`geboyol`** *newborn* (the baby root), **`guvugel`** *female*, **`gemugel`** *male*.
 
 > `zodozel gohoyol vowurol.`
 >

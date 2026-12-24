@@ -84,7 +84,7 @@ To move it, change only the first letter. The marker and digits stay the same, a
 >
 > "Three are sleeping."
 
-A count on `/z/`, such as `zragel`, names an amount and nothing else. The listener takes it as three of something the context supplies, or as the value three itself. It does not point back to a noun: for *three of them*, resume the noun and count it, as in `zogozelx vehohel. zogozerx gragel veruvol.` (*The cats sit. Three of them run.*)
+A count on `/z/`, such as `zragel`, names an amount: three of something the context supplies, or the value three itself. It does not point back to a noun, so for *three of them* you resume the noun and count it, as in `zogozelx vehohel. zogozerx gragel veruvol.` (*The cats sit. Three of them run.*)
 
 As the object it takes `d`{data-form=form.roleLetter.object}:
 
