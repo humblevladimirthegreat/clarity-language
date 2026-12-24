@@ -355,7 +355,7 @@ The words come from the word lists and the form tables, never from a page (`src/
 - `npm run grammar-rows -- --claims [PAGE|BAND…]`: lists the prose sentences that name a form and say one thing works like another (*the same way*, *like any*), each with its [claims](#claims), and those with none: a report, counted per band. `--check` fails on a claim that does not quote whole sentences.
 - `npm run unassigned-rows`: the generated entries of the unassigned page.
 - `npm run grammar-exceptions`: the generated list of [grammar exceptions](grammar-exceptions.md), each exception a row states to its own rule.
-- `npm run grammar-sets`: writes the data spellings by job (`src/grammar/data-forms.generated.ts`), then the set and id inventories (`src/grammar/sets.generated.ts`, `src/grammar/ids.generated.ts`), and fails when one is stale or a set breaks the [inventory](#inventories) rules.
+- `npm run grammar-sets`: with `--write`, writes the data spellings by job (`src/grammar/data-forms.generated.ts`), then the sets the inventories hold (`src/grammar/sets.generated.ts`), which the rows expand against as they load, then what it reads from the rows and the parser (`src/grammar/ids.generated.ts` among it), each in a new process until nothing is stale; so a respelled data file settles in one command. Without `--write`, it fails when one is stale or a set breaks the [inventory](#inventories) rules.
 - `npm run class-row`: prints a classification key's row.
 - `npm run solve-rows`: prints the translation table from the rows.
 - `npm run engine-diff`: records what the parser, reader, solver and realizer give for the doc examples and the round-trip corpora, and compares a later run.

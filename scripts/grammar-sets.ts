@@ -42,7 +42,10 @@
  *
  * A module this process has loaded keeps the generated files as they were when it loaded, so a `--write` that writes a
  * file runs again in a new process, until a run writes nothing ({@link writePasses}): the word grammar's hooks come from
- * the data spellings, which the run before has just written.
+ * the data spellings, which the run before has just written. The grammar rows expand against the set file as they load,
+ * and a parser module that reads them loads them, so a set file that still spells a moved member stops both. Hence the
+ * sets the inventories hold go second ({@link collectInventorySets}, which loads no row), and this file imports the
+ * parser modules and the row registry only when it calls them, never at its top.
  */
 
 import { spawnSync } from "node:child_process";
@@ -54,7 +57,7 @@ import { loadClosedWords } from "../src/closed-words.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { groupsOf, JOB_LISTS } from "../src/forms/job-lists.js";
 import { FORM_TABLES, formOf, formsOf, memberForm, type DataForms } from "../src/forms/tables.js";
-import { REJECTIONS as ROW_REJECTIONS } from "../src/grammar/registry.js";
+import { GRAMMAR_SETS } from "../src/grammar/sets.generated.js";
 import type { FormMember, FormTable, JobList } from "../src/grammar/types.js";
 import { parseOverlayCsv } from "../src/lexicon-search.js";
 import { readData } from "../src/repo-paths.js";
@@ -287,37 +290,55 @@ export function listSet(list: JobList, data: DataForms): { set: GrammarSet; erro
 }
 
 /**
- * Every set from the repo's data, form tables and parser modules, sorted by name, and what is wrong with their jobs or
- * tables, a member a table spells whole that is made of others included (`wholeErrors`). A parser set with a form table
- * or a job list is read from it; a `form.*` table is checked, and is a set only in {@link FORM_SETS}.
+ * The sets the inventories hold (the repo's data files, form tables and job lists), and what is wrong with their jobs or
+ * tables, a member a table spells whole that is made of others included (`wholeErrors`). A `form.*` table is checked,
+ * and is a set only in {@link FORM_SETS}. `exports` are the parser's own, which a table must agree with; without them it
+ * loads no parser module and no row.
  */
-export async function collectSets(data: DataForms = dataForms(dataRows())): Promise<{ sets: GrammarSet[]; errors: string[] }> {
+export function collectInventorySets(data: DataForms = dataForms(dataRows()), exports: Record<string, unknown> = {}): { sets: GrammarSet[]; errors: string[] } {
   const rows = dataRows();
   const errors: string[] = [];
   const bySet = new Map<string, JobPair[]>();
   for (const row of rows) bySet.set(row.set, [...(bySet.get(row.set) ?? []), row]);
   for (const [set, pairs] of bySet) errors.push(...jobErrors(set, pairs));
-  const inventories = await parserInventories();
-  const tables = new Map<string, GrammarSet>();
+  const tables: GrammarSet[] = [];
   for (const table of FORM_TABLES) {
-    const checked = tableSet(table, data, inventories[table.name.slice("parser.".length)]);
+    const checked = tableSet(table, data, exports[table.name.slice("parser.".length)]);
     errors.push(...checked.errors);
-    if (table.name.startsWith("parser.") || FORM_SETS.has(table.name)) tables.set(table.name, checked.set);
+    if (table.name.startsWith("parser.") || FORM_SETS.has(table.name)) tables.push(checked.set);
   }
   for (const list of JOB_LISTS) {
     const checked = listSet(list, data);
     errors.push(...checked.errors);
-    if (list.name.startsWith("parser.")) tables.set(list.name, checked.set);
+    if (list.name.startsWith("parser.")) tables.push(checked.set);
   }
   errors.push(...copyErrors(FORM_TABLES));
   errors.push(...wholeErrors(FORM_TABLES, data, tableSources(ROOT)));
   const sets = [
     ...kindSets("closed", rows.filter((r) => r.set.startsWith("closed.")).map((r) => ({ kind: r.set.slice("closed.".length), member: r.member, job: r.job }))),
     ...kindSets("overlay", rows.filter((r) => r.set.startsWith("overlay.")).map((r) => ({ kind: r.set.slice("overlay.".length), member: r.member, job: r.job }))),
-    ...tables.values(),
-    ...Object.entries(inventories).flatMap(([name, value]) => (tables.has(`parser.${name}`) ? [] : [inventorySet(name, value)])),
-  ].sort((a, b) => byCodePoint(a.name, b.name));
+    ...tables,
+  ];
   return { sets, errors };
+}
+
+/**
+ * Every set, sorted by name, and what is wrong with them: the inventories' ({@link collectInventorySets}), then each
+ * parser export that no form table or job list gives.
+ */
+export async function collectSets(data: DataForms = dataForms(dataRows())): Promise<{ sets: GrammarSet[]; errors: string[] }> {
+  const exports = await parserInventories();
+  const { sets, errors } = collectInventorySets(data, exports);
+  const held = new Set(sets.map((set) => set.name));
+  const others = Object.entries(exports).flatMap(([name, value]) => (held.has(`parser.${name}`) ? [] : [inventorySet(name, value)]));
+  return { sets: [...sets, ...others].sort((a, b) => byCodePoint(a.name, b.name)), errors };
+}
+
+/** `sets` with each parser set of the set file they lack (`onDisk`), as the file has it: what a run can write before the parser modules load. */
+export function withParserSets(sets: readonly GrammarSet[], onDisk: Readonly<Record<string, { members: readonly string[]; jobs?: readonly string[] }>>): GrammarSet[] {
+  const held = new Set(sets.map((set) => set.name));
+  const kept = Object.entries(onDisk).filter(([name]) => name.startsWith("parser.") && !held.has(name));
+  return [...sets, ...kept.map(([name, { members, jobs }]) => ({ name, members: [...members], jobs: [...(jobs ?? [])] }))];
 }
 
 /** `closed.discourseHook` → `ClosedDiscourseHook`, `parser.JOIN_SERIES` → `ParserJoinSeries`. */
@@ -452,9 +473,10 @@ export function renderIds(ids: Iterable<string>): string {
   ].join("\n");
 }
 
-/** The rejection ids of the row registry. */
-export function collectRejectionIds(): string[] {
-  return Object.keys(ROW_REJECTIONS);
+/** The rejection ids of the row registry, loaded only here, since its rows expand against the set file as it loads. */
+export async function collectRejectionIds(): Promise<string[]> {
+  const { REJECTIONS } = await import("../src/grammar/registry.js");
+  return Object.keys(REJECTIONS);
 }
 
 /** Writes the file (`write`) or reports whether it is current; returns true when the file on disk is current. */
@@ -472,7 +494,7 @@ export function syncSets(root: string, text: string, write: boolean, output: str
   return false;
 }
 
-/** The most runs one `--write` makes: the data spellings, the files made from them, the files made from those, and the run that finds nothing. */
+/** The most runs one `--write` makes: the data spellings, the inventories' sets, the files made from them, the files made from those, and the run that finds nothing. */
 const MAX_PASSES = 5;
 /** Set in a run that a `--write` started: which of its runs it is. */
 const PASS_ENV = "GRAMMAR_SETS_PASS";
@@ -527,12 +549,24 @@ async function sync(write: boolean): Promise<{ wrote: boolean; code: number }> {
     console.log(`grammar-sets: wrote ${DATA_FORMS_OUTPUT}.`);
     return { wrote: true, code: 0 };
   }
-  const { sets, errors } = await collectSets(data);
-  if (errors.length > 0) {
+  const refuse = (errors: readonly string[]): { wrote: boolean; code: number } => {
     for (const error of errors) console.error(`grammar-sets: ${error}`);
     return { wrote: false, code: 1 };
+  };
+  // The inventories' sets go next, before anything loads a row, which expands against the set file.
+  const inventory = collectInventorySets(data);
+  if (inventory.errors.length > 0) return refuse(inventory.errors);
+  if (!syncSets(ROOT, renderSets(withParserSets(inventory.sets, GRAMMAR_SETS)), write)) {
+    if (write) {
+      console.log(`grammar-sets: wrote ${OUTPUT} (the inventories' sets).`);
+      return { wrote: true, code: 0 };
+    }
+    for (const output of dataCurrent ? [OUTPUT] : [DATA_FORMS_OUTPUT, OUTPUT]) console.error(`grammar-sets: ${output} is stale. Fix: npm run grammar-sets -- --write`);
+    return { wrote: false, code: 1 };
   }
-  const ids = collectRejectionIds();
+  const { sets, errors } = await collectSets(data);
+  if (errors.length > 0) return refuse(errors);
+  const ids = await collectRejectionIds();
   let stale = false;
   let wrote = false;
   if (dataCurrent) console.log(`grammar-sets: ${DATA_FORMS_OUTPUT} is current.`);

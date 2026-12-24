@@ -371,7 +371,7 @@
     "tracked": true
   },
   "scripts/grammar-sets.test.ts": {
-    "hash": "8eb8fc3e8b05",
+    "hash": "fbd327079558",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -2871,7 +2871,7 @@
     "tracked": true
   },
   "scripts/lib/retie-forms.test.ts": {
-    "hash": "e5c2a3e2249b",
+    "hash": "2569da722d41",
     "reads": [
       "package.json",
       "tsconfig.json"

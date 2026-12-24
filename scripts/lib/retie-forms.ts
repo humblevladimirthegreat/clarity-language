@@ -3,7 +3,8 @@
  * lexicon retie walks (the Markdown pages, solver and Spec fixtures, the Claritish keyword forms, source literals: row
  * witnesses and tests), with src/forms/retie.ts, and the inventories in data/ that spell words (closed words, overlay
  * sense forms, compounds), with src/forms/retie-data.ts. A dry run prints each respelling and each `blocking`,
- * `warning` and `review` line; `--write` writes them, stamps the map as applied, and runs `FORMS_REGENERATE`.
+ * `warning` and `review` line; `--write` writes them, stamps the map as applied, and runs `FORMS_REGENERATE`
+ * (`runFormsSteps`), naming the commands left when one stops.
  */
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -34,16 +35,68 @@ export type FormsRetieInputs = { markdownFiles: string[]; fixtureFiles: string[]
 export type FormsRetieOptions = { mapPath: string; write: boolean; force: boolean };
 
 /**
- * What `--write` runs after the respelled files are written, in order: the set files generated from the inventories,
- * the exception list read from the rows and those sets, then the row blocks (which stop on a section whose stamp the
- * respelled witnesses no longer match) and the cheat-sheet blocks generated from the rows and the data.
+ * A command `--write` runs: `npm <args>`, with `env` set. `needed` marks one whose output every later step loads, so its
+ * failure stops the run; `first` is what someone does before running it again by hand.
  */
-export const FORMS_REGENERATE: readonly (readonly string[])[] = [
-  ["grammar-sets", "--", "--write"],
-  ["grammar-exceptions", "--", "--write"],
-  ["grammar-rows", "--", "--render", "--write"],
-  ["cheat-sheet-blocks", "--", "--write"],
+export type FormsStep = { args: readonly string[]; env?: Readonly<Record<string, string>>; needed?: true; first?: string };
+
+/** The golden a test file writes under `UPDATE_GOLDEN`, by the test's flags and path. */
+const golden = (...args: string[]): FormsStep => ({ args: ["test", "--", ...args], env: { UPDATE_GOLDEN: "1" } });
+
+/**
+ * What `--write` runs after the respelled files are written, in order: the set files generated from the inventories and
+ * the word parser compiled from the grammar they fill, which everything after them loads; the lists and blocks read
+ * from the rows, the data and the pages' heading ids; the goldens of the solver fixtures (the tests named by a
+ * `solve-*.txt`, not the file's others, which may hold an old spelling of their own) and of the expanded rows; and
+ * last the row blocks, which stop on a section whose stamp the respelled witnesses no longer match, until someone reads
+ * it. Nothing before them waits for a stamp.
+ */
+export const FORMS_REGENERATE: readonly FormsStep[] = [
+  { args: ["run", "grammar-sets", "--", "--write"], needed: true },
+  { args: ["run", "generate:word"], needed: true },
+  { args: ["run", "grammar-exceptions", "--", "--write"] },
+  { args: ["run", "unassigned-rows", "--", "--write"] },
+  { args: ["run", "page-readers", "--", "--write"] },
+  { args: ["run", "cheat-sheet-blocks", "--", "--write"] },
+  golden("--test-name-pattern", "solve-", "src/interpret/translate.test.ts"),
+  golden("src/grammar/expand-rows.test.ts"),
+  { args: ["run", "grammar-rows", "--", "--render", "--write"], first: "read each section whose stamp it names, then run its `npm run grammar-rows -- --confirm …`" },
 ];
+
+/** What someone runs once every step has. */
+const FORMS_NEXT = "npm run round-trip -- --lower, npm run build, npm test and npm run grammar-check, then read the review lines above.";
+
+/** A step as typed at a shell. */
+export const stepCommand = ({ args, env = {} }: FormsStep): string => [...Object.entries(env).map(([name, value]) => `${name}=${value}`), "npm", ...args].join(" ");
+
+function runStep({ args, env }: FormsStep): void {
+  execFileSync("npm", ["--silent", ...args], { cwd: REPO_ROOT, stdio: "inherit", env: { ...process.env, ...env } });
+}
+
+/**
+ * Runs the steps in order, going on past one that fails unless the rest need it. When any failed, throws with each
+ * command left to run, as the last lines the retie prints.
+ */
+export function runFormsSteps(steps: readonly FormsStep[], log: (line: string) => void, run: (step: FormsStep) => void = runStep): void {
+  const left: FormsStep[] = [];
+  let cause: unknown;
+  for (const [at, step] of steps.entries()) {
+    log(stepCommand(step));
+    try {
+      run(step);
+    } catch (e) {
+      // A command that ran and failed; one that could not run, or was stopped, has no exit status.
+      if (typeof (e as { status?: unknown }).status !== "number") throw e;
+      cause ??= e;
+      log(`${stepCommand(step)} failed (its output is above)`);
+      left.push(...(step.needed ? steps.slice(at) : [step]));
+      if (step.needed) break;
+    }
+  }
+  if (left.length === 0) return;
+  const lines = left.map((step) => `  ${stepCommand(step)}${step.first ? `  (first ${step.first})` : ""}`);
+  throw new Error(["The respelled files are written. Left to run, in order, each once what stopped it is fixed:", ...lines, `Then ${FORMS_NEXT}`].join("\n"), { cause });
+}
 
 /**
  * The heading ids a respelling moves, as a link map (`page.md#old` → `page.md#new`): a heading that spells a moved
@@ -226,11 +279,6 @@ export async function retieForms(options: FormsRetieOptions, inputs: FormsRetieI
   for (const { file, changes } of relinked) for (const change of changes) console.log(`${file}  anchor  ${change.from} → ${change.to}`);
   writeFileSync(options.mapPath, `${JSON.stringify({ ...(JSON.parse(mapText) as object), appliedAt: new Date().toISOString() }, null, 2)}\n`);
   console.log(`Wrote ${summary}. Stamped ${rel(options.mapPath)} as applied.`);
-  // Files generated from the inventories, then lists and blocks generated from the rows and the data: written again from
-  // the respelled sources.
-  for (const script of FORMS_REGENERATE) {
-    console.log(`npm run ${script.join(" ")}`);
-    execFileSync("npm", ["run", "--silent", ...script], { cwd: REPO_ROOT, stdio: "inherit" });
-  }
-  console.log("Next: npm run build, npm test and npm run grammar-check, then read the review lines above.");
+  runFormsSteps(FORMS_REGENERATE, console.log);
+  console.log(`Next: ${FORMS_NEXT}`);
 }

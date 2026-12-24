@@ -68,7 +68,8 @@ const cli = defineCli({
       help:
         "writes the reties and stamps the map as applied, then rebuilds the solve-*.lp golden of each retied solver\n" +
         "fixture and regenerates the cheat-sheet blocks, the English-helper WordNet index and the row blocks\n" +
-        "(grammar-rows --render --write)",
+        "(grammar-rows --render --write); with --forms, runs the generators and golden tests a closed form's move makes\n" +
+        "stale, and names on its last lines each command left to run",
     },
     force: {
       type: "boolean",
@@ -83,7 +84,7 @@ const cli = defineCli({
     1: [
       "the map was not found",
       "--write on a map already applied, or with a blocking finding (without --force)",
-      "a step after the write failed",
+      "a step after the write failed (with --forms, a section stamp to confirm included)",
     ],
   },
 });
