@@ -255,7 +255,7 @@ A CLUES or PATTERN bar can also take [`blarl`](/evidentiality#evidence-clause): 
 >
 > "Alazun walks as hastily as possible."
 
-The ability vowel says how fixed that limit is. `xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel} is *can't just for now*, so rank `zol` against `hodaxol` is *more than can be done for now*. `xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel} is *can never*, and against `hodaxul` the same rank is *more than could ever be done*. Watch the vowel after `x`{data-form=form.wordMark.compoundSeam} in this pair:
+The ability vowel says how fixed that limit is. `xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back} is *can't just for now*, so rank `zol` against `hodaxol` is *more than can be done for now*. `xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} is *can never*, and against `hodaxul` the same rank is *more than could ever be done*. Watch the vowel after `x`{data-form=form.wordMark.compoundSeam} in this pair:
 
 > `zubobal hodaxol zol gral.`
 >

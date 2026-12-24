@@ -7,7 +7,7 @@ checkpoint:
   introduces: PLAN **`thago`**; map-resolution endings
   notes: >-
     Not values (sake roots). Not role compounds (vowel *left* of `x`{data-form=form.wordMark.compoundSeam}). Not conversation length (named citation or
-    `/y/`). Ability **`xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel}/`xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel}/`xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel}/`xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel}** is later Beginner on `can-and-cant.md`. Not **DECISION** (Intermediate).
+    `/y/`). Ability **`xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open}/`xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front}/`xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back}/`xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close}** is later Beginner on `can-and-cant.md`. Not **DECISION** (Intermediate).
     Not evidentiality stacked on PREDICT (Intermediate). Sibling MAY / values unused unless the page contrast needs
     them
 movedFrom:

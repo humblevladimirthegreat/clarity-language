@@ -447,7 +447,7 @@ z-Alazun | v-fight | [against | bl-guard]
 
 z-Alazun | v-sing-unable-modifiable
 
-**`xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel}** is *can't yet*; **`xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel}** is *can't right now* when they usually can.
+**`xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front}** is *can't yet*; **`xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back}** is *can't right now* when they usually can.
 
 **Rule:** [Ability and incapability](can-and-cant.md#ability)
 :::

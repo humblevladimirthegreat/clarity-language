@@ -214,7 +214,7 @@ A [say word](/permission-consent#say-words) goes on `/h/`: `h`{data-form=form.ro
 | Part | Letters |
 |------|---------|
 | Whose say | `v`{data-form=form.roleLetter.verb} someone over the act (the speaker, or the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after); `z`{data-form=form.roleLetter.subject} the doer; `d`{data-form=form.roleLetter.object} the one it's done to; `b`{data-form=form.roleLetter.extraNoun} the recipient |
-| Answer | `a`{data-form=form.letter.openVowel} allow; `u`{data-form=form.letter.closeVowel} forbid; `o`{data-form=form.letter.backVowel} require; `e`{data-form=form.letter.frontVowel} their call |
+| Answer | `a`{data-form=form.vowelSeries.open} allow; `u`{data-form=form.vowelSeries.close} forbid; `o`{data-form=form.vowelSeries.back} require; `e`{data-form=form.vowelSeries.front} their call |
 | Ending | `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a rule or binding agreement; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a person said so; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} nobody said. When unsure, use `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} |
 
 | Job | Example | English | Stage |
@@ -238,10 +238,10 @@ A [say word](/permission-consent#say-words) goes on `/h/`: `h`{data-form=form.ro
 
 | Answer | [`v`{data-form=form.roleLetter.verb} someone over the act](/permission-consent#permission) | [`z`{data-form=form.roleLetter.subject} the doer](/permission-consent#consent) | [`d`{data-form=form.roleLetter.object} the one it's done to](/permission-consent#consent) | [`b`{data-form=form.roleLetter.extraNoun} the recipient](/permission-consent#consent) | Stage |
 |--------|-------------------|------------------|------------------------------|-----------------------|-------|
-| `a`{data-form=form.letter.openVowel} | `hwuvam` *you may* | `hwuzam` *lets themself* | `hwudam` *they agreed* | `hwubam` *the recipient agreed* | I |
-| `u`{data-form=form.letter.closeVowel} | `hwuvum` *you may not* | `hwuzum` *won't let themself* | `hwudum` *they refused* | `hwubum` *the recipient refused* | I |
-| `o`{data-form=form.letter.backVowel} | `hwuvom` *you have to* | `hwuzom` *makes themself* | `hwudom` *at their request* | `hwubom` *at the recipient's request* | I |
-| `e`{data-form=form.letter.frontVowel} | `hwuvem` *it's up to you* | `hwuzem` *their own choice* | `hwudem` *it's their call* | `hwubem` *the recipient's call* | I |
+| `a`{data-form=form.vowelSeries.open} | `hwuvam` *you may* | `hwuzam` *lets themself* | `hwudam` *they agreed* | `hwubam` *the recipient agreed* | I |
+| `u`{data-form=form.vowelSeries.close} | `hwuvum` *you may not* | `hwuzum` *won't let themself* | `hwudum` *they refused* | `hwubum` *the recipient refused* | I |
+| `o`{data-form=form.vowelSeries.back} | `hwuvom` *you have to* | `hwuzom` *makes themself* | `hwudom` *at their request* | `hwubom` *at the recipient's request* | I |
+| `e`{data-form=form.vowelSeries.front} | `hwuvem` *it's up to you* | `hwuzem` *their own choice* | `hwudem` *it's their call* | `hwubem` *the recipient's call* | I |
 
 | [Reach](/permission-consent#say-reach) | Example | English | Stage |
 |-------|---------|---------|-------|

@@ -134,7 +134,7 @@ Sake words cannot follow `uom`: to say an act goes against someone's interest, p
 **Compare with:** *despite the rain* is `uom` or `thezem` with a [noun](/extra-noun-hooks#extra-noun-intermediate) in `/b/` (`zazozon vowurol uom blerulal.`). *Although Alazun said no* goes against an event, so it is `thezem blarl` plus that sentence. `uom` goes against a stance, and the hinge `thezem` goes against an event: the sentence after `blarl` needs an event or a thing, so a stance word alone cannot fill it.
 
 ### Say words after `uom` {#contrary-to-say}
-<!-- Agent summary: `uom` right before a say word for a rule or a refusal → that word names what the event goes against and no longer applies to the claim: `zazozon vowurol hwuvul.` = the rules forbid Azozon to walk; `zazozon vowurol uom hwuvul.` = Azozon walks against the rules; `zazozon vezuyol balazun uom hwubum.` = Azozon tells Alazun, against Alazun's will (Alazun said no). No say word with answer `a`{data-form=form.letter.openVowel} after `uom`, since a yes only lifts a restriction: not permission `hwuvam`, not consent `hwudam`, `hwuzal`. Answer `e`{data-form=form.letter.frontVowel} (their call) sets nothing to go against either. A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `thezem blarl` *although*: `zuwen vezuvel thezem blarl zuwen vowurol hwuzal.` = I sleep, although I promised to walk. -->
+<!-- Agent summary: `uom` right before a say word for a rule or a refusal → that word names what the event goes against and no longer applies to the claim: `zazozon vowurol hwuvul.` = the rules forbid Azozon to walk; `zazozon vowurol uom hwuvul.` = Azozon walks against the rules; `zazozon vezuyol balazun uom hwubum.` = Azozon tells Alazun, against Alazun's will (Alazun said no). No say word with answer `a`{data-form=form.vowelSeries.open} after `uom`, since a yes only lifts a restriction: not permission `hwuvam`, not consent `hwudam`, `hwuzal`. Answer `e`{data-form=form.vowelSeries.front} (their call) sets nothing to go against either. A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `thezem blarl` *although*: `zuwen vezuvel thezem blarl zuwen vowurol hwuzal.` = I sleep, although I promised to walk. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #contrary-to-say | rows b333338dba87 | prose cc213de827d0 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/knowing/say.ts)
@@ -165,7 +165,7 @@ The say can be a person's refusal too. Here `hwubum` is the recipient's no:
 >
 > "Azozon tells Alazun, against Alazun's will." (Alazun said no)
 
-A yes only lifts a restriction, so no say word with answer `a`{data-form=form.letter.openVowel} follows `uom`: not permission (`hwuvam`), and not consent (`hwudam`, `hwuzal`). *Their call* (`e`{data-form=form.letter.frontVowel}) sets nothing to go against either.
+A yes only lifts a restriction, so no say word with answer `a`{data-form=form.vowelSeries.open} follows `uom`: not permission (`hwuvam`), and not consent (`hwudam`, `hwuzal`). *Their call* (`e`{data-form=form.vowelSeries.front}) sets nothing to go against either.
 
 Two cases look as if they need a yes after `uom`, and neither does. A yes that was taken back is a no, so use the refusal: `zazozon vezuyol bahelan uom hwubum.` To say you broke a promise, give the promise its own sentence after `thezem blarl` *although*:
 

@@ -15,13 +15,13 @@ Inbound links: npm run page-refs -- cheat-sheets/vowels.md
 
 How the four vowels are reused. Sounds are on [Sounds and spelling](/cheat-sheets/sounds-spelling). Nothing here is new: each row links to the section that teaches it. Stage: **B** Beginner, **I** Intermediate, **A** Advanced.
 
-A family is one place in the grammar where the four vowels give four meanings, such as a join or a root's middle vowel. Each family's four meanings follow the letter order `a`{data-form=form.letter.openVowel}, `o`{data-form=form.letter.backVowel}, `e`{data-form=form.letter.frontVowel}, `u`{data-form=form.letter.closeVowel} in one of three series: the **size series** (most to none), the **join series** (add, rank, pick one, undo), and the **order series** (first to fourth). A family's **fit cue** says why its series fits the job. The few families that fit their series loosely are under [misfits](#misfits).
+A family is one place in the grammar where the four vowels give four meanings, such as a join or a root's middle vowel. Each family's four meanings follow the letter order `a`{data-form=form.vowelSeries.open}, `o`{data-form=form.vowelSeries.back}, `e`{data-form=form.vowelSeries.front}, `u`{data-form=form.vowelSeries.close} in one of three series: the **size series** (most to none), the **join series** (add, rank, pick one, undo), and the **order series** (first to fourth). A family's **fit cue** says why its series fits the job. The few families that fit their series loosely are under [misfits](#misfits).
 
 ## The three series {#scales}
 
 <a id="vowel-tree"></a>
 
-| Series / family | Fit cue | `a`{data-form=form.letter.openVowel} | `o`{data-form=form.letter.backVowel} | `e`{data-form=form.letter.frontVowel} | `u`{data-form=form.letter.closeVowel} | Stage |
+| Series / family | Fit cue | `a`{data-form=form.vowelSeries.open} | `o`{data-form=form.vowelSeries.back} | `e`{data-form=form.vowelSeries.front} | `u`{data-form=form.vowelSeries.close} | Stage |
 |-----------------|---------|-------|-------|-------|-------|-------|
 | **[Size series](/label-seams#size-series)** | how much is there | widest, most | | | narrowest, none | B |
 | [Middle vowel](/root-tails#root-tails) | how big the thing is | big | medium | small | none | B |
@@ -32,7 +32,7 @@ A family is one place in the grammar where the four vowels give four meanings, s
 
 <PageBreak />
 
-| Series / family | Fit cue | `a`{data-form=form.letter.openVowel} | `o`{data-form=form.letter.backVowel} | `e`{data-form=form.letter.frontVowel} | `u`{data-form=form.letter.closeVowel} | Stage |
+| Series / family | Fit cue | `a`{data-form=form.vowelSeries.open} | `o`{data-form=form.vowelSeries.back} | `e`{data-form=form.vowelSeries.front} | `u`{data-form=form.vowelSeries.close} | Stage |
 |-----------------|---------|-------|-------|-------|-------|-------|
 | **[Join series](/joins#join-series)** | how much list is left | add, *and* | rank | pick one | undo, *not* | B |
 | [Join](/joins#join-type-vowel-series) | how much list is left | *and* (grows) | rank (stays) | choice (one) | *not* (gone) | B |
@@ -64,7 +64,7 @@ These families fit their series loosely. Each has either a bridge (a memory aid 
 
 | Misfit | Bridge or reason | Stage |
 |--------|------------------|-------|
-| [Pointer vowels](/pronouns#role-pointers) | `a`{data-form=form.letter.openVowel} the other one, `o`{data-form=form.letter.backVowel} this sentence, `e`{data-form=form.letter.frontVowel} latest, `u`{data-form=form.letter.closeVowel} unsaid: not ordered by distance, so not the size series. On the join series they read *add another*, *own*, *pick the one*, *not said*. | B |
+| [Pointer vowels](/pronouns#role-pointers) | `a`{data-form=form.vowelSeries.open} the other one, `o`{data-form=form.vowelSeries.back} this sentence, `e`{data-form=form.vowelSeries.front} latest, `u`{data-form=form.vowelSeries.close} unsaid: not ordered by distance, so not the size series. On the join series they read *add another*, *own*, *pick the one*, *not said*. | B |
 | [Extra-noun hooks](/hooks#extra-noun) | `al` *in* and `ul` *from* bridge from the join series as included and taken out; `el` *at* as the join's one point; `ol` *for* as ranked first, meant for. | B |
 | [Extra-noun stacks](/extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m) | `ual` not in → *out of*, `uol` not for → *against*, `uel` not stopping at → *through*; `oel` for + at → *toward*, `ael` in + at → *on*, `aol` in + for → *using*. | B |
 | [Stacked reach](/label-seams#reach-stacks) | `thua`{data-form=form.wordMark.reachSeam+form.vowelSeries.closeOpen}, `thue`{data-form=form.wordMark.reachSeam+form.vowelSeries.closeFront}, `thuo`{data-form=form.wordMark.reachSeam+form.vowelSeries.closeBack}: a pair with `u`{data-form=form.vowelSeries.close} first follows the stack rule, not the size series, so its `u`{data-form=form.vowelSeries.close} inverts the other vowel (*everything but*) instead of naming the narrowest reach. | I |
@@ -82,9 +82,9 @@ The [middle vowel](/root-tails#root-tails) is a memory aid only: the grammar doe
 | `e`{data-form=form.letter.frontVowel} | no bigger than your hand | B |
 | `u`{data-form=form.letter.closeVowel} | nothing you could measure | B |
 
-| Job | `a`{data-form=form.letter.openVowel} | `o`{data-form=form.letter.backVowel} | `e`{data-form=form.letter.frontVowel} | `u`{data-form=form.letter.closeVowel} | Stage |
+| Job | `a`{data-form=form.vowelSeries.open} | `o`{data-form=form.vowelSeries.back} | `e`{data-form=form.vowelSeries.front} | `u`{data-form=form.vowelSeries.close} | Stage |
 |-----|-------|-------|-------|-------|-------|
-| [Ability](/can-and-cant#ability) | `xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel} can | `xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel} can't right now | `xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel} can't yet | `xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel} never | B |
+| [Ability](/can-and-cant#ability) | `xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} can | `xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back} can't right now | `xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front} can't yet | `xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close} never | B |
 | [Conversation length](/conversation-length#conversation-length) | `SELFxan` open-ended | `SELFxon` a few minutes | `SELFxen` one slot | `SELFxun` passing | I |
 | [Sake stance](/for-a-sake) | `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met / serves | `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} motive | `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} prescription | `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet / detracts | B |
 | [Label reach](/label-seams#reach-vowels) | `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} a type | `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} practiced role | `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} this pair | `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} this episode | I |
@@ -96,7 +96,7 @@ The [middle vowel](/root-tails#root-tails) is a memory aid only: the grammar doe
 
 In [joins](/joins#join-type-vowel-series), the vowel says how much of the list is left: `a`{data-form=parser.JOIN_SERIES.and} grows it, `o`{data-form=parser.JOIN_SERIES.rankMore} ranks it, `e`{data-form=parser.JOIN_SERIES.orExactlyOne} chooses one, and `u`{data-form=parser.JOIN_SERIES.not} takes away. [Same-role hooks](/hooks#including) follow the join series: how much of A is still in the slot.
 
-| Job | `a`{data-form=form.letter.openVowel} | `o`{data-form=form.letter.backVowel} | `e`{data-form=form.letter.frontVowel} | `u`{data-form=form.letter.closeVowel} | Stage |
+| Job | `a`{data-form=form.vowelSeries.open} | `o`{data-form=form.vowelSeries.back} | `e`{data-form=form.vowelSeries.front} | `u`{data-form=form.vowelSeries.close} | Stage |
 |-----|-------|-------|-------|-------|-------|
 | [Join](/joins#join-type-vowel-series) | *and* | rank: first matters most | pick one | *not* / *none of* | B |
 | [Same-role hook](/hooks#including) | [*including*](/hooks#including) | [*or rather*](/hooks#rather) | [*instead*](/hooks#instead) | [*except*](/hooks#except) | B |
@@ -129,7 +129,7 @@ A stack of two vowels keeps the job of each: `u`{data-form=parser.JOIN_SERIES.no
 
 Stand-ins and say-word answers use the same vowels as the [act words](/speech-moves#speech-act-beginner), which follow the join series.
 
-| Job | `a`{data-form=form.letter.openVowel} | `o`{data-form=form.letter.backVowel} | `e`{data-form=form.letter.frontVowel} | `u`{data-form=form.letter.closeVowel} | Stage |
+| Job | `a`{data-form=form.vowelSeries.open} | `o`{data-form=form.vowelSeries.back} | `e`{data-form=form.vowelSeries.front} | `u`{data-form=form.vowelSeries.close} | Stage |
 |-----|-------|-------|-------|-------|-------|
 | [Speech act](/speech-moves#speech-act-beginner) | statement (`yal`) | command (`yol`) | question (`yel`) | prohibition (`yul`) | B |
 | [Stand-in](/stand-in-vowels#stand-in) | `darl` *that …* | `dorl` *to …* | `derl` *whether …* | `durl` *lest / not to …* | B–I |
@@ -152,7 +152,7 @@ Polar answers (the answers to a yes / no question) stack two of these vowels. Th
 
 [Extra-noun hooks](/hooks#extra-noun) are the hook spelling after `/b/`. [Feeling urges](/how-you-feel#urges) reuse them: `a`{data-form=form.vowelSeries.open} *in*, `o`{data-form=form.vowelSeries.back} *for*, `e`{data-form=form.vowelSeries.front} *at*, `u`{data-form=form.vowelSeries.close} *from*.
 
-| Job | `a`{data-form=form.letter.openVowel} | `o`{data-form=form.letter.backVowel} | `e`{data-form=form.letter.frontVowel} | `u`{data-form=form.letter.closeVowel} | Stage |
+| Job | `a`{data-form=form.vowelSeries.open} | `o`{data-form=form.vowelSeries.back} | `e`{data-form=form.vowelSeries.front} | `u`{data-form=form.vowelSeries.close} | Stage |
 |-----|-------|-------|-------|-------|-------|
 | [Extra-noun](/hooks#extra-noun) | *in* | *for* | *at* | *from* | B |
 | [Feeling urge](/how-you-feel#urges) | STAYING (*stay in it*) | GIVING (*do something for someone*) | AIMED (*act on a target*) | AWAY (*move off*) | B |

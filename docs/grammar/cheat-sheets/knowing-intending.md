@@ -220,10 +220,10 @@ After the root, write `x`{data-form=form.wordMark.compoundSeam}, a vowel, and th
 <!-- cheat-sheet: knowing-intending -->
 | Ageben | Use | English | Stage |
 |--------|-----|---------|-------|
-| [`xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel}](/can-and-cant#can) | they can | *can* | B |
-| [`xo`{data-form=form.wordMark.compoundSeam+form.letter.backVowel}](/can-and-cant#ability-stance) | can't, just for now | *can't right now* | B |
-| [`xe`{data-form=form.wordMark.compoundSeam+form.letter.frontVowel}](/can-and-cant#ability-stance) | can't yet | *can't yet* | B |
-| [`xu`{data-form=form.wordMark.compoundSeam+form.letter.closeVowel}](/can-and-cant#ability-stance) | can never | *can never* | B |
+| [`xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open}](/can-and-cant#can) | they can | *can* | B |
+| [`xo`{data-form=form.wordMark.compoundSeam+form.vowelSeries.back}](/can-and-cant#ability-stance) | can't, just for now | *can't right now* | B |
+| [`xe`{data-form=form.wordMark.compoundSeam+form.vowelSeries.front}](/can-and-cant#ability-stance) | can't yet | *can't yet* | B |
+| [`xu`{data-form=form.wordMark.compoundSeam+form.vowelSeries.close}](/can-and-cant#ability-stance) | can never | *can never* | B |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|

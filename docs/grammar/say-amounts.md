@@ -262,7 +262,7 @@ The first five rows are `/w/` words, and each goes right before the word it grad
 > "Azozon almost sits."
 
 ### How: *carefully*, *properly*, *gently*, *hard to* {#manner-words}
-<!-- Agent summary: *-ly* manner adverb = `/h/` + the root + abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`hadurom` hastily; `zazozon huyulom vowurol.`); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when the quality is the root's everyday sense (`hegugel` properly: `eguge` = correct, abstract sense = inclusion). An *-ly* word on an adjective = `/w/` right before the `/ɡ/` word (`wemem` surprisingly; a `/w/` sake word, `wodetham gohamul`). Easy / hard on a quality = effort ranked against the PATTERN bar: `zanal thubom zuol guzubam` = the book is easy, `zol` = hard. *Hard to* / *easy to* + a verb = the doer, `thubom zol huzubam` / `thubom zuol huzubam`, then the verb with *can* `xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel} (`zazozon thubom zol huzubam danal varuyoxal.`); *easily* = `thubom zuol huzubam` before the verb. *Properly* (*up to standard*) = the doer, the REQUIRE bar `hwuvol` (the rule; `hwuvor` = what is customary), the tie `zoel`, then `hegugel` (`zazozon hwuvol zoel hegugel varuyol.`). -->
+<!-- Agent summary: *-ly* manner adverb = `/h/` + the root + abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`hadurom` hastily; `zazozon huyulom vowurol.`); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} when the quality is the root's everyday sense (`hegugel` properly: `eguge` = correct, abstract sense = inclusion). An *-ly* word on an adjective = `/w/` right before the `/ɡ/` word (`wemem` surprisingly; a `/w/` sake word, `wodetham gohamul`). Easy / hard on a quality = effort ranked against the PATTERN bar: `zanal thubom zuol guzubam` = the book is easy, `zol` = hard. *Hard to* / *easy to* + a verb = the doer, `thubom zol huzubam` / `thubom zuol huzubam`, then the verb with *can* `xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} (`zazozon thubom zol huzubam danal varuyoxal.`); *easily* = `thubom zuol huzubam` before the verb. *Properly* (*up to standard*) = the doer, the REQUIRE bar `hwuvol` (the rule; `hwuvor` = what is customary), the tie `zoel`, then `hegugel` (`zazozon hwuvol zoel hegugel varuyol.`). -->
 
 **Needs:** [Adverbs `/h/`](/clause#adverbs-h) · [Manner scale](/comparative-arity#manner-scale) · [Every bar](/stance-bars#limits-and-hopes) · [Can](/can-and-cant#can)
 
@@ -290,7 +290,7 @@ English *-ly* adverbs say how an action is done. Write `/h/`, the root, and the 
 | *widely* / *broadly* | `horahom` |
 | *deeply* | `hebowum` |
 | *easily* (*with less effort than usual*) | `thubom zuol huzubam` before the verb |
-| *hard to* / *easy to* + a verb (*hard to ignore*) | the doer, then `thubom zol huzubam` / `thubom zuol huzubam`, and the verb with *can* (`-xal`{data-form=form.wordMark.compoundSeam+form.letter.openVowel+parser.WORD_ENDING_CONSTRUCTIONS.concrete}) |
+| *hard to* / *easy to* + a verb (*hard to ignore*) | the doer, then `thubom zol huzubam` / `thubom zuol huzubam`, and the verb with *can* (`-xal`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open+parser.WORD_ENDING_CONSTRUCTIONS.concrete}) |
 
 Most rows are one `/h/` word built that way, so each of them is a root to learn. The other rows are of three kinds. In the two *+ adjective* rows the word grades an adjective, so it goes on `/w/` right before the `/ɡ/` word. *Easily* and *hard to* compare effort with a bar, and *properly* as *up to standard* compares correctness with a rule. Both comparisons are shown below.
 
@@ -302,7 +302,7 @@ Most rows are one `/h/` word built that way, so each of them is a root to learn.
 
 A bar is what a comparison measures against, written in the second name's place. PATTERN `thubom`, the stance word for what you know from similar cases, is *than usual* as a bar. The easy / hard pair on a quality ranks effort against a bar ([vague amounts](/vague-amounts#vague-amounts)): `zanal thubom zuol guzubam` is *the book is easy* (less effort than usual), and `zol` in place of `zuol` is *hard*.
 
-*Hard to* + a verb puts the same effort scale on whoever would do it: they can, but only with more effort than usual. Write the doer as the ranked item, the bar, the rank word and **`huzubam`**, then the verb with [*can*](/can-and-cant#can) `xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel}. With `zuol` in place of `zol` it is *easy to*, and *easily* is `thubom zuol huzubam` before the verb.
+*Hard to* + a verb puts the same effort scale on whoever would do it: they can, but only with more effort than usual. Write the doer as the ranked item, the bar, the rank word and **`huzubam`**, then the verb with [*can*](/can-and-cant#can) `xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open}. With `zuol` in place of `zol` it is *easy to*, and *easily* is `thubom zuol huzubam` before the verb.
 
 > `zazozon thubom zol huzubam danal varuyoxal.`
 >

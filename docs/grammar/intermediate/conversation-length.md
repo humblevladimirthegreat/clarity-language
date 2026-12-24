@@ -5,7 +5,7 @@ checkpoint:
   status: exists
   setting: a street corner
   introduces: >-
-    Greeting bid name **`x`{data-form=form.wordMark.compoundSeam}** **`a`{data-form=form.letter.openVowel}/`o`{data-form=form.letter.backVowel}/`e`{data-form=form.letter.frontVowel}/`u`{data-form=form.letter.closeVowel}** + **-n** on a citation or vocative (presence / minutes / one ask /
+    Greeting bid name **`x`{data-form=form.wordMark.compoundSeam}** **`a`{data-form=form.vowelSeries.open}/`o`{data-form=form.vowelSeries.back}/`e`{data-form=form.vowelSeries.front}/`u`{data-form=form.vowelSeries.close}** + **-n** on a citation or vocative (presence / minutes / one ask /
     passing)
   notes: >-
     Recycle [greeting](/word-endings#greeting) and [vocative](/speech-moves#vocative). Not ability (`vozuyexol`). Not
@@ -26,7 +26,7 @@ Inbound links: npm run page-refs -- conversation-length.md
 # Conversation length {#how-long-to-talk}
 
 ### Saying how long you can talk {#conversation-length}
-<!-- Agent summary: bid = `x`{data-form=form.wordMark.compoundSeam} + one vowel before `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a greeting (your own name + period) or a call (their name under `/y/`): your offer of how much time you have; about the conversation, not a grade of the person. The four follow the size series (label-seams#size-series), most time at `a`{data-form=form.letter.openVowel}, none at `u`{data-form=form.letter.closeVowel}. At arrival the vowel sets how long you expect the conversation to last: `a`{data-form=form.letter.openVowel} open-ended (`SELFxan.` we can stay), `o`{data-form=form.letter.backVowel} a few minutes (`yalazuxon.`), `e`{data-form=form.letter.frontVowel} one slot, one ask or comment (`alazuxen.`), `u`{data-form=form.letter.closeVowel} passing, just acknowledging and not opening a talk (`yalazuxun.`). At departure, your own name with the reduced level says how soon you are leaving: `SELFxon.` leaving soon, `SELFxen.` about to leave, `SELFxun.` leaving right now; `a`{data-form=form.letter.openVowel} has no departure reading. In a text, a name's first bid = arrival; a bid from a name that already greeted = departure, on `o`{data-form=form.letter.backVowel}, `e`{data-form=form.letter.frontVowel} or `u`{data-form=form.letter.closeVowel}. The other person can answer with their own bid; the lesser bid sets the shared limit, `a`{data-form=form.letter.openVowel} > `o`{data-form=form.letter.backVowel} > `e`{data-form=form.letter.frontVowel} > `u`{data-form=form.letter.closeVowel}. One scale throughout a conversation: a smaller level narrows the remaining time. Only one of these vowels per name; on a full name the vowel goes on the given name (`aloxon golowon.`), and a family name takes no bid (`x`{data-form=form.wordMark.compoundSeam} + vowel on a `/ɡ/` word is ability). `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is still the named ending; without the vowel, `SELFn.` is the basic hello. Near misses: on a verb or adjective `x`{data-form=form.wordMark.compoundSeam} + vowel is ability; a sake word takes `th`{data-form=form.wordMark.reachSeam} + vowel (`guwathal`); a bid sits only on a named citation or a `/y/` call with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; in a clause body, a name with `x`{data-form=form.wordMark.compoundSeam}, a vowel and `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is not a word. -->
+<!-- Agent summary: bid = `x`{data-form=form.wordMark.compoundSeam} + one vowel before `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a greeting (your own name + period) or a call (their name under `/y/`): your offer of how much time you have; about the conversation, not a grade of the person. The four follow the size series (label-seams#size-series), most time at `a`{data-form=form.vowelSeries.open}, none at `u`{data-form=form.vowelSeries.close}. At arrival the vowel sets how long you expect the conversation to last: `a`{data-form=form.vowelSeries.open} open-ended (`SELFxan.` we can stay), `o`{data-form=form.vowelSeries.back} a few minutes (`yalazuxon.`), `e`{data-form=form.vowelSeries.front} one slot, one ask or comment (`alazuxen.`), `u`{data-form=form.vowelSeries.close} passing, just acknowledging and not opening a talk (`yalazuxun.`). At departure, your own name with the reduced level says how soon you are leaving: `SELFxon.` leaving soon, `SELFxen.` about to leave, `SELFxun.` leaving right now; `a`{data-form=form.vowelSeries.open} has no departure reading. In a text, a name's first bid = arrival; a bid from a name that already greeted = departure, on `o`{data-form=form.vowelSeries.back}, `e`{data-form=form.vowelSeries.front} or `u`{data-form=form.vowelSeries.close}. The other person can answer with their own bid; the lesser bid sets the shared limit, `a`{data-form=form.vowelSeries.open} > `o`{data-form=form.vowelSeries.back} > `e`{data-form=form.vowelSeries.front} > `u`{data-form=form.vowelSeries.close}. One scale throughout a conversation: a smaller level narrows the remaining time. Only one of these vowels per name; on a full name the vowel goes on the given name (`aloxon golowon.`), and a family name takes no bid (`x`{data-form=form.wordMark.compoundSeam} + vowel on a `/ɡ/` word is ability). `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is still the named ending; without the vowel, `SELFn.` is the basic hello. Near misses: on a verb or adjective `x`{data-form=form.wordMark.compoundSeam} + vowel is ability; a sake word takes `th`{data-form=form.wordMark.reachSeam} + vowel (`guwathal`); a bid sits only on a named citation or a `/y/` call with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; in a clause body, a name with `x`{data-form=form.wordMark.compoundSeam}, a vowel and `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is not a word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #conversation-length | rows 02b5041673b4 | prose 25d7d7f4ec04 | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/compounds.ts)
@@ -43,7 +43,7 @@ row token.greeting | word | allowed
 
 English *I can stay a while* or *I only have a minute* tells the other person how long you can talk. In Ageben, add `x`{data-form=form.wordMark.compoundSeam} and one vowel before `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} on a [greeting](/word-endings#greeting) (your own name with a period, `SELFn.`) or a [call](/speech-moves#vocative) (their name under `/y/`, `yalazun.`). A name with this vowel is a **bid**: your offer of how much time you have. The vowel is about the conversation, not a grade of the person.
 
-Put `xa`{data-form=form.wordMark.compoundSeam+form.letter.openVowel} before the `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} of your own name, and your greeting also says you have open-ended time:
+Put `xa`{data-form=form.wordMark.compoundSeam+form.vowelSeries.open} before the `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} of your own name, and your greeting also says you have open-ended time:
 
 > `SELFxan.`
 >
@@ -59,21 +59,21 @@ On a call, the vowel goes in the same place in the other person’s name:
 >
 > "Alazun, I have a few minutes."
 
-The four vowels follow the [size series](/label-seams#size-series), from the most time at `a`{data-form=form.letter.openVowel}, open-ended, down to none at `u`{data-form=form.letter.closeVowel}, a passing word, as the table shows. At arrival, the vowel sets how long you expect the conversation to last. At departure, the same form says how soon you are leaving.
+The four vowels follow the [size series](/label-seams#size-series), from the most time at `a`{data-form=form.vowelSeries.open}, open-ended, down to none at `u`{data-form=form.vowelSeries.close}, a passing word, as the table shows. At arrival, the vowel sets how long you expect the conversation to last. At departure, the same form says how soon you are leaving.
 
 <!-- cheat-sheet: word-shape-clause -->
 | Form | At arrival | At departure | Cue |
 |------|------------|--------------|-----|
-| `SELFxan` | open-ended: *we can stay* | none | `a`{data-form=form.letter.openVowel} ≈ open-ended |
-| `SELFxon` | a few minutes: *I have a little time* | leaving soon | `o`{data-form=form.letter.backVowel} ≈ a few minutes |
-| `SELFxen` | one slot: *one ask or comment* | about to leave | `e`{data-form=form.letter.frontVowel} ≈ one slot |
-| `SELFxun` | passing: *just acknowledging; not opening a talk* | leaving right now | `u`{data-form=form.letter.closeVowel} ≈ passing |
+| `SELFxan` | open-ended: *we can stay* | none | `a`{data-form=form.vowelSeries.open} ≈ open-ended |
+| `SELFxon` | a few minutes: *I have a little time* | leaving soon | `o`{data-form=form.vowelSeries.back} ≈ a few minutes |
+| `SELFxen` | one slot: *one ask or comment* | about to leave | `e`{data-form=form.vowelSeries.front} ≈ one slot |
+| `SELFxun` | passing: *just acknowledging; not opening a talk* | leaving right now | `u`{data-form=form.vowelSeries.close} ≈ passing |
 
-The `u`{data-form=form.letter.closeVowel} bid is for when you won’t stop to talk. `yalazuxun.` calls Alazun in passing: you’re acknowledging Alazun and not opening a talk.
+The `u`{data-form=form.vowelSeries.close} bid is for when you won’t stop to talk. `yalazuxun.` calls Alazun in passing: you’re acknowledging Alazun and not opening a talk.
 
 A name takes only one of these vowels. On a [full name](proper-names.md#multipart-names), a given name with the family name after it as a `/ɡ/` word, the vowel goes on the given name (`aloxon golowon.`). A family name takes no bid, since `x`{data-form=form.wordMark.compoundSeam} + vowel on a `/ɡ/` word is ability. `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is still the [named](/word-endings#named-n-beginner) ending.
 
-At arrival, the other person can answer with their own bid. The lesser bid sets the shared limit: `a`{data-form=form.letter.openVowel} (open-ended) is more than `o`{data-form=form.letter.backVowel} (a few minutes), `o`{data-form=form.letter.backVowel} is more than `e`{data-form=form.letter.frontVowel} (one slot), and `e`{data-form=form.letter.frontVowel} is more than `u`{data-form=form.letter.closeVowel} (passing). If you offer open-ended time and Alazun offers one slot, you have one slot.
+At arrival, the other person can answer with their own bid. The lesser bid sets the shared limit: `a`{data-form=form.vowelSeries.open} (open-ended) is more than `o`{data-form=form.vowelSeries.back} (a few minutes), `o`{data-form=form.vowelSeries.back} is more than `e`{data-form=form.vowelSeries.front} (one slot), and `e`{data-form=form.vowelSeries.front} is more than `u`{data-form=form.vowelSeries.close} (passing). If you offer open-ended time and Alazun offers one slot, you have one slot.
 
 > `SELFxan.`
 >
@@ -91,7 +91,7 @@ At arrival, the other person can answer with their own bid. The lesser bid sets 
 
 **Compare with:** without the vowel, a named citation with a period is the basic hello (`SELFn.`). The bid adds how much conversation the person is open to.
 
-These forms use the same scale throughout a conversation: a vowel lower on the scale narrows the remaining time. At departure, use your own name with that lower vowel. The table gives `a`{data-form=form.letter.openVowel} no departure reading, so there are three forms for leaving:
+These forms use the same scale throughout a conversation: a vowel lower on the scale narrows the remaining time. At departure, use your own name with that lower vowel. The table gives `a`{data-form=form.vowelSeries.open} no departure reading, so there are three forms for leaving:
 
 > `SELFxon.`
 >
@@ -111,7 +111,7 @@ These forms use the same scale throughout a conversation: a vowel lower on the s
 >
 > "I’m leaving now."
 
-In a written text, a name's first bid is its arrival. A bid on `o`{data-form=form.letter.backVowel}, `e`{data-form=form.letter.frontVowel} or `u`{data-form=form.letter.closeVowel} from a name that has already greeted is its departure.
+In a written text, a name's first bid is its arrival. A bid on `o`{data-form=form.vowelSeries.back}, `e`{data-form=form.vowelSeries.front} or `u`{data-form=form.vowelSeries.close} from a name that has already greeted is its departure.
 
 ### Practice {#intermediate-practice}
 
@@ -217,7 +217,7 @@ y-Alazun-presence
 
 y-Ahelan-ask
 
-**`e`{data-form=form.letter.frontVowel}** is one slot; **`o`{data-form=form.letter.backVowel}** offers a few minutes.
+**`e`{data-form=form.vowelSeries.front}** is one slot; **`o`{data-form=form.vowelSeries.back}** offers a few minutes.
 :::
 
 **2.** *Azozon, I'm just passing by.* (calling) `yazozoxun.` or `yazozoxan.`
@@ -227,5 +227,5 @@ y-Ahelan-ask
 
 y-Azozon-passing
 
-**`u`{data-form=form.letter.closeVowel}** says there is no time to talk; **`a`{data-form=form.letter.openVowel}** would say you have time to stay.
+**`u`{data-form=form.vowelSeries.close}** says there is no time to talk; **`a`{data-form=form.vowelSeries.open}** would say you have time to stay.
 :::
