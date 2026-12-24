@@ -16,7 +16,8 @@
  * the same act, the order said again under *no longer*), are `inForce`'s (in-force.ts), with the standing rows' frames
  * and details as its riders. The last answer per order, the spent once-orders, and each order as it was read while its
  * turn was in the log's window (so it stands after the turn leaves it), live on the session (`Session.standing`), not
- * the log. An order given in a turn is first checked after the next one.
+ * the log. An order given in a turn is first checked after the next one. An order that was not done because the command
+ * before it was not (`StandingState.stopped`) never stands, and a withdrawal that was not done withdraws nothing.
  *
  * Cascades (decision 6): after a round of firings the triggers are asked again within the same turn, so one order's
  * effect can fire another; rounds go on until none fires. A bare `hual` (`always`) and `hual` with exceptions
@@ -74,13 +75,16 @@ export function triggerOf(reading: Reading): Trigger | undefined {
 export const isStanding = (reading: Reading): boolean => triggerOf(reading) !== undefined;
 
 /** A new session's standing state: nothing asked, nothing spent. */
-export const emptyStanding = (): StandingState => ({ last: new Map(), spent: new Set(), kept: new Map() });
+export const emptyStanding = (): StandingState => ({ last: new Map(), spent: new Set(), kept: new Map(), stopped: new Set() });
 
 /** One standing order in force: its reading in the log, the turn that gave it, its trigger, and its key on the session. */
 export type StandingOrder = { key: string; reading: Reading; entry: LogEntry; trigger: Trigger };
 
 /** An order's key on the session: who gave it, in which turn, and which sentence of it. */
-const keyOf = (reading: Reading, entry: LogEntry): string => `${entry.speaker}@${entry.at}#${entry.readings.indexOf(reading)}`;
+const keyOf = (reading: Reading, entry: LogEntry): string => sentenceKey(entry, entry.readings.indexOf(reading));
+
+/** The key of a turn's sentence by its place, as the session's standing state names it. */
+export const sentenceKey = ({ speaker, at }: Pick<LogEntry, "speaker" | "at">, index: number): string => `${speaker}@${at}#${index}`;
 
 /**
  * The standing orders in force in the session's log, in log order, less the spent once-orders. The orders of the turns
@@ -97,14 +101,15 @@ export function standingOrders<E>(session: Session<E>): StandingOrder[] {
     frame: (f, all) => composes(f, all, owner.get(f))?.standing !== undefined,
     detail: (d) => composesDetail(d)?.standing !== undefined,
   };
+  const undone = (reading: Reading, entry: LogEntry): boolean => state.stopped.has(keyOf(reading, entry));
   const entries = new Map<Reading, LogEntry>();
   const pick = (reading: Reading, entry: LogEntry): boolean => {
-    if (!isStanding(reading) || session.host.onlyLogs?.(reading)) return false;
+    if (!isStanding(reading) || session.host.onlyLogs?.(reading) || undone(reading, entry)) return false;
     entries.set(reading, entry);
     return true;
   };
   const referent = session.host.referent;
-  const options = { riders, ...(referent ? { referent } : {}) };
+  const options = { riders, undone, ...(referent ? { referent } : {}) };
   const found = new Map<string, KeptOrder>();
   for (const reading of inForce(log, pick, options)) {
     const entry = entries.get(reading)!;

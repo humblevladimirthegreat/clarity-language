@@ -7587,6 +7587,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/then-stops.test.ts": {
+    "hash": "f96cff511850",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/topic-stretches.test.ts": {
     "hash": "5a1001822877",
     "reads": [
