@@ -165408,5 +165408,192 @@
       "id": "point-back-hooks-all",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T03:25:42.539Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-machine",
+      "kind": "merge-waited",
+      "ms": 118449
+    },
+    "seq": 8443,
+    "subject": {
+      "id": "plan-machine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T03:25:44.042Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T03:25:44.026Z",
+      "id": "plan-machine",
+      "kind": "step-begun",
+      "main": "549a7a9471a5b4ea7e741829a3fa0d477b90a04e",
+      "step": "rebase",
+      "tip": "958e88005a040ea1a5a542d4e1bba9ac7a768d0f"
+    },
+    "seq": 8444,
+    "subject": {
+      "id": "plan-machine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T03:25:45.540Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T03:25:45.527Z",
+      "id": "plan-machine",
+      "kind": "step-begun",
+      "main": "549a7a9471a5b4ea7e741829a3fa0d477b90a04e",
+      "step": "verify",
+      "tip": "eb67d95954b625fede589d4e481426970f6f632c"
+    },
+    "seq": 8445,
+    "subject": {
+      "id": "plan-machine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T03:29:15.192Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-machine",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 20
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 20
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8446,
+    "subject": {
+      "id": "plan-machine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T03:29:15.246Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T03:29:15.234Z",
+      "id": "plan-machine",
+      "kind": "step-begun",
+      "main": "549a7a9471a5b4ea7e741829a3fa0d477b90a04e",
+      "step": "merge",
+      "tip": "eb67d95954b625fede589d4e481426970f6f632c"
+    },
+    "seq": 8447,
+    "subject": {
+      "id": "plan-machine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T03:29:15.408Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T03:29:15.396Z",
+      "id": "plan-machine",
+      "kind": "step-begun",
+      "main": "341e3ff9c5c01acbc0ffc7b0d0aac498d0561f4f",
+      "step": "fold",
+      "tip": "eb67d95954b625fede589d4e481426970f6f632c"
+    },
+    "seq": 8448,
+    "subject": {
+      "id": "plan-machine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T03:29:15.842Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T03:29:15.821Z",
+      "id": "plan-machine",
+      "kind": "step-begun",
+      "main": "341e3ff9c5c01acbc0ffc7b0d0aac498d0561f4f",
+      "step": "cleanup",
+      "tip": "eb67d95954b625fede589d4e481426970f6f632c"
+    },
+    "seq": 8449,
+    "subject": {
+      "id": "plan-machine",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T03:29:16.278Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 12,
+        "lines": {
+          "backlog": {
+            "added": 92,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 346,
+            "moved": 2,
+            "removed": 48
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 36,
+            "moved": 0,
+            "removed": 4
+          },
+          "other": {
+            "added": 14,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 363,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 851,
+        "lines_modified": 19,
+        "lines_removed": 53
+      },
+      "id": "plan-machine",
+      "kind": "done"
+    },
+    "seq": 8450,
+    "subject": {
+      "id": "plan-machine",
+      "kind": "story"
+    }
   }
 ]
