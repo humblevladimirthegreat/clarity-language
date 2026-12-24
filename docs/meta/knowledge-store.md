@@ -35,7 +35,7 @@ z-{lion} | g-guard
 | fact | kind `fact`, with no `scoped` or `conditional` step |
 | rule | kind `fact` with a `scoped` step (an open universal, a *usually* claim) or a `conditional` one (an *if* claim) |
 | tool | a line of an entry file that has a binding file |
-| method | an entry whose id is `<task>.how`: a result, with a sequence of acts as its cause |
+| method | an entry whose id is `<task>.how`: a result, with an act as its cause, or acts joined as [a method](ageben-plan.md#methods) joins them. Its task's `<task>.call` line, when the pack has one, is of this type too |
 | policy | kind `requirement` or `norm` |
 | plan | an entry whose id is `<name>.plan`, which the [plan reader](ageben-plan.md) takes |
 
@@ -59,7 +59,7 @@ A **pack** is a folder, `data/packs/<name>/`. `loadPack` (`src/knowledge/pack.ts
 
 - **One log.** A pack loads as one interpreter log, one turn for each entry, all said by `store`. So the matcher, standing and structural search take it as any other log.
 - **The sidecar holds no more than that.** Whatever a sentence can say stays in the sentence, and any other field is refused.
-- **Loading refuses a pack whole**, with every problem at once: a line that does not spell, parse or read, an entry with no type, a tool with no binding.
+- **Loading refuses a pack whole**, with every problem at once: a line that does not spell, parse or read, an entry with no type, a tool with no binding, methods that [use themselves](ageben-plan.md#method-cycles).
 - **The first pack** is the [wizard game](wizard-game.md#pack), written from its engine.
 - **Nothing is deleted.** `liveEntries` gives the entries that [`inForce`](interpreter.md#in-force) says stand. `entryById` finds a withdrawn one too. A new entry comes in through the [gate](#admission).
 

@@ -182,7 +182,7 @@ A **`how` line** says one way to do the task: a result, as on a gives line, whos
 - **Several `how` lines for one task** are other ways to do it. They keep the text's order, and none is ranked.
 - **A task needs no call line** when it has only `how` lines, since its result names it.
 
-A tag on any line is A, O, E or U.
+What a method may hold is on [its own page](ageben-plan.md#methods). A tag on any line is A, O, E or U.
 
 A part the grammar cannot say yet is left out of a description and not invented. A part the convention does not cover comes back in `gaps`, named and not guessed.
 
