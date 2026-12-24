@@ -96,9 +96,9 @@ export const KIND_ROWS: readonly KindRow[] = [
   },
   {
     kind: "requirement",
-    fits: (input) => has(input, SAY),
+    fits: (input) => has(input, SAY) && !directed(input),
     anchors: ["permission-consent.md#say-words"],
-    why: "A say word says who has a say over an act and what they say, whatever its answer or part.",
+    why: "A say word says who has a say over an act and what they say, whatever its answer or part; under a command or prohibition word, which covers it, it states no say.",
   },
   {
     kind: "decision",
@@ -131,12 +131,20 @@ export const KIND_ROWS: readonly KindRow[] = [
   },
 ] as const;
 
+const inputOf = (reading: Reading): KindInput => ({ forces: reading.frames.filter((frame) => isActFrameKey(frame.key)), frames: reading.frames });
+
+/** Whether the reading is a command or a prohibition, stacked or not: it states nothing, a say word in it included. */
+export const isDirected = (reading: Reading): boolean => directed(inputOf(reading));
+
+/** Whether the reading holds a say word, one that a command or prohibition word covers included. */
+export const holdsSay = (reading: Reading): boolean => has(inputOf(reading), SAY);
+
 /**
- * Every kind the reading's frames give, in `KIND_ROWS` order; `["other"]` when no row fits. A say word and a stacked
- * act give two kinds (`yol yal … hwovol`: norm, then requirement).
+ * Every kind the reading's frames give, in `KIND_ROWS` order; `["other"]` when no row fits. A question with a say word
+ * gives two kinds (`yel … hwovol`: question, then requirement); a command or prohibition with one gives its own alone.
  */
 export function statementKind(reading: Reading): StatementKind[] {
-  const input: KindInput = { forces: reading.frames.filter((frame) => isActFrameKey(frame.key)), frames: reading.frames };
+  const input = inputOf(reading);
   const kinds: StatementKind[] = [];
   for (const row of KIND_ROWS) if (row.fits(input, kinds)) kinds.push(row.kind);
   return kinds.length > 0 ? kinds : ["other"];

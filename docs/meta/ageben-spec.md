@@ -90,7 +90,7 @@ A spec is a `*.spec.ab` file in the solver fixture's line format, read as one ca
 
 Each sentence's kinds are the [statement kinds](interpreter.md#statement-kinds) of its readings, one or more; the interpreter is the authority for which frames make which kind. The spec tooling adds no kind of its own.
 
-A requirement can be stated two ways, and they are two kinds, shown side by side: a say word makes a *requirement*, and a stacked act (`yol yal`) makes a *norm*. A reading with both gets both (`yol yal … hwovol` is a norm and a requirement). Both are allowed. The say word is house style in examples because it carries a source and a reach that the stacked act does not.
+A requirement can be stated two ways, and they are two kinds, shown side by side: a say word makes a *requirement*, and a stacked act (`yol yal`) makes a *norm*. A sentence with both is a norm alone (`yol yal … hwovol`), or a *task* with one act word (`yol … hwovol`): the act word covers the say word, so [no say is stated](/permission-consent#say-words), and a requirement is written as a plain statement. The say word is house style in examples because it carries a source and a reach that the stacked act does not.
 
 How to write SHOULD is open.
 

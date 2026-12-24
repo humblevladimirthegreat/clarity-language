@@ -28,7 +28,7 @@ describe("specRecords", () => {
       ["q1", ["question"]],
       ["n1", ["norm"]],
       ["t1", ["task"]],
-      ["nr1", ["norm", "requirement"]],
+      ["qr1", ["question", "requirement"]],
       ["r1", ["requirement"]],
       ["d1", ["decision"]],
       ["w1", ["wish"]],
@@ -36,6 +36,7 @@ describe("specRecords", () => {
       ["f1", ["fact"]],
       ["tp1", ["fact"]],
       ["L45", ["fact"]],
+      ["n2", ["norm"]],
       ["o1", ["other"]],
     ];
     assert.deepEqual(
