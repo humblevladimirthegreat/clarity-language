@@ -309,6 +309,24 @@ describe("ask: a NOTIONAL question's supposition link (D1, reader-solver boundar
   });
 });
 
+describe("ask: a blank with an adjective", () => {
+  const log = buildLog(
+    ["zalazun gwuzarul.", "zalazun vowurol.", "zahelan gwuzarul gul.", "zodozel gubulel vowurol."].map((text, at) => ({ speaker: "A", at, text })),
+    tables,
+  );
+  const found = (text: string): string[] => ask(readQuestion(log, text, tables)[0]!, log).map((m) => [m.reading.id, bound(m), ...m.path.frames.filter((f) => f.term?.kind === "list").map((f) => f.frame.key)].join(" "));
+
+  it("*who is a distributor?* finds who is said to be one, and who is said not to be, as a denial", () => {
+    assert.deepEqual(found("yel zar gwuzarul."), ["t:0.0 z=alazu", "t:0.2 z=ahela joinSeries:not"]);
+  });
+
+  it("*which distributor walks?* needs one claim that says both", () => {
+    assert.deepEqual(found("yel zar gwuzarul vowurol."), []);
+    assert.deepEqual(found("yel zar gubulel vowurol."), ["t:0.3 z=odoze"]);
+    assert.deepEqual(found("yel zar vowurol."), ["t:0.1 z=alazu", "t:0.3 z=odoze"]);
+  });
+});
+
 describe("ask: discourse hooks (discourse-hooks.md#discourse)", () => {
   /** The turns as written, one speaker. */
   const written = (...texts: string[]): Turn[] => texts.map((text, at) => ({ speaker: "A", at, text }));

@@ -70,6 +70,7 @@ describe("the root index", () => {
     "what is in the school": "y-question | z-wh | [in | bl-school]",
     "Lion is a guard": "z-{lion} | g-guard",
     "what Lion does": "y-question | z-{lion} | v-wh",
+    "who is a guard": "y-question | [z-wh | g-guard]",
   };
   for (const [name, gloss] of Object.entries(queries))
     it(`gives the same matches with and without it: ${name}`, () => {
@@ -96,5 +97,9 @@ describe("the root index", () => {
     const query = spell(queries["who holds a bell"]);
     assert.deepEqual(ids(narrowLog(pack, index, query, { tables, widen: false })), ["bell", "again"]);
     assert.deepEqual(ids(narrowLog(pack, index, query, { tables, widen: true })), ["bell", "doorbell", "again"]);
+  });
+
+  it("asks only the entries that hold the root of a blank's adjective, on the noun or as the predicate", () => {
+    assert.deepEqual(ids(narrowLog(pack, index, spell(queries["who is a guard"]), { tables, widen: true })), ["guard"]);
   });
 });

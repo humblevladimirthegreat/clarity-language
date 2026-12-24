@@ -11,11 +11,12 @@
  *   an event have none, and fit only the same part of the same event. A literal matches by exact payload. A number
  *   matches by its value (`value.ts`), so the written and the spoken form of one number match. A speaker or listener
  *   term matches only the same turn's person, when the sites name it ({@link TermSite}).
- * - A blank in the query binds to the target's term in that place.
+ * - A blank in the query binds to the target's term in that place, when that term's details hold the blank's own
+ *   ({@link shapesQuestion} says which are not compared).
  * - Widening and inference are switches, off by default ({@link Switch}); every match found through one names it.
  */
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
-import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
@@ -87,6 +88,12 @@ export type MatchOptions = {
   switches?: Partial<Record<Switch, boolean>>;
   /** The parser's lexicon tables: `widen` and `generalize` read dictionary compound heads from them. Required when either is on. */
   lexicon?: StepLexicon | undefined;
+  /**
+   * The caller joins claims itself, as the solver's fill job does (*which distributor walks?* from *Alazun is a
+   * distributor* and *Alazun walks*): in a query that says more than its blank, a blank also binds a term that does not
+   * hold its details, and the match names them in {@link Binding.unsaid}. Unset, one claim must say them.
+   */
+  joins?: boolean;
 };
 
 /** One blank in the query and the target term it binds to. `at` names the place: `verb`, `z`, `d`, `b`, `predicate.<i>`, nested with `/`. */
@@ -109,6 +116,11 @@ export type Binding = {
    * the frame path ({@link withListFrames}). Absent when none.
    */
   listFrames?: { frame: Frame; term: Term }[];
+  /**
+   * The details of a blank that the term it binds does not hold here, for the caller to find in other claims
+   * ({@link MatchOptions.joins}). Absent when none.
+   */
+  unsaid?: { blank: Term; term: Term; detail: Detail }[];
 };
 
 // ── Terms ───────────────────────────────────────────────────────────────────
@@ -130,6 +142,16 @@ type State = {
   events: [Reading, Reading][];
   /** The target claim's verb is not collective: a closed `zual` + kind may stand for an instance. */
   inUniversal: boolean;
+  /** A verbless question's adjective on its blank, all it asks ({@link askedOf}): compared, whatever {@link shapesQuestion} says of it. */
+  asked: Set<Detail>;
+  /** The adjectives being compared with the target's predicate, so not with the term their blank binds. */
+  moved: Set<Detail>;
+  /** The blanks that stand for a predicate asked about: they bind nothing. */
+  standIns: Set<Term>;
+  /** A blank here may leave details to the caller ({@link MatchOptions.joins}). */
+  joinable: boolean;
+  /** The details left to the caller ({@link Binding.unsaid}). */
+  unsaid: { blank: Term; term: Term; detail: Detail }[];
   /** The details whose ability the claim's wrap states ({@link wrapsAbility}): the match leaves their vowel to the wrap. */
   wrapped: Set<Detail>;
 };
@@ -263,9 +285,9 @@ function meetsRange(query: Detail, target: Detail, state: State, at: string): bo
  * special-values.md#special-number-as-verb-and-adverb) falls short of what it grades, so it says only what is asked
  * with *almost* too.
  */
-function detailsSubset(query: readonly Detail[], target: readonly Detail[], state: State, at: string): boolean {
+function detailsSubset(query: readonly Detail[], target: readonly Detail[], state: State, at: string, skip?: (q: Detail) => boolean): boolean {
   if (target.some(almost) && !query.some(almost)) return false;
-  return query.every((q, i) => q.kind === "aside" || target.some((t) => tryIn(state, () => detailMatch(q, t, state, `${at}/detail.${i}`))));
+  return query.every((q, i) => q.kind === "aside" || skip?.(q) || target.some((t) => tryIn(state, () => detailMatch(q, t, state, `${at}/detail.${i}`))));
 }
 
 /**
@@ -330,10 +352,7 @@ function switchOn(state: State, name: Switch): boolean {
 }
 
 function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string): boolean {
-  if (queryTerm.kind === "blank") {
-    state.blanks.push({ at, blank: queryTerm, term: targetTerm });
-    return true;
-  }
+  if (queryTerm.kind === "blank") return blankMatch(queryTerm, targetTerm, state, at);
   const query = throughAntecedent(queryTerm);
   const target = throughAntecedent(targetTerm);
   const { referent, querySite = {}, targetSite = {} } = state.options;
@@ -348,6 +367,76 @@ function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string):
   if (switchOn(state, "generalize") && tryIn(state, () => generalized(query, target, state, at))) return true;
   if (switchOn(state, "infer") && tryIn(state, () => inferred(query, target, state, at))) return true;
   return false;
+}
+
+/** A SHARED word that names the scale a list ranks on, and says nothing of its items (rank-joins.md#rank-joins). */
+const ranks = (d: Detail): boolean => d.values["role"] === "scale" || d.values["role"] === "equative";
+
+/**
+ * A detail of a blank that shapes the question and says nothing of what fills it, so no target needs to hold it:
+ * - the scale of a rank blank (`zor gugowul`, *which is the quietest?*), which picks among the answers;
+ * - a plain count (`zar grazal`, *which five?*), which says how many answers are wanted. A number with a unit or a blank
+ *   of its own (`zar grar`, *how many?*) is no plain count.
+ * Every other detail says what the blank's filler is, and is compared: an adjective, a relation with its landmark
+ * (`gobom blazozon`), any other number, a word the lexicon lacks, and a hooked join's bound ({@link boundFits}).
+ * An aside asks nothing on any term ({@link detailsSubset}).
+ */
+export function shapesQuestion(d: Detail): boolean {
+  return ranks(d) || (detailNumber(d) !== undefined && !d.hosted && d.values["marker"] === "+");
+}
+
+/**
+ * A blank binds a term whose details hold the blank's own, as any query term's details are held. A list holds what its
+ * SHARED words say of its members, or what each member says; its rank scale answers only a scale. A denied list
+ * (`u`) never holds a detail as a whole: its items come back denied ({@link deniedMember}).
+ */
+function blankMatch(blank: Extract<Term, { kind: "blank" }>, targetTerm: Term, state: State, at: string): boolean {
+  const own = blank.details ?? [];
+  const standIn = state.standIns.has(blank);
+  const skip = (d: Detail): boolean => d.kind === "aside" || (!standIn && state.moved.has(d)) || (shapesQuestion(d) && !state.asked.has(d));
+  const bind = (): true => {
+    if (!standIn) state.blanks.push({ at, blank, term: targetTerm });
+    return true;
+  };
+  if (own.every(skip)) return bind();
+  const target = throughAntecedent(targetTerm);
+  const denied = target.kind === "list" && target.values["series"] === SERIES.not && target.members.length > 0;
+  // One detail at a time names the ones left to the caller; `left` skips every other.
+  const holds = (left: (d: Detail) => boolean): boolean =>
+    !denied && tryIn(state, () => own.every((d, i) => d.kind !== "bound" || left(d) || boundFits(d, target, state, `${at}/detail.${i}`)) && describes(own, target, state, at, (d) => d.kind === "bound" || left(d)));
+  if (holds(skip)) return bind();
+  const { joinable } = state;
+  state.joinable = false;
+  const inList = tryIn(state, () => deniedMember(blank, target, state, at)) || (switchOn(state, "infer") && tryIn(state, () => memberInferred(blank, target, state, at)));
+  state.joinable = joinable;
+  if (inList || !joinable) return inList;
+  for (const detail of own) if (!skip(detail) && !holds((d) => d !== detail)) leaveUnsaid({ blank, term: targetTerm, detail }, state);
+  return bind();
+}
+
+/** Leave a blank's detail to the caller, unless the match is undone ({@link tryIn}). */
+function leaveUnsaid(entry: State["unsaid"][number], state: State): void {
+  state.unsaid.push(entry);
+  state.undo.push(() => state.unsaid.pop());
+}
+
+/** Whether a term's details hold a blank's; for a list, what its SHARED words say or what each member says. */
+function describes(own: readonly Detail[], term: Term, state: State, at: string, skip: (d: Detail) => boolean): boolean {
+  const said = term.kind === "list" ? (term.sharedDetails ?? []) : termDetails(term);
+  const words = own.some((d) => ranks(d) && !skip(d)) ? said : said.filter((d) => !ranks(d));
+  if (tryIn(state, () => detailsSubset(own, words, state, at, skip))) return true;
+  return term.kind === "list" && term.members.length > 0 && term.members.every((m) => describes(own, throughAntecedent(asMember(m, term)), state, at, skip));
+}
+
+/**
+ * A hooked join's bound on a blank (`zexar blohahal`, *who at the house?*, hooked-joins.md#hooked-joins) fits a list
+ * bounded by the same hook to the same landmark, whatever its join says of the members (`zexual blohahal`, *everyone at
+ * the house*). No other term says it: a free hook is an extra of the whole clause, not of the noun.
+ */
+function boundFits(query: Detail, target: Term, state: State, at: string): boolean {
+  const bound = target.kind === "list" ? target.bound : undefined;
+  if (!bound || bound.values["hook"] !== query.values["hook"]) return false;
+  return !query.hosted || (!!bound.hosted && termMatch(query.hosted, bound.hosted, state, `${at}/hosted`));
 }
 
 /**
@@ -524,26 +613,30 @@ function generalized(query: Term, target: Term, state: State, at: string): boole
 
 // ── Inference ───────────────────────────────────────────────────────────────
 
+/** `infer`: a query term matches one member of a target list that says who goes with what ({@link Switch}). */
+function memberInferred(query: Term, target: Term, state: State, at: string): boolean {
+  if (!state.memberLists.has(target) || target.kind !== "list") return false;
+  const group = state.memberLists.get(target);
+  return target.members.some((member, i) =>
+    tryIn(state, () => {
+      if (group) {
+        const chosen = state.pairChoice.get(group);
+        if (chosen !== undefined && chosen !== i) return false;
+        if (chosen === undefined) {
+          state.pairChoice.set(group, i);
+          state.undo.push(() => state.pairChoice.delete(group));
+        }
+      }
+      if (!termMatch(query, asMember(member, target), state, `${at}/${i}`)) return false;
+      state.switches.push("infer");
+      return true;
+    }),
+  );
+}
+
 function inferred(query: Term, target: Term, state: State, at: string): boolean {
   if (query.kind === "list") return false;
-  if (state.memberLists.has(target) && target.kind === "list") {
-    const group = state.memberLists.get(target);
-    return target.members.some((member, i) =>
-      tryIn(state, () => {
-        if (group) {
-          const chosen = state.pairChoice.get(group);
-          if (chosen !== undefined && chosen !== i) return false;
-          if (chosen === undefined) {
-            state.pairChoice.set(group, i);
-            state.undo.push(() => state.pairChoice.delete(group));
-          }
-        }
-        if (!termMatch(query, asMember(member, target), state, `${at}/${i}`)) return false;
-        state.switches.push("infer");
-        return true;
-      }),
-    );
-  }
+  if (state.memberLists.has(target) && target.kind === "list") return memberInferred(query, target, state, at);
   const instance = state.inUniversal ? universalInstance(target) : undefined;
   if (!instance) return false;
   if (!(structural(query, instance, state, at) && detailsSubset(termDetails(query), termDetails(instance), state, at))) return false;
@@ -597,7 +690,52 @@ function wrapsAbility(claim: Claim, state: State): void {
   if (!claim.verb && claim.predicate.length === 1 && term?.kind === "thing" && term.details.length === 1) state.wrapped.add(term.details[0]!);
 }
 
-function claimMatch(queryClaim: Claim, targetClaim: Claim, state: State, at: string, targetReading?: Reading): boolean {
+/**
+ * What a verbless question with no predicate asks of its blank: the last adjective, which the reader puts on the blank
+ * (`yel zar gwuzarul.`, *who is a distributor?*), as the last one after a noun is what a verbless claim says of it
+ * (predication.md#property-is-adj). A stand-in for the predicate carries it, so it is compared as a predicate is, a
+ * denied one ({@link deniedMember}) and a list's member included.
+ */
+function askedOf(claim: Claim): { adjective: Detail; claim: Claim; standIn: Term } | undefined {
+  const z = claim.roles.subject;
+  if (claim.verb || claim.predicate.length || z?.kind !== "blank") return undefined;
+  const adjective = z.details?.filter((d) => d.words[0]?.pos === ROLE.adjective).at(-1);
+  if (!adjective) return undefined;
+  const standIn: Term = { kind: "blank", word: adjective.words[0]!, details: [adjective] };
+  return { adjective, claim: { ...claim, predicate: [standIn] }, standIn };
+}
+
+/**
+ * A claim fits as it is said, or, when the query asks only an adjective of its blank ({@link askedOf}), with that
+ * adjective as the predicate of a target that has no verb either. With a verb (*which distributor walks?*) one claim must
+ * say both: joining two is the solver's.
+ */
+function claimMatch(query: Claim, target: Claim, state: State, at: string, targetReading?: Reading): boolean {
+  const asks = askedOf(query);
+  const { joinable } = state;
+  // A query of nothing but its blank says only the blank's details, so none of them is left to the caller.
+  state.joinable = !!state.options.joins && (query.verb !== undefined || query.predicate.length > 0);
+  try {
+    return asks ? askedMatch(asks, query, target, state, at, targetReading) : claimFits(query, target, state, at, targetReading);
+  } finally {
+    state.joinable = joinable;
+  }
+}
+
+function askedMatch(asks: NonNullable<ReturnType<typeof askedOf>>, query: Claim, target: Claim, state: State, at: string, targetReading?: Reading): boolean {
+  state.asked.add(asks.adjective);
+  if (tryIn(state, () => claimFits(query, target, state, at, targetReading))) return true;
+  if (target.verb) return false;
+  state.standIns.add(asks.standIn);
+  state.wrapped.add(asks.adjective);
+  state.moved.add(asks.adjective);
+  const fits = tryIn(state, () => claimFits(asks.claim, target, state, at, targetReading));
+  state.moved.delete(asks.adjective);
+  state.wrapped.delete(asks.adjective);
+  return fits;
+}
+
+function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: string, targetReading?: Reading): boolean {
   const query = contentOnD(genitiveOnZ(queryClaim));
   const target = contentOnD(genitiveOnZ(targetClaim));
   wrapsAbility(query, state);
@@ -650,11 +788,12 @@ function islandRole(letter: keyof Claim["roles"], query: Term, target: Claim, st
 
 /** Does the query claim fit the target claim? The blanks it binds and the switches it went through, or undefined. */
 export function match(query: Claim, target: Claim, options: MatchOptions = {}): Binding | undefined {
-  const state: State = { options, blanks: [], switches: [], memberLists: new Map(), pairChoice: new Map(), undo: [], islands: [], listFrames: [], events: [], inUniversal: false, wrapped: new Set() };
+  const state: State = { options, blanks: [], switches: [], memberLists: new Map(), pairChoice: new Map(), undo: [], islands: [], listFrames: [], events: [], inUniversal: false, asked: new Set(), moved: new Set(), standIns: new Set(), joinable: false, unsaid: [], wrapped: new Set() };
   if (!claimMatch(query, target, state, "", options.targetSite?.reading)) return undefined;
   const used = new Set(state.switches);
   return { blanks: state.blanks, switches: SWITCH_ORDER.filter((s) => used.has(s)), ...(state.islands.length ? { islands: [...new Set(state.islands)] } : {}),
     ...(state.listFrames.length ? { listFrames: [...state.listFrames] } : {}),
+    ...(state.unsaid.length ? { unsaid: [...state.unsaid] } : {}),
   };
 }
 
