@@ -1300,6 +1300,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1483,6 +1484,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1661,6 +1663,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2090,6 +2093,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2251,6 +2255,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2411,6 +2416,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2639,6 +2645,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2795,6 +2802,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, the baseline reached its jobs; the matched report line is about a `lint ageben` error the change itself caused, fixed in one edit
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3016,6 +3024,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: no effect, 1 `diagnose-background` fire (`0da7e534` call 16, a 600 s timeout) named the processes, but the next two calls still ran `pgrep` and `ps` to find the process group before the kill; no second copy was started; 0 `deny-stdin-read` fires, and no heredoc call hung
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, the heredoc calls ran with no hang or timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, the heredoc calls ran with no hang or timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: helped, 5 `diagnose-background` fires (4 in leaves, 1 in P1's owner); each leaf that waited then used one or two bounded waits with no second copy of the check; 0 `deny-stdin-read` fires and no heredoc call ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3385,6 +3394,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3566,6 +3576,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3782,6 +3793,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, the 1 `lookup-chain` fire was in a worker (C9, 15:04:24), none in a phase owner
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3928,6 +3940,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4157,6 +4170,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -4325,6 +4339,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, the 1 `lookup-chain` fire was in a worker (C9), none in a phase owner
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4467,6 +4482,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4609,6 +4625,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4750,6 +4767,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -4891,6 +4909,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -5127,6 +5146,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -5265,6 +5285,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -5403,6 +5424,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -5541,6 +5563,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -5677,6 +5700,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -5813,6 +5837,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, P1 started 4 workers under a leaf cap of 8, and no nudge fired
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -5949,6 +5974,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -6084,6 +6110,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -6220,6 +6247,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -6355,6 +6383,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -6489,6 +6518,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -6677,6 +6707,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -6804,6 +6835,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -6930,6 +6962,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -7055,6 +7088,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -7176,6 +7210,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, P1's 4 leaves all started at once, under the leaf cap of 8
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -7296,6 +7331,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, no leaf trimmed or rewrote tests; the matched report lines are about the owners' own context
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -7416,6 +7452,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -7547,6 +7584,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, no preflight parked; the matched `git log` (call 28) came before an ordinary preflight handoff
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -7676,6 +7714,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -7788,6 +7827,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -7939,6 +7979,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -8048,6 +8089,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, no leaf ran and no engine code changed a reading; the probe matched the report's word "fixture"
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -8179,6 +8221,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -8287,6 +8330,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -8395,6 +8439,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -8614,6 +8659,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -8718,6 +8764,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -8875,6 +8922,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -8992,6 +9040,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, the 1 `lookup-chain` fire was in a worker at about 145k of context
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -9091,6 +9140,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -9190,6 +9240,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, no test file was deleted; the one bare `--write` (`0da7e534` call 16, 9.7 min) had another cause, sketch 2
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -9289,6 +9340,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -9355,7 +9407,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners and workers that meet stale section stamps: whether they paste the one `confirm (N):` line, or still loop `--render` over pages or filter `verify --last` for `PAGE#ID`s
 - **Harm:** a `confirm (N):` line that becomes a verify key that churns the baseline, or an owner that confirms every section without reading its prose
 - **Probe:** `phase-owner: bash /for p in [^;]*; do npm run -s grammar-rows -- --render/` or `report /stale stamps|section stamps/i`
-- **Status:** dormant (was trial)
+- **Status:** kept
 - **Runs:**
   - forms-job-role-letters-rows 2026-12-22: helped, C1 pasted the one `confirm (156):` line for its 156 stale sections (commit 26486561a), with no `--render` loop
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
@@ -9438,6 +9490,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: helped, P1 confirmed its 2 stale sections in one `--confirm` (call 66), and P2 pasted the `confirm (3):` line (call 54); no `--render` loop
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -9532,6 +9585,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -9626,6 +9680,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -9719,6 +9774,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, C10's `engine-diff -- --diff` copied the parent checkout's base record and computed none
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -9807,6 +9863,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -9933,6 +9990,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -9944,7 +10002,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that probe the site with a Playwright script: whether they start the server through `node` and restart it after each build, and how many probe reruns come from faults in the probe or its servers
 - **Harm:** a session that starts a browser check its story did not need because the warning names one
 - **Probe:** `bash /vitepress(\.js)? preview/` or `bash /from "playwright"/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - rulings-binders-and-rank-glosses 2026-12-22: not exercised, probe matched nothing
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
@@ -10016,6 +10074,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -10099,6 +10158,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -10241,6 +10301,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, the owner never ran `grammar-rows -- --summary-only`; its two `outline -- --prose` calls (22 and 32, 18k of carry) read sections for cites, beside two `sed` prints of `phonology.md` and `singability.md` (31 and 33, 29k)
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, no `grammar-rows -- --summary-only` run for cites; this story removed the flag (`72deea699`), and the probe matched the calls that did so
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, the owner never ran `grammar-rows -- --summary-only`; its one `outline -- --prose` call (25) read two sections, and it wrote no section printer
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -10332,6 +10393,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, the one full `verify` passed and no scoped check failed on tests; the probe matched the text of a procedure edit (call 64)
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -10403,6 +10465,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, this story removed `--summary-only` and `--by-section` (`72deea699`); the probe matched the calls that did so
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -10473,6 +10536,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -10640,6 +10704,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -10700,6 +10765,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, the `$(grep -rln …)` list (call 43) found its file, the call held no heredoc, and it did not hang
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -10759,6 +10825,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, no *Machine stops* section, and the heavy lock was waited on for 0.0 min; the 377.7 min between the sessions was the park
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, no *Machine stops* section; the one long lock wait (2.9 min) matches the build of `gate-rule-rulings` in `heavy-runs.jsonl`
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, no *Machine stops* section, and the heavy lock was waited on for 0.0 min
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, the pack has no *Machine stops* section and no wait looked like a stop
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -10819,6 +10886,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -10879,6 +10947,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: no effect, the owner never ran `--changed --lints`; of its three `--changed` checks (182 s, 225 s, 169 s) the second failed only on `lint ageben`, so a whole scoped check was repeated, about 3 min
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: no effect, the owner never ran `--changed --lints`; of its three `--changed` checks (77 s, 52 s, 83 s) the third, on a cluster that added files and removed a flag a page named, failed only on `lint meta docs`; the owner then reran that lint alone
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, the owner never ran `--changed --lints`, and none of its `--changed` checks failed on a lint job
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: no effect, P1's cluster changed two pages' row blocks and its owner ran no `--lints` first, so one full scoped check (call 65) failed only on stale section stamps; P3 ran `--lints` (call 54), which passed, and then the full `verify`, which passed
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -10907,7 +10976,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** agents the `guard-wait-loop` hook fired for: whether their next wait is one foreground `until` loop on the task's output file, or `sleep N; tail` turns
 - **Harm:** a wait on a wrong or missing output file that runs to its 600 s timeout, or an agent that waits while other work was ready
 - **Probe:** `hook guard-wait-loop` or `phase-owner: bash /sleep \d{2,}; .*\/tasks/`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
@@ -10956,6 +11025,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: helped, 1 `guard-wait-loop` deny (C7 call 20, a wait on `pgrep -f`); its next wait (call 22) was one foreground `until` loop on the output file, 16 s
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -11062,6 +11132,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, no full run put a test file over its budget; the owner tuned its own new test with `npm test -- FILE --times` and added its row to `test-cost-allow.tsv`
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, no full run put a test file over its budget; the story named `slice.test.ts`, which was over it alone too (13 to 16 s)
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -11166,6 +11237,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, trigger not met: no recording step named a failing test, and both full `verify` runs passed
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, trigger not met: no recording step named a failing test, and the full `verify` passed
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: helped, in C5 the recording step (call 77) named `src/parse/construction-registry.test.ts` as failing; the owner ran that test (call 78), fixed the cause, and the full `verify` then passed first time (304 s)
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, no recording step named a failing test, and every full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -11226,6 +11298,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -11319,6 +11392,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: helped, after one print without the flag (call 12, 2k tokens) the owner used `view --short` on batches of sentences (such as calls 25, 65 and 87) and wrote no wrapper script around it
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -11452,6 +11526,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -11557,6 +11632,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -11597,6 +11673,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -11672,6 +11749,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -11745,6 +11823,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -11772,6 +11851,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -11812,6 +11892,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -11836,6 +11917,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -11854,6 +11936,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: helped, 1 `long-turn` fire (C6, after its 9.1-minute turn); its later turns stayed under 3.2 minutes and none wrote the whole context again
 
 ### OPT-185 Warn a timing batch to run old and new source in turn
 
@@ -11871,6 +11954,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - summaries-sound-lexicon 2026-12-24: not exercised, probe matched nothing
   - tooling-notes-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -11885,6 +11969,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** deferred: a later retro finds another agent that builds a copied checkout to run a repo script in, or tunes one for time
 - **Runs:**
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -11898,6 +11983,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /test-times .*--alone/`
 - **Status:** deferred: a later retro finds another owner that tuned a test file whose own timings showed it could not reach the budget
 - **Runs:**
+  - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -11923,4 +12009,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a leaf that runs the scoped check on code whose tests failed, or an owner that splits its own chained check
 - **Probe:** `agent worker`
 - **Status:** trial
+- **Runs:**
+
+### OPT-190 Stop timing slow solver code at the first slow size
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `8fa10c2d9`, `tips-from_solver-interpreter-follow-ups-2026-12-24.md` #4
+- **Cause:** in `solver-interpreter-follow-ups-2026-12-24` P3 the owner timed the first pair code of cluster C5 on logs of 20, 40 and 80 (calls 40 to 45): the 20 by 20 case already took 8.3 s to translate, and the 40 by 40 case then ran for 130 s and 121 s more before the owner rewrote the code (medium confidence)
+- **Change:** none yet; the sketch adds to the `reading-probe` warning of `scripts/hooks/procedure-at-edit.mjs`: time new solver code on growing logs, smallest first, and stop at the first size that takes over about 5 s
+- **Expected:** about 6 critical-path minutes and 100k weighted tokens per run that times slow solver code
+- **Watch:** owners and workers that time new solver code: whether they go from the smallest log up and stop at the first size that takes over about 5 s
+- **Harm:** a timing stopped at a size too small to show how the code grows
+- **Probe:** `phase-owner: bash /performance\.now\(\)/` or `worker: bash /performance\.now\(\)/`
+- **Status:** deferred: a later retro finds another owner or leaf that timed solver code for over 2 minutes after a smaller size had already shown it too slow
 - **Runs:**
