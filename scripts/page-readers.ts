@@ -175,6 +175,8 @@ const WHOLE_SITE = [
   "scripts/lib/changed-scope.ts",
   "scripts/lib/design-search/count-rows.ts",
   "scripts/lib/fresh-reader.ts",
+  "scripts/lib/guess-test/ask.ts",
+  "scripts/lib/guess-test/taught.ts",
   "scripts/lib/git-line-stats.ts",
   "scripts/lib/grammar-git.ts",
   "scripts/lib/grammar-rows-impact.ts",

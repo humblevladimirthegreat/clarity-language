@@ -129,7 +129,7 @@ No plan is written ahead: once a story (a part of a ready epic in `docs/backlog/
 | Reading Ageben: parsing, meaning, doc examples by construction, a form from an English cue, `grammar-check` | `read-ageben.md` |
 | English → Ageben suggestions, or changing and scoring the English helper | `english-helper.md` |
 | Run a paid model eval of the English helper | `english-helper-eval.md` |
-| Run the paid fresh-reader test: a model predicts from a section what the parser accepts | `fresh-reader.md` |
+| Run the paid fresh-reader test (a model predicts from a section what the parser accepts) or the paid guess test (readers never told what a form means say what they take it for) | `fresh-reader.md` |
 | Run a design search audit or `--gaps` and read its report, write a feature spec and read its routes, build the audit's top candidates and write one up as a dossier, run the paid frequency estimates, or estimate a job not yet in the language | `design-search.md` |
 | Add, retitle, or respell a root or compound, move an overlay, edit `core`, number pegs | `lexicon.md`; when anything is respelled, also `retie.md` |
 | Measure, peel, or move sittings and H3s | `restructure-sittings.md` |

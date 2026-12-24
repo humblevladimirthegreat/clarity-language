@@ -607,6 +607,8 @@ Tools that read or rewrite every page alike, with no page contract:
 - `scripts/lib/grammar-git.ts`
 - `scripts/lib/grammar-rows-impact.ts`
 - `scripts/lib/grammar-rows-own-text.ts`
+- `scripts/lib/guess-test/ask.ts`
+- `scripts/lib/guess-test/taught.ts`
 - `scripts/lib/hash-rows.ts`
 - `scripts/lib/ipa-clips.ts`
 - `scripts/lib/link-rewrite.ts`

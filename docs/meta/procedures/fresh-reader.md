@@ -1,12 +1,16 @@
-# Fresh-reader test (editors)
+# Fresh-reader and guess tests (editors)
 
-For whoever runs the fresh-reader test: a model reads a grammar section as a learner does, predicts sentences the grammar accepts and rejects, and the parser scores the predictions. It is the one check that reaches a rule a section states softly, with no row citing it. The script's `--help` gives its flags.
+For whoever runs one of the two paid tests in which a model stands in for a learner. Each script's `--help` gives its flags.
+
+- **The fresh-reader test** asks whether a section teaches its rule. A model reads the section as a learner does, predicts sentences the grammar accepts and rejects, and the parser scores the predictions. It is the one check that reaches a rule a section states softly, with no row citing it.
+- **The guess test** asks whether a form can be guessed. Its readers have never been told what the form means, whether the language has it or an idea proposes it, and say what they take it for. No section that teaches the form is shown, and a second model judges the answers, since the parser can't say what a form with no reading would mean.
 
 | Task | Load it with `npm run -s procedure -- fresh-reader <task>` when you |
 |------|------|
 | `run-test` | run the fresh-reader test on some sections, or read its report |
+| `run-guess-test` | run the guess test on some forms, or read its report |
 
-## Running it
+## Running the fresh-reader test
 <!-- when: task=run-test; runs=fresh-reader -->
 
 **When.** Only when the user asks for it: after a section's prose is rewritten, or when a section seems to teach more or less than its rows check. Name the sections, `npm run fresh-reader -- clause.md#adjective-detail-w`, or take those changed since a revision with `--changed REV` (the sections `npm run changed-sections` lists). Start with a few sections and widen only when the findings call for it.
@@ -17,7 +21,7 @@ For whoever runs the fresh-reader test: a model reads a grammar section as a lea
 
 **Scoring.** The parser accepts or rejects each predicted sentence. A prediction that uses a word the lexicon lacks is dropped and asked for again, at most `--retries` times. The report, `tmp/state/fresh-reader/report.md`, lists each mismatch with the section sentence it rests on, and prints the English the model expected beside the parser's reading, for a person to compare; that comparison is not scored.
 
-## What a finding means
+## What a fresh-reader finding means
 <!-- when: task=run-test -->
 
 A mismatch is a place to look, not a verdict. The prose is wrong, the engine is wrong, or the model misread; the report does not say which, and the command fixes nothing. Read the section sentence the prediction rests on:
@@ -27,3 +31,37 @@ A mismatch is a place to look, not a verdict. The prose is wrong, the engine is 
 - **The model misread a clear sentence.** Nothing to fix. Several misreads of one sentence still point at wording a learner may trip on.
 
 A finding that changes what the grammar accepts or rejects is a design question and goes to the user ([open decisions](conducting.md#open-decisions)).
+
+## Running the guess test
+<a id="guess-test"></a>
+<!-- when: task=run-guess-test; runs=guess-test -->
+
+**Who pays.** The user decides each run. Start with `--dry-run`, which makes no call: it prints the estimate, each prompt with a line in place of its summaries, and the file that holds the prompts whole. Then give the user the estimate and wait for their word. An estimate over the spending cap also needs `--over-cap`.
+
+**Inside a run.** A phase owner may run it only for a story that the user authorized, with `--story ID`, on that story's own branch. The command reads the story's file from `main` and needs a line there that starts with `**Paid runs:**` and holds these words:
+
+- *authorized by the user*;
+- *`npm run guess-test` on the sets `shortlist`, `strong`* (or *on the set*), naming each set right there. A set the line names anywhere else is not covered;
+- *and a set whose estimate is over the spending cap*, when `--over-cap` is to be allowed.
+
+The user writes that line, or tells a session to. No phase owner writes one for its own story.
+
+**What is asked.** `--set` takes `shortlist` (the audit's shortlist, some ideas it rated weak, and as many taught forms as there are ideas to ask), `strong`, `possible` or `taught`; `--band` and `--form` narrow it. Taught forms are made from the grammar rows at each run, and the command prints how many rows gave none and why. Proposed forms come from the audit's items file, or from `--items FILE`.
+
+**Forms not asked.** The command names each form that its summaries already hold, and asks nobody about it. Many are words the pages teach in one place and an idea puts in another. Such an idea has not failed; it is untested.
+
+**Cost.** The summaries are nearly all of it. Proposed forms share a call, up to 15 of them, since each is read with the whole path's summaries. A taught form can't share one: its summaries stop before the section that teaches it, and two forms of one section never go together. So the taught forms are most of what `shortlist` costs, and `taught` costs several times the other sets.
+
+**When it stops.** Give the same command again. It takes the recorded replies in `tmp/state/guess-test/` and pays only for the rest, and a rerun of a finished run costs nothing. `--fresh` pays for all of them again.
+
+## Reading the guess test's report
+<!-- when: task=run-guess-test -->
+
+Read it in its own order:
+
+1. **The judge's known pairs.** When the judge got more than one in ten wrong, don't trust the verdicts below them.
+2. **The share guessed.** The taught forms are the bar. A share among proposed forms means nothing alone, only beside theirs, and the weak ideas should come out well below. A taught form that a reader knew with no summaries is left out of the bar and listed.
+3. **The forms by verdict.** *Guessed*, *mistaken for* an accepted word one letter away, *another meaning* that most readers agreed on, or *split*. Read what the readers went by before you rely on a verdict: a sentence can give a form's meaning away.
+4. **Another way to say it.** The parser accepts each of these words in the gap, which doesn't mean that it says the same thing. Read its gloss.
+
+A model spots patterns better than most learners do. So a form that fails here is likely to fail with people, while one that passes still wants a try with a few of them. The report recommends nothing: only the user gives a form a meaning, or changes a taught form that nobody guessed.

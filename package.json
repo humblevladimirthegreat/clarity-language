@@ -77,6 +77,7 @@
     "english-helper-eval": "tsx scripts/english-helper-eval.ts",
     "job-frequency": "tsx scripts/job-frequency.ts",
     "fresh-reader": "tsx scripts/fresh-reader.ts",
+    "guess-test": "tsx scripts/guess-test.ts",
     "english-helper-wordnet": "tsx scripts/english-helper-wordnet.ts",
     "flashcards": "tsx scripts/flashcards.ts",
     "peel-band": "tsx scripts/peel-band.ts",
