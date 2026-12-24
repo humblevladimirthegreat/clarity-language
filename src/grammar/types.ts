@@ -20,6 +20,7 @@ export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
 /** An inventory set's name, and a job id from an inventory row (`closed-words.csv` or `lexicon-overlays.csv`, column `job`): `npm run grammar-sets -- --write`. */
 export type { JobId, SetName } from "./sets.generated.js";
 import type { ClosedPronounJob, JobId, ParserWordEndingConstructionsJob, SetName } from "./sets.generated.js";
+import type { SetJobs } from "./jobs.generated.js";
 /** The id of a function kept in an engine's code, registered under the row that names it. */
 export type FnName = string;
 
@@ -1340,7 +1341,38 @@ export type GrammarFile = {
   unruledMessages?: UnruledMessage[];
   /** The word grammar's shape rows ({@link ShapeRow}), each rule's rows together, in its order. */
   wordShapes?: ShapeRow[];
+  /** What the sentences of this file's pages say, as data the build runs ({@link Claim}). */
+  claims?: Claim[];
 };
+
+// ---- claims (grammar-tables.md#claims) ----
+
+/** Ageben text with one gap, `…`, that a fill's words stand in. */
+export type Frame = `${string}…${string}`;
+
+/** The slot fields a word on its own has: a unit's fields and a hook's job are its site's to give. */
+type WordFields = Omit<Slot, "unit" | "hosts" | "job">;
+
+/** A slot as a claim writes it: with a `set`, `root` and `roots` take that set's jobs alone, so a member it lacks is a type error. */
+export type WordSlot =
+  | { [S in keyof SetJobs]: Omit<WordFields, "set" | "root" | "roots"> & { set: S; root?: SetJobs[S]; roots?: readonly SetJobs[S][] } }[keyof SetJobs]
+  | (Omit<WordFields, "set"> & { set?: never });
+
+/** What goes in a frame's gap: one word, or two or more in a row. */
+export type Fill = WordSlot | readonly [WordSlot, WordSlot, ...WordSlot[]];
+
+/**
+ * What a sentence of a page says of the grammar, as data the build runs (src/grammar/claims.ts). `cite` quotes the
+ * whole sentence, or several that follow each other. `pending` keeps a claim that is false until the user rules which
+ * side changes, with the reason; a pending claim that comes true fails.
+ */
+export type Claim = { cite: Cite } & (
+  | { works: Frame; fill: Fill[]; pending?: string }
+  | { refused: Frame; by: RejectionId; fill: Fill[]; pending?: string }
+  | { worksIn: Frame; soWorksIn: Frame; fill: Fill[]; pending?: string }
+  | { given: Frame; follows: string; fill: Fill[]; pending?: string }
+  | { untestable: string }
+);
 
 /**
  * The registry entry of a rejection id that the parser raises from code and that no row carries, so the id keeps no
