@@ -1,0 +1,50 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { GRAMMAR_FILES } from "../../src/grammar/index.js";
+import type { GrammarFile } from "../../src/grammar/types.js";
+import { loadDefaultTables } from "../../src/parse/default-tables.js";
+import { REPO_ROOT } from "../../src/repo-paths.js";
+import type { FiledRule } from "../../src/truth-check/rules.js";
+import type { Truth } from "../../src/truth-check/truth.js";
+import { rowsKey } from "./claims-run.ts";
+import { runTruthCheck, solverKey, type Kept } from "./truth-check-run.ts";
+
+const rule = (says: string, truth: Truth): FiledRule => ({ file: "x.ts", row: "x", rule: { cite: { anchor: "clause.md#x", quote: "A." }, says, truth } });
+const AP: Truth = { does: "P", who: "A" };
+const PLAIN = rule("{A} {P}.", AP);
+const NOT = rule("{A} {P} vul.", { not: AP });
+
+/** Runs the check with a solver that never answers, and gives what it was asked. */
+async function run(rules: readonly FiledRule[], before: Kept, solver = "s") {
+  const asks: [said: string, asked: string][] = [];
+  const result = await runTruthCheck(rules, async (said, asked) => (asks.push([said, asked]), { verdict: "unknown", left: [] }), solver, before);
+  return { ...result, asks };
+}
+
+test("a changed rule runs alone, a changed truth asks nothing, and a change to the solver runs every rule", async () => {
+  const first = await run([PLAIN, NOT], {});
+  assert.deepEqual([first.asked, first.kept, first.asks.length], [16, 0, 16]);
+  const again = await run([PLAIN, NOT], first.answers);
+  assert.deepEqual([again.asked, again.kept], [0, 16]);
+  assert.deepEqual(again.differences, first.differences);
+  // The changed rule is said and asked; the pair of the other rule with itself is not asked again.
+  const changed = await run([PLAIN, rule("{A} zul {P}.", { not: AP })], first.answers);
+  assert.deepEqual([changed.asked, changed.kept], [12, 4]);
+  assert.ok(changed.asks.every((pair) => pair.some((text) => / zul /.test(text))));
+  // The count is made again: the kept answers are held to the new truth.
+  const truth = await run([PLAIN, rule("{A} {P} vul.", AP)], first.answers);
+  assert.equal(truth.asked, 0);
+  assert.notDeepEqual(truth.differences.map((d) => d.right.verdict), first.differences.map((d) => d.right.verdict));
+  assert.equal((await run([PLAIN, NOT], first.answers, "t")).asked, 16);
+});
+
+test("the solver's key follows the rows and the words the check says, and not a truth", () => {
+  const file: GrammarFile = { file: "src/grammar/x.ts", constructions: [{ id: "x", shape: "word", status: "allowed", accept: [], reject: [] }] };
+  const [row] = file.constructions!;
+  assert.equal(rowsKey([file]), rowsKey([{ ...file, constructions: [{ ...row!, truth: [NOT.rule] }] }]));
+  assert.notEqual(rowsKey([file]), rowsKey([{ ...file, constructions: [{ ...row!, solve: { takes: [], rules: [] } }] }]));
+  const tables = loadDefaultTables();
+  const [walk, entry] = [...tables.published].find(([root]) => "vowurol".includes(root))!;
+  const reworded = { ...tables, published: new Map([...tables.published, [walk, { ...entry, concrete: "changed" }]]) };
+  assert.notEqual(solverKey(REPO_ROOT, GRAMMAR_FILES, tables), solverKey(REPO_ROOT, GRAMMAR_FILES, reworded));
+});

@@ -4138,6 +4138,82 @@
     ],
     "tracked": true
   },
+  "scripts/lib/truth-check-run.test.ts": {
+    "hash": "7355dcf242b0",
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/interpret/claim-roles.ts",
+      "src/interpret/classes.ts",
+      "src/interpret/host.ts",
+      "src/interpret/inventory-jobs.generated.ts",
+      "src/interpret/inventory-jobs.ts",
+      "src/interpret/list-rules.ts",
+      "src/interpret/list-walk.ts",
+      "src/interpret/log.ts",
+      "src/interpret/match.ts",
+      "src/interpret/normalize.ts",
+      "src/interpret/numeric-kind.ts",
+      "src/interpret/read-clauses.ts",
+      "src/interpret/read-context.ts",
+      "src/interpret/read-joins.ts",
+      "src/interpret/read-never.ts",
+      "src/interpret/read-recast.ts",
+      "src/interpret/read-reply.ts",
+      "src/interpret/read-resumed-frame.ts",
+      "src/interpret/read-rows.ts",
+      "src/interpret/read-terms.ts",
+      "src/interpret/read-topic-person.ts",
+      "src/interpret/read.ts",
+      "src/interpret/reply-clause.ts",
+      "src/interpret/reply-record.ts",
+      "src/interpret/solve-clingo.ts",
+      "src/interpret/solve-questions.ts",
+      "src/interpret/solve.ts",
+      "src/interpret/standing.ts",
+      "src/interpret/steps.ts",
+      "src/interpret/tones.ts",
+      "src/interpret/translate-ability.ts",
+      "src/interpret/translate-although.ts",
+      "src/interpret/translate-aside.ts",
+      "src/interpret/translate-bid.ts",
+      "src/interpret/translate-body.ts",
+      "src/interpret/translate-cause.ts",
+      "src/interpret/translate-climate.ts",
+      "src/interpret/translate-conditions.ts",
+      "src/interpret/translate-dropped.ts",
+      "src/interpret/translate-facts.ts",
+      "src/interpret/translate-frames.ts",
+      "src/interpret/translate-helpers.ts",
+      "src/interpret/translate-hinge-members.ts",
+      "src/interpret/translate-holder.ts",
+      "src/interpret/translate-links.ts",
+      "src/interpret/translate-margin.ts",
+      "src/interpret/translate-members.ts",
+      "src/interpret/translate-next-sentence.ts",
+      "src/interpret/translate-numeric.ts",
+      "src/interpret/translate-pairs.ts",
+      "src/interpret/translate-phase.ts",
+      "src/interpret/translate-recast.ts",
+      "src/interpret/translate-reciprocal.ts",
+      "src/interpret/translate-result.ts",
+      "src/interpret/translate-rows.ts",
+      "src/interpret/translate-sake.ts",
+      "src/interpret/translate-say.ts",
+      "src/interpret/translate-soft-we.ts",
+      "src/interpret/translate-speech-acts.ts",
+      "src/interpret/translate-steps.ts",
+      "src/interpret/translate-types.ts",
+      "src/interpret/translate.ts",
+      "src/interpret/value.ts",
+      "src/truth-check/ask.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/unit-baseline.test.ts": {
     "hash": "8cbb496cf614",
     "reads": [
@@ -5910,7 +5986,7 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "188e5de6f795",
+    "hash": "f210a4fef1a8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7511,7 +7587,7 @@
     "tracked": true
   },
   "src/grammar/claims.test.ts": {
-    "hash": "a84266977c97",
+    "hash": "05af8ab5bf11",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-compounds.csv",
@@ -10536,7 +10612,7 @@
     "tracked": true
   },
   "src/retie/retie-tokens.test.ts": {
-    "hash": "559d942ff63e",
+    "hash": "f320580ad3fa",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10851,6 +10927,29 @@
   "src/tmp-paths.test.ts": {
     "hash": "f8a263578978",
     "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/truth-check/truth-check.test.ts": {
+    "hash": "9189675c38ea",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "src/truth-check/",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/truth-check/truth-rules.test.ts": {
+    "hash": "a5a35f1ed7f3",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "package.json",
       "tsconfig.json"
     ],

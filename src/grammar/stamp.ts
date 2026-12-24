@@ -55,6 +55,8 @@ export const WORDS_ONLY: ReadonlySet<string> = new Set([
   "title",
   "noTeaching",
   "agentText",
+  // Written from the page's sentence, which it quotes whole: the row check fails it when the prose changes.
+  "truth",
 ]);
 
 /** The block lines whose fact is only words (`note: …`), which a comparison leaves out (see {@link WORDS_ONLY}). */

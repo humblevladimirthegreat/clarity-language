@@ -79,7 +79,7 @@ test("a sentence's forms are tried or in a frame, and a sentence about a group t
 
 test("a claim quotes whole sentences of its section", () => {
   const page = (sentence: string) => `# Topic\n\n## Topic word\n<a id="topic"></a>\n\nOne thing first. ${sentence} And one after.\n`;
-  const problem = (quote: string, sentence = "A topic word takes a hook.") => quoteProblem({ cite: cite(quote), untestable: "x" }, () => page(sentence));
+  const problem = (quote: string, sentence = "A topic word takes a hook.") => quoteProblem(cite(quote), () => page(sentence));
   assert.equal(problem("A topic word takes a hook."), undefined);
   assert.equal(problem("A topic word takes a hook. And one after."), undefined);
   assert.match(problem("A topic word takes a")!, /whole sentences/);

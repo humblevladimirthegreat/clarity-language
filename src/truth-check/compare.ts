@@ -1,0 +1,76 @@
+// The truth check (docs/meta/solver.md#truth-check): every statement and question the truth rules give, the right answer to
+// each by counting, and where the solver's answer differs. It is given the solver as a function (`Ask`, ask.ts) and
+// imports nothing of it.
+import { FIRST_SEATS, TIME_WORD, KIND_WORD, actWord, fillPattern, personWord, questionSeats, type FiledRule } from "./rules.js";
+import { NAMED_TIME, rightAnswer, type RightAnswer, type World } from "./world.js";
+
+/** An answer to a question after a statement; `clash` is a statement no world makes true. */
+export type Verdict = RightAnswer["verdict"];
+/** What the solver says, and the parts it reports left out. */
+export type Reply = { verdict: Verdict; left: string[] };
+/** The one call that asks the solver: a statement said in one turn, then a question. */
+export type Ask = (said: string, asked: string) => Promise<Reply>;
+
+/** One statement and one question, with the rule each comes from. */
+export type Case = { statement: FiledRule; question: FiledRule; said: string; asked: string; right: RightAnswer };
+
+/** Whether a pattern is one sentence: a question asks one. */
+const isOne = (says: string): boolean => !/[.!?]\s/.test(says);
+
+/** Every question of the rules after one rule's statement. */
+export function casesOf(statement: FiledRule, questions: readonly FiledRule[]): Case[] {
+  const said = statement.rule.says;
+  return questions.filter((q) => isOne(q.rule.says)).flatMap((question) =>
+    questionSeats(question.rule.says, said).map((seats) => ({
+      statement,
+      question,
+      said: fillPattern(said, FIRST_SEATS),
+      asked: fillPattern(question.rule.says, seats),
+      right: rightAnswer({ truth: statement.rule.truth, seats: FIRST_SEATS }, { truth: question.rule.truth, seats }),
+    })),
+  );
+}
+
+/** How a reply compares with the right answer: an *unknown* where the count says more is a `gap` when a part is reported left out, and a difference when none is. */
+export function compare(right: Verdict, reply: Reply): "agrees" | "gap" | "differs" {
+  if (reply.verdict === right) return "agrees";
+  return reply.verdict === "unknown" && reply.left.length ? "gap" : "differs";
+}
+
+/** A case the solver gets wrong or gives no answer to, with what it said. */
+export type Found = Case & { reply: Reply };
+
+/** Asks the solver every question of `questions` after each statement of `statements`: the cases where it answers wrong, and those where it gives no answer and reports a part left out, in order. */
+export async function checkRules(statements: readonly FiledRule[], questions: readonly FiledRule[], ask: Ask): Promise<{ asked: number; differences: Found[]; gaps: Found[] }> {
+  const out = { asked: 0, differences: [] as Found[], gaps: [] as Found[] };
+  for (const one of statements.flatMap((statement) => casesOf(statement, questions))) {
+    const reply = await ask(one.said, one.asked);
+    out.asked++;
+    const how = compare(one.right.verdict, reply);
+    if (how !== "agrees") out[how === "gap" ? "gaps" : "differences"].push({ ...one, reply });
+  }
+  return out;
+}
+
+/** A world in words: each fact the two sentences read, with its time where a fact is of another time than the plain one. */
+function worldText({ plain, facts }: World): string {
+  const timed = facts.some(({ fact }) => "time" in fact && fact.time !== plain);
+  const at = (time: number) => (time === NAMED_TIME ? `at ${TIME_WORD}${time === plain ? ", the plain time" : ""}` : time === plain ? "at the plain time" : "at another time");
+  return facts.map(({ fact, holds }) => `${personWord(fact.who)} ${holds ? "" : "not "}${"kind" in fact ? KIND_WORD : `${actWord(fact.act)}${timed ? ` (${at(fact.time)})` : ""}`}`).join("; ");
+}
+
+/** A world of the statement that shows a reply wrong: for a yes, one where the question is false; for any other reply, one where it is true; where there is none, the other. */
+function worldAgainst({ right: { shows }, reply }: Found): World | undefined {
+  return reply.verdict === "yes" ? (shows.false ?? shows.true) : (shows.true ?? shows.false);
+}
+
+/** A found case as printed: the statement, the question, both answers, the parts reported left out, and a world that shows it. */
+export function foundText(found: Found): string {
+  const world = worldAgainst(found);
+  return [
+    `${found.said} ? ${found.asked}`,
+    `  the solver: ${found.reply.verdict}${found.reply.left.length ? ` (left out: ${found.reply.left.join(", ")})` : ""}; the count: ${found.right.verdict}`,
+    ...(world ? [`  a world of the statement: ${worldText(world)}`] : []),
+    `  rules: \`${found.statement.rule.says}\` (${found.statement.row}), \`${found.question.rule.says}\` (${found.question.row})`,
+  ].join("\n");
+}

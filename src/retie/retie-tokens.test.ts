@@ -564,6 +564,11 @@ describe("source literals", () => {
     assert.equal(rewriteSourceLiterals(source, "src/grammar/x.ts", named).text, expected);
   });
 
+  it("reties the words of a truth rule's pattern around its gaps", () => {
+    const rule = (says: string) => `truth: [{ says: "${says}", truth: { does: "P", who: "A" }, cite: { anchor: "p.md#x", quote: "A." } }],\n`;
+    assert.equal(rewriteSourceLiterals(rule("{A} zazawan zal {P}. zazawan {K}."), "src/grammar/x.ts", named).text, rule("{A} zululon zal {P}. zululon {K}."));
+  });
+
   it("reties a summary sentence a grammar file owns as the page's summary line, a tagged fragment beside the root kept", () => {
     const says = (text: string) => `agentText: [{ anchor: "p.md#x", says: ${JSON.stringify(text)} }],\n`;
     const line = (text: string) => `<!-- Agent summary: ${text} -->\n`;

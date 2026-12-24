@@ -28,6 +28,7 @@ export const grammar = {
       // With a verb, a `/ɡ/` word right after it has no reading (predication.md#property-is-adj), so the realizer moves
       // the predicate before the verb (`PLACEMENT_FALLBACKS`, body-order.ts: `zalazun der godozer gubulel vayebel`).
       prefer: { preferSlot: "predicate" },
+      truth: [{ says: "{A} {K}.", truth: { isA: "K", who: "A" }, cite: { anchor: "predication.md#classification", quote: "To say someone is a kind of thing or has a role (*Azozon is a dog*), put the kind word on `/ɡ/` right after the noun." } }],
       status: "allowed",
       cite: [
         { anchor: "predication.md#identity", quote: "On `/ɡ/` it puts Azozon in the kind:" },

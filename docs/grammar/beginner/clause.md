@@ -20,7 +20,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #who-acts-and-the-action: 4 construction homes, 4 interpreter classes, 17 grammar row cites (src/grammar/)
+- #who-acts-and-the-action: 4 construction homes, 4 interpreter classes, 18 grammar row cites (src/grammar/)
 - #direct-object-d: 2 construction homes, 8 grammar row cites (src/grammar/)
 - #adjectives-ɡ: 2 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 8 grammar row cites (src/grammar/)

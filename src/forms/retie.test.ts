@@ -112,6 +112,12 @@ describe("respellSourceForms", () => {
     assert.equal(text, claim("xodozem", "zodozem", "vezuvem", "vowurom").replace(" al ", " am "));
   });
 
+  it("respells the closed words of a truth rule's pattern around its gaps", () => {
+    const rules = (...says: string[]) => `truth: [${says.map((text) => `{ says: "${text}", truth: { does: "P", who: "A" } }`).join(", ")}],\n`;
+    const { text } = respellSourceForms(rules("{A} {B} zal {P}.", "{A} {P} vul.", "zual {K} {P}. ul {A}."), "src/grammar/joins/lists.ts", CTX);
+    assert.equal(text, rules("{A} {B} zam {P}.", "{A} {P} vum.", "zuam {K} {P}. um {A}."));
+  });
+
   it("respells a summary sentence a grammar file owns, tagged fragments included, as the page's summary line", () => {
     const says = (text: string) => `agentText: [{ anchor: "p.md#x", says: ${JSON.stringify(text)} }],\n`;
     const line = (text: string) => `<!-- Agent summary: ${text} -->\n`;

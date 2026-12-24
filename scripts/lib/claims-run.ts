@@ -14,7 +14,7 @@ import type { GrammarFile } from "../../src/grammar/types.js";
 import { inGrammarLiteralScope } from "../../src/lint/grammar-literals.js";
 import { scanGraph, scanImports } from "./test-imports.ts";
 
-const hash = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, 24);
+export const hash = (text: string): string => createHash("sha256").update(text).digest("hex").slice(0, 24);
 
 /** Where the parser and the runner of the claims start: what their import closure holds decides a claim's answer. */
 const PARSER_ENTRIES = ["src/grammar/claims.ts", "src/parse/default-tables.ts"] as const;
@@ -23,15 +23,18 @@ const PARSER_ENTRIES = ["src/grammar/claims.ts", "src/parse/default-tables.ts"] 
 const WHOLE_LISTS = ["data/lexicon-overlays.csv", "data/closed-words.csv"] as const;
 
 /** The parts of a grammar file that no rule of the parser reads: what it says of the pages, and the claims. */
-const SAID = new Set(["claims", "prose", "summaries", "agentText", "cite"]);
+const SAID = new Set(["claims", "prose", "summaries", "agentText", "cite", "truth"]);
 
 /** The rows as the parser reads them. */
 export const rowsKey = (files: readonly GrammarFile[]): string => hash(JSON.stringify(files, (key, value: unknown) => (SAID.has(key) ? undefined : value)));
 
 /** What the parser is built from: its code, the rows as it reads them, and the lists of closed words. */
-export function parserKey(root: string, files: readonly GrammarFile[]): string {
+export const parserKey = (root: string, files: readonly GrammarFile[]): string => builtFrom(PARSER_ENTRIES, root, files);
+
+/** What an engine is built from: the code its entries reach, the rows as an engine reads them, and the lists of closed words. */
+export function builtFrom(entries: readonly string[], root: string, files: readonly GrammarFile[]): string {
   const read = (path: string) => readFileSync(join(root, path), "utf8");
-  const code = [...scanGraph(PARSER_ENTRIES, (path) => scanImports(read(path)), (path) => existsSync(join(root, path))).keys()].filter((path) => !(path.startsWith("src/grammar/") && inGrammarLiteralScope(path)));
+  const code = [...scanGraph(entries, (path) => scanImports(read(path)), (path) => existsSync(join(root, path))).keys()].filter((path) => !(path.startsWith("src/grammar/") && inGrammarLiteralScope(path)));
   return hash([...code, ...WHOLE_LISTS].sort().map((path) => `${path} ${hash(read(path))}`).join("\n") + rowsKey(files));
 }
 

@@ -1,0 +1,122 @@
+// The truth check (docs/meta/solver.md#truth-check): its counting, what the row check refuses, the solver asked, and that the
+// checker is built from nothing of the solver.
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { before, test } from "node:test";
+import { scanGraph, scanImports } from "../../scripts/lib/test-imports.js";
+import { parserOutcome } from "../grammar/claims.js";
+import { warmSolver } from "../interpret/solve-warm.js";
+import { loadDefaultTables } from "../parse/default-tables.js";
+import { REPO_ROOT } from "../repo-paths.js";
+import { askSolver } from "./ask.js";
+import { casesOf, checkRules, compare, foundText } from "./compare.js";
+import { truthFindings } from "./row-check.js";
+import { FIRST_SEATS, fillPattern, questionSeats, type FiledRule } from "./rules.js";
+import type { Truth, TruthRule } from "./truth.js";
+import { rightAnswer } from "./world.js";
+
+before(warmSolver);
+
+const tables = loadDefaultTables();
+const cite = { anchor: "clause.md#who-acts-and-the-action", quote: "A period ends the statement, so these two words are already a whole sentence." };
+const filed = (says: string, truth: Truth): FiledRule => ({ file: "x.ts", row: "x", rule: { cite, says, truth } });
+const AP: Truth = { does: "P", who: "A" };
+const BP: Truth = { does: "P", who: "B" };
+const PLAIN = filed("{A} {P}.", AP);
+
+test("the truth type refuses a member no world has", () => {
+  const good: TruthRule = { cite, says: "{A} zual {P}.", truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } } };
+  const bad: Truth[] = [
+    // @ts-expect-error a world has no third named person
+    { does: "P", who: "C" },
+    // @ts-expect-error a person is no act
+    { does: "A", who: "A" },
+    // @ts-expect-error no such time
+    { does: "P", who: "A", when: "yesterday" },
+    // @ts-expect-error a time is not left out of a range of people
+    { every: "X", of: "people", but: ["T"], holds: AP },
+    // @ts-expect-error an act does not range over times
+    { any: "Y", of: "times", holds: AP },
+  ];
+  assert.equal([good.truth, ...bad].length, 6);
+});
+
+test("the row check refuses a gap or a variable one side lacks, a pattern that does not parse, an empty truth and a part of a sentence", () => {
+  const markdown = `# Clause\n\n### Who acts\n<a id="who-acts-and-the-action"></a>\n\nFirst. ${cite.quote}\n`;
+  const findings = (...rules: FiledRule[]) => truthFindings(rules, parserOutcome(tables), () => markdown).map((line) => line.replace(/^x\.ts x /, ""));
+  assert.deepEqual(findings(filed("{A} {P}.", AP), filed("{A} {P}. el {B} {P}.", { all: [BP, { open: AP }] })), []);
+  assert.deepEqual(findings(filed("{A} {B} zal {P}.", AP)), ["`{A} {B} zal {P}.`: the truth says nothing of {B}"]);
+  assert.deepEqual(findings(filed("{A} {P}.", { all: [AP, BP] })), ["`{A} {P}.`: the truth names B, a gap the pattern lacks"]);
+  assert.match(findings(filed("{C} {P}.", { does: "P", who: "X" }))[0]!, /\{C\} is no gap/);
+  assert.match(findings(filed("zual {P}.", { does: "P", who: "X" }))[0]!, /names X outside/);
+  assert.match(findings(filed("{A} {P} zal zal.", AP))[0]!, /`zazozon vowurol zal zal\.` does not parse/);
+  assert.match(findings(filed("{A} {P}.", { some: [AP, { not: AP }] }))[0]!, /holds in every world/);
+  assert.match(findings({ ...filed("{A} {P}.", AP), rule: { cite: { ...cite, quote: "A period ends the statement" }, says: "{A} {P}.", truth: AP } })[0]!, /whole sentences/);
+  assert.match(findings(filed("{A} {P}.", AP), filed("{A} {P}.", AP))[0]!, /a rule for the same pattern/);
+});
+
+test("the right answer is a count of the worlds where the statement is true", () => {
+  const others: Truth = { every: "X", of: "people", but: ["A", "B"], holds: { not: { does: "P", who: "X" } } };
+  const answer = (statement: Truth, question: Truth, seats = FIRST_SEATS) => rightAnswer({ truth: statement, seats: FIRST_SEATS }, { truth: question, seats }).verdict;
+  // A closed list shuts the third person out, an open one leaves them open.
+  assert.equal(answer({ all: [AP, BP, others] }, AP, { A: 2, P: 0 }), "no");
+  assert.equal(answer({ all: [AP, BP] }, AP, { A: 2, P: 0 }), "unknown");
+  assert.equal(answer({ oneOf: [AP, BP] }, { all: [AP, BP] }), "no");
+  assert.equal(answer({ all: [AP, { not: AP }] }, AP), "clash");
+  // The plain time may be the named time or another; *always* covers both.
+  const always: Truth = { every: "W", of: "times", holds: { does: "P", who: "A", when: "W" } };
+  assert.equal(answer({ does: "P", who: "A", when: "T" }, AP), "unknown");
+  assert.equal(answer(always, AP), "yes");
+  // A kind may have no member.
+  const everyK: Truth = { every: "X", of: "K", holds: { does: "P", who: "X" } };
+  assert.equal(answer(everyK, { any: "X", of: "K", holds: { does: "P", who: "X" } }), "unknown");
+  assert.equal(answer({ all: [everyK, { isA: "K", who: "B" }] }, BP), "yes");
+});
+
+test("a question asks of the members the statement names, and of one of each it does not", () => {
+  const asked = (question: string, statement: string) => questionSeats(question, statement).map((seats) => fillPattern(question, seats));
+  assert.deepEqual(asked("{A} {P}.", "{A} {P}."), ["zazozon vowurol.", "zazozon vozuyel.", "zalazun vowurol.", "zalazun vozuyel."]);
+  assert.deepEqual(asked("{A} {B} zal {P}.", "{A} {K}."), ["zazozon zalazun zal vowurol.", "zalazun zazozon zal vowurol.", "zalazun zahelan zal vowurol."]);
+  assert.deepEqual(asked("zual {K} {P}.", "zual {P}."), ["zual gebayol vowurol.", "zual gebayol vozuyel."]);
+  // A text of two sentences is said, never asked.
+  assert.deepEqual(casesOf(PLAIN, [filed("{A} {P}. el {B} {P}.", BP)]), []);
+});
+
+test("no answer is a gap when a part is reported left out, and a difference when none is", () => {
+  assert.equal(compare("yes", { verdict: "unknown", left: ["joinSeries:everythingBut: noRow"] }), "gap");
+  assert.equal(compare("yes", { verdict: "unknown", left: [] }), "differs");
+  assert.equal(compare("unknown", { verdict: "unknown", left: [] }), "agrees");
+  // A wrong yes stays wrong when a part is reported.
+  assert.equal(compare("no", { verdict: "yes", left: ["joinSeries:everythingBut: noRow"] }), "differs");
+});
+
+test("the solver agrees with a true rule, and a rule wrong on purpose is printed", async () => {
+  const ask = askSolver(tables);
+  assert.deepEqual(await checkRules([filed("{A} {P} vul.", { not: AP })], [PLAIN], ask), { asked: 4, differences: [], gaps: [] });
+  const wrong = await checkRules([filed("{A} {P} vul.", AP)], [PLAIN], ask);
+  assert.deepEqual(wrong.differences.map(foundText), [
+    [
+      "zazozon vowurol vul. ? zazozon vowurol.",
+      "  the solver: no; the count: yes",
+      "  a world of the statement: zazozon vowurol",
+      "  rules: `{A} {P} vul.` (x), `{A} {P}.` (x)",
+    ].join("\n"),
+  ]);
+  assert.deepEqual(wrong.gaps, []);
+});
+
+test("the checker is built from nothing of the solver but the one call", () => {
+  const read = (path: string) => readFileSync(join(REPO_ROOT, path), "utf8");
+  const reach = (entries: string[]) => [...scanGraph(entries, (path) => scanImports(read(path)), (path) => existsSync(join(REPO_ROOT, path))).keys()];
+  const solver = (path: string) => /^src\/interpret\/(?:translate|solve)/.test(path);
+  const files = readdirSync(join(REPO_ROOT, "src/truth-check")).filter((name) => name.endsWith(".ts") && !name.endsWith(".test.ts")).map((name) => `src/truth-check/${name}`);
+  const checker = files.filter((path) => path !== "src/truth-check/ask.ts");
+  assert.ok(checker.length >= 5, checker.join(", "));
+  assert.deepEqual(reach(checker).filter(solver), []);
+  // The call's own file imports the solver's one question, and no other file of the check imports it.
+  const named = [...read("src/truth-check/ask.ts").matchAll(/^import (.*) from "(.*)";$/gm)].filter((m) => solver(`src/interpret/${m[2]!.split("/").pop()!}`));
+  assert.deepEqual(named.map((m) => m[1]), ["{ follows }"]);
+  // Type imports too, which the graph leaves out.
+  for (const path of checker) assert.doesNotMatch(read(path), /from "\.\.\/interpret\/(?:translate|solve)|from "\.\/ask/, path);
+});

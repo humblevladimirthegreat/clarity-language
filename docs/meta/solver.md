@@ -26,7 +26,7 @@ A row touches these places:
 - **Dispatch.** One call in `Translator.reading()` in `src/interpret/translate.ts`; a row inside one term goes in `term()`.
 - **Parts.** Every part the row reads is marked with `tr.use(…)`, and a nested reading it writes is pushed onto `tr.visited`, so the unused-parts check counts it; a row that returns early runs that check itself. A list or a detail that the row writes by its own path, and not through `term()` or `detail()`, is marked with `tr.write(…)`, or it is reported [dropped](#dropped-parts).
 - **Name.** A new predicate name joins `RESERVED` in `src/interpret/translate-helpers.ts`, so a root with that name is written through `act/N`.
-- **Test.** `src/interpret/translate-<name>.test.ts`, then `npm run word-test`, which tries each word of the examples the row now takes ([the word test](#word-test)).
+- **Test.** `src/interpret/translate-<name>.test.ts`, then `npm run word-test`, which tries each word of the examples the row now takes ([the word test](#word-test)), and `npm run truth-check` ([the truth check](#truth-check)).
 - **Table.** The row's `solve` and its `table` line, with the next free number of the [translation table](#translation-table), on the grammar row it reads; a function the `solve` names joins `SOLVE_FNS` in `src/interpret/solve-fns.ts`.
 
 ## The word test
@@ -40,6 +40,44 @@ Two typed lists in `src/interpret/word-test-lists.ts` name what may go unnoticed
 - **Known wrong answers** (`KNOWN_WORDS`): a mark on a fault not yet fixed, asked before the harmless list. Take it off with the fix.
 
 The build runs the word test as its `word test` job (`npm run word-test`), since it takes about a minute, too long for `npm test`. The [build job cache](test-caches.md#build-job-cache) skips the job while its inputs are unchanged: the pages' example sentences, the parser, the grammar rows, the lexicon, the translator, and the two lists above. So an edit to a page's prose does not run it. `npm run verify -- --since` runs it when an input changed, and `npm run verify -- --changed` never does, so run it yourself after a change to a row or to the translator.
+
+## The truth check
+<a id="truth-check"></a>
+
+The truth check (`src/truth-check/`, `npm run truth-check`) finds the wrong answers the solver gives without saying so. It works the right answer out another way, by counting small worlds, and compares. A **small world** has three people, three acts, two times and one kind of person, and says who does which act when, and who is of the kind. One of the two times is the one a plain sentence is about, and a kind may have no member. All the worlds can be listed, so the right answer to a question is a count over the worlds where the statement is true:
+
+| The question is | Right answer |
+|---|---|
+| true in all of them | `yes` |
+| true in none | `no` |
+| true in some | `unknown` |
+| asked where there are none | `clash` |
+
+A pattern names at most two people and two acts, so one of each is always left unnamed: that is what tells *A and B walk* from *everyone walks*. The check says the sentence of each rule, then asks the sentences of all of them, about the members it named and one it did not. It imports nothing from the solver but the one call that asks it (`src/truth-check/ask.ts`), and a test holds that.
+
+### Writing a `truth`
+<a id="truth-rules"></a>
+
+A construction row holds its rules in `truth`: `says`, a pattern of one sentence or two; `truth`, when it is true, typed by `Truth` in `src/truth-check/truth.ts`; and `cite`, one or more whole sentences of the page that say so.
+
+```ts
+{ says: "{A} zal {P}.", truth: { all: [{ does: "P", who: "A" }, { every: "X", of: "people", but: ["A"], holds: { not: { does: "P", who: "X" } } }] }, cite: … }
+```
+
+- **Write it from the page.** Read the quoted section with `npm run -s outline -- --prose PAGE#ID`, which leaves out the generated block of its rows, and never the row's `solve`: a rule copied from the solver passes with the solver's mistake in it. When the page leaves the truth of a sentence open, the rule waits, and the question is a [difference to settle](grammar-tables.md#settling).
+- **The gaps** are `{A}` and `{B}` for people, `{P}` and `{Q}` for acts, `{K}` for the kind and `{T}` for a time. The truth names each gap of its pattern. What a sentence mentions and takes back, or says nothing of, goes in `open`, and a member left out of a range in `but`.
+- **One pattern has one rule.** `npm run grammar-rows -- --check` fails on a second rule for a pattern, a quote that is no whole sentence, a gap only one side has, a pattern that does not parse, and a truth that holds in every world or in none.
+
+### Gaps and known wrong answers
+<a id="truth-gaps"></a>
+
+- **A gap** is an *unknown* where the count says more and the solver reports a part left out. That is honest, so it is listed in the run's log and never fails. With no part reported it is a difference, as any other wrong answer is.
+- **A known wrong answer** has a mark in `src/truth-check/known.ts`: the rule whose sentence the solver gets wrong, whether said or asked, each way it answers wrong, and the shortest statement and question that show it. The mark covers that rule's wrong answers of those kinds and no others. When its line comes right, the check fails until the mark is taken off, and what the mark still covered shows as new.
+
+### When to run it
+<a id="truth-run"></a>
+
+`npm test` asks one question after a sentence of each rule, and the line of each mark. The full run is no build job: run `npm run truth-check` in a story that changes the solver or a `truth`. It keeps the solver's answers in `tmp/cache/truth-check.json`, by the rule's sentence and what the solver is built from. So a changed rule asks its own questions alone, a changed `truth` asks none and is counted again, and a change to the solver asks them all, in about a minute.
 
 ## Dropped parts
 <a id="dropped-parts"></a>

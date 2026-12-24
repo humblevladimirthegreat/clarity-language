@@ -13,6 +13,7 @@ import type { AnaphorKind, LexReading, MorphWordFamily, PointerVowel, Pos, Reach
 import type { OverlayKind } from "../lexicon-search.js";
 import type { BodyPosition, OpeningPosition } from "../realize/body-order.js";
 import type { GapKind } from "../realize/realize.js";
+import type { TruthRule } from "../truth-check/truth.js";
 import type { Traits } from "./traits.js";
 
 export type { FrameFamily, FrameMember, FrameReach, HookJob, RejectionId };
@@ -988,6 +989,11 @@ export type ConstructionRow = {
   choose?: ChoiceAdvice[];
   /** What the solver writes for the row: one field, or a list when several rows of the translation table sit on it. */
   solve?: SolverField | SolverField[];
+  /**
+   * When sentences of the row are true in a small world (solver.md#truth-check), each written from the page sentences it
+   * quotes and never from `solve`: `npm run truth-check` holds the solver's answers to it. No parser or reader reads it.
+   */
+  truth?: TruthRule[];
   /** `allowed` or `unruled` on a row for something accepted; `open` or `closed` on a rejection row ({@link RowStatus}). */
   status: RowStatus;
   /** Required on an `allowed` or `unruled` row; a rejection row's `note` or `decision` may stand in its place. */
