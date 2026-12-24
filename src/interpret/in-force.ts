@@ -4,7 +4,8 @@
  *
  * A later reading withdraws an earlier one in two forms, and only when its frames are the withdrawing move and nothing
  * else ({@link WITHDRAWALS}), but for the frames that are part of its act (a command's first-mention noun,
- * `yol vohel dubogal.`) and those a caller lets ride with it ({@link Riders}):
+ * `yol vohel dubogal.`), the second of two act words, which only says how the act sounds (`yul yal vowurol.`), and
+ * those a caller lets ride with it ({@link Riders}):
  * - **opposite**: the same move with the opposite answer: a `yul` (*don't*) after a `yol` of the same act, either way
  *   round; a say word with the opposite answer and the same source, part, reach and ending (a later grant withdraws the
  *   same source's ban as a later ban withdraws its grant).
@@ -21,6 +22,7 @@
  * It reads readings only (frames, values, party, hosted, order); never the parse tree.
  */
 import { SERIES, VOWEL } from "../grammar/jobs.generated.js";
+import { isActFrameKey } from "../parse/scope.js";
 import { turnPersons, youOf, type Log, type LogEntry } from "./log.js";
 import { match, type MatchOptions, type TermSite } from "./match.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
@@ -34,12 +36,15 @@ export type WithdrawalForm = "opposite" | "noLonger";
  * the value that says yes or no, and `opposite` its opposed pairs, either way round. A `noLonger` row is a phase frame
  * that, over a move frame, withdraws the same move said before. An `act` row is a frame that is part of the act under
  * the move frame `on`, not a move of its own: it does not count among the reading's frames, and the two readings must
- * carry the same such frames, with matching hosted terms.
+ * carry the same such frames, with matching hosted terms. A `second` row is a frame that takes no part when it comes
+ * after an act word that is a move with one of the `opposite` values (a command or a prohibition): neither it nor the
+ * values it `leaves` on that first act word's frame count, in the move or in the comparison.
  */
 export type WithdrawalRow =
   | { role: "move"; key: string; field: string; opposite: readonly (readonly [string, string])[]; anchors: string[]; why: string }
   | { role: "noLonger"; key: string; values: Readonly<Record<string, string>>; anchors: string[]; why: string }
-  | { role: "act"; key: string; on: string; anchors: string[]; why: string };
+  | { role: "act"; key: string; on: string; anchors: string[]; why: string }
+  | { role: "second"; key: string; leaves: readonly string[]; anchors: string[]; why: string };
 
 export const WITHDRAWALS: readonly WithdrawalRow[] = [
   {
@@ -79,6 +84,13 @@ export const WITHDRAWALS: readonly WithdrawalRow[] = [
     anchors: ["joins.md#new-member-in-a-command"],
     why: "In a command, a noun mentioned for the first time names what the act is done to, one such thing: it is part of the act, which a later `yul` of it withdraws.",
   },
+  {
+    role: "second",
+    key: "edge:force",
+    leaves: ["ask"],
+    anchors: ["more-turn-words.md#stacked-acts", "more-turn-words.md#doubled-act"],
+    why: "In two act words the first is what you really do; the second only says how it sounds, and a doubled one is the same act, more insistent: which one it is, or whether it is there, changes nothing in what is taken back.",
+  },
 ];
 
 const moveRow = (frame: Frame) => WITHDRAWALS.find((row): row is Extract<WithdrawalRow, { role: "move" }> => row.role === "move" && row.key === frame.key);
@@ -91,6 +103,8 @@ const noLongerRow = (frame: Frame) =>
 
 const actRow = (frame: Frame) => WITHDRAWALS.find((row): row is Extract<WithdrawalRow, { role: "act" }> => row.role === "act" && row.key === frame.key);
 
+const secondRow = (frame: Frame) => WITHDRAWALS.find((row): row is Extract<WithdrawalRow, { role: "second" }> => row.role === "second" && row.key === frame.key);
+
 // ── Moves ───────────────────────────────────────────────────────────────────
 
 /**
@@ -101,17 +115,32 @@ type Move = { frame: Frame; row: Extract<WithdrawalRow, { role: "move" }>; noLon
 
 /**
  * The reading's move, when its frames are one move frame alone, or a `noLonger` phase frame over one (under it, for the
- * force edge, which the reader always orders outermost), besides the frames `riders` lets ride with them and those
- * that are part of the move's act; else undefined.
+ * force edge, which the reader always orders outermost), besides the frames `riders` lets ride with them, those
+ * that are part of the move's act and a second act word's; else undefined.
  */
 function moveOf(reading: Reading, riders: Riders = {}): Move | undefined {
   const kept = reading.frames.filter((f) => !riders.frame?.(f, reading.frames));
   const acts = kept.filter((f) => actRow(f));
-  const move = moveAmong(reading, kept.filter((f) => !acts.includes(f)));
-  return move && acts.every((f) => actRow(f)!.on === move.row.key) ? { ...move, acts } : undefined;
+  const seconds = secondsOf(reading);
+  const move = moveAmong(reading, kept.filter((f) => !acts.includes(f) && !seconds.includes(f)));
+  if (!move || !acts.every((f) => actRow(f)!.on === move.row.key)) return undefined;
+  const left = seconds.flatMap((f) => secondRow(f)!.leaves);
+  const values = Object.fromEntries(Object.entries(move.frame.values).filter(([key]) => !left.includes(key)));
+  return { ...move, frame: left.length ? { ...move.frame, values } : move.frame, acts };
 }
 
-/** The move of `frames`, a reading's frames less its riders and act frames: one move frame, or a phase frame and one. */
+/**
+ * The frames of the reading that a `second` row leaves out: the act words after the first, in reading order as
+ * `standing.ts` takes the first, when the first commands or forbids. Under one that asks or states (`yel yol`,
+ * `yal yul`) none is left out, so the reading is no move.
+ */
+function secondsOf(reading: Reading): Frame[] {
+  const [first, ...later] = reading.frames.filter((f) => isActFrameKey(f.key));
+  const row = first && moveRow(first);
+  return row?.opposite.flat().includes(first!.values[row.field] ?? "") ? later.filter((f) => secondRow(f)) : [];
+}
+
+/** The move of `frames`, a reading's frames less its riders, act frames and second act word: one move frame, or a phase frame and one. */
 function moveAmong(reading: Reading, frames: Frame[]): Omit<Move, "acts"> | undefined {
   if (frames.length === 1) {
     const row = moveRow(frames[0]!);
@@ -256,7 +285,7 @@ export type InForceReport = {
   /** Each picked reading a later reading withdraws, with the reading that does it. */
   withdrawn: Withdrawal[];
   /**
-   * Picked readings whose frames are not one move frame alone, riders and act frames aside ({@link WITHDRAWALS}): nothing can withdraw them, so they
+   * Picked readings whose frames are not one move frame alone, riders, act frames and a second act word aside ({@link WITHDRAWALS}): nothing can withdraw them, so they
    * are in force; listed so a caller can see which.
    */
   unplaced: Reading[];

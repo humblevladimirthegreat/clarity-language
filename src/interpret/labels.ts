@@ -4,12 +4,12 @@
  * never the parse tree. Browser-safe: no Node APIs.
  */
 import { WRITTEN_SPAN } from "../parse/morph-gloss-labels.js";
-import { ABILITY_STANCE, SAKE_STANCE, SAY_ANSWER, standaloneJoinGloss } from "../parse/morph-gloss-tables.js";
+import { ABILITY_STANCE, SAKE_STANCE, SAY_ANSWER } from "../parse/morph-gloss-tables.js";
 import type { FormInventory } from "../forms/inventory.js";
 import { FAMILY_TERMS } from "./inspect-notes.js";
 import type { Frame, FrameFamily } from "./types.js";
-import { ENDING } from "../grammar/jobs.generated.js";
-import { isMemberJob } from "../forms/set-jobs.js";
+import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { isMemberJob, type MemberJob } from "../forms/set-jobs.js";
 import { isSingleVowel, type SingleVowelJob, type VowelJob } from "../forms/vowel-parts.js";
 import { seamVowelOf } from "./translate-helpers.js";
 
@@ -68,6 +68,34 @@ function forceName(series: string, ending: string | undefined): string | undefin
   return ending === ENDING.abstract ? name.soft : ending === ENDING.resume ? name.forNow : name.firm;
 }
 
+/** The endings a standalone stance join is read by. */
+const STANCE_JOIN_ENDINGS = [ENDING.concrete, ENDING.abstract, ENDING.resume] as const;
+type StanceJoinEnding = (typeof STANCE_JOIN_ENDINGS)[number];
+
+/**
+ * A standalone stance join's reading by series and ending, in the words of the table of
+ * [verb-and-stance-joins.md § Standalone stance joins](../../docs/grammar/intermediate/verb-and-stance-joins.md#standalone-stance-joins).
+ * Every cell is written out; `undefined` is a cell the table marks *question only*, which has no reading as a statement.
+ */
+const STANCE_JOIN_NAME: Readonly<Record<MemberJob<"parser.JOIN_SERIES">, Readonly<Record<StanceJoinEnding, string | undefined>>>> = {
+  [SERIES.and]: { concrete: "at face value", abstract: "I don't think there's more to it", resume: "for reasons I'm not stating" },
+  [SERIES.rankMore]: { concrete: "impartially", abstract: "I don't lean either way", resume: "for one main reason, not named" },
+  [SERIES.not]: { concrete: "no judgment", abstract: "not weighing in", resume: "not for the reason you'd think" },
+  [SERIES.inOrder]: { concrete: "in no particular order", abstract: "not sure where to start", resume: undefined },
+  [SERIES.everythingBut]: { concrete: "all things considered", abstract: "all known things considered", resume: undefined },
+  [SERIES.rankLess]: { concrete: "no reason to object", abstract: "no objection that I know of", resume: undefined },
+  [SERIES.orExactlyOne]: { concrete: "no single reason to pick", abstract: "I'm not sure which reason it is", resume: "for some reason or other" },
+  [SERIES.andOr]: { concrete: "take it however you like", abstract: "any framing is fine, I think", resume: undefined },
+  [SERIES.equalRank]: { concrete: "equally balanced", abstract: "equally balanced, I think", resume: undefined },
+  [SERIES.anythingBut]: { concrete: "anything goes", abstract: "anything goes, I think", resume: undefined },
+};
+
+/** A standalone stance join's reading from its frame's `series` and `ending`; undefined for a join the page gives none. */
+function stanceJoinName(series: string | undefined, ending: string | undefined): string | undefined {
+  const read = STANCE_JOIN_ENDINGS.find((e) => e === ending);
+  return read && isMemberJob("parser.JOIN_SERIES", series) ? STANCE_JOIN_NAME[series][read] : undefined;
+}
+
 /** The label `table` gives a frame's seam vowel; undefined for a frame with none, or a stack, which no such table names. */
 function vowelLabel(table: Readonly<Record<SingleVowelJob, string>>, vowel: VowelJob | undefined): string | undefined {
   return isSingleVowel(vowel) ? table[vowel] : undefined;
@@ -86,7 +114,9 @@ function fromValues(frame: Frame, inventory: FormInventory): string | undefined 
     case "stance":
       if (v["gloss"]) return head(v["gloss"]);
       if (frame.member === "number") return { "#": "hand number", _: "source number", "+": "likelihood" }[v["marker"] ?? ""] ?? "stance number";
-      return isMemberJob("parser.JOIN_SERIES", v["series"]) ? standaloneJoinGloss(v["series"]) : undefined;
+      return stanceJoinName(v["series"], v["ending"]);
+    case "polarity":
+      return frame.key === "joinSeries:not:standalone" ? stanceJoinName(v["series"], v["ending"]) : undefined;
     case "ability":
       return vowelLabel(ABILITY_STANCE, seamVowelOf(frame, "stanceVowel"))?.split("-")[0];
     case "sake":
