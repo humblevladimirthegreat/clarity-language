@@ -1948,6 +1948,15 @@
     ],
     "tracked": true
   },
+  "scripts/lib/guess-test/items.test.ts": {
+    "hash": "c576e42cf290",
+    "reads": [
+      "docs/backlog/ideas/unassigned-audit/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/handoff-check.test.ts": {
     "hash": "571269550216",
     "reads": [
