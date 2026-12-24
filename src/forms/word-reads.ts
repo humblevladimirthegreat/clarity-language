@@ -167,3 +167,12 @@ export function roleLetterWord(role: Pos, inventory: FormInventory): string {
 export function writtenBeside(first: { readonly raw: Spelling }, second: { readonly raw: Spelling } | undefined): string {
   return second ? `${first.raw} ${second.raw}` : first.raw;
 }
+
+/**
+ * A degree word's job in `parser.DEGREE_WORDS` (`very`, `sortOf`; very-and-slightly.md#grading-a-quality): a `/w/` word on
+ * a lexicon root that an `/h/` restrictor hosts, as `inventory` spells it; undefined for any other word. The job is what the word means: the gloss, the reader and the realizer take it from here, never from the
+ * root the word is spelled on (`wohalal` is *extremely*, though its root is *ocean*).
+ */
+export function degreeJob(word: LexWord, inventory: FormInventory): string | undefined {
+  return word.pos === ROLE.nextDescriber && word.family.kind === "content" ? writtenJob("parser.DEGREE_WORDS", word, inventory) : undefined;
+}

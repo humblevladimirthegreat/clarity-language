@@ -3,7 +3,7 @@
 import { assertNever, invariant } from "../assert.js";
 import { codeOfJob, codesByJob, defaultFormInventory, holdsCodes, jobOfCodeIn, jobOfText } from "../forms/inventory.js";
 import { isJobList, listedSet, listHolds, setsBehind } from "../forms/job-lists.js";
-import { rootEndingJob } from "../forms/word-reads.js";
+import { degreeJob, rootEndingJob } from "../forms/word-reads.js";
 import type { SetName } from "../grammar/sets.generated.js";
 import { type Slot, UNIT_KINDS, type WordKind } from "../grammar/types.js";
 import { slotRootText } from "./pronoun-parts.js";
@@ -140,6 +140,9 @@ const SET_PARTS: Partial<Record<SetName, (word: LexWord, tables?: SlotTables) =>
   // A published linker is a one-root content word's root and ending (`ahol`), as `linkerEnglish` reads it (linkers.ts).
   // default inventory: a site that passes no tables reads the default spellings, as every engine does
   "parser.LINKER_ENGLISH": (word, tables) => rootEndingJob("parser.LINKER_ENGLISH", word, tables?.inventory ?? defaultFormInventory()),
+  // A degree word is a whole `/w/` word (`welazem`), as `degreeJob` reads it.
+  // default inventory: a site that passes no tables reads the default spellings, as every engine does
+  "parser.DEGREE_WORDS": (word, tables) => degreeJob(word, tables?.inventory ?? defaultFormInventory()),
 };
 
 /**

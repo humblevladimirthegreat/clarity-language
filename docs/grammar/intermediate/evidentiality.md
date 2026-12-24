@@ -20,9 +20,9 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #evidentiality: 1 rejection, 5 overlay rows, 22 grammar row cites (src/grammar/)
-- #evidence-strength: 14 overlay rows, 10 grammar row cites (src/grammar/)
-- #hand-depth: 2 rejections, 1 pair-table rule, 18 grammar row cites (src/grammar/)
+- #evidentiality: 1 rejection, 5 overlay rows, 22 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
+- #evidence-strength: 14 overlay rows, 10 grammar row cites (src/grammar/), 3 word test quotes (word-test-lists.ts)
+- #hand-depth: 2 rejections, 1 pair-table rule, 18 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #source: 8 grammar row cites (src/grammar/)
 - #forecast: 15 grammar row cites (src/grammar/)
 - #evidence-clause: 1 rejection, 1 interpreter class, 4 pair-table rules, 26 grammar row cites (src/grammar/)

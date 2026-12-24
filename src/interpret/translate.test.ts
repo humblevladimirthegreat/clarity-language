@@ -8,6 +8,7 @@ import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { buildLog, readQuestion } from "./log.js";
 import { inRange } from "./value.js";
 import { translate } from "./translate.js";
+import { leftWhole } from "./translate-types.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -43,7 +44,7 @@ describe("translate: golden program per solver fixture", () => {
       const list = entries(file);
       const log = fixtureLog(file);
       const t = translate(log, { lexicon: tables });
-      assert.deepEqual(t.left, [], "every fixture reading has a row");
+      assert.deepEqual(t.left.filter(leftWhole), [], "every fixture reading has a row");
       // The golden file names each reading id's fixture label, so a reader can follow it. A reading belongs to the log
       // entry that holds it (or holds the top-level reading it sits in), and the entry's `at` is its fixture index.
       const owner = new Map(log.entries.flatMap((e) => e.readings.map((r) => [r.id, e.at] as const)));
@@ -188,8 +189,8 @@ describe("translate: encoding", () => {
     assert.deepEqual(darl.left, []);
     assert.match(darl.program, /^holds\(ezuyo\(z\(alazu\),d\(cl\(ehohe\(z\(odoze\),w\(dt\("hookJob:extraNoun","em",sp\("a"\),w\)\)\)\)\)\)\) :- /m);
     assert.deepEqual(program("zuwen vehohel.").left, []);
-    // A hooked join's bound has no row yet: its *I* link is used with the list (hooked-joins.md#hooked-joins).
-    assert.deepEqual(program("doxar bluwen vuzuvem.").left, []);
+    // A hooked join's bound has no row yet: its *I* link is used with the list (hooked-joins.md#hooked-joins), and the list is reported dropped.
+    assert.deepEqual(program("doxar bluwen vuzuvem.").left.flatMap((l) => [l.reason, ...(l.unused ?? [])]), ["dropped", 'list joinSeries:and "doxar bluwen"']);
   });
 
   it("row 64: the sentence after a speech-act verb is its object, as the verb with `darth` writes it", () => {
@@ -343,7 +344,7 @@ describe("translate: a short reply's own parts, through the rebuilt reading (fil
   const leftOf = (...texts: string[]) => program(...texts).left.map((l) => `${l.reading} ${l.reason} ${(l.unused ?? [l.key]).join(",")}`);
   it("a reply's content is used as a full clause's is", () => {
     for (const reply of ["herom blarl zodozel gelazem.", "huxal blarl zodozel gelazem."]) assert.deepEqual(leftOf("zazozon vowurol.", reply), [], reply);
-    assert.deepEqual(leftOf("zazozon vehohel al blohahal.", "zalazun vowurol.", "zarx ar."), []);
+    assert.deepEqual(leftOf("zazozon vehohel al blohahal.", "zalazun vowurol.", "zarx ar."), ['t:0.2 dropped list joinSeries:and "zarx"']);
     assert.deepEqual(leftOf("zazozon vowurol.", "vul."), []);
     assert.deepEqual(leftOf("zazozon vowurol vul.", "vul."), []);
   });

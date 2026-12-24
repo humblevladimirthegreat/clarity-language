@@ -29,8 +29,9 @@ const SERIES_SETS: ReadonlySet<string> = new Set(CODE_TABLE.filter((row) => row.
  * The closed sets a row names by job: those of the code table whose members are whole words, senses, pronouns or
  * hooks (grammar-tables.md#code-table), so a set that gains such a row is keyed by job with it. A member row's root, id and idKey, a `memberEntries` key and a slot's
  * `root` hold the member's job (`question`), never its letters.
+ * The degree words, whole words that every reader reads by job (`degreeJob`), are keyed so too.
  */
-const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set(CODE_TABLE.filter((row) => row.part === "word" || row.part === "sense" || row.part === "rootEnding" || row.part === "hook").map((row) => row.set as JobSet));
+const KEYED_BY_JOB: ReadonlySet<JobSet> = new Set([...CODE_TABLE.filter((row) => row.part === "word" || row.part === "sense" || row.part === "rootEnding" || row.part === "hook").map((row) => row.set as JobSet), "parser.DEGREE_WORDS"]);
 
 /** Whether a row names a set's members by job ({@link KEYED_BY_JOB}). */
 export const isKeyedByJob = (set: string): set is JobSet => KEYED_BY_JOB.has(set as JobSet);

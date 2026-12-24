@@ -97,6 +97,7 @@ export function restrictorMarginRow(tr: Translator, restrictor: Frame, margin: M
   const never = series === SERIES.and && ending === ENDING.concrete;
   const sometimes = series === SERIES.and && ending === ENDING.resume;
   if (margin.name === "almost" ? !(always || never) : !(always || sometimes)) return bad;
+  tr.write(...(restrictor.details ?? []).filter((d) => marginOf(d)));
   const mark = `${always ? "always" : never ? "never" : "sometimes"}(${text})`;
   tr.fromRow(ctx, 94, { when: `${margin.name}Mark`, values: { E: margin.ending, M: mark }, wrap: (t) => tr.w(ctx, t) });
   if (margin.name === "barely" && always) return "beside";

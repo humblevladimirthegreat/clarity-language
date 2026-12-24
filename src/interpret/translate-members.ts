@@ -151,5 +151,5 @@ export function memberClaimRows(tr: Translator, reading: Reading, found: MemberC
     tr.fromRow(plain, 76, view ? { when: "view", values: { H: view.holder, M: held(text), T: held(source) } } : { when: "plain", values: { M: text, T: source } });
     poolClaim(tr, reading, text, claim, 1);
   }
-  tr.use(...found.used);
+  tr.write(...found.used);
 }

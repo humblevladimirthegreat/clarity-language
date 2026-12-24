@@ -1203,11 +1203,12 @@
     "tracked": true
   },
   "scripts/lib/build-job-cache.test.ts": {
-    "hash": "eaa62b41a487",
+    "hash": "f5378c9690b2",
     "reads": [
       "package.json",
       "scripts/agent-rules.ts",
       "scripts/cheat-sheet-blocks.ts",
+      "scripts/claims.ts",
       "scripts/flashcards.ts",
       "scripts/format-json.ts",
       "scripts/grammar-exceptions.ts",
@@ -1220,6 +1221,7 @@
       "scripts/lint-claritish-editor.ts",
       "scripts/lint-claritish-keywords.ts",
       "scripts/lint-cli-entries.ts",
+      "scripts/lint-form-literals.ts",
       "scripts/lint-forward-links.ts",
       "scripts/lint-game.ts",
       "scripts/lint-md-balance.mjs",
@@ -1231,12 +1233,14 @@
       "scripts/lint-test-git.ts",
       "scripts/lint-test-hooks.ts",
       "scripts/lint-typed.ts",
+      "scripts/lint-workarounds.ts",
       "scripts/page-readers.ts",
       "scripts/publish-docs-extras.mjs",
       "scripts/realizer-tables.ts",
       "scripts/round-trip.ts",
       "scripts/runner-ui/tsconfig.json",
       "scripts/unassigned-rows.ts",
+      "scripts/word-test.ts",
       "tsconfig.json"
     ],
     "tracked": true
@@ -7817,7 +7821,7 @@
     "tracked": true
   },
   "src/interpret/solve-details.test.ts": {
-    "hash": "5dcc600bb120",
+    "hash": "f8dc937022f8",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8003,7 +8007,7 @@
     "tracked": true
   },
   "src/interpret/translate-ability.test.ts": {
-    "hash": "1f071cde511a",
+    "hash": "c87dd9df4874",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8069,7 +8073,7 @@
     "tracked": true
   },
   "src/interpret/translate-clauses.test.ts": {
-    "hash": "4fbd24cf913e",
+    "hash": "896ea0cb715f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8082,6 +8086,17 @@
   },
   "src/interpret/translate-climate.test.ts": {
     "hash": "724d468fd531",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/translate-dropped.test.ts": {
+    "hash": "409ff9adc584",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8125,7 +8140,7 @@
     "tracked": true
   },
   "src/interpret/translate-members.test.ts": {
-    "hash": "f82a896221b5",
+    "hash": "2f45663c3223",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8206,7 +8221,7 @@
     "tracked": true
   },
   "src/interpret/translate-sake.test.ts": {
-    "hash": "5cc34436ef42",
+    "hash": "6b466799cd16",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8250,7 +8265,7 @@
     "tracked": true
   },
   "src/interpret/translate-universals.test.ts": {
-    "hash": "16b2b4f5a438",
+    "hash": "1a5e74fd186d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8261,7 +8276,7 @@
     "tracked": true
   },
   "src/interpret/translate.test.ts": {
-    "hash": "0ef840aff933",
+    "hash": "49ffc39e1246",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8316,6 +8331,36 @@
       "data/lexicon-published.csv",
       "package.json",
       "src/interpret/fixtures/actions-wizard.txt",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/word-test.test.ts": {
+    "hash": "0463c5dd23c0",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "docs/grammar/advanced/special-values.md",
+      "docs/grammar/beginner/clause-sequence.md",
+      "docs/grammar/beginner/clause.md",
+      "docs/grammar/beginner/firm-soft.md",
+      "docs/grammar/beginner/hooks.md",
+      "docs/grammar/beginner/knowing.md",
+      "docs/grammar/beginner/spans.md",
+      "docs/grammar/beginner/speech-moves.md",
+      "docs/grammar/beginner/very-and-slightly.md",
+      "docs/grammar/intermediate/because-and-iff.md",
+      "docs/grammar/intermediate/evidentiality.md",
+      "docs/grammar/intermediate/feelings.md",
+      "docs/grammar/intermediate/list-structure.md",
+      "docs/grammar/intermediate/mirative.md",
+      "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/number-roles.md",
+      "docs/grammar/intermediate/tag-pronouns.md",
+      "docs/grammar/intermediate/topic.md",
+      "docs/grammar/intermediate/verb-and-stance-joins.md",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true

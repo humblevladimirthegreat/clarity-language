@@ -33,7 +33,7 @@ Sections named by data:
 - #hyperbole: 1 construction home, 11 grammar row cites (src/grammar/)
 - #scalar-ra-ru: 3 grammar row cites (src/grammar/)
 - #the-umpteenth-place-toward-the-end-or-the-start: 5 grammar row cites (src/grammar/)
-- #special-number-as-stance: 8 grammar row cites (src/grammar/)
+- #special-number-as-stance: 8 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #advanced-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- special-values.md
 -->

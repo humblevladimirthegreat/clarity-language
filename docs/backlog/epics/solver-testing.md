@@ -98,7 +98,7 @@ The user asked on 2026-12-24 that new checks run only when they need to.
 ## Known wrong answers
 <a id="known"></a>
 
-Each line is one case of a file given to `node scripts/reading.mjs probe FILE`, run on 2026-12-24, with no part reported left out. Read the cited section before changing anything: a line may be a reading the page allows.
+Each line is one case of a file given to `node scripts/reading.mjs probe FILE`, run on 2026-12-24. No part was reported left out then. `solver-word-test` has since made the translation report the word at fault (reason `dropped`) in the lines with `wamezem hal`, `waburom`, `wruabal`, `z<kimchi>`, `zazozon dal vayebel.`, `zalazun dedal dehedel dal dul vozedal.`, `zazedal gerulol gamezem gul gelazem gal.` and `doxar bluwen vuzuvem.`; their answers are still wrong. Read the cited section before changing anything: a line may be a reading the page allows.
 
 | Statement | Question | The solver | Should be | Page |
 |---|---|---|---|---|
@@ -115,6 +115,32 @@ Each line is one case of a file given to `node scripts/reading.mjs probe FILE`, 
 | `gagugom zerl zalazun vezuyol.` | `gagugom zarl zalazun vezuyol.` | yes | unknown | `stand-in-vowels.md` |
 | `zazozon vehohel. xezem xun zazozor vowurol.` | `zazozon vowurol.` | yes | no | `sentence-linkers.md` |
 | `zazozon vozuyel. xuon hal zazozor vozuyel.` | | clash | no clash | `sentence-linkers.md` |
+| `zazozon thevum vowurol.` | `zazozon thugem vowurol.` | yes | unknown | `knowing.md#live-vs-memory` |
+| `zazozon thevum vowurol. zazozon thugem vowurol vul.` | | clash | no clash | `knowing.md#live-vs-memory` |
+| `verulal thubol th+50.` | `verulal.` | yes | unknown | `number-roles.md#number-as-stance-by-marker` |
+| `zuwen thalor vowurol.` | `zuwen thalol vowurol.` | yes | unknown | `want-and-decide.md#want` |
+| `zuwen thagor vowurol.` | `zuwen thagol vowurol.` | yes | unknown | `intention.md#plan-predict` |
+| `zuwen thoger vowurol.` | `zuwen thogel vowurol.` | yes | unknown | `want-and-decide.md#decision-revisability` |
+| `zazozon huvur vowurol.` | `zazozon huvul vowurol.` | yes | unknown | `already-still-yet.md#stage-of-change` |
+| `zazozon vowurol thahum blerulal.` | `zazozon vowurol thewom thahum blerulal.` | yes | unknown | `cause.md#mechanism` |
+| `zuwen vowurol.` | `zuwenx vowurol.` | yes | unknown | `plurality.md#person-role-x` |
+| `zazozon vowurol hal.` | `zazozon vowurol wamezem hal.` | yes | unknown | `very-and-slightly.md#grading-a-quality` |
+| `zazozon waburom godozel.` | `zazozon godozel.` | yes | unknown | `very-and-slightly.md#grading-a-quality` |
+| `zazozon dogozelx wruabal grazal vayebel.` | `zazozon dogozelx grazal vayebel.` | yes | unknown | `stacked-markers.md#stacked-markers` |
+| `glegol z<kimchi> gamezem.` | `z<kimchi> gamezem.` | yes | unknown | `spans-as-words.md#mention` |
+| `zazozon zalazun zam vowurol.` | `zazozon zalazun zal vowurol.` | yes | unknown | `joins.md#join-endings` |
+| `zazozon dal vayebel.` | `zazozon dar vayebel.` | yes | no | `joins.md#standalone-phrase` |
+| `zazozon vowurol vur.` | `zazozon vowurol vul.` | yes | unknown | `joins.md#unspecified-member-r-phrase` |
+| `zazozon vowurol vul.` | `zazozon vowurol vuel.` | yes | unknown | `rank-joins.md#invert-u-stacks` |
+| `zalazun zahelan zan dedal vozedal.` | `zalazun zahelan zal dedal vozedal.` | yes | unknown | `set-joins.md#named-phrase-n` |
+| `zalazun dedal dehedel dal dul vozedal.` | `zalazun dedal dehedel dul dul vozedal.` | yes | unknown | `set-joins.md#and-or-and-denying-a-whole-list` |
+| `zazedal gerulol gamezem gul gelazem gal.` | `zazedal gelazem.` | no | yes | `list-structure.md#fence-nesting` |
+| `zazozon vanam derl zar vowurol.` | `zazozon vanam derl zur vowurol.` | yes | unknown | `fill-ask-roles.md#fill-ask-arity` |
+| `zazozon vezuyol darm zalazun vehohel.` | `zazozon vezuyol darl zalazun vehohel.` | yes | unknown | `stand-in-vowels.md#stand-in` |
+| `zazozon vowurol thovam blarl zalazun vehohel.` | `zazozon vowurol thovam blurl zalazun vehohel.` | yes | unknown | `stand-in-vowels.md#stand-in` |
+| `zazozon vozuyel haxual blozulul.` | `zazozon vozuyel hual.` | yes | unknown | `hooked-joins.md#hooked-joins-time` |
+| `doxar bluwen vuzuvem.` | `duxar bluwen vuzuvem.` | yes | unknown | `hooked-joins.md#hooked-joins-hooks` |
+| `zazozon varuyol xam al zalazun vehohel.` | `zazozon varuyol xam el zalazun vehohel.` | yes | unknown | `hooks.md#discourse-hooks` |
 
 **No page teaches these three directly.** A `u` join after a list its own join has closed denies the whole list (`set-joins.md#and-or-and-denying-a-whole-list`), and `zal` after one item is *just*, so the two together would be *not just*. The solver answers `no` to each question, as if the act itself were denied: `zazozon vowurol val vul.` (`zazozon vowurol.`), `zahelan zal zul vozuyel.` (`zahelan vozuyel.`), `zodozel gelazem gal gul.` (`zodozel gelazem.`).
 

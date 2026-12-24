@@ -97,13 +97,15 @@ describe("translate: a joined subject with a kin number (rows 28 and 76, generat
 
 describe("translate: a role pointer as an item of a list (pronouns.md#role-pointers)", () => {
   it("is read in a rank list, a route and an *or* list, as the person it points to", async () => {
-    assert.deepEqual(tr("zalazun vowurol.", "zwuzer zazozon zol veruvol.").left, []);
+    // A rank with a verb is a whole: it answers itself, and no row says what each member did.
+    const dropped = (...texts: string[]) => tr(...texts).left.flatMap((l) => [l.reason, ...(l.unused ?? [])]);
+    assert.deepEqual(dropped("zalazun vowurol.", "zwuzer zazozon zol veruvol."), ["dropped", 'list joinSeries:rankMore "zwuzer zazozon zol"']);
     assert.equal(await ask(["zalazun vowurol.", "zwuzer zazozon zol veruvol."], "zalazun zazozon zol veruvol."), "yes");
     assert.equal(await ask(["zalazun vowurol.", "zwuzer zazozon zol veruvol."], "zazozon zalazun zol veruvol."), "unknown");
     assert.equal(await ask(["zalazun vowurol.", "zwuzer zazozon zaol veruvol."], "zalazun zazozon zaol veruvol."), "yes");
     assert.equal(await ask(["zalazun vowurol.", "zwuzer zazozon zel veruvol.", "zazozon veruvol vul."], "zalazun veruvol."), "yes");
     // *Whoever it was*: the part no word fills.
-    assert.deepEqual(tr("vowurol.", "zwuzur zazozon zol veruvol.").left, []);
+    assert.deepEqual(dropped("vowurol.", "zwuzur zazozon zol veruvol."), ["dropped", 'list joinSeries:rankMore "zwuzur zazozon zol"']);
     assert.equal(await ask(["vowurol.", "zwuzur zazozon zel veruvol.", "zazozon veruvol vul."], "zalazun veruvol."), "unknown");
   });
 });

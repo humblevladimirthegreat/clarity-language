@@ -146,6 +146,7 @@ function leftWhy(left: LeftOut): string {
   if (left.reason === "noRow") return `the solver has no row for ${what}`;
   if (left.reason === "unused") return `the rows for ${what} leave ${(left.unused ?? []).map((u) => `\`${u}\``).join(", ") || "a part"} unused`;
   if (left.reason === "fragment") return "it is a fragment, not a claim";
+  if (left.reason === "dropped") return `the program does not hold ${(left.unused ?? []).map((u) => `\`${u}\``).join(", ")}`;
   return `${what}: ${left.reason}`;
 }
 
@@ -153,7 +154,7 @@ function leftWhy(left: LeftOut): string {
 export const left: Check = async (spec) => {
   const seen = new Set<string>();
   return (await clashesOf(spec)).left.flatMap((l): Finding[] => {
-    const key = JSON.stringify([l.reading, l.construction, l.key, l.reason]);
+    const key = JSON.stringify([l.reading, l.construction, l.key, l.reason, l.unused]);
     if (seen.has(key)) return [];
     seen.add(key);
     return [{ check: "left", level: "note", ids: idsOf(spec, [l.reading]), message: `Cannot tell what ${idOf(spec, l.reading)} adds: ${leftWhy(l)}.` }];

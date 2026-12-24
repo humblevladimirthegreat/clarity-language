@@ -20,6 +20,7 @@ import { besidePair, readingPair } from "./translate-pairs.js";
 import type { Ctx, Frames, Why } from "./translate-types.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
+import { droppedLine, termWords } from "./translate-dropped.js";
 import type { Detail, Frame, Link, Reading, Term } from "./types.js";
 import { memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -145,6 +146,8 @@ export function loneSakeRow(tr: Translator, reading: Reading, s: LoneSake): void
   else tr.notes.push({ reading: reading.id, frame: s.frame });
   tr.use(s.link, ...reading.frames);
   if (!accountReading(tr, reading, readingParts(reading))) return;
+  // With no act before it the sake word has nothing to be about, so the program holds none of it.
+  if (!act) tr.left.push(droppedLine(reading, "frame", s.frame.key, [...s.frame.words, ...(s.frame.party ? termWords(s.frame.party) : [])]));
   tr.readings.push(reading.id);
   tr.lines.push(`% ${reading.id}`, `on(${id}).`, ...out);
 }

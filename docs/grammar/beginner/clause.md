@@ -22,7 +22,7 @@ Page shape read by code:
 Sections named by data:
 - #who-acts-and-the-action: 4 construction homes, 4 interpreter classes, 17 grammar row cites (src/grammar/)
 - #direct-object-d: 2 construction homes, 8 grammar row cites (src/grammar/)
-- #adjectives-ɡ: 2 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
+- #adjectives-ɡ: 2 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #adverbs-h: 3 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
 - #stance-th: 10 grammar row cites (src/grammar/)

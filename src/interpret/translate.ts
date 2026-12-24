@@ -61,6 +61,7 @@ import {
   nounHinge as sayNounHinge,
   pool as poolClaim,
 } from "./translate-conditions.js";
+import { droppedParts } from "./translate-dropped.js";
 import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { deniedLists, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
 import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
@@ -196,6 +197,11 @@ export class Translator {
   /** The accounting guard: the parts the current reading's rows used, and the readings whose claims they wrote. */
   used = new Set<object>();
   visited: Reading[] = [];
+  /**
+   * The details the rows wrote as terms, and the lists whose members they wrote. {@link used} says that a row read a
+   * part, and this that the program holds it: a part it lacks is reported dropped (`droppedParts`).
+   */
+  readonly wrote = new Set<object>();
   /** The kind word of the current reading's universal: a pronoun that resumes it is bound by the universal (no row yet). */
   bound = new Set<LexWord>();
   readonly accounting = new Map<ReadingId, { parts: Part[]; used: ReadonlySet<object> }>();
@@ -417,6 +423,7 @@ export class Translator {
       // A kin number counts nothing: it says whose relative the thing is, so it is a detail with its party (generations.md#kin-generations).
       if (number && wordValue(number)?.kind !== "kin") {
         const range = detailRange(detail);
+        if (range || wordValue(number)) this.writeNumber(detail);
         if (range) {
           this.ranges.set(range.text, range.range);
           range.ends.forEach((end) => this.value(end));
@@ -446,6 +453,7 @@ export class Translator {
       // The verbless claim's predicate carries its own adjective detail (`zazozon gadamul.`), so the pooled one does too.
       const adj = { ...thing(d.words[0]!), details: [d] };
       if (adj.kind !== "thing") continue;
+      this.wrote.add(d);
       const isa = `isa(${text},${name(adj.root)})`;
       const head = view ? `view(${view},${isa})` : isa;
       const probe: string[] = [];
@@ -457,6 +465,7 @@ export class Translator {
   }
 
   detail(detail: Detail, ctx: Ctx): string {
+    for (const part of [detail, ...(detail.frames ?? [])]) this.wrote.add(part);
     const number = detailNumber(detail);
     // Row 61: the vowel on the adjective, or `oda` on `/w/` before it, grades it, `able(V, Adj)`, by its plain word
     // (`dogozel guzemexal` and `dogozel wodaxal guzemel` write `able(open, "guzemel")`).
@@ -489,6 +498,7 @@ export class Translator {
     const details = t.details.map((d) => {
       const range = detailNumber(d) ? detailRange(d) : undefined;
       if (!range) return this.detail(d, own);
+      this.writeNumber(d);
       this.ranges.set(range.text, range.range);
       range.ends.forEach((end) => this.value(end));
       return `dt(${str(d.key)},${range.text})`;
@@ -630,6 +640,17 @@ export class Translator {
     for (const p of parts) if (p) this.used.add(p);
   }
 
+  /** Mark parts used that a row writes by its own path: a list by its members, a detail as an argument of its own. */
+  write(...parts: object[]): void {
+    this.use(...parts);
+    for (const p of parts) this.wrote.add(p);
+  }
+
+  /** Mark a number detail written as its value or its range, with the far end of the range. */
+  writeNumber(detail: Detail): void {
+    this.write(detail, ...(detail.details ?? []).filter((d) => d.kind === "range"));
+  }
+
   /** A frame and the stance list that denies it (`thul`): the list's own polarity frames are used with it. */
   useDenied(reading: Reading, frame: Frame): void {
     this.use(frame);
@@ -662,6 +683,7 @@ export class Translator {
       if (!(e instanceof NoRow)) throw e;
       this.leave(reading, e.why);
     }
+    if (this.readings.at(-1) === reading.id) this.left.push(...droppedParts(this, reading));
   }
 
   /** The reading by the row that reads it: a noun hinge, a sake, a clause list, a reading of talk alone, or a claim. */
@@ -1024,7 +1046,7 @@ export class Translator {
     const named: string[] = [];
     const names = (i: number): string => (named[i] ??= this.kind(z.members[i]!, `${memberText("form.roleLetter", ROLE.subject)}${i + 1}`, ctx));
     if (!claim.verb && series === SERIES.rankMore && n === 2 && scale.values["role"] === "scale") {
-      this.use(z, scale);
+      this.write(z, scale);
       // Row 69: FORMER as the bar ranks the one name against how it used to be.
       if (formerBarOf(claim)) return { heads: [{ text: rowHead(69, 0, { S: this.detail(scale, ctx), A: names(0) }), claim }] };
       return { heads: [{ text: rowHead(17, 0, { S: this.detail(scale, ctx), A: names(0), B: names(1) }), claim }] };
@@ -1042,7 +1064,7 @@ export class Translator {
     else if ((series === SERIES.rankMore || (series === SERIES.inOrder && !claim.verb)) && role === "scale" && n >= 2) heads = this.rankHeads(scale, ctx, series, n, names, pair);
     else if (series === SERIES.equalRank && role === "equative" && n >= 2 && (ending === ENDING.concrete || ending === ENDING.abstract)) heads = this.tieHeads(claim, scale, ctx, ending, n, names, pair);
     if (!heads) return undefined;
-    this.use(z, scale);
+    this.write(z, scale);
     if (!claim.verb) return { heads };
     return { heads: [{ text: this.claim(claim, ctx), claim }, ...heads], acts: z };
   }
@@ -1056,6 +1078,7 @@ export class Translator {
     const place = inner.length === 1 ? detailNumber(inner[0]!) : undefined;
     if (place) {
       if (claim.verb) return undefined;
+      this.write(inner[0]!);
       return [{ text: rowHead(32, 0, { S: this.detail({ ...scale, details: undefined }, ctx), A: names(0), N: this.value(place) }), claim }];
     }
     if (inner.some((d) => detailNumber(d))) return undefined;
@@ -1089,6 +1112,7 @@ export class Translator {
       const inverse = wordStem(factor)?.marker === "-";
       const v = this.value(factor);
       if (inverse && !/^v\(-/.test(v)) return undefined;
+      this.write(inner[0]!);
       const [a, b] = inverse ? [names(1), names(0)] : [names(0), names(1)];
       return [{ text: rowHead(24, 1, { S: this.detail({ ...scale, details: undefined }, ctx), A: a, B: b, V: inverse ? v.replace(/^v\(-/, "v(") : v }), claim }];
     }
@@ -1119,7 +1143,7 @@ export class Translator {
         ? this.term(item, place.kind, { ...ctx, asserted: false })
         : this.term(item, placeOf(claim, list), ctx);
       subst.set(list, { text: enc, term: item });
-      this.use(list);
+      this.write(list);
       out = replaceTerm(out, list, item);
     }
     return { text: this.claim(claim, { ...ctx, subst }), claim: out };
@@ -1178,7 +1202,8 @@ export class Translator {
       if (others.some((t) => !lists.has(t))) return undefined;
       mention();
       const heads = items.map((c) => ({ text: this.claim(c, ctx), claim: c }));
-      this.use(v, ...shared, ...links);
+      this.write(v);
+      this.use(...shared, ...links);
       return { heads, verbs: true };
     }
     const l = pairing.partners?.find((t): t is ListTerm => others.includes(t) && memberList(t) && t.members.length === v.members.length && !claim.predicate.includes(t));
@@ -1197,7 +1222,8 @@ export class Translator {
       const body: Literal[] = [...filledHeads(44, { values: { "ls(Id, P)": ls, k: String(k + 1) } })[0]!.body, ...skip.map((m) => ({ atom: `X!=${m}` }))];
       return { text, claim: c, unasked: true as const, body };
     });
-    this.use(v, l, pairing, ...shared, ...links);
+    this.write(v, l);
+    this.use(pairing, ...shared, ...links);
     return { heads, verbs: true, paired: true };
   }
 
@@ -1221,10 +1247,12 @@ export class Translator {
       const one: Claim = { ...claim, predicate: [{ kind: "thing", head: word, root: word.family.roots.join(""), named: false, details: [d] }] };
       heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, memberText("form.roleLetter", ROLE.subject), ctx), K: this.kind(one.predicate[0]!, memberText("form.roleLetter", ROLE.adjective), ctx) } })[0]!.term, claim: one });
     } else if (relatesMembers(d) && z.members.every((m) => m.kind === "thing" && m.named)) {
+      this.write(z);
       // Row 28, the verbless case of row 76: the pairs are the list's whole claim, its heads.
       for (const pair of likenessPairs(z, d)) heads.push({ text: this.claim(pair, ctx), claim: pair });
     } else return undefined;
-    this.use(z, d);
+    this.use(z);
+    this.write(d);
     return { heads, one: true };
   }
 
@@ -1241,7 +1269,7 @@ export class Translator {
     if (shared?.length !== 1 || !z.members.every((m) => m.kind === "thing" && m.named)) return undefined;
     const word = shared[0]!.words[0]!;
     if (shared[0]!.words.length !== 1 || word.family.kind !== "content") return undefined;
-    this.use(shared[0]!);
+    this.write(shared[0]!);
     return { ...claim, predicate: [{ kind: "thing", head: word, root: word.family.roots.join(""), named: false, details: [shared[0]!] }] };
   }
 
@@ -1285,7 +1313,7 @@ export class Translator {
       const variable = set ? "M" : "X";
       for (const link of reading.links) if (link.kind === "pairing" && group.some((l) => l.join && link.words.includes(l.join))) this.use(link);
       group.forEach((l, i) => {
-        this.use(l);
+        this.write(l);
         const place = placeIn(claim, l);
         const ls = this.term(l, place, ctx);
         const v = group.length > 1 ? `${variable}${i + 1}` : variable;

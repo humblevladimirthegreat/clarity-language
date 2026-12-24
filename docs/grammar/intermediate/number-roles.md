@@ -21,9 +21,9 @@ Sections named by data:
 - #number-as-verb-by-marker: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #number-as-adverb-by-marker: 10 grammar row cites (src/grammar/)
 - #number-as-interjection-by-marker: 1 construction home, 7 grammar row cites (src/grammar/)
-- #number-as-discourse-marker-by-marker: 1 construction home, 6 grammar row cites (src/grammar/)
+- #number-as-discourse-marker-by-marker: 1 construction home, 6 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #number-as-degree: 1 rejection, 14 grammar row cites (src/grammar/)
-- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 23 grammar row cites (src/grammar/)
+- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 23 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
 -->

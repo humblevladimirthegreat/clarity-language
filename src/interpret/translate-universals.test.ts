@@ -147,7 +147,7 @@ describe("translate: a closed `zual` beside a list or a second set (rows 8, 11 a
   it("two *and* lists claim no pair, a set and a list under *if* stay whole, and a second set beside MAY has no row", async () => {
     assert.equal(await ask(["zazozon dabedal daledel dal vobohal balazun bahelan bal."], "zazozon dabedal vobohal balazun."), "unknown");
     const under = [file, "zazozon dual gavonal vobohal balazun bahelan bal thohem blerulal.", "zerulal vuzuvem."];
-    assert.deepEqual(tr(...under).left, []);
+    assert.deepEqual(tr(...under).left.flatMap((l) => [l.reason, ...(l.unused ?? [])]), ["dropped", 'list joinSeries:and "balazun bahelan bal"']);
     assert.equal(await ask(under, "zazozon d<src/a.ts> vobohal balazun."), "unknown");
     assert.deepEqual(left("thomam zazozon dual gavonal vobohal bual geyel."), ["noRow joinSeries:everythingBut"]);
   });

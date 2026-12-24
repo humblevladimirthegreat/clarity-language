@@ -180,7 +180,7 @@ describe("translate: list ids, keyed by the reading that holds the list", () => 
   it("a list in a content clause is not the outer list", async () => {
     const said = ["zodozel zogozel zal vanam darl zar vowurol."];
     const t = program(...said);
-    assert.deepEqual(t.left, []);
+    assert.deepEqual(t.left.flatMap((l) => [l.reason, ...(l.unused ?? [])]), ["dropped", 'list joinSeries:and "zar"']);
     assert.match(t.program, /^holds\(ana\(z\(ls\("t:0\.0",z\)\),d\(cl\(owuro\(z\(ls\("t:0\.0\/d",z\)\)\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
     assert.equal(await ask(said, "zodozel vowurol."), "unknown");
   });

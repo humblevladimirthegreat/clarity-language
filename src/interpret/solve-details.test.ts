@@ -142,6 +142,7 @@ describe("solve: who a say word names, an adjective on a named thing under a wra
     const t = translate(said(["zazozon godozel vul."]), base);
     assert.deepEqual(t.readings, []);
     assert.deepEqual(t.left.map((l) => [l.reason, l.key]), [["noRow", "joinSeries:not"]]);
-    assert.deepEqual(translate(said(["zazozon dur vayebel."]), base).left, []);
+    // An empty list in a role has no member to deny, so the reading is kept and its claim is reported dropped.
+    assert.deepEqual(translate(said(["zazozon dur vayebel."]), base).left.flatMap((l) => [l.reason, ...(l.unused ?? [])]), ["dropped", 'claim joinSeries:not "zazozon dur vayebel"']);
   });
 });

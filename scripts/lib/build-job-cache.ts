@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { sourceHash } from "./doc-reads.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
+import { exampleView } from "./example-view.ts";
 import { BUILD_JOBS, commandLine, type BuildJob, type JobCache } from "./build-jobs.ts";
 import { blobHash, readJson, readTree, unitKeys, writeJson, type FileKey, type KeyUnit } from "./test-cache.ts";
 import { scanImports, scanKey, type ImportScan } from "./test-imports.ts";
@@ -96,6 +97,15 @@ export function recordedReason(record: JobRecord, cache: Cached): string | undef
 /** What {@link jobUnits} reads besides the jobs: each job's record, a file's text, and whether a path exists on disk. */
 export type JobInputs = { records: JobRecords; source: (path: string) => string; exists: (path: string) => boolean };
 
+/** Whether a read is a grammar page, whose examples alone a job with `pages: "examples"` reads. */
+const isGrammarPage = (path: string): boolean => path.startsWith("docs/grammar/") && path.endsWith(".md");
+
+/** The key line of the pages a job reads the examples of: a hash of each page's view, by its path. */
+function examplesLine(pages: readonly string[], inputs: JobInputs): string {
+  const views = pages.filter(inputs.exists).map((path) => `${path}\n${exampleView(inputs.source(path))}`);
+  return `examples ${sourceHash(views.join("\n"))}`;
+}
+
 /** The tsconfig.json files esbuild may read for a bundle of `entry`: one in each folder from the entry's up to the root. */
 function tsconfigsAbove(entry: string): string[] {
   const out: string[] = [];
@@ -110,7 +120,7 @@ export function jobUnits(jobs: readonly BuildJob[], inputs: JobInputs): KeyUnit[
   const units: KeyUnit[] = [];
   for (const job of jobs) {
     if (!cacheable(job)) continue;
-    const { entry, outputs = [], caches = [], spawns = {} } = job.cache;
+    const { entry, outputs = [], caches = [], spawns = {}, pages } = job.cache;
     const record = inputs.records[job.label];
     const unit = (reason: string): KeyUnit => ({ name: job.label, entries: [entry], reads: [], reason });
     if (!record) {
@@ -131,7 +141,9 @@ export function jobUnits(jobs: readonly BuildJob[], inputs: JobInputs): KeyUnit[
     const cacheReads = record.tmp.filter((path) => path.startsWith(CACHE_DIR) && !caches.includes(path));
     const bundleConfigs = record.bundles.flatMap(tsconfigsAbove);
     const reads = [...new Set([...record.reads, ...byHand, ...cacheReads, ...bundleConfigs])].sort();
-    units.push({ name: job.label, entries: [entry, ...record.bundles], reads, trees: record.trees, extra: [`command ${commandLine(job)}`] });
+    const viewed = pages ? reads.filter(isGrammarPage) : [];
+    const extra = [`command ${commandLine(job)}`, ...(pages ? [examplesLine(viewed, inputs)] : [])];
+    units.push({ name: job.label, entries: [entry, ...record.bundles], reads: reads.filter((path) => !viewed.includes(path)), trees: record.trees, extra });
   }
   return units;
 }

@@ -12,6 +12,7 @@ import { blankSites } from "./host.js";
 import { buildLog, readQuestion } from "./log.js";
 import type { SolveVerdict } from "./solve.js";
 import { follows } from "./solve-questions.js";
+import { leftWhole } from "./translate-types.js";
 import type { Reading, Term } from "./types.js";
 
 /** An example the translator took whole, with its one reading. */
@@ -136,7 +137,7 @@ async function ask(turn: string, question: string, want: SolveVerdict, tables: C
   const answer = await follows(log, read, { lexicon: tables, asker: { turn: 0 } });
   if (answer.verdict === want) return want;
   const turnIds = new Set(log.readings.map((r) => r.id));
-  return answer.left.some((l) => turnIds.has(l.reading)) ? "left" : answer.verdict;
+  return answer.left.some((l) => leftWhole(l) && turnIds.has(l.reading)) ? "left" : answer.verdict;
 }
 
 /** Run both checks over each statement among the examples. */

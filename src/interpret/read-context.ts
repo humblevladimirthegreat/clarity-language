@@ -19,7 +19,7 @@ import type {
   SharedRecord,
 } from "../parse/types.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
-import { degreeJob } from "../parse/mark-context.js";
+import { degreeJob } from "../forms/word-reads.js";
 import { kinNumber } from "../parse/kin-number.js";
 import { kinBody } from "../forms/number-body.js";
 import { type ClassRow, classOf, overlayClassKey, rowOf } from "./classes.js";

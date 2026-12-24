@@ -15,6 +15,7 @@ import { tmpPath, tmpRel } from "../tmp-paths.js";
 import type { WholeExample } from "./self-answer.js";
 import { normalize } from "./normalize.js";
 import { translate } from "./translate.js";
+import { leftWhole } from "./translate-types.js";
 import type { Frame, Reading, Term } from "./types.js";
 
 /** The parts of a reading, walked apart from the translator's own inventory: frames (and their inner frames), links, SHARED details, blanks. */
@@ -57,10 +58,13 @@ export type Walk = {
   whole: WholeExample[];
 };
 
+/** What a walk reads of a page's Markdown, when not all of it (scripts/lib/example-view.ts). */
+export type PageView = (markdown: string) => string;
+
 /** Each grammar example under `docs/grammar` that has readings, with its file: the walk `npm run sweep` and `npm run scope-report` share. */
-export function forEachExample(tables: ClassifyTables, visit: (file: string, example: Example) => void): void {
+export function forEachExample(tables: ClassifyTables, visit: (file: string, example: Example) => void, view: PageView = (page) => page): void {
   for (const file of passFiles(["docs/grammar"])) {
-    for (const example of collectFileSpans(file, readFileSync(file, "utf8"), tables, CORPUS_PARSER).examples) {
+    for (const example of collectFileSpans(file, view(readFileSync(file, "utf8")), tables, CORPUS_PARSER).examples) {
       if (example.readings.length) visit(file, example);
     }
   }
@@ -84,7 +88,7 @@ export function writeSnapshot(name: string, data: unknown): string {
  * Walk the grammar examples under `docs/grammar` through `translate()`. Each example's readings are walked in the normal
  * form the translator reads (normalize.ts), so its parts are the objects the translator used.
  */
-export function walkAccounting(tables: ClassifyTables): Walk {
+export function walkAccounting(tables: ClassifyTables, view?: PageView): Walk {
   const walk: Walk = { kept: 0, silent: [], threw: [], unnamed: [], left: [], whole: [] };
   forEachExample(tables, (file, example) => {
     const readings = normalize(example.readings);
@@ -118,7 +122,7 @@ export function walkAccounting(tables: ClassifyTables): Walk {
       if (l.reason === "unused" && !l.unused?.length) walk.unnamed.push(`${file}: ${example.text}: unused names its parts`);
     }
     const only = readings.length === 1 ? readings[0] : undefined;
-    if (only && !t.left.length && t.readings.includes(only.id)) walk.whole.push({ file, text: example.text, reading: only });
+    if (only && !t.left.some(leftWhole) && t.readings.includes(only.id)) walk.whole.push({ file, text: example.text, reading: only });
   });
   return walk;
 }

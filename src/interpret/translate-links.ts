@@ -257,6 +257,7 @@ export function duringOf(tr: Translator, reading: Reading, plain: boolean): Duri
 /** The `while` row's rules, once the reading's own claim (without the hinge) is written as `E1`. */
 export function duringRules(tr: Translator, during: During, e1: string, ctx: Ctx): void {
   const { content, inline } = during;
+  tr.write(during.detail);
   const e2 = tr.claim(content.claim, { ...ctx, reading: content, asserted: false, ...(inline ? {} : { id: str(content.id) }) });
   if (inline) {
     tr.rule(ctx, e2, []);

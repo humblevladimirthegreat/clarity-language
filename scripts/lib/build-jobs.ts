@@ -24,6 +24,11 @@ export type JobCache =
       /** Caches of the job's own under tmp/cache/, which it keys itself: a read of one is no input. */
       caches?: readonly string[];
       /**
+       * The job reads each grammar page through `exampleView` (scripts/lib/example-view.ts): its key hashes that view of
+       * the pages in place of the pages, so an edit to prose does not run it.
+       */
+      pages?: "examples";
+      /**
        * A process the job starts that the read record cannot follow (not Node), by the program the record names, with
        * the files it reads, listed by hand.
        */
@@ -162,6 +167,10 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   // the lookahead cache and serves unchanged trips from the trip cache (docs/meta/round-trip.md#trip-cache), files it
   // rewrites, so neither enters its key.
   { label: "round-trip variants", ...tsx("scripts/round-trip.ts", "--variants", "--check"), cache: cached("scripts/round-trip.ts", { caches: ["tmp/cache/lookahead.json", "tmp/cache/round-trip-variants-trips.json"] }) },
+  // The word test (docs/meta/solver.md#word-test): fails on a word whose loss or swap the solver does not notice and no
+  // list covers. Its inputs are the pages' examples, the parser and rows, the translator and the two lists, so an edit to
+  // prose does not run it. Like the job above, only a full build and verify --since run it.
+  { label: "word test", ...tsx("scripts/word-test.ts"), cache: cached("scripts/word-test.ts", { pages: "examples" }) },
   { label: "eslint", command: "eslint", args: ["--cache", "--cache-location", tmpRel("cache", "eslint"), "docs/grammar/.vitepress/components", "scripts", "src"], cache: { own: "eslint --cache" } },
   // VitePress builds dist/grammar/, then the publish extras; .venv/bin/python packages the flashcard decks from the pack
   // JSON Node has just written, so it reads only its script and the genanki pin besides.
