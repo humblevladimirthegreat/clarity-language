@@ -171681,5 +171681,242 @@
       "id": "summaries-templates",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T12:56:20.076Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 1.05
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.05
+      }
+    },
+    "seq": 8738,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:56:20.111Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:56:20.095Z",
+      "id": "summaries-sound-lexicon",
+      "kind": "step-begun",
+      "main": "e285177eeb39f116514adbbc05c801aefea6d698",
+      "step": "rebase",
+      "tip": "ee2d95a8cf974e3ca4818b6f2003fe23e750ad11"
+    },
+    "seq": 8739,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:56:20.286Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:56:20.272Z",
+      "id": "summaries-sound-lexicon",
+      "kind": "step-begun",
+      "main": "e285177eeb39f116514adbbc05c801aefea6d698",
+      "step": "rebase",
+      "tip": "0f7a4e7f4b40fc13059718bbc8768fa07f78268e"
+    },
+    "seq": 8740,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:58:29.048Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "session-added",
+      "session": "13cf86ee-60de-47c7-8ce2-70aedfd28f24"
+    },
+    "seq": 8741,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:58:29.090Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:58:29.072Z",
+      "id": "summaries-sound-lexicon",
+      "kind": "step-begun",
+      "main": "e285177eeb39f116514adbbc05c801aefea6d698",
+      "step": "verify",
+      "tip": "c0eb2b9d947faa7f9c97cc559129e1345b76cde9"
+    },
+    "seq": 8742,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:01:24.360Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 0.99
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.99
+      }
+    },
+    "seq": 8743,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:01:24.428Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:01:24.409Z",
+      "id": "summaries-sound-lexicon",
+      "kind": "step-begun",
+      "main": "e285177eeb39f116514adbbc05c801aefea6d698",
+      "step": "merge",
+      "tip": "c0eb2b9d947faa7f9c97cc559129e1345b76cde9"
+    },
+    "seq": 8744,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:01:24.659Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:01:24.641Z",
+      "id": "summaries-sound-lexicon",
+      "kind": "step-begun",
+      "main": "0fee12dc4bab88eadbf69f6d5d1ff7316dec5268",
+      "step": "fold",
+      "tip": "c0eb2b9d947faa7f9c97cc559129e1345b76cde9"
+    },
+    "seq": 8745,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:01:25.059Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:01:25.044Z",
+      "id": "summaries-sound-lexicon",
+      "kind": "step-begun",
+      "main": "0fee12dc4bab88eadbf69f6d5d1ff7316dec5268",
+      "step": "cleanup",
+      "tip": "c0eb2b9d947faa7f9c97cc559129e1345b76cde9"
+    },
+    "seq": 8746,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:01:25.496Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 31,
+        "lines": {
+          "backlog": {
+            "added": 125,
+            "moved": 0,
+            "removed": 174
+          },
+          "code": {
+            "added": 781,
+            "moved": 0,
+            "removed": 139
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 29,
+            "moved": 0,
+            "removed": 27
+          },
+          "meta": {
+            "added": 4,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 17,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 84,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 1040,
+        "lines_modified": 74,
+        "lines_removed": 342
+      },
+      "id": "summaries-sound-lexicon",
+      "kind": "done"
+    },
+    "seq": 8747,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
   }
 ]
