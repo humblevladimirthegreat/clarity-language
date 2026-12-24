@@ -12884,3 +12884,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
+
+### OPT-201 Read for the next cluster before a wait only when it fits
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `a14919cb6`, `tips-from_page-parser-differences.md` #1
+- **Cause:** in `page-parser-differences` P4 (calls 47 to 75, from 206k to 311k of context) and P5 (calls 63 to 73, from 274k to 320k) the owner read for the next cluster while a scoped verify ran, then handed that cluster to the next phase, which read most of the same code again after P4; the wording of OPT-191, which this entry replaces, did not ask whether the cluster still fits (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (*Quiet verification*: before a wait the owner reads for the next cluster only when its size plus the context stays under the context threshold; otherwise it drafts the handoff under `tmp/scratch/` from what it already knows, then waits)
+- **Expected:** about 500k weighted tokens per run whose owners wait at high context with a large cluster left (an estimate, medium confidence)
+- **Watch:** phase owners that wait for a baseline or a scoped check with another cluster left: whether they read for that cluster only when it fits under the context threshold, and draft the handoff otherwise
+- **Harm:** an owner that waits idle though the next cluster fits, or a handoff so thin that the next phase searches again for what the owner already knew
+- **Probe:** `phase-owner: bash /verify -- --wait/`
+- **Status:** trial
+- **Runs:**
