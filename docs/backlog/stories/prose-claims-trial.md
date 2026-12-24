@@ -65,7 +65,7 @@ type Claim = { cite: Cite } & (
 
 - **`WordSlot` is the rows' `Slot`** (`src/grammar/types.ts`), matched by `slotMatches` (`src/parse/slot-match.ts`), so *every adjective* means what it means to the parser. It is typed more tightly: with a `set`, `roots` takes only that set's jobs (`SetJobs`, `src/grammar/jobs.generated.ts`), so a misspelled member fails `tsc`.
 - **No functions.** A function would hide the words a claim tries, and the respelling tools could not reach them.
-- **The words tried** are every member of the closed sets, and for open roots the words the pages' examples use. `worksIn` drops a fill its first frame refuses, since the sentence says nothing about it.
+- **The words tried** are every member of the closed sets, every number word a fill's `body` picks out by its shape, and for open roots one word of each kind the parser can tell apart ([When claims run](#when-claims-run)). They come from the word lists and the form tables, never from the pages. `worksIn` drops a fill its first frame refuses, since the sentence says nothing about it.
 - **One sentence may have several claims**, and one claim may quote several sentences that follow each other.
 
 The two sentences above, as claims:
@@ -88,6 +88,19 @@ A prototype of 2026-12-24 with this type gave 373 of 389 adjectives and 8 of 123
 - **Every form the sentence names** is among the words tried or in a frame.
 - **A group for a group.** A sentence with *any*, *every*, *all* or *the same … as* needs a fill that picks out a group, not one root.
 
+### When claims run
+<a id="when-claims-run"></a>
+
+The user asked on 2026-12-24 that claims run only when they need to, to keep verification short. So each part runs only when something it depends on changed. `npm run build` skips a job whose inputs are unchanged ([build job cache](../../meta/test-caches.md#build-job-cache)), but the job `grammar rows` reads every page, the word lists and the parser, so claims inside it would all run after any page edit. So the check has two parts:
+
+- **The quotes** are checked in `grammar rows`, which reads the pages already. It parses nothing.
+- **The words** are tried in a build job of their own, which reads no page. An edit to prose runs none of it.
+- **One claim at a time.** The job keeps each claim's last pass, keyed by the claim, the words it tried and what the parser is built from. A changed claim runs alone, a new word of a kind already tried runs nothing, and a change to the parser runs every claim, since it could break any of them.
+- **One word of each kind.** Two words the parser cannot tell apart give the same answer, so one stands for both. In the prototype 419 adjectives came to 201 kinds and 126 hook phrases to 76, and 2 kinds held words that disagreed, all numbers (`gragel` and `grobal`, `grar` and `gror`), whose value the grouping had left out. A slow test, outside the build, tries every word of a sample of the claims and fails when two words of one kind disagree.
+- **Claims the solver answers** run in `npm test`, whose results are kept the same way.
+
+The prototype took about 2 to 3 ms for each sentence it parsed, on a busy computer.
+
 ### The sentences of the trial
 
 The sentences of the stage pages that hold a form and one of these phrases: *takes the same*, *works the same*, *the same way*, *just like*, *like any*, *as any*, *any other*, or *same* before *adjectives*, *endings*, *rules* or *words*. There were 159 on 74 pages on 2026-12-24. The sentences about `e` joins above come with them.
@@ -105,7 +118,10 @@ The sentences of the stage pages that hold a form and one of these phrases: *tak
 ## Definition of Done
 
 - A grammar file can hold `claims` of the five kinds, typed as **A claim** says, and `npm run grammar-rows -- --lint` accepts them as literals. A type test shows that a loose string for a fill, a misspelled role, a frame with no gap, a job its set lacks and an unknown rejection id each fail `tsc`.
-- The build runs every claim of the first three kinds, and `npm test` or the build runs every claim the solver answers. A claim that fails prints its sentence, how many words were tried, and the first few that break it.
+- The build runs every claim of the first three kinds in a job of its own, and `npm test` runs every claim the solver answers. A claim that fails prints its sentence, how many words were tried, and the first few that break it.
+- A test shows that an edit to a page's prose runs no claim's words, that a changed claim runs alone, that a new word of a kind already tried runs nothing, and that a change to the parser runs every claim.
+- A test tries every word of a sample of the claims and fails when two words of one kind disagree. The build does not run it.
+- With no pass kept, the claims' job ends before the build's slowest job does, or is split until its parts do.
 - A test shows that a claim fails when its quote stops inside a sentence, and when an exception is added to the sentence it quotes.
 - A test shows that a claim fails when its fill finds no word to try.
 - A test shows that a claim fails when its sentence names a form that none of its words or frames holds, and when a sentence about a whole group has a fill of one root.
@@ -115,7 +131,7 @@ The sentences of the stage pages that hold a form and one of these phrases: *tak
 - Every claim that is false is fixed in the wording or marked `pending`, as **A false claim** says, and a `pending` claim that comes true fails until its mark is taken off.
 - [Topic](../../grammar/intermediate/topic.md#topic) and [Sentence linkers](../../grammar/intermediate/sentence-linkers.md#continue-x-overview) say nothing that the two claims above show to be false, except where a `pending` claim holds the sentence for the user. The message and the advice of `choiceJoinOpens` give no advice that the parser refuses for a word they name.
 - `docs/meta/grammar-tables.md` has a section on claims: the kinds, what keeps one honest, `pending`, and when a sentence is `untestable`. `docs/meta/grammar-docs.md` says to claim in prose only what the examples or a claim show.
-- The idea `docs/backlog/ideas/prose-claims-everywhere.md` holds the trial's result: how many sentences got each kind, each false claim with its fix or the side that looks wrong, the time the claims add to the build, and a recommendation on claims for every rule sentence and on whole-sentence quotes for rows.
+- The idea `docs/backlog/ideas/prose-claims-everywhere.md` holds the trial's result: how many sentences got each kind, each false claim with its fix or the side that looks wrong, the time the claims add to a build with no pass kept and to one after a page edit, and a recommendation on claims for every rule sentence and on whole-sentence quotes for rows.
 - `npm run engine-diff -- --diff` shows no text whose reading changed.
 - `npm run build` passes.
 - `npm run verify -- --since origin/main` passes.
