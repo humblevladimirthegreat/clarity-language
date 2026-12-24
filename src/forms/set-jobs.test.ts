@@ -89,7 +89,7 @@ describe("the spelling sets by job", () => {
     assert.deepEqual(members, { discourseHook: "add", extraNoun: "in" });
     assert.equal(firstMemberCode(HOOK_MEMBER_SETS, members), memberCode("closed.discourseHook", "add"));
     assert.equal(memberCodeAt(HOOK_MEMBER_SETS, members, "extraNoun"), memberCode("parser.HOOK_EXTRA_NOUN", "in"));
-    assert.equal(memberCodeAt(HOOK_MEMBER_SETS, members, "range"), undefined);
+    assert.equal(memberCodeAt(HOOK_MEMBER_SETS, members, "pointBackHook"), undefined);
     assert.deepEqual(membersOfCode(HOOK_MEMBER_SETS, memberCode("parser.HOOK_EXTRA_NOUN", "in")), members);
     assert.throws(() => firstMemberText(HOOK_MEMBER_SETS, {}), /a word in no set of closed\.discourseHook/);
   });

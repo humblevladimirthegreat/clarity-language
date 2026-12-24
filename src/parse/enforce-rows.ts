@@ -253,7 +253,7 @@ function checkAfterRow(row: RejectionRow): void {
   if (partner.side !== "after" || !partner.adjacent || partner.need === "optional" || partner.scope !== undefined) {
     refuse("the parser reads the word after it only as an adjacent partner after it, required or forbidden, with no scope");
   }
-  if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree) {
+  if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.agree) {
     refuse("the parser reads a partner after the word with no count, ending condition, skipped roles or agreement");
   }
   if (partner.unlessHosted) refuse("a row that reads the word's hosted jobs is run by enforceHosted");
@@ -388,7 +388,7 @@ export function partnerHolds(id: string, word: LexWord, after: LexWord | undefin
     if (partner.side !== "after" || !partner.adjacent || partner.need === "optional" || partner.scope !== undefined) {
       refuse("the parser tests the word after it only as an adjacent partner after it, required or forbidden, with no scope");
     }
-    if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.agree || partner.except) {
+    if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.agree || partner.except) {
       refuse("the parser tests a partner after the word with no count, ending condition, skipped roles, agreement or except");
     }
     for (const slot of [...found.slots, partner.slot, ...(partner.amount ? [partner.amount] : [])]) checkSlot(id, slot);
@@ -453,7 +453,7 @@ function placedRow(row: RejectionRow, by: "position" | "scope"): PlacedRow {
   for (const slot of [...(row.slots ?? []), ...(row.partner ? [row.partner.slot] : [])]) checkSlot(row.id, slot);
   const partner = row.partner;
   if (row.shape === "partner" && !partner) refuse("a partner row with no partner");
-  if (partner && (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.skipSide || partner.except || partner.agree || partner.amount)) {
+  if (partner && (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.skip || partner.except || partner.agree || partner.amount)) {
     refuse("the parser reads a partner with no count, ending condition, skipped roles, exception, agreement or amount");
   }
   // At a position the sites give the word before, and at a unit position the units after; over a scope the partner is any other word of it.
@@ -791,8 +791,8 @@ export const SIDE_PREDICATES: Record<string, (sides: Sides) => boolean> = {
 const sidesRows = new Map<string, RejectionRow>();
 
 /**
- * A both-sides row as the parser reads it: an adjacent partner on each side that agree, passing over the `skip` roles
- * on both sides or on `skipSide` only; any other field is a build error.
+ * A both-sides row as the parser reads it: an adjacent partner on each side that agree, passing over the `skip` roles;
+ * any other field is a build error.
  */
 function checkSidesRow(row: RejectionRow): void {
   const partner = row.partner!;
@@ -806,7 +806,6 @@ function checkSidesRow(row: RejectionRow): void {
   if (partner.count !== undefined || partner.whenEnding || partner.unlessEnding || partner.except || partner.amount || (partner.scope !== undefined && partner.scope !== "unitList")) {
     refuse("the parser reads a both-sides partner with no count, ending condition, exception or amount, in its unit list");
   }
-  if (partner.skipSide && !partner.skip?.length) refuse("skipSide says which side the skip roles are passed over on, and the partner has no skip");
 }
 
 function sidesRow(id: string): RejectionRow {
@@ -820,7 +819,7 @@ function sidesRow(id: string): RejectionRow {
 
 /**
  * Runs a both-sides partner row (by id) on a word its slots pick out: the nearest word on each side, passing over the
- * partner's `skip` roles (on `skipSide` only, when it is given), must be there (`required`) and agree (`agree`); an
+ * partner's `skip` roles, must be there (`required`) and agree (`agree`); an
  * `optional` partner is checked only when both are there. The error names the span: the nearest word on each side
  * that is there, around the word (`zazozon oer wemem`; `zazozon oer` with nothing after).
  */
@@ -841,13 +840,10 @@ function runSidesRow(row: RejectionRow, placed: Placed, sides: Sides, tables: Cl
   if (row.predicate && !SIDE_PREDICATES[row.predicate]!(sides)) return;
   const partner = row.partner!;
   const agree = AGREE[partner.agree!];
-  const nearest = (words: readonly LexWord[], side: "before" | "after") => {
-    const skip = partner.skipSide === undefined || partner.skipSide === side ? partner.skip : undefined;
-    return words.find((w) => !(w.pos !== undefined && skip?.includes(w.pos)));
-  };
+  const nearest = (words: readonly LexWord[]) => words.find((w) => !(w.pos !== undefined && partner.skip?.includes(w.pos)));
   const fits = (word: LexWord | undefined) => (word && agree.has(word) && slotMatches(partner.slot, word, undefined, undefined, tables) ? word : undefined);
-  const nearBefore = nearest(sides.before, "before");
-  const nearAfter = nearest(sides.after, "after");
+  const nearBefore = nearest(sides.before);
+  const nearAfter = nearest(sides.after);
   const before = fits(nearBefore);
   const after = fits(nearAfter);
   if (before && after && agree.same(before, after, tables)) return;

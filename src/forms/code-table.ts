@@ -106,8 +106,6 @@ export const CODE_TABLE: readonly CodeSetRow[] = [
   { set: "closed.pointBackHook", part: "hook" },
   // The extra-noun grid, whose named and stacked hooks no closed set holds.
   { set: "parser.HOOK_EXTRA_NOUN", part: "hook" },
-  // The range hooks on `-r` (`oer`, `uar`, `uor`).
-  { set: "parser.RANGE_MEMBER_CONSTRUCTIONS", part: "hook", slot: false },
   // A bare restrictor on `/h/` (restrictors.md#restrictors), held by its own spelling: `al` is also a hook word.
   { set: "parser.TIME_JOINS", part: "seriesEnding", after: [ROLE.adverb] },
   { set: "parser.JOIN_SERIES", part: "series" },

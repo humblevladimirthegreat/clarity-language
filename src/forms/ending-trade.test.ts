@@ -138,7 +138,7 @@ describe("a trade of -l and -n committed to the tree", () => {
   it("spells each hook from its column's vowels and its ending, and the seam that ends in -m from its parts", () => {
     const hooks = ["in", "inNamed", "amid", "inThere", "toward", "towardNamed"] as const;
     assert.deepEqual(hooks.map((job) => memberText("parser.HOOK_EXTRA_NOUN", job)), ["an", "al", "am", "ar", "oen", "oel"]);
-    assert.deepEqual([memberText("parser.RANGE_MEMBER_CONSTRUCTIONS", "outOfThere"), memberText("form.wordMark", "approximateSeam")], ["uar", "mx"]);
+    assert.deepEqual([memberText("parser.HOOK_EXTRA_NOUN", "outOfThere"), memberText("form.wordMark", "approximateSeam")], ["uar", "mx"]);
   });
 
   it("spells each bare restrictor from its vowel and its ending", () => {

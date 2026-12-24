@@ -51,14 +51,14 @@ describe("form inventory", () => {
 
   it("moves every form table member that names a moved member, through any chain of references, and a reference's root", () => {
     const base = defaultFormInventory();
-    const [a, b] = [formOfJob(base, "parser.HOOK_EXTRA_NOUN", "throughThere"), formOfJob(base, "parser.HOOK_EXTRA_NOUN", "withIt")];
+    const [a, b] = [formOfJob(base, "parser.HOOK_EXTRA_NOUN", "for"), formOfJob(base, "parser.HOOK_EXTRA_NOUN", "at")];
     const moved = movedFormInventory(base, "parser.HOOK_EXTRA_NOUN", spellingMoves([[a, b], [b, a]]), "traded");
-    assert.equal(formOfJob(moved, "parser.RANGE_MEMBER_CONSTRUCTIONS", "throughThere"), b);
-    assert.equal(formOfJob(moved, "parser.RANGE_MEMBER_CONSTRUCTIONS", "withIt"), a);
-    assert.equal(formOfJob(base, "parser.RANGE_MEMBER_CONSTRUCTIONS", "throughThere"), a);
-    const twice = movedFormInventory(moved, "parser.RANGE_MEMBER_CONSTRUCTIONS", spellingMoves([[b, "zzz"]]), "twice");
-    assert.equal(formOfJob(twice, "parser.RANGE_MEMBER_CONSTRUCTIONS", "throughThere"), "zzz");
-    assert.equal(formOfJob(twice, "parser.HOOK_EXTRA_NOUN", "throughThere"), "zzz", "a moved reference moves the member it names");
+    assert.equal(formOfJob(moved, "parser.HOOK_IN_CLAUSE", "rather"), b);
+    assert.equal(formOfJob(moved, "parser.HOOK_IN_CLAUSE", "instead"), a);
+    assert.equal(formOfJob(base, "parser.HOOK_IN_CLAUSE", "rather"), a);
+    const twice = movedFormInventory(moved, "parser.HOOK_IN_CLAUSE", spellingMoves([[b, "zzz"]]), "twice");
+    assert.equal(formOfJob(twice, "parser.HOOK_IN_CLAUSE", "rather"), "zzz");
+    assert.equal(formOfJob(twice, "parser.HOOK_EXTRA_NOUN", "for"), "zzz", "a moved reference moves the member it names");
   });
 
   it("spells a hook from its parts when either moves, and keeps a hook moved whole through a later move of a part", () => {

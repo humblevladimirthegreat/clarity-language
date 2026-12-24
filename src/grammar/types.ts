@@ -423,8 +423,6 @@ export type Partner = {
   scope?: Scope;
   /** Words of these roles between the host and the partner are passed over (an `adjacent` partner is the next word that is none of them). */
   skip?: Pos[];
-  /** With `side: "both"` and `skip`: the roles are passed over on this side only (on the other, the partner is the next word). */
-  skipSide?: "before" | "after";
   /**
    * Host and partner pairs the rule does not hold for: the host is one `host` picks out and the partner one `partner`
    * does (`ul` + `barl`).

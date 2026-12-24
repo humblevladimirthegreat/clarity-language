@@ -355,10 +355,10 @@ describe("grammar block render", () => {
 });
 
 describe("grammar partner render", () => {
-  it("writes the side the skip letters are passed over on, and each pair the rule does not hold for", () => {
+  it("writes the letters passed over, and each pair the rule does not hold for", () => {
     assert.equal(
-      partnerString({ side: "both", need: "required", adjacent: true, skip: ["nextDescriber"], skipSide: "before", agree: "letter", slot: {} }),
-      "both * [required, adjacent, skipping w before only, sides agree in letter]",
+      partnerString({ side: "both", need: "required", adjacent: true, skip: ["nextDescriber"], agree: "letter", slot: {} }),
+      "both * [required, adjacent, skipping w, sides agree in letter]",
     );
     const except = [{ host: { kind: "hook" as const, vowels: ["close" as const], endings: ["concrete" as const] }, partner: { kind: "standIn" as const, root: "and" } }];
     const text = partnerString({ side: "after", need: "forbidden", adjacent: true, slot: { kind: "standIn" }, except });

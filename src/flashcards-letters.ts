@@ -173,6 +173,7 @@ const HOOK_ENDINGS: Readonly<Record<string, string>> = { [ENDING.concrete]: "one
 /** An extra-noun hook's vowels, as before a `bl-` word, which a point-back hook keeps (in-clause-hooks.md#hook-resume). */
 const POINT_BACK_GLOSSES: readonly [MemberJob<"closed.pointBackHook">, string][] = [
   ["inThere", "in"], ["there", "at"], ["fromThere", "from"], ["forThat", "for"], ["onIt", "on"], ["withIt", "using"], ["throughThere", "through"],
+  ["towardThere", "toward"], ["outOfThere", "out of"], ["againstThere", "against"],
 ];
 const POINT_BACK_VOWELS: Readonly<Record<string, string>> = Object.fromEntries(POINT_BACK_GLOSSES.map(([member, gloss]) => [hookVowels("closed.pointBackHook", member, ENDING.resume), gloss]));
 /** Mid-word letter + stance vowel after a host (vowels cheat sheet; sakes.md#word-shape, can-and-cant.md#ability). */

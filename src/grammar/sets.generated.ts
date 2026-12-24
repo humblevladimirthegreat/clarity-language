@@ -62,9 +62,19 @@ export type ClosedLinkerJob =
   | "therefore";
 
 /** The members of the `closed.pointBackHook` set. */
-export type ClosedPointBackHookMember = "aer" | "aor" | "ar" | "er" | "or" | "uer" | "ur";
+export type ClosedPointBackHookMember = "aer" | "aor" | "ar" | "er" | "oer" | "or" | "uar" | "uer" | "uor" | "ur";
 /** The job ids the `closed.pointBackHook` set's rows carry. */
-export type ClosedPointBackHookJob = "forThat" | "fromThere" | "inThere" | "onIt" | "there" | "throughThere" | "withIt";
+export type ClosedPointBackHookJob =
+  | "againstThere"
+  | "forThat"
+  | "fromThere"
+  | "inThere"
+  | "onIt"
+  | "outOfThere"
+  | "there"
+  | "throughThere"
+  | "towardThere"
+  | "withIt";
 
 /** The members of the `closed.polar` set. */
 export type ClosedPolarMember =
@@ -619,6 +629,7 @@ export type ParserHookExtraNounMember =
   | "oel"
   | "oem"
   | "oen"
+  | "oer"
   | "ol"
   | "om"
   | "on"
@@ -626,6 +637,7 @@ export type ParserHookExtraNounMember =
   | "ual"
   | "uam"
   | "uan"
+  | "uar"
   | "uel"
   | "uem"
   | "uen"
@@ -636,11 +648,13 @@ export type ParserHookExtraNounMember =
   | "uol"
   | "uom"
   | "uon"
+  | "uor"
   | "ur";
 /** The job ids the `parser.HOOK_EXTRA_NOUN` set's rows carry. */
 export type ParserHookExtraNounJob =
   | "against"
   | "againstNamed"
+  | "againstThere"
   | "amid"
   | "at"
   | "atNamed"
@@ -665,6 +679,7 @@ export type ParserHookExtraNounJob =
   | "outFromAmong"
   | "outOf"
   | "outOfNamed"
+  | "outOfThere"
   | "over"
   | "there"
   | "through"
@@ -672,6 +687,7 @@ export type ParserHookExtraNounJob =
   | "throughThere"
   | "toward"
   | "towardNamed"
+  | "towardThere"
   | "usedBy"
   | "using"
   | "usingNamed"
@@ -693,11 +709,13 @@ export type ParserHookFormConstructionsMember =
   | "er"
   | "oel"
   | "oem"
+  | "oer"
   | "ol"
   | "om"
   | "or"
   | "ual"
   | "uam"
+  | "uar"
   | "uel"
   | "uem"
   | "uer"
@@ -705,10 +723,12 @@ export type ParserHookFormConstructionsMember =
   | "um"
   | "uol"
   | "uom"
+  | "uor"
   | "ur";
 /** The job ids the `parser.HOOK_FORM_CONSTRUCTIONS` set's rows carry. */
 export type ParserHookFormConstructionsJob =
   | "against"
+  | "againstThere"
   | "amid"
   | "at"
   | "awayFrom"
@@ -727,11 +747,13 @@ export type ParserHookFormConstructionsJob =
   | "onIt"
   | "outFromAmong"
   | "outOf"
+  | "outOfThere"
   | "over"
   | "there"
   | "through"
   | "throughThere"
   | "toward"
+  | "towardThere"
   | "usedBy"
   | "using"
   | "withIt";
@@ -896,15 +918,18 @@ export type ParserNumberFeatureConstructionsMember =
 export type ParserPairingJoinsMember = "JoinB" | "JoinD" | "JoinG" | "JoinV" | "JoinZ";
 
 /** The members of the `parser.POINT_BACK_HOOKS` set. */
-export type ParserPointBackHooksMember = "aer" | "aor" | "ar" | "er" | "or" | "uer" | "ur";
+export type ParserPointBackHooksMember = "aer" | "aor" | "ar" | "er" | "oer" | "or" | "uar" | "uer" | "uor" | "ur";
 /** The job ids the `parser.POINT_BACK_HOOKS` set's rows carry. */
 export type ParserPointBackHooksJob =
+  | "againstThere"
   | "forThat"
   | "fromThere"
   | "inThere"
   | "onIt"
+  | "outOfThere"
   | "there"
   | "throughThere"
+  | "towardThere"
   | "withIt";
 
 /** The members of the `parser.POLAR_CONSTRUCTIONS` set. */
@@ -1031,11 +1056,6 @@ export type ParserStackedJoinRPosJob =
   | "object"
   | "subject"
   | "verb";
-
-/** The members of the `parser.STACKED_R_EXEMPT_VOWELS` set. */
-export type ParserStackedRExemptVowelsMember = "ae" | "ao" | "ue";
-/** The job ids the `parser.STACKED_R_EXEMPT_VOWELS` set's rows carry. */
-export type ParserStackedRExemptVowelsJob = "andOr" | "anythingBut" | "inOrder";
 
 /** The members of the `parser.STAND_IN_CONSTRUCTIONS` set. */
 export type ParserStandInConstructionsMember = "a" | "e" | "o" | "u";
@@ -1219,7 +1239,6 @@ export type SetName =
   | "parser.SPAN_ENDPOINT_KIND"
   | "parser.SPAN_VOWELS"
   | "parser.STACKED_JOIN_R_POS"
-  | "parser.STACKED_R_EXEMPT_VOWELS"
   | "parser.STAND_IN_CONSTRUCTIONS"
   | "parser.TIME_HOOKS"
   | "parser.TIME_JOINS"
@@ -1242,6 +1261,7 @@ export type JobId =
   | "addToEarlier"
   | "after"
   | "against"
+  | "againstThere"
   | "allOfUs"
   | "along"
   | "already"
@@ -1364,6 +1384,7 @@ export type JobId =
   | "openTo"
   | "opposite"
   | "origin"
+  | "outOfThere"
   | "partOf"
   | "passForNow"
   | "past"
@@ -1421,6 +1442,7 @@ export type JobId =
   | "thinkSo"
   | "throughThere"
   | "topic"
+  | "towardThere"
   | "understanding"
   | "unpicked"
   | "until"
@@ -1454,8 +1476,11 @@ export const GRAMMAR_SETS = {
     ],
   },
   "closed.pointBackHook": {
-    members: ["aer", "aor", "ar", "er", "or", "uer", "ur"],
-    jobs: ["forThat", "fromThere", "inThere", "onIt", "there", "throughThere", "withIt"],
+    members: ["aer", "aor", "ar", "er", "oer", "or", "uar", "uer", "uor", "ur"],
+    jobs: [
+      "againstThere", "forThat", "fromThere", "inThere", "onIt", "outOfThere", "there", "throughThere", "towardThere",
+      "withIt",
+    ],
   },
   "closed.polar": {
     members: [
@@ -1686,25 +1711,25 @@ export const GRAMMAR_SETS = {
   "parser.HOOK_EXTRA_NOUN": {
     members: [
       "ael", "aem", "aen", "aer", "al", "am", "an", "aol", "aom", "aon", "aor", "ar", "el", "em", "en", "er", "oel",
-      "oem", "oen", "ol", "om", "on", "or", "ual", "uam", "uan", "uel", "uem", "uen", "uer", "ul", "um", "un", "uol",
-      "uom", "uon", "ur",
+      "oem", "oen", "oer", "ol", "om", "on", "or", "ual", "uam", "uan", "uar", "uel", "uem", "uen", "uer", "ul", "um",
+      "un", "uol", "uom", "uon", "uor", "ur",
     ],
     jobs: [
-      "against", "againstNamed", "amid", "at", "atNamed", "awayFrom", "by", "byWayOf", "contraryTo", "for", "forNamed",
-      "forThat", "from", "fromNamed", "fromThere", "in", "inNamed", "inTheDirectionOf", "inThere", "near", "on", "onIt",
-      "onNamed", "outFromAmong", "outOf", "outOfNamed", "over", "there", "through", "throughNamed", "throughThere",
-      "toward", "towardNamed", "usedBy", "using", "usingNamed", "withIt",
+      "against", "againstNamed", "againstThere", "amid", "at", "atNamed", "awayFrom", "by", "byWayOf", "contraryTo",
+      "for", "forNamed", "forThat", "from", "fromNamed", "fromThere", "in", "inNamed", "inTheDirectionOf", "inThere",
+      "near", "on", "onIt", "onNamed", "outFromAmong", "outOf", "outOfNamed", "outOfThere", "over", "there", "through",
+      "throughNamed", "throughThere", "toward", "towardNamed", "towardThere", "usedBy", "using", "usingNamed", "withIt",
     ],
   },
   "parser.HOOK_FORM_CONSTRUCTIONS": {
     members: [
-      "ael", "aem", "aer", "al", "am", "aol", "aom", "aor", "ar", "el", "em", "er", "oel", "oem", "ol", "om", "or",
-      "ual", "uam", "uel", "uem", "uer", "ul", "um", "uol", "uom", "ur",
+      "ael", "aem", "aer", "al", "am", "aol", "aom", "aor", "ar", "el", "em", "er", "oel", "oem", "oer", "ol", "om",
+      "or", "ual", "uam", "uar", "uel", "uem", "uer", "ul", "um", "uol", "uom", "uor", "ur",
     ],
     jobs: [
-      "against", "amid", "at", "awayFrom", "by", "byWayOf", "contraryTo", "for", "forThat", "from", "fromThere", "in",
-      "inTheDirectionOf", "inThere", "near", "on", "onIt", "outFromAmong", "outOf", "over", "there", "through",
-      "throughThere", "toward", "usedBy", "using", "withIt",
+      "against", "againstThere", "amid", "at", "awayFrom", "by", "byWayOf", "contraryTo", "for", "forThat", "from",
+      "fromThere", "in", "inTheDirectionOf", "inThere", "near", "on", "onIt", "outFromAmong", "outOf", "outOfThere",
+      "over", "there", "through", "throughThere", "toward", "towardThere", "usedBy", "using", "withIt",
     ],
   },
   "parser.HOOK_IN_CLAUSE": {
@@ -1768,8 +1793,11 @@ export const GRAMMAR_SETS = {
     members: ["JoinB", "JoinD", "JoinG", "JoinV", "JoinZ"],
   },
   "parser.POINT_BACK_HOOKS": {
-    members: ["aer", "aor", "ar", "er", "or", "uer", "ur"],
-    jobs: ["forThat", "fromThere", "inThere", "onIt", "there", "throughThere", "withIt"],
+    members: ["aer", "aor", "ar", "er", "oer", "or", "uar", "uer", "uor", "ur"],
+    jobs: [
+      "againstThere", "forThat", "fromThere", "inThere", "onIt", "outOfThere", "there", "throughThere", "towardThere",
+      "withIt",
+    ],
   },
   "parser.POLAR_CONSTRUCTIONS": {
     members: ["fuller", "starter"],
@@ -1832,10 +1860,6 @@ export const GRAMMAR_SETS = {
   "parser.STACKED_JOIN_R_POS": {
     members: ["b", "d", "g", "h", "v", "w", "x", "z"],
     jobs: ["adjective", "adverb", "extraNoun", "joiner", "nextDescriber", "object", "subject", "verb"],
-  },
-  "parser.STACKED_R_EXEMPT_VOWELS": {
-    members: ["ae", "ao", "ue"],
-    jobs: ["andOr", "anythingBut", "inOrder"],
   },
   "parser.STAND_IN_CONSTRUCTIONS": {
     members: ["a", "e", "o", "u"],

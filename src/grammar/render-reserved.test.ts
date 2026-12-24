@@ -29,7 +29,7 @@ const file: GrammarFile = {
       note: "No guess.",
       rejection: "hookDiscourseStack",
       accept: [],
-      reject: ["aor zazozon vowurol.", { text: "uor zazozon vowurol.", rejection: "stackedHookResume" }],
+      reject: ["aor zazozon vowurol.", { text: "ur blazozon zalazun vezuvel.", rejection: "hookResumeNoun" }],
     },
     { id: "reserved.shape", shape: "word", status: "open", note: "A shape.", noSpelling: true, accept: [], reject: [] },
     { id: "reserved.seam", shape: "word", status: "closed", decision: "design-decisions.md#pointers-in-a-seam", noWord: true, accept: [], reject: ["zalazun howuhethwuzer vudurul."] },
@@ -62,7 +62,7 @@ describe("render-reserved", () => {
     assert.deepEqual(reservedEntries([file]).map(entryLine), [
       "- **closed ([D-58](design-decisions.md)):** Spellings: `zolamalrawal vayebel.`; parser: no word. Row `fixture.rule`.",
       "- **open:** No job yet. Slot `z -l`. Parser: no word. Row `fixture.rule.x`.",
-      "- **open:** No guess. Spellings: `aor zazozon vowurol.`, `uor zazozon vowurol.`; parser: `hookDiscourseStack`, `stackedHookResume`. Row `reserved.fixture`.",
+      "- **open:** No guess. Spellings: `aor zazozon vowurol.`, `ur blazozon zalazun vezuvel.`; parser: `hookDiscourseStack`, `hookResumeNoun`. Row `reserved.fixture`.",
       "- **open:** A shape. No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.shape`.",
       "- **closed ([pointers in a seam](design-decisions.md#pointers-in-a-seam)):** Spellings: `zalazun howuhethwuzer vudurul.`; parser: no word. Row `reserved.seam`.",
     ]);
@@ -106,7 +106,7 @@ describe("render-reserved", () => {
       takenBy([file], "zragelxezuyel").map((t) => `${t.id} ${t.status} ${t.parser}`),
       ["fixture.allowed (no status) joinPlural"],
     );
-    assert.deepEqual(takenBy([file], "uor zazozon vowurol.").map((t) => t.parser), ["stackedHookResume"]);
+    assert.deepEqual(takenBy([file], "ur blazozon zalazun vezuvel.").map((t) => t.parser), ["hookResumeNoun"]);
     assert.deepEqual(takenBy([file], "zzz"), []);
   });
 

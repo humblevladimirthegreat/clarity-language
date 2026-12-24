@@ -14,21 +14,18 @@ import { isUnitWord } from "./stock-units.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
 import type { LexWord, RolePart, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
-import { hookParts } from "../forms/hook-members.js";
 
 /** Slot-rule parts: the participant that sat in that slot (roles.md#role-compounds). */
 const SLOT_PARTS: ReadonlySet<RolePart> = new Set([ROLE.subject, ROLE.object, ROLE.extraNoun]);
 
 /**
- * A hooked join's word rows (hooked-joins.md): where it goes, its point-back hook (on an `-r` hook), and on `/h/` its
- * join part and its hook part. Each row's slots say what the word may be. `afterHook`: the word right before is a hook,
- * whose landmark a `bl-` hooked join is (`al blaexar bledohel`); no slot field says what stands before the word.
+ * A hooked join's word rows (hooked-joins.md): where it goes, and on `/h/` its join part and its hook
+ * part. Each row's slots say what the word may be. `afterHook`: the word right before is a hook, whose landmark a `bl-`
+ * hooked join is (`al blaexar bledohel`); no slot field says what stands before the word.
  */
 function enforceHookedJoinWord(word: LexWord, tables: ClassifyTables, afterHook: boolean): void {
-  const hook = joinHook(word);
-  if (!hook) return;
+  if (!joinHook(word)) return;
   if (!(word.bl && afterHook)) enforceWordRow("hookedJoinSlot", word, tables);
-  if (hookParts(hook).ending === ENDING.resume) enforceWordRow("hookedJoinPointBack", word, tables);
   if (word.pos !== ROLE.adverb) return;
   enforceWordRow("hookedJoinRestrictor", word, tables);
   enforceWordRow("hookedJoinTime", word, tables);

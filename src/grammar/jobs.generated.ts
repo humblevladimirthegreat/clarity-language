@@ -44,7 +44,6 @@ import type {
   ParserJoinJobStandaloneJob,
   ParserJoinSeriesJob,
   ParserLinkerEnglishJob,
-  ParserRangeMemberConstructionsJob,
   ParserSpanEndpointKindJob,
   ParserSpanVowelsJob,
   ParserStandInConstructionsJob,
@@ -109,7 +108,6 @@ export type SetJobs = {
   "parser.JOIN_JOB_STANDALONE": ParserJoinJobStandaloneJob;
   "parser.JOIN_SERIES": ParserJoinSeriesJob;
   "parser.LINKER_ENGLISH": ParserLinkerEnglishJob;
-  "parser.RANGE_MEMBER_CONSTRUCTIONS": ParserRangeMemberConstructionsJob;
   "parser.SPAN_ENDPOINT_KIND": ParserSpanEndpointKindJob;
   "parser.SPAN_VOWELS": ParserSpanVowelsJob;
   "parser.STAND_IN_CONSTRUCTIONS": ParserStandInConstructionsJob;
@@ -126,19 +124,19 @@ export type ListJobs = {
   "parser.DIRECTIVE_ACTS": { "closed.turn": "command" | "prohibition"; "closed.stance": "holdOff" | "please" | "pleaseDont" | "untilToldOtherwise" };
   "parser.ENDINGS": { "parser.WORD_ENDING_CONSTRUCTIONS": "abstract" | "concrete" | "named" };
   "parser.EXTRA_NOUN_HOOKS": { "parser.HOOK_EXTRA_NOUN": "against" | "amid" | "at" | "awayFrom" | "by" | "byWayOf" | "contraryTo" | "for" | "from" | "in" | "inTheDirectionOf" | "near" | "on" | "outFromAmong" | "outOf" | "over" | "through" | "toward" | "usedBy" | "using" };
-  "parser.HOOK_FORM_CONSTRUCTIONS": { "parser.HOOK_EXTRA_NOUN": "against" | "amid" | "at" | "awayFrom" | "by" | "byWayOf" | "contraryTo" | "for" | "forThat" | "from" | "fromThere" | "in" | "inTheDirectionOf" | "inThere" | "near" | "on" | "onIt" | "outFromAmong" | "outOf" | "over" | "there" | "through" | "throughThere" | "toward" | "usedBy" | "using" | "withIt" };
+  "parser.HOOK_FORM_CONSTRUCTIONS": { "parser.HOOK_EXTRA_NOUN": "against" | "againstThere" | "amid" | "at" | "awayFrom" | "by" | "byWayOf" | "contraryTo" | "for" | "forThat" | "from" | "fromThere" | "in" | "inTheDirectionOf" | "inThere" | "near" | "on" | "onIt" | "outFromAmong" | "outOf" | "outOfThere" | "over" | "there" | "through" | "throughThere" | "toward" | "towardThere" | "usedBy" | "using" | "withIt" };
   "parser.JOIN_BY_POS": { "form.roleLetter": "adjective" | "adverb" | "extraNoun" | "joiner" | "nextDescriber" | "object" | "stance" | "subject" | "verb" };
   "parser.KIND_SERIES": { "parser.JOIN_SERIES": "anythingBut" | "everythingBut" };
   "parser.LIVE_CHANNELS": { "overlay.evidential": "live" | "liveStrong" | "liveWeak" };
   "parser.MEMORY_CHANNELS": { "overlay.evidential": "memory" | "memoryStrong" | "memoryWeak" };
-  "parser.POINT_BACK_HOOKS": { "parser.HOOK_EXTRA_NOUN": "forThat" | "fromThere" | "inThere" | "onIt" | "there" | "throughThere" | "withIt" };
+  "parser.POINT_BACK_HOOKS": { "parser.HOOK_EXTRA_NOUN": "againstThere" | "forThat" | "fromThere" | "inThere" | "onIt" | "outOfThere" | "there" | "throughThere" | "towardThere" | "withIt" };
+  "parser.RANGE_MEMBER_CONSTRUCTIONS": { "parser.HOOK_EXTRA_NOUN": "againstThere" | "outOfThere" | "throughThere" | "towardThere" | "withIt" };
   "parser.RANK_SERIES": { "parser.JOIN_SERIES": "equalRank" | "inOrder" | "rankLess" | "rankMore" };
   "parser.REPORTED_CHANNELS": { "overlay.evidential": "reported" | "reportedStrong" | "reportedWeak" };
   "parser.RESPECTIVELY_ENDINGS": { "parser.WORD_ENDING_CONSTRUCTIONS": "abstract" | "concrete" };
   "parser.SCALE_SERIES": { "parser.JOIN_SERIES": "inOrder" | "rankLess" | "rankMore" };
   "parser.SEQUENCE_SERIES": { "parser.JOIN_SERIES": "and" | "andOr" | "not" | "orExactlyOne" | "rankLess" };
   "parser.STACKED_JOIN_R_POS": { "form.roleLetter": "adjective" | "adverb" | "extraNoun" | "joiner" | "nextDescriber" | "object" | "subject" | "verb" };
-  "parser.STACKED_R_EXEMPT_VOWELS": { "parser.JOIN_SERIES": "andOr" | "anythingBut" | "inOrder" };
   "parser.TIME_HOOKS": { "parser.HOOK_EXTRA_NOUN": "amid" | "at" | "from" | "fromThere" | "in" | "inTheDirectionOf" | "inThere" | "near" | "there" | "through" | "toward" };
   "parser.WORD_PLURAL_CONSTRUCTIONS": { "form.roleLetter": "act" | "adjective" | "extraNoun" | "joiner" | "object" | "stance" | "subject" | "verb" };
 };

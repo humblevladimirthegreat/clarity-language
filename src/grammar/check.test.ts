@@ -780,8 +780,8 @@ describe("grammar row fields", () => {
     assert.deepEqual(fieldsOf({ ...partner, at: ["afterVerb"], atOnly: { afterVerb: { skip: [{ kind: "particle" as never }] } } }), ["atOnly afterVerb skip kind particle is not in WORD_KINDS"]);
   });
 
-  it("keeps skipSide to a row's both-sides partner with skip, and except to a row's adjacent partner after the word", () => {
-    const sides: ConstructionRow = { ...partner, partner: { side: "both", need: "required", adjacent: true, skip: ["nextDescriber"], skipSide: "before", agree: "letter", slot: {} } };
+  it("keeps except to a row's adjacent partner after the word", () => {
+    const sides: ConstructionRow = { ...partner, partner: { side: "both", need: "required", adjacent: true, skip: ["nextDescriber"], agree: "letter", slot: {} } };
     const afterExcept: NonNullable<Partner["except"]> = [{ host: { kind: "hook", vowels: ["close"], endings: ["concrete"] }, partner: { kind: "standIn", root: "and" } }];
     const after: ConstructionRow = {
       ...partner,
@@ -789,10 +789,7 @@ describe("grammar row fields", () => {
     };
     assert.deepEqual(fieldsOf(sides), []);
     assert.deepEqual(fieldsOf(after), []);
-    const skipSide = "partner skipSide goes on a row's both-sides partner with skip";
     const except = "partner except goes on a row's adjacent partner after the word, required or forbidden, with no scope";
-    assert.deepEqual(fieldsOf({ ...sides, partner: omit(sides.partner!, "skip") }), [skipSide]);
-    assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, skipSide: "after" } }), [skipSide]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, scope: "unitList" } }), [except]);
     assert.deepEqual(fieldsOf({ ...after, partner: { ...after.partner!, need: "optional" } }), [except]);
     assert.deepEqual(fieldsOf({ ...sides, partner: { ...sides.partner!, except: afterExcept } }), [except]);

@@ -582,6 +582,18 @@ describe("resolve — hooked-join point-back (hooked-joins.md#hooked-joins-point
     assert.equal(landmarkOf("zazozon vowurol halam blozulul. zerxual vezuvel."), "blozulul");
   });
 
+  it("in-clause-hooks.md#hook-resume: a stacked point-back takes its own hook's landmark first, then the latest, none after a goodbye or as a range", () => {
+    const pointBackOf = (text: string) => (resolveOf(text).pointBacks ?? []).map(({ hook, landmark }) => `${hook.raw} ${landmark.raw}`);
+    for (const [own, back] of [["oel", "oer"], ["ual", "uar"], ["uol", "uor"]] as const) {
+      assert.deepEqual(pointBackOf(`zazozon vowurol ${own} blohahal. zalazun vehohel el bluzahal. zahelan vowurol ${back}.`), [`${back} blohahal`]);
+      assert.deepEqual(pointBackOf(`zazozon vehohel el blohahal. zalazun vehohel el bluzahal. zahelan vowurol ${back}.`), [`${back} bluzahal`]);
+      assert.deepEqual(pointBackOf(`azozon. zazozon vowurol ${own} blohahal. azozon. zahelan vowurol ${back}.`), []);
+      assert.deepEqual(pointBackOf(`zazozon vowurol ${own} blohahal. zalazun ${back} zahelan vowurol.`), []);
+      assert.equal(landmarkOf(`zazozon vowurol ${own} blohahal. z${back}xual vezuvel.`), "blohahal");
+      assert.throws(() => parseText(`z${back}xual vezuvel.`), /needs a landmark in play/);
+    }
+  });
+
   it("on /h/, takes only a time landmark", () => {
     assert.equal(landmarkOf("zazozon vowurol halam blozulul. zalazun vehohel el blohahal. zawan vebal hurxal."), "blozulul");
     assert.equal(landmarkOf("zazozon vowurol huxal blovulul. zawan vebal hurxal."), "blovulul");
