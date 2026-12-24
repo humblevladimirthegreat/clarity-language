@@ -10440,3 +10440,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /forms -- --drill --save(?!-)/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-180 verify --lints takes --since REV
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `b8bc8d58a`, `tips-from_point-back-hooks-all.md` #2
+- **Cause:** in `point-back-hooks-all` P1 the owner committed two clusters before any scoped check, then asked for `verify -- --since REV --lints` (call 55), which `verify` refused without naming a command for committed work; the first full `verify` (223 s) then failed on two faults a lint-only check could have found, and the second waited 182 s for the heavy slot (medium confidence)
+- **Change:** `scripts/verify.ts` (`--lints` with `--changed` or `--since`, not with `--reuse`; the summary line prints it beside either and ends `tests not run`), `scripts/verify.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 5.5 critical-path minutes and 35k weighted tokens per run whose committed clusters hold a lint fault
+- **Watch:** phase owners that run `verify` with `--since` and `--lints`: whether it finds lint faults before the full `verify`, how long it takes, and whether that full `verify` then fails on a lint job
+- **Harm:** an owner that takes a `--since REV --lints` pass for the check of its committed work, or a lint round added before a full `verify` that would have passed at once
+- **Probe:** `phase-owner: bash /verify -- [^;&|]*(?:--since [^;&|]*--lints|--lints [^;&|]*--since)/`
+- **Status:** trial
+- **Runs:**
