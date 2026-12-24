@@ -1434,6 +1434,19 @@
     ],
     "tracked": true
   },
+  "scripts/lib/claims-run.test.ts": {
+    "hash": "6e4d6e45b918",
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "scripts/lib/build-job-reads.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/class-row.test.ts": {
     "hash": "6c1eba0b3318",
     "reads": [
@@ -9260,7 +9273,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "fa1a76f5b90b",
+    "hash": "8859351afde3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

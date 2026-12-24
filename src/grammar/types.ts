@@ -229,6 +229,10 @@ export type Slot = {
   notBl?: true;
   /** The word is a hosted `bl-` word (`blazozon`; clause.md#extra-nouns): `notBl`'s twin. */
   bl?: true;
+  /** The word is never a `gl-` word before its noun (left-bound-adjectives.md): what `notBl` is for `bl-`. */
+  notGl?: true;
+  /** The word is a `gl-` word before its noun: `notGl`'s twin. */
+  gl?: true;
   /**
    * An x-family word's stance vowel (`open` in `guwathal`): a count is how many vowels it has (`2` is a stacked vowel,
    * `guwathaol`; `0` is none), a list is the vowels it may be, by job (`["open"]`). A word with no x family never matches.

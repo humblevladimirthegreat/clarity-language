@@ -293,6 +293,38 @@ Every other rule is **structural**: it says how the parts combine, and names the
 
 **The differential test.** A story that generates part of the grammar keeps the parser it found under another name and runs it beside the generated one with `diffWordGrammars(a, b)` (`src/forms/word-diff.ts`), which compiles both sources in memory and reports each string the two read differently from `start` or a `probe_` rule: a different analysis (as `JSON.stringify` writes it), one accepting where the other rejects, or a rejection with another offset, message or shown expected list (`shownExpected`, `src/parse/expected-list.ts`, what `inspectErrorFrom` shows). Its strings are every string of the word alphabet (the letters of `form.letter`, `th` one symbol, and every other character the grammars name) up to length 2, of the letters up to length 3, and those drawn from each alternative of each choice of either grammar by a seeded walk of its parts (`src/parse/grammar-walk.ts`), which ignores lookaheads and predicates. Those lengths and the 32 walks an alternative keep one comparison near 3 s; `word-diff.test.ts` shows that they see each order-dependent choice of the grammar reversed, including `(ClusterRoot / ContentRoot)`, which only long words tell apart.
 
+## Claims
+<a id="claims"></a>
+
+A row's witness proves one example. A **claim** proves the sentence around it: `claims`, beside `prose` in a grammar file, says as typed data what a page's sentence says of the grammar, and the build tries it on every word the sentence speaks of. A claim is literals only (`Claim`, `src/grammar/types.ts`), and sits in the file whose rows cite its section. Each quotes its sentence, and a sentence may have several claims.
+
+| Kind | Holds when |
+|------|------------|
+| `works` | the parser accepts the frame with every fill |
+| `refused` | the parser refuses the frame with every fill, each time with the rejection `by` names |
+| `worksIn`, `soWorksIn` | every fill the first frame accepts, the second accepts; a fill the first refuses is left out, since the sentence says nothing of it |
+| `given`, `follows` | the solver says `follows` follows from `given` with every fill |
+| `untestable` | never run: the reason says what about the sentence no parser or solver can check |
+
+A frame is Ageben text with one gap, `…`. A fill is a slot as rows write one, or two or more slots in a row, and each word it picks out stands in the gap. With a `set`, a slot's `roots` take that set's jobs alone, so a member it lacks is a type error. A slot of adjectives picks out `gl-` words too, unless it says `notGl`, and a join slot with no `endings` picks out the stand-in words.
+
+**What keeps a claim honest.** A claim narrower than its sentence would pass unseen, so a claim fails when:
+
+- its quote is not one or more whole sentences of the section, so an exception added to the sentence breaks it
+- a fill finds no word to try, or the first of two frames accepts none
+- its sentence names a form that no frame holds and no word tried is, over all the claims of the sentence
+- its sentence speaks of a group (*any*, *every*, *all*, *the same … as*) and every fill names one root
+
+**`pending`.** A false claim whose fix is wording changes the sentence, and any row message that says the same. One whose fix would change what the parser accepts or how a form reads keeps its claim, with `pending` and the reason, until the user rules which side changes ([settling a difference](#settling)). A pending claim that comes true fails until its mark is taken off.
+
+### The words a claim tries
+<a id="claims-words"></a>
+
+The words come from the word lists and the form tables, never from a page (`src/grammar/claim-words.ts`): every member of the closed sets, number words of each marker, digit count and tail, a few words of each open-ended shape (a compound, a role compound, a reach word, a written span), and the dictionary's roots. One word of each **kind** is tried: two words are of one kind when the parser's reading of them differs only in the letters of a root that no row names, is no sake and stands in no frame of the claim. So a new root needs no edit to a claim. A fill of several slots tries every row of words up to 2,000, and past that each word of a slot beside three words of every other.
+
+- **`npm run claims`**, the build's `claims` job, tries every claim the parser answers. It reads no page. It keeps each claim's last pass in `tmp/cache/claims.json`, keyed by the claim, the kinds it tried and what the parser is built from, so a changed claim runs alone and a change to the parser runs every claim.
+- **`npm run claims -- --every-word`** tries every word of a sample of the claims and fails when two words of one kind get different answers. Nothing runs it on its own: run it after a change to the kinds.
+
 ## Tools
 <a id="tools"></a>
 

@@ -152,6 +152,8 @@ export const BUILD_JOBS: readonly BuildJob[] = [
   { label: "grammar exceptions", ...tsx("scripts/grammar-exceptions.ts", "--check"), cache: cached("scripts/grammar-exceptions.ts") },
   // The generated blocks of unassigned-reserved.md from the reservation rows (check mode: fails when stale).
   { label: "unassigned rows", ...tsx("scripts/unassigned-rows.ts", "--check"), cache: cached("scripts/unassigned-rows.ts") },
+  // The claims' words (docs/meta/grammar-tables.md#claims): it reads no page, and keeps each claim's last pass itself.
+  { label: "claims", ...tsx("scripts/claims.ts"), cache: cached("scripts/claims.ts", { caches: ["tmp/cache/claims.json"] }) },
   { label: "lint ageben", ...tsx("scripts/lint-ageben-docs.ts"), cache: cached("scripts/lint-ageben-docs.ts", { caches: ["tmp/cache/lint-ageben-pages.json"] }) },
   // The variant ratchet (docs/meta/realizer.md, the ratchet): fails on a rise or a lost ok trip, each line a verify key
   // (`checkRatchet`). Its inputs are the parser and rows, the reader, the realizer and the corpus, so the cache skips it
