@@ -189,6 +189,7 @@ export type SlotLiveView = z.infer<typeof slotLiveSchema>;
  * newest usage reading on disk (`today` the 7-day points used since 06:00 local time), null with none; `staleCode` the stale-code note while the runner runs; `stopAfterFired`
  * the `stopAfter` story the runner saw under way; `backupBehind` the events of the backlog's store's snapshot that
  * `origin` lacks and the time of the oldest, null unless past the backup's limits; `reloadCommand` the shell command the launcher runs at the runner's next reload;
+ * `waitingCommands` the commands at reload set with `run-queue --at-reload`, each with its writer (`session`, null for the user) and reason;
  * `session` each story a session build has claimed; `live` each slot story's live readouts. Each `cloud` entry says whether this run's runner launched it (`byRunner`). Each `cloud` and `session` entry carries its `story`: the facts a
  * slot reads from its file and the store (its epic, marks, areas, stage time), null when its file is not in the backlog;
  * its stop and hold are its record's or its claim's, so the story's own are left null.
@@ -243,6 +244,7 @@ export const statusBodySchema = z.object({
   idleReason: z.string().nullable(),
   backupBehind: z.object({ events: z.number(), oldest: z.string() }).nullable(),
   reloadCommand: z.object({ command: z.string(), setAt: z.string() }).nullable(),
+  waitingCommands: z.array(z.object({ n: z.number(), command: z.string(), session: z.string().nullable(), reason: z.string(), after: z.string().nullable(), setAt: z.string() })),
   doctor: z.array(doctorLineSchema),
   /** Each slot story's live readouts by its id (`slotLiveSchema`), empty while the runner is not running. */
   live: z.record(z.string(), slotLiveSchema),
@@ -475,7 +477,7 @@ export type ReplyBody = z.infer<typeof replyBodySchema>;
 export const STORY_ID = /^[a-z0-9][a-z0-9._-]*$/i;
 
 /** The write routes, `POST /api/control/<action>`. */
-export const ACTIONS = ["settings", "stop", "reload", "reload-command", "advice-mark", "start", "resume", "resume-story", "pause", "pause-all-now", "cut", "abort", "priority", "skip-retro", "last", "stop-after", "force-next", "focus-epic", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
+export const ACTIONS = ["settings", "stop", "reload", "reload-command", "reload-command-remove", "advice-mark", "start", "resume", "resume-story", "pause", "pause-all-now", "cut", "abort", "priority", "skip-retro", "last", "stop-after", "force-next", "focus-epic", "refill", "decide", "cloud", "cancel", "release", "move-story", "story-flag", "story-agent"] as const;
 export type Action = (typeof ACTIONS)[number];
 
 /** Whether `name` is one of the write routes. */
@@ -559,6 +561,8 @@ const ACTION_SCHEMAS = {
   reload: z.object({ on: flag("on").optional() }),
   /** A string, or `null` or blank to clear it. */
   "reload-command": z.object({ command: z.string({ error: "command must be a string, or null to clear it" }).nullable() }),
+  /** The number of a waiting command to take back, whoever set it, as `run-queue --at-reload-remove` does. */
+  "reload-command-remove": z.object({ n: z.number({ error: "n must be a waiting command's number" }).int().positive() }),
   /** `on: true` sets the mark the advice on `parallel` measures from to now; `on: false` clears it. */
   "advice-mark": z.object({ on: flag("on") }),
   start: z.object({}),

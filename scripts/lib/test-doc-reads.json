@@ -4588,7 +4588,7 @@
     "tracked": true
   },
   "scripts/runner-ui-marks.test.ts": {
-    "hash": "0c54d6bceeb0",
+    "hash": "3783405879f6",
     "reads": [
       "scripts/lib/agent-words.ts",
       "scripts/lib/block-kinds.ts",
@@ -4598,6 +4598,7 @@
       "scripts/lib/runner-stops.ts",
       "scripts/lib/story-stage.ts",
       "scripts/runner-ui/advice-view.ts",
+      "scripts/runner-ui/agent-options-view.ts",
       "scripts/runner-ui/agent-selects.ts",
       "scripts/runner-ui/backlog-panel.ts",
       "scripts/runner-ui/card-row.ts",
@@ -4707,14 +4708,17 @@
     "tracked": true
   },
   "scripts/runner-ui-read-only-page.test.ts": {
-    "hash": "ce05033836be",
+    "hash": "2aa141b14ebe",
     "reads": [
       "scripts/lib/agent-words.ts",
       "scripts/lib/block-kinds.ts",
       "scripts/lib/calculated-points.ts",
+      "scripts/lib/models/models.json",
+      "scripts/lib/models/names.ts",
       "scripts/lib/runner-stops.ts",
       "scripts/lib/story-stage.ts",
       "scripts/runner-ui/advice-view.ts",
+      "scripts/runner-ui/agent-options-view.ts",
       "scripts/runner-ui/agent-selects.ts",
       "scripts/runner-ui/backlog-panel.ts",
       "scripts/runner-ui/card-row.ts",
@@ -4757,7 +4761,7 @@
     "tracked": true
   },
   "scripts/runner-ui.test.ts": {
-    "hash": "7a9196c5b35e",
+    "hash": "ca6c5a091c1a",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

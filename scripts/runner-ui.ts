@@ -16,7 +16,7 @@
 // story in a slot of the running runner, its open session (a `claude -p` one, or an agent of the driver session) and that
 // session's last turns (scripts/lib/live-log.ts); `/api/status`'s `live` gives each slot story's live readouts, read from
 // files alone (scripts/lib/live-stats.ts, scripts/lib/live-locks.ts);
-// writes as `POST /api/control/{settings,stop,reload,reload-command,advice-mark,start,resume,resume-story,pause,pause-all-now,cut,abort,priority,skip-retro,stop-after,force-next,focus-epic,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
+// writes as `POST /api/control/{settings,stop,reload,reload-command,reload-command-remove,advice-mark,start,resume,resume-story,pause,pause-all-now,cut,abort,priority,skip-retro,stop-after,force-next,focus-epic,refill,decide,cloud,cancel,release,move-story,story-flag,story-agent}`, each answering
 // `{ ok, message }` (200, 409 for a refusal, or 400 with the first issue for a body its schema refuses); `settings` writes only the keys its body gives: the run keys `ceiling`,
 // `stories`, `skipRetro`, `transport` (`process` or `session`) and `stopAt` (an ISO timestamp) and the standing keys `parallel`, `prioritize`, `modelOverrides`
 // (`FROM=TO` pairs separated by spaces, each parsed as `--model-override` parses one), `haltOnPark`, `autoReload`, `phaseCap` and `contextThreshold`, where an absent key keeps the stored value and `null` clears it, in one settings command; `stop` with `{ when }`, one of `now`, `after-story` or `clear`, sets
@@ -26,7 +26,8 @@
 // story its cut and its handoff's **Landable cut:** line for them; `reload` with `{ on: false }` takes a reload back; `reload-command` (`{ command }`, a
 // string, or `null` or blank to clear it) sets the shell command the launcher runs at the runner's next reload, which it does
 // not ask for (scripts/lib/reload-command.ts), with 400 for a command that is not a string and 409 for one with a line
-// break or too long, and 403 unless the connection comes from this machine; `advice-mark` (`{ on }`) sets the mark the advice on
+// break or too long, and 403 unless the connection comes from this machine; `reload-command-remove` (`{ n }`) takes back
+// the waiting command `n` of `run-queue --at-reload` (scripts/lib/reload-commands.ts), whoever set it, with 409 when it no longer waits; `advice-mark` (`{ on }`) sets the mark the advice on
 // `parallel` measures from to now, or clears it (scripts/lib/advice-mark.ts); `priority`
 // (`{ kind, name, priority }`, `kind` `story` or `epic`) sets that story's or epic's priority, a missing or `null` one clearing it,
 // with 400 for a bad kind or name or a priority that is not a number, 409 for a number the priority rule refuses and 404 for a missing file; `skip-retro` (`{ name, on }`) sets or clears a story's `skipRetro`, and `last` (`{ name, on }`) its mark `last`;
@@ -118,6 +119,7 @@ import {
 import { assertNever } from "../src/assert.ts";
 import { launchRunner } from "./lib/runner-launch.ts";
 import { setReloadCommand } from "./lib/reload-command.ts";
+import { removeWaitingCommand } from "./lib/reload-commands.ts";
 import { doneRows } from "./lib/runner-done.ts";
 import { mainCheckoutRoot } from "./lib/token-report-story.ts";
 import { setAdviceMark } from "./lib/advice-mark.ts";
@@ -271,6 +273,8 @@ async function control(root: Checkout, request: ActionRequest, deps: Deps): Prom
     }
     case "reload-command":
       return replied(setReloadCommand(root, request.body.command));
+    case "reload-command-remove":
+      return replied(removeWaitingCommand(root, request.body.n, null));
     case "advice-mark":
       return replied(setAdviceMark(root, request.body.on));
     case "pause-all-now":

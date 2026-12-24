@@ -1,10 +1,11 @@
 /**
  * The runner UI page's controls: the settings inputs (the standing keys a run seldom changes folded
  * under **Show more**, **auto-reload** beside **Reload**), the stop, reload and stop-after buttons, **Pause all now**, Start and Resume, and the **At next
- * reload** command, refreshed from each status poll; `page.ts` wires their events.
+ * reload** commands, refreshed from each status poll; `page.ts` wires their events.
  */
 import { statusStopNotes } from "./status-panel.ts";
 import { byId, press } from "./dom.ts";
+import { applyReadOnly, markWrites } from "./read-only.ts";
 import { type RunnerStatus, post } from "./server.ts";
 import { type SettingsField, stopPressed, type StopButton, refreshedInputs, settingsBody } from "./settings-form.ts";
 import { when } from "./times.ts";
@@ -65,6 +66,7 @@ const pending = new Set<SettingsField>();
 /** The controls as the status gives them: each settings input not being edited, the stop and reload buttons' pressed state, Start and Resume, the `stopAt` label (orange while set), the `stopAfter` note, and the **At next reload** part. */
 export function renderControls(status: RunnerStatus): void {
   renderReloadCommand(status.reloadCommand);
+  renderWaitingCommands(status.waitingCommands);
   startButton.hidden = status.running;
   resumeButton.hidden = status.running || !status.canResume;
   for (const button of stopButtons) press(button, stopPressed(button.dataset["stop"] as StopButton, status.running, status.settings, status.stories.length));
@@ -111,6 +113,39 @@ export const commandInput = byId<HTMLInputElement>("reload-command");
 const commandWaiting = byId<HTMLDivElement>("command-waiting");
 const commandText = byId<HTMLElement>("command-text");
 export const commandClear = byId<HTMLButtonElement>("command-clear");
+
+/** The commands set from the command line that wait for a reload; `page.ts` wires their **Take back** buttons. */
+export const waitingList = byId<HTMLUListElement>("waiting-commands");
+
+/** Who set a waiting command, when it runs and why, in the page's words. */
+export function waitingNote(c: RunnerStatus["waitingCommands"][number]): string {
+  return `${c.after === null ? "next reload" : `first reload after ${c.after} merges`}, set by ${c.session === null ? "the user" : `session ${c.session}`}: ${c.reason}`;
+}
+
+/** The commands waiting for a reload, each with its number, writer, story and reason, and a button that takes it back. */
+function renderWaitingCommands(waiting: RunnerStatus["waitingCommands"]): void {
+  waitingList.hidden = waiting.length === 0;
+  waitingList.replaceChildren(
+    ...waiting.map((c) => {
+      const row = document.createElement("li");
+      const text = document.createElement("code");
+      text.textContent = c.command;
+      const note = document.createElement("div");
+      note.className = "muted";
+      note.textContent = `${c.n}. ${waitingNote(c)}`;
+      note.title = `set ${when(c.setAt)}`;
+      const back = markWrites(document.createElement("button"));
+      back.type = "button";
+      back.className = "small";
+      back.textContent = "Take back";
+      back.title = "Take the command back before it runs";
+      back.dataset["command"] = String(c.n);
+      row.append(note, text, back);
+      return row;
+    }),
+  );
+  applyReadOnly();
+}
 
 /** The **At next reload** part: the waiting command with its **Clear** button, hidden while none waits. */
 function renderReloadCommand(waiting: RunnerStatus["reloadCommand"]): void {

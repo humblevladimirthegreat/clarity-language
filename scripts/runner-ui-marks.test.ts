@@ -18,7 +18,7 @@ function status(): StatusBody {
   return {
     running: false, pid: null, started: null, stories: [], idle: [], settings, reload: null, lockError: null, merged: [], parallel: 1, stops: [], canResume: false,
     cloud: [], cloudCount: 0, cloudCap: 0, cloudStop: null, sessionBuilds: [], load: null, usage: null, staleCode: null,
-    stopAfterFired: null, slotHold: null, idleReason: null, backupBehind: null, reloadCommand: null, doctor: [], live: {}, readOnly: false,
+    stopAfterFired: null, slotHold: null, idleReason: null, backupBehind: null, reloadCommand: null, waitingCommands: [], doctor: [], live: {}, readOnly: false,
   };
 }
 
