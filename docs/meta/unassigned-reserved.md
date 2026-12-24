@@ -241,7 +241,7 @@ Source: [label-seams.md](/label-seams#reach-vowels)
 Source: [roles.md](/roles), [compounds.md](/compounds)
 
 <!-- generated:unassigned-rows predication -->
-- **open:** A special pronoun is neither an event nor a label. Put the reach on a content word. Spellings: `zuwethun gelazem.`, `zuwethun vowurol.`, `zuwethun`; parser: `labelReachStem`. Row `reserved.labelReachStem`.
+- **open:** A special pronoun or the generic pronoun is neither an event nor a label. Put the reach on a content word (`zeyethul`). Spellings: `zuwethun gelazem.`, `zuwethun vowurol.`, `zuwethun`, `zeyethun vowurol.`; parser: `labelReachStem`. Row `reserved.labelReachStem`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows roles -->
@@ -249,7 +249,7 @@ Source: [roles.md](/roles), [compounds.md](/compounds)
 - **open:** The manner of an event as an adverb is the ordinary `/h/` word, and a person-as-adverb on `/h/` is acting as, which needs a slot part. Use the ordinary `/h/` word (`howurol`). Spellings: `zazozon vowurol hwuhowurol.`, `hwuhowurol`; parser: `roleCompoundSlot`. Row `reserved.contentPartCompound`.
 - **closed ([role reach at the front](design-decisions.md#role-reach-at-the-front)):** Write the reach once, right after `w` (`zwuzeduyol`). Spellings: `zwazuduyethel vezuvel.`, `zwuzuduyethel vezuvel.`; parser: no word. Row `reserved.roleReachAfterStem`.
 - **closed ([hooked parts and the result](design-decisions.md#hooked-parts-and-the-result)):** A role word for a hooked part (scene, instrument, goal, source, path, bearer) or a separate result: no part consonant names one. Name a kind of place, tool or time with an ordinary compound with a head root (`daruyoxuwal`), and resume a named landmark or point back to it with its hook. No spelling: the row rejects a shape or reserves a reading, not a form, so it has no witness. Row `reserved.roleHookedPart`.
-- **open:** It is neither an event nor a label. Use the root on `-l` as the stem (`zwuzuwel`). Spellings: `zwuzuwen vezuvel.`, `zwuzuwen`; parser: `roleCompoundStem`. Row `roleCompoundStem`.
+- **open:** It is neither an event nor a label. Use the root on `-l` as the stem (`zwuzuwel`). Spellings: `zwuzuwen vezuvel.`, `zwuzuwen`, `zwuzeyen vezuvel.`; parser: `roleCompoundStem`. Row `roleCompoundStem`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows intention -->
@@ -270,6 +270,7 @@ Source: [pronouns.md](/pronouns#role-pointers)
 <!-- /generated -->
 
 <!-- generated:unassigned-rows pronouns -->
+- **closed ([D-104](design-decisions.md)):** The generic pronoun already means people at large. Count people with `eyel` *person* (`zeyel gradol`). Spellings: `zeyen gradol vowurol.`, `zeyen gelazem gradol vowurol.`, `zazozon deyen grodol vayebel.`; parser: `genericNumber`. Row `genericNumber`.
 - **open:** No participant in these slots; *does so* and *such* are whole-stem **-r**. For *does so* or *such*, resume the whole stem with **-r**. Spellings: `zazozon vowurol. vwuzer.`, `zazozon vowurol. zalazun vwuzer.`, `zazozon vowurol. zalazun gwuzer vehohel.`, `zazozon vowurol. zalazun thwuzer vehohel.`, `zazozon vowurol. zalazun wwuzer gerulol vehohel.`; parser: `pointerSlot`. Row `reserved.pointerSlot`.
 - **closed ([D-24](design-decisions.md)):** Name the stem in a call or a topic return (`yazozor`, `xazozor`). Spellings: `zazozon vowurol. ywuzer zalazun vehohel.`, `zazozon vowurol. xwuzer.`; parser: `pointerSlot`. Row `reserved.pointerSlot.turn`.
 - **open:** A new-one pointer copies a kind, and an unsaid filler has none. Write the noun out (`dugedel`). Spellings: `dugedel vayebel. zwuzul veruvol.`, `zazozon vowurol. zwuzul veruvol.`; parser: `pointerNewUnsaid`. Row `reserved.pointerNewUnsaid`.
@@ -353,7 +354,7 @@ Source: [proper-names.md](/proper-names#name-instance--ln)
 
 <!-- generated:unassigned-rows endings -->
 - **open:** **-ln** names one thing that fills a role, and these slots take no participant. Put the `-ln` word on `/z/`, `/d/` or `/b/`, or use `-n` on `/ɡ/` to put a noun in the brand (`zebahel gazozon`). Spellings: `gazozoln`, `vazozoln`, `hazozoln`, `wazozoln`, `thazozoln`; parser: `nameInstanceSlot`. Row `reserved.nameInstanceSlot`.
-- **open:** **-ln** names one thing a name applies to, and a join word names no thing: it closes a list or stands for a member of one. Put `-ln` on the noun that names the thing (`dazozoln`); a join word ends in `-l`, `-m`, `-n` or `-r` (`dal`). Spellings: `daln`, `zaeln`, `haln`, `thuoln`, `zazozon vowurol daln.`, `zazozon waeln guzemel.`; parser: `joinNameInstance`. Row `reserved.joinNameInstance`.
+- **open:** **-ln** names one thing a name applies to. A join word closes a list or stands for a member of one, and as a name it takes `-n` and names the whole list (`dan`), so it has no one thing for `-ln` to pick. Put `-ln` on the noun that names the thing (`dazozoln`); a join word ends in `-l`, `-m`, `-n` or `-r` (`dal`). Spellings: `daln`, `zaeln`, `haln`, `thuoln`, `zazozon vowurol daln.`, `zazozon waeln guzemel.`; parser: `joinNameInstance`. Row `reserved.joinNameInstance`.
 <!-- /generated -->
 
 ## Holder seams
