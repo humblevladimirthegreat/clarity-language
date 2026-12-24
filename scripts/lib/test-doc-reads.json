@@ -1492,6 +1492,13 @@
     ],
     "tracked": true
   },
+  "scripts/lib/command-readers.test.ts": {
+    "hash": "aaf7fc3db56e",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/deps.test.ts": {
     "hash": "e4dddb23cf0c",
     "reads": [
