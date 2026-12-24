@@ -12685,3 +12685,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /guess-test -- --set/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-200 Let the guess test make up to 8 calls at once with --at-once
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `96e69ed52`, `tips-from_form-guess-runs.md` #2
+- **Cause:** in `form-guess-runs` the guess test ran 4 calls at once with no way to ask for more, so `strong` (172 calls) took 21 minutes and `possible` (194 calls) 26, one after the other, and the owner filled only a few of them with other work; about 20 critical-path minutes avoidable at 8 at once, if the account's rate limit allows it (medium confidence, not tested)
+- **Change:** `scripts/guess-test.ts` (`--at-once N`, 1 to 8, default 4), `scripts/lib/guess-test/run.ts` (`askReaders` and `askJudge` take the number), `scripts/lib/guess-test/run.test.ts`, `docs/meta/procedures/fresh-reader.md` (*Cost*: pass it for a set of over 100 calls)
+- **Expected:** about 20 critical-path minutes per run that asks two sets of over 150 calls
+- **Watch:** owners that run `guess-test` on a set of over 100 calls: whether they pass `--at-once 8`, how many minutes the set takes per 100 calls, and whether calls fail on a rate limit
+- **Harm:** a run that stops on a rate limit, or whose retries take longer than 4 at once would have
+- **Probe:** `phase-owner: bash /guess-test -- --set/`
+- **Status:** trial
+- **Runs:**
