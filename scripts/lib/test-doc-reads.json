@@ -1203,11 +1203,12 @@
     "tracked": true
   },
   "scripts/lib/build-job-cache.test.ts": {
-    "hash": "2a9a512b32f7",
+    "hash": "f5378c9690b2",
     "reads": [
       "package.json",
       "scripts/agent-rules.ts",
       "scripts/cheat-sheet-blocks.ts",
+      "scripts/claims.ts",
       "scripts/flashcards.ts",
       "scripts/format-json.ts",
       "scripts/grammar-exceptions.ts",
@@ -1232,12 +1233,14 @@
       "scripts/lint-test-git.ts",
       "scripts/lint-test-hooks.ts",
       "scripts/lint-typed.ts",
+      "scripts/lint-workarounds.ts",
       "scripts/page-readers.ts",
       "scripts/publish-docs-extras.mjs",
       "scripts/realizer-tables.ts",
       "scripts/round-trip.ts",
       "scripts/runner-ui/tsconfig.json",
       "scripts/unassigned-rows.ts",
+      "scripts/word-test.ts",
       "tsconfig.json"
     ],
     "tracked": true
