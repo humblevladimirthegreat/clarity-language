@@ -110,6 +110,9 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(edits("sed -i -e s/a/b/ -e s/c/d/ docs/a.md ./docs/b.md > /dev/null 2>&1"), ["docs/a.md", "docs/b.md"], "no plain word is the script after -e");
     assert.deepEqual(edits("sed -n 3p docs/a.md; sed -E -f docs/s.sed docs/b.md"), [], "a sed with no -i writes nothing");
     assert.deepEqual(edits("node -e \"require('fs').writeFileSync('docs/a.md', '')\" && cat docs/b.md"), ["docs/a.md", "docs/b.md"], "an inline script counts every path it names");
+    const pathlib = "python3 - <<'EOF'\nimport pathlib\np=pathlib.Path(\"src/grammar/clause/core.ts\")\nt=p.read_text()\np.write_text(t)\nEOF";
+    assert.deepEqual(edits(pathlib), ["src/grammar/clause/core.ts"], "a pathlib write is one too");
+    assert.deepEqual(edits(pathlib.replace("p.write_text(t)", "print(t)")), [], "a pathlib read edits nothing");
     assert.deepEqual(absoluteWrites("cat /w/docs/a.md > /w/docs/b.md"), ["/w/docs/b.md"]);
   });
 

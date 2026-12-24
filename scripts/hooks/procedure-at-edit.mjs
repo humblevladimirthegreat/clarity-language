@@ -337,10 +337,11 @@ export function runNames(command) {
 }
 
 /**
- * An inline script that writes a file (`writeFileSync`, `open(…, 'w')`), anywhere in the command, a heredoc's body
- * too: which of the paths it names it writes cannot be read from the command, so each one counts.
+ * An inline script that writes a file (`writeFileSync`, `open(…, 'w')`, pathlib's `.write_text(` and `.write_bytes(`),
+ * anywhere in the command, a heredoc's body too: which of the paths it names it writes cannot be read from the
+ * command, so each one counts.
  */
-const INLINE_WRITE = /\bwriteFileSync\b|\bopen\([^)]*,\s*["'][wa]/;
+const INLINE_WRITE = /\bwriteFileSync\b|\bopen\([^)]*,\s*["'][wa]|\.write_text\(|\.write_bytes\(/;
 
 /** The `sed` and `perl` options that take a value: `script` ones give the script, so no plain word is it. */
 const IN_PLACE = {
