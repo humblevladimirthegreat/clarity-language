@@ -2,12 +2,12 @@
 
 <!-- retie: skip -->
 
-**Status:** the plan reader is in `src/plan/`; nothing runs a plan yet  
-**Design authority:** the grammar pages, through the [interpreter](interpreter.md). This note says which sentences make a plan and why others are refused; it teaches no form and decides no reading.
+**Status:** the plan reader and the machine are in `src/plan/`; nothing runs a plan yet  
+**Design authority:** the grammar pages, through the [interpreter](interpreter.md). This note says which sentences make a plan, why others are refused, and what state machine a plan makes; it teaches no form and decides no reading.
 
 **Ageben Plan** writes what an agent is about to do in Ageben, so that a person can read a plan, say one, correct it and compare two. It is no separate language. A plan is ordinary Ageben kept to a subset, as [Ageben Spec](ageben-spec.md) is a mapping onto existing forms.
 
-`readPlan` (`src/plan/read-plan.ts`) takes a paragraph's readings and gives its sentences with their steps, or every reason it is no plan. `readPlanGloss` (`src/plan/read-gloss.ts`) does the same for morph gloss. Neither runs anything, and neither makes a decision.
+`readPlan` (`src/plan/read-plan.ts`) takes a paragraph's readings and gives its sentences with their steps, or every reason it is no plan. `readPlanGloss` (`src/plan/read-gloss.ts`) does the same for morph gloss. `planMachine` (`src/plan/machine.ts`) turns the sentences into [a state machine](#machine). None of them runs anything or makes a decision.
 
 ## What a plan holds
 <a id="plans"></a>
@@ -62,3 +62,35 @@ One run of one plan ends by construction, because each way to repeat without bou
 **A time comes by itself, and an event may not.** An offset from now, a date, a clock time and a time of day are times. Any other noun after *until* is an event, as in *until the storm*, and needs a deadline as a clause does. The deadline itself must be a time.
 
 The language is not Turing-complete, on purpose. **Ending is not safety:** a plan that ends may still do harm, and nothing here guarantees that a step does what its description says.
+
+## The machine
+<a id="machine"></a>
+
+A plan written out in full order needs no planner: its state machine is read off the text. The text stays the authority, and the machine is made again from it.
+
+| In the text | In the machine |
+|-------------|----------------|
+| A step | a state that names the call, its roles, and whether it is a prohibition |
+| *And then*, a backup | a move on success, a move on failure |
+| Steps in either order | regions side by side |
+| A set | one nested machine, run for each member in turn, around every step the set reaches; the set is fixed on entry |
+| A condition | a state with three ways out: yes, no, can't tell |
+| A wait | a state with a timed move: a success for a time, a failure at an event's deadline |
+| A hole | a state that waits for the answer |
+| A step that can't be done, with no backup | a move to the next sentence that doesn't start with `xan` or `xun`, or to the end |
+| The end | `done`, or `not-done` with the sentences not done and why |
+
+- **One meaning.** What a join, a condition or a set does is read off the [evaluator's](interpreter-hosts.md#the-host) own tree. `src/plan/tree.ts` changes one thing in it: the evaluator can't run a set that reaches a later step, so the tree puts the set around each step it reaches ([bound tags](/universals-domains#bound-tags)). For the plans the loop can run, a test walks every way they can go beside the loop's own run of the same text.
+- **Plain data, in the shape of an XState configuration.** It holds no function: a move names its guard and its actions, and whatever walks the machine supplies those. No library is used here, and whether XState loads the data unchanged is not checked: each id holds a dot, which XState may take for a step in a path.
+- **Each state has its sentence's id,** with the evaluator's path to the step after it.
+- **The sentences not done are kept in the context,** where each move that leaves one undone records it. End states that listed them would double in number with each step that stands alone.
+- **A question is asked even after a failure,** because it starts with no `xan`. A command after it that follows the failed one is still stopped, so the move out of the question checks the record.
+- **A condition that can't be told stops nothing,** as in the loop. The end is still `not-done` and names it, since nobody can say that the step wasn't needed.
+- **One refusal ends a group in either order,** as in the loop. What the other regions have done stays done.
+
+## The most calls
+<a id="bound"></a>
+
+The machine gives the most calls that it can make, before anything runs: the calls on its heaviest path. A set the text lists counts as many times as it has members. For any other set the text can't say how many there are, so the bound has a count for each member, and `callsWith` gives the total once the sizes are known. Two conditions that can't both hold are both counted, because the machine doesn't compare them.
+
+A wait and a question make no call. A step not to take does, since the loop hands a prohibition to the same handler.
