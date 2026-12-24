@@ -35,6 +35,25 @@ export function formResults(judged: readonly JudgedEntry[], said: readonly Said[
   });
 }
 
+/** A form's result as `--json` writes it; `n` is its number in the report's headings. */
+export function resultJson(r: FormResult, n: number) {
+  const { item } = r;
+  const reading = (a: Answer) => ({ reader: a.reader, english: a.english, means: a.means, sure: a.sure, wentBy: a.wentBy });
+  return {
+    n,
+    form: item.form,
+    source: itemSource(item),
+    ...(item.from.kind === "taught" ? { band: item.from.band } : { rating: item.from.rating }),
+    sentence: item.sentence,
+    english: item.english,
+    meaning: item.meaning,
+    verdict: r.verdict,
+    readings: r.readings.map(({ answer, judged }) => ({ ...reading(answer), judged })),
+    ...(r.memory ? { memory: { ...reading(r.memory.answer), known: r.memory.known } } : {}),
+    said: r.said.map(({ answer: a, outcome, gloss }) => ({ reader: a.reader, word: a.word, sure: a.sure, wentBy: a.wentBy, outcome, gloss })),
+  };
+}
+
 /** What the report needs besides the results. */
 export type ReportInput = {
   title: string;
@@ -43,6 +62,8 @@ export type ReportInput = {
   withheld: readonly GuessItem[];
   /** The models, the cost and the taught items' count, a line each. */
   notes: readonly string[];
+  /** Number the forms in *What each reader said*, as {@link resultJson} does. */
+  numbered?: boolean;
 };
 
 const share = (n: number, of: number): string => (of === 0 ? "none asked" : `${n} of ${of} (${Math.round((100 * n) / of)}%)`);
@@ -146,10 +167,10 @@ function saidText(s: Said): string {
   return `${word}, ${s.outcome}`;
 }
 
-function detailLines(r: FormResult): string[] {
+function detailLines(r: FormResult, n?: number): string[] {
   const by = (a: Answer): string => `(${a.sure}; went by: ${a.wentBy})`;
   return [
-    `### \`${r.item.form}\` (${origin(r.item)})`,
+    `### ${n === undefined ? "" : `${n}. `}\`${r.item.form}\` (${origin(r.item)})`,
     "",
     `\`${r.item.sentence}\` *${r.item.english}*`,
     "",
@@ -184,6 +205,6 @@ export function reportLines(input: ReportInput): string[] {
     ...listed("Forms not asked", "The summaries hold each of these forms, so a prompt would have given it away.", input.withheld.map((i) => `- \`${i.form}\` (${itemSource(i)}): ${i.english}`)),
     "## What each reader said",
     "",
-    ...input.results.flatMap(detailLines),
+    ...input.results.flatMap((r, i) => detailLines(r, input.numbered ? i + 1 : undefined)),
   ];
 }

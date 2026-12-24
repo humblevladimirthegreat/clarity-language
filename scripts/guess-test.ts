@@ -22,7 +22,7 @@ import { contextOf, holdsForm, planCalls, plannedCall, type ReaderCall } from ".
 import { AUDIT_ITEMS, formRuns, itemId, readItems, type GuessItem } from "./lib/guess-test/items.js";
 import { planJudging, plannedJudging, type JudgeCall } from "./lib/guess-test/judge.js";
 import { paidRefusal } from "./lib/guess-test/paid.js";
-import { formResults, reportLines } from "./lib/guess-test/report.js";
+import { formResults, reportLines, resultJson } from "./lib/guess-test/report.js";
 import { askJudge, askReaders, expectedJudging, isRecorded, JUDGE, nearOnce, recordedAsk, scoreAll, type Ask } from "./lib/guess-test/run.js";
 import { pickItems, SET_NAMES, type Fits, type SetName } from "./lib/guess-test/sets.js";
 import { siteTaughtItems, taughtLines, unmetParts } from "./lib/guess-test/taught.js";
@@ -49,6 +49,7 @@ const cli = defineCli({
     "over-cap": { type: "boolean", help: "run although the estimate is over the cap; a phase owner passes it only when its story's line covers it" },
     story: { type: "string", value: "ID", help: "inside a run: the story whose **Paid runs:** line on main authorizes the set" },
     out: { type: "string", path: true, value: "FILE", help: "the report (default tmp/state/guess-test/SET.md)" },
+    json: { type: "string", path: true, value: "FILE", help: "also write each form's result here as JSON, numbered as the report's headings then are" },
     fresh: { type: "boolean", help: "ignore recorded replies and call again" },
   },
   exits: { 0: "the report written, or the dry run printed", 1: "a call failed; a rerun carries on from the recorded replies", 2: "a bad flag, or a run it refuses", 3: "the estimate is over the cap" },
@@ -176,8 +177,13 @@ try {
     ...taughtLines(taught).slice(0, 1),
     ...barLines,
   ];
-  writeFileSync(out, reportLines({ title: `Guess test: ${set ?? "forms"}`, judged, results: formResults(judged, scoreAll(answers, tables)), withheld: plan.withheld, notes }).join("\n"));
+  const results = formResults(judged, scoreAll(answers, tables));
+  writeFileSync(out, reportLines({ title: `Guess test: ${set ?? "forms"}`, judged, results, withheld: plan.withheld, notes, numbered: flags.json !== undefined }).join("\n"));
   console.log(`report: ${out}`);
+  if (flags.json !== undefined) {
+    writeFileSync(flags.json, `${JSON.stringify(results.map((r, i) => resultJson(r, i + 1)), null, 2)}\n`);
+    console.log(`results: ${flags.json}`);
+  }
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   console.error("a rerun of the same command carries on from the recorded replies");

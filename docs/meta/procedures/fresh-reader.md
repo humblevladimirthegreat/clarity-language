@@ -57,7 +57,9 @@ The user writes that line, or tells a session to. No phase owner writes one for 
 ## Reading the guess test's report
 <!-- when: task=run-guess-test -->
 
-Read it in its own order:
+To look up or count forms, don't print or parse the report: give the same command again with `--json FILE`, which costs nothing once the set is finished, and query that file. It holds each form's result under the number that the report's heading then has.
+
+Read the report in its own order:
 
 1. **The judge's known pairs.** When the judge got more than one in ten wrong, don't trust the verdicts below them.
 2. **The share guessed.** The taught forms are the bar. In `shortlist` they are forms that a reader could work out, since a form with a new stem or letter only shows that it must be taught. A share among proposed forms means nothing alone, only beside theirs, and the weak ideas should come out well below. A taught form that a reader knew with no summaries is left out of the bar and listed.

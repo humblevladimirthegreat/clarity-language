@@ -10,7 +10,7 @@ import type { CompleteResult } from "../models/provider.ts";
 import { planCalls } from "./ask.ts";
 import type { GuessItem, Origin } from "./items.ts";
 import { planJudging } from "./judge.ts";
-import { formResults, reportLines } from "./report.ts";
+import { formResults, reportLines, resultJson } from "./report.ts";
 import { askJudge, askReaders, expectedJudging, fewAtOnce, isRecorded, recordedAsk, scoreAll } from "./run.ts";
 
 const tables = loadDefaultTables();
@@ -111,6 +111,17 @@ describe("a run from recorded replies", async () => {
     assert.match(section("Another way to say it"), /`vowurol` for `vwuver`/);
     assert.match(section("Forms not asked"), /`yol`/);
     assert.match(section("What each reader said"), /read-3, different: \*sits\* The form: \*it sits\* \(a guess; went by: the root\)/);
+  });
+
+  it("gives each result as JSON under the number its heading has, and numbers no heading unasked", () => {
+    const numbered = reportLines({ title: "Guess test", judged, results, withheld: [], notes: [], numbered: true });
+    const json = results.map((r, i) => resultJson(r, i + 1));
+    for (const r of json) assert.ok(numbered.some((l) => l.startsWith(`### ${r.n}. \`${r.form}\` (${r.source}, `)), r.form);
+    assert.ok(report.includes("### `gwuger` (b.md, strong)"));
+    const { n, form, source, verdict, readings, said } = json[1]!;
+    assert.deepEqual([n, form, source, verdict.kind], [2, "gwuger", "b.md", "mistaken"]);
+    assert.deepEqual([readings.map((x) => x.judged.verdict), said.map((s) => s.word)], [["word", "word", "same"], ["gwuger", "vowurol", "blorp"]]);
+    assert.equal(json[5]!.memory?.known, true);
   });
 
   it("makes no call again when it is run again", async () => {
