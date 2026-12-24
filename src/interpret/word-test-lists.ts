@@ -110,8 +110,5 @@ export const KNOWN_WORDS: readonly KnownWord[] = [
   ...known("zazozon vowurol thahum blerulal.", { slot: { set: "overlay.cause" }, change: "removal" }),
   // The one person and that person with their people are one term.
   ...known("zuwen vowurol.", ...between(members("closed.pronoun", "speaker", "topic"), members("closed.pronoun", "meAndMine")), ...between(members("closed.pronoun", "listener", "topic"), members("closed.pronoun", "youAll"))),
-  ...known("zazozon vowurol hal.", { slot: members("parser.DEGREE_WORDS", "slightly", "completely"), change: "removal" }),
-  ...known("zazozon waburom godozel.", { slot: members("parser.DEGREE_WORDS", "sortOf"), change: "removal" }),
-  ...known("zazozon dogozelx wruabal grazal vayebel.", { slot: { roles: ["nextDescriber"], family: ["number"] }, change: "removal" }),
   ...known("glegol z<kimchi> gamezem.", { slot: { set: "overlay.mention" }, change: "both" }),
 ];

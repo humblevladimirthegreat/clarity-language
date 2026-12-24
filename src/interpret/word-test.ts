@@ -14,6 +14,7 @@ import { slotMatches } from "../parse/slot-match.js";
 import type { LexWord } from "../parse/types.js";
 import { normalize } from "./normalize.js";
 import { ownProgram, translate } from "./translate.js";
+import { leftWhole } from "./translate-types.js";
 
 /** What was done to the word: taken away, or swapped for another member of its set. */
 export type WordChange = "removal" | "swap";
@@ -42,9 +43,13 @@ type Program = { text: string; whole: boolean; words: FoundWord[] };
 function programOf(text: string, tables: ClassifyTables): Program | undefined {
   const parsed = parseExample(text, "sentence", tables, CORPUS_PARSER);
   if (!parsed?.readings.length) return undefined;
-  const { program, left } = translate({ readings: normalize(parsed.readings) }, { lexicon: tables });
+  const { program, left, slots } = translate({ readings: normalize(parsed.readings) }, { lexicon: tables });
   const lines = ownProgram(program).split("\n").filter((line) => line.trim() && !line.startsWith("%"));
-  return { text: lines.join("\n"), whole: left.length === 0, words: parsed.words };
+  // An item of a whole-list denial is in the program by its slot alone, and is matched by its claim.
+  const items = [...slots].flatMap(([slot, { text: item }]) => (item === undefined ? [] : [`${slot} = ${item}`]));
+  // A part reported dropped is no silent loss: its words are in the text, so a change to one of them changes it.
+  const dropped = left.filter((l) => !leftWhole(l)).flatMap((l) => l.unused ?? []);
+  return { text: [...lines, ...items, ...dropped].join("\n"), whole: !left.some(leftWhole), words: parsed.words };
 }
 
 /** A found word's hook job under the name an `Unnoticed` holds it by; nothing for a word that is no hook. */

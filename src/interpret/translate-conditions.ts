@@ -142,7 +142,7 @@ function becauseItems(tr: Translator, reading: Reading, parts: BecauseParts, lis
   if (items.some((it) => !it)) return false;
   const its = items as { text: string; slot: string }[];
   orBounds(tr, list, its, ctx);
-  tr.use(list);
+  tr.write(list);
   if (orCond) {
     pool(tr, reading, h.text, h.claim, h.sign);
     tr.rule(ctx, out, []);
@@ -610,7 +610,8 @@ export function nounHinge(tr: Translator, reading: Reading, g: NounHinge): void 
     if (termName !== "onlyif") tr.rule(ctx, o, [gate, { atom: `fits(${cs},P)` }, { atom: "holds(P)", premise: "P" }]);
     if (termName !== "if") tr.rule(ctx, c, [gate, { atom: `fits(${os},P)` }, { atom: "holds(P)", premise: "P" }]);
   }
-  tr.use(g.frame, g.detail, g.stack?.frame, g.stack?.detail, ...reading.frames);
+  tr.use(...reading.frames);
+  tr.write(g.frame, g.detail, ...(g.stack ? [g.stack.frame, g.stack.detail] : []));
   const parts = readingParts(reading);
   if (!accountReading(tr, reading, parts)) return;
   tr.readings.push(reading.id);

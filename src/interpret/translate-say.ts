@@ -326,6 +326,7 @@ export function channelFacts(tr: Translator, channel: Frame, ctx: Ctx): true | W
   else if (offset) {
     if (!amount || hosted.kind !== "thing" || hosted.details.length !== 1) return bad;
     fact = { when: "at", When: `rel(${name(hosted.root)},${tr.value(amount)})` };
+    tr.write(offset);
   } else if (hosted.kind === "thing" || hosted.kind === "pronoun" || hosted.kind === "listener" || hosted.kind === "speaker" || hosted.kind === "we") {
     fact = { when: "source", S: tr.term(hosted, frontText(HOSTED), { ...ctx, asserted: false }) };
   } else return bad;

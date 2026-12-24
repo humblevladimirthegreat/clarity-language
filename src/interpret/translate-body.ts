@@ -17,6 +17,7 @@ import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { writtenAs } from "../forms/word-reads.js";
+import type { LexWord } from "../parse/types.js";
 
 /**
  * The claim's denial lists, the first as `denial` and a second as `second`, and whether `denial` denies its whole
@@ -107,6 +108,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const owned = owners.map((d) => tr.detail(d, { ...ctx, asserted: false }));
   ctx.subst.set(list, { text: "X" });
   tr.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
+  writeSet(tr, list, instance?.head, ranged);
   if (instance) tr.bound.add(instance.head);
   // R2-5: inside a view, the kind is the holder's too; a say word's kind is your own claim (R4a-10).
   const premise = setPremise(tr, ranged, k, list, ctx);
@@ -186,7 +188,20 @@ function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: 
   const leftovers = (ranged?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));
   ctx.subst.set(list, { text: "Y" });
   tr.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
+  writeSet(tr, list, instance?.kind === "thing" ? instance.head : undefined, ranged);
   return { list, kind, leftovers, word: instance?.kind === "thing" ? instance.head : undefined };
+}
+
+/**
+ * What a universal's premises hold of its list: the list itself, the word that is its kind, and the landmark of a set
+ * of its own. A kind word that hosts a landmark (`zual gaham blanaham`) is written as its root alone, so it is not held.
+ */
+function writeSet(tr: Translator, list: Term, kind: LexWord | undefined, set: UniversalSet | undefined): void {
+  tr.wrote.add(list);
+  if (list.kind !== "list") return;
+  // Row 89's one shared word is its role compound, whose event the premise claims.
+  for (const d of list.sharedDetails ?? []) if (set?.row === 89 || (kind && d.words.includes(kind) && !d.hosted)) tr.wrote.add(d);
+  if (list.bound && set?.row === 92) tr.wrote.add(list.bound);
 }
 
 /** The premises of a second set: its kind's `isa(Y, K)`, with no kind any kind (`L`, a variable of its own), and its exceptions. */
@@ -294,7 +309,7 @@ export function wholeDenial(tr: Translator, reading: Reading, claim: Claim, fram
   if (inner.series === SERIES.orExactlyOne || inner.series === SERIES.andOr) return noJoinRow("joinSeries:not");
   denial.members.forEach((m, i) => {
     const item = tr.substituted(claim, denial, m, { ...ctx, asserted: false });
-    tr.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim });
+    tr.slots.set(`i(${ctx.id},${i + 1})`, { reading: reading.id, claim: item.claim, text: item.text });
   });
   tr.fromRow(ctx, 4, { values: { Id: ctx.id }, items: denial.members.length, wrap: (t) => tr.w(ctx, t) });
   return true;

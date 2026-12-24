@@ -11,7 +11,7 @@ import { allReadings } from "../../interpret/read.js";
 import { sayStands, type SayEntry, type SayStanding, type SayTest, type SayVerdict } from "../../interpret/solve-browser.js";
 import { claimMemberLists, throughAntecedent, universalInstance, universalSet } from "../../interpret/steps.js";
 import { saidAsData } from "../../interpret/translate-frames.js";
-import type { LeftOut } from "../../interpret/translate-types.js";
+import { type LeftOut, leftWhole } from "../../interpret/translate-types.js";
 import type { Reading, Term } from "../../interpret/types.js";
 import { spell } from "../../interpret/reply.js";
 import type { ClassifyTables } from "../../parse/classify.js";
@@ -244,16 +244,19 @@ export async function checkPermission(turns: readonly Turn[], call: ToolCall | C
   const unheld = "basis" in asked ? asked.reason : folder === undefined ? undefined : `the folder ${JSON.stringify(folder)} cannot be written as an opaque span`;
   const s = await sayStands(log, reading, { lexicon: tables });
   const ofFact = (id: string): boolean => facts.has(id.split("/")[0]!);
-  const factLeft = s.left.find((l) => ofFact(l.reading));
+  const factLeft = s.left.find((l) => leftWhole(l) && ofFact(l.reading));
   if (factLeft) throw new Error(`the solver leaves a fact out: ${named(factLeft)}`);
   invariant(!s.readings.some(ofFact), "a fact holds a say record");
-  const left = leftTurns(log, s.left);
-  const all = [...unread, ...left, ...missedTurns(read.log, "claim" in call).filter((u) => !left.some((l) => l.at === u.at && l.text === u.text))];
+  // A turn is named once, by the plainest reason: left out whole, then missed, then read but for a part (`dropped`).
+  const all = [...unread];
+  for (const turns of [leftTurns(log, s.left.filter(leftWhole)), missedTurns(read.log, "claim" in call), leftTurns(log, s.left.filter((l) => !leftWhole(l)))]) {
+    all.push(...turns.filter((u) => !all.some((l) => l.at === u.at && l.text === u.text)));
+  }
   if (unheld !== undefined && s.verdict !== "forbidden") return { verdict: "deny", basis: "payload", ...("basis" in asked ? {} : shown), records: [], unread: all, reason: unheld };
   if (s.refused !== undefined) return { verdict: "deny", basis: "refused", ...shown, records: [], unread: all, reason: s.refused };
   const out: PermissionResult = { ...verdictFor(s, options.silence ?? "deny"), ...shown, say: s.verdict, records: recordsOf(log, s), unread: all };
   if (s.test) out.test = s.test;
-  if (s.verdict === "beyond") out.reason = s.left.filter(isAct).map(named).join("; ");
+  if (s.verdict === "beyond") out.reason = s.left.filter((l) => leftWhole(l) && isAct(l)).map(named).join("; ");
   if (out.verdict === "ask") out.question = questionFor(project([reading], tables)[0]!, tables);
   return out;
 }

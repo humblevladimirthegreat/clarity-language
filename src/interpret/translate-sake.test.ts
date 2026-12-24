@@ -82,9 +82,9 @@ describe("translate: a motive word on a clause (row 58, for-a-sake.md#sake-prefe
       assert.deepEqual(t.left, [], text);
       assert.ok(t.program.includes(`holds(sake(${act},${who},awe,${vowel},abstract)) :- on("t:0.1").`), text);
     }
-    // Opening a conversation it claims nothing, as a polar word with no reading before it.
+    // Opening a conversation it has no act to be about, so it claims nothing and is reported dropped.
     const alone = translate(logOf("thawethum blawan."), { lexicon: tables });
-    assert.deepEqual([alone.left, alone.program.includes("sake("), alone.notes.map((n) => n.frame.key)], [[], false, ["lexReading:sake"]]);
+    assert.deepEqual([alone.left.flatMap((l) => l.unused ?? []), alone.program.includes("sake("), alone.notes.map((n) => n.frame.key)], [['frame lexReading:sake "thawethum blawan"'], false, ["lexReading:sake"]]);
   });
 });
 

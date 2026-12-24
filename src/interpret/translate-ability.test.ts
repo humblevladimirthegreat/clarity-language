@@ -75,9 +75,9 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
   });
 
   it("an adjective a name can or can't be is no property of it", () => {
-    for (const text of ["zazozon dalazun wodaxul guzemel vayebel.", "zazozon dalazun guzemexul vayebel.", "zazozon dalazun wodaxal guzemel vayebel."]) {
+    for (const [text, dropped] of [["zazozon dalazun wodaxul guzemel vayebel.", "wodaxul guzemel"], ["zazozon dalazun guzemexul vayebel.", "guzemexul"], ["zazozon dalazun wodaxal guzemel vayebel.", "wodaxal guzemel"]] as const) {
       const t = tr(text);
-      assert.deepEqual(t.left, [], text);
+      assert.deepEqual(t.left.flatMap((l) => [l.reason, ...(l.unused ?? [])]), ["dropped", `detail slot:adj "${dropped}"`], text);
       assert.doesNotMatch(t.program, /isa\(alazu,uzeme\)/, text);
     }
     // The plain adjective is (row 1).

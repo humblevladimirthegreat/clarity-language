@@ -7,7 +7,7 @@ import { Model, negOf, unquote, splitAtom, tooLarge, worlds, consequences, call 
 import { type SolveOptions, type SolveSwitch, type Context, type Answer, openReadings, type SolveVerdict, explain, clashPremises } from "./solve.js";
 import { detailRange, notionalHolder, existenceClaim, replaceTerm, deniableTerms } from "./translate-helpers.js";
 import { inRange } from "./value.js";
-import { type Translation, type LeftOut, type TermSource, unwrapText, type Wrap, sayOf } from "./translate-types.js";
+import { type Translation, type LeftOut, type TermSource, leftWhole, unwrapText, type Wrap, sayOf } from "./translate-types.js";
 import { translate } from "./translate.js";
 import type { Reading, Claim, Term, Detail } from "./types.js";
 import { detailNumber, wordValue } from "./value.js";
@@ -120,7 +120,7 @@ export function prepare(log: Pick<Log, "readings">, question: Reading | Claim | 
   }
   const readings = qReading ? [...log.readings.filter((r) => r !== question && r !== normal), qReading] : log.readings;
   const translation = translate({ readings, entries: (log as Partial<Log>).entries }, { lexicon: options.lexicon, switches, blanks, question: isQuestion ? qReading!.id : undefined, asked: qReading?.id, asker: options.asker });
-  const left = translation.left.filter((l) => l.reading !== qReading?.id);
+  const left = translation.left.filter((l) => l.reading !== qReading?.id || !leftWhole(l));
   if (qReading && translation.left.length !== left.length) {
     return { ok: false, answer: { verdict: "beyond", because: [], switches: [], left: translation.left } };
   }

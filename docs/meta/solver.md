@@ -24,7 +24,7 @@ A row touches these places:
 
 - **Module.** A pair of functions: `xOf(reading)` finds the construction and returns undefined, a `Why`, or what the row needs; `xRow(tr, …)` takes the `Translator` and writes the rules. A larger row gets its own `translate-<name>.ts`.
 - **Dispatch.** One call in `Translator.reading()` in `src/interpret/translate.ts`; a row inside one term goes in `term()`.
-- **Parts.** Every part the row reads is marked with `tr.use(…)`, and a nested reading it writes is pushed onto `tr.visited`, so the unused-parts check counts it; a row that returns early runs that check itself.
+- **Parts.** Every part the row reads is marked with `tr.use(…)`, and a nested reading it writes is pushed onto `tr.visited`, so the unused-parts check counts it; a row that returns early runs that check itself. A list or a detail that the row writes by its own path, and not through `term()` or `detail()`, is marked with `tr.write(…)`, or it is reported [dropped](#dropped-parts).
 - **Name.** A new predicate name joins `RESERVED` in `src/interpret/translate-helpers.ts`, so a root with that name is written through `act/N`.
 - **Test.** `src/interpret/translate-<name>.test.ts`.
 - **Table.** The row's `solve` and its `table` line, with the next free number of the [translation table](#translation-table), on the grammar row it reads; a function the `solve` names joins `SOLVE_FNS` in `src/interpret/solve-fns.ts`.
@@ -32,12 +32,24 @@ A row touches these places:
 ## The word test
 <a id="word-test"></a>
 
-The word test (`src/interpret/word-test.ts`) finds the words the solver does not notice. It takes each word away from each example sentence the translator takes whole, and swaps each closed word for every other member of its set in the same role. A changed sentence that still parses and gives the same program fails, unless `Translation.left` reports the part left out. A new row's words are tried with no case written for them. A part in `Translation.notes` is not reported: the program drops it.
+The word test (`src/interpret/word-test.ts`) finds the words the solver does not notice. It takes each word away from each example sentence the translator takes whole, and swaps each closed word for every other member of its set in the same role. A changed sentence that still parses and gives the same program fails, unless `Translation.left` reports the part left out. A sentence with a part reported [dropped](#dropped-parts) is still tried, for its other words. A new row's words are tried with no case written for them. A part in `Translation.notes` is not reported: the program drops it.
 
 Two typed lists in `src/interpret/word-test-lists.ts` name what may go unnoticed, and an entry of either that covers nothing fails:
 
 - **Harmless words** (`HARMLESS_WORDS`): a `Slot`, the change it covers (a removal, a swap or both), the word put in where only some swaps are harmless, and a reason that quotes whole sentences of a page. `npm test` holds each quote to its page. Name the narrowest slot the quote speaks of, since a wide one hides wrong answers.
 - **Known wrong answers** (`KNOWN_WORDS`): a mark on a fault not yet fixed, asked before the harmless list. Take it off with the fix.
+
+## Dropped parts
+<a id="dropped-parts"></a>
+
+A reading can be in the program without one of its parts. `droppedParts` (`src/interpret/translate-dropped.ts`) looks for those once a row has written the reading, and `Translation.left` gets one line for each, of reason `dropped`. The reading stays, since what the program holds of it is right: `zalazun gaham blazahol vowurol.` answers whether Alazun walks. These parts are reported:
+
+- a detail no row writes, such as a relation or a degree on a name's adjective, or a number that counts nothing;
+- a list no row reads the members of: it answers the same sentence asked back, and nothing about a member;
+- a join whose job the rows read as another's, such as `zom` read as `zol`;
+- the whole claim, when its denied list has no items.
+
+A word the claim is the same without (a degree word such as *very*, the unpicked marker) is not reported. To write a part that is reported, give it a row; the report then goes by itself.
 
 ## Encoding
 

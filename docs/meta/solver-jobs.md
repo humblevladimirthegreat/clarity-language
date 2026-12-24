@@ -4,7 +4,7 @@
 
 The questions the [solver](solver.md) answers over a log, each a job, and what each promises.
 
-`Translation.left` lists each reading left out whole (a frame with no row), as `unread` is; a job answers from the rest and returns the list. A reading with a part no row used (a frame, link, SHARED detail, blank or member list) is left out with reason `unused` and the parts named; a question with one answers `beyond` (`src/interpret/solve.test.ts`). The reason `fragment` is a verbless reading that makes no claim: a list in a phrase with no end mark, or a reading with no link that reaches anything. Host policies (group views, one-way attacks, fewest clashes, *not ruled out*, likelihood thresholds) wait for a consumer.
+`Translation.left` lists each reading left out whole (a frame with no row), as `unread` is; a job answers from the rest and returns the list. A reading with a part no row used (a frame, link, SHARED detail, blank or member list) is left out with reason `unused` and the parts named; a question with one answers `beyond` (`src/interpret/solve.test.ts`). A line of reason `dropped` names a [part the program does not hold](solver.md#dropped-parts) of a reading that is in it, and makes no question `beyond`. The reason `fragment` is a verbless reading that makes no claim: a list in a phrase with no end mark, or a reading with no link that reaches anything. Host policies (group views, one-way attacks, fewest clashes, *not ruled out*, likelihood thresholds) wait for a consumer.
 
 | Job | Promises |
 |-----|----------|

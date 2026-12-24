@@ -15,6 +15,7 @@ import { tmpPath, tmpRel } from "../tmp-paths.js";
 import type { WholeExample } from "./self-answer.js";
 import { normalize } from "./normalize.js";
 import { translate } from "./translate.js";
+import { leftWhole } from "./translate-types.js";
 import type { Frame, Reading, Term } from "./types.js";
 
 /** The parts of a reading, walked apart from the translator's own inventory: frames (and their inner frames), links, SHARED details, blanks. */
@@ -121,7 +122,7 @@ export function walkAccounting(tables: ClassifyTables, view?: PageView): Walk {
       if (l.reason === "unused" && !l.unused?.length) walk.unnamed.push(`${file}: ${example.text}: unused names its parts`);
     }
     const only = readings.length === 1 ? readings[0] : undefined;
-    if (only && !t.left.length && t.readings.includes(only.id)) walk.whole.push({ file, text: example.text, reading: only });
+    if (only && !t.left.some(leftWhole) && t.readings.includes(only.id)) walk.whole.push({ file, text: example.text, reading: only });
   });
   return walk;
 }

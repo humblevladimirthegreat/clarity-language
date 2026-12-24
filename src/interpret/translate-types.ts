@@ -40,9 +40,13 @@ export type AskedTurn = { turn: number };
  * A reading left out of the program, as an `unread` part is: the turn is `beyond` for a solver job. Reason `noRow`: a
  * frame or combination with no row; `unused`: every frame has a row, but the rows that ran left a part of the reading
  * unused (the accounting guard), listed in `unused`; `fragment` (R4c decision 5): a verbless list (`zobudal zuel.`), an offer or
- * a name rather than a claim, with no claim term (`construction` `fragment`, `key` the list's join frame).
+ * a name rather than a claim, with no claim term (`construction` `fragment`, `key` the list's join frame). `dropped`: the
+ * reading is in the program, and `unused` names the one part of it that is not (`droppedParts`); {@link leftWhole} tells it.
  */
 export type LeftOut = { reading: ReadingId; construction: string; key?: string | undefined; reason: string; unused?: string[] };
+
+/** Whether a `left` line says a whole reading is out of the program, and not only a part of one that is in it (`dropped`). */
+export const leftWhole = (left: LeftOut): boolean => left.reason !== "dropped";
 
 /**
  * A part of a reading a row must use, or the reading is left out (the accounting guard): a frame (with the frames held
@@ -66,8 +70,11 @@ export type LinkNote = Link & { construction: string };
  */
 export type Talk = { used: Link[]; answer?: { to: Reading; sign: 1 | -1 }; therefore?: ReadingId; withdraws?: ReadingId };
 
-/** A term in the program and the claim it stands for: the matcher's input for a question asked of the answer set. */
-export type TermSource = { reading: ReadingId; claim: Claim };
+/**
+ * A term in the program and the claim it stands for: the matcher's input for a question asked of the answer set. A slot
+ * whose claim no line of the program writes (an item of a whole-list denial, row 4) has the claim's term as `text`.
+ */
+export type TermSource = { reading: ReadingId; claim: Claim; text?: string };
 
 /**
  * What a group (b) reading's claim is wrapped in (docs/meta/solver.md): a holder's view, `view(H, T)`, or a say word,
@@ -171,7 +178,7 @@ export type Translation = {
   asked: Map<string, TermSource>;
   /** `c(Id)` (a hinge's condition), `o(Id)` (its outcome), `i(Id, K)` (an item of a whole-list denial) and their claims. */
   slots: Map<string, TermSource>;
-  /** Readings the program left out, each with why. */
+  /** Readings the program left out, each with why, and each part missing from a reading that is in it (`dropped`). */
   left: LeftOut[];
   /** Frames, details and links the program does not encode but a reply may mention. */
   notes: Note[];

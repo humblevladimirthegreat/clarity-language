@@ -98,7 +98,7 @@ The user asked on 2026-12-24 that new checks run only when they need to.
 ## Known wrong answers
 <a id="known"></a>
 
-Each line is one case of a file given to `node scripts/reading.mjs probe FILE`, run on 2026-12-24, with no part reported left out. Read the cited section before changing anything: a line may be a reading the page allows.
+Each line is one case of a file given to `node scripts/reading.mjs probe FILE`, run on 2026-12-24. No part was reported left out then. `solver-word-test` has since made the translation report the word at fault (reason `dropped`) in the lines with `wamezem hal`, `waburom`, `wruabal`, `z<kimchi>`, `zazozon dal vayebel.`, `zalazun dedal dehedel dal dul vozedal.`, `zazedal gerulol gamezem gul gelazem gal.` and `doxar bluwen vuzuvem.`; their answers are still wrong. Read the cited section before changing anything: a line may be a reading the page allows.
 
 | Statement | Question | The solver | Should be | Page |
 |---|---|---|---|---|
