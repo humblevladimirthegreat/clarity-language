@@ -1,14 +1,15 @@
-/** The corpus parse's peek (`heldCorpusParse`) and the parse with no options it serves (`plainParse`). */
+/** The corpus parse's peek (`heldCorpusParse`) and the parses with no options it serves (`plainParse`, `keptPlainParse`). */
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { corpusParse, heldCorpusParse, plainParse } from "./corpus-parse.js";
+import { corpusParse, heldCorpusParse, keptPlainParse, plainParse } from "./corpus-parse.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { parseWithTables } from "./parse-core.js";
 
 const tables = loadDefaultTables();
 const held = "zexual blohahal vezuvel.";
 const other = "zexal blohahal vezuvel.";
+const turn = "zexel blohahal vezuvel.";
 
 /** The error a call throws. */
 const thrown = (call: () => unknown): Error => {
@@ -33,6 +34,15 @@ describe("corpus parse peek", () => {
     assert.equal(heldCorpusParse(other, tables), undefined);
   });
 
+  it("keeps the parse a kept plain parse makes, and serves it without its constructions", () => {
+    assert.equal(heldCorpusParse(turn, tables), undefined);
+    assert.deepEqual(keptPlainParse(turn, tables), parseWithTables(turn, tables));
+    const kept = heldCorpusParse(turn, tables);
+    assert.ok(kept?.constructions);
+    assert.equal(corpusParse(turn, tables), kept);
+    assert.equal(keptPlainParse(turn, tables).utterances, kept.utterances);
+  });
+
   it("throws a rejection again as a fresh parse throws it", () => {
     const fresh = thrown(() => parseWithTables("qqq.", tables));
     assert.equal(thrown(() => corpusParse("qqq.", tables)).message, fresh.message);
@@ -40,5 +50,6 @@ describe("corpus parse peek", () => {
     const again = thrown(() => plainParse("qqq.", tables));
     assert.equal(again.constructor, fresh.constructor);
     assert.equal(again.message, fresh.message);
+    assert.equal(thrown(() => keptPlainParse("qqq.", tables)), thrown(() => corpusParse("qqq.", tables)));
   });
 });

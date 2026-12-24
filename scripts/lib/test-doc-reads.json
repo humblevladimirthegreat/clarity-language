@@ -8712,7 +8712,7 @@
     "tracked": true
   },
   "src/parse/corpus-parse.test.ts": {
-    "hash": "12d59e844cc4",
+    "hash": "82d4d8097211",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

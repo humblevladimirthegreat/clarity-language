@@ -27,7 +27,7 @@ import { boundaryCell } from "../parse/boundaries.js";
 import { allTokens } from "../parse/tokens.js";
 import { PROFILES } from "../parse/scope-profiles.js";
 import { ConstructionError } from "../parse/enforce.js";
-import { parseWithTables } from "../parse/parse-core.js";
+import { corpusParse, plainParse } from "../parse/corpus-parse.js";
 import { unknownWordsWith } from "../parse/unknown-words.js";
 import { sameReadings } from "../interpret/equal.js";
 import { MEMBER_JOBS } from "../interpret/read-rows.js";
@@ -835,7 +835,7 @@ export function acceptedWith(tables: ClassifyTables): (text: string) => boolean 
   return (text) => {
     let ok = memo.get(text);
     if (ok === undefined) {
-      ok = unlessRejected(() => unknownWordsWith(parseWithTables(text, tables), tables).length === 0) ?? false;
+      ok = unlessRejected(() => unknownWordsWith(plainParse(text, tables), tables).length === 0) ?? false;
       memo.set(text, ok);
     }
     return ok;
@@ -893,7 +893,7 @@ function rejectOf(reject: Reject, rejection: string | undefined): { text: string
 /** A text's parse, with its construction trace when `constructions`, or the rejection it fails with; any throw but a parse rejection (a crash) is rethrown, so it never counts as a rejection. */
 function parseOutcome(text: string, tables: ClassifyTables, constructions: boolean): { result: ParseResult } | { error: Error } {
   try {
-    return { result: parseWithTables(text, tables, constructions ? { constructions: true } : {}) };
+    return { result: constructions ? corpusParse(text, tables) : plainParse(text, tables) };
   } catch (error) {
     if (isParseRejection(error)) return { error };
     throw error;
