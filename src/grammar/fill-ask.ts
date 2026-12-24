@@ -239,11 +239,8 @@ export const grammar = {
         ],
       },
       status: "allowed",
-      cite: [{ anchor: "fill-ask-jobs.md#short-replies", quote: "A `/w/` word can be a reply of its own." }],
-      noTeaching: {
-        "fill-ask-jobs.md#short-replies": "fill-ask-jobs.md#short-replies shows a /w/ reply alone and after a polar word; a linker may open any sentence, a reply too, as sentence-linkers.md#sentence-linkers teaches.",
-      },
-      accept: ["zazozon gelazem. xezem wamezem.", "zazozon gelazem. xahom wamezem."],
+      cite: [{ anchor: "fill-ask-jobs.md#short-replies", quote: "It can also follow a [linker](speech-moves.md#continue-x): with `xezem` *however*, `zazozon gelazem. xezem wamezem.` means *Azozon is big. However, slightly.*" }],
+      accept: [{ text: "zazozon gelazem. xezem wamezem.", teach: true }, "zazozon gelazem. xahom wamezem."],
       reject: [],
     },
     // A short reply with no sentence before it (`enforceVerbless` after `verblessKind` and `sentenceBeforeReply`): no

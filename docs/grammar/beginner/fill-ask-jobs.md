@@ -20,7 +20,7 @@ Sections named by data:
 - #whose: 1 rejection, 9 grammar row cites (src/grammar/)
 - #how: 10 grammar row cites (src/grammar/)
 - #why: 10 grammar row cites (src/grammar/)
-- #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 52 grammar row cites (src/grammar/)
+- #short-replies: 2 construction homes, 3 rejections, 1 interpreter class, 53 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 2 grammar row cites (src/grammar/)
@@ -195,7 +195,7 @@ The third row asks for a condition in the same way: `yel thohem blar zazozon vow
 ### Short replies {#short-replies}
 <!-- Agent summary: short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word). It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word. A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it. Three jobs: fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; after a blank that asks for a noun, such as `zar` or `bar`, one noun may be a citation instead; an `/h/` word after `bar` answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it. A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed. Owner rule: the reply says the sentence before again without that speaker's own words (the act word and the `/th/` stance words), then puts its words in by letter. Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to. The reply's own act word applies. A lone `vul` = the sentence before with the `u`{data-form=parser.JOIN_SERIES.not} join of the denied word's letter added where a one-sentence denial goes: `vul` on its verb; after a claim without a verb, `gul` on its `/ɡ/` word or `/ɡ/` list (`zodozer gelazem. vul.` = `zodozer gelazem gul.`), `blul` on a place claim's landmark (`zazozon el blohahal. vul.` = `zazozon el blohahal blul.`, hooks#extra-noun); it takes the place of a denial already there, so the reply agrees. A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role, the degree word on the word a `/w/` reply describes: `zodozer welazem gelazem. wamezem.` = The dog is very big. No, slightly.), which is how to correct; every other word is added and covers the whole sentence. A reply of `om` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} alone is not added: `om` needs a noun on its left, so the reply takes the place of the one `om` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} in the sentence before (it fills the blank of *whose?*, or corrects the user: `zodozel om blalazun veruvol. om blazozon.`); with none, or two or more, it is not a sentence, so say the noun again (`zodozel veruvol. zodozel om blazozon.`). A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #short-replies | rows 6dd03e1765f6 | prose affcda6fd4cf | confirmed by agent 2026-12-24, prose unchanged
+stamp: #short-replies | rows 6dd03e1765f6 | prose 9a07a8f18b5e | confirmed by agent 2026-12-24, prose changed
 rows: 6 (src/grammar/fill-ask.ts)
 row reading.shortReply | predicate | allowed
   reads: structure | key reading:shortReply
@@ -223,6 +223,7 @@ row wReplyHostless | predicate | closed | rejects wReplyHostless
 row sentence.bodyClause.wReply | placement | allowed
   template: [sentence] linker:linker details:w+
   accept: zazozon gelazem. xezem wamezem.
+  teach: zazozon gelazem. xezem wamezem.
 row shortReplyNoSentence | predicate | closed | rejects shortReplyNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-81
@@ -292,6 +293,8 @@ A `/w/` word can be a reply of its own. It describes one word of the sentence be
 > "Is the dog big?" "Very."
 
 Like any reply, it can come right after a polar word or a call: `yel zodozel gelazem. yuol wamezem.` means *Is the dog big? No, slightly.*
+
+It can also follow a [linker](speech-moves.md#continue-x): with `xezem` *however*, `zazozon gelazem. xezem wamezem.` means *Azozon is big. However, slightly.*
 
 With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before. If that sentence has none, or two or more, it isn't clear which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*. A `/w/` reply with no sentence before it is not well formed either.
 
