@@ -14,7 +14,7 @@
     "language"
   ],
   "kind": "ruling",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Makes six rulings on what a person's rule says to the permissions check and to the generic UI's gate: a rule over a folder, a path spelled another way, and a rule that opens with two act words. Then it builds them, so that a ban is not missed.
@@ -144,3 +144,5 @@ Not in this story: how a later rule takes back a norm with two act words, which 
 - `npm run build`
 - `npm test`
 - `npm run verify -- --changed`
+
+**Audit:** moved to review: its `areas` leave out `tooling`, which owns `src/generic-ui/` and `docs/meta/generic-ui.md`; the story changes the adapter's exported type and the binding file's format there (decisions 1 to 3), a major change by `backlog.md#areas`. The probes in its table that were run again reproduce.
