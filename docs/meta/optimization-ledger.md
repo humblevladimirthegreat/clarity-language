@@ -10261,3 +10261,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - plan-then-stops 2026-12-23: not exercised, probe matched nothing
+
+### OPT-179 Start a heavy check of the unedited tree before the start baseline
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `a9d20db2b`, `tips-from_forms-slot-trades.md` #2
+- **Cause:** in `forms-slot-trades` the owner started the start baseline (call 4) 52 s before the forms drill save the story wants before any edit (call 18); both are heavy runs of one checkout, so the save waited 356 s for the baseline, then 57 s for another story's `engine-diff`, and the owner held its `src/forms/` edits until it ended (medium confidence)
+- **Change:** `docs/meta/procedures/conducting.md` (*Quiet verification*: a heavy run the story wants on the tree before its first edit starts first, in the background, and the baseline after it)
+- **Expected:** about 7 critical-path minutes per run whose story saves a forms drill before its first edit
+- **Watch:** phase owners whose story wants a heavy run on the unedited tree: whether they start it before the start baseline, and how long their first edit waits for it
+- **Harm:** a first scoped check that waits longer for the baseline, because it started behind the drill, than the edits would have waited for the drill
+- **Probe:** `phase-owner: bash /forms -- --drill --save(?!-)/`
+- **Status:** trial
+- **Runs:**
