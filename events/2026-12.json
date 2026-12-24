@@ -170916,5 +170916,770 @@
       "id": "round-trip-keep-turn-parses",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T08:58:44.532Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8700,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:12.956Z",
+    "by": "agent",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-24T12:29:12.879Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "summaries-sound-lexicon",
+        "kind": "story"
+      },
+      "text": "(a). Every rule a reader acts on is still stated; what goes is a drill control its own page explains, a line about a table, and pointers a summary's reader cannot use."
+    },
+    "seq": 8701,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:13.810Z",
+    "by": "agent",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-24T12:29:13.744Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "summaries-templates",
+        "kind": "story"
+      },
+      "text": "(a). Each new sentence states the same rule, and it follows the row when the row changes. In a trial render, every form they name was in its section. What is lost: the English examples (*five dogs*, *Alazun*), the join sentence's word that the one-vowel joins do take `-r`, and the terms *call* and *degree word* in the call sentence. If you want to keep any, keep those two."
+    },
+    "seq": 8702,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:17.674Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "park-cleared"
+    },
+    "seq": 8703,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:19.261Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 8704,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:19.286Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "park-cleared"
+    },
+    "seq": 8705,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:20.904Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "shared": true,
+        "step": "rebase before phase 3, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 8706,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:33.531Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "tooling-notes-follow-ups-2026-12-24",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 8707,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:34.400Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "knowledge-realizer-follow-ups-2026-12-24",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 8708,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:35.264Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-interpreter-follow-ups-2026-12-24",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 8709,
+    "subject": {
+      "id": "solver-interpreter-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:36.227Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "learner-follow-ups-2026-12-24",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 8710,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:37.134Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "gate-rule-rulings",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 8711,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:37.982Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "event-roots-walking-walks",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 8712,
+    "subject": {
+      "id": "event-roots-walking-walks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:38.895Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "verify-snapshot-reuse-under-lock",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 8713,
+    "subject": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:39.921Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "lint-ageben-seed-lookahead",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 8714,
+    "subject": {
+      "id": "lint-ageben-seed-lookahead",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:41.033Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-test-cost-env-lookup",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 8715,
+    "subject": {
+      "id": "hygiene-test-cost-env-lookup",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:42.119Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-test-cost-slow-tests-2",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 8716,
+    "subject": {
+      "id": "hygiene-test-cost-slow-tests-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:29:43.224Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "hygiene-untangle-reports-find",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 8717,
+    "subject": {
+      "id": "hygiene-untangle-reports-find",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:35:41.417Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-tree-trade-trial",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 8718,
+    "subject": {
+      "id": "forms-tree-trade-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:35:43.621Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "grammar-exceptions-audit",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 8719,
+    "subject": {
+      "id": "grammar-exceptions-audit",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:35:45.880Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "argument-crux",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 8720,
+    "subject": {
+      "id": "argument-crux",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:48:56.624Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "phase-started",
+      "session": "9c9d91a5-96e1-4eae-9448-e2642bbd1196"
+    },
+    "seq": 8721,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:48:58.461Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 1.45
+      },
+      "finished": "3",
+      "id": "summaries-templates",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 1.45
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 1.45
+      }
+    },
+    "seq": 8722,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:48:58.754Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "finishing"
+    },
+    "seq": 8723,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:48:58.819Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:48:58.801Z",
+      "id": "summaries-templates",
+      "kind": "step-begun",
+      "main": "91ef4f03449fafa803ad2c6ff40a407f137c0652",
+      "step": "retro",
+      "tip": "bfb440dfad324a6d02abe51d8ea5a6087c8233ab"
+    },
+    "seq": 8724,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:52:15.344Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 2.08
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.08
+      }
+    },
+    "seq": 8725,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:52:15.394Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:52:15.377Z",
+      "id": "summaries-templates",
+      "kind": "step-begun",
+      "main": "eb925456c5dec63966f7195be6d962faf3b671f5",
+      "step": "rebase",
+      "tip": "37f9ad3fc6002e87b255fb566c2c6008b24a60e7"
+    },
+    "seq": 8726,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:52:15.647Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:52:15.617Z",
+      "id": "summaries-templates",
+      "kind": "step-begun",
+      "main": "eb925456c5dec63966f7195be6d962faf3b671f5",
+      "step": "rebase",
+      "tip": "57e1072959c0cb93ac6b87be2fc44251c1ca1bdb"
+    },
+    "seq": 8727,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:52:18.229Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:52:18.166Z",
+      "id": "summaries-templates",
+      "kind": "step-begun",
+      "main": "eb925456c5dec63966f7195be6d962faf3b671f5",
+      "step": "verify",
+      "tip": "f6711e2ed7eaf3070a258aad8f1b64f026e7806c"
+    },
+    "seq": 8728,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:54:04.769Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "phase-started",
+      "session": "0da7e534-19a8-4373-9959-1a28c51f68a4"
+    },
+    "seq": 8729,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:54:06.482Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.44
+      },
+      "finished": "1",
+      "id": "summaries-sound-lexicon",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 1.44
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.44
+      }
+    },
+    "seq": 8730,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:54:06.705Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "finishing"
+    },
+    "seq": 8731,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:54:06.746Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:54:06.732Z",
+      "id": "summaries-sound-lexicon",
+      "kind": "step-begun",
+      "main": "eb925456c5dec63966f7195be6d962faf3b671f5",
+      "step": "retro",
+      "tip": "91746507bc7fc4012688e80cc8c508a11aee2ae4"
+    },
+    "seq": 8732,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:54:42.827Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8733,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:54:42.896Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:54:42.881Z",
+      "id": "summaries-templates",
+      "kind": "step-begun",
+      "main": "eb925456c5dec63966f7195be6d962faf3b671f5",
+      "step": "merge",
+      "tip": "f6711e2ed7eaf3070a258aad8f1b64f026e7806c"
+    },
+    "seq": 8734,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:54:43.178Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:54:43.163Z",
+      "id": "summaries-templates",
+      "kind": "step-begun",
+      "main": "e285177eeb39f116514adbbc05c801aefea6d698",
+      "step": "fold",
+      "tip": "f6711e2ed7eaf3070a258aad8f1b64f026e7806c"
+    },
+    "seq": 8735,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:54:43.647Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T12:54:43.628Z",
+      "id": "summaries-templates",
+      "kind": "step-begun",
+      "main": "e285177eeb39f116514adbbc05c801aefea6d698",
+      "step": "cleanup",
+      "tip": "f6711e2ed7eaf3070a258aad8f1b64f026e7806c"
+    },
+    "seq": 8736,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T12:54:44.195Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 17,
+        "files_changed": 40,
+        "lines": {
+          "backlog": {
+            "added": 145,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 576,
+            "moved": 1,
+            "removed": 79
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 20,
+            "moved": 0,
+            "removed": 20
+          },
+          "meta": {
+            "added": 18,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 10,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 135,
+            "moved": 0,
+            "removed": 27
+          }
+        },
+        "lines_added": 904,
+        "lines_modified": 123,
+        "lines_removed": 132
+      },
+      "id": "summaries-templates",
+      "kind": "done"
+    },
+    "seq": 8737,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
   }
 ]
