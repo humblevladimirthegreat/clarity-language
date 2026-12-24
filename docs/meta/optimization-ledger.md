@@ -10815,3 +10815,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `edit src/*/fixtures/*.txt`
 - **Status:** trial
 - **Runs:**
+
+### OPT-183 Say what the realizer may import where its files are edited
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `efca37ed6`, `tips-from_kin-numbers-closeness.md` #1
+- **Cause:** in `kin-numbers-closeness` P2 the owner had `src/realize/numbers.ts` import a function the realizer may not have, twice (calls 70 and 72), added its module to `REALIZE_IMPORTS`, and noticed only near the end that this was a *Weaker checks* decision, so it took the entry back and wrote the rule in the realizer itself; `realizer.md` already gave that answer (medium confidence on the cause, low on the amount)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (three clauses added to the path warning `realizer-tables`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 200k weighted tokens per run that gives a realizer file a rule from outside the allowlist
+- **Watch:** phase owners that edit `src/realize/` and need a rule from the parser or `src/forms/`: whether they keep a copy with a test from the start, and whether any still fails the import test or adds an entry to `REALIZE_IMPORTS` without recording a decision
+- **Harm:** a rule copied into the realizer that the allowlist already let it import, or a copy with no test that holds the two equal
+- **Probe:** `phase-owner: bash /REALIZE_IMPORTS|import allowlist/` or `edit src/realize/meaning.test.ts`
+- **Status:** trial
+- **Runs:**
