@@ -20,7 +20,7 @@ export const STAGE_PAGES: ReadonlySet<string> = new Set(bandLessons.flatMap((ban
 export const pairName = (r: Pick<PairException, "over" | "under">): string => `pair ${sideString(r.over)}/${sideString(r.under)}`;
 
 /** One sentence a grammar file owns, in words: the owner (a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`), its text with its fragment tags, what a noise sentence is about, and why no row, or no field of the row, states it. */
-export type SaidSentence = OwnedText & { file: string; owner: string; kind: "row" | "noise" | "pending" | "template" | HomeKind; about?: NoiseKind; home?: string; why?: string; pending?: string };
+export type SaidSentence = OwnedText & { file: string; owner: string; kind: "row" | "noise" | "pending" | "template" | HomeKind; about?: NoiseKind; home?: string | string[]; why?: string; pending?: string };
 /** A sentence a template writes from its row's fields, before it is written ({@link SayTemplate}). */
 export type TemplateSentence = { anchor: string; name?: string; file: string; owner: string; kind: "template"; template: TemplateKind; row: ConstructionRow };
 export type OwnedSentence = SaidSentence | TemplateSentence;
@@ -158,9 +158,11 @@ export function summaryTextProblems(files: readonly GrammarFile[], templateProbl
     const waiting = new Set<string>();
     for (const s of refs.values()) {
       if (!("home" in s) || s.home === undefined || s.home === "drop") continue;
-      waiting.add(s.home);
-      const wrong = refs.has(s.home) ? undefined : nameProblem(s.home, files);
-      if (wrong) problem(`${textRef(s, o.file)} names the home ${s.home}: ${wrong}`);
+      for (const home of [s.home].flat()) {
+        waiting.add(home);
+        const wrong = refs.has(home) ? undefined : nameProblem(home, files);
+        if (wrong) problem(`${textRef(s, o.file)} names the home ${home}: ${wrong}`);
+      }
     }
     const seen = new Set<string>();
     for (const ref of o.order) {

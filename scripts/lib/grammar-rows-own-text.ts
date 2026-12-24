@@ -85,7 +85,7 @@ export function ownSummaries(pages: readonly string[], options: { base?: string 
   console.log(`grammar-rows --own-summaries: ${tally(total)}, on ${pages.length} page(s) against ${base.slice(0, 12)}; report in ${report}`);
 }
 
-/** One owned sentence that names a data home: what the home gives (undefined for `drop`), and the forms only the sentence holds. */
+/** One owned sentence that names a data home (or several, joined with ` + `): what the home gives (undefined for `drop`), and the forms only the sentence holds. */
 export type HomePair = { anchor: string; about: NoiseKind | "row"; home: string; says: string; gives?: string; leavesOut: string[] };
 
 const formsIn = (text: string): string[] => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
@@ -102,10 +102,11 @@ export function homePairs(files: readonly GrammarFile[], say: SayTemplate): Home
     invariant(says !== undefined, `${anchor}: the home ${home} gives no sentence`);
     return stripFormTags(says);
   };
-  const named = sentences.flatMap((s) => (!("home" in s) || s.home === undefined ? [] : [{ anchor: s.anchor, about: s.about ?? ("row" as const), home: s.home, says: stripFormTags(s.says) }]));
-  return named.map((s): HomePair => {
+  const named = sentences.flatMap((s) => (!("home" in s) || s.home === undefined ? [] : [{ anchor: s.anchor, about: s.about ?? ("row" as const), homes: [s.home].flat(), says: stripFormTags(s.says) }]));
+  return named.map(({ homes, ...rest }): HomePair => {
+    const s = { ...rest, home: homes.join(" + ") };
     if (s.home === "drop") return { ...s, leavesOut: formsIn(s.says) };
-    const gives = givenBy(s.anchor, s.home);
+    const gives = homes.map((home) => givenBy(s.anchor, home)).join(" ");
     // Several sentences may share a home, so a form is left out only where the home holds it nowhere.
     const held = new Set(formsIn(gives));
     return { ...s, gives, leavesOut: formsIn(s.says).filter((f) => !held.has(f)) };

@@ -60,11 +60,12 @@ export type ReaderNote = { prompt?: string; says: OwnedText[] };
 export type ChoiceAdvice = { anchor: string; name?: string; picks: { form: string; when: string }[]; unsure?: string };
 /**
  * A sentence a row owns. `pending`: why no field can state a part of it yet, though the row states the rest. `home`
- * names the sentence that is to replace it, as an order list names it ({@link UnbackedText}): a template's, or a near miss.
+ * names the sentence that is to replace it, as an order list names it ({@link UnbackedText}): a template's, or a near
+ * miss; a sentence that says the rule of two rows names both.
  */
-export type RowText = OwnedText & { pending?: string; home?: string };
+export type RowText = OwnedText & { pending?: string; home?: string | string[] };
 /** The templates that write a sentence from a row's fields (src/grammar/summary-templates.ts), each named for the field it reads. */
-export const TEMPLATE_KINDS = ["hosted", "endings", "letters", "members", "count"] as const;
+export const TEMPLATE_KINDS = ["hosted", "endings", "letters", "members", "slots", "partner", "at", "count", "reach"] as const;
 export type TemplateKind = (typeof TEMPLATE_KINDS)[number];
 /** A sentence a template writes from the row's fields: an entry with no `says`. An order list names it as it names the row's own text. */
 export type TemplateText = { anchor: string; template: TemplateKind; name?: string };

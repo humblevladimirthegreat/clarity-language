@@ -511,12 +511,13 @@ const sourcesLine = (t: Sources) =>
   `${t.template + t.row + t.noise + t.pending + HOME_KINDS.reduce((n, k) => n + t[k], 0)} summary sentence(s): ${t.template} from a template, ${t.row} from row text${t.part ? ` (${t.part} with a pending part)` : ""}, ${t.noise} from noise-kind text, ${t.pending} from pending-kind text` +
   `, ${t.reader} from a reader note, ${t.choose} from choice advice, ${t.near} from a near miss`;
 
-/** `--summaries`: where each agent summary sentence of the pages comes from, counted per page and per band. A report. */
+/** `--summaries`: where each agent summary sentence of the pages comes from, counted per page and per band, and the rules no field states (`pending`), by row. A report. */
 function runSummaries(names: string[]): void {
   const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
   const lines: string[] = [];
   const pageLines: string[] = [];
   const bands = new Map<string, Sources>();
+  const missing: string[] = [];
   const say = sayTemplate();
   for (const page of pages) {
     if (!STAGE_PAGES.has(page)) {
@@ -532,13 +533,18 @@ function runSummaries(names: string[]): void {
     for (const k of Object.keys(count) as (keyof Sources)[]) band[k] += count[k];
     bands.set(bandOf(page), band);
     pageLines.push(`grammar-rows --summaries ${page}: ${sourcesLine(count)}`);
-    for (const { id, s } of own) lines.push(`${page} #${id} [${textRef(s, "")}]${s.why ?? s.pending ? ` why: ${s.why ?? s.pending}` : ""}\n    ${s.says}`);
+    for (const { id, s } of own) {
+      lines.push(`${page} #${id} [${textRef(s, "")}]${s.why ?? s.pending ? ` why: ${s.why ?? s.pending}` : ""}\n    ${s.says}`);
+      const lacks = s.kind === "pending" ? s.why : s.pending;
+      if (lacks !== undefined) missing.push(`${s.kind === "pending" ? `no row (${s.file})` : s.owner} | ${page}#${id} | ${lacks}\n    ${s.says}`);
+    }
   }
   if (pageLines.length <= MAX_PRINTED) for (const l of pageLines) console.log(l);
   for (const [band, t] of bands) console.log(`grammar-rows --summaries ${band}: ${t.pages} page(s), ${sourcesLine(t)}`);
   const path = tmpPath("logs", ...SUMMARIES_LOG);
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, `${[...pageLines, "", ...lines].join("\n")}\n`);
+  writeFileSync(path, `${[...pageLines, "", `missing fields: ${missing.length} rule(s) only owned text states, by row, with the field each lacks`, ...missing.sort(), "", "every sentence:", ...lines].join("\n")}\n`);
+  console.log(`grammar-rows --summaries: ${missing.length} rule(s) only owned text states, each with the field it lacks`);
   console.log(`list in ${tmpRel("logs", ...SUMMARIES_LOG)}`);
 }
 

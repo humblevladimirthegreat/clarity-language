@@ -17,13 +17,17 @@ A grammar file holds literals only (`GrammarFile`, `src/grammar/types.ts`), with
 
 | Template | Reads | Writes |
 |----------|-------|--------|
-| `hosted` | `hosted`, the words its slots name | what may go in `/b/` right after the word, and what may not |
-| `endings` | `endings`, or a slot's alone | the endings the word takes, or never takes |
-| `letters` | `seats`, or a slot's `roles` alone | the role letters it goes under, or never goes under |
-| `members` | the words its slots name | each word with its English |
-| `count` | `count`, of at most one | how many of a letter's words one scope holds |
+| `hosted` | `hosted`, `slots` | what may go in `/b/` right after the word, and what may not |
+| `endings` | `endings`, or a `slotsList` of endings alone | the endings the word takes, or never takes |
+| `letters` | `seats`, or a `slotsList` of role letters alone | the role letters it goes under, or never goes under |
+| `members` | the words its `slots` name, with their English | each word with its English |
+| `slots` | a `slotsList` of what is refused | the words there are none of, or that never take `-x` |
+| `partner` | `slots`, `partner`, `at` | what the word needs, refuses or may have beside it, or in the same scope |
+| `at` | `slots`, `at`, `notAt` | where the word may stand, or never stands |
+| `count` | `count` | how many of a kind one scope holds |
+| `reach` | `reads.family`, `reads.classKey`, the family row's `traits` | how far the word reaches, and how it orders with the others that reach as far |
 
-  A rejection row's `advice` is rendered by its home, `near ROW`. A template reads no `summary`, `message` or other string written by hand.
+  A rejection row's `advice` is rendered by its home, `near ROW`. A template reads no `summary`, `message` or other string written by hand. It never guesses what a field leaves out: it needs a word for each slot field, and refuses a row whose rule a `predicate` runs or whose slots leave out which word they are of. A word with no English fails the render, not the check. The check can't tell whether a sentence says the rule its section teaches, so read the sentence a template writes (`--homes`) before you put it in a section.
 - **Homes of summary text:** a summary sentence that gives a reading, a choice between accepted forms or a near miss is rendered from the data that holds it, in place of `agentText`: the [table of homes](#owned-text) says which field each kind comes from.
 
 A reject witness must fail with its row's rejection (`src/grammar/check.test.ts`).
@@ -158,12 +162,12 @@ Every stage page has its agent summaries written from the grammar files, and nob
 | which accepted form to choose | the row's `choose` | `choose ROW` |
 | a near miss | the `advice` of the rejection row that rules the confusion out | `near ROW` |
 
-A noise sentence that a home is to replace names it in `home` (or `drop`, for one that only points elsewhere) and still renders until the user has reviewed the two side by side. Then the entry goes and the order list names the home; a sentence the user keeps loses its `home` and stays owned text. A row's own sentence waits the same way for the template or the near miss its `home` names.
+A noise sentence that a home is to replace names it in `home` (or `drop`, for one that only points elsewhere) and still renders until the user has reviewed the two side by side. Then the entry goes and the order list names the home; a sentence the user keeps loses its `home` and stays owned text. A row's own sentence waits the same way for the template or the near miss its `home` names, or for a list of them where it says the rule of two rows.
 
 One file orders all the sections of a page, in its `summaries.order`: `{ anchor, order }`. A sentence is named there, and in a `saidBy`, by its owner (a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`), then `#NAME` when it has a name, then ` (FILE)` when another file holds it. One list names every sentence of a section, whichever files own them, and the check fails one that leaves a sentence out.
 
 - `npm run grammar-rows -- --render --write` writes the lines. Without `--write` it fails a line that differs from its render and shows the sentences that differ.
-- `npm run grammar-rows -- --summaries [PAGE|BAND…]` counts, per page and per band, the sentences from a template, from row text, from noise-kind text, from pending-kind text and from each data home, and lists each with its owner. It never fails.
+- `npm run grammar-rows -- --summaries [PAGE|BAND…]` counts, per page and per band, the sentences from a template, from row text, from noise-kind text, from pending-kind text and from each data home, and lists each with its owner. It counts the rules only owned text states, and its list opens with them, by row, each with the field it lacks (its `pending`, or a pending text's `why`). It never fails.
 - `npm run grammar-rows -- --own-summaries [PAGE|BAND…]` is the coverage report: each summary sentence at a base commit beside the one the page has now. It never fails.
 - `npm run grammar-rows -- --homes [PAGE|BAND…]` is what that review reads: each owned sentence whose `home` waits beside what the home gives, with the forms only the owned text holds. The report goes to `tmp/out/summary-homes.md`. It never fails.
 
