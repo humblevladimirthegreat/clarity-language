@@ -128,6 +128,7 @@ const ALLOWED_HTML_TAGS = new Set([
   "FingerCode",
   "GlossOverlay",
   "EnglishHelper",
+  "ArgumentMap",
   "GlossViewer",
   "InspectCard",
   "IpaPlay",

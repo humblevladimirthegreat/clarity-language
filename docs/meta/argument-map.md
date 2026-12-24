@@ -1,6 +1,6 @@
 # Argument map
 
-What two people hold in an exchange, and where they differ, read from what each of them wrote in Ageben. The code is `src/argument/`.
+What two people hold in an exchange, and where they differ, read from what each of them wrote in Ageben. The code is `src/argument/`, and the [Argument Map](../grammar/argument-map.md) page of the site is where two people write one.
 
 ## The exchange's text
 <a id="text"></a>
@@ -29,6 +29,8 @@ A reply may point to a part of an earlier turn: a clause, or a badge of the [map
 - **The claim of a part** (`claimAt`, `src/argument/reply.ts`) is the smallest clause that holds all of the target's words, so a badge's claim is that of its clause.
 - **An answer to more than the part.** `wholeAnswer` finds a reply that answers a whole sentence while its target is less: one word (`yaol`, `yuol`), or a word that points back to a sentence (`darth`). It gives the sentence, and the replies that answer the part alone: `zuwen vaorn` or `zuwen vuorn`, then the part's own claim as the other person says it, with *I* and *you* changed over, a new noun pointed back to, and the part's channel and reason left off.
 - **An offered reply is checked, never trusted.** It is given only when `sidesOf` reads it as that answer to that claim and to no other (`src/argument/reply.test.ts`). A part that no spelling fits gets no offer, and the page then says only what the reply answers.
+
+- **On the page** each turn is a map of its own (`turnMap`), a reply is a marker on its part, and the clauses a hinge holds start open (`openHinged` in `docs/grammar/.vitepress/lib/mind-map-layout.ts`), which changes no fold of the Inspect page. A reply that answers more than its part is sent only on a second press, after the page has said so.
 
 ## The link
 <a id="link"></a>

@@ -7,15 +7,27 @@ import type { Said, Stand } from "./sides.js";
 /** What the lists leave out, said each time, so that a short or an empty one is not read as *you agree on nothing*. */
 export const WHAT_THE_LISTS_HOLD = "The lists hold only claims that match.";
 
+/** One person's stand on a claim, in parts: what they do with it, their words, the sentence a *yes* answers, how they know it, and what an act is for. */
+export type StandText = { does: string; words: string; yesTo?: string; known: string; sakes: string };
+
+export function standText(s: Stand): StandText {
+  return {
+    does: `${s.side}${s.denied ? " its denial" : ""}`,
+    words: s.text,
+    ...(s.yesTo ? { yesTo: s.yesTo.text } : {}),
+    known: s.evidence.length ? s.evidence.map(channelLabel).join(", ") : "evidence not stated",
+    sakes: s.sakes.flatMap((f) => f.words.map((w) => w.raw)).join(", "),
+  };
+}
+
 /** The lines of a report: each list that holds something, the noes to whole sentences, and the turns that do not parse. */
 export function formatLists(exchange: Exchange, { lines, noes, notRead }: ArgumentLists): string[] {
   const { names } = exchange;
   const who = ({ by, turn }: Pick<Said, "by" | "turn">): string => `${names[by]}, turn ${turn + 1}`;
   const stand = (s: Stand): string => {
-    const known = s.evidence.length ? s.evidence.map(channelLabel).join(", ") : "evidence not stated";
-    const sakes = s.sakes.length ? `; for ${s.sakes.flatMap((f) => f.words.map((w) => w.raw)).join(", ")}` : "";
-    const words = s.yesTo ? `${s.text} (to ${who(s.yesTo)}: ${s.yesTo.text})` : s.text;
-    return `${who(s)}, ${s.side}${s.denied ? " its denial" : ""}: ${words} [${known}${sakes}]`;
+    const { does, words, known, sakes } = standText(s);
+    const said = s.yesTo ? `${words} (to ${who(s.yesTo)}: ${s.yesTo.text})` : words;
+    return `${who(s)}, ${does}: ${said} [${known}${sakes ? `; for ${sakes}` : ""}]`;
   };
   const line = (l: Line): string[] => {
     const why = l.why?.reasons.map((r) => `  the reason, ${who(r)}: ${r.text}`) ?? [];

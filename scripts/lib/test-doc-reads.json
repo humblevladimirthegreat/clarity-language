@@ -67,7 +67,7 @@
     "tracked": true
   },
   "docs/grammar/.vitepress/lib/mind-map-layout.test.ts": {
-    "hash": "a34621e46480",
+    "hash": "11a700d8700d",
     "reads": [
       "tsconfig.json"
     ],
@@ -4355,7 +4355,7 @@
     "tracked": true
   },
   "src/browser-entries.test.ts": {
-    "hash": "a240d59eae84",
+    "hash": "654786e36a4d",
     "reads": [
       "docs/grammar/.vitepress/config.ts",
       "tsconfig.json"

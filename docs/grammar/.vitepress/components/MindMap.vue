@@ -4,7 +4,8 @@ import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vu
 import type { CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import { useMapKeys } from '../composables/useMapKeys.ts'
 import { useMapSize } from '../composables/useMapSize.ts'
-import { bracketLabel, bracketTitle, foldedBelow, layoutMap, linkView, pathTo, type Size } from '../lib/mind-map-layout.ts'
+import { bracketTitle, foldedBelow, layoutMap, linkView, openHinged, partMarks, partNamed, pathTo, showNodes, type ReplyMark, type Size } from '../lib/mind-map-layout.ts'
+import MapBracketLabel from './MapBracketLabel.vue'
 import MindMapNode from './MindMapNode.vue'
 import MindMapOutline from './MindMapOutline.vue'
 
@@ -12,11 +13,21 @@ const props = defineProps<{
   tree: MapNode
   /** Whether nodes offer an inspect card: the page that holds the parse shows it on `inspect`. */
   canInspect?: boolean
+  /** Whether a clause or a badge can be chosen as the part to reply to. Such a map opens on its reasons, at the default depth. */
+  canTarget?: boolean
+  /** The words of the part chosen in this map. */
+  chosen?: number[] | undefined
+  /** The replies to parts of this map, each a marker on its part. */
+  replies?: ReplyMark[]
 }>()
 
 const emit = defineEmits<{
   /** A node's ⓘ or I: show its inspect card by `element`, the node's treeitem. */
   inspect: [node: MapNode, element: HTMLElement]
+  /** A clause or a badge is chosen as the part to reply to, by its words. */
+  target: [words: number[]]
+  /** A reply's marker is chosen: show that turn. */
+  reply: [turn: number]
 }>()
 
 const DEPTH_KEY = 'mind-map-depth'
@@ -49,6 +60,10 @@ const { focusId, focusNode, onKey } = useMapKeys({
   zoom: (id) => zoomTo(id),
   zoomOut: () => zoomTo(zoomPath.value.at(-2)?.id ?? null),
   inspect: (id) => inspect(id),
+  target: (id) => {
+    const words = pathTo(shown.value, id)?.at(-1)?.part
+    if (props.canTarget && words?.length) emit('target', words)
+  },
   element: (id) => items.get(id),
 })
 
@@ -63,6 +78,7 @@ function readDepth(): number {
 
 function setDepth(n: number) {
   depth.value = n
+  if (props.canTarget) return
   try {
     window.localStorage.setItem(DEPTH_KEY, String(n))
   } catch {
@@ -82,17 +98,25 @@ function foldedAt(n: number): Set<string> {
     node.children.forEach(walk)
   }
   walk(props.tree)
-  return out
+  return props.canTarget ? openHinged(props.tree, out) : out
 }
+
+const marks = computed(() => (props.canTarget ? partMarks(props.tree, props.replies ?? [], props.chosen) : undefined))
+/** `ids` folded, less what hides a part that has a reply. */
+const withReplies = (ids: Set<string>) => showNodes(props.tree, ids, (props.replies ?? []).flatMap((r) => partNamed(props.tree, r.words)?.node.id ?? []))
 
 watch(
   [() => props.tree, depth],
   ([tree], [oldTree]) => {
     if (tree !== oldTree) zoomId.value = null
-    folded.value = foldedAt(depth.value)
+    folded.value = withReplies(foldedAt(depth.value))
     outlined.value = new Set()
   },
   { immediate: true },
+)
+watch(
+  () => props.replies?.length,
+  () => (folded.value = withReplies(folded.value)),
 )
 
 /**
@@ -188,7 +212,7 @@ const onQuery = () => {
 }
 
 onMounted(() => {
-  depth.value = readDepth()
+  if (!props.canTarget) depth.value = readDepth()
   size.load()
   query = window.matchMedia('(min-width: 640px)')
   onQuery()
@@ -311,7 +335,7 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
           :title="bracketTitle(b.bracket)"
           :style="{ left: `${b.labelX}px`, top: `${b.labelY}px`, height: `${bracketLabelHeight}px` }"
         >
-          {{ bracketLabel(b.bracket) }}
+          <MapBracketLabel :bracket="b.bracket" :marks="marks" @target="emit('target', $event)" @reply="emit('reply', $event)" />
         </div>
         <div
           v-for="p in layout.nodes"
@@ -345,6 +369,9 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
             @zoom="zoomTo(p.id)"
             @point="point"
             @reveal="reveal"
+            :marks="marks"
+            @target="emit('target', $event)"
+            @reply="emit('reply', $event)"
           />
         </div>
       </div>
@@ -362,6 +389,9 @@ const treeLabel = computed(() => `Mind map: ${shown.value.label}`)
       :can-inspect="canInspect"
       @point="point"
       @reveal="reveal"
+      :marks="marks"
+      @target="emit('target', $event)"
+      @reply="emit('reply', $event)"
     />
   </div>
 </template>

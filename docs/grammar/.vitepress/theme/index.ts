@@ -27,6 +27,7 @@ export default {
     const tools: Record<string, AsyncComponentLoader> = {
       AgebenFlashcards: () => import('../components/AgebenFlashcards.vue'),
       AgebenInspect: () => import('../components/AgebenInspect.vue'),
+      ArgumentMap: () => import('../components/ArgumentMap.vue'),
       ClaritishEditor: () => import('../components/ClaritishEditor.vue'),
       ClaritishFlashcards: () => import('../components/ClaritishFlashcards.vue'),
       DigitPegs: () => import('../components/DigitPegs.vue'),

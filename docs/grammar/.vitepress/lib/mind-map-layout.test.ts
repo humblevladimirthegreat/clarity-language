@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import { describe, it } from 'node:test'
 
 import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
-import { alsoIn, bracketTitle, foldedBelow, layoutMap, linkView, pathTo, visibleNodes, type BracketBox, type CrossLine, type MapLayout, type PlacedNode, type Size } from './mind-map-layout.js'
+import { alsoIn, bracketTitle, foldedBelow, layoutMap, linkView, openHinged, partMarks, partNamed, pathTo, showNodes, visibleNodes, type BracketBox, type CrossLine, type MapLayout, type PlacedNode, type Size } from './mind-map-layout.js'
 
 function node(id: string, children: MapNode[] = [], extra: Partial<MapNode> = {}): MapNode {
   return {
@@ -272,5 +272,46 @@ describe('bracketTitle', () => {
       [bracket, { ...bracket, badges: [], shared: [node('dog')] }].map(bracketTitle),
       ['A list joined by and (set)', 'A list joined by and; every item takes dog'],
     )
+  })
+})
+
+describe('the parts of a map a reply can point to', () => {
+  const badge = (text: string, words: number[]) => ({ family: 'hinge', text, words })
+  const because = badge('because', [2])
+  const joined = badge('reported', [7])
+  const detail = node('detail', [], { depth: 3 })
+  const reason = node('reason', [detail], { kind: 'clause', part: [4, 5], hinged: true, depth: 2, count: 1, foldedByDefault: true })
+  const other = node('other', [node('hidden', [], { depth: 3 })], { depth: 2, count: 1, foldedByDefault: true })
+  const claim = node('claim', [reason, other], {
+    kind: 'clause',
+    part: [0, 1, 2, 3],
+    badges: [because],
+    brackets: [{ from: 1, to: 1, join: 'j', badges: ['reported'], shared: [], frames: [joined] }],
+    depth: 1,
+    count: 4,
+  })
+  const root = node('root', [claim], { kind: 'root', count: 5 })
+
+  it('finds a clause, a badge and a list\'s frame by their words, and nothing for other words', () => {
+    assert.deepEqual(
+      [[4, 5], [2], [7], [4], []].map((words) => partNamed(root, words)?.part),
+      [reason, because, joined, undefined, undefined],
+    )
+    assert.equal(partNamed(root, [7])?.node, other)
+  })
+
+  it('puts each reply on its part, and marks the one chosen', () => {
+    const replies = [{ words: [2], by: 'Bea', turn: 1 }, { words: [2], by: 'Bea', turn: 3 }, { words: [9], by: 'Bea', turn: 5 }]
+    const marks = partMarks(root, replies, [4, 5])
+    assert.equal(marks.chosen, reason)
+    assert.deepEqual([...marks.replies], [[because, replies.slice(0, 2)]])
+  })
+
+  it('opens the clauses a hinge holds and what is above them, and leaves other folds', () => {
+    assert.deepEqual([...openHinged(root, new Set(['claim', 'reason', 'other']))], ['other'])
+  })
+
+  it('opens what is above a node so that it shows, and not the node', () => {
+    assert.deepEqual([...showNodes(root, new Set(['claim', 'reason', 'other']), ['reason'])], ['reason', 'other'])
   })
 })

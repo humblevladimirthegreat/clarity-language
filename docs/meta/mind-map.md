@@ -1,6 +1,6 @@
 # Mind map
 
-The code is `src/mind-map/`; the Map view on the [Inspect](../grammar/inspect.md) page draws the map, and `npm run mind-map` prints it.
+The code is `src/mind-map/`; the Map view on the [Inspect](../grammar/inspect.md) page and each turn on the [Argument Map](../grammar/argument-map.md) page draw the map, and `npm run mind-map` prints it.
 
 The interpreter's readings are the authority: the reader's classes are owned by the [classification table](interpreter.md#classification-table) and the wording by the interpreter ([what the map never does](#what-the-map-never-does)). This page owns only the drawing rules, how each part of a reading becomes a node, a badge, a bracket or a marker; it decides no reading and holds no wording.
 
