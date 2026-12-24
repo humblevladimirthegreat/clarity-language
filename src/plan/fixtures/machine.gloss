@@ -1,0 +1,53 @@
+# Plans the trial has none like, for the state machine (docs/meta/ageben-plan.md#machine).
+
+@ either.plan
+y-command | [v-walk | x-and.open | d-door | v-open] . y-command | x-and-then | v-stop
+= Walk, and open a door, in either order. Then stop.
+
+@ either-or-else.plan
+y-command | [[v-walk | x-and.open | d-door | v-open] | x-or-else | v-tell | b-{lion}]
+= Walk and open a door, in either order; failing that, talk to Alazun.
+
+@ then-not.plan
+y-command | [v-walk | x-and-then-not | v-stop] . y-command | x-and-then-not | v-tell | b-{lion} . y-command | v-walk
+= Walk, and then don't stop. Then don't talk to Alazun. Walk.
+
+@ each-file.plan
+y-command | [d-everything | g-file-box] | v-post-box | b-{lion} . y-command | x-and-then | v-tell | b-{hibiscus}
+= Send every file to Alazun. Then talk to Ahelan.
+
+@ each-if.plan
+y-command | [[d-everything | g-file-box] | d-tag.O] | v-monkey | [th-if | bl-that-clause] | z-←tag.O | v-west
+= Copy every file O if O answers.
+
+@ each-pair.plan
+y-command | [d-everything | g-file-box] | v-post-box | [b-everything | g-person]
+= Send every file to every person.
+
+@ two-things.plan
+y-command | [[d-door | d-page | d-and] | v-open | x-or-else | v-walk] . y-command | x-and-then | v-stop
+= Open a door and a page; failing that, walk. Then stop.
+
+@ chain.plan
+y-command | v-walk . y-command | x-and-then | d-door | v-open . y-command | x-and-then | v-stop . y-command | v-tell | b-{lion} . y-command | x-and-then | v-walk
+= Walk. Then open a door. Then stop. Talk to Alazun. Then walk.
+
+@ question-between.plan
+y-command | [d-file-box | d-tag.O] | v-find . y-command | x-and-then | d-←tag.O | v-monkey . y-question | [b-wh | b-tag.E] | z-speaker | d-←tag.O | v-post-box . y-command | x-and-then | d-←tag.O | v-post-box | b-←tag.E . y-command | v-walk
+= Find a file, O. Then copy O. Who, call them E, do I send O to? Then send O to E. Walk.
+
+@ then-if.plan
+y-command | [v-walk | x-or-else | v-stop | [th-if | bl-that-clause] | z-{hibiscus} | v-west] . y-command | x-and-then | v-tell | b-{lion}
+= Walk; failing that, stop if Ahelan answers. Then talk to Alazun.
+
+@ only-if.plan
+y-command | v-stop | [th-only-if | bl-that-clause] | z-{hibiscus} | v-west
+= Stop only if Ahelan answers.
+
+@ either-each.plan
+y-command | [v-walk | x-and.open | [[d-everything | g-file-box] | d-tag.O] | v-monkey | x-and.open | d-←tag.O | v-post-box | b-{lion}]
+= Walk, and for every file O: copy O, and send O to Alazun, all in either order.
+
+@ each-backup.plan
+y-command | [[[[d-everything | g-file-box] | d-tag.O] | v-monkey | x-or-else | v-walk] | x-and-then | d-←tag.O | v-post-box | b-{lion} | [th-if | bl-that-clause] | z-←tag.O | v-west]
+= For every file O: copy O or, failing that, walk; and then send O to Alazun if O answers.
