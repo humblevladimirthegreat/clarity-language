@@ -47,7 +47,7 @@ family hinge | seat body | order text | forms overlay:clause_hinge:stance/clause
 pair hinge.if over stance.may: holds(if(may(c(Id)), o(Id))) :- on(Id). holds(may(P)) :- fits(c(Id), P), holds(P), on(Id). holds(Out) :- holds(if(may(c(Id)), o(Id))), fits(c(Id), P), holds(may(P)), on(Id).
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #if | rows d7a8a58f5289 | prose ed6e0a668a7e | confirmed by agent 2026-12-24, prose unchanged
+stamp: #if | rows 1cbb7cf470fc | prose ed6e0a668a7e | confirmed by agent 2026-12-24, prose unchanged
 rows: 2 (src/grammar/causation/core.ts)
 form thohem / gohem = if | job if | set overlay.clauseHinge
 row overlay.if.stance | word | allowed
@@ -56,7 +56,7 @@ row overlay.if.stance | word | allowed
   reads: frame:hinge | family hinge | reach clause | key overlay:clause_hinge:stance
   prefer: slot hinges | realizer hingeGloss
   solve: fn hinge | holds(if(c(Id), o(Id))) :- on(Id). holds(Out) :- holds(if(c(Id), o(Id))), fits(c(Id), P), holds(P), on(Id). holds(neg(Cond)) :- holds(if(c(Id), o(Id))), fits(P, o(Id)), holds(neg(P)), on(Id).
-  solve: fn hinge | holds(T[X]) :- holds(T), holds(isa(X, K)), on(Id).
+  solve: fn hinge | [member] holds(T[X]) :- holds(T), holds(isa(X, K)), on(Id). [pair] holds(T[X, Y]) :- holds(T), pair(Id, X, Y), holds(isa(X, K)), holds(isa(Y, K2)), on(Id).
   also cites: causation.md#if, causation.md#if, causation.md#if, causation.md#if, universals-domains.md#not-every, because-and-iff.md#unless-and-even-if, because-and-iff.md#choosing-a-hinge, usually-vs-must.md#how-things-work, usually-vs-must.md#how-things-work
   accept: zazozon vowurol thohem blerulal.
   teach: zazozon vowurol thohem blerulal. ; thohem blerulal zazozon vowurol. ; zalazun vehohel thohem blarl zazozon vowurol. ; thomam zalazun vehohel thohem blarl zazozon vowurol. ; zalazun vehohel thohem blarl zazozon thomam vowurol. ; yol vowurol thohem blarl zalazun vehohel. ; yel zazozon vowurol thohem blerulal. ; thohem ; zual gogozel vezuvel thohem blarl zogozer guzemel. ; zazozon vowurol thohem blarl zalazun vezuvel. ; zazozon vowurol thohem blurl zalazun vezuvel. ; zual geyel gwozeduyol thohem blarl zeyer veduyol. ; thubol zual gogozel vezuvel thohem blarl zogozer guzemel.
