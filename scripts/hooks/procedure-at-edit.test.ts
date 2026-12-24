@@ -207,6 +207,19 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run test-doc-reads -- --write FILE…`/);
   });
 
+  it("warns once a write of a text fixture that no retie walks, by a heredoc too", () => {
+    const key = "warning:unwalked-fixture";
+    const due = (path: string, delivered = new Set<string>()): string[] => warningsFor({ root: repoRoot, edits: [path], runs: [] }, delivered).keys;
+    const trial = "src/argument/fixtures/trial.txt";
+    assert.deepEqual(bashEdits(`cat > ${trial} <<'EOF'\nzazozon vowurol.\nEOF`, repoRoot), [trial]);
+    assert.deepEqual(due(trial), [key]);
+    assert.deepEqual(due(trial, new Set([key])), []);
+    assert.ok(due("src/agent/permissions/fixtures/log.txt").includes(key), "a deeper folder");
+    for (const path of ["src/interpret/fixtures/paid.txt", "src/spec/fixtures/a.txt", "src/generic-ui/fixtures/a.json", "src/argument/trial.test.ts", "docs/fixtures/a.txt"]) {
+      assert.ok(!due(path).includes(key), path);
+    }
+  });
+
   it("warns a grammar page edit to check its agent summaries before the scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "grammar-markdown");
     assert.match(warning.text, /`npm run -s lint:agent-summaries`/);

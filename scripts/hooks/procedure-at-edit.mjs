@@ -120,6 +120,13 @@ export const WARNINGS = [
       "(`scripts/lib/test-doc-reads.json`) with it: `verify -- --since` fails on a changed test with no current record, in other stories' branches too.",
   },
   {
+    id: "unwalked-fixture",
+    applies: (path) => /^src\/(?!(?:interpret|spec)\/fixtures\/)(?:.*\/)?fixtures\/.*\.txt$/.test(path),
+    text:
+      "unwalked-fixture: `retie-docs` respells Ageben in text fixtures only under `src/interpret/fixtures/` and `src/spec/fixtures/`. Put Ageben " +
+      "cases in the test file as string literals, which it does respell; a fixture with no Ageben may stay.",
+  },
+  {
     id: "grammar-markdown",
     applies: grammarMarkdown,
     text:

@@ -712,7 +712,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "cffae605fb97",
+    "hash": "023bc424f540",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -724,9 +724,11 @@
       ".claude/agents/style-editor.md",
       ".claude/agents/worker.md",
       "AGENTS.md",
+      "docs/meta/ageben-plan.md",
       "docs/meta/ageben-spec.md",
       "docs/meta/agent-permissions.md",
       "docs/meta/agents-md.md",
+      "docs/meta/argument-map.md",
       "docs/meta/claritish-editor-data.md",
       "docs/meta/claritish-style.md",
       "docs/meta/code-layout.md",
