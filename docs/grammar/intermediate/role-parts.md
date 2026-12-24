@@ -197,7 +197,7 @@ row roleCompoundEventPart | word | allowed
   reject: zwavowurel vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #content-of-the-event | rows ad1d20eb4828 | prose 3a68e97feb70 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #content-of-the-event | rows a90058bd1e8e | prose 3a68e97feb70 | confirmed by agent 2026-12-24, prose unchanged
 rows: 16 (src/grammar/roles/parts.ts)
 form role / pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.part.adverb | word | allowed

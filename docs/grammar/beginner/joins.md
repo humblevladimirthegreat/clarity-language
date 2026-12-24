@@ -790,7 +790,7 @@ row retiredSomeone | word | closed | rejects retiredSomeone
   reject: zumen vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #unspecified-member-r-phrase | rows 48dc422a4837 | prose 88f99b73258c | confirmed by agent 2026-12-24, prose unchanged
+stamp: #unspecified-member-r-phrase | rows 44fea5453cdf | prose 88f99b73258c | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/joins/verbs.ts)
 form ao / ua / uo / ae / oe / ue | set parser.JOIN_SERIES
 row stackedJoinResume | word | open | rejects stackedJoinResume
