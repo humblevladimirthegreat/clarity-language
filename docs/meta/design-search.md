@@ -135,7 +135,7 @@ What never moves is data, in `data/design-search-pins.json`, so adding or liftin
 ### The program
 <a id="program"></a>
 
-`scripts/lib/design-search/program.ts` writes the form space as a Clingo program: each cell as `cell(Family, Set, Position, Spelling, Letter, Vowels, Ending, State)`, each live cell's `job`, each closed cell's `decision`, every member of the sets, the letters, vowels, vowel stacks and word closes (the endings of `parser.WORD_ENDING_CONSTRUCTIONS`, with and without the plural `x`) from the design's inventory, and the pins. A candidate respells members by set and job, as a [candidate file](#candidate) does, and becomes `cand(Set, Job, Spelling)` with its letters.
+`scripts/lib/design-search/program.ts` writes the form space as a Clingo program: each cell as `cell(Family, Set, Position, Spelling, Letter, Vowels, Ending, State)`, each live cell's `job`, each closed cell's `decision`, the root or compound a live or taken cell is spelled on before its ending (`host`), every member of the sets, the letters, vowels, vowel stacks and word closes (the endings of `parser.WORD_ENDING_CONSTRUCTIONS`, with and without the plural `x`) from the design's inventory, and the pins. A candidate respells members by set and job, as a [candidate file](#candidate) does, and becomes `cand(Set, Job, Spelling)` with its letters.
 
 Each hard constraint derives `refused(Kind, Set, Job, Detail)`, and one integrity constraint, `:- refused(_,_,_,_).`, leaves a breaking candidate no world:
 
@@ -143,7 +143,7 @@ Each hard constraint derives `refused(Kind, Set, Job, Detail)`, and one integrit
 |------|---------|
 | `orthography` | a letter outside the alphabet |
 | `phonotactics` | three vowels in a row, two that are not a vowel stack, consonants side by side inside the vowels, more than one letter before the first vowel, an ending that closes no word |
-| `taken` | a spelling whose cell is *taken*, with what took it: the base parser accepting its probe, or the root or compound it is. A spelling the parser accepts is not taken when a member leaves it in the same move and no other keeps it in the cell's place |
+| `taken` | a spelling whose cell is *taken*, with what took it: the base parser accepting its probe, or the root or compound it is. A spelling the parser accepts is not taken when a member leaves it in the same move and no other keeps it in the cell's place. Nor is another ending of a member's own host root or compound (an overlay sense's, a pronoun's), unless another member keeps that spelling in the place |
 | `collision` | a spelling another member keeps, or two members given one spelling |
 | `pin` | a pinned member respelled, or a pinned spelling given to another job |
 | `blocked` | a spelling whose cell is *closed*, with its decision: *blocked by D-38* |
@@ -200,7 +200,7 @@ Migration is no term: a move is never ranked lower for respelling many examples.
 
 The oracle judges one candidate on the real engines. Its command is `npm run engine-diff -- --forms FILE`, given a [candidate file](#candidate), and its code is `scripts/lib/design-search/oracle.ts`, which the search calls in its own process.
 
-1. **Before any build** it runs `checkCandidate` ([the program](#program)), which needs no engine run on the candidate. A new spelling whose cell is *taken* is refused with what took it, and one that a `closed` reservation row names is *blocked by* its decision. The search calls this step on every candidate.
+1. **Before any build** it runs `checkCandidate` ([the program](#program)), which needs no engine run on the candidate. A new spelling whose cell is *taken* is refused with what took it, but for a member's own host root, and one that a `closed` reservation row names is *blocked by* its decision. The search calls this step on every candidate.
 2. **Built** ([who builds a candidate](#building)), each sentence that `npm run engine-diff` records is respelled from the base inventory to the candidate's by the respeller (`src/forms/respell.ts`). The engines run on it under the candidate's tables, and its value is compared with its own record carried through the respelling, as the forms drill carries it. The base is recorded in the same run with every value kept whole, since a hashed value cannot be respelled. A text with a word the base word parser rejects, or one the move respells onto an act, stance or polar word, is counted as *skipped*, as the drill leaves it out.
 3. **The sweep** (`scripts/lib/design-search/sweep.ts`) puts each moved member into every accept witness of each family whose rows name its set, wherever a member of the set stands. The moved sets are those the engines moved, a `form.*` set included; a role letter stands at the front of a word. It judges the witness with the member's old spelling there against its respelling, by their parse. It runs to a time budget (`--budget SECONDS`, 60 by default) and prints how many of its placements ran, so a cut-short sweep never reads as a full one.
 

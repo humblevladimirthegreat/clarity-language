@@ -55,6 +55,8 @@ export type Cell = {
   decision?: string;
   /** What made a taken cell taken: `parser`, or the lexicon row it collides with. */
   takenBy?: string;
+  /** The lexicon row whose stem the spelling is before its ending ({@link hostRow}), for a live or a taken cell. */
+  host?: string;
   /** The frame's witness with the cell's spelling in it: the sentence the parser was asked about. */
   probe: string;
 } & Exponents;
@@ -195,10 +197,18 @@ export function lexiconStems(): Map<string, string> {
   return out;
 }
 
+/**
+ * The lexicon row a spelling is hosted on: the stem before its ending, as an overlay sense or a pronoun is spelled
+ * (`avel` on *ave*). None for a spelling that is a stem itself.
+ */
+export function hostRow(spelling: string, stems: ReadonlyMap<string, string>): string | undefined {
+  const ending = splitForm(spelling)?.ending;
+  return ending && !stems.has(spelling) ? stems.get(spelling.slice(0, -ending.length)) : undefined;
+}
+
 /** The lexicon row a spelling collides with: a stem, or a stem and an ending. */
 export function lexiconCollision(spelling: string, stems: ReadonlyMap<string, string>): string | undefined {
-  const s = splitForm(spelling);
-  return stems.get(spelling) ?? (s?.ending ? stems.get(spelling.slice(0, -s.ending.length)) : undefined);
+  return stems.get(spelling) ?? hostRow(spelling, stems);
 }
 
 /** The reservation row whose reject witnesses spell the probe or the bare spelling, a closed row before an open one. */
@@ -253,12 +263,14 @@ export function familySpace(design: Design, family: string, options: SpaceOption
     const cells = spellings.map((spelling): Cell => {
       const probe = framed(frame, spelling);
       const cell: Cell = { family, set, position, spelling, state: "free", probe, ...splitForm(spelling)! };
+      const host = hostRow(spelling, stems);
       const job = jobOf.get(spelling);
       if (job !== undefined) {
         const k = keys.get(set)?.get(job);
         Object.assign(cell, { state: "live", job, keys: k ?? [], rate: memberRate(options.table, k) });
         const band = (k ?? []).map((key) => bands.get(key)).find((b) => b && b !== "none");
         if (band) cell.band = band;
+        if (host) cell.host = host;
         return cell;
       }
       const reserved = reservationOf(entries, spelling, probe);
@@ -269,7 +281,7 @@ export function familySpace(design: Design, family: string, options: SpaceOption
         return cell;
       }
       const lexicon = lexiconCollision(spelling, stems);
-      if (lexicon) return { ...cell, state: "taken", takenBy: lexicon };
+      if (lexicon) return { ...cell, state: "taken", takenBy: lexicon, ...(host ? { host } : {}) };
       if (parses(probe)) return { ...cell, state: "taken", takenBy: "parser" };
       return cell;
     });
