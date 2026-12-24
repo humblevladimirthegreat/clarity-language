@@ -1,7 +1,113 @@
 {
   "created": "2026-12-23T23:28:28.866Z",
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 8,
+      "files_changed": 36,
+      "lines": {
+        "backlog": {
+          "added": 123,
+          "moved": 0,
+          "removed": 1
+        },
+        "code": {
+          "added": 754,
+          "moved": 57,
+          "removed": 95
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 85,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 67,
+          "moved": 0,
+          "removed": 4
+        },
+        "test": {
+          "added": 616,
+          "moved": 0,
+          "removed": 2
+        }
+      },
+      "lines_added": 1645,
+      "lines_modified": 25,
+      "lines_removed": 102
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.76
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "sessions": [
+      "f822adcf-2f9e-4b3f-8385-ebef88f1ec21"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "cells": {
+          "opus/process": 5.76
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.76
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "cells": {
+          "opus/process": 1.46
+        },
+        "exit": 0,
+        "id": "runner-2",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.46
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-24T04:06:15.130Z"
   },
   "priority": {
     "at": "2026-12-23T23:28:28.866Z",
