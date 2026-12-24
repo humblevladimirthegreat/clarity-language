@@ -186,24 +186,24 @@
       "report": "01-numbers-free-forms-1.md",
       "row": "`wregel gonumul` (without `zol`)",
       "rating": "possible",
-      "form": "zol",
-      "sentence": "zazozon zol wragel gelazem.",
-      "english": "Azozon is the biggest, by three.",
-      "meaning": "a 3 for anger, a rating",
+      "form": "wregel gonumul",
+      "sentence": "zazozon wregel gonumul.",
+      "english": "On anger, Azozon is a 3.",
+      "meaning": "a 3 for anger, as a rating",
       "spellings": [
-        "zol"
+        "wregel gonumul"
       ]
     },
     {
       "report": "01-numbers-free-forms-1.md",
       "row": "`wrer gonumul` in a question (without `zol`)",
       "rating": "possible",
-      "form": "zol",
-      "sentence": "zazozon zol wragel gelazem.",
-      "english": "Azozon is the biggest, by three.",
+      "form": "wrer gonumul",
+      "sentence": "yel zalazun wrer gonumul.",
+      "english": "What number would you give Alazun's anger?",
       "meaning": "what number for anger?",
       "spellings": [
-        "zol"
+        "wrer gonumul"
       ]
     },
     {
@@ -262,9 +262,10 @@
       "form": "graogel",
       "sentence": "zeyelx graogel vavurol.",
       "english": "The first three people arrive.",
-      "meaning": "the first one, the first three",
+      "meaning": "the first three",
       "spellings": [
-        "graogel"
+        "graogel",
+        "g+#3"
       ]
     },
     {
@@ -274,9 +275,10 @@
       "form": "g+#10%",
       "sentence": "zeyelx g+#10% vevuyol.",
       "english": "The top 10 percent of the people win.",
-      "meaning": "the first 10 percent, the top 10 percent",
+      "meaning": "in the top 10 percent",
       "spellings": [
-        "g+#10%"
+        "g+#10%",
+        "graobamoyol"
       ]
     },
     {
@@ -312,7 +314,8 @@
       "english": "The guard is Azozon himself.",
       "meaning": "that very person, zero steps away",
       "spellings": [
-        "growamoyamol"
+        "growamoyamol",
+        "g#0e0"
       ]
     },
     {
@@ -324,7 +327,8 @@
       "english": "Alazun is like a second self to Azozon.",
       "meaning": "like a second self to that person",
       "spellings": [
-        "growamoyamom"
+        "growamoyamom",
+        "g~#0e0"
       ]
     },
     {
@@ -336,7 +340,8 @@
       "english": "Azozon sees parking level +1.",
       "meaning": "labeled +1, a label above zero",
       "spellings": [
-        "graebal"
+        "graebal",
+        "g_+1"
       ]
     },
     {
@@ -348,7 +353,8 @@
       "english": "Azozon sees their most distant cousin.",
       "meaning": "the most distant relative of that generation",
       "spellings": [
-        "gruowamoyabal"
+        "gruowamoyabal",
+        "g#-1e0"
       ]
     },
     {
@@ -360,7 +366,8 @@
       "english": "The most distant relative walks.",
       "meaning": "the most distant relative, as the noun",
       "spellings": [
-        "zruowamoyabal"
+        "zruowamoyabal",
+        "z#-1e0"
       ]
     },
     {
@@ -372,7 +379,8 @@
       "english": "A parent sits. The person themself walks.",
       "meaning": "the person themself, the one a family is counted from",
       "spellings": [
-        "zrowamoyamol"
+        "zrowamoyamol",
+        "z#0e0"
       ]
     },
     {
@@ -384,7 +392,8 @@
       "english": "Self, I'm learning.",
       "meaning": "Self!, said to yourself",
       "spellings": [
-        "yrowamoyamon"
+        "yrowamoyamon",
+        "y@#0e0"
       ]
     },
     {
@@ -421,7 +430,7 @@
       "form": "bl_#e",
       "sentence": "zazozon thebam bl_#e vudurul.",
       "english": "They say Azozon leaves on the last day.",
-      "meaning": "on the last day, as the date the hearsay is about",
+      "meaning": "on the last day",
       "spellings": [
         "bl_#e",
         "bloewal"
@@ -436,7 +445,8 @@
       "english": "Last day! I plan to rest.",
       "meaning": "Last day!",
       "spellings": [
-        "y_#e"
+        "y_#e",
+        "yroewal"
       ]
     },
     {
@@ -448,7 +458,8 @@
       "english": "Azozon came in umpteenth from last.",
       "meaning": "umpteenth from the end",
       "spellings": [
-        "vruobawal"
+        "vruobawal",
+        "v#-1e"
       ]
     },
     {
@@ -460,7 +471,8 @@
       "english": "Starting with the last one: Azozon walks. Before that: Alazun sleeps. And right back at the first: Ahelan writes.",
       "meaning": "And so, right back to the first one:",
       "spellings": [
-        "xruowal"
+        "xruowal",
+        "x#-e"
       ]
     },
     {
@@ -472,7 +484,8 @@
       "english": "Alazun looks at the very first page, having leafed all the way back.",
       "meaning": "the very first, all the way back",
       "spellings": [
-        "gruowal"
+        "gruowal",
+        "g#-e"
       ]
     },
     {
@@ -484,7 +497,8 @@
       "english": "Alazun looks at the very last page, to work back from there.",
       "meaning": "the very last, where a count back begins",
       "spellings": [
-        "gruowul"
+        "gruowul",
+        "g#-e-"
       ]
     },
     {
@@ -509,7 +523,8 @@
       "english": "Azozon will pay on the umpteenth of never.",
       "meaning": "on the umpteenth of never",
       "spellings": [
-        "h_#1e"
+        "h_#1e",
+        "hroebawal"
       ]
     },
     {
@@ -519,9 +534,10 @@
       "form": "h~_#e-",
       "sentence": "h~_#e- zazozon vozuyel herom blubuval.",
       "english": "In the first days of the festival, Azozon sings.",
-      "meaning": "of the first days, around the start date",
+      "meaning": "in the first days, around the start date",
       "spellings": [
-        "h~_#e-"
+        "h~_#e-",
+        "hroewum"
       ]
     },
     {
@@ -533,7 +549,8 @@
       "english": "There is a party whose date has been called off.",
       "meaning": "with its date called off",
       "spellings": [
-        "g_#0e"
+        "g_#0e",
+        "groemowal"
       ]
     },
     {
@@ -545,7 +562,8 @@
       "english": "Last day: Azozon walks.",
       "meaning": "Last day:, as a heading",
       "spellings": [
-        "x_#e"
+        "x_#e",
+        "xroewal"
       ]
     },
     {
@@ -600,36 +618,36 @@
       "report": "05-numbers-free-forms-5.md",
       "row": "`zazozon zalazun zol wrodol gelazem`",
       "rating": "possible",
-      "form": "zazozon zalazun zol wrodol gelazem",
+      "form": "zol wrodol gelazem",
       "sentence": "zahelan zol gelazem. zazozon zalazun zol wrodol gelazem.",
       "english": "Ahelan is the biggest. Azozon and Alazun come second and third.",
-      "meaning": "Azozon and Alazun are the second and third biggest, in that order",
+      "meaning": "come second and third in size, in that order",
       "spellings": [
-        "zazozon zalazun zol wrodol gelazem"
+        "zol wrodol gelazem"
       ]
     },
     {
       "report": "05-numbers-free-forms-5.md",
       "row": "`zazozon wrodol gelazem`",
       "rating": "possible",
-      "form": "zazozon wrodol gelazem",
+      "form": "wrodol gelazem",
       "sentence": "zahelan zol gelazem. zazozon wrodol gelazem.",
       "english": "Ahelan is the biggest. Azozon is second.",
-      "meaning": "Azozon is second biggest",
+      "meaning": "second biggest",
       "spellings": [
-        "zazozon wrodol gelazem"
+        "wrodol gelazem"
       ]
     },
     {
       "report": "05-numbers-free-forms-5.md",
       "row": "`zazozon zalazun zal wrodol gelazem`",
       "rating": "possible",
-      "form": "zazozon zalazun zal wrodol gelazem",
+      "form": "zal wrodol gelazem",
       "sentence": "zahelan zol gelazem. zazozon zalazun zal wrodol gelazem.",
       "english": "Ahelan is the biggest. Azozon and Alazun are both second.",
-      "meaning": "Azozon and Alazun are both second biggest",
+      "meaning": "are both second biggest",
       "spellings": [
-        "zazozon zalazun zal wrodol gelazem"
+        "zal wrodol gelazem"
       ]
     },
     {
@@ -711,7 +729,7 @@
       "form": "gwozruxonom",
       "sentence": "zazozon gwozruxonom.",
       "english": "Azozon is someone whose practice is to take tales apart",
-      "meaning": "someone whose practice is to de-tale",
+      "meaning": "someone whose practice is to take tales apart",
       "spellings": [
         "gwozruxonom"
       ]
@@ -783,7 +801,7 @@
       "form": "vruxonoxam",
       "sentence": "zazozon vruxonoxam.",
       "english": "Azozon can take a tale apart.",
-      "meaning": "can de-tale",
+      "meaning": "can take a tale apart",
       "spellings": [
         "vruxonoxam"
       ]
@@ -915,7 +933,7 @@
       "form": "druabawaxudowom",
       "sentence": "zazozon druabawaxudowom vezuyol.",
       "english": "Azozon tells a forecast, give or take a gazillion.",
-      "meaning": "a forecast, give or take a gazillion (a joke)",
+      "meaning": "a forecast, give or take a gazillion",
       "spellings": [
         "druabawaxudowom"
       ]
@@ -1035,7 +1053,7 @@
       "form": "drowamoyadoxobewom",
       "sentence": "zazozon drowamoyadoxobewom vayebel.",
       "english": "Azozon sees a cousin draft.",
-      "meaning": "a cousin draft: two drafts made from two sister drafts",
+      "meaning": "a cousin draft, made from a sister of the draft that another one came from",
       "spellings": [
         "drowamoyadoxobewom"
       ]
@@ -1119,7 +1137,7 @@
       "form": "druobamoyoxuhunam",
       "sentence": "zazozon druobamoyoxuhunam vayebel.",
       "english": "Azozon sees a bottom-ten-percent team.",
-      "meaning": "a bottom-ten-percent team (of drafts: one in the last tenth of the run)",
+      "meaning": "a bottom-ten-percent team",
       "spellings": [
         "druobamoyoxuhunam"
       ]
@@ -1155,7 +1173,7 @@
       "form": "homurol hanurul haor",
       "sentence": "yom vezuyol homurol hanurul haor zawan.",
       "english": "Please talk in the morning or at night, whichever comes first.",
-      "meaning": "in the morning or at night, whichever comes first; alone, at the first chance",
+      "meaning": "in the morning or at night, whichever comes first",
       "spellings": [
         "homurol hanurul haor"
       ]
@@ -1179,7 +1197,7 @@
       "form": "huor",
       "sentence": "yel huor zayan vezuyol.",
       "english": "When's worst for us to talk?",
-      "meaning": "at the least preferred time; asked, when's worst?",
+      "meaning": "at the least preferred time: when's worst?",
       "spellings": [
         "huor"
       ]
@@ -1239,7 +1257,7 @@
       "form": "wen",
       "sentence": "zedudal wen blalazun guvobam.",
       "english": "The tea is safe for Alazun and nobody else.",
-      "meaning": "safe for Alazun only / for Alazun among others / for anyone but Alazun",
+      "meaning": "for … only, and for nobody else",
       "spellings": [
         "wen"
       ]
@@ -1252,7 +1270,7 @@
       "form": "won",
       "sentence": "zazozon won blahelan guremem.",
       "english": "Azozon is calm, above all with Ahelan.",
-      "meaning": "calm, with Ahelan above all and the like",
+      "meaning": "above all with",
       "spellings": [
         "won"
       ]
@@ -1466,36 +1484,36 @@
       "report": "13-joins-2.md",
       "row": "`yel zazozon vowurol veruvol vaer.`",
       "rating": "strong",
-      "form": "yel zazozon vowurol veruvol vaer",
+      "form": "vaer",
       "sentence": "yel zazozon vowurol veruvol vaer.",
       "english": "Which does Azozon do: walk, run, or both?",
-      "meaning": "which does Azozon do: walk, run, or both?",
+      "meaning": "which of these, one or more?",
       "spellings": [
-        "yel zazozon vowurol veruvol vaer"
+        "vaer"
       ]
     },
     {
       "report": "13-joins-2.md",
       "row": "`zazozon vowurol veruvol vaor.`",
       "rating": "strong",
-      "form": "zazozon vowurol veruvol vaor",
+      "form": "vaor",
       "sentence": "zazozon vowurol veruvol vaor.",
       "english": "Azozon is at one of the steps: walk, then run.",
-      "meaning": "Azozon is at one of the steps: walk, then run (as a question: which step?)",
+      "meaning": "is at one of these steps, in their order",
       "spellings": [
-        "zazozon vowurol veruvol vaor"
+        "vaor"
       ]
     },
     {
       "report": "13-joins-2.md",
       "row": "`yel zazozon zoer gamahum.`",
       "rating": "strong",
-      "form": "yel zazozon zoer gamahum",
+      "form": "zoer",
       "sentence": "yel zazozon zoer gamahum.",
       "english": "Who is as challenging as Azozon?",
-      "meaning": "who is as challenging as Azozon?",
+      "meaning": "who is equally … (as the one named)?",
       "spellings": [
-        "yel zazozon zoer gamahum"
+        "zoer"
       ]
     },
     {
@@ -1514,12 +1532,12 @@
       "report": "13-joins-2.md",
       "row": "`zazozon vowurol thuor.`",
       "rating": "strong",
-      "form": "zazozon vowurol thuor",
+      "form": "thuor",
       "sentence": "zazozon vowurol thuor.",
       "english": "Azozon walks. I have an objection, which I'm not naming.",
-      "meaning": "Azozon walks, and I have an objection I'm not naming",
+      "meaning": "I have an objection, which I'm not naming",
       "spellings": [
-        "zazozon vowurol thuor"
+        "thuor"
       ]
     },
     {
@@ -1562,12 +1580,12 @@
       "report": "13-joins-2.md",
       "row": "`zazozon vowurol thuar.`",
       "rating": "possible",
-      "form": "zazozon vowurol thuar",
+      "form": "thuar",
       "sentence": "zazozon vowurol thuar.",
       "english": "Azozon walks. I have an overall view, which I'm not giving.",
-      "meaning": "Azozon walks, and I have an overall view I'm not giving",
+      "meaning": "I have an overall view, which I'm not giving",
       "spellings": [
-        "zazozon vowurol thuar"
+        "thuar"
       ]
     },
     {
@@ -1843,7 +1861,7 @@
       "form": "thagom theyomalazun zol",
       "sentence": "zazozon thagom theyomalazun zol bral vavurol.",
       "english": "Azozon arrives later than Alazun planned.",
-      "meaning": "more than Alazun planned (the other word order)",
+      "meaning": "more than Alazun planned",
       "spellings": [
         "thagom theyomalazun zol"
       ]
@@ -1852,12 +1870,12 @@
       "report": "15-hosted-relations.md",
       "row": "`zodozel zohahal zal wewem gelazem`",
       "rating": "strong",
-      "form": "zodozel zohahal zal wewem gelazem",
+      "form": "wewem gelazem",
       "sentence": "zodozel zohahal zal wewem gelazem.",
       "english": "A dog and a house are about the same size.",
-      "meaning": "a dog and a house are about the same size",
+      "meaning": "about the same size as each other",
       "spellings": [
-        "zodozel zohahal zal wewem gelazem"
+        "wewem gelazem"
       ]
     },
     {
@@ -1903,7 +1921,7 @@
       "form": "thebam blrogel",
       "sentence": "zalazun thebam blrogel vudurul.",
       "english": "Alazun left, according to the third one.",
-      "meaning": "according to the third one (of your sources)",
+      "meaning": "according to the third one (of my sources)",
       "spellings": [
         "thebam blrogel"
       ]
@@ -1924,24 +1942,24 @@
       "report": "15-hosted-relations.md",
       "row": "`zodozelx wewem gelazem`",
       "rating": "possible",
-      "form": "zodozelx wewem gelazem",
+      "form": "wewem gelazem",
       "sentence": "zodozelx wewem gelazem.",
       "english": "The dogs are about the same size.",
-      "meaning": "dogs of about the same size",
+      "meaning": "about the same size as each other",
       "spellings": [
-        "zodozelx wewem gelazem"
+        "wewem gelazem"
       ]
     },
     {
       "report": "15-hosted-relations.md",
       "row": "`zodozel wewem gelazem`",
       "rating": "possible",
-      "form": "zodozel wewem gelazem",
+      "form": "wewem gelazem",
       "sentence": "zodozel wewem gelazem.",
       "english": "The dog is about this big.",
-      "meaning": "a dog about that big",
+      "meaning": "about that big",
       "spellings": [
-        "zodozel wewem gelazem"
+        "wewem gelazem"
       ]
     },
     {
@@ -2107,12 +2125,12 @@
       "report": "17-hooks-in-clause-2.md",
       "row": "`zuvayal vowurol ul zalazun`",
       "rating": "strong",
-      "form": "zuvayal vowurol ul zalazun",
+      "form": "ul zalazun",
       "sentence": "zuvayal vowurol ul zalazun.",
       "english": "The family walks, except Alazun.",
-      "meaning": "the family walks, except Alazun: the hook phrase comes late, and its role letter says what it belongs to",
+      "meaning": "except Alazun",
       "spellings": [
-        "zuvayal vowurol ul zalazun"
+        "ul zalazun"
       ]
     },
     {
@@ -2143,12 +2161,12 @@
       "report": "17-hooks-in-clause-2.md",
       "row": "`zuvayal ul gadamul vowurol`",
       "rating": "possible",
-      "form": "zuvayal ul gadamul vowurol",
+      "form": "ul gadamul",
       "sentence": "zuvayal ul gadamul vowurol.",
       "english": "The family walks, except the tired ones.",
-      "meaning": "the family, except the tired ones, walks",
+      "meaning": "except the tired ones",
       "spellings": [
-        "zuvayal ul gadamul vowurol"
+        "ul gadamul"
       ]
     },
     {
@@ -2251,12 +2269,12 @@
       "report": "18-hooks-in-clause-3.md",
       "row": "`zalazun aer vehohel`",
       "rating": "strong",
-      "form": "zalazun aer vehohel",
+      "form": "aer",
       "sentence": "zazozon vehohel ael blehohel. zalazun aer vehohel.",
       "english": "Azozon sits on a chair. Alazun sits on it too.",
-      "meaning": "Alazun sits on it",
+      "meaning": "on it, the thing just named",
       "spellings": [
-        "zalazun aer vehohel"
+        "aer"
       ]
     },
     {
@@ -2336,12 +2354,12 @@
       "report": "18-hooks-in-clause-3.md",
       "row": "`zegewol ar blohahal`",
       "rating": "possible",
-      "form": "zegewol ar blohahal",
-      "sentence": "yel zegewol ar blohahal.",
-      "english": "Whereabouts in the house is the key?",
-      "meaning": "the key is somewhere in the house",
+      "form": "ar blohahal",
+      "sentence": "zegewol ar blohahal.",
+      "english": "The key is somewhere in the house.",
+      "meaning": "somewhere in the house",
       "spellings": [
-        "zegewol ar blohahal"
+        "ar blohahal"
       ]
     },
     {
@@ -2351,7 +2369,7 @@
       "form": "aer bluwen",
       "sentence": "zanal aer bluwen thagom zol garolem.",
       "english": "The book I have on me somewhere is heavier than I planned.",
-      "meaning": "somewhere on, said of the thing just named",
+      "meaning": "somewhere on me",
       "spellings": [
         "aer bluwen"
       ]
@@ -2360,12 +2378,12 @@
       "report": "18-hooks-in-clause-3.md",
       "row": "`yel zegewol ar blohahal`",
       "rating": "possible",
-      "form": "yel zegewol ar blohahal",
+      "form": "ar blohahal",
       "sentence": "yel zegewol ar blohahal.",
       "english": "Whereabouts in the house is the key?",
-      "meaning": "whereabouts in the house is the key? (untaught)",
+      "meaning": "whereabouts in the house?",
       "spellings": [
-        "yel zegewol ar blohahal"
+        "ar blohahal"
       ]
     },
     {
@@ -2471,7 +2489,7 @@
       "form": "uom thelom",
       "sentence": "zahelan vudurul uom thelom.",
       "english": "Ahelan is leaving already, though I thought: not yet.",
-      "meaning": "sooner than expected (untaught)",
+      "meaning": "sooner than expected",
       "spellings": [
         "uom thelom"
       ]
@@ -2507,7 +2525,7 @@
       "form": "duxern",
       "sentence": "zuwen vebal duxern blalazun zazozon vudurul.",
       "english": "I hear a question from Alazun: is Azozon leaving?",
-      "meaning": "a question from B, a statement for B, a statement against B",
+      "meaning": "a question from",
       "spellings": [
         "duxern"
       ]
@@ -2531,7 +2549,7 @@
       "form": "zuoxuan",
       "sentence": "zuoxuan blonam vezuyol.",
       "english": "The opposition to the policy speaks.",
-      "meaning": "those for B, those against B, as one body (the opposition)",
+      "meaning": "those against it, as one body (the opposition)",
       "spellings": [
         "zuoxuan"
       ]
@@ -2567,7 +2585,7 @@
       "form": "duxarl",
       "sentence": "zuwen vebal duxarl blalazun zazozon vudurul.",
       "english": "I hear from Alazun that Azozon is leaving.",
-      "meaning": "that …, for B, that …, from B",
+      "meaning": "a statement from someone, that …",
       "spellings": [
         "duxarl"
       ]
@@ -2952,7 +2970,7 @@
       "form": "thevemethum",
       "sentence": "zahelan thevemethum vudurul.",
       "english": "This once, I doubt that Ahelan is leaving.",
-      "meaning": "I doubt it, this once / as my practice / as the doubting type I am",
+      "meaning": "I doubt it, this once",
       "spellings": [
         "thevemethum"
       ]
@@ -3060,7 +3078,7 @@
       "form": "thogethum",
       "sentence": "zuwen thogethum vudurul.",
       "english": "I've decided to leave, just this once.",
-      "meaning": "I've decided / want / plan to, just this once",
+      "meaning": "I've decided to, just this once",
       "spellings": [
         "thogethum"
       ]
@@ -3171,7 +3189,7 @@
       "form": "zuwethuon",
       "sentence": "zuwethuon dawan vebal.",
       "english": "I hear you as myself, off duty.",
-      "meaning": "me in my role, me as myself, off duty",
+      "meaning": "me as myself, off duty",
       "spellings": [
         "zuwethuon"
       ]
@@ -3231,7 +3249,7 @@
       "form": "zuwethun",
       "sentence": "zuwethun gonumul.",
       "english": "The me of right now is angry.",
-      "meaning": "me as I am this time, the usual me",
+      "meaning": "me as I am this time",
       "spellings": [
         "zuwethun"
       ]
@@ -3243,7 +3261,7 @@
       "form": "dawathoen",
       "sentence": "zuwen dawathoen vayebel.",
       "english": "I see the you that you are becoming.",
-      "meaning": "the me I am becoming",
+      "meaning": "the you that you are becoming",
       "spellings": [
         "dawathoen"
       ]
@@ -3315,7 +3333,7 @@
       "form": "thwuthowurol",
       "sentence": "zerulal vezohul thwuthowurol.",
       "english": "The rain has stopped, which I take as a reason to walk.",
-      "meaning": "as a reason to walk (what the speaker takes the claim to be)",
+      "meaning": "as a reason to walk",
       "spellings": [
         "thwuthowurol"
       ]
@@ -3486,7 +3504,7 @@
       "form": "gwuzuwen",
       "sentence": "zawan gwuzuwen. zuwen gwuzawan.",
       "english": "You be me, and I'll be you.",
-      "meaning": "whoever is playing me",
+      "meaning": "be me, play my part",
       "spellings": [
         "gwuzuwen"
       ]
@@ -3510,7 +3528,7 @@
       "form": "vodaxan",
       "sentence": "zazozon vodaxan. zalazun vodaxon.",
       "english": "Azozon can do Odan. Alazun can't right now.",
-      "meaning": "can do Odan (a song, a race or a rite with that name)",
+      "meaning": "can do Odan, the thing with that name",
       "spellings": [
         "vodaxan"
       ]
@@ -3558,7 +3576,7 @@
       "form": "vodaxarl",
       "sentence": "zazozon vodaxal. zalazun vodaxam. zahelan vodaxarl.",
       "english": "Azozon can do it (something you could point at). Alazun can do it (something you couldn't). Ahelan can do the first.",
-      "meaning": "can do that, the concrete one or the abstract one",
+      "meaning": "can do that, the concrete one",
       "spellings": [
         "vodaxarl"
       ]
@@ -3571,7 +3589,7 @@
       "form": "gwuzur",
       "sentence": "dugedel vozedal. zuwen gwuzur.",
       "english": "The cookie gets eaten. I'm the one who ate it.",
-      "meaning": "is the one who did it, when nobody was named",
+      "meaning": "is the one who did it",
       "spellings": [
         "gwuzur"
       ]
@@ -3645,7 +3663,7 @@
       "form": "gwuzer",
       "sentence": "zeyel vozumul. zazozon gwuzer.",
       "english": "Someone screams. It's Azozon.",
-      "meaning": "the one who did it, the one it happened to",
+      "meaning": "is the one who did it",
       "spellings": [
         "gwuzer"
       ]
@@ -3850,7 +3868,7 @@
       "form": "hwar",
       "sentence": "zanurul zwal gugowul. zanurul zwol guzemel. zazozon vudurol hwar.",
       "english": "One night (A) is quiet. Another night (O) is sleepy. Azozon dances on night A.",
-      "meaning": "then, on A (A is a tagged night, day or occasion)",
+      "meaning": "on A, the night named earlier",
       "spellings": [
         "hwar"
       ]
@@ -4210,9 +4228,9 @@
       "row": "`hwuvamx`",
       "rating": "possible",
       "form": "hwuvamx",
-      "sentence": "zahelan vazuvol hwuvamx blalazun blazozon blal.",
-      "english": "Alazun and Azozon have agreed together to let Ahelan swim.",
-      "meaning": "we're allowing it: the speaker together with others",
+      "sentence": "zazozon vazuvol hwuvamx.",
+      "english": "Azozon may swim; we've agreed on that.",
+      "meaning": "we're allowing it, the speaker together with others",
       "spellings": [
         "hwuvamx"
       ]
@@ -4236,7 +4254,7 @@
       "form": "hwudun",
       "sentence": "zazozon dalazun vahuyal hwudun.",
       "english": "Alazun gave the agreed stop word to Azozon's hug.",
-      "meaning": "gave the agreed stop word, the agreed go-ahead sign, the agreed call for it",
+      "meaning": "gave the agreed stop word",
       "spellings": [
         "hwudun"
       ]
@@ -4330,9 +4348,9 @@
       "row": "`xahomx`, `xezemx`, `xugohumx`, `xugoromx`, `xevewomx` (and `xaholx`, `xezelx`, `xugohulx`)",
       "rating": "possible",
       "form": "xahomx",
-      "sentence": "xahomx",
-      "english": "Both of them being asleep, Azozon cooks.",
-      "meaning": "from all that together, therefore; even with all that, and so on",
+      "sentence": "zahelan vezuvel. zalazun vezuvel. xahomx zazozon vuguyol.",
+      "english": "Ahelan sleeps. Alazun sleeps. Both of them being asleep, Azozon cooks.",
+      "meaning": "from all that together, therefore",
       "spellings": [
         "xahomx"
       ]
@@ -4378,9 +4396,9 @@
       "row": "`yohumalx`, `yehuyalx`",
       "rating": "possible",
       "form": "yohumalx",
-      "sentence": "yohumalx",
+      "sentence": "yohumalx ol blazozon.",
       "english": "Hooray for Azozon, from all of us!",
-      "meaning": "Hooray from all of us!",
+      "meaning": "hooray from all of us!",
       "spellings": [
         "yohumalx"
       ]
@@ -4393,7 +4411,7 @@
       "form": "gazozoln",
       "sentence": "zeyel gazozoln vowurol.",
       "english": "A person named Azozon walks.",
-      "meaning": "is an Azozon, is a copy of …, is someone named …",
+      "meaning": "who is named Azozon",
       "spellings": [
         "gazozoln"
       ]
@@ -4525,7 +4543,7 @@
       "form": "halal",
       "sentence": "zazozon dugewel guvam blalazun vobohal halal blarl zalazun vezuyol.",
       "english": "Azozon posts the photo of Alazun only after Alazun speaks.",
-      "meaning": "only after B, only before B",
+      "meaning": "only after B",
       "spellings": [
         "halal"
       ]
@@ -4642,12 +4660,12 @@
       "report": "33-closed-root-endings.md",
       "row": "`thewol` + a hinge",
       "rating": "possible",
-      "form": "thewol",
-      "sentence": "zalazun vezuyol thewol blazozon.",
-      "english": "It is Azozon, and no one else, who makes Alazun speak.",
-      "meaning": "B is the whole of what produces it",
+      "form": "thewol thahum",
+      "sentence": "zalazun vobuvul thewol thahum blavulul.",
+      "english": "Fire, and nothing else, is what makes Alazun pour.",
+      "meaning": "because of B, which is the whole of what makes it happen",
       "spellings": [
-        "thewol"
+        "thewol thahum"
       ]
     },
     {
@@ -4669,7 +4687,7 @@
       "form": "hedal",
       "sentence": "zalazun vehohel hedal bledavol blezahol bal.",
       "english": "Alazun sits exactly halfway between the train and the station.",
-      "meaning": "exactly between, directly opposite",
+      "meaning": "exactly halfway between",
       "spellings": [
         "hedal"
       ]
@@ -4778,7 +4796,7 @@
       "form": "harth",
       "sentence": "zawan vebal. zawan duwen vebodal harth.",
       "english": "You listened, and helped me by doing that.",
-      "meaning": "by doing that, by doing B",
+      "meaning": "by doing that",
       "spellings": [
         "harth"
       ]
@@ -4790,7 +4808,7 @@
       "form": "hurl",
       "sentence": "zazozon vudurul hurl zazozon vezuyol.",
       "english": "Azozon leaves without speaking.",
-      "meaning": "without doing that, without doing B",
+      "meaning": "without doing that",
       "spellings": [
         "hurl"
       ]
@@ -4802,7 +4820,7 @@
       "form": "herth",
       "sentence": "yel zalazun vowurol. zahelan vehohel herth.",
       "english": "Is Alazun walking? Ahelan sits either way.",
-      "meaning": "either way, whether B or not",
+      "meaning": "either way, whether that is so or not",
       "spellings": [
         "herth"
       ]
@@ -4838,7 +4856,7 @@
       "form": "thorm",
       "sentence": "zuwen dahelan vebodal thorm zahelan varal buwen.",
       "english": "I help Ahelan, partly so that Ahelan pays me.",
-      "meaning": "with a mind to B, so as not to B",
+      "meaning": "with a mind to B, partly so that B",
       "spellings": [
         "thorm"
       ]
@@ -4874,7 +4892,7 @@
       "form": "vaorth",
       "sentence": "zalazun vehohel. zazozon vaorth.",
       "english": "Alazun sits. Azozon confirms that.",
-      "meaning": "confirms that, denies that, …, asks that",
+      "meaning": "confirms that",
       "spellings": [
         "vaorth"
       ]
@@ -4886,7 +4904,7 @@
       "form": "varm",
       "sentence": "zazozon varm zalazun vehohel.",
       "english": "Azozon states, more or less, that Alazun sits.",
-      "meaning": "states exactly B, states the gist of B, and so on",
+      "meaning": "states the gist of B, that B more or less",
       "spellings": [
         "varm"
       ]
@@ -4899,7 +4917,7 @@
       "form": "thern",
       "sentence": "thern zazozon vowurol.",
       "english": "I question whether Azozon walks.",
-      "meaning": "I state it, I question it, …",
+      "meaning": "I question whether",
       "spellings": [
         "thern"
       ]
@@ -4984,7 +5002,7 @@
       "form": "herol thahum",
       "sentence": "zazozon vowurol herol thahum blerulal.",
       "english": "Azozon walks for as long as it rains, and because of the rain.",
-      "meaning": "only while B, and because of it (while and because, after and because)",
+      "meaning": "only while B, and because of it",
       "spellings": [
         "herol thahum"
       ]
@@ -5020,7 +5038,7 @@
       "form": "blaerm",
       "sentence": "zazozon vehohel hewem blaerm zazozon vehohel.",
       "english": "Azozon sits more or less the way it was agreed.",
-      "meaning": "yes to roughly this",
+      "meaning": "roughly what was agreed",
       "spellings": [
         "blaerm"
       ]
@@ -5032,7 +5050,7 @@
       "form": "blaerl",
       "sentence": "zazozon vowurol thohem blaerl zalazun vowurol.",
       "english": "Azozon walks if it's agreed that Alazun walks.",
-      "meaning": " it's agreed that …",
+      "meaning": "it's agreed that …",
       "spellings": [
         "blaerl"
       ]
@@ -5116,7 +5134,7 @@
       "form": "thohem halam",
       "sentence": "zazozon vowurol thohem halam blerulal.",
       "english": "If it rains, Azozon walks once it's over.",
-      "meaning": "if B happens, then after it (during it)",
+      "meaning": "if B happens, then after it",
       "spellings": [
         "thohem halam"
       ]
@@ -5164,7 +5182,7 @@
       "form": "yel xahom",
       "sentence": "zalazun vuvuvul. yel xahom.",
       "english": "Alazun is fighting. So?",
-      "meaning": "So? But? And meanwhile? (tell me the rest)",
+      "meaning": "So? (tell me the rest)",
       "spellings": [
         "yel xahom"
       ]
@@ -5176,7 +5194,7 @@
       "form": "yael xezem",
       "sentence": "yom vowurol. yael xezem.",
       "english": "Please walk. Sure, but…",
-      "meaning": "Yes, but…, Sure, but…, No, but…",
+      "meaning": "Sure, but…",
       "spellings": [
         "yael xezem"
       ]
@@ -5273,7 +5291,7 @@
       "form": "yel xahol",
       "sentence": "zalazun vuvuvul. yel xahol.",
       "english": "Alazun is fighting. And what must follow from that?",
-      "meaning": "What must follow? What still holds? What is so instead?",
+      "meaning": "What must follow from that?",
       "spellings": [
         "yel xahol"
       ]
@@ -5285,7 +5303,7 @@
       "form": "yel xevewom",
       "sentence": "zazozon vowurol. yel xevewom.",
       "english": "Azozon walks. What's next?",
-      "meaning": "What's next? What's the side point?",
+      "meaning": "What's next?",
       "spellings": [
         "yel xevewom"
       ]
@@ -5358,7 +5376,7 @@
       "form": "yul",
       "sentence": "zuwen vudurul. yul.",
       "english": "I'm leaving. Don't.",
-      "meaning": "Don't! (Please don't., Not yet.)",
+      "meaning": "Don't!",
       "spellings": [
         "yul"
       ]
@@ -5371,7 +5389,7 @@
       "form": "yol",
       "sentence": "yem zuwen vudurul. yol.",
       "english": "Should I leave, I wonder? Do.",
-      "meaning": "Do it. (Please do., Do, for now.)",
+      "meaning": "Do it.",
       "spellings": [
         "yol"
       ]
@@ -5383,7 +5401,7 @@
       "form": "yalazun yul",
       "sentence": "yalazun yul.",
       "english": "Alazun, don't!",
-      "meaning": "Alazun, do it! (Alazun, don't!)",
+      "meaning": "Alazun, don't!",
       "spellings": [
         "yalazun yul"
       ]
@@ -5492,7 +5510,7 @@
       "form": "yal",
       "sentence": "yel zalazun vezuvel. yal.",
       "english": "Is Alazun sleeping? She is.",
-      "meaning": "It is so. (I think so., So far, yes.)",
+      "meaning": "It is so.",
       "spellings": [
         "yal"
       ]
@@ -5744,7 +5762,7 @@
       "form": "glegol y[odoze]",
       "sentence": "zahelan d[odoze] vezuyol. glegol y[odoze].",
       "english": "Ahelan said 'dog'. That word!",
-      "meaning": "The word \"odoze\"!",
+      "meaning": "that word!, said of the word just quoted",
       "spellings": [
         "glegol y[odoze]"
       ]
@@ -5793,7 +5811,7 @@
       "form": "d(gerulol)",
       "sentence": "zazozon d(gerulol) vayebel.",
       "english": "Azozon sees something (it's red).",
-      "meaning": "a side comment on what the sentence leaves unsaid",
+      "meaning": "something, with a side comment that it's red",
       "spellings": [
         "d(gerulol)"
       ]
@@ -5853,7 +5871,7 @@
       "form": "v[=]",
       "sentence": "zazozon v[vezohul]. zalazun v[=].",
       "english": "Azozon says 'stop.' Alazun says the same.",
-      "meaning": "says the same words, does the same borrowed act",
+      "meaning": "says the same words",
       "spellings": [
         "v[=]"
       ]
@@ -5889,7 +5907,7 @@
       "form": "d=[]",
       "sentence": "yel zazozon d=[] vezuyol.",
       "english": "What were Azozon's exact words?",
-      "meaning": "what exact words?, some words or other",
+      "meaning": "what exact words?",
       "spellings": [
         "d=[]"
       ]
@@ -5937,7 +5955,7 @@
       "form": "x(yel zawan vehohel)",
       "sentence": "zahelan vudurul. x(yel zawan vehohel) zalazun vezuvel.",
       "english": "Ahelan has left. (Are you sitting down?) Alazun is asleep.",
-      "meaning": "a side remark on where the talk is going",
+      "meaning": "a side remark on where the talk is going: are you sitting down?",
       "spellings": [
         "x(yel zawan vehohel)"
       ]
@@ -5998,7 +6016,7 @@
       "form": "zobathum",
       "sentence": "zobathum vuzuvem vul.",
       "english": "There is no harm to my health.",
-      "meaning": "a benefit to my health, a cost to my health",
+      "meaning": "harm to my health",
       "spellings": [
         "zobathum"
       ]
@@ -6154,7 +6172,7 @@
       "form": "gawetharl",
       "sentence": "zewal gawethal. zanal gawetharl.",
       "english": "My gift strengthens our bond for good. So does my book.",
-      "meaning": "that same lasting payoff, that same payoff for a while",
+      "meaning": "gives that same lasting payoff",
       "spellings": [
         "gawetharl"
       ]
@@ -6235,12 +6253,12 @@
       "report": "42-role-letter-structure-1.md",
       "row": "`blazozon.` (alone, as a reply)",
       "rating": "strong",
-      "form": "zazozon",
+      "form": "bladozal",
       "sentence": "yel hewem blar zazozon vowurol. bladozal.",
       "english": "How does Azozon walk? Like a duck.",
-      "meaning": "Azozon, filling or correcting the bl- spot of the sentence before",
+      "meaning": "like a duck, as an answer that fills the spot the question left open",
       "spellings": [
-        "zazozon"
+        "bladozal"
       ]
     },
     {
@@ -6262,7 +6280,7 @@
       "form": "gonumul wlelazem",
       "sentence": "zodozel gonumul wlelazem vowurol.",
       "english": "A dog, angry, very much so, walks.",
-      "meaning": "angry, very much so: detail on the word before",
+      "meaning": "angry, very much so",
       "spellings": [
         "gonumul wlelazem"
       ]
@@ -6274,7 +6292,7 @@
       "form": "thlevemem zodozel vowurol",
       "sentence": "thlevemem zodozel vowurol.",
       "english": "Something is walking, and I doubt it is a dog.",
-      "meaning": "something walks, and I doubt it is a dog: a stance on the next phrase only",
+      "meaning": "something walks, and I doubt it is a dog",
       "spellings": [
         "thlevemem zodozel vowurol"
       ]
@@ -6286,7 +6304,7 @@
       "form": "hlogugem dodozel",
       "sentence": "zazozon hlogugem dodozel vayebel.",
       "english": "Azozon sees what is possibly a dog.",
-      "meaning": "possibly a dog, walks hastily: an adverb on the next phrase only",
+      "meaning": "possibly a dog",
       "spellings": [
         "hlogugem dodozel"
       ]
@@ -6310,7 +6328,7 @@
       "form": "balazun bahelan bal",
       "sentence": "zazozon hewem blodozel balazun bahelan bal vezuyol.",
       "english": "Like a dog, Azozon tells Alazun and Ahelan.",
-      "meaning": "a list of who is told, after a finished comparison",
+      "meaning": "to Alazun and Ahelan",
       "spellings": [
         "balazun bahelan bal"
       ]
@@ -6319,12 +6337,12 @@
       "report": "43-role-letter-structure-2.md",
       "row": "`zazozon glelazem godozel.` (untaught)",
       "rating": "strong",
-      "form": "zazozon glelazem godozel",
+      "form": "glelazem godozel",
       "sentence": "zazozon glelazem godozel.",
       "english": "Azozon is a big dog.",
-      "meaning": "Azozon is a big dog",
+      "meaning": "is a big dog",
       "spellings": [
-        "zazozon glelazem godozel"
+        "glelazem godozel"
       ]
     },
     {
@@ -6355,12 +6373,12 @@
       "report": "43-role-letter-structure-2.md",
       "row": "`wemem zahelan vozuyel.` (untaught)",
       "rating": "strong",
-      "form": "wemem zahelan vozuyel",
+      "form": "wemem zahelan",
       "sentence": "wemem zahelan vozuyel.",
       "english": "Even Ahelan sings.",
-      "meaning": "Ahelan, of all people, sings",
+      "meaning": "even Ahelan, of all people",
       "spellings": [
-        "wemem zahelan vozuyel"
+        "wemem zahelan"
       ]
     },
     {
@@ -6379,12 +6397,12 @@
       "report": "43-role-letter-structure-2.md",
       "row": "`zazozon zol wrodol.`",
       "rating": "possible",
-      "form": "zazozon zol wrodol",
+      "form": "zol wrodol",
       "sentence": "zazozon zol wrodol.",
       "english": "Azozon comes second.",
-      "meaning": "Azozon comes second",
+      "meaning": "second",
       "spellings": [
-        "zazozon zol wrodol"
+        "zol wrodol"
       ]
     },
     {
@@ -6430,7 +6448,7 @@
       "form": "guwemul zahelan",
       "sentence": "guwemul zahelan vezuyol.",
       "english": "Weary, Ahelan speaks.",
-      "meaning": "in that state, the subject acts",
+      "meaning": "Ahelan, in a weary state",
       "spellings": [
         "guwemul zahelan"
       ]
@@ -6439,12 +6457,12 @@
       "report": "43-role-letter-structure-2.md",
       "row": "`zazozon globulol.`, `zodozel glonumul.`, `zodozel gl<rouge>.`",
       "rating": "possible",
-      "form": "zazozon globulol",
+      "form": "globulol",
       "sentence": "zodozel gerulol vowurol. zazozon globulol.",
       "english": "A red dog walks. Azozon is a blue one.",
-      "meaning": "Azozon is a blue one",
+      "meaning": "a blue one",
       "spellings": [
-        "zazozon globulol"
+        "globulol"
       ]
     },
     {
@@ -6463,24 +6481,24 @@
       "report": "44-role-letter-structure-3.md",
       "row": "`yel zar vuguyol. zalazun thodetham.`",
       "rating": "strong",
-      "form": "yel zar vuguyol. zalazun thodetham",
+      "form": "thodetham",
       "sentence": "yel zar vuguyol. zalazun thodetham.",
       "english": "Who's cooking? Alazun, and that's a pleasure to me.",
-      "meaning": "\"Who's cooking?\" \"Alazun, and that's a pleasure to me.\"",
+      "meaning": "and that's a pleasure to me",
       "spellings": [
-        "yel zar vuguyol. zalazun thodetham"
+        "thodetham"
       ]
     },
     {
       "report": "44-role-letter-structure-3.md",
       "row": "`yel zar vozuyel. yol azozon.` (`yom`, `yor`)",
       "rating": "strong",
-      "form": "yel zar vozuyel. yol azozon",
+      "form": "yol azozon",
       "sentence": "yel zar vozuyel. yol azozon.",
       "english": "Who's singing? Let it be Azozon!",
-      "meaning": "\"Who's singing?\" \"Let it be Azozon!\" (\"Azozon, please.\", \"Azozon, for now.\")",
+      "meaning": "Let it be Azozon!",
       "spellings": [
-        "yel zar vozuyel. yol azozon"
+        "yol azozon"
       ]
     },
     {
@@ -6511,24 +6529,24 @@
       "report": "44-role-letter-structure-3.md",
       "row": "`zazozon hogugem dodozel } vayebel.`",
       "rating": "possible",
-      "form": "zazozon hogugem dodozel } vayebel",
+      "form": "hogugem dodozel }",
       "sentence": "zazozon hogugem dodozel } vayebel.",
       "english": "Azozon sees what is possibly a dog.",
-      "meaning": "Azozon sees what is possibly a dog.",
+      "meaning": "possibly a dog",
       "spellings": [
-        "zazozon hogugem dodozel } vayebel"
+        "hogugem dodozel }"
       ]
     },
     {
       "report": "45-role-letter-structure-4.md",
       "row": "`bazozon.` (`bawan.`, `bohoyolx.`, `bazozon balazun bal.`)",
       "rating": "strong",
-      "form": "bazozon",
+      "form": "bazozon balazun bal",
       "sentence": "bazozon balazun bal.",
       "english": "For Azozon and Alazun.",
-      "meaning": "For Azozon. (For you., For the children., For Azozon and Alazun.), written on the thing they get",
+      "meaning": "for Azozon and Alazun, written on the thing they get",
       "spellings": [
-        "bazozon"
+        "bazozon balazun bal"
       ]
     },
     {
@@ -6611,7 +6629,7 @@
       "form": "danal balazun",
       "sentence": "danal balazun.",
       "english": "A book for Alazun.",
-      "meaning": "a thing for that person, on a label or a list",
+      "meaning": "a book for Alazun, on a label or a list",
       "spellings": [
         "danal balazun"
       ]
@@ -6622,8 +6640,8 @@
       "rating": "possible",
       "form": "eror",
       "sentence": "zazozon erom zahelan vozuyel. zalazun eror zahelar vozuyel.",
-      "english": "Azozon sings at the same time as Ahelan. So does Alazun.",
-      "meaning": "Azozon walks behind him, the one just named",
+      "english": "Azozon sings at the same time as Ahelan. Alazun sings at the same time as him too.",
+      "meaning": "at the same time as him, the one just named",
       "spellings": [
         "eror"
       ]
@@ -6635,7 +6653,7 @@
       "form": "hodaxoel",
       "sentence": "zuwen hodaxoel.",
       "english": "I'm getting there.",
-      "meaning": "is getting to where they can sing, is getting there",
+      "meaning": "is getting there",
       "spellings": [
         "hodaxoel"
       ]
@@ -6836,12 +6854,12 @@
       "report": "untaught-01-clause.md",
       "row": "`thaburom zazozon vuguyol.`",
       "rating": "possible",
-      "form": "thaburom zazozon vuguyol",
+      "form": "thaburom",
       "sentence": "thaburom zazozon vuguyol.",
       "english": "In a way, Azozon cooks.",
-      "meaning": "in a way, Azozon cooks",
+      "meaning": "in a way",
       "spellings": [
-        "thaburom zazozon vuguyol"
+        "thaburom"
       ]
     },
     {
@@ -6896,12 +6914,12 @@
       "report": "untaught-02-endings-names.md",
       "row": "`yel zazozoln zar vuguyol.`",
       "rating": "strong",
-      "form": "yel zazozoln zar vuguyol",
+      "form": "zazozoln zar",
       "sentence": "yel zazozoln zar vuguyol.",
       "english": "Which Azozon is it that cooks?",
-      "meaning": "Which Azozon is it that cooks?",
+      "meaning": "which Azozon, of those with that name?",
       "spellings": [
-        "yel zazozoln zar vuguyol"
+        "zazozoln zar"
       ]
     },
     {
@@ -6995,7 +7013,7 @@
       "form": "huwen",
       "sentence": "zavonal garolem huwen.",
       "english": "By my standard the file box is heavy.",
-      "meaning": "by my / your / our / most people's standard",
+      "meaning": "by my standard",
       "spellings": [
         "huwen"
       ]
@@ -7031,7 +7049,7 @@
       "form": "yuwen",
       "sentence": "yuwen yom vunuvel.",
       "english": "Self, please rest.",
-      "meaning": "a call to yourself, a call to anyone who hears",
+      "meaning": "a call to yourself",
       "spellings": [
         "yuwen"
       ]
@@ -7040,12 +7058,12 @@
       "report": "untaught-03-pronouns-topic.md",
       "row": "`yel zawanx zar vuguyol.`",
       "rating": "possible",
-      "form": "yel zawanx zar vuguyol",
+      "form": "zawanx zar",
       "sentence": "yel zawanx zar vuguyol.",
-      "english": "Which of you is cooking? `zuwen.` I am.",
-      "meaning": "Which of you cooks?",
+      "english": "Which of you is cooking?",
+      "meaning": "which of you?",
       "spellings": [
-        "yel zawanx zar vuguyol"
+        "zawanx zar"
       ]
     },
     {
@@ -7076,12 +7094,12 @@
       "report": "untaught-04-plurality.md",
       "row": "`zayan vebal hewum`",
       "rating": "strong",
-      "form": "zayan vebal hewum",
+      "form": "hewum",
       "sentence": "zayan vebal hewum.",
       "english": "We hear each other.",
-      "meaning": "we hear each other: each other after one word for a group",
+      "meaning": "each other",
       "spellings": [
-        "zayan vebal hewum"
+        "hewum"
       ]
     },
     {
@@ -7112,24 +7130,24 @@
       "report": "untaught-04-plurality.md",
       "row": "`zuwen vebal hewum blawan`",
       "rating": "possible",
-      "form": "zuwen vebal hewum blawan",
+      "form": "hewum blawan",
       "sentence": "zuwen vebal hewum blawan.",
       "english": "I hear you, and you hear me.",
-      "meaning": "you and I hear each other, told from my side",
+      "meaning": "mutually with you, each of us the other",
       "spellings": [
-        "zuwen vebal hewum blawan"
+        "hewum blawan"
       ]
     },
     {
       "report": "untaught-04-plurality.md",
       "row": "`zalazun dazozor vebodal hewum`",
       "rating": "possible",
-      "form": "zalazun dazozor vebodal hewum",
+      "form": "hewum",
       "sentence": "zazozon dalazun vebodal. zalazun dazozor vebodal hewum.",
       "english": "Azozon helps Alazun. Alazun helps Azozon back.",
-      "meaning": "Alazun helps Azozon back: it goes both ways",
+      "meaning": "back, so that it goes both ways",
       "spellings": [
-        "zalazun dazozor vebodal hewum"
+        "hewum"
       ]
     },
     {
@@ -7151,7 +7169,7 @@
       "form": "zazozonx gradol",
       "sentence": "zazozonx gradol dugedel vozedal.",
       "english": "Azozon and one other eat a cookie.",
-      "meaning": "Azozon and associates, two in all",
+      "meaning": "Azozon and one other, two in all",
       "spellings": [
         "zazozonx gradol"
       ]
@@ -7160,12 +7178,12 @@
       "report": "untaught-04-plurality.md",
       "row": "`zuwen gabobemx`",
       "rating": "possible",
-      "form": "zuwen gabobemx",
+      "form": "gabobemx",
       "sentence": "zuwen gabobemx.",
       "english": "I'm strong, together with others.",
-      "meaning": "I'm strong together with others",
+      "meaning": "strong together with others",
       "spellings": [
-        "zuwen gabobemx"
+        "gabobemx"
       ]
     },
     {
@@ -7199,7 +7217,7 @@
       "form": "yael hanurul",
       "sentence": "yom varuyol zawan. yael hanurul.",
       "english": "Please write. Sure, at night.",
-      "meaning": "sure, at night: a yes with your own terms",
+      "meaning": "sure, at night",
       "spellings": [
         "yael hanurul"
       ]
@@ -7220,12 +7238,12 @@
       "report": "untaught-05-questions.md",
       "row": "`yalazun. yaol.`",
       "rating": "strong",
-      "form": "yalazun. yaol",
+      "form": "yaol",
       "sentence": "yalazun. yaol.",
       "english": "Alazun! Yes?",
-      "meaning": "Alazun! Yes?",
+      "meaning": "Yes?, said to answer a call",
       "spellings": [
-        "yalazun. yaol"
+        "yaol"
       ]
     },
     {
@@ -7244,24 +7262,24 @@
       "report": "untaught-05-questions.md",
       "row": "`yul vowurol zawan. yaol.`",
       "rating": "possible",
-      "form": "yul vowurol zawan. yaol",
+      "form": "yaol",
       "sentence": "yul vowurol zawan. yaol.",
       "english": "Don't walk. All right, I won't.",
-      "meaning": "Don't walk. All right, I won't.",
+      "meaning": "all right, I won't",
       "spellings": [
-        "yul vowurol zawan. yaol"
+        "yaol"
       ]
     },
     {
       "report": "untaught-05-questions.md",
       "row": "`yel dodozel dar dul zazozon vayebel`",
       "rating": "possible",
-      "form": "yel dodozel dar dul zazozon vayebel",
+      "form": "dodozel dar dul",
       "sentence": "yel dodozel dar dul zazozon vayebel.",
       "english": "Which dog is it that Azozon doesn't see?",
-      "meaning": "which dog does Azozon not see?",
+      "meaning": "which dog … not?",
       "spellings": [
-        "yel dodozel dar dul zazozon vayebel"
+        "dodozel dar dul"
       ]
     },
     {
@@ -7316,12 +7334,12 @@
       "report": "untaught-06-speech-acts.md",
       "row": "`yalazun yol vehohel zahelan.`",
       "rating": "strong",
-      "form": "yalazun yol vehohel zahelan",
+      "form": "yol vehohel zahelan",
       "sentence": "yalazun yol vehohel zahelan.",
       "english": "Alazun, have Ahelan sit.",
-      "meaning": "Alazun, have Ahelan sit.",
+      "meaning": "have Ahelan sit",
       "spellings": [
-        "yalazun yol vehohel zahelan"
+        "yol vehohel zahelan"
       ]
     },
     {
@@ -7340,12 +7358,12 @@
       "report": "untaught-06-speech-acts.md",
       "row": "`yuwen yom vunuvem.`, `yayan yom vunuvem.`",
       "rating": "possible",
-      "form": "yuwen yom vunuvem",
+      "form": "yuwen",
       "sentence": "yuwen yom vunuvem.",
       "english": "Me: please, rest.",
-      "meaning": "Me: please, rest.",
+      "meaning": "me, as a call to yourself",
       "spellings": [
-        "yuwen yom vunuvem"
+        "yuwen"
       ]
     },
     {
@@ -7388,24 +7406,24 @@
       "report": "untaught-07-tone-thanks.md",
       "row": "`yel &zahelan varuyol`",
       "rating": "strong",
-      "form": "yel &zahelan varuyol",
+      "form": "&zahelan",
       "sentence": "yel &zahelan varuyol. yuol. zalazun.",
       "english": "Is it Ahelan who writes? No. Alazun.",
-      "meaning": "is it Ahelan who writes, or someone else?",
+      "meaning": "Ahelan, or is it someone else?",
       "spellings": [
-        "yel &zahelan varuyol"
+        "&zahelan"
       ]
     },
     {
       "report": "untaught-07-tone-thanks.md",
       "row": "`yol varuyol ?hanurul`",
       "rating": "strong",
-      "form": "yol varuyol ?hanurul",
+      "form": "?hanurul",
       "sentence": "yol varuyol ?hanurul.",
       "english": "Write, maybe at night?",
-      "meaning": "write, maybe at night?: do it, but that part is open",
+      "meaning": "maybe at night, that part being open",
       "spellings": [
-        "yol varuyol ?hanurul"
+        "?hanurul"
       ]
     },
     {
@@ -7424,24 +7442,24 @@
       "report": "untaught-07-tone-thanks.md",
       "row": "`zahelan &dogozel vayebel vul`",
       "rating": "possible",
-      "form": "zahelan &dogozel vayebel vul",
+      "form": "&dogozel",
       "sentence": "zahelan &dogozel vayebel vul.",
       "english": "The cat, Ahelan doesn't see.",
-      "meaning": "the cat is what Ahelan doesn't see (other things, yes)",
+      "meaning": "the cat, as against other things",
       "spellings": [
-        "zahelan &dogozel vayebel vul"
+        "&dogozel"
       ]
     },
     {
       "report": "untaught-07-tone-thanks.md",
       "row": "`zalazun ?thebam vudurul`",
       "rating": "possible",
-      "form": "zalazun ?thebam vudurul",
+      "form": "?thebam",
       "sentence": "zalazun ?thebam vudurul.",
       "english": "Alazun left. Someone told me, I think.",
-      "meaning": "Alazun left; I was told so, I think",
+      "meaning": "I was told so, I think",
       "spellings": [
-        "zalazun ?thebam vudurul"
+        "?thebam"
       ]
     },
     {
@@ -7475,7 +7493,7 @@
       "form": "thahum blorth",
       "sentence": "zalazun vezuyol bazozon dorl vehohel. zazozon vehohel thahum blorth.",
       "english": "Alazun tells Azozon to sit. Azozon sits because he was told to.",
-      "meaning": "because I was told to",
+      "meaning": "because he was told to",
       "spellings": [
         "thahum blorth"
       ]
@@ -7523,7 +7541,7 @@
       "form": "war thahum",
       "sentence": "zahelan vagamul war thahum blerulal.",
       "english": "Ahelan cries, sometimes because of the rain.",
-      "meaning": "sometimes / never / always because of …",
+      "meaning": "sometimes because of …",
       "spellings": [
         "war thahum"
       ]
@@ -7580,24 +7598,24 @@
       "report": "untaught-09-linkers-sequence.md",
       "row": "`zazozon vozuyel xan zalazun`",
       "rating": "strong",
-      "form": "zazozon vozuyel xan zalazun",
+      "form": "xan zalazun",
       "sentence": "zazozon vozuyel xan zalazun xan zahelan.",
       "english": "Azozon sings, then Alazun, then Ahelan.",
-      "meaning": "Azozon sings, and then Alazun does",
+      "meaning": "and then Alazun does",
       "spellings": [
-        "zazozon vozuyel xan zalazun"
+        "xan zalazun"
       ]
     },
     {
       "report": "untaught-09-linkers-sequence.md",
       "row": "`yol varal xuon vayebel`",
       "rating": "strong",
-      "form": "yol varal xuon vayebel",
+      "form": "xuon vayebel",
       "sentence": "yol varal xuon vayebel.",
       "english": "Pay, but look first.",
-      "meaning": "Pay, but look first",
+      "meaning": "but look first",
       "spellings": [
-        "yol varal xuon vayebel"
+        "xuon vayebel"
       ]
     },
     {
@@ -7619,7 +7637,7 @@
       "form": "xan",
       "sentence": "yul varal xan vayebel.",
       "english": "Don't pay and then look.",
-      "meaning": "and then, inside what is forbidden: that order is forbidden",
+      "meaning": "and then, in that order",
       "spellings": [
         "xan"
       ]
@@ -7628,12 +7646,12 @@
       "report": "untaught-09-linkers-sequence.md",
       "row": "`yel xahol zalazur gonumul`",
       "rating": "possible",
-      "form": "yel xahol zalazur gonumul",
+      "form": "yel xahol",
       "sentence": "zalazun vuvuvul. yel xahol zalazur gonumul.",
       "english": "Alazun is fighting. Does it follow that she's angry?",
-      "meaning": "Does it follow that Alazun is angry?",
+      "meaning": "does it follow that …?",
       "spellings": [
-        "yel xahol zalazur gonumul"
+        "yel xahol"
       ]
     },
     {
@@ -7652,12 +7670,12 @@
       "report": "untaught-10-relations.md",
       "row": "`zuwen hanem bluwen vezuyol`",
       "rating": "strong",
-      "form": "zuwen hanem bluwen vezuyol",
+      "form": "hanem bluwen",
       "sentence": "zuwen hanem bluwen vezuyol hanem bluvayal hul.",
       "english": "I speak for myself, not for the family.",
-      "meaning": "I speak only in my own name, for myself",
+      "meaning": "for myself, in my own name",
       "spellings": [
-        "zuwen hanem bluwen vezuyol"
+        "hanem bluwen"
       ]
     },
     {
@@ -7676,24 +7694,24 @@
       "report": "untaught-10-relations.md",
       "row": "`zanumom gedam bluwen blawan bal`, `hedam blowudal bledudal bal vebugem`",
       "rating": "strong",
-      "form": "zanumom gedam bluwen blawan bal",
+      "form": "gedam bluwen blawan bal",
       "sentence": "zanumom gedam bluwen blawan bal vuzuvem.",
       "english": "There is an agreement between you and me.",
-      "meaning": "the agreement between you and me",
+      "meaning": "between you and me",
       "spellings": [
-        "zanumom gedam bluwen blawan bal"
+        "gedam bluwen blawan bal"
       ]
     },
     {
       "report": "untaught-10-relations.md",
       "row": "`zodozelx gewem`, `zuwenx gamayam`",
       "rating": "strong",
-      "form": "zodozelx gewem",
+      "form": "gewem",
       "sentence": "zodozelx gewem.",
       "english": "The dogs are alike.",
-      "meaning": "the dogs are alike",
+      "meaning": "are alike",
       "spellings": [
-        "zodozelx gewem"
+        "gewem"
       ]
     },
     {
@@ -7724,12 +7742,12 @@
       "report": "untaught-10-relations.md",
       "row": "`zalazun hegalom vowurol`",
       "rating": "possible",
-      "form": "zalazun hegalom vowurol",
+      "form": "hegalom",
       "sentence": "zazozon vehohel. zalazun hegalom vowurol.",
       "english": "Azozon sits. Alazun walks past.",
-      "meaning": "Alazun walks past (past the place we are talking about)",
+      "meaning": "past, by the place we are talking about",
       "spellings": [
-        "zalazun hegalom vowurol"
+        "hegalom"
       ]
     },
     {
@@ -7748,12 +7766,12 @@
       "report": "untaught-11-same-role-as-of.md",
       "row": "`zazozon wadurom alam zahelan vowurol`",
       "rating": "strong",
-      "form": "zazozon wadurom alam zahelan vowurol",
+      "form": "wadurom alam zahelan",
       "sentence": "zazozon wadurom alam zahelan vowurol.",
       "english": "Azozon walks right behind Ahelan.",
       "meaning": "right behind Ahelan",
       "spellings": [
-        "zazozon wadurom alam zahelan vowurol"
+        "wadurom alam zahelan"
       ]
     },
     {
@@ -7820,12 +7838,12 @@
       "report": "untaught-11-same-role-as-of.md",
       "row": "`vezuyol hon blomurol`",
       "rating": "possible",
-      "form": "vezuyol hon blomurol",
+      "form": "hon blomurol",
       "sentence": "yom vezuyol hon blomurol.",
       "english": "Please talk in the morning, if you can choose.",
-      "meaning": "talks in the morning by preference",
+      "meaning": "in the morning, by preference",
       "spellings": [
-        "vezuyol hon blomurol"
+        "hon blomurol"
       ]
     },
     {
@@ -7856,36 +7874,36 @@
       "report": "untaught-12-hooks.md",
       "row": "`zuvayal ul zragel vezuvel`",
       "rating": "strong",
-      "form": "zuvayal ul zragel vezuvel",
+      "form": "ul zragel",
       "sentence": "zuvayal ul zragel vezuvel.",
       "english": "All but three of the family are asleep.",
-      "meaning": "all but three of the family sleep",
+      "meaning": "all but three of them",
       "spellings": [
-        "zuvayal ul zragel vezuvel"
+        "ul zragel"
       ]
     },
     {
       "report": "untaught-12-hooks.md",
       "row": "`zuvayal ul zal vowurol`",
       "rating": "strong",
-      "form": "zuvayal ul zal vowurol",
+      "form": "ul zal",
       "sentence": "zuvayal ul zal vowurol.",
       "english": "The whole family walks, every one of them.",
-      "meaning": "the whole family walks, with no one left out",
+      "meaning": "with no one left out",
       "spellings": [
-        "zuvayal ul zal vowurol"
+        "ul zal"
       ]
     },
     {
       "report": "untaught-12-hooks.md",
       "row": "`zodozel gamezem uor gelazem`",
       "rating": "strong",
-      "form": "zodozel gamezem uor gelazem",
+      "form": "gamezem uor gelazem",
       "sentence": "zodozel gamezem uor gelazem.",
       "english": "The dog is somewhere between small and big.",
-      "meaning": "a dog of some size between small and big; vowurol uor veruvol: something between a walk and a run",
+      "meaning": "of some size between small and big",
       "spellings": [
-        "zodozel gamezem uor gelazem"
+        "gamezem uor gelazem"
       ]
     },
     {
@@ -7928,12 +7946,12 @@
       "report": "untaught-12-hooks.md",
       "row": "`zalazun ar gul`",
       "rating": "possible",
-      "form": "zalazun ar gul",
+      "form": "ar gul",
       "sentence": "zazozon al blohahal. zalazun ar gul.",
       "english": "Azozon is in the house. Alazun isn't.",
-      "meaning": "Alazun isn't in there",
+      "meaning": "isn't in there",
       "spellings": [
-        "zalazun ar gul"
+        "ar gul"
       ]
     },
     {
@@ -7943,7 +7961,7 @@
       "form": "yel ael",
       "sentence": "zual vegowom dazozon. yel ael.",
       "english": "Everyone trusts Azozon. For example?",
-      "meaning": "For example? Except? And? In other words? What instead?",
+      "meaning": "For example?",
       "spellings": [
         "yel ael"
       ]
@@ -7979,7 +7997,7 @@
       "form": "yol em bluwen",
       "sentence": "yol em bluwen.",
       "english": "Over here!",
-      "meaning": "Over here! Inside! Not on the table!",
+      "meaning": "Over here!",
       "spellings": [
         "yol em bluwen"
       ]
@@ -8036,12 +8054,12 @@
       "report": "untaught-14-restrictors.md",
       "row": "`yel hur zahelan vezuvel`",
       "rating": "strong",
-      "form": "yel hur zahelan vezuvel",
+      "form": "yel hur",
       "sentence": "zahelan vezuvel hanurul. yel hur zahelan vezuvel.",
       "english": "Ahelan sleeps at night. When else does Ahelan sleep?",
       "meaning": "when else?",
       "spellings": [
-        "yel hur zahelan vezuvel"
+        "yel hur"
       ]
     },
     {
@@ -8063,7 +8081,7 @@
       "form": "wal hadurom",
       "sentence": "zazozon wal hadurom varuyol.",
       "english": "Azozon writes, and never hastily.",
-      "meaning": "never hastily: how often the manner holds, while the act itself stands",
+      "meaning": "never hastily",
       "spellings": [
         "wal hadurom"
       ]
@@ -8111,7 +8129,7 @@
       "form": "hal hual",
       "sentence": "zazozon vezuyol hal hual.",
       "english": "Azozon doesn't talk all the time.",
-      "meaning": "not all the time: the first word covers the second",
+      "meaning": "not all the time",
       "spellings": [
         "hal hual"
       ]
@@ -8144,36 +8162,36 @@
       "report": "untaught-15-joins.md",
       "row": "`zazozon zalazun zahelan zarx gradol`",
       "rating": "strong",
-      "form": "zazozon zalazun zahelan zarx gradol",
+      "form": "zarx gradol",
       "sentence": "zazozon zalazun zahelan zarx gradol vowurol.",
       "english": "Two of Azozon, Alazun and Ahelan walk.",
-      "meaning": "two of the three",
+      "meaning": "two of them",
       "spellings": [
-        "zazozon zalazun zahelan zarx gradol"
+        "zarx gradol"
       ]
     },
     {
       "report": "untaught-15-joins.md",
       "row": "`zazozon zalazun zahelan zarx zal`",
       "rating": "strong",
-      "form": "zazozon zalazun zahelan zarx zal",
+      "form": "zarx zal",
       "sentence": "zazozon zalazun zahelan zarx zal vowurol.",
       "english": "Only some of Azozon, Alazun and Ahelan walk.",
       "meaning": "only some of them",
       "spellings": [
-        "zazozon zalazun zahelan zarx zal"
+        "zarx zal"
       ]
     },
     {
       "report": "untaught-15-joins.md",
       "row": "`zazozon zalazun zar zwal`",
       "rating": "strong",
-      "form": "zazozon zalazun zar zwal",
+      "form": "zar zwal",
       "sentence": "zazozon zalazun zar zwal vudurul. zwar gonumul.",
       "english": "One of Azozon and Alazun is leaving. That one is angry.",
       "meaning": "one of the two; call that one A",
       "spellings": [
-        "zazozon zalazun zar zwal"
+        "zar zwal"
       ]
     },
     {
@@ -8192,12 +8210,12 @@
       "report": "untaught-15-joins.md",
       "row": "`zuzudal gohamul gogomul gaol.`",
       "rating": "strong",
-      "form": "zuzudal gohamul gogomul gaol",
+      "form": "gohamul gogomul gaol",
       "sentence": "zuzudal gohamul gogomul gaol.",
       "english": "The soup is hot, then cold.",
-      "meaning": "the soup is hot, then cold",
+      "meaning": "hot, then cold",
       "spellings": [
-        "zuzudal gohamul gogomul gaol"
+        "gohamul gogomul gaol"
       ]
     },
     {
@@ -8216,12 +8234,12 @@
       "report": "untaught-15-joins.md",
       "row": "`zazozon guzemel gonumul gol.`",
       "rating": "possible",
-      "form": "zazozon guzemel gonumul gol",
+      "form": "guzemel gonumul gol",
       "sentence": "zazozon guzemel gonumul gol.",
       "english": "Azozon is more sleepy than angry.",
-      "meaning": "Azozon is more sleepy than angry",
+      "meaning": "more sleepy than angry",
       "spellings": [
-        "zazozon guzemel gonumul gol"
+        "guzemel gonumul gol"
       ]
     },
     {
@@ -8252,72 +8270,72 @@
       "report": "untaught-16-verb-stance-joins.md",
       "row": "`zahelan vun dorl zahelan vowurol.`",
       "rating": "strong",
-      "form": "zahelan vun dorl zahelan vowurol",
+      "form": "vun dorl",
       "sentence": "zahelan vun dorl zahelan vowurol.",
       "english": "Ahelan refuses to walk.",
-      "meaning": "Ahelan refuses to walk",
+      "meaning": "refuses to",
       "spellings": [
-        "zahelan vun dorl zahelan vowurol"
+        "vun dorl"
       ]
     },
     {
       "report": "untaught-16-verb-stance-joins.md",
       "row": "`yom vuel.`",
       "rating": "strong",
-      "form": "yom vuel",
+      "form": "vuel",
       "sentence": "yom vuel zawan.",
       "english": "Please do whatever you like.",
-      "meaning": "please do whatever you like",
+      "meaning": "do whatever you like",
       "spellings": [
-        "yom vuel"
+        "vuel"
       ]
     },
     {
       "report": "untaught-16-verb-stance-joins.md",
       "row": "`yom ven.`",
       "rating": "strong",
-      "form": "yom ven",
+      "form": "ven",
       "sentence": "yom ven zawan.",
       "english": "Please make your choice.",
-      "meaning": "please choose",
+      "meaning": "make a choice",
       "spellings": [
-        "yom ven"
+        "ven"
       ]
     },
     {
       "report": "untaught-16-verb-stance-joins.md",
       "row": "`yom varuyol thar.`",
       "rating": "possible",
-      "form": "yom varuyol thar",
+      "form": "thar",
       "sentence": "yom varuyol thar.",
       "english": "Please write. I have reasons I'm not giving.",
-      "meaning": "please write, for reasons I'm not stating",
+      "meaning": "for reasons I'm not stating",
       "spellings": [
-        "yom varuyol thar"
+        "thar"
       ]
     },
     {
       "report": "untaught-16-verb-stance-joins.md",
       "row": "`yel thual zahelan vowurol.`",
       "rating": "possible",
-      "form": "yel thual zahelan vowurol",
+      "form": "thual",
       "sentence": "yel thual zahelan vowurol.",
       "english": "All things considered, does Ahelan walk?",
-      "meaning": "all things considered, does Ahelan walk?",
+      "meaning": "all things considered",
       "spellings": [
-        "yel thual zahelan vowurol"
+        "thual"
       ]
     },
     {
       "report": "untaught-16-verb-stance-joins.md",
       "row": "`zalazun gamahum thol thul.`",
       "rating": "possible",
-      "form": "zalazun gamahum thol thul",
+      "form": "thol thul",
       "sentence": "zalazun gamahum thol thul.",
       "english": "Alazun is challenging, though I'm not impartial about it.",
-      "meaning": "Alazun is challenging, and I'm not impartial about it",
+      "meaning": "I'm not impartial about it",
       "spellings": [
-        "zalazun gamahum thol thul"
+        "thol thul"
       ]
     },
     {
@@ -8348,12 +8366,12 @@
       "report": "untaught-17-comparatives.md",
       "row": "`zazozon zalazun zoel zol gamahum`",
       "rating": "strong",
-      "form": "zazozon zalazun zoel zol gamahum",
+      "form": "zoel zol",
       "sentence": "zazozon zalazun zoel zol gamahum.",
       "english": "Azozon and Alazun are tied for the most challenging.",
-      "meaning": "Azozon and Alazun are tied for the most challenging",
+      "meaning": "tied for the most",
       "spellings": [
-        "zazozon zalazun zoel zol gamahum"
+        "zoel zol"
       ]
     },
     {
@@ -8385,9 +8403,9 @@
       "row": "`thudatham zol gral.`",
       "rating": "possible",
       "form": "thudatham zol gral",
-      "sentence": "zedudal thudatham zol gral.",
-      "english": "Too much tea.",
-      "meaning": "Too much!",
+      "sentence": "thudatham zol gral.",
+      "english": "Too much!",
+      "meaning": "too much!",
       "spellings": [
         "thudatham zol gral"
       ]
@@ -8408,96 +8426,96 @@
       "report": "untaught-17-comparatives.md",
       "row": "`yel zohahal thar zol guderem`",
       "rating": "possible",
-      "form": "yel zohahal thar zol guderem",
+      "form": "thar zol",
       "sentence": "yel zohahal thar zol guderem.",
       "english": "The house is more expensive than what?",
-      "meaning": "the house is more expensive than what?: asks for the bar",
+      "meaning": "more … than what?",
       "spellings": [
-        "yel zohahal thar zol guderem"
+        "thar zol"
       ]
     },
     {
       "report": "untaught-18-predication-labels.md",
       "row": "`yel zagayul gorel blar`",
       "rating": "strong",
-      "form": "yel zagayul gorel blar",
+      "form": "gorel blar",
       "sentence": "yel zagayul gorel blar.",
       "english": "Who is the guard?",
-      "meaning": "who is the guard?",
+      "meaning": "is who?",
       "spellings": [
-        "yel zagayul gorel blar"
+        "gorel blar"
       ]
     },
     {
       "report": "untaught-18-predication-labels.md",
       "row": "`zebodam vuzuvem bawan`",
       "rating": "strong",
-      "form": "zebodam vuzuvem bawan",
+      "form": "vuzuvem bawan",
       "sentence": "zebodam vuzuvem bawan.",
       "english": "There is help for you.",
-      "meaning": "there is help for you",
+      "meaning": "there is … for you",
       "spellings": [
-        "zebodam vuzuvem bawan"
+        "vuzuvem bawan"
       ]
     },
     {
       "report": "untaught-18-predication-labels.md",
       "row": "`zahelan gorethul blazozon`",
       "rating": "strong",
-      "form": "zahelan gorethul blazozon",
+      "form": "gorethul blazozon",
       "sentence": "zahelan gorethul blazozon hanurul.",
       "english": "At night, Ahelan is Azozon.",
-      "meaning": "Ahelan is Azozon this time (in a play or a game)",
+      "meaning": "is Azozon this time, as in a play",
       "spellings": [
-        "zahelan gorethul blazozon"
+        "gorethul blazozon"
       ]
     },
     {
       "report": "untaught-18-predication-labels.md",
       "row": "`zalazun gonumuthual bluburol`",
       "rating": "strong",
-      "form": "zalazun gonumuthual bluburol",
+      "form": "gonumuthual bluburol",
       "sentence": "zalazun gonumuthual bluburol.",
       "english": "Alazun is an angry type, except on a birthday.",
-      "meaning": "Alazun is an angry type, except on a birthday",
+      "meaning": "an angry type, except on a birthday",
       "spellings": [
-        "zalazun gonumuthual bluburol"
+        "gonumuthual bluburol"
       ]
     },
     {
       "report": "untaught-18-predication-labels.md",
       "row": "`zazozon gowurothal`",
       "rating": "possible",
-      "form": "zazozon gowurothal",
+      "form": "gowurothal",
       "sentence": "zazozon gowurothal.",
       "english": "Azozon is the walking type.",
-      "meaning": "Azozon is the walking type, whether or not a walk is going on now",
+      "meaning": "is the walking type",
       "spellings": [
-        "zazozon gowurothal"
+        "gowurothal"
       ]
     },
     {
       "report": "untaught-18-predication-labels.md",
       "row": "`zalazun horem blazozon vezuyol`",
       "rating": "possible",
-      "form": "zalazun horem blazozon vezuyol",
+      "form": "horem blazozon",
       "sentence": "zalazun horem blazozon vezuyol.",
       "english": "Alazun talks the same way as Azozon.",
-      "meaning": "Alazun talks the same way as Azozon",
+      "meaning": "the same way as Azozon",
       "spellings": [
-        "zalazun horem blazozon vezuyol"
+        "horem blazozon"
       ]
     },
     {
       "report": "untaught-18-predication-labels.md",
       "row": "`zalazun gonumuthuol blagayul`",
       "rating": "possible",
-      "form": "zalazun gonumuthuol blagayul",
+      "form": "gonumuthuol blagayul",
       "sentence": "zalazun gonumuthuol blagayul.",
       "english": "Alazun is angry as herself, not as the guard.",
-      "meaning": "Alazun is angry as herself, not as the guard",
+      "meaning": "angry as herself, not as the guard",
       "spellings": [
-        "zalazun gonumuthuol blagayul"
+        "gonumuthuol blagayul"
       ]
     },
     {
@@ -8531,7 +8549,7 @@
       "form": "thohem blar",
       "sentence": "yel zawan vowurol. thohem blar.",
       "english": "Will you walk? It depends.",
-      "meaning": "under some condition, it depends; on one condition",
+      "meaning": "it depends, under some condition",
       "spellings": [
         "thohem blar"
       ]
@@ -8543,7 +8561,7 @@
       "form": "thahur blar",
       "sentence": "yel zazozon vudurul thahur blar.",
       "english": "What's part of why Azozon left?",
-      "meaning": "partly for some reason, partly for some other reason; in a question: what's part of the reason?, what else played a part?",
+      "meaning": "what's part of the reason?",
       "spellings": [
         "thahur blar"
       ]
@@ -8555,7 +8573,7 @@
       "form": "gahul",
       "sentence": "zadurum gahul bludurum.",
       "english": "The loss is the fault of an abandonment.",
-      "meaning": "is the fault of …, is partly because of …, said of a noun",
+      "meaning": "is the fault of",
       "spellings": [
         "gahul"
       ]
@@ -8612,12 +8630,12 @@
       "report": "untaught-20-sakes.md",
       "row": "`yel zedudal thar zol gohamul`",
       "rating": "strong",
-      "form": "yel zedudal thar zol gohamul",
+      "form": "thar zol",
       "sentence": "yel zedudal thar zol gohamul. thubom.",
-      "english": "Hotter than what? Than usual.",
-      "meaning": "hotter than what? (by which measure)",
+      "english": "The tea is hotter than what? Than usual.",
+      "meaning": "more … than what?",
       "spellings": [
-        "yel zedudal thar zol gohamul"
+        "thar zol"
       ]
     },
     {
@@ -8636,24 +8654,24 @@
       "report": "untaught-20-sakes.md",
       "row": "`zazozon thagom thubom thal zol bral vavurol`",
       "rating": "strong",
-      "form": "zazozon thagom thubom thal zol bral vavurol",
+      "form": "thagom thubom thal zol",
       "sentence": "zazozon thagom thubom thal zol bral vavurol.",
       "english": "Azozon arrives later than both planned and usual.",
-      "meaning": "later than both planned and usual",
+      "meaning": "more than both planned and usual",
       "spellings": [
-        "zazozon thagom thubom thal zol bral vavurol"
+        "thagom thubom thal zol"
       ]
     },
     {
       "report": "untaught-20-sakes.md",
       "row": "`zahelan vozuyel wodetham halozum`",
       "rating": "strong",
-      "form": "zahelan vozuyel wodetham halozum",
+      "form": "wodetham halozum",
       "sentence": "zahelan vozuyel wodetham halozum.",
       "english": "Ahelan sings pleasantly quietly.",
-      "meaning": "sings pleasantly quietly",
+      "meaning": "pleasantly quietly",
       "spellings": [
-        "zahelan vozuyel wodetham halozum"
+        "wodetham halozum"
       ]
     },
     {
@@ -8672,12 +8690,12 @@
       "report": "untaught-20-sakes.md",
       "row": "`yel zahelan vozuyel thodethom blar`",
       "rating": "possible",
-      "form": "yel zahelan vozuyel thodethom blar",
+      "form": "thodethom blar",
       "sentence": "yel zahelan vozuyel thodethom blar.",
       "english": "For whose enjoyment does Ahelan sing?",
-      "meaning": "for whose enjoyment does Ahelan sing?",
+      "meaning": "for whose enjoyment?",
       "spellings": [
-        "yel zahelan vozuyel thodethom blar"
+        "thodethom blar"
       ]
     },
     {
@@ -8696,36 +8714,36 @@
       "report": "untaught-20-sakes.md",
       "row": "`zohahal wobathom gabobem`",
       "rating": "possible",
-      "form": "zohahal wobathom gabobem",
+      "form": "wobathom gabobem",
       "sentence": "zohahal wobathom gabobem.",
       "english": "The house is strong, for my safety.",
-      "meaning": "strong for safety's sake (the quality has a purpose)",
+      "meaning": "strong for safety's sake",
       "spellings": [
-        "zohahal wobathom gabobem"
+        "wobathom gabobem"
       ]
     },
     {
       "report": "untaught-21-feelings.md",
       "row": "`yom vunuvem hwuzam`",
       "rating": "strong",
-      "form": "yom vunuvem hwuzam",
+      "form": "hwuzam",
       "sentence": "yom vunuvem hwuzam.",
       "english": "Please let yourself rest.",
-      "meaning": "please let yourself rest",
+      "meaning": "letting yourself",
       "spellings": [
-        "yom vunuvem hwuzam"
+        "hwuzam"
       ]
     },
     {
       "report": "untaught-21-feelings.md",
       "row": "`zuwen godebem hwuzam`",
       "rating": "strong",
-      "form": "zuwen godebem hwuzam",
+      "form": "hwuzam",
       "sentence": "zuwen godebem hwuzam.",
       "english": "I let myself be sad.",
-      "meaning": "I let myself be sad",
+      "meaning": "I let myself",
       "spellings": [
-        "zuwen godebem hwuzam"
+        "hwuzam"
       ]
     },
     {
@@ -8747,7 +8765,7 @@
       "form": "wal hwudam",
       "sentence": "zazozon dalazun vahuyal. zazozon dalazun vahuyal wal hwudam.",
       "english": "Azozon hugs Alazun. Alazun never agreed to it.",
-      "meaning": "they never agreed, which is not the same as they refused",
+      "meaning": "they never agreed to it",
       "spellings": [
         "wal hwudam"
       ]
@@ -8780,12 +8798,12 @@
       "report": "untaught-21-feelings.md",
       "row": "`yul dalazun vahuyal hwudar`",
       "rating": "possible",
-      "form": "yul dalazun vahuyal hwudar",
+      "form": "hwudar",
       "sentence": "yul dalazun vahuyal hwudar.",
       "english": "Don't hug Alazun on a yes you only assume.",
-      "meaning": "don't hug Alazun on a yes you only assume",
+      "meaning": "on a yes that you only assume",
       "spellings": [
-        "yul dalazun vahuyal hwudar"
+        "hwudar"
       ]
     },
     {
@@ -8804,96 +8822,96 @@
       "report": "untaught-22-intention.md",
       "row": "`zazozon howam`",
       "rating": "strong",
-      "form": "zazozon howam",
-      "sentence": "zazozon howam huvum vagamul.",
-      "english": "Azozon is trying to stop crying.",
-      "meaning": "Azozon gives it a try (the act isn't named)",
+      "form": "howam",
+      "sentence": "zazozon vowurol. zalazun howam.",
+      "english": "Azozon walks. Alazun tries to.",
+      "meaning": "gives it a try, the act being the one just named",
       "spellings": [
-        "zazozon howam"
+        "howam"
       ]
     },
     {
       "report": "untaught-22-intention.md",
       "row": "`yol howam vowurol`",
       "rating": "strong",
-      "form": "yol howam vowurol",
+      "form": "howam vowurol",
       "sentence": "yol howam vowurol xen vehohel.",
       "english": "Try to walk; failing that, sit.",
       "meaning": "try to walk",
       "spellings": [
-        "yol howam vowurol"
+        "howam vowurol"
       ]
     },
     {
       "report": "untaught-22-intention.md",
       "row": "`zuwen howam guremem`",
       "rating": "strong",
-      "form": "zuwen howam guremem",
+      "form": "howam guremem",
       "sentence": "zuwen howam guremem.",
       "english": "I'm trying to be calm.",
-      "meaning": "I'm trying to be calm",
+      "meaning": "trying to be calm",
       "spellings": [
-        "zuwen howam guremem"
+        "howam guremem"
       ]
     },
     {
       "report": "untaught-22-intention.md",
       "row": "`zuwen welazem thalom vazuvol`, `zahelan wohalal howam varuyol`",
       "rating": "strong",
-      "form": "zuwen welazem thalom vazuvol",
+      "form": "welazem thalom",
       "sentence": "zuwen welazem thalom vazuvol.",
       "english": "I really want to swim.",
-      "meaning": "I very much want to swim",
+      "meaning": "really want to",
       "spellings": [
-        "zuwen welazem thalom vazuvol"
+        "welazem thalom"
       ]
     },
     {
       "report": "untaught-22-intention.md",
       "row": "`zuwen thogem huvum varal`",
       "rating": "strong",
-      "form": "zuwen thogem huvum varal",
+      "form": "thogem huvum",
       "sentence": "zuwen thogem huvum varal.",
       "english": "I've decided to stop paying.",
-      "meaning": "I've decided to stop paying",
+      "meaning": "have decided to stop",
       "spellings": [
-        "zuwen thogem huvum varal"
+        "thogem huvum"
       ]
     },
     {
       "report": "untaught-22-intention.md",
       "row": "`zahelan hodaxol valamal vul`",
       "rating": "possible",
-      "form": "zahelan hodaxol valamal vul",
+      "form": "hodaxol valamal vul",
       "sentence": "zahelan hodaxol valamal vul.",
       "english": "Ahelan can't help laughing right now.",
-      "meaning": "Ahelan can't help laughing right now",
+      "meaning": "can't help laughing right now",
       "spellings": [
-        "zahelan hodaxol valamal vul"
+        "hodaxol valamal vul"
       ]
     },
     {
       "report": "untaught-22-intention.md",
       "row": "`zuwen vudurul thagom thul`",
       "rating": "possible",
-      "form": "zuwen vudurul thagom thul",
+      "form": "thagom thul",
       "sentence": "zuwen vudurul thagom thul.",
       "english": "I'm leaving, and I never planned to.",
-      "meaning": "I'm leaving, and not by any plan of mine",
+      "meaning": "not by any plan of mine",
       "spellings": [
-        "zuwen vudurul thagom thul"
+        "thagom thul"
       ]
     },
     {
       "report": "untaught-22-intention.md",
       "row": "`yom thogem vowurol`",
       "rating": "possible",
-      "form": "yom thogem vowurol",
+      "form": "thogem vowurol",
       "sentence": "yom thogem vowurol.",
       "english": "Please make up your mind to walk.",
-      "meaning": "please make up your mind to walk",
+      "meaning": "make up your mind to walk",
       "spellings": [
-        "yom thogem vowurol"
+        "thogem vowurol"
       ]
     },
     {
@@ -8903,7 +8921,7 @@
       "form": "webam thahum blerulal",
       "sentence": "zahelan vudurul webam thahum blerulal.",
       "english": "Ahelan left, reportedly because of the rain.",
-      "meaning": "reportedly because of the rain: only the reason is hearsay",
+      "meaning": "reportedly because of the rain",
       "spellings": [
         "webam thahum blerulal"
       ]
@@ -8939,7 +8957,7 @@
       "form": "thugem blebal",
       "sentence": "zahelan thugem blebal vozuyel.",
       "english": "I can hear Ahelan singing.",
-      "meaning": "I can hear it: which of your senses told you",
+      "meaning": "I can hear it",
       "spellings": [
         "thugem blebal"
       ]
@@ -9020,12 +9038,12 @@
       "report": "untaught-24-residue.md",
       "row": "`yom vunuvem. havem.` (or `thelom.`)",
       "rating": "strong",
-      "form": "yom vunuvem. havem",
+      "form": "havem",
       "sentence": "yom vunuvem. havem.",
       "english": "Please rest. I already have.",
-      "meaning": "Please rest.",
+      "meaning": "I already have",
       "spellings": [
-        "yom vunuvem. havem"
+        "havem"
       ]
     },
     {
@@ -9092,12 +9110,12 @@
       "report": "untaught-25-roles.md",
       "row": "`zudurol gwuhezuyol`",
       "rating": "strong",
-      "form": "zudurol gwuhezuyol",
+      "form": "gwuhezuyol",
       "sentence": "zudurol gwuhezuyol.",
       "english": "Dance is a way of talking.",
-      "meaning": "dance is a way of talking",
+      "meaning": "is a way of talking",
       "spellings": [
-        "zudurol gwuhezuyol"
+        "gwuhezuyol"
       ]
     },
     {
@@ -9116,24 +9134,24 @@
       "report": "untaught-25-roles.md",
       "row": "`zazozon gegemam hwozeduyol`",
       "rating": "strong",
-      "form": "zazozon gegemam hwozeduyol",
+      "form": "hwozeduyol",
       "sentence": "zazozon gegemam hwozeduyol.",
       "english": "As a teacher, Azozon is kind.",
-      "meaning": "as a teacher, Azozon is kind",
+      "meaning": "as a teacher",
       "spellings": [
-        "zazozon gegemam hwozeduyol"
+        "hwozeduyol"
       ]
     },
     {
       "report": "untaught-25-roles.md",
       "row": "`zabel gewuhotheyen`",
       "rating": "strong",
-      "form": "zabel gewuhotheyen",
+      "form": "gewuhotheyen",
       "sentence": "zabel gewuhotheyen.",
       "english": "The heart is on the left.",
-      "meaning": "the heart is on one's left, on anybody",
+      "meaning": "is on one's left",
       "spellings": [
-        "zabel gewuhotheyen"
+        "gewuhotheyen"
       ]
     },
     {
@@ -9200,12 +9218,12 @@
       "report": "untaught-26-compounds.md",
       "row": "`alazuxen yel har zazozon vudurul`",
       "rating": "strong",
-      "form": "alazuxen yel har zazozon vudurul",
+      "form": "alazuxen",
       "sentence": "alazuxen yel har zazozon vudurul.",
       "english": "Alazun here, just one question: when does Azozon leave?",
-      "meaning": "Alazun here, just one thing: when does Azozon leave?",
+      "meaning": "Alazun here, I have time for just one thing",
       "spellings": [
-        "alazuxen yel har zazozon vudurul"
+        "alazuxen"
       ]
     },
     {
@@ -9275,7 +9293,7 @@
       "form": "ayaxen",
       "sentence": "azozoxan. alazuxen. ayaxen.",
       "english": "Azozon here, I can stay. Alazun here, I have time for one thing. Then we have time for one thing.",
-      "meaning": "we have time for one thing, said for everyone here",
+      "meaning": "we have time for one thing, all of us here",
       "spellings": [
         "ayaxen"
       ]
@@ -9284,24 +9302,24 @@
       "report": "untaught-27-spans.md",
       "row": "`zahelan g[gonumul]`, `w[welazem]`, `gl[gonumul]`",
       "rating": "strong",
-      "form": "zahelan g[gonumul]",
+      "form": "g[gonumul]",
       "sentence": "zahelan g[gonumul].",
       "english": "Ahelan is 'angry'.",
-      "meaning": "the \"angry\" Ahelan, \"very\" big: someone else's word, not mine",
+      "meaning": "\"angry\", in someone else's word and not mine",
       "spellings": [
-        "zahelan g[gonumul]"
+        "g[gonumul]"
       ]
     },
     {
       "report": "untaught-27-spans.md",
       "row": "`{ hual zalazun } varuyol`",
       "rating": "strong",
-      "form": "{ hual zalazun } varuyol",
+      "form": "{ hual zalazun }",
       "sentence": "{ hual zalazun } varuyol.",
       "english": "It's always Alazun who writes.",
-      "meaning": "it's always Alazun who writes",
+      "meaning": "it's always Alazun who",
       "spellings": [
-        "{ hual zalazun } varuyol"
+        "{ hual zalazun }"
       ]
     },
     {
@@ -9311,7 +9329,7 @@
       "form": "dodozel g(yel)",
       "sentence": "zahelan dodozel g(yel) vayebel.",
       "english": "Ahelan sees a dog (?).",
-      "meaning": "a dog ",
+      "meaning": "a dog (?): I'm not sure about this word",
       "spellings": [
         "dodozel g(yel)"
       ]
@@ -9385,7 +9403,8 @@
       "english": "At nine in the morning Ahelan arrives.",
       "meaning": "at 9 in the morning",
       "spellings": [
-        "h_9 blomurol"
+        "h_9 blomurol",
+        "hrenal blomurol"
       ]
     },
     {
@@ -9404,12 +9423,12 @@
       "report": "untaught-28-numbers.md",
       "row": "`zahelan grobal bluvayal`",
       "rating": "strong",
-      "form": "zahelan grobal bluvayal",
+      "form": "grobal bluvayal",
       "sentence": "zahelan grobal bluvayal vozumul.",
       "english": "Ahelan, the first in the family, screams.",
-      "meaning": "Ahelan is first in the family",
+      "meaning": "first in the family",
       "spellings": [
-        "zahelan grobal bluvayal"
+        "grobal bluvayal"
       ]
     },
     {
@@ -9476,12 +9495,12 @@
       "report": "untaught-29-special-numbers.md",
       "row": "`yel zalazun thevum blrur vudurul`",
       "rating": "strong",
-      "form": "yel zalazun thevum blrur vudurul",
+      "form": "thevum blrur",
       "sentence": "yel zalazun thevum blrur vudurul.",
       "english": "How long ago did Alazun leave, as you remember it?",
-      "meaning": "how long ago did Alazun leave?",
+      "meaning": "how long ago, as you remember it?",
       "spellings": [
-        "yel zalazun thevum blrur vudurul"
+        "thevum blrur"
       ]
     },
     {
@@ -9524,12 +9543,12 @@
       "report": "untaught-29-special-numbers.md",
       "row": "`zegewam vral`, `yral`",
       "rating": "strong",
-      "form": "zegewam vral",
+      "form": "vral",
       "sentence": "zegewam vral.",
       "english": "The pressure is going up.",
-      "meaning": "the pressure goes up",
+      "meaning": "goes up",
       "spellings": [
-        "zegewam vral"
+        "vral"
       ]
     },
     {
@@ -9601,7 +9620,8 @@
       "english": "Azozon pays on the first of the month.",
       "meaning": "on the first of the month",
       "spellings": [
-        "h_#1 blamalom"
+        "h_#1 blamalom",
+        "hroebal blamalom"
       ]
     },
     {
@@ -9637,7 +9657,8 @@
       "english": "Walk every day at nine.",
       "meaning": "every day at nine",
       "spellings": [
-        "hual h_9"
+        "hual h_9",
+        "hual hrenal"
       ]
     },
     {
