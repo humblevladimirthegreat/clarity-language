@@ -263,7 +263,7 @@ export function renderDataCues(rows: readonly DataCueRow[] = dataCueRows()): str
       if (own.size === 1 && !own.has("")) oneLetter.push(`  ${JSON.stringify(`${set}.${job}`)}: ${JSON.stringify([...own][0])},`);
     }
   }
-  out.push("};", "", "/** The role letter of each member above whose rows all have the one, which the cue writes the word with. */", "export const DATA_CUE_LETTERS: Readonly<Record<string, string>> = {", ...oneLetter, "};");
+  out.push("};", "", "/** The role letter of each member above whose rows all have the one, which the cue writes the word with. */", "export const DATA_CUE_LETTERS: Readonly<Partial<Record<string, string>>> = {", ...oneLetter, "};");
   return `${out.join("\n")}\n`;
 }
 

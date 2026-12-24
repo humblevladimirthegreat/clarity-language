@@ -257,7 +257,7 @@ export const DATA_CUES: Readonly<Record<string, Readonly<Record<string, string>>
 };
 
 /** The role letter of each member above whose rows all have the one, which the cue writes the word with. */
-export const DATA_CUE_LETTERS: Readonly<Record<string, string>> = {
+export const DATA_CUE_LETTERS: Readonly<Partial<Record<string, string>>> = {
   "overlay.attempt.attemptCommitted": "h",
   "overlay.attempt.attemptRealGo": "h",
   "overlay.attempt.attemptTrial": "h",
