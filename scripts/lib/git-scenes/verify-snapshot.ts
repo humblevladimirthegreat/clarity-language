@@ -13,7 +13,7 @@ import { PLAN_ONLY_PATHS, RECORD_KINDS, type SavedRecords } from "../engine-diff
 import { defineScenes, logged, type Scene, type SceneContext, type SceneSetup, thrown } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { ENGINE_DIFF_STORE, fileSharedRecord, treeInputsKey } from "../shared-store.ts";
-import { headOf, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, type SnapshotSys, snapshotPath } from "../verify-snapshot.ts";
+import { headOf, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, type SnapshotNeeds, type SnapshotSys, snapshotPath } from "../verify-snapshot.ts";
 
 /** The kinds of an `engine-diff` record that holds every kind. */
 export const KINDS = Object.fromEntries(RECORD_KINDS.map((kind) => [kind, { a: "b" }]));
@@ -129,6 +129,18 @@ function leftBy(root: string, unit: string, calls: string[], suffix = ".baseline
     gone: !existsSync(path),
     added: calls.filter((call) => call.startsWith("worktree add")),
   };
+}
+
+/** What `run` resolves to, and the lines it printed with `console.log`. */
+async function printed<T>(run: () => Promise<T>): Promise<{ value: T; lines: string[] }> {
+  const lines: string[] = [];
+  const log = console.log;
+  console.log = (line: unknown) => void lines.push(String(line));
+  try {
+    return { value: await run(), lines };
+  } finally {
+    console.log = log;
+  }
 }
 
 /** A scene of `snapshotBaseline` from `wt/unit` (`unitCheckout`), the snapshot git adds left out of the tree. */
@@ -308,6 +320,51 @@ export const SCENES = defineScenes("verify-snapshot", {
     const decided: string[] = [];
     const code = await snapshotBaseline(unit, (head) => (decided.push(head), { ...BOTH, saveAt: fork }), git, fake.sys);
     return { fork, code, decided, calls: fake.calls, ...leftBy(c.root, unit, calls) };
+  }),
+  /**
+   * `--reuse`'s second look on a branch past its fork: while the heavy lock is awaited, another run files what
+   * `served` names, and the look finds it. Both needs with both served, with the build served, and with the save
+   * served; then the build alone, served. `looked` is what each look was given, and the lock marks it saw.
+   */
+  filedMeanwhile: fromUnit(async (c, unit) => {
+    const fork = c.clean.git(c.root, "rev-parse", "main").out;
+    const wait = async (needs: SnapshotNeeds, served: Partial<SnapshotNeeds>) => {
+      for (const file of ["engine-diff.json", "verify-baseline.json"]) rmSync(join(unit, "tmp/state", file), { force: true });
+      const { git, calls } = snapshotGit(c);
+      const fake = fakeSys({ save: writeRecord, build: writeBaseline });
+      let filed: Partial<SnapshotNeeds> = {};
+      const holdHeavyLock: SnapshotSys["holdHeavyLock"] = async (root, options) => {
+        await fake.sys.holdHeavyLock!(root, options);
+        filed = served;
+      };
+      const looked: unknown[] = [];
+      const lookAgain = (head: string, asked: SnapshotNeeds): SnapshotNeeds => {
+        fake.calls.push("look again");
+        looked.push({ head, needs: asked, marks: Object.keys(fake.env).filter((name) => /^VERIFY_SNAPSHOT_(HEAD|NEEDS)$|_HELD$/.test(name)) });
+        return { ...asked, build: asked.build && !filed.build, save: asked.save && !filed.save };
+      };
+      const code = await snapshotBaseline(unit, () => needs, git, { ...fake.sys, holdHeavyLock }, lookAgain);
+      return { code, calls: fake.calls, looked, ...leftBy(c.root, unit, calls) };
+    };
+    const both = { ...BOTH, saveAt: fork };
+    return {
+      fork,
+      head: c.clean.git(unit, "rev-parse", "HEAD").out,
+      all: await wait(both, BOTH),
+      build: await wait(both, { build: true }),
+      save: await wait(both, { save: true }),
+      buildAlone: await wait(BUILD_ONLY, { build: true }),
+    };
+  }),
+  /** The save and the build with no second look, then with one that finds nothing: what each called, ran in git and printed. */
+  nothingFiled: fromUnit(async (c, unit) => {
+    const run = async (lookAgain?: (head: string, needs: SnapshotNeeds) => SnapshotNeeds) => {
+      const { git, calls } = snapshotGit(c);
+      const fake = fakeSys({ save: writeRecord, build: writeBaseline });
+      const { value: code, lines } = await printed(() => snapshotBaseline(unit, () => BOTH, git, fake.sys, lookAgain));
+      return { code, calls: fake.calls, git: calls, lines, env: fake.ran["build"], ...leftBy(c.root, unit, calls) };
+    };
+    return { without: await run(), looked: await run((_head, needs) => needs) };
   }),
   /**
    * `engine-diff --diff`'s base compute: a re-run given `main`'s commit and BASE_NEEDS in its environment, as the

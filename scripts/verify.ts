@@ -130,8 +130,9 @@ export const cli = defineCli({
       help:
         "with --baseline, not --fast: read HEAD once, at the start, and build that commit, even if you commit meanwhile,\n" +
         "so you can edit while it runs. Its reuse judges that commit, not the tree, so your edits neither block a reuse\n" +
-        "nor reach the build; when the tree has a change outside the three folders, the reuse's reruns run in a snapshot\n" +
-        "of the commit. When the build must run, it takes this checkout's heavy lock exclusive and a slot, makes a\n" +
+        "nor reach the build; when the tree has a change outside the three folders, or HEAD has moved, the reuse's reruns\n" +
+        "run in a snapshot of the commit. When the build must run, it takes this checkout's heavy lock exclusive and a\n" +
+        "slot, with --reuse looks once more for a record filed while it waited, and builds when there is none: it makes a\n" +
         "detached worktree of the commit at tmp/worktrees/<checkout folder>.baseline of the main checkout (seeded as a\n" +
         "run worktree: node_modules and .venv linked, tmp/cache/ and tmp/state/ copied), runs `verify --baseline` there,\n" +
         "writes its baseline into this checkout's tmp/state/verify-baseline.json with that commit as `head`, copies its\n" +
@@ -676,20 +677,21 @@ function writeJson(file: string, value: unknown): void {
  * when only the backlog, plan and tmp folders changed since, after rerunning the jobs that read the first two
  * (verify-reuse.ts) and taking their keys from the rerun; false (with a line saying why) otherwise. `snapshotHead`:
  * with --snapshot, the commit read at the start, judged in place of the tree; the reruns then run in a snapshot of it
- * when the checkout has a change outside REUSABLE_ROOTS, which they could otherwise read.
+ * when the checkout no longer shows that commit (`rerunsInSnapshot`). `quiet` leaves out the line saying why, for a
+ * second look after one that said it.
  */
-async function reuseLastFull(snapshotHead?: string, run: GitRun = gitRaw): Promise<boolean> {
+async function reuseLastFull(snapshotHead?: string, { quiet = false, run }: { quiet?: boolean; run?: GitRun | undefined } = {}): Promise<boolean> {
   const { head: now, dirty } = gitState(run);
   const head = snapshotHead ?? now;
-  const pick = pickRecord(ownCandidate(REPO_ROOT, head), () => sharedCandidate(REPO_ROOT, head), snapshotHead ? [] : dirty);
+  const pick = pickRecord(ownCandidate(REPO_ROOT, head, run), () => sharedCandidate(REPO_ROOT, head, run), snapshotHead ? [] : dirty);
   if ("reason" in pick) {
-    console.log(`verify: no reuse: ${pick.reason}; running the full baseline${snapshotHead ? " in a snapshot" : ""}`);
+    if (!quiet) console.log(`verify: no reuse: ${pick.reason}; running the full baseline${snapshotHead ? " in a snapshot" : ""}`);
     return false;
   }
   const started = Date.now();
-  const reruns = await rerunReaders(pick, head, snapshotHead !== undefined, "--baseline --reuse", run);
+  const reruns = await rerunReaders(pick, head, snapshotHead === undefined ? undefined : now, "--baseline --reuse", run);
   if ("unkeyed" in reruns) {
-    console.log(`verify: no reuse: a rerun job failed with no error line (${reruns.unkeyed}); running the full baseline`);
+    if (!quiet) console.log(`verify: no reuse: a rerun job failed with no error line (${reruns.unkeyed}); running the full baseline`);
     return false;
   }
   const baseline: Baseline = { saved: new Date().toISOString(), fast: false, ...reusedBaseline(pick.record, head, reruns.rerun) };
@@ -702,17 +704,24 @@ async function reuseLastFull(snapshotHead?: string, run: GitRun = gitRaw): Promi
 }
 
 /**
+ * Whether a `--snapshot` reuse's reruns need a snapshot of `head`, the commit judged: the checkout's HEAD `now` is
+ * another commit, as when the session committed while the run waited for the lock, or its tree has a change (`local`)
+ * outside REUSABLE_ROOTS. The reruns could otherwise read either.
+ */
+export const rerunsInSnapshot = (head: string, now: string, local: readonly string[]): boolean => now !== head || local.some(outsideReusable);
+
+/**
  * A reuse's reruns (verify-reuse.ts): the jobs that read the backlog and plan folders, and the tests recorded as reading
- * a changed file there, run on the tree (in a snapshot of `head` when `snapshot` is set and the tree has a change
- * outside REUSABLE_ROOTS), the jobs side by side and the tests after them alone with their stderr echoed (runJobs, runTestJob), logged to LAST_LOG under
+ * a changed file there, run on the tree (in a snapshot of `head` when `now`, the checkout's HEAD, is given and
+ * `rerunsInSnapshot` asks for one), the jobs side by side and the tests after them alone with their stderr echoed (runJobs, runTestJob), logged to LAST_LOG under
  * `flags`. Their keys and a line saying what reran, or the first key
  * of a job that failed with no error line, which a reuse cannot trust.
  */
-async function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, head: string, snapshot: boolean, flags: string, run: GitRun = gitRaw): Promise<{ rerun: ErrorKey[]; reran: string } | { unkeyed: ErrorKey }> {
+async function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, head: string, now: string | undefined, flags: string, run: GitRun = gitRaw): Promise<{ rerun: ErrorKey[]; reran: string } | { unkeyed: ErrorKey }> {
   const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
   if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
   const local = porcelainPaths(status.out);
-  const cwd = snapshot && local.some(outsideReusable) ? makeSnapshot(REPO_ROOT, head) : REPO_ROOT;
+  const cwd = now !== undefined && rerunsInSnapshot(head, now, local) ? makeSnapshot(REPO_ROOT, head) : REPO_ROOT;
   let jobs: ScopedJob[];
   let tests: string[];
   let text: string;
@@ -757,7 +766,7 @@ async function reuseSince(since: string, allowGenerate: boolean): Promise<"pass"
     console.log(`verify: no reuse: ${refusal}; running the scoped check`);
     return null;
   }
-  const reruns = await rerunReaders(pick, head, false, `--since ${since} --reuse`);
+  const reruns = await rerunReaders(pick, head, undefined, `--since ${since} --reuse`);
   // A rerun that failed with no error line vouches for nothing, but the errors the full run found in the other jobs stand.
   const found = reusedKeys(pick.record.keys, "unkeyed" in reruns ? [] : reruns.rerun);
   const unit = inUnitWorktree(REPO_ROOT);
@@ -820,14 +829,29 @@ export function reusedFailure(since: string, run: string, fresh: readonly ErrorK
  * --harness) and says what the snapshot must still run. The start record is of the fork, never of HEAD, so a later
  * phase's `--diff` covers the story's every commit also after a rebase.
  */
-async function decideSnapshot(head: string, options: { reuse: boolean; harness: boolean }): Promise<SnapshotNeeds> {
-  const build = !(options.reuse && (await reuseLastFull(head)));
+export async function decideSnapshot(head: string, options: { reuse: boolean; harness: boolean }, run?: GitRun): Promise<SnapshotNeeds> {
+  const build = !(options.reuse && (await reuseLastFull(head, { run })));
   if (!options.harness) return { build, save: false };
-  const fork = engineStartCommit(REPO_ROOT, head);
-  const line = keptEngineRecord(REPO_ROOT, head) ?? (options.reuse ? reuseEngineRecord(REPO_ROOT, fork) : null);
+  const fork = engineStartCommit(REPO_ROOT, head, run);
+  const line = keptEngineRecord(REPO_ROOT, head, run) ?? (options.reuse ? reuseEngineRecord(REPO_ROOT, fork, run) : null);
   const at = `${fork.slice(0, 12)}${fork === head ? "" : ", the fork from main"}`;
   console.log(line ?? `engine-diff: ${options.reuse ? "no record to reuse; " : ""}the snapshot runs the save on ${at}`);
   return { build, save: line === null, ...(line === null && fork !== head ? { saveAt: fork } : {}) };
+}
+
+/**
+ * --snapshot --reuse's second look, under the locks: makes the reuses `decideSnapshot` could not, of a record the run
+ * it waited for has filed since, and says what the snapshot must still run. It takes only what the first look would,
+ * and prints nothing when it finds nothing, since the first look said why. Its reruns hold the heavy slot for the
+ * seconds they take, against a build's minutes, and take no lock themselves (HEAVY_LOCK_HELD, TEST_SLOT_HELD).
+ */
+export async function reuseFiledMeanwhile(head: string, needs: SnapshotNeeds, run?: GitRun): Promise<SnapshotNeeds> {
+  const build = needs.build && !(await reuseLastFull(head, { quiet: true, run }));
+  const { saveAt, ...rest } = needs;
+  const line = needs.save ? reuseEngineRecord(REPO_ROOT, saveAt ?? head, run) : null;
+  if (line === null) return { ...needs, build };
+  console.log(line);
+  return { ...rest, build, save: false };
 }
 
 /** New keys grouped by job, each job in the order its first key came. */
@@ -884,7 +908,7 @@ async function main(options: VerifyOptions): Promise<void> {
   if (options.last) return printLast();
   // --wait: the shared heavy lock taken before main() let a running baseline end.
   if (options.wait) return void console.log(baselineLine(readUnitBaseline(REPO_ROOT).text));
-  if (options.snapshot) process.exit(await snapshotBaseline(REPO_ROOT, (head) => decideSnapshot(head, options)));
+  if (options.snapshot) process.exit(await snapshotBaseline(REPO_ROOT, (head) => decideSnapshot(head, options), undefined, undefined, options.reuse ? reuseFiledMeanwhile : undefined));
   // A word from an earlier `--since --reuse` would vouch for a check that did not run.
   if (options.changed) rmSync(join(REPO_ROOT, SINCE_REUSE_REL), { force: true });
   if (options.reuse && options.since !== undefined) {

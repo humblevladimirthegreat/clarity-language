@@ -3819,7 +3819,7 @@
     "tracked": true
   },
   "scripts/lib/verify-snapshot.test.ts": {
-    "hash": "27bbbadd2aa4",
+    "hash": "7f8f9df34542",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/verify-snapshot.json",
@@ -4409,7 +4409,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "d40ac738d1cb",
+    "hash": "c0972fb09054",
     "reads": [
       "package.json",
       "tsconfig.json"
