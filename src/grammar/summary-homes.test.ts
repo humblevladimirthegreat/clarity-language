@@ -24,6 +24,7 @@ const problems = (summaries: SummaryTexts) => summaryTextProblems(files(summarie
 describe("the words of a home", () => {
   it("name each form after what picks it, then what to do when unsure", () => {
     assert.equal(adviceText(HOMES[1]!.choose![0]!), "It is settled → `-l`; it may change → `-m`; unsure → `-m`.");
+    assert.equal(adviceText({ anchor: AT, picks: [{ form: "`hual`", when: "*always*" }] }), "*Always* → `hual`.");
   });
 
   it("give a table member's cue, and throw on a member with none", () => {

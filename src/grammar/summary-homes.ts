@@ -18,7 +18,7 @@ export type HomeKind = (typeof HOME_KINDS)[number];
 /** A `cue` or `near` name that gives no sentence: the member has no cue, or the row no advice. */
 export class HomeNameError extends Error {}
 
-const capital = (text: string): string => text.replace(/^\p{Ll}/u, (c) => c.toUpperCase());
+const capital = (text: string): string => text.replace(/^\*?\p{Ll}/u, (c) => c.toUpperCase());
 
 /** A choice between accepted forms as a summary says it: when to pick each, then what to do when unsure. */
 export const adviceText = (a: ChoiceAdvice): string =>
@@ -31,6 +31,7 @@ export function memberCue(ref: string, tables: typeof FORM_TABLES = FORM_TABLES,
   const table = tables.find((t) => t.name === set);
   const cue = table ? table.members.find((m) => m.job === job)?.cue : dataCues[set]?.[job];
   if (!cue) throw new HomeNameError(`${ref} has no cue of its own${table ? "" : " (data-cues.generated.ts holds the members whose data rows agree on one)"}`);
+  // fallback: a table member, and a data member written with several letters, has no letter of its own
   return { form: `${table ? "" : (DATA_CUE_LETTERS[ref] ?? "")}${formOf(ref)}`, cue, inTable: table !== undefined };
 }
 

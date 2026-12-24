@@ -13,6 +13,7 @@ A grammar file holds literals only (`GrammarFile`, `src/grammar/types.ts`), with
 - **Agent text:** the sentences of its sections' agent summaries that the row owns, on pages whose summaries are written from the rows: `agentText` ([owned summary text](#owned-text)).
 - **Reader note:** `reader`, a string or `{ prompt, says }`. The string, or `prompt`, is what the translation prompt shows in gloss notation, where a careful reader still misreads the construction. `says` holds the summary sentences that give what the form means, and that prompt leaves them out.
 - **Advice on a choice:** `choose`, for a writer who has several accepted forms to pick from: `{ anchor, picks, unsure }`, where each pick is a `form` with the job that picks it (`when`), and `unsure` is what to write when in doubt. `prefer` is another thing, the form the realizer writes.
+- **Homes of summary text:** a summary sentence that gives a reading, a memory cue, a choice between accepted forms or a near miss is rendered from the data that holds it, in place of `agentText`: the [table of homes](#owned-text) says which field each kind comes from.
 
 A reject witness must fail with its row's rejection (`src/grammar/check.test.ts`).
 
@@ -153,6 +154,7 @@ One file orders all the sections of a page, in its `summaries.order`: `{ anchor,
 - `npm run grammar-rows -- --render --write` writes the lines. Without `--write` it fails a line that differs from its render and shows the sentences that differ.
 - `npm run grammar-rows -- --summaries [PAGE|BAND…]` counts, per page and per band, the sentences from row text, from noise-kind text, from pending-kind text and from each data home, and lists each with its owner. It never fails.
 - `npm run grammar-rows -- --own-summaries [PAGE|BAND…]` is the coverage report: each summary sentence at a base commit beside the one the page has now. It never fails.
+- `npm run grammar-rows -- --homes [PAGE|BAND…]` is what that review reads: each owned sentence whose `home` waits beside what the home gives, with the forms only the owned text holds. The report goes to `tmp/out/summary-homes.md`. It never fails.
 
 ## Section stamps
 <a id="stamps"></a>
