@@ -12237,3 +12237,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `bash /outline -- --prose/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-194 Run a sweep diff beside the baseline or full verify, its output in a file
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `d2c679bcf`, `tips-from_solver-word-test.md` #4
+- **Cause:** in `solver-word-test` P5 the owner blocked 5.4 minutes on its baseline (call 22) with its code finished, and ran `sweep -- --diff` in the foreground only after the full `verify` (call 27, 3.3 minutes), though it takes no heavy slot; it cut that output with `tail`, and no log keeps the diff, so it ran again (call 29, 1.0 minute); OPT-135's sentence reaches only a session that runs `engine-diff`
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `sweep` warning: once the engine code is final, start the diff in the background with its output in `tmp/scratch/sweep-diff.txt`, beside a wait for the baseline or the full `verify`, collect it with `sweep -- --wait`, and read the file), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 4.3 critical-path minutes per run whose owner takes a sweep diff
+- **Watch:** phase owners that run `sweep -- --diff`: whether it runs in the background beside another wait with its output in a file, or in the foreground alone, and whether any reruns it to see output it had cut
+- **Harm:** an engine edit made while the sweep reads the tree, a sweep started before the code was final and run again, or a turn ended before its result is collected
+- **Probe:** `phase-owner: bash /npm run (?:-s )?sweep -- --diff/`
+- **Status:** trial
+- **Runs:**
