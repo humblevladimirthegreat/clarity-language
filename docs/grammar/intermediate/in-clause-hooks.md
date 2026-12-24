@@ -33,7 +33,7 @@ Sections named by data:
 - #in-clause: 1 interpreter class, 7 grammar row cites (src/grammar/)
 - #parallel-chains: 6 grammar row cites (src/grammar/)
 - #hook-w: 2 construction homes, 12 grammar row cites (src/grammar/)
-- #hook-resume: 7 construction homes, 2 rejections, 7 closed words, 1 interpreter class, 8 discourse slot cells, 31 grammar row cites (src/grammar/)
+- #hook-resume: 10 construction homes, 2 rejections, 10 closed words, 1 interpreter class, 8 discourse slot cells, 35 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- in-clause-hooks.md
 -->
 
@@ -218,14 +218,17 @@ An extra-noun hook is the hook right before a `bl-`{data-form=form.roleLetter.ex
 A discourse hook (a hook at the front of a sentence that ties it to what was said before) takes `/w/` the same way: `welazem al zazozon vowurol` is *Additionally, very much so, Azozon walks.* With a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, a hook at the front is still an extra-noun hook: `wal al blohahal zodozel vezuvel` is *a dog sleeps, never in a house*.
 
 ### Point back (`er` / `ar` / `ur` / `or`) {#hook-resume}
-<!-- Agent summary: extra-noun hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el blohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). The one hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} rule (the home every later hook page links): `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = a member not spelled out in the hook, read like `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on any word that refers (knowing#ending-traits); with a set to pick from, one unnamed member (like join `zar`, restrictor `har`); with nothing listed to pick from, the definite resume of what is in play (like resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a noun); after the verb there is no set, so it resumes the landmark. No verb: the hook comes after the predicate, and subject + predicate + hook is a claim, not a short reply (`zazozon vowurol al blohahal. zalazun guzemel ar.`). A verb after it still needs its join (`zazozon vowurol veruvol val er.`). The one carry rule: the landmark in play is the latest one of the hook's kind; a new landmark replaces it. For these free hooks every landmark is of their kind, whatever named it and whoever said it: the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after an extra-noun hook, whichever hook (`zodozel vezuvel al blohahal. zodozer veruvol ur.`), or any other `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word that completes the word before it (`zahelan vezuvel hewem blogozel. zazozon vuguyol or.` = cooks for the cat). A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). No landmark in play → the place you both already know, as resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with no earlier word (`zalazun vehohel er.` as a first sentence). One line: key = a landmark (a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a hook or after the word it completes), selector = the latest (stacked: the latest a hook with its vowels named, first), window = the conversation since the last goodbye (a quote its own), fallback = the place you both know. Stacked: `aer` on it, `aor` with it, `uer` through there; a stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} looks first for the latest landmark that a hook with its own vowels named. Inside a quote: looks only within the quoted words. -->
+<!-- Agent summary: extra-noun hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word, after the verb = points back to the landmark in play: `ar` in there / in it, `er` there, `ur` from there, `or` for that / for it (`zazozon vehohel el blohahal. zalazun vehohel er.`). No noun on its right, no phrase on its left to pair with (not a same-role hook). The one hook `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} rule (the home every later hook page links): `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = a member not spelled out in the hook, read like `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on any word that refers (knowing#ending-traits); with a set to pick from, one unnamed member (like join `zar`, restrictor `har`); with nothing listed to pick from, the definite resume of what is in play (like resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a noun); after the verb there is no set, so it resumes the landmark. No verb: the hook comes after the predicate, and subject + predicate + hook is a claim, not a short reply (`zazozon vowurol al blohahal. zalazun guzemel ar.`). A verb after it still needs its join (`zazozon vowurol veruvol val er.`). The one carry rule: the landmark in play is the latest one of the hook's kind; a new landmark replaces it. For these free hooks every landmark is of their kind, whatever named it and whoever said it: the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after an extra-noun hook, whichever hook (`zodozel vezuvel al blohahal. zodozer veruvol ur.`), or any other `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word that completes the word before it (`zahelan vezuvel hewem blogozel. zazozon vuguyol or.` = cooks for the cat). A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play). No landmark in play → the place you both already know, as resume `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} with no earlier word (`zalazun vehohel er.` as a first sentence). One line: key = a landmark (a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a hook or after the word it completes), selector = the latest (stacked: the latest a hook with its vowels named, first), window = the conversation since the last goodbye (a quote its own), fallback = the place you both know. Stacked: `aer` on it, `aor` with it, `uer` through there, `oer` toward it (*there* with a verb of going: `er` = where it happens, `oer` = where it's headed), `uar` out of there, `uor` against it, so every extra-noun hook points back; a stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} looks first for the latest landmark that a hook with its own vowels named. Inside a quote: looks only within the quoted words. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hook-resume | rows edfdd69b9e22 | prose e84317743b26 | confirmed by agent 2026-12-23, prose unchanged
-rows: 6 (src/grammar/hooks/in-clause.ts)
-form aer / aor / ar / er / or / uer / ur | set parser.POINT_BACK_HOOKS
+stamp: #hook-resume | rows 8308991a817d | prose 9c2388b8e0c1 | confirmed by agent 2026-12-24, prose changed
+rows: 9 (src/grammar/hooks/in-clause.ts)
+form aer / aor / ar / er / oer / or / uar / uer / uor / ur | set parser.POINT_BACK_HOOKS
 form aer = on it | job onIt | set closed.pointBackHook
 form aor = with it | job withIt | set closed.pointBackHook
 form uer = through there | job throughThere | set closed.pointBackHook
+form oer = toward it | job towardThere | set closed.pointBackHook
+form uar = out of there | job outOfThere | set closed.pointBackHook
+form uor = against it | job againstThere | set closed.pointBackHook
 row hookJob.resume | word | allowed
   slot: {parser.POINT_BACK_HOOKS} job resume
   reads: link | edge hookJob:resume
@@ -246,6 +249,19 @@ row hook.throughThere | word | allowed
   slot: root throughThere {closed.pointBackHook} job resume
   accept: zazozon vowurol uel blohahal. zalazun vowurol uer.
   teach: zazozon vowurol uel blohahal. zalazun vowurol uer.
+row hook.towardThere | word | allowed
+  slot: root towardThere {closed.pointBackHook} job resume
+  also cites: in-clause-hooks.md#hook-resume
+  accept: zazozon vowurol oel blohahal. zalazun vowurol oer.
+  teach: zazozon vowurol oel blohahal. zalazun vowurol oer.
+row hook.outOfThere | word | allowed
+  slot: root outOfThere {closed.pointBackHook} job resume
+  accept: zazozon veruvol ual blohahal. zalazun veruvol uar.
+  teach: zazozon veruvol ual blohahal. zalazun veruvol uar.
+row hook.againstThere | word | allowed
+  slot: root againstThere {closed.pointBackHook} job resume
+  accept: zazozon vuvuvul uol blagayul. zalazun vuvuvul uor.
+  teach: zazozon vuvuvul uol blagayul. zalazun vuvuvul uor.
 row hookResumeNoun | partner | open | rejects hookResumeNoun
   slot: hook -r job resume
   partner: after z|d|b [forbidden, adjacent]
