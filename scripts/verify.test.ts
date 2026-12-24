@@ -68,8 +68,8 @@ describe("verify's command line", () => {
     refused(["--baseline", "--snapshot", "--fast"], /--snapshot cannot take --fast/);
     refused(["--baseline", "--harness"], /--harness needs --snapshot/);
     refused(["--since", "main", "--fast"], /--changed cannot take --fast/);
-    refused(["--lints"], /--lints needs --changed/);
-    refused(["--changed", "--since", "main", "--lints"], /--lints needs --changed, without --since/);
+    refused(["--lints"], /--lints needs --changed or --since/);
+    refused(["--since", "main", "--reuse", "--lints"], /--lints needs --changed or --since, without --reuse/);
     refused([], /npm took --changed/, { npm_config_changed: "true" });
   });
 
@@ -81,6 +81,9 @@ describe("verify's command line", () => {
     assert.deepEqual(scopedSteps([lint, test], false), { lints: [lint], tests: [test] });
     assert.equal(summaryLine(options, true, ["0 new"], ["1 pages", "9s"]), "verify --changed --lints: PASS, 0 new (1 pages; 9s); tests not run");
     assert.equal(summaryLine({ ...options, lints: false }, false, ["1 new"], ["9s"]), "verify --changed: FAIL, 1 new (9s)");
+    const since = readOptions(["--since", "main", "--lints"], {});
+    assert.deepEqual([since.changed, since.lints, since.since], [true, true, "main"]);
+    assert.equal(summaryLine(since, true, ["0 new"], ["9s"]), "verify --since main --lints: PASS, 0 new (9s); tests not run");
   });
 
   it("runs a baseline's tests and build jobs with no result cache, and a later full run's with it", () => {

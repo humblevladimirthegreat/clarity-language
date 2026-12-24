@@ -184,8 +184,8 @@ export const cli = defineCli({
     lints: {
       type: "boolean",
       help:
-        "with --changed: run its lint jobs and leave its tests out, to clear lint errors before the scoped check pays for\n" +
-        "its tests. It is not the cluster's check: its summary line ends `tests not run`",
+        "with --changed or --since: run its lint jobs (and the build job --since adds) and leave its tests out, to clear lint\n" +
+        "errors before a check pays for its tests. It is not the cluster's check: its summary line ends `tests not run`",
     },
     since: {
       type: "string",
@@ -245,7 +245,7 @@ export function readOptions(argv: string[], env: NodeJS.ProcessEnv = process.env
   const changed = flags.changed || since !== undefined;
   if (changed && flags.baseline) throw new CliRefusal("--changed cannot take --baseline: a baseline comes from a full run");
   if (changed && flags.fast) throw new CliRefusal("--changed cannot take --fast: --changed already runs only the tests beside the change");
-  if (flags.lints && (!flags.changed || since !== undefined)) throw new CliRefusal("--lints needs --changed, without --since: it runs only the lint jobs of the uncommitted change's check");
+  if (flags.lints && (!changed || flags.reuse)) throw new CliRefusal("--lints needs --changed or --since, without --reuse: it runs only the lint jobs of a scoped check");
   return { last: flags.last, wait: flags.wait, baseline: flags.baseline, reuse: flags.reuse, snapshot: flags.snapshot, harness: flags.harness, allowGenerate: flags["allow-generate"], fast: flags.fast, changed, lints: flags.lints, since };
 }
 
@@ -494,8 +494,8 @@ export function scopedSteps(jobs: readonly ScopedJob[], lintsOnly: boolean): { l
 
 /** The summary line of a check; a --lints run says at both ends that it is not the whole scoped check. */
 export function summaryLine(options: Pick<VerifyOptions, "changed" | "lints" | "since">, pass: boolean, parts: readonly string[], notes: readonly string[]): string {
-  const flags = options.since ? ` --since ${options.since}` : options.changed ? ` --changed${options.lints ? " --lints" : ""}` : "";
-  return `verify${flags}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${notes.join("; ")})${options.lints ? "; tests not run" : ""}`;
+  const flags = options.since ? ` --since ${options.since}` : options.changed ? " --changed" : "";
+  return `verify${flags}${options.lints ? " --lints" : ""}: ${pass ? "PASS" : "FAIL"}, ${parts.join(", ")} (${notes.join("; ")})${options.lints ? "; tests not run" : ""}`;
 }
 
 /**
