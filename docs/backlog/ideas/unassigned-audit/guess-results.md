@@ -24,6 +24,8 @@ The guess test asks readers who were never told what a form means what they take
 
 The readers were `claude-sonnet-5-5`, three for reading a form and three others for saying it. The judge was `claude-opus-5-5`, and the second judge `claude-fable-5-2`. In every run the judge got none of its 24 known pairs wrong.
 
+What each reader said, in their own words, is in the reports under `tmp/state/guess-test/` of the main checkout, which git doesn't track.
+
 ## The bar
 
 The rule was written before any run: the shortlist fails when the weak ideas are guessed at least as often as the taught forms, or when the judge gets more than one in ten known pairs wrong.
