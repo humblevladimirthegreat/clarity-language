@@ -192,3 +192,9 @@ export function bodyMatches(body: NumberBody, word: LexWord, inventory: FormInve
   }
   return true;
 }
+
+/** A relative a kin number names (generations.md#kin-generations): its generation from the person (`-1` one up, `0` the same, `1` one down), and its closeness, `1` the closest. */
+export type KinNumber = { generation: number; closeness: number };
+
+/** A kin number's body in shorthand, with no role letter or ending, and no digit for the closest: `#e-1`, `#2e-1`. */
+export const kinBody = ({ generation, closeness }: KinNumber): string => `#${closeness === 1 ? "" : closeness}e${generation}`;

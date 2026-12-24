@@ -152,7 +152,7 @@ describe("WordNet tiers and routes", () => {
       "motor carriage": [{ sense: "car", tier: "synonym", pos: "n" }],
       "big dog": [{ sense: "car", tier: "synonym", pos: "n" }],
     },
-    routes: { cousin: { class: "kin" }, sister: { class: "kin" }, piglet: { class: "young", sense: "dog" } },
+    routes: { grandnephew: { class: "kin" }, sister: { class: "kin" }, piglet: { class: "young", sense: "dog" } },
   };
   const withWordnet = { ...data, wordnet };
   const slotsOf = (text: string) => analyzeEnglish(withWordnet, text).clauses.flatMap((c) => c.slots);
@@ -176,13 +176,19 @@ describe("WordNet tiers and routes", () => {
   });
 
   it("routes a kin term to the kin sections, unless a cue row already does", () => {
-    const cousin = slotsOf("My cousin walks.").find((s) => s.text === "cousin")!;
+    const grandnephew = slotsOf("My grandnephew walks.").find((s) => s.text === "grandnephew")!;
     assert.deepEqual(
-      cousin.suggestions.filter((s) => s.kind === "class"),
+      grandnephew.suggestions.filter((s) => s.kind === "class"),
       [{ kind: "class", tier: "route", class: "kin", links: ["generations.md#kin-generations", "say-people-places.md#kin-words"] }],
     );
     const sister = slotsOf("My sister walks.").find((s) => s.text === "sister")!;
     assert.ok(!sister.suggestions.some((s) => s.kind === "class"));
+  });
+
+  it("puts the input's rank before a birth-order row's kin number", () => {
+    const fourth = slotsOf("Uzozen's fourth child runs.").find((s) => s.text === "fourth child")!;
+    const row = fourth.suggestions.find((s) => s.kind === "job" && s.link === "say-people-places.md#kin-words");
+    assert.ok(row?.kind === "job" && row.phrase?.endsWith(" grohul growabal blazozon"), JSON.stringify(row));
   });
 
   it("says a young animal as the animal's root plus a /ɡ/ word", () => {

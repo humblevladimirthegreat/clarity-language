@@ -284,7 +284,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#span-noun", quote: "Write `bl` before its bracket, since every item of that list takes `bl-`, and put it first, in the middle or last:" },
         { anchor: "fill-ask-jobs.md#how", quote: "`hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`." },
         { anchor: "phonotactics.md#syllabic-l", quote: "A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, has `l` after its `b`." },
-        { anchor: "generations.md#kin-generations", quote: "To say whose family it is, put that person in a `bl-` word right after the number." },
+        { anchor: "generations.md#kin-generations", quote: "To say whose relative it is, put that person in a `bl-` word right after the number." },
       ],
       agentText: [
         { anchor: "clause.md#extra-nouns", saidBy: "sentence.hUnitRule.B" },
@@ -292,7 +292,7 @@ export const grammar = {
         { anchor: "spans.md#pos", says: "`bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} + span = an extra noun that completes the host right before it, as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word does; the span reads as under any other letter: `bl@` + name after `gorel` = is the one with that name, `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} + a foreign word after `hewem` = like that thing (the foreign word as a noun)." },
         { anchor: "phonotactics.md#syllabic-l", says: "a hosted extra noun writes `l`{data-form=form.wordMark.hosted} after its `b`{data-form=form.roleLetter.extraNoun}." },
         { anchor: "spans-as-words.md#span-noun", says: "As a noun, a span with `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = any item (first, middle or last) of a hosted list after a relation word or of a hook's landmark list: <code>zazozon hewem blodozel bl@&lt;Ann&gt; bal vezuvel.</code> = Azozon sleeps like the dog and Ann; a plain `b`{data-form=form.roleLetter.extraNoun} span there is an error, as a plain `/b/` noun is." },
-        { anchor: "generations.md#kin-generations", says: "Whose family → that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the number: `zalazun growamol blazozon vowurol.`; `zeyelx growubal blalazun vehohel.` parents / `zeyelx growabal blalazun vehohel.` children." },
+        { anchor: "generations.md#kin-generations", says: "Whose relative → that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the number: `zalazun growamol blazozon vowurol.`; `zeyelx growubal blalazun vehohel.` parents / `zeyelx growabal blalazun vehohel.` children." },
       ],
       noTeaching: {
         "phonotactics.md#syllabic-l": "The section shows the `bl-` spelling on lone words (`blazozon`, `blragel`), never with the host a `bl-` word needs; clause.md#extra-nouns shows it in a sentence.",
@@ -374,20 +374,22 @@ export const grammar = {
       status: "closed",
       decision: "D-22",
       advice: "Put the relation word in `/ɡ/`, `/h/` or `/th/` right before it (`hewem blazozon`), or write the recipient as a plain `/b/` (`balazun`).",
-      message: "a bl- word completes the /ɡ/ /h/ or /th/ word right before it, so it needs one there (`hewem blazozon`); a recipient is a plain /b/ (`balazun`)",
+      message: "a bl- word completes the /ɡ/ /h/ or /th/ word right before it, so it needs one there (`hewem blazozon`, and for a relative `zeyel growubal blazozon`); a recipient is a plain /b/ (`balazun`)",
       cite: [
         { anchor: "clause.md#extra-nouns", quote: "A `bl-` word needs its host right before it." },
         { anchor: "clause.md#beginner-fix-it", quote: "After the verb there is no host, so the one paid takes plain `/b/`." },
         { anchor: "clause.md#role-letters", quote: "A noun never hosts." },
+        { anchor: "generations.md#kin-nouns", quote: "A noun never takes a `bl-` word of its own, and a kin number on `/z/` is a noun." },
         { anchor: "clause.md#role-letters", quote: "A verb relates its own nouns, so it names no relation for a `bl-` word to complete: after a verb, the one paid is a plain `/b/`." },
       ],
       agentText: [
         { anchor: "clause.md#extra-nouns", saidBy: "sentence.npPackage.B#word-not-right" },
+        { anchor: "generations.md#kin-nouns", saidBy: "number.kin#whose-noun-first (src/grammar/numbers/generations.ts)" },
         { anchor: "clause.md#role-letters", says: "Nouns: `/z/` subject, `/d/` direct object, `/b/` extra noun (plain = receiver; `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = partner of the relation word before it).", name: "nouns-subject-direct" },
         { anchor: "clause.md#role-letters", says: "Hosting rule: a word hosts `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} iff it names a relation of its own and is not a noun: a relation word on `/ɡ/`, `/h/` or `/th/` hosts (`hewem blazozon`); a noun never does; a verb relates its own nouns, so it hosts none (after a verb the one paid is a plain `/b/`).", name: "hosting-rule-word" },
       ],
       accept: [],
-      reject: ["zazozon varal blazozon.", "zodozel blazozon vowurol.", "zodozel dogozel blazozon vayebel.", "zodozel vowurol blazozon.", "zodozel welazem blazozon vowurol."],
+      reject: ["zazozon varal blazozon.", "zodozel blazozon vowurol.", "zrowubal blazozon vowurol.", "zodozel dogozel blazozon vayebel.", "zodozel vowurol blazozon.", "zodozel welazem blazozon vowurol."],
     },
     {
       // A `bl-` word with no word before it, or after a plain `/b/`: none of the roles D-22 closes.

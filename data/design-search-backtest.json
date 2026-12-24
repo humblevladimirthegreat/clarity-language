@@ -194,6 +194,11 @@
       "why": "Lexicon rows and live compounds are outside the design the cost counts."
     },
     {
+      "entry": "Kin numbers",
+      "tag": "not encodable",
+      "why": "What the digit and the endings of a kin number mean is a reading, and a `bl-` word after a noun is turned down by D-22, which no term counts."
+    },
+    {
       "entry": "Denying a list",
       "tag": "not encodable",
       "why": "Turned down for a duplicate reading and a missing one (*not both*), which no term counts."

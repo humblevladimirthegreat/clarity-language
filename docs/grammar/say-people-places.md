@@ -335,43 +335,75 @@ English *as a teacher, I …* puts the practiced-role compound on `/h/`: `hwozed
 **Compare with:** for *boss* or *chief*, the tie form names whom they lead: `zalazun gegobom blazozon` is *Alazun is Azozon's boss* ([social relations](/social-ties#social-relations)).
 
 ### Kin words {#kin-words}
-<!-- Agent summary: Kin word = `zeyel` + `gemugel` male / `guvugel` female + kin number + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} person the tie is from, right after the number (`zeyel guvugel growamol blazozon` = Azozon's sister). Kin numbers: `growubal` parents, `growamol` siblings, `growabal` children, `growadol` grandchildren. Aunt, grandmother → two ties chained (`zeyel guvugel growamol bleyel growubal blazozon`); uncle, grandfather → `gemugel`. Sibling → no sex adjective (`zalazun growamol blazozon`). Birth order → digit forms (`g#1e0 blazozon` eldest sibling, `g#-1e0 blazozon` youngest, `zohoyol g#2e1 blazozon` 2nd child). -->
+<!-- Agent summary: Kin word = `zawayol` woman / `zamayol` man / `zeyel` person + one kin number + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} person whose relative it is, right after the number (`zawayol growubayadol blazozon` = Azozon's aunt). No digit = the closest of that generation: `growudol` grandparent, `growubal` parent, `growamol` sibling, `growabal` child, `growadol` grandchild; digit 2 = the next ones out: `growubayadol` aunt / uncle, `growamoyadol` cousin, `growabayadol` niece / nephew; digit 3 = one further (`growamoyagel` second cousin). After a name → no *person* word (`zalazun growamol blazozon`). Birth order → ordinary rank right before the kin number (`zohoyol grodol growabal blazozon` 2nd child, `gruobal` youngest, `grobal` eldest). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} → step-parent (`zeyel growubam blazozon`). In-law → through the spouse (`zawayol growubal blovobuyel gohuyam blazozon`). `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → what you call them: `zrowuban` Mom / Dad, `yrowuban` the call, `zalazun growubayadon` Aunt / Uncle Alazun. -->
 
-**Needs:** [Kin](/generations#kin-generations) · [Adjectives `/ɡ/`](/clause#adjectives-ɡ)
+**Needs:** [Kin](/generations#kin-generations) · [Adjectives `/ɡ/`](/clause#adjectives-ɡ) · [Counts](/numbers#counts)
 
-English *brother*, *sister*, *aunt*, *grandmother* name one layer of the family tree and a sex. Ageben says the layer with the kin number and the sex with **`gemugel`** *male* or **`guvugel`** *female*, after `zeyel` *person*. Put the person the tie is from in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the number.
+English *sister*, *aunt* and *grandmother* each say two things at once: that the relative is a woman, and what her place in the family is. Ageben says them one at a time. Start with `zawayol` *woman*, `zamayol` *man* or `zeyel` *person*, then add the kin number for the place in the family. The person whose relative it is follows the number in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word. One number covers each place, so *aunt* and *uncle* differ only in the first word.
 
-> `zeyel guvugel growamol blazozon`
+> `zawayol growubayadol blazozon`
 >
-> [z-person | g-female] | [g-#-e0 | bl-Azozon]
+> z-woman | [g-#2e-1.spelled | bl-Azozon]
 >
-> "Azozon's sister"
+> "Azozon's aunt"
 
 | English | Ageben |
 |---------|--------|
-| *mother* / *mom* | `zeyel guvugel growubal blazozon` |
-| *father* / *dad* | `zeyel gemugel growubal blazozon` |
-| *brother* | `zeyel gemugel growamol blazozon` |
-| *sister* | `zeyel guvugel growamol blazozon` |
-| *aunt* (a sister of a parent) | `zeyel guvugel growamol bleyel growubal blazozon` |
-| *grandmother* (a parent of a parent) | `zeyel guvugel growubal bleyel growubal blazozon` |
-| *sibling* / *siblings* | `zalazun growamol blazozon` (*Alazun, Azozon's sibling*) |
-| *eldest* / *youngest in a generation* | `g#1e0 blazozon` / `g#-1e0 blazozon` (birth order over the whole generation, the person counted too) |
-| *parents* | `zabayalx growubal blazozon` |
-| *2nd child* (birth order) | `zohoyol g#2e1 blazozon` |
-| *grandchildren* | `zohoyolx growadol blazozon` |
+| *mom* / *mother* | `zawayol growubal blazozon` |
+| *dad* / *father* | `zamayol growubal blazozon` |
+| *parents* | `zeyelx growubal blazozon` |
+| *sister* | `zawayol growamol blazozon` |
+| *brother* | `zamayol growamol blazozon` |
+| *sibling* | `zeyel growamol blazozon` |
+| *grandmother* | `zawayol growudol blazozon` |
+| *grandfather* | `zamayol growudol blazozon` |
+| *grandchildren* | `zeyelx growadol blazozon` |
+| *aunt* | `zawayol growubayadol blazozon` |
+| *uncle* | `zamayol growubayadol blazozon` |
+| *cousin* | `zeyel growamoyadol blazozon` |
+| *second cousin* | `zeyel growamoyagel blazozon` |
+| *niece* | `zawayol growabayadol blazozon` |
+| *nephew* | `zamayol growabayadol blazozon` |
+| *step-parent* | `zeyel growubam blazozon` |
+| *mother-in-law* (the mother of a spouse) | `zawayol growubal blovobuyel gohuyam blazozon` |
+| *eldest* (*Alazun, Azozon's eldest sibling*) | `zalazun grobal growamol blazozon` |
+| *youngest child* | `zohoyol gruobal growabal blazozon` |
+| *2nd child* (birth order) | `zohoyol grodol growabal blazozon` |
+| *Mom* / *Dad* (the name you call a parent by) | `zrowuban` |
 | *generation* | the kin number itself: `growubal` parents, `growamol` siblings, `growabal` children |
 
-The table uses four kin numbers as words: `growubal` for parents, `growamol` for siblings, `growabal` for children and `growadol` for grandchildren. *Aunt* and *grandmother* chain two ties. In the *aunt* row, the inner tie `growubal blazozon` makes `bleyel` a parent of Azozon, and the outer tie `growamol` starts from that parent. For *uncle* and *grandfather*, write `gemugel` where those rows have `guvugel`.
+A kin number with no digit names the closest relatives of its generation, such as a parent or a sibling. With the digit 2 it names the next ones out: the parent's sibling in `growubayadol`, the first cousin in `growamoyadol`, the sibling's child in `growabayadol`. The digit 3 goes one step further out, so `growamoyagel` is a second cousin. When you have the relative's name, it takes the place of the word for *person*: `zalazun growamol blazozon` is *Alazun, Azozon's sibling*.
 
-*Sibling* names no sex, so that row has no sex adjective and puts the kin number right after the person. The rows with a digit give birth order: `g#1e0` is the eldest of the person's generation and `g#-1e0` the youngest, with the person counted too, and `g#2e1` is the 2nd child.
+Birth order is an ordinary rank, said right before the kin number, and it counts only the relatives that number names. So `grodol growabal` is the second among someone's children, `grobal` in the same place is the eldest, and `gruobal` is the youngest.
+
+With `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the number is for someone who has that place in the family without strictly being that relative. `zeyel growubam blazozon` is a step-parent or a foster parent, and `zawayol growubam blazozon` is a stepmother. An in-law is a relative of the spouse, so the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after the number is `blovobuyel` *spouse*, and `gohuyam` with its own `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word says whose spouse that is.
+
+> `zalazun growubal blovobuyel gohuyam blazozon.`
+>
+> z-Alazun | [g-#-e-1 | [bl-spouse | [g-partnership | bl-Azozon]]]
+>
+> "Alazun is the parent of Azozon's spouse."
+
+With `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, the number is the name you call a relative by. `zrowuban` is both *Mom* and *Dad*, so use `zawayol growubal` or `zamayol growubal` when it matters which one you mean. To call out to a parent, say `yrowuban`. After a name, the number is a title, and `growubayadon` is both *Aunt* and *Uncle*.
+
+> `zrowuban vowurol.`
+>
+> z-#-e-1.named | v-walk
+>
+> "Mom walks." / "Dad walks."
+
+> `zalazun growubayadon vowurol.`
+>
+> [z-Alazun | g-#2e-1.named.spelled] | v-walk
+>
+> "Aunt Alazun walks." / "Uncle Alazun walks."
 
 ### Young, male and female animals {#young-animals}
 <!-- Agent summary: Young or sexed animal → the animal's root + adjective: `gohoyol` young, `geboyol` newborn, `guvugel` female, `gemugel` male (`zodozel gohoyol` puppy, `zohazol guvugel` mare). Adjectives stack (`zazozon duhozal gohoyol guvugel vayebel.` = sees a female lamb). Use the animal's own root where one exists: `zehezol` chick, `zurozol` rooster, `zubezolabezul` caterpillar. -->
 
 **Needs:** [Adjectives `/ɡ/`](/clause#adjectives-ɡ)
 
-English *puppy*, *kitten*, *mare* and *ewe* each pack an animal together with its age or sex. Ageben says the animal's root, then an adjective: **`gohoyol`** *young* (the child root), **`geboyol`** *newborn* (the baby root), **`guvugel`** *female*, **`gemugel`** *male*. These are the same adjectives the [kin words](#kin-words) use for *sister* and *brother*.
+English *puppy*, *kitten*, *mare* and *ewe* each name an animal together with its age or sex. Ageben says the animal's root, then an adjective: **`gohoyol`** *young* (the child root), **`geboyol`** *newborn* (the baby root), **`guvugel`** *female*, **`gemugel`** *male*.
 
 > `zodozel gohoyol vowurol.`
 >

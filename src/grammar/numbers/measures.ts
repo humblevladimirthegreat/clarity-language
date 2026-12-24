@@ -1,5 +1,5 @@
-// The rows of measures-and-percent.md, initials.md, open-ranges.md and generations.md (the numbers family):
-// measures, percent, initials, rays and generations; what the engines do today (filled in P3 of grammar-tables-numbers).
+// The rows of measures-and-percent.md, initials.md and open-ranges.md (the numbers family): measures, percent, initials
+// and rays; what the engines do today (filled in P3 of grammar-tables-numbers).
 // open-ranges.md#rays's rule that both ends of a range are one kind of number is `rangeEndpointKind` (hooks/in-clause.ts).
 import type { GrammarFile } from "../types.js";
 
@@ -229,7 +229,7 @@ export const grammar = {
     },
   ],
   prose: {
-    judged: ["measures-and-percent.md", "initials.md", "open-ranges.md", "generations.md"],
+    judged: ["measures-and-percent.md", "initials.md", "open-ranges.md"],
     noise: [
       {
         anchor: "measures-and-percent.md#stock-units",
@@ -269,39 +269,6 @@ export const grammar = {
         quote: "`uol` leaves out both ends, and `ual` keeps only what lies outside the range",
         why: "a reading claim: what the range hooks pick; no form is ruled out",
       },
-      {
-        anchor: "generations.md#generations",
-        quote: "The same forms name close kin (parents, siblings, children) but never side branches such as aunts or cousins, which you reach in steps through close kin.",
-        why: "the page overview: a reading claim",
-      },
-      {
-        anchor: "generations.md#generation-counting",
-        quote: "but only among the members of that generation (its **cohort**).",
-        why: "a reading claim: what a rank counts among",
-      },
-      { anchor: "generations.md#generation-counting", quote: "The table shows every form in shorthand, which is easy to scan.", why: "describes the table" },
-      {
-        anchor: "generations.md#generation-counting",
-        quote: "With no mantissa, the exponent is the only thing the number states",
-        why: "a reading claim: `growamol` and `grol` both parse",
-      },
-      { anchor: "generations.md#generation-counting", quote: "Leave the mantissa off to name a whole cohort, with no member picked.", why: "a reading claim; no form is ruled out" },
-      {
-        anchor: "generations.md#kin-generations",
-        quote: "In a family, the generation forms name close relatives, and never side branches such as aunts, cousins, or nieces.",
-        why: "a reading claim; no form is ruled out",
-      },
-      {
-        anchor: "generations.md#kin-generations",
-        quote: "a cohort holds only the members attached at the same point of the tree",
-        why: "a reading claim: what a cohort holds",
-      },
-      { anchor: "generations.md#kin-generations", quote: "As a relative of someone it never names that person, since nobody is their own sibling.", why: "a reading claim; no form is ruled out" },
-      {
-        anchor: "generations.md#kin-generations",
-        quote: "With no `bl-` word after a joined subject, each member is a sibling of the others.",
-        why: "a reading claim: `zazozon zalazun zal growamol.` parses",
-      },
     ],
     pending: [
       {
@@ -329,8 +296,6 @@ export const grammar = {
     order: [
       { anchor: "measures-and-percent.md#measure-phrases", order: ["number.marker.scalarPos (src/grammar/numbers/core.ts)", "noise#unit-abstract-sense", "word.family.number#amount-takes-number (src/grammar/numbers/core.ts)", "sentence.gPackage.G (src/grammar/clause/modifiers.ts)", "sentence.hUnitRule.G", "slotlessHost", "noise#stock-units-roots", "noise#quantity-words-heavy", "word.family.number#shorthand-spelled (src/grammar/numbers/core.ts)"] },
       { anchor: "measures-and-percent.md#percent-and-percentage-points", order: ["number.percent#percent-of-whole", "number.percent#portion-of-whole", "number.percent#percentage-points-point", "number.percent#order-in-word", "number.percent#only-at-most", "number.percent#writing-sign", "choose number.percent#points-changed-in", "pending#fractions-one-reason", "reader number.percent#plain-noun-half", "pending#n-parts-of", "pending#unit-minus-meters", "number.decimal (src/grammar/numbers/exponents.ts)"] },
-      { anchor: "generations.md#generation-counting", order: ["number.exponent#exponent-with-digits (src/grammar/numbers/exponents.ts)", "reader number.exponent#k-steps-deeper (src/grammar/numbers/exponents.ts)", "reader number.exponent#mantissa-which-member (src/grammar/numbers/exponents.ts)", "number.exponent#spoken-like-any (src/grammar/numbers/exponents.ts)", "number.exponent#exponent-omitted-focus (src/grammar/numbers/exponents.ts)", "number.exponent#levels-of-outline (src/grammar/numbers/exponents.ts)", "number.exponent#same-when-series (src/grammar/numbers/exponents.ts)", "number.exponent#comma-vs-exponent (src/grammar/numbers/exponents.ts)"] },
-      { anchor: "generations.md#kin-generations", order: ["reader number.exponent#generation-numbers-name (src/grammar/numbers/exponents.ts)", "reader number.exponent#layer-directly-above (src/grammar/numbers/exponents.ts)", "word.bl (src/grammar/clause/core.ts)", "reader number.exponent#no-word-after (src/grammar/numbers/exponents.ts)", "choose number.exponent#side-branch-steps (src/grammar/numbers/exponents.ts)", "reader number.exponent#cue-number-says (src/grammar/numbers/exponents.ts)"] },
       { anchor: "initials.md#initials", order: ["number.code#initials-of-long (src/grammar/numbers/markers.ts)", "noise#first-consonant-not", "number.code#resumes-without-is (src/grammar/numbers/markers.ts)", "number.code#one-syllable-per (src/grammar/numbers/markers.ts)", "choose number.code#initials-can-be (src/grammar/numbers/markers.ts)", "number.code#rule-usable-mid (src/grammar/numbers/markers.ts)"] },
       { anchor: "open-ranges.md#rays", order: ["hookJob.span#ray-band-with (src/grammar/hooks/in-clause.ts)", "hookJob.span#as-on-any (src/grammar/hooks/in-clause.ts)", "hookJob.span#or-more-under (src/grammar/hooks/in-clause.ts)", "hookJob.span#on-count-no (src/grammar/hooks/in-clause.ts)", "rangeEndpointKind#ranks-ends-last (src/grammar/hooks/in-clause.ts)", "rangeEndpointKind#both-ends-same (src/grammar/hooks/in-clause.ts)", "hookJob.span#near-miss (src/grammar/hooks/in-clause.ts)"] },
       { anchor: "open-ranges.md#named-ranges", order: ["hookJob.span#range-hook-takes (src/grammar/hooks/in-clause.ts)", "hookJob.span#names-band-as (src/grammar/hooks/in-clause.ts)", "rangeMember#stands-for-one (src/grammar/hooks/in-clause.ts)", "rangeMember#under-question-asks (src/grammar/hooks/in-clause.ts)", "rangeMember#other-range-hooks (src/grammar/hooks/in-clause.ts)"] },

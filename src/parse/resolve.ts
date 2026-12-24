@@ -23,6 +23,8 @@ import { crosses } from "./boundaries.js";
 import { type EndEvent, endsAt, type SlotId, SLOT_IDS, slotEnd, slotRow } from "./discourse-slots.js";
 import { linkerEnglish, topicEffect } from "./linkers.js";
 import { bindLatest, bindContent } from "./resolve-anaphor.js";
+import { kinNumber } from "./kin-number.js";
+import { kinBody } from "../forms/number-body.js";
 import { writtenMarkerJob, type NumberMarkerJob } from "../forms/number-marker.js";
 import { type VerblessContext, sentenceBeforeReply, verblessKind } from "./verbless.js";
 import { fillerKey, referentKey, fillerWord, RESOLVE_TIME_HINGES, bindPointer, bindNamedGroup, isConsequenceLinker, anchorOf } from "./resolve-pointers.js";
@@ -203,6 +205,12 @@ export function numberBodyKey(stem: NumberStem): string {
   return [groups.join(","), stem.digitlessExp ?? "", stem.calendarOrdinal ? "#" : ""].join("|");
 }
 
+/** What a number resume matches: a kin number by the relative it names (`zrowubar` resumes `growubayabal`), any other by its body. */
+function resumeKey(word: LexWord, stem: NumberStem): string {
+  const kin = kinNumber(word);
+  return kin ? `kin:${kinBody(kin)}` : numberBodyKey(stem);
+}
+
 function contentRoots(word: LexWord): string[] {
   const family = word.family;
   if (family.kind === "content") return family.roots;
@@ -342,7 +350,7 @@ function bindNumber(ctx: Ctx, pronoun: LexWord): void {
   const family = pronoun.family;
   if (family.kind !== "number") return;
   const identity = numberMarkerIdentity(family.stem.marker);
-  const body = numberBodyKey(family.stem);
+  const body = resumeKey(pronoun, family.stem);
   const antecedent = bindLatest(
     ctx.antecedents,
     (item) => item.kind === "number" && item.identity === identity && item.body === body,
@@ -690,7 +698,7 @@ function harvest(ctx: Ctx, word: LexWord): void {
       kind: "number",
       word,
       identity: numberMarkerIdentity(word.family.stem.marker),
-      body: numberBodyKey(word.family.stem),
+      body: resumeKey(word, word.family.stem),
     });
   }
 

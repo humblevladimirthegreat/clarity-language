@@ -598,15 +598,20 @@ for-a-sake.md d53204ba86 zewal gawethom.
 for-a-sake.md dc2a589bfa zewal gawethal blalazun.
 for-a-sake.md e009e9a378 yel zazozon vowurol thobatham.
 for-a-sake.md ee8886a26d zalazun vabuyol thawethem blazozon.
-generations.md 18f91da3f6 zalazun growamol bleyel g#1e-1 blazozon vowurol.
-generations.md 48cd34724f zalazun g#1e0 blazozon vowurol.
+generations.md 09aa8dbcf4 zrowubal vowurol. zrowubar vehohel.
+generations.md 4ab2ba5f87 zalazun g@#2e-1 vowurol.
 generations.md 5ef83da8c8 zeyelx growabal blalazun vehohel.
-generations.md 735d44a529 zeyel g#3e2 vowurol.
+generations.md 6d443d6336 zeyel growubal blazozon vowurol.
+generations.md 7f90507467 x#3e2 zalazun veruvol.
+generations.md 903283d96e zohoyol grodol growabal blazozon vowurol.
+generations.md 91f29120c6 zrowuban vowurol.
+generations.md 9250d0149f zalazun g#2e-1 blazozon vowurol.
 generations.md a93b8c0f15 zazozon zalazun zal growamol.
 generations.md ab0f604a42 zalazun growamol blazozon vowurol.
-generations.md c3f261a949 zeyel g#3e-2 vowurol.
+generations.md b65c33f001 x#3e-2 zalazun veruvol.
+generations.md c8a3dc19d2 zalazun growamom blazozon.
+generations.md cb6b1e6174 zrowubal vowurol.
 generations.md e279f577b2 zeyelx growubal blalazun vehohel.
-generations.md ee884c3d1a zohoyol g#2e1 blazozon vowurol.
 here-there.md 0c052bbae8 zodozel em blawan vehohel.
 here-there.md 0cf4eb8e1e zodozel vezuvel el blal.
 here-there.md 2205f52a92 em blawan
@@ -1744,6 +1749,7 @@ say-people-places.md 1c43849571 zodozel gohoyol vowurol.
 say-people-places.md 1e6564fc55 zazozon dodozel vayebel al blabahal. zodozer veruvol.
 say-people-places.md 20a02adfa8 zazozon danal vagowul.
 say-people-places.md 22bd2b48b5 zarowel welazem gerulol. zalazun vabuvul. xelazer zazozon v…
+say-people-places.md 274110771b zalazun growubal blovobuyel gohuyam blazozon.
 say-people-places.md 2f2084f20d zagayul vehohel. zodozel om blagayur veruvol.
 say-people-places.md 342efa8f17 zalazun dazurom vayebel. zazozon vowurol hazuror.
 say-people-places.md 350561f966 zarowel welazem gerulol. zuzewel welazer gelazem.
@@ -1753,6 +1759,7 @@ say-people-places.md 3c672e0d8a zazozon vezuyol. zalazun vewuhom.
 say-people-places.md 4893df3df0 zalazun hewem blazozon vemowul. yewer.
 say-people-places.md 4e1e1c6738 zazozon vemowul. zalazun vemowur.
 say-people-places.md 4ea1da4f6e zazozon vemowul. zalazun vabuvul. xemowur zahelan vozumul.
+say-people-places.md 4f33f70bac zalazun growubayadon vowurol.
 say-people-places.md 51baf94026 glegol z[zalazun vezuyol] gamezem.
 say-people-places.md 539daf60fc zarowel gelazem. zuzewel garower.
 say-people-places.md 55c12169df zalazun hewem blazozon vemowul. zazozon vabuvul. xewer zahe…
@@ -1761,7 +1768,6 @@ say-people-places.md 56d9c782f3 zalazun gwozeduyol.
 say-people-places.md 5895ea98c6 hehugom blazozon zalazun dogozel vayebel.
 say-people-places.md 598ec1a40f zazozon vemowul. yemowur.
 say-people-places.md 5bad8dfee1 zagayul vehohel. zodozel gegunum blagayur veruvol.
-say-people-places.md 5c0d282e01 zeyel guvugel growamol blazozon
 say-people-places.md 6502d7e7e7 zazozon varowem. zalazun harower vemowul.
 say-people-places.md 67f78e75b6 z@<Sam> vowurol.
 say-people-places.md 6ad44ec7fe zazozon danal vewal balazun bahelan bal.
@@ -1801,6 +1807,7 @@ say-people-places.md cb850630a9 zazozon vemowul. yazozor.
 say-people-places.md cc4251838f zwozeluyol varuyol.
 say-people-places.md cfae79cbbc zazozon danal heham blaral veham.
 say-people-places.md d2af65f679 zalazun hewem blazozon vemowul. zuzewel gewer.
+say-people-places.md d65ce349f1 zawayol growubayadol blazozon
 say-people-places.md db977b85f3 zazozon vezuyol hehugom blalazun.
 say-people-places.md dc0d135bc9 zarowel welazem gelazem. zuzewel warower gelazem.
 say-people-places.md e11d278ae6 zarowel gerulol. zalazun derulor vayebel.

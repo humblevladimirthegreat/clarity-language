@@ -101,12 +101,21 @@ function leafOf(stem: NumberStem, pos: LeafFront, ending: string | undefined, as
   return frontLeaf(pos, `${numberLabel(stem, isMemberJob("form.roleLetter", pos) ? pos : undefined)}${numberEndingSuffix(ending)}`);
 }
 
+/** Whether values are a kin number's (generations.md#kin-generations): its `generation` and `closeness`, and no `number`. */
+export const isKin = (values: Record<string, string>): boolean => values["generation"] !== undefined;
+
+/** A kin number's rank as its body writes it (`#2e-1`): the closeness, left out when it is 1, then the generation as the exponent. */
+const kinRank = (values: Record<string, string>): string => `#${values["closeness"] === "1" ? "" : values["closeness"]}e${values["generation"]}`;
+
+/** The stem of a number's values: `values.number` and `values.marker`, or a kin number's rank from what it says. */
+const valuesStem = (values: Record<string, string>): NumberStem =>
+  isKin(values) ? numberStem(kinRank(values)) : numberStem(values["number"], values["marker"]);
+
 /**
- * A number in a detail or frame under `pos`: its stem from `values.number` and `values.marker`, on `values.ending`, a
- * digitless one on **-r** the blank when `asked`.
+ * A number in a detail, a frame or a thing under `pos`, on `values.ending`: its stem from its values, a digitless one on
+ * **-r** the blank when `asked`.
  */
-export const numberValuesLeaf = (values: Record<string, string>, pos: LeafFront, asked = false): string =>
-  leafOf(numberStem(values["number"], values["marker"]), pos, values["ending"], asked);
+export const numberValuesLeaf = (values: Record<string, string>, pos: LeafFront, asked = false): string => leafOf(valuesStem(values), pos, values["ending"], asked);
 
 /** A number term's stem under `pos` on `ending`, a digitless one on **-r** the blank when `asked`. */
 export const numberStemLeaf = (stem: NumberStem, pos: LeafFront, ending: string | undefined, asked = false): string =>
@@ -221,7 +230,7 @@ function plainDigits(stem: NumberStem): string | undefined {
 /** A number detail's stem, or undefined when its body is none the view gives whole. */
 function detailStem(detail: MeaningDetail): NumberStem | undefined {
   try {
-    return numberStem(detail.values["number"], detail.values["marker"]);
+    return valuesStem(detail.values);
   } catch (error) {
     // A body that is no number the view gives is no plain count or fraction; any other error is a bug.
     if (!(error instanceof Unrealized)) throw error;

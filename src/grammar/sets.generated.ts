@@ -896,7 +896,9 @@ export type ParserNumberFeatureConstructionsMember =
   | "exp.shortfall"
   | "exp.zero"
   | "exponent"
+  | "generation"
   | "groups"
+  | "kin"
   | "marker.errorBound"
   | "marker.label"
   | "marker.negativeLabel"
@@ -1784,9 +1786,10 @@ export const GRAMMAR_SETS = {
   "parser.NUMBER_FEATURE_CONSTRUCTIONS": {
     members: [
       "calendar", "code", "decimal", "digitless", "exp.bareOom", "exp.hyperbole", "exp.landmark", "exp.shortfall",
-      "exp.zero", "exponent", "groups", "marker.errorBound", "marker.label", "marker.negativeLabel",
-      "marker.ordinalEnd", "marker.ordinalFwd", "marker.scalarNeg", "marker.scalarPos", "percent", "pos.act",
-      "pos.adverb", "pos.joiner", "pos.stance", "pos.verb", "writingMark.=", "writingMark.@", "writingMark.~",
+      "exp.zero", "exponent", "generation", "groups", "kin", "marker.errorBound", "marker.label",
+      "marker.negativeLabel", "marker.ordinalEnd", "marker.ordinalFwd", "marker.scalarNeg", "marker.scalarPos",
+      "percent", "pos.act", "pos.adverb", "pos.joiner", "pos.stance", "pos.verb", "writingMark.=", "writingMark.@",
+      "writingMark.~",
     ],
   },
   "parser.PAIRING_JOINS": {

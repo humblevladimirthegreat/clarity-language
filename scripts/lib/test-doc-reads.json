@@ -4639,7 +4639,7 @@
     "tracked": true
   },
   "src/english-helper/analyze.test.ts": {
-    "hash": "fa47f9624f0d",
+    "hash": "97564f665e4c",
     "reads": [
       "data/",
       "docs/grammar/",
@@ -7224,6 +7224,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/kin-number.test.ts": {
+    "hash": "9bfb413332cd",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/interpret/kinds.test.ts": {
     "hash": "e3b4c0fe929e",
     "reads": [
@@ -8828,7 +8839,7 @@
     "tracked": true
   },
   "src/parse/invalid-forms.test.ts": {
-    "hash": "8f63e2319b50",
+    "hash": "038e68b21d0d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9652,7 +9663,7 @@
     "tracked": true
   },
   "src/realize/terms-number.test.ts": {
-    "hash": "4e2deca92ddc",
+    "hash": "59f1853aa8f0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

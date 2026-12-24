@@ -3,7 +3,7 @@ import type { LexWord, NumberStem } from "../parse/types.js";
 import { firstPlace } from "./host.js";
 import { type ListTerm } from "./steps.js";
 import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
-import { numberRange, numberValue, stemInfinity, wordStem, type NumberValue, type Range } from "./value.js";
+import { numberRange, numberValue, stemInfinity, wordStem, wordValue, type NumberValue, type Range } from "./value.js";
 import { type Conditional, type Ctx, type Frames, type Literal, type Part, type Why, type Wrap } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import { wrapHolder } from "./translate-rows.js";
@@ -72,6 +72,8 @@ export function numberText(n: number): string {
 
 /** A number word: its value as a term, `inf` / `ninf` for a ray's end, or the word itself when it has no value. */
 export function valueTerm(word: LexWord): string {
+  const value = wordValue(word);
+  if (value) return valueText(value);
   const stem = wordStem(word);
   return stem ? stemTerm(stem, word.raw) : `w(${str(word.raw)})`;
 }
@@ -88,6 +90,7 @@ export function stemTerm(stem: NumberStem, text: string): string {
 export function valueText(value: NumberValue): string {
   if (value.kind === "scalar") return `${value.percent === "percent" ? "pct" : value.percent === "points" ? "pts" : "v"}(${numberText(value.value)})`;
   if (value.kind === "rank") return `${value.fromEnd ? "rke" : "rk"}(${value.ranks.map(numberText).join(",")})`;
+  if (value.kind === "kin") return `kin(${value.generation},${value.closeness})`;
   return `cd(${value.fields.map(str).join(",")})`;
 }
 

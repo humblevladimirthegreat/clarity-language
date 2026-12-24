@@ -67,7 +67,7 @@ Speech always uses the fully spelled form. Writing also has a shorthand, for an 
 **Related form:** naming a group of people or things uses [`-x`{data-form=form.pluralMark.plural}](/plurality) on an ordinary noun.
 
 ### Parts of speech on numbers {#parts-of-speech-on-numbers}
-<!-- Agent summary: a free number takes another role by changing only its first letter; marker and digits stay, and on `/ɡ/` `/z/` `/d/` `/b/` it still means a plain amount, rank, or code. `/ɡ/` modifier after the noun (`zogozelx gragel vezuvel.`); `/z/` subject (`zragel vezuvel.`): names an amount and nothing else = three of something the context supplies, or the value three itself; it does not point back to a noun, so *three of them* resumes the noun and counts it (`zogozelx vehohel. zogozerx gragel veruvol.`); `/d/` direct object (`zahelan dragel vayebel.`); `/b/` extra noun under a host (`zazozon ul bl_9 oel bl_17 vowurol.`). -->
+<!-- Agent summary: a free number takes another role by changing only its first letter; marker and digits stay, and on `/ɡ/` `/z/` `/d/` `/b/` it still means a plain amount, rank, or code. `/ɡ/` modifier after the noun (`zogozelx gragel vezuvel.`); `/z/` subject (`zragel vezuvel.`): a count there names an amount and nothing else = three of something the context supplies, or the value three itself; it does not point back to a noun, so *three of them* resumes the noun and counts it (`zogozelx vehohel. zogozerx gragel veruvol.`); `/d/` direct object (`zahelan dragel vayebel.`); `/b/` extra noun under a host (`zazozon ul bl_9 oel bl_17 vowurol.`). -->
 
 In Beginner the number came after a noun, on `/ɡ/` (*three cats*). The same number word also works on its own in another role: as the subject, as the object, or as the extra noun under a host.
 
@@ -84,7 +84,7 @@ To move it, change only the first letter. The marker and digits stay the same, a
 >
 > "Three are sleeping."
 
-A number on `/z/` names an amount and nothing else. The listener takes it as three of something the context supplies, or as the value three itself. It does not point back to a noun: for *three of them*, resume the noun and count it, as in `zogozelx vehohel. zogozerx gragel veruvol.` (*The cats sit. Three of them run.*)
+A count on `/z/`, such as `zragel`, names an amount: three of something the context supplies, or the value three itself. It does not point back to a noun, so for *three of them* you resume the noun and count it, as in `zogozelx vehohel. zogozerx gragel veruvol.` (*The cats sit. Three of them run.*)
 
 As the object it takes `d`{data-form=form.roleLetter.object}:
 

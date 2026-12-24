@@ -409,7 +409,8 @@ export class Translator {
     if (!this.terms.has(isa)) this.terms.set(isa, { reading: ctx.reading.id, claim: { roles: { subject: t }, predicate: [], details: [] } });
     for (const detail of t.details) {
       const number = detailNumber(detail);
-      if (number) {
+      // A kin number counts nothing: it says whose relative the thing is, so it is a detail with its party (generations.md#kin-generations).
+      if (number && wordValue(number)?.kind !== "kin") {
         const range = detailRange(detail);
         if (range) {
           this.ranges.set(range.text, range.range);

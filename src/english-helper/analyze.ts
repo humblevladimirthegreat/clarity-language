@@ -659,7 +659,7 @@ const spelled = (form: string | undefined) => (form ? { form } : {});
 const numberRoles = (): string => [...[...NOUN_ROLES, ROLE.adjective].map((role) => memberText("form.roleLetter", role)), shownRole(ROLE.adjective)].join("|");
 /** A number word as a row writes it: role, marker syllable, digit syllables, ending (`zrazal`, `zrawal`, `zrodol`). */
 const numberWordPattern = (): RegExp => new RegExp(`^(${numberRoles()})(r(?:ua|uo|ue|[aeiou]))([a-z]+)([lmnr])$`);
-/** A number in digit notation: role, marker, mantissa, optional exponent (`g#2e1`, `g#-1e0`). */
+/** A number in digit notation: role, marker, mantissa, optional exponent (`g#2`, `g+3e2`). */
 const digitWordPattern = (): RegExp => new RegExp(`^(${numberRoles()})(#-|#|\\+-|\\+|-)(\\d+)(e-?\\d+)?$`);
 
 /**

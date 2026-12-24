@@ -30,7 +30,7 @@ To name a place counted from the last one, as in *second-to-last*, you give a ra
 <a id="negative-ordinal"></a>
 <!-- Agent summary: place counted from the last one = rank number with marker `uo`{data-form=form.vowelSeries.closeBack}, written `#-`, spelled and spoken `ruo`{data-form=form.numberMarker.rankFromEnd} before the digit syllables and ending: `gruodol` = `g#-2` *2nd from the end* vs `grodol` *2nd* from the start (`zanal gruodol vuzuvem.`). Role letter + `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} → a number, not the join word `uo`{data-form=parser.JOIN_SERIES.rankLess}. Endings and marks as on other numbers: `g~#-2` about, `g@#-2` named, `g=#-2` resume, `g#-` (`gruol`) unspecified end-relative rank. `g#-1` = the last one, framed as counting from the end. Counts back among peers at one level, so no digitless exponent on `#-` and no landmark or special value of its own (the ends are `#e` / `#e-`): on a rank, an `/x/` point, or a prefix before a root. Other roles keep marker and digits: `h#-2` *for the 2nd-from-last time*, `v#-2` *come in 2nd from the end*, `y#-2` *Penultimate!*, `x#-1` / `x#-2` open an end-relative point. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #from-the-end-end-relative-ordinal-marker-uo | rows dc4636b9fa3a | prose a93006ccda04 | first stamp by agent 2026-12-18
+stamp: #from-the-end-end-relative-ordinal-marker-uo | rows dc4636b9fa3a | prose a93006ccda04 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/numeric-prefixes.ts)
 row numeric.reserved.rankFromEndSpecial | word | open | rejects specialValueMarker
   slot: family x body(markers ruo, tails mowa|mowu|bawa|bawu|wa|wu)
@@ -39,7 +39,7 @@ row numeric.reserved.rankFromEndSpecial | word | open | rejects specialValueMark
   reject: zruowaxobewom vayebel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #from-the-end-end-relative-ordinal-marker-uo | rows 3ccc3688ca54 | prose a93006ccda04 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #from-the-end-end-relative-ordinal-marker-uo | rows 0957c0226e7e | prose a93006ccda04 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/numbers/roles.ts)
 form marker.ordinalEnd | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.marker.ordinalEnd | word | allowed

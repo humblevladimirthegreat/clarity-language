@@ -137,16 +137,16 @@ z-Ahelan | d-CITE[umbrella]# | v-write
 **Rule:** [Editorial close and close-all](span-nesting.md#close-forms-complete-editorial-close-all)
 :::
 
-**4.** `zohoyol g#2e1 blazozon vezuvel.`
+**4.** `zalazun g#2e0 blazozon vezuvel.`
 
 ::: details Show answer
-🔊 `zohoyol growabayadol blazozon vezuvel.`
+🔊 `zalazun growamoyadol blazozon vezuvel.`
 
-[z-child | [g-#2e1 | bl-Azozon]] | v-sleep
+[z-Alazun | [g-#2e0 | bl-Azozon]] | v-sleep
 
-*Azozon's second child sleeps.*
+*Alazun, Azozon's first cousin, sleeps.*
 
-**Rule:** [Counting inside one level of a family or outline](generations.md#generation-counting)
+**Rule:** [Kin](generations.md#kin-generations)
 :::
 
 **5.** `zazozon grawaxugowul.`

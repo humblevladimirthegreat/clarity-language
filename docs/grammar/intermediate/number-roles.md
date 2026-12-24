@@ -49,7 +49,7 @@ In the other six roles, what the number means comes from two things together: th
 ### A number as the action {#number-as-verb-by-marker}
 <!-- Agent summary: number on `/v/` = the verb; marker decides the action: `ra`{data-form=form.numberMarker.plus} add N / increase by N (`vradol`), `ru`{data-form=form.numberMarker.minus} remove N / decrease by N (`vrudol`), `ro`{data-form=form.numberMarker.rank} take or assign rank N from the start (`vrogel`), `re`{data-form=form.numberMarker.label} enter / dial the digit string (`v_12`). Object = what is changed or ranked; with `re`{data-form=form.numberMarker.label} the object (if any) is the channel or device. No object: grow by N (when what grows is clear from context), shrink by N, place Nth. Setting a quantity to a value → an ordinary verb + the number as object or adverb; multiplying or dividing → an ordinary verb + `h+N` / `h-N`. Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about that amount / code / rank, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume (needs a digit); digitless `vrar` / `vrer` = blank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-verb-by-marker | rows 7c70d0e8fac3 | prose 70da18935965 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #number-as-verb-by-marker | rows 5607c81c7f9e | prose 70da18935965 | confirmed by agent 2026-12-24, prose unchanged
 rows: 2 (src/grammar/numbers/roles.ts)
 form pos.verb | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row word.reading.number | word | allowed

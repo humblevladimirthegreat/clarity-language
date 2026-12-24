@@ -22,6 +22,7 @@ import { readParse, readDependent, holderFrame, holderParty, readIsland, readUni
 import type { Term, Reading, ReadingId, Detail, Link, Frame, FragmentPart } from "./types.js";
 import { detailNumber } from "./value.js";
 import { isUnitWord } from "../parse/stock-units.js";
+import { kinNumber } from "../parse/kin-number.js";
 import { itemHookJob } from "../parse/hook-jobs.js";
 import { personTopicTerm } from "./read-topic-person.js";
 import type { ClosedDiscourseHookJob } from "../grammar/sets.generated.js";
@@ -298,7 +299,9 @@ export function buildHeadTerm(word: LexWord, here: Here, clause: Clause): Term {
   const family = word.family;
   const ctx = here.ctx;
   if (ctx.blanks.has(word)) return { kind: "blank", word, values: wordValues(word) };
-  // A number resume (`drager`, number-markers.md#number-endings) is a pronoun on the number it resumes.
+  // A number resume (`drager`, number-markers.md#number-endings) is a pronoun on the number it resumes. A kin number
+  // names a relative, a thing as `zeyel` is (generations.md#kin-nouns), and no amount.
+  if (word.pos !== ROLE.adjective && !ctx.anaphors.has(word) && kinNumber(word)) return thing(word);
   if (family.kind === "number" && !ctx.anaphors.has(word)) return { kind: "number", word, stem: family.stem, values: { ...wordValues(word), ...termValues(word) } };
   if (family.kind === "foreign") return { kind: "literal", word, payload: family.payload };
   if (family.kind === "writingSpan") return spanTerm(word, here);

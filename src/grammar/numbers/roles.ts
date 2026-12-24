@@ -17,7 +17,7 @@ export const grammar = {
       reads: {
         class: "structure",
         classKey: "lexReading:number",
-        classNote: "Read by PoS: on `/th/` frame:stance (`number-roles.md#number-as-stance-by-marker`, whole clause); on `/h/` detail:adverb; on `/w/` detail:degree; on a noun a `number` term (rule 7)",
+        classNote: "Read by PoS: on `/th/` frame:stance (`number-roles.md#number-as-stance-by-marker`, whole clause); on `/h/` detail:adverb; on `/w/` detail:degree; on a noun a `number` term (rule 7), but a kin number (`number.kin`) a `thing`, the relative, which brings in a new member",
       },
       // The realizer writes an `/h/` number with the plain adverbs, before the verb (`adverbDetail`, src/realize/details-adverb.ts).
       prefer: { preferSlot: "detailsBefore", realize: "prefersNumberShorthand" },
@@ -30,7 +30,7 @@ export const grammar = {
       ],
       agentText: [
         { anchor: "number-markers.md#parts-of-speech-on-numbers", says: "a free number takes another role by changing only its first letter; marker and digits stay, and on `/ɡ/` `/z/` `/d/` `/b/` it still means a plain amount, rank, or code.", name: "free-number-takes" },
-        { anchor: "number-markers.md#parts-of-speech-on-numbers", says: "`/ɡ/` modifier after the noun (`zogozelx gragel vezuvel.`); `/z/` subject (`zragel vezuvel.`): names an amount and nothing else = three of something the context supplies, or the value three itself; it does not point back to a noun, so *three of them* resumes the noun and counts it (`zogozelx vehohel. zogozerx gragel veruvol.`); `/d/` direct object (`zahelan dragel vayebel.`); `/b/` extra noun under a host (`zazozon ul bl_9 oel bl_17 vowurol.`).", name: "modifier-after-noun" },
+        { anchor: "number-markers.md#parts-of-speech-on-numbers", says: "`/ɡ/` modifier after the noun (`zogozelx gragel vezuvel.`); `/z/` subject (`zragel vezuvel.`): a count there names an amount and nothing else = three of something the context supplies, or the value three itself; it does not point back to a noun, so *three of them* resumes the noun and counts it (`zogozelx vehohel. zogozerx gragel veruvol.`); `/d/` direct object (`zahelan dragel vayebel.`); `/b/` extra noun under a host (`zazozon ul bl_9 oel bl_17 vowurol.`).", name: "modifier-after-noun" },
         { anchor: "number-roles.md#number-as-adverb-by-marker", says: "number on `/h/` = adverb; marker decides the kind: `ra`{data-form=form.numberMarker.plus} (`h+N`) N times / ×N / by a factor of N (`hragel`); `ru`{data-form=form.numberMarker.minus} (`h-N`) ÷N / into N parts / 1/N as often / every Nth (`hrugel`); `ro`{data-form=form.numberMarker.rank} (`h#N`) for the Nth time, Nth occurrence of the event from the start (`hrogel`), not a list number; `re`{data-form=form.numberMarker.label} (`h_…`) clock and date.", name: "number-on-adverb" },
         { anchor: "number-roles.md#number-as-adverb-by-marker", says: "`h+N` / `h-N` stand alone or go with an ordinary multiply / divide verb; relative %-change factors use `h+…` (×1.5).", name: "stand-alone-or" },
         { anchor: "number-roles.md#number-as-adverb-by-marker", says: "*Apiece* / *per person* = count on the object, then `hrubal` (÷1), then the member's kind as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.` three cats each); without it a group subject + plain verb leaves apiece or total open (collectives#verbs-v).", name: "apiece-per-person" },
@@ -196,7 +196,7 @@ export const grammar = {
         "phonotactics.md#number-word-exception": "The section names the from-the-end marker by its spelling (`#-`, `ruo`) only; its one example is a count.",
       },
       accept: [
-        { text: "zanal gruodol vuzuvem.", teach: true }, { text: "zazozon hruodol vowurol.", teach: true }, { text: "yruodol.", teach: true }, "zanal gruol vuzuvem.", "zanal g#-2e3 vuzuvem.",
+        { text: "zanal gruodol vuzuvem.", teach: true }, { text: "zazozon hruodol vowurol.", teach: true }, { text: "yruodol.", teach: true }, "zanal gruol vuzuvem.", "x#-2e3 zazozon vowurol.",
         "zanal g~#-2 vuzuvem.", "zanal g@#-2 vuzuvem.", "zanal gruodol vuzuvem. zanal g=#-2 vuzuvem.", "zazozon vruodol.", "x#-1 zazozon vowurol.",
       ],
       reject: [],
