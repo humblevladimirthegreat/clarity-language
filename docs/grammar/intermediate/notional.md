@@ -16,7 +16,7 @@ Page shape read by code:
 Sections named by data:
 - #as-if: 1 grammar row cite (src/grammar/)
 - #notional-as-if-framing: 2 construction homes, 1 overlay row, 3 interpreter classes, 1 frame key, 4 discourse slot cells, 20 grammar row cites (src/grammar/)
-- #follow-up-endings-notional: 2 overlay rows, 2 pair-table rules, 2 discourse slot cells, 20 grammar row cites (src/grammar/)
+- #follow-up-endings-notional: 2 overlay rows, 2 pair-table rules, 2 discourse slot cells, 20 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- notional.md
 -->
