@@ -8012,7 +8012,7 @@
     "tracked": true
   },
   "src/knowledge/pack.test.ts": {
-    "hash": "e074ad3d2be3",
+    "hash": "4697b2950b63",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
