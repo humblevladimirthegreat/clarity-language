@@ -8,6 +8,7 @@
   "effort": "xhigh",
   "size": 2,
   "defer_until": null,
+  "reload": true,
   "cloud": false,
   "areas": [
     "tooling",
@@ -103,9 +104,19 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
 
 ## The change
 
-Under (a), the module of the idea's Sketch: `scripts/hooks/shell-read.mjs`, with `readCommand(text)` and its helpers. Each hook asks it for commands and splits no text of its own, and the three open items are fixed by it. Under (b), the package's parser stands behind the same `readCommand`, so the hooks change in the same way. The rule each hook applies stays its own.
+The module `scripts/hooks/shell-read.mjs`, with `readCommand(text)` and the helpers of the idea's Sketch, over the parser of `unbash`. Where the Sketch says *no imports*, the decision above replaces it. Each hook asks the module for commands and splits no text of its own, and the three open items are fixed by it. The rule each hook applies stays its own.
 
-**Files:** `scripts/hooks/deny-run-queue.mjs`, `scripts/hooks/deny-stdin-read.mjs`, `scripts/hooks/procedure-at-edit.mjs`, `scripts/hooks/deny-pattern-kill.mjs`, `scripts/hooks/deny-release.mjs`, `scripts/hooks/inject-run-story-session.mjs`, `scripts/hooks/context-threshold.mjs`, `scripts/hooks/guard-long-output.mjs`, `scripts/hooks/nudge-read-before-edit.mjs`, `scripts/hooks/deny-prettier.mjs`, `scripts/hooks/guard-worktree-cd.mjs`, `scripts/hooks/count-calls.mjs`, `scripts/hooks/guard-wait-loop.mjs`, `scripts/lib/ledger-probe.ts`
+**What was tried,** 2026-12-24, on `unbash` 6.0.6, offline and outside the repo: it loads in about 10 ms, finds the `pgrep x` in both forms of the `kill` item, and reads `npm run foo` in a commit message as text. Of the 211,154 different Bash commands in the runner's session transcripts it could not parse 32. Those show only that it parses them, not that it reads each one rightly. It knows no zsh, and some of the 32 are zsh's own (`for f (a b)`); the runner's sessions run zsh.
+
+**A command it can't read.** `parse` reports errors in its result and does not throw. The hooks that guard releases and the runner (`deny-release`, `deny-run-queue`, `grant-run-queue`) refuse such a command and say why. Every other hook lets it through.
+
+**The package is missing.** This will happen: the runner reinstalls the main checkout's packages only at a launch, so between this story's merge and the next `npm ci` the main checkout has the hooks and not the parser. An import at the top of a hook then ends it with exit 1, which blocks nothing, since `failClosed` never runs (run on 2026-12-24). So:
+
+- the package is imported inside `failClosed`, and only when the call is a Bash call, so that edits and the user's own messages, grants among them, work without it;
+- a hook that can't load it blocks the command and names the fix, `npm ci`;
+- `npm ci` alone, the whole command and nothing else, passes without the parser. Otherwise no session could make the fix.
+
+**Files:** `package.json`, `package-lock.json`, `scripts/hooks/deny-run-queue.mjs`, `scripts/hooks/grant-run-queue.mjs`, `scripts/hooks/deny-stdin-read.mjs`, `scripts/hooks/procedure-at-edit.mjs`, `scripts/hooks/deny-pattern-kill.mjs`, `scripts/hooks/deny-release.mjs`, `scripts/hooks/inject-run-story-session.mjs`, `scripts/hooks/context-threshold.mjs`, `scripts/hooks/guard-long-output.mjs`, `scripts/hooks/nudge-read-before-edit.mjs`, `scripts/hooks/deny-prettier.mjs`, `scripts/hooks/guard-worktree-cd.mjs`, `scripts/hooks/count-calls.mjs`, `scripts/hooks/guard-wait-loop.mjs`, `scripts/lib/ledger-probe.ts`
 
 ## Definition of Done
 
@@ -115,6 +126,9 @@ Under (a), the module of the idea's Sketch: `scripts/hooks/shell-read.mjs`, with
 - Each hook's test file passes with no case removed or changed, and has a new case for each open item that is its own
 - Every hook, before and after the change, runs over the Bash commands of this machine's session transcripts. The cluster's commit names each command whose verdict changed. One that is now denied is what an open item asks for, and one that is now allowed was denied only for a word in quoted text or in a heredoc's body
 - The token report of one recorded story is compared before and after, and the cluster's commit names each number that moved
+- `unbash` is a dependency in `package.json` at an exact version
+- With the package missing, a test shows each hook that needs it blocking a Bash command with `npm ci` named as the fix, letting `npm ci` alone through, and letting an edit and a user's message through
+- A command the parser reports an error for is refused by the hooks that guard releases and the runner, and passed by the others, each with a test
 - `agent-guards` names this story in its `after`, or has landed
 - `npm test`
 - `npm run verify -- --changed`
