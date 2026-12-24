@@ -294,6 +294,7 @@
       "sleep.hears-nothing": ["1.13b90c2147b905a7a8fb5a538a1484389d3a815e15001803dee6a27f1204148d", "bc9c9fa1"],
       "give.needs-hold": ["1.b9b32501939dfbc6eb175a74b2203758f7149c5b9966ee52254f2ffa59e11be8", "b4c1d18d"],
       "given.holds": ["1.5b1106cc2cceefdb90d1de63eacd38c30b2143afd60a5c3fd82804b70f545633", "e504ccec"],
+      "given.holds-gift": ["1.44d2c6e8049a685382f90b511dfa7e527629dd10efdcd53b9e94efb821ac273b", "8e58552e"],
       "payer.holds-money": ["1.6fd6d21dcfbefbf16f744c8519f07558f6af9077b1d1c69e2181bbf0ee9bd9a8", "f563be65"],
       "paid.holds-money": ["1.e69da33ba67e2fcd2a46e3d1f0a1b6f8da61945d97d555a19b4aea05a86b3ad2", "d713b4a7"]
     },

@@ -8,6 +8,10 @@
 [z-everything | g-animal] | v-hold | [th-if | bl-that-clause] | b-←animal | v-give
 = Every animal holds something if someone gives it something.
 
+@ given.holds-gift
+[[z-everything | g-animal] | z-tag.A] | [d-everything | d-tag.O] | v-hold | [th-if | bl-that-clause] | b-←tag.A | d-←tag.O | v-give
+= Every animal holds what someone gives it.
+
 @ payer.holds-money
 [z-everything | g-animal] | d-money | v-pay | [th-only-if | bl-that-clause] | z-←animal | d-money | v-hold
 = Every animal pays money only if it holds money.

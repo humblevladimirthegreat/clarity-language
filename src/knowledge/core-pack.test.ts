@@ -1,13 +1,22 @@
 /** The core pack (docs/meta/knowledge-store.md#core-pack), and the wizard pack's roots reviewed against it (#shared-roots). */
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { before, describe, it } from "node:test";
 
+import { readText } from "../interpret/read.js";
+import { follows } from "../interpret/solve-questions.js";
+import { warmSolver } from "../interpret/solve-warm.js";
 import { translate } from "../interpret/translate.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { rootOf } from "../realize/words.js";
 import { rootIndex } from "./index-roots.js";
+import { loadPack } from "./pack.js";
 import { readPack } from "./read-pack.js";
 import { reviewRoots } from "./root-review.js";
+import { spellGloss } from "./spell.js";
+import { joinPacks } from "./store.js";
+
+// The solver's start, once per shard: setup, not the first test's time (solve-warm.ts).
+before(warmSolver);
 
 const tables = loadDefaultTables();
 const core = readPack("core", tables);
@@ -16,6 +25,19 @@ describe("the core pack", () => {
   it("holds rules only, each one the solver has a row for", () => {
     assert.deepEqual(core.entries.filter((e) => e.type !== "rule").map((e) => e.id), []);
     assert.deepEqual(translate(core.log, { lexicon: tables }).left, []);
+  });
+
+  it("says that whoever is given a thing holds that thing", async () => {
+    const facts = ["z-{lion} | g-animal", "z-{bear} | g-animal", "z-{hibiscus} | g-animal", "z-{kite} | g-book", "z-{lion} | d-{kite} | b-{bear} | v-give"];
+    const episode = loadPack({ "pack.json": JSON.stringify({ name: "episode", layer: "domain", roots: [], closed: false }), "seen.gloss": facts.map((gloss, i) => `@ seen.${i}\n${gloss}\n`).join("\n") }, tables);
+    const { log } = joinPacks([core, episode], tables);
+    const answer = async (gloss: string): Promise<string> => {
+      const spelled = spellGloss(gloss, tables);
+      assert.ok("text" in spelled, gloss);
+      return (await follows(log, readText(spelled.text, tables)[0]!, { lexicon: tables })).verdict;
+    };
+    assert.equal(await answer("z-{bear} | d-{kite} | v-hold"), "yes");
+    assert.equal(await answer("z-{hibiscus} | d-{kite} | v-hold"), "unknown");
   });
 
   it("has a rule for each root it declares", () => {
