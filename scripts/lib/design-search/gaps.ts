@@ -1,19 +1,21 @@
 /**
  * The gaps of the design search (`--gaps`): jobs that could become feature specs, from four sources. Constructions the
  * realizer cannot write (a row's `prefer.gap`, and the key table `npm run round-trip -- --all-gaps --json` saves),
- * English the helper failed on in the last eval report, recipes of the `say-*.md` pages whose Ageben runs much longer
- * than their English, and the open reservation rows with their notes. Each source is a pure function over its rows or
+ * English the helper failed on in the last eval report, tables of the `say-*.md` pages with recipes whose Ageben runs much
+ * longer than their English, and the open reservation rows with their notes. Each source is a pure function over its rows or
  * text; {@link treeGaps} reads them from the tree.
  */
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { CLOSED, HOUSE_CAST } from "../../../src/closed-roots.js";
 import { expandFiles, rowSite } from "../../../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../../../src/grammar/index.js";
 import { NO_CITE } from "../../../src/grammar/render.js";
 import { familyOf, reservedEntries, type ReservedEntry } from "../../../src/grammar/render-reserved.js";
 import type { GrammarFile } from "../../../src/grammar/types.js";
 import { headingSlug } from "../../../src/lint/grammar-anchors.js";
+import { spokenForm } from "../../../src/lint/number-speech-docs.js";
 import { recipeTables } from "../../../src/page-contracts.js";
 import { grammarFile } from "../../../src/repo-paths.js";
 import type { GapRow } from "../../../src/round-trip/round-trip.js";
@@ -25,9 +27,10 @@ export type GapSource = (typeof GAP_SOURCES)[number];
 
 /**
  * One gap. `key` is stable across runs on the same tree (`${source}:${key}` is unique); `job` is the job in English
- * where the source gives one, else the row id or the recipe's English; `detail` says why it is a gap.
+ * where the source gives one, else the row id or the recipe table's heading; `detail` says why it is a gap, and `rows`
+ * lists the recipes of a recipe table's.
  */
-export type Gap = { source: GapSource; key: string; job: string; detail: string; family?: string; anchor?: string };
+export type Gap = { source: GapSource; key: string; job: string; detail: string; family?: string; anchor?: string; rows?: string[] };
 
 // ---------------------------------------------------------------------------------------------
 // realizer
@@ -102,16 +105,50 @@ export const RECIPE_RATIO = 2;
 /** …and at least this many more. */
 export const RECIPE_MARGIN = 4;
 
+// Only counted, never printed: `ninteen` and `ninty` leave out the silent `e` that englishSyllables would count.
+const ONES = "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen ninteen".split(" ");
+const TENS = "twenty thirty forty fifty sixty seventy eighty ninty".split(" ");
+
+/** A whole number under a million as English says it; 1100 to 1999 as a year is said (*nineteen sixty-two*), for englishSyllables to count. */
+function numberWords(n: number): string {
+  const rest = (by: number) => (n % by ? ` ${numberWords(n % by)}` : "");
+  if (n < 20) return ONES[n]!;
+  if (n < 100) return `${TENS[Math.floor(n / 10) - 2]!}${rest(10)}`;
+  if (n < 1000 || (n >= 1100 && n < 2000 && n % 100 === 0)) return `${numberWords(Math.floor(n / 100))} hundred${rest(100)}`;
+  if (n >= 1100 && n < 2000) return `${numberWords(Math.floor(n / 100))}${n % 100 < 10 ? " oh" : ""}${rest(100)}`;
+  if (n < 1_000_000) return `${numberWords(Math.floor(n / 1000))} thousand${rest(1000)}`;
+  throw new Error(`numberWords: ${n} is not under a million`);
+}
+
+/** English with its numbers in words, as they are said (`25%` → *twenty five percent*); an ordinal as its number, *second* aside. */
+const inWords = (text: string): string =>
+  text.replace(/(\d+)(st|nd|rd|th)?(%?)/g, (_, digits: string, ordinal?: string, percent?: string) => {
+    const words = numberWords(Number(digits));
+    return `${ordinal === "nd" ? words.replace(/two$/, "second") : words}${percent ? " percent" : ""}`;
+  });
+
 /**
  * Syllables of English text: one per run of vowel letters (`y` a vowel) in each word, less a silent final `e` (not
- * after `l`, as in *table*), at least one a word. Words without a letter (`25%`) count none.
+ * after `l`, as in *table*), at least one a word. A number counts as it is said.
  */
 export function englishSyllables(text: string): number {
-  return (text.toLowerCase().match(/[a-z']+/g) ?? []).reduce((n, word) => {
+  return (inWords(text.toLowerCase()).match(/[a-z']+/g) ?? []).reduce((n, word) => {
     const groups = word.match(/[aeiouy]+/g)?.length ?? 0;
     const silent = groups > 1 && /[^aeiouyl]e$/.test(word) ? 1 : 0;
     return n + Math.max(1, groups - silent);
   }, 0);
+}
+
+/**
+ * The words of a recipe's form that its length counts: its numbers as they are said (`g+2` → `gradol`), less each house
+ * cast name the English does not say, since the name fills a slot of the example (`blazozon` in `zawayol growubal
+ * blazozon` for *mother*). A form that is only such a name keeps it (`yalazun.` for *sir*).
+ */
+export function countedForm(form: string, english: string): string {
+  const said = /\d/.test(form) ? spokenForm(form) : form;
+  const unsaid = HOUSE_CAST.map((name) => `${CLOSED[name]}n`).filter((name) => !english.toLowerCase().includes(name));
+  const own = unsaid.length ? said.replace(new RegExp(`(?<!\\w)(?:bl|\\w)?(?:${unsaid.join("|")})(?!\\w)`, "g"), "") : said;
+  return syllables(own) ? own.replace(/\s+/g, " ").replace(/([[(]) | (?=[\]).?!])/g, "$1").trim() : said;
 }
 
 /** A table row's cells, split on `|` not escaped. */
@@ -143,21 +180,26 @@ function englishOf(cell: string): string {
   return cell.replace(/`[^`]*`/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_]/g, "").replace(/\s+/g, " ").trim();
 }
 
+/** One recipe of a table: its English, the words of its form that count ({@link countedForm}), and both lengths in syllables. */
+type Recipe = { job: string; form: string; ageben: number; english: number };
+
+const isLong = (r: Recipe): boolean => r.ageben >= RECIPE_RATIO * r.english && r.ageben - r.english >= RECIPE_MARGIN;
+
 /**
- * The recipes of one `say-*.md` page whose Ageben runs long: in each table with an `Ageben` column and an English one
- * (the first header starting `English`, else `Reading`), a row whose shortest form has at least {@link RECIPE_RATIO}
- * times the syllables of its English (the longest italic span) and {@link RECIPE_MARGIN} more. A row whose Ageben cell
- * is prose around forms is no single recipe and is skipped, as is a row whose forms are all whole sentences
- * ({@link isSentence}) beside English that is not one (*agree with*: the example's participants are not the recipe's
- * cost); a form listed twice on the page is listed once.
+ * The recipes of one `say-*.md` page, by section: each row of a table with an `Ageben` column and an English one (the
+ * first header starting `English`, else `Reading`), measured by its shortest form against its English (the longest
+ * italic span). A row whose Ageben cell is prose around forms is no single recipe and is skipped, as is a row whose
+ * forms are all whole sentences ({@link isSentence}) beside English that is not one (*agree with*: the example's
+ * participants are not the recipe's cost); a form listed twice on the page is listed once.
  */
-export function recipeGaps(page: string, content: string): Gap[] {
+function recipesBySection(page: string, content: string): Map<string, { title: string; recipes: Recipe[] }> {
   const lines = content.split("\n");
-  const out = new Map<string, Gap>();
-  let section = "";
+  const out = new Map<string, { title: string; recipes: Recipe[] }>();
+  const seen = new Set<string>();
+  let [section, title] = ["", page];
   for (let i = 0; i < lines.length; i++) {
     const heading = /^#{2,4} (.*?)(?: \{#([\w-]+)\})?\s*$/.exec(lines[i]!);
-    if (heading) section = heading[2] ?? headingSlug(heading[1]!);
+    if (heading) [section, title] = [heading[2] ?? headingSlug(heading[1]!), heading[1]!.replace(/[*_`]/g, "")];
     if (!lines[i]!.startsWith("|") || !/^\|[\s:|-]+\|$/.test(lines[i + 1]?.trim() ?? "")) continue;
     const header = cellsOf(lines[i]!);
     const ageben = header.indexOf("Ageben");
@@ -167,17 +209,33 @@ export function recipeGaps(page: string, content: string): Gap[] {
       const cells = cellsOf(lines[i]!);
       if (cells.length !== header.length) throw new Error(`${page}:${i + 1}: a table row of ${cells.length} cells under a header of ${header.length}`);
       const forms = agebenForms(cells[ageben]!);
-      const gloss = englishOf(cells[english]!);
-      if (!forms.length || !gloss || (forms.every(isSentence) && !readsAsSentence(gloss))) continue;
-      const form = forms.reduce((a, b) => (syllables(b) < syllables(a) ? b : a));
-      const [a, e] = [syllables(form), englishSyllables(gloss)];
-      const key = `${page}#${form}`;
-      if (a < RECIPE_RATIO * e || a - e < RECIPE_MARGIN || out.has(key)) continue;
-      out.set(key, { source: "recipe", key, job: gloss, detail: `${a} Ageben syllables for ${e} English: \`${form}\``, anchor: `${page}#${section}` });
+      const job = englishOf(cells[english]!);
+      if (!forms.length || !job || (forms.every(isSentence) && !readsAsSentence(job))) continue;
+      const [written, form] = forms.map((f) => [f, countedForm(f, job)] as const).reduce((a, b) => (syllables(b[1]) < syllables(a[1]) ? b : a));
+      if (seen.has(written)) continue;
+      seen.add(written);
+      if (!out.has(section)) out.set(section, { title, recipes: [] });
+      out.get(section)!.recipes.push({ job, form, ageben: syllables(form), english: englishSyllables(job) });
     }
     i--;
   }
-  return [...out.values()];
+  return out;
+}
+
+/**
+ * One gap for each section of a `say-*.md` page with a long recipe: one whose Ageben has at least {@link RECIPE_RATIO}
+ * times the syllables of its English and {@link RECIPE_MARGIN} more. Its detail counts them and gives the average over
+ * every recipe of the section, long or not, so a table that gains rows while its phrases get shorter reads as shorter;
+ * its `rows` are the long recipes, the longest for their English first.
+ */
+export function recipeGaps(page: string, content: string): Gap[] {
+  return [...recipesBySection(page, content)].flatMap(([section, { title, recipes }]): Gap[] => {
+    const long = recipes.filter(isLong).sort((a, b) => b.ageben - b.english - (a.ageben - a.english));
+    if (!long.length) return [];
+    const average = (of: (r: Recipe) => number) => (recipes.reduce((n, r) => n + of(r), 0) / recipes.length).toFixed(1);
+    const detail = `${long.length} of ${recipes.length} recipes long; on average ${average((r) => r.ageben)} Ageben syllables for ${average((r) => r.english)} English`;
+    return [{ source: "recipe", key: `${page}#${section}`, job: title, detail, anchor: `${page}#${section}`, rows: long.map((r) => `${r.job}: ${r.ageben} for ${r.english}, \`${r.form}\``) }];
+  });
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -231,13 +289,13 @@ export function treeGaps(state: string = tmpPath("state")): { gaps: Gap[]; notes
   return { gaps: sortGaps(gaps), notes };
 }
 
-/** One gap as a line, its source first: `recipe: <job> (<detail>) at <anchor>`. */
-export function gapLine(g: Gap): string {
-  return `${g.source}: ${g.job} (${g.detail})${g.anchor ? ` at ${g.anchor}` : ""}`;
+/** One gap as lines: its source first, `recipe: <job> (<detail>) at <anchor>`, then its rows, indented. */
+export function gapLines(g: Gap): string[] {
+  return [`${g.source}: ${g.job} (${g.detail})${g.anchor ? ` at ${g.anchor}` : ""}`, ...(g.rows ?? []).map((row) => `  ${row}`)];
 }
 
-/** The `--gaps` report: a count line per source, the notes, then a line per gap. */
+/** The `--gaps` report: a count line per source, the notes, then each gap's lines. */
 export function gapsLines(r: { gaps: readonly Gap[]; notes: readonly string[] }): string[] {
   const counts = GAP_SOURCES.map((s) => `${s}: ${r.gaps.filter((g) => g.source === s).length}`);
-  return [`gaps: ${r.gaps.length} (${counts.join(", ")})`, ...r.notes.map((n) => `note: ${n}`), "", ...r.gaps.map(gapLine)];
+  return [`gaps: ${r.gaps.length} (${counts.join(", ")})`, ...r.notes.map((n) => `note: ${n}`), "", ...r.gaps.flatMap(gapLines)];
 }

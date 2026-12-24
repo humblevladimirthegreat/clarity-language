@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import type { ReservedEntry } from "../../../src/grammar/render-reserved.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
-import { constructionGaps, englishSyllables, evalGaps, gapLine, gapsLines, lastEvalReport, openRowGaps, recipeGaps, roundTripGaps, sortGaps, type Gap } from "./gaps.js";
+import { constructionGaps, countedForm, englishSyllables, evalGaps, gapLines, gapsLines, lastEvalReport, openRowGaps, recipeGaps, roundTripGaps, sortGaps, type Gap } from "./gaps.js";
 
 const cite = { anchor: "fixture.md#ends", quote: "A sentence ends in a period." };
 const row = (fields: Partial<ConstructionRow>): ConstructionRow => ({ id: "fixture.row", shape: "word", status: "allowed", cite, accept: [], reject: [], ...fields });
@@ -57,11 +57,24 @@ describe("the English helper's failures", () => {
 });
 
 describe("the long recipes", () => {
-  it("counts English syllables by vowel groups, less a silent final e", () => {
-    assert.deepEqual(["monthly", "table", "make", "per hour", "25%"].map(englishSyllables), [2, 2, 1, 2, 0]);
+  it("counts English syllables by vowel groups, less a silent final e, and a number as it is said", () => {
+    assert.deepEqual(["monthly", "table", "make", "per hour", "25%", "2nd child", "in 1962", "about 40", "300"].map(englishSyllables), [2, 2, 1, 2, 5, 3, 6, 4, 3]);
   });
 
-  it("lists a recipe with twice the English syllables and 4 more, under its section, once", () => {
+  it("counts a form's own words: its numbers as said, without a house cast name the English does not say", () => {
+    const cases: [form: string, english: string, counted: string][] = [
+      ["zawayol growubal blazozon", "mother", "zawayol growubal"],
+      ["zawayol growubal blazozon", "Azozon's mother", "zawayol growubal blazozon"],
+      ["zohoyol g#2e1 blazozon", "2nd child", "zohoyol growabayadol"],
+      ["zazozon varaxal danal", "afford", "varaxal danal"],
+      ["d[zalazun vezuyol]", "quote", "d[vezuyol]"],
+      ["yel zazozon vowurol theyomazozon.", "wants", "yel vowurol theyomazozon."],
+      ["yalazun.", "sir", "yalazun."],
+    ];
+    for (const [form, english, counted] of cases) assert.equal(countedForm(form, english), counted, form);
+  });
+
+  it("gives a section with a recipe of twice the English syllables and 4 more one gap: how many are long, the average of all, and the long ones", () => {
     const page = [
       "## Frequency words {#frequency-words}",
       "",
@@ -79,9 +92,16 @@ describe("the long recipes", () => {
       "| *hour* | `zazozon dalazun vanumol gamalom` |",
     ].join("\n");
     assert.deepEqual(recipeGaps("say-amounts.md", page), [
-      { source: "recipe", key: "say-amounts.md#herom blual gamalom", job: "monthly", detail: "7 Ageben syllables for 2 English: `herom blual gamalom`", anchor: "say-amounts.md#frequency-words" },
-      { source: "recipe", key: "say-amounts.md#zahelan dalazun vanumol gamalom.", job: "Ahelan agrees.", detail: "12 Ageben syllables for 5 English: `zahelan dalazun vanumol gamalom.`", anchor: "say-amounts.md#frequency-words" },
+      {
+        source: "recipe",
+        key: "say-amounts.md#frequency-words",
+        job: "Frequency words",
+        detail: "1 of 3 recipes long; on average 5.7 Ageben syllables for 3.0 English",
+        anchor: "say-amounts.md#frequency-words",
+        rows: ["monthly: 7 for 2, `herom blual gamalom`"],
+      },
     ]);
+    assert.deepEqual(recipeGaps("say-amounts.md", "## Often {#often}\n\n| English | Ageben |\n|---|---|\n| *often* | `gol` |"), [], "a section with no long recipe");
   });
 
   it("throws on a table row whose cells do not match its header", () => {
@@ -105,14 +125,15 @@ describe("the open rows and the report", () => {
     assert.throws(() => sortGaps([g("recipe", "b"), g("recipe", "b")]), /recipe:b/);
   });
 
-  it("writes a line per gap with its source first, after the counts and notes", () => {
-    const gap: Gap = { source: "recipe", key: "k", job: "monthly", detail: "7 Ageben syllables for 2 English", anchor: "say-amounts.md#frequency-words" };
+  it("writes a line per gap with its source first and its rows under it, after the counts and notes", () => {
+    const gap: Gap = { source: "recipe", key: "k", job: "How often", detail: "1 of 3 recipes long", anchor: "say-amounts.md#frequency-words", rows: ["monthly: 7 for 2, `herom blual gamalom`"] };
     assert.deepEqual(gapsLines({ gaps: [gap], notes: ["no key table"] }), [
       "gaps: 1 (realizer: 0, english-helper: 0, recipe: 1, open-row: 0)",
       "note: no key table",
       "",
-      "recipe: monthly (7 Ageben syllables for 2 English) at say-amounts.md#frequency-words",
+      "recipe: How often (1 of 3 recipes long) at say-amounts.md#frequency-words",
+      "  monthly: 7 for 2, `herom blual gamalom`",
     ]);
-    assert.equal(gapLine({ source: "open-row", key: "k", job: "joinPlural", detail: "No job yet." }), "open-row: joinPlural (No job yet.)");
+    assert.deepEqual(gapLines({ source: "open-row", key: "k", job: "joinPlural", detail: "No job yet." }), ["open-row: joinPlural (No job yet.)"]);
   });
 });

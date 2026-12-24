@@ -298,8 +298,10 @@ Every change lowers the exceptions term, which reads no rate, so each is an impr
 |--------|-------|
 | `realizer` | a construction row's `gap`, and each key of the round trip's gap table, `tmp/state/round-trip-gaps.json`, which `npm run round-trip -- --all-gaps --json` writes |
 | `english-helper` | each case the last [English helper eval](procedures/english-helper-eval.md) failed (`wrong`, `no-parse`, `unreadable`; `partly` is no failure), from `tmp/state/english-helper-eval/report.md`, else its latest dated report |
-| `recipe` | a recipe on a page of the `recipeTables` contract (`src/page-contracts.ts`) whose Ageben runs longer, in syllables, than twice its English and 4 more |
+| `recipe` | a section of a `recipeTables` page (`src/page-contracts.ts`) with a recipe whose Ageben has at least twice the syllables of its English, and at least 4 more: how many of its recipes are long, the average over all of them, and under it each long one |
 | `open-row` | an *open* reservation row, with its note |
+
+A recipe's length counts its own words (`countedForm`): numbers in either language count as they are said, and a [house cast](grammar-docs.md#house-cast) name the English does not say is left out, since it only fills a slot of the example (`blazozon` in the recipe for *mother*). Other example words, such as the cats of *too many cats*, do count.
 
 A missing round-trip table or eval report is a note in the report, not an error: its source then lists nothing.
 

@@ -20,7 +20,7 @@ import { familyDimensions, type FamilyDimensions } from "./dimensions.js";
 import { changeLine, exceptionsPass, keptLine, type CountedException, type ExceptionsResult } from "./exceptions.js";
 import { familySpace, searchedSets } from "./form-space.js";
 import { treeRates, type RateTable } from "./frequency.js";
-import { gapLine, treeGaps, type Gap } from "./gaps.js";
+import { gapLines, treeGaps, type Gap } from "./gaps.js";
 import { findHoles, holeLine, type Hole } from "./holes.js";
 import { familyInput, searchMoves, treeJudge, type Found, type MovesResult, type Ranked } from "./moves.js";
 import { readPins, resolvePins } from "./pins.js";
@@ -201,7 +201,10 @@ export function auditLines(r: AuditReport): string[] {
     lines.push(`  ${t}: ${by.length ? by.map((c) => `${c.name} ${c.terms[t]}`).join(", ") : "none"}`);
   }
   lines.push("", `holes: ${r.holes.length} at a rate worth a form${r.holesBelow ? `; ${r.holesBelow} below the median rate left out` : ""}`, ...r.holes.map((h) => `  ${mark(h.id)}${h.id} ${h.item.family} ${h.item.paradigm}: ${holeLine(h.item).trim()}`));
-  lines.push("", `gaps: ${r.gaps.length}`, ...r.gapNotes.map((n) => `  note: ${n}`), ...r.gaps.map((g) => `  ${mark(g.id)}${g.id} ${gapLine(g.item)}`));
+  lines.push("", `gaps: ${r.gaps.length}`, ...r.gapNotes.map((n) => `  note: ${n}`), ...r.gaps.flatMap((g) => {
+    const [first, ...rows] = gapLines(g.item);
+    return [`  ${mark(g.id)}${g.id} ${first}`, ...rows.map((row) => `  ${row}`)];
+  }));
   lines.push("", `kept by a closed row: ${r.kept.length}, never a recommendation`, ...r.kept.map((k) => `  ${keptLine(k)}`));
   lines.push("", `exceptions no change removes: ${r.unchanged.length}`, ...r.unchanged.map((e) => `  ${e.key}: ${e.what}`));
   lines.push("", `refused by the check before a build: ${r.refused.slots} slot moves, ${r.refused.exceptions} exception changes`);
