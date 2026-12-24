@@ -1,26 +1,26 @@
 # Solver and interpreter follow-ups: handoff
 
-**Status:** IN PROGRESS, 2026-12-24, phase 1 done.
-**Landable cut:** C7: D3 and D4 hold through it, and items 1 to 3 of D1 and D2.
+**Status:** IN PROGRESS, 2026-12-24, phase 2 done.
+**Landable cut:** C4: D3 and D4 hold through it, and items 1 to 5, 7 and 8 of D1 and D2.
 
 ## Work map
 
 Item numbers count the story's bullets, Part 1 first (1 to 8), then Part 2 (9 to 15). All 15 were probed at the start and reproduced; items 1 and 15 are under the story's `## Dropped`.
 
-- D1 (Part 1, every item fixed or dropped): items 1 to 3 done in C1 and C2; items 4 to 8 in C3, C4 and C5; open.
+- D1 (Part 1, every item fixed or dropped): items 1 to 5, 7 and 8 done in C1 to C4; item 6 in C5; open.
 - D2 (Part 1, each fixed item's sentences are a test): as D1; open.
 - D3 (Part 2, every item fixed or dropped): C6 to C11; holds.
 - D4 (Part 2, each fixed item's sentences are a test, or the page says why): C6 to C11; holds.
-- D5 (`npm run engine-diff -- --diff` changes only what a fixed item names): 0 differences after C1, C2 and C6 to C11; run again after the last cluster.
-- D6 (`npm run round-trip -- --check` and `npm test` pass): both pass after phase 1; run again after the last cluster.
+- D5 (`npm run engine-diff -- --diff` changes only what a fixed item names): 2 differences after C4, both of a fixed item (item 4's `zual gogozel vezuvel thahum blarl. zogozer guzemel.`, item 8's `zazozon zalazun zal growamol.`); run again after the last cluster.
+- D6 (`npm run round-trip -- --check` and `npm test` pass): both pass in phase 2's full `verify`; run again after the last cluster.
 - D7 (`npm run verify -- --changed`): each cluster; open.
 
 Clusters:
 
 - C1 (D1, D2; items 1 and 2): landable. Done.
 - C2 (D1, D2; item 3): landable. Done.
-- C3 (D1, D2; item 4): landable. The sentence after a hinge's `blarl.` is its condition, by the same speaker only.
-- C4 (D1, D2; items 5, 7 and 8): landable. A role pointer in an *or* list, a `u` join on a locative relation's landmarks, a joined subject with a kin number.
+- C3 (D1, D2; item 4): landable. Done.
+- C4 (D1, D2; items 5, 7 and 8): landable. Done.
 - C5 (D1, D2; item 6): landable. An *if* hinge over several bound tags.
 - C6 (D3, D4; item 9): landable. Done.
 - C7 (D3, D4; item 10): landable. Done.
@@ -29,7 +29,7 @@ Clusters:
 - C10 (D3, D4; item 13): landable. Done.
 - C11 (D3, D4; items 14 and 15): landable. Done.
 
-Forecast: one phase for C3, C4 and C5, as the story's size says.
+Forecast: one more phase, for C5, one past the story's size of 2.
 
 ## Done items that hold
 
@@ -54,12 +54,19 @@ Forecast: one phase for C3, C4 and C5, as the story's size says.
 - `docs/meta/interpreter.md`
 - `docs/meta/interpreter-hosts.md`
 - `docs/meta/structural-search.md`
+- `src/interpret/translate-next-sentence.ts`
+- `src/interpret/translate-members.ts`
+- `src/interpret/translate-members.test.ts`
+- `src/interpret/translate-speech-acts.test.ts`
+- `src/interpret/read-context.ts`
+- `src/interpret/read-terms.ts`
+- `src/grammar/hooks/core.ts`
+- `src/grammar/joins/structure.ts`
+- `src/grammar/relations/same-role.ts`
 
 ## Clusters left
 
-- C3 (D1, D2, D7): `src/interpret/translate-next-sentence.ts`, `src/interpret/read-context.ts` (`nextSentence`, `restSentence`), `src/interpret/translate-conditions.ts` (`condition`, `hingeCondition`, `because`), `src/interpret/translate-clauses.test.ts`
-- C4 (D1, D2, D7): `src/interpret/translate-conditions.ts` (`orList`, `orBounds`, `listItems`), `src/interpret/translate-helpers.ts` (`deniableTerms`, `sharedAdjectives`), `src/interpret/translate-members.ts` (`likenessPairs`, `pairClaims`), `src/interpret/translate-numeric.ts`, `src/grammar/hooks/core.ts` (row 75), `src/interpret/translate-members.test.ts`
-- C5 (D1, D2, D5, D6, D7): `src/interpret/translate-conditions.ts` (`hinge`, `hingeParts`), `src/interpret/translate-body.ts` (`universalBody`, `secondSet`), `src/interpret/translate-facts.ts` (`everyHingeMembers`), `data/packs/core/`, `src/interpret/translate-universals.test.ts`
+- C5 (D1, D2, D5, D6, D7): `src/interpret/translate-conditions.ts` (`hinge`, `hingeParts`, `hingeSlots`), `src/interpret/translate-body.ts` (`universalBody`, `secondSet`, `setLiterals`), `src/interpret/translate-facts.ts` (`everyHingeMembers`), `src/interpret/translate-types.ts` (`Ctx.every`, `EveryHinge`), the row of the universal hinge in `src/grammar/` (`npm run solve-rows` finds it), `data/packs/core/`, `src/interpret/translate-universals.test.ts`
 
 ## Open files
 
@@ -68,14 +75,17 @@ Forecast: one phase for C3, C4 and C5, as the story's size says.
 
 ## Facts
 
-- **Probe results at the start, unchanged by phase 1:** item 4: `zazozon veruvol thohem blarl. zalazun vowurol.` leaves t:0.0 (`noRow overlay:clause_hinge:stance`) and answers `zalazun vowurol.` *yes*, also when the second sentence is another speaker's turn; the one-sentence form answers *unknown*. Item 5: `zalazun vowurol. zwuzer zazozon zol veruvol.` leaves t:0.1 (`unused anaphor:pointer`). Item 6: `noRow joinSeries:everythingBut`. Item 7: `yes`, for the question without `hedam bledavol` too. Item 8: `unused shared:distribute`, on the log's sentence and on the question.
-- **Item 5's `zwuzur`** needs an earlier clause with that role unsaid: the parser refuses it after `zalazun vowurol.`
-- **C3:** `fillStandIns` handles links of `kind` `standIn`; the hinge's is of `kind` `grounds`, its `frame` the hinge and its `to` the next sentence (`standing.ts`'s `groundsSteps` and `run.ts`'s `groundedConditions` read it). After `thahum blarl.` the next sentence is a fact (`because-and-iff.md#choosing-a-hinge`), so it must stay claimed; after `thohem`, `thebem`, `thewum` it must not.
-- **An ability in a condition has no row since C2**, so a hinge or a *because* over one is left whole (`zazozon vowurol thahum blarl zalazun vozuyexal.` answers *unknown* to both halves; before, it answered from the act without its *can*, which was wrong for *can't*). C3 may write it: `clauseAbility(tr, clause)` gives the wrap or a `Why`, `wrapText(wrap, term)` writes `able(V, T)`, `noteAbility(tr, claim, wrap, ctx)` records the act, and `unrowed(reading, true)` passes such a clause. Conditionals are fitted through their slots' claims by `match()`, which ignores the ability on a claim's own verb (it compares it for a content clause only, `claimAbility` in `match.ts`), so *if she can sing* and *if she sings* would fit each other unless the slots are kept apart.
-- **C1:** a set's owner is `detail(X, D)` in the body, from `kindOwners` in `translate-body.ts`; a hinge or a holder's view over such a set has no row, and a set with a genitive on the claim (`zazozon zual godozel om blalazun`) is left until the story `shared-adjective-then-genitive` moves the hook to the list.
-- **C4, item 7:** `positive` in `src/interpret/solve-questions.ts` reads `deniableTerms` too, so a question's denial changes with it. Row 75's table text is on `reading.placeDenial` in `src/grammar/hooks/core.ts`.
-- **After a row edit:** `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts`, then `grammar-rows -- --render --write`, then `--confirm` the sections it names.
-- **`xan` and `xun`** in a statement have `xevewom`'s link values in a normal reading; the link's word is kept.
+- **Item 6, the sentence:** `zual zwal dual dwol vohurol thohem blarl zwar dwor velobal.` is left as `noRow joinSeries:everythingBut`. Two things refuse it in `src/interpret/translate-body.ts`. A `zual` with a tag and no kind is a *ranged* set (`universalSet`, row 88), and `rangeRow` keeps a ranged set off a hinge; `ctx.every`, which `hingeParts` needs, is set only for a kind with no leftovers. And `secondSet` (the frame `frames.universalToo`, its variable `Y`, its premises from `setLiterals`) gives a hinge nothing to run over.
+- **How a hinge over one set works:** `universalBody` puts `X` in the list's place and sets `ctx.every = { list, kind }`. `hingeParts` takes each pronoun of the condition whose antecedent the set binds (`boundBy`, `resumesKind`) as `X`. `hingeSlots` names the slots `c(Id,X)` and `o(Id,X)`. `hinge` pushes to `tr.everyHinges`, and `everyHingeMembers` builds each member's two slots, their pool terms and its conditional, for each individual with `isa(M, K)` in `tr.terms`.
+- **What C5 has to add:** slots over both variables, `c(Id,X,Y)` and `o(Id,X,Y)`, built only for the bindings that some claim of the log gives, as the item says (every pair or triple of individuals would grow the program fast). The matcher can give them: match the condition's claim, its bound pronouns as blanks, against each pooled claim.
+- **The core pack** (`data/packs/core/`): its rule about giving follows one participant only (someone who is given something holds something). Once C5 has a row, write it over both, so that she holds what she was given.
+- **`src/interpret/translate-universals.test.ts`:** `askNew(log texts, question)` asks a question with a new noun of its own.
+- **C3:** a hinge's or a channel's next sentence is put in the frame's `hosted` before the program is written (`fillStandIns`), so a hinge over two sets gets the `thohem blarl.` form with nothing more to do. A sentence the hinge says as so (*because*) is claimed on its own when its hinge has no row.
+- **C4:** `unrowed` in `src/interpret/translate.ts` refuses a claim with a denied list on a detail that the claim is not denied through (`undeniedLandmark`). `Translator.term` reads the link of each pronoun in a list it writes as `ls(..)`.
+- **An ability in a condition has no row since C2**, so a hinge or a *because* over one is left whole.
+- **C1:** a set's owner is `detail(X, D)` in the body, from `kindOwners` in `translate-body.ts`; a hinge or a holder's view over such a set has no row.
+- **After a row edit:** `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts`, then `npm run grammar-rows -- --render --write`, then `--confirm` the sections it names. `npm run solve-rows` prints the table; `docs/meta/solver.md` holds no copy.
+- **Probe files:** `node scripts/reading.mjs probe FILE`, one file per cluster; people are `zazozon`, `zalazun`, `zahelan`.
 
 ## Decisions settled
 
@@ -85,4 +95,8 @@ Forecast: one phase for C3, C4 and C5, as the story's size says.
 - A clause of a rank join is `scoped` in standing, not claimed (autonomous, medium): `verb-and-stance-joins.md#vp-clause-forms` gives a priority and never says that the clauses happen.
 - A quote's words stay *told by someone* (autonomous, medium): no table or page says which verbs are of saying.
 - An answer names someone else's *I* only when the log has a name for them, and is left out otherwise (autonomous, *Following the grammar*, `here-there.md#deixis`).
+- After a period, only the same speaker's next plain sentence is a hinge's clause (autonomous, *Following the grammar*, `sentence-linkers.md#past-a-period`): a new act word, a linker or another speaker's sentence takes no part. The time hinges follow the same rule.
+- A denied landmark after a word that is no extra-noun hook has no row, rather than a denial of the one place (autonomous, medium): no page says what `blul` denies after `hedam` *between*, and the item allows either. It covers `habam` *before* and `ue` lists too, which gave the same wrong *yes*.
+- Item 5's list closes with `zol`, a rank and no *or*, so its test asks the ranked sentence back; the denial that leaves *he ran* is tested on `zel` (autonomous, *Following the grammar*, `rank-joins.md#rank-joins`).
+- A joined subject with any kin number relates each member to each other one (autonomous, *Following the grammar*, `generations.md#kin-generations`).
 - `xan` and `xun` stay apart from `xevewom` in a command (autonomous, *Following the grammar*): `sentence-linkers.md#sentence-linkers` says that `xevewom` stops nothing.
