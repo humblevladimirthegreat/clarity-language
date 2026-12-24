@@ -3157,9 +3157,10 @@
     "tracked": true
   },
   "scripts/lib/test-cache.test.ts": {
-    "hash": "c4c9cd52188e",
+    "hash": "685338addad9",
     "reads": [
       "package.json",
+      "scripts/lib/git-answers/test-cache.json",
       "tsconfig.json"
     ],
     "tracked": true
