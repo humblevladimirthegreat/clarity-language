@@ -351,6 +351,14 @@
     ],
     "tracked": true
   },
+  "scripts/grammar-exceptions.test.ts": {
+    "hash": "8956669c341a",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/grammar-rows.test.ts": {
     "hash": "dd7bd81100cb",
     "reads": [
