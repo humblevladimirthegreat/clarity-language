@@ -10,3 +10,4 @@ export type { Said, SentenceNo, Side, Sides, Stand } from "./sides.js";
 export { sameClaim } from "./same.js";
 export { LISTS, listsOf } from "./lists.js";
 export type { ArgumentLists, Line, ListName } from "./lists.js";
+export { WHAT_THE_LISTS_HOLD, formatLists } from "./format.js";

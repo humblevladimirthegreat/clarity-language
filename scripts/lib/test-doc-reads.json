@@ -4272,6 +4272,17 @@
     ],
     "tracked": true
   },
+  "src/argument/format.test.ts": {
+    "hash": "f35141bc58ed",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/argument/lists.test.ts": {
     "hash": "6d54e38b1f05",
     "reads": [

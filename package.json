@@ -65,6 +65,7 @@
     "parse": "node scripts/parse.mjs",
     "mind-map": "node scripts/mind-map.mjs",
     "highlight": "tsx scripts/highlight.ts",
+    "argument": "tsx scripts/argument.ts",
     "reading": "node scripts/reading.mjs",
     "spec": "node scripts/spec.mjs",
     "find": "node scripts/find.mjs",

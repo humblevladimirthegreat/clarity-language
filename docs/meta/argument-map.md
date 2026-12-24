@@ -73,3 +73,8 @@ Two claims are the same (`sameClaim`, `src/argument/same.ts`) when each fits the
 - **What the lists miss:** a counter-case to an *every* or an *if*, half of an *and*, and a claim said with more detail. A smaller denial (*it didn't break at night*) is no denial of the whole. An empty list never means that two people agree on nothing, and a tool that shows the lists says so.
 
 The exchanges the rules were tried on are in `src/argument/trial.test.ts`, each with its lines.
+
+## The command
+<a id="command"></a>
+
+`npm run argument -- FILE` prints an exchange file's lists (`scripts/argument.ts`, its text from `formatLists` in `src/argument/format.ts`): each list that holds something, then each no to a whole sentence, then each turn that does not parse, which makes it exit 1.
