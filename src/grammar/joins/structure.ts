@@ -271,9 +271,9 @@ export const grammar = {
           table: {
             row: 28,
             title: "Likeness among the members (R4c-6)",
-            keys: "`shared:distribute` with `overlay:likeness:adjective`",
-            anchors: "`relations.md` (likeness)",
-            program: "Named members with no verb and a SHARED likeness with no `bl-` word (`zazozon zalazun zal gewem.`): for each ordered pair A ≠ B the term of `A gewem blB.`, `holds(T[A][B]) :- on(Id).`; no member rule. The verbless case of row 76, which derives the same terms from a claim with a verb",
+            keys: "`shared:distribute` with `overlay:likeness:adjective`, or with a kin number (`lexReading:number` with a generation)",
+            anchors: "`relations.md` (likeness), `generations.md#kin-generations`",
+            program: "Named members with no verb and a SHARED likeness or kin number with no `bl-` word (`zazozon zalazun zal gewem.`, `zazozon zalazun zal growamol.`): for each ordered pair A ≠ B the term of `A gewem blB.` (`A growamol blB.`), `holds(T[A][B]) :- on(Id).`; no member rule. The verbless case of row 76, which derives the same terms from a claim with a verb",
           },
         },
       ],

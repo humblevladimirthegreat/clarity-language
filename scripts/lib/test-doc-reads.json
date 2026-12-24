@@ -8073,7 +8073,7 @@
     "tracked": true
   },
   "src/interpret/translate-members.test.ts": {
-    "hash": "fd9101c41876",
+    "hash": "f82a896221b5",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
