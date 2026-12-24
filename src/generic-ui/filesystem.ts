@@ -5,6 +5,7 @@
  * and tools import this.
  */
 import { readFileSync } from "node:fs";
+import { realpath } from "node:fs/promises";
 import { homedir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -57,11 +58,28 @@ function absoluteOf(path: string, served: readonly string[]): string {
   return under.find((p) => served.some((folder) => isWithin(folder, p))) ?? under[0] ?? resolve(said);
 }
 
-/** A path and the folders it sits in, each absolute and relative to each folder of `served` that it is in; a folder with a slash at its end too. */
-function spellingsOf(path: string, served: readonly string[]): PathSpellings {
+/** Where a path leads once every link in it is followed; undefined for one that leads nowhere the host can see, which has no other name to give. */
+async function realOf(path: string): Promise<string | undefined> {
+  try {
+    return await realpath(path);
+  } catch (error) {
+    // fallback: the person may name a file that is not there, and the server's own refusal tells them
+    if (UNRESOLVED.has((error as NodeJS.ErrnoException).code)) return undefined;
+    throw error;
+  }
+}
+const UNRESOLVED: ReadonlySet<string | undefined> = new Set(["ENOENT", "ENOTDIR", "ELOOP", "EACCES", "ENAMETOOLONG", "ERR_INVALID_ARG_VALUE"]);
+
+/**
+ * A path and the folders it sits in, both as written and with its links followed: each absolute, and relative to each
+ * folder of `served` that it is in; a folder with a slash at its end too.
+ */
+async function spellingsOf(path: string, served: readonly string[]): Promise<PathSpellings> {
   const spelled = (p: string): string[] => [p, ...served.filter((folder) => isWithin(folder, p)).map((folder) => relative(folder, p) || ".")];
-  const at = absoluteOf(path, served);
-  return { paths: [...new Set(spelled(at))], folders: [...new Set(foldersOver(at).flatMap(spelled).flatMap((f) => (f.endsWith("/") ? [f] : [f, `${f}/`])))] };
+  const written = absoluteOf(path, served);
+  const real = await realOf(written);
+  const both = real === undefined ? [written] : [written, real];
+  return { paths: [...new Set(both.flatMap(spelled))], folders: [...new Set(both.flatMap(foldersOver).flatMap(spelled).flatMap((f) => (f.endsWith("/") ? [f] : [f, `${f}/`])))] };
 }
 
 export type FilesystemAdapter = McpAdapter & Required<Pick<Adapter, "spellings">>;
@@ -70,6 +88,7 @@ export type FilesystemAdapter = McpAdapter & Required<Pick<Adapter, "spellings">
 export async function connectFilesystem(folders: readonly string[], { writes = false }: { writes?: boolean } = {}): Promise<FilesystemAdapter> {
   const program = fileURLToPath(import.meta.resolve("@modelcontextprotocol/server-filesystem/dist/index.js"));
   const server = await connectMcp({ command: process.execPath, args: [program, ...(writes ? [] : ["--read-only"]), "--", ...folders], stderr: "ignore" });
-  const served = folders.map((folder) => resolve(expandHome(folder)));
+  // As the server keeps them: each folder as given, and where it leads.
+  const served = (await Promise.all(folders.map(async (folder) => [resolve(expandHome(folder)), await realOf(resolve(expandHome(folder)))]))).flat().filter((f) => f !== undefined);
   return { ...server, spellings: (path) => spellingsOf(path, served) };
 }

@@ -1,6 +1,6 @@
 /** End to end over the MCP project's reference filesystem server, on a temporary folder. */
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
@@ -23,6 +23,9 @@ before(async () => {
   writeFileSync(join(root, "notes/today.txt"), "Walk the dog.");
   writeFileSync(join(root, "plans/one.txt"), "One.");
   writeFileSync(join(root, "plans/two.txt"), "Two.");
+  mkdirSync(join(root, "links"));
+  symlinkSync(join(root, "notes"), join(root, "links/folder"));
+  symlinkSync(join(root, "notes/today.txt"), join(root, "links/file.txt"));
   server = await connectFilesystem([root]);
 });
 after(async () => {
@@ -118,6 +121,15 @@ describe("a rule over a folder or a path", () => {
       await say(`z<${folder}> davonal vovonal.`);
       const r = await say("yol davonar vanalayebel.");
       assert.deepEqual([made(r), reasons(r)], [[], [`forbidden: zezuyon d<${folder}/today.txt> vanalayebel.`]]);
+    }
+  });
+
+  it("holds back a read through a link to the folder, to a file in it, or to one banned file", async () => {
+    const folder = ui(rules(HELD("notes")));
+    const file = ui(rules("zezuyon d<notes/today.txt> vanalayebel hwuvul."));
+    for (const path of ["links/folder/today.txt", "links/file.txt", join(root, "links/file.txt")]) {
+      for (const say of [folder, file]) assert.match(reasons(await say(READ(path)))[0] ?? "it ran", FORBIDDEN, path);
+      assert.equal(made(await ui()(READ(path))).length, 1, path);
     }
   });
 
