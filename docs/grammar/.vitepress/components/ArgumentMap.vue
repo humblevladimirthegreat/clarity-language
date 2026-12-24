@@ -206,10 +206,10 @@ onBeforeUnmount(() => {
   <div ref="root" class="argument">
     <p v-if="status === 'error'" class="warn">Could not load lexicon. {{ errorMessage }}</p>
     <form v-if="!exchange" class="names" @submit.prevent="start">
-      <label>First person <input v-model="names[0]" autocomplete="off" spellcheck="false" /></label>
-      <label>Second person <input v-model="names[1]" autocomplete="off" spellcheck="false" /></label>
+      <label for="argument-first">First person <input id="argument-first" v-model="names[0]" autocomplete="off" spellcheck="false" /></label>
+      <label for="argument-second">Second person <input id="argument-second" v-model="names[1]" autocomplete="off" spellcheck="false" /></label>
       <button type="submit" class="main">Start</button>
-      <label class="file">Open a file <input type="file" accept=".txt,text/plain" @change="openFile" /></label>
+      <label class="file" for="argument-file">Open a file <input id="argument-file" type="file" accept=".txt,text/plain" @change="openFile" /></label>
       <p v-if="namesError" class="warn" role="status">{{ namesError }}</p>
     </form>
 
@@ -237,7 +237,7 @@ onBeforeUnmount(() => {
         <form class="write" @submit.prevent="send">
           <fieldset>
             <legend>Who writes</legend>
-            <label v-for="(name, i) in exchange.names" :key="name"><input v-model="by" type="radio" name="argument-by" :value="i" /> {{ name }}</label>
+            <label v-for="(name, i) in exchange.names" :key="name" :for="`argument-by-${i}`"><input :id="`argument-by-${i}`" v-model="by" type="radio" name="argument-by" :value="i" /> {{ name }}</label>
           </fieldset>
           <p v-if="target" class="target">
             Replies to <code>{{ wordsAt(target) }}</code> in turn {{ target.turn + 1 }}.
@@ -261,7 +261,7 @@ onBeforeUnmount(() => {
       <div class="share">
         <button type="button" class="side" :disabled="!exchange.turns.length" @click="makeLink">Make a link</button>
         <button type="button" class="side" :disabled="!exchange.turns.length" @click="saveFile">Save as a file</button>
-        <label class="file">Open a file <input type="file" accept=".txt,text/plain" @change="openFile" /></label>
+        <label class="file" for="argument-file">Open a file <input id="argument-file" type="file" accept=".txt,text/plain" @change="openFile" /></label>
         <button type="button" class="side" @click="startAgain">Start again</button>
         <div v-if="link" role="status">
           <p v-if="link.tooLong">This exchange is too long for a link. Save it as a file and send that instead.</p>
@@ -295,7 +295,8 @@ onBeforeUnmount(() => {
 .share > div {
   flex-basis: 100%;
 }
-input:not([type]),
+#argument-first,
+#argument-second,
 textarea,
 .link {
   box-sizing: border-box;
