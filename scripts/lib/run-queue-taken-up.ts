@@ -12,7 +12,7 @@ import { gitPatient, type GitResult } from "./git-run.ts";
 import { notePending } from "./missing-prices.ts";
 import { annotateStep, stepMissingPrices } from "./run-queue-lines.ts";
 import { type StopScope, SlotEnd } from "./run-queue-modes.ts";
-import { moveRunState } from "./run-queue-park.ts";
+import { moveRunState, restoreReports } from "./run-queue-park.ts";
 import { runPhases } from "./run-queue-phases.ts";
 import { plan, startRun } from "./run-queue-planning.ts";
 import type { Reading } from "./run-queue-procs.ts";
@@ -136,6 +136,7 @@ export async function advance(tr: QueueRun, id: string, resumed: boolean): Promi
         await startRun(tr, id, resumed);
         break;
       case "running":
+        restoreReports(tr.deps.worktree(id), id);
         await runPhases(tr, id);
         break;
       case "finishing":

@@ -49,7 +49,7 @@ describe("run-queue parked stories", () => {
   });
 
   it("a PARKED phase parks its story in the store with the report's decisions, writing nothing on main; once each is answered the next launch takes it up, clears the park, rebases and reruns the phase", async () => {
-    const { w, first, open, openPhases, lifted, last, inRun } = (await replayAsync(SCENES, "takeUp")).result;
+    const { w, first, open, openPhases, lifted, last, restored, inRun } = (await replayAsync(SCENES, "takeUp")).result;
     assert.equal(first.exit, 0);
     assert.deepEqual(first.phases, ["alpha:1", "beta:1", "beta:2"]);
     assert.equal(first.status, "running");
@@ -65,6 +65,7 @@ describe("run-queue parked stories", () => {
     assert.ok(!first.mainGit.some((a) => a[0] === "commit" && a.some((s) => s.startsWith("alpha"))), "no commit on main for the park");
     assert.ok(!first.reportOnMain, "the report stays on the run branch");
     assert.ok(first.reportInRun);
+    assert.ok(!first.earlierLeft, "the park moves an earlier phase's report too");
     assert.equal(epicStatus(first.epic), "READY", "the epic stays where it is, READY");
     for (const dir of OLD_EPIC_DIRS) assert.ok(!existsSync(join(w.root, dir, "alpha-epic.md")), dir);
     assert.ok(w.store.events().some((e) => e.command.kind === "parked" && e.command.subject.id === "alpha"), "the park is a parked command in the store");
@@ -77,6 +78,7 @@ describe("run-queue parked stories", () => {
     assert.equal(last, 0, "a settled parked story needs no --resume");
     assert.deepEqual(w.phases, ["alpha:1", "beta:1", "beta:2", "alpha:1:rest", "alpha:2"]);
     assert.ok(w.store.events().some((e) => e.command.kind === "park-cleared" && e.command.id === "alpha"), "the take-up clears the park");
+    assert.ok(restored, "the take-up copies the earlier phase's report back, where the retro reads it");
     // The rebase takes main in, where beta's merge is, before the phase reruns.
     const rebase = inRun.indexOf("rebase main");
     assert.ok(rebase >= 0 && inRun.indexOf("phase") > rebase, inRun.join("\n"));

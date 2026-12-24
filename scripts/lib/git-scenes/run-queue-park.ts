@@ -106,9 +106,15 @@ export const SCENES = defineScenes("run-queue-park", {
    */
   takeUp: scene(["alpha", "beta"], async (c) => {
     const w = parkWorld(c, ["alpha", "beta"], TWO);
+    // An earlier phase's report lies beside the parking one, so the park moves both.
+    const earlier = join(w.deps.worktree("alpha"), "tmp", "state", "full-runs", "alpha-phase-0.md");
+    w.afterPhase = (count) => {
+      if (count === 1) writeFileSync(earlier, "DONE\n");
+    };
     const exit = await new QueueRun(w.deps, { resume: false }).run();
     const alpha = w.run("alpha");
     const first = {
+      earlierLeft: existsSync(earlier),
       exit,
       phases: [...w.phases],
       status: alpha.life.status,
@@ -128,8 +134,14 @@ export const SCENES = defineScenes("run-queue-park", {
     const lifted = parkIn(w, "alpha")?.lifted;
     const from = w.git.length;
     const mark = markNextPhase(w);
+    const marked = w.afterPhase;
+    let restored = false;
+    w.afterPhase = (count) => {
+      marked?.(count);
+      restored ||= existsSync(earlier);
+    };
     const last = await new QueueRun(w.deps, { resume: false }).run();
-    return { w, first, open, openPhases, lifted, last, inRun: runCalls(w, "alpha", from, mark()) };
+    return { w, first, open, openPhases, lifted, last, restored, inRun: runCalls(w, "alpha", from, mark()) };
   }),
   /** Alpha parks; the commit of its run state on the run branch is refused by a `commit-msg` hook, and beta runs on. */
   commitRefused: scene(
