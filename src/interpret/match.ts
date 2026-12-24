@@ -759,8 +759,9 @@ export type FramePath = {
   islands?: Reading[];
   /**
    * The outermost reading fills a stand-in right before a period (`zuwen vuorn. zalazun vehohel.`,
-   * sentence-linkers.md#past-a-period): the frame path of the reading with the stand-in, and its link. It nests nowhere,
-   * so its `readings` start at itself. Absent for any other.
+   * sentence-linkers.md#past-a-period), a hinge's or a channel's included (`thohem blarl. zodozel vodozel.`): the frame
+   * path of the reading with the stand-in, and its link (`standIn`, or `grounds` with the hinge or channel as its
+   * `frame`). It nests nowhere, so its `readings` start at itself. Absent for any other.
    */
   stoodFor?: { path: FramePath; link: Link };
 };
@@ -772,7 +773,7 @@ function stoodForIn(tree: Map<Reading, Parent | undefined>): Map<ReadingId, { re
   const known = STOOD_FOR.get(tree);
   if (known) return known;
   const out = new Map<ReadingId, { reading: Reading; link: Link }>();
-  for (const reading of tree.keys()) for (const link of reading.links) if (link.kind === "standIn" && link.to) out.set(link.to, { reading, link });
+  for (const reading of tree.keys()) for (const link of reading.links) if ((link.kind === "standIn" || (link.kind === "grounds" && link.frame)) && link.to) out.set(link.to, { reading, link });
   STOOD_FOR.set(tree, out);
   return out;
 }

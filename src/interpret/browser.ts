@@ -28,7 +28,7 @@ export type { Evidence } from "./evidence.js";
 export { FAMILY_LABELS, frameLabel } from "./labels.js";
 export { FAMILY_TERMS, REACH_LINES, inspectNotes, notesForToken } from "./inspect-notes.js";
 export type { CarriedNote, CoverNote, FamilyTerm, FrameNote, InspectNotes, SentenceNote } from "./inspect-notes.js";
-export { NO_ROW, STANDING, commitment, plain, standingOf, standingRow } from "./standing.js";
+export { NO_ROW, STANDING, calledFor, commitment, plain, replyTo, standingOf, standingRow } from "./standing.js";
 export type { Commitment, Mode, Owner, OwnerKind, Place, StandingRow, Step } from "./standing.js";
 export { KIND_ROWS, NOT_STATED, notStated, statementKind } from "./kinds.js";
 export type { KindInput, KindRow, NotStatedRow, StatementKind } from "./kinds.js";

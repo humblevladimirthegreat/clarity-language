@@ -1,0 +1,38 @@
+/** The words of the clause a reading comes from, for a tool that shows it in its text. Browser-safe: no Node APIs. */
+import { invariant } from "../assert.js";
+import type { Reading } from "./types.js";
+
+/** A word of a text: its position (`LexWord.at`) and its spelling as written. */
+export type PassageWord = { at: number; raw: string };
+
+/** A quote's readings point into the quote's own parse, so their word positions are not the text's. */
+const inQuote = (reading: Reading): boolean => reading.id.includes("/q");
+
+/** Every word under a clause, leaving out its dependent sentence (another reading's clause). */
+function collect(node: unknown, out: Map<number, string>, seen: Set<object>): void {
+  if (node === null || typeof node !== "object" || seen.has(node)) return;
+  seen.add(node);
+  if (Array.isArray(node)) {
+    for (const item of node) collect(item, out, seen);
+    return;
+  }
+  const record = node as { raw?: unknown; at?: unknown };
+  if (typeof record.raw === "string" && typeof record.at === "number") {
+    out.set(record.at, record.raw);
+    return;
+  }
+  for (const [key, value] of Object.entries(record)) if (key !== "dependent") collect(value, out, seen);
+}
+
+/**
+ * The words of the clause at the end of a path (`FramePath.readings`), in text order: the clause's own words, without its
+ * dependent; for one inside a quote, the words of the clause that holds the quote.
+ */
+export function clauseWords(readings: readonly Reading[]): PassageWord[] {
+  const quoteAt = readings.findIndex(inQuote);
+  const reading = quoteAt === -1 ? readings[readings.length - 1] : readings[quoteAt - 1];
+  invariant(reading, `clause words: ${readings[quoteAt]?.id ?? "an empty path"} has no clause around it`);
+  const out = new Map<number, string>();
+  collect(reading.source.clause, out, new Set());
+  return [...out].sort(([a], [b]) => a - b).map(([at, raw]) => ({ at, raw }));
+}
