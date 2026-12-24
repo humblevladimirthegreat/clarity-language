@@ -83,6 +83,18 @@ export function hookCompoundEnding(hook: ExtraNounMember): Ending {
   return parts.ending;
 }
 
+const HOOKS_LONGEST_FIRST = new WeakMap<FormInventory, readonly { spelling: string; job: string }[]>();
+
+/** The extra-noun hooks as `inventory` spells them, longest first, built once per inventory. */
+function hooksLongestFirst(inventory: FormInventory): readonly { spelling: string; job: string }[] {
+  let hooks = HOOKS_LONGEST_FIRST.get(inventory);
+  if (!hooks) {
+    hooks = longestFirst(inventory, "parser.HOOK_EXTRA_NOUN", membersIn("parser.EXTRA_NOUN_HOOKS", "parser.HOOK_EXTRA_NOUN"));
+    HOOKS_LONGEST_FIRST.set(inventory, hooks);
+  }
+  return hooks;
+}
+
 /**
  * Split a prefix-less citation as written in `inventory` (`awalalul`) into a five-letter left + extra-noun hook, by
  * shape alone: its cited ending is the inventory's spelling of **-l** / **-m**, and its hook the inventory's spelling of
@@ -95,7 +107,7 @@ export function parseHookCompoundCite(cite: string, inventory: FormInventory): H
   }
   const lefts: readonly LeftEnding[] = [ENDING.concrete, ENDING.abstract];
   // Longest first, so a stacked hook is tried before a simplex one it ends in.
-  for (const { job, spelling: hook } of longestFirst(inventory, "parser.HOOK_EXTRA_NOUN", membersIn("parser.EXTRA_NOUN_HOOKS", "parser.HOOK_EXTRA_NOUN"))) {
+  for (const { job, spelling: hook } of hooksLongestFirst(inventory)) {
     if (!cite.endsWith(hook) || cite.length < hook.length + 4) continue;
     const leftCite = cite.slice(0, -hook.length);
     const leftEnding = lefts.find((ending) => leftCite.endsWith(memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory)));
