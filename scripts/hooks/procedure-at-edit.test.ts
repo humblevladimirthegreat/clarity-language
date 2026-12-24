@@ -358,6 +358,8 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due(`cat > tmp/scratch/n.md <<'EOF'\nnode scripts/reading.mjs probe a.probe\nEOF`), [], "a heredoc's body is no call");
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "reading-probe");
     assert.match(warning.text, /For people use `zazozon`, `zalazun` and `zahelan`/);
+    assert.match(warning.text, /Before you write a fix, print the failing sentence's reading \(`node scripts\/reading\.mjs 'TEXT'`\)/);
+    assert.match(warning.text, /run `engine-diff` only once the probe answers right/);
     assert.match(warning.text, /with `asker: \{ turn: N \}`\. A probe question has no turn, so its \*we\* gives `unknown`/);
   });
 

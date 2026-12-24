@@ -213,6 +213,8 @@ export const WARNINGS = [
     text:
       "reading-probe: probe in batches: write every sentence you test into one `node scripts/reading.mjs probe` file (cases separated by `---`), run " +
       "it once, and re-probe only what surprised you. Never add `--program` to a batch; use it on one case (`--case N`, `--terms a,b`). " +
+      "Before you write a fix, print the failing sentence's reading (`node scripts/reading.mjs 'TEXT'`) and its program lines " +
+      "(`probe --case N --program FILE`), to see which code writes it; run `engine-diff` only once the probe answers right. " +
       "For people use `zazozon`, `zalazun` and `zahelan`: a word the lexicon does not list is left unread, a word on **-r** resumes an earlier one, " +
       "and a common noun on **-l** is a new one at each mention. A question's *we* is the log's only when it is asked as a turn: in a test, " +
       "`readQuestion(log, text, tables, { speaker })` with `asker: { turn: N }`. A probe question has no turn, so its *we* gives `unknown`, " +
