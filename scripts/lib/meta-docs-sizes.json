@@ -14,8 +14,8 @@
     "docs/meta/grammar-docs.md": 19950,
     "docs/meta/grammar-tables.md": 3200,
     "docs/meta/hygiene-checks.md": 1250,
-    "docs/meta/interpreter-hosts.md": 2150,
-    "docs/meta/interpreter.md": 8750,
+    "docs/meta/interpreter-hosts.md": 3700,
+    "docs/meta/interpreter.md": 10100,
     "docs/meta/language-name.md": 250,
     "docs/meta/learning-levels.md": 3200,
     "docs/meta/meta-docs.md": 3750,
@@ -50,13 +50,14 @@
     "docs/meta/releases.md": 750,
     "docs/meta/round-trip.md": 2100,
     "docs/meta/site-redirects.md": 950,
-    "docs/meta/solver-jobs.md": 1800,
+    "docs/meta/solver-jobs.md": 2050,
     "docs/meta/solver.md": 3950,
+    "docs/meta/structural-search.md": 2700,
     "docs/meta/structure-highlighting.md": 2750,
     "docs/meta/test-caches.md": 2050,
     "docs/meta/testing.md": 3200,
     "docs/meta/translation-exercises.md": 7750,
-    "docs/meta/wizard-game.md": 1050
+    "docs/meta/wizard-game.md": 4050
   },
   "sections": {
     "AGENTS.md": {
