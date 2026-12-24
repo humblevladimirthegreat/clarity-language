@@ -20,7 +20,7 @@ import { sourceHash } from "./doc-reads.ts";
 import { git as realGit, type GitRun } from "./git-run.ts";
 import { BUILD_JOBS, commandLine, type BuildJob, type JobCache } from "./build-jobs.ts";
 import { blobHash, readJson, readTree, unitKeys, writeJson, type FileKey, type KeyUnit } from "./test-cache.ts";
-import { scanImports, type ImportScan } from "./test-imports.ts";
+import { scanImports, scanKey, type ImportScan } from "./test-imports.ts";
 
 /** Bumped when the key's recipe or the stored shape changes, so every stored key misses. */
 const CACHE_VERSION = 1;
@@ -184,8 +184,9 @@ export function planJobs(root: string, use: boolean, jobs: readonly BuildJob[] =
   const scans: Record<string, ImportScan> = {};
   const scan = (path: string): ImportScan => {
     const hash = tree.get(path) ?? outside(path)!;
-    scans[hash] ??= stored[hash] ?? scanImports(readFileSync(join(root, path), "utf8"));
-    return scans[hash]!;
+    const key = scanKey(hash);
+    scans[key] ??= stored[key] ?? scanImports(readFileSync(join(root, path), "utf8"));
+    return scans[key]!;
   };
   const units = jobUnits(jobs, { records, source: (path) => readFileSync(join(root, path), "utf8"), exists: (path) => existsSync(join(root, path)) });
   const keys = unitKeys(units, { tree, scan, node: process.version, outside, shared: SHARED_INPUTS, listing: "names" });

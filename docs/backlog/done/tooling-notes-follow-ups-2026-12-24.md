@@ -76,6 +76,10 @@ Parts, in order: Part 1, What the scoped check and `grammar-sets` miss; Part 2, 
 
 **Files:** `docs/meta/procedures/session-builds.md`, `.claude/agents/auditor.md`, `docs/meta/procedures/conducting.md`, `docs/meta/procedures/backlog.md`, `.claude/agents/phase-owner.md`, `docs/meta/optimization-ledger.md`, `docs/backlog/epics/optimization.md`, `letter-sheet-forms-memo.md`
 
+## Dropped
+
+- 2026-12-23 (retro of unused-results-signature-first.md), Part 4: `letter-sheet-forms-memo.md` is done (`836232028`), so its Definition of Done is no longer read; the general rule goes into `optimization.md` with the next item.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason

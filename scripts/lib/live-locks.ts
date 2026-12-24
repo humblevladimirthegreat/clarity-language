@@ -76,9 +76,7 @@ export function storyCheckouts(mainRoot: string, id: string): StoryCheckout[] {
 export function checkoutsMemory(mainRoot: string, checkouts: readonly StoryCheckout[], now: number): { kb: number; at: string; parts: { checkout: string; kb: number }[] } | null {
   const sample = latestSample(machineLoadLog(mainRoot));
   if (!sample) return null;
-  const age = now - Date.parse(sample.t);
-  // `>` alone would pass a NaN age as fresh.
-  if (Number.isNaN(age) || age > SAMPLE_FRESH_MS) return null;
+  if (now - Date.parse(sample.t) > SAMPLE_FRESH_MS) return null;
   const parts = checkouts.map((c) => ({ checkout: c.label, kb: sample.checkoutKb?.[c.label] ?? 0 })).filter((p) => p.kb > 0);
   return { kb: parts.reduce((sum, p) => sum + p.kb, 0), at: sample.t, parts };
 }

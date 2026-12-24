@@ -111,12 +111,6 @@ describe("grammar-rows arguments", () => {
     assert.deepEqual(parseArgs(["--own-summaries", "a.md", "--base", "HEAD"]), { ownSummaries: ["a.md"], base: "HEAD" });
     assert.throws(() => parseArgs(["--own-summaries", "--write"]), ArgError);
     assert.throws(() => parseArgs(["--render", "--base", "HEAD"]), ArgError);
-    assert.throws(() => parseArgs(["--summary-only", "--write"]), ArgError);
-  });
-
-  it("takes --by-section only with --summary-only", () => {
-    assert.deepEqual(parseArgs(["--summary-only", "a.md", "--by-section"]), { summaryOnly: ["a.md"], bySection: true });
-    assert.throws(() => parseArgs(["--by-section"]), ArgError);
   });
 
   it("refuses a page path the page-name lookup does not reach", () => {

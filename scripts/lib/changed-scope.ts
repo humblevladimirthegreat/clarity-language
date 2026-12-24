@@ -6,8 +6,8 @@
  * when something other than Markdown or plain text changed, and `tsc vitepress` and `tsc runner-ui`
  * only when a file under their project's folder changed. `lint ageben` runs on the changed grammar
  * pages and `test` on the changed test files, the `X.test.ts` beside each changed `X.ts` / `X.mjs`,
- * the test files that import a changed source directly (not only through another file, and not
- * type-only), the test files that list the folder of a changed file other than a test or Markdown
+ * the test files that import a changed source directly (not type-only; those it reaches through another file are
+ * changed-reach.ts's), the test files that list the folder of a changed file other than a test or Markdown
  * (scripts/lib/folder-tests.ts), the browser-entries test on any `src/` code change, the round-trip ratchet test on a
  * code change to the reader, the realizer or the round trip, and the tests recorded as reading a changed file, a doc
  * or not (scripts/lib/doc-reads.ts). A change to checkpoint material
@@ -154,8 +154,8 @@ export const GRAMMAR_REGISTRY = "src/grammar/index.ts";
  * whether the change touches checkpoint material or a form table; `exists` sees the working tree, `hasCheckpoint` says
  * whether a page holds a Practice section or `checkpoint` front matter (its allowlist row), `docTestsFor` gives the tests whose
  * recorded reads cover any changed path, a doc or not (a deleted one counts: its readers must still pass without it), and `importerTests`
- * gives the test files that import a changed source directly. Transitive importers are left to the
- * phase's `npm test` before its full verify: for a row file they reach most of `src/parse`. A changed row file
+ * gives the test files that import a changed source directly. Of the tests that
+ * import one only through other modules, `changedReach` (changed-reach.ts) adds the nearest and names the rest. A changed row file
  * (one of `rowFiles`, from {@link rowFilesOf}) also selects the tests that import {@link GRAMMAR_REGISTRY} directly,
  * which read every row file through it; in a wave the registry is a hub, so `importerTests` gives none.
  * `folderTests` gives the test files that list a folder, or with `recursive` only those whose listing

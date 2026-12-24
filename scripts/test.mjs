@@ -36,6 +36,8 @@ import { testFailureClose, testFailureLines } from "./lib/build-output.ts";
 import { holdHeavyLock, holdTestSlot } from "./lib/heavy-lock.mjs";
 import { guardJob } from "./lib/mem-guard.mjs";
 import { TEST_PATTERNS, expandTestArgs } from "./lib/test-files.ts";
+import { keepFailedLog } from "./lib/failed-log.ts";
+import { namesReporter, shardLine } from "./lib/test-shard-line.ts";
 import { parserFilesOf, readParserFiles } from "./lib/test-imports.ts";
 import { cacheMode, carriedTimes, planFromCache, updateCache, writeResults } from "./lib/test-cache.ts";
 import { NO_LOADS, parseLoads, parseTimes, planShards, processPlanFlag, readOwnProcessFiles, readRunTimes, readShardGroups, slowestTestLines } from "./lib/test-shards.ts";
@@ -68,7 +70,7 @@ const cli = defineCli({
     "NODE_OPTIONS: a full run with --test-isolation=process crashed the machine. A run of named FILEs may use them.\n\n" +
     "On failure, stdout ends with a footer: each failing test's file:line, name and assertion (the fix and the rule's\n" +
     "docs/meta/ anchor where the test states them), and the command that reruns its file. Read it instead of rerunning.\n" +
-    "Full output: tmp/logs/test-last.log; BUILD_VERBOSE=1 prints every shard's full output.\n" +
+    "Full output: tmp/logs/test-last.log, and the last failed run's, which a run that passes leaves, tmp/logs/test-last-failed.log; BUILD_VERBOSE=1 prints every shard's full output.\n" +
     "A bare `tsx --test` or `node --test` is refused by a hook when its output reaches the transcript (a failed\n" +
     "assert.match prints its whole input): use npm test -- FILE. Vitest is not installed: never run `npx vitest`.\n" +
     "Every file of a shard runs in one process: register beforeEach / afterEach inside a describe, never at top level.\n" +
@@ -81,7 +83,7 @@ const cli = defineCli({
     "test-only": { type: "boolean", help: "run only the tests marked `only`" },
     "test-concurrency": { type: "string", value: "N", check: (value) => /^[1-9]\d*$/.test(value) || "a positive whole number of files", help: "how many test files node runs at once in a shard; only with FILE" },
     "test-timeout": { type: "string", value: "MS", check: (value) => /^\d+$/.test(value) || "a whole number of milliseconds", help: "fail a test that runs longer than MS milliseconds (0: no limit); a run of named files fails a test past 60 s unless given --test-timeout" },
-    "test-reporter": { type: "string", value: "NAME", multiple: true, help: "node's reporter (spec, dot, tap, …, or a module); a full run with one records no times" },
+    "test-reporter": { type: "string", value: "NAME", multiple: true, help: "node's reporter (spec, dot, tap, …, or a module), its output printed whole; a full run with one records no times" },
     "test-reporter-destination": { type: "string", value: "DEST", multiple: true, help: "where the matching --test-reporter writes (stdout, stderr, or a file)" },
     budgets: { type: "boolean", help: "a full run: print the test cost warnings, which are otherwise only hygiene findings (npm run hygiene): files and tests over their budgets, and a run over the suite record (not passed to node; TEST_BUDGETS=1 does the same through the build and verify)" },
     "no-cache": { type: "boolean", help: "a full run: run every test file, even one whose inputs are unchanged since it passed (not passed to node; TEST_NO_CACHE=1 does the same through the build and verify)" },
@@ -99,7 +101,7 @@ const cli = defineCli({
   exits: {
     0: "every test passed",
     1: ["a test failed", "a full run asked for in a unit worktree"],
-    2: ["a bad argument", "a named directory holds no test file", "a full run given a flag that changes its process plan"],
+    2: ["a bad argument", "a named path is not on disk", "a named directory holds no test file", "a full run given a flag that changes its process plan"],
     124: "a run of named files held its test slot past TEST_RUN_TIMEOUT_MS and was stopped",
   },
 });
@@ -121,6 +123,8 @@ const SHARDS = Number.isInteger(requested) && requested > 0 ? requested : 4;
 
 const flags = [...given.filter(({ name }) => name !== "times" && name !== "budgets" && name !== "no-cache" && name !== "memory").map(({ name, value }) => (value === true ? `--${name}` : `--${name}=${value}`)), ...nodeArgs];
 const named = parsed.FILE;
+// A named reporter's output is printed whole, and stands in for the failure footer, which reads spec's.
+const reporter = namesReporter(flags);
 // A run of named files fails a test past 60 s unless given --test-timeout (0: no limit), so a hung test costs a
 // minute, not the whole slot. Kept out of `flags`, which also decides the record and the cache mode.
 const timeoutGiven = given.some(({ name }) => name === "test-timeout") || nodeArgs.some((arg) => arg === "--test-timeout" || arg.startsWith("--test-timeout="));
@@ -136,6 +140,14 @@ if (refusal) {
   console.error(refusal);
   process.exit(1);
 }
+// Before the slot: a run that names a path not on disk is refused at once.
+let files;
+try {
+  files = named.length ? expandTestArgs(root, named) : globSync(TEST_PATTERNS, { cwd: root }).sort();
+} catch (error) {
+  console.error(error.message);
+  process.exit(2);
+}
 // Before any process starts: the guard stops the run, and everything it started, if it runs away (scripts/lib/mem-guard.mjs).
 guardJob(named.length ? `npm test -- ${named.join(" ")}` : "npm test");
 if (!named.length) await holdHeavyLock(root);
@@ -146,13 +158,6 @@ sweepScratch();
 // After the slot: a run that waits holds no folder. Before any shard: each inherits TMPDIR.
 holdRunTmp(root);
 
-let files;
-try {
-  files = named.length ? expandTestArgs(root, named) : globSync(TEST_PATTERNS, { cwd: root }).sort();
-} catch (error) {
-  console.error(error.message);
-  process.exit(2);
-}
 let times = new Map();
 let loads = NO_LOADS;
 try {
@@ -313,11 +318,8 @@ function runShard(index) {
       const wall = (Date.now() - start) / 1000;
       const load = timed ? recordShard(timesLog(index), { start, wall, own, parser: plan[index - 1].parser }) : undefined;
       if (record) recordProcesses(index, code === 0);
-      // The shard's own summary is the last one: a child a test runs may print its own summary first.
-      const count = (label) => [...out.matchAll(new RegExp(`ℹ ${label} (\\d+)`, "g"))].at(-1)?.[1] ?? "?";
-      if (verbose || (raw && code !== 0)) process.stdout.write(out);
-      const loading = load === undefined ? "" : `, ${load.toFixed(1)}s loading`;
-      const status = `${code === 0 ? "✓" : "✗"} shard ${index}/${shards}: ${count("pass")}/${count("tests")} passed (${wall.toFixed(1)}s${loading})`;
+      if (verbose || reporter || (raw && code !== 0)) process.stdout.write(out);
+      const status = shardLine({ index, shards, code, out, wall, load, reporter });
       console.log(status);
       resolve({ code, out: `${out}${status}\n` });
     });
@@ -352,7 +354,9 @@ function saveResults() {
 }
 mkdirSync(tmpPath("logs"), { recursive: true });
 writeFileSync(tmpPath("logs", "test-last.log"), results.map((r) => r.out).join("\n"));
-if (failed.length && !verbose && !raw) {
+// Kept past the next run that passes, so a rerun never loses the only record of a failure.
+if (failed.length) keepFailedLog(tmpPath("logs", "test-last.log"));
+if (failed.length && !verbose && !raw && !reporter) {
   console.log(`\nFailing tests (full output: ${LOG}; BUILD_VERBOSE=1 prints it all):`);
   const out = failed.map((r) => r.out).join("\n");
   for (const line of testFailureLines(out, root)) console.log(line);

@@ -46,7 +46,7 @@ import { camelKind } from "./grammar-sets.ts";
 import { clip } from "./lib/build-output.ts";
 import { HAND_WRITTEN, ImpactTraitError, TRAIT_VALUES } from "./lib/grammar-rows-impact-cells.ts";
 import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, STEPS_HELP, traitReport, type ExampleHit } from "./lib/grammar-rows-impact.ts";
-import { ownSummaries, reportHomes, reportSummaryOnly } from "./lib/grammar-rows-own-text.ts";
+import { ownSummaries, reportHomes } from "./lib/grammar-rows-own-text.ts";
 import { revRefusal } from "./lib/grammar-git.ts";
 import { grammarRefs } from "./page-refs.ts";
 
@@ -183,24 +183,6 @@ const cli = defineCli({
         "never a failure: what a review reads before the owned text goes. Names as --summaries takes them, and with none\n" +
         "every stage page. The report goes to tmp/out/summary-homes.md",
     },
-    "summary-only": {
-      type: "string",
-      value: "PAGE|BAND",
-      gathers: true,
-      help:
-        "a report, never a failure: each row and section where every quote of the row lies in the section's agent summary\n" +
-        "(src/grammar/summary-only.ts), with what the section offers to cite in its place: the prose sentences and the table\n" +
-        "rows that hold one of the row's forms, and the examples that are its witnesses; counted per page and per band, by\n" +
-        "the first of prose, example, table row or nothing it offers. Names as --summaries takes them, and with none every\n" +
-        "stage page. The list goes to tmp/out/summary-only.md; `npm run -s outline -- --prose PAGE#ID…` prints a section's\n" +
-        "whole prose",
-    },
-    "by-section": {
-      type: "boolean",
-      help:
-        "with --summary-only: the pairs laid out by section, for judging each: a pair's row (its summary, status and slots),\n" +
-        "its quotes and what it could cite, then the section's prose, once. The list goes to tmp/out/summary-only-sections.md",
-    },
     from: { type: "string", value: "TSV", help: "with --adopt-examples or --add-verdicts: the lines to write, one per line" },
     render: {
       type: "string",
@@ -286,8 +268,6 @@ export type Args = {
   ownSummaries?: string[];
   base?: string;
   homes?: string[];
-  summaryOnly?: string[];
-  bySection?: true;
   from?: string;
   rulings?: true;
   confirm?: string[];
@@ -309,9 +289,6 @@ export function parseArgs(argv: string[]): Args {
   if (flags["add-verdicts"]) args.addVerdicts = flags["add-verdicts"];
   if (flags["own-summaries"]) args.ownSummaries = flags["own-summaries"];
   if (flags.homes) args.homes = flags.homes;
-  if (flags["summary-only"]) args.summaryOnly = flags["summary-only"];
-  if (flags["by-section"]) args.bySection = true;
-  if (args.bySection && !args.summaryOnly) throw new ArgError("--by-section goes with --summary-only");
   if (flags.base !== undefined) args.base = flags.base;
   if (args.base && !args.ownSummaries) throw new ArgError("--base goes with --own-summaries");
   if (flags.from !== undefined) args.from = flags.from;
@@ -327,7 +304,7 @@ export function parseArgs(argv: string[]): Args {
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
   // The render reads the grammar files as they were loaded, so it runs after the move, in a run of its own.
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.summaryOnly, args.rulings, args.confirm, args.bareConfirms, args.impact];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.rulings, args.confirm, args.bareConfirms, args.impact];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -1131,7 +1108,6 @@ function runArgs(args: Args): void {
   const notCommit = args.base === undefined ? null : revRefusal(args.base);
   if (notCommit) throw new ArgError(`--base: ${notCommit}`);
   const named = (names: string[]) => (names.length ? pagesNamed(names) : stagePages().map((p) => p.page));
-  if (args.summaryOnly) reportSummaryOnly(named(args.summaryOnly), { inventory: loadInventory(), sectionsOf: sectionsReader(), bandOf, bySection: args.bySection === true });
   if (args.homes) reportHomes(named(args.homes), sayTemplate());
   if (args.ownSummaries) ownSummaries(named(args.ownSummaries), { base: args.base, readPage: readGrammarPage });
   if (args.impact) runImpact(args.impact, args.trait);

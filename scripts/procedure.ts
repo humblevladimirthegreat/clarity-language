@@ -17,6 +17,7 @@ import { CliRefusal, defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.ts";
 import { tmpPath } from "../src/tmp-paths.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
+import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
 import { loadMetaPages } from "./lib/meta-docs-pages.ts";
 import { type ProcedurePage, type Selection, isSelectionError, leftOut, matchSections, pageLoads, parsePage, selectIds, selectTasks } from "./lib/procedure-sections.ts";
 import { tokensOf } from "./outline.ts";
@@ -220,10 +221,7 @@ export function deliver(lines: readonly string[], limit = PRINT_TOKEN_LIMIT, fil
 function main(): void {
   const argv = process.argv.slice(2);
   cli.parse(argv);
-  process.stdout.on("error", (err: NodeJS.ErrnoException) => {
-    if (err.code === "EPIPE") process.exit(0);
-    throw err;
-  });
+  exitOnClosedPipe();
   const result = runProcedure(argv, REPO_ROOT);
   for (const line of result.errors) console.error(line);
   for (const line of deliver(result.lines)) console.log(line);

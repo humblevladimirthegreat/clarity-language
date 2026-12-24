@@ -1,6 +1,6 @@
 /**
- * Solver fixtures (`src/interpret/fixtures/*.txt`) and Spec fixtures (`src/spec/fixtures/*.spec.ab`) hold Ageben
- * one sentence to a line. The retie reads
+ * Solver fixtures (`src/interpret/fixtures/*.txt`), agent permissions fixtures (`src/agent/permissions/fixtures/*.txt`)
+ * and Spec fixtures (`src/spec/fixtures/*.spec.ab`) hold Ageben one sentence to a line. The retie reads
  * one as a Markdown page: each Ageben line becomes a code span, so it is retied like a doc example, and
  * the comment and English lines stay prose, so house names follow. `fixtureFromMarkdown` undoes the view.
  *

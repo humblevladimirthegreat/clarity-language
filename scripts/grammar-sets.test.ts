@@ -1,14 +1,78 @@
 /** Tests for scripts/grammar-sets.ts: set naming, member and job extraction, rendering, and that the file is current. */
 
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { describe, it } from "node:test";
+
+import { buildSync } from "esbuild";
 
 import { GRAMMAR_SETS, membersOf } from "../src/grammar/sets.generated.ts";
 import type { FormTable, JobList } from "../src/grammar/types.ts";
-import { camelKind, collectRejectionIds, copyErrors, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, JOBS_OUTPUT, kindSets, listSet, OUTPUT, renderDataForms, renderIds, renderJobs, renderSets, syncSets, tableSet, typeBase } from "./grammar-sets.ts";
+import { camelKind, collectRejectionIds, copyErrors, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, JOBS_OUTPUT, kindSets, listSet, OUTPUT, renderDataForms, renderIds, renderJobs, renderSets, syncSets, tableSet, typeBase, WORD_GRAMMAR, writePasses } from "./grammar-sets.ts";
+import { readImportGraph } from "./lib/test-imports.ts";
+
+/** A `.js` specifier read as the `.ts` beside it, as tsx maps it. */
+const TS_FOR_JS = `--import=data:text/javascript,${encodeURIComponent(
+  'import { registerHooks } from "node:module"; registerHooks({ resolve(spec, context, next) { try { return next(spec, context); } catch (error) { if (!spec.endsWith(".js")) throw error; return next(spec.slice(0, -2) + "ts", context); } } });',
+)}`;
+
+/**
+ * A copy of the files `grammar-sets` loads and reads, under a temp folder: its root. Its modules hold esbuild's
+ * JavaScript of each, so that Node runs them as they are: tsx, whose cache has none of them, takes over 10 s.
+ */
+function sceneCheckout(): string {
+  const repo = join(import.meta.dirname, "..");
+  const root = mkdtempSync(join(tmpdir(), "grammar-sets-scene-"));
+  const put = (file: string, text: string) => {
+    mkdirSync(dirname(join(root, file)), { recursive: true });
+    writeFileSync(join(root, file), text);
+  };
+  const modules = [...readImportGraph(["scripts/grammar-sets.ts"], repo).keys()];
+  // The form tables stay as written: `grammar-sets` reads their comments (`tableSources`), and Node strips their types.
+  const typed = modules.filter((file) => file.endsWith(".ts") && !file.startsWith("src/grammar/forms/"));
+  const built = buildSync({ absWorkingDir: repo, entryPoints: typed, outdir: root, outbase: repo, format: "esm", write: false, logLevel: "silent" });
+  for (const { path, text } of built.outputFiles) put(relative(root, path).replace(/\.js$/, ".ts"), text);
+  const asWritten = [...modules.filter((file) => !typed.includes(file)), WORD_GRAMMAR, IDS_OUTPUT, "package.json", "data/closed-words.csv", "data/lexicon-overlays.csv"];
+  for (const file of asWritten) put(file, readFileSync(join(repo, file), "utf8"));
+  symlinkSync(join(repo, "node_modules"), join(root, "node_modules"));
+  return root;
+}
+
+describe("grammar-sets --write", () => {
+  it("writes the word grammar's hooks from a hook the same run takes in, and leaves nothing for a second run", () => {
+    const root = sceneCheckout();
+    const run = (...args: string[]) => spawnSync(process.execPath, [TS_FOR_JS, "scripts/grammar-sets.ts", ...args], { cwd: root, encoding: "utf8" });
+    try {
+      const words = join(root, "data", "closed-words.csv");
+      writeFileSync(words, readFileSync(words, "utf8").replace(/^al,/m, "uel,*a new hook*,discourse-hook,hooks.md#discourse-hooks,a cue,newHook\nal,"));
+      const first = run("--write");
+      assert.equal(first.status, 0, first.stderr);
+      assert.match(first.stdout, /wrote src\/forms\/word\.peggy/);
+      const second = run("--write");
+      assert.equal(second.status, 0, second.stderr);
+      assert.doesNotMatch(second.stdout, /wrote/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("runs again while a run writes, and fails when the files never settle", async () => {
+    const passes: number[] = [];
+    const settling = (last: number) => async (pass: number): Promise<number> => {
+      let next: number | undefined;
+      passes.push(pass);
+      const code = await writePasses(pass, () => Promise.resolve({ wrote: pass < last, code: 0 }), (at) => ((next = at), 0));
+      return next === undefined ? code : settling(last)(next);
+    };
+    assert.equal(await settling(3)(1), 0);
+    assert.deepEqual(passes.splice(0), [1, 2, 3]);
+    assert.equal(await settling(99)(1), 1);
+    assert.deepEqual(passes, [1, 2, 3, 4, 5]);
+  });
+});
 
 describe("grammar-sets", () => {
   it("names sets by source and camelCased kind, and type bases in PascalCase", () => {

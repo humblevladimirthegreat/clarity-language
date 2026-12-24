@@ -4,7 +4,7 @@
  *
  * The scan reads each file's static `import … from`, `export … from`, side-effect `import "…"` and string-literal
  * `import("…")` specifiers; `import type` and `export type` lines and a `typeof import("…")` type are left
- * out, since they are erased. Only relative
+ * out, since they are erased, and so is one a comment writes. Only relative
  * specifiers are followed: a package is never the parser. A `.js` specifier resolves to the `.ts` file beside it, as
  * tsx maps it. It loads no module, so it costs a read of each file the test files reach.
  *
@@ -12,6 +12,7 @@
  * whose path is not a string literal, and a specifier it cannot resolve to a file ({@link scanImports}, {@link scanGraph}).
  */
 import { readFileSync, statSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, posix } from "node:path";
 
 /** The module that builds the sentence parser (`src/parse/sentence-parser.ts`): a test file whose imports reach it loads the parser. */
@@ -20,25 +21,50 @@ export const PARSER_MODULE = "src/parse/sentence-parser.ts";
 const SPECIFIER = /(?:^|[\s;}])(?:import|export)\s+(type\s+)?(?:[\w*${}\s,]+?\s+from\s+)?["']([^"']+)["']|(?<!typeof\s+)\bimport\(\s*["']([^"']+)["']\s*\)/g;
 
 /** A dynamic import whose argument is not one plain string literal: the scan cannot tell what it loads. */
-const DYNAMIC = /(?<![\w.$])import\(\s*(?!["'][^"'\n]*["']\s*[,)]|\))/;
+const DYNAMIC = /(?<![\w.$])import\(\s*(?!["'][^"'\n]*["']\s*[,)]|\))/g;
+
+/** What stands before a match on its line when the match may lie in a comment. */
+const MAYBE_COMMENT = /^\s*(?:\/?\*)|\/[/*]/;
 
 /** The specifiers a module's text imports at run time, in order: type-only imports and exports left out. */
 export function importSpecifiers(text: string): string[] {
   return scanImports(text).specs;
 }
 
+/** The key a module's scan is cached under, from its blob hash; raise the number when {@link scanImports} reads a module another way. */
+export const scanKey = (hash: string): string => `2:${hash}`;
+
 /** One module's scan: its run-time specifiers, and whether it holds an `import()` of a path that is not a string literal. */
 export type ImportScan = { specs: string[]; dynamic: boolean };
 
-/** {@link importSpecifiers}, and whether the text holds an `import()` the scan cannot read. */
+/** Where each import, export and `import()` of a module's code starts. TypeScript is loaded only here, since few modules need it. */
+function importStarts(text: string): Set<number> {
+  const ts = createRequire(import.meta.url)("typescript") as typeof import("typescript");
+  const source = ts.createSourceFile("module.ts", text, ts.ScriptTarget.Latest);
+  const starts = new Set<number>();
+  const visit = (node: import("typescript").Node): void => {
+    if (ts.isImportDeclaration(node) || ts.isExportDeclaration(node) || (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword)) starts.add(node.getStart(source));
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  return starts;
+}
+
+/** {@link importSpecifiers}, and whether the text holds an `import()` the scan cannot read. A match that may lie in a comment counts only where the parsed module has an import. */
 export function scanImports(text: string): ImportScan {
+  let starts: Set<number> | undefined;
+  const isCode = (match: RegExpExecArray): boolean => {
+    const at = match.index + match[0].search(/import|export/);
+    if (!MAYBE_COMMENT.test(text.slice(text.lastIndexOf("\n", at) + 1, at))) return true;
+    return (starts ??= importStarts(text)).has(at);
+  };
   const specs: string[] = [];
   for (const match of text.matchAll(SPECIFIER)) {
-    if (match[1]) continue;
+    if (match[1] || !isCode(match)) continue;
     const spec = match[2] ?? match[3];
     if (spec !== undefined) specs.push(spec);
   }
-  return { specs, dynamic: DYNAMIC.test(text) };
+  return { specs, dynamic: [...text.matchAll(DYNAMIC)].some(isCode) };
 }
 
 /** A specifier that names a file, not a package: relative, absolute, a URL, or a package.json `imports` alias. */
