@@ -8,3 +8,4 @@ Add an item as one bullet at the end of `## Items`: the date, where it was found
 
 ## Items
 
+- 2026-12-24 (`follow-ups-refill-2026-12-23-2`, phase 1): an item under `## Items` of `docs/backlog/follow-ups.md` may cite a decision of an epic that is deleted later, and nothing says so until a refill quotes the item: `decisionProblems` in `scripts/lib/backlog-decision-check.ts` reads epics and stories only, so the refill's quote fails `scripts/backlog-data.test.ts`, though its rule is to quote word for word. Have the check read the **Source:** files too, so the story that closes the epic meets it, or say in `follow-ups.md#refill` that such a citation is corrected in the item before it is quoted.
