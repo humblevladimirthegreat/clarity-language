@@ -8,10 +8,13 @@
  * the rest are parsed together, so links between them survive. Each failure is a *doesn't parse* leaf in its place.
  */
 import { defaultFormInventory } from "../forms/inventory.js";
+import type { LogEntry } from "../interpret/log.js";
 import { readParse } from "../interpret/read.js";
+import type { Reading } from "../interpret/types.js";
 import { topicStretches } from "../interpret/topic-stretches.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { morphGlossContexts } from "../parse/morph-gloss.js";
+import type { MorphGlossContext } from "../parse/morph-gloss-tables.js";
 import { lowerNative } from "../forms/span-scan.js";
 import { segmentUtterance } from "../forms/tokenize.js";
 import { tryParseWithTables } from "../parse/parse-core.js";
@@ -19,7 +22,7 @@ import type { ParseResult } from "../parse/types.js";
 import { buildMap } from "./build.js";
 import { linkLayer } from "./links.js";
 import { placeLinks } from "./place.js";
-import type { MapNode } from "./types.js";
+import type { Badge, MapNode } from "./types.js";
 
 export type { Badge, Bracket, BuiltMap, CrossLink, MapNode, MapStretch, Source } from "./types.js";
 
@@ -72,12 +75,45 @@ export function mindMap(text: string, parsed: ParseResult | undefined, options: 
 }
 
 /**
+ * The map of one turn of an exchange, drawn as a passage of its own, with word places counted in the turn. A turn that
+ * does not parse without those before it (*yes*, a short reply) is drawn from the readings the log gave it (`entry`).
+ */
+export function turnMap(text: string, entry: Pick<LogEntry, "readings" | "words"> | undefined, tables: ClassifyTables): MapNode {
+  const parsed = tryParseWithTables(text, tables);
+  if (parsed || !entry?.words) return mindMap(text, parsed, { tables });
+  const root = placeReadings(entry.readings, [], tables, []);
+  countFrom(root, entry.words.first);
+  return root;
+}
+
+/** Counts a tree's word places from the word at `first`. */
+function countFrom(node: MapNode, first: number): void {
+  const own = (words: number[]): number[] => words.map((at) => at - first);
+  const badge = (b: Badge): void => {
+    b.words = own(b.words);
+    b.inner?.forEach(badge);
+  };
+  node.words = own(node.words);
+  if (node.part) node.part = own(node.part);
+  node.badges.forEach(badge);
+  for (const bracket of node.brackets) {
+    bracket.frames?.forEach(badge);
+    bracket.shared.forEach((shared) => countFrom(shared, first));
+  }
+  node.children.forEach((child) => countFrom(child, first));
+}
+
+/**
  * The placed tree of a parse of `text`, with the given leaves for the sentences left out of it. Its nodes are glossed
  * with the morph line's word contexts, read from the same text and parse.
  */
 function place(text: string, parsed: ParseResult, unparsed: Unparsed[], tables: ClassifyTables | undefined): MapNode {
   const readings = readParse(parsed, tables ? { tables } : {});
-  const contexts = tables && text ? morphGlossContexts(text, tables, parsed) : [];
+  return placeReadings(readings, unparsed, tables, tables && text ? morphGlossContexts(text, tables, parsed) : []);
+}
+
+/** The placed tree of a passage's readings; `contexts` are its words' (`buildMap`). */
+function placeReadings(readings: Reading[], unparsed: Unparsed[], tables: ClassifyTables | undefined, contexts: MorphGlossContext[]): MapNode {
   // fallback: a map given no tables reads the default spellings, as every engine does
   const stretches = topicStretches(readings, tables?.inventory ?? defaultFormInventory()); // default inventory: no tables given, so the words are the tree's
   return placeLinks(buildMap(stretches, unparsed, tables, contexts), linkLayer(readings));

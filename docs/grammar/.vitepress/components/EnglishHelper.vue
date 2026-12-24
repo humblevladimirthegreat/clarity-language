@@ -11,6 +11,10 @@ import { useInspectorText } from '../composables/useInspectorText'
 
 type HelperModule = typeof import('@english-helper-browser')
 
+/** `draftTo`: where the page takes the draft, in place of the inspector; the draft is then handed over on `draft`. */
+const props = defineProps<{ draftTo?: string }>()
+const emit = defineEmits<{ draft: [text: string] }>()
+
 const SAMPLE = 'My sister could not come to the tea shop.'
 const ANALYZE_IDLE_MS = 250
 const COPIED_MS = 1200
@@ -159,6 +163,7 @@ watch([english, stage], () => {
 
 async function sendToInspector() {
   if (!draft.value.trim()) return
+  if (props.draftTo) return emit('draft', draft.value)
   inspectorText.value = draft.value
   await nextTick()
   const input = document.getElementById('gloss-input')
@@ -352,8 +357,8 @@ onBeforeUnmount(() => {
           placeholder="Write the sentence from the suggestions…"
         />
       </label>
-      <button type="button" class="send" title="Check the draft in the inspector above" :disabled="!draft.trim()" @click="sendToInspector">
-        Send to inspector
+      <button type="button" class="send" :title="draftTo ? `Put the draft in ${draftTo}` : 'Check the draft in the inspector above'" :disabled="!draft.trim()" @click="sendToInspector">
+        Send to {{ draftTo ?? 'inspector' }}
       </button>
     </div>
   </div>

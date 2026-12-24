@@ -8,6 +8,7 @@
     "tsBuildInfoFile": "../../../tmp/cache/tsc-vitepress.tsbuildinfo",
     "paths": {
       "@data/*": ["../../../data/*"],
+      "@argument-browser": ["../../../src/argument/browser.ts"],
       "@lexicon-search": ["../../../src/lexicon-search.ts"],
       "@lexicon-index": ["../../../src/lexicon-index.ts"],
       "@learner-name": ["../../../src/learner-name.ts"],

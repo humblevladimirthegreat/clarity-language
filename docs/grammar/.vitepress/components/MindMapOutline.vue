@@ -3,7 +3,8 @@ import { computed } from 'vue'
 
 import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 import { useMapKeys } from '../composables/useMapKeys.ts'
-import { bracketLabel, bracketTitle, linkView, pathTo } from '../lib/mind-map-layout.ts'
+import { bracketTitle, linkView, pathTo, type PartMarks } from '../lib/mind-map-layout.ts'
+import MapBracketLabel from './MapBracketLabel.vue'
 import MindMapNode from './MindMapNode.vue'
 
 /** The phone view: the same tree as an indented outline, with the same folding, zooming, badges and markers, and no layout. */
@@ -15,6 +16,7 @@ const props = defineProps<{
   folded: Set<string>
   outlined: Set<string>
   canInspect?: boolean
+  marks?: PartMarks | undefined
 }>()
 
 const emit = defineEmits<{
@@ -23,6 +25,8 @@ const emit = defineEmits<{
   inspect: [id: string, element: HTMLElement]
   point: [target: { node: string } | { pair: number } | null]
   reveal: [path: string[]]
+  target: [words: number[]]
+  reply: [turn: number]
 }>()
 
 const items = new Map<string, HTMLElement>()
@@ -47,6 +51,10 @@ const {
     focusNode(id)
   },
   inspect: (id) => inspect(id),
+  target: (id) => {
+    const words = rows.value.find((n) => n.id === id)?.part
+    if (props.marks && words?.length) emit('target', words)
+  },
   zoomOut: () => emit('zoom', props.tree.id === props.whole?.id ? null : (parentOf(props.tree.id) ?? null)),
   element: (id) => items.get(id),
 })
@@ -115,7 +123,7 @@ const treeLabel = computed(() => `Mind map: ${props.tree.label}`)
       @focus="focusId = node.id"
       @keydown="onKey($event, node.id)"
     >
-      <p v-if="bracketAt.get(node.id)" class="bracket" :title="bracketTitle(bracketAt.get(node.id)!)">{{ bracketLabel(bracketAt.get(node.id)!) }}</p>
+      <p v-if="bracketAt.get(node.id)" class="bracket" :title="bracketTitle(bracketAt.get(node.id)!)"><MapBracketLabel :bracket="bracketAt.get(node.id)!" :marks="marks" @target="emit('target', $event)" @reply="emit('reply', $event)" /></p>
       <div class="row" :class="{ 'in-bracket': inBracket.has(node.id) }">
         <button
           v-if="node.children.length"
@@ -140,6 +148,9 @@ const treeLabel = computed(() => `Mind map: ${props.tree.label}`)
           @zoom="emit('zoom', node.id)"
           @point="(target) => emit('point', target)"
           @reveal="reveal"
+          :marks="marks"
+          @target="emit('target', $event)"
+          @reply="emit('reply', $event)"
         />
       </div>
     </li>

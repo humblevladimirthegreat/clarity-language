@@ -6,7 +6,8 @@ import { describe, it } from "node:test";
 
 import { createClassifyTables } from "../parse/classify.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import { mindMap, type MapNode } from "./map.js";
+import { buildLog } from "../interpret/log.js";
+import { mindMap, turnMap, type MapNode } from "./map.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const tables = createClassifyTables(
@@ -70,5 +71,22 @@ describe("mindMap", () => {
   it("maps each sentence as an unparsed leaf when it has no tables to parse with", () => {
     const map = mindMap("zodozel zwal vowurol. zwar vehohel.", undefined);
     assert.deepEqual(outline(map), ["root passage", "  unparsed zodozel zwal vowurol.", "  unparsed zwar vehohel."]);
+  });
+});
+
+describe("turnMap", () => {
+  const log = buildLog([{ speaker: "A", at: 0, text: "zohol galayom." }, { speaker: "B", at: 1, text: "yaol." }], tables, { participants: ["A", "B"] });
+
+  it("draws a turn that parses alone as a passage of its own", () => {
+    assert.deepEqual(turnMap("zohol galayom.", log.entries[0], tables), mindMap("zohol galayom.", undefined, { tables }));
+  });
+
+  it("draws a reply that needs the turn before it from the log's readings, its words counted in the turn", () => {
+    const [reply, ...more] = turnMap("yaol.", log.entries[1], tables).children;
+    assert.deepEqual([reply!.kind, reply!.label, reply!.part, more], ["clause", "yaol", [0], []]);
+  });
+
+  it("draws a turn that does not parse, which the log does not hold, as such", () => {
+    assert.equal(turnMap("vowurol zzz.", undefined, tables).children[0]!.kind, "unparsed");
   });
 });

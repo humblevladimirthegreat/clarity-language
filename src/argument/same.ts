@@ -15,7 +15,7 @@ import type { Sides, Stand } from "./sides.js";
  * same. A frame of any other family (*always*, *every K*, *still*) must be on both, so a family added later keeps two
  * claims apart until it is put here.
  */
-const PUT_FORWARD: ReadonlySet<FrameFamily> = new Set(["force", "stance", "holder", "attitude", "call", "quote", "mirative", "sake", "hinge"]);
+export const PUT_FORWARD: ReadonlySet<FrameFamily> = new Set(["force", "stance", "holder", "attitude", "call", "quote", "mirative", "sake", "hinge"]);
 
 /** `same`; `maybe` when a noun of one is brought in as new, so they may be about two things; undefined when they differ. */
 export function sameClaim(a: Stand, b: Stand, { person }: Pick<Sides, "person">): "same" | "maybe" | undefined {

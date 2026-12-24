@@ -1,10 +1,12 @@
 <script setup lang="ts">
-import { computed, defineComponent, h, type PropType, type VNode } from 'vue'
+import { computed } from 'vue'
 
 import type { Badge, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
-import type { LinkView } from '../lib/mind-map-layout.ts'
+import type { LinkView, PartMarks } from '../lib/mind-map-layout.ts'
 import { data as roleLetters } from '../lib/role-letters.data'
 import { roleTitle } from '../lib/role-letters'
+import MapBadge from './MapBadge.vue'
+import MapReplies from './MapReplies.vue'
 
 const props = defineProps<{
   node: MapNode
@@ -16,6 +18,8 @@ const props = defineProps<{
   canZoom?: boolean
   /** Whether the node offers its inspect card (the page shows one only when it has the parse). */
   canInspect?: boolean
+  /** Given on a page where a clause or a badge can be chosen as the part to reply to: the one chosen, and the replies. */
+  marks?: PartMarks | undefined
 }>()
 
 const emit = defineEmits<{
@@ -24,7 +28,13 @@ const emit = defineEmits<{
   inspect: []
   point: [target: { node: string } | { pair: number } | null]
   reveal: [path: string[]]
+  /** A clause or a badge is chosen as the part to reply to, by its words. */
+  target: [words: number[]]
+  /** A reply's marker is chosen: show that turn. */
+  reply: [turn: number]
 }>()
+
+const canTarget = computed(() => !!props.marks && !!props.node.part?.length)
 
 const emoji = computed(() => (props.node.kind === 'topic' ? props.node.emoji : undefined))
 
@@ -39,29 +49,7 @@ const hasWords = computed(() => {
 })
 const pairMark = computed(() => (props.node.pairMarker === undefined ? '' : pairGlyph(props.node.pairMarker)))
 
-type BadgeItem = { order: false; family: string; term: string | undefined; text: string; inner: Badge[] } | { order: true; text: string; name: string }
-
-/**
- * The frames nested in a badge, each a chip inside its outer badge's chip, recursively. Its elements carry no
- * scope id, so the style block reaches them through `:deep(.inner-badge)`.
- */
-const InnerBadges = defineComponent({
-  name: 'InnerBadges',
-  props: { badges: { type: Array as PropType<Badge[]>, required: true } },
-  setup(innerProps): () => VNode {
-    return () =>
-      h(
-        'ul',
-        { class: 'inner-badges' },
-        innerProps.badges.map((badge, i) =>
-          h('li', { key: i, class: `inner-badge family-${badge.family}`, title: badge.term ?? badge.family }, [
-            badge.text,
-            badge.inner?.length ? h(InnerBadges, { badges: badge.inner }) : null,
-          ]),
-        ),
-      )
-  },
-})
+type BadgeItem = { order: false; badge: Badge } | { order: true; text: string; name: string }
 
 /**
  * The badges in their order, with an *order not settled* marker after the later badge of each `unordered` pair:
@@ -71,7 +59,7 @@ const badgeItems = computed<BadgeItem[]>(() => {
   const { badges, unordered } = props.node
   const items: BadgeItem[] = []
   badges.forEach((badge, i) => {
-    items.push({ order: false, family: badge.family, term: badge.term, text: badge.text, inner: badge.inner ?? [] })
+    items.push({ order: false, badge })
     for (const [a, b] of unordered) {
       const first = Math.min(a, b)
       const last = Math.max(a, b)
@@ -110,7 +98,7 @@ function linkName(link: CrossLink, label: string, where: string): string {
 </script>
 
 <template>
-  <div class="mm-node" :class="[`kind-${node.kind}`, { outlined, folded }]">
+  <div class="mm-node" :class="[`kind-${node.kind}`, { outlined, folded, chosen: marks?.chosen === node }]">
     <div class="head">
       <span v-if="node.role" class="role" :title="roleTitle(roleLetters, node.role)">{{ node.role }}</span>
       <span v-if="emoji" class="emoji" aria-hidden="true">{{ emoji }}</span>
@@ -129,7 +117,20 @@ function linkName(link: CrossLink, label: string, where: string): string {
       >
         {{ pairMark }}
       </button>
-      <span v-if="(canInspect && hasWords) || node.children.length" class="tools">
+      <MapReplies v-if="marks" :replies="marks.replies.get(node)" @reply="emit('reply', $event)" />
+      <span v-if="canTarget || (canInspect && hasWords) || node.children.length" class="tools">
+        <button
+          v-if="canTarget"
+          type="button"
+          class="target"
+          tabindex="-1"
+          :aria-pressed="marks?.chosen === node"
+          title="Reply to this clause (R)"
+          aria-label="reply to this clause"
+          @click.stop="emit('target', node.part!)"
+        >
+          ↩
+        </button>
         <button
           v-if="canInspect && hasWords"
           type="button"
@@ -181,11 +182,11 @@ function linkName(link: CrossLink, label: string, where: string): string {
       <li
         v-for="(item, i) in badgeItems"
         :key="i"
-        :class="item.order ? 'order' : `badge family-${item.family}`"
-        :title="item.order ? item.name : (item.term ?? item.family)"
+        :class="item.order ? 'order' : `badge family-${item.badge.family}`"
+        :title="item.order ? item.name : (item.badge.term ?? item.badge.family)"
       >
         <template v-if="item.order"><span aria-hidden="true">{{ item.text }}</span><span class="sr-only">{{ item.name }}</span></template>
-        <template v-else>{{ item.text }}<InnerBadges v-if="item.inner.length" :badges="item.inner" /></template>
+        <MapBadge v-else :badge="item.badge" :marks="marks" @target="emit('target', $event)" @reply="emit('reply', $event)" />
       </li>
     </ul>
     <ul v-if="node.crossLinks.length" class="links" aria-label="links">
@@ -245,6 +246,10 @@ function linkName(link: CrossLink, label: string, where: string): string {
   white-space: nowrap;
   border: 0;
 }
+.mm-node.chosen {
+  border-color: var(--vp-c-brand-1);
+  background: var(--vp-c-brand-soft);
+}
 .mm-node.outlined {
   outline: 2px solid var(--vp-c-brand-1);
   outline-offset: 1px;
@@ -296,28 +301,6 @@ function linkName(link: CrossLink, label: string, where: string): string {
   border-color: var(--vp-c-warning-1);
   background: var(--vp-c-warning-soft);
 }
-.badges :deep(.inner-badges) {
-  display: inline-flex;
-  flex-wrap: wrap;
-  gap: calc(0.2rem * var(--mm-scale, 1));
-  margin: 0 0 0 calc(0.25rem * var(--mm-scale, 1));
-  padding: 0;
-  list-style: none;
-  vertical-align: baseline;
-}
-.badges :deep(.inner-badge) {
-  margin: 0;
-  padding: 0 calc(0.3rem * var(--mm-scale, 1));
-  border: 1px solid var(--vp-c-brand-1);
-  border-radius: 999px;
-  background: var(--vp-c-bg);
-  color: var(--vp-c-text-1);
-  font-size: calc(0.68rem * var(--mm-scale, 1));
-}
-.badges :deep(.inner-badge.family-unknown) {
-  border-color: var(--vp-c-warning-1);
-  background: var(--vp-c-warning-soft);
-}
 .badges li.order {
   margin: 0;
   color: var(--vp-c-text-2);
@@ -350,6 +333,7 @@ button {
   gap: calc(0.2rem * var(--mm-scale, 1));
   margin-left: auto;
 }
+.target,
 .info,
 .zoom,
 .more,
@@ -369,6 +353,8 @@ button {
   font-weight: 400;
   line-height: 1;
 }
+.target:hover,
+.target[aria-pressed='true'],
 .info:hover,
 .info:focus-visible,
 .zoom:hover,

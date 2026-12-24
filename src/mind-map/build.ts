@@ -8,6 +8,7 @@ import { isMemberIn, memberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { assertNever } from "../assert.js";
 import { FAMILY_TERMS } from "../interpret/inspect-notes.js";
+import { replyWords, saidWords } from "../interpret/clause-words.js";
 import { frameLabel } from "../interpret/labels.js";
 import { readingTree } from "../interpret/match.js";
 import { carriedOf } from "../interpret/reply-record.js";
@@ -81,13 +82,17 @@ function sharedWords(reading: Reading): LexWord[] {
   return words.sort((a, b) => wordAt(a) - wordAt(b));
 }
 
-/** A frame's badge, with the frames it holds nested in `inner`, recursively. */
-function frameBadge(frame: Frame, inventory: FormInventory): Badge {
-  const inner = frame.inner?.map((held) => frameBadge(held, inventory)) ?? [];
-  const term = FAMILY_TERMS[frame.family]?.term;
-  return { family: frame.family, text: frameLabel(frame, inventory), ...(term ? { term } : {}), ...(inner.length ? { inner } : {}) };
-}
+/** The clause being drawn, as a part of the passage: its words, and whether it stands in a quote, whose own words have no place there. */
+type DrawnClause = { words: number[]; quoted: boolean };
 
+/** A frame's badge, with the frames it holds nested in `inner`, recursively. */
+function frameBadge(frame: Frame, inventory: FormInventory, clause: DrawnClause): Badge {
+  const inner = frame.inner?.map((held) => frameBadge(held, inventory, clause)) ?? [];
+  const term = FAMILY_TERMS[frame.family]?.term;
+  const own = clause.quoted ? [] : frame.words.flatMap((w) => (w.at === undefined ? [] : [w.at]));
+  const words = own.length ? own : clause.words;
+  return { family: frame.family, text: frameLabel(frame, inventory), ...(term ? { term } : {}), words, ...(inner.length ? { inner } : {}) };
+}
 
 /** A list's bracket badges besides its frames: set or rank, from the join's series. */
 function seriesBadge(series: string | undefined, inventory: FormInventory): string[] {
@@ -115,6 +120,7 @@ class Builder {
   readonly readingNode = new Map<Reading, MapNode>();
   private readonly drawnTerms = new Set<Term>();
   private readonly drawnDetails = new Set<Detail>();
+  private clause: DrawnClause = { words: [], quoted: false };
 
   constructor(
     private readonly tables: ClassifyTables | undefined,
@@ -169,6 +175,18 @@ class Builder {
   /** A reading into the sink: its clause node, or for a clause join its members under a bracket. Returns the nodes drawn. */
   reading(sink: Sink, reading: Reading, at: number, role?: Pos): MapNode[] {
     if (this.readingNode.has(reading)) return [];
+    const around = this.clause;
+    const quoted = reading.id.includes("/q");
+    // An act word alone (`yel.`) says no clause: its frames' words are the part.
+    const said = quoted ? [] : saidWords([reading]).map((w) => w.at);
+    const own = said.length || quoted ? said : reading.frames.flatMap((f) => f.words.flatMap((w) => w.at ?? []));
+    this.clause = { words: quoted ? around.words : own, quoted };
+    const nodes = this.drawReading(sink, reading, at, role);
+    this.clause = around;
+    return nodes;
+  }
+
+  private drawReading(sink: Sink, reading: Reading, at: number, role?: Pos): MapNode[] {
     // What a short reply carries is drawn under the sentence that said it, once (fill-ask-jobs.md#short-replies).
     for (const part of carriedOf(reading)?.parts ?? []) {
       this.drawnTerms.add(part as Term);
@@ -183,8 +201,10 @@ class Builder {
       return nodes;
     }
     const labelTerms = claim.verb ? [claim.verb] : claim.predicate;
-    const wording = this.wording(labelTerms.length ? labelTerms.flatMap(termWords) : sharedWords(reading));
+    const shared = labelTerms.length ? [] : sharedWords(reading);
+    const wording = this.wording(labelTerms.length ? labelTerms.flatMap(termWords) : shared.length ? shared : replyWords(reading));
     const node = this.node("clause", wording.label, wording.gloss, role, wording.words);
+    node.part = this.clause.words;
     this.readingNode.set(reading, node);
     this.nodeOf.set(reading.id, node.id);
     sink.items.push({ node, at });
@@ -259,7 +279,7 @@ class Builder {
     this.frameBadges.set(node, frames);
     frames.push(frame);
     // fallback: a map given no tables reads the default spellings, as every engine does
-    node.badges.push(frameBadge(frame, this.tables?.inventory ?? defaultFormInventory())); // default inventory: no tables given, so the words are the tree's
+    node.badges.push(frameBadge(frame, this.tables?.inventory ?? defaultFormInventory(), this.clause)); // default inventory: no tables given, so the words are the tree's
   }
 
   /** A top-level frame's index in the node's badges, or -1 (a frame nested in another has no index of its own). */
@@ -269,7 +289,10 @@ class Builder {
 
   /** What a frame holds besides its own word: its content, hosted term, party and details, as children. */
   private frameParts(sink: Sink, frame: Frame): void {
+    const before = sink.items.length;
     for (const part of frameHolds(frame)) this.part(sink, part);
+    if (frame.family !== "hinge") return;
+    for (const { node } of sink.items.slice(before)) if (node.kind === "clause") node.hinged = true;
   }
 
   /** A term that is part of a node's own wording (the verb, a predicate): its frames and details go to that node. */
@@ -336,12 +359,14 @@ class Builder {
     const members = list.members.flatMap((m) => this.term(sink, m, role));
     // fallback: a map given no tables reads the default spellings, as the engines do
     const inventory = this.tables?.inventory ?? defaultFormInventory(); // default inventory: no tables given, so the words are the tree's
+    const held = [...frames, ...(list.frames ?? [])].map((frame) => frameBadge(frame, inventory, this.clause));
     const bracket: Bracket = {
       from: 0,
       to: 0,
       join: list.join?.raw ?? "",
-      badges: listBadges(list, [...frames, ...(list.frames ?? [])].map((frame) => frameLabel(frame, inventory)), inventory),
+      badges: listBadges(list, held.map((badge) => badge.text), inventory),
       shared: [],
+      ...(held.length ? { frames: held } : {}),
     };
     this.bracketOf.set(list, bracket);
     sink.brackets.push({ bracket, members });
@@ -465,6 +490,15 @@ export function buildMap(
       b.reading(b.sink(node), reading, readingAt(reading));
     }
   });
+
+  // A hinge's clause past a period (`blarl.`) is a sentence of its own, reached by the hinge's link.
+  const drawn = new Map([...b.readingNode].map(([reading, node]) => [reading.id, node]));
+  for (const { links } of b.readingNode.keys()) {
+    for (const link of links) {
+      const node = link.kind === "grounds" && link.frame?.family === "hinge" && link.to ? drawn.get(link.to) : undefined;
+      if (node?.kind === "clause") node.hinged = true;
+    }
+  }
 
   b.finish(root, 0);
   return { root, nodeOf: b.nodeOf, bracketOf: b.bracketOf };

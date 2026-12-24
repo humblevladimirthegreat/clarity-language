@@ -68,6 +68,7 @@ export default defineConfig({
     resolve: {
       alias: {
         '@data': dataDir,
+        '@argument-browser': `${srcDir}/argument/browser.ts`,
         '@claritish-editor-browser': `${srcDir}/claritish-editor/browser.ts`,
         '@claritish-owned-noun': `${srcDir}/claritish-editor/owned-noun.ts`,
         '@english-helper-browser': `${srcDir}/english-helper/browser.ts`,
@@ -141,6 +142,7 @@ export default defineConfig({
         items: [
           { text: 'Lexicon', link: '/lexicon' },
           { text: 'Inspect', link: '/inspect' },
+          { text: 'Argument Map', link: '/argument-map' },
           { text: 'Flashcards', link: '/flashcards' },
           { text: 'Number Pegs', link: '/pegs' },
           { text: 'Finger Code', link: '/finger-code' },

@@ -1,6 +1,6 @@
 # Argument map
 
-What two people hold in an exchange, and where they differ, read from what each of them wrote in Ageben. The code is `src/argument/`.
+What two people hold in an exchange, and where they differ, read from what each of them wrote in Ageben. The code is `src/argument/`, and the [Argument Map](../grammar/argument-map.md) page of the site is where two people write one.
 
 ## The exchange's text
 <a id="text"></a>
@@ -19,6 +19,25 @@ B: zohor vagowum vul.
 - **A turn** is one line, its writer's name first.
 - **A target line** starts with `>` and stands before the turn that replies. It gives the turn replied to and the words in it, both counted from 1. In code both count from 0, as the log counts turns and `LexWord.at` counts words. A target changes no reading.
 - **`readExchange` and `writeExchange`** (`src/argument/exchange.ts`) are inverses, and each refuses what the other could not hold: a name with a space or an accent, an empty turn, a target on no earlier turn.
+
+## Replying to a part
+<a id="targets"></a>
+
+A reply may point to a part of an earlier turn: a clause, or a badge of the [map](mind-map.md). Its writer picks the part on the map, since Ageben's own pointing words can't: after *X because Y*, both `darth` and a bare `yuol` answer the whole sentence. A target changes no reading.
+
+- **What names a part** is its words. A clause's are its own words without its dependents' (`MapNode.part`), and a badge's are its frame's (`Badge.words`). A badge with no word of its own, and everything in a quote, has the words of the clause it stands in.
+- **The claim of a part** (`claimAt`, `src/argument/reply.ts`) is the smallest clause that holds all of the target's words, so a badge's claim is that of its clause.
+- **An answer to more than the part.** `wholeAnswer` finds a reply that answers a whole sentence while its target is less: one word (`yaol`, `yuol`), or a word that points back to a sentence (`darth`). It gives the sentence, and the replies that answer the part alone: `zuwen vaorn` or `zuwen vuorn`, then the part's own claim as the other person says it, with *I* and *you* changed over, a new noun pointed back to, and the part's channel and reason left off.
+- **An offered reply is checked, never trusted.** It is given only when `sidesOf` reads it as that answer to that claim and to no other (`src/argument/reply.test.ts`). A part that no spelling fits gets no offer, and the page then says only what the reply answers.
+
+- **On the page** each turn is a map of its own (`turnMap`), a reply is a marker on its part, and the clauses a hinge holds start open (`openHinged` in `docs/grammar/.vitepress/lib/mind-map-layout.ts`), which changes no fold of the Inspect page. A reply that answers more than its part is sent only on a second press, after the page has said so.
+
+## The link
+<a id="link"></a>
+
+`writeLink` and `readLink` (`src/argument/link.ts`) hold a whole exchange, targets included, in the part of an address after `#`: its [text](#text), compressed. A browser never sends that part to the site. Whoever has the link can read the exchange and change it, and nothing proves who wrote a turn; the page says so where it gives the link.
+
+A link is given up to `LINK_LIMIT` letters, the whole address counted, which is what one chat message holds. That is about 80 turns of one sentence each. A longer exchange is saved to a file, which holds the same text, and opened from it.
 
 ## What each person holds
 <a id="sides"></a>

@@ -6,7 +6,7 @@
  */
 import { hierarchy, tree, type HierarchyNode } from 'd3-hierarchy'
 
-import type { Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
+import type { Badge, Bracket, CrossLink, MapNode } from '../../../../src/mind-map/types.ts'
 
 export type Size = { width: number; height: number }
 
@@ -327,5 +327,54 @@ export function foldedBelow(root: MapNode, layers: number): Set<string> {
     node.children.forEach(walk)
   }
   walk(root)
+  return out
+}
+
+/** A reply shown on the part it points to: the part's words, who wrote it, and its turn, counted from 0. */
+export type ReplyMark = { words: number[]; by: string; turn: number }
+
+/** The parts of a map that carry a mark: which clause or badge each reply points to, and which one is chosen now. */
+export type PartMarks = { chosen: MapNode | Badge | undefined; replies: Map<MapNode | Badge, ReplyMark[]> }
+
+/** The part of the map that `words` name: a clause before a badge, and the first of two that share them, with the node it sits on. */
+export function partNamed(root: MapNode, words: readonly number[]): { node: MapNode; part: MapNode | Badge } | undefined {
+  const named = (own: readonly number[] | undefined) => !!own?.length && own.length === words.length && own.every((w, i) => w === words[i])
+  const nodes = visibleNodes(root, new Set())
+  const clause = nodes.find((n) => named(n.part))
+  if (clause) return { node: clause, part: clause }
+  const within = (badge: Badge): Badge[] => [badge, ...(badge.inner ?? []).flatMap(within)]
+  for (const node of nodes) {
+    const badge = node.badges.flatMap(within).find((b) => named(b.words))
+    if (badge) return { node, part: badge }
+    // A list's frames stand over its first member, and show only with it.
+    for (const bracket of node.brackets) {
+      const frame = (bracket.frames ?? []).flatMap(within).find((b) => named(b.words))
+      if (frame) return { node: node.children[bracket.from] ?? node, part: frame }
+    }
+  }
+  return undefined
+}
+
+/** The marks of a map, from the replies to it and the words chosen in it. */
+export function partMarks(root: MapNode, replies: readonly ReplyMark[], chosen: readonly number[] | undefined): PartMarks {
+  const out: PartMarks = { chosen: chosen && partNamed(root, chosen)?.part, replies: new Map() }
+  for (const reply of replies) {
+    const part = partNamed(root, reply.words)?.part
+    if (part) out.replies.set(part, [...(out.replies.get(part) ?? []), reply])
+  }
+  return out
+}
+
+/** `folded` with each clause that a hinge holds open, and everything above it: the view that starts on its reasons. */
+export function openHinged(root: MapNode, folded: ReadonlySet<string>): Set<string> {
+  const out = new Set(folded)
+  for (const node of visibleNodes(root, new Set())) if (node.hinged) pathTo(root, node.id)?.forEach((n) => out.delete(n.id))
+  return out
+}
+
+/** `folded` with the nodes above each of `ids` open, so that they show. */
+export function showNodes(root: MapNode, folded: ReadonlySet<string>, ids: readonly string[]): Set<string> {
+  const out = new Set(folded)
+  for (const id of ids) pathTo(root, id)?.slice(0, -1).forEach((n) => out.delete(n.id))
   return out
 }
