@@ -1,7 +1,9 @@
 ---
 {
   "epic": "agent-ideas.md",
-  "after": [],
+  "after": [
+    "reload-installs-packages"
+  ],
   "related": [
     "agent-guards"
   ],
@@ -110,7 +112,7 @@ The module `scripts/hooks/shell-read.mjs`, with `readCommand(text)` and the help
 
 **A command it can't read.** `parse` reports errors in its result and does not throw. The hooks that guard releases and the runner (`deny-release`, `deny-run-queue`, `grant-run-queue`) refuse such a command and say why. Every other hook lets it through.
 
-**The package is missing.** This will happen: the runner reinstalls the main checkout's packages only at a launch, so between this story's merge and the next `npm ci` the main checkout has the hooks and not the parser. An import at the top of a hook then ends it with exit 1, which blocks nothing, since `failClosed` never runs (run on 2026-12-24). So:
+**The package is missing.** The runner installs it in the main checkout at the reload after this story's merge (`reload-installs-packages`). Until then, and whenever an install fails, the main checkout has the hooks and not the parser. An import at the top of a hook then ends it with exit 1, which blocks nothing, since `failClosed` never runs (run on 2026-12-24). So:
 
 - the package is imported inside `failClosed`, and only when the call is a Bash call, so that edits and the user's own messages, grants among them, work without it;
 - a hook that can't load it blocks the command and names the fix, `npm ci`;
@@ -118,7 +120,7 @@ The module `scripts/hooks/shell-read.mjs`, with `readCommand(text)` and the help
 
 **Between the merge and the reload,** the optimize step starts an agent whose worktree has the new hooks and finds no parser, so the phase owner checks that it gets through: with its own `npm ci`, or with one the runner runs before it.
 
-**Who reinstalls the main checkout.** The user, in one of two ways, since a hook denies a session both. The runner UI's *command at next reload*, set to `npm ci`, runs between the old runner and the new one. It runs once, at the first reload of any cause, so it is set only once this story is under way. Or the runner stops after this story, and the next launch reinstalls by itself.
+**Who reinstalls the main checkout.** The reload does, by `reload-installs-packages`, which lands first. This story's owner sets no command at reload.
 
 **Files:** `package.json`, `package-lock.json`, `scripts/hooks/deny-run-queue.mjs`, `scripts/hooks/grant-run-queue.mjs`, `scripts/hooks/deny-stdin-read.mjs`, `scripts/hooks/procedure-at-edit.mjs`, `scripts/hooks/deny-pattern-kill.mjs`, `scripts/hooks/deny-release.mjs`, `scripts/hooks/inject-run-story-session.mjs`, `scripts/hooks/context-threshold.mjs`, `scripts/hooks/guard-long-output.mjs`, `scripts/hooks/nudge-read-before-edit.mjs`, `scripts/hooks/deny-prettier.mjs`, `scripts/hooks/guard-worktree-cd.mjs`, `scripts/hooks/count-calls.mjs`, `scripts/hooks/guard-wait-loop.mjs`, `scripts/lib/ledger-probe.ts`
 
