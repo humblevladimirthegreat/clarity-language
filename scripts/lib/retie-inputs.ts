@@ -1,5 +1,5 @@
 /**
- * What a retie walks: the Markdown pages, the solver and Spec fixtures, and the source files whose literals hold Ageben.
+ * What a retie walks: the Markdown pages, the solver, Spec and agent permissions fixtures, and the source files whose literals hold Ageben.
  * `retie-docs` reads them for a lexicon map and for a forms map, and the design search's dossier (landing.ts) to count
  * what a forms map would respell.
  */
@@ -44,10 +44,18 @@ const SOURCE_SKIP = [
 ];
 
 /** Solver fixtures: Ageben one sentence to a line, retied as Markdown (src/retie/fixtures.ts). */
-export const fixtureDir = join(REPO_ROOT, "src", "interpret", "fixtures");
+const fixtureDir = join(REPO_ROOT, "src", "interpret", "fixtures");
 
 /** Spec fixtures: the same line format (parseProbe's), retied the same way. */
-export const specFixtureDir = join(REPO_ROOT, "src", "spec", "fixtures");
+const specFixtureDir = join(REPO_ROOT, "src", "spec", "fixtures");
+
+/** Agent permissions fixtures: a policy and a conversation in the solver fixtures' line format. */
+const permissionsFixtureDir = join(REPO_ROOT, "src", "agent", "permissions", "fixtures");
+
+/** Every fixture a retie respells, each read as a page (src/retie/fixtures.ts). */
+export function fixtureInputs(): string[] {
+  return [...listFixtures(fixtureDir), ...listFixtures(specFixtureDir, ".spec.ab"), ...listFixtures(permissionsFixtureDir)];
+}
 
 export function listSource(dir: string): string[] {
   if (!existsSync(dir) || SOURCE_SKIP.some((skip) => dir === skip)) {
@@ -83,6 +91,6 @@ export function markdownInputs(say: (line: string) => void = console.log): strin
 
 /** The walk of the closed-form retie (retie-forms.ts): the pages, the fixtures read as pages, and the source files. */
 export function formsRetieInputs(say?: (line: string) => void): { markdownFiles: string[]; fixtureFiles: string[]; sourceFiles: string[] } {
-  const fixtureFiles = [...listFixtures(fixtureDir), ...listFixtures(specFixtureDir, ".spec.ab")];
+  const fixtureFiles = fixtureInputs();
   return { markdownFiles: [...markdownInputs(say), ...fixtureFiles], fixtureFiles, sourceFiles: sourceDirs.flatMap((dir) => listSource(dir)) };
 }

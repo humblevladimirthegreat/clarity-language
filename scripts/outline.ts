@@ -20,6 +20,7 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 import { BANNER } from "./lib/deps.ts";
+import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
 import { clusterMain, tokensOf } from "./lib/cluster-size.ts";
 import { advancedLessons, beginnerLessons, intermediateLessons, pageRelPath, pathPages } from "../docs/grammar/.vitepress/lib/reading-order.js";
 import { stripFormTags } from "../src/forms/form-tag.ts";
@@ -564,14 +565,6 @@ export function proseDump(anchors: readonly string[], grammarDir = GRAMMAR_DIR):
   }
   const shown = found.filter((f, i) => !found.some((o, j) => o.section.page === f.section.page && withinSection(o.section, f.section) && (o.section.offset !== f.section.offset || j < i)));
   return { lines: shown.flatMap((f, i) => [...(i > 0 ? [""] : []), `== ${f.anchor}`, f.text]), missing };
-}
-
-/** Exit quietly when the reader closes the pipe (`outline … | head`); any other stdout error is rethrown. */
-function exitOnClosedPipe(): void {
-  process.stdout.on("error", (err: NodeJS.ErrnoException) => {
-    if (err.code === "EPIPE") process.exit(0);
-    throw err;
-  });
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

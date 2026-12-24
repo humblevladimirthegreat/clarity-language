@@ -139,7 +139,9 @@ export function spanReadTokens(calls: readonly ToolCallRow[], commit: ToolCallRo
  * A session's spans and edges. A cluster's span runs from the call after the previous span's last call through the
  * cluster's own last commit; clusters whose last commit is the same call share one span. The first span starts after
  * the start: the calls through the last `git commit` or `outline --cluster` call before the session's first write
- * outside `docs/plans/` and `tmp/` (an Edit, a Write or a Bash write; none: an empty start). Growth is the context at the span's last call less that at the call before its first.
+ * outside `docs/plans/` and `tmp/` (an Edit, a Write or a Bash write; none: an empty start). Growth is the sum of
+ * each call's rise over the one before it, from the call before the span's first, so a compaction inside a span takes
+ * nothing off what the context grew on either side of it.
  */
 export function sessionGrowth(s: GrowthSession, textAt: TextAt, mainRoot: string): { spans: ClusterSpan[]; edges: SessionEdges | null } {
   const calls = s.analysis.toolCalls;
@@ -166,13 +168,15 @@ export function sessionGrowth(s: GrowthSession, textAt: TextAt, mainRoot: string
   let prev = startEnd;
   for (const end of ends) {
     const commit = calls[end]!;
+    let growth = 0;
+    for (let i = prev + 1; i <= end; i++) growth += Math.max(0, ctxAt(i) - ctxAt(i - 1));
     spans.push({
       story,
       phase: s.phase,
       clusters: closes.get(end)!.sort(byId),
       calls: end - prev,
       read: spanReadTokens(calls.slice(prev + 1, end + 1), commit, textAt, mainRoot),
-      growth: commit.ctx - ctxAt(prev),
+      growth,
     });
     prev = end;
   }
@@ -266,12 +270,12 @@ export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[], 
  */
 const MIN_READ = 1000;
 
-const ratioOf = (s: ClusterSpan): number | null => (s.read >= MIN_READ && s.growth >= 0 ? s.growth / s.read : null);
+const ratioOf = (s: ClusterSpan): number | null => (s.read >= MIN_READ ? s.growth / s.read : null);
 
 /**
  * The *Cluster growth* section: one line per span (story, phase, clusters, read, growth, ratio, calls), then each
  * session's start and end, then the mean ratio over the spans beside `CLUSTER_FACTOR`; or *no cluster commits*. A span
- * that read no file, or whose context fell (a compaction), has no ratio and stays out of the mean, and one that read
+ * that read no file has no ratio and stays out of the mean, and one that read
  * under `MIN_READ` tokens is printed as unmeasured and stays out too.
  */
 export function clusterGrowthLines(sessions: readonly GrowthSession[], textAt: TextAt, mainRoot: string): string[] {
@@ -281,7 +285,7 @@ export function clusterGrowthLines(sessions: readonly GrowthSession[], textAt: T
   if (!spans.length) return [...out, "  no cluster commits"];
   for (const s of spans) {
     const r = ratioOf(s);
-    const why = r !== null ? r.toFixed(1) : s.growth < 0 ? "none (context fell)" : s.read > 0 ? `unmeasured (under ${k(MIN_READ)} read)` : "none (no file read)";
+    const why = r !== null ? r.toFixed(1) : s.read > 0 ? `unmeasured (under ${k(MIN_READ)} read)` : "none (no file read)";
     out.push(`  ${s.story} · ${s.phase} · ${s.clusters.join("+")}: read ${k(s.read)} · growth ${k(s.growth)} · ratio ${why} · ${s.calls} calls`);
   }
   for (const e of got.flatMap((g) => g.edges ?? [])) {

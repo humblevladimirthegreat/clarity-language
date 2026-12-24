@@ -360,7 +360,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "dd7bd81100cb",
+    "hash": "f08c1c484b20",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -713,7 +713,7 @@
     "tracked": true
   },
   "scripts/hooks/procedure-at-edit.test.ts": {
-    "hash": "4d9cd0e8ba9c",
+    "hash": "61a3aba6d4fe",
     "reads": [
       ".claude/agents/auditor.md",
       ".claude/agents/checkpoint-writer.md",
@@ -1450,6 +1450,14 @@
     ],
     "tracked": true
   },
+  "scripts/lib/closed-pipe.test.ts": {
+    "hash": "34913030af87",
+    "reads": [
+      "scripts/lib/closed-pipe.ts",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/cluster-size.test.ts": {
     "hash": "7b735e3057b9",
     "reads": [
@@ -1907,7 +1915,7 @@
     "tracked": true
   },
   "scripts/lib/grammar-rows-own-text.test.ts": {
-    "hash": "80c81f3d5d2e",
+    "hash": "3fc2981c0962",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -2496,6 +2504,17 @@
     "hash": "e5c2a3e2249b",
     "reads": [
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/retie-inputs.test.ts": {
+    "hash": "2630177086e5",
+    "reads": [
+      "package.json",
+      "src/agent/permissions/fixtures/",
+      "src/interpret/fixtures/",
+      "src/spec/fixtures/",
       "tsconfig.json"
     ],
     "tracked": true
@@ -3225,7 +3244,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-clusters.test.ts": {
-    "hash": "29191085a816",
+    "hash": "c004e22afd40",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -7219,13 +7238,6 @@
   },
   "src/grammar/summary-homes.test.ts": {
     "hash": "b2d0a47f64bb",
-    "reads": [
-      "tsconfig.json"
-    ],
-    "tracked": true
-  },
-  "src/grammar/summary-only.test.ts": {
-    "hash": "5dcf794176e6",
     "reads": [
       "tsconfig.json"
     ],

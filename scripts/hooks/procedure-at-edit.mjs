@@ -130,9 +130,9 @@ export const WARNINGS = [
   },
   {
     id: "unwalked-fixture",
-    applies: (path) => /^src\/(?!(?:interpret|spec)\/fixtures\/)(?:.*\/)?fixtures\/.*\.txt$/.test(path),
+    applies: (path) => /^src\/(?!(?:interpret|spec|agent\/permissions)\/fixtures\/)(?:.*\/)?fixtures\/.*\.txt$/.test(path),
     text:
-      "unwalked-fixture: `retie-docs` respells Ageben in text fixtures only under `src/interpret/fixtures/` and `src/spec/fixtures/`. Put Ageben " +
+      "unwalked-fixture: `retie-docs` respells Ageben in text fixtures only under `src/interpret/fixtures/`, `src/spec/fixtures/` and `src/agent/permissions/fixtures/`. Put Ageben " +
       "cases in the test file as string literals, which it does respell; a fixture with no Ageben may stay.",
   },
   {

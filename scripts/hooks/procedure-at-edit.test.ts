@@ -214,8 +214,8 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(bashEdits(`cat > ${trial} <<'EOF'\nzazozon vowurol.\nEOF`, repoRoot), [trial]);
     assert.deepEqual(due(trial), [key]);
     assert.deepEqual(due(trial, new Set([key])), []);
-    assert.ok(due("src/agent/permissions/fixtures/log.txt").includes(key), "a deeper folder");
-    for (const path of ["src/interpret/fixtures/paid.txt", "src/spec/fixtures/a.txt", "src/generic-ui/fixtures/a.json", "src/argument/trial.test.ts", "docs/fixtures/a.txt"]) {
+    assert.ok(due("src/agent/other/fixtures/log.txt").includes(key), "a deeper folder");
+    for (const path of ["src/interpret/fixtures/paid.txt", "src/spec/fixtures/a.txt", "src/agent/permissions/fixtures/log.txt", "src/generic-ui/fixtures/a.json", "src/argument/trial.test.ts", "docs/fixtures/a.txt"]) {
       assert.ok(!due(path).includes(key), path);
     }
   });

@@ -61,6 +61,7 @@ import { pathToFileURL } from "node:url";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { assertNever } from "../src/assert.ts";
 import { migrateToStore } from "./lib/backlog-migration-views.ts";
+import { exitOnClosedPipe } from "./lib/closed-pipe.ts";
 import { prepareStore } from "./lib/backlog-store-startup.ts";
 import { runDoctor } from "./lib/run-queue-doctor.ts";
 import { type PickContext, pickStory, type PickRead, roomBlock, roomOf, sharedAreasText } from "./lib/backlog-queue.ts";
@@ -1164,6 +1165,8 @@ async function main(): Promise<void> {
   const name = "the runner";
   const reloaded = process.env[QUEUE_RELOAD_ENV] === "1";
   if (args.mode === "status") {
+    // Here alone: a runner whose reader goes away keeps running.
+    exitOnClosedPipe();
     // Status only reads: a store older than this code, as after a merge that raised its version, reads from an upgraded copy.
     storeFor(REPO_ROOT, { readOnly: true });
     const pending = pendingUpgradeLine(REPO_ROOT);

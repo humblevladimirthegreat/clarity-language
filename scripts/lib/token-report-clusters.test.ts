@@ -119,11 +119,19 @@ describe("cluster growth", () => {
     assert.equal(lines.at(-1), `  mean ratio 12.00 over 1 span in 1 phase · CLUSTER_FACTOR ${CLUSTER_FACTOR}`);
   });
 
-  it("keeps a span whose context fell, or that read no file, out of the mean", () => {
+  it("sums a span's growth on both sides of a compaction, whether it ends lower or higher than it began", () => {
+    const work = [call(9000, "Edit", { file_path: "scripts/a.ts" }), commit(49000, "story C1: a"), call(367000, "Edit", { file_path: "scripts/c.ts" })];
+    for (const [low, end] of [[37000, 80000], [5000, 6000]] as const) {
+      const { spans } = sessionGrowth(owner([...work, bash(low, "ls"), commit(end, "story C2: c")]), textAt, ROOT);
+      assert.equal(spans[1]!.growth, 367000 - 49000 + end - low);
+    }
+  });
+
+  it("keeps a span that read no file out of the mean", () => {
     const calls = [call(9000, "Edit", { file_path: "scripts/a.ts" }), commit(20000, "story C1: a"), bash(21000, "ls"), commit(5000, "story C2: compacted"), bash(6000, "ls"), commit(9000, "story C3: nothing read")];
     const lines = clusterGrowthLines([owner(calls)], textAt, ROOT);
     assert.deepEqual(lines.slice(2, 4), [
-      "  story · s1 · C2: read 0k · growth -15k · ratio none (context fell) · 2 calls",
+      "  story · s1 · C2: read 0k · growth 1k · ratio none (no file read) · 2 calls",
       "  story · s1 · C3: read 0k · growth 4k · ratio none (no file read) · 2 calls",
     ]);
     assert.equal(lines.at(-1), `  mean ratio 12.00 over 1 span in 1 phase · CLUSTER_FACTOR ${CLUSTER_FACTOR}`);

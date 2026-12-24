@@ -38,9 +38,9 @@ import { REPO_ROOT, dataPath, grammarFile } from "../src/repo-paths.js";
 import { BACKLOG_ROOT, PLANS_ROOT, REJECTED_DIR } from "./lib/plan-paths.js";
 import { commonEnglish, rebuildGoldens } from "./lib/retie-steps.ts";
 import { retieForms } from "./lib/retie-forms.ts";
-import { fixtureFromMarkdown, fixtureToMarkdown, goldenOf, listFixtures } from "../src/retie/fixtures.js";
+import { fixtureFromMarkdown, fixtureToMarkdown, goldenOf } from "../src/retie/fixtures.js";
 import { applyResumeKeeps, bareResumeDrift, newLintFindings, rootsInUse } from "../src/retie/drift.js";
-import { fixtureDir, formsRetieInputs, specFixtureDir, markdownInputs, sourceDirs, listSource, NOTE_DIRS, grammarDir } from "./lib/retie-inputs.js";
+import { fixtureInputs, formsRetieInputs, markdownInputs, sourceDirs, listSource, NOTE_DIRS, grammarDir } from "./lib/retie-inputs.js";
 
 const compoundsPath = dataPath("lexicon-compounds.csv");
 const overlaysPath = dataPath("lexicon-overlays.csv");
@@ -49,7 +49,7 @@ const cli = defineCli({
     "Reties Ageben from the map convert-word --lexicon wrote (it already retied the lexicon CSVs; this only checks them)\n" +
     `in docs/grammar/, docs/meta/, ${BACKLOG_ROOT} (not ${REJECTED_DIR}/), ${PLANS_ROOT}, AGENTS.md, README.md, string literals\n` +
     "under src/ (tests included), scripts/ and the grammar site, solver fixtures (src/interpret/fixtures/*.txt), Spec\n" +
-    "fixtures (src/spec/fixtures/*.spec.ab), and overlay anchors.\n" +
+    "fixtures (src/spec/fixtures/*.spec.ab), the agent permissions fixtures (src/agent/permissions/fixtures/*.txt), and overlay anchors.\n" +
     "Without --write, a dry run: prints each retie (file:line old → new, and english, morph and anchor lines), each\n" +
     "review, warning and blocking line, a language-name line when 👓 moves (then run rename-language), and a summary;\n" +
     "writes nothing. With --forms MAP, respells closed forms instead, from the map npm run forms -- --map REV wrote:\n" +
@@ -127,8 +127,8 @@ async function main(): Promise<void> {
   const newLanguageRoot = closedRootsIn(tables.current.published).glasses;
   const keep = new Set([`${oldLanguageRoot}n`, namedEnglish(oldLanguageRoot)]);
   const markdownFiles = markdownInputs();
-  // Solver and Spec fixtures go through the Markdown passes as pages, each Ageben line a code span.
-  const fixtureFiles = [...listFixtures(fixtureDir), ...listFixtures(specFixtureDir, ".spec.ab")];
+  // The fixtures go through the Markdown passes as pages, each Ageben line a code span.
+  const fixtureFiles = fixtureInputs();
   const fixtureRaw = new Map(fixtureFiles.map((file) => [file, readFileSync(file, "utf8")]));
   markdownFiles.push(...fixtureRaw.keys());
   const sources = new Map(
