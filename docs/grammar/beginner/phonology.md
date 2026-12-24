@@ -19,11 +19,13 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #vowels: 9 grammar row cites (src/grammar/)
-- #consonants: 8 grammar row cites (src/grammar/)
-- #word-edges: 6 construction homes, 2 interpreter classes, 5 grammar row cites (src/grammar/)
-- #rhythm-and-stress: 6 grammar row cites (src/grammar/)
-- #thinking-sounds: 5 grammar row cites (src/grammar/)
+- #vowels: 17 grammar row cites (src/grammar/)
+- #opposite-vowels: 1 grammar row cite (src/grammar/)
+- #vowel-pitch: 1 grammar row cite (src/grammar/)
+- #consonants: 16 grammar row cites (src/grammar/)
+- #word-edges: 6 construction homes, 2 interpreter classes, 7 grammar row cites (src/grammar/)
+- #rhythm-and-stress: 11 grammar row cites (src/grammar/)
+- #thinking-sounds: 9 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- phonology.md
 -->
 
