@@ -36,7 +36,7 @@ None.
 
 - The check is per cell, but a host is per member: `aven` is taken for a member on another root and not for `avel` (on `ave`). So the waiver goes in the program's `taken` rule, by member, and the cell stays *taken*.
 - A bare host root, with no ending, stays refused, and so does a spelling that another member of the place keeps.
-- A parse's value (`accept GLOSS`) and the gloss half of a realize value (`realized TEXT = GLOSS`) hold no Ageben form but name labels: over the forms corpus, 21,319 sweep placements and the first swap of every row-driven set, `forward` respelled a run of a parse gloss only at the English *on*. Readings do hold forms.
+- A parse's value (`accept GLOSS`) and the gloss half of a realize value (`realized TEXT = GLOSS`) hold Ageben forms only in name labels and in a span's quoted payload (`d-CITE["d<count>"]`, which the role-letter drill shows): over the forms corpus, 21,319 sweep placements and the first swap of every row-driven set, `forward` respelled a run of a parse gloss only at the English *on*. Readings do hold forms.
 
 ## Decisions settled
 

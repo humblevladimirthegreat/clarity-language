@@ -113,6 +113,8 @@ describe("forms drill", () => {
       forward("accept z-Azozon | NAME[v-sit | for | bl-chair] . z-Alazun | v-sit | on.it", text, trade, to),
       "accept z-Azozol | NAME[v-sit | for | bl-chair] . z-Alazul | v-sit | on.it",
     );
+    // A span's payload is quoted as the text writes it, so its forms are respelled.
+    assert.equal(forward('accept d-CITE["zalazun <count>"] | on.it', text, trade, to), 'accept d-CITE["zalazul <count>"] | on.it');
     // A realized text holds forms, and its gloss after ` = ` labels; a reading holds forms.
     assert.equal(forward("realized zalazun vehohel on blehohel. = z-Alazun | on.it", text, trade, to), "realized zalazul vehohen ol blehohen. = z-Alazul | on.it");
     assert.equal(forward("detail place on of blehohel", text, trade, to), "detail place ol of blehohen");
