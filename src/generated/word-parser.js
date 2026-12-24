@@ -478,12 +478,12 @@ function peg$parse(input, options) {
   const peg$c88 = "na";
   const peg$c89 = "aom";
   const peg$c90 = "aem";
-  const peg$c91 = "aer";
-  const peg$c92 = "uer";
-  const peg$c93 = "aor";
-  const peg$c94 = "oer";
-  const peg$c95 = "uar";
-  const peg$c96 = "uor";
+  const peg$c91 = "uor";
+  const peg$c92 = "aer";
+  const peg$c93 = "uar";
+  const peg$c94 = "uer";
+  const peg$c95 = "oer";
+  const peg$c96 = "aor";
   const peg$c97 = "oem";
   const peg$c98 = "uam";
   const peg$c99 = "uem";
@@ -595,12 +595,12 @@ function peg$parse(input, options) {
   const peg$e94 = peg$literalExpectation("na", false);
   const peg$e95 = peg$literalExpectation("aom", false);
   const peg$e96 = peg$literalExpectation("aem", false);
-  const peg$e97 = peg$literalExpectation("aer", false);
-  const peg$e98 = peg$literalExpectation("uer", false);
-  const peg$e99 = peg$literalExpectation("aor", false);
-  const peg$e100 = peg$literalExpectation("oer", false);
-  const peg$e101 = peg$literalExpectation("uar", false);
-  const peg$e102 = peg$literalExpectation("uor", false);
+  const peg$e97 = peg$literalExpectation("uor", false);
+  const peg$e98 = peg$literalExpectation("aer", false);
+  const peg$e99 = peg$literalExpectation("uar", false);
+  const peg$e100 = peg$literalExpectation("uer", false);
+  const peg$e101 = peg$literalExpectation("oer", false);
+  const peg$e102 = peg$literalExpectation("aor", false);
   const peg$e103 = peg$literalExpectation("oem", false);
   const peg$e104 = peg$literalExpectation("uam", false);
   const peg$e105 = peg$literalExpectation("uem", false);
@@ -1341,12 +1341,12 @@ function peg$parse(input, options) {
   function peg$f710(chars) {    return chars;  }
   function peg$f711() {    return "aom";  }
   function peg$f712() {    return "aem";  }
-  function peg$f713() {    return "aer";  }
-  function peg$f714() {    return "uer";  }
-  function peg$f715() {    return "aor";  }
-  function peg$f716() {    return "oer";  }
-  function peg$f717() {    return "uar";  }
-  function peg$f718() {    return "uor";  }
+  function peg$f713() {    return "uor";  }
+  function peg$f714() {    return "aer";  }
+  function peg$f715() {    return "uar";  }
+  function peg$f716() {    return "uer";  }
+  function peg$f717() {    return "oer";  }
+  function peg$f718() {    return "aor";  }
   function peg$f719() {    return "oem";  }
   function peg$f720() {    return "uam";  }
   function peg$f721() {    return "uem";  }

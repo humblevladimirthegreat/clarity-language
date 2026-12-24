@@ -706,12 +706,12 @@ HookCompoundCite
 GeneratedHookedJoinHook
   = "aom" { return "aom"; }
   / "aem" { return "aem"; }
-  / "aer" { return "aer"; }
-  / "uer" { return "uer"; }
-  / "aor" { return "aor"; }
-  / "oer" { return "oer"; }
-  / "uar" { return "uar"; }
   / "uor" { return "uor"; }
+  / "aer" { return "aer"; }
+  / "uar" { return "uar"; }
+  / "uer" { return "uer"; }
+  / "oer" { return "oer"; }
+  / "aor" { return "aor"; }
   / "oem" { return "oem"; }
   / "uam" { return "uam"; }
   / "uem" { return "uem"; }
