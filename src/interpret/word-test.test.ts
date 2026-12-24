@@ -5,6 +5,7 @@ import { describe, it } from "node:test";
 
 import { grammarFile } from "../repo-paths.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import type { HookJob } from "../parse/hook-jobs.js";
 import { checkSlot } from "../parse/slot-match.js";
 import { type HarmlessWord, type KnownWord, runWordTest, wordTestProblems } from "./word-test.js";
 import { HARMLESS_WORDS, KNOWN_WORDS } from "./word-test-lists.js";
@@ -54,6 +55,13 @@ describe("word test: the lists", () => {
     assert.deepEqual(problems("A name keeps its ending. The rest follows."), []);
     assert.deepEqual(problems("A name loses its ending."), ['page.md#kinds: the section no longer holds "A name loses its ending."']);
     assert.deepEqual(problems("keeps its ending."), ['page.md#kinds: "keeps its ending." is no whole sentence']);
+  });
+
+  it("reads a hook's job in an entry's slot", () => {
+    const hook = run("zazozon varuyol xam al zalazun vehohel.").filter((u) => u.word.family.kind === "hook");
+    const covered = (job: HookJob) => wordTestProblems(hook, [], [{ slot: { kind: "hook", job: [job] }, change: "both", statement: AND }], tables);
+    assert.deepEqual(covered("discourse"), []);
+    assert.equal(covered("extraNoun").length, hook.length + 1);
   });
 
   it("names only slots the parser can read", () => {

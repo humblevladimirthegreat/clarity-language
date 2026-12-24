@@ -23,6 +23,14 @@ const TIMELESS = members("overlay.evidential", ...graded(["pattern", "clues", "d
 /** A `/th/` join: every one in an example stands alone, since one after stance words changes the program. */
 const STANCE_JOIN: Slot = { roles: ["stance"], set: "parser.JOIN_SERIES" };
 const STATEMENT_ACT: Slot = { roles: ["act"], set: "parser.JOIN_SERIES", root: "and" };
+/** The roles whose join closes a list of the claim: all but a stance join and an act word. */
+const LIST_ROLES = ["subject", "object", "extraNoun", "verb", "adjective", "adverb", "joiner"] as const satisfies Slot["roles"];
+/** A list's join of these series, on these endings. */
+const list = (series: readonly string[], ...endings: NonNullable<Slot["endings"]>): Slot => ({ roles: [...LIST_ROLES], set: "parser.JOIN_SERIES", roots: [...series], endings });
+/** The joins a set is listed with. A rank join is no wrong answer here: the solver says *unknown* to another ending of it. */
+const SET_SERIES = ["and", "not", "everythingBut", "andOr", "anythingBut"];
+/** A stand-in's vowel says what the next sentence is, and its ending how much of the content that is. */
+const STAND_IN: Slot = { roles: ["subject", "object", "extraNoun"], set: "parser.JOIN_SERIES" };
 const IFF = members("overlay.clauseHinge", "iff", "iffEnough", "iffNeeded");
 
 const STRENGTH = { why: "the ending grades your evidence, and the claim is the same", quotes: [{ anchor: "evidentiality.md#evidence-strength", quote: "Strength grades your evidence. It doesn't say how sure you feel or how likely the event is." }] } as const;
@@ -55,6 +63,8 @@ export const HARMLESS_WORDS: readonly HarmlessWord[] = [
   { slot: STATEMENT_ACT, change: "removal", why: "a statement needs no act word, and a soft or provisional one claims as much", quotes: [{ anchor: "firm-soft.md#firm-or-soft-act", quote: "You still leave `yal` out of a plain statement, because its period already marks it: `zazozon vowurol.` (*Azozon walks.*)" }, { anchor: "firm-soft.md#firm-or-soft-act", quote: "`yam zazozon vowurol.` is still a statement that Azozon walks." }, { anchor: "firm-soft.md#act-for-now", quote: "A provisional statement is still a statement." }] },
   { ...among(STATEMENT_ACT), why: "a soft or provisional statement claims what a firm one does", quotes: [{ anchor: "firm-soft.md#firm-or-soft-act", quote: "`yam zazozon vowurol.` is still a statement that Azozon walks." }, { anchor: "firm-soft.md#act-for-now", quote: "A provisional statement is still a statement." }] },
   { slot: { roles: ["act"], endings: ["named"] }, change: "both", why: "a call says who you are talking to, and claims nothing", quotes: [{ anchor: "speech-moves.md#vocative", quote: "A call only says who you're talking to, and it doesn't change what the sentence claims." }] },
+  { slot: { kind: "hook", job: ["discourse"], vowels: ["open"] }, change: "removal", why: "the clause after it is claimed beside the first, as after the join alone", quotes: [{ anchor: "hooks.md#discourse-hooks", quote: "After `al` you stand behind both claims." }] },
+  { slot: list(["and"], "named"), change: "swap", to: { roles: ["joiner"], set: "parser.JOIN_SERIES", root: "and" }, why: "a sequence with a denied clause orders nothing; with none, the program holds the order", quotes: [{ anchor: "clause-sequence.md#clause-sequence", quote: "A clause with `vul` names something that didn't happen, so `xan` beside it puts nothing in order. It just tells you both things." }] },
   { slot: { roles: ["joiner"], family: ["number"] }, change: "removal", why: "a number on a point of a talk has no part in the sentence", quotes: [{ anchor: "number-roles.md#number-as-discourse-marker-by-marker", quote: "None of these is part of the sentence's own roles, unlike `/ɡ/` *the second page* or `/h/` *three times*." }] },
   { slot: { roles: ["joiner"], family: ["content"], endings: ["named"] }, change: "removal", why: "a topic word says what the talk is about, and claims nothing", quotes: [{ anchor: "topic.md#topic", quote: "A topic is set by an `/x/` word at the start of a sentence: `/x/`, then the thing the talk is about, then its ending." }] },
   { slot: { family: ["writingSpan"], bracket: ["("] }, change: "removal", why: "an aside is a remark apart from the sentence", quotes: [{ anchor: "spans.md#asides-th", quote: "That’s why you can drop the aside and the sentence means the same." }] },
@@ -74,11 +84,22 @@ const between = (one: Slot, other: Slot): Omit<KnownWord, "statement">[] => [{ s
 
 /** The known wrong answers the word test meets, each by the statement that shows it. */
 export const KNOWN_WORDS: readonly KnownWord[] = [
-  ...known("zazozon zalazun zar vowurol.", {
-    slot: { roles: ["subject"], set: "parser.JOIN_SERIES", root: "and", endings: ["concrete"] },
-    change: "swap",
-    to: { roles: ["subject"], set: "parser.JOIN_SERIES", root: "and", endings: ["resume"] },
-  }),
+  // ── A join's ending and vowel ──
+  // One unnamed member, and the whole list; with no items (`dal`, `dar`) *nothing* and *something*.
+  ...known("zazozon zalazun zar vowurol.", ...between(list(["and"], "concrete", "abstract", "named"), list(["and"], "resume"))),
+  ...known("zazozon vowurol vur.", ...between(list(["not"], "concrete", "abstract", "named"), list(["not"], "resume"))),
+  ...known("zazozon zalazun zam vowurol.", ...between(list(SET_SERIES, "concrete"), list(SET_SERIES, "abstract"))),
+  ...known("zalazun zahelan zan dedal vozedal.", ...between(list(["and", "not", "anythingBut"], "concrete", "abstract"), { roles: ["subject", "object", "extraNoun"], set: "parser.JOIN_SERIES", endings: ["named"] })),
+  ...known("zazozon vowurol vul.", ...between(list(["not"], "concrete"), list(["anythingBut"], "concrete"))),
+  ...known("zazozon vanam derl zar vowurol.", among({ roles: ["subject"], set: "parser.JOIN_SERIES", endings: ["resume"] })),
+  // ── A stand-in ──
+  ...known("zazozon vowurol thovam blarl zalazun vehohel.", among({ bl: true, set: "parser.JOIN_SERIES", endings: ["standInLocked"] })),
+  ...known("gagugom zerl zalazun vezuyol.", among({ ...STAND_IN, endings: ["standInLocked"] }), among({ ...STAND_IN, endings: ["standInOpen"] })),
+  ...known("zazozon vezuyol darm zalazun vehohel.", ...between({ ...STAND_IN, endings: ["standInLocked"] }, { ...STAND_IN, endings: ["standInOpen"] })),
+  // ── A hook ──
+  ...known("zazozon vozuyel haxual blozulul.", ...["lx", "mx"].map((seam) => ({ slot: { roles: ["adverb"], seam } as Slot, change: "swap" as const })), { slot: { roles: ["adverb"], set: "parser.JOIN_SERIES" }, change: "swap", to: { roles: ["adverb"], seam: "rx" } }),
+  ...known("zazozon varuyol xam al zalazun vehohel.", { slot: { kind: "hook", job: ["discourse"] }, change: "swap" }),
+  // ── The rest ──
   // A live claim is present and a remembered one past, and the program holds no time.
   ...known("zazozon thevum vowurol.", { slot: LIVE, change: "removal" }, { slot: MEMORY, change: "removal" }, ...between(LIVE, MEMORY), ...between(LIVE, TIMELESS), ...between(MEMORY, TIMELESS)),
   ...known("verulal thubol th+50.", { slot: { roles: ["stance"], body: { markers: ["ra"], special: false } }, change: "removal" }),

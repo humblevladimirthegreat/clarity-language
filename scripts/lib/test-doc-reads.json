@@ -8321,14 +8321,16 @@
     "tracked": true
   },
   "src/interpret/word-test.test.ts": {
-    "hash": "13d6e97be473",
+    "hash": "da036eb1432b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "docs/grammar/advanced/special-values.md",
+      "docs/grammar/beginner/clause-sequence.md",
       "docs/grammar/beginner/clause.md",
       "docs/grammar/beginner/firm-soft.md",
+      "docs/grammar/beginner/hooks.md",
       "docs/grammar/beginner/knowing.md",
       "docs/grammar/beginner/spans.md",
       "docs/grammar/beginner/speech-moves.md",

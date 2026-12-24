@@ -9,6 +9,7 @@ import type { FoundWord } from "../find/query.js";
 import { wordEdits } from "../forms/word-swaps.js";
 import type { Slot } from "../grammar/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { HOOK_JOBS, type HookJob } from "../parse/hook-jobs.js";
 import { slotMatches } from "../parse/slot-match.js";
 import type { LexWord } from "../parse/types.js";
 import { normalize } from "./normalize.js";
@@ -17,8 +18,8 @@ import { ownProgram, translate } from "./translate.js";
 /** What was done to the word: taken away, or swapped for another member of its set. */
 export type WordChange = "removal" | "swap";
 
-/** A changed sentence that gives the program of the sentence as written: the word that went unnoticed, the word put in for a swap, and the change as a message says it (`said`). */
-export type Unnoticed = { file: string; text: string; word: LexWord; change: WordChange; to?: LexWord; said: string; edited: string };
+/** A changed sentence that gives the program of the sentence as written: the word that went unnoticed, the word put in for a swap, and the change as a message says it (`said`); `job` is the word's when it is a hook, and `toJob` the put-in word's (hook-jobs.ts). */
+export type Unnoticed = { file: string; text: string; word: LexWord; job?: HookJob; change: WordChange; to?: LexWord; toJob?: HookJob; said: string; edited: string };
 
 /** One page's whole sentences, quoted as a row's cite quotes them. */
 export type PageQuote = { anchor: string; quote: string };
@@ -44,6 +45,12 @@ function programOf(text: string, tables: ClassifyTables): Program | undefined {
   const { program, left } = translate({ readings: normalize(parsed.readings) }, { lexicon: tables });
   const lines = ownProgram(program).split("\n").filter((line) => line.trim() && !line.startsWith("%"));
   return { text: lines.join("\n"), whole: left.length === 0, words: parsed.words };
+}
+
+/** A found word's hook job under the name an `Unnoticed` holds it by; nothing for a word that is no hook. */
+function jobOf<Name extends "job" | "toJob">(found: FoundWord, name: Name): { [name in Name]?: HookJob } {
+  const job = HOOK_JOBS.find((one) => one === found.job);
+  return job === undefined ? {} : ({ [name]: job } as { [name in Name]?: HookJob });
 }
 
 /**
@@ -73,9 +80,9 @@ export function runWordTest(examples: readonly { file: string; text: string }[],
         if (!next) continue;
         out.parsed++;
         if (next.text !== base.text || !next.whole) continue;
-        const to = change === "swap" ? next.words.find((w) => w.position === at.position)?.word : undefined;
+        const to = change === "swap" ? next.words.find((w) => w.position === at.position) : undefined;
         invariant(change === "removal" || to, () => `${edited}: no word at ${at.position}`);
-        out.unnoticed.push({ file, text, word: at.word, change, ...(to && { to }), said, edited });
+        out.unnoticed.push({ file, text, word: at.word, ...jobOf(at, "job"), change, ...(to && { to: to.word, ...jobOf(to, "toJob") }), said, edited });
       }
     }
   }
@@ -85,8 +92,8 @@ export function runWordTest(examples: readonly { file: string; text: string }[],
 /** Whether an entry covers an unnoticed word: its change, the word, and the word put in where the entry names one. */
 export function covers(entry: Covers, one: Unnoticed, tables: ClassifyTables): boolean {
   if (entry.change !== "both" && entry.change !== one.change) return false;
-  if (!slotMatches(entry.slot, one.word, undefined, undefined, tables)) return false;
-  return entry.to === undefined || (one.to !== undefined && slotMatches(entry.to, one.to, undefined, undefined, tables));
+  if (!slotMatches(entry.slot, one.word, one.job, undefined, tables)) return false;
+  return entry.to === undefined || (one.to !== undefined && slotMatches(entry.to, one.to, one.toJob, undefined, tables));
 }
 
 /** One line for a word nothing covers: the sentence, the word, and what it was swapped for. */

@@ -128,6 +128,19 @@ Each line is one case of a file given to `node scripts/reading.mjs probe FILE`, 
 | `zazozon waburom godozel.` | `zazozon godozel.` | yes | unknown | `very-and-slightly.md#grading-a-quality` |
 | `zazozon dogozelx wruabal grazal vayebel.` | `zazozon dogozelx grazal vayebel.` | yes | unknown | `stacked-markers.md#stacked-markers` |
 | `glegol z<kimchi> gamezem.` | `z<kimchi> gamezem.` | yes | unknown | `spans-as-words.md#mention` |
+| `zazozon zalazun zam vowurol.` | `zazozon zalazun zal vowurol.` | yes | unknown | `joins.md#join-endings` |
+| `zazozon dal vayebel.` | `zazozon dar vayebel.` | yes | no | `joins.md#standalone-phrase` |
+| `zazozon vowurol vur.` | `zazozon vowurol vul.` | yes | unknown | `joins.md#unspecified-member-r-phrase` |
+| `zazozon vowurol vul.` | `zazozon vowurol vuel.` | yes | unknown | `rank-joins.md#invert-u-stacks` |
+| `zalazun zahelan zan dedal vozedal.` | `zalazun zahelan zal dedal vozedal.` | yes | unknown | `set-joins.md#named-phrase-n` |
+| `zalazun dedal dehedel dal dul vozedal.` | `zalazun dedal dehedel dul dul vozedal.` | yes | unknown | `set-joins.md#and-or-and-denying-a-whole-list` |
+| `zazedal gerulol gamezem gul gelazem gal.` | `zazedal gelazem.` | no | yes | `list-structure.md#fence-nesting` |
+| `zazozon vanam derl zar vowurol.` | `zazozon vanam derl zur vowurol.` | yes | unknown | `fill-ask-roles.md#fill-ask-arity` |
+| `zazozon vezuyol darm zalazun vehohel.` | `zazozon vezuyol darl zalazun vehohel.` | yes | unknown | `stand-in-vowels.md#stand-in` |
+| `zazozon vowurol thovam blarl zalazun vehohel.` | `zazozon vowurol thovam blurl zalazun vehohel.` | yes | unknown | `stand-in-vowels.md#stand-in` |
+| `zazozon vozuyel haxual blozulul.` | `zazozon vozuyel hual.` | yes | unknown | `hooked-joins.md#hooked-joins-time` |
+| `doxar bluwen vuzuvem.` | `duxar bluwen vuzuvem.` | yes | unknown | `hooked-joins.md#hooked-joins-hooks` |
+| `zazozon varuyol xam al zalazun vehohel.` | `zazozon varuyol xam el zalazun vehohel.` | yes | unknown | `hooks.md#discourse-hooks` |
 
 **No page teaches these three directly.** A `u` join after a list its own join has closed denies the whole list (`set-joins.md#and-or-and-denying-a-whole-list`), and `zal` after one item is *just*, so the two together would be *not just*. The solver answers `no` to each question, as if the act itself were denied: `zazozon vowurol val vul.` (`zazozon vowurol.`), `zahelan zal zul vozuyel.` (`zahelan vozuyel.`), `zodozel gelazem gal gul.` (`zodozel gelazem.`).
 
