@@ -26,9 +26,9 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #continue-x-overview: 1 rejection, 11 grammar row cites (src/grammar/)
-- #past-a-period: 1 rejection, 6 discourse slot cells, 32 grammar row cites (src/grammar/)
-- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 28 grammar row cites (src/grammar/)
+- #continue-x-overview: 1 rejection, 15 grammar row cites (src/grammar/)
+- #past-a-period: 1 rejection, 6 discourse slot cells, 34 grammar row cites (src/grammar/)
+- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 29 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md
 -->
@@ -48,7 +48,7 @@ row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
   slot: x root orExactlyOne {parser.JOIN_SERIES} ; x root andOr {parser.JOIN_SERIES} -n
   at: sentenceStart
   decision: D-90
-  advice: Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
+  advice: Join the clauses in one sentence with `xel`, `xem`, `xen` or `xaen`, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
   also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, list-verbs.md#list-verbs, stand-in-vowels.md#stand-in, scope-islands.md#clause-groups
   accept: zazozon vowurol xen zazozor veruvol.
   teach: zazozon vowurol xen zazozor veruvol. ; zazozon vehohel. xan zazozor vowurol.
@@ -88,7 +88,7 @@ The last row is the [clause join](/joins#clause-joins) from Beginner, the `x`{da
 >
 > "Azozon sits. Then Azozon walks."
 
-The `e`{data-form=parser.JOIN_SERIES.orExactlyOne} joins `xel`, `xem`, `xer` and `xen` can't start a sentence. The sentence before is finished and asserted, so it can't become one of the options. Join the clauses in one sentence instead: `zazozon vowurol xen zazozor veruvol.` *Azozon walks, or else Azozon runs.*
+The `e`{data-form=parser.JOIN_SERIES.orExactlyOne} joins `xel`, `xem`, `xer` and `xen` can't start a sentence. The sentence before is finished and asserted, so it can't become one of the options. Join the clauses in one sentence with `xel`, `xem` or `xen` instead: `zazozon vowurol xen zazozor veruvol.` *Azozon walks, or else Azozon runs.*
 
 A [discourse hook](/hooks#discourse-hooks), the hook at the front of a sentence that says how the sentence connects to what was said before, isn't an `/x/` word. It has no first letter, and it uses the hook endings. Hook `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} titles a [proper-name phrase](/proper-names#titled-phrases).
 

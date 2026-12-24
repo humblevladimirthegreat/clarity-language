@@ -23,9 +23,9 @@ Page shape read by code:
 Sections named by data:
 - #which-person-or-thing-who-that-which: 5 grammar row cites (src/grammar/)
 - #which-noun: 3 grammar row cites (src/grammar/)
-- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 36 grammar row cites (src/grammar/)
-- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 39 grammar row cites (src/grammar/)
-- #time-hinges: 13 grammar row cites (src/grammar/)
+- #dependent-clauses: 7 construction homes, 1 rejection, 3 interpreter classes, 2 boundary cells, 38 grammar row cites (src/grammar/)
+- #hinges: 2 rejections, 9 overlay rows, 6 interpreter classes, 1 frame key, 13 pair-table rules, 42 grammar row cites (src/grammar/)
+- #time-hinges: 14 grammar row cites (src/grammar/)
 - #so-that: 1 rejection, 11 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)

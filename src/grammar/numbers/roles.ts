@@ -564,6 +564,10 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." }, works: "zazozon dogozelx … grazal vayebel.", fill: [{ roles: ["nextDescriber"], family: ["number"], body: { markers: ["rua"], plain: true, digits: { min: 1 } }, endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "stacked-markers.md#stacked-markers", quote: "It goes right before the number word it bounds and grades that word alone, as any `/w/` word grades the word after it." }, works: "zazozon dogozelx wruabal … vayebel.", fill: [{ roles: ["adjective"], family: ["number"], body: { markers: ["ra", "ru"], plain: true, digits: { min: 1 } }, endings: ["concrete"], plural: false, notGl: true }] },
+  ],
   summaries: {
     texts: [
     ],

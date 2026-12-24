@@ -147,6 +147,8 @@ export function slotString(slot: Slot): string {
   if (slot.job?.length) parts.push(`job ${slot.job.join("|")}`);
   if (slot.bl) parts.push("bl");
   if (slot.notBl) parts.push("!bl");
+  if (slot.gl) parts.push("gl");
+  if (slot.notGl) parts.push("!gl");
   return parts.length ? parts.join(" ") : "*";
 }
 

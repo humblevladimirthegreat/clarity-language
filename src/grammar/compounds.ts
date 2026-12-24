@@ -236,6 +236,12 @@ export const grammar = {
       { anchor: "tail-suffixes.md#tail-suffixes", quote: "you never add a tail to a root on the spot", why: "only the lexicon's rows are words (`zodozehal` is not in the lexicon); no field states it" },
     ],
   },
+  claims: [
+    { cite: { anchor: "compounds.md#two-roots-one-word", quote: "Two names join the same way: `zazozoxalazun` is one person, *Azozon-Alazun*." }, works: "… vowurol.", fill: [{ roles: ["subject"], endings: ["named"], leftRoots: ["azozo", "alazu"], rightRoots: ["azozo", "alazu"] }] },
+    { cite: { anchor: "compound-families.md#families-by-shape", quote: "After any other root, a vowel or a stacked pair of vowels is a reach vowel, which says how much of a person's scenes the label covers: `gonumuthul` is *angry this time*." }, works: "zazozon ….", fill: [{ roles: ["adjective"], leftRoots: ["onumu", "eduyo", "azozo", "elaze"], stanceVowel: ["open", "front", "back", "close", "openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"], reading: ["ordinary"], endings: ["concrete", "abstract"], plural: false, notGl: true }] },
+    { cite: { anchor: "compound-families.md#which-family-is-this", quote: "- After any other root, a vowel or a stacked pair says how far the label holds: a [label reach](/label-seams#reach-vowels) word such as `gonumuthul`." }, works: "zazozon ….", fill: [{ roles: ["adjective"], leftRoots: ["onumu", "eduyo", "azozo", "elaze"], stanceVowel: ["open", "front", "back", "close", "openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"], reading: ["ordinary"], endings: ["concrete", "abstract"], plural: false, notGl: true }] },
+    { cite: { anchor: "compound-families.md#which-family-is-this", quote: "- After any other root, a root says whose facing the root is measured from: a [viewpoint lateral](viewpoint.md#a-side-of-a-facing-person) such as `gewuhothazozon`, where the root is Azozon's name." }, works: "zodozel … vezuvel.", fill: [{ roles: ["adjective"], family: ["x"], leftRoots: ["ewuho"], rightRoots: ["azozo"], endings: ["named"], plural: false, notGl: true }] },
+  ],
   summaries: {
     texts: [
       { anchor: "compounds.md#words-you-look-up-not-build", says: "Right root = the kind of thing, so the word keeps that root's tail (`eboral`, `oheleboral`: `ra`{data-form=form.letter.approximant+form.letter.openVowel}).", name: "right-root-kind", kind: "noise", about: "lexicon", why: "a gloss of what the entry names and its tail, which no grammar reads; no form is ruled out" },

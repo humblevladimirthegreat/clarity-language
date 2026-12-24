@@ -587,6 +587,13 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "dated-channel.md#counting-from-now", quote: "Any other noun in that `/b/` is the [source](/evidentiality#source), who or what you got the claim from: `zalazun thebam blazozon vudurul.` is *Alazun left, according to Azozon*." }, given: "zalazun thebam … vudurul.", follows: "zalazun thebam … vudurul.", fill: [{ roles: ["extraNoun"], bl: true, endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun" }] },
+    { cite: { anchor: "dated-channel.md#counting-from-now", quote: "Any other noun in that `/b/` is the [source](/evidentiality#source), who or what you got the claim from: `zalazun thebam blazozon vudurul.` is *Alazun left, according to Azozon*." }, works: "zalazun … blazozon vudurul.", fill: [{ set: "overlay.evidential", roles: ["stance"], plural: false }] },
+    { cite: { anchor: "dated-channel.md#counting-from-now", quote: "A signed measure in that `/b/` counts from now, the same way as on a channel." }, works: "yol vuhamum zawan … blazurom grabal.", fill: [{ set: "overlay.clauseHinge", roots: ["until", "by", "before", "after", "while"], roles: ["adverb"], plural: false }] },
+    { cite: { anchor: "dated-channel.md#counting-from-now", quote: "A signed measure in that `/b/` counts from now, the same way as on a channel." }, works: "zalazun … blazurom grabal vudurul.", fill: [{ set: "overlay.evidential", roles: ["stance"], roots: ["reported", "deduced", "clues", "pattern", "intuition"], plural: false }] },
+    { cite: { anchor: "dated-channel.md#counting-from-now", quote: "A signed measure in that `/b/` counts from now, the same way as on a channel." }, works: "yol vuhamum zawan harum blazurom ….", fill: [{ roles: ["adjective"], family: ["number"], body: { plain: true, markers: ["ra", "ru"], digits: { min: 1 } }, endings: ["concrete"], notGl: true, plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "knowing.md#may", says: "Most often `thomam` (*we'll see*).", name: "most-often-we", kind: "noise", about: "remark", why: "a note on which member is most used; no form is ruled out" },

@@ -129,6 +129,7 @@ describe("grammar-rows summary flags", () => {
   it("reads --summaries and --form-triggers with or without names, and runs no --check beside them", () => {
     assert.deepEqual(parseArgs(["--summaries"]), { summaries: [] });
     assert.deepEqual(parseArgs(["--form-triggers", "advanced", "word-reach.md"]), { formTriggers: ["advanced", "word-reach.md"] });
+    assert.deepEqual(parseArgs(["--claims", "beginner", "topic.md"]), { claims: ["beginner", "topic.md"] });
   });
 
   it("gives a band name's stage pages and a page name's page, each once", () => {

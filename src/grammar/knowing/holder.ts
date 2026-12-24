@@ -518,6 +518,12 @@ export const grammar = {
       },
     ],
   },
+  claims: [
+    { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, worksIn: "zazozon thebal … vezuyol.", soWorksIn: "zazozon thebalazozon … vezuyol.", fill: [{ roles: ["extraNoun"], bl: true, plural: false }] },
+    { cite: { anchor: "holder.md#holder-plans-and-motives", quote: "The seam word keeps its `/b/` source like any channel." }, works: "zazozon … blogorol thagom vezuyol.", fill: [{ roles: ["stance"], seam: "x", endings: ["named"], holderKind: ["evidential"] }] },
+    { cite: { anchor: "holder.md#what-the-holder-covers", quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on, so someone else's plan goes through a channel's holder (`thebamazozon thagom`)." }, refused: "zazozon …azozon vowurol.", by: "holderHost", fill: [{ overlayKind: ["plan", "want", "decision", "clause_hinge", "notional", "residue", "former_climate", "mirative", "attempt", "stimulus", "identity"], roles: ["stance"], endings: ["concrete", "abstract"], plural: false }] },
+    { cite: { anchor: "holder.md#what-the-holder-covers", quote: "Any other `/th/` stance, such as PLAN `thagom`, takes no name joined on, so someone else's plan goes through a channel's holder (`thebamazozon thagom`)." }, works: "zazozon thebamazozon … vowurol.", fill: [{ set: "overlay.plan", roles: ["stance"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "holder.md#naming-a-holder", says: "The only way to name a holder, so a report of someone's view always says how you know it.", kind: "noise", about: "remark", why: "a design remark: it rules out no form beyond `holderHost`'s, which the section's *Only the seven channels and MAY* sentence states" },

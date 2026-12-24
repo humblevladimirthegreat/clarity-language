@@ -120,6 +120,7 @@
     "sweep": "tsx scripts/sweep.ts",
     "scope-report": "tsx scripts/scope-report.ts",
     "context-report": "tsx scripts/context-report.ts",
+    "claims": "tsx scripts/claims.ts",
     "class-row": "tsx scripts/class-row.ts",
     "solve-rows": "tsx scripts/solve-rows.ts",
     "rejection-of": "tsx scripts/rejection-of.ts",

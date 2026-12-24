@@ -23,10 +23,10 @@ Page shape read by code:
 Sections named by data:
 - #yes-no-and-not-that: 2 grammar row cites (src/grammar/)
 - #the-six-polar-words: 1 construction home, 3 closed words, 23 grammar row cites (src/grammar/)
-- #polar-endings: 9 closed words, 3 grammar row cites (src/grammar/)
+- #polar-endings: 9 closed words, 4 grammar row cites (src/grammar/)
 - #answer-command: 8 grammar row cites (src/grammar/)
 - #polar-pairs: 7 grammar row cites (src/grammar/)
-- #check-backs: 1 rejection, 13 grammar row cites (src/grammar/)
+- #check-backs: 1 rejection, 15 grammar row cites (src/grammar/)
 - #confirming-a-negative: 7 grammar row cites (src/grammar/)
 - #yes-no-with-single-item-standalone: 10 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)

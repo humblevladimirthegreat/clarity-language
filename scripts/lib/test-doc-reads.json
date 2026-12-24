@@ -360,7 +360,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "f08c1c484b20",
+    "hash": "6c645848020f",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -1431,6 +1431,19 @@
     "hash": "e1dc1e1d3018",
     "reads": [
       "./"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/claims-run.test.ts": {
+    "hash": "6e4d6e45b918",
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "scripts/lib/build-job-reads.json",
+      "tsconfig.json"
     ],
     "tracked": true
   },
@@ -5531,7 +5544,7 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "481bc5688144",
+    "hash": "188e5de6f795",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7111,6 +7124,30 @@
   "src/grammar/check.test.ts": {
     "hash": "1b1dce6969d9",
     "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/claims-solved.test.ts": {
+    "hash": "db403024d6a9",
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/claims.test.ts": {
+    "hash": "a84266977c97",
+    "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
@@ -9248,7 +9285,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "fa1a76f5b90b",
+    "hash": "8859351afde3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

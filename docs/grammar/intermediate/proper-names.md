@@ -21,11 +21,11 @@ Page shape read by code:
 Sections named by data:
 - #proper-names-and-titled-phrases: 1 grammar row cite (src/grammar/)
 - #proper-name--n: 8 grammar row cites (src/grammar/)
-- #name-instance--ln: 1 construction home, 2 rejections, 1 interpreter class, 19 grammar row cites (src/grammar/)
+- #name-instance--ln: 1 construction home, 2 rejections, 1 interpreter class, 22 grammar row cites (src/grammar/)
 - #countries-traditions: 7 grammar row cites (src/grammar/)
-- #titled-phrases-hook-join-span: 8 grammar row cites (src/grammar/)
+- #titled-phrases-hook-join-span: 9 grammar row cites (src/grammar/)
 - #titled-phrases: 4 grammar row cites (src/grammar/)
-- #multipart-names: 20 grammar row cites (src/grammar/)
+- #multipart-names: 22 grammar row cites (src/grammar/)
 - #intermediate-practice: 18 sound-name rows
 Inbound links: npm run page-refs -- proper-names.md
 -->

@@ -216,6 +216,13 @@ export const grammar = {
       { anchor: "quote-contents.md#topic-quotes", quote: "It is never your topic:", why: "the scope stage's quote cells (`QUOTE_TOPICS`, boundaries.ts) run it; no row field states where a topic reaches (run-state R2, Fields)" },
     ],
   },
+  claims: [
+    { cite: { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." }, worksIn: "glelazem … vowurol.", soWorksIn: "glegol … vowurol.", fill: [{ roles: ["subject"] }] },
+    { cite: { anchor: "spans-as-words.md#mention", quote: "Before any other noun the same spelling is the ordinary adjective *lettered*: in `glegol zodozel vowurol.` it describes a dog with letters on it." }, works: "glegol zodozel ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "spans-as-words.md#mention", quote: "`glegon` works the same way for a name: on a span it can only pick out the name's spelling." }, worksIn: "zazozon glegol d[…] vayebel.", soWorksIn: "zazozon glegon d[…] vayebel.", fill: [{ roles: [] }] },
+    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "A cite takes `^@` the same way, for one copy or one performance of a titled work." }, works: "zazozon d^@[…] vayebel.", fill: [{ roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun" }] },
+    { cite: { anchor: "spans-as-words.md#one-of-a-title", quote: "A cite takes `^@` the same way, for one copy or one performance of a titled work." }, works: "zazozon d^@<…> vayebel.", fill: [{ roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun" }] },
+  ],
   summaries: {
     texts: [
       { anchor: "spans-as-words.md#written-only", says: "a span is written only: no word for its open or close, no spoken resume; aloud, say the words inside it and say its marks as words.", kind: "noise", about: "sound", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },

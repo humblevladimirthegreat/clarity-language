@@ -102,6 +102,16 @@ describe("respellSourceForms", () => {
     assert.equal(respellSourceForms(source, "x.test.ts", CTX).text, 'const a = "vawalam";\nconst b = "zazawan vawalam.";\n');
   });
 
+  it("respells a claim's frames around their gap, and the forms its quote names", () => {
+    const claim = (topic: string, noun: string, verb: string, form: string) =>
+      [
+        `  { cite: { anchor: "topic.md#topic", quote: "It takes any hook, as in \`${topic} al blazozon\`." }, worksIn: "${noun} … ${verb}.", soWorksIn: "${topic} … zalen ${verb}.", fill: [{ kind: "hook" }] },`,
+        `  { cite: { anchor: "topic.md#topic", quote: "It ends a clause." }, works: "… ${form}.", fill: [{ roles: ["subject"] }] },`,
+      ].join("\n");
+    const { text } = respellSourceForms(claim("xodozel", "zodozel", "vezuvel", "vowurol"), "src/grammar/topic.ts", CTX);
+    assert.equal(text, claim("xodozem", "zodozem", "vezuvem", "vowurom").replace(" al ", " am "));
+  });
+
   it("respells a summary sentence a grammar file owns, tagged fragments included, as the page's summary line", () => {
     const says = (text: string) => `agentText: [{ anchor: "p.md#x", says: ${JSON.stringify(text)} }],\n`;
     const line = (text: string) => `<!-- Agent summary: ${text} -->\n`;

@@ -30,7 +30,7 @@ import { VOWEL_PARTS } from "../forms/vowel-parts.js";
 export type SlotTables = Pick<ClassifyTables, "inventory"> & Partial<Pick<ClassifyTables, "overlays">>;
 
 /** The Slot fields `slotMatches` reads; a row the parser runs that uses any other is refused. */
-const SLOT_FIELDS = new Set(["roles", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts", "reading", "answer", "overlayKind", "holderKind", "family", "notSet"]);
+const SLOT_FIELDS = new Set(["roles", "endings", "notEndings", "set", "root", "roots", "bracket", "seam", "kind", "notKind", "vowels", "job", "notBl", "bl", "notGl", "gl", "body", "landmark", "plural", "stanceVowel", "horizon", "leftRoots", "rightRoots", "pointerVowel", "part", "tagVowels", "unit", "hosts", "reading", "answer", "overlayKind", "holderKind", "family", "notSet"]);
 
 /** The word's x family, where it has one: what `stanceVowel`, `horizon`, `leftRoots` and `rightRoots` read. */
 const xParts = (word: LexWord) => (word.family.kind === "x" ? word.family : undefined);
@@ -246,7 +246,8 @@ function rootMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
 
 /** A slot's form fields: role, ending, root, bracket, set, hook vowels, seam and `bl`. */
 function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
-  if (slot.roles && (word.pos === undefined || !slot.roles.includes(word.pos))) return false;
+  // An empty list is a word with no role letter: a citation, or a hook.
+  if (slot.roles && !(word.pos === undefined ? slot.roles.length === 0 : slot.roles.includes(word.pos))) return false;
   if (slot.endings && (word.ending === undefined || !slot.endings.includes(word.ending))) return false;
   if (word.ending !== undefined && slot.notEndings?.includes(word.ending)) return false;
   // A stand-in's root is its series job (`blarl` is the `and` stand-in).
@@ -270,6 +271,8 @@ function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
   if (slot.seam !== undefined && JOIN_SEAMS.includes(slot.seam) && joinSeam(word) !== slot.seam) return false;
   if (slot.notBl && word.bl) return false;
   if (slot.bl && !word.bl) return false;
+  if (slot.notGl && word.gl) return false;
+  if (slot.gl && !word.gl) return false;
   return true;
 }
 

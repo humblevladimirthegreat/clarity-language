@@ -6,6 +6,9 @@ import type { GrammarFile } from "./types.js";
 
 export const grammar = {
   file: "src/grammar/sounds.ts",
+  claims: [
+    { cite: { anchor: "phonotactics.md#phonotactics-word-shape", quote: "Any other consonant inside a word starts a syllable. <!-- D-56 --> `l` and `r` are endings too, so you might expect one in the middle of a word to close a syllable." }, untestable: "Where a syllable starts is about how a word is said: the parser reads its letters and the solver its meaning." },
+  ],
   sounds: [
     // ---- phonology.md
     {

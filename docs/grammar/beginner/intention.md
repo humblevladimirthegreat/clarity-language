@@ -22,7 +22,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #plan: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 1 pair-table rule, 18 grammar row cites (src/grammar/)
+- #plan: 1 rejection, 3 overlay rows, 1 interpreter class, 1 frame key, 1 pair-table rule, 20 grammar row cites (src/grammar/)
 - #endings-how-much-of-the-plan-is-worked-out: 3 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- intention.md

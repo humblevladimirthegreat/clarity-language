@@ -497,6 +497,13 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "sakes.md#word-shape", quote: "Every sake root works the same way on `/th/`:" }, works: "zuwen vudurol ….", fill: [{ roles: ["stance"], reading: ["sake"], horizon: false, stanceVowel: ["open", "close"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+    { cite: { anchor: "sakes.md#personal-possession", quote: "Every sake root works the same way before `goyom`:" }, works: "zobeval … goyom.", fill: [{ roles: ["nextDescriber"], reading: ["sake"], horizon: false, stanceVowel: ["open", "close"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before `goyom` *as stimulus*, it takes the same stances on a noun that isn't yours ([personal possession](/sakes#personal-possession))." }, worksIn: "zobeval … gohamul.", soWorksIn: "zobeval … goyom.", fill: [{ roles: ["nextDescriber"], reading: ["sake"], horizon: false, stanceVowel: ["open", "close"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, works: "zedudal wodetham ….", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }] },
+    { cite: { anchor: "for-a-sake.md#attachment-sites", quote: "Before any other adjective, the `/w/` sake word is about that one property: `zedudal wodetham gohamul` is *the tea is pleasantly hot*." }, works: "zedudal … gohamul.", fill: [{ roles: ["nextDescriber"], reading: ["sake"], horizon: false, stanceVowel: ["open", "close"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "sakes.md#time-horizon-endings-on-met", says: "Neither end is better.", name: "neither-end-is", kind: "noise", about: "remark", why: "a remark on the endings' worth; no form rule" },

@@ -292,6 +292,11 @@ export const grammar = {
       { anchor: "predication.md#in-progress", quote: "Only a sense that is an event has this meaning.", why: "a reading rule (a thing root on `/ɡ/` stays a kind): no row reads a root's sense as an event, and no field can state it" },
     ],
   },
+  claims: [
+    { cite: { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`" }, given: "zazozon hual ….", follows: "zazozon … hual.", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }, { roles: ["adjective"], root: "odoze", endings: ["concrete"], plural: false, notGl: true }] },
+    { cite: { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`" }, given: "zazozon … hual.", follows: "zazozon hual ….", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }, { roles: ["adjective"], root: "odoze", endings: ["concrete"], plural: false, notGl: true }] },
+    { cite: { anchor: "label-reach.md#how-firmly-a-kind-holds", quote: "`hual` is an `/h/` word, free like any other, so it can also go before the kind word: `zazozon hual godozel.` says the same as `zazozon godozel hual.`" }, given: "zazozon godozel ….", follows: "zazozon … godozel.", fill: [{ roles: ["adverb"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "predication.md#classification", says: "Called classification: it puts someone in a category.", kind: "noise", about: "remark", why: "the name of the construction; it rules out no form" },

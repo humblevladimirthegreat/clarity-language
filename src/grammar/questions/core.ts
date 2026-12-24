@@ -441,6 +441,12 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "questions.md#fill-ask", quote: "After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently." }, works: "zazozon …. yel alazun.", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "questions.md#fill-ask", quote: "After any other sentence, it repeats a word you heard to check it: *did you say Alazun?* Soft `yem` asks it more gently." }, works: "zazozon …. yem alazun.", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "questions.md#fill-ask", quote: "A `/b/` blank takes a reply on `/b/` the same way." }, works: "yel bar zazozon vezuyol. ….", fill: [{ roles: ["extraNoun"], endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", notBl: true }] },
+    { cite: { anchor: "questions.md#fill-ask", quote: "A `/b/` blank takes a reply on `/b/` the same way." }, works: "yel bar zazozon vezuyol. … bal.", fill: [[{ roles: ["extraNoun"], endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", notBl: true }, { roles: ["extraNoun"], endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", notBl: true }]] },
+  ],
   summaries: {
     texts: [],
     order: [

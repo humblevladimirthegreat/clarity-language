@@ -241,6 +241,10 @@ export const grammar = {
       { anchor: "for-a-sake.md#whose-stake", quote: "A sake word on the clause, with or without a `bl-` word, is your own remark on what the act serves, so it is one of the words that [stay yours](/clause#which-covers-which): a question or a command asks only about the act.", why: "The `sake` family row's remark (sakes/core.ts) states it, and a remark is no cite, so no row backs the sentence yet." },
     ],
   },
+  claims: [
+    { cite: { anchor: "for-a-sake.md#whose-stake", quote: "In the same way, the motive `zazozon vezuyol thawethom` is about your relatedness." }, works: "zazozon vezuyol ….", fill: [{ roles: ["stance"], reading: ["sake"], horizon: false, stanceVowel: ["back"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+    { cite: { anchor: "for-a-sake.md#whose-stake", quote: "In the same way, the motive `zazozon vezuyol thawethom` is about your relatedness." }, given: "zazozon vezuyol ….", follows: "zazozon vezuyol … bluwen.", fill: [{ roles: ["stance"], reading: ["sake"], horizon: false, stanceVowel: ["back"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`).", name: "how-firmly-act", kind: "noise", about: "remark", why: "a pointer to the speech-act word on `/y/` (speech-moves.md); it states no rule of the sake word" },

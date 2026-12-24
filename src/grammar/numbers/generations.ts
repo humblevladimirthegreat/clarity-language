@@ -158,6 +158,11 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "generations.md#generation-counting", quote: "On `/h/`, `/v/`, and `/y/`, generations work the same way when the series comes in levels (*for the 3rd time at level +2*, *place 3rd at level +2*, …)." }, works: "zazozon vowurol ….", fill: [{ roles: ["adverb"], family: ["number"], body: { markers: ["ro", "ruo"], exponent: { digits: { min: 1 } }, digit: { min: 1 } }, endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "generations.md#generation-counting", quote: "On `/h/`, `/v/`, and `/y/`, generations work the same way when the series comes in levels (*for the 3rd time at level +2*, *place 3rd at level +2*, …)." }, works: "zazozon ….", fill: [{ roles: ["verb"], family: ["number"], body: { markers: ["ro", "ruo"], exponent: { digits: { min: 1 } }, digit: { min: 1 } }, endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "generations.md#generation-counting", quote: "On `/h/`, `/v/`, and `/y/`, generations work the same way when the series comes in levels (*for the 3rd time at level +2*, *place 3rd at level +2*, …)." }, works: "… zazozon vowurol.", fill: [{ roles: ["act"], family: ["number"], body: { markers: ["ro", "ruo"], exponent: { digits: { min: 1 } }, digit: { min: 1 } }, endings: ["concrete"], plural: false }] },
+  ],
   summaries: {
     texts: [
     ],

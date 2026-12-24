@@ -145,6 +145,12 @@ describe("slot-match: the x-family parts and the bl- word", () => {
     assert.equal(slotMatches({ roles: ["extraNoun"], bl: true }, blazozon), true);
     assert.equal(slotMatches({ roles: ["extraNoun"], bl: true }, bazozon), false);
   });
+
+  it("tells a gl- word from a plain adjective", () => {
+    const word = (gl: boolean) => ({ raw: gl ? "gledudal" : "gedudal", pos: ROLE.adjective, ending: "concrete", ...(gl ? { gl } : {}), family: { kind: "content", roots: ["eduda"] } }) as never;
+    assert.deepEqual([slotMatches({ gl: true }, word(true)), slotMatches({ gl: true }, word(false))], [true, false]);
+    assert.deepEqual([slotMatches({ notGl: true }, word(true)), slotMatches({ notGl: true }, word(false))], [false, true]);
+  });
 });
 
 describe("slot-match: a join's series", () => {

@@ -224,6 +224,10 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "more-occasions.md#occasions-vs-a-dependent-when", quote: "A time hinge on `/h/` takes its sentence the same way." }, works: "zahelan vozuyel … blarl zazozon vowurol.", fill: [{ set: "overlay.clauseHinge", roots: ["while", "before", "after", "until", "by"], roles: ["adverb"], plural: false }] },
+    { cite: { anchor: "more-occasions.md#ranked-with-listed-occasions", quote: "On `/w/` the same words limit the next adjective (`wuol` / `wuom`)." }, works: "zazozon weyaham wanurul … gelazem vowurol.", fill: [{ set: "parser.JOIN_SERIES", roles: ["nextDescriber"], roots: ["rankMore", "inOrder", "equalRank", "rankLess"], endings: ["concrete", "abstract"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "more-occasions.md#occasions-vs-a-dependent-when", says: "A listed occasion can also be a longer unit: an `/h/` word with its `/b/`, or a run of adjacent `/w/` words.", name: "listed-occasion-can", kind: "pending", why: "the scope stage takes the occasions (`restrictorOccasions`, scope.ts, which counts an `/h/` word with its `/b/` as one), and no row field states what an occasion is (run-state R4, Fields)" },

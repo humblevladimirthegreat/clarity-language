@@ -347,6 +347,11 @@ export const grammar = {
       { anchor: "more-turn-words.md#command-property", quote: "Put the [command word](/speech-moves#speech-act-beginner) `yol` before a `/ɡ/` word with no verb.", why: "the verbless command (`yol guyulom.`) is accepted and has no construction id of its own for a row to name" },
     ],
   },
+  claims: [
+    { cite: { anchor: "more-turn-words.md#doubled-act", quote: "Both words take the same ending: **`yom yom`** is an insistent plea (*please, please…*), and **`yur yur`** is *really, hold off for now*." }, works: "yom … zawan vowurol.", fill: [{ set: "closed.stance", root: "please" }] },
+    { cite: { anchor: "more-turn-words.md#doubled-act", quote: "Both words take the same ending: **`yom yom`** is an insistent plea (*please, please…*), and **`yur yur`** is *really, hold off for now*." }, works: "… vowurol zawan.", fill: [[{ set: "closed.stance", root: "please" }, { set: "closed.stance", root: "please" }], [{ set: "closed.stance", root: "holdOff" }, { set: "closed.stance", root: "holdOff" }]] },
+    { cite: { anchor: "more-turn-words.md#doubled-act", quote: "Both words take the same ending: **`yom yom`** is an insistent plea (*please, please…*), and **`yur yur`** is *really, hold off for now*." }, untestable: "That two endings make a pair of acts and not one act doubled: the parser takes both, and a claim asks only whether it does." },
+  ],
   summaries: {
     texts: [
       { anchor: "more-turn-words.md#command-property", says: "`yol` + a `/ɡ/` word with no verb = *be ADJ!*; the listener is the unstated subject, read as a verbless statement is (`zawan guyulom.` = You are careful → `yol guyulom.` = Be careful!).", name: "word-with-no", kind: "pending", why: "the verbless command (`yol guyulom.`) is accepted and has no construction id of its own for a row to name" },

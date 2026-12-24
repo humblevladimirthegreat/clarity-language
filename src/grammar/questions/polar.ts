@@ -345,6 +345,11 @@ export const grammar = {
       { anchor: "polar-inventory.md#answer-command", quote: "A request that sounds like a question (`yol yel …`) takes `yael` / `yuel`, not a *yes* or *no* about whether you could.", why: "which polar series fits the act before it is the solver's (`talkOf`, translate-links.ts), and no row field holds a series value (run-state R5, Fields)" },
     ],
   },
+  claims: [
+    { cite: { anchor: "polar-inventory.md#polar-endings", quote: "The `ua` words reject what the question assumes, and they take the same three endings." }, works: "yel zazozon vowurol ul blohahal. ….", fill: [{ set: "closed.polar", roots: ["notApplicable", "complicated", "notApplicableForNow"] }, { set: "closed.polar", roots: ["no", "thinkNot", "noForNow", "yes", "thinkSo", "yesForNow"] }] },
+    { cite: { anchor: "polar-inventory.md#check-backs", quote: "Every polar word works as a check-back the same way: finish your sentence with its period, then write `yel` and the polar word as a turn of their own." }, works: "zazozon vowurol. yel ….", fill: [{ set: "closed.polar" }] },
+    { cite: { anchor: "polar-inventory.md#check-backs", quote: "Soft `yem` asks more gently (`yom vowurol zayan. yem yael.` *Let's walk, if that's okay?*), and the other polar words and endings make check-backs the same way." }, works: "yom vowurol zayan. yem ….", fill: [{ set: "closed.polar" }] },
+  ],
   summaries: {
     texts: [
     ],

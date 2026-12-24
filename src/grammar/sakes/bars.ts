@@ -385,6 +385,10 @@ export const grammar = {
       },
     ],
   },
+  claims: [
+    { cite: { anchor: "stance-bars.md#which-bar", quote: "The other channels work the same way, each with its own expectation: `thugem` *than it looks*, `thubom` *than usual*, `theyom` *than calculated*, `thebam` *than advertised*, `thabem` *than I expected*." }, works: "zanal … zuol gagebem.", fill: [{ set: "overlay.evidential", roles: ["stance"], plural: false }] },
+    { cite: { anchor: "stance-bars.md#which-bar", quote: "The other channels work the same way, each with its own expectation: `thugem` *than it looks*, `thubom` *than usual*, `theyom` *than calculated*, `thebam` *than advertised*, `thabem` *than I expected*." }, works: "zanal thebam zuol ….", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }] },
+  ],
   summaries: {
     texts: [
     ],

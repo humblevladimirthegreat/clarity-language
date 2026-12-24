@@ -542,6 +542,12 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "As a memory aid, all six two-vowel hooks follow the stack rule from [joins](joins.md#join-series): a pair with `u` first inverts the other vowel; any other pair combines its two." }, works: "zazozon vowurol … blahahal.", fill: [{ kind: "hook", vowels: ["openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"], endings: ["concrete"] }] },
+    { cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "As a memory aid, all six two-vowel hooks follow the stack rule from [joins](joins.md#join-series): a pair with `u` first inverts the other vowel; any other pair combines its two." }, untestable: "How a pair's English is made from its two vowels' is a memory aid; no tool reads it." },
+    { cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "In the same way, `oem blohahal` is *in the direction of a house*, `uem blohahal` is *by way of a house*, and `uam bluvayal` is *out from among the family*." }, works: "zazozon vowurol … blohahal.", fill: [{ kind: "hook", vowels: ["backFront", "closeFront"], endings: ["abstract"] }] },
+    { cite: { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", quote: "In the same way, `oem blohahal` is *in the direction of a house*, `uem blohahal` is *by way of a house*, and `uam bluvayal` is *out from among the family*." }, works: "zazozon vowurol … bluvayal.", fill: [{ kind: "hook", vowels: ["openFront", "openBack", "backFront", "closeOpen", "closeFront", "closeBack"], endings: ["abstract"] }] },
+  ],
   summaries: {
     texts: [
       { anchor: "extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m", says: "Stack rule: a pair with `u`{data-form=form.vowelSeries.close} first inverts the other vowel; any other pair combines its two.", name: "stack-rule", kind: "noise", about: "remark", why: "how a stacked pair gets its meaning from its two vowels, which no field of one hook states" },

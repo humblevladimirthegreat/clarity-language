@@ -561,6 +561,13 @@ export const grammar = {
       { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Any `/y/` word goes before the first clause only, and the later clauses take the same act and leave `/y/` out.", why: "The engine agrees (`yol vehohel xan yol vowurol.` is rejected by the turn rule of speech-moves.md#turn-y), but no row of this family states it." },
     ],
   },
+  claims: [
+    { cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Any `/y/` word goes before the first clause only, and the later clauses take the same act and leave `/y/` out." }, works: "… zazozon vowurol xan zalazun veruvol.", fill: [{ set: "closed.turn" }, { set: "closed.stance" }, { roles: ["act"], endings: ["named"], family: ["content"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "verb-and-stance-joins.md#vp-clause-forms", quote: "Any `/y/` word goes before the first clause only, and the later clauses take the same act and leave `/y/` out." }, refused: "zazozon vowurol xan … zalazun veruvol.", by: "turnMidSentence", fill: [{ set: "closed.turn" }, { set: "closed.stance" }, { roles: ["act"], endings: ["named"], family: ["content"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "A `u` join on a list of nouns is about that list in the same way ([negation](/joins#negation-u)), as a `/w/` word is about the adjective after it ([extra detail on an adjective](/clause#adjective-detail-w))." }, given: "zazozon … thahum blerulal thul.", follows: "zazozon ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "A `u` join on a list of nouns is about that list in the same way ([negation](/joins#negation-u)), as a `/w/` word is about the adjective after it ([extra detail on an adjective](/clause#adjective-detail-w))." }, worksIn: "zazozon zalazun zal ….", soWorksIn: "zazozon zalazun zul ….", fill: [{ roles: ["verb"] }] },
+    { cite: { anchor: "verb-and-stance-joins.md#stance-joins", quote: "A `u` join on a list of nouns is about that list in the same way ([negation](/joins#negation-u)), as a `/w/` word is about the adjective after it ([extra detail on an adjective](/clause#adjective-detail-w))." }, given: "zazozon welazem ….", follows: "zazozon ….", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }] },
+  ],
   summaries: {
     texts: [
     ],

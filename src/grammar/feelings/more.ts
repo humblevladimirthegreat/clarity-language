@@ -164,6 +164,9 @@ export const grammar = {
       { anchor: "feelings.md#speaker-attitude", quote: "An attitude is one of the words that [stay yours even in a question](/clause#which-covers-which), so the question asks only about the claim:", why: "the `attitude` family row's `remark` states it (`force × attitude`, derived); a family row's cite backs no sentence, though `PROFILE_TABLE` now reads the profile from that row" },
     ],
   },
+  claims: [
+    { cite: { anchor: "feelings.md#speaker-attitude", quote: "Any feeling root works the same way, including the roots of the [plain labels](/how-you-feel#feeling-label), the English emotion words such as *angry*: `thonumum` from *angry*, `thodebem` from *sad*." }, given: "zazozon … vowurol.", follows: "zazozon vowurol.", fill: [{ roles: ["stance"], roots: ["onumu", "odebe", "evemu", "ehamu", "ebuma", "eme", "onomu"], endings: ["abstract"], reading: ["ordinary"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "feelings.md#emotion-compose", says: "Bare noun *emotion*: `zabelohalal`.", name: "bare-noun-emotion", kind: "noise", about: "lexicon", why: "a lexicon pointer, not a rule of form" },
