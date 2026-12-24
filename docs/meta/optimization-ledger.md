@@ -1260,6 +1260,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1421,6 +1422,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1577,6 +1579,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -1984,6 +1987,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2123,6 +2127,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2261,6 +2266,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2467,6 +2473,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2601,6 +2608,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2800,6 +2808,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; heredoc calls ran in both phases, and none hung or reached its timeout
   - forms-subsets-as-job-lists 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; the pack flags no timeout
   - argument-told-claims 2026-12-23: not exercised, about 20 heredoc Bash calls by the phase owner, no `deny-stdin-read` or `diagnose-background` fire, and no call ran to its timeout
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3147,6 +3156,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3306,6 +3316,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3500,6 +3511,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3624,6 +3636,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3831,6 +3844,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -3977,6 +3991,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4097,6 +4112,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4217,6 +4233,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4336,6 +4353,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -4455,6 +4473,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4669,6 +4688,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -4785,6 +4805,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4901,6 +4922,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -5017,6 +5039,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -5131,6 +5154,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -5245,6 +5269,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -5359,6 +5384,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -5472,6 +5498,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -5586,6 +5613,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -5699,6 +5727,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5811,6 +5840,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -5977,6 +6007,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -6082,6 +6113,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -6186,6 +6218,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -6289,6 +6322,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -6388,6 +6422,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -6486,6 +6521,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -6584,6 +6620,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -6693,6 +6730,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, the preflight did not park; the match is call 8, a `git log` lookup beside a queue status check
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -6800,6 +6838,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -6890,6 +6929,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -7019,6 +7059,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -7106,6 +7147,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -7215,6 +7257,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -7301,6 +7344,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -7387,6 +7431,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -7584,6 +7629,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -7666,6 +7712,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -7801,6 +7848,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -7896,6 +7944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -7973,6 +8022,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -8050,6 +8100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, no test file was deleted; both matches named the changed tests
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -8127,6 +8178,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -8254,6 +8306,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -8326,6 +8379,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -8398,6 +8452,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -8469,6 +8524,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -8535,6 +8591,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -8639,6 +8696,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -8700,6 +8758,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -8761,6 +8820,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -8881,6 +8941,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -8950,6 +9011,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -8999,6 +9061,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -9047,6 +9110,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -9192,6 +9256,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -9230,6 +9295,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -9267,6 +9333,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, the pack has no *Machine stops* section, and the long gaps examined were verifies or engine diffs, running or waiting for the heavy lock
   - forms-subsets-as-job-lists 2026-12-23: not exercised, no *Machine stops* section; the 1.3 min of lock waits stood behind a running build of `summaries-data-homes`
   - argument-told-claims 2026-12-23: not exercised, no *Machine stops* section, and the heavy lock was waited on for 0.0 min
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for the 10.3 min gap (the start baseline waited 6.7 min for the heavy slot and ran 5.6 min)
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -9305,6 +9372,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -9343,6 +9411,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: no effect, P1's C3 added a file and both phases edited docs, but no owner ran `--changed --lints`; both ran `lint:meta-docs` by name instead, which caught C5's dead link (P2 call 37) before the scoped check, and all 4 scoped checks passed first time
   - forms-subsets-as-job-lists 2026-12-23: no effect, the change added files and edited docs, and `--changed --lints` ran first (call 52) and passed, so it caught nothing; the scoped check after it (call 53, 244 s) failed only on tests
   - argument-told-claims 2026-12-23: no effect, the change edited docs but the owner never ran `--changed --lints`; both scoped checks (calls 75 and 80, 86 s and 31 s) passed first time
+  - forms-follow-ups-2026-12-23 2026-12-23: no effect, the clusters edited docs but the owner never ran `--changed --lints`; all 5 scoped checks (calls 17, 32, 45, 51 and 61) passed first time
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -9398,6 +9467,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -9436,6 +9506,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, the one full `--drill --save` (call 44) ran on inputs no full drill had run on, and the later `--drill --compare` (call 62, 75 s) came after more edits and matched
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-158 Time one test file alone against its budget
 
@@ -9474,6 +9545,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -9556,6 +9628,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, 4 calls ran `test-doc-reads -- --write`, and both full verifies passed first time, so none failed on a test the recording step had named
   - forms-subsets-as-job-lists 2026-12-23: not exercised, trigger not met: the recording step (call 48) named 4 failing test files, the owner reran the tests before the scoped check, and the one full `verify` passed
   - argument-told-claims 2026-12-23: not exercised, trigger not met: the recording step (call 74) named no failing test, and the one full `verify` passed (231 s)
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, no recording step named a failing test; the full `verify` failed on `word-shape.test.ts`, which the owner had not recorded
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -9594,6 +9667,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: no effect, the owner added `form.roleLetter` with a full `--save` (call 44) and compared the baselines by a scratch script (call 49, 41k); 21 sets also left the baseline, which `--save-new` does not cover
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9665,6 +9739,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -9740,6 +9815,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: no effect, P1's `outline --cluster` printed 3 open follow-ups (lines 17, 31 and 46 of `follow-ups.md`); the owner settled none, widened nothing for them, and reported no other item met late; P2's call printed none
   - forms-subsets-as-job-lists 2026-12-23: not exercised, the `outline --cluster` call (`3ce83eaa` call 33) printed no `open follow-up` line
   - argument-told-claims 2026-12-23: not exercised, `outline --cluster` (call 53) printed 3 open follow-ups (lines 15, 39 and 49 of `follow-ups.md`), none of which the change settled; the owner neither widened the story for them nor met an item after the full `verify`
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, `outline --cluster` (call 6) showed no `open follow-up` line, and the owner met no item late
 
 ### OPT-169 Warn when a saved search is cut by head
 
@@ -9765,6 +9841,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: helped, the `cut-search` warning fired once (`3ce83eaa` call 10); the owner then counted the hits per folder and per page (call 33), and no verify failed on a file the cut hid
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -9837,7 +9914,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that probe or test a question with *we*: whether the first test asks it as a turn, and whether a probe's *unknown* for *we* still leads to more probes or test rounds
 - **Harm:** an owner that takes a real missing reading of *we* for the probe's limit and leaves it unfixed
 - **Probe:** `phase-owner: bash /asker: \{ turn/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - hygiene-untangle-translate 2026-12-23: not exercised, probe matched nothing
   - summaries-flip 2026-12-23: not exercised, probe matched nothing
@@ -9848,6 +9925,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -9866,6 +9944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -9883,6 +9962,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - permissions-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - forms-subsets-as-job-lists 2026-12-23: not exercised, probe matched nothing
   - argument-told-claims 2026-12-23: not exercised, the matched grep (call 6) mapped callers and page links; no row id was removed or renamed
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, no row id was removed or renamed and no file was added under `src/grammar/`
 
 ### OPT-176 Name the backlog test when a story or an epic is edited
 
@@ -9897,6 +9977,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - argument-told-claims 2026-12-23: not exercised, probe matched nothing
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -9910,3 +9991,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `hook grammar-prose` or `phase-owner: bash /outline -- --prose/`
 - **Status:** trial
 - **Runs:**
+  - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
