@@ -7252,7 +7252,7 @@
     "tracked": true
   },
   "src/interpret/read-clauses.test.ts": {
-    "hash": "3b31b0b20d72",
+    "hash": "03845a3a9879",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7583,6 +7583,17 @@
       "docs/grammar/",
       "package.json",
       "src/interpret/coverage-ratchet.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/interpret/then-stops.test.ts": {
+    "hash": "f96cff511850",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true

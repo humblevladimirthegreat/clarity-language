@@ -224,15 +224,22 @@ export type Session<E = string> = {
   standing?: StandingState;
   /** A command or a told statement waiting on the person's reply to its question (run.ts): the next turn that parses answers it or drops it. */
   pending?: Pending<E>;
+  /**
+   * The last command said, when it was not done: what a turn that opens with `xan` or `xun` follows (then-stops.ts). `by` is
+   * the command that could not be done, by its id in its own turn's result. It counts only while the log still has
+   * `entries` entries: a line logged since stands between the two.
+   */
+  undone?: { by: ReadingId; entries: number };
 };
 
 /**
  * What the loop keeps between turns about the standing orders, by order key (`speaker@at#sentence`): `last` is each
  * order's last trigger answers (one per occasion asked, `true` for *yes*), `spent` the time-hinge orders that have fired,
  * `kept` each order in force as it was read while its turn was in the log's window: a turn that leaves the window has
- * no readings in the log, so its orders stand from here until a later turn withdraws them.
+ * no readings in the log, so its orders stand from here until a later turn withdraws them. `stopped` is each command that
+ * was not done because the one before it was not (then-stops.ts): it is no order, and it withdraws none.
  */
-export type StandingState = { last: Map<string, boolean[]>; spent: Set<string>; kept: Map<string, KeptOrder> };
+export type StandingState = { last: Map<string, boolean[]>; spent: Set<string>; kept: Map<string, KeptOrder>; stopped: Set<string> };
 
 /** A standing order kept on the session: its reading, and the turn that gave it, as they were read in the window. */
 export type KeptOrder = { reading: Reading; entry: LogEntry };

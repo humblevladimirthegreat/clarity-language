@@ -1940,6 +1940,7 @@ scope-islands.md cc8ae1bdd7 zazozon { zalazun zal } zam vowurol.
 scope-islands.md e4f3a691f5 zazozon vowurol xel { zalazun veruvol xal zahelan vezuvel }.
 sentence-linkers.md 0e0f2e715a xodozel. zazozon vowurol.
 sentence-linkers.md 1554ad6aaa zalazun vezuvel. xugorom zazozon veruvol.
+sentence-linkers.md 1b7e8da4b1 yol vehohel. xan vowurol.
 sentence-linkers.md 1dc273ba98 yalazun. zazozon veruvol.
 sentence-linkers.md 1e38935b50 zazozon vehohel. yem xevewom zawan vowurol.
 sentence-linkers.md 2760be3fbf zalazun veruvol. yaol. uwen.

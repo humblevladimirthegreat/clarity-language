@@ -16,6 +16,8 @@
  * dispatches the rest and leaves the log as it was. A turn is logged whole or not at all, but cut where a sentence asks
  * the person something: the log then ends with that sentence, and the rest is logged after the reply (turn-parts.ts). One
  * whose statement asks waits outside the log ({@link Telling}), and enters it once every statement is told.
+ * A command that starts with `xan` or `xun` runs nothing when the command before it was not done (then-stops.ts): it is
+ * `refused`, with `stoppedBy`.
  */
 import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { memberText } from "../forms/set-jobs.js";
@@ -48,7 +50,8 @@ import { emptyLog, readQuestion, ruleBroken, type Log, type RuleBroken } from ".
 import { allReadings } from "./read.js";
 import { carriedOf } from "./reply-record.js";
 import { plain } from "./standing.js";
-import { checkStanding, emptyStanding, isStanding, withdraws, type Firing } from "./standing-orders.js";
+import { checkStanding, emptyStanding, isStanding, sentenceKey, withdraws, type Firing } from "./standing-orders.js";
+import { commandBefore, startsWithThen } from "./then-stops.js";
 import {
   answerLeaf,
   askReply,
@@ -65,7 +68,7 @@ import {
   type PlaceBlank,
   type Reply,
 } from "./reply.js";
-import { logPart, logRest, referNoun, sentencesFrom, sentenceText, stopAt, type LogAt, type Part, type Place, type Stop, type Turn } from "./turn-parts.js";
+import { logPart, logRest, referNoun, sentencesBefore, sentencesFrom, sentenceText, stopAt, type LogAt, type Part, type Place, type Stop, type Turn } from "./turn-parts.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 
@@ -95,6 +98,11 @@ export type ReadingResult = {
   outcome: Exclude<Outcome, "parse">;
   /** Why it was refused: the host's or the verdict's reason. */
   refused?: string;
+  /**
+   * For a command that starts with `xan` or `xun` and was not done because the one before it was not: the command that
+   * could not be done, at the head of a chain of them. It is `refused`, and no host call was made for it.
+   */
+  stoppedBy?: ReadingId;
   /** What the reading did beyond being read: the host's own records. */
   effects: Effect[];
   /** The lines the interpreter shows for it. */
@@ -399,7 +407,26 @@ async function tellFrom<E>(turn: Turn, from: Place, session: Session<E>, results
 }
 
 /**
- * Dispatch a turn's questions and commands from a place on, in text order. A command whose step asks the person ends
+ * What a sentence that starts with `xan` or `xun`, said right after `said`, is stopped by: the last command there, when it
+ * was not done, or the one that stopped it. A command with no result ran nothing: its handler was gone when its turn came.
+ * `before` is what stands from the turn before, when `said` holds no command and no statement.
+ */
+function undoneBefore(said: readonly Reading[], results: Results, before: ReadingId | undefined): ReadingId | undefined {
+  const command = commandBefore(said);
+  if (!command) return command === undefined ? before : undefined;
+  const done = results.get(command);
+  return !done || done.outcome === "refused" ? (done?.stoppedBy ?? command.id) : undefined;
+}
+
+/** Keep on the session what a `xan` or `xun` that opens the next turn is stopped by, if anything. */
+function keepUndone<E>(session: Session<E>, by: ReadingId | undefined): void {
+  if (by) session.undone = { by, entries: session.log.entries.length };
+  else delete session.undone;
+}
+
+/**
+ * Dispatch a turn's questions and commands from a place on, in text order. A command that starts with `xan` or `xun` after
+ * one that was not done makes no host call, and neither stands as an order nor withdraws one. A command whose step asks the person ends
  * the turn there: it is kept as the session's `pending`, with the sentences after it.
  */
 async function dispatch<E>(turn: Turn, from: Place, session: Session<E>, results: Results, late: BeyondPart[]): Promise<void> {
@@ -408,6 +435,12 @@ async function dispatch<E>(turn: Turn, from: Place, session: Session<E>, results
     if (force === "statement" || force === "said") continue;
     if (force === "question") {
       results.set(reading, await question(reading, part.text, sentenceText(part, place.index, session.tables), session));
+      continue;
+    }
+    const stoppedBy = startsWithThen(reading) ? undoneBefore(sentencesBefore(turn, place), results, turn.before) : undefined;
+    if (stoppedBy) {
+      results.set(reading, { reading, force, outcome: "refused", refused: "the command before it was not done", stoppedBy, effects: [], replies: [], steps: [] });
+      if (part.logged) (session.standing ??= emptyStanding()).stopped.add(sentenceKey({ speaker: session.speaker, at: part.logged.at }, place.index));
       continue;
     }
     const stop = stopOnce(turn, place, () => session, session);
@@ -654,6 +687,11 @@ export async function run<E>(text: string, session: Session<E>): Promise<TurnRes
     session.log = next.log;
     session.at = next.at;
   }
+  // The command that asked was not done, nor any after it in its turn. A dropped statement's turn was never said.
+  if (!waiting.telling) {
+    const said = [...sentencesBefore(waiting.turn), ...waiting.rest.flatMap((part) => (part.reply ? [] : part.readings))];
+    keepUndone(session, commandBefore(said) ? waiting.sentence.id : undefined);
+  }
   const result = await runTurn(text, session);
   if (result.outcome === "parse") {
     Object.assign(session, { log, at, pending: waiting });
@@ -682,7 +720,8 @@ async function runTurn<E>(text: string, session: Session<E>): Promise<TurnResult
   if (beyond.length) return { ...empty, outcome: "beyond", beyond };
 
   // The turn's referred terms: a later step's role that points back to one takes its entity (decision 7).
-  const turn: Turn = { parts: [{ text, readings: read }], referred: new Map() };
+  const { undone } = session;
+  const turn: Turn = { parts: [{ text, readings: read }], referred: new Map(), ...(undone?.entries === session.log.entries.length ? { before: undone.by } : {}) };
   let telling: Telling | undefined;
   // Every turn is logged (open decision 4, (a)) but one with a sentence asked as a condition: the log takes a turn whole, so
   // it would hold the condition as said. Nothing in that one is told: a sentence a command asks as its condition is not
@@ -700,7 +739,7 @@ async function runTurn<E>(text: string, session: Session<E>): Promise<TurnResult
   const results: Results = new Map();
   const { readings } = turn.parts[0]!;
   const { late, given } = await goOn(turn, { part: 0, index: 0 }, session, results, telling);
-  return endTurn(readings, results, late, session, given, {});
+  return endTurn(turn, readings, results, late, session, given, {});
 }
 
 /** Whether a part read again after a reply is still what the loop checked: nothing on it beyond, and each sentence of the same force. */
@@ -738,7 +777,7 @@ async function runReply<E>(text: string, session: Session<E>, waiting: Pending<E
   const extra = { resumed: sentence.id };
   if (done.asked) {
     session.pending = { ...waiting, asked: done.asked, ...(telling ? { telling: { ...telling, log: next.log, at: next.at } } : {}) };
-    return endTurn([sentence], results, [], session, given, extra);
+    return endTurn(turn, [sentence], results, [], session, given, extra);
   }
   const { log, at } = await logRest(turn, waiting.rest, next, session, (now, first, before) => sameTurn(now, first, before, session));
   if (!telling) {
@@ -749,7 +788,7 @@ async function runReply<E>(text: string, session: Session<E>, waiting: Pending<E
   const still = telling && { log, at, refused: telling.refused || done.outcome === "refused" };
   const went = await goOn(turn, { ...place, index: place.index + 1 }, session, results, still);
   // An order given in the waiting turn is first checked after the next one, as any order is.
-  return endTurn(readings, results, went.late, session, given ?? went.given, extra);
+  return endTurn(turn, readings, results, went.late, session, given ?? went.given, extra);
 }
 
 /** The noun a reply said in the asked role takes the referent of the step's own noun there, or the one picked. */
@@ -768,6 +807,7 @@ function pickedNoun<E>(turn: Turn, reply: Part, { question, step }: Asked<E>, en
  * takes the one before it. `readings` gives the order of the results.
  */
 async function endTurn<E>(
+  turn: Turn,
   readings: readonly Reading[],
   results: Results,
   late: BeyondPart[],
@@ -781,6 +821,8 @@ async function endTurn<E>(
   const steps = done.flatMap((r) => r.steps ?? []);
   const firings = (await checkStanding<E>(session, given !== undefined ? { given } : {})) as Firing[];
   const pending = session.pending;
+  // A turn whose statement waits is not said yet, so what stood before it still does.
+  if (!pending?.telling) keepUndone(session, undoneBefore(sentencesBefore(turn), results, turn.before));
   const asked = pending ? { asked: { reading: pending.sentence.id, question: pending.asked.question as Question<unknown> } } : {};
   if (late.length) return { outcome: "beyond", beyond: late, readings: done, effects, replies, steps, firings, ...asked, ...extra };
   const outcome: Outcome = done.some((r) => r.outcome === "refused") ? "refused" : "ok";

@@ -74,7 +74,7 @@ describe("interpreter.md#equal-readings: a join word read with other values comp
   });
 });
 
-describe("sentence-linkers.md#continue-x: a sentence-initial `xan` or `xun` reads as `xevewom`", () => {
+describe("sentence-linkers.md#sentence-linkers: a sentence-initial `xan` or `xun` links as `xevewom` does", () => {
   it("links the sentence to the one before, and `xun` denies its verb as `vul` does", () => {
     const [, then] = readText("zazozon vehohel. xan zazozor vowurol.", tables);
     assert.deepEqual(

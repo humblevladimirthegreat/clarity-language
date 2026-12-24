@@ -120,4 +120,4 @@ Most words stop at the period ([what carries past a period](/word-reach#past-the
 | Who *you all* is: everyone you have called | `zawanx` (*you all*) | [a goodbye by either speaker](/collectives#addressing-several-people) | [each their own](/collectives#addressing-several-people) | [no](/collectives#addressing-several-people) | [yes](/collectives#addressing-several-people) | I |
 <!-- /generated -->
 
-A sentence that starts with `xan` reads as one that starts with *next* (`xevewom`), so it ends the topic too ([sentence linkers](/sentence-linkers#sentence-linkers)).
+A sentence that starts with `xan` ends the topic too, as one that starts with *next* (`xevewom`) does ([sentence linkers](/sentence-linkers#sentence-linkers)).

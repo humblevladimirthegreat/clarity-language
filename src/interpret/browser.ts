@@ -37,6 +37,6 @@ export type { ActionCall, ActionEntry, ActionGap, ActionGive, ActionNeed, Action
 export { topicStretches } from "./topic-stretches.js";
 export type { StretchTopic, TopicStretch } from "./topic-stretches.js";
 export { evaluate, plan, stepVerb, eachRoles, joinMembers, conditionHinges } from "./evaluate.js";
-export type { Referred, Evaluation, EvaluateOptions, PlanNode, StepResult, ConditionResult, Each, JoinGroup } from "./evaluate.js";
+export type { Referred, Evaluation, EvaluateOptions, Plan, PlanNode, StepResult, ConditionResult, Each, JoinGroup } from "./evaluate.js";
 export { standingOrders, checkStanding, triggerOf, isStanding, withdraws, emptyStanding, MAX_FIRINGS } from "./standing-orders.js";
 export type { StandingOrder, Firing, Trigger } from "./standing-orders.js";

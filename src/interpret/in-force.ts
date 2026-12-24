@@ -241,6 +241,8 @@ export type InForceOptions = {
   referent?: MatchOptions["referent"];
   /** The frames and claim details that may ride with a move frame; unset, a reading with any other frame is unplaced. */
   riders?: Riders;
+  /** Is this later reading a command that was not done? It then withdraws nothing; unset, none is. */
+  undone?: (reading: Reading, entry: LogEntry) => boolean;
 };
 
 /** One picked reading a later reading withdraws, the first such in log order. */
@@ -270,6 +272,7 @@ export function inForceReport(log: Log, pick: (reading: Reading, entry: LogEntry
     if (!pick(p.reading, p.entry)) return;
     if (!p.move || p.move.noLonger) report.unplaced.push(p.reading);
     for (const later of all.slice(i + 1)) {
+      if (options.undone?.(later.reading, later.entry)) continue;
       const form = withdrawsBy(p, later, options);
       if (form) return void report.withdrawn.push({ reading: p.reading, turn: p.turn, by: later.reading, byTurn: later.turn, form });
     }
@@ -290,5 +293,5 @@ export function inForce(log: Log, pick: (reading: Reading, entry: LogEntry) => b
  */
 export function withdrawnIn(log: Log, reading: Reading, entry: LogEntry, turn: number, options: InForceOptions = {}): boolean {
   const earlier = place(reading, entry, turn, options.riders);
-  return placed(log, options.riders).some((later) => later.turn > turn && withdrawsBy(earlier, later, options) !== undefined);
+  return placed(log, options.riders).some((later) => later.turn > turn && !options.undone?.(later.reading, later.entry) && withdrawsBy(earlier, later, options) !== undefined);
 }

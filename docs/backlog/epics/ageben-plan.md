@@ -101,7 +101,7 @@ Inside one sentence, [clause sequence](/clause-sequence#clause-sequence) already
 - **`xevewom` stops nothing.** It opens a new part of the talk. The [sentence linkers](/sentence-linkers#sentence-linkers) section says a sentence that starts with `xan` reads as one that starts with `xevewom`, which this makes untrue of a command, so that text changes too.
 - **After a question,** a command that starts with `xan` waits for the answer when it uses it.
 - **A condition that doesn't hold is no failure,** as inside a sentence.
-- **Today** the loop runs each sentence of a turn by itself. In `send-or-tell`, with the find refused, the send is still called.
+- **The loop does this** (`src/interpret/then-stops.ts`): a stopped command is `refused` with `stoppedBy`, and `plan` names the command it follows as `after`.
 
 ### The machine
 <a id="machine"></a>

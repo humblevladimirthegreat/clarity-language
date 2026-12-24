@@ -28,7 +28,7 @@ Page shape read by code:
 Sections named by data:
 - #continue-x-overview: 1 rejection, 11 grammar row cites (src/grammar/)
 - #past-a-period: 1 rejection, 6 discourse slot cells, 32 grammar row cites (src/grammar/)
-- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 26 grammar row cites (src/grammar/)
+- #sentence-linkers: 2 rejections, 9 closed words, 1 interpreter class, 3 discourse slot cells, 28 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- sentence-linkers.md
 -->
@@ -191,18 +191,18 @@ A [stand-in](/dependents#dependent-clauses) is the word that holds the place of 
 A stand-in with no hinge works the same way: in `zazozon vezuyol balazun darl. zodozel veruvol.`, the next sentence, *the dog runs*, is what Azozon tells Alazun.
 
 ### Sentence linkers {#sentence-linkers}
-<!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). A sentence starting with `xan` reads as one starting with `xevewom` (same link, topic cleared); with `xun`, as `xevewom` and the clause denied as `vul` denies it (`zazozon vehohel. xun zazozor vowurol.` = Azozon sits. Then Azozon doesn't walk.). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on three, when the link holds with no room for doubt (the pinned / open traits of knowing.md#ending-traits on the settled-to-passing scale, as on MAY: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle; cue `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word is a topic word (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} keep their content jobs, `xodozel` the dog, `xodozem` loyalty, `xazozon` Azozon; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} returns); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a linker stem = ordinary resume of the latest earlier linker of that stem, the same linker again, likewise (`zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.`); with no earlier linker of that stem, its fallback = the topic return (`xezer`). Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`zazozon vehohel. yem xevewom zawan vowurol.`, `zalazun veruvol. yel xavedam zawan vebal.`). -->
+<!-- Agent summary: six sentence linkers = `/x/` + the root's abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; each connects a finished sentence to the one after it and says how the next claim relates to the last. `xahom` therefore (moves forward from the last claim; the last claim is why it holds, as with because), `xezem` however (contrasts), `xugorom` meanwhile (holds at the same time), `xevewom` next (the next frame; also opens a new frame like turn-initial so: talk moves on, topic cleared), `xugohum` but (against the continuation the last claim led you to expect; harder push-back than however), `xavedam` by the way (opens a side topic, topic cleared). A sentence starting with `xan` links back and clears the topic as `xevewom` does; with `xun` too, and its clause is denied as `vul` denies it (`zazozon vehohel. xun zazozor vowurol.` = Azozon sits. Then Azozon doesn't walk.). A command starting with `xan` / `xun` is not done when the command before it was not done, down a chain of them and past a question between two, and a step already done stays done (`yol vehohel. xan vowurol.`: can't sit → don't walk either; sat, can't walk → still sat); `xevewom`, any other linker, or none stops nothing (`yol vehohel. xevewom vowurol.`: walk even so). The roots keep ordinary content readings under other role letters. A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`). Firm `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on three, when the link holds with no room for doubt (the pinned / open traits of knowing.md#ending-traits on the settled-to-passing scale, as on MAY: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle; cue `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ lasting, the link holds): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`). No other root makes a linker: any other `/x/` content word is a topic word (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} keep their content jobs, `xodozel` the dog, `xodozem` loyalty, `xazozon` Azozon; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} returns); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a linker stem = ordinary resume of the latest earlier linker of that stem, the same linker again, likewise (`zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.`); with no earlier linker of that stem, its fallback = the topic return (`xezer`). Placement: start of a sentence only; before them only `/y/` turn words or a fronted discourse hook; never after a clause join; never opening the sentence after a stand-in (it belongs to the dependent). Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`). New turn with its own act word: act word first, linker starts the body (`zazozon vehohel. yem xevewom zawan vowurol.`, `zalazun veruvol. yel xavedam zawan vebal.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sentence-linkers | rows ec78ce7a44ba | prose edf2a3e9074f | confirmed by agent 2026-12-24, prose unchanged
+stamp: #sentence-linkers | rows 9d9f8be5a51e | prose aa04a5b63db3 | confirmed by agent 2026-12-24, prose changed
 rows: 2 (src/grammar/speech/turns.ts)
 row sentence.bodyClause.Linker | placement | allowed
   template: [sentence] linker:linker body:…+
   at: sentenceStart
   reads: link | key unit:linker
   prefer: slot linker | realizer linkerDenial
-  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, sentence-linkers.md#past-a-period
+  also cites: speech-moves.md#continue-x, speech-moves.md#continue-x, sentence-linkers.md#sentence-linkers, sentence-linkers.md#past-a-period, sentence-linkers.md#sentence-linkers
   accept: zodozel vowurol. xahom zogozel veruvol.
-  teach: zodozel vowurol. xahom zogozel veruvol. ; xazozon. xezem zalazun veruvol. ; yel zodozel vowurol. xezem zogozel veruvol. ; zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.
+  teach: zodozel vowurol. xahom zogozel veruvol. ; yol vehohel. xan vowurol. ; xazozon. xezem zalazun veruvol. ; yel zodozel vowurol. xezem zogozel veruvol. ; zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.
   reject: zazozon vowurol. xavedam xodozel zalen vowurol.
 row token.linker | word | allowed
   slot: linker
@@ -214,7 +214,7 @@ row token.linker | word | allowed
   teach: zodozel vowurol. xahom zogozel veruvol. ; zazozon dedavol vayebel. xezem zazozon vehohel. ; xodozel. zazozon vowurol. ; zalazun vuvuvul. xahol zazozon veruvol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #sentence-linkers | rows 5c2dde7a419a | prose edf2a3e9074f | confirmed by agent 2026-12-24, prose unchanged
+stamp: #sentence-linkers | rows 5c2dde7a419a | prose aa04a5b63db3 | confirmed by agent 2026-12-24, prose changed
 rows: 3 (src/grammar/dependents/linkers.ts)
 row linkerMidSentence | predicate | allowed | rejects linkerMidSentence
   slot: linker
@@ -353,13 +353,25 @@ Two of the linkers also clear the topic: after one of them the talk has no topic
 >
 > "The dog walks. So, Azozon runs."
 
-A sentence that starts with `xan` reads as one that starts with `xevewom`, so it clears the topic too. A sentence that starts with `xun` reads as `xevewom` and the same clause denied, as `vul` denies it:
+A sentence that starts with `xan` links back to the last one as `xevewom` does, and it clears the topic too. So does a sentence that starts with `xun`, which also denies its own clause, as `vul` does:
 
 > `zazozon vehohel. xun zazozor vowurol.`
 >
 > z-Azozon | v-sit . x-and-then-not | z-←Azozon | v-walk
 >
 > "Azozon sits. Then Azozon doesn't walk."
+
+In a command, both words keep the job they have [inside one sentence](/clause-sequence#clause-sequence): a command that starts with `xan` or `xun` isn't done when the command before it wasn't done.
+
+> `yol vehohel. xan vowurol.`
+>
+> y-command | v-sit . x-and-then | v-walk
+>
+> "Sit. And then walk."
+
+If the listener can't sit, they don't walk either, and a third command that starts with `xan` isn't done after that. A question asked between two of the commands doesn't change this. A step already done stays done: if they sit and then can't walk, they have still sat.
+
+`xevewom` stops nothing. In `yol vehohel. xevewom vowurol.` (*Sit. Next, walk.*), the listener walks even if they couldn't sit. The same goes for a second command that starts without a linker. So use `xan` when the second step needs the first one done, and `xevewom` when it doesn't.
 
 `xavedam` opens a side topic, like English *by the way, …*, and clears the topic too.
 

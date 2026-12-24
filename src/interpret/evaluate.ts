@@ -40,6 +40,7 @@ import {
 import { invariant } from "../assert.js";
 import { askedDrafts, askReply, cannotSayDraft, firstReply, stepRefusedDraft, whichQuestion, type Reply } from "./reply.js";
 import { askVerdict, commandFrames, forceOf } from "./run.js";
+import { commandBefore, startsWithThen } from "./then-stops.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "./types.js";
 import { CLAIM_ROLES } from "./claim-roles.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -166,6 +167,9 @@ export type PlanNode<E> =
   | { kind: "condition"; path: string; reading: Reading; hinge: Frame; sense: string; condition: Reading; grounds?: ReadingId; yes: PlanNode<E>; no: null }
   | { kind: "join"; path: string; reading: Reading; join: string; run: JoinRun; members: PlanNode<E>[] }
   | { kind: "each"; path: string; reading: Reading; every: boolean; role: ClaimRole; list: Term; binder?: Frame; place?: Detail; members: PlanNode<E>[] };
+
+/** A command's dry run. `after`: it starts with `xan` or `xun`, so when this command of the turn is not done, no call here is made (then-stops.ts). */
+export type Plan<E> = PlanNode<E> & { after?: ReadingId };
 
 /** One handler call, as it ran: the turn's `steps` hold these in run order. */
 export type StepResult<E = unknown> = {
@@ -323,8 +327,11 @@ function bindingEach<T>(referred: Referred, list: Term, member: Referent<unknown
   return out;
 }
 
-/** The dry run: the tree of handler calls with their conditions, calling only `refer`, each call awaited in walk order. */
-export async function plan<E>(reading: Reading, session: Session<E>, options: EvaluateOptions = {}): Promise<PlanNode<E>> {
+/**
+ * The dry run: the tree of handler calls with their conditions, calling only `refer`, each call awaited in walk order, and
+ * the command of `options.turn` it waits on when it starts with `xan` or `xun`.
+ */
+export async function plan<E>(reading: Reading, session: Session<E>, options: EvaluateOptions = {}): Promise<Plan<E>> {
   const referred: Referred = options.referred ?? new Map();
   const node = async (s: Shape, path: string): Promise<PlanNode<E>> => {
     if (s.kind === "join") {
@@ -350,7 +357,9 @@ export async function plan<E>(reading: Reading, session: Session<E>, options: Ev
     const place = placeReferent<E>(s.reading, referred);
     return { kind: "step", path, reading: s.reading, verb: s.verb, prohibition: s.prohibition, roles, ...(place ? { place } : {}) };
   };
-  return node(shape(reading, options.turn ?? []), "");
+  const turn = options.turn ?? [];
+  const before = startsWithThen(reading) ? commandBefore(turn.slice(0, Math.max(turn.indexOf(reading), 0))) : undefined;
+  return { ...(await node(shape(reading, turn), "")), ...(before ? { after: before.id } : {}) };
 }
 
 /**

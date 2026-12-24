@@ -11,7 +11,7 @@ import type { LexWord } from "../parse/types.js";
 import type { AskedAfter, Referred } from "./evaluate.js";
 import type { Referent, Session } from "./host.js";
 import { appendTurn, type Log } from "./log.js";
-import type { Reading, Term } from "./types.js";
+import type { Reading, ReadingId, Term } from "./types.js";
 
 /**
  * One part of a turn: its text and its sentences' readings. `reply` marks the person's answer to a question, which is
@@ -20,8 +20,11 @@ import type { Reading, Term } from "./types.js";
  */
 export type Part = { text: string; readings: readonly Reading[]; reply?: true; logged?: { before: Log; at: number; words: { first: number; count: number } } };
 
-/** A turn in progress: its parts in spoken order, and the terms its steps referred. */
-export type Turn = { parts: Part[]; referred: Referred };
+/**
+ * A turn in progress: its parts in spoken order, and the terms its steps referred. `before` is the command not done that
+ * a `xan` or `xun` opening the turn follows (`Session.undone`).
+ */
+export type Turn = { parts: Part[]; referred: Referred; before?: ReadingId };
 
 /** A sentence of a turn: its part, and its place there. */
 export type Place = { part: number; index: number };
@@ -35,6 +38,12 @@ export function* sentencesFrom(turn: Turn, from: Place): Generator<{ place: Plac
     if (part.reply || p < from.part) continue;
     for (const [index, reading] of part.readings.entries()) if (p > from.part || index >= from.index) yield { place: { part: p, index }, reading, part };
   }
+}
+
+/** The readings of a turn's sentences before a place, in spoken order, less the replies; with no place, all of them. */
+export function sentencesBefore(turn: Turn, to?: Place): Reading[] {
+  const all = [...sentencesFrom(turn, { part: 0, index: 0 })];
+  return all.filter(({ place }) => !to || place.part < to.part || (place.part === to.part && place.index < to.index)).map(({ reading }) => reading);
 }
 
 /** Log a text as the person's next turn; undefined when it does not parse there or holds no sentence, with why. */
