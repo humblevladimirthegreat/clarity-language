@@ -16,10 +16,4 @@ export const KNOWN_WORDS: readonly KnownWord[] = [
     change: "swap",
     to: { roles: ["subject"], set: "parser.JOIN_SERIES", root: "and", endings: ["resume"] },
   },
-  {
-    statement: "zazozon vozuyel haxal blozulul. zazozon vozuyel.",
-    slot: { set: "parser.TIME_JOINS", roles: ["adverb"] },
-    change: "swap",
-    to: { roles: ["adverb"], set: "parser.JOIN_SERIES", seam: "lx" },
-  },
 ];
