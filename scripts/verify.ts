@@ -110,10 +110,12 @@ export const cli = defineCli({
         "runs the full baseline. Some jobs read the first two folders (`lint anchors`, `lint meta docs`, and the tests the\n" +
         "doc-reads map records as reading a changed file there, untracked ones included), so a reuse reruns those, in\n" +
         "seconds, and takes their keys from the rerun; a rerun job that fails with no error line runs the full baseline.\n" +
-        "With --since: take the same record's keys, after the same reruns, as the check of HEAD, and pass without a\n" +
-        "build when they hold no key new against the baseline, writing tmp/state/verify-since-reuse.json (the commit, the\n" +
-        "record's commit and its count of `test` keys) for the runner's gate; with a new key, no record that serves, or a\n" +
-        "changed test file with no current doc-reads record, it runs the scoped check as --since alone does",
+        "With --since: take the same record's keys, after the same reruns, as the check of HEAD, and give the full run's\n" +
+        "verdict without a build. It passes when they hold no key new against the baseline, writing\n" +
+        "tmp/state/verify-since-reuse.json (the commit, the record's commit and its count of `test` keys) for the runner's\n" +
+        "gate, and fails, listing them, when they hold one, or when the full run stopped before some of its jobs. With no\n" +
+        "record that serves, or a changed test file with no current doc-reads record, it runs the scoped check as --since\n" +
+        "alone does",
     },
     snapshot: {
       type: "boolean",
@@ -208,7 +210,7 @@ export const cli = defineCli({
   exits: {
     0: ["PASS: no error new since the baseline", "the baseline saved or reused", "--last printed the list", "--wait printed the baseline's line"],
     1: [
-      "FAIL: an error new since the baseline",
+      "FAIL: an error new since the baseline (with --since --reuse, one the reused full run found)",
       "FAIL: with --since, a changed test file with no current doc-reads record",
       "the build never reached its jobs (no baseline saved)",
       "--last found no list of new keys in the last run's log",
@@ -550,6 +552,9 @@ async function runChanged(since?: string, lintsOnly = false, run: GitRun = gitRa
   return { ...summarize(results, text, ran), scope, paths, unrecorded, wave, hubs };
 }
 
+/** What a check says when there is no baseline to compare with. */
+const NO_BASELINE = "no baseline: run npm run verify -- --baseline first; every error counts as new";
+
 /** Build jobs that no scoped job covers, which `--since` runs as the build does: only when the build job cache holds no pass of their key. */
 const SINCE_BUILD_JOBS: readonly string[] = ["round-trip variants"];
 
@@ -706,45 +711,79 @@ async function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, hea
 /**
  * --since REV --reuse: the check of HEAD from a full run's keys (this checkout's last, else the shared store's), after
  * the reruns a reuse makes, when the record serves HEAD, each changed test file has a current doc-reads record
- * (`unrecordedRefusal`, asked before any rerun), and the keys hold none new against the baseline. Then it prints
- * PASS, closes the log with an empty list of new keys, writes SINCE_REUSE_REL for the runner's gate and returns true;
- * otherwise it says why and returns false, and the scoped check runs.
+ * (`unrecordedRefusal`, asked before any rerun). It gives the full run's own verdict, since the scoped check runs fewer
+ * jobs and could pass a commit known to fail. With no new key it prints PASS, closes the log with an empty list of new
+ * keys and writes SINCE_REUSE_REL for the runner's gate; with one, or with jobs the full run never reached, it prints
+ * FAIL and closes the log with them (`reusedFailure`). When the full run cannot serve, it says why and returns null, and
+ * the scoped check runs.
  */
-async function reuseSince(since: string, allowGenerate: boolean): Promise<boolean> {
+async function reuseSince(since: string, allowGenerate: boolean): Promise<"pass" | "fail" | null> {
   const started = Date.now();
   const { head, dirty } = gitState();
   const pick = pickRecord(ownCandidate(REPO_ROOT, head), () => sharedCandidate(REPO_ROOT, head), dirty);
   if ("reason" in pick) {
     console.log(`verify: no reuse: ${pick.reason}; running the scoped check`);
-    return false;
+    return null;
   }
   const refusal = unrecordedRefusal(scopedPaths(since), new Set(globSync(TEST_PATTERNS, { cwd: REPO_ROOT })), docReadsMap(), testHash);
   if (refusal !== null) {
     console.log(`verify: no reuse: ${refusal}; running the scoped check`);
-    return false;
+    return null;
   }
   const reruns = await rerunReaders(pick, head, false, `--since ${since} --reuse`);
-  if ("unkeyed" in reruns) {
-    console.log(`verify: no reuse: a rerun job failed with no error line (${reruns.unkeyed}); running the scoped check`);
-    return false;
-  }
-  const keys = reusedKeys(pick.record.keys, reruns.rerun);
+  // A rerun that failed with no error line vouches for nothing, but the errors the full run found in the other jobs stand.
+  const found = reusedKeys(pick.record.keys, "unkeyed" in reruns ? [] : reruns.rerun);
+  const unit = inUnitWorktree(REPO_ROOT);
+  // As the scoped check does: in a unit worktree, a stale generated block the change explains is the orchestrator's.
+  const regenerated = passedBlockKeys(found, scopedPaths(since), unit);
+  const keys = found.filter((key) => !regenerated.has(key));
   const read = readUnitBaseline(REPO_ROOT);
   const baseline: Baseline = read.text === null ? { saved: "none", fast: false, keys: [] } : (JSON.parse(read.text) as Baseline);
-  // A full run ran every job of the build, and the cheat-sheet step before it.
-  const ran = new Set(["cheat-sheet-blocks --write", ...jobLabels()]);
-  const fresh = compare(keys, baseline.keys, ran, allowGenerate ? generatePages() : undefined, baseline.ran ? new Set(baseline.ran) : undefined).fresh;
+  const missed = pick.record.missed ?? [];
+  // A full run ran every job of the build it did not miss, and the cheat-sheet step before it.
+  const ran = new Set(["cheat-sheet-blocks --write", ...jobLabels()].filter((label) => !missed.includes(label)));
+  const result = compare(keys, baseline.keys, ran, allowGenerate ? generatePages() : undefined, baseline.ran ? new Set(baseline.ran) : undefined);
+  const forkNotes: string[] = [];
+  const { fresh, inherited } = await splitInherited(result.fresh, () => forkKeysFor(forkNotes));
   const sha = pick.record.head.slice(0, 12);
-  if (fresh.length) {
-    console.log(`verify: no reuse: the full run of ${sha} has ${fresh.length} key(s) new against the baseline; running the scoped check`);
-    return false;
+  const kept = inheritedLines(inherited, forkNotes);
+  const folder = basename(pick.record.checkout ?? REPO_ROOT);
+  const notes = [...(baseline.saved === "none" ? [NO_BASELINE] : []), ...(unit ? [] : staleBlockFixes(fresh)), ...kept, ...unbaselinedLines(result.unbaselined.filter((key) => !inherited.includes(key)))];
+  const failure = reusedFailure(since, `the full run of ${sha} (${folder})`, fresh, missed, notes);
+  if (failure) {
+    for (const line of failure.printed) console.log(line);
+    appendFileSync(LAST_LOG, failure.closing);
+    return "fail";
+  }
+  if ("unkeyed" in reruns) {
+    console.log(`verify: no reuse: a rerun job failed with no error line (${reruns.unkeyed}); running the scoped check`);
+    return null;
   }
   const word: SinceReuse = { head, reusedFrom: pick.record.head, testKeys: keys.filter((key) => jobOf(key) === "test").length };
   writeJson(join(REPO_ROOT, SINCE_REUSE_REL), word);
   appendFileSync(LAST_LOG, `\n${NEW_KEYS_MARK} (0)\n`);
-  const folder = basename(pick.record.checkout ?? REPO_ROOT);
   console.log(`verify --since ${since}: PASS, 0 new, reused the full run of ${sha} (${folder}) (${keys.length} error key(s), ${word.testKeys} of them test keys; ${reruns.reran}; ${Math.round((Date.now() - started) / 1000)}s)`);
-  return true;
+  for (const line of kept) console.log(`  ${line}`);
+  return "pass";
+}
+
+/**
+ * What `--since REV --reuse` says when `run`, the full run it reuses, is known to fail: the lines it prints, and the
+ * list of new keys that closes the log, which the runner's gate reads (`verifyIssues`). `missed`: the jobs that run
+ * never reached. Null when it found no new key and missed no job, so it passes. The keys come with no line numbers,
+ * which a full run's record does not keep.
+ */
+export function reusedFailure(since: string, run: string, fresh: readonly ErrorKey[], missed: readonly string[], notes: readonly string[]): { printed: string[]; closing: string } | null {
+  if (!fresh.length && !missed.length) return null;
+  const ordered = byJobOrder(fresh);
+  const { lines, shown } = keyLines(ordered, new Map(), new Map(), SHOW);
+  const all = keyLines(ordered, new Map(), new Map(), Infinity).lines;
+  const after = [...(missed.length ? [`did not run: ${missed.join(", ")}`] : []), ...notes, `${run} failed: fix what it found, or run npm run verify again if the machine was at fault, not the code`];
+  const more = fresh.length > shown ? [`... ${fresh.length - shown} more new; all of them: npm run verify -- --last`] : [];
+  return {
+    printed: [`verify --since ${since}: FAIL, ${fresh.length} new, from ${run}`, ...[...lines, ...more, ...after].map((line) => `  ${line}`)],
+    closing: `\n${NEW_KEYS_MARK} (${fresh.length})\n${[...all, ...after].map((line) => `  ${line}`).join("\n")}\n`,
+  };
 }
 
 /**
@@ -789,6 +828,19 @@ function keyLines(keys: readonly ErrorKey[], assertions: Map<string, string>, lo
   return { lines, shown };
 }
 
+/** A line for each job whose new keys `unbaselined` the baseline could not hold, since it did not run the job. */
+function unbaselinedLines(unbaselined: readonly ErrorKey[]): string[] {
+  return [...new Set(unbaselined.map(jobOf))].map((job) => {
+    const count = unbaselined.filter((k) => jobOf(k) === job).length;
+    return `${count} of the new keys come from ${job}, which the baseline did not run (build stopped early): they may predate this change`;
+  });
+}
+
+/** `splitInherited`'s inherited keys with what `forkKeysFor` noted; indented under their heading, so no reader of the log's closing list takes one for a new key. */
+function inheritedLines(inherited: readonly ErrorKey[], forkNotes: readonly string[], assertions = new Map<string, string>(), locations = new Map<ErrorKey, string[]>()): string[] {
+  return [...forkNotes, ...(inherited.length ? [`${INHERITED_HEADING} ${inherited.length}`, ...keyLines(inherited, assertions, locations, Infinity).lines.map((l) => `  ${l}`)] : [])];
+}
+
 /** --last: the full list of new keys that closes the last run's log. */
 function printLast(): void {
   const log = existsSync(LAST_LOG) ? readFileSync(LAST_LOG, "utf8") : "";
@@ -807,7 +859,11 @@ async function main(options: VerifyOptions): Promise<void> {
   if (options.snapshot) process.exit(await snapshotBaseline(REPO_ROOT, (head) => decideSnapshot(head, options)));
   // A word from an earlier `--since --reuse` would vouch for a check that did not run.
   if (options.changed) rmSync(join(REPO_ROOT, SINCE_REUSE_REL), { force: true });
-  if (options.reuse && options.since !== undefined && (await reuseSince(options.since, options.allowGenerate))) return;
+  if (options.reuse && options.since !== undefined) {
+    const verdict = await reuseSince(options.since, options.allowGenerate);
+    if (verdict === "fail") process.exit(1);
+    if (verdict === "pass") return;
+  }
   if (options.reuse && options.baseline && (await reuseLastFull())) return;
   const started = Date.now();
   // A full run records its keys against the HEAD it started on, when that HEAD describes the tree it checks.
@@ -838,7 +894,7 @@ async function main(options: VerifyOptions): Promise<void> {
   }
 
   // A snapshot's build files its record for the checkout it builds for.
-  if (full) recordFullRun(REPO_ROOT, { ...startState!, keys, crashed: false }, process.env[SNAPSHOT_OF_ENV] || REPO_ROOT);
+  if (full) recordFullRun(REPO_ROOT, { ...startState!, keys, missed, crashed: false }, process.env[SNAPSHOT_OF_ENV] || REPO_ROOT);
 
   if (options.baseline) {
     const generate = generatePages();
@@ -888,13 +944,9 @@ async function main(options: VerifyOptions): Promise<void> {
   console.log(summaryLine(options, pass, parts, [...notes, ...scoped, secs]));
   for (const line of shownWarnings(warnings, pass, tmpRel("logs", "test-cost.txt"))) console.log(`  ${line}`);
   if (read.warning) console.log(`  warning: ${read.warning}`);
-  if (baseline.saved === "none") console.log("  no baseline: run npm run verify -- --baseline first; every error counts as new");
+  if (baseline.saved === "none") console.log(`  ${NO_BASELINE}`);
   // After the key lines, so a `| tail` keeps them, and in the log's closing list, so a grep finds them.
-  const unbaselinedOwn = result.unbaselined.filter((k) => !inherited.includes(k));
-  const unbaselinedNotes = [...new Set(unbaselinedOwn.map(jobOf))].map((job) => {
-    const count = unbaselinedOwn.filter((k) => jobOf(k) === job).length;
-    return `${count} of the new keys come from ${job}, which the baseline did not run (build stopped early): they may predate this change`;
-  });
+  const unbaselinedNotes = unbaselinedLines(result.unbaselined.filter((k) => !inherited.includes(k)));
   const ordered = byJobOrder(fresh);
   const { lines, shown } = keyLines(ordered, assertions, locations, SHOW);
   for (const line of lines) console.log(`  ${line}`);
@@ -903,10 +955,8 @@ async function main(options: VerifyOptions): Promise<void> {
   for (const line of reruns) console.log(`  ${line}`);
   const fixes = changed && !unit ? staleBlockFixes(fresh) : [];
   for (const line of fixes) console.log(`  ${line}`);
-  // Indented under their heading, so no reader of the log's closing list takes an inherited key for a new one.
   const kept = [
-    ...forkNotes,
-    ...(inherited.length ? [`${INHERITED_HEADING} ${inherited.length}`, ...keyLines(inherited, assertions, locations, Infinity).lines.map((l) => `  ${l}`)] : []),
+    ...inheritedLines(inherited, forkNotes, assertions, locations),
     ...(unrecorded.length ? [`${unrecorded.length} ${UNRECORDED_MARK} ${unrecorded.join(" ")}`, `record them: npm run test-doc-reads -- --write ${unrecorded.join(" ")}`] : []),
   ];
   for (const line of kept) console.log(`  ${line}`);

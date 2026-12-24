@@ -181,7 +181,7 @@ function droppedNote({ passedOnRerun, alsoOnMain }: SortedFailures): string {
 }
 
 /** The gate's verify, as its issues name it. */
-const SINCE_MAIN = "`npm run verify -- --since main`";
+const SINCE_MAIN = "`npm run verify -- --since main --reuse`";
 
 /** The gate's issue for changed test files `tests` with no current doc-reads record: their names and the command that records them. */
 function unrecordedIssue(tests: readonly string[]): string {

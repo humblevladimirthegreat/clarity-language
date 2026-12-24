@@ -346,7 +346,7 @@ export function buildPrompt(args: ConductArgs, session: string, started: Date = 
     return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase's handoff \`${handoff}\` fails the handoff check (\`${check}\`): ${issues.length ? issues.join("; ") : "rerun the check to see why"}. Fix the handoff alone, from the phase's commits and the story, so the check passes, commit it, and report \`HANDOFF\`.${final} ${report}`;
   }
   if (args.fixGate) {
-    const found = issues.length ? issues.join("; ") : `the runner left no issues in \`${gateRel(args.name, args.phase)}\`; rerun the full \`npm test\` and \`npm run verify -- --since main\` to see them`;
+    const found = issues.length ? issues.join("; ") : `the runner left no issues in \`${gateRel(args.name, args.phase)}\`; rerun the full \`npm test\` and \`npm run verify -- --since main --reuse\` to see them`;
     return `You are the phase owner of phase ${args.phase} of story \`${story}\`. The phase handed off, and the runner's gate after it failed: ${found}. Fix these alone, from the phase's commits, the story and the handoff \`${handoff}\` (a new verify error counts only in a file the handoff lists under *Closed files*); check with \`npm test -- FILE\` for each failing test file and \`npm run verify -- --since main\`, commit, update the handoff if the fix changed what it says, and report \`HANDOFF\`.${final} ${report}`;
   }
   const start =

@@ -21,8 +21,11 @@ import { BACKLOG_ROOT, PLANS_ROOT } from "./plan-paths.ts";
 import { fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey, VERIFY_STORE } from "./shared-store.ts";
 import type { ErrorKey } from "./verify.ts";
 
-/** The record a full verify leaves: when it ran, the commit it checked, and its raw error keys; a shared copy adds the checkout it ran in. */
-export type LastFull = { saved: string; head: string; keys: ErrorKey[]; checkout?: string };
+/**
+ * The record a full verify leaves: when it ran, the commit it checked, its raw error keys, and the build jobs it stopped
+ * before reaching, when there are any (`missed`); a shared copy adds the checkout it ran in.
+ */
+export type LastFull = { saved: string; head: string; keys: ErrorKey[]; missed?: string[]; checkout?: string };
 
 /** Where a checkout keeps the record of its last full run. */
 export const LAST_FULL_REL = "tmp/state/verify-last-full.json";
@@ -102,13 +105,13 @@ export function unkeyedFailure(key: ErrorKey): boolean {
  * under the inputs key of `run.head`, naming `checkout` (a snapshot names the checkout it builds for). A run that
  * crashed, or started with a tracked change outside `REUSABLE_ROOTS`, removes the checkout's record and files nothing.
  */
-export function recordFullRun(root: string, run: { head: string; dirty: readonly string[]; keys: ErrorKey[]; crashed: boolean }, checkout = root, git: GitRun = STORE_GIT): void {
+export function recordFullRun(root: string, run: { head: string; dirty: readonly string[]; keys: ErrorKey[]; missed?: string[]; crashed: boolean }, checkout = root, git: GitRun = STORE_GIT): void {
   const file = join(root, LAST_FULL_REL);
   if (run.crashed || run.dirty.some(outsideReusable)) {
     rmSync(file, { force: true });
     return;
   }
-  const record: LastFull = { saved: new Date().toISOString(), head: run.head, keys: run.keys };
+  const record: LastFull = { saved: new Date().toISOString(), head: run.head, keys: run.keys, ...(run.missed?.length ? { missed: run.missed } : {}) };
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, `${JSON.stringify(record, null, 2)}\n`);
   const key = treeInputsKey(root, run.head, REUSABLE_ROOTS, git);

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { describe, it } from "node:test";
@@ -8,7 +8,7 @@ import { LINT_JOBS } from "./changed-scope.ts";
 import { replay } from "./git-replay.ts";
 import { SCENES } from "./git-scenes/verify-reuse.ts";
 import { EPICS_DIR, IDEAS_DIR, PLANS_ACTIVE_DIR, PLANS_ROOT, STORIES_DIR } from "./plan-paths.ts";
-import { READER_JOBS, readerPaths, reusedBaseline, reusedKeys, reuseDecision, SINCE_REUSE_REL, sinceReuse, unkeyedFailure, type LastFull } from "./verify-reuse.ts";
+import { LAST_FULL_REL, READER_JOBS, readerPaths, recordFullRun, reusedBaseline, reusedKeys, reuseDecision, SINCE_REUSE_REL, sinceReuse, unkeyedFailure, type LastFull } from "./verify-reuse.ts";
 
 const record: LastFull = { saved: "2026-12-01T00:00:00.000Z", head: "0123456789abcdef0123456789abcdef01234567", keys: ["tsc | x"] };
 
@@ -63,6 +63,22 @@ describe("unkeyedFailure", () => {
   it("is true only of a job's catch-all key", () => {
     assert.equal(unkeyedFailure("lint anchors | (failed) | Error: boom"), true);
     assert.equal(unkeyedFailure("lint anchors | docs/x.md | broken link"), false);
+  });
+});
+
+describe("recordFullRun", () => {
+  it("keeps the jobs a run never reached, so a reuse of it fails as it did", () => {
+    const root = mkdtempSync(join(tmpdir(), "record-full-run-"));
+    const saved = (missed: string[]) => {
+      recordFullRun(root, { head: "abc", dirty: [], keys: [], missed, crashed: false }, root, () => ({ ok: false, out: "", reason: "other" }));
+      return (JSON.parse(readFileSync(join(root, LAST_FULL_REL), "utf8")) as LastFull).missed;
+    };
+    try {
+      assert.deepEqual(saved(["lint ageben", "test"]), ["lint ageben", "test"]);
+      assert.equal(saved([]), undefined);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 });
 

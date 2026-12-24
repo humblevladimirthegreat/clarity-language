@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 import { CliRefusal } from "../src/define-cli.mjs";
 import type { DocReads } from "./lib/doc-reads.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
-import { buildCrash, buildEnv, lintJobsAtOnce, readOptions, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged, unrecordedRefusal } from "./verify.ts";
+import { verifyIssues } from "./lib/phase-gate.ts";
+import { buildCrash, buildEnv, lintJobsAtOnce, readOptions, reusedFailure, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged, unrecordedRefusal } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -173,6 +174,18 @@ describe("verify's new keys", () => {
     const refusal = (map: DocReads) => unrecordedRefusal(changed, tests, map, (test) => `h${test[0]}`);
     assert.equal(refusal({ ...current, "b.test.ts": { hash: "old", reads: [], tracked: true } }), "1 changed test file(s) with no current doc-reads record");
     assert.equal(refusal(current), null);
+  });
+
+  it("--since --reuse: fails on a full run known to fail, closing the log with its keys for the runner's gate, which leaves test keys to npm test", () => {
+    const run = "the full run of 0123456789ab (alpha)";
+    const issues = (fresh: string[], missed: string[] = []) => verifyIssues(reusedFailure("main", run, fresh, missed, [])!.closing, "## Closed files\n\n- `docs/x.md`").issues;
+    const [summary, ...rest] = reusedFailure("main", run, [lint], ["test"], ["a note"])!.printed;
+    assert.equal(summary, "verify --since main: FAIL, 1 new, from the full run of 0123456789ab (alpha)");
+    assert.deepEqual(rest.slice(0, 3), [`  ${lint}`, "  did not run: test", "  a note"]);
+    assert.deepEqual(issues([lint, "test | a test"]), [`\`npm run verify -- --since main --reuse\` has 1 new error(s) in closed files or naming no file: ${lint}`]);
+    assert.deepEqual(issues(["test | a test"]), []);
+    assert.equal(issues([], ["test"]).length, 1, "a full run that stopped before some of its jobs");
+    assert.equal(reusedFailure("main", run, [], [], ["a note"]), null);
   });
 });
 

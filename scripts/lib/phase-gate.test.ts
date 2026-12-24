@@ -45,11 +45,11 @@ describe("phase gate", () => {
     const held = "tsc | scripts/c.ts | left";
     const line = `2 ${UNRECORDED_MARK} scripts/c.test.ts src/d.test.ts`;
     const record = "record them: npm run test-doc-reads -- --write scripts/c.test.ts src/d.test.ts";
-    const issue = "`npm run verify -- --since main` found 2 changed test file(s) with no current doc-reads record: scripts/c.test.ts src/d.test.ts; run `npm run test-doc-reads -- --write scripts/c.test.ts src/d.test.ts` and commit the record";
+    const issue = "`npm run verify -- --since main --reuse` found 2 changed test file(s) with no current doc-reads record: scripts/c.test.ts src/d.test.ts; run `npm run test-doc-reads -- --write scripts/c.test.ts src/d.test.ts` and commit the record";
     assert.deepEqual(verifyIssues(log([line, record]), handoff), { issues: [issue], held: 0 });
     assert.deepEqual(verifyIssues(log([held, line, record]), handoff), { issues: [issue], held: 1 });
     assert.deepEqual(verifyIssues(log([held, "test | a test"]), handoff), { issues: [], held: 1 });
-    assert.deepEqual(verifyIssues(log([]), handoff), { issues: ["`npm run verify -- --since main` failed, and `tmp/logs/verify-last.log` names neither a new error nor an unrecorded test"], held: 0 });
+    assert.deepEqual(verifyIssues(log([]), handoff), { issues: ["`npm run verify -- --since main --reuse` failed, and `tmp/logs/verify-last.log` names neither a new error nor an unrecorded test"], held: 0 });
   });
 
   /** A test log of the failing tests `tests` (`file:name`), as the spec reporter lists them, its paths under `root`. */
@@ -89,7 +89,7 @@ describe("phase gate", () => {
 
   it("words the gate's issues and the fix's file", () => {
     assert.equal(testIssue(null, "/r"), "the full `npm test` fails; its output is in `tmp/logs/test-last.log`");
-    assert.match(verifyIssue(["a | b.md | c"]), /^`npm run verify -- --since main` has 1 new error\(s\) in closed files or naming no file: a \| b\.md \| c$/);
+    assert.match(verifyIssue(["a | b.md | c"]), /^`npm run verify -- --since main --reuse` has 1 new error\(s\) in closed files or naming no file: a \| b\.md \| c$/);
     assert.match(verifyIssue(Array.from({ length: 12 }, (_, i) => `k${i}`)), /k9 \(… 2 more: `npm run verify -- --last`\)$/);
     assert.match(verifyIssue(null), /holds no list of new errors/);
     assert.equal(gateRel("x", "2"), "tmp/state/full-runs/x-phase-2-gate.txt");

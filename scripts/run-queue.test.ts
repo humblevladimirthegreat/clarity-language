@@ -251,8 +251,8 @@ describe("run-queue loop", () => {
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix"]);
     const gate = w.owners[1]!.gate!;
-    assert.deepEqual(gate, ["`npm run verify -- --since main` has 1 new error(s) in closed files or naming no file: lint meta-docs | docs/plans/active/alpha.md | a broken link"]);
-    assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: `npm run verify -- --since main` has 1 new error/);
+    assert.deepEqual(gate, ["`npm run verify -- --since main --reuse` has 1 new error(s) in closed files or naming no file: lint meta-docs | docs/plans/active/alpha.md | a broken link"]);
+    assert.match(w.story("alpha").stop!.reason, /^phase 1's handoff still fails the gate after one fix: `npm run verify -- --since main --reuse` has 1 new error/);
   });
 
   it("fails a handed-off phase whose verify names only a changed test with no doc-reads record: one fix, whose gate then passes", async () => {
@@ -260,7 +260,7 @@ describe("run-queue loop", () => {
     const w = verifyWorld([`1 ${UNRECORDED_MARK} scripts/x.test.ts`], () => gates++ > 0);
     assert.equal(await new QueueRun(w.deps, { resume: false }).run(), 0);
     assert.deepEqual(w.phases, ["alpha:1", "alpha:1:rest:fix", "alpha:2"]);
-    assert.deepEqual(w.owners[1]!.gate, ["`npm run verify -- --since main` found 1 changed test file(s) with no current doc-reads record: scripts/x.test.ts; run `npm run test-doc-reads -- --write scripts/x.test.ts` and commit the record"]);
+    assert.deepEqual(w.owners[1]!.gate, ["`npm run verify -- --since main --reuse` found 1 changed test file(s) with no current doc-reads record: scripts/x.test.ts; run `npm run test-doc-reads -- --write scripts/x.test.ts` and commit the record"]);
   });
 
   it("does not fail a phase on new verify errors only in files a cluster left still owns, or on verify's test keys", async () => {
