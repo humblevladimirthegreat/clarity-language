@@ -20,6 +20,8 @@ import { badStampLines, blockWithStamp, pageBlocksOf, stampBlocks, stampReport, 
 import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, splitTagged, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { headingSummaries } from "../src/lint/agent-summaries.js";
+import { claimsOf, type FiledClaim } from "../src/grammar/claims.js";
+import { likenessSentences, quoteProblem, quotes } from "../src/lint/claim-sentences.js";
 import { expandFiles, expandRows } from "../src/grammar/expand.js";
 import { HOME_KINDS, type HomeKind } from "../src/grammar/summary-homes.js";
 import { pageSentences, renderedSummaries, STAGE_PAGES, textRef, type SayTemplate } from "../src/grammar/summary-text.js";
@@ -58,6 +60,7 @@ const SUMMARIES_LOG = ["grammar-rows-summaries.txt"] as const;
 const TRIGGERS_LOG = ["grammar-rows-form-triggers.txt"] as const;
 const BANDS = ["beginner", "intermediate", "advanced"] as const;
 
+const CLAIMS_LOG = ["grammar-rows-claims.txt"] as const;
 const RULINGS_LOG = ["grammar-rows-rulings.txt"] as const;
 const STAMPS_LOG = ["grammar-rows-stamps.txt"] as const;
 const IMPACT_LOG = ["grammar-rows-impact.txt"] as const;
@@ -79,7 +82,7 @@ const cli = defineCli({
       help:
         "check every row of the files src/grammar/index.ts lists (or only those named, by file or by a page their rows\n" +
         "cite; a file from the repo root or from src/grammar/, `hooks/discourse.ts`): witnesses, same/differ pairs, cites,\n" +
-        "solver placeholders (src/grammar/check.ts)",
+        "solver placeholders (src/grammar/check.ts), and that each claim quotes whole sentences (src/lint/claim-sentences.ts)",
     },
     page: {
       type: "string",
@@ -120,6 +123,15 @@ const cli = defineCli({
         "advice, a rejection's near miss, a sound row, the root rules; src/grammar/summary-homes.ts) and from a template (src/grammar/summary-templates.ts), per page and per band; with no name, every stage page, and\n" +
         "a band name (`beginner`) names its stage pages. A page whose summaries are written by hand is counted as such.\n" +
         "A report, never a failure. The list, each sentence with its owner, goes to tmp/logs/grammar-rows-summaries.txt",
+    },
+    claims: {
+      type: "string",
+      value: "PAGE|BAND",
+      gathers: true,
+      help:
+        "the prose sentences that name a form and say one thing works like another (*the same way*, *like any*; src/lint/claim-sentences.ts),\n" +
+        "each with its claims, and those with none, on the pages named (or every stage page), counted per band; a report,\n" +
+        "never a failure. The list goes to tmp/logs/grammar-rows-claims.txt; `npm run claims` tries the claims",
     },
     "form-triggers": {
       type: "string",
@@ -260,6 +272,7 @@ export type Args = {
   statuses?: true;
   prose?: string[];
   summaries?: string[];
+  claims?: string[];
   formTriggers?: string[];
   teaching?: string[];
   markTeaching?: string[];
@@ -280,7 +293,7 @@ export type Args = {
 export function parseArgs(argv: string[]): Args {
   const { flags } = cli.read(argv);
   const args: Args = {};
-  for (const name of ["check", "lint", "prose", "render", "confirm"] as const) if (flags[name]) args[name] = flags[name];
+  for (const name of ["check", "lint", "prose", "render", "confirm", "claims"] as const) if (flags[name]) args[name] = flags[name];
   if (flags.summaries) args.summaries = flags.summaries;
   if (flags["form-triggers"]) args.formTriggers = flags["form-triggers"];
   if (flags.teaching) args.teaching = flags.teaching;
@@ -304,7 +317,7 @@ export function parseArgs(argv: string[]): Args {
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
   // The render reads the grammar files as they were loaded, so it runs after the move, in a run of its own.
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.rulings, args.confirm, args.bareConfirms, args.impact];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.claims, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.rulings, args.confirm, args.bareConfirms, args.impact];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -369,7 +382,14 @@ function runCheck(names: string[]): boolean {
   const counts = [...byKind].map(([k, n]) => `${n} ${k}`).join(", ");
   console.log(`grammar-rows --check: ${files.length} files, ${rows} rows, ${findings.length} findings${counts ? ` (${counts})` : ""}`);
   printList("findings:", findings.map((f: Finding) => `${f.file} ${f.row} [${f.kind}] ${f.message}`));
-  return findings.length === 0;
+  const claims = claimsOf(files);
+  const quotesWrong = claims.flatMap(({ file, claim }) => {
+    const problem = quoteProblem(claim, readPage);
+    return problem ? [`${file} ${problem}`] : [];
+  });
+  if (claims.length) console.log(`grammar-rows --check: ${claims.length} claim(s), ${quotesWrong.length} whose quote is wrong`);
+  printList("claims whose quote is wrong (quote whole sentences of the section, and check that the claim still says what they do):", quotesWrong);
+  return findings.length === 0 && quotesWrong.length === 0;
 }
 
 /**
@@ -523,6 +543,36 @@ function runSummaries(names: string[]): void {
   writeFileSync(path, `${[...pageLines, "", `missing fields: ${missing.length} rule(s) only owned text states, by row, with the field each lacks`, ...missing.sort(), "", "every sentence:", ...lines].join("\n")}\n`);
   console.log(`grammar-rows --summaries: ${missing.length} rule(s) only owned text states, each with the field it lacks`);
   console.log(`list in ${tmpRel("logs", ...SUMMARIES_LOG)}`);
+}
+
+/** What a claim is, for the list: its kind and what it tries, or why nothing can. */
+function claimLine({ file, claim }: FiledClaim): string {
+  const { cite: _, ...said } = claim;
+  return `${"untestable" in claim ? "untestable" : claim.pending !== undefined ? "pending" : "claim"} (${file}): ${JSON.stringify(said)}`;
+}
+
+/** `--claims`: each sentence that says one thing works like another, on the pages named (or every stage page), with its claims. A report. */
+function runClaimsList(names: string[]): boolean {
+  const pages = names.length ? pagesNamed(names) : stagePages().map((p) => p.page);
+  const claims = claimsOf(GRAMMAR_SOURCES);
+  const lines: string[] = [];
+  const bands = new Map<string, { sentences: number; none: number }>();
+  for (const page of pages) {
+    const band = bands.get(bandOf(page)) ?? { sentences: 0, none: 0 };
+    bands.set(bandOf(page), band);
+    for (const sentence of likenessSentences(page, readFileSync(grammarPath(page)!, "utf8"))) {
+      const own = claims.filter(({ claim }) => quotes(claim, sentence));
+      band.sentences++;
+      if (own.length === 0) band.none++;
+      lines.push([`${sentence.anchor}${own.length ? "" : " NO CLAIM"}`, `    ${sentence.text.replace(/\s+/g, " ")}`, ...own.map((c) => `    ${claimLine(c)}`)].join("\n"));
+    }
+  }
+  for (const [band, n] of bands) console.log(`grammar-rows --claims ${band}: ${n.sentences} sentence(s) that say one thing works like another, ${n.none} with no claim`);
+  const path = tmpPath("logs", ...CLAIMS_LOG);
+  mkdirSync(dirname(path), { recursive: true });
+  writeFileSync(path, `${lines.join("\n")}\n`);
+  if (lines.length) console.log(`list in ${tmpRel("logs", ...CLAIMS_LOG)}`);
+  return true;
 }
 
 /**
@@ -1097,6 +1147,7 @@ function runArgs(args: Args): void {
   if (args.rulings) ok = runRulings() && ok;
   if (args.prose) ok = runProse(args.prose) && ok;
   if (args.summaries) runSummaries(args.summaries);
+  if (args.claims) ok = runClaimsList(args.claims) && ok;
   if (args.formTriggers) ok = runFormTriggers(args.formTriggers) && ok;
   if (args.teaching) ok = runTeaching(args.teaching) && ok;
   if (args.confirm) ok = runConfirm(args.confirm) && ok;

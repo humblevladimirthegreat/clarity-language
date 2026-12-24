@@ -15279,7 +15279,7 @@
     "net": []
   },
   "grammar rows": {
-    "hash": "c515065f73bc",
+    "hash": "4f064d84980c",
     "command": "tsx scripts/grammar-rows.ts --rulings --check --render --prose",
     "reads": [
       "data/closed-words.csv",

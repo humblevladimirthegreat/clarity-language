@@ -360,7 +360,7 @@
     "tracked": true
   },
   "scripts/grammar-rows.test.ts": {
-    "hash": "f08c1c484b20",
+    "hash": "6c645848020f",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
@@ -5544,7 +5544,7 @@
     "tracked": true
   },
   "src/forms/retie.test.ts": {
-    "hash": "481bc5688144",
+    "hash": "188e5de6f795",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
