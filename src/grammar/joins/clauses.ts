@@ -205,7 +205,7 @@ export const grammar = {
       reject: [],
       differ: [["zedudal zogudal zol", "zogudal zedudal zol"], ["zazozon zol vowurol.", "zazozon zom vowurol."]],
       reader: { says: [
-        { anchor: "joins.md#rank-o", says: "`a`{data-form=parser.JOIN_SERIES.and} / `e`{data-form=parser.JOIN_SERIES.orExactlyOne} / `u`{data-form=parser.JOIN_SERIES.not} joins are set joins: the items share a role as a group and their order ranks nothing.", name: "joins-are-set" },
+        { anchor: "joins.md#rank-o", says: "The *and*, *or* and *not* joins are set joins: the items share a role as a group and their order ranks nothing.", name: "joins-are-set" },
         { anchor: "joins.md#rank-o", says: "*Before* = matters more, not a numbered place in a count.", name: "before-matters-more" },
         { anchor: "rank-joins.md#rank-single-standalone", says: "Standalone: `zol` = nothing on top (*no favorite*; + SHARED scale *there is no biggest*); `zuol` = nothing at the bottom (*no least-favorite*, no veto); neither = tied (that is `zoel`, *it's a draw*) or *whichever is on top* (that is `zor`); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = a fact about the set, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = you know of none.", name: "standalone-nothing-on" },
         { anchor: "comparatives.md#comparatives", says: "Says only who ranks higher: both may have the quality.", name: "says-only-who" },

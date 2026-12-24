@@ -198,7 +198,7 @@ export const grammar = {
         { anchor: "rank-joins.md#invert-u-stacks", says: "Near miss: plain `u`{data-form=parser.JOIN_SERIES.not} = *not* / *none of* the listed (`zedudal zogudal zul` = neither tea nor coffee), not an invert stack." },
         { anchor: "set-joins.md#and-or-and-denying-a-whole-list", says: "Deny a list as a whole (*not both*) = close the list with its own join, then a `u`{data-form=parser.JOIN_SERIES.not} join after it; the inner list is the one item before the `u`{data-form=parser.JOIN_SERIES.not} join, so this is single-item *not X* with the whole list as X: `vowurol veruvol val vul.` = not both; `vowurol veruvol vel vul.` = not exactly one (both, or neither)." },
         { anchor: "universals-domains.md#universals-domains-generics", says: "Near miss: `zodozel zul`, dog before the join = *not a dog*." },
-        { anchor: "universals-domains.md#not-every", says: "*not every K* = close the `zual` phrase with `zul`: `zual gogozel zul vezuvel.`; the whole `ua`{data-form=parser.JOIN_SERIES.everythingBut} phrase is the one item before the `u`{data-form=parser.JOIN_SERIES.not} join and is denied as a whole, so some K may still." },
+        { anchor: "universals-domains.md#not-every", says: "*not every K* = close the `zual` phrase with `zul`: `zual gogozel zul vezuvel.`; the whole `zual` phrase is the one item before `zul` and is denied as a whole, so some K may still." },
       ],
       accept: [
         "zazozon gamahum gul.",

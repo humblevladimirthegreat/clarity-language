@@ -7,7 +7,7 @@
  * backticked form of a summary is in its section ({@link summaryFormMisses}).
  */
 import { grammarHeadings, type Heading } from "./grammar-anchors.js";
-import { sectionRules } from "./section-rules.js";
+import { ROW_BLOCK_END, ROW_BLOCK_START, sectionRules } from "./section-rules.js";
 import { stripFormTags } from "../forms/form-tag.js";
 import { ENGLISH_IN_CODE } from "../english-in-code.js";
 import { isLessonPage } from "../page-contracts.js";
@@ -138,7 +138,7 @@ export function lintAgentSummaries(key: string, markdown: string, required: Read
     findings.push({
       line: m.line,
       kind: "form",
-      detail: `\`${m.form}\` is not in its section (prose, examples or row block): write the form as the section does, or drop it`,
+      detail: `\`${m.form}\` is not a word of its section (examples, tables or row block; a longer word that holds it does not count): write the form as the section does, or drop it`,
     });
   }
   return findings.sort((a, b) => a.line - b.line);
@@ -186,17 +186,57 @@ export type SummaryFormMiss = { /** 0-based line of the summary. */ line: number
 
 const normalizeSpace = (text: string) => text.replace(/\s+/g, " ").trim();
 
+const HTML_CODE_RE = /<code>(.*?)<\/code>/gs;
+
+/** The section's code, one piece a line: its code spans, its `<code>` elements, and the lines of its row blocks. */
+function sectionCode(text: string): string {
+  const pieces: string[] = [];
+  const prose: string[] = [];
+  let inBlock = false;
+  for (const line of text.split("\n")) {
+    if (line === ROW_BLOCK_START) inBlock = true;
+    else if (inBlock && line === ROW_BLOCK_END) inBlock = false;
+    else (inBlock ? pieces : prose).push(line);
+  }
+  const rest = prose.join("\n");
+  forEachMarkdownCodeSpan(rest, (span) => void pieces.push(span.text));
+  for (const m of rest.matchAll(HTML_CODE_RE)) pieces.push(m[1]!.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&amp;", "&"));
+  return pieces.map(normalizeSpace).join("\n");
+}
+
+const WORD_CHAR = "[\\p{L}\\p{N}]";
+
+/** `form` as a whole word: no letter or digit touches an end of it that is itself a letter or a digit. */
+function wholeWordRe(form: string): RegExp {
+  const before = /^[\p{L}\p{N}]/u.test(form) ? `(?<!${WORD_CHAR})` : "";
+  const after = /[\p{L}\p{N}]$/u.test(form) ? `(?!${WORD_CHAR})` : "";
+  return new RegExp(before + form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + after, "u");
+}
+
 /**
- * Each backticked form of a summary that its section's text (row blocks included; {@link sectionRules}) does not
- * hold, whitespace-normalised, the forms {@link formSetAside} names aside.
+ * Whether a section shows a summary's form, always as a whole word, so `ua` inside `hual` is no hit. A form of
+ * letters alone (`on`, `a`) is looked for in the section's code, since its prose may hold the same letters as an
+ * English word; any other form (`bl-`, `h#N`) in the whole text, glosses included. A bare ending (`-l`) is also shown
+ * by a word of the code that ends in it.
+ */
+function sectionShows(form: string, text: string, code: string): boolean {
+  if (wholeWordRe(form).test(/^\p{L}+$/u.test(form) ? code : text)) return true;
+  const ending = /^-(\p{L}+)$/u.exec(form)?.[1];
+  return ending !== undefined && new RegExp(`\\p{L}${ending}(?!${WORD_CHAR})`, "u").test(code);
+}
+
+/**
+ * Each backticked form of a summary that its section (row blocks included; {@link sectionRules}) does not show
+ * ({@link sectionShows}), whitespace-normalised, the forms {@link formSetAside} names aside.
  */
 export function summaryFormMisses(markdown: string): SummaryFormMiss[] {
   const misses: SummaryFormMiss[] = [];
   for (const rule of sectionRules(markdown)) {
-    const section = normalizeSpace(rule.text);
+    const text = normalizeSpace(rule.text);
+    const code = sectionCode(rule.text);
     forEachMarkdownCodeSpan(rule.summary, (span) => {
       const form = normalizeSpace(span.text);
-      if (formSetAside(form) || section.includes(form)) return;
+      if (formSetAside(form) || sectionShows(form, text, code)) return;
       misses.push({ line: rule.summaryLine, form });
     });
   }

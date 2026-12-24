@@ -135,7 +135,7 @@ export const grammar = {
       ],
       agentText: [
         { anchor: "clause.md#direct-object-d", says: "Default order Subject – Direct Object – Verb (`zodozel dogozel vayebel.`).", name: "default-order-subject" },
-        { anchor: "clause.md#direct-object-d", says: "The letters carry the roles: swapping `z`{data-form=form.roleLetter.subject} and `d`{data-form=form.roleLetter.object} between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog).", name: "letters-carry-roles" },
+        { anchor: "clause.md#direct-object-d", says: "The letters carry the roles: swapping `/z/` and `/d/` between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog).", name: "letters-carry-roles" },
         { anchor: "clause.md#direct-object-d", says: "Moving words keeps each role and adds no stress; keep the default order anyway.", name: "moving-words-keeps" },
         { anchor: "speech-moves.md#act-word-order", says: "the role letters already say who did what → the body can come in any order with the same meaning; still use each act's default order (the act word is one short syllable; if the listener misses it, the order still shows the act)." },
         { anchor: "tone-marks.md#emphasis-and-clefts", says: "word order carries no emphasis: the speech act sets the default order, and any other order means the same." },

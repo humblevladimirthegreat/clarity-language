@@ -33,7 +33,7 @@ export const grammar = {
         { anchor: "feelings.md#feeling-suggests", quote: "The urge `u` is the pull to get away, and having named it, you can follow it or not. The last `-r` says the feeling is a wave, so you can wait it out." },
       ],
       agentText: [
-        { anchor: "how-you-feel.md#feeling-word", says: "feeling word = sake word (sake root + `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met / `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet + ending) + urge vowel + last `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; alone on `/th/` = whole sentence about you.", name: "feeling-word-sake" },
+        { anchor: "how-you-feel.md#feeling-word", says: "feeling word = sake word (which already says the need, and whether it is met) + urge vowel + last `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; alone on `/th/` = whole sentence about you.", name: "feeling-word-sake" },
         { anchor: "how-you-feel.md#feeling-word", says: "`thudathum` + `u`{data-form=form.vowelSeries.close} + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = `thudathumum`.", name: "forms" },
         { anchor: "how-you-feel.md#feeling-word", says: "Contrast: `thudathum.` (a need of mine is unmet) vs `thudathumum.` (… and I want to get away).", name: "contrast-need-of" },
         { anchor: "how-you-feel.md#feeling-word", says: "The sake word's ending sits mid-word and keeps its meaning; last ending = how long the feeling lasts, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} *lingering* (stays a while, then passes).", name: "sake-word-s" },

@@ -112,7 +112,7 @@ English *only* has another use that isn't about time. *Only Azozon walks* limits
 ### Always (`hual`)
 <!-- Agent summary: *always* = bare `hual` (vowels `u`{data-form=parser.JOIN_SERIES.not} then `a`{data-form=parser.JOIN_SERIES.and}, as in `zual` *everything*): the claim holds at every time (`zahelan vozuyel hual.`). Occasion words before it = the exceptions, *always except when…* (`zazozon vowurol herulal hual.`; the same words with `hal` = *only when it rains*); the excepted times are left out, not denied (walking in the rain is neither claimed nor denied). Listed exception + `huam` = one exception among possibly others (`zazozon vowurol herulal huam.` = as a rule walks, except when it rains). Open `huam` leaves room for unlisted exceptions = *always, as far as I know* ≈ *usually* / *as a rule* (`zahelan vozuyel huam.`). Bare `hual` covers the time of any plain sentence, so it cannot be true together with the plain denial; with listed exceptions or `huam` it can. `hual` before MAY = possible on every occasion (`hual zazozon vowurol thomam.`): cannot be true with `zazozon vowurol hal.`, can with `zazozon vowurol vul.` Command + `hual` (bare or with exceptions) = standing order: stays in force, done again after each turn (`yol vowurol hual.`); a later *don't* of the same act ends it (`yul vowurol.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #always-hual | rows 61b0a746f24c | prose a38dbfa62bbd | confirmed by agent 2026-12-18, prose unchanged
+stamp: #always-hual | rows 81d7314a339f | prose a38dbfa62bbd | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/restrictors/core.ts)
 form always | set parser.RESTRICTOR_CONSTRUCTIONS
 row restrictor.always | word | allowed

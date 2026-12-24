@@ -182,6 +182,19 @@ describe("summaryFormMisses", () => {
     const block = [BLOCK_START, "rows: 1 (src/grammar/x.ts)", "form thahul = because.fault", BLOCK_END];
     assert.deepEqual(misses(["# P", "### A", S("`thahul` = fault."), ...block, "", "Prose."]), []);
   });
+  it("counts a form only as a whole word, not inside a longer one", () => {
+    assert.deepEqual(misses(["# P", "### A", S("`ua`, `#2`, `gral`."), "", "Say `hual`, `#2xROOT` and `gralx`."]), [[3, "ua"], [3, "#2"], [3, "gral"]]);
+    assert.deepEqual(misses(["# P", "### A", S("`ua`, `#2xROOT`, `bl-`."), "", "Write `ua` or **`#2xROOT`**.", "> z-dog | bl-house"]), []);
+  });
+  it("counts a form of letters alone only in the section's code, not as an English word", () => {
+    assert.deepEqual(misses(["# P", "### A", S("`on` and `a`."), "", "Sit on a chair."]), [[3, "on"], [3, "a"]]);
+    assert.deepEqual(misses(["# P", "### A", S("`on` and `gorel`."), "", "Say `on`, then <code>zagayul gorel bl@&lt;Sam&gt;.</code>"]), []);
+    const block = [BLOCK_START, "form hual = always", BLOCK_END];
+    assert.deepEqual(misses(["# P", "### A", S("`grammar` and `hual`."), ...block, "", "Prose."]), [[3, "grammar"]]);
+  });
+  it("takes a bare ending as shown by a word of the code that ends in it, not by an English word", () => {
+    assert.deepEqual(misses(["# P", "### A", S("`-l` and `-m`."), "", "A small vowel-like item with `zodozel`, from `zomal`."]), [[3, "-m"]]);
+  });
   it("finds a form in a subsection under the summary's heading", () => {
     assert.deepEqual(misses(["# P", "### A", S("`xamu`."), "", "#### Deeper", "", "Say `xamu`."]), []);
   });

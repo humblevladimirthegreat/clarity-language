@@ -111,9 +111,9 @@ Each word keeps the ending of its citation. The dog still ends in `-l`{data-form
 > "Azozon walks."
 
 ### Direct object (`/d/`)
-<!-- Agent summary: direct object (who/what is acted on) = `/d/`. Default order Subject – Direct Object – Verb (`zodozel dogozel vayebel.`). The letters carry the roles: swapping `z`{data-form=form.roleLetter.subject} and `d`{data-form=form.roleLetter.object} between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog). Moving words keeps each role and adds no stress; keep the default order anyway. -->
+<!-- Agent summary: direct object (who/what is acted on) = `/d/`. Default order Subject – Direct Object – Verb (`zodozel dogozel vayebel.`). The letters carry the roles: swapping `/z/` and `/d/` between two nouns swaps who does what (`zogozel dodozel vayebel.` = a cat sees a dog). Moving words keeps each role and adds no stress; keep the default order anyway. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #direct-object-d | rows 9c6e41ab7925 | prose 4cf8e6ad11d7 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #direct-object-d | rows 7234262f1556 | prose 4cf8e6ad11d7 | confirmed by agent 2026-12-24, prose unchanged
 rows: 2 (src/grammar/clause/core.ts)
 row sentence.unit.objectCoord | placement | allowed
   template: [clause] object:d+

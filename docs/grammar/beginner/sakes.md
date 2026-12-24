@@ -132,9 +132,9 @@ The root is your choice of sake. With `oba`, the physical sake, the same house p
 
 ### Time horizon (endings on met) {#time-horizon-endings-on-met}
 <a id="sake-contact"></a>
-<!-- Agent summary: Ending on a `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} word = time horizon, how long the payoff lasts: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate. One scale for met and unmet sake words, *how long the effect lasts*, a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the lasting end, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the passing end (the settled-to-passing scale from MAY). The horizon is unsure → `…tham`, the open ending. Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
+<!-- Agent summary: Ending on a *serves* word (the sake is met) = time horizon, how long the payoff lasts: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate. One scale for met and unmet sake words, *how long the effect lasts*, a gloss of the ending traits (knowing.md#ending-traits): pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} the lasting end, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} the passing end (the settled-to-passing scale from MAY). The horizon is unsure → `…tham`, the open ending. Neither end is better. Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #time-horizon-endings-on-met | rows bcff369cee4d | prose 9d83cbfef2e4 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #time-horizon-endings-on-met | rows 6f51d91b22b1 | prose 9d83cbfef2e4 | confirmed by agent 2026-12-24, prose unchanged
 rows: 2 (src/grammar/sakes/core.ts)
 form ending.open.concrete / ending.open.resume | set parser.SAKE_FEATURE_CONSTRUCTIONS
 row sake.ending.open.concrete | word | allowed

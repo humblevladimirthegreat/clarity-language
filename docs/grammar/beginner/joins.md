@@ -498,7 +498,7 @@ Some relation words, such as `hewem` *like*, need a second noun right after them
 ### Negation (`u`{data-form=parser.JOIN_SERIES.not}) {#negation-u}
 <!-- Agent summary: deny the listed items = close the list with vowel `u`{data-form=parser.JOIN_SERIES.not}. One item + `zul` = *not X* (`zazozon zul`, `gamahum gul`), two = *neither A nor B* (`zedudal zogudal zul`), more = *none of these*; the join alone (`zul` / `zum`) = *no*. The denial is a join, so it reaches only the items in its list and the rest of the sentence stands: `zazozon zul vowurol.` denies who walks; `zazozon vowurol vul.` denies the walking. Two `u`{data-form=parser.JOIN_SERIES.not} lists in one clause deny every pairing (`zazozon zalazun zul dodozel dogozel dul vayebel.`). Same `u`{data-form=parser.JOIN_SERIES.not} as the root tail of a thing that takes away or works against something. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #negation-u | rows c33356cdbc46 | prose c047ab3853d1 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #negation-u | rows cde47dad6689 | prose c047ab3853d1 | confirmed by agent 2026-12-24, prose unchanged
 rows: 4 (src/grammar/joins/lists.ts)
 form u / a / ae / ao / e / o / oe / ua / ue / uo | set parser.JOIN_SERIES
 row joinSeries.not | word | allowed
@@ -714,7 +714,7 @@ In a command, `zual` with a kind after it covers each one of that kind there is 
 
 ### Rank (`o`{data-form=parser.JOIN_SERIES.rankMore}) {#rank-o}
 <a id="set-joins-and-rank-joins"></a>
-<!-- Agent summary: rank (a priority, a favorite, *A before B*) = the items in rank order, then a join with vowel `o`{data-form=parser.JOIN_SERIES.rankMore}; the earlier item outranks the later (`zedudal zogudal zol` = tea before coffee; `zogudal zedudal zol` = coffee before tea). `a`{data-form=parser.JOIN_SERIES.and} / `e`{data-form=parser.JOIN_SERIES.orExactlyOne} / `u`{data-form=parser.JOIN_SERIES.not} joins are set joins: the items share a role as a group and their order ranks nothing. *Before* = matters more, not a numbered place in a count. One item: closed `zol` = *only X matters* (`zazozon zol`); open `zom` = *X first* / *mainly X* (`zazozon zom`). Same `o`{data-form=parser.JOIN_SERIES.rankMore} as the root tail of a thing that follows an order or a path. -->
+<!-- Agent summary: rank (a priority, a favorite, *A before B*) = the items in rank order, then a join with vowel `o`{data-form=parser.JOIN_SERIES.rankMore}; the earlier item outranks the later (`zedudal zogudal zol` = tea before coffee; `zogudal zedudal zol` = coffee before tea). The *and*, *or* and *not* joins are set joins: the items share a role as a group and their order ranks nothing. *Before* = matters more, not a numbered place in a count. One item: closed `zol` = *only X matters* (`zazozon zol`); open `zom` = *X first* / *mainly X* (`zazozon zom`). Same `o`{data-form=parser.JOIN_SERIES.rankMore} as the root tail of a thing that follows an order or a path. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #rank-o | rows ffae96faf30b | prose cf58770cf085 | confirmed by agent 2026-12-21, prose unchanged
 rows: 1 (src/grammar/joins/clauses.ts)
@@ -790,7 +790,7 @@ row retiredSomeone | word | closed | rejects retiredSomeone
   reject: zumen vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #unspecified-member-r-phrase | rows 44fea5453cdf | prose 88f99b73258c | confirmed by agent 2026-12-24, prose unchanged
+stamp: #unspecified-member-r-phrase | rows 3e20582949de | prose 88f99b73258c | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/joins/verbs.ts)
 form ao / ua / uo / ae / oe / ue | set parser.JOIN_SERIES
 row stackedJoinResume | word | open | rejects stackedJoinResume

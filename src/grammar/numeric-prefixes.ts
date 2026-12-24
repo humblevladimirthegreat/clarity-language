@@ -447,7 +447,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "`zazozon dradoxabewom vayebel.` mutual / `zazozon drudoxabewom vayebel.` one-sided.", name: "mutual-one-sided" },
         { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "`+0xROOT` emptied or resettable (`dramoxaram` a wiped debt), `-0` won't zero (`drumoxaram`); any role letter.", name: "emptied-or-resettable" },
         { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "`-exROOT` void of the kind ≠ `+0xROOT` a resettable instance: `gruwaxeguyom` void of hope / `grumoxeguyom` hope that won't go to zero.", name: "void-of-kind" },
-        { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "Seam `mx`{data-form=form.wordMark.approximateSeam} → nearly wiped (`dramomxaram`).", name: "seam-nearly-wiped" },
+        { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "The approximate seam → nearly wiped (`dramomxaram`).", name: "seam-nearly-wiped" },
         { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "`#N` is a different job (which order).", name: "is-different-job" },
         { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "Stronger wipe → `+0exROOT`; with no root, `vramowal` annihilate.", name: "stronger-wipe-with" },
       ],
@@ -506,7 +506,7 @@ export const grammar = {
       agentText: [
         { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "`#NxROOT` (spoken `ro`{data-form=form.numberMarker.rank} + digit) = which rank the kind holds, not which item is Nth; the body reads as a free rank, with the kind in the place of the item.", name: "spoken-digit-which" },
         { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "`zalazun drobaxobewom varuyol.` a first draft (kind) / `zalazun dobewom grobal varuyol.` the first draft in the series (free `g#N` after the noun) / `zalazun drabaxobewom varuyol.` a single draft (`+1` = parts).", name: "first-draft-kind" },
-        { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "`#1` first-class, `#2` secondary, `#3` tertiary, `#4` to `#9` Nth-order, `#0` zeroth-order.", name: "first-class-secondary" },
+        { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "`#1xROOT` first-class, `#2xROOT` secondary, `#3xROOT` tertiary, `#4xROOT` to `#9xROOT` Nth-order, `#0xROOT` zeroth-order.", name: "first-class-secondary" },
         { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "Any role letter, as on a free rank (free `v#1` take 1st place, `y#1` First!): `zrodoxobewom`, `vrobaxamahum`, `grodoxumunom`, `hromoxaborom`, `wrogexezuyol gezuyol`, `yrobaxobewom`.", name: "any-role-letter" },
         { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated.", name: "stage-between-first" },
         { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "`_N` = which code.", name: "which-code" },

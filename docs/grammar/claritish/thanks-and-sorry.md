@@ -55,7 +55,7 @@ The first says to a friend that their absence hurt your sense of connection. Tha
 The same question of whose sake it is applies to thanks, and there it is easy to get wrong. When a friend helps you move, it's tempting to choose beneficence, because helping is what they did. Beneficence belongs to the person whose act left someone better off, so here it's your friend's. Your thanks names what the help did for you instead: rest for your back (`thobatham`), or the sense that someone will come when you need help (`thawetham`).
 
 ## Telling sakes apart {#telling-apart}
-<!-- Agent summary: near misses. Competence `uwa` = it works; understanding `owe` = it makes sense (you can fix what you don't understand). Competence = how well it goes; purpose `uro` = whether it's worth doing (a failed try at something that matters still serves purpose). Relatedness `awe` = the bond, both ways; beneficence `ewa` = your act left someone better off, with or without a bond. -->
+<!-- Agent summary: near misses. Competence (`thuwatham`) = it works; understanding (`thowetham`) = it makes sense (you can fix what you don't understand). Competence = how well it goes; purpose (`thurotham`) = whether it's worth doing (a failed try at something that matters still serves purpose). Relatedness (`thawetham`) = the bond, both ways; beneficence (`thewatham`) = your act left someone better off, with or without a bond. -->
 
 A few sakes are close in meaning, so the same favor can seem to fit either of two sakes until you ask what paid off.
 

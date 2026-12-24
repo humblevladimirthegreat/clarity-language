@@ -35,7 +35,7 @@ export const grammar = {
         { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
       ],
       agentText: [
-        { anchor: "residue-and-former.md#residue", says: "RESIDUE = `haram` (`h`{data-form=form.roleLetter.adverb} + root `ara` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}): the outcome of the event is still in effect now: `zalazun haram vudurul.` = Alazun has left and is still gone.", name: "residue-root-outcome" },
+        { anchor: "residue-and-former.md#residue", says: "RESIDUE = `haram` (the root of `zaram` *debt*, on `/h/`): the outcome of the event is still in effect now: `zalazun haram vudurul.` = Alazun has left and is still gone.", name: "residue-root-outcome" },
         { anchor: "residue-and-former.md#residue", says: "No `haram` → no claim that anything is left over.", name: "no-no-claim" },
         { anchor: "residue-and-former.md#residue", says: "It does not say when or how you know, so a channel goes beside it: `zalazun thevum vudurul.` = I remember Alazun leaving; `zalazun thevum haram vudurul.` = …and Alazun is still gone; `zalazun thugem haram vudurul.` = what is left over is in view. ≠ *after* (`halam blohel` orders two events; `haram` does not say the leaving was earlier). ≠ LIVE (how you know, not what is left over).", name: "it-does-not" },
         { anchor: "residue-and-former.md#former-climate", says: "Both `haram` and `helam`: on `/h/`, anywhere in the sentence, about the whole clause; next to another such word, the earlier covers the later, except that FORMER covers a restrictor such as `hual` though it comes after it. mood words (already-still-yet#stage-of-change): `/w/` only when the word applies to the one `/ɡ/` adjective right after it.", name: "both-and-on" },
@@ -97,7 +97,7 @@ export const grammar = {
         { anchor: "residue-and-former.md#former-climate", quote: "Neither follows the hook `uom`" },
       ],
       agentText: [
-        { anchor: "residue-and-former.md#former-climate", says: "FORMER = `helam` (`h`{data-form=form.roleLetter.adverb} + root `ela` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}): a usual pattern held, and you are not claiming it holds now.", name: "former-root-usual" },
+        { anchor: "residue-and-former.md#former-climate", says: "FORMER = `helam` (the root of `zelam` *emptiness*, on `/h/`): a usual pattern held, and you are not claiming it holds now.", name: "former-root-usual" },
         { anchor: "residue-and-former.md#former-climate", says: "`zazozon hual vozuyel.` = Azozon always sings (the pattern as it stands now) vs `zazozon hual vozuyel helam.` = always used to sing, no claim about now.", name: "azozon-always-sings" },
         { anchor: "residue-and-former.md#former-climate", says: "Not a past tense and not how you know: a channel goes beside it (`thevum zazozon hual vozuyel helam.`); works with LIVE and in a forecast (`thubom blral zazozon hual vozuyel helam.`). ≠ PATTERN `thubom` (how you know, from repeated cases; does not say the pattern is over).", name: "not-past-tense" },
         { anchor: "residue-and-former.md#former-climate", says: "`helam` before `hual` also works, FORMER over *always* by text order: `zazozon helam hual vozuyel.` = `zazozon hual vozuyel helam.`; FORMER is not one of the restrictor's occasions.", name: "before-also-works" },

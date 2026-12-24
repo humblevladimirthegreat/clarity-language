@@ -162,9 +162,9 @@ The noun changes too. Three books are a group, so `danalx` has [`-x`{data-form=f
 When `r`{data-form=form.letter.approximant} comes right after the role letter, the word is a number: no other word has a consonant there.
 
 ### More than one (`gral`) {#more-than-one}
-<!-- Agent summary: `gral` = count marker `ra`{data-form=form.numberMarker.plus} with no digits = more than one, count not named. Not the same as `-x`{data-form=form.pluralMark.plural} on the noun: `-x`{data-form=form.pluralMark.plural} = a group (a set in this situation, no count), `gral` = how much; both may sit on one noun (`zogozelx gral`). English *some cats* → the noun + `-x`{data-form=form.pluralMark.plural} (`zogozelx vuzuvem.`); the amount being more than one is what you mean → `gral`. -->
+<!-- Agent summary: `gral` = the count marker with no digits = more than one, count not named. Not the same as `-x`{data-form=form.pluralMark.plural} on the noun: `-x`{data-form=form.pluralMark.plural} = a group (a set in this situation, no count), `gral` = how much; both may sit on one noun (`zogozelx gral`). English *some cats* → the noun + `-x`{data-form=form.pluralMark.plural} (`zogozelx vuzuvem.`); the amount being more than one is what you mean → `gral`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #more-than-one | rows 09bd491fa77b | prose c283bc85c902 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #more-than-one | rows d8b16b88729f | prose c283bc85c902 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/numbers/core.ts)
 form digitless | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.digitless | word | allowed

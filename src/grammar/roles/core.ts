@@ -186,7 +186,7 @@ export const grammar = {
       agentText: [
         { anchor: "roles.md#one-time-or-a-practice", saidBy: "role.scope.close#reach-vowel-slot" },
         { anchor: "roles.md#one-time-or-a-practice", says: "`zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps." },
-        { anchor: "roles.md#saying-someone-does-it", says: "`o`{data-form=form.vowelSeries.back}: `zazozon gwozeduyol.` = Azozon is a teacher." },
+        { anchor: "roles.md#saying-someone-does-it", says: "The practiced-role word: `zazozon gwozeduyol.` = Azozon is a teacher." },
       ],
       accept: [{ text: "zwozeduyol veruvol.", teach: true }, { text: "zwozuvuvul vezuvel.", teach: true }, { text: "zazozon gwozeduyol.", teach: true }],
       reject: [],

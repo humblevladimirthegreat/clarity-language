@@ -289,7 +289,7 @@ export const grammar = {
       status: "allowed",
       cite: [{ anchor: "sakes.md#time-horizon-endings-on-met", quote: "The pinned `-l` is the lasting end, the open `-m` is the middle, *for a while* (the payoff covers a stretch, such as this week or this project), and the displaced `-r` is the passing end, a payoff right now." }],
       agentText: [
-        { anchor: "sakes.md#time-horizon-endings-on-met", says: "Ending on a `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} word = time horizon, how long the payoff lasts: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate.", name: "ending-on-word" },
+        { anchor: "sakes.md#time-horizon-endings-on-met", says: "Ending on a *serves* word (the sake is met) = time horizon, how long the payoff lasts: `…thal` lasting, `…tham` *for a while* (the payoff covers a stretch: this week, this project), `…thar` immediate.", name: "ending-on-word" },
         { anchor: "sakes.md#time-horizon-endings-on-met", says: "Contrast: `zanal guwathal.` (in the long term) vs `zanal guwathar.` (right now).", name: "contrast-in-long" },
       ],
       accept: [{ text: "zanal guwathal.", teach: true }, { text: "zewal gawethal.", teach: true }],

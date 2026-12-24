@@ -128,7 +128,7 @@ export const grammar = {
       ],
       agentText: [
         { anchor: "can-and-cant.md#ability", says: "`/v/` for an action, `/ɡ/` for a quality; no separate word for can.", name: "for-action-for" },
-        { anchor: "can-and-cant.md#ability", says: "Only a verb or adjective takes it (not a noun, name or `/h/` word, apart from `oda`).", name: "only-verb-or" },
+        { anchor: "can-and-cant.md#ability", says: "Only a verb or adjective takes it (not a noun, a name or an `/h/` word, apart from the special word for *can* with no single verb).", name: "only-verb-or" },
         { anchor: "conversation-length.md#conversation-length", saidBy: "compounds.bidInClause (src/grammar/compounds.ts)" },
       ],
       accept: [{ text: "zazozon vozuyexal.", teach: true }, { text: "zazozon gozuyexal.", teach: true }, "zazozon hodaxol.", "zazozon dogozel wodaxam guzemel vayebel.", { text: "yalazuxon.", teach: true }],
