@@ -7,8 +7,8 @@ export const WORD_MARK_FORMS = {
   name: "form.wordMark",
   members: [
     { job: "hosted", same: "form.letter.lateral" },
-    { job: "roleMarker", same: "form.letter.labialGlide", cue: "*we call it*" },
-    { job: "compoundSeam", same: "form.letter.postalveolarFricative", cue: "plus" },
+    { job: "roleMarker", same: "form.letter.labialGlide" },
+    { job: "compoundSeam", same: "form.letter.postalveolarFricative" },
     { job: "reachSeam", same: "form.letter.dentalFricative" },
     { job: "approximateSeam", parts: ["parser.WORD_ENDING_CONSTRUCTIONS.abstract", "form.wordMark.compoundSeam"] },
   ],

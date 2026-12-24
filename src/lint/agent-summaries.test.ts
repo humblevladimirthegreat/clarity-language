@@ -139,6 +139,14 @@ describe("lintAgentSummaries", () => {
       [[3, "form"]],
     );
   });
+  it("fails a labelled memory cue on a stage page, and passes a summary with none", () => {
+    const withText = (text: string) => stagePage.replace("`xa` = can.", text);
+    for (const text of ["`xa` = can. Cue: `xa` ≈ add.", "`xa` = can (cue: a key).", "Cues: `xa` ≈ add.", "Memory aid: a key."]) {
+      assert.deepEqual(lintAgentSummaries("beginner/can.md", withText(text)).map((f) => [f.line + 1, f.kind]), [[4, "cue"]], text);
+    }
+    assert.deepEqual(lintAgentSummaries("beginner/can.md", withText("`xa` ≈ *can*, as a rule.")), []);
+    assert.deepEqual(lintAgentSummaries("terminology.md", ["# P", "### A", S("Cue = a table column.")].join("\n")), []);
+  });
   it("ignores fenced examples", () => {
     const md = ["# P", "", "```md", "### MAY", S("x."), "```"].join("\n");
     assert.deepEqual(lintAgentSummaries("terminology.md", md), []);

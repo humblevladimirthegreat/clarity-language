@@ -103,9 +103,6 @@ export const grammar = {
         ["zazozon vowurol heyaham hanurul hol.", "zazozon vowurol heyaham hanurul hor."],
         ["zazozon vowurol herulal hanurul huol.", "zazozon vowurol hanurul herulal huol."],
       ],
-      reader: { says: [
-        { anchor: "more-occasions.md#unspecified-member-r", says: "Cues: the vowel's cue + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} some member.", name: "cues-vowel-s" },
-      ] },
     },
 
     // ---- reservations (§ Restrictors) ----
@@ -234,9 +231,9 @@ export const grammar = {
     ],
     order: [
       { anchor: "more-occasions.md#occasions-vs-a-dependent-when", order: ["restrictor.onlyWhen (src/grammar/restrictors/core.ts)", "standInHost#occasion-whole-sentence (src/grammar/dependents/stand-ins.ts)", "overlay.after.adverb (src/grammar/dependents/hinges.ts)", "standInHost#near-miss-right (src/grammar/dependents/stand-ins.ts)", "pending#listed-occasion-can", "pending#on-command-plain"] },
-      { anchor: "more-occasions.md#more-occasions", order: ["restrictor.set#restrictor-vowels-and", "restrictor.onlyWhen (src/grammar/restrictors/core.ts)", "restrictor.set#one-exclusive-time", "restrictor.set#any-of-listed", "restrictor.set#inverts-list-not", "restrictor.always (src/grammar/restrictors/core.ts)", "restrictor.set#any-leftover-time", "restrictor.set#near-miss-some", "restrictor.set#on-every-row", "bareRestrictor", "restrictor.set#same-map-on", "cue parser.JOIN_SERIES.and+parser.JOIN_SERIES.orExactlyOne+parser.JOIN_SERIES.not"] },
-      { anchor: "more-occasions.md#ranked-with-listed-occasions", order: ["restrictor.ranked#rank-vowel-on", "restrictor.ranked#priority-among-occasions", "restrictor.ranked#occasions-in-order", "restrictor.ranked#equal-frequency-among", "restrictor.ranked#one-occasion-last", "restrictor.ranked#closed-open-there", "restrictor.ranked#on-same-words", "bareRestrictor", "cue parser.JOIN_SERIES.rankMore+parser.JOIN_SERIES.and+parser.JOIN_SERIES.orExactlyOne+parser.JOIN_SERIES.not"] },
-      { anchor: "more-occasions.md#unspecified-member-r", order: ["restrictor.sometimes#on-restrictor-claim (src/grammar/restrictors/core.ts)", "reader restrictor.sometimes#glossed-as-set (src/grammar/restrictors/core.ts)", "restrictor.ranked", "reserved.stackedJoinResume", "restrictor.sometimes#these-are-statement (src/grammar/restrictors/core.ts)", "reader restrictor.ranked#cues-vowel-s"] },
+      { anchor: "more-occasions.md#more-occasions", order: ["restrictor.set#restrictor-vowels-and", "restrictor.onlyWhen (src/grammar/restrictors/core.ts)", "restrictor.set#one-exclusive-time", "restrictor.set#any-of-listed", "restrictor.set#inverts-list-not", "restrictor.always (src/grammar/restrictors/core.ts)", "restrictor.set#any-leftover-time", "restrictor.set#near-miss-some", "restrictor.set#on-every-row", "bareRestrictor", "restrictor.set#same-map-on"] },
+      { anchor: "more-occasions.md#ranked-with-listed-occasions", order: ["restrictor.ranked#rank-vowel-on", "restrictor.ranked#priority-among-occasions", "restrictor.ranked#occasions-in-order", "restrictor.ranked#equal-frequency-among", "restrictor.ranked#one-occasion-last", "restrictor.ranked#closed-open-there", "restrictor.ranked#on-same-words", "bareRestrictor"] },
+      { anchor: "more-occasions.md#unspecified-member-r", order: ["restrictor.sometimes#on-restrictor-claim (src/grammar/restrictors/core.ts)", "reader restrictor.sometimes#glossed-as-set (src/grammar/restrictors/core.ts)", "restrictor.ranked", "reserved.stackedJoinResume", "restrictor.sometimes#these-are-statement (src/grammar/restrictors/core.ts)"] },
     ],
   },
 } satisfies GrammarFile;

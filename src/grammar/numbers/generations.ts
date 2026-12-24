@@ -95,7 +95,6 @@ export const grammar = {
         { anchor: "generations.md#kin-generations", says: "Closeness rule: go up from the person to the ancestor shared with the relative, then down to the relative; the smaller step count plus one = closeness (aunt: 2 up, 1 down → 2). In the person's own generation the two counts are equal and nothing is added (sibling 1, first cousin 2). It goes on past 3.", name: "closeness-rule" },
         { anchor: "generations.md#kin-generations", says: "No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a joined subject → each member is that relative of the others: `zazozon zalazun zal growamol.`", name: "no-word-after" },
         { anchor: "generations.md#kin-generations", says: "Anything whose generations branch reads the same way (versions of a document: `growubal` the version this one was made from).", name: "whatever-branches" },
-        { anchor: "generations.md#kin-generations", says: "Cue: the number says how far away in the family; `/b/` says from whom.", name: "cue-number-says" },
       ] },
       choose: [
         { anchor: "generations.md#kin-generations", name: "non-kin", picks: [{ form: "not these forms, since they are not generations", when: "friends, bosses and other non-kin relations" }] },
@@ -164,7 +163,7 @@ export const grammar = {
     ],
     order: [
       { anchor: "generations.md#generation-counting", order: ["number.generation#exponent-with-digits", "reader number.generation#k-steps-deeper", "number.generation#letter-picks-job", "reader number.generation#mantissa-which-member", "number.generation#spoken-like-any", "number.generation#exponent-omitted-focus", "number.generation#same-when-series", "number.generation#comma-vs-exponent"] },
-      { anchor: "generations.md#kin-generations", order: ["number.kin#kin-number-is", "number.kin#fifteen-words", "reader number.kin#closeness-rule", "word.bl (src/grammar/clause/core.ts)", "reader number.kin#cue-number-says", "reader number.kin#no-word-after", "number.kin#birth-order-rank", "number.reserved.kinFromEnd#no-end-no-zero", "number.kin#in-law-spouse", "reader number.kin#whatever-branches", "choose number.kin#non-kin"] },
+      { anchor: "generations.md#kin-generations", order: ["number.kin#kin-number-is", "number.kin#fifteen-words", "reader number.kin#closeness-rule", "word.bl (src/grammar/clause/core.ts)", "reader number.kin#no-word-after", "number.kin#birth-order-rank", "number.reserved.kinFromEnd#no-end-no-zero", "number.kin#in-law-spouse", "reader number.kin#whatever-branches", "choose number.kin#non-kin"] },
       { anchor: "generations.md#kin-nouns", order: ["number.kin#kin-noun", "number.kin#whose-noun-first", "number.kin#no-plural", "number.kin#kin-endings"] },
     ],
   },

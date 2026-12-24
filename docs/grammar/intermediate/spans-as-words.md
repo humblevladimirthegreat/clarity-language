@@ -28,7 +28,7 @@ Sections named by data:
 - #mention: 1 construction home, 2 overlay rows, 3 interpreter classes, 28 grammar row cites (src/grammar/)
 - #span-noun: 19 grammar row cites (src/grammar/)
 - #gl-spans: 8 grammar row cites (src/grammar/)
-- #one-of-a-title: 1 construction home, 9 grammar row cites (src/grammar/)
+- #one-of-a-title: 1 construction home, 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- spans-as-words.md
 -->
 
@@ -237,7 +237,7 @@ A cite goes before the noun the same way, and so does a noun aside (`gl(…)`). 
 **Compare with:** the [mention](#mention) marker is a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} word before a span (`glegol z[odoze]`), not `gl`{data-form=form.roleLetter.adjective+form.wordMark.hosted} on the span itself.
 
 ### One of a title (`^@`) {#one-of-a-title}
-<!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} ending; like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. Two-row table: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`dazozon`) ↔ `@`, `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} (`dazozoln`) ↔ `^@`. Cue: `^` points up to the name the thing falls under. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
+<!-- Agent summary: a span with `@` = the work or product itself; `^@` in place of `@` = one thing that name applies to (one phone, one copy of a book, one performance of a song). The span's form of the `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} ending; like `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} it brings a new thing into the conversation. Two-row table: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`dazozon`) ↔ `@`, `-ln`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.nameInstance} (`dazozoln`) ↔ `^@`. `d@[onuren alazun]` = the named work; `d^@[onuren alazun]` = one copy or performance of it; `d~^@[onuren alazun]` = one copy of a work titled roughly that. Same marks on an opaque span: the iPhone → an iPhone. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #one-of-a-title | rows 0e547d851916 | prose bef500cfd659 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/spans/words.ts)

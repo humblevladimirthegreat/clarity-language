@@ -276,11 +276,10 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "already-still-yet.md#stage-of-change", says: "Cue: each root pictures the stage the change is at.", name: "cue-each-root", kind: "noise", about: "remark", why: "a memory cue for the roots; no form is ruled out" },
       { anchor: "already-still-yet.md#stage-of-change", says: "The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`).", kind: "pending", why: "the interpreter ends the order (host.ts `COMPOSES`: `withdraws` on a command's *no longer* frame), but no grammar row field states a standing order or its withdrawal" },
     ],
     order: [
-      { anchor: "already-still-yet.md#stage-of-change", order: ["reader overlay.already.adverb#four-words-compare", "overlay.already.adverb#already-change-has", "overlay.notYet.stance#stance-word-like", "overlay.already.adverb#contrast-set-ending", "overlay.notYetSure.stance", "overlay.notYet.stance#may-in-front", "overlay.phasal.nextDescriber", "noise#cue-each-root", "pending", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "already-still-yet.md#stage-of-change", order: ["reader overlay.already.adverb#four-words-compare", "overlay.already.adverb#already-change-has", "overlay.notYet.stance#stance-word-like", "overlay.already.adverb#contrast-set-ending", "overlay.notYetSure.stance", "overlay.notYet.stance#may-in-front", "overlay.phasal.nextDescriber", "pending", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "already-still-yet.md#ever-never", order: ["overlay.already.adverb#has-ever-already", "choose overlay.already.adverb#has-never-bare", "overlay.already.adverb#also-works-and", "overlay.already.adverb#without-plain-sometimes"] },
     ],
   },

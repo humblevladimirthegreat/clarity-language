@@ -48,7 +48,7 @@ export const grammar = {
         { anchor: "knowing.md#when-unsure", quote: "Only the follow-up is left open, so here the `-m` doesn't say *we'll see*." },
       ],
       agentText: [
-        { anchor: "knowing.md#when-unsure", says: "(3) Not claiming even the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} reading: put the unpicked marker `wohevem` (`w`{data-form=form.roleLetter.nextDescriber} + joker root `oheve` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, abstract *wildcard*; gloss UNPICKED; cue: a joker stands in for any card) right before a word on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} whose ending picks from a set: `zahelan wohevem thomam vagamul.` = Ahelan may be crying, follow-up not said." },
+        { anchor: "knowing.md#when-unsure", says: "(3) Not claiming even the `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} reading: put the unpicked marker `wohevem` (`w`{data-form=form.roleLetter.nextDescriber} + joker root `oheve` + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, abstract *wildcard*; gloss UNPICKED) right before a word on `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} whose ending picks from a set: `zahelan wohevem thomam vagamul.` = Ahelan may be crying, follow-up not said." },
       ],
       accept: [{ text: "zahelan wohevem thomam vagamul.", teach: true }],
       reject: [],

@@ -6,10 +6,10 @@ import type { FormTable } from "../types.js";
 export const VOWEL_SERIES_FORMS = {
   name: "form.vowelSeries",
   members: [
-    { job: "open", same: "form.letter.openVowel", cue: "add" },
-    { job: "front", same: "form.letter.frontVowel", cue: "choice" },
-    { job: "back", same: "form.letter.backVowel", cue: "rank" },
-    { job: "close", same: "form.letter.closeVowel", cue: "undo" },
+    { job: "open", same: "form.letter.openVowel" },
+    { job: "front", same: "form.letter.frontVowel" },
+    { job: "back", same: "form.letter.backVowel" },
+    { job: "close", same: "form.letter.closeVowel" },
     { job: "openBack", form: "ao" }, // whole: a vowel of its own, which a trade moves as one
     { job: "openFront", form: "ae" }, // whole: a vowel of its own, which a trade moves as one
     { job: "backFront", form: "oe" }, // whole: a vowel of its own, which a trade moves as one

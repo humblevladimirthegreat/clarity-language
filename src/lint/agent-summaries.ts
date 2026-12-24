@@ -2,7 +2,8 @@
  * Agent summaries (docs/meta/grammar-docs.md#agent-summaries): one `<!-- Agent summary: … -->` comment on the line
  * directly under a heading (after any `<a id>` lines), at most one per heading, never under Practice, See also,
  * Gap, Examples or a read-by block. On stage pages, recipe pages and Claritish lessons, every teaching heading
- * has one once the page has any (or always, for a page kind in {@link COVERAGE_REQUIRED}). On every page, each
+ * has one once the page has any (or always, for a page kind in {@link COVERAGE_REQUIRED}). On a stage page, none
+ * holds a labelled memory cue ({@link LABELLED_CUE_RE}). On every page, each
  * backticked form of a summary is in its section ({@link summaryFormMisses}).
  */
 import { grammarHeadings, type Heading } from "./grammar-anchors.js";
@@ -30,6 +31,9 @@ const SUMMARY_LIKE_RE = /<!--\s*agent[\s-]*summary/i;
 const ANCHOR_LINE_RE = /^<a id="[^"]*"><\/a>\s*$/;
 /** Headings that never get a summary, nor do the headings under them. */
 const NO_SUMMARY_TITLES = new Set(["practice", "see also", "gap", "the gap", "examples"]);
+
+/** A memory cue by its label (`Cue:`, `Cues:`, `(cue: …)`, `cue **-l** ≈ …`, `Memory aid: …`): a cue helps a person remember a form, and an agent has the form and its meaning in the same summary. */
+export const LABELLED_CUE_RE = /\b(?:cues?|memory aids?)\b/i;
 
 /** Page kind for a path under docs/grammar/ (`beginner/clause.md`, `say-tense.md`, `claritish/could-be.md`). */
 export function summaryPageKind(key: string): SummaryPageKind | undefined {
@@ -85,7 +89,7 @@ export function teachingHeadings(kind: SummaryPageKind, headings: Heading[]): He
   }
 }
 
-export type SummaryFinding = { /** 0-based line. */ line: number; kind: "format" | "placement" | "coverage" | "form"; detail: string };
+export type SummaryFinding = { /** 0-based line. */ line: number; kind: "format" | "placement" | "coverage" | "cue" | "form"; detail: string };
 
 /** Findings for one page; `key` is its path under docs/grammar/ (or any path, for format checks only). */
 export function lintAgentSummaries(key: string, markdown: string, required: ReadonlySet<SummaryPageKind> = COVERAGE_REQUIRED): SummaryFinding[] {
@@ -122,6 +126,12 @@ export function lintAgentSummaries(key: string, markdown: string, required: Read
       if (!has.has(h)) {
         findings.push({ line: h.line, kind: "coverage", detail: `${"#".repeat(h.level)} ${h.title}: a teaching heading on a ${kind} page with no summary under it` });
       }
+    }
+  }
+  if (kind === "stage") {
+    for (const a of attached) {
+      const label = a.text === undefined ? null : LABELLED_CUE_RE.exec(a.text);
+      if (label) findings.push({ line: a.line!, kind: "cue", detail: `"${label[0]}": a summary holds no memory cue; drop it, and keep a rule it states without the label` });
     }
   }
   for (const m of summaryFormMisses(markdown)) {

@@ -59,14 +59,14 @@ const FILES: GrammarFile[] = [
       row({ id: "endToo", agentText: [{ anchor: ENDS, saidBy: "end#mark" }] }),
     ],
     summaries: summaries({
-      texts: [{ anchor: ENDS, says: "Cue: a stop.", kind: "noise", about: "cue", why: "a memory cue" }],
+      texts: [{ anchor: ENDS, says: "The mark is a stop.", kind: "noise", about: "remark", why: "a term defined" }],
       order: [{ anchor: ENDS, order: ["end#mark", `ask (${B})`, "end#letter", "noise"] }],
     }),
   },
   { file: B, constructions: [row({ id: "ask", agentText: [{ anchor: ENDS, says: "A question takes one too." }, { anchor: ENDS, saidBy: `end#mark (${A})` }] })] },
 ];
 const LINE =
-  "<!-- Agent summary: End with a period. A question takes one too. `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} goes before it. Cue: a stop. -->";
+  "<!-- Agent summary: End with a period. A question takes one too. `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} goes before it. The mark is a stop. -->";
 
 /** The files with the first one's summaries, or its first row, changed. */
 const withSummaries = (over: Partial<SummaryTexts>): GrammarFile[] => [{ ...FILES[0]!, summaries: { ...FILES[0]!.summaries!, ...over } }, FILES[1]!];
@@ -123,7 +123,7 @@ describe("owned sentences", () => {
   });
 
   it("say why no row, or no field of the row, states them", () => {
-    assert.deepEqual(messages(withSummaries({ texts: [{ anchor: ENDS, says: "Cue: a stop.", kind: "noise", about: "cue", why: " " }] })), [`noise: ${ENDS}: says no why`]);
+    assert.deepEqual(messages(withSummaries({ texts: [{ anchor: ENDS, says: "The mark is a stop.", kind: "noise", about: "remark", why: " " }] })), [`noise: ${ENDS}: says no why`]);
     const [mark, letter] = FILES[0]!.constructions![0]!.agentText!;
     assert.deepEqual(messages(withRow({ agentText: [{ ...mark!, pending: "" } as typeof mark & object, letter!] })), [`end#mark: ${ENDS}: says no why`]);
   });

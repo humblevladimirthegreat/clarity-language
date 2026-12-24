@@ -43,9 +43,6 @@ export const grammar = {
       ],
       accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }, { text: "zalazun vabuyol thawethem blazozon.", teach: true }],
       reject: [],
-      reader: { says: [
-        { anchor: "for-a-sake.md#which-ending-table", says: "Memory aid: how much of the sake is in (`a`{data-form=form.vowelSeries.open} the payoff, `e`{data-form=form.vowelSeries.front} only the advice, `o`{data-form=form.vowelSeries.back} doing-for, `u`{data-form=form.vowelSeries.close} none).", name: "memory-aid-how" },
-      ] },
       choose: [
         { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", name: "none-of-three", picks: [{ form: "drop `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}", when: "none of the three applies" }, { form: "the command `yol vozuyel.`", when: "telling someone to act outright, with no sake and no reason named" }] },
         { anchor: "for-a-sake.md#whose-stake", name: "asking-whether-act", picks: [{ form: "say the act first, then ask about it: `zazozon vowurol. yel zarth gobatham blawan.`", when: "asking whether the act serves a need" }, { form: "the *for* hook `ol` + a `/b/` word", when: "who the act is for, no sake named" }] },
@@ -253,7 +250,7 @@ export const grammar = {
     order: [
       { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", order: ["sake.stance.front#advice-for-named", "sake.stance.front#verb-names-act", "sake.stance.front#whose-sake-act", "sake.ending.front.abstract", "choose sake.stance.front#none-of-three", "noise#how-firmly-act"] },
       { anchor: "for-a-sake.md#motive-tho-time-horizon", order: ["sake.stance.back#motive-doing-it", "sake.ending.back.concrete", "sake.stance.back#usual-reason-add", "sake.stance.front", "sake.stance.back#on-after-noun", "choose sake.stance.back#other-jobs-of", "choose sake.stance.back#situation-prompts-reason"] },
-      { anchor: "for-a-sake.md#which-ending-table", order: ["sake.ending.front.abstract#sake-words-have", "sake.ending.front.concrete", "reader sake.stance.front#memory-aid-how", "sake.ending.front.abstract#on-invitation-unasked", "choose sake.ending.back.abstract#on-and-open"] },
+      { anchor: "for-a-sake.md#which-ending-table", order: ["sake.ending.front.abstract#sake-words-have", "sake.ending.front.concrete", "sake.ending.front.abstract#on-invitation-unasked", "choose sake.ending.back.abstract#on-and-open"] },
       { anchor: "for-a-sake.md#attachment-sites", order: ["noise", "sakeSlot#after-noun-of (src/grammar/sakes/core.ts)", "overlay.sake.nextDescriber (src/grammar/sakes/core.ts)", "sakeSlot#on-clause-event (src/grammar/sakes/core.ts)", "sentence.gPackage.W (src/grammar/clause/modifiers.ts)", "prescriptionSlot", "word.reading.sake (src/grammar/sakes/core.ts)"] },
       { anchor: "for-a-sake.md#whose-stake", order: ["sake.stance.front#sake-word-with", "sake.stance.front#someone-else-s", "word.reading.sake (src/grammar/sakes/core.ts)", "noise#that-would-be", "choose sake.stance.front#asking-whether-act", "hostedJob (src/grammar/knowing/core.ts)"] },
     ],

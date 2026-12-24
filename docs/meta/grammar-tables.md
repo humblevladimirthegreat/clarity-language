@@ -13,7 +13,7 @@ A grammar file holds literals only (`GrammarFile`, `src/grammar/types.ts`), with
 - **Agent text:** the sentences of its sections' agent summaries that the row owns, on pages whose summaries are written from the rows: `agentText` ([owned summary text](#owned-text)).
 - **Reader note:** `reader`, a string or `{ prompt, says }`. The string, or `prompt`, is what the translation prompt shows in gloss notation, where a careful reader still misreads the construction. `says` holds the summary sentences that give what the form means, and that prompt leaves them out.
 - **Advice on a choice:** `choose`, for a writer who has several accepted forms to pick from: `{ anchor, picks, unsure }`, where each pick is a `form` with the job that picks it (`when`), and `unsure` is what to write when in doubt. `prefer` is another thing, the form the realizer writes.
-- **Homes of summary text:** a summary sentence that gives a reading, a memory cue, a choice between accepted forms or a near miss is rendered from the data that holds it, in place of `agentText`: the [table of homes](#owned-text) says which field each kind comes from.
+- **Homes of summary text:** a summary sentence that gives a reading, a choice between accepted forms or a near miss is rendered from the data that holds it, in place of `agentText`: the [table of homes](#owned-text) says which field each kind comes from.
 
 A reject witness must fail with its row's rejection (`src/grammar/check.test.ts`).
 
@@ -144,7 +144,6 @@ Every stage page has its agent summaries written from the grammar files, and nob
 |----------|------|------------------------|
 | what a form means | the row's reader note, `reader.says` | `reader ROW` |
 | which accepted form to choose | the row's `choose` | `choose ROW` |
-| a memory cue | `cue` of a form table member or of `data/closed-words.csv`, `mnemonic` of `data/lexicon-overlays.csv` | `cue` and the member by its set and job (`cue form.vowelSeries.open`), several joined with `+` |
 | a near miss | the `advice` of the rejection row that rules the confusion out | `near ROW` |
 
 A noise sentence that a home is to replace names it in `home` (or `drop`, for one that only points elsewhere) and still renders until the user has reviewed the two side by side. Then the entry goes and the order list names the home; a sentence the user keeps loses its `home` and stays owned text.

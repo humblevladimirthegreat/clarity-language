@@ -3,5 +3,5 @@ import type { FormTable } from "../types.js";
 
 export const PLURAL_MARK_FORMS = {
   name: "form.pluralMark",
-  members: [{ job: "plural", same: "form.letter.postalveolarFricative", cue: "the set built on the word" }],
+  members: [{ job: "plural", same: "form.letter.postalveolarFricative" }],
 } satisfies FormTable;

@@ -26,7 +26,7 @@ Page shape read by code:
 Sections named by data:
 - #left-right-and-facing: 1 grammar row cite (src/grammar/)
 - #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
-- #the-eight-arrow-roots: 6 grammar row cites (src/grammar/)
+- #the-eight-arrow-roots: 5 grammar row cites (src/grammar/)
 - #gravity: 11 grammar row cites (src/grammar/)
 - #viewpoint-vs-landmark: 12 grammar row cites (src/grammar/)
 - #landmark-facing: 2 rejections, 9 grammar row cites (src/grammar/)
@@ -124,7 +124,7 @@ The table lists the parts of a viewpoint lateral in the order you write them. Po
 **Compare with:** naming a doer from an event puts `w`{data-form=form.wordMark.roleMarker}, a reach vowel, and a part consonant before the stem ([role compounds](/roles#role-compounds): `zwuzuvuvul`). A viewpoint lateral has a direction root before `th`{data-form=form.wordMark.reachSeam} and a facing person after it.
 
 ### The eight arrow roots {#the-eight-arrow-roots}
-<!-- Agent summary: eight arrow roots; bare = compass heading, with `th`{data-form=form.wordMark.reachSeam} + a facing person = that direction from the person's body: `onuhol` north / ahead, `azuhol` south / back, `ahol` east / right, `ewuhol` west / left, `unuhol` northeast / forward-right, `anuhol` northwest / forward-left, `ozuhol` southeast / back-right, `uzuhol` southwest / back-left. `yol vowurol honuhol.` = walk north; `yol vowurol honuhothawan.` = walk ahead (the listener's facing). Memory aid: forward diagonals `unuho` / `anuho` share `n`{data-form=form.letter.alveolarNasal} with `onuho`, back diagonals `ozuho` / `uzuho` share `z`{data-form=form.letter.alveolarFricative} with `azuho`. Indoor headings → a local map may set them (building north); directions from a body → name the viewpoint (`hewuhothazozon`) or use the listener (`hewuhothawan`). -->
+<!-- Agent summary: eight arrow roots; bare = compass heading, with `th`{data-form=form.wordMark.reachSeam} + a facing person = that direction from the person's body: `onuhol` north / ahead, `azuhol` south / back, `ahol` east / right, `ewuhol` west / left, `unuhol` northeast / forward-right, `anuhol` northwest / forward-left, `ozuhol` southeast / back-right, `uzuhol` southwest / back-left. `yol vowurol honuhol.` = walk north; `yol vowurol honuhothawan.` = walk ahead (the listener's facing). Indoor headings → a local map may set them (building north); directions from a body → name the viewpoint (`hewuhothazozon`) or use the listener (`hewuhothawan`). -->
 
 The examples above used *west* / *left*. The other seven arrow roots work the same way: alone, each is a compass heading; with `th`{data-form=form.wordMark.reachSeam} and a facing person, it is that direction from the person’s body. North is the way the person faces, so the root for *north* is also the root for *ahead*:
 

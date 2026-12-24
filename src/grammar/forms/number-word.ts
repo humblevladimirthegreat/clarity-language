@@ -11,6 +11,6 @@ export const NUMBER_WORD_FORMS = {
     { job: "decimalPoint", form: "ye" }, // whole: a number word's own syllable
     { job: "percentagePoints", form: "yu" }, // whole: a number word's own syllable
     { job: "percent", form: "yo" }, // whole: a number word's own syllable
-    { job: "groupSeparator", form: "the", cue: "order, by its vowel" }, // whole: a number word's own syllable
+    { job: "groupSeparator", form: "the" }, // whole: a number word's own syllable
   ],
 } satisfies FormTable;

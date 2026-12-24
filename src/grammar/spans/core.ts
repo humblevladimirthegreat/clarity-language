@@ -601,7 +601,6 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "spans.md#writing", says: "Cue: `[…]` like quote marks.", kind: "noise", about: "remark", why: "a memory aid for the bracket; it states no rule" },
       { anchor: "spans.md#writing", says: "A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside.", kind: "pending", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
       { anchor: "spans.md#loans", says: "Like a cite, a closed box: a word outside applies to the span as a whole, never to the spelling inside.", kind: "pending", why: "the inside of an opaque span is no Ageben (`word.family.foreign`), so nothing can reach it; no row field states what a box lets in" },
       { anchor: "spans.md#asides-th", says: "`th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would.", name: "remarks-on-whole", kind: "pending", why: "what a `th(…)` or `h(…)` aside comments on: the reader attaches both alike, as an `aside` detail of the clause (`zazozon vowurol th(hugowul).` and `zazozon vowurol h(hugowul).` differ only in the letter), and the solver drops every aside (translation row 65), so no row reads it" },
@@ -610,7 +609,7 @@ export const grammar = {
       { anchor: "span-nesting.md#nesting", says: "Each span keeps its own box (word-reach#boxes) when nested; an aside inside a cite is part of the quoted words, the quoted speaker's remark, and nothing from your sentence reaches it (the cite is closed).", kind: "pending", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
     ],
     order: [
-      { anchor: "spans.md#writing", order: ["token.writingSpan", "sentence.npPackage.WritingSpan#whole-span-fills", "sentence.npPackage.WritingSpan#quoted-sentence-keeps", "pending", "noise"] },
+      { anchor: "spans.md#writing", order: ["token.writingSpan", "sentence.npPackage.WritingSpan#whole-span-fills", "sentence.npPackage.WritingSpan#quoted-sentence-keeps", "pending"] },
       { anchor: "spans.md#exact-approximate-proper", order: ["span.mark.~#mark-goes-after", "span.mark.~#no-mark-exact", "span.mark.~#approximate-quote-quoted", "choose span.mark.~", "span.mark.@#proper-work-whose", "span.mark.@#one-word-name", "span.mark.~#work-its-title", "span.mark.@#words-inside-keep"] },
       { anchor: "spans.md#loans", order: ["token.writingSpan#opaque-span-role", "word.family.foreign#inside-is-taken", "pending", "span.mark.~", "word.family.foreign#inside-keeps-source", "choose word.family.foreign#lexicon-has-matching", "token.writingSpan#outside-sentence-no", "choose word.family.foreign#convention-person-or"] },
       { anchor: "spans.md#y-spans", order: ["ySpanType#span-under-calls", "ySpanType#only-opaque-span", "ySpanType#decides-which-as", "word.family.foreign"] },

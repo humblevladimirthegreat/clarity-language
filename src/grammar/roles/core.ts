@@ -174,9 +174,6 @@ export const grammar = {
         { text: "zwuzeduyol", teach: true },
       ],
       reject: [],
-      reader: { says: [
-        { anchor: "roles.md#one-time-or-a-practice", says: "Cues: `u`{data-form=form.vowelSeries.close} ≈ none (a speck of time; `u`{data-form=form.vowelSeries.close} means none, phonology.md#opposite-vowels), `o`{data-form=form.vowelSeries.back} ≈ medium (a life they inhabit)." },
-      ] },
     },
     {
       id: "role.scope.back",
@@ -548,19 +545,18 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "viewpoint.md#the-eight-arrow-roots", says: "Memory aid: forward diagonals `unuho` / `anuho` share `n`{data-form=form.letter.alveolarNasal} with `onuho`, back diagonals `ozuho` / `uzuho` share `z`{data-form=form.letter.alveolarFricative} with `azuho`.", name: "memory-aid-forward", kind: "noise", about: "remark", why: "a memory aid for the diagonal roots; no form is ruled out" },
       { anchor: "viewpoint.md#gravity", says: "`evuhol` = the up–down axis only.", name: "up-down-axis", kind: "noise", about: "lexicon", why: "glosses a root's meaning; no form is ruled out" },
     ],
     order: [
       { anchor: "roles.md#role-compounds", order: ["word.xFamily.role#role-compound-one", "word.xFamily.role#someone-who-teaches", "word.xFamily.role#ending-everyday-concrete", "word.xFamily.role#stem-names-event", "word.xFamily.role#two-root-dictionary", "word.xFamily.role#after-first-letter", "word.xFamily.role#one-part-consonant"] },
-      { anchor: "roles.md#one-time-or-a-practice", order: ["role.scope.close#reach-vowel-slot", "role.scope.back", "role.scope.close#never-claims-practice", "word.xFamily.role", "reader role.scope.close"] },
+      { anchor: "roles.md#one-time-or-a-practice", order: ["role.scope.close#reach-vowel-slot", "role.scope.back", "role.scope.close#never-claims-practice", "word.xFamily.role"] },
       { anchor: "roles.md#this-instance-r", order: ["role.instance#on-role-compound", "role.instance#build-person-or", "resolve.role.unbound", "role.instance#reach-vowel-reads"] },
       { anchor: "roles.md#the-undergoer-d", order: ["role.part.object#part-consonant-undergoer", "role.part.object#stem-takes-root", "role.part.object#anyone-it-happens", "role.part.object#as-direct-object"] },
       { anchor: "roles.md#the-extra-b-party-b", order: ["role.part.extraNoun#part-consonant-extra", "role.part.extraNoun#one-spoken-to", "role.part.extraNoun#no-prior-event", "role.part.extraNoun#relation-stem-then", "role.part.extraNoun#not-for-party", "role.part.object", "roleCompoundSlot", "roleCompoundStem", "word.xFamily.role"] },
       { anchor: "roles.md#the-event-itself", order: ["roleCompoundEventPart", "word.xFamily.role", "word.xFamily.role#near-miss"] },
       { anchor: "roles.md#saying-someone-does-it", order: ["roleCompoundSlot#role-compound-on", "role.scope.close", "role.scope.back", "role.instance", "roleCompoundSlot#after-noun-in", "choose word.xFamily.role", "roleCompoundSlot#so-role-compound"] },
       { anchor: "viewpoint.md#a-side-of-a-facing-person", order: ["word.xFamily.lateral#viewpoint-lateral-role", "word.xFamily.lateral#walk-left-azozon", "word.xFamily.lateral#anchor-special-pronoun", "word.xFamily.lateral#role-letter-as", "reader word.xFamily.lateral", "word.xFamily.lateral#sake-roots-are"] },
-      { anchor: "viewpoint.md#the-eight-arrow-roots", order: ["word.xFamily.lateral#eight-arrow-roots", "word.xFamily.lateral#walk-north-walk", "noise#memory-aid-forward", "choose word.xFamily.lateral#indoor-headings-may"] },
+      { anchor: "viewpoint.md#the-eight-arrow-roots", order: ["word.xFamily.lateral#eight-arrow-roots", "word.xFamily.lateral#walk-north-walk", "choose word.xFamily.lateral#indoor-headings-may"] },
       { anchor: "viewpoint.md#gravity", order: ["reader word.xFamily.lateral#gravity-up-down", "reader word.xFamily.lateral#walk-up-walk", "word.xFamily.lateral#contrast-walk-ahead", "word.xFamily.lateral#with-person-gravity", "noise#up-down-axis"] },
       { anchor: "viewpoint.md#viewpoint-vs-landmark", order: ["word.xFamily.lateral", "sentence.gPackage.B#bare-compass-word (src/grammar/predication/core.ts)", "sentence.gPackage.B#gravity-bare-under (src/grammar/predication/core.ts)", "choose word.xFamily.lateral#up-hill-path", "word.xFamily.lateral#locative-at-on"] },
       { anchor: "viewpoint.md#landmark-facing", order: ["landmarkLateralBound#landmark-s-own", "reader word.xFamily.lateral#same-house-three", "labelReachArrow#label-reach-on", "labelReachArrow#arrow-roots-take", "reader word.xFamily.lateral#landmark-s-front", "landmarkLateralBound#dir-word-always"] },
