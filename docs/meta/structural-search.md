@@ -25,7 +25,7 @@ A heading is a [standing](interpreter.md#standing):
 - **Not settled** for a path with a pair no rule orders or a frame no standing row holds. Such a match is never filed under *Asserted*.
 - Otherwise the heading names the steps that hold the claim back, innermost first. *Denied, told by azozon* is an owner step, then a `denied` step.
 
-An owner step says whose the clause is. A place no word fills is *someone* after *told by*, and is left out after *content of*:
+An owner step says whose the clause is. A place no word fills is *someone* after *told by*, as for the words of any quote, and is left out after *content of*:
 
 | Heading | The clause is |
 |---------|---------------|
@@ -42,7 +42,7 @@ A mode step names its mode:
 | *Proposed* | an action someone agrees to or declines (`vaern`, `vuern`) |
 | *Disputed* | a sentence whose premise someone disputes (`vuarn`) |
 | *Supposed*, *Conditional* | a condition, a scene in NOTIONAL, or the outcome of a condition |
-| *Possible*, *Aimed*, *Former*, *Ruled*, *Scoped* | what may or can be, a wish or a plan, what no longer holds, what someone has a say over, or a claim about some cases only |
+| *Possible*, *Aimed*, *Former*, *Ruled*, *Scoped* | what may or can be or one clause of an *or* join, a wish or a plan, what no longer holds, what someone has a say over, or a claim about some cases only or a clause of a rank join |
 | *Unsaid* | inside a denied telling, or a part of a sentence that is denied as a whole |
 
 Headings come in this order: Asserted, Denied, the headings of steps, Not settled last. The headings of steps sort by their steps outermost first, an owner step before any mode and the modes in the order of `Mode` in `standing.ts`, so an owner heading comes before the mode headings beneath it. A party is shown as a bare citation (`azozon`), whatever role or seam word named it. Evidence is a label on the match, not a heading: an unsourced hearsay channel is no step, so a hearsay claim is Asserted, labelled *by hearsay*.
