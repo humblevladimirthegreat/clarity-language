@@ -296,7 +296,7 @@ function holderFrames(word: LexWord, tables: ClassifyTables | undefined): ScopeF
   if (!holder) return [];
   const family = word.family;
   if (family.kind !== "x" || !tables) return [holder];
-  const row = tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade));
+  const row = tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, tables.inventory));
   const host = row ? overlayFrame(word, row.kind, ROLE.stance) : undefined;
   return host ? [holder, { ...host, holderHost: true }] : [holder];
 }

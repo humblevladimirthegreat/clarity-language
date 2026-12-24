@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { inventoryMovedBy } from "./drill.js";
+import { inventoryMovedBy } from "./moved-inventory.js";
 import { defaultFormInventory, movedFormInventory } from "./inventory.js";
 import { blockSpans, fillWordGrammar, WORD_BLOCKS } from "./word-blocks.js";
 import { spellingMoves } from "./spelling.js";

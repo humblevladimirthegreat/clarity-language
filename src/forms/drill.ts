@@ -3,7 +3,7 @@
  * spelling; every corpus text that uses the set is respelled, the engines run on it under the traded inventory and on
  * the original under the default, and the set is row-driven when every value is the same up to the respelling.
  */
-import { assertNever, invariant } from "../assert.js";
+import { assertNever } from "../assert.js";
 import type { GrammarFile } from "../grammar/types.js";
 import { formatReadings } from "../interpret/cli.js";
 import { formatProbe, runProbeCase, type ProbeCase } from "../interpret/probe.js";
@@ -19,7 +19,6 @@ import { morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { scanWordTokens } from "./span-scan.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { codeSets } from "./word-codes.js";
 import { wordParserFor } from "./word-grammar.js";
 import { project } from "../realize/meaning.js";
 import { readData } from "../repo-paths.js";
@@ -27,12 +26,10 @@ import { isPhrase, readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { formsSource, type FormsText } from "./corpus.js";
 import {
-  closedWordMoves,
   cycleOf,
   heldBackMembers,
   measureSets,
   partIndex,
-  placedAfter,
   tradedInventory,
   tradedMembers,
   tradedOverlays,
@@ -40,11 +37,12 @@ import {
   type MadeOf,
   type PartIndex,
 } from "./drill-sets.js";
-import { defaultFormInventory, type FormInventory, formOfJob, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
+import { defaultFormInventory, type FormInventory, membersByJob } from "./inventory.js";
+import { inventoryMovedBy } from "./moved-inventory.js";
 import { hookSpellingParts } from "./hook-members.js";
 import { respellNameLabels } from "./name-labels.js";
-import { DEFAULT_INVENTORY, respelledWords, respellerParts, respellText, respellWord, textWords, type Inventory } from "./respell.js";
-import { type Spelling, asSpelling, spellingMoves } from "./spelling.js";
+import { DEFAULT_INVENTORY, respelledWords, respellerParts, respellText, textWords, type Inventory } from "./respell.js";
+import { asSpelling } from "./spelling.js";
 
 /** The engines the drill compares, in the order it runs them; a text differs at the first that differs. */
 export const DRILL_STAGES = ["parse", "read", "realize", "solve"] as const;
@@ -209,178 +207,26 @@ export function drillContext(corpus: readonly FormsText[], files?: readonly Gram
  * runs under the default tables.
  */
 export function tradedTables(set: string, cycle: ReadonlyMap<string, string>, ctx: DrillContext): ClassifyTables {
-  const madeOf = ctx.madeOf.get(set);
-  const to = madeOf && tradedInventory(madeOf, ctx.held.filter((h) => h.set === set), ctx.index, ctx.overlays);
-  return movedTables(new Map([[set, cycle]]), to, ctx, `${set} traded`);
+  return movedTables(new Map([[set, cycle]]), ctx, `${set} traded`);
 }
 
 /**
  * The tables the engines run a text under when some sets' members move, each form of a set's map to its value (a
  * trade's cycle, or a design-search candidate's moves, docs/meta/design-search.md): the spelling inventory they
- * move (`inventoryMovedBy`), then each set the rows place after role letters spelled as `to` writes its words, the overlay rows with the moved senses, and the word parser that
+ * move with every word and member made of theirs (`inventoryMovedBy`), the overlay rows with the moved senses, and the word parser that
  * spells words as the inventory does. A set the inventory does not host (`hostSet`) moves nothing; the default tables
  * when none moves.
  */
-export function movedTables(moves: ReadonlyMap<string, ReadonlyMap<string, string>>, to: Inventory | undefined, ctx: DrillContext, name: string): ClassifyTables {
+export function movedTables(moves: ReadonlyMap<string, ReadonlyMap<string, string>>, ctx: DrillContext, name: string): ClassifyTables {
   const hosted = new Map<string, ReadonlyMap<string, string>>();
   for (const [set, cycle] of moves) {
     const host = hostSet(set, cycle, ctx.tables.inventory);
     if (host) hosted.set(host, new Map([...(hosted.get(host) ?? []), ...cycle]));
   }
   if (hosted.size === 0) return ctx.tables;
-  const inventory = recomposedPlaced(inventoryMovedBy(ctx.tables.inventory, hosted, name), new Set(hosted.keys()), to);
+  const inventory = inventoryMovedBy(ctx.tables.inventory, hosted, name);
   const overlays = movedOverlayRows(ctx.tables.inventory, inventory, ctx.overlays);
   return createClassifyTablesFromRows(ctx.published, overlays, ctx.compounds, inventory, wordParserFor(inventory));
-}
-
-/** The words a set's moves take along by the moved spelling, by set: the closed words on a moved role letter (`closedWordMoves`), and the same hook in another set (`hookWordMoves`). */
-function wordsSpelledWith(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): Map<string, Map<Spelling, Spelling>> {
-  return new Map([...closedWordMoves(set, cycle, inventory), ...hookWordMoves(set, cycle, inventory)]);
-}
-
-/** The words a set's moves take along, by set: those of `wordsSpelledWith`, and the closed hooks made of a moved part (`closedHookMoves`). */
-export function wordsMovedWith(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): Map<string, Map<Spelling, Spelling>> {
-  const words = wordsSpelledWith(set, cycle, inventory);
-  return new Map([...words, ...closedHookMoves(inventory, movedFormInventory(inventory, set, spellingMoves(cycle), `${set} moved`, words))]);
-}
-
-/**
- * The inventory with some sets' members moved, each form of a set's map to its value: every member that takes its
- * spelling from the same place moves too (`movedFormInventory`), and so do the words `wordsSpelledWith` gives, and the closed hooks made of a moved part (`closedHookMoves`). The sets move in one pass, so two sets that
- * name one member never move it twice. Throws when a member asked to move does not end up as asked, since another
- * set of the trade moves its spelling elsewhere. The drill, a candidate's build and the design search's cost
- * (docs/meta/design-search.md#candidate) all move an inventory by it.
- */
-export function inventoryMovedBy(inventory: FormInventory, moves: ReadonlyMap<string, ReadonlyMap<string, string>>, name: string): FormInventory {
-  const all = new Map<string, Map<Spelling, Spelling>>();
-  const add = (set: string, setMoves: ReadonlyMap<Spelling, Spelling>) => all.set(set, new Map([...(all.get(set) ?? []), ...setMoves]));
-  for (const [set, cycle] of moves) for (const [other, words] of wordsSpelledWith(set, cycle, inventory)) add(other, words);
-  for (const [set, cycle] of moves) add(set, spellingMoves(cycle));
-  const [first, ...rest] = all;
-  if (!first) return inventory;
-  let moved = movedFormInventory(inventory, ...first, name, new Map(rest));
-  const closed = closedHookMoves(inventory, moved);
-  if (closed.size > 0) {
-    for (const [set, setMoves] of closed) add(set, setMoves);
-    const [start, ...others] = all;
-    moved = movedFormInventory(inventory, ...start!, name, new Map(others));
-  }
-  for (const [set, cycle] of moves) {
-    const after = membersByJob(moved, set);
-    for (const [job, form] of Object.entries(membersByJob(inventory, set))) {
-      const to = cycle.get(form);
-      invariant(to === undefined || after[job] === to, () => `${name}: ${set}.${job} was to move from ${form} to ${to}, but another member of the trade spells it ${after[job]}`);
-    }
-  }
-  return moved;
-}
-
-/**
- * The hook words a trade of hooks moves, by set: a hook is one word whichever set lists it (`ur` is both
- * `closed.discourseHook.dropLast` and `closed.pointBackHook.fromThere`, discourse-hooks.md#discourse), and the sets that spell
- * hooks themselves (`codeSets("hook")`) spell the same word apart, so each member of another such set spelled as a
- * traded hook takes its new spelling too. The trade stays a bijection on hook spellings, so no two hooks are spelled
- * alike. Empty for a trade of anything but hooks: a set some member of which takes its spelling from no hook set.
- */
-function hookWordMoves(host: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory): Map<string, Map<Spelling, Spelling>> {
-  const out = new Map<string, Map<Spelling, Spelling>>();
-  const hookSets: readonly string[] = codeSets("hook");
-  if (cycle.size === 0 || !Object.keys(membersByJob(inventory, host)).every((job) => hookSets.includes(spellingRoot(inventory, host, job).set))) return out;
-  for (const set of hookSets) {
-    if (set === host) continue;
-    const moves = spellingMoves(Object.values(membersByJob(inventory, set)).flatMap((form) => (cycle.has(form) ? [[form, cycle.get(form)!] as const] : [])));
-    if (moves.size > 0) out.set(set, moves);
-  }
-  return out;
-}
-
-/**
- * What the closed hooks move by when a trade of their parts moves the hooks of the form tables, by set: a hook is its
- * column's vowels and an ending (hooks.md#extra-noun), which `parser.HOOK_EXTRA_NOUN` states by parts, and a closed hook
- * set (`closed.discourseHook`, `closed.pointBackHook`), whose data file spells the same word, takes the spelling the
- * parts give it. Holds each closed hook that `after` leaves behind the form tables' hook of its spelling in `before`.
- */
-function closedHookMoves(before: FormInventory, after: FormInventory): Map<string, Map<Spelling, Spelling>> {
-  const sets = codeSets("hook").filter((set) => Object.hasOwn(before.sets, set));
-  const moves = new Map(
-    sets.filter((set) => !set.startsWith("closed.")).flatMap((set) => {
-      const now = membersByJob(after, set);
-      return Object.entries(membersByJob(before, set)).flatMap(([job, form]) => (now[job] === form ? [] : [[form, now[job]!] as const]));
-    }),
-  );
-  const out = new Map<string, Map<Spelling, Spelling>>();
-  for (const set of sets.filter((s) => s.startsWith("closed."))) {
-    const now = membersByJob(after, set);
-    const its = Object.entries(membersByJob(before, set)).flatMap(([job, form]) => (moves.has(form) && now[job] !== moves.get(form) ? [[form, moves.get(form)!] as const] : []));
-    if (its.length > 0) out.set(set, new Map(its));
-  }
-  return out;
-}
-
-/**
- * The inventory with each set the rows place after role letters (`placedAfter`) spelled as the respeller writes its
- * words under the trade `to`: such a set's words hold a part its members do not name (`parser.TIME_JOINS` makes `hual` of
- * the vowels `ua` and **-l**, and the word grammar reads those vowels as a join series), so a trade of that part moves
- * them too, and no traded word on `/h/` is spelled as one of them. So does each set of whole words the respeller spells
- * from their parts: the act, stance and polar words, each a series and an ending (`yel`; series-parts.ts), and the whole
- * content words (`contentWordSet`): `parser.DEGREE_WORDS` spells `welazem`, whose ending an ending trade moves as it does
- * any content word's.
- */
-function recomposedPlaced(inventory: FormInventory, hosts: ReadonlySet<string>, to: Inventory | undefined): FormInventory {
-  if (!to) return inventory;
-  let out = inventory;
-  const actSets = new Set<string>(codeSets("word"));
-  for (const placed of Object.keys(inventory.sets)) {
-    if (hosts.has(placed)) continue;
-    const letters = placedAfter(placed);
-    if (!letters && !contentWordSet(placed) && !actSets.has(placed)) continue;
-    const moves = new Map<Spelling, Spelling>();
-    // default inventory: the respeller reads the tree's spelling; a member made of a moved part has moved already
-    for (const [job, form] of Object.entries(membersByJob(defaultFormInventory(), placed))) {
-      const next = letters ? new Set(letters.map((pos) => withoutFront(respellWord(pos + form, DEFAULT_INVENTORY, to), to.slots.pos?.get(pos) ?? pos))) : new Set([respellWord(form, DEFAULT_INVENTORY, to)]);
-      invariant(next.size === 1, () => `forms drill: ${placed} member ${form} respells differently after ${letters?.join(", ")}`);
-      const [spelled] = next;
-      const now = formOfJob(inventory, placed, job);
-      if (spelled !== now) moves.set(now, asSpelling(spelled!));
-    }
-    if (moves.size > 0) out = movedFormInventory(out, placed, moves, out.name);
-  }
-  return out;
-}
-
-const contentWordSets = new Map<string, boolean>();
-
-/**
- * Whether a `parser.*` set spells each member itself (no `same`) as a whole content word on its role letter
- * (`parser.DEGREE_WORDS`: `welazem` is `w`, the root `elaze` and **-m**, very-and-slightly.md#grading-a-quality): the
- * word parser reads such a word by its parts, so a trade of a part moves its spelling.
- */
-function contentWordSet(set: string): boolean {
-  let known = contentWordSets.get(set);
-  if (known === undefined) {
-    // default inventory: the set as the tree spells it, before any trade
-    const inventory = defaultFormInventory();
-    const byJob = set.startsWith("parser.") ? membersByJob(inventory, set) : {};
-    const jobs = Object.keys(byJob);
-    known =
-      jobs.length > 0 &&
-      jobs.every((job) => spellingRoot(inventory, set, job).set === set) &&
-      Object.values(byJob).every((form) => {
-        const word = tryParseWord(form);
-        return word?.family.kind === "content" && word.pos !== undefined && form.startsWith(memberText("form.roleLetter", word.pos));
-      });
-    contentWordSets.set(set, known);
-  }
-  return known;
-}
-
-/**
- * A word less its role letter as the trade spells it, which may be longer than the code (`h` written `th` makes
- * `hual` `thual`, whose member is still `ual`).
- */
-function withoutFront(word: string, front: string): string {
-  invariant(word.startsWith(front), () => `forms drill: ${word} does not start with its role letter ${front}`);
-  return word.slice(front.length);
 }
 
 /**

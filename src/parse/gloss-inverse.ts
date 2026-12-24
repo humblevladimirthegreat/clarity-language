@@ -928,7 +928,7 @@ function builtFrontClashes(
     if (front) senses.set(front, compound);
     for (const ending of membersIn("parser.ENDINGS", "parser.WORD_ENDING_CONSTRUCTIONS")) {
       for (const front of NAME_FRONTS) {
-        if (tables.overlays.has(senseKey(front === LEFT_BOUND ? ROLE.adjective : front, root, ending))) continue;
+        if (tables.overlays.has(senseKey(front === LEFT_BOUND ? ROLE.adjective : front, root, ending, tables.inventory))) continue;
         const surface = built(frontParts(front), part("root", root), endingPart(ending));
         const gloss = glosses.get(builtText(surface));
         const body = gloss && leafLabel(gloss);

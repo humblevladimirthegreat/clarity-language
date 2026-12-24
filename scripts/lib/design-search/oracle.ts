@@ -142,7 +142,7 @@ export async function judgeCandidate(
 
 /**
  * Each set whose spellings differ between two inventories, form to form: the sets a candidate trades, and each set that
- * moves with them (a table naming a traded member through `same`, the closed words a hook or a role letter takes along).
+ * moves with them (a table naming a traded member through `same`, the closed words and overlay senses made of a moved part).
  */
 export function movedSets(from: FormInventory, to: FormInventory): Map<string, Map<string, string>> {
   const out = new Map<string, Map<string, string>>();

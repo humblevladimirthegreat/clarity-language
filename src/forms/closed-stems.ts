@@ -54,8 +54,7 @@ export function namesClosedForm(root: string): boolean {
 /** The stem a resume of a pronoun is written on: the pronoun as `inventory` spells it, less its ending and plural `-x` (`zawanx … dawar`). */
 export function pronounStem(job: string, inventory: FormInventory): string {
   const form = formOfJob(inventory, "closed.pronoun", job);
-  // default inventory: a set holds the ending as the tree spells it
-  const parts = stemParts(form, defaultFormInventory());
+  const parts = stemParts(form, inventory);
   invariant(parts, () => `closed.pronoun.${job} (${form}) is no stem and one-letter ending`);
   return parts.stem;
 }

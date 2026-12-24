@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
-import { inventoryMovedBy } from "../../../src/forms/drill.js";
+import { inventoryMovedBy } from "../../../src/forms/moved-inventory.js";
 import { defaultFormInventory, type FormInventory } from "../../../src/forms/inventory.js";
 import { asSetForms } from "../../../src/forms/spelling.js";
 import { FORM_TABLES, formsByJob } from "../../../src/forms/tables.js";
@@ -25,8 +25,10 @@ function edited(edits: readonly LandingEdit[]): FormInventory["sets"] {
 describe("landingEdits", () => {
   it("names a traded member's spelling root once, with the members of every set that move with it", () => {
     const edits = landingEdits({ name: "swap", trade: { "parser.JOIN_SERIES": firstSwap(BASE, "parser.JOIN_SERIES").trade["parser.JOIN_SERIES"]! } }, BASE);
-    assert.deepEqual([...new Set(edits.map((e) => `${e.file} ${e.set}`))], ["src/grammar/forms/join-series.ts parser.JOIN_SERIES"]);
-    assert.equal(edits.length, 2);
+    assert.deepEqual([...new Set(edits.map((e) => `${e.file} ${e.set}`))].sort(), ["data/closed-words.csv closed.stance", "data/closed-words.csv closed.turn", "data/lexicon-overlays.csv overlay.joinRelation", "data/lexicon-overlays.csv overlay.listVerb", "src/grammar/forms/join-series.ts parser.JOIN_SERIES"]);
+    assert.equal(edits.filter((e) => e.set === "parser.JOIN_SERIES").length, 2);
+    // An act word on a traded series is spelled whole in its data file, so it has an edit of its own.
+    assert.ok(edits.some((e) => e.set === "closed.turn" && e.job === "statement"));
     assert.ok(edits.some((e) => e.moves.some((ref) => ref.startsWith("parser.STAND_IN_CONSTRUCTIONS."))));
   });
 

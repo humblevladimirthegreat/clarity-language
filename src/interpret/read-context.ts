@@ -324,7 +324,7 @@ export function takesParty(frame: Pick<Frame, "family" | "values">): boolean {
 export function holderHostValues(word: LexWord, tables: ClassifyTables | undefined): Record<string, string> {
   const family = word.family;
   if (family.kind !== "x" || !tables || !family.leftRoots[0]) return {};
-  const row = tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade));
+  const row = tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, tables.inventory));
   return row ? { gloss: row.gloss } : {};
 }
 

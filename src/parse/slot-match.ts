@@ -155,9 +155,9 @@ function memberRootJob({ set, root }: Slot): string | undefined {
 }
 
 /** The overlay tables a part or field reads: an error when the site passes none. */
-function tablesFor(what: string, tables: SlotTables | undefined): Pick<ClassifyTables, "overlays"> {
+function tablesFor(what: string, tables: SlotTables | undefined): Pick<ClassifyTables, "overlays" | "inventory"> {
   if (!tables?.overlays) throw new Error(`a slot's ${what} reads the overlay tables: the site passes none`);
-  return { overlays: tables.overlays };
+  return { overlays: tables.overlays, inventory: tables.inventory };
 }
 
 /** Whether the slot readers read a set's members on a word (SET_PARTS): a set with none is refused in a slot. */
@@ -228,10 +228,10 @@ function ofKind(word: LexWord, kind: WordKind): boolean {
  * The overlay kind of a holder's host: the `/th/` overlay row its left root and grade spell (`thabel` in
  * `thabelazawan`), as `isBarStance` and `isZoneStance` look it up (classify.ts). A holder carries no `overlay`.
  */
-function holderKind(word: LexWord, tables: Pick<ClassifyTables, "overlays">): string | undefined {
+function holderKind(word: LexWord, tables: Pick<ClassifyTables, "overlays" | "inventory">): string | undefined {
   const family = word.family;
   if (family.kind !== "x" || family.xFamily !== "holder") return undefined;
-  return tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade))?.kind;
+  return tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, tables.inventory))?.kind;
 }
 
 /**

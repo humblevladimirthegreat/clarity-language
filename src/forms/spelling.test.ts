@@ -90,9 +90,9 @@ describe("a spelling and a code", () => {
   });
 
   it("build a longer value of the side its lookup reads", () => {
-    const held: Spelling = heldSpelling("uwe", codeOfJob("parser.WORD_ENDING_CONSTRUCTIONS", "named"), true);
-    assert.deepEqual([held, heldSpelling("uwe", undefined)], ["uwenx", "uwe"]);
+    const held: Spelling = heldSpelling("uwe", codeOfJob("parser.WORD_ENDING_CONSTRUCTIONS", "named"), base, true);
+    assert.deepEqual([held, heldSpelling("uwe", undefined, base)], ["uwenx", "uwe"]);
     // @ts-expect-error a held member's ending is a code
-    assert.throws(() => heldSpelling("uwe", asSpelling("n")));
+    assert.throws(() => heldSpelling("uwe", asSpelling("n"), base));
   });
 });

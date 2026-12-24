@@ -2,7 +2,7 @@
 
 **Status:** IDEA, 2026-12-23.
 
-**Related:** [`src/forms/drill.ts`](../../../../src/forms/drill.ts), [grammar-tables.md#forms-drill](../../../meta/grammar-tables.md#forms-drill), `drill-trade-moves-one-word.md`, `forms-composed-members.md`.
+**Related:** [`src/forms/drill.ts`](../../../../src/forms/drill.ts), [grammar-tables.md#forms-drill](../../../meta/grammar-tables.md#forms-drill), `forms-composed-members.md`.
 
 ## Problem
 

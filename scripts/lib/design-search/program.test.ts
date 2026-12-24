@@ -60,7 +60,11 @@ describe("the hard constraints", () => {
     const joins = swap("parser.JOIN_SERIES", "and", "rankMore");
     const moved = Object.keys(movedBy(tree, joins).trade!);
     assert.ok(moved.includes("parser.STAND_IN_CONSTRUCTIONS") && !moved.includes("form.vowelSeries"));
-    assert.deepEqual(await checkCandidate(tree, joins, pinned, { table: treeRates() }), []);
+    // *Please* (`yom`) is on the series the trade moves, so its pin refuses the trade.
+    const onSeries = await checkCandidate(tree, joins, pinned, { table: treeRates() });
+    assert.deepEqual(onSeries.map((r) => `${r.set}.${r.job} ${r.kind}`), ["closed.stance.please pin"]);
+    const free = swap("parser.JOIN_SERIES", "andOr", "equalRank");
+    assert.deepEqual(await checkCandidate(tree, free, pinned, { table: treeRates() }), []);
   });
 
   it("holds the refusals as a hard constraint: a breaking candidate leaves the program no world", async () => {

@@ -6,7 +6,7 @@ import { parse } from "./index.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { isAskingAct, type ClauseScope } from "./scope.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
-import { inventoryMovedBy } from "../forms/drill.js";
+import { inventoryMovedBy } from "../forms/moved-inventory.js";
 import { type FormInventory, formOfJob, movedFormInventory } from "../forms/inventory.js";
 import type { LexWord } from "./types.js";
 import { addReadingConstructions } from "./construction-trace.js";

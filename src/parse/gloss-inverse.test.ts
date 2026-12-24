@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 
 import { builtText, part, textParts } from "../forms/built.js";
 import { codeTables } from "../forms/code-respell.js";
-import { inventoryMovedBy } from "../forms/drill.js";
+import { inventoryMovedBy } from "../forms/moved-inventory.js";
 import { defaultFormInventory } from "../forms/inventory.js";
 import { parseOverlayCsv, parsePublishedCsv } from "../lexicon-search.js";
 import { extractMorphPairs } from "../lint/morph-gloss-docs.js";

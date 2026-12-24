@@ -5,7 +5,7 @@
  * the space never proposes one; the check runs the program without it and reads the refusals.
  */
 import { invariant } from "../../../src/assert.js";
-import { inventoryMovedBy } from "../../../src/forms/drill.js";
+import { inventoryMovedBy } from "../../../src/forms/moved-inventory.js";
 import { membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
 import { call, splitAtom, unquote } from "../../../src/interpret/solve-clingo.js";
 import { candidateMoves, movedMembers } from "./build.js";
