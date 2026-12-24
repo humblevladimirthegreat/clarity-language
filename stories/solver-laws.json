@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 6
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "solver-word-test",
+        "phases": 5,
+        "size": 4
+      },
+      "at": "2026-12-24T19:13:36.544Z",
+      "by": "agent",
+      "from": 1,
+      "phase": null,
+      "reason": "runs over every example and sorts each break into a quoted typed exception, a fix or a story, as solver-word-test did; fewer items, so below the ratio",
+      "to": 2
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

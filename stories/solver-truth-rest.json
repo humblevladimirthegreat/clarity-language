@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 5
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "solver-word-test",
+        "phases": 5,
+        "size": 4
+      },
+      "at": "2026-12-24T19:13:35.450Z",
+      "by": "agent",
+      "from": 3,
+      "phase": null,
+      "reason": "a hand judgment with page quotes on each of about 90 solver rows, the cost that took solver-word-test from 2 phases to 5",
+      "to": 6
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

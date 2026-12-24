@@ -8,6 +8,21 @@
     "by": "agent",
     "value": 3
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "solver-word-test",
+        "phases": 5,
+        "size": 4
+      },
+      "at": "2026-12-24T19:13:34.513Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "solver-word-test left 39 known wrong answers in the epic's table where it had 13, each a solver encoding to settle against its page",
+      "to": 5
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }

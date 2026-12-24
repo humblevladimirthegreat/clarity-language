@@ -177109,5 +177109,582 @@
       "id": "learner-follow-ups-2026-12-24",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T18:45:10.677Z",
+    "by": "runner",
+    "command": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8994,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:45:13.449Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-24T18:45:13.430Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 34,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 8995,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-24T18:45:14.656Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T18:45:14.636Z",
+      "id": "form-guess-test",
+      "kind": "taken-up"
+    },
+    "seq": 8996,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:45:17.594Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-test",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8997,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:45:17.644Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-test",
+      "kind": "run-started"
+    },
+    "seq": 8998,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:46:50.462Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "session-added",
+      "session": "a30836fd-f63c-4c47-a085-a823b63b7eee"
+    },
+    "seq": 8999,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:46:53.123Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 0.55
+        },
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0.55
+      }
+    },
+    "seq": 9000,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:47:48.612Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "one-reader-per-command",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 9001,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:09:19.307Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-test",
+      "kind": "phase-started",
+      "session": "a14ef585-fcff-408c-ba23-5955e1f6234b"
+    },
+    "seq": 9002,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:09:36.023Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.26
+      },
+      "finished": "1",
+      "id": "form-guess-test",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 6.26
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.26
+      }
+    },
+    "seq": 9003,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:09:45.203Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 9004,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:10:49.622Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "phase-started",
+      "session": "0e74361b-5a67-48d0-8e19-9cf65855415f"
+    },
+    "seq": 9005,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:10:54.763Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "5",
+        "units": 0,
+        "usd": 1.57
+      },
+      "finished": "5",
+      "id": "solver-word-test",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 1.57
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 5",
+        "usd": 1.57
+      }
+    },
+    "seq": 9006,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:10:54.970Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "finishing"
+    },
+    "seq": 9007,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:10:55.039Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:10:55.011Z",
+      "id": "solver-word-test",
+      "kind": "step-begun",
+      "main": "2dde9bc4cff2ebf53ca573868a6af71921808b26",
+      "step": "retro",
+      "tip": "47e902675e0d197645bfb557154c9671e26d9f9c"
+    },
+    "seq": 9008,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:13:34.513Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "solver-word-test",
+        "phases": 5,
+        "size": 4
+      },
+      "from": 2,
+      "id": "solver-wrong-answers",
+      "kind": "resize",
+      "phase": null,
+      "reason": "solver-word-test left 39 known wrong answers in the epic's table where it had 13, each a solver encoding to settle against its page",
+      "to": 5
+    },
+    "seq": 9009,
+    "subject": {
+      "id": "solver-wrong-answers",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:13:35.450Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "solver-word-test",
+        "phases": 5,
+        "size": 4
+      },
+      "from": 3,
+      "id": "solver-truth-rest",
+      "kind": "resize",
+      "phase": null,
+      "reason": "a hand judgment with page quotes on each of about 90 solver rows, the cost that took solver-word-test from 2 phases to 5",
+      "to": 6
+    },
+    "seq": 9010,
+    "subject": {
+      "id": "solver-truth-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:13:36.544Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "solver-word-test",
+        "phases": 5,
+        "size": 4
+      },
+      "from": 1,
+      "id": "solver-laws",
+      "kind": "resize",
+      "phase": null,
+      "reason": "runs over every example and sorts each break into a quoted typed exception, a fix or a story, as solver-word-test did; fewer items, so below the ratio",
+      "to": 2
+    },
+    "seq": 9011,
+    "subject": {
+      "id": "solver-laws",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:14:23.038Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 1.98
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.98
+      }
+    },
+    "seq": 9012,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:14:23.093Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:14:23.063Z",
+      "id": "solver-word-test",
+      "kind": "step-begun",
+      "main": "a3440872388111bb59befea6e95e0ee89d989640",
+      "step": "rebase",
+      "tip": "3d07ab05a89438fe9801e7df017fb50bc6c2cce9"
+    },
+    "seq": 9013,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:14:23.213Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:14:23.199Z",
+      "id": "solver-word-test",
+      "kind": "step-begun",
+      "main": "a3440872388111bb59befea6e95e0ee89d989640",
+      "step": "rebase",
+      "tip": "5d473eb439ebd66ca3445187f501679e8d0839dc"
+    },
+    "seq": 9014,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:15:29.439Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9015,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:15:29.506Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:15:29.491Z",
+      "id": "solver-word-test",
+      "kind": "step-begun",
+      "main": "a3440872388111bb59befea6e95e0ee89d989640",
+      "step": "merge",
+      "tip": "9b4be418de33e23985aa57ecbb343d796d89c11f"
+    },
+    "seq": 9016,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:15:29.791Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:15:29.776Z",
+      "id": "solver-word-test",
+      "kind": "step-begun",
+      "main": "3007f46dacdfef1b3465eb8a18dab06fa4b2c50d",
+      "step": "fold",
+      "tip": "9b4be418de33e23985aa57ecbb343d796d89c11f"
+    },
+    "seq": 9017,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:15:30.191Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:15:30.176Z",
+      "id": "solver-word-test",
+      "kind": "step-begun",
+      "main": "3007f46dacdfef1b3465eb8a18dab06fa4b2c50d",
+      "step": "cleanup",
+      "tip": "9b4be418de33e23985aa57ecbb343d796d89c11f"
+    },
+    "seq": 9018,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:15:30.602Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 26,
+        "files_changed": 75,
+        "lines": {
+          "backlog": {
+            "added": 166,
+            "moved": 0,
+            "removed": 2
+          },
+          "code": {
+            "added": 665,
+            "moved": 8,
+            "removed": 48
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 25,
+            "moved": 0,
+            "removed": 25
+          },
+          "meta": {
+            "added": 30,
+            "moved": 0,
+            "removed": 5
+          },
+          "other": {
+            "added": 318,
+            "moved": 0,
+            "removed": 9
+          },
+          "test": {
+            "added": 206,
+            "moved": 0,
+            "removed": 13
+          }
+        },
+        "lines_added": 1410,
+        "lines_modified": 93,
+        "lines_removed": 102
+      },
+      "id": "solver-word-test",
+      "kind": "done"
+    },
+    "seq": 9019,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
   }
 ]
