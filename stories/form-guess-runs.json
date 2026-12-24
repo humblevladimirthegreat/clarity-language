@@ -1,7 +1,64 @@
 {
   "created": "2026-12-24T16:00:53.424Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.34
+      }
+    ],
+    "finished": [],
+    "park": {
+      "at": "2026-12-24T20:06:23.623Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "answer": {
+            "accepted": true,
+            "at": "2026-12-24T20:08:33.270Z",
+            "text": "(a). It costs about a fifth of the two larger sets, and it tells you what share of guesses is good for this language, which (b) never does. (b) is defensible, since strong and weak ideas already come apart. The rule for passing stays as written, so a second failure would end the paid runs."
+          },
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(a). It costs about a fifth of the two larger sets, and it tells you what share of guesses is good for this language, which (b) never does. (b) is defensible, since strong and weak ideas already come apart. The rule for passing stays as written, so a second failure would end the paid runs.",
+          "text": "**What to do now that the shortlist failed its check.** The story runs `strong` and `possible` only when the taught forms are guessed more often than the weak ideas. They were not: 5 of 25 taught forms (20%) against 3 of 9 weak ideas (33%). The fault is in the comparison. A taught form is asked just before the section that introduces it, so it often holds a stem or a rule its readers had no way to know, while an idea is made only of parts already taught. The judge is sound (none of 24 known pairs wrong), and strong ideas were guessed far more often than weak ones (13 of 17). Still, that second comparison was not the check set before the run, and its groups are small. The results are in `docs/backlog/ideas/unassigned-audit/guess-results.md`.\n   - (a) Make the bar fair, then check again. This story changes the command so that `shortlist` compares the ideas only with taught forms made of parts that earlier sections teach, and runs it again. The replies on the ideas are recorded, so only the new taught forms are paid for: at most about $60 by the estimator. `strong` and `possible` run only when it passes the same rule.\n   - (b) Run `strong` and `possible` now, with no taught bar. The estimates are $147 and $165; `shortlist` cost about 70% of its own. The ideas are then ranked only against each other.\n   - (c) Stop here. The story lands with the results of `shortlist` alone, and the 705 other ideas stay untested.\n\n   **Class:** blocking, Spending.\n   **Recommendation (medium):** (a). It costs about a fifth of the two larger sets, and it tells you what share of guesses is good for this language, which (b) never does. (b) is defensible, since strong and weak ideas already come apart. The rule for passing stays as written, so a second failure would end the paid runs."
+        }
+      ],
+      "lifted": "2026-12-24T20:08:33.270Z",
+      "phase": "1"
+    },
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": true,
+    "sessions": [
+      "1ef0905b-357d-4c8e-ac26-8571cb36d012"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 2.34
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.34
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-24T19:40:50.748Z"
   },
   "priority": {
     "at": "2026-12-24T18:00:49.544Z",

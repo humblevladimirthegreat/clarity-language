@@ -178188,5 +178188,650 @@
       "id": "form-guess-test",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T19:40:49.233Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9043,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:40:50.766Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:40:50.748Z",
+      "id": "form-guess-runs",
+      "kind": "taken-up"
+    },
+    "seq": 9044,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:40:51.494Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-runs",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9045,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:40:51.536Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-runs",
+      "kind": "run-started"
+    },
+    "seq": 9046,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:52:05.171Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "phase-started",
+      "session": "af98165e-258e-4b7b-b01d-7017222b9e76"
+    },
+    "seq": 9047,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:56:04.059Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.76
+      },
+      "finished": "1",
+      "id": "page-parser-differences",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 4.76
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.76
+      }
+    },
+    "seq": 9048,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:56:08.793Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 32
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 9049,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:06:21.900Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-runs",
+      "kind": "phase-started",
+      "session": "1ef0905b-357d-4c8e-ac26-8571cb36d012"
+    },
+    "seq": 9050,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:06:23.604Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.34
+      },
+      "id": "form-guess-runs",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 32
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 2.34
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.34
+      }
+    },
+    "seq": 9051,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:06:23.672Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-24T20:06:23.623Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). It costs about a fifth of the two larger sets, and it tells you what share of guesses is good for this language, which (b) never does. (b) is defensible, since strong and weak ideas already come apart. The rule for passing stays as written, so a second failure would end the paid runs.",
+            "text": "**What to do now that the shortlist failed its check.** The story runs `strong` and `possible` only when the taught forms are guessed more often than the weak ideas. They were not: 5 of 25 taught forms (20%) against 3 of 9 weak ideas (33%). The fault is in the comparison. A taught form is asked just before the section that introduces it, so it often holds a stem or a rule its readers had no way to know, while an idea is made only of parts already taught. The judge is sound (none of 24 known pairs wrong), and strong ideas were guessed far more often than weak ones (13 of 17). Still, that second comparison was not the check set before the run, and its groups are small. The results are in `docs/backlog/ideas/unassigned-audit/guess-results.md`.\n   - (a) Make the bar fair, then check again. This story changes the command so that `shortlist` compares the ideas only with taught forms made of parts that earlier sections teach, and runs it again. The replies on the ideas are recorded, so only the new taught forms are paid for: at most about $60 by the estimator. `strong` and `possible` run only when it passes the same rule.\n   - (b) Run `strong` and `possible` now, with no taught bar. The estimates are $147 and $165; `shortlist` cost about 70% of its own. The ideas are then ranked only against each other.\n   - (c) Stop here. The story lands with the results of `shortlist` alone, and the 705 other ideas stay untested.\n\n   **Class:** blocking, Spending.\n   **Recommendation (medium):** (a). It costs about a fifth of the two larger sets, and it tells you what share of guesses is good for this language, which (b) never does. (b) is defensible, since strong and weak ideas already come apart. The rule for passing stays as written, so a second failure would end the paid runs."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "form-guess-runs",
+        "kind": "story"
+      }
+    },
+    "seq": 9052,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:06:25.439Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T20:06:25.420Z",
+      "id": "reload-installs-packages",
+      "kind": "taken-up"
+    },
+    "seq": 9053,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:06:26.285Z",
+    "by": "runner",
+    "command": {
+      "id": "reload-installs-packages",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9054,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:06:26.473Z",
+    "by": "runner",
+    "command": {
+      "id": "reload-installs-packages",
+      "kind": "run-started"
+    },
+    "seq": 9055,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:06:33.604Z",
+    "by": "agent",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-24T20:06:33.535Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "solver-truth-check",
+        "kind": "story"
+      },
+      "text": "(a). A learner keeps one rule for every *except*. The page's own example already denies Alazun in words when it means to: `zuvayal vowurol. ul zalazun vowurol vul.` The class was unclear, so it takes the stricter one: the story sends an open truth to the user, and the epic's table and the pages point different ways."
+    },
+    "seq": 9056,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:06:33.690Z",
+    "by": "agent",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-24T20:06:33.535Z",
+      "kind": "decision-answered",
+      "n": 2,
+      "subject": {
+        "id": "solver-truth-check",
+        "kind": "story"
+      },
+      "text": "(a). What a closed list commits a speaker to is a theme of `purpose.md#open-and-closed-lists`, which says that its items are *the only ones in play*, so a false *either … or* shows up as a wrong claim. For *not*, `joins.md#negation-u` says the denial *reaches only the items in its list, and the rest of the sentence stands*. `joins.md#join-endings` gains an example with `zel`."
+    },
+    "seq": 9057,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:08:33.429Z",
+    "by": "agent",
+    "command": {
+      "accepted": true,
+      "at": "2026-12-24T20:08:33.270Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "form-guess-runs",
+        "kind": "story"
+      },
+      "text": "(a). It costs about a fifth of the two larger sets, and it tells you what share of guesses is good for this language, which (b) never does. (b) is defensible, since strong and weak ideas already come apart. The rule for passing stays as written, so a second failure would end the paid runs."
+    },
+    "seq": 9058,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:29:22.470Z",
+    "by": "runner",
+    "command": {
+      "id": "reload-installs-packages",
+      "kind": "phase-started",
+      "session": "d62b1c06-5e25-4fed-a15e-1ee71fb2af7f"
+    },
+    "seq": 9059,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:29:24.083Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.22
+      },
+      "finished": "1",
+      "id": "reload-installs-packages",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 32
+        },
+        "cells": {
+          "opus/process": 5.22
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.22
+      }
+    },
+    "seq": 9060,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:29:24.300Z",
+    "by": "runner",
+    "command": {
+      "id": "reload-installs-packages",
+      "kind": "finishing"
+    },
+    "seq": 9061,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:29:24.347Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T20:29:24.333Z",
+      "id": "reload-installs-packages",
+      "kind": "step-begun",
+      "main": "d15dd23db7772e560cb56513e8d0d00e58faac5b",
+      "step": "retro",
+      "tip": "2ecc55f3ae2b6a8325aa1e020f52bd365e423a72"
+    },
+    "seq": 9062,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:31:01.398Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "phase-started",
+      "session": "02d4cb5d-e6fd-437e-9c16-53296e65bcf8"
+    },
+    "seq": 9063,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:31:30.148Z",
+    "by": "runner",
+    "command": {
+      "id": "reload-installs-packages",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "cells": {
+          "opus/process": 1.03
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.03
+      }
+    },
+    "seq": 9064,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:31:30.203Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T20:31:30.187Z",
+      "id": "reload-installs-packages",
+      "kind": "step-begun",
+      "main": "d15dd23db7772e560cb56513e8d0d00e58faac5b",
+      "step": "rebase",
+      "tip": "fca25346b8b1d051be08a0ac12e697c9001198bd"
+    },
+    "seq": 9065,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:31:30.337Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T20:31:30.321Z",
+      "id": "reload-installs-packages",
+      "kind": "step-begun",
+      "main": "d15dd23db7772e560cb56513e8d0d00e58faac5b",
+      "step": "rebase",
+      "tip": "ad30c84689c7eca373596ae6b99a3950521ac726"
+    },
+    "seq": 9066,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:31:33.821Z",
+    "by": "runner",
+    "command": {
+      "id": "reload-installs-packages",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9067,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:31:33.904Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T20:31:33.888Z",
+      "id": "reload-installs-packages",
+      "kind": "step-begun",
+      "main": "d15dd23db7772e560cb56513e8d0d00e58faac5b",
+      "step": "merge",
+      "tip": "4ac9c891bcf264d476c49eab58c70ebce83d7f07"
+    },
+    "seq": 9068,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:31:34.121Z",
+    "by": "runner",
+    "command": {
+      "kind": "settings-reload",
+      "on": true,
+      "reason": "story flag: reload-installs-packages"
+    },
+    "seq": 9069,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-24T20:31:34.170Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T20:31:34.153Z",
+      "id": "reload-installs-packages",
+      "kind": "step-begun",
+      "main": "7e532c733aa6059937d81bfff0d046b54eaa980f",
+      "step": "fold",
+      "tip": "4ac9c891bcf264d476c49eab58c70ebce83d7f07"
+    },
+    "seq": 9070,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:31:34.778Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T20:31:34.762Z",
+      "id": "reload-installs-packages",
+      "kind": "step-begun",
+      "main": "7e532c733aa6059937d81bfff0d046b54eaa980f",
+      "step": "cleanup",
+      "tip": "4ac9c891bcf264d476c49eab58c70ebce83d7f07"
+    },
+    "seq": 9071,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:31:35.273Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 33,
+        "lines": {
+          "backlog": {
+            "added": 135,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 666,
+            "moved": 4,
+            "removed": 70
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 16,
+            "moved": 0,
+            "removed": 4
+          },
+          "other": {
+            "added": 223,
+            "moved": 0,
+            "removed": 6
+          },
+          "test": {
+            "added": 323,
+            "moved": 0,
+            "removed": 2
+          }
+        },
+        "lines_added": 1363,
+        "lines_modified": 68,
+        "lines_removed": 82
+      },
+      "id": "reload-installs-packages",
+      "kind": "done"
+    },
+    "seq": 9072,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
   }
 ]
