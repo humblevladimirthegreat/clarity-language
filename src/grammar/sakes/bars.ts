@@ -387,13 +387,11 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "bars.md#channel-bars", says: "*Than scheduled* = the PLAN bar `thagom`.", kind: "noise", about: "advice", why: "It maps an English phrasing onto the PLAN bar, a form the bar rows accept; no form is ruled out.", home: "choose sentence.subjectCoordPart.bar" },
-      { anchor: "bars.md#sake-bars", says: "Sake not named → the unspecified sake `uda` (`thudatham`).", kind: "noise", about: "advice", why: "It says which sake word to write when no sake is named; every met sake word is accepted as a bar, so no form is ruled out.", home: "choose sentence.subjectCoordPart.bar" },
     ],
     order: [
       { anchor: "bars.md#bars", order: ["sentence.subjectCoordPart.bar#bar-stance-word", "sentence.subjectCoordPart.bar#later-than-planned", "sentence.subjectCoordPart.bar#same-word-after", "barKind", "reserved.barKind", "sentence.subjectCoordPart.bar#owner-rule-bar", "barCount", "sentence.objectCoordPart.bar", "sentence.subjectCoordPart.bar#hook-and-its", "sentence.subjectCoordPart.bar#near-miss"] },
-      { anchor: "bars.md#channel-bars", order: ["barKind#channel-right-before", "sentence.subjectCoordPart.bar#after-comparison-same", "barKind#bars-live-than", "barKind#may-gives-no", "noise", "sentence.subjectCoordPart.bar#holder-on-bar"] },
-      { anchor: "bars.md#sake-bars", order: ["barKind#enough-too-met", "barKind#reaches-it-enough", "noise", "barKind#only-met-sake", "barKind#bar-keeps-its", "barKind#quality-as-scale", "sentence.subjectCoordPart.bar#named-sake-which", "sentence.subjectCoordPart.bar#time-scale-too"] },
+      { anchor: "bars.md#channel-bars", order: ["barKind#channel-right-before", "sentence.subjectCoordPart.bar#after-comparison-same", "barKind#bars-live-than", "barKind#may-gives-no", "choose sentence.subjectCoordPart.bar", "sentence.subjectCoordPart.bar#holder-on-bar"] },
+      { anchor: "bars.md#sake-bars", order: ["barKind#enough-too-met", "barKind#reaches-it-enough", "choose sentence.subjectCoordPart.bar", "barKind#only-met-sake", "barKind#bar-keeps-its", "barKind#quality-as-scale", "sentence.subjectCoordPart.bar#named-sake-which", "sentence.subjectCoordPart.bar#time-scale-too"] },
     ],
   },
 } satisfies GrammarFile;

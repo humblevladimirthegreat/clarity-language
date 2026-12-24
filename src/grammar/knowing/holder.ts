@@ -521,12 +521,11 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "holder.md#naming-a-holder", says: "The only way to name a holder, so a report of someone's view always says how you know it.", kind: "noise", about: "remark", why: "a design remark: it rules out no form beyond `holderHost`'s, which the section's *Only the seven channels and MAY* sentence states" },
-      { anchor: "holder.md#what-the-holder-covers", says: "The holder's view is their view now.", name: "holder-s-view", kind: "noise", about: "reading", why: "a reading claim about when the view holds, which no form marks; the next sentence states the form (a channel's own `/b/` beside a holder)", home: "reader word.xFamily.holder#holder-s-view" },
     ],
     order: [
       { anchor: "holder.md#naming-a-holder", order: ["word.xFamily.holder#holder-whose-view", "word.xFamily.holder#i-gather-azozon", "noise", "word.xFamily.holder#other-hosts-i", "word.xFamily.holder#holder-source-according", "hostedJob (src/grammar/knowing/core.ts)", "word.xFamily.holder#seam-letter-keeps", "resolve.carry.holder", "word.xFamily.holder#holder-word-ending", "holderSeamW", "word.xFamily.holder#topic-pronoun-and"] },
       { anchor: "holder.md#holder-plans-and-motives", order: ["word.xFamily.holder#someone-else-s", "word.xFamily.holder#seam-word-keeps"] },
-      { anchor: "holder.md#what-the-holder-covers", order: ["word.xFamily.holder#seam-word-is", "word.xFamily.holder#rest-of-clause", "stance.channel.grounds (src/grammar/knowing/channels.ts)", "word.xFamily.holder#may-joined-to", "word.xFamily.holder#seam-word-right", "holderSeamSpeaker#interlocutors-as-holder", "word.xFamily.holder#stay-yours-pronouns", "holderSeamSpeaker#you-are-never", "noise#holder-s-view", "word.xFamily.holder#channel-with-holder", "holderTwice", "reading.shortReply (src/grammar/fill-ask.ts)", "holderHost", "word.xFamily.holder#near-misses-upset"] },
+      { anchor: "holder.md#what-the-holder-covers", order: ["word.xFamily.holder#seam-word-is", "word.xFamily.holder#rest-of-clause", "stance.channel.grounds (src/grammar/knowing/channels.ts)", "word.xFamily.holder#may-joined-to", "word.xFamily.holder#seam-word-right", "holderSeamSpeaker#interlocutors-as-holder", "word.xFamily.holder#stay-yours-pronouns", "holderSeamSpeaker#you-are-never", "reader word.xFamily.holder#holder-s-view", "word.xFamily.holder#channel-with-holder", "holderTwice", "reading.shortReply (src/grammar/fill-ask.ts)", "holderHost", "word.xFamily.holder#near-misses-upset"] },
     ],
   },
 } satisfies GrammarFile;

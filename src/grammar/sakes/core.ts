@@ -228,7 +228,7 @@ export const grammar = {
         { anchor: "thanks-and-sorry.md#saying-sorry", says: "Sake root = the sake that was hurt: `thuwathum blawan.` Endings = the unmet sake word's own, changeability, how long the harm lasts (sakes#sake-changeability): `…thul blawan` irreversible (*I'm deeply sorry*), `…thum blawan` can be changed (the open ending when unknown), `…thur blawan` passing (*my bad*)." },
       ] },
       choose: [
-        { anchor: "thanks-and-sorry.md#saying-thanks", name: "pick-sake-actually", picks: [{ form: "`thawetham.`", when: "the help served relatedness" }, { form: "`thuwatham.`", when: "the help served competence" }] },
+        { anchor: "thanks-and-sorry.md#saying-thanks", name: "pick-sake-actually", picks: [{ form: "`thawetham.`", when: "the help served relatedness" }, { form: "`thuwatham.`", when: "the help served competence" }, { form: "the met word of the sake the help served", when: "any other sake" }] },
       ],
     },
     // ---- the stance vowel and the ending (`SAKE_FEATURE_CONSTRUCTIONS`): written one by one, since a set row would
@@ -500,17 +500,13 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "sakes.md#sake-inventory", says: "Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`.", kind: "noise", about: "remark", why: "a memory aid grouping the nine sakes by what they are about; no form rule" },
-      { anchor: "sakes.md#which-sake", says: "Pick the sake by what pays off: autonomy *I chose it*; competence *it worked, I can do this*; understanding *it makes sense, I learned something*; purpose *it matters*; relatedness *we're connected*; beneficence *someone is better off because of me*; pleasure *it feels good*; physical *my body is cared for and safe*.", name: "pick-sake-by", kind: "noise", about: "advice", why: "a gloss of what pays off for each sake, for picking one; no form rule", home: "choose word.reading.sake#pick-sake-by" },
-      { anchor: "sakes.md#which-sake", says: "No pick among the eight → `uda`.", name: "no-pick-among", kind: "noise", about: "advice", why: "restates the inventory's gloss of `uda`, the unspecified sake, as advice on picking; no form rule", home: "choose word.reading.sake#no-pick-among" },
-      { anchor: "sakes.md#which-sake", says: "An act that serves two sakes: name both.", name: "act-that-serves", kind: "noise", about: "advice", why: "advice on what to say; that two sake words stand on one clause is #word-shape's sentence (overlay.sake.stance)", home: "choose word.reading.sake#act-that-serves" },
-      { anchor: "sakes.md#time-horizon-endings-on-met", says: "Horizon unsure → `…tham`, the open ending (knowing.md#when-unsure).", name: "horizon-unsure-open", kind: "noise", about: "advice", why: "advice on choosing an ending when unsure (knowing.md#when-unsure); every ending parses, so no form is ruled out", home: "choose sake.ending.open.abstract#horizon-unsure-open" },
       { anchor: "sakes.md#time-horizon-endings-on-met", says: "Neither end is better.", name: "neither-end-is", kind: "noise", about: "remark", why: "a remark on the endings' worth; no form rule" },
     ],
     order: [
       { anchor: "sakes.md#sake-inventory", order: ["word.xFamily.sake", "word.reading.sake", "noise"] },
-      { anchor: "sakes.md#which-sake", order: ["noise#pick-sake-by", "noise#no-pick-among", "noise#act-that-serves", "word.reading.sake#near-pairs-competence"] },
+      { anchor: "sakes.md#which-sake", order: ["choose word.reading.sake#pick-sake-by", "choose word.reading.sake#no-pick-among", "choose word.reading.sake#act-that-serves", "word.reading.sake#near-pairs-competence"] },
       { anchor: "sakes.md#met", order: ["sake.stance.open", "word.reading.sake", "word.xFamily.sake", "sake.ending.open.abstract"] },
-      { anchor: "sakes.md#time-horizon-endings-on-met", order: ["sake.ending.open.concrete#ending-on-word", "sake.ending.open.resume", "noise#horizon-unsure-open", "noise#neither-end-is", "sake.ending.open.concrete#contrast-in-long"] },
+      { anchor: "sakes.md#time-horizon-endings-on-met", order: ["sake.ending.open.concrete#ending-on-word", "sake.ending.open.resume", "choose sake.ending.open.abstract#horizon-unsure-open", "noise#neither-end-is", "sake.ending.open.concrete#contrast-in-long"] },
       { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", order: ["sake.stance.close#belonging-of-yours", "sake.stance.close#contrast-serves-competence", "sake.ending.close.concrete", "sake.stance.close#one-noun-can"] },
       { anchor: "sakes.md#word-shape", order: ["word.xFamily.sake", "sake.stance.open", "sakeStackedVowel", "sakeEnding", "sakeSlot", "word.reading.sake#on-after-it", "word.reading.sake#any-sake-root"] },
       { anchor: "sakes.md#personal-possession", order: ["word.reading.sake", "overlay.sake.nextDescriber#any-sake-root", "overlay.sake.nextDescriber#sake-word-before", "overlay.stimulus.adjective", "sakeSlot"] },

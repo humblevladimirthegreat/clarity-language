@@ -421,10 +421,9 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "label-seams.md#reach-vowels", says: "This order is the size series: `a`{data-form=form.vowelSeries.open} widest or most, `o`{data-form=form.vowelSeries.back}, `e`{data-form=form.vowelSeries.front}, `u`{data-form=form.vowelSeries.close} narrowest or none; the same order as a root's middle vowel (your size or bigger … nothing measurable) and a sake word's stance (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met … `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet).", name: "this-order-is", kind: "noise", about: "reading", why: "names the vowel order the reach vowels share with a root's middle vowel and a sake word's stance, each taught on its own page; no form is ruled out", home: "reader scope.vowel.open#this-order-is" },
     ],
     order: [
-      { anchor: "label-seams.md#reach-vowels", order: ["word.xFamily.scope#reach-vowel-how", "word.xFamily.scope#shape-root-mid", "word.xFamily.scope#label-reach-slot", "scope.vowel.open#biggest-to-smallest", "noise#this-order-is", "scope.vowel.open#angry-this-time", "labelReachSlot", "reserved.labelReachStem", "scope.vowel.front", "word.reading.restrictor (src/grammar/restrictors/core.ts)", "word.xFamily.scope#at-every-time"] },
+      { anchor: "label-seams.md#reach-vowels", order: ["word.xFamily.scope#reach-vowel-how", "word.xFamily.scope#shape-root-mid", "word.xFamily.scope#label-reach-slot", "scope.vowel.open#biggest-to-smallest", "reader scope.vowel.open#this-order-is", "scope.vowel.open#angry-this-time", "labelReachSlot", "reserved.labelReachStem", "scope.vowel.front", "word.reading.restrictor (src/grammar/restrictors/core.ts)", "word.xFamily.scope#at-every-time"] },
       { anchor: "label-seams.md#reach-stacks", order: ["scope.vowel.closeOpen#two-reach-vowels", "scope.vowel.closeOpen#pairs-read-like", "scope.vowel.openFront", "role.scope.backFront"] },
     ],
   },

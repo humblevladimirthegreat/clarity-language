@@ -722,20 +722,18 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "speech-moves.md#turn-y", says: "turn = one speech move (statement, question, command, other act; also talk only to yourself).", kind: "noise", about: "remark", why: "a definition of *turn*; no form is ruled out" },
-      { anchor: "speech-moves.md#turn-edge", says: "Later pages add their own slot to this template.", kind: "noise", about: "pointer", why: "a pointer to later pages; no form is ruled out", home: "drop" },
       { anchor: "speech-moves.md#continue-x", says: "Therefore a cat runs.", name: "therefore-cat-runs", kind: "noise", about: "remark", why: "the second sentence of the example's English gloss; no rule" },
       { anchor: "speech-moves.md#continue-x", says: "Does a cat run?", name: "does-cat-run", kind: "noise", about: "remark", why: "the second sentence of the example's English gloss; no rule" },
-      { anchor: "firm-soft.md#firm-or-soft-act", says: "Unsure how firmly to hold an act → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing.md#when-unsure).", kind: "noise", about: "advice", why: "advice on which ending to choose; no form is ruled out", home: "choose sentence.leftEdge.Force" },
       { anchor: "speech-moves.md#vocative", says: "A call only says who is addressed, never changes the claim → it changes nothing a stance word says.", kind: "pending", why: "only the `call` family's `order: commutes` (`speech/frames.ts`) says a call and a stance word cover each other either way, and `--prose` counts no family row's cite as backing" },
     ],
     order: [
-      { anchor: "firm-soft.md#firm-or-soft-act", order: ["sentence.leftEdge.Force#act-word-act", "force.rankMore#you-stand-behind", "force.and#vowel-picks-act", "force.and#write-act-word", "sentence.leftEdge.Force#each-soft-word", "noise", "force.and#may-still-states", "force.rankMore#let-s-with", "polar.starter (src/grammar/questions/polar.ts)", "turnSeriesCall", "sentence.leftEdge.Hook (src/grammar/hooks/discourse.ts)"] },
+      { anchor: "firm-soft.md#firm-or-soft-act", order: ["sentence.leftEdge.Force#act-word-act", "force.rankMore#you-stand-behind", "force.and#vowel-picks-act", "force.and#write-act-word", "sentence.leftEdge.Force#each-soft-word", "choose sentence.leftEdge.Force", "force.and#may-still-states", "force.rankMore#let-s-with", "polar.starter (src/grammar/questions/polar.ts)", "turnSeriesCall", "sentence.leftEdge.Hook (src/grammar/hooks/discourse.ts)"] },
       { anchor: "firm-soft.md#act-for-now", order: ["force.and#third-act-word", "force.and#provisional-statement-as", "force.orExactlyOne", "force.rankMore#command-for-now", "force.not#hold-off-don", "force.not#contrast-forbids-outright", "force.rankMore#is-not-soft", "sentence.leftEdge.Force"] },
       { anchor: "speech-moves.md#turn-y", order: ["noise", "turnMidSentence#word-starts-new", "turnMidSentence#word-after-finished", "turnMidSentence#period-closes-body", "finalPeriod"] },
       { anchor: "speech-moves.md#vocative", order: ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative#word-in-is", "token.yVocative", "sentence.turnWord.Vocative#near-miss", "sentence.turnWord.gPackage", "sentence.turnWord.Vocative#call-by-kind", "pending", "turnMidSentence", "link.listener"] },
       { anchor: "speech-moves.md#interjections-reactions", order: ["sentence.reaction.Interjection", "token.yInterjection", "sentence.reaction.gPackage", "sentence.leftEdge.reaction"] },
       { anchor: "speech-moves.md#speech-act-statement-question-command", order: ["token.force", "sentence.leftEdge.Force#act-word-vowel", "force.and", "sentence.leftEdge.Force#call-can-come"] },
-      { anchor: "speech-moves.md#turn-edge", order: ["sentence.leftEdge.Force", "turnMidSentence", "noise"] },
+      { anchor: "speech-moves.md#turn-edge", order: ["sentence.leftEdge.Force", "turnMidSentence"] },
       { anchor: "speech-moves.md#act-word-order", order: ["sentence.unit.objectCoord (src/grammar/clause/core.ts)", "sentence.leftEdge.Force#statement-verb-late", "sentence.leftEdge.Force#act-word-s", "sentence.leftEdge.Force#only-command-starts", "sentence.unit.extraNounCoord (src/grammar/clause/core.ts)", "sentence.leftEdge.Force#question-with-no"] },
       { anchor: "speech-moves.md#continue-x", order: ["turnMidSentence#word-continues-speech", "sentence.bodyClause.Linker", "noise#therefore-cat-runs", "turnMidSentence#contrast-starts-new", "noise#does-cat-run"] },
     ],

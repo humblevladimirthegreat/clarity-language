@@ -147,7 +147,7 @@ Every stage page has its agent summaries written from the grammar files, and nob
 | a memory cue | `cue` of a form table member or of `data/closed-words.csv`, `mnemonic` of `data/lexicon-overlays.csv` | `cue` and the member by its set and job (`cue form.vowelSeries.open`), several joined with `+` |
 | a near miss | the `advice` of the rejection row that rules the confusion out | `near ROW` |
 
-A noise sentence whose `home` names one (or `drop`, for one that only points elsewhere) still renders. It waits there until the user has reviewed the two side by side; then the entry goes and the order list names the home.
+A noise sentence that a home is to replace names it in `home` (or `drop`, for one that only points elsewhere) and still renders until the user has reviewed the two side by side. Then the entry goes and the order list names the home; a sentence the user keeps loses its `home` and stays owned text.
 
 One file orders all the sections of a page, in its `summaries.order`: `{ anchor, order }`. A sentence is named there, and in a `saidBy`, by its owner (a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`), then `#NAME` when it has a name, then ` (FILE)` when another file holds it. One list names every sentence of a section, whichever files own them, and the check fails one that leaves a sentence out.
 

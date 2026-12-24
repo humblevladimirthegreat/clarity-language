@@ -231,13 +231,12 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "topic.md#topic-resets", says: "introduce, return, clear each start a new topic stretch = the sentences from that change to the next one; the change sets only the topic.", kind: "noise", about: "remark", why: "defines the topic stretch; what a change leaves alone is the next sentence's rule" },
-      { anchor: "topic.md#topic-return", says: "Names: `xazozon` and `xazozor` pick the same person → choose by what the listener should hear, something new or a way back.", kind: "noise", about: "advice", why: "advice on choosing between two forms that both parse and both read as the same person; no form is ruled out", home: "choose resolve.topic.bound" },
     ],
     order: [
       { anchor: "topic.md#topic", order: ["topicUnbound#topic-set-only", "topicUnbound#conversation-starts-with", "reserved.topicOnlyQuestion (src/grammar/questions/polar.ts)", "topicUnbound#return-whole-stem", "topicUnbound#clear-no-topic", "topicUnbound#persists-through-clause", "linkerMidSentence (src/grammar/dependents/linkers.ts)", "topicUnbound#one-topic-at", "resolve.topic.bound#person-topics-fixed", "resolve.topic.bound#topic-word-needs"] },
       { anchor: "topic.md#topic-pronoun", order: ["resolve.topic.bound#topic-pronoun-star", "resolve.topic.bound#topic-sees-itself", "resolve.topic.bound#after-both-speakers", "resolve.topic.bound#dropped-subject-is", "topicOfTopic#never-topic-word", "topicUnbound#no-topic-set", "topicUnbound#one-line-key", "topicOfTopic#keep-ordinary-senses", "topicUnbound#another-subject-leaves"] },
       { anchor: "topic.md#topic-resets", order: ["noise", "pointerUnbound (src/grammar/pronouns/pointers.ts)"] },
-      { anchor: "topic.md#topic-return", order: ["resolve.topic.bound#both-set-topic", "noise", "resolve.topic.bound#kinds-dog-new", "topicUnbound#on-linker-stem", "topicUnbound#return-makes-no"] },
+      { anchor: "topic.md#topic-return", order: ["resolve.topic.bound#both-set-topic", "choose resolve.topic.bound", "resolve.topic.bound#kinds-dog-new", "topicUnbound#on-linker-stem", "topicUnbound#return-makes-no"] },
       { anchor: "topic.md#topic-groups", order: ["word.plural.joiner (src/grammar/plurality.ts)", "resolve.topic.bound"] },
       { anchor: "topic.md#topic-dependents", order: ["linkerMidSentence#topic-word-cannot (src/grammar/dependents/linkers.ts)", "overlay.about.adverb", "topicUnbound", "asideTopic (src/grammar/spans/words.ts)", "resolve.topic.bound", "linkerMidSentence#clause-join-dependent (src/grammar/dependents/linkers.ts)"] },
       { anchor: "topic.md#topic-question", order: ["overlay.about.adverb", "resolve.topic.bound", "topicUnbound"] },

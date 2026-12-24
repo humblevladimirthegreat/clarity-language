@@ -399,11 +399,9 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "tag-pronouns.md#naming-with-a-tag", says: "Leave it out when a name does the job (`zazozor` resumes from anywhere); use it for something with no name, a long compound stem, two of the same kind, or where a role pointer would pick someone newer.", name: "leave-it-out", kind: "noise", about: "advice", why: "advice on when to use a tag; every choice parses, so no form is ruled out", home: "choose word.family.tag#leave-it-out" },
-      { anchor: "tag-pronouns.md#naming-with-a-tag", says: "Cue: `w`{data-form=form.wordMark.roleMarker} ≈ *we call it*.", name: "cue-we-call", kind: "noise", about: "cue", why: "a memory cue for the letter `w`; no form rule", home: "cue form.wordMark.roleMarker" },
     ],
     order: [
-      { anchor: "tag-pronouns.md#naming-with-a-tag", order: ["tagSlot", "tagEnding", "word.family.tag#vowels-tags-o", "sentence.npPackage.tag#right-after-same", "token.tagAssign", "word.family.tag#tag-only-vowels", "resolve.tag.bound#newer-or-phrase", "tagUnbound", "sentence.npPackage.tag#pseudonym-one-real", "sentence.npPackage.tag#assigned-like-after", "tagPlural#as-on-noun", "sentence.npCoordPart.groupTag", "resolve.tag.bound#share-s-part", "tagPronoun#no-tag-on", "tagPlural#takes-no-share", "tagPronoun#topic-pronoun-topic", "reserved.tagSlot.yx", "resolve.tag.bound#tag-lasts-until", "noise#leave-it-out", "noise#cue-we-call"] },
+      { anchor: "tag-pronouns.md#naming-with-a-tag", order: ["tagSlot", "tagEnding", "word.family.tag#vowels-tags-o", "sentence.npPackage.tag#right-after-same", "token.tagAssign", "word.family.tag#tag-only-vowels", "resolve.tag.bound#newer-or-phrase", "tagUnbound", "sentence.npPackage.tag#pseudonym-one-real", "sentence.npPackage.tag#assigned-like-after", "tagPlural#as-on-noun", "sentence.npCoordPart.groupTag", "resolve.tag.bound#share-s-part", "tagPronoun#no-tag-on", "tagPlural#takes-no-share", "tagPronoun#topic-pronoun-topic", "reserved.tagSlot.yx", "resolve.tag.bound#tag-lasts-until", "choose word.family.tag#leave-it-out", "cue form.wordMark.roleMarker"] },
       { anchor: "tag-pronouns.md#tag-pairs", order: ["word.family.tag#pair-role-letter", "word.family.tag#six-stacks-one", "resolve.tag.bound#both-together-says", "tagUnbound#their-parts-in", "tagPlural", "tagUnbound#on-and-both", "tagPairAssign", "resolve.tag.bound#recalls-two-pseudonyms"] },
     ],
   },

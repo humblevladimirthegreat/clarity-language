@@ -527,13 +527,11 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "more-hinges.md#result-hinge", says: "Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun.", kind: "noise", about: "reading", why: "a pointer to the Beginner hinges, whose rows dependents.md's sections state; no form is ruled out here", home: "reader overlay.although.stance" },
-      { anchor: "more-hinges.md#time-hinge-on-noun", says: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack.", kind: "noise", about: "reading", why: "a memory cue and the root's noun reading; no form is ruled out", home: "reader overlay.after.adjective" },
       { anchor: "more-hinges.md#result-hinge", says: "`hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence.", kind: "pending", why: "the reader does so (a front `thevemem` orders over the hinge, `slot:stance > overlay:clause_hinge:adverb`, and after `xahom` stays on the first sentence), but by the stance and hinge families' `order: text`, family row fields whose cites back no sentence; no construction row states it" },
     ],
     order: [
-      { anchor: "more-hinges.md#result-hinge", order: ["overlay.soResult.adverb#so-that-result", "overlay.soResult.adverb#result-really-happened", "overlay.soResult.adverb#no-degree-word", "overlay.soResult.adverb#noun-in-place", "pending", "linkerMidSentence (src/grammar/dependents/linkers.ts)", "noise"] },
-      { anchor: "more-hinges.md#time-hinge-on-noun", order: ["overlay.while.adjective", "overlay.after.adjective", "overlay.although.adjective", "noise"] },
+      { anchor: "more-hinges.md#result-hinge", order: ["overlay.soResult.adverb#so-that-result", "overlay.soResult.adverb#result-really-happened", "overlay.soResult.adverb#no-degree-word", "overlay.soResult.adverb#noun-in-place", "pending", "linkerMidSentence (src/grammar/dependents/linkers.ts)", "reader overlay.although.stance"] },
+      { anchor: "more-hinges.md#time-hinge-on-noun", order: ["overlay.while.adjective", "overlay.after.adjective", "overlay.although.adjective", "reader overlay.after.adjective"] },
     ],
   },
 } satisfies GrammarFile;

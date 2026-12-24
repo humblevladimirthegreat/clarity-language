@@ -279,14 +279,12 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "intention.md#plan", says: "Default `thagom`.", name: "default", kind: "noise", about: "advice", why: "the ending to pick when unsure (knowing.md#when-unsure); every ending is accepted, so no form is ruled out", home: "choose overlay.plan.stance#default" },
       { anchor: "intention.md#plan", says: "No level is better: match the detail to the plan.", name: "no-level-is", kind: "noise", about: "remark", why: "usage advice; no form is ruled out" },
-      { anchor: "intention.md#plan", says: "From the speaker, `thagom` is taken as no backups yet (else `thagol`).", name: "from-speaker-is", kind: "noise", about: "reading", why: "what a listener infers from the ending; no form is ruled out", home: "reader overlay.plan.stance#from-speaker-is" },
       { anchor: "try.md#trying", says: "As a plain noun the root keeps its meaning (`zowal` a tube).", kind: "noise", about: "lexicon", why: "a gloss of the root's own lexicon sense (`owa`, tube); the attempt reading needs `/h/` (the overlay row's slot), and no form is ruled out" },
       { anchor: "want-and-decide.md#decision-revisability", says: "As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick).", kind: "noise", about: "lexicon", why: "a gloss of the root's own lexicon sense (`oge`, check); the DECISION reading needs `/th/` (the overlay row's slot), and no form is ruled out" },
     ],
     order: [
-      { anchor: "intention.md#plan", order: ["overlay.plan.stance#plan-ending-as", "noise#default", "overlay.plan.stance#contrast-i-plan", "joinlessRun (src/grammar/joins/lists.ts)", "overlay.plan.stance#plan-is-speaker", "retiredIntentionRoot", "overlay.plan.stance#whole-sentence-scope", "overlay.plan.stance#endings-how-fully", "noise#no-level-is", "noise#from-speaker-is"] },
+      { anchor: "intention.md#plan", order: ["overlay.plan.stance#plan-ending-as", "choose overlay.plan.stance#default", "overlay.plan.stance#contrast-i-plan", "joinlessRun (src/grammar/joins/lists.ts)", "overlay.plan.stance#plan-is-speaker", "retiredIntentionRoot", "overlay.plan.stance#whole-sentence-scope", "overlay.plan.stance#endings-how-fully", "noise#no-level-is", "reader overlay.plan.stance#from-speaker-is"] },
       { anchor: "try.md#trying", order: ["overlay.attempt.adverb#attempt-ending-word", "overlay.attempt.adverb#says-attempt-happens", "overlay.attempt.adverb#intention-adverb-about", "overlay.plan.stance", "joinlessRun (src/grammar/joins/lists.ts)", "noise", "overlay.attempt.adverb#endings-commitment-on", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "try.md#fallback", order: ["sentence.clause.midJoin (src/grammar/joins/clauses.ts)", "overlay.attempt.adverb", "overlay.plan.stance"] },
       { anchor: "want-and-decide.md#want", order: ["overlay.want.stance#want-ending-as", "overlay.want.stance#azozon-walks-vs", "hostedJob (src/grammar/knowing/core.ts)", "overlay.want.stance#wanting-person-or", "overlay.want.stance#contrast-set-want", "overlay.want.stance#near-miss"] },

@@ -347,10 +347,9 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "polar-inventory.md#the-six-polar-words", says: "Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle.", name: "thinking-aloud-correction", kind: "noise", about: "reading", why: "glosses what three polar words mark when you think aloud on your own; no form is ruled out", home: "reader sentence.leftEdge.Polar#thinking-aloud-correction" },
     ],
     order: [
-      { anchor: "polar-inventory.md#the-six-polar-words", order: ["token.polar#six-polar-words", "token.polar#first-vowel-family", "polar.fuller", "token.polar#endings-on-settled", "polar.starter", "tone.scope.word (src/grammar/questions/core.ts)", "sentence.leftEdge.Polar", "noise#thinking-aloud-correction", "sentence.leftEdge.Polar#not-inside-clause", "polarOrder#turn-edge-slot", "token.polar#endings-closed-vowel", "polarOrder#two-polar-words"] },
+      { anchor: "polar-inventory.md#the-six-polar-words", order: ["token.polar#six-polar-words", "token.polar#first-vowel-family", "polar.fuller", "token.polar#endings-on-settled", "polar.starter", "tone.scope.word (src/grammar/questions/core.ts)", "sentence.leftEdge.Polar", "reader sentence.leftEdge.Polar#thinking-aloud-correction", "sentence.leftEdge.Polar#not-inside-clause", "polarOrder#turn-edge-slot", "token.polar#endings-closed-vowel", "polarOrder#two-polar-words"] },
       { anchor: "polar-inventory.md#check-backs", order: ["reading.checkBack#check-back-act", "reading.checkBack#after-claim-right", "reading.checkBack#after-two-stacked", "polar.pair", "reading.checkBack#polar-word-alone", "reading.checkBack#any-act-word"] },
       { anchor: "polar-inventory.md#confirming-a-negative", order: ["token.polar#question-that-already", "sentence.leftEdge.Polar", "token.polar#offer-words-still"] },
       { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", order: ["reading.shortReply#yes-no-question (src/grammar/fill-ask.ts)", "reading.shortReply#single-item-confirm (src/grammar/fill-ask.ts)", "ask.fillAsk (src/grammar/questions/core.ts)"] },
