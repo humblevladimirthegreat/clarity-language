@@ -168322,5 +168322,765 @@
       "id": "summaries-drop-cues",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T05:51:39.668Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-drop-cues",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8577,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:51:41.550Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T05:51:41.533Z",
+      "id": "summaries-sound-lexicon",
+      "kind": "taken-up"
+    },
+    "seq": 8578,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:51:42.536Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8579,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:51:42.578Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "run-started"
+    },
+    "seq": 8580,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:11:42.171Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "phase-started",
+      "session": "66e869c7-11fe-48d0-968e-78550c6438d1"
+    },
+    "seq": 8581,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:11:43.732Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.32
+      },
+      "id": "summaries-sound-lexicon",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 4.32
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.32
+      }
+    },
+    "seq": 8582,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:11:43.784Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-24T06:11:43.738Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). Every rule a reader acts on is still stated; what goes is a drill control its own page explains, a line about a table, and pointers a summary's reader cannot use.",
+            "text": "**The coverage report for the sound and root sentences.** 94 owned summary sentences on `phonology.md`, `phonotactics.md`, `letter-names.md`, `singability.md`, `place-name-roots.md`, `root-tails.md` and `tail-suffixes.md` now have a home in a sound row or the root rules, and wait beside it. The report is `tmp/out/summary-homes.md` in the run worktree (`npm run grammar-rows -- --homes` with those seven pages prints it again): each sentence as it is now, beside what replaces it. Most keep every word; the rest change a connecting word, or merge two sentences that said the same (country names have no tail) or belong together (the `ogoze` spelling example). Two are dropped with nothing in their place: the pitch drill's *Check me* and *Strict* tolerances, and the line that only announces the table of singable word shapes. Two also lose a pointer to other pages (*later pages name each family's set*, *as on phonology.md#opposite-vowels*).\n   - (a) Accept the report: the owned text goes, and the sound rows and root rules render the seven pages' summaries.\n   - (b) Accept it apart from the sentences you name, which keep their owned text.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). Every rule a reader acts on is still stated; what goes is a drill control its own page explains, a line about a table, and pointers a summary's reader cannot use."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "summaries-sound-lexicon",
+        "kind": "story"
+      }
+    },
+    "seq": 8583,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:11:45.251Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T06:11:45.237Z",
+      "id": "summaries-templates",
+      "kind": "taken-up"
+    },
+    "seq": 8584,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:11:46.084Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8585,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:11:46.113Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "run-started"
+    },
+    "seq": 8586,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:27:49.616Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "phase-started",
+      "session": "7fee0daf-32bb-4cdb-bf08-2c900b5758d6"
+    },
+    "seq": 8587,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:27:59.452Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.25
+      },
+      "finished": "1",
+      "id": "summaries-templates",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 4.25
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.25
+      }
+    },
+    "seq": 8588,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:44:15.755Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "phase-started",
+      "session": "a165b48a-c394-4d09-aa0d-6d8f7c2ad07b"
+    },
+    "seq": 8589,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:44:26.692Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.18
+      },
+      "finished": "2",
+      "id": "summaries-templates",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 5.18
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.18
+      }
+    },
+    "seq": 8590,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:56:36.941Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "phase-started",
+      "session": "84923fb8-9f16-4939-b0f9-6740b3ec5e3d"
+    },
+    "seq": 8591,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:56:38.660Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 3.14
+      },
+      "id": "summaries-templates",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 3.14
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 3.14
+      }
+    },
+    "seq": 8592,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:56:38.721Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-24T06:56:38.668Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). Each new sentence states the same rule, and it follows the row when the row changes. In a trial render, every form they name was in its section. What is lost: the English examples (*five dogs*, *Alazun*), the join sentence's word that the one-vowel joins do take `-r`, and the terms *call* and *degree word* in the call sentence. If you want to keep any, keep those two.",
+            "text": "**Review of the summary sentences the templates replace.** Templates can take over 12 of the 2,142 hand-written rule sentences in the agent summaries. Agents read these summaries; learners don't. Nothing has changed on a page yet. The other sentences stay hand-written, because no row field holds what they say (a reading, an example with its English, a contrast or advice). The 12, old then new (the same list is in `tmp/out/summary-homes.md` in the run worktree):\n   - `mirative.md#mirative`: \"Nothing goes in `/b/` right after MIRATIVE: a noun or a name there (*five dogs*, *Alazun*) = not a sentence.\" becomes \"Nothing goes in `/b/` right after `themem`, `themel` or `themer`: a noun, a name, an offset from now or a date there = not a sentence.\"\n   - `notional.md#notional-as-if-framing`, `try.md#trying` and `residue-and-former.md#former-climate`: the same change, naming `theyum` / `theyur` / `theyul` (only a date goes there), `howal` / `howam` / `howar`, and `haram` and `helam` in a sentence each.\n   - `joins.md#unspecified-member-r-phrase`: \"`-r` goes only on a one-vowel join (`a` / `o` / `e` / `u`), not on a two-vowel join such as `ua`.\" becomes \"There is no `/z/`, `/d/`, `/b/`, `/v/`, `/x/`, `/ɡ/`, `/h/` or `/w/` join word with the vowel `ao`, `ua`, `uo`, `ae`, `oe` or `ue` in `-r`.\"\n   - `discourse-hooks.md#discourse`: \"A hook on `-n` (`an`, `on`, `en`, `un`) has no reading there.\" becomes \"A discourse hook in `-n` never stands at the front of a sentence, at the start of a joined clause or right after a linker.\"\n   - `knowing.md#live-vs-memory`: \"Never both on one claim.\" becomes \"A `/th/` MEMORY channel never shares a clause with a `/th/` LIVE channel.\"\n   - `more-turn-words.md#describe-turn-word`: \"A call takes no degree word.\" becomes \"A `/y/` word in `-n` never goes right after a `/w/` word.\"\n   - `role-parts.md#content-of-the-event`: \"No `a` pointer on `g` or `w`.\" becomes \"There is no role pointer with the vowel `a` for the part `/ɡ/`.\" and the same for `/w/`.\n   - `intention.md#plan`: \"Whole-sentence scope: next to another whole-sentence word, the earlier covers the later.\" becomes \"Covers its whole clause; next to another word that covers as much, the earlier covers the later.\"\n   - `can-and-cant.md#ability-fallback`, two sentences: \"Only these three letters take `oda`.\" becomes \"Goes only under `/h/`, `/w/` or `/v/`.\", and \"Its ending is `-l`, `-m` or `-r`.\" becomes \"Ends only in `-l`, `-m` or `-r`.\"\n   - (a) Accept the report: all 12 are replaced as listed.\n   - (b) Keep some: name the sentences (by section) that stay hand-written; the rest are replaced.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). Each new sentence states the same rule, and it follows the row when the row changes. In a trial render, every form they name was in its section. What is lost: the English examples (*five dogs*, *Alazun*), the join sentence's word that the one-vowel joins do take `-r`, and the terms *call* and *degree word* in the call sentence. If you want to keep any, keep those two."
+          }
+        ],
+        "phase": "3"
+      },
+      "subject": {
+        "id": "summaries-templates",
+        "kind": "story"
+      }
+    },
+    "seq": 8593,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:56:40.535Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T06:56:40.520Z",
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "taken-up"
+    },
+    "seq": 8594,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:56:40.556Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T06:56:40.520Z",
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "taken-up"
+    },
+    "seq": 8595,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:56:41.517Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8596,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T06:56:41.556Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "run-started"
+    },
+    "seq": 8597,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:02:30.292Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map: one cluster, C1, the findings' evidence read and at most 6 stories written, in one context",
+      "to": 1
+    },
+    "seq": 8598,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:19:37.449Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "phase-started",
+      "session": "333793b8-fa4b-4ba3-a62c-e2b9e4895cc0"
+    },
+    "seq": 8599,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:19:39.154Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.61
+      },
+      "finished": "1",
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 3.61
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.61
+      }
+    },
+    "seq": 8600,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:19:39.341Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "finishing"
+    },
+    "seq": 8601,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:19:39.378Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T07:19:39.365Z",
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "step-begun",
+      "main": "6b111e572feebbbf7ecb42f874d8916438580f64",
+      "step": "audit",
+      "tip": "3bc5b63f9bf09a38906791056f4924a097e84b12"
+    },
+    "seq": 8602,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:21:02.821Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "session-added",
+      "session": "650e1982-124c-4a9f-9a83-b0b7b52f9df0"
+    },
+    "seq": 8603,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:21:04.476Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 0.73
+        },
+        "shared": true,
+        "step": "audit",
+        "usd": 0.73
+      }
+    },
+    "seq": 8604,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:21:04.496Z",
+    "by": "runner",
+    "command": {
+      "auto": 1,
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "refill-recorded",
+      "written": 6
+    },
+    "seq": 8605,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:21:04.536Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T07:21:04.519Z",
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "step-begun",
+      "main": "6b111e572feebbbf7ecb42f874d8916438580f64",
+      "step": "retro",
+      "tip": "a3918b803da0c457f976f6ed27e700bbd5ab8173"
+    },
+    "seq": 8606,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:21:04.598Z",
+    "by": "runner",
+    "command": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "points": 0,
+        "skipped": "one phase, no incident",
+        "step": "retro",
+        "usd": 0
+      }
+    },
+    "seq": 8607,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:21:04.635Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T07:21:04.617Z",
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "step-begun",
+      "main": "6b111e572feebbbf7ecb42f874d8916438580f64",
+      "step": "rebase",
+      "tip": "a3918b803da0c457f976f6ed27e700bbd5ab8173"
+    },
+    "seq": 8608,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:21:04.737Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T07:21:04.724Z",
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "step-begun",
+      "main": "6b111e572feebbbf7ecb42f874d8916438580f64",
+      "step": "merge",
+      "tip": "c7cddfe99e7306d036ce090a734a59795e7f84a8"
+    },
+    "seq": 8609,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:21:04.888Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T07:21:04.871Z",
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "step-begun",
+      "main": "487cedeac939a80f3f9c11d16d70e3cc24228e9a",
+      "step": "fold",
+      "tip": "c7cddfe99e7306d036ce090a734a59795e7f84a8"
+    },
+    "seq": 8610,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:21:05.386Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T07:21:05.371Z",
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "step-begun",
+      "main": "487cedeac939a80f3f9c11d16d70e3cc24228e9a",
+      "step": "cleanup",
+      "tip": "c7cddfe99e7306d036ce090a734a59795e7f84a8"
+    },
+    "seq": 8611,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T07:21:05.731Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 8,
+        "lines": {
+          "backlog": {
+            "added": 591,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 591,
+        "lines_modified": 1,
+        "lines_removed": 1
+      },
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "done"
+    },
+    "seq": 8612,
+    "subject": {
+      "id": "hygiene-refill-2026-12-23-2",
+      "kind": "story"
+    }
   }
 ]

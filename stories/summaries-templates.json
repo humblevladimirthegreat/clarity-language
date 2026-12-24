@@ -1,7 +1,113 @@
 {
   "created": "2026-12-23T01:07:45.899Z",
   "life": {
-    "status": "todo"
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.25
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.18
+      },
+      {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 3.14
+      }
+    ],
+    "finished": [
+      "1",
+      "2"
+    ],
+    "park": {
+      "at": "2026-12-24T06:56:38.668Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(a). Each new sentence states the same rule, and it follows the row when the row changes. In a trial render, every form they name was in its section. What is lost: the English examples (*five dogs*, *Alazun*), the join sentence's word that the one-vowel joins do take `-r`, and the terms *call* and *degree word* in the call sentence. If you want to keep any, keep those two.",
+          "text": "**Review of the summary sentences the templates replace.** Templates can take over 12 of the 2,142 hand-written rule sentences in the agent summaries. Agents read these summaries; learners don't. Nothing has changed on a page yet. The other sentences stay hand-written, because no row field holds what they say (a reading, an example with its English, a contrast or advice). The 12, old then new (the same list is in `tmp/out/summary-homes.md` in the run worktree):\n   - `mirative.md#mirative`: \"Nothing goes in `/b/` right after MIRATIVE: a noun or a name there (*five dogs*, *Alazun*) = not a sentence.\" becomes \"Nothing goes in `/b/` right after `themem`, `themel` or `themer`: a noun, a name, an offset from now or a date there = not a sentence.\"\n   - `notional.md#notional-as-if-framing`, `try.md#trying` and `residue-and-former.md#former-climate`: the same change, naming `theyum` / `theyur` / `theyul` (only a date goes there), `howal` / `howam` / `howar`, and `haram` and `helam` in a sentence each.\n   - `joins.md#unspecified-member-r-phrase`: \"`-r` goes only on a one-vowel join (`a` / `o` / `e` / `u`), not on a two-vowel join such as `ua`.\" becomes \"There is no `/z/`, `/d/`, `/b/`, `/v/`, `/x/`, `/ɡ/`, `/h/` or `/w/` join word with the vowel `ao`, `ua`, `uo`, `ae`, `oe` or `ue` in `-r`.\"\n   - `discourse-hooks.md#discourse`: \"A hook on `-n` (`an`, `on`, `en`, `un`) has no reading there.\" becomes \"A discourse hook in `-n` never stands at the front of a sentence, at the start of a joined clause or right after a linker.\"\n   - `knowing.md#live-vs-memory`: \"Never both on one claim.\" becomes \"A `/th/` MEMORY channel never shares a clause with a `/th/` LIVE channel.\"\n   - `more-turn-words.md#describe-turn-word`: \"A call takes no degree word.\" becomes \"A `/y/` word in `-n` never goes right after a `/w/` word.\"\n   - `role-parts.md#content-of-the-event`: \"No `a` pointer on `g` or `w`.\" becomes \"There is no role pointer with the vowel `a` for the part `/ɡ/`.\" and the same for `/w/`.\n   - `intention.md#plan`: \"Whole-sentence scope: next to another whole-sentence word, the earlier covers the later.\" becomes \"Covers its whole clause; next to another word that covers as much, the earlier covers the later.\"\n   - `can-and-cant.md#ability-fallback`, two sentences: \"Only these three letters take `oda`.\" becomes \"Goes only under `/h/`, `/w/` or `/v/`.\", and \"Its ending is `-l`, `-m` or `-r`.\" becomes \"Ends only in `-l`, `-m` or `-r`.\"\n   - (a) Accept the report: all 12 are replaced as listed.\n   - (b) Keep some: name the sentences (by section) that stay hand-written; the rest are replaced.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). Each new sentence states the same rule, and it follows the row when the row changes. In a trial render, every form they name was in its section. What is lost: the English examples (*five dogs*, *Alazun*), the join sentence's word that the one-vowel joins do take `-r`, and the terms *call* and *degree word* in the call sentence. If you want to keep any, keep those two."
+        }
+      ],
+      "phase": "3"
+    },
+    "phase": "3",
+    "phases": [
+      "1",
+      "2",
+      "3"
+    ],
+    "rest": true,
+    "sessions": [
+      "7fee0daf-32bb-4cdb-bf08-2c900b5758d6",
+      "a165b48a-c394-4d09-aa0d-6d8f7c2ad07b",
+      "84923fb8-9f16-4939-b0f9-6740b3ec5e3d"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 4.25
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.25
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 5.18
+        },
+        "id": "runner-2",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.18
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 3.14
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 3.14
+      }
+    ],
+    "status": "running",
+    "takenUp": "2026-12-24T06:11:45.237Z"
   },
   "priority": {
     "at": "2026-12-23T01:07:45.899Z",
