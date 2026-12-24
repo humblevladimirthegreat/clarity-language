@@ -172542,5 +172542,192 @@
       "id": "gate-rule-rulings",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T13:39:18.218Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "merge-waited",
+      "ms": 33554
+    },
+    "seq": 8778,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:39:19.777Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:39:19.759Z",
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "72759ee80d5870a4b1fe7b833c8edb74d2f8e614",
+      "step": "rebase",
+      "tip": "b3ad79094f1f37fcf79e51f28b12a1c9061a0006"
+    },
+    "seq": 8779,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:39:21.446Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:39:21.432Z",
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "72759ee80d5870a4b1fe7b833c8edb74d2f8e614",
+      "step": "verify",
+      "tip": "6ab915ada350ca519d1ccaccfd864c130baf24de"
+    },
+    "seq": 8780,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:42:52.956Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8781,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:42:53.014Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:42:52.997Z",
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "72759ee80d5870a4b1fe7b833c8edb74d2f8e614",
+      "step": "merge",
+      "tip": "6ab915ada350ca519d1ccaccfd864c130baf24de"
+    },
+    "seq": 8782,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:42:53.256Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:42:53.242Z",
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "68fbe41eabaaec38b5276db5b53cc85a83965305",
+      "step": "fold",
+      "tip": "6ab915ada350ca519d1ccaccfd864c130baf24de"
+    },
+    "seq": 8783,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:42:53.631Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:42:53.617Z",
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "68fbe41eabaaec38b5276db5b53cc85a83965305",
+      "step": "cleanup",
+      "tip": "6ab915ada350ca519d1ccaccfd864c130baf24de"
+    },
+    "seq": 8784,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:42:54.075Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 56,
+        "lines": {
+          "backlog": {
+            "added": 129,
+            "moved": 0,
+            "removed": 3
+          },
+          "code": {
+            "added": 326,
+            "moved": 12,
+            "removed": 351
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 11,
+            "moved": 0,
+            "removed": 11
+          },
+          "other": {
+            "added": 953,
+            "moved": 49,
+            "removed": 91
+          },
+          "test": {
+            "added": 241,
+            "moved": 17,
+            "removed": 123
+          }
+        },
+        "lines_added": 1660,
+        "lines_modified": 130,
+        "lines_removed": 579
+      },
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "done"
+    },
+    "seq": 8785,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
   }
 ]
