@@ -9816,3 +9816,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: edit docs/backlog/stories/*.md` or `phase-owner: edit docs/backlog/epics/*.md`
 - **Status:** trial
 - **Runs:**
+
+### OPT-177 Name outline --prose at a wide grammar read
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `83f26ed51`, `tips-from_argument-told-claims.md` #2
+- **Cause:** in `argument-told-claims` the owner read grammar pages by `sed -n` ranges with their generated row blocks (calls 13, 16, 18, 28 and 31), about 80k of carry, about 35k avoidable; `outline -- --prose` prints call 13's two sections in about 5.9k characters of the range's 16k, and the owner never ran it (medium confidence)
+- **Change:** `scripts/hooks/guard-long-output.mjs` (`proseAdvice`: at a phase owner's unfiltered `cat` or one-range `sed -n` of 80 lines or more of a stage page, an advisory nudge once per owner, logged as `grammar-prose`; the band folders only, since `--prose` finds no other page), `scripts/hooks/guard-long-output.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** up to about 35k weighted tokens per run whose owner reads several grammar pages while mapping; the first wide read is not saved
+- **Watch:** phase owners the `grammar-prose` hook fired for: whether their later reads of stage pages go through `outline -- --prose`, and how many tokens those reads carry
+- **Harm:** a section read as prose and then again from the file for its rows or examples, or a fire on a read made to edit the page
+- **Probe:** `hook grammar-prose` or `phase-owner: bash /outline -- --prose/`
+- **Status:** trial
+- **Runs:**
