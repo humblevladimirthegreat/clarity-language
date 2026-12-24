@@ -2130,7 +2130,7 @@
     "tracked": true
   },
   "scripts/lib/guess-test/taught.test.ts": {
-    "hash": "843bdb719bc8",
+    "hash": "c6399a307166",
     "reads": [
       "data/sound-names.csv",
       "docs/grammar/advanced/as-of.md",

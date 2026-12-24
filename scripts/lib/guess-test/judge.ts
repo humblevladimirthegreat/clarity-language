@@ -100,9 +100,9 @@ const JUDGE_SCHEMA = {
 };
 
 const TASK = [
-  "Under each number is what a sentence means, then one or more people's readings of the same sentence, each with a letter. Some readings add, in brackets, what the person took one word of the sentence to mean. Judge each reading on its own against the meaning. Give one answer for each reading: `n`, `reading` (its letter), and `verdict`:",
+  "Under each number is what a sentence means, then one or more people's readings of the same sentence, each with a letter. Some readings add, in square brackets, what the person took one word of the sentence to mean. Judge each reading on its own against the meaning. Give one answer for each reading: `n`, `reading` (its letter), and `verdict`:",
   "",
-  "- `same`: someone told the reading would learn what the meaning says. Wording, word order, *he*, *she* or *they*, and a literal or a natural style make no difference.",
+  "- `same`: someone told the reading would learn what the meaning says. Wording, word order, *he*, *she* or *they*, and a literal or a natural style make no difference. Where the meaning ends in a note in brackets, the note says what the sentence leaves open: a reading need not repeat it, but one that goes against it is not the same.",
   "- `word`: not the same, and the reading takes the word for one of those listed under **Words**. Give that one in `word`, as it is spelled there.",
   "- `different`: anything else. A reading that leaves out, adds or changes a part of the meaning is different, however many words the two share.",
   "",

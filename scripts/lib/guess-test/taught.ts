@@ -174,7 +174,8 @@ function rowItem(row: Row, path: ReadingPath): GuessItem | NoItem {
       }
       const sentence = block.ageben.replace(/\s+/g, " ").trim();
       return {
-        form, sentence, english: english.sentence, meaning: "", spellings: [form],
+        // With the page's note, which says what the English leaves open: *They run. (Alazun)*.
+        form, sentence, english: english.note ? `${english.sentence} (${english.note})` : english.sentence, meaning: "", spellings: [form],
         from: { kind: "taught", row: row.id, anchor, band: section.band, wordKind: wordKind(form) },
       };
     }

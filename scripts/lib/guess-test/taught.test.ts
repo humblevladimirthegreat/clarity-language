@@ -6,12 +6,12 @@ import { formRuns } from "./items.ts";
 import { readingPath, siteTaughtItems, taughtItems, taughtLines, wordPattern } from "./taught.ts";
 
 const page = (band: string, ...sections: string[]) => `---\nband: ${band}\n---\n# Page\n\n${sections.join("\n\n")}\n`;
-const example = (ageben: string, english: string) => `> \`${ageben}\`\n>\n> "${english}"`;
+const example = (ageben: string, english: string, note = "") => `> \`${ageben}\`\n>\n> "${english}"${note}`;
 const row = (id: string, anchor: string, text: string, status = "allowed") => ({ id, status, cite: { anchor, quote: "x" }, accept: [{ text, teach: true }] });
 
 const PATH = readingPath([
   { page: "one.md", markdown: page("beginner", `## First {#first}\n\n${example("zazozon vezuvel.", "Azozon sleeps.")}`, `## Second {#second}\n\n${example("zazozon vowurol.", "Azozon walks.")}\n\n${example("zazozon vowurox.", "no word")}`) },
-  { page: "two.md", markdown: page("intermediate", `## Third {#third}\n\n${example("zazozon vowurol. zalazun vowuror.", "Azozon walks. Alazun does too.")}\n\nAlso \`bual vowurol.\``) },
+  { page: "two.md", markdown: page("intermediate", `## Third {#third}\n\n${example("zazozon vowurol. zalazun vowuror.", "Azozon walks. Alazun does too.", " (a walk of her own)")}\n\nAlso \`bual vowurol.\``) },
 ]);
 const items = (...rows: object[]) => taughtItems([{ file: "f.ts", constructions: rows } as unknown as GrammarFile], PATH, (_, form) => `gloss of ${form}`);
 
@@ -26,10 +26,10 @@ describe("patterns", () => {
 });
 
 describe("taught items", () => {
-  it("makes an item of a witness with a word no earlier section shows, its sentence the whole example", () => {
+  it("makes an item of a witness with a word no earlier section shows, its sentence the whole example and its English with the note", () => {
     const { items: got } = items(row("resume", "two.md#third", "zalazun vowuror."));
     assert.equal(got.length, 1);
-    assert.deepEqual({ ...got[0]!, from: undefined }, { form: "vowuror", sentence: "zazozon vowurol. zalazun vowuror.", english: "Azozon walks. Alazun does too.", meaning: "gloss of vowuror", spellings: ["vowuror"], from: undefined });
+    assert.deepEqual({ ...got[0]!, from: undefined }, { form: "vowuror", sentence: "zazozon vowurol. zalazun vowuror.", english: "Azozon walks. Alazun does too. (a walk of her own)", meaning: "gloss of vowuror", spellings: ["vowuror"], from: undefined });
     assert.deepEqual(got[0]!.from, { kind: "taught", row: "resume", anchor: "two.md#third", band: "intermediate", wordKind: "v content" });
   });
 
