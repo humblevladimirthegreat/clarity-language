@@ -102,10 +102,11 @@ describe("the filesystem server", () => {
 /** A rule of the policy, after its own bans. */
 const rules = (...texts: string[]): Turn[] => [...POLICY, ...texts.map((text, i) => ({ speaker: "policy", at: POLICY.length + i, text }))];
 
+const FORBIDDEN = /^forbidden: zezuyon /;
+
 describe("a rule over a folder or a path", () => {
   const READ = (path: string) => `yol d<${path}> vanalayebel.`;
   const HELD = (folder: string) => `zezuyon dual gwedovonal bl<${folder}> vanalayebel hwuvul.`;
-  const FORBIDDEN = /^forbidden: zezuyon /;
 
   it("holds back a read of a file in a banned folder, however the file and the folder are written", async () => {
     for (const folder of ["notes", "notes/", join(root, "notes")]) {
@@ -144,6 +145,34 @@ describe("a rule over a folder or a path", () => {
   it("holds back one banned file in either spelling, and shows the act in the rule's", async () => {
     const [near, full] = ["notes/today.txt", join(root, "notes/today.txt")];
     for (const [rule, path] of [[near, full], [full, near]] as const) assert.deepEqual(reasons(await ui(rules(`zezuyon d<${rule}> vanalayebel hwuvul.`))(READ(path))), [`forbidden: zezuyon d<${rule}> vanalayebel.`]);
+  });
+});
+
+describe("a rule over listing a folder", () => {
+  /** Why a question got no answer from its query. */
+  const unanswered = (r: TurnResult): string[] => r.readings.flatMap((x) => x.refused ?? []);
+  const LIST = (folder: string) => `yel dar z<${folder}> vovonal.`;
+
+  it("holds a list back under a ban on reading the folder, and under a ban on the query's own verb", async () => {
+    const read = ui(rules("zezuyon d<notes> vanalayebel hwuvul."));
+    for (const folder of ["notes", "notes/", join(root, "notes"), "links/folder"]) assert.match(unanswered(await read(LIST(folder)))[0] ?? "it ran", /^forbidden: zezuyon d<[^>]*notes> vanalayebel\.$/, folder);
+    assert.match(unanswered(await read("yel z<notes> d<notes/old> vovonal."))[0] ?? "it ran", FORBIDDEN);
+    assert.equal((await read(LIST("plans"))).outcome, "ok");
+    const list = ui(rules("zezuyon vovonal hwuvul."));
+    for (const folder of ["notes", "plans"]) assert.match(unanswered(await list(LIST(folder)))[0] ?? "it ran", FORBIDDEN, folder);
+    assert.equal((await ui()(LIST("notes"))).outcome, "ok");
+  });
+
+  it("a ban on reading what a folder holds covers a folder in it, and not the folder itself", async () => {
+    const say = ui(rules("zezuyon dual gwedovonal bl<notes> vanalayebel hwuvul."));
+    assert.match(unanswered(await say(LIST("notes/old")))[0] ?? "it ran", FORBIDDEN);
+    assert.equal((await say(LIST("notes"))).outcome, "ok");
+  });
+
+  it("a leave to read the folder is enough for a list the person did not ask for", async () => {
+    const say = ui(rules("zezuyon d<notes> vanalayebel hwuval."));
+    await say("z<notes> davonal vovonal.");
+    assert.deepEqual(made(await say("yol davonar vanalayebel."))[0], ["list_directory", "notes"]);
   });
 });
 

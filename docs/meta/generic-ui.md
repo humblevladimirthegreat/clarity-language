@@ -40,7 +40,7 @@ A question goes to a query by the yields line, whose verb need not be the call's
 | `functions` | one binding for each function, keyed by the name in the manifest's labels |
 | `protocol` | which of the application's [adapters](#adapters) makes the call; `pure` for a tool with no effect on the world, run in process |
 | `tool` | the tool's own name |
-| `params` | for each parameter of the tool, `from`, where its value sits in the call (`z`, `d`, `b`, or `place` for the landmark of the call's place detail); `as`, how it is written (`handle`, `string` or `number`); `optional`; and `resource`, what the value is to [the gate](#the-gate) (`file`, `folder` or `command`) |
+| `params` | for each parameter of the tool, `from`, where its value sits in the call (`z`, `d`, `b`, or `place` for the landmark of the call's place detail); `as`, how it is written (`handle`, `string` or `number`); `optional`; `resource`, what the value is to [the gate](#the-gate) (`file`, `folder` or `command`); and on a query's input `act`, a second act that the gate asks about, as its `class` (one of [the check's](agent-permissions.md#the-act)) and the `role` the value has in it (`d` or `b`) |
 | `returns` | on a query only, what its values are: `handle`, `string` or `number` |
 | `lines` | on a query whose tool lists its values in one text, a line each: `kinds`, what a line starts with and the kind of resource that says the rest of it is; and `under`, the parameter that gave the folder each line's path is relative to. A line that starts with none of them refuses the call |
 
@@ -133,6 +133,7 @@ Every call goes through `checkPermission`, over the standing policy's turns and 
 
 - **A command the person gave**, and the body of a standing order, run unless the check's basis is `forbidden`. Silence does not hold them back: the person's own command is their say.
 - **A question the person asked** is held to the same rule. The act checked is the query's own call, since the host is who calls it, with each input under the noun the question gave it. So a ban over every book holds back *where is the book?*, though the question has no verb.
+- **What a query amounts to.** The host is on `/z/` in the act checked, so an input that the query's call has there has no place in it: *Ezuyon holds* does not say which folder is listed. The input's binding may then name a second act, its `act`, and the gate asks about both. The filesystem's list reads the folder, so `zezuyon d<notes> vanalayebel hwuvul.` (*Ezuyon may not read notes*) holds `yel dar z<notes> vovonal.` back. A ban on either act holds the query back, and leave for either is enough for a query the person did not ask for. With no `act`, a query is allowed or banned by its own verb alone, as the wizard's *what does the guard hold?* is.
 - **A query the person did not ask for**, here the one that finds [a described role](#described), runs only on *allow*. Under the *deny* silence setting, the default, silence refuses the command. Under *ask*, the turn ends with the check's *may I?*: *yes* runs the query, with `agreed` as the basis on its effect, and *no* refuses the step. In a standing order's firing nobody can answer, so the firing is refused.
 - **A rule the check cannot read** changes no verdict, so the call's effect names it under `unreadRules`: a ban that was missed is never silent. A norm that holds a say word (`yul yal … hwovul`) is one of these. The same ban as a plain statement is read.
 
@@ -198,4 +199,4 @@ Three things hold it to reads:
 - **The policy** (`filesystemPolicy`) bans the host from writing, sending and running, one plain statement for each class (`zezuyon varuyol hwuvul.`, for a host named Ezuyon). It stands in the host's turns, so it holds for every application beside this one too.
 - **The server** is started with `--read-only`, and then has no writing tool to call.
 
-The policy grants nothing. A list that the person asks for needs no grant, but one that finds a described file does (`zezuyon vovonal hwuval.`), as any query the person did not ask for.
+The policy grants nothing. A list that the person asks for needs no grant, but one that finds a described file does, as leave to list (`zezuyon vovonal hwuval.`) or to read that folder (`zezuyon d<notes> vanalayebel hwuval.`), as any query the person did not ask for.

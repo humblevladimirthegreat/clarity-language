@@ -65,5 +65,11 @@ describe("loadManifest", () => {
     assert.deepEqual(give({ lines: { under: "folder", kinds: {} } }), ["give: lines are under folder, which is no parameter"]);
     assert.deepEqual(give({ returns: "handle", lines: { kinds: { "- ": "book" } } }), ["give: lines gives kinds, each file, folder or command", "give: lines split a text, so returns is string"]);
     assert.deepEqual(give({ params: { from: { from: "z", as: "string", resource: "book" }, to: { from: "b", as: "string" } } }), ["give: the parameter from's resource is file, folder or command"]);
+    assert.deepEqual(give({ params: { from: { from: "z", as: "string", act: { class: "list", role: "z" } }, to: { from: "b", as: "string" } } }), ["give: the parameter from's act gives a class (read, write, run, send) and a role (d or b)"]);
+  });
+
+  it("only a query's input names a second act", () => {
+    const params = { file: { from: "d", as: "handle", act: { class: "write", role: "d" } } };
+    assert.deepEqual(problems(files, changed((f) => (f.functions["burn"] = { protocol: "stub", tool: "delete_file", params }))), ["burn: the parameter file names an act, and a command is asked about as its own"]);
   });
 });

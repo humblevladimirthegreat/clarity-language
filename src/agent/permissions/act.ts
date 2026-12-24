@@ -53,6 +53,14 @@ function actGloss(call: ToolCall, payload: string | undefined, tables: ClassifyT
   return [agent, ...(payload === undefined ? [] : [span(ROLE.object, payload)]), verb].join(" | ");
 }
 
+/** The claim that `agent` does an action of a class, to be asked about with its roles' values (command.ts). */
+export function classClaim(action: ActionClass, agent: string, tables: ClassifyTables): Claim {
+  const text = spell({ gloss: actGloss({ action, payload: "", agent }, undefined, tables), english: "" }, tables);
+  const claim = text === undefined ? undefined : readText(text, tables)[0]?.claim;
+  invariant(claim, () => `the act of ${agent} of the class ${action} does not spell`);
+  return claim;
+}
+
 /**
  * What the check asks about: the act as a reading, its Ageben when it could be written, and its facts; or why there is
  * none, a payload no span holds (`payload`) or a role that names no one thing (`beyond`). With a payload no span holds,

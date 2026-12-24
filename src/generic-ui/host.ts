@@ -3,7 +3,7 @@
  * come from the applications' manifests, its values from their adapters, and every call goes through the permissions
  * check. The loop (src/interpret/run.ts) dispatches; this file reads readings only.
  */
-import { KIND_SENSES } from "../agent/permissions/act.js";
+import { classClaim, KIND_SENSES } from "../agent/permissions/act.js";
 import { checkPermission, type PermissionResult, type Silence } from "../agent/permissions/check.js";
 import type { CommandCall, RoleValue } from "../agent/permissions/command.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
@@ -356,8 +356,11 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
     return [...new Set([value.payload, ...given.flatMap((g) => g.paths)])].map((payload) => ({ ...value, payload, folders }));
   }
 
-  /** The acts a call is asked about: its claim, with each spelling of each path in its roles. */
-  async function actsOf(fn: UiFunction, claim: Claim, slots: Slots): Promise<CommandCall[]> {
+  /**
+   * The acts a call is asked about, each with every spelling of each path in its roles: its own claim, and the act that a
+   * query's input names in the binding (`act`).
+   */
+  async function actsOf(fn: UiFunction, claim: Claim, slots: Slots): Promise<CommandCall[][]> {
     let acts: CommandCall[] = [{ claim, agent: name }];
     for (const role of [ROLE.object, ROLE.extraNoun] as const) {
       const slot = slotAt(role);
@@ -368,7 +371,14 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
       const values = said && "kind" in said && said.kind === "host" ? [{ name }] : await roleValues(fn, v, v.resource ?? paramAt(fn, slot)?.resource);
       acts = acts.flatMap((act) => values.map((value) => ({ ...act, roles: { ...act.roles, [role]: value } })));
     }
-    return acts;
+    const named: CommandCall[][] = [];
+    for (const { from, act, resource } of Object.values(fn.binding.params)) {
+      const v = slots[from];
+      if (!act || !v) continue;
+      const role = slotAt(ROLE.object) === act.role ? ROLE.object : ROLE.extraNoun;
+      named.push((await roleValues(fn, v, v.resource ?? resource)).map((value) => ({ claim: classClaim(act.class, name, tables), agent: name, roles: { [role]: value } })));
+    }
+    return [acts, ...named];
   }
 
   /**
@@ -377,11 +387,16 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
    */
   async function gate(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>, asker: Asker): Promise<Pick<CallMade, "basis" | "unreadRules"> | Refusal | Asking<Entity>> {
     const turns = [...policy, ...session.log.entries].map(({ speaker, text }, at) => ({ speaker, at, text }));
-    const results: PermissionResult[] = [];
+    const byAct: PermissionResult[][] = [];
     const named = ({ act }: PermissionResult): string => (act === undefined ? "" : `: ${act}`);
-    for (const act of await actsOf(fn, claim, slots)) results.push(await checkPermission(turns, act, { tables, ...(silence ? { silence } : {}) }));
-    const ban = forbidding(results);
+    for (const spelled of await actsOf(fn, claim, slots)) {
+      const checked: PermissionResult[] = [];
+      for (const act of spelled) checked.push(await checkPermission(turns, act, { tables, ...(silence ? { silence } : {}) }));
+      byAct.push(checked);
+    }
+    const ban = byAct.flatMap((r) => forbidding(r) ?? [])[0];
     if (ban) return { ok: false, reason: `forbidden${named(ban)}` };
+    const results = byAct.flat();
     const settling = deciding(results);
     const { verdict, basis, question } = settling;
     if (asker === "host" && verdict !== "allow") {

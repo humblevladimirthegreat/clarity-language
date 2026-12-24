@@ -5,7 +5,7 @@
     "list": {
       "protocol": "mcp",
       "tool": "list_directory",
-      "params": { "path": { "from": "z", "as": "string" } },
+      "params": { "path": { "from": "z", "as": "string", "resource": "folder", "act": { "class": "read", "role": "d" } } },
       "returns": "string",
       "lines": { "under": "path", "kinds": { "[FILE] ": "file", "[DIR] ": "folder" } }
     }
