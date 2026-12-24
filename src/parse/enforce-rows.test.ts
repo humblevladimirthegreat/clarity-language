@@ -31,11 +31,11 @@ const overlayOf = (form: string, sets: readonly string[] = OVERLAY_SETS) => {
 const OVERLAY_SETS = Object.keys(GRAMMAR_SETS).filter((set) => set.startsWith("overlay."));
 
 /** The rows the parser reads: the `word` rows by id (enforce-word.ts), the others by their `at` or their partner's `scope`. */
-const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinPointBack", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "retiredChannelRoot", "retiredNotYet", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides", "stackedPointBackBeforeVerb"];
+const PARSER_ROWS = ["holderHost", "holderSeamW", "hookPrefixSlot", "hookedJoinSlot", "hookedJoinRestrictor", "hookedJoinTime", "sequenceSeries", "stanceJoinNamed", "joinPlural", "retiredSomeone", "retiredChannelRoot", "retiredNotYet", "holderTwice", "hookDiscourseStack", "discourseHookCall", "hookBeforeJoin", "sameRoleSides", "stackedPointBackBeforeVerb"];
 /** The rows run on each hook of a unit list, by id (`enforceUnitListHook`): they name no position. */
 const UNIT_LIST_ROWS = ["hookSameRoleStack", "hookResumeNoun"];
 /** The both-sides partner rows, run by id (`enforceSidesRow`): their sites hand over the words on each side. */
-const SIDES_ROWS = ["hookSameRole", "stackedHookResume"];
+const SIDES_ROWS = ["hookSameRole"];
 /** The partner rows on the word right after the host, run by id (`enforceAfterRow`): their sites hand over that word. */
 const AFTER_ROWS = ["unpickedEnding", "channelRankOffset", "channelRankOffset.plan", "channelOffsetSign", "channelOffsetSign.live", "channelOffsetSign.plan", "asOfOffset", "standInHostUndo"];
 /** The row that reads the jobs of a word's `/b/` (`enforceHosted`). */
@@ -402,17 +402,30 @@ describe("enforce-rows: the both-sides rows", () => {
   const word = (raw: string, pos: string | undefined) => ({ raw, pos: pos === undefined ? undefined : memberOfText("form.roleLetter", pos), ending: "concrete", family: { kind: "content", roots: [raw] } }) as never;
   const oer = { raw: "oer", pos: undefined, ending: "resume", family: { kind: "hook", members: membersOfText(HOOK_MEMBER_SETS, "oer") } } as never;
 
-  // `stackedHookResume` is not live (its row passes over `/w/` after the hook too; the code before it only), but the reader reads it.
+  // No live row requires a partner on both sides; `hookSameRole`'s is optional.
+  const row = {
+    id: "sidesTest",
+    shape: "partner",
+    rejection: "hookSameRole",
+    slots: [{ kind: "hook", vowels: ["backFront"], endings: ["resume"] }],
+    partner: { side: "both", need: "required", adjacent: true, skip: ["nextDescriber"], agree: "letter", slot: {} },
+    status: "open",
+    note: "a test row",
+    accept: [],
+    reject: [],
+  } satisfies ConstructionRow as ConstructionRow;
+
   it("passes over the skipped letters, needs a word on each side, and reads their letters", () => {
-    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: [word("zo", "z")] }, tables)), undefined);
-    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("za", "z")], after: [] }, tables)), "stackedHookResume");
-    assert.equal(raised(() => enforceSidesRow("stackedHookResume", { word: oer }, { before: [word("za", "z")], after: [word("ve", "v")] }, tables)), "stackedHookResume");
+    const run = (before: never[], after: never[]) => raised(() => readSidesRow(row, { word: oer }, { before, after }, tables));
+    assert.equal(run([word("wa", "w"), word("za", "z")], [word("wa", "w"), word("zo", "z")]), undefined);
+    assert.equal(run([word("za", "z")], []), "hookSameRole");
+    assert.equal(run([word("za", "z")], [word("ve", "v")]), "hookSameRole");
   });
 
   it("names the span in its error: the word on each side that is there, around the hook", () => {
     const detail = (sides: { before: never[]; after: never[] }) => {
       let message = "";
-      assert.throws(() => enforceSidesRow("stackedHookResume", { word: oer }, sides, tables), (error) => {
+      assert.throws(() => readSidesRow(row, { word: oer }, sides, tables), (error) => {
         message = error instanceof ConstructionError ? error.message : `not a ConstructionError: ${String(error)}`;
         return true;
       });
@@ -424,29 +437,6 @@ describe("enforce-rows: the both-sides rows", () => {
     assert.equal(detail({ before: [], after: [] }), "oer");
     // A word with no letter is there, though it is no partner.
     assert.equal(detail({ before: [word("za", "z")], after: [word("uel", undefined)] }), "za oer uel");
-  });
-
-  it("passes over the skipped letters on skipSide only", () => {
-    const row = {
-      id: "stackedHookResume",
-      shape: "partner",
-      rejection: "stackedHookResume",
-      slots: [{ kind: "hook", vowels: ["backFront"], endings: ["resume"] }],
-      partner: { side: "both", need: "required", adjacent: true, skip: ["nextDescriber"], skipSide: "before", agree: "letter", slot: {} },
-      status: "open",
-      note: "a test row",
-      accept: [],
-      reject: [],
-    } satisfies ConstructionRow as ConstructionRow;
-    const zo = [word("zo", "z")];
-    assert.equal(raised(() => readSidesRow(row, { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: zo }, tables)), undefined);
-    // On the side after, a /w/ word is the partner, and it does not agree with the /z/ word before.
-    assert.equal(raised(() => readSidesRow(row, { word: oer }, { before: [word("za", "z")], after: [word("wa", "w"), word("zo", "z")] }, tables)), "stackedHookResume");
-    const after = { ...row, partner: { ...row.partner!, skipSide: "after" as const } };
-    assert.equal(raised(() => readSidesRow(after, { word: oer }, { before: [word("za", "z")], after: [word("wa", "w"), word("zo", "z")] }, tables)), undefined);
-    assert.equal(raised(() => readSidesRow(after, { word: oer }, { before: [word("wa", "w"), word("za", "z")], after: zo }, tables)), "stackedHookResume");
-    const { skip: _skip, ...unskipped } = row.partner!;
-    assert.throws(() => readSidesRow({ ...row, partner: unskipped },{ word: oer }, { before: [], after: [] }, tables), /grammar row stackedHookResume: skipSide/);
   });
 
   it("checks an optional partner only when both sides are there, and runs no row its predicate turns off", () => {
@@ -508,7 +498,7 @@ describe("enforce-rows: the rows on the word after", () => {
     assert.equal(raised(() => readAfterRow(row, { word: hook("ul"), after: standIn("blerl", "orExactlyOne") }, tables)), "hookStandIn");
     const { except: _except, ...noExcept } = row.partner!;
     assert.equal(raised(() => readAfterRow({ ...row, partner: noExcept },{ word: hook("ul"), after: standIn("blarl", "and") }, tables)), "hookStandIn");
-    assert.throws(() => readAfterRow({ ...row, partner: { ...row.partner!, skip: ["nextDescriber"], skipSide: "before" } }, { word: hook("ul") }, tables), /grammar row hookStandIn: /);
+    assert.throws(() => readAfterRow({ ...row, partner: { ...row.partner!, skip: ["nextDescriber"] } }, { word: hook("ul") }, tables), /grammar row hookStandIn: /);
   });
 
   it("reads a partner slot that names a bl- word", () => {

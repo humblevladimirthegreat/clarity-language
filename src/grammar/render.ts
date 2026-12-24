@@ -220,7 +220,7 @@ export function partnerString(p: Partner): string {
   if (p.count !== undefined) notes.push(`max ${p.count}`);
   if (p.whenEnding?.length) notes.push(`when -${endingSpellings(p.whenEnding).join("|")}`);
   if (p.unlessEnding?.length) notes.push(`unless -${endingSpellings(p.unlessEnding).join("|")}`);
-  if (p.skip?.length) notes.push(`skipping ${roleSpellings(p.skip).join("|")}${p.skipSide ? ` ${p.skipSide} only` : ""}`);
+  if (p.skip?.length) notes.push(`skipping ${roleSpellings(p.skip).join("|")}`);
   if (p.amount) notes.push(`or amount ${slotString(p.amount)}`);
   for (const pair of p.except ?? []) notes.push(`except ${slotString(pair.host)} + ${slotString(pair.partner)}`);
   if (p.unlessHosted) notes.push("unless the word has a job for it");

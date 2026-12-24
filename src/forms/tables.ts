@@ -20,7 +20,6 @@ import { HOOK_IN_CLAUSE_FORMS } from "../grammar/forms/hook-in-clause.js";
 import { JOIN_JOB_STANDALONE_FORMS } from "../grammar/forms/join-job-standalone.js";
 import { JOIN_SERIES_FORMS } from "../grammar/forms/join-series.js";
 import { LINKER_ENGLISH_FORMS } from "../grammar/forms/linker-english.js";
-import { RANGE_MEMBER_CONSTRUCTIONS_FORMS } from "../grammar/forms/range-member-constructions.js";
 import { ROLE_LETTER_FORMS } from "../grammar/forms/role-letter.js";
 import { SPAN_ENDPOINT_KIND_FORMS } from "../grammar/forms/span-endpoint-kind.js";
 import { SPAN_VOWELS_FORMS } from "../grammar/forms/span-vowels.js";
@@ -67,7 +66,6 @@ export const FORM_TABLES: readonly FormTable[] = [
   SPAN_VOWELS_FORMS,
   STAND_IN_CONSTRUCTIONS_FORMS,
   TIME_JOINS_FORMS,
-  RANGE_MEMBER_CONSTRUCTIONS_FORMS,
   WORD_ENDING_CONSTRUCTIONS_FORMS,
   DEGREE_WORDS_FORMS,
 ];

@@ -317,14 +317,12 @@ export const grammar = {
         "aer zazozon vowurol.",
         "zazozon vowurol xam uel zalazun vezuvel.",
         "zazozon vowurol xam aor zalazun vezuvel.",
-        { text: "oer zalazun vezuvel.", rejection: "stackedHookResume" },
-        { text: "uar zalazun vezuvel.", rejection: "stackedHookResume" },
-        { text: "uor zalazun vezuvel.", rejection: "stackedHookResume" },
+        "oer zalazun vezuvel.",
+        "uar zalazun vezuvel.",
+        "uor zalazun vezuvel.",
       ],
     },
-    // Reserved (unassigned-reserved.md, Hooks — in-clause): stacked `-r` at the front of a sentence. The parser
-    // catches `oer`, `uar` and `uor` earlier, as a range hook with no sides (`stackedHookResume`), not with the row's
-    // rejection (decision 5: they keep the engine's id).
+    // Reserved (unassigned-reserved.md, Hooks — in-clause): stacked `-r` at the front of a sentence.
     {
       id: "reserved.discourseStackedR",
       shape: "placement",
@@ -335,6 +333,7 @@ export const grammar = {
         { vowels: ["backFront"], endings: ["resume"] },
         { vowels: ["closeOpen"], endings: ["resume"] },
         { vowels: ["closeBack"], endings: ["resume"] },
+        { vowels: ["closeFront"], endings: ["resume"] },
       ],
       status: "open",
       site: "discourse-hooks.md#stacked-discourse",
@@ -343,9 +342,10 @@ export const grammar = {
       reject: [
         "aor zazozon vowurol.",
         "aer zazozon vowurol.",
-        { text: "oer zazozon vowurol.", rejection: "stackedHookResume" },
-        { text: "uar zazozon vowurol.", rejection: "stackedHookResume" },
-        { text: "uor zazozon vowurol.", rejection: "stackedHookResume" },
+        "oer zazozon vowurol.",
+        "uar zazozon vowurol.",
+        "uor zazozon vowurol.",
+        "uer zazozon vowurol.",
       ],
     },
     // Reserved (unassigned-reserved.md, Hooks — in-clause): `oel`, `ual`, `uel`, `uol` (and `-m`, `-n`) at the front.

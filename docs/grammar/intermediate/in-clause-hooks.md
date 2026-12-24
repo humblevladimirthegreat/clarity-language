@@ -6,7 +6,7 @@ checkpoint:
   setting: a newsroom
   introduces: >-
     In-clause **-l** / **-m** grid; parallel chains; detail on the hook (`/w/`); point back (`er` / `ar` / `ur` /
-    `or`, stacked `aer` / `aor` / `uer`)
+    `or`, stacked `aer` / `aor` / `uer` / `oer` / `uar` / `uor`)
   notes: >-
     Top up the existing checkpoint: parallel chains and point back moved here from `discourse-hooks.md` (one item each
     came with them), and the discourse items left with the *Discourse* H3, so it is one decision item short and has no
@@ -345,7 +345,7 @@ With no landmark in play, a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUC
 
 In short, a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} looks for a landmark, whatever named it, takes the latest one, looks back as far as the last goodbye, and with none means the place you both know.
 
-A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} you leave the landmark out. A stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, such as `aer`, looks first for the latest landmark that a hook with its own vowels named. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
+A stacked extra-noun hook, one with two vowels, points back the same way: its vowels keep the meaning they have before a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`ael` *on*, `aol` *using*, `uel` *through*), and with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} you leave the landmark out. With the four one-vowel hooks above, that makes ten: every extra-noun hook points back. A stacked hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, such as `aer`, looks first for the latest landmark that a hook with its own vowels named. Inside a [quote](/spans#writing), a point-back hook looks only within the quoted words, never at a landmark named before the quote.
 
 <!-- table-source: closed.pointBackHook complete -->
 <!-- cheat-sheet: joins-hooks -->
@@ -354,6 +354,9 @@ A stacked extra-noun hook, one with two vowels, points back the same way: its vo
 | `aer` | the face already named | *on it* |
 | `aor` | the means already named | *with it* |
 | `uer` | the path already named | *through there* |
+| `oer` | the place already named, as a destination | *toward it* / *there* |
+| `uar` | the place already named, as what you come out of | *out of there* / *out of it* |
+| `uor` | the one already named, as an opponent | *against it* |
 
 > `zazozon vehohel ael blehohel. zalazun vehohel aer.`
 >
@@ -372,6 +375,26 @@ A stacked extra-noun hook, one with two vowels, points back the same way: its vo
 > z-Azozon | v-walk | [through | bl-house] . z-Alazun | v-walk | through.there
 >
 > "Azozon walks through the house. Alazun walks through there too."
+
+> `zazozon vowurol oel blohahal. zalazun vowurol oer.`
+>
+> z-Azozon | v-walk | [toward | bl-house] . z-Alazun | v-walk | toward.there
+>
+> "Azozon walks toward the house. Alazun walks there too."
+
+English uses *there* for both `er` and `oer`. `er` is where something happens, and `oer` is where it's headed: `zalazun vowurol er.` has Alazun already at the house, walking around in it.
+
+> `zazozon veruvol ual blohahal. zalazun veruvol uar.`
+>
+> z-Azozon | v-run | [out-of | bl-house] . z-Alazun | v-run | out-of.there
+>
+> "Azozon runs out of the house. Alazun runs out of there too."
+
+> `zazozon vuvuvul uol blagayul. zalazun vuvuvul uor.`
+>
+> z-Azozon | v-fight | [against | bl-guard] . z-Alazun | v-fight | against.it
+>
+> "Azozon fights against a guard. Alazun fights against him too."
 
 ### Practice {#intermediate-practice}
 

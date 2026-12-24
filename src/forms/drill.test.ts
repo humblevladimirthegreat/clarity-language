@@ -268,7 +268,7 @@ describe("forms drill", () => {
       { kind: "doc", text: "zazozon vozuyel hamxual blozulul.", page: "p.md", line: 9 },
       { kind: "doc", text: "zodozel vezuvel al blohahal.", page: "p.md", line: 10 },
     ]);
-    for (const set of ["parser.HOOK_EXTRA_NOUN", "parser.HOOK_IN_CLAUSE", "parser.RANGE_MEMBER_CONSTRUCTIONS", "parser.TIME_JOINS"]) {
+    for (const set of ["parser.HOOK_EXTRA_NOUN", "parser.HOOK_IN_CLAUSE", "parser.TIME_JOINS"]) {
       const result = await drillSet(set, ctx);
       assert.ok(result.texts >= 2, `${set} respells the texts that use it`);
       assert.equal(verdictOf(result), "row-driven", resultLines(result).join("\n"));

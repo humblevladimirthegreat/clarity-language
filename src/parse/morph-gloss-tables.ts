@@ -237,6 +237,9 @@ export const HOOK_EXTRA_NOUN_GLOSS: Readonly<Record<string, string>> = {
   onIt: "on.it",
   withIt: "with.it",
   throughThere: "through.there",
+  towardThere: "toward.there",
+  outOfThere: "out-of.there",
+  againstThere: "against.it",
   ...EXTRA_NOUN_LABEL,
 };
 

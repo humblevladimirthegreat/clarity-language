@@ -66,6 +66,9 @@ aem,"*for example, among others*",discourse-hook,discourse-hooks.md#stacked-disc
 aer,*on it*,point-back-hook,in-clause-hooks.md#hook-resume,the face already named,onIt
 aor,*with it*,point-back-hook,in-clause-hooks.md#hook-resume,the means already named,withIt
 uer,*through there*,point-back-hook,in-clause-hooks.md#hook-resume,the path already named,throughThere
+oer,*toward it*,point-back-hook,in-clause-hooks.md#hook-resume,"the place already named, as a destination",towardThere
+uar,*out of there*,point-back-hook,in-clause-hooks.md#hook-resume,"the place already named, as what you come out of",outOfThere
+uor,*against it*,point-back-hook,in-clause-hooks.md#hook-resume,"the one already named, as an opponent",againstThere
 ar,*in there*,point-back-hook,in-clause-hooks.md#hook-resume,inside the place already named,inThere
 er,*there*,point-back-hook,in-clause-hooks.md#hook-resume,the place already named,there
 ur,*from there*,point-back-hook,in-clause-hooks.md#hook-resume,"the place already named, as a source",fromThere

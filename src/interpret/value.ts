@@ -287,7 +287,7 @@ export function inRange(value: NumberValue, range: Range): boolean | undefined {
 type RangeKeeps = "both" | "first" | "neither" | "outside";
 
 /** The range hooks by member, each with a concrete, fuzzy and point-back form (ranges.md#ranges). */
-const RANGE_EXTRA_NOUN: readonly [MemberJob<"parser.HOOK_EXTRA_NOUN">, RangeKeeps][] = [
+const RANGE_HOOKS: readonly [MemberJob<"parser.HOOK_EXTRA_NOUN">, RangeKeeps][] = [
   ["toward", "both"],
   ["inTheDirectionOf", "both"],
   ["using", "both"],
@@ -298,15 +298,10 @@ const RANGE_EXTRA_NOUN: readonly [MemberJob<"parser.HOOK_EXTRA_NOUN">, RangeKeep
   ["contraryTo", "neither"],
   ["outOf", "outside"],
   ["outFromAmong", "outside"],
-];
-const RANGE_POINT_BACK: readonly [MemberJob<"parser.RANGE_MEMBER_CONSTRUCTIONS">, RangeKeeps][] = [
   ["towardThere", "both"],
   ["withIt", "both"],
   ["throughThere", "first"],
   ["againstThere", "neither"],
   ["outOfThere", "outside"],
 ];
-const RANGE_KEEPS: ReadonlyMap<string, RangeKeeps> = new Map([
-  ...RANGE_EXTRA_NOUN.map(([job, keeps]) => [memberText("parser.HOOK_EXTRA_NOUN", job), keeps] as const),
-  ...RANGE_POINT_BACK.map(([job, keeps]) => [memberText("parser.RANGE_MEMBER_CONSTRUCTIONS", job), keeps] as const),
-]);
+const RANGE_KEEPS: ReadonlyMap<string, RangeKeeps> = new Map(RANGE_HOOKS.map(([job, keeps]) => [memberText("parser.HOOK_EXTRA_NOUN", job), keeps] as const));

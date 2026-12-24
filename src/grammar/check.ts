@@ -687,15 +687,14 @@ function checkFailure(row: ConstructionRow, field: (message: string) => void): v
 }
 
 /**
- * A partner's fields against their lists, and the two the parser reads in one place only, a row's own partner (not an
- * `atOnly` condition): `skipSide` on a both-sides partner with `skip` (enforceSidesRow), `except` on an adjacent
- * partner after the word, required or forbidden, with no scope (enforceAfterRow).
+ * A partner's fields against their lists, and the one the parser reads in one place only, a row's own partner (not an
+ * `atOnly` condition): `except` on an adjacent partner after the word, required or forbidden, with no scope
+ * (enforceAfterRow).
  */
 function checkPartner(p: Partner, what: string, inList: InList, field: (message: string) => void): void {
   if (p.scope !== undefined) inList(SCOPES, "SCOPES", `${what} scope`, p.scope);
   checkSlot(p.slot, `${what} slot`, inList, field);
   const own = what === "partner";
-  if (p.skipSide !== undefined && (!own || p.side !== "both" || !p.skip?.length)) field(`${what} skipSide goes on a row's both-sides partner with skip`);
   if (p.except !== undefined) {
     if (!own || p.side !== "after" || !p.adjacent || p.need === "optional" || p.scope !== undefined) {
       field(`${what} except goes on a row's adjacent partner after the word, required or forbidden, with no scope`);

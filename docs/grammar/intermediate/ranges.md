@@ -186,7 +186,7 @@ On `aol` it asks *which one now?*, *whose turn is it?*:
 
 Answer as for any blank in the ends' role: a citation (`yel zazozon aor zahelan varuyol. yal alazun.` *Whose turn is it to write? Alazun.*), or the noun with its letter (`yel zazozon aor zahelan varuyol. yal zalazun.`).
 
-A range hook on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} always has a word on each side. The two words give it the set to pick from. With nothing on its right, a hook such as `uer` is the [point-back hook](in-clause-hooks.md#hook-resume) *through there*, which stands for a landmark already named, and it names no range.
+A range hook on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} always has a word on each side. The two words give it the set to pick from. With no such pair, the same word is the [point-back hook](in-clause-hooks.md#hook-resume): it stands for a landmark already named, and it names no range. So `zazozon oer zahelan vowurol.` is *Someone from Azozon through Ahelan walks*, and `zazozon vowurol oer.` is *Azozon walks toward it*.
 
 The two ends are two points on one ordered line, in any role the two share. Here both are recipients, the `/b/` words that say who is paid:
 

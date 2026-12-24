@@ -75,7 +75,7 @@ import { ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { turnEnded } from "./scope.js";
 import type { AnaphorBind, LexWord, ParseResult, Unit } from "./types.js";
 import type { AsideContext } from "./resolve.js";
-import { enforceAt, enforceMainClause, enforceSidesRow, enforceWordRow, type Sides } from "./enforce-rows.js";
+import { enforceAt, enforceMainClause, enforceWordRow } from "./enforce-rows.js";
 import { failureRow } from "./enforce-failure.js";
 import { enforceErrorBound, enforceWord, enforceUnpicked, enforceSameRoleEndings, enforceLocks } from "./enforce-word.js";
 import { enforceBindings } from "./enforce-binding.js";
@@ -183,26 +183,11 @@ export function enforceTokens(tokens: IToken[], tables: ClassifyTables): void {
     enforceWord(payload, tables, Boolean(prevPayload && isLexWordPayload(prevPayload) && prevPayload.family.kind === "hook"));
     // A join-relation is a `/ɡ/` or `/h/` word; on `/w/` it has no reading (join-relations.md#join-relations).
     enforceWordRow("reserved.wJoinRelation", payload, tables);
-    enforceSidesRow("stackedHookResume", { word: payload }, tokenSides(tokens, i), tables);
     enforceUnpicked(payload, tokens, i, tables);
     enforceErrorBound(payload, tokens, i, tables);
   });
   enforceSameRoleEndings(tokens, tables);
   enforceLocks(markContext(tokens, tables.inventory), tables);
-}
-
-/** The words on each side of token `i`, `before` nearest first; a token that is no word (`.`, a comma) ends a side. */
-function tokenSides(tokens: IToken[], i: number): Sides {
-  const words = (from: number, step: number): LexWord[] => {
-    const out: LexWord[] = [];
-    for (let j = from; j >= 0 && j < tokens.length; j += step) {
-      const payload = tokens[j]!.payload as TokenPayload | undefined;
-      if (!payload || !isLexWordPayload(payload)) break;
-      out.push(payload);
-    }
-    return out;
-  };
-  return { before: words(i - 1, -1), after: words(i + 1, 1) };
 }
 
 /**

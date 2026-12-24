@@ -13,7 +13,7 @@ describe("job lists", () => {
 
   it("filters a set by the ending its members state", () => {
     const pointBack = listGroups("parser.POINT_BACK_HOOKS")[0]!.jobs;
-    assert.deepEqual([...pointBack].sort(), ["forThat", "fromThere", "inThere", "onIt", "there", "throughThere", "withIt"]);
+    assert.deepEqual([...pointBack].sort(), ["againstThere", "forThat", "fromThere", "inThere", "onIt", "outOfThere", "there", "throughThere", "towardThere", "withIt"]);
     const hooks = memberJobs("parser.HOOK_EXTRA_NOUN");
     const [extraNoun, all] = [listGroups("parser.EXTRA_NOUN_HOOKS")[0]!.jobs, listGroups("parser.HOOK_FORM_CONSTRUCTIONS")[0]!.jobs];
     assert.deepEqual([...all].sort(), [...pointBack, ...extraNoun].sort());

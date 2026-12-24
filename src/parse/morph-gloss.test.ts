@@ -202,6 +202,12 @@ const LINES: [string, string][] = [
   ["zazozon balazun al bahelan vezuyol", "z-Azozon | b-Alazun | including | b-Ahelan | v-tell"],
   // stacked extra-noun -r points back (hooks.md § Point back)
   ["zazozon vehohel aer", "z-Azozon | v-sit | on.it"],
+  // reads a stacked hook on -r between two words of one role as a range member, and as a point-back anywhere else
+  ["zazozon oer zahelan vezuvel.", "z-Azozon | some.through | z-Ahelan | v-sleep"],
+  ["zazozon oer vezuvel.", "z-Azozon | toward.there | v-sleep"],
+  ["zazozon uar zahelan vezuvel.", "z-Azozon | some.outside | z-Ahelan | v-sleep"],
+  ["zazozon vezuvel uar.", "z-Azozon | v-sleep | out-of.there"],
+  ["zazozon gadamul uor.", "z-Azozon | g-tired | against.it"],
   // em + /b/ goes inside the bracket of the noun on its left
   ["zodozel gelazem om bluwen", "[z-dog | g-big | [used-by | bl-speaker]]"],
   // A chain nests, each hook on the nearest noun before it (social-ties.md#genitive); a word's own landmark is no link of it.

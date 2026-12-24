@@ -92,7 +92,6 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "hooks|hook-compounds.md#hook-prefixes": "Hook prefixes",
   "hooks|hooked-joins.md#hooked-joins": "Hooked joins",
   "hooks|hooked-joins.md#hooked-joins-hooks": "Hooked joins",
-  "hooks|hooked-joins.md#hooked-joins-point-back": "Hooked joins",
   "hooks|hooked-joins.md#hooked-joins-time": "Hooked joins",
   "hooks|hooked-joins.md#hooked-joins-clause": "Hooked joins",
   "knowing|design-decisions.md#pointers-in-a-seam": "Role pointers",

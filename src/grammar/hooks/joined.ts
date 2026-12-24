@@ -561,27 +561,6 @@ export const grammar = {
     },
     // ---- point back (hooked-joins.md#hooked-joins-point-back) ----
     {
-      // `r` before the seam only on a hook whose free -r points back (parser.POINT_BACK_HOOKS).
-      id: "hookedJoinPointBack",
-      shape: "word",
-      rejection: "hookedJoinPointBack",
-      slots: [{ seam: "rx", vowels: ["open", "openBack", "front", "close", "closeFront", "back", "openFront"] }],
-      slotsList: "allowed",
-      status: "open",
-      note: "Those hooks' **-r** is a range.",
-      message: "r before the seam is a hook that points back on its own (`ar` `aor` `or` `ur` `uer` `er` `aer`)",
-      cite: [
-        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "The hooks that point back on their own are the ones that take `r` here." },
-        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "Inside a word there's no set, so those three take no `r` before the seam." },
-      ],
-      agentText: [
-        { anchor: "hooked-joins.md#hooked-joins-point-back", says: "The hooks that point back on their own take it: place `zarxual` everyone in there, `zerxual` everyone there, `zaerxual` everyone on it; path `zurxual` everyone from there, `zuerxual` everyone passing through there; purpose and means `zorxual` everyone it was for, `zaorxual` everyone using it.", name: "hooks-that-point" },
-        { anchor: "hooked-joins.md#hooked-joins-point-back", says: "`oe`{data-form=form.vowelSeries.backFront}, `ua`{data-form=form.vowelSeries.closeOpen}, `uo`{data-form=form.vowelSeries.closeBack} take no `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} here: on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} they pick a member of a set, a set needs a word on each side (a range), and inside a word there is no set.", name: "take-no-here" },
-      ],
-      accept: [{ text: "zazozon vehohel el blohahal. zerxual vezuvel.", teach: true }],
-      reject: ["zoerxual vezuvel.", "zuarxual vezuvel.", "zuorxual vezuvel."],
-    },
-    {
       id: "hookedJoinPointBackLandmark",
       shape: "partner",
       rejection: "hookedJoinPointBackLandmark",
@@ -589,12 +568,19 @@ export const grammar = {
       partner: { side: "after", need: "forbidden", adjacent: true, slot: {} },
       status: "allowed",
       message: "a hooked join on hook -r points back to the landmark in play, so no bl- word follows it",
-      cite: [{ anchor: "hooked-joins.md#hooked-joins-point-back", quote: "To do the same, write `r` before the seam and leave out the `bl-` word." }],
-      agentText: [
-        { anchor: "hooked-joins.md#hooked-joins-point-back", says: "`r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} before `x`{data-form=form.wordMark.compoundSeam} and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the hook points back to the landmark already in play, as the free hook `er` does on its own: `zerxual` = everyone there (`zazozon vehohel el blohahal. zerxual vezuvel.`)." },
+      cite: [
+        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "To do the same, write `r` before the seam and leave out the `bl-` word." },
+        { anchor: "hooked-joins.md#hooked-joins-point-back", quote: "Every extra-noun hook points back on its own, so every one takes `r` here." },
       ],
-      accept: [{ text: "zazozon vehohel el blohahal. zerxual vezuvel.", teach: true }],
-      reject: ["zerxual blohahal vezuvel."],
+      agentText: [
+        { anchor: "hooked-joins.md#hooked-joins-point-back", says: "`r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} before `x`{data-form=form.wordMark.compoundSeam} and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the hook points back to the landmark already in play, as the free hook `er` does on its own: `zerxual` = everyone there (`zazozon vehohel el blohahal. zerxual vezuvel.`).", name: "r-before-seam" },
+        { anchor: "hooked-joins.md#hooked-joins-point-back", says: "Every extra-noun hook takes it, since every one points back on its own: place `zarxual` everyone in there, `zerxual` everyone there, `zaerxual` everyone on it; path `zoerxual` everyone headed there, `zurxual` everyone from there, `zuarxual` everyone out of there, `zuerxual` everyone passing through there; purpose, means and opposition `zorxual` everyone it was for, `zaorxual` everyone using it, `zuorxual` everyone against it.", name: "every-hook-takes" },
+      ],
+      accept: [
+        { text: "zazozon vehohel el blohahal. zerxual vezuvel.", teach: true },
+        "zazozon vowurol oel blohahal. zoerxual vezuvel.", "zazozon veruvol ual blohahal. zuarxual vezuvel.", "zazozon vowurol uol blozulul. zuorxual vezuvel.",
+      ],
+      reject: ["zerxual blohahal vezuvel.", "zoerxual blohahal vezuvel."],
     },
     {
       // A binding rule (enforce-binding.ts, bind kind `landmark`): the landmark in play is the latest one named since
@@ -753,7 +739,7 @@ export const grammar = {
       { anchor: "hooked-joins.md#hooked-joins", order: ["word.hookedJoin#hooked-join-role", "sentence.npJoinClose.joinLandmark#hook-bounds-join", "sentence.npJoinClose.joinLandmark#near-miss-free", "word.hookedJoin#sweeping-claim-names", "noise"] },
       { anchor: "hooked-joins.md#hooked-joins-hooks", order: ["word.hookedJoin#every-hook-of", "word.hookedJoin#spelling-free-hook", "word.hookedJoin#no-letter-before", "word.hookedJoin#place-in-amid", "word.hookedJoin#path-toward-in", "word.hookedJoin#purpose-means-opposition", "word.hookedJoin#abstract-landmark-reads", "word.hookedJoin#person-landmark-gives", "word.hookedJoin#near-miss-belonging"] },
       { anchor: "hooked-joins.md#hooked-joins-endings", order: ["reserved.hookedJoin.nEnding", "word.hookedJoin#joins-someone-anyone", "word.hookedJoin#closed-open-nobody", "word.hookedJoin#standalone-join-as", "sentence.npJoinClose.joinLandmark", "hookedJoinSlot"] },
-      { anchor: "hooked-joins.md#hooked-joins-point-back", order: ["hookedJoinPointBackLandmark", "hookedJoinPointBack#hooks-that-point", "hookedJoinPointBack#take-no-here", "resolve.landmark.bound", "hookedJoinLandmark", "hookedJoinUnbound"] },
+      { anchor: "hooked-joins.md#hooked-joins-point-back", order: ["hookedJoinPointBackLandmark#r-before-seam", "hookedJoinPointBackLandmark#every-hook-takes", "resolve.landmark.bound", "hookedJoinLandmark", "hookedJoinUnbound"] },
       { anchor: "hooked-joins.md#hooked-joins-time", order: ["hookedJoinRestrictor", "hookedJoinTime#exact-bounds-within", "hookedJoinTime#loose-bounds-busiest", "choose word.hookedJoin", "hookStandIn (src/grammar/hooks/core.ts)", "hookedJoinTime#near-misses-time", "hookedJoinUnbound"] },
       { anchor: "hooked-joins.md#hooked-joins-clause", order: ["hookedJoinClause", "word.hookedJoin#near-miss-hook", "word.hookedJoin#prefix-for-kind"] },
     ],

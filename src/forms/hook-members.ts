@@ -4,7 +4,7 @@
  * a trade of one set alone respells only that set's member, so a hook word holds each set's member apart and a reader
  * asks for the set its position reads. Its code, its text and its members by spelling are the lookups of set-jobs.ts over
  * `HOOK_MEMBER_SETS` (`firstMemberText(HOOK_MEMBER_SETS, members)`). The job lists of
- * `parser.HOOK_EXTRA_NOUN` (`parser.POINT_BACK_HOOKS`, `parser.TIME_HOOKS`) read `extraNoun`. Uses no Node API, since
+ * `parser.HOOK_EXTRA_NOUN` (`parser.POINT_BACK_HOOKS`, `parser.RANGE_MEMBER_CONSTRUCTIONS`) read `extraNoun`. Uses no Node API, since
  * the site bundles the parser.
  */
 import { invariant } from "../assert.js";
@@ -21,7 +21,6 @@ export const HOOK_MEMBER_SETS = {
   discourseHook: "closed.discourseHook",
   pointBackHook: "closed.pointBackHook",
   extraNoun: "parser.HOOK_EXTRA_NOUN",
-  range: "parser.RANGE_MEMBER_CONSTRUCTIONS",
 } as const;
 
 /** A key of `HookMembers`: the hook set a reader asks for. */
@@ -73,12 +72,12 @@ export type HookParts = { readonly column: VowelJob; readonly ending: Ending };
  * parse of the word its data file spells (`hookSpellingParts`).
  */
 const partsByJob = perInventory((inventory): ReadonlyMap<HookMemberKey, ReadonlyMap<string, HookParts>> => {
-  const stated = <S extends "parser.HOOK_EXTRA_NOUN" | "parser.RANGE_MEMBER_CONSTRUCTIONS">(set: S): Map<string, HookParts> =>
-    new Map(memberJobs(set).map((job) => {
-      const [column, ending] = [memberPart(set, job, "form.vowelSeries"), memberPart(set, job, "parser.WORD_ENDING_CONSTRUCTIONS")];
-      invariant(column && ending, () => `${set}.${job} states no vowels and ending, as a hook is made of`);
-      return [job, { column, ending }];
-    }));
+  const grid = HOOK_MEMBER_SETS.extraNoun;
+  const stated = new Map(memberJobs(grid).map((job) => {
+    const [column, ending] = [memberPart(grid, job, "form.vowelSeries"), memberPart(grid, job, "parser.WORD_ENDING_CONSTRUCTIONS")];
+    invariant(column && ending, () => `${grid}.${job} states no vowels and ending, as a hook is made of`);
+    return [job, { column, ending }];
+  }));
   const parsed = <S extends "closed.discourseHook" | "closed.pointBackHook">(set: S): Map<string, HookParts> =>
     new Map(memberJobs(set).map((job) => {
       const { vowels, ending } = hookSpellingParts(memberSpelling(set, job, inventory), inventory);
@@ -87,8 +86,7 @@ const partsByJob = perInventory((inventory): ReadonlyMap<HookMemberKey, Readonly
   return new Map([
     ["discourseHook", parsed(HOOK_MEMBER_SETS.discourseHook)],
     ["pointBackHook", parsed(HOOK_MEMBER_SETS.pointBackHook)],
-    ["extraNoun", stated(HOOK_MEMBER_SETS.extraNoun)],
-    ["range", stated(HOOK_MEMBER_SETS.range)],
+    ["extraNoun", stated],
   ]);
 });
 

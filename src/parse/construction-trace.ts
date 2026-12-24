@@ -22,6 +22,7 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
 import { jobsBySeries } from "../forms/series-parts.js";
 import { extraNounMembers, hookMemberName, type HookMembers } from "../forms/hook-members.js";
+import { isMemberIn } from "../forms/set-jobs.js";
 import { invariant } from "../assert.js";
 import type { Pos } from "./types.js";
 
@@ -553,7 +554,7 @@ export function covaryingScales(coord: ClauseCoord): [LexWord, LexWord] | undefi
  * `tables` name the act words.
  */
 export function addReadingConstructions(result: ParseResult, tables: ClassifyTables, out: Set<string>, cite = false): void {
-  const rangeMembers = new Map<string, HookMembers["range"]>();
+  const rangeMembers = new Map<string, HookMembers["extraNoun"]>();
   const otherHookForms = new Set<string>();
   const verbless: VerblessContext = { shared: result.resolve?.shared ?? [], goodbyes: result.resolve?.goodbyes ?? [] };
   result.utterances.forEach((utterance, utteranceIndex) => {
@@ -608,7 +609,7 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
           for (const u of units) {
             if (u.kind !== "hook" || u.word.family.kind !== "hook") continue;
             const { members } = u.word.family;
-            if (u.job === "span" && u.word.ending === ENDING.resume) rangeMembers.set(hookMemberName(members), members.range);
+            if (u.job === "span" && u.word.ending === ENDING.resume) rangeMembers.set(hookMemberName(members), members.extraNoun);
             else otherHookForms.add(hookMemberName(members));
           }
         }
@@ -628,9 +629,9 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
   });
   // A range hook on -r between same-role words is a range member (ranges.md#ranges), not the point-back the
   // same spelling makes with nothing on its right; keep the form's own `hook.*` only when the sentence also uses it that way.
-  // Both ids name the hook's member by job: `rangeMember.<range job>` (`towardThere` for `oer`) and `hook.<name>`.
+  // Both ids name the hook's member by job: `rangeMember.<job>` and `hook.<name>` (`towardThere` for `oer`).
   for (const [name, range] of rangeMembers) {
-    invariant(range !== undefined, `a range hook on -r in no range set: hook.${name}`);
+    invariant(range !== undefined && isMemberIn("parser.RANGE_MEMBER_CONSTRUCTIONS", "parser.HOOK_EXTRA_NOUN", range), `a range hook on -r in no range set: hook.${name}`);
     out.add(`rangeMember.${range}`);
     if (!otherHookForms.has(name)) out.delete(`hook.${name}`);
   }

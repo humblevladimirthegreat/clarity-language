@@ -18,13 +18,13 @@ import { KIND_SERIES_JOBS } from "../grammar/forms/kind-series.js";
 import { LIVE_CHANNELS_JOBS } from "../grammar/forms/live-channels.js";
 import { MEMORY_CHANNELS_JOBS } from "../grammar/forms/memory-channels.js";
 import { POINT_BACK_HOOKS_JOBS } from "../grammar/forms/point-back-hooks.js";
+import { RANGE_MEMBER_CONSTRUCTIONS_JOBS } from "../grammar/forms/range-member-constructions.js";
 import { RANK_SERIES_JOBS } from "../grammar/forms/rank-series.js";
 import { REPORTED_CHANNELS_JOBS } from "../grammar/forms/reported-channels.js";
 import { RESPECTIVELY_ENDINGS_JOBS } from "../grammar/forms/respectively-endings.js";
 import { SCALE_SERIES_JOBS } from "../grammar/forms/scale-series.js";
 import { SEQUENCE_SERIES_JOBS } from "../grammar/forms/sequence-series.js";
 import { STACKED_JOIN_R_POS_JOBS } from "../grammar/forms/stacked-join-r-pos.js";
-import { STACKED_R_EXEMPT_VOWELS_JOBS } from "../grammar/forms/stacked-r-exempt-vowels.js";
 import { TIME_HOOKS_JOBS } from "../grammar/forms/time-hooks.js";
 import { WORD_PLURAL_CONSTRUCTIONS_JOBS } from "../grammar/forms/word-plural-constructions.js";
 import type { ListJobs } from "../grammar/jobs.generated.js";
@@ -39,13 +39,13 @@ export const JOB_LISTS: readonly JobList[] = [
   RANK_SERIES_JOBS,
   SCALE_SERIES_JOBS,
   SEQUENCE_SERIES_JOBS,
-  STACKED_R_EXEMPT_VOWELS_JOBS,
   FORCE_VOWEL_JOBS,
   ENDINGS_JOBS,
   RESPECTIVELY_ENDINGS_JOBS,
   HOOK_FORM_CONSTRUCTIONS_JOBS,
   EXTRA_NOUN_HOOKS_JOBS,
   POINT_BACK_HOOKS_JOBS,
+  RANGE_MEMBER_CONSTRUCTIONS_JOBS,
   TIME_HOOKS_JOBS,
   LIVE_CHANNELS_JOBS,
   MEMORY_CHANNELS_JOBS,
