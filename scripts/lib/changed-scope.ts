@@ -12,7 +12,7 @@
  * code change to the reader, the realizer or the round trip, and the tests recorded as reading a changed file, a doc
  * or not (scripts/lib/doc-reads.ts). A change to checkpoint material
  * (a page with a Practice section or `checkpoint` front matter, a deleted grammar page, the recipe-track
- * settings table, or a `core` column)
+ * settings table, or a `core` column) or to the spellings the pages' fragment tags name (`namesForms`)
  * runs `lint ageben` over the whole corpus instead, since the allowlist, core-vocabulary, drill
  * coverage, taught-at-home and level-review checks run only there (a scoped run checks learning order
  * on its own pages only). Changed pages get their spoiler blanks padded first, as the build's own
@@ -26,7 +26,7 @@ import { BUILD_JOBS, scopedJob, type ScopedJob } from "./build-jobs.ts";
 import { isTrackedDoc } from "./doc-reads.ts";
 
 /**
- * `corpus`: the change touches checkpoint material, so `lint ageben` runs over every page.
+ * `corpus`: the change touches checkpoint material or a form table, so `lint ageben` runs over every page.
  * `code`: something other than Markdown or plain text changed, so `tsc` runs.
  * `docs`: the changed docs the doc-reads map tracks, whose reading tests are in `tests`.
  * `projects`: the folders of {@link TSC_PROJECTS} with a changed path under them, whose `tsc -p` jobs run.
@@ -43,13 +43,19 @@ export const CHECKPOINT_INPUTS: ReadonlySet<string> = new Set([
   "data/lexicon-compounds.csv",
 ]);
 
+/** The data files with a `job` column, whose sets a page's fragment tag may name (`closed.linker.but`). */
+export const JOB_DATA: ReadonlySet<string> = new Set(["data/closed-words.csv", "data/lexicon-overlays.csv"]);
+
+/** Whether a path holds the sets and jobs the pages' fragment tags (`data-form=`) name: a renamed job breaks a tag on any page. */
+const namesForms = (path: string): boolean => path.startsWith("src/grammar/forms/") || JOB_DATA.has(path);
+
 /**
  * The build's jobs the scoped check does not take from the table, by label, each with why; `verify --help` prints them.
  * A job added to `BUILD_JOBS` (scripts/lib/build-jobs.ts) runs in every scoped check unless it is named here.
  */
 export const NOT_SCOPED: Readonly<Record<string, string>> = {
   test: "runs on the change's own test files, not the full suite",
-  "lint ageben": "runs on the changed grammar pages, or on every page for a change to checkpoint material",
+  "lint ageben": "runs on the changed grammar pages, or on every page for a change to checkpoint material or a form table",
   "lint game": "checks only the wizard game's authored content, which the full verify covers",
   "round-trip variants": "trips every variant of the corpus; --since runs it when the build job cache holds no pass of it",
   eslint: "lints all of scripts, src and the site's components in one run",
@@ -145,7 +151,7 @@ export const GRAMMAR_REGISTRY = "src/grammar/index.ts";
 
 /**
  * Changed grammar pages, the test files that cover the changed code and read the changed files, and
- * whether the change touches checkpoint material; `exists` sees the working tree, `hasCheckpoint` says
+ * whether the change touches checkpoint material or a form table; `exists` sees the working tree, `hasCheckpoint` says
  * whether a page holds a Practice section or `checkpoint` front matter (its allowlist row), `docTestsFor` gives the tests whose
  * recorded reads cover any changed path, a doc or not (a deleted one counts: its readers must still pass without it), and `importerTests`
  * gives the test files that import a changed source directly. Transitive importers are left to the
@@ -174,6 +180,8 @@ export function changedScope(
   if (paths.some((path) => rowFiles.has(path))) for (const test of importerTests(GRAMMAR_REGISTRY)) if (exists(test)) tests.add(test);
   for (const path of paths) {
     if (isTrackedDoc(path)) docs.add(path);
+    // A deleted form table counts: the tags that name it are left behind.
+    if (namesForms(path)) corpus = true;
     if (!/\.(?:md|txt)$/.test(path)) code = true;
     const page = path.startsWith("docs/grammar/") && !path.startsWith("docs/grammar/.vitepress/") && path.endsWith(".md");
     if (!exists(path)) {

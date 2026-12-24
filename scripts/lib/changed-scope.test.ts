@@ -1,14 +1,16 @@
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { BUILD_JOBS, jobLabels } from "./build-jobs.ts";
-import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, porcelainPaths, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
+import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, JOB_DATA, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, porcelainPaths, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
 import { directImporterIndex, readProject } from "./deps.ts";
 import { isSceneFile } from "./git-scene.ts";
 import { jobKeys } from "./verify.ts";
+
+const DATA = fileURLToPath(new URL("../../data/", import.meta.url));
 
 /** The three fields the earlier tests compare. */
 const core = (s: ChangedScope) => ({ pages: s.pages, tests: s.tests, corpus: s.corpus });
@@ -88,6 +90,12 @@ describe("changedScope", () => {
     for (const path of ["docs/meta/procedures/drill-generation.md", "data/lexicon-published.csv", "data/lexicon-compounds.csv"]) {
       assert.deepEqual(core(changedScope([path], tree(path))), { pages: [], tests: [], corpus: true }, path);
     }
+  });
+
+  it("a form table, deleted or not, or a data file with a job column turns on the whole-corpus lint", () => {
+    const withJobs = readdirSync(DATA).filter((file) => file.endsWith(".csv") && /^[^\n]*\bjob\b/.test(readFileSync(join(DATA, file), "utf8")));
+    assert.deepEqual(withJobs.map((file) => `data/${file}`), [...JOB_DATA]);
+    for (const path of ["src/grammar/forms/join-series.ts", ...JOB_DATA]) assert.equal(changedScope([path], tree()).corpus, true, path);
   });
 
   it("a deleted grammar page turns on the whole-corpus lint", () => {

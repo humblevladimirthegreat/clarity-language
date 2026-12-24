@@ -169,7 +169,8 @@ export const cli = defineCli({
         "(scripts/lib/build-jobs.ts), a project's `tsc -p` only when a file under its folder changed, except:\n" +
         `${Object.entries(NOT_SCOPED).map(([label, why]) => `  ${label}: ${why}\n`).join("")}` +
         "It runs no `cheat-sheet-blocks --write`. A change to checkpoint material (a page with a\n" +
-        "Practice section, the drill allowlist, a `core` column) runs `lint ageben` over the whole corpus. A change to a\n" +
+        "Practice section, the drill allowlist, a `core` column) or to a form table (src/grammar/forms/, a data file with a\n" +
+        "`job` column) runs `lint ageben` over the whole corpus. A change to a\n" +
         "grammar row file (one src/grammar/index.ts imports) also runs the tests that import src/grammar/index.ts, which\n" +
         "read every row file (in a wave, a hub's importers). In a unit worktree a stale generated block whose inputs the\n" +
         "change touches counts as expected (a cheat-sheet block, a grammar page's read-by block, or its grammar-rows\n" +
