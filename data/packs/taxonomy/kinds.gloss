@@ -17,13 +17,25 @@ z-amphora | g-jar
 z-ant | g-animal
 = Ant is a kind of animal.
 
+@ apple.kind
+z-apple | g-fruit
+= Apple is a kind of fruit.
+
 @ asterisk.kind
 z-asterisk | g-signal
 = Asterisk is a kind of signal.
 
+@ avocado.kind
+z-avocado | g-fruit
+= Avocado is a kind of fruit.
+
 @ axe.kind
 z-axe | g-tool
 = Axe is a kind of tool.
+
+@ baby.kind
+z-baby | g-person
+= Baby is a kind of person.
 
 @ backpack.kind
 z-backpack | g-bag
@@ -33,6 +45,10 @@ z-backpack | g-bag
 z-bacon | g-meat
 = Bacon is a kind of meat.
 
+@ badger.kind
+z-badger | g-animal
+= Badger is a kind of animal.
+
 @ bagel.kind
 z-bagel | g-bread
 = Bagel is a kind of bread.
@@ -40,6 +56,26 @@ z-bagel | g-bread
 @ baguette.kind
 z-baguette | g-bread
 = Baguette is a kind of bread.
+
+@ banana.kind
+z-banana | g-fruit
+= Banana is a kind of fruit.
+
+@ bat.kind
+z-bat | g-animal
+= Bat is a kind of animal.
+
+@ bear.kind
+z-bear | g-animal
+= Bear is a kind of animal.
+
+@ bee.kind
+z-bee | g-animal
+= Bee is a kind of animal.
+
+@ beetle.kind
+z-beetle | g-animal
+= Beetle is a kind of animal.
 
 @ bellhop.kind
 z-bellhop | g-person
@@ -53,6 +89,10 @@ z-berry | g-fruit
 z-bikini | g-swimsuit
 = Bikini is a kind of swimsuit.
 
+@ bird.kind
+z-bird | g-animal
+= Bird is a kind of animal.
+
 @ bison.kind
 z-bison | g-animal
 = Bison is a kind of animal.
@@ -60,6 +100,10 @@ z-bison | g-animal
 @ black-cat.kind
 z-black-cat | g-animal
 = Black-cat is a kind of animal.
+
+@ blowfish.kind
+z-blowfish | g-animal
+= Blowfish is a kind of animal.
 
 @ boar.kind
 z-boar | g-animal
@@ -69,6 +113,14 @@ z-boar | g-animal
 z-brontosaurus | g-dinosaur
 = Brontosaurus is a kind of dinosaur.
 
+@ bug.kind
+z-bug | g-animal
+= Bug is a kind of animal.
+
+@ butterfly.kind
+z-butterfly | g-animal
+= Butterfly is a kind of animal.
+
 @ camel.kind
 z-camel | g-animal
 = Camel is a kind of animal.
@@ -77,9 +129,25 @@ z-camel | g-animal
 z-canoe | g-boat
 = Canoe is a kind of boat.
 
+@ cat.kind
+z-cat | g-animal
+= Cat is a kind of animal.
+
 @ champagne.kind
 z-champagne | g-wine
 = Champagne is a kind of wine.
+
+@ cherry.kind
+z-cherry | g-fruit
+= Cherry is a kind of fruit.
+
+@ chick.kind
+z-chick | g-animal
+= Chick is a kind of animal.
+
+@ chicken.kind
+z-chicken | g-bird
+= Chicken is a kind of bird.
 
 @ child.kind
 z-child | g-person
@@ -97,9 +165,21 @@ z-cockroach | g-animal
 z-cook | g-person
 = Cook is a kind of person.
 
+@ coral.kind
+z-coral | g-animal
+= Coral is a kind of animal.
+
 @ cottage.kind
 z-cottage | g-house
 = Cottage is a kind of house.
+
+@ cow.kind
+z-cow | g-animal
+= Cow is a kind of animal.
+
+@ crab.kind
+z-crab | g-animal
+= Crab is a kind of animal.
 
 @ crocodile.kind
 z-crocodile | g-animal
@@ -109,10 +189,6 @@ z-crocodile | g-animal
 z-croissant | g-bread
 = Croissant is a kind of bread.
 
-@ deaf.kind
-z-deaf | g-group
-= Deaf is a kind of group.
-
 @ deer.kind
 z-deer | g-animal
 = Deer is a kind of animal.
@@ -121,9 +197,37 @@ z-deer | g-animal
 z-dinosaur | g-animal
 = Dinosaur is a kind of animal.
 
+@ dodo.kind
+z-dodo | g-bird
+= Dodo is a kind of bird.
+
+@ dog.kind
+z-dog | g-animal
+= Dog is a kind of animal.
+
 @ dolphin.kind
 z-dolphin | g-animal
 = Dolphin is a kind of animal.
+
+@ donkey.kind
+z-donkey | g-animal
+= Donkey is a kind of animal.
+
+@ dove.kind
+z-dove | g-bird
+= Dove is a kind of bird.
+
+@ duck.kind
+z-duck | g-bird
+= Duck is a kind of bird.
+
+@ eagle.kind
+z-eagle | g-bird
+= Eagle is a kind of bird.
+
+@ elephant.kind
+z-elephant | g-animal
+= Elephant is a kind of animal.
 
 @ family.kind
 z-family | g-group
@@ -132,6 +236,10 @@ z-family | g-group
 @ fire-truck.kind
 z-fire-truck | g-truck
 = Fire-truck is a kind of truck.
+
+@ fish.kind
+z-fish | g-animal
+= Fish is a kind of animal.
 
 @ fist.kind
 z-fist | g-hand
@@ -145,6 +253,10 @@ z-flamingo | g-bird
 z-flashlight | g-lamp
 = Flashlight is a kind of lamp.
 
+@ fly.kind
+z-fly | g-animal
+= Fly is a kind of animal.
+
 @ footstool.kind
 z-footstool | g-furniture
 = Footstool is a kind of furniture.
@@ -153,21 +265,41 @@ z-footstool | g-furniture
 z-fortune-cookie | g-cookie
 = Fortune-cookie is a kind of cookie.
 
+@ fox.kind
+z-fox | g-animal
+= Fox is a kind of animal.
+
 @ fries.kind
 z-fries | g-potato
 = Fries is a kind of potato.
+
+@ frog.kind
+z-frog | g-animal
+= Frog is a kind of animal.
 
 @ giraffe.kind
 z-giraffe | g-animal
 = Giraffe is a kind of animal.
 
+@ goat.kind
+z-goat | g-animal
+= Goat is a kind of animal.
+
 @ goggles.kind
 z-goggles | g-glasses
 = Goggles is a kind of glasses.
 
+@ goose.kind
+z-goose | g-bird
+= Goose is a kind of bird.
+
 @ gorilla.kind
 z-gorilla | g-animal
 = Gorilla is a kind of animal.
+
+@ grasshopper.kind
+z-grasshopper | g-animal
+= Grasshopper is a kind of animal.
 
 @ guide-dog.kind
 z-guide-dog | g-dog
@@ -188,6 +320,10 @@ z-hippopotamus | g-animal
 @ homosexual.kind
 z-homosexual | g-person
 = Homosexual is a kind of person.
+
+@ horse.kind
+z-horse | g-animal
+= Horse is a kind of animal.
 
 @ jellyfish.kind
 z-jellyfish | g-animal
@@ -221,6 +357,10 @@ z-lantern | g-lamp
 z-laptop | g-machine
 = Laptop is a kind of machine.
 
+@ leopard.kind
+z-leopard | g-animal
+= Leopard is a kind of animal.
+
 @ lightbulb.kind
 z-lightbulb | g-lamp
 = Lightbulb is a kind of lamp.
@@ -229,9 +369,25 @@ z-lightbulb | g-lamp
 z-lighthouse | g-tower
 = Lighthouse is a kind of tower.
 
+@ lion.kind
+z-lion | g-animal
+= Lion is a kind of animal.
+
+@ lizard.kind
+z-lizard | g-animal
+= Lizard is a kind of animal.
+
 @ llama.kind
 z-llama | g-animal
 = Llama is a kind of animal.
+
+@ loafer.kind
+z-loafer | g-shoe
+= Loafer is a kind of shoe.
+
+@ lobster.kind
+z-lobster | g-animal
+= Lobster is a kind of animal.
 
 @ mahjong.kind
 z-mahjong | g-game
@@ -240,6 +396,18 @@ z-mahjong | g-game
 @ mammoth.kind
 z-mammoth | g-elephant
 = Mammoth is a kind of elephant.
+
+@ man.kind
+z-man | g-person
+= Man is a kind of person.
+
+@ mango.kind
+z-mango | g-fruit
+= Mango is a kind of fruit.
+
+@ monkey.kind
+z-monkey | g-animal
+= Monkey is a kind of animal.
 
 @ moose.kind
 z-moose | g-deer
@@ -253,6 +421,10 @@ z-mosquito | g-animal
 z-motel | g-hotel
 = Motel is a kind of hotel.
 
+@ mouse.kind
+z-mouse | g-animal
+= Mouse is a kind of animal.
+
 @ movie-camera.kind
 z-movie-camera | g-camera
 = Movie-camera is a kind of camera.
@@ -264,6 +436,14 @@ z-nerd | g-person
 @ notepad.kind
 z-notepad | g-paper
 = Notepad is a kind of paper.
+
+@ octopus.kind
+z-octopus | g-animal
+= Octopus is a kind of animal.
+
+@ olive.kind
+z-olive | g-fruit
+= Olive is a kind of fruit.
 
 @ orangutan.kind
 z-orangutan | g-animal
@@ -277,6 +457,10 @@ z-orator | g-person
 z-orca | g-animal
 = Orca is a kind of animal.
 
+@ otter.kind
+z-otter | g-animal
+= Otter is a kind of animal.
+
 @ outlaw.kind
 z-outlaw | g-person
 = Outlaw is a kind of person.
@@ -285,29 +469,73 @@ z-outlaw | g-person
 z-owl | g-bird
 = Owl is a kind of bird.
 
+@ oyster.kind
+z-oyster | g-animal
+= Oyster is a kind of animal.
+
+@ page.kind
+z-page | g-paper
+= Page is a kind of paper.
+
 @ panda.kind
 z-panda | g-animal
 = Panda is a kind of animal.
+
+@ parrot.kind
+z-parrot | g-bird
+= Parrot is a kind of bird.
+
+@ peach.kind
+z-peach | g-fruit
+= Peach is a kind of fruit.
+
+@ pear.kind
+z-pear | g-fruit
+= Pear is a kind of fruit.
 
 @ penguin.kind
 z-penguin | g-bird
 = Penguin is a kind of bird.
 
-@ police.kind
-z-police | g-group
-= Police is a kind of group.
+@ pig.kind
+z-pig | g-animal
+= Pig is a kind of animal.
+
+@ pineapple.kind
+z-pineapple | g-fruit
+= Pineapple is a kind of fruit.
 
 @ police-car.kind
 z-police-car | g-car
 = Police-car is a kind of car.
 
+@ pout.kind
+z-pout | g-grimace
+= Pout is a kind of grimace.
+
 @ pretzel.kind
 z-pretzel | g-bread
 = Pretzel is a kind of bread.
 
+@ printer.kind
+z-printer | g-machine
+= Printer is a kind of machine.
+
 @ question-mark.kind
 z-question-mark | g-signal
 = Question-mark is a kind of signal.
+
+@ rabbit.kind
+z-rabbit | g-animal
+= Rabbit is a kind of animal.
+
+@ raccoon.kind
+z-raccoon | g-animal
+= Raccoon is a kind of animal.
+
+@ rat.kind
+z-rat | g-animal
+= Rat is a kind of animal.
 
 @ restroom.kind
 z-restroom | g-toilet
@@ -337,17 +565,57 @@ z-sari | g-dress
 z-sauna | g-room
 = Sauna is a kind of room.
 
+@ scorpion.kind
+z-scorpion | g-animal
+= Scorpion is a kind of animal.
+
+@ screwdriver.kind
+z-screwdriver | g-tool
+= Screwdriver is a kind of tool.
+
+@ shark.kind
+z-shark | g-animal
+= Shark is a kind of animal.
+
+@ sheep.kind
+z-sheep | g-animal
+= Sheep is a kind of animal.
+
 @ shopping-bag.kind
 z-shopping-bag | g-bag
 = Shopping-bag is a kind of bag.
+
+@ shrimp.kind
+z-shrimp | g-animal
+= Shrimp is a kind of animal.
 
 @ skull.kind
 z-skull | g-bone
 = Skull is a kind of bone.
 
+@ skunk.kind
+z-skunk | g-animal
+= Skunk is a kind of animal.
+
+@ sloth.kind
+z-sloth | g-animal
+= Sloth is a kind of animal.
+
+@ snail.kind
+z-snail | g-animal
+= Snail is a kind of animal.
+
+@ snake.kind
+z-snake | g-animal
+= Snake is a kind of animal.
+
 @ sneak.kind
 z-sneak | g-person
 = Sneak is a kind of person.
+
+@ sneaker.kind
+z-sneaker | g-shoe
+= Sneaker is a kind of shoe.
 
 @ soccer.kind
 z-soccer | g-football
@@ -356,6 +624,18 @@ z-soccer | g-football
 @ sos.kind
 z-sos | g-signal
 = Sos is a kind of signal.
+
+@ spider.kind
+z-spider | g-animal
+= Spider is a kind of animal.
+
+@ squid.kind
+z-squid | g-animal
+= Squid is a kind of animal.
+
+@ squirrel.kind
+z-squirrel | g-animal
+= Squirrel is a kind of animal.
 
 @ steak.kind
 z-steak | g-meat
@@ -393,6 +673,10 @@ z-tank-top | g-shirt
 z-taxi | g-car
 = Taxi is a kind of car.
 
+@ tiger.kind
+z-tiger | g-animal
+= Tiger is a kind of animal.
+
 @ tom-tom.kind
 z-tom-tom | g-drum
 = Tom-tom is a kind of drum.
@@ -404,6 +688,26 @@ z-top-hat | g-hat
 @ trident.kind
 z-trident | g-spear
 = Trident is a kind of spear.
+
+@ turkey.kind
+z-turkey | g-bird
+= Turkey is a kind of bird.
+
+@ turtle.kind
+z-turtle | g-animal
+= Turtle is a kind of animal.
+
+@ whale.kind
+z-whale | g-animal
+= Whale is a kind of animal.
+
+@ wolf.kind
+z-wolf | g-animal
+= Wolf is a kind of animal.
+
+@ worm.kind
+z-worm | g-animal
+= Worm is a kind of animal.
 
 @ zebra.kind
 z-zebra | g-animal
