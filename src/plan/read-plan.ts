@@ -77,7 +77,7 @@ const gloss = (x: Detail | Frame): string | undefined => x.values["gloss"];
 /** The word that names a term: a recall's binding holds the word, not the term. */
 const wordOf = (t: Term): LexWord | undefined => (t.kind === "thing" ? t.head : t.kind === "list" ? t.join : t.kind === "clause" ? undefined : t.word);
 
-/** A sentence's readings at any depth, the clauses its frames host too, which `allReadings` leaves out, and where each word that names a term is. */
+/** A sentence's readings at any depth, and where each word that names a term is. */
 type Said = { readings: Reading[]; words: Set<number> };
 
 function saidIn(sentence: Reading): Said {

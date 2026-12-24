@@ -80,6 +80,22 @@ z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←ta
     assert.equal(entryById(loaded, "open.gives")?.tool, "open");
   });
 
+  it("types an entry, and says how far it stands behind it, by the clauses of its chain", () => {
+    const walks = "z-{lion} | v-walk";
+    const of = (gloss: string) => pack({ "c.gloss": `@ a\n${gloss}\n` }).entries.map((e) => [e.type, e.commitment, e.owner?.kind])[0];
+    assert.deepEqual(of(`[${walks} | x-and.open | z-dog | v-sit]`), ["fact", "yes", undefined]);
+    assert.deepEqual(of("[z-{lion} | [v-walk | v-not] | x-and.open | z-dog | [v-sit | v-not]]"), ["fact", "denial", undefined]);
+    assert.deepEqual(of(`[${walks} | x-and.open | z-dog | [v-sit | v-not]]`), ["fact", "no", undefined]);
+    // Hearsay with no source is as much a fact in a chain as alone; a source's clause makes the entry the source's.
+    const hearsay = "z-{lion} | th-REPORTED | v-walk";
+    assert.deepEqual(of(`[${hearsay} | x-and.open | z-dog | th-REPORTED | v-sit]`), of(hearsay));
+    assert.deepEqual(of(`[${walks} | x-and.open | z-dog | [th-REPORTED | bl-{hibiscus}] | v-sit]`), ["fact", "no", "told"]);
+    // A guess or a plan is no fact, and neither are two of them, nor one beside a fact.
+    const wrong = (gloss: string) => problems({ "c.gloss": `@ a\n${gloss}\n` }).map((p) => p.replace(/^c\.gloss:1: a: /, ""));
+    for (const gloss of ["[z-{lion} | th-MAY | v-walk | x-and.open | z-dog | th-MAY | v-sit]", "[z-speaker | th-plan-itinerary | v-walk | x-and-then | z-speaker | th-plan-itinerary | v-sit]"]) assert.deepEqual(wrong(gloss), ["it is no fact, rule or policy"], gloss);
+    for (const other of ["z-dog | th-MAY | v-sit", "[z-everything.open | g-dog] | v-sit"]) assert.deepEqual(wrong(`[${walks} | x-and.open | ${other}]`), ["its clauses are of more than one type"], other);
+  });
+
   it("keeps a withdrawn entry, which is not live and still resolves", () => {
     const loaded = pack({ "p.gloss": "@ grant\nz-{lion} | v-walk | h-episode-event-ALLOW-said\n@ ban\nz-{lion} | v-walk | h-episode-event-FORBID-said\n" });
     assert.deepEqual(liveEntries(loaded).map((e) => e.id), ["ban"]);

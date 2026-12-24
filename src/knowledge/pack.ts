@@ -13,7 +13,7 @@ import { readPlanGloss } from "../plan/read-gloss.js";
 import { refusalText } from "../plan/read-plan.js";
 import { rootOf } from "../realize/words.js";
 import { parseEntries, type EntryText } from "./entries.js";
-import { callFault, isCall, isHow, isPlan, readingStanding, readMethod, taskOf, type EntryStanding, type EntryType } from "./entry-type.js";
+import { callFault, clauseStandings, entryStanding, isCall, isHow, isPlan, readMethod, taskOf, type EntryStanding, type EntryType } from "./entry-type.js";
 import { askingStep, methodCycles } from "./methods.js";
 import { spellGloss } from "./spell.js";
 
@@ -89,8 +89,9 @@ function declarationOf(files: PackFiles, tables: ClassifyTables, problems: strin
 
 /** What an entry's readings say it is, or why no type fits. `tasks`: those the pack has a method for. */
 function typed(id: string, text: string, readings: readonly Reading[], tasks: ReadonlySet<string>, tables: ClassifyTables): (EntryStanding & { type: EntryType }) | { why: string } {
-  const all = readings.map(readingStanding);
-  const { type, ...standing } = all[0]!;
+  const all = readings.flatMap(clauseStandings);
+  const { type } = all[0]!;
+  const standing = entryStanding(all);
   if (isHow(id)) {
     const method = readMethod(text, tables);
     return "why" in method ? method : { ...standing, type: "method" };
@@ -100,7 +101,7 @@ function typed(id: string, text: string, readings: readonly Reading[], tasks: Re
     return why ? { why } : { ...standing, type: "method" };
   }
   if (isPlan(id)) return { ...standing, type: "plan" };
-  if (all.some((s) => s.type !== type)) return { why: "its sentences are of more than one type" };
+  if (all.some((s) => s.type !== type)) return { why: "its clauses are of more than one type" };
   return type ? { ...standing, type } : { why: "it is no fact, rule or policy" };
 }
 
@@ -148,8 +149,7 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
       if (own.rejected.length || !readings.length) bad(own.rejected[0]?.error.split("\n")[0] ?? "it holds no sentence");
       else if (unread.length) bad(`the reader could not place ${unread.join(", ")}`);
       else {
-        const { type: _type, ...standing } = readingStanding(readings[0]!);
-        const what = binding ? { ...standing, type: "tool" as const, tool: entry.id.split(".")[0]! } : typed(entry.id, text, readings, tasks, tables);
+        const what = binding ? { ...entryStanding(readings.flatMap(clauseStandings)), type: "tool" as const, tool: entry.id.split(".")[0]! } : typed(entry.id, text, readings, tasks, tables);
         if ("why" in what) bad(what.why);
         else {
           const row = Object.hasOwn(sidecar, entry.id) ? (sidecar[entry.id] as SidecarRow) : {};

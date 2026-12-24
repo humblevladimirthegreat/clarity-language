@@ -28,7 +28,7 @@ z-{lion} | g-guard
 ## Types
 <a id="types"></a>
 
-`src/knowledge/entry-type.ts` reads an entry's type from `statementKind`, `standingOf` and `commitment` ([standing](interpreter.md#standing)):
+`src/knowledge/entry-type.ts` reads the type of each clause of an entry from `statementKind`, `standingOf` and `commitment` ([standing](interpreter.md#standing)). The clauses a chain joins (`xam`, `xan`) each count, not the chain around them:
 
 | Type | Read from |
 |------|-----------|
@@ -39,11 +39,11 @@ z-{lion} | g-guard
 | policy | kind `requirement` or `norm` |
 | plan | an entry whose id is `<name>.plan`, which the [plan reader](ageben-plan.md) takes |
 
-An entry of any other kind is refused, as is a paragraph whose sentences are of two types. So a command is refused under any label but a plan's, and a plan is refused with the [plan reader's reasons](ageben-plan.md#refusals).
+An entry of any other kind is refused, as is one whose clauses are of two types. So a command is refused under any label but a plan's, and a plan is refused with the [plan reader's reasons](ageben-plan.md#refusals).
 
 **A stored plan is never an order.** It says what could be done. Its turn in the log is marked `plan`, so `inForce` lists none of its commands, and the solver and the [rule map](#rule-map) leave it out.
 
-**A type is not a claim that holds.** *Lion can talk*, *Lion doesn't walk* and *Lee says Lion walks* are facts too. Each entry carries its `commitment`, and its `owner` when a source or a holder has the claim, or when the claim is [the content of a telling](interpreter.md#standing). Use a bare claim as true only when the commitment is `yes`.
+**A type is not a claim that holds.** *Lion can talk*, *Lion doesn't walk* and *Lee says Lion walks* are facts too. Each entry carries its `commitment`, and its `owner` when a source or a holder has the claim, or when the claim is [the content of a telling](interpreter.md#standing). Use a bare claim as true only when the commitment is `yes`. An entry of several clauses has the commitment they share, and `no` when they differ; one clause that a source told makes the whole entry told.
 
 ## Packs
 <a id="packs"></a>

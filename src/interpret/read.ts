@@ -1422,7 +1422,7 @@ export function readText(text: string, tables: ClassifyTables, options: Omit<Rea
   return readParse(parseWithTables(text, tables), { ...options, tables });
 }
 
-/** Every reading, nested ones included (clause-join members, dependents, islands, quotes), depth first in text order. */
+/** Every reading, nested ones included (clause-join members, dependents, islands, quotes, the clause a frame hosts), depth first in text order. */
 export function allReadings(readings: Reading[]): Reading[] {
   const out: Reading[] = [];
   const seen = new Set<Reading>();
@@ -1441,11 +1441,16 @@ export function allReadings(readings: Reading[]): Reading[] {
     visitTerm(detail.hosted);
     detail.details?.forEach(visitDetail);
   };
+  const visitFrame = (frame: Frame): void => {
+    frame.content?.forEach(visit);
+    visitTerm(frame.hosted);
+    frame.inner?.forEach(visitFrame);
+  };
   const visit = (reading: Reading): void => {
     if (seen.has(reading)) return;
     seen.add(reading);
     out.push(reading);
-    for (const frame of reading.frames) frame.content?.forEach(visit);
+    reading.frames.forEach(visitFrame);
     const claim = reading.claim;
     [claim.verb, ...Object.values(claim.roles), ...claim.predicate, claim.clauses].forEach(visitTerm);
     claim.details.forEach(visitDetail);
