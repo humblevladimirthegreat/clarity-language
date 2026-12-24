@@ -11911,3 +11911,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: edit src/interpret/translate*.ts` or `worker: edit src/interpret/translate*.ts` or `phase-owner: bash /reading\.mjs probe/` or `worker: bash /reading\.mjs probe/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-189 Name a leaf's two checks as two calls in its brief
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `1c77ccaea`, `tips-from_solver-interpreter-follow-ups-2026-12-24.md` #3
+- **Cause:** in `solver-interpreter-follow-ups-2026-12-24` P1 the owner copied its own chained check (`npm test -- FILE && npm run verify -- --changed`) into all four leaf briefs, and `guard-long-output` refused it to each leaf; one refused call also held a heredoc script, which the leaf then ran though it did not exist and wrote again (medium confidence on the cost)
+- **Change:** `.claude/agents/phase-owner.md` (*Check a cluster scoped*)
+- **Expected:** about 100k weighted tokens per run with four leaves
+- **Watch:** phase owners that brief leaves: whether each brief names the test run and the scoped check as two calls, and whether `guard-long-output` still refuses a leaf's chained checks
+- **Harm:** a leaf that runs the scoped check on code whose tests failed, or an owner that splits its own chained check
+- **Probe:** `agent worker`
+- **Status:** trial
+- **Runs:**
