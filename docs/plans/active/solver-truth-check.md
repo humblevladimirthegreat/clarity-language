@@ -1,21 +1,21 @@
 # Handoff: solver-truth-check
 
-**Status:** IN PROGRESS, 2026-12-24, phase 1: preflight only, parked on two decisions before the first edit.
-**Landable cut:** none (no cluster is built yet).
+**Status:** IN PROGRESS, 2026-12-24, phase 1 done: the `truth` field, the checker and its command (C1, C2) are built; no target word has a rule yet.
+**Landable cut:** C2: D1, D3, D4, D5, D6 and D7 hold through it.
 
-Builds `solver-testing.md#truth-check` and `#truth-rule`. No code, data or page has changed.
+Builds `solver-testing.md#truth-check` and `#truth-rule`. The user settled both open decisions on 2026-12-24, each as (a).
 
 ## Work map
 
-- D1, the `truth` field, its type, the row check, the respelling and the type test: C1, open
-- D2, a `truth` on the row of each target word: C3, open; the *except* rules wait for decision 1 and the *or* rules for decision 2
-- D3, the command: C2, open
-- D4, an `unknown` as a gap or a difference: C1, open
-- D5, the import test: C1, open
-- D6, a `truth` wrong on purpose is caught: C1, open
-- D7, one sentence for each rule in `npm test`, and a kept result for each rule: C2, open
+- D1, the `truth` field, its type, the row check, the respelling and the type test: C1, holds
+- D2, a `truth` on the row of each target word: C3, open (drafted below; only the plain sentence and the kind have theirs)
+- D3, the command: C2, holds
+- D4, an `unknown` as a gap or a difference: C1, holds
+- D5, the import test: C1, holds
+- D6, a `truth` wrong on purpose is caught: C1, holds
+- D7, one sentence for each rule in `npm test`, and a kept result for each rule: C2, holds
 - D8, each difference on a line of `solver-testing.md#known`, and its mark: C3, open
-- D9, the section of `docs/meta/solver.md`: C4, open
+- D9, the section of `docs/meta/solver.md`: C4, open (written in C2; C3 adds the sentence on a mark's count)
 - D10, `npm run build`: C4, open
 - D11, `npm run verify -- --since origin/main`: C4, open
 
@@ -26,111 +26,149 @@ Clusters:
 - C3 (D2, D8): landable.
 - C4 (D9, D10, D11): landable.
 
-Forecast: C1 about 65k (`outline --cluster`), C2 about 50k, C3 about 70k by the row ranges below, C4 about 40k. That is two more phases after this one, so `size` 3 stands.
-
 ## Done items that hold
 
-None yet.
+- D1: `src/truth-check/truth-check.test.ts` (the type, the row check), `src/forms/retie.test.ts` and `src/retie/retie-tokens.test.ts` (a pattern respelled); `npm run grammar-rows -- --lint` passes with two rules on rows
+- D3: `npm run truth-check`, `scripts/truth-check.ts`
+- D4, D5, D6: `src/truth-check/truth-check.test.ts`
+- D7: `src/truth-check/truth-rules.test.ts` and `scripts/lib/truth-check-run.test.ts`
 
 ## Closed files
 
-None yet.
+- `src/truth-check/truth.ts`, `src/truth-check/world.ts`, `src/truth-check/rules.ts`, `src/truth-check/compare.ts`, `src/truth-check/ask.ts`, `src/truth-check/row-check.ts`, `src/truth-check/truth-check.test.ts`
+- `scripts/truth-check.ts`, `scripts/lib/truth-check-run.ts`, `scripts/lib/truth-check-run.test.ts`, `scripts/lib/claims-run.ts`, `scripts/grammar-rows.ts`
+- `src/grammar/types.ts`, `src/grammar/stamp.ts`, `src/lint/claim-sentences.ts`, `src/grammar/claims.test.ts`, `src/forms/retie.test.ts`, `src/retie/retie-tokens.test.ts`
+- `src/grammar/clause/core.ts`, `src/grammar/predication/core.ts`, `docs/meta/grammar-tables.md`, `AGENTS.md`
 
 ## Clusters left
 
-1. **C1, the type and the checker** (D1, D4, D5, D6).
-   - `src/grammar/types.ts:854-1011`: `truth?: TruthRule[]` beside `solve` (line 990), with `Truth` and `TruthRule` before the row type.
-   - `src/grammar/check.ts:101-205` and `src/grammar/check.ts:848-988`: a rule's quote is whole sentences, its filled pattern parses, and its pattern and its truth use the same gaps.
-   - `src/lint/claim-sentences.ts:11-29`: `quoteProblem` already holds a claim's quote to whole sentences; let it take a cite so that both use it.
-   - New: `src/truth-check/` (the small worlds, the count, the comparison) with its tests. A test under `src/retie/` shows a pattern respelled.
-2. **C2, the command and the kept results** (D3, D7).
-   - Models to follow: `scripts/claims.ts` (the command), `scripts/lib/claims-run.ts` (a key for each claim, kept passes, `parserKey`) and `src/grammar/claims-solved.test.ts` (asking the solver in a test).
-   - New: `scripts/truth-check.ts`, its library under `scripts/lib/`, the `package.json` script, and the short test. It is no build job (`solver-testing.md#when`).
-3. **C3, the rules and the known marks** (D2, D8). The rows, by line range:
-   - `src/grammar/joins/lists.ts:43-104` *and*, *just*, *only*; `src/grammar/joins/lists.ts:106-125` *or*, exactly one; `src/grammar/joins/lists.ts:129-228` *not*, a denied list
-   - `src/grammar/joins/structure.ts:463-480` *or*, at least one
-   - `src/grammar/joins/clauses.ts:76-173` *every*; `src/grammar/joins/universals.ts:97-131` *no K*
-   - `src/grammar/restrictors/core.ts:28-94` *only when*, *never*, *always*
-   - `src/grammar/hooks/in-clause.ts:72-149` *instead* and *except* between two phrases; `src/grammar/hooks/discourse.ts:472-503` and `src/grammar/hooks/discourse.ts:526-555` the same at the front of a sentence
-   - `docs/backlog/epics/solver-testing.md:98-145`: a line for each new difference
-   - the sentence each decision adds to its page: `docs/grammar/beginner/hooks.md:166-209` for decision 1, `docs/grammar/beginner/joins.md:889-896` for decision 2
-4. **C4, the docs and the landing** (D9, D10, D11). `docs/meta/solver.md` gets a section on the truth check after `#word-test`, `docs/meta/grammar-tables.md:7-85` names the field, and the story lands.
+1. **C3, the rules and the known marks** (D2, D8). In this order:
+   - The pages, by the two user decisions, each with its agent summary (`agentText` on the row that owns the sentence) and its stamp confirmed:
+     - `docs/grammar/beginner/hooks.md:166-209` (`#except-ul`), after *What you say about A then holds for A with B taken out.*: whether it also holds for B is left open, so a speaker who means that it doesn't says so.
+     - `docs/grammar/beginner/joins.md:889-896` (`#join-endings`), after *`zazozon zalazun zal` is Azozon and Alazun, and nobody else.*: the sentence the drafted `zel` rule quotes, word for word, *`zazozon zalazun zel` is exactly one of the two, and nobody else.* Or change the rule's quote with it.
+     - `docs/grammar/beginner/joins.md` (`#everything-ua`), after *An item before it, in the same role, is the one thing left out: *everything but* that item.*: the sentence says nothing of that item.
+   - The rows: put each drafted rule of **Facts** in its row as `truth: [ … ]`, on the line before the row's `status:`. A script that finds the row by its id does it without reading the rows. `src/grammar/joins/lists.ts:43-228`, `src/grammar/joins/structure.ts:463-480`, `src/grammar/joins/clauses.ts:76-173`, `src/grammar/joins/universals.ts:97-131`, `src/grammar/restrictors/core.ts:28-94`, `src/grammar/hooks/in-clause.ts:72-149`, `src/grammar/hooks/discourse.ts:472-555`.
+   - `src/truth-check/known.ts`, `src/truth-check/truth-rules.test.ts` and `docs/meta/solver.md`: see **Open files**.
+   - `docs/backlog/epics/solver-testing.md:98-145`: the four `ul` lines whose *Should be* is `no` become `unknown` (decision 1); a line for each mark, except `zazozon el zalazun vowurol.` ? `zazozon vowurol.`, which the table has; and a sentence above the table that a line of the truth check stands for all the wrong answers its mark covers.
+   - Then `UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts` (a `truth` is in the golden of the expanded rows), `npm run page-readers -- --write`, `npm run grammar-rows -- --check` and `npm run truth-check`.
+2. **C4, the landing** (D9, D10, D11). Read `docs/meta/solver.md#truth-check` once against what C3 built. Then the build, the full verify and the landing.
 
 ## Open files
 
-None.
+- `src/truth-check/known.ts`: `KNOWN` is empty; paste the marks of **Facts**. Give each entry of `wrong` a `cases` number, how many differences of that rule and kind the run finds, and let `againstKnown` report a number that rose or fell as it reports a stale mark, with the new number. Without it, a new wrong answer of a marked rule and kind is hidden. `src/truth-check/truth-rules.test.ts` tests `againstKnown` on made-up marks (its last test), which gain the number too; the short tests use `covers` and `lineCase` alone and need no number.
+- `docs/meta/solver.md`, `#truth-gaps`: one sentence on that number.
 
 ## Facts
 
-**Read pages without their row blocks.** Each page's generated `grammar-rows` block prints its rows' `solve:` lines, so a raw read of a section shows the solver's encoding, which the story says not to read first. Use `npm run -s outline -- --prose PAGE#ID`. Phase 1 saw the `solve:` lines of `joinSeries.and`, `joinSeries.not`, `joinSeries.everythingBut` and `word.reading.restrictor` this way. The drafts below were written from the prose, so check those four rows' rules against their quotes once more before they go in.
+**The check.** `truthRules(GRAMMAR_SOURCES)` gives every rule with its file and row. `casesOf(statement, questions)`, `checkRules(statements, questions, ask)`, `compare`, `foundText` and the types `Found`, `Reply` and `Verdict` are in `compare.ts`; `Known`, `KNOWN`, `covers`, `isLine`, `lineCase` and `againstKnown` in `known.ts`; `askSolver(tables)` in `ask.ts`; `ruleProblems`, `fillPattern`, `questionSeats` and `FIRST_SEATS` in `rules.ts`. `runTruthCheck(rules, ask, solverKey, kept)` is in `scripts/lib/truth-check-run.ts`.
 
-**The one solver call.** `follows(log, question, { lexicon: tables, asker: "speaker" })` from `src/interpret/solve-questions.ts` returns an `Answer` with `verdict` (`yes`, `no`, `unknown`, `both`, `beyond`, `refused`) and `left`, the parts reported left out. So the checker needs no import of `translate*`. `buildLog` and `readQuestion` come from `src/interpret/log.ts`, `warmSolver` from `src/interpret/solve-warm.ts`.
+**The type.** `Truth` is `{ does, who, when? }`, `{ isA: "K", who }`, `{ not }`, `{ all }`, `{ some }`, `{ oneOf }`, `{ open }`, and `{ every | any: "X" | "Y" | "W", of, but?, holds }` with `of` one of `people`, `K`, `acts`, `times`. `open` is new beside the epic's sketch: a part the sentence names and leaves open, such as the claim *instead* takes back.
 
-**Gap spelling.** `{A}` and `{B}` for people (filled as `/z/` names), `{P}` and `{Q}` for acts (`/v/`), `{K}` for a kind (`/ɡ/`), `{T}` for an occasion (`/h/`). A capital in braces is the spelling `rewritableClass` (`src/retie/source.ts`) takes as Ageben, so `retie-docs` rewrites the pattern; `zA`, `{who}` and `{act}` are not rewritten. All 36 drafted patterns parse when filled with `zazozon`, `zalazun`, `vowurol`, `vozuyel`, `geyel`, `herulal`.
+**The words.** `{A}` and `{B}` are `zazozon` and `zalazun`, the unnamed person `zahelan`; the acts `vowurol`, `vozuyel`, `vezuvel`; `{K}` is `gebayol` (`geyel` means *person*, so it is no kind here); `{T}` is `herulal`.
 
-**The small world.** Three people, three acts, and two times (the occasion and another); the time a plain sentence is about is one of the two; each person is in the kind or not. A pattern names at most two people and two acts, so one of each is always unnamed. That stops *A and B walk* from counting as *everyone walks*. For each pair of sentences, only the facts that either truth reads need listing: at most about 12 yes-or-no facts.
+**No engine reads `truth`.** It is left out of the claims' and the solver's key (`SAID`, `claims-run.ts`) and of the section stamps (`WORDS_ONLY`, `stamp.ts`), and a page's row block does not show it.
 
-**The type needs one more member** than `solver-testing.md#truth-rule` lists: who is in a kind, for `{A} {K}.`
+**The drafted rules,** by row, held to the finished checker on 2026-12-24. Every one passes the row check, except that the first `zel` rule quotes the sentence `#join-endings` still has to gain. Check the rules of `joinSeries.and`, `joinSeries.not`, `joinSeries.everythingBut` and `word.reading.restrictor` against their quotes once more, since phase 1 saw those rows' `solve:` lines before it drafted them.
 
-**Drafted rules, from the pages.** *Plain* is the time a plain sentence is about.
+```ts
+// joinSeries.and
+        { says: "{A} {B} zal {P}.", truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { every: "X", of: "people", but: ["A", "B"], holds: { not: { does: "P", who: "X" } } }] }, cite: { anchor: "joins.md#join-endings", quote: "`zazozon zalazun zal` is Azozon and Alazun, and nobody else." } },
+        { says: "{A} {P} {Q} val.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }, { every: "Y", of: "acts", but: ["P", "Q"], holds: { not: { does: "Y", who: "A" } } }] }, cite: { anchor: "joins.md#and-lists-a", quote: "Closed `-l`, as above, means these are the only items." } },
+        { says: "{A} {B} zam {P}.", truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }] }, cite: { anchor: "joins.md#and-lists-a", quote: "Open `-m` means there may be others, and the translations show that as *(and possibly more)*:" } },
+        { says: "{A} {P} {Q} vam.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] }, cite: { anchor: "joins.md#and-lists-a", quote: "Open `-m` means there may be others, and the translations show that as *(and possibly more)*:" } },
+        { says: "{A} zal {P}.", truth: { all: [{ does: "P", who: "A" }, { every: "X", of: "people", but: ["A"], holds: { not: { does: "P", who: "X" } } }] }, cite: { anchor: "joins.md#standalone-phrase", quote: "`zazozon zal` adds Azozon and nobody else: *just Azozon*." } },
+        { says: "{A} {P} val.", truth: { all: [{ does: "P", who: "A" }, { every: "Y", of: "acts", but: ["P"], holds: { not: { does: "Y", who: "A" } } }] }, cite: { anchor: "joins.md#standalone-phrase", quote: "Closed `-l` says that item is the whole list, and open `-m` leaves room for others:" } },
+        { says: "{A} zam {P}.", truth: { does: "P", who: "A" }, cite: { anchor: "joins.md#standalone-phrase", quote: "Closed `-l` says that item is the whole list, and open `-m` leaves room for others:" } },
+        { says: "zal {P}.", truth: { every: "X", of: "people", holds: { not: { does: "P", who: "X" } } }, cite: { anchor: "joins.md#standalone-phrase", quote: "`zal` alone adds nothing: *nothing*." } },
+// joinSeries.orExactlyOne
+        { says: "{A} {B} zel {P}.", truth: { all: [{ oneOf: [{ does: "P", who: "A" }, { does: "P", who: "B" }] }, { every: "X", of: "people", but: ["A", "B"], holds: { not: { does: "P", who: "X" } } }] }, cite: { anchor: "joins.md#join-endings", quote: "`zazozon zalazun zel` is exactly one of the two, and nobody else." } },
+        { says: "{A} {P} {Q} vel.", truth: { all: [{ oneOf: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] }, { every: "Y", of: "acts", but: ["P", "Q"], holds: { not: { does: "Y", who: "A" } } }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "`e` alone is still at most one, and closed `-l` is pick one. Put `vel` in place of `vael` and both at once is ruled out:" } },
+// joinSeries.andOr
+        { says: "{A} {P} {Q} vael.", truth: { all: [{ some: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] }, { every: "Y", of: "acts", but: ["P", "Q"], holds: { not: { does: "Y", who: "A" } } }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "It says that at least one of them is true, without saying how many." } },
+        { says: "{A} {B} zael {P}.", truth: { all: [{ some: [{ does: "P", who: "A" }, { does: "P", who: "B" }] }, { every: "X", of: "people", but: ["A", "B"], holds: { not: { does: "P", who: "X" } } }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "It says that at least one of them is true, without saying how many." } },
+        { says: "{A} {B} zaem {P}.", truth: { some: [{ does: "P", who: "A" }, { does: "P", who: "B" }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "`zedudal zogudal zaem` is *tea and/or coffee (and possibly more)*: at least one of the two listed items still holds, and other items may be added." } },
+// joinSeries.not
+        { says: "{A} {P} vul.", truth: { not: { does: "P", who: "A" } }, cite: { anchor: "joins.md#negation-u", quote: "One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*." } },
+        { says: "{A} zul {P}.", truth: { not: { does: "P", who: "A" } }, cite: { anchor: "joins.md#negation-u", quote: "One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*." } },
+        { says: "{A} {B} zul {P}.", truth: { all: [{ not: { does: "P", who: "A" } }, { not: { does: "P", who: "B" } }] }, cite: { anchor: "joins.md#negation-u", quote: "One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*." } },
+        { says: "{A} {P} {Q} vul.", truth: { all: [{ not: { does: "P", who: "A" } }, { not: { does: "Q", who: "A" } }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When the verbs come straight before it, `vul` denies each verb:" } },
+        { says: "{A} {P} {Q} val vul.", truth: { not: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] } }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u` join after it." } },
+        { says: "{A} {B} zal zul {P}.", truth: { not: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }] } }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u` join after it." } },
+        { says: "{A} {P} {Q} vel vul.", truth: { not: { oneOf: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] } }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When their own `val` or `vel` closes them first, `vul` denies what that inner list says:" } },
+        { says: "zual {K} zul {P}.", truth: { any: "X", of: "K", holds: { not: { does: "P", who: "X" } } }, cite: { anchor: "universals-domains.md#not-every", quote: "The last two come to the same thing: if not every cat sleeps, some cat stays awake." } },
+// scope.joinSeries.not.kind
+        { says: "zul {K} {P}.", truth: { every: "X", of: "K", holds: { not: { does: "P", who: "X" } } }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "*No cat* has the same shape, with the denying join `zul` in the place of `zual`:" } },
+// joinSeries.everythingBut
+        { says: "zual {P}.", truth: { every: "X", of: "people", holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." } },
+        { says: "{A} zual {P}.", truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "An item before it, in the same role, is the one thing left out: *everything but* that item." } },
+        { says: "zual {K} {P}.", truth: { every: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." } },
+        { says: "zual {K} {P}. {A} {K}.", truth: { all: [{ every: "X", of: "K", holds: { does: "P", who: "X" } }, { isA: "K", who: "A" }] }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." } },
+// word.reading.restrictor
+        { says: "{A} {P} {T} hal.", truth: { all: [{ does: "P", who: "A", when: "T" }, { every: "W", of: "times", but: ["T"], holds: { not: { does: "P", who: "A", when: "W" } } }] }, cite: { anchor: "restrictors.md#only-when-never-hal", quote: "It comes last, the way a [join](joins.md) word comes after its items, and its closed `-l` means what it means on a join: the list is complete, so these are all the times the claim holds." } },
+        { says: "{A} {P} hal.", truth: { every: "W", of: "times", holds: { not: { does: "P", who: "A", when: "W" } } }, cite: { anchor: "restrictors.md#only-when-never-hal", quote: "The list of times is empty and still closed, so there's no time when the claim holds, and bare `hal` means *never*:" } },
+        { says: "{A} {P} hual.", truth: { every: "W", of: "times", holds: { does: "P", who: "A", when: "W" } }, cite: { anchor: "restrictors.md#always-hual", quote: "It covers every time, including whatever time a plain sentence is about, so *Ahelan always sings* and *Ahelan doesn't sing* can't both be true." } },
+        { says: "{A} {P} {T} hual.", truth: { every: "W", of: "times", but: ["T"], holds: { does: "P", who: "A", when: "W" } }, cite: { anchor: "restrictors.md#always-hual", quote: "The excepted times are left out, not denied: the sentence claims nothing about rainy days, so whether Azozon walks in the rain is left open." } },
+// hookJob.clause
+        { says: "{A} el {B} {P}.", truth: { all: [{ not: { does: "P", who: "A" } }, { does: "P", who: "B" }] }, cite: { anchor: "hooks.md#instead-el", quote: "A, on the left, is what you named or expected first, and B, on the right, is what really belongs in that role." } },
+        { says: "{A} {P} el {Q}.", truth: { all: [{ not: { does: "P", who: "A" } }, { does: "Q", who: "A" }] }, cite: { anchor: "hooks.md#instead-el", quote: "A, on the left, is what you named or expected first, and B, on the right, is what really belongs in that role." } },
+        { says: "zual ul {A} {P}.", truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }, cite: { anchor: "hooks.md#except-ul", quote: "What you say about A then holds for A with B taken out." } },
+// hook.replace
+        { says: "{A} {P}. el {B} {P}.", truth: { all: [{ does: "P", who: "B" }, { open: { does: "P", who: "A" } }] }, cite: { anchor: "hooks.md#discourse-hooks", quote: "After `el` the new claim replaces the old one, so use the same `el …` for *actually* when you correct what someone expected." } },
+        { says: "{A} {P}. el {A} {Q}.", truth: { all: [{ does: "Q", who: "A" }, { open: { does: "P", who: "A" } }] }, cite: { anchor: "hooks.md#discourse-hooks", quote: "After `el` the new claim replaces the old one, so use the same `el …` for *actually* when you correct what someone expected." } },
+// hook.except
+        { says: "zual {P}. ul {A}.", truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }, cite: { anchor: "hooks.md#discourse-hooks", quote: "It takes out only the people or things it names, in the same role as in that claim, and the rest of the claim still stands." } },
+        { says: "zual {K} {P}. ul {A}.", truth: { every: "X", of: "K", but: ["A"], holds: { does: "P", who: "X" } }, cite: { anchor: "hooks.md#discourse-hooks", quote: "It takes out only the people or things it names, in the same role as in that claim, and the rest of the claim still stands." } },
+        { says: "zual {P}. ul {A} {P} vul.", truth: { all: [{ every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }, { not: { does: "P", who: "A" } }] }, cite: { anchor: "hooks.md#discourse-hooks", quote: "Everyone else in the family still walks, so the two sentences never contradict each other." } },
+```
 
-| Row | Pattern | True when | Page |
-|---|---|---|---|
-| `joinSeries.and` | `{A} {B} zal {P}.` | A and B do P, and nobody else does | `joins.md#join-endings` |
-| `joinSeries.and` | `{A} {P} {Q} val.` | A does P and Q, and no other act | `joins.md#join-endings` |
-| `joinSeries.and` | `{A} {B} zam {P}.` | A and B do P; others are open | `joins.md#and-lists-a` |
-| `joinSeries.and` | `{A} zal {P}.`, `{A} {P} val.` | *just*, *only*: A does P, and nobody else does (A does no other act) | `joins.md#standalone-phrase`, `restrictors.md#only-when-never-hal` |
-| `joinSeries.and` | `zal {P}.` | nobody does P | `joins.md#standalone-phrase` |
-| `joinSeries.orExactlyOne` | `{A} {B} zel {P}.`, `{A} {P} {Q} vel.` | exactly one of the two; the unlisted wait for decision 2 | `joins.md#choice-e`, `set-joins.md#and-or-and-denying-a-whole-list` |
-| `joinSeries.andOr` | `{A} {P} {Q} vael.`, `{A} {B} zael {P}.` | at least one of the two; the unlisted wait for decision 2 | `set-joins.md#and-or-and-denying-a-whole-list` |
-| `joinSeries.not` | `{A} {P} vul.`, `{A} zul {P}.` | A does not do P | `joins.md#negation-u` |
-| `joinSeries.not` | `{A} {B} zul {P}.`, `{A} {P} {Q} vul.` | neither | `joins.md#negation-u` |
-| `joinSeries.not` | `{A} {P} {Q} val vul.`, `{A} {B} zal zul {P}.` | not both | `set-joins.md#and-or-and-denying-a-whole-list` |
-| `joinSeries.not` | `{A} {P} {Q} vel vul.` | both or neither | `set-joins.md#and-or-and-denying-a-whole-list` |
-| `joinSeries.not` | `zual {K} zul {P}.` | some K does not do P | `universals-domains.md#not-every` |
-| `scope.joinSeries.not.kind` | `zul {K} {P}.` | no K does P | `universals-domains.md#universals-domains-generics` |
-| `joinSeries.everythingBut` | `zual {P}.` | everyone does P | `joins.md#everything-ua` |
-| `joinSeries.everythingBut` | `zual {K} {P}.`, `zual {K} {P}. {A} {K}.` | every K does P (and A is a K) | `universals-domains.md#universals-domains-generics` |
-| `joinSeries.everythingBut` | `{A} zual {P}.` | everyone but A does P; A waits for decision 1 | `joins.md#everything-ua` |
-| `word.reading.restrictor` | `{A} {P} {T} hal.` | A does P at T and at no other time | `restrictors.md#only-when-never-hal` |
-| `word.reading.restrictor` | `{A} {P} hal.` | at no time | `restrictors.md#only-when-never-hal` |
-| `word.reading.restrictor` | `{A} {P} hual.` | at every time, the plain one too | `restrictors.md#always-hual` |
-| `word.reading.restrictor` | `{A} {P} {T} hual.` | at every time but T; T is open | `restrictors.md#always-hual` |
-| `hookJob.clause` | `{A} el {B} {P}.`, `{A} {P} el {Q}.` | *instead*: the second, and not the first | `hooks.md#instead-el` |
-| `hook.replace` | `{A} {P}. el {B} {P}.` | B does P; whether A does is open | `hooks.md#discourse-hooks` |
-| `hookJob.clause` | `zual ul {A} {P}.` | everyone else does P; A waits for decision 1 | `hooks.md#except-ul` |
-| `hook.except` | `zual {P}. ul {A}.` | everyone else does P; A waits for decision 1 | `hooks.md#discourse-hooks` |
+**What they find:** 7,532 questions, about 50 seconds with nothing kept; 875 differences and 121 gaps. The 32 marks below cover every difference. In 25 of them the other side of the line is a plain sentence. Most come from few causes: a closed list (`zal`, `val`, `zel`, `vel`, `zael`, `vael`) shuts nobody out, `zual` covers no one person, `el` between two phrases reads as the first, and a front `ul` with `zual` is read as if it were not there.
 
-The checker itself also asks the plain `{A} {P}.` as a question.
-
-**Differences seen in a first probe,** none reported left out: `zual vowurol.` answers `unknown` to `zazozon vowurol.`; `zazozon zal vowurol.` and `zazozon zalazun zal vowurol.` answer `unknown` to `zahelan vowurol.`; `zazozon vowurol val.` answers `unknown` to `zazozon vozuyel.`; `zazozon zual vowurol.` answers `unknown` to `zalazun vowurol.` These are not yet in the epic's table.
-
-**Gaps seen:** `zual geyel zul vowurol.` and `zual ul zazozon vowurol.` are reported left out (`noRow joinSeries:everythingBut`). `zual geyel ul zazozon vowurol.` does not parse, so *every K except A* has only the form with the hook at the front of the next sentence.
+```ts
+  { says: "{A} {B} zal {P}.", where: "asked", wrong: [{ count: "no", solver: "unknown" }, { count: "unknown", solver: "yes" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol.", asked: "zalazun zahelan zal vowurol." } },
+  { says: "{A} {P} {Q} val.", where: "asked", wrong: [{ count: "no", solver: "unknown" }, { count: "unknown", solver: "yes" }], line: { said: "zazozon vowurol.", asked: "zazozon vozuyel vezuvel val." } },
+  { says: "{A} zal {P}.", where: "asked", wrong: [{ count: "unknown", solver: "yes" }, { count: "no", solver: "unknown" }, { count: "no", solver: "yes" }], line: { said: "zazozon vowurol.", asked: "zazozon zal vowurol." } },
+  { says: "{A} {P} val.", where: "asked", wrong: [{ count: "unknown", solver: "yes" }, { count: "no", solver: "unknown" }, { count: "no", solver: "yes" }], line: { said: "zazozon vowurol.", asked: "zazozon vowurol val." } },
+  { says: "{A} {B} zel {P}.", where: "asked", wrong: [{ count: "no", solver: "unknown" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol.", asked: "zalazun zahelan zel vowurol." } },
+  { says: "{A} {P} {Q} vel.", where: "asked", wrong: [{ count: "no", solver: "unknown" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol.", asked: "zazozon vozuyel vezuvel vel." } },
+  { says: "{A} {P} {Q} vael.", where: "asked", wrong: [{ count: "unknown", solver: "yes" }, { count: "no", solver: "unknown" }, { count: "no", solver: "yes" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol.", asked: "zazozon vowurol vozuyel vael." } },
+  { says: "{A} {B} zael {P}.", where: "asked", wrong: [{ count: "unknown", solver: "yes" }, { count: "no", solver: "unknown" }, { count: "no", solver: "yes" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol.", asked: "zazozon zalazun zael vowurol." } },
+  { says: "{A} el {B} {P}.", where: "asked", wrong: [{ count: "no", solver: "unknown" }, { count: "yes", solver: "unknown" }, { count: "unknown", solver: "no" }, { count: "yes", solver: "no" }], line: { said: "zazozon vowurol.", asked: "zazozon el zalazun vowurol." } },
+  { says: "{A} {P} el {Q}.", where: "asked", wrong: [{ count: "no", solver: "unknown" }, { count: "yes", solver: "unknown" }, { count: "unknown", solver: "no" }], line: { said: "zazozon vowurol.", asked: "zazozon vowurol el vozuyel." } },
+  { says: "{A} {B} zal {P}.", where: "said", wrong: [{ count: "no", solver: "unknown" }, { count: "no", solver: "yes" }, { count: "unknown", solver: "yes" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon zalazun zal vowurol.", asked: "zahelan vowurol." } },
+  { says: "{A} {P} {Q} val.", where: "said", wrong: [{ count: "no", solver: "unknown" }, { count: "unknown", solver: "yes" }, { count: "no", solver: "yes" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol vozuyel val.", asked: "zazozon vezuvel." } },
+  { says: "{A} zal {P}.", where: "said", wrong: [{ count: "no", solver: "unknown" }, { count: "unknown", solver: "yes" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon zal vowurol.", asked: "zalazun vowurol." } },
+  { says: "{A} {P} val.", where: "said", wrong: [{ count: "no", solver: "unknown" }, { count: "unknown", solver: "yes" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol val.", asked: "zazozon vozuyel." } },
+  { says: "{A} {B} zel {P}.", where: "said", wrong: [{ count: "no", solver: "unknown" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon zalazun zel vowurol.", asked: "zahelan vowurol." } },
+  { says: "{A} {P} {Q} vel.", where: "said", wrong: [{ count: "no", solver: "unknown" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol vozuyel vel.", asked: "zazozon vezuvel." } },
+  { says: "{A} {P} {Q} vael.", where: "said", wrong: [{ count: "no", solver: "unknown" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol vozuyel vael.", asked: "zazozon vezuvel." } },
+  { says: "{A} {B} zael {P}.", where: "said", wrong: [{ count: "no", solver: "unknown" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon zalazun zael vowurol.", asked: "zahelan vowurol." } },
+  { says: "zual {P}.", where: "said", wrong: [{ count: "yes", solver: "unknown" }, { count: "no", solver: "unknown" }], line: { said: "zual vowurol.", asked: "zazozon vowurol." } },
+  { says: "{A} zual {P}.", where: "said", wrong: [{ count: "yes", solver: "unknown" }, { count: "no", solver: "unknown" }], line: { said: "zazozon zual vowurol.", asked: "zalazun vowurol." } },
+  { says: "{A} el {B} {P}.", where: "said", wrong: [{ count: "no", solver: "yes" }, { count: "yes", solver: "unknown" }, { count: "no", solver: "unknown" }, { count: "unknown", solver: "yes" }, { count: "yes", solver: "no" }, { count: "unknown", solver: "no" }], line: { said: "zazozon el zalazun vowurol.", asked: "zazozon vowurol." } },
+  { says: "{A} {P} el {Q}.", where: "said", wrong: [{ count: "no", solver: "yes" }, { count: "yes", solver: "unknown" }, { count: "no", solver: "unknown" }, { count: "unknown", solver: "yes" }, { count: "yes", solver: "no" }, { count: "unknown", solver: "no" }], line: { said: "zazozon vowurol el vozuyel.", asked: "zazozon vowurol." } },
+  { says: "zual {P}. ul {A}.", where: "said", wrong: [{ count: "unknown", solver: "yes" }, { count: "yes", solver: "unknown" }, { count: "no", solver: "unknown" }, { count: "no", solver: "yes" }, { count: "unknown", solver: "no" }], line: { said: "zual vowurol. ul zazozon.", asked: "zazozon vowurol." } },
+  { says: "zual {K} {P}. ul {A}.", where: "said", wrong: [{ count: "unknown", solver: "yes" }, { count: "unknown", solver: "no" }], line: { said: "zual gebayol vowurol. ul zazozon.", asked: "zazozon vowurol." } },
+  { says: "zual {P}. ul {A} {P} vul.", where: "said", wrong: [{ count: "yes", solver: "unknown" }, { count: "no", solver: "unknown" }, { count: "yes", solver: "no" }, { count: "unknown", solver: "no" }], line: { said: "zual vowurol. ul zazozon vowurol vul.", asked: "zalazun vowurol." } },
+  { says: "{A} zual {P}.", where: "asked", wrong: [{ count: "yes", solver: "unknown" }, { count: "no", solver: "unknown" }], line: { said: "zazozon zalazun zam vowurol.", asked: "zahelan zual vowurol." } },
+  { says: "zual {P}.", where: "asked", wrong: [{ count: "no", solver: "unknown" }], line: { said: "zazozon vowurol vul.", asked: "zual vowurol." } },
+  { says: "{A} {P} {Q} vel vul.", where: "asked", wrong: [{ count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol vozuyel vam.", asked: "zazozon vowurol vozuyel vel vul." } },
+  { says: "{A} {P} {T} hal.", where: "said", wrong: [{ count: "no", solver: "unknown" }], line: { said: "zazozon vowurol herulal hal.", asked: "zazozon vowurol hal." } },
+  { says: "{A} {P} {T} hal.", where: "asked", wrong: [{ count: "no", solver: "unknown" }], line: { said: "zazozon vowurol hal.", asked: "zazozon vowurol herulal hal." } },
+  { says: "{A} {P} {T} hual.", where: "asked", wrong: [{ count: "no", solver: "unknown" }, { count: "yes", solver: "unknown" }], line: { said: "zazozon vowurol hal.", asked: "zazozon vowurol herulal hual." } },
+  { says: "{A} {P} {T} hual.", where: "said", wrong: [{ count: "no", solver: "unknown" }], line: { said: "zazozon vowurol herulal hual.", asked: "zazozon vowurol hal." } },
+```
 
 Approach check: preflight: kept, each rule is a page's own sentence turned into data, and the one checker is the general change.
 
 ## Decisions settled
 
-- **A closed *and* list shuts everyone else out** (autonomous, following the grammar, high). `joins.md#join-endings`: *Pinned -l: the claim is exact and the list is complete. `zazozon zalazun zal` is Azozon and Alazun, and nobody else.* So *Azozon and Alazun walk* and *Ahelan walks* clash.
+- **Whether *except* denies the one it takes out** (the user, 2026-12-24): (a), left open everywhere, as with `hual`. The drafted rules follow it.
+- **Whether a closed *or* or *not* list speaks of people it does not name** (the user, 2026-12-24): (a), a closed *or* list shuts everyone else out, and a denied list says nothing of the others. The drafted rules follow it.
+- **A line of `#known` stands for one rule the solver gets wrong, said or asked** (autonomous, code shape, medium). D8 says each difference is a line. The run finds 875, most of them one fault met by many questions, and a table of that length would tell the story that fixes them nothing. So 32 marks each have a line, and the count in each mark keeps a new difference from hiding under it.
+- **A closed *and* list shuts everyone else out** (autonomous, following the grammar, high). `joins.md#join-endings`: *Pinned -l: the claim is exact and the list is complete. `zazozon zalazun zal` is Azozon and Alazun, and nobody else.*
+- ***Not both* denies only that both hold** (autonomous, following the grammar, high). `set-joins.md#and-or-and-denying-a-whole-list` calls it *not both*, and its table gives `vel vul` as *not exactly one of*.
 - ***Instead* between two phrases denies the first** (autonomous, following the grammar, high). `hooks.md#instead-el`: *B, on the right, is what really belongs in that role.* The epic's table agrees.
 - ***Instead* at the front of a sentence withdraws the claim before it and does not deny it** (autonomous, following the grammar, medium). `hooks.md#discourse-hooks`: *After `al` you stand behind both claims. After `el` the new claim replaces the old one.*
 - **A bare *everyone* covers each person the talk names** (autonomous, following the grammar, medium). `hual` works like `zual` and covers *whatever time a plain sentence is about* (`restrictors.md#always-hual`).
 - **A world may hold no member of a kind** (autonomous, code shape, medium). No page says that *every cat* claims there is a cat.
-- **The `truth` type gets a member for who is in a kind** (autonomous, code shape, high).
-
-## Decisions for the user
-
-1. **Whether *except* denies the one it takes out.** After *everyone walks, except Azozon*, does Azozon not walk, or does the sentence not say? `hooks.md#except-ul` says only that the claim *holds for A with B taken out*. For times the pages do say: `restrictors.md#always-hual` has the excepted times *left out, not denied*, and *English except when often hints that he doesn't; in Ageben that is context*. The table in `solver-testing.md#known` expects `no` in four lines with `ul`. The solver's `yes` is wrong either way.
-   - (a) Left open everywhere, as with `hual`: the right answer about Azozon is `unknown`. `hooks.md#except-ul` and `joins.md#everything-ua` each gain a sentence saying so, and the four lines of the table change to `unknown`.
-   - (b) The hook `ul` denies him, and `zazozon zual` and `hual` leave him out. `hooks.md#except-ul` gains a sentence saying so.
-   - (c) `ul` and `zazozon zual` both deny him, and only `hual` leaves its times open. Both pages gain a sentence.
-
-   **Class:** blocking, Language goals.
-   **Recommendation (medium):** (a). A learner keeps one rule for every *except*. The page's own example already denies Alazun in words when it means to: `zuvayal vowurol. ul zalazun vowurol vul.` The class was unclear, so it takes the stricter one: the story sends an open truth to the user, and the epic's table and the pages point different ways.
-2. **Whether a closed *or* or *not* list speaks of people it does not name.** `joins.md#join-endings` says of every join that `-l` makes the list complete, but its only example is *and*. So take `zazozon zalazun zel vowurol.` (*either Azozon or Alazun walks*): does Ahelan not walk, or does the sentence not say?
-   - (a) A closed *or* list (`zel`, `zael`) shuts everyone else out, as *and* does, and a denied list (`zul`) says nothing of the others.
-   - (b) Only *and* shuts the others out: *or* and *not* say nothing of them.
-   - (c) Every closed list speaks of the rest: `zel` shuts them out, and `zazozon zul vowurol.` also says that everyone else walks.
-
-   **Class:** blocking, Language goals.
-   **Recommendation (medium):** (a). What a closed list commits a speaker to is a theme of `purpose.md#open-and-closed-lists`, which says that its items are *the only ones in play*, so a false *either … or* shows up as a wrong claim. For *not*, `joins.md#negation-u` says the denial *reaches only the items in its list, and the rest of the sentence stands*. `joins.md#join-endings` gains an example with `zel`.
+- **The plain sentence and the kind have their rules on their own rows,** `sentence.unit.vpCoord` and `sentence.unit.predicate` (autonomous, code shape, high), so the checker holds no rule of its own.
