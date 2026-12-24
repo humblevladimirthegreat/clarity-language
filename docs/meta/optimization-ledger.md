@@ -12567,3 +12567,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: report /^PARKED/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-198 Have the edit-time hook see pathlib writes
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `e4ee6a98f`, `tips-from_solver-truth-check.md` #3
+- **Cause:** in `solver-truth-check` P1b edited `src/grammar/clause/core.ts` with inline Python that ends in `p.write_text(t)`, which `INLINE_WRITE` did not know, so the edit-time hook saw no edit and never showed the `grammar-row-edit` warning; the scoped verify (187 s) then failed on the golden alone, and finding and updating it took two API calls at 257k context, about 59k weighted avoidable (high confidence on the cause)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (`INLINE_WRITE` matches `.write_text(` and `.write_bytes(`), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 59k weighted tokens per run whose pathlib edit misses a warning it needed
+- **Watch:** owners and workers that write repo files with `write_text` or `write_bytes`: whether the edit-time warnings for those paths reach them, and whether a check still fails on what a warning names
+- **Harm:** warnings or sections shown for a path the script only reads, which then use up their one showing or add context for nothing
+- **Probe:** `phase-owner: bash /\.write_(?:text|bytes)\(/` or `worker: bash /\.write_(?:text|bytes)\(/`
+- **Status:** trial
+- **Runs:**
