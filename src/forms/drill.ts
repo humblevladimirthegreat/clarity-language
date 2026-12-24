@@ -338,9 +338,11 @@ export function brokenPrefixStem(text: string, to: Inventory): boolean {
     const parts = respellerParts(parsed, to.isRoot);
     const hook = parts.find((part, at) => part.slot === "hook" && parts[at - 1]?.slot === "leftEnding");
     if (!hook) return false;
-    // default inventory: the word is the tree's, read before the trade respells it
-    const vowels = memberText("form.vowelSeries", hookSpellingParts(asSpelling(hook.value), defaultFormInventory()).vowels);
-    return (to.slots.seamVowel?.get(vowels) ?? vowels).length !== vowels.length;
+    // default inventory: the word is the tree's, read before the trade respells it, and a trade gives a hook another's spelling
+    const vowelsOf = (form: string): string => memberText("form.vowelSeries", hookSpellingParts(asSpelling(form), defaultFormInventory()).vowels);
+    const vowels = vowelsOf(hook.value);
+    const whole = to.slots.hook?.get(hook.value);
+    return (whole === undefined ? (to.slots.seamVowel?.get(vowels) ?? vowels) : vowelsOf(whole)).length !== vowels.length;
   });
 }
 
