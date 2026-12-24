@@ -129,6 +129,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
       ...(file.families ?? []).map((r): [string, unknown] => [`family ${r.family}`, { ...r, forms: r.forms.filter((f) => f.anchor !== "") }]),
       ...(file.everyProgram ?? []).map((r): [string, unknown] => [r.id, r]),
       ...(file.pairExceptions ?? []).map((r): [string, unknown] => [pairName(r), r]),
+      ...(file.sounds ?? []).map((r): [string, unknown] => [r.id, r]),
     ];
     rows += rowsOf.length;
     const decisionProblem = (decision: string) => {
@@ -185,7 +186,7 @@ export function checkGrammarFiles(files: readonly GrammarFile[], deps: CheckDeps
         if (message) add(row, "cite", message);
       }
     }
-    for (const r of [...(file.wordRules ?? []), ...constructions])
+    for (const r of [...(file.wordRules ?? []), ...constructions, ...(file.sounds ?? [])])
       for (const c of citesOf(r.cite)) if (c.quote === undefined && c.noQuote === undefined) add(r.id, "cite", `${c.anchor}: the cite has no quote and no reason: quote what the section shows a learner, or say in \`noQuote\` why nothing there can be quoted`);
   }
   // The slot rules that need no parse (check-slots.ts): a number body states its family, a prefixTwin has the same bodies.

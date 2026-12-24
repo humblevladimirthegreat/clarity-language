@@ -1333,6 +1333,8 @@ export type GrammarFile = {
   prose?: JudgedVerdicts;
   /** The agent summary sentences no row states, and the order of the sections' sentences ({@link SummaryTexts}). */
   summaries?: SummaryTexts;
+  /** The rules of sound and singing, which no engine reads ({@link SoundRow}). */
+  sounds?: SoundRow[];
   /** The registry entries of rejection ids that no row carries yet ({@link UnruledMessage}). */
   unruledMessages?: UnruledMessage[];
   /** The word grammar's shape rows ({@link ShapeRow}), each rule's rows together, in its order. */
@@ -1352,6 +1354,32 @@ export type ProseVerdict = { anchor: string; quote: string; why: string };
 /** The pages a file judges (`page.md`), and its noise and pending entries on them. */
 export type JudgedVerdicts = { judged: string[]; noise: ProseVerdict[]; pending: ProseVerdict[] };
 
+/** What a sound row's rule is of: a `letter` and its sounds, a `syllable`, `stress`, vowel `pitch`, `timing` (beats, holds and silence), the `voice` a listener goes by, a letter `name`, or `song`. */
+export const SOUND_KINDS = ["letter", "syllable", "stress", "pitch", "timing", "voice", "name", "song"] as const;
+export type SoundKind = (typeof SOUND_KINDS)[number];
+
+/**
+ * One rule of sound or singing (grammar-tables.md#rows). The parser reads written forms, so no engine reads the row and
+ * it has no witnesses: its cites hold it to the page, and the sections its cites name take its sentence in their
+ * summaries (`soundText`, src/grammar/summary-homes.ts).
+ */
+export type SoundRow = {
+  /** `sound.` and a name in camelCase, unique across the files. */
+  id: string;
+  of: SoundKind;
+  /** The case the rule is for, where it holds only there. */
+  when?: string;
+  /** What you say, or what a listener hears. */
+  rule: string;
+  /** What the rule gives each form or part it covers, in the order the page has them. */
+  each?: { form: string; says: string }[];
+  /** What follows from the rule. */
+  so?: string;
+  examples?: string[];
+  /** The first is where the row sits. */
+  cite: Cites;
+};
+
 /**
  * What a noise sentence is about (grammar-tables.md#owned-text), a closed list: `reading` what a form means, `advice` which accepted form to choose, `contrast` a near miss set against another form, `pointer` where
  * to look and nothing more, `sound` a rule of sound or singing, `lexicon` a fact of the root or the word, and `remark`
@@ -1363,10 +1391,10 @@ export type NoiseKind = (typeof NOISE_KINDS)[number];
 /**
  * A summary sentence no row states, which its file owns: `kind` says whether it states a rule no field can state yet
  * (`pending`) or no rule of form (`noise`, with what it is `about`), and `why` how it is so. `home` names the data
- * home that is to replace a noise sentence, as an order list names it (src/grammar/summary-homes.ts), or `drop` for one
+ * home that is to replace the sentence, as an order list names it (src/grammar/summary-homes.ts), or `drop` for one
  * that goes with nothing in its place: the sentence still renders, until the user has reviewed the two.
  */
-export type UnbackedText = OwnedText & ({ kind: "pending"; why: string } | { kind: "noise"; about: NoiseKind; why: string; home?: string });
+export type UnbackedText = OwnedText & ({ kind: "pending"; why: string; home?: string } | { kind: "noise"; about: NoiseKind; why: string; home?: string });
 
 /**
  * The order of a section's summary sentences, each named `OWNER`, with `#NAME` where the sentence has a `name` and

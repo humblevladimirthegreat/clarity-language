@@ -29,6 +29,7 @@ A grammar file holds literals only (`GrammarFile`, `src/grammar/types.ts`), with
 
   A rejection row's `advice` is rendered by its home, `near ROW`. A template reads no `summary`, `message` or other string written by hand. It never guesses what a field leaves out: it needs a word for each slot field, and refuses a row whose rule a `predicate` runs or whose slots leave out which word they are of. A word with no English fails the render, not the check. The check can't tell whether a sentence says the rule its section teaches, so read the sentence a template writes (`--homes`) before you put it in a section.
 - **Homes of summary text:** a summary sentence that gives a reading, a choice between accepted forms or a near miss is rendered from the data that holds it, in place of `agentText`: the [table of homes](#owned-text) says which field each kind comes from.
+- **Sound rows:** `sounds` (`src/grammar/sounds.ts`) holds the rules of sound and singing, one to a row, and backs the agent summaries of the pages that teach them ([phonology](../grammar/beginner/phonology.md), [phonotactics](../grammar/intermediate/phonotactics.md), [letter names](../grammar/intermediate/letter-names.md), [voicing](../grammar/advanced/singability.md)). No engine reads them, since the parser reads written forms, so a sound row has no witnesses and no status. Its fields are `id`, what the rule is `of` (`SOUND_KINDS`), the case it holds in (`when`), the `rule`, what it gives `each` form, what follows from it (`so`), `examples`, and its `cite`, checked as any row's is. A section's summary states the row only when the row cites that section, and a row no summary states fails the check. `src/grammar/sounds.test.ts` holds the letters and their IPA to the code that spells and voices them.
 
 A reject witness must fail with its row's rejection (`src/grammar/check.test.ts`).
 
@@ -161,8 +162,10 @@ Every stage page has its agent summaries written from the grammar files, and nob
 | what a form means | the row's reader note, `reader.says` | `reader ROW` |
 | which accepted form to choose | the row's `choose` | `choose ROW` |
 | a near miss | the `advice` of the rejection row that rules the confusion out | `near ROW` |
+| a rule of sound or singing | the [sound row](#rows) | `sound ROW` |
+| a root's shape: its tail, its size vowel, a tail suffix, a place name | a template over the tail and place-name rules `convert-word` reads (`src/grammar/root-text.ts`), its examples held to the lexicon's `kind` and `shape` columns by a test | `root NAME` |
 
-A noise sentence that a home is to replace names it in `home` (or `drop`, for one that only points elsewhere) and still renders until the user has reviewed the two side by side. Then the entry goes and the order list names the home; a sentence the user keeps loses its `home` and stays owned text. A row's own sentence waits the same way for the template or the near miss its `home` names, or for a list of them where it says the rule of two rows.
+A sentence that a home is to replace names it in `home` (or `drop`, for one that only points elsewhere) and still renders until the user has reviewed the two side by side. Then the entry goes and the order list names the home; a sentence the user keeps loses its `home` and stays owned text. A row's own sentence waits the same way for the template or the near miss its `home` names, or for a list of them where it says the rule of two rows.
 
 One file orders all the sections of a page, in its `summaries.order`: `{ anchor, order }`. A sentence is named there, and in a `saidBy`, by its owner (a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`), then `#NAME` when it has a name, then ` (FILE)` when another file holds it. One list names every sentence of a section, whichever files own them, and the check fails one that leaves a sentence out.
 

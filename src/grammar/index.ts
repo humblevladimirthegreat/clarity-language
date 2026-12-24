@@ -73,6 +73,7 @@ import { grammar as speechFrames } from "./speech/frames.js";
 import { grammar as speechMoreTurns } from "./speech/more-turns.js";
 import { grammar as speechTone } from "./speech/tone.js";
 import { grammar as speechTurns } from "./speech/turns.js";
+import { grammar as sounds } from "./sounds.js";
 import { grammar as spansCore } from "./spans/core.js";
 import { grammar as spansIslands } from "./spans/islands.js";
 import { grammar as spansWords } from "./spans/words.js";
@@ -107,6 +108,7 @@ export const GRAMMAR_SOURCES: readonly GrammarFile[] = [
   numericPrefixes,
   shapeRows,
   endings,
+  sounds,
   clauseCore,
   clauseModifiers,
   speechTurns,

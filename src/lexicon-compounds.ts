@@ -7,7 +7,7 @@ import { escapeCsvField, parseCsv } from "./csv.js";
 import { defaultFormInventory } from "./forms/inventory.js";
 import { isExtraNounHook } from "./forms/hook-compounds.js";
 import { isAgebenRootShape } from "./root-shape.js";
-import { SHAPE_VOWELS, type Shape } from "./root-tails.js";
+import { KIND_LETTERS, NO_SUFFIX_KINDS, SHAPE_VOWELS, type Kind, type Shape } from "./root-tails.js";
 import { asSpelling } from "./forms/spelling.js";
 
 export const COMPOUND_HEADERS = [
@@ -128,8 +128,8 @@ const JOIN_LETTERS = new Set<string>(["l", "m", "n", "r"]);
  * Tail-suffix heads: a kind consonant plus a job vowel (src/root-tails.ts). No `l` / `m` (the
  * hook-compound clash) or `r` (counting wants a specific head).
  */
-const SUFFIX_CONSONANTS = new Set<string>(["z", "y", "b", "v", "h", "d", "w", "g", "n"]);
-const SUFFIX_VOWELS = new Set<string>(["a", "o", "e", "u"]);
+const SUFFIX_CONSONANTS = new Set<string>((Object.keys(KIND_LETTERS) as Kind[]).filter((kind) => !NO_SUFFIX_KINDS.has(kind)).map((kind) => KIND_LETTERS[kind]));
+const SUFFIX_VOWELS = new Set<string>(Object.values(SHAPE_VOWELS));
 
 /** A two-letter kind + job tail that heads a listed compound on a five-letter left root. */
 export function isTailSuffix(right: string): boolean {

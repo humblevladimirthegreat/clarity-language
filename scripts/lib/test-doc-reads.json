@@ -6973,6 +6973,16 @@
     ],
     "tracked": true
   },
+  "src/grammar/root-text.test.ts": {
+    "hash": "69d9820dd2d3",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/rulings.test.ts": {
     "hash": "02d03ce608a1",
     "reads": [
@@ -7005,6 +7015,13 @@
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/grammar/sounds.test.ts": {
+    "hash": "e90bea947b71",
+    "reads": [
       "tsconfig.json"
     ],
     "tracked": true

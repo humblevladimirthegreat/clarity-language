@@ -117,7 +117,7 @@ const cli = defineCli({
       help:
         "how many agent summary sentences of each stage page come from row text and how many from sentences no row states,\n" +
         "of kind noise or pending (src/grammar/summary-text.ts), and how many from each data home (a reader note, choice\n" +
-        "advice, a rejection's near miss; src/grammar/summary-homes.ts) and from a template (src/grammar/summary-templates.ts), per page and per band; with no name, every stage page, and\n" +
+        "advice, a rejection's near miss, a sound row, the root rules; src/grammar/summary-homes.ts) and from a template (src/grammar/summary-templates.ts), per page and per band; with no name, every stage page, and\n" +
         "a band name (`beginner`) names its stage pages. A page whose summaries are written by hand is counted as such.\n" +
         "A report, never a failure. The list, each sentence with its owner, goes to tmp/logs/grammar-rows-summaries.txt",
     },
@@ -509,7 +509,7 @@ export function pagesNamed(names: readonly string[]): string[] {
 type Sources = { pages: number; template: number; row: number; noise: number; pending: number; part: number } & Record<HomeKind, number>;
 const sourcesLine = (t: Sources) =>
   `${t.template + t.row + t.noise + t.pending + HOME_KINDS.reduce((n, k) => n + t[k], 0)} summary sentence(s): ${t.template} from a template, ${t.row} from row text${t.part ? ` (${t.part} with a pending part)` : ""}, ${t.noise} from noise-kind text, ${t.pending} from pending-kind text` +
-  `, ${t.reader} from a reader note, ${t.choose} from choice advice, ${t.near} from a near miss`;
+  `, ${t.reader} from a reader note, ${t.choose} from choice advice, ${t.near} from a near miss, ${t.sound} from a sound row, ${t.root} from the root rules`;
 
 /** `--summaries`: where each agent summary sentence of the pages comes from, counted per page and per band, and the rules no field states (`pending`), by row. A report. */
 function runSummaries(names: string[]): void {
@@ -529,7 +529,7 @@ function runSummaries(names: string[]): void {
     const from = (k: "row" | "noise" | "pending" | "template" | HomeKind) => own.filter(({ s }) => s.kind === k).length;
     const homes = Object.fromEntries(HOME_KINDS.map((k) => [k, from(k)])) as Record<HomeKind, number>;
     const count: Sources = { pages: 1, template: from("template"), row: from("row"), noise: from("noise"), pending: from("pending"), part: own.filter(({ s }) => s.pending !== undefined).length, ...homes };
-    const band = bands.get(bandOf(page)) ?? { pages: 0, template: 0, row: 0, noise: 0, pending: 0, part: 0, reader: 0, choose: 0, near: 0 };
+    const band = bands.get(bandOf(page)) ?? { pages: 0, template: 0, row: 0, noise: 0, pending: 0, part: 0, reader: 0, choose: 0, near: 0, sound: 0, root: 0 };
     for (const k of Object.keys(count) as (keyof Sources)[]) band[k] += count[k];
     bands.set(bandOf(page), band);
     pageLines.push(`grammar-rows --summaries ${page}: ${sourcesLine(count)}`);
