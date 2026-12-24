@@ -101,7 +101,7 @@ export const READER_SYSTEM =
   "You are learning Ageben, a constructed language. You know only what the text you are given says of it. " +
   "Answer only with the JSON the schema asks for.";
 
-const SURE = ["sure", "fairly sure", "a guess", "no idea"] as const;
+export const SURE = ["sure", "fairly sure", "a guess", "no idea"] as const;
 export type Sure = (typeof SURE)[number];
 
 const answersSchema = (fields: readonly string[]): object => ({

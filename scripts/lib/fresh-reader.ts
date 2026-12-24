@@ -13,7 +13,7 @@ import { pageRelPath } from "../../docs/grammar/.vitepress/lib/reading-order.js"
 import { outlineMarkdown, summariesDump, throughPages } from "../outline.ts";
 import type { ClassifyTables } from "../../src/parse/classify.ts";
 import { unknownWords } from "../../src/parse/lexicon-check.ts";
-import { UnknownWordError } from "../../src/parse/morph-gloss-tables.ts";
+import { GlossLabelError, UnknownWordError } from "../../src/parse/morph-gloss-tables.ts";
 import { morphGlossLine } from "../../src/parse/morph-gloss.ts";
 import { parseWithTables } from "../../src/parse/parse-core.ts";
 import { isParseRejection } from "../../src/parse/try-parse.ts";
@@ -199,7 +199,7 @@ export type Scored = Prediction & {
   outcome: Outcome;
   /** Whether the parser accepts the sentence (for `lexicon`, whether it parsed apart from the word). */
   accepted: boolean;
-  /** The morph gloss line, when the sentence parses. */
+  /** The morph gloss line, when the sentence parses and each of its words has a label. */
   reading?: string;
   /** The parser's refusal, when it rejects the sentence. */
   error?: string;
@@ -223,14 +223,15 @@ export function scorePrediction(p: Prediction, tables: ClassifyTables): Scored {
   }
   const unknown = unknownWords(tree).map((w) => w.raw);
   if (unknown.length) return lexicon(unknown, true);
-  let reading: string;
+  const accepted: Scored = { ...p, outcome: p.verdict === "accept" ? "match" : "mismatch", accepted: true };
   try {
-    reading = morphGlossLine(p.sentence, tables);
+    return { ...accepted, reading: morphGlossLine(p.sentence, tables) };
   } catch (error) {
-    if (!(error instanceof UnknownWordError)) throw error;
-    return lexicon([], true, error.message);
+    if (error instanceof UnknownWordError) return lexicon([], true, error.message);
+    // fallback: the parser accepts some hooks side by side that no label names, and the verdict on them still stands
+    if (error instanceof GlossLabelError) return accepted;
+    throw error;
   }
-  return { ...p, outcome: p.verdict === "accept" ? "match" : "mismatch", accepted: true, reading };
 }
 
 // ── Asking ──

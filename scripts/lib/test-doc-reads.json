@@ -2091,6 +2091,44 @@
     ],
     "tracked": true
   },
+  "scripts/lib/guess-test/judge.test.ts": {
+    "hash": "466c530f60b2",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/guess-test/paid.test.ts": {
+    "hash": "f699e5555c02",
+    "reads": [
+      "package.json",
+      "scripts/lib/backlog-store-version.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/guess-test/run.test.ts": {
+    "hash": "d9670b96b1f7",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "scripts/lib/guess-test/sets.test.ts": {
+    "hash": "8c847f760f47",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/guess-test/taught.test.ts": {
     "hash": "843bdb719bc8",
     "reads": [

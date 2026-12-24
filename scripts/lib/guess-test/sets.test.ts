@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import type { GuessItem, Origin } from "./items.ts";
+import { pickItems, spreadTaught } from "./sets.ts";
+
+const item = (form: string, from: Origin): GuessItem => ({ form, sentence: form, english: "", meaning: "", spellings: [form], from });
+const taught = Array.from({ length: 40 }, (_, i) => item(`t${i}`, { kind: "taught", row: `t${i}`, anchor: "x.md#one", band: i % 4 === 0 ? "advanced" : "beginner", wordKind: i % 2 ? "v content" : "z tag" }));
+const idea = (form: string, rating: "strong" | "possible" | "weak", shortlist: boolean): GuessItem => item(form, { kind: "proposed", report: "a.md", row: form, rating, shortlist });
+const ideas = [idea("s1", "strong", true), idea("s2", "strong", false), idea("p1", "possible", false), idea("w1", "weak", true), idea("held", "strong", true)];
+const pick = (wanted: Partial<Parameters<typeof pickItems>[0]>) => pickItems({ forms: [], ...wanted }, taught, ideas, (i) => i.form !== "held");
+const forms = (items: readonly GuessItem[]) => items.map((i) => i.form);
+const kindOf = ({ from }: GuessItem) => (from.kind === "taught" ? `${from.band} ${from.wordKind}` : from.rating);
+
+describe("the taught forms of a shortlist", () => {
+  it("take each band and kind in its share, the same ones each time", () => {
+    const eight = spreadTaught(taught, 8);
+    assert.deepEqual([...new Set(eight.map(kindOf))].map((k) => [k, eight.filter((i) => kindOf(i) === k).length]), [["beginner v content", 4], ["beginner z tag", 2], ["advanced z tag", 2]]);
+    assert.deepEqual(spreadTaught(taught, 8), eight);
+    assert.equal(spreadTaught(taught, 99).length, 40);
+  });
+
+  it("are as many as the ideas that can be asked", () => {
+    const got = pick({ set: "shortlist" });
+    assert.deepEqual(forms(got).slice(0, 3), ["s1", "w1", "held"]);
+    assert.equal(got.length, 3 + 2);
+  });
+});
+
+describe("the forms of a run", () => {
+  it("are a set's, one band's, or those named", () => {
+    assert.deepEqual(forms(pick({ set: "strong" })), ["s1", "s2", "held"]);
+    assert.deepEqual(forms(pick({ set: "possible" })), ["p1"]);
+    assert.equal(pick({ band: "advanced" }).length, 10);
+    assert.deepEqual(forms(pick({ forms: ["t3", "p1"] })), ["p1", "t3"]);
+    assert.throws(() => pick({ set: "strong", forms: ["p1"] }), /no item for the form `p1`/);
+  });
+});
