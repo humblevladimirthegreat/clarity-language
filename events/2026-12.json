@@ -170599,5 +170599,322 @@
       "id": "page-lint-one-parse",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T08:48:40.733Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "phase-started",
+      "session": "10a54d3f-e473-42fa-8273-f5ac22e51b4b"
+    },
+    "seq": 8686,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:48:42.302Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.45
+      },
+      "finished": "1",
+      "id": "round-trip-keep-turn-parses",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 1.45
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.45
+      }
+    },
+    "seq": 8687,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:48:42.512Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "finishing"
+    },
+    "seq": 8688,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:48:42.553Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T08:48:42.540Z",
+      "id": "round-trip-keep-turn-parses",
+      "kind": "step-begun",
+      "main": "9a64e93463b223e41e8367eda88dd5787a6772d4",
+      "step": "retro",
+      "tip": "5b2d29acf8ff763f939014a31d253d7f73e9c467"
+    },
+    "seq": 8689,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:53:18.774Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 0.95
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 0.95
+      }
+    },
+    "seq": 8690,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:53:18.807Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T08:53:18.794Z",
+      "id": "round-trip-keep-turn-parses",
+      "kind": "step-begun",
+      "main": "9a64e93463b223e41e8367eda88dd5787a6772d4",
+      "step": "rebase",
+      "tip": "d8453c6af3e077436b3bcba33f8e1a69fe765d6c"
+    },
+    "seq": 8691,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:53:18.921Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T08:53:18.908Z",
+      "id": "round-trip-keep-turn-parses",
+      "kind": "step-begun",
+      "main": "9a64e93463b223e41e8367eda88dd5787a6772d4",
+      "step": "rebase",
+      "tip": "f2b78363c6f1be94fe69085de5c57be3cde18858"
+    },
+    "seq": 8692,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:54:07.663Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "session-added",
+      "session": "7956bd9f-1f89-4e52-b61e-c18552160ae8"
+    },
+    "seq": 8693,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:54:07.706Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T08:54:07.684Z",
+      "id": "round-trip-keep-turn-parses",
+      "kind": "step-begun",
+      "main": "9a64e93463b223e41e8367eda88dd5787a6772d4",
+      "step": "verify",
+      "tip": "f211f5be728ec12dd5334bcb0fdc240f9a447f1e"
+    },
+    "seq": 8694,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:56:32.828Z",
+    "by": "runner",
+    "command": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 0.36
+        },
+        "step": "rebase",
+        "usd": 0.36
+      }
+    },
+    "seq": 8695,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:56:32.899Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T08:56:32.881Z",
+      "id": "round-trip-keep-turn-parses",
+      "kind": "step-begun",
+      "main": "9a64e93463b223e41e8367eda88dd5787a6772d4",
+      "step": "merge",
+      "tip": "f211f5be728ec12dd5334bcb0fdc240f9a447f1e"
+    },
+    "seq": 8696,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:56:33.069Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T08:56:33.052Z",
+      "id": "round-trip-keep-turn-parses",
+      "kind": "step-begun",
+      "main": "9205eb48f38627f1cd27cc5b4f5c3c9d87de45cc",
+      "step": "fold",
+      "tip": "f211f5be728ec12dd5334bcb0fdc240f9a447f1e"
+    },
+    "seq": 8697,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:56:33.457Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T08:56:33.442Z",
+      "id": "round-trip-keep-turn-parses",
+      "kind": "step-begun",
+      "main": "9205eb48f38627f1cd27cc5b4f5c3c9d87de45cc",
+      "step": "cleanup",
+      "tip": "f211f5be728ec12dd5334bcb0fdc240f9a447f1e"
+    },
+    "seq": 8698,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T08:56:33.834Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 6,
+        "files_changed": 7,
+        "lines": {
+          "backlog": {
+            "added": 111,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 31,
+            "moved": 0,
+            "removed": 20
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 1,
+            "moved": 0,
+            "removed": 1
+          },
+          "test": {
+            "added": 13,
+            "moved": 0,
+            "removed": 2
+          }
+        },
+        "lines_added": 156,
+        "lines_modified": 23,
+        "lines_removed": 23
+      },
+      "id": "round-trip-keep-turn-parses",
+      "kind": "done"
+    },
+    "seq": 8699,
+    "subject": {
+      "id": "round-trip-keep-turn-parses",
+      "kind": "story"
+    }
   }
 ]
