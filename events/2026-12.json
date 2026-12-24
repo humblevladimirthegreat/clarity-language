@@ -176437,5 +176437,677 @@
       "id": "prose-claims-trial",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T17:50:18.568Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-claims-trial",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8962,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:50:20.282Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T17:50:20.259Z",
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "taken-up"
+    },
+    "seq": 8963,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:50:21.123Z",
+    "by": "runner",
+    "command": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8964,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:50:21.167Z",
+    "by": "runner",
+    "command": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "run-started"
+    },
+    "seq": 8965,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:53:03.070Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "row-quotes-whole",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 8966,
+    "subject": {
+      "id": "row-quotes-whole",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:53:05.942Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claims-not-follow",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 8967,
+    "subject": {
+      "id": "claims-not-follow",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:53:08.758Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claims-beginner",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 8968,
+    "subject": {
+      "id": "claims-beginner",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:53:11.717Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claims-intermediate-first",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 8969,
+    "subject": {
+      "id": "claims-intermediate-first",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:53:14.645Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claims-intermediate-rest",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 8970,
+    "subject": {
+      "id": "claims-intermediate-rest",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:53:17.405Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claims-advanced",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 8971,
+    "subject": {
+      "id": "claims-advanced",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:58:09.299Z",
+    "by": "user",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "prose-claims.md",
+        "kind": "epic"
+      },
+      "value": 15
+    },
+    "seq": 8972,
+    "subject": {
+      "id": "prose-claims.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-24T18:00:48.117Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "form-guess-test",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 8973,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:00:49.544Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "form-guess-runs",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 8974,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:01:09.607Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "phase-started",
+      "session": "e427349f-10e4-4bb8-8e7c-e545a1ae7f86"
+    },
+    "seq": 8975,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:01:22.871Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 5.23
+      },
+      "finished": "3",
+      "id": "solver-word-test",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 5.22
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 5.23
+      }
+    },
+    "seq": 8976,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:01:53.555Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "session-added",
+      "session": "208d6b48-36da-4475-87fe-9624f34babce"
+    },
+    "seq": 8977,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:01:55.272Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 0.35
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0.35
+      }
+    },
+    "seq": 8978,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:29:21.137Z",
+    "by": "runner",
+    "command": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "phase-started",
+      "session": "17085cf0-6c12-4ae7-888a-2f67961fff3f"
+    },
+    "seq": 8979,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:29:24.049Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.11
+      },
+      "finished": "1",
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 4.11
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.11
+      }
+    },
+    "seq": 8980,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:29:24.471Z",
+    "by": "runner",
+    "command": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "finishing"
+    },
+    "seq": 8981,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:29:24.616Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T18:29:24.554Z",
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "90a4849d276c90c0ceff498abefb2297188ec131",
+      "step": "retro",
+      "tip": "834506a391bff3105b8987e62d4d2449aa7a1823"
+    },
+    "seq": 8982,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:36:42.229Z",
+    "by": "runner",
+    "command": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 1.22
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.22
+      }
+    },
+    "seq": 8983,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:36:42.277Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T18:36:42.257Z",
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "94a6dfaf66368d7e965221d3f609ccca5bc03369",
+      "step": "rebase",
+      "tip": "b3a76e83957c06678049de588db1a427e32915e0"
+    },
+    "seq": 8984,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:36:42.385Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T18:36:42.366Z",
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "94a6dfaf66368d7e965221d3f609ccca5bc03369",
+      "step": "rebase",
+      "tip": "446329f66125421346349568e7202cf2dbb8bb69"
+    },
+    "seq": 8985,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:36:43.909Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T18:36:43.895Z",
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "94a6dfaf66368d7e965221d3f609ccca5bc03369",
+      "step": "verify",
+      "tip": "0c199f5f64caf005a899a50c136d47630e541f81"
+    },
+    "seq": 8986,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:37:22.221Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "phase-started",
+      "session": "481fab9e-0494-465a-9d40-47b0f5e0b20c"
+    },
+    "seq": 8987,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:37:38.368Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 5.64
+      },
+      "finished": "4",
+      "id": "solver-word-test",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 5.64
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 5.64
+      }
+    },
+    "seq": 8988,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:40:19.043Z",
+    "by": "runner",
+    "command": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8989,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:40:19.151Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T18:40:19.135Z",
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "94a6dfaf66368d7e965221d3f609ccca5bc03369",
+      "step": "merge",
+      "tip": "0c199f5f64caf005a899a50c136d47630e541f81"
+    },
+    "seq": 8990,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:40:19.341Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T18:40:19.328Z",
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "c1fced639858ed37229cb6f4d306100725bbe77c",
+      "step": "fold",
+      "tip": "0c199f5f64caf005a899a50c136d47630e541f81"
+    },
+    "seq": 8991,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:40:19.843Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T18:40:19.825Z",
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "c1fced639858ed37229cb6f4d306100725bbe77c",
+      "step": "cleanup",
+      "tip": "0c199f5f64caf005a899a50c136d47630e541f81"
+    },
+    "seq": 8992,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T18:40:20.230Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 20,
+        "lines": {
+          "backlog": {
+            "added": 119,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 80,
+            "moved": 3,
+            "removed": 39
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 5,
+            "moved": 0,
+            "removed": 7
+          },
+          "grammar": {
+            "added": 17,
+            "moved": 0,
+            "removed": 18
+          },
+          "meta": {
+            "added": 1,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 10,
+            "moved": 0,
+            "removed": 4
+          },
+          "test": {
+            "added": 56,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 288,
+        "lines_modified": 51,
+        "lines_removed": 69
+      },
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "done"
+    },
+    "seq": 8993,
+    "subject": {
+      "id": "learner-follow-ups-2026-12-24",
+      "kind": "story"
+    }
   }
 ]
