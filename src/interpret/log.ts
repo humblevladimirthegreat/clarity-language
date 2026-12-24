@@ -88,6 +88,8 @@ export type LogEntry = Turn & {
   leans?: true;
   /** Who the turn is for; absent when the log names no one. Kept as it was when the turn leaves the window. */
   addressees?: Addressed;
+  /** The turn is a stored plan (docs/meta/ageben-plan.md): it says what could be done, so its commands are never in force. */
+  plan?: true;
 };
 
 /** The grammar rule a parse error breaks, when it names one (a `ConstructionError`): its rejection id and anchor. */

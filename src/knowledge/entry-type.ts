@@ -11,13 +11,16 @@ import { commitment, standingOf, type Commitment, type OwnerKind, type Step } fr
 import type { Reading, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 
-export type EntryType = "fact" | "rule" | "tool" | "method" | "policy";
+export type EntryType = "fact" | "rule" | "tool" | "method" | "policy" | "plan";
 
 /** How far the store's speaker stands behind an entry's bare claim, and whose claim it is when it is another's. */
 export type EntryStanding = { commitment: Commitment["value"]; owner?: { kind: OwnerKind; party?: Term } };
 
 /** A `<task>.how` label: the entry says how a task is done. */
 export const isHow = (id: string): boolean => /^[^.]+\.how(-|$)/.test(id);
+
+/** A `<name>.plan` label: the entry says what could be done, and orders nothing (docs/meta/ageben-plan.md). */
+export const isPlan = (id: string): boolean => /^[^.]+\.plan(-|$)/.test(id);
 
 /** The standing of the claim at the end of a frame path, with the steps it is read from. */
 export function pathStanding(path: FramePath): EntryStanding & { steps: Step[] } {

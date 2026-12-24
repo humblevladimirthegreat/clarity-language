@@ -33,7 +33,7 @@ A plan is one paragraph of commands. Each row uses a form the grammar teaches, a
 
 - **What a step means comes from the loop.** A step may also hold anything else that the [evaluator](interpreter-hosts.md#the-host) runs, such as *only if* or a list of things in one role. The reader has no table of its own for what a join or a condition does.
 - **A thing found in one branch and made in the other** is tagged in the first and recalled in the second. With a tag in both, a later recall finds only the second.
-- **A plan is never an order.** It says what could be done.
+- **A plan is never an order.** It says what could be done. The [knowledge store](knowledge-store.md#types) keeps one under a `<name>.plan` label.
 
 The trial that settled the table is `src/plan/fixtures/trial.gloss`, and `src/plan/read-plan.test.ts` has a test for each row.
 

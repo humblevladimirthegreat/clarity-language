@@ -5,7 +5,7 @@
 **Status:** `src/knowledge/`: the entry format, the types, the pack loader, the core pack, the taxonomy, hashes and names, the root index, candidates, the rule map, slices, run logs, derived results, the proposed layer and admission  
 **Design authority:** none. Every reading comes from the [interpreter](interpreter.md), and every tool from its [manifest](generic-ui.md#manifests); this page says how entries are kept and teaches no form.
 
-The knowledge store keeps facts, rules, tools, methods and policies as text under git, in Ageben. Everything else made from them is rebuilt from the text. The store has no schema language: the grammar says what each entry is.
+The knowledge store keeps facts, rules, tools, methods, policies and plans as text under git, in Ageben. Everything else made from them is rebuilt from the text. The store has no schema language: the grammar says what each entry is.
 
 ## Entries
 <a id="entries"></a>
@@ -37,8 +37,11 @@ z-{lion} | g-guard
 | tool | a line of an entry file that has a binding file |
 | method | an entry whose id is `<task>.how`: a result, with a sequence of acts as its cause |
 | policy | kind `requirement` or `norm` |
+| plan | an entry whose id is `<name>.plan`, which the [plan reader](ageben-plan.md) takes |
 
-An entry of any other kind is refused, as is a paragraph whose sentences are of two types.
+An entry of any other kind is refused, as is a paragraph whose sentences are of two types. So a command is refused under any label but a plan's, and a plan is refused with the [plan reader's reasons](ageben-plan.md#refusals).
+
+**A stored plan is never an order.** It says what could be done. Its turn in the log is marked `plan`, so `inForce` lists none of its commands, and the solver and the [rule map](#rule-map) leave it out.
 
 **A type is not a claim that holds.** *Lion can talk*, *Lion doesn't walk* and *Lee says Lion walks* are facts too. Each entry carries its `commitment`, and its `owner` when a source or a holder has the claim, or when the claim is [the content of a telling](interpreter.md#standing). Use a bare claim as true only when the commitment is `yes`.
 
