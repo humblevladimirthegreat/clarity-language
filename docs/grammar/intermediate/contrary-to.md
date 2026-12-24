@@ -26,9 +26,9 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 22 grammar row cites (src/grammar/)
+- #contrary-to-stance: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 9 pair-table rules, 26 grammar row cites (src/grammar/)
 - #contrary-to-say: 10 grammar row cites (src/grammar/)
-- #channel-zone: 14 grammar row cites (src/grammar/)
+- #channel-zone: 16 grammar row cites (src/grammar/)
 - #contrary-to-holder: 1 construction home, 15 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- contrary-to.md

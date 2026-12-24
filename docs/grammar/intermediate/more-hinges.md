@@ -24,7 +24,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #result-hinge: 1 overlay row, 12 grammar row cites (src/grammar/)
-- #time-hinge-on-noun: 7 overlay rows, 15 grammar row cites (src/grammar/)
+- #time-hinge-on-noun: 7 overlay rows, 17 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 - #intermediate-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- more-hinges.md

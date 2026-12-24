@@ -29,7 +29,7 @@ Sections named by data:
 - #parts-of-speech-on-numbers: 5 grammar row cites (src/grammar/)
 - #marker-vowel-referential-identity: 1 construction home, 13 grammar row cites (src/grammar/)
 - #sign: 1 grammar row cite (src/grammar/)
-- #number-endings: 4 construction homes, 1 rejection, 18 grammar row cites (src/grammar/)
+- #number-endings: 4 construction homes, 1 rejection, 21 grammar row cites (src/grammar/)
 - #writing-preferred-shorthand: 20 grammar row cites (src/grammar/)
 - #ending-marks-second-slot-after-pos: 3 grammar row cites (src/grammar/)
 - #marker-not-written-as-r-v: 3 grammar row cites (src/grammar/)

@@ -28,13 +28,13 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
-- #associate-set-resolution: 1 construction home, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #verbs-v: 1 construction home, 16 grammar row cites (src/grammar/)
+- #associate-set-resolution: 1 construction home, 1 interpreter class, 13 grammar row cites (src/grammar/)
+- #verbs-v: 1 construction home, 18 grammar row cites (src/grammar/)
 - #reciprocal: 1 interpreter class, 12 grammar row cites (src/grammar/)
-- #adjectives-g: 1 construction home, 1 interpreter class, 16 grammar row cites (src/grammar/)
+- #adjectives-g: 1 construction home, 1 interpreter class, 19 grammar row cites (src/grammar/)
 - #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 9 grammar row cites (src/grammar/)
-- #vocatives-y: 1 construction home, 1 rejection, 9 grammar row cites (src/grammar/)
-- #where-x-sits: 10 grammar row cites (src/grammar/)
+- #vocatives-y: 1 construction home, 1 rejection, 10 grammar row cites (src/grammar/)
+- #where-x-sits: 12 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- collectives.md

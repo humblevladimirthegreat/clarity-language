@@ -17,7 +17,7 @@ Page shape read by code:
 Sections named by data:
 - #open-and-named-ranges: 1 grammar row cite (src/grammar/)
 - #rays: 17 grammar row cites (src/grammar/)
-- #named-ranges: 11 grammar row cites (src/grammar/)
+- #named-ranges: 12 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- open-ranges.md
 -->
 
