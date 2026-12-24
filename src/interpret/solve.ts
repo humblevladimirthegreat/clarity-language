@@ -23,7 +23,7 @@
  */
 import { assertNever } from "../assert.js";
 import type { Log } from "./log.js";
-import { match, throughAntecedent, type TermSite } from "./match.js";
+import { match, throughAntecedent, type Binding, type TermSite } from "./match.js";
 import { type StepLexicon } from "./steps.js";
 import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
@@ -360,8 +360,10 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
     const source = p.translation.terms.get(held);
     if (!source || source.reading === p.qid) continue;
     const targetSite = p.translation.site(source.reading);
-    const binding = match(asked, source.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite });
+    const binding = match(asked, source.claim, { switches: { widen: !!options.widen }, lexicon: options.lexicon, querySite, targetSite, joins: true });
     if (!binding) continue;
+    const says = (binding.unsaid ?? []).map((u) => sayerOf(model, p, u, { options, querySite, targetSite }));
+    if (!says.every((held) => held !== undefined)) continue;
     const terms: Term[] = [];
     const ok = blanks.every((b) => {
       const blank = open.get(b) ?? b.term;
@@ -374,7 +376,7 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
     const term = terms.map(fillerText);
     const key = term.join("\u0000");
     const entry = found.get(key) ?? { filler: { at: blanks.map((b) => b.at), term, because: [] }, start: [], terms };
-    entry.start.push(held);
+    entry.start.push(held, ...says);
     found.set(key, entry);
     binding.switches.forEach((s) => s === "widen" && switches.add("widen"));
   }
@@ -404,6 +406,23 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   const used = (["widen", "defaults", "closedWorld", "couldBe"] as const).filter((s) => switches.has(s));
   if (blanks[0]?.existence) return out(fillers.length ? "yes" : closed ? "no" : "unknown", { because, switches: used, left });
   return out(fillers.length ? "filled" : closed ? "nobody" : "unknown", { fillers: fillers.map(({ pos: _, ...f }) => f), because, switches: used, left });
+}
+
+/**
+ * The held atom that says of a filler a detail its own claim leaves unsaid: *which distributor walks?* (`yel zar gwuzarul
+ * vowurol.`) takes Alazun from *Alazun walks* only when another claim holds that calls Alazun a distributor. The matcher
+ * compares one claim, and joining two is the solver's (interpreter.md#matching). Undefined when no such atom holds.
+ */
+function sayerOf(model: Model, p: Extract<ReturnType<typeof prepare>, { ok: true }>, unsaid: NonNullable<Binding["unsaid"]>[number], at: { options: FillOptions; querySite: TermSite; targetSite: TermSite }): string | undefined {
+  const { lexicon } = at.options;
+  const asked: Term = { ...unsaid.blank, details: [unsaid.detail] } as Term;
+  return [...model.holds].find((held) => {
+    const source = negOf(held) === undefined ? p.translation.terms.get(held) : undefined;
+    if (!source || source.reading === p.qid) return false;
+    const site = p.translation.site(source.reading);
+    const bound = match(roleClaim(asked), source.claim, { lexicon, querySite: at.querySite, targetSite: site })?.blanks[0]?.term;
+    return !!bound && !!match(roleClaim(unsaid.term), roleClaim(bound), { lexicon, querySite: at.targetSite, targetSite: site });
+  });
 }
 
 /** A fill job's found fillers, by their spelled terms: the filler, the atoms it starts from, and its bound terms. */

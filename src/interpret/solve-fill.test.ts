@@ -93,6 +93,18 @@ describe("solve: the fill job (R4c-9 to R4c-13, D10)", () => {
     assert.equal((await filled(["f1"], "yel gar zazozon.")).verdict, "unknown");
   });
 
+  it("a blank's own adjective holds of the filler, by the claim that fills it or by another one (interpreter.md#matching)", async () => {
+    const who = async (extra: string[], question: string) => {
+      const { verdict, fillers } = await fill(log("fill", [], extra), q(question), base);
+      return { verdict, terms: fillers?.map((x) => x.term[0]) ?? [] };
+    };
+    const said = ["zalazun gwuzarul.", "zalazun vowurol.", "zazozon vowurol.", "zahelan gwuzarul gul.", "zahelan vowurol."];
+    assert.deepEqual(await who(said, "yel zar gwuzarul."), { verdict: "filled", terms: ["zalazun"] });
+    // *Which distributor walks?*: one claim says who walks, another who is one.
+    assert.deepEqual(await who(said, "yel zar gwuzarul vowurol."), { verdict: "filled", terms: ["zalazun"] });
+    assert.deepEqual(await who(said.slice(2), "yel zar gwuzarul vowurol."), { verdict: "unknown", terms: [] });
+  });
+
   it("why binds a cause's condition, never a met if (R4c-13)", async () => {
     const why = await fill(log("fill", ["f9"]), q("yel thahum blar zazozon vowurol."), base);
     assert.deepEqual([why.verdict, why.fillers], ["filled", [{ at: ["bl"], term: ["zalazun vezuvel"], because: ["t:0.0"] }]]);
