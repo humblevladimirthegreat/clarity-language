@@ -361,7 +361,7 @@ A sentence that starts with `xan` links back to the last one as `xevewom` does, 
 >
 > "Azozon sits. Then Azozon doesn't walk."
 
-In a command, both words keep the job they have [inside one sentence](/clause-sequence#clause-sequence): a command that starts with `xan` or `xun` isn't done when the command before it wasn't done. A step already done stays done.
+In a command, both words keep the job they have [inside one sentence](/clause-sequence#clause-sequence): a command that starts with `xan` or `xun` isn't done when the command before it wasn't done.
 
 > `yol vehohel. xan vowurol.`
 >
@@ -369,9 +369,9 @@ In a command, both words keep the job they have [inside one sentence](/clause-se
 >
 > "Sit. And then walk."
 
-If the listener can't sit, they don't walk either. If they sit and then can't walk, they have still sat. The stop runs down a chain, so a third command with `xan` isn't done either, and it passes over a question asked between two commands.
+If the listener can't sit, they don't walk either, and a third command that starts with `xan` isn't done after that. A question asked between two of the commands doesn't change this. A step already done stays done: if they sit and then can't walk, they have still sat.
 
-`xevewom` stops nothing. In `yol vehohel. xevewom vowurol.` (*Sit. Next, walk.*), the listener walks even if they couldn't sit. The same goes for a second command that starts without a linker.
+`xevewom` stops nothing. In `yol vehohel. xevewom vowurol.` (*Sit. Next, walk.*), the listener walks even if they couldn't sit. The same goes for a second command that starts without a linker. So use `xan` when the second step needs the first one done, and `xevewom` when it doesn't.
 
 `xavedam` opens a side topic, like English *by the way, …*, and clears the topic too.
 
