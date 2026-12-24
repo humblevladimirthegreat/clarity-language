@@ -2,13 +2,153 @@
   "created": "2026-12-23T14:24:33.644Z",
   "last": true,
   "life": {
-    "status": "todo"
+    "changes": {
+      "commits": 8,
+      "files_changed": 12,
+      "lines": {
+        "backlog": {
+          "added": 482,
+          "moved": 4,
+          "removed": 180
+        },
+        "code": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "meta": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "other": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "test": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        }
+      },
+      "lines_added": 482,
+      "lines_modified": 1,
+      "lines_removed": 180
+    },
+    "costs": [
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.86
+      }
+    ],
+    "finished": [
+      "1"
+    ],
+    "mergeWaitMs": 0,
+    "phases": [
+      "1"
+    ],
+    "refill": {
+      "at": "2026-12-24",
+      "auto": 2,
+      "written": 3
+    },
+    "sessions": [
+      "beb53225-9312-4309-96aa-c25e02774fe7",
+      "b9f142a7-a1eb-4670-a394-e094b321888a"
+    ],
+    "spent": [
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 3.86
+        },
+        "id": "runner-1",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.86
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 0.9
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "audit",
+        "usd": 0.9
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "cells": {
+          "opus/process": 1.2
+        },
+        "exit": 0,
+        "id": "runner-3",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.2
+      }
+    ],
+    "status": "done",
+    "takenUp": "2026-12-24T07:21:11.042Z"
   },
   "priority": {
     "at": "2026-12-23T14:24:33.644Z",
     "by": "ui",
     "value": 99
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-24T07:23:11.242Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "map: two docs-only clusters, S (stories from 7 ideas, one batch of probes) and C (idea files removed), in one context",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
