@@ -7,7 +7,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { chainBlocked, check, longChecks, markdownRefusal, procedureArg, rawTestRun, savedAdvice, SAVED_CHARS } from "./guard-long-output.mjs";
+import { chainBlocked, check, longChecks, markdownRefusal, procedureArg, proseAdvice, rawTestRun, savedAdvice, SAVED_CHARS } from "./guard-long-output.mjs";
 
 // Hook runs here must not land in the real hook-fire log; the spawn case sets its own.
 process.env["HOOK_FIRE_LOG"] = devNull;
@@ -177,5 +177,46 @@ describe("guard-long-output: a phase owner's cat that Bash would save", () => {
       const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
       assert.deepEqual(lines.map((l) => [l.hook, l.kind]), [["guard-long-output", "nudge"]]);
     });
+  });
+});
+
+describe("guard-long-output: a phase owner's wide read of a stage page", () => {
+  const command = "sed -n '32,264p' docs/grammar/advanced/stand-in-roles.md";
+  const page = (cmd: string): string | null => check(cmd, root, root).stagePage;
+
+  it("finds 80 lines or more of a stage page, unfiltered", () => {
+    assert.equal(page(command), "stand-in-roles.md");
+    assert.equal(page("cat docs/grammar/advanced/stand-in-roles.md"), "stand-in-roles.md");
+    assert.equal(page("sed -n '32,111p' docs/grammar/advanced/stand-in-roles.md"), "stand-in-roles.md");
+    assert.equal(page("sed -n '32,110p' docs/grammar/advanced/stand-in-roles.md"), null);
+    assert.equal(page(`${command} | grep -v '^|'`), null);
+    assert.equal(page(`${command} > tmp/scratch/page.md`), null);
+  });
+
+  it("leaves out pages that outline --prose can't find", () => {
+    assert.equal(page("cat docs/grammar/cheat-sheets/word-shape-clause.md"), null);
+    assert.equal(page("sed -n '1,200p' docs/meta/design-decisions.md"), null);
+  });
+
+  it("advises only a phase owner, once, logs it as grammar-prose, and never denies", () => {
+    assert.equal(proseAdvice("a.md", "worker"), null);
+    const dir = mkdtempSync(join(tmpdir(), "grammar-prose-"));
+    try {
+      const log = join(dir, "fires.jsonl");
+      const run = () => {
+        const input = JSON.stringify({ tool_input: { command }, cwd: root, agent_type: "phase-owner", agent_id: "a1", session_id: "s1" });
+        const env = { ...process.env, HOOK_FIRE_LOG: log, LONG_OUTPUT_NUDGE_DIR: join(dir, "marks") };
+        return spawnSync("node", [hook], { input, encoding: "utf8", env });
+      };
+      const first = run();
+      assert.equal(first.status, 0);
+      assert.match(JSON.parse(first.stdout).hookSpecificOutput.additionalContext, /outline -- --prose stand-in-roles\.md#ID/);
+      const second = run();
+      assert.deepEqual([second.status, second.stdout], [0, ""]);
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l));
+      assert.deepEqual(lines.map((l) => [l.hook, l.kind]), [["grammar-prose", "nudge"]]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

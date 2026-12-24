@@ -489,8 +489,10 @@
     "tracked": true
   },
   "scripts/hooks/guard-long-output.test.ts": {
-    "hash": "3a745892411e",
+    "hash": "9763c8d2a958",
     "reads": [
+      "docs/grammar/advanced/stand-in-roles.md",
+      "docs/grammar/cheat-sheets/word-shape-clause.md",
       "docs/meta/design-decisions.md",
       "package.json",
       "tsconfig.json"

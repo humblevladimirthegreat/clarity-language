@@ -32,6 +32,10 @@
  * line of context instead, once per agent: Bash saves such an output and shows 2 KB of it, so owners read
  * the files again in the next turn. Marked per agent under tmp/cache/long-output-nudge/; never denies.
  *
+ * Grammar prose. A `phase-owner` whose `cat` or `sed -n 'A,Bp'` prints GRAMMAR_LINES lines or more of one stage page
+ * (docs/grammar/ beginner, intermediate or advanced) gets one line of context, once per agent, that names
+ * `outline -- --prose`. Marked beside the saved-output nudge, logged as `grammar-prose`; never denies.
+ *
  * Exit 2 with a message on stderr blocks the call and shows the message to
  * the model; exit 0 lets it run. A crash blocks the call (`failClosed`).
  */
@@ -47,6 +51,10 @@ import { firstFire } from "./nudge-read-before-edit.mjs";
 export const LIMIT = 150;
 /** The characters of output Bash shows whole; it saves a longer one to a file and shows a 2 KB preview. */
 export const SAVED_CHARS = 30_000;
+/** The lines of one stage page a phase owner's call prints before the `outline -- --prose` nudge. */
+export const GRAMMAR_LINES = 80;
+/** A page `outline -- --prose` can find: one in a band folder, not a cheat sheet or a reference page. */
+const STAGE_PAGE = /^docs\/grammar\/(?:beginner|intermediate|advanced)\/[^/]+\.md$/;
 const PRINTERS = new Set(["cat", "less", "more", "bat", "nl"]);
 /** Subagent types the long-Markdown rule does not apply to. */
 const MARKDOWN_EXEMPT = new Set(["style-editor", "phase-owner"]);
@@ -220,13 +228,39 @@ export function savedAdvice(chars, agentType) {
   );
 }
 
-/** The long Markdown a command prints (`markdown`), whether it is a raw test run, and the characters of the files its `cat`s print (`catChars`). */
+/** The files a `cat` or a one-range `sed -n 'A,Bp'` prints, each with the count of its lines printed; none for another command. */
+function printedLines(words, dir) {
+  const args = words.slice(1).filter((w) => !w.startsWith("-"));
+  let [from, to] = [1, Infinity];
+  if (words[0] === "sed" && words.includes("-n")) {
+    const range = /^(\d+),(\d+|\$)p$/.exec(args.shift() ?? "");
+    if (!range) return [];
+    from = Number(range[1]);
+    if (range[2] !== "$") to = Number(range[2]);
+  } else if (words[0] !== "cat") return [];
+  return args.map((w) => resolve(dir, w)).map((f) => [f, Math.min(to, lineCount(f)) - from + 1]);
+}
+
+/** The context line for a phase owner's wide read of the stage page `page` (its file name), or null. */
+export function proseAdvice(page, agentType) {
+  if (agentType !== "phase-owner" || page === null) return null;
+  return (
+    `To learn what a section says, \`npm run -s outline -- --prose ${page}#ID\` prints it without its row block, tables or example lines; ` +
+    "read the file's own lines for those, or to edit it."
+  );
+}
+
+/**
+ * The long Markdown a command prints (`markdown`), whether it is a raw test run, the characters of the files its `cat`s
+ * print (`catChars`), and the file name of the first stage page it prints GRAMMAR_LINES lines or more of, or null (`stagePage`).
+ */
 export function check(command, cwd, root, agentType) {
   const text = stripHeredocs(command);
   let dir = cwd;
   const offenders = [];
   let rawTest = false;
   let catChars = 0;
+  let stagePage = null;
   // Split into commands on ; && || and newlines, then each into pipeline stages.
   for (const statement of text.split(/;|&&|\|\||\n/)) {
     const stages = statement.replace(/^\s*\(+\s*/, "").replace(/\s*\)+\s*$/, "").split("|");
@@ -240,6 +274,8 @@ export function check(command, cwd, root, agentType) {
       if (index !== stages.length - 1) return; // output feeds another command
       if (/(^|\s)\d?>(?!&)/.test(stage) || stage.includes("<<")) return; // writes a file
       if (rawTestRun(words)) rawTest = true;
+      const wide = printedLines(words, dir).find(([f, n]) => n >= GRAMMAR_LINES && STAGE_PAGE.test(relative(checkoutOf(f, root), f)));
+      if (wide) stagePage ??= basename(wide[0]);
       if (!PRINTERS.has(words[0])) return;
       const paths = words
         .slice(1)
@@ -256,7 +292,7 @@ export function check(command, cwd, root, agentType) {
   // The limit applies to the whole call: two mid-size files in one command count together.
   const total = offenders.reduce((sum, [, n]) => sum + n, 0);
   const exempt = MARKDOWN_EXEMPT.has(agentType ?? "");
-  return { markdown: !exempt && total > LIMIT ? offenders : [], rawTest, catChars };
+  return { markdown: !exempt && total > LIMIT ? offenders : [], rawTest, catChars, stagePage };
 }
 
 function main() {
@@ -264,7 +300,7 @@ function main() {
   const command = input?.tool_input?.command;
   if (typeof command !== "string") process.exit(0);
   const root = process.env.CLAUDE_PROJECT_DIR || input.cwd || process.cwd();
-  const { markdown: offenders, rawTest, catChars } = check(command, input.cwd || root, root, input.agent_type);
+  const { markdown: offenders, rawTest, catChars, stagePage } = check(command, input.cwd || root, root, input.agent_type);
   if (chainBlocked(command, input.agent_type)) {
     logFire("guard-long-output", "deny", input);
     process.stderr.write(
@@ -284,11 +320,16 @@ function main() {
     process.exit(2);
   }
   if (offenders.length === 0) {
-    const advice = savedAdvice(catChars, input.agent_type);
     const agent = input.agent_id || input.session_id;
-    if (advice && typeof agent === "string" && agent && firstFire(process.env.LONG_OUTPUT_NUDGE_DIR || tmpPath("cache", "long-output-nudge"), agent)) {
-      logFire("guard-long-output", "nudge", input);
-      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext: advice } }));
+    const marks = process.env.LONG_OUTPUT_NUDGE_DIR || tmpPath("cache", "long-output-nudge");
+    const nudges = [
+      ["guard-long-output", savedAdvice(catChars, input.agent_type), agent],
+      ["grammar-prose", proseAdvice(stagePage, input.agent_type), `${agent}-grammar-prose`],
+    ].filter(([, advice, mark]) => advice && typeof agent === "string" && agent && firstFire(marks, mark));
+    for (const [name] of nudges) logFire(name, "nudge", input);
+    if (nudges.length > 0) {
+      const additionalContext = nudges.map(([, advice]) => advice).join("\n");
+      process.stdout.write(JSON.stringify({ hookSpecificOutput: { hookEventName: "PreToolUse", additionalContext } }));
     }
     process.exit(0);
   }
