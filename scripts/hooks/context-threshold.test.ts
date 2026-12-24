@@ -160,15 +160,44 @@ describe("context-threshold", () => {
 
   it("reports the context and what is left after each of the owner's own commits under the threshold", () => {
     const commit = input({ tool_name: "Bash", tool_input: { command: "git commit -m \"s C2: z\"" } });
-    const report = commitDue(commit, owner, () => 400);
+    const report = commitDue(commit, owner, "/no-markers", () => 400);
     assert.match(report, /Context after this commit: 0k tokens, 1k left before the context threshold of 1k\./);
     assert.match(report, /outline -- --cluster/);
     // Every commit, not once: a second one reports again.
-    assert.match(commitDue(commit, owner, () => 600), /after this commit/);
-    assert.equal(commitDue(commit, owner, () => 1000), null, "past the threshold the warning speaks instead");
-    assert.equal(commitDue({ ...commit, agent_id: "a1" }, owner, () => 400), null);
-    assert.equal(commitDue(commit, {}, () => 400), null);
-    assert.equal(commitDue(input({ tool_name: "Bash", tool_input: { command: "npm test" } }), owner, () => 400), null);
+    assert.match(commitDue(commit, owner, "/no-markers", () => 600), /after this commit/);
+    assert.equal(commitDue(commit, owner, "/no-markers", () => 1000), null, "past the threshold the warning speaks instead");
+    assert.equal(commitDue({ ...commit, agent_id: "a1" }, owner, "/no-markers", () => 400), null);
+    assert.equal(commitDue(commit, {}, "/no-markers", () => 400), null);
+    assert.equal(commitDue(input({ tool_name: "Bash", tool_input: { command: "npm test" } }), owner, "/no-markers", () => 400), null);
+  });
+
+  it("tells an owner's commit by its checkout's HEAD, so a script's commit counts and a command that only names one does not", () => {
+    const root = mkdtempSync(join(tmpdir(), "context-threshold-"));
+    try {
+      // A worktree, whose `.git` file names its git folder.
+      const wt = join(root, "wt");
+      const log = join(root, "git", "logs", "HEAD");
+      mkdirSync(join(wt, "src"), { recursive: true });
+      mkdirSync(dirname(log), { recursive: true });
+      writeFileSync(join(wt, ".git"), `gitdir: ${join(root, "git")}\n`);
+      const moves: string[] = [];
+      const move = (sha: string, action: string): void => {
+        moves.push(`0000 ${sha} A B <a@b> 1766600000 +0000\t${action}`);
+        writeFileSync(log, `${moves.join("\n")}\n`);
+      };
+      const ran = (command: string): boolean => commitDue(input({ tool_name: "Bash", tool_input: { command }, cwd: join(wt, "src") }), owner, join(root, "markers"), () => 400) !== null;
+      move("aaaa", "commit: before the session");
+      assert.equal(ran("git log -1"), false, "HEAD at the session's first call is no commit of its own");
+      move("bbbb", "commit: story C1: a");
+      assert.equal(ran("bash tmp/scratch/ci.sh 'C1: a'"), true);
+      assert.equal(ran("grep -n 'git commit' x.md"), false);
+      move("cccc", "rebase (finish): returning to refs/heads/run/x");
+      assert.equal(ran("git rebase main"), false);
+      move("dddd", "cherry-pick: story C2: b");
+      assert.equal(ran("npm run unit-worktree -- merge U1"), true);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
   });
 
   it("counts the turns in a row of one small lookup, as in calls 32 to 35 of a phase owner", () => {
@@ -330,9 +359,9 @@ describe("context-threshold", () => {
       assert.equal(due(quiet, env, dir, context), null, "a null threshold gives no notes");
       assert.equal(due({ ...a1, agent_type: "worker" }, env, dir, context), null, "a leaf of the driver session");
       const commit = { ...a1, tool_name: "Bash", tool_input: { command: "git commit -m x" } };
-      assert.equal(commitDue(commit, env, () => 400), commitReport(400, 1000));
+      assert.equal(commitDue(commit, env, "/no-markers", () => 400), commitReport(400, 1000));
       rmSync(join(root, "tmp", "state", "queues", "launches", "x-p2-a.request.json"));
-      assert.equal(commitDue(commit, env, () => 400), null, "a launch that has ended");
+      assert.equal(commitDue(commit, env, "/no-markers", () => 400), null, "a launch that has ended");
       const upTo4 = () => turns(replay.slice(0, 4));
       const chains = join(root, "chains");
       assert.equal(chainDue(a1, chains, upTo4), CHAIN_TEXT);

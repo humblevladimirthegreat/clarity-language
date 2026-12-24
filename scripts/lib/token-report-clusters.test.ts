@@ -7,6 +7,7 @@ import { CLUSTER_FACTOR } from "./cluster-size.ts";
 import { replay } from "./git-replay.ts";
 import { analysis, bash, call, commit, owner, PHASE, ROOT, SCENES } from "./git-scenes/token-report-clusters.ts";
 import { clusterGrowthLines, commitClusters, sessionGrowth, sessionGrowthSessions, storyGrowthSessions, type TextAt } from "./token-report-clusters.ts";
+import type { ToolCallRow } from "./token-report-parse.ts";
 import type { StoryRun } from "./token-report-story.ts";
 
 /** scripts/a.ts is 1000 tokens, scripts/b.ts three lines of 100 tokens each, scripts/c.ts 1000 tokens; nothing else exists. */
@@ -89,6 +90,22 @@ describe("cluster growth", () => {
     assert.deepEqual([redirect.edges?.start.calls, redirect.spans[0]!.read], [1, 1000]);
     const unnamed = sessionGrowth(owner([commit(9000, "story: preflight handoff"), bash(10000, `python3 - <<'EOF'\nopen(name, "w")\nEOF`), commit(11000, "story: late"), commit(20000, "story C1: c")]), textAt, ROOT);
     assert.equal(unnamed.edges?.start.calls, 1);
+  });
+
+  it("finds a commit a script made by its time, and leaves another story's commit alone", () => {
+    const at = (second: number): number => Date.parse("2026-12-10T10:00:00Z") + second * 1000;
+    const ran = (row: ToolCallRow, from: number, to: number): ToolCallRow => ({ ...row, ran: { from: at(from), to: at(to) } });
+    const calls = [
+      ran(bash(9000, "bash tmp/scratch/ci.sh handoff"), 10, 12),
+      call(10000, "Edit", { file_path: `${ROOT}/scripts/a.ts` }),
+      ran(bash(12000, "bash tmp/scratch/ci.sh 'C1: a' scripts/a.ts"), 30.4, 32),
+      ran(bash(13000, "npm test"), 40, 60),
+    ];
+    const made = (second: number, subject: string) => ({ hash: subject, at: new Date(at(second)).toISOString(), subject, lines: 0 });
+    const commits = [made(11, "story: preflight"), made(30, "story C1: a"), made(50, "other C2: b")];
+    const { spans, edges } = sessionGrowth({ ...owner(calls), story: "story" }, textAt, ROOT, commits);
+    assert.deepEqual(spans.map((s) => [s.clusters, s.calls, s.growth]), [[["C1"], 2, 3000]]);
+    assert.equal(edges?.start.calls, 1, "the preflight's commit ends the start");
   });
 
   it("prints no cluster commits for a session whose commits name none", () => {

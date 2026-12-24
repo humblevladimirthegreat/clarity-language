@@ -401,7 +401,7 @@
     "tracked": true
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "c0fab910eb4f",
+    "hash": "550987e20b99",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3623,7 +3623,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-clusters.test.ts": {
-    "hash": "c004e22afd40",
+    "hash": "1ff3e3ff1e5a",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

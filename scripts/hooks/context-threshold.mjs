@@ -14,8 +14,10 @@
  * worker's. A marker file per owner under tmp/cache/context-threshold/ keeps it to once: named by the session id of a
  * `-p` owner, and by the agent id of a subagent owner, since every owner of one driver session shares its session id.
  *
- * After each `git commit` the owner runs below the threshold, it also reports the context and what is left of the
- * threshold, since a commit ends a cluster and the owner sizes the next one against that (`outline --cluster`).
+ * After each commit the owner makes below the threshold, it also reports the context and what is left of the
+ * threshold, since a commit ends a cluster and the owner sizes the next one against that (`outline --cluster`). A
+ * commit is told by the checkout's HEAD, which a script's `git commit` moves too, and by the command only where the
+ * hook does not know the owner's checkout (`committed`).
  *
  * At the CHAIN-th turn in a row in which a main session (a phase owner's or an interactive one), a phase-owner
  * subagent, or a worker or researcher subagent made one small lookup, it tells it to issue independent lookups in one
@@ -25,8 +27,8 @@
  *
  * Any other input lets the call through silently: the hook never blocks. A crash prints its error and exits 2 (`failClosed`).
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
 import { tmpPath, tmpRel } from "../../src/tmp-paths.ts";
@@ -69,23 +71,25 @@ export function threshold(env) {
 
 /**
  * The phase owner that hook input `input` in the environment `env` comes from, or null when it is none: its
- * threshold `limit`, the `key` its marker is named by, and its transcript `file`. A `-p` owner is a main session
+ * threshold `limit`, the `key` its marker is named by, its transcript `file`, and the `checkout` it works in (its
+ * session's folder, or the `cwd` of a subagent's request). A `-p` owner is a main session
  * whose environment sets the threshold, keyed by its session id; a phase-owner subagent takes its request's
  * `contextThreshold` (none when null) and is keyed by its agent id, since every owner of one driver session shares the
  * session id. A `key` may be missing (a `-p` input with no `session_id`), which only the commit report allows.
  */
 export function owner(input, env) {
   if (isOwnerSubagent(input)) {
-    const limit = launchOf(input, mainRoot(input, env))?.contextThreshold;
+    const request = launchOf(input, mainRoot(input, env));
+    const limit = request?.contextThreshold;
     const file = transcriptPath(input);
-    return typeof limit === "number" && limit > 0 && file ? { limit, key: input.agent_id, file } : null;
+    return typeof limit === "number" && limit > 0 && file ? { limit, key: input.agent_id, file, checkout: request.cwd } : null;
   }
   const limit = threshold(env);
   if (limit === null || (typeof input?.agent_id === "string" && input.agent_id)) return null;
   const file = input?.transcript_path;
   if (typeof file !== "string" || !file) return null;
   const session = input?.session_id;
-  return { limit, key: typeof session === "string" && session ? session : undefined, file };
+  return { limit, key: typeof session === "string" && session ? session : undefined, file, checkout: input.cwd };
 }
 
 /** The text the owner gets, naming its context and the threshold. */
@@ -121,6 +125,43 @@ export function isCommit(input) {
   return typeof command === "string" && /\bgit(?:\s+-C\s+\S+)*\s+commit(?![\w-])/.test(command);
 }
 
+/**
+ * The last move of HEAD in the checkout that holds folder `cwd`, from its reflog: the commit it moved to, and whether
+ * a commit moved it (a cherry-pick's and a revert's too) rather than a checkout, a reset or a rebase. Null when no
+ * checkout holds `cwd` or its HEAD has no reflog.
+ */
+export function lastMove(cwd) {
+  let root = resolve(cwd);
+  while (!existsSync(join(root, ".git"))) {
+    if (dirname(root) === root) return null;
+    root = dirname(root);
+  }
+  const dot = join(root, ".git");
+  // In a worktree `.git` is a file that names its git folder.
+  const gitDir = statSync(dot).isDirectory() ? dot : resolve(root, readFileSync(dot, "utf8").replace(/^gitdir:/, "").trim());
+  const log = join(gitDir, "logs", "HEAD");
+  if (!existsSync(log)) return null;
+  const move = /^\S+ (\S+) [^\t]*\t(.*)$/.exec(readFileSync(log, "utf8").trimEnd().split("\n").at(-1));
+  return move && { sha: move[1], commit: /^(?:commit|cherry-pick|revert)\b/.test(move[2]) };
+}
+
+/**
+ * Whether Bash hook input `input` of an owner (`owner`) made a commit: the HEAD of its `checkout` (`lastMove`) moved by
+ * a commit since the owner's last Bash call, whose HEAD a file in `dir` holds. The command's own text (`isCommit`)
+ * decides at the owner's first Bash call, and for an owner with no `key` or no checkout to read.
+ */
+function committed(input, { key, checkout }, dir) {
+  if (input?.tool_name !== "Bash") return false;
+  const move = key && typeof checkout === "string" ? lastMove(checkout) : null;
+  if (!move) return isCommit(input);
+  const seenFile = markerPath(dir, `${key}-head`);
+  const seen = existsSync(seenFile) ? readFileSync(seenFile, "utf8") : null;
+  if (seen === move.sha) return false;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(seenFile, move.sha);
+  return move.commit && (seen !== null || isCommit(input));
+}
+
 /** The text the owner gets after a commit: its context, the threshold, and what is left for the next cluster. */
 export function commitReport(context, limit) {
   const k = (n) => `${Math.round(n / 1000)}k`;
@@ -132,12 +173,11 @@ export function commitReport(context, limit) {
 
 /**
  * The commit report due for hook input `input` in the environment `env`, or null: only for a phase owner's own
- * `git commit` under the threshold (past it, the warning of `due` has been given).
+ * commit (`committed`, whose state is in `dir`) under the threshold (past it, the warning of `due` has been given).
  */
-export function commitDue(input, env, context = (file) => contextTokens(readTail(file))) {
-  if (!isCommit(input)) return null;
+export function commitDue(input, env, dir, context = (file) => contextTokens(readTail(file))) {
   const found = owner(input, env);
-  if (!found) return null;
+  if (!found || !committed(input, found, dir)) return null;
   const { limit, file } = found;
   const tokens = context(file);
   if (typeof tokens !== "number" || tokens >= limit) return null;
@@ -331,8 +371,9 @@ export function chainDue(input, dir, tail = readTail) {
 
 function main() {
   const input = JSON.parse(readFileSync(0, "utf8"));
-  const warned = due(input, process.env, tmpPath(...MARKERS));
-  const text = warned ?? commitDue(input, process.env);
+  const markers = tmpPath(...MARKERS);
+  const warned = due(input, process.env, markers);
+  const text = warned ?? commitDue(input, process.env, markers);
   if (text) logFire("context-threshold", "nudge", input);
   const chained = chainDue(input, tmpPath("cache", "lookup-chain"));
   if (chained) logFire("lookup-chain", "nudge", input);
