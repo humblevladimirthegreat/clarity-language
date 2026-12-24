@@ -37,7 +37,7 @@ export function linkerEnglish(word: LexWord, inventory: FormInventory): string |
   return job === undefined ? undefined : labelOf(LINKER_TAG, job, "linker");
 }
 
-/** A sequence join a sentence may open with, read as *next* (`xan`, `xun`; sentence-linkers.md#continue-x). */
+/** A sequence join a sentence may open with (`xan`, `xun`): it links as *next* does, and in a command it stops with the one before (sentence-linkers.md#sentence-linkers). */
 export function isSequenceLinker(word: LexWord): boolean {
   return word.pos === ROLE.joiner && word.family.kind === "joinMarker" && word.ending === ENDING.named && (word.family.series === SERIES.and || word.family.series === SERIES.not);
 }
@@ -61,7 +61,7 @@ export function topicEffect(word: LexWord, inventory: FormInventory): TopicEffec
   if (isTopicSpan(word)) return "introduce";
   // A role compound or any other `x` compound is an ordinary noun, so it sets a topic like one (`xaxedehol`, topic.md#topic).
   if (isTopicCompound(word)) return word.ending === ENDING.resume ? "return" : "introduce";
-  // A sentence-initial `xan` or `xun` reads as *next* (`xevewom`), so it clears the topic too (sentence-linkers.md#continue-x).
+  // A sentence-initial `xan` or `xun` clears the topic too, as *next* (`xevewom`) does (sentence-linkers.md#sentence-linkers).
   if (isSequenceLinker(word)) return "clear";
   if (word.family.kind !== "content") return "none";
   const linker = rootEndingJob("parser.LINKER_ENGLISH", word, inventory);

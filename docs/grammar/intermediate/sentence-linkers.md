@@ -353,13 +353,25 @@ Two of the linkers also clear the topic: after one of them the talk has no topic
 >
 > "The dog walks. So, Azozon runs."
 
-A sentence that starts with `xan` reads as one that starts with `xevewom`, so it clears the topic too. A sentence that starts with `xun` reads as `xevewom` and the same clause denied, as `vul` denies it:
+A sentence that starts with `xan` links back to the last one as `xevewom` does, and it clears the topic too. So does a sentence that starts with `xun`, which also denies its own clause, as `vul` does:
 
 > `zazozon vehohel. xun zazozor vowurol.`
 >
 > z-Azozon | v-sit . x-and-then-not | z-←Azozon | v-walk
 >
 > "Azozon sits. Then Azozon doesn't walk."
+
+In a command, both words keep the job they have [inside one sentence](/clause-sequence#clause-sequence): a command that starts with `xan` or `xun` isn't done when the command before it wasn't done. A step already done stays done.
+
+> `yol vehohel. xan vowurol.`
+>
+> y-command | v-sit . x-and-then | v-walk
+>
+> "Sit. And then walk."
+
+If the listener can't sit, they don't walk either. If they sit and then can't walk, they have still sat. The stop runs down a chain, so a third command with `xan` isn't done either, and it passes over a question asked between two commands.
+
+`xevewom` stops nothing. In `yol vehohel. xevewom vowurol.` (*Sit. Next, walk.*), the listener walks even if they couldn't sit. The same goes for a second command that starts without a linker.
 
 `xavedam` opens a side topic, like English *by the way, …*, and clears the topic too.
 
