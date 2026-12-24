@@ -378,7 +378,7 @@ export const grammar = {
       status: "closed",
       decision: "design-decisions.md#hooked-parts-and-the-result",
       note: "A role word for a hooked part (scene, instrument, goal, source, path, bearer) or a separate result: no part consonant names one",
-      advice: "Name a kind of place, tool or time with an ordinary compound with a head root (`daruyoxuwal`), and resume a named landmark or point back to it with its hook: an `/h/` part is a quality of the event.",
+      advice: "Name a kind of place, tool or time with an ordinary compound with a head root (`daruyoxuwal`), and resume a named landmark or point back to it with its hook.",
       accept: [],
       reject: [],
     },

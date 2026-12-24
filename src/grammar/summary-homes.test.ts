@@ -35,6 +35,8 @@ describe("the words of a home", () => {
 
   it("give a data member's cue from its row", () => {
     assert.match(cueText("closed.pronoun.speaker"), /^Cue: `uwen` = .+\.$/);
+    assert.match(cueText("overlay.pairing.respectively"), /^Cue: `wubam` = /, "every row is on /w/, so the word has its letter");
+    assert.match(cueText("overlay.exchange.inExchangeFor"), /^Cue: `eham` = /, "the rows are on /h/ and /g/, so the word stands bare");
   });
 
   it("give a rejection row's advice as a near miss, and throw on a row with none", () => {

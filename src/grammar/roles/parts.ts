@@ -42,6 +42,7 @@ export const grammar = {
         { anchor: "role-parts.md#content-of-the-event", says: "the role-word shape with a quality part after the reach vowel = a quality of the event, as a thing you can talk about, resume, or point to: `dwuhowurol` a way of walking; a participant part on the same stem still names a participant (`dwuzowurol` someone who walks).", name: "role-word-shape" },
         { anchor: "role-parts.md#content-of-the-event", saidBy: "roleCompoundEventPart (src/grammar/roles/core.ts)" },
         { anchor: "role-parts.md#content-of-the-event", says: "Reach still applies (`dwohowurol` someone's usual way of walking, `dwahowurol` a walking style).", name: "reach-still-applies" },
+        { anchor: "role-parts.md#content-of-the-event", says: "A landmark is a thing (resume, or a hook pointer); an `h`{data-form=form.roleLetter.adverb} part is a quality of the event.", name: "landmark-is-thing" },
       ],
       accept: [{ text: "dwuhowurol vayebel.", teach: true }, "dwohowurol vayebel.", "dwahowurol vayebel."],
       reject: [],
@@ -338,13 +339,12 @@ export const grammar = {
       { anchor: "role-parts.md#places-tools-times", says: "That landmark as a place or means → the hook's own pointer: `ar` in there, `er` there, `ur` from there, `aor` with it (`zazozon vuguyol aol blanewul. zahelan vuguyol aor.`).", name: "that-landmark-as", kind: "noise", about: "advice", why: "advice on saying *there* or *with it*: restates the hook pointer, whose rule in-clause-hooks.md#hook-resume states", home: "choose word.xFamily.role#that-landmark-as (src/grammar/roles/core.ts)" },
       { anchor: "role-parts.md#places-tools-times", says: "A landmark nobody named → say it as *somewhere* with `el blar`, then the pointer (`zazozon vezuvel el blar. zahelan vezuvel er.`).", name: "landmark-nobody-named", kind: "noise", about: "advice", why: "advice on giving a hook pointer a landmark: the place indefinite of here-there.md, then the hook pointer; no form is ruled out", home: "choose word.xFamily.role#landmark-nobody-named (src/grammar/roles/core.ts)" },
       { anchor: "role-parts.md#places-tools-times", says: "Who pays, who it is for → the hook in a clause (`uol` against, `ol` for, plus `/b/`), then a resume.", name: "who-pays-who", kind: "noise", about: "advice", why: "advice on saying *the one it was stolen from*: a hook and a resume, whose rules other pages state", home: "choose word.xFamily.role#who-pays-who (src/grammar/roles/core.ts)" },
-      { anchor: "role-parts.md#content-of-the-event", says: "A landmark is a thing (resume, or a hook pointer); an `h`{data-form=form.roleLetter.adverb} part is a quality of the event.", kind: "noise", about: "contrast", why: "a compare-with contrasting a landmark with the `h` part; each form's rule is stated by its own sentence", home: "near reserved.roleHookedPart" },
     ],
     order: [
       { anchor: "role-parts.md#reach", order: ["role.scope.open (src/grammar/predication/reach.ts)", "reserved.roleReachAfterStem (src/grammar/roles/core.ts)", "role.scope.close (src/grammar/roles/core.ts)", "pointer.share (src/grammar/pronouns/pointers.ts)", "pointer.new (src/grammar/pronouns/pointers.ts)"] },
       { anchor: "role-parts.md#acting-as", order: ["role.actingAs#role-compound-with", "role.actingAs#reach-as-usual", "role.actingAs#other-parts-as", "role.actingAs#near-miss"] },
       { anchor: "role-parts.md#places-tools-times", order: ["noise#role-compound-names", "noise#kind-of-tool", "noise#landmark-clause-named", "noise#that-landmark-as", "noise#landmark-nobody-named", "noise#who-pays-who"] },
-      { anchor: "role-parts.md#content-of-the-event", order: ["role.part.adverb#role-word-shape", "roleCompoundEventPart (src/grammar/roles/core.ts)", "pointer.part.adverb", "role.part.adverb#reach-still-applies", "pointer.part.adjective", "pointer.part.nextDescriber", "pointerOtherState", "pointer.part.stance", "pointer.part.act", "pointer.part.joiner", "noise"] },
+      { anchor: "role-parts.md#content-of-the-event", order: ["role.part.adverb#role-word-shape", "roleCompoundEventPart (src/grammar/roles/core.ts)", "pointer.part.adverb", "role.part.adverb#reach-still-applies", "pointer.part.adjective", "pointer.part.nextDescriber", "pointerOtherState", "pointer.part.stance", "pointer.part.act", "pointer.part.joiner", "role.part.adverb#landmark-is-thing"] },
     ],
   },
 } satisfies GrammarFile;

@@ -236,11 +236,13 @@ export function renderDataForms(forms: DataForms): string {
   return `${out.join("\n")}\n`;
 }
 
-/** `src/grammar/data-cues.generated.ts`: each data set's memory cues by job, a member left out when its rows give different ones or none. */
-export function renderDataCues(rows: readonly { set: string; job?: string | undefined; cue: string }[] = dataCueRows()): string {
+/** `src/grammar/data-cues.generated.ts`: each data set's memory cues by job, a member left out when its rows give different ones or none; and the role letter of a member whose rows all have one. */
+export function renderDataCues(rows: readonly DataCueRow[] = dataCueRows()): string {
   const cues = new Map<string, Map<string, Set<string>>>();
-  for (const { set, job, cue } of rows) {
+  const letters = new Map<string, Set<string>>();
+  for (const { set, job, cue, letter } of rows) {
     if (!job) continue;
+    (letters.get(`${set}.${job}`) ?? letters.set(`${set}.${job}`, new Set()).get(`${set}.${job}`)!).add(letter);
     const jobs = cues.get(set) ?? cues.set(set, new Map()).get(set)!;
     (jobs.get(job) ?? jobs.set(job, new Set()).get(job)!).add(cue);
   }
@@ -251,19 +253,27 @@ export function renderDataCues(rows: readonly { set: string; job?: string | unde
     "",
     "export const DATA_CUES: Readonly<Record<string, Readonly<Record<string, string>>>> = {",
   ];
+  const oneLetter: string[] = [];
   for (const set of [...cues.keys()].sort(byCodePoint)) {
     const held = [...cues.get(set)!].filter(([, c]) => c.size === 1 && ![...c][0]!.match(/^\s*$/)).sort(([a], [b]) => byCodePoint(a, b));
     if (!held.length) continue;
     out.push(`  ${JSON.stringify(set)}: {`, ...held.map(([job, c]) => `    ${job}: ${JSON.stringify([...c][0])},`), "  },");
+    for (const [job] of held) {
+      const own = letters.get(`${set}.${job}`)!;
+      if (own.size === 1 && !own.has("")) oneLetter.push(`  ${JSON.stringify(`${set}.${job}`)}: ${JSON.stringify([...own][0])},`);
+    }
   }
-  out.push("};");
+  out.push("};", "", "/** The role letter of each member above whose rows all have the one, which the cue writes the word with. */", "export const DATA_CUE_LETTERS: Readonly<Record<string, string>> = {", ...oneLetter, "};");
   return `${out.join("\n")}\n`;
 }
 
-/** The memory cue of each row of the two data files, with its set and job. */
-export const dataCueRows = (): { set: string; job?: string | undefined; cue: string }[] => [
-  ...loadClosedWords().map((row) => ({ set: `closed.${camelKind(row.kind)}`, job: row.job, cue: row.cue })),
-  ...parseOverlayCsv(readData("lexicon-overlays.csv")).map((row) => ({ set: `overlay.${camelKind(row.kind)}`, job: row.job, cue: row.mnemonic })),
+/** A data row's memory cue, with its set, its job and the role letter it is for (empty for none: a closed word, an overlay's bare stem). */
+type DataCueRow = { set: string; job?: string | undefined; cue: string; letter: string };
+
+/** The memory cue of each row of the two data files. */
+export const dataCueRows = (): DataCueRow[] => [
+  ...loadClosedWords().map((row) => ({ set: `closed.${camelKind(row.kind)}`, job: row.job, cue: row.cue, letter: "" })),
+  ...parseOverlayCsv(readData("lexicon-overlays.csv")).map((row) => ({ set: `overlay.${camelKind(row.kind)}`, job: row.job, cue: row.mnemonic, letter: row.pos === "cite" ? "" : row.pos })),
 ];
 
 /** The inventory rows of the two data files, each with its set name. */

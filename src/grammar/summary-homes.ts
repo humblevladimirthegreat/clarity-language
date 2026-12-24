@@ -9,7 +9,7 @@
 //
 // Pure, with no Node API.
 import { FORM_TABLES, formOf } from "../forms/tables.js";
-import { DATA_CUES } from "./data-cues.generated.js";
+import { DATA_CUE_LETTERS, DATA_CUES } from "./data-cues.generated.js";
 import type { ChoiceAdvice, GrammarFile } from "./types.js";
 
 export const HOME_KINDS = ["reader", "choose", "cue", "near"] as const;
@@ -24,14 +24,14 @@ const capital = (text: string): string => text.replace(/^\p{Ll}/u, (c) => c.toUp
 export const adviceText = (a: ChoiceAdvice): string =>
   capital([...a.picks.map((p) => `${p.when} → ${p.form}`), ...(a.unsure === undefined ? [] : [`unsure → ${a.unsure}`])].join("; ")) + ".";
 
-/** A member's cue and how it is written: a form table's own, or its data row's. Throws on a member with none. */
+/** A member's cue and how it is written: a form table's own, or its data row's, with the role letter when its rows all have the one (`wubam`). Throws on a member with none. */
 export function memberCue(ref: string, tables: typeof FORM_TABLES = FORM_TABLES, dataCues: Readonly<Record<string, Readonly<Record<string, string>>>> = DATA_CUES): { form: string; cue: string; inTable: boolean } {
   const dot = ref.lastIndexOf(".");
   const [set, job] = [ref.slice(0, dot), ref.slice(dot + 1)];
   const table = tables.find((t) => t.name === set);
   const cue = table ? table.members.find((m) => m.job === job)?.cue : dataCues[set]?.[job];
   if (!cue) throw new HomeNameError(`${ref} has no cue of its own${table ? "" : " (data-cues.generated.ts holds the members whose data rows agree on one)"}`);
-  return { form: formOf(ref), cue, inTable: table !== undefined };
+  return { form: `${table ? "" : (DATA_CUE_LETTERS[ref] ?? "")}${formOf(ref)}`, cue, inTable: table !== undefined };
 }
 
 /** The cues of one or more members (`SET.JOB+SET.JOB`) as a summary says them: ``Cues: `u` ≈ undo, `a` ≈ add.`` */
