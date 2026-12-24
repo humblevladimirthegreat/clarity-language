@@ -5,11 +5,11 @@ import type { FormTable } from "../types.js";
 export const WORD_ENDING_CONSTRUCTIONS_FORMS = {
   name: "parser.WORD_ENDING_CONSTRUCTIONS",
   members: [
-    { job: "concrete", form: "l", cue: "look" },
-    { job: "abstract", form: "m", cue: "meaning" },
-    { job: "named", form: "n", cue: "name" },
+    { job: "concrete", form: "l" },
+    { job: "abstract", form: "m" },
+    { job: "named", form: "n" },
     { job: "nameInstance", parts: ["parser.WORD_ENDING_CONSTRUCTIONS.concrete", "parser.WORD_ENDING_CONSTRUCTIONS.named"] },
-    { job: "resume", form: "r", cue: "resume" },
+    { job: "resume", form: "r" },
     { job: "standInLocked", parts: ["parser.WORD_ENDING_CONSTRUCTIONS.resume", "parser.WORD_ENDING_CONSTRUCTIONS.concrete"] },
     { job: "standInOpen", parts: ["parser.WORD_ENDING_CONSTRUCTIONS.resume", "parser.WORD_ENDING_CONSTRUCTIONS.abstract"] },
     { job: "standInNamed", parts: ["parser.WORD_ENDING_CONSTRUCTIONS.resume", "parser.WORD_ENDING_CONSTRUCTIONS.named"] },

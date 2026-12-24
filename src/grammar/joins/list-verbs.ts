@@ -104,7 +104,7 @@ export const grammar = {
     texts: [
     ],
     order: [
-      { anchor: "list-verbs.md#list-verbs", order: ["token.listVerb#list-verb-join", "token.listVerb#one-fixed-unit", "token.listVerb#associative-group-noun", "overlay.listVerb.verb#ten-verbs-includes", "cue parser.JOIN_SERIES.and+parser.JOIN_SERIES.orExactlyOne+parser.JOIN_SERIES.not+parser.JOIN_SERIES.rankMore+parser.JOIN_SERIES.everythingBut+parser.JOIN_SERIES.anythingBut+parser.JOIN_SERIES.rankLess+parser.JOIN_SERIES.andOr+parser.JOIN_SERIES.inOrder+parser.JOIN_SERIES.equalRank", "overlay.listVerb.verb#contrasts-first-by", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)", "sequenceSeries (src/grammar/joins/clauses.ts)", "choiceJoinOpens (src/grammar/dependents/linkers.ts)", "overlay.listVerb.verb#ten-different-acts", "token.listVerb#ordinary-content-verbs"] },
+      { anchor: "list-verbs.md#list-verbs", order: ["token.listVerb#list-verb-join", "token.listVerb#one-fixed-unit", "token.listVerb#associative-group-noun", "overlay.listVerb.verb#ten-verbs-includes", "overlay.listVerb.verb#contrasts-first-by", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)", "sequenceSeries (src/grammar/joins/clauses.ts)", "choiceJoinOpens (src/grammar/dependents/linkers.ts)", "overlay.listVerb.verb#ten-different-acts", "token.listVerb#ordinary-content-verbs"] },
     ],
   },
 } satisfies GrammarFile;

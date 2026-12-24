@@ -133,7 +133,7 @@ export const grammar = {
         { anchor: "pronouns.md#role-pointers", quote: "*It rains* has no doer, so `zwuzer` reaches past it:" },
       ],
       agentText: [
-        { anchor: "pronouns.md#role-pointers", says: "Vowel `e`{data-form=form.vowelSeries.front} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`.", name: "vowel-latest-sentence" },
+        { anchor: "pronouns.md#role-pointers", says: "Vowel `e`{data-form=form.vowelSeries.front} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`; `a`{data-form=form.vowelSeries.open} = the other one, `o`{data-form=form.vowelSeries.back} = this sentence, `u`{data-form=form.vowelSeries.close} = the latest sentence that left that part unsaid.", name: "vowel-latest-sentence" },
         { anchor: "pronouns.md#role-pointers", says: "A sentence with nobody in that part does not count (`verulal.` has no doer).", name: "sentence-with-nobody" },
       ],
       accept: [{ text: "zazozon vowurol. verulal. zwuzer vehohel.", teach: true }, "zazozon vowurol. zalazun veruvol. zalazun vehohel. zwuzer vezuvel."],

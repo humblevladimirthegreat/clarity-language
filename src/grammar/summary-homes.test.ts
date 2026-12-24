@@ -3,9 +3,9 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { registryOf } from "./registry.js";
-import { adviceText, cueText, memberCue, nearText } from "./summary-homes.js";
+import { adviceText, nearText } from "./summary-homes.js";
 import { ownedSentences, renderedSummaries, summaryTextProblems } from "./summary-text.js";
-import type { ConstructionRow, FormTable, GrammarFile, SummaryTexts, UnbackedText } from "./types.js";
+import type { ConstructionRow, GrammarFile, SummaryTexts, UnbackedText } from "./types.js";
 
 const FILE = "src/grammar/a.ts";
 const AT = "fixture.md#ends";
@@ -25,19 +25,6 @@ describe("the words of a home", () => {
   it("name each form after what picks it, then what to do when unsure", () => {
     assert.equal(adviceText(HOMES[1]!.choose![0]!), "It is settled → `-l`; it may change → `-m`; unsure → `-m`.");
     assert.equal(adviceText({ anchor: AT, picks: [{ form: "`hual`", when: "*always*" }] }), "*Always* → `hual`.");
-  });
-
-  it("give a table member's cue, and throw on a member with none", () => {
-    const tables: FormTable[] = [{ name: "form.vowelSeries", members: [{ job: "open", same: "form.letter.openVowel", cue: "add" }, { job: "front", same: "form.letter.frontVowel" }] }];
-    assert.deepEqual(memberCue("form.vowelSeries.open", tables, {}), { form: "a", cue: "add", inTable: true });
-    assert.throws(() => memberCue("form.vowelSeries.front", tables, {}), /has no cue of its own$/);
-    assert.throws(() => memberCue("closed.pronoun.speaker", tables, {}), /data-cues\.generated\.ts/);
-  });
-
-  it("give a data member's cue from its row", () => {
-    assert.match(cueText("closed.pronoun.speaker"), /^Cue: `uwen` = .+\.$/);
-    assert.match(cueText("overlay.pairing.respectively"), /^Cue: `wubam` = /, "every row is on /w/, so the word has its letter");
-    assert.match(cueText("overlay.exchange.inExchangeFor"), /^Cue: `eham` = /, "the rows are on /h/ and /g/, so the word stands bare");
   });
 
   it("give a rejection row's advice as a near miss, and throw on a row with none", () => {

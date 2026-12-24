@@ -253,7 +253,7 @@ export const grammar = {
       cite: [{ anchor: "sakes.md#met", quote: "To say that a belonging of yours *serves* a sake (pays it off), write that thing as a noun, then a `/ɡ/` word: sake root, mid-word `th`, `a`, then an ending." }, { anchor: "sakes.md#word-shape", quote: "The stance vowel is `a` when the thing pays the sake off and `u` when it subtracts from it." }],
       agentText: [
         { anchor: "sakes.md#met", says: "A belonging of yours serves a sake: the noun, then a `/ɡ/` word = sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + `a`{data-form=form.vowelSeries.open} + ending, an adjective on that noun: `zohahal guwatham.` (my house serves competence)." },
-        { anchor: "sakes.md#word-shape", says: "Stance vowel: `a`{data-form=form.vowelSeries.open} serves (met), `u`{data-form=form.vowelSeries.close} detracts from (unmet); memory aid: how much of the sake is in (`a`{data-form=form.vowelSeries.open} the payoff, `u`{data-form=form.vowelSeries.close} none)." },
+        { anchor: "sakes.md#word-shape", says: "Stance vowel: `a`{data-form=form.vowelSeries.open} serves (met), `u`{data-form=form.vowelSeries.close} detracts from (unmet)." },
       ],
       accept: [{ text: "zohahal guwatham.", teach: true }, { text: "zazozon vezuyol thuwatham.", teach: true }],
       reject: [],
@@ -499,11 +499,10 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "sakes.md#sake-inventory", says: "Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`.", kind: "noise", about: "remark", why: "a memory aid grouping the nine sakes by what they are about; no form rule" },
       { anchor: "sakes.md#time-horizon-endings-on-met", says: "Neither end is better.", name: "neither-end-is", kind: "noise", about: "remark", why: "a remark on the endings' worth; no form rule" },
     ],
     order: [
-      { anchor: "sakes.md#sake-inventory", order: ["word.xFamily.sake", "word.reading.sake", "noise"] },
+      { anchor: "sakes.md#sake-inventory", order: ["word.xFamily.sake", "word.reading.sake"] },
       { anchor: "sakes.md#which-sake", order: ["choose word.reading.sake#pick-sake-by", "choose word.reading.sake#no-pick-among", "choose word.reading.sake#act-that-serves", "word.reading.sake#near-pairs-competence"] },
       { anchor: "sakes.md#met", order: ["sake.stance.open", "word.reading.sake", "word.xFamily.sake", "sake.ending.open.abstract"] },
       { anchor: "sakes.md#time-horizon-endings-on-met", order: ["sake.ending.open.concrete#ending-on-word", "sake.ending.open.resume", "choose sake.ending.open.abstract#horizon-unsure-open", "noise#neither-end-is", "sake.ending.open.concrete#contrast-in-long"] },

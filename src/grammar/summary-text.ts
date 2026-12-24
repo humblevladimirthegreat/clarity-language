@@ -130,9 +130,9 @@ export function summaryTextProblems(files: readonly GrammarFile[], stagePages: R
     }
     const seen = new Set<string>();
     for (const ref of o.order) {
-      const named = refs.has(ref) || !/^(cue|near) /.test(ref) ? undefined : nameProblem(ref, files);
+      const named = refs.has(ref) || !ref.startsWith("near ") ? undefined : nameProblem(ref, files);
       if (seen.has(ref)) problem(`names ${ref} twice`);
-      else if (/^(cue|near) /.test(ref)) {
+      else if (ref.startsWith("near ")) {
         if (named) problem(`names ${ref}: ${named}`);
       }
       else if (!refs.has(ref)) problem(`names ${ref}, which owns no one sentence there`);

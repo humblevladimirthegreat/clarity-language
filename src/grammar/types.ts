@@ -1344,12 +1344,11 @@ export type ProseVerdict = { anchor: string; quote: string; why: string };
 export type JudgedVerdicts = { judged: string[]; noise: ProseVerdict[]; pending: ProseVerdict[] };
 
 /**
- * What a noise sentence is about (grammar-tables.md#owned-text), a closed list: `reading` what a form means, `cue` a
- * memory aid, `advice` which accepted form to choose, `contrast` a near miss set against another form, `pointer` where
+ * What a noise sentence is about (grammar-tables.md#owned-text), a closed list: `reading` what a form means, `advice` which accepted form to choose, `contrast` a near miss set against another form, `pointer` where
  * to look and nothing more, `sound` a rule of sound or singing, `lexicon` a fact of the root or the word, and `remark`
  * the rest: a term defined, a section's overview, a usage note that chooses between no forms.
  */
-export const NOISE_KINDS = ["reading", "cue", "advice", "contrast", "pointer", "sound", "lexicon", "remark"] as const;
+export const NOISE_KINDS = ["reading", "advice", "contrast", "pointer", "sound", "lexicon", "remark"] as const;
 export type NoiseKind = (typeof NOISE_KINDS)[number];
 
 /**
@@ -1402,10 +1401,9 @@ export type ArityCell = {
  * the root and the ending of the closed word `same` names (`xahom`: `aho` and **-m**), the parts after the role letter in
  * that word's parse, so its data file stays the one place that spells it. With `written` the member has a written twin
  * too, the member of a `written` table with the same job (`"form.writtenMarker.plus"` beside `"form.numberMarker.plus"`):
- * the set holds both spellings, and an inventory the spoken one. `cue` is the member's memory aid, what follows the ≈ in
- * *Cue: `a` ≈ add* (src/grammar/summary-homes.ts). `src/forms/tables.ts` resolves members to spellings.
+ * the set holds both spellings, and an inventory the spoken one. `src/forms/tables.ts` resolves members to spellings.
  */
-export type FormMember = { cue?: string } & ({ job: string; form: string } | { job: string; same: string; part?: "rootEnding"; written?: string } | { job: string; parts: readonly string[] });
+export type FormMember = { job: string; form: string } | { job: string; same: string; part?: "rootEnding"; written?: string } | { job: string; parts: readonly string[] };
 
 /**
  * A form table under `src/grammar/forms/`: an inventory of spellings, each written once. A table named `parser.*` is

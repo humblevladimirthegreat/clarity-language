@@ -5,10 +5,10 @@ import type { FormTable } from "../types.js";
 export const LETTER_FORMS = {
   name: "form.letter",
   members: [
-    { job: "openVowel", form: "a", cue: "add another (the other one)" },
-    { job: "frontVowel", form: "e", cue: "pick the one (the latest)" },
-    { job: "backVowel", form: "o", cue: "own (this sentence)" },
-    { job: "closeVowel", form: "u", cue: "not said (unsaid)" },
+    { job: "openVowel", form: "a" },
+    { job: "frontVowel", form: "e" },
+    { job: "backVowel", form: "o" },
+    { job: "closeVowel", form: "u" },
     { job: "glottalFricative", form: "h" },
     { job: "labialGlide", form: "w" },
     { job: "alveolarStop", form: "d" },

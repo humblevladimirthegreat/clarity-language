@@ -7013,7 +7013,7 @@
     "tracked": true
   },
   "src/grammar/summary-homes.test.ts": {
-    "hash": "b6f60ac90fb9",
+    "hash": "990c511e3575",
     "reads": [
       "tsconfig.json"
     ],
@@ -7027,7 +7027,7 @@
     "tracked": true
   },
   "src/grammar/summary-text.test.ts": {
-    "hash": "b3c5247408bc",
+    "hash": "67307bd272a0",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8265,7 +8265,7 @@
     "tracked": true
   },
   "src/lint/agent-summaries.test.ts": {
-    "hash": "f9027ebd718f",
+    "hash": "5dc33e101faa",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
