@@ -316,6 +316,15 @@ Notified is none until the first notice.
 - **Notified:** none
 - **Status:** open
 
+### list-hand-checked-before-its-leaf
+
+- **Cause:** the owner hand-checks a list a script drafted, and a leaf then proofreads the whole list; in `form-guess-test` P1 the owner printed the items the script missed and a skim of those it found (calls 25 to 30, about 95k of carry) and wrote 116 override rows by hand (call 31, 23k of carry), all at 144k to 181k of context, then call 36 gave a worker all 802 items to proofread against the same reports, from an 11k start (medium confidence on the cause, low on the amount); a neighbor of `list-judged-twice-across-phases`, where two phases read the list
+- **Estimate:** about 80k weighted tokens per run whose leaf proofreads a list the owner drafted, 1 retro, about 80k weighted tokens in total
+- **Fix size:** small, a sentence in *Hand off leaves* of `.claude/agents/phase-owner.md`: when a leaf will proofread a list a script drafted, it also gets the items the script missed, and the owner reads only a sample to check the script (medium confidence)
+- **Source:** `tips-from_form-guess-test.md`
+- **Notified:** none
+- **Status:** open
+
 ## Entries
 
 <!--
