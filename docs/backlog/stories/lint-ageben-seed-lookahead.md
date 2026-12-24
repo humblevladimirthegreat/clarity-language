@@ -46,6 +46,6 @@ Scout file `docs/plans/run-state/optimization-refill-2026-12-23-2/S1.md`, `## li
 - The stdout and stderr of `npx --no-install tsx scripts/lint-ageben-docs.ts`, with `tmp/cache/lint-ageben-pages.json` deleted before each run, are byte-identical before the change, after it with `tmp/cache/lookahead.json` present, and after it with that file moved aside.
 - With the page cache filled, a changed `tmp/cache/lookahead.json` does not empty it: the next run prints the same output in about the time of a run with every page kept.
 - With the job passed and kept in the job cache, a changed `tmp/cache/lookahead.json` alone does not make `npm run build` run it again: it prints its `(cached)` line.
-- The user CPU of the first command, cold and seeded, three runs each, is named in the merge commit.
+- The user CPU of the first command, cold and seeded, three runs each, is named in the cluster's commit message.
 - `npm test -- src/parse/lookahead-cache.test.ts scripts/lib/page-cache.test.ts scripts/lib/build-jobs.test.ts scripts/lib/build-job-cache.test.ts` passes.
 - `npm run verify` passes.
