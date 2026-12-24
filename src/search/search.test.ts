@@ -21,7 +21,8 @@ const run = (query: string, lines: string[], filters?: SearchFilters): SearchRes
 const rows = (r: SearchResult): string[] => r.headings.flatMap((g) => g.matches.map((m) => `${g.heading.title} | ${m.answer.map((a) => a.text).join(", ")} | ${m.sentence}`));
 
 describe("structural search: headings", () => {
-  // docs/meta/structural-search.md#headings: one heading per mode `standing.ts` gives a row, and *told by*, *held by*.
+  // docs/meta/structural-search.md#headings: one heading per mode `standing.ts` gives a row, and *told by*, *held by*,
+  // *content of*.
   const cases: [string, string, string][] = [
     ["asked", "yel zazozon vowurol.", "Asked"],
     ["directed", "yol zazozon vowurol.", "Directed"],
@@ -34,16 +35,30 @@ describe("structural search: headings", () => {
     ["scoped", "zazozon vowurol ham.", "Scoped"],
     ["told by", "zazozon vowurol thebam blalazun.", "Told by alazun"],
     ["held by", "zazozon thebamalazun vowurol.", "Held by alazun"],
+    ["ought", "zazozon vowurol thobathem.", "Ought to happen"],
+    ["proposed", "zuwen vaern zazozon vowurol.", "Proposed"],
+    ["disputed", "zuwen vuarn zazozon vowurol.", "Disputed"],
     ["denied", "zazozon vowurol hal.", "Denied"],
+    ["denied by the speaker's own act", "zuwen vuorn zazozon vowurol.", "Denied"],
+    ["denied past a period", "zuwen vuorn. zazozon vowurol.", "Denied"],
+    ["denied by someone else", "zalazun vuorn zazozon vowurol.", "Denied, told by alazun"],
+    ["disputed by someone else", "zalazun vuarn zazozon vowurol.", "Disputed, told by alazun"],
+    ["stated by no one named", "varn zazozon vowurol.", "Told by someone"],
+    ["content of a telling", "zalazun vezuyol darl zazozon vowurol.", "Content of ezuyol by alazun"],
+    ["content of a knowing", "zalazun vanam darl zazozon vowurol.", "Content of anam by alazun"],
+    ["content of a seeing", "zalazun vayebel darl zazozon vowurol.", "Content of ayebel by alazun"],
+    ["content of a description", "gagugom zarl zazozon vowurol.", "Content of agugom"],
+    ["asserted by the speaker's own act", "zuwen vaorn zazozon vowurol.", "Asserted"],
     ["asserted", "zazozon vowurol.", "Asserted"],
   ];
   for (const [name, sentence, heading] of cases)
     it(`${name}: ${sentence}`, () => {
-      assert.deepEqual(rows(run("yel zar vowurol.", [sentence])), [`${heading} | azozon | 1`]);
+      const [row, ...more] = rows(run("yel zar vowurol.", [sentence]));
+      assert.deepEqual([row?.replace(/\d+$/, "n"), more], [`${heading} | azozon | n`, []]);
     });
 
-  it("an unsaid claim, inside a denied telling, is under its own heading", () => {
-    assert.deepEqual(rows(run("yel zar veruvol.", ["zazozon vezuyol vul balazun darl zodozel veruvol."])), ["Unsaid | odozel | 1"]);
+  it("an unsaid claim, inside a denied telling, has *unsaid* in its heading", () => {
+    assert.deepEqual(rows(run("yel zar veruvol.", ["zazozon vezuyol vul balazun darl zodozel veruvol."])), ["Content of ezuyol by azozon, unsaid | odozel | 1"]);
   });
 
   it("an owner step then a mode step reads innermost first: Denied, told by azozon", () => {

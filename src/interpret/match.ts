@@ -14,7 +14,7 @@
  * - A blank in the query binds to the target's term in that place.
  * - Widening and inference are switches, off by default ({@link Switch}); every match found through one names it.
  */
-import type { Claim, Detail, Frame, Link, Reading, StanceList, Term } from "./types.js";
+import type { Claim, Detail, Frame, Link, Reading, ReadingId, StanceList, Term } from "./types.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
@@ -757,7 +757,25 @@ export type FramePath = {
    * follow the matched reading's in `frames`, and its pairs are in `unsettled`. Absent when none.
    */
   islands?: Reading[];
+  /**
+   * The outermost reading fills a stand-in right before a period (`zuwen vuorn. zalazun vehohel.`,
+   * sentence-linkers.md#past-a-period): the frame path of the reading with the stand-in, and its link. It nests nowhere,
+   * so its `readings` start at itself. Absent for any other.
+   */
+  stoodFor?: { path: FramePath; link: Link };
 };
+
+/** Each tree's sentences past a period, by id: the reading whose stand-in each fills, and the stand-in's link. */
+const STOOD_FOR = new WeakMap<Map<Reading, Parent | undefined>, Map<ReadingId, { reading: Reading; link: Link }>>();
+
+function stoodForIn(tree: Map<Reading, Parent | undefined>): Map<ReadingId, { reading: Reading; link: Link }> {
+  const known = STOOD_FOR.get(tree);
+  if (known) return known;
+  const out = new Map<ReadingId, { reading: Reading; link: Link }>();
+  for (const reading of tree.keys()) for (const link of reading.links) if (link.kind === "standIn" && link.to) out.set(link.to, { reading, link });
+  STOOD_FOR.set(tree, out);
+  return out;
+}
 
 function frameMembers(list: StanceList): Frame[] {
   return list.members.flatMap((m) => ("kind" in m && m.kind === "stanceList" ? frameMembers(m) : [m as Frame]));
@@ -855,7 +873,10 @@ export function framePath(reading: Reading, tree: Map<Reading, Parent | undefine
     if (parent) via.unshift(parent.via);
     at = parent?.reading;
   }
+  // Only a sentence of its own: a stand-in's nested clause hangs in the tree.
+  const host = stoodForIn(tree).get(readings[0]!.id);
   return {
+    ...(host && !tree.get(readings[0]!) ? { stoodFor: { path: framePath(host.reading, tree), link: host.link } } : {}),
     readings,
     via,
     frames: readings.flatMap(readingFrames),

@@ -147,7 +147,17 @@ The log's readings, and a question's from `readQuestion`, are [normal readings](
 
 ## Standing
 
-`src/interpret/standing.ts` says what a frame path does to the bare claim at its end: its steps, whether an owner commits to the claim (`commitment`), and the default verdict's test (`plain`). A tool that asks whether a reading says its claim holds asks these and keeps no table of its own. Every standing row cites an existing section (`src/interpret/standing.test.ts`). It reads normal readings, so one row takes both spellings of a claim: `ability.verb` takes `oda` on `/w/` before a claim's one quality or role word, as it takes the vowel built in.
+`src/interpret/standing.ts` says what a frame path does to the bare claim at its end: its steps, whether an owner commits to the claim (`commitment`), and the default verdict's test (`plain`). A tool that asks whether a reading says its claim holds asks these and keeps no table of its own. Every standing row cites an existing section (`src/interpret/standing.test.ts`). A tool that shows a claim names whoever a step names, and never drops a step it does not know.
+
+**The content of a telling** is the clause after a verb in `-rn` (`varn`, `vuorn`), after a stand-in in a role (`darl`, `zarl`), or past a period from either. The rows of `CONTENT` say whose it is and how it is put forward:
+
+- **The speaker's own** only when `zuwen` makes the act and nothing holds the act back: claimed after `varn` and `vaorn`, denied after `vuorn`, and unclaimed after the other six verbs ([verbs that name a speech act](../grammar/advanced/stand-in-roles.md#speech-act-verbs)). Inside a quote, `zuwen` is the quoted person.
+- **Whoever the verb in `-rn` reports**, as `told`: that party holds or denies it. With no subject, and after a noun in `-rn` (`darn`), the step names no one.
+- **The content of someone's act** after any other verb or description, as `act`: the step names the subject and the verb. Whether the doer holds the content hangs on the verb (*sees*, *fears*), which no page states, so `commitment` answers for no `act` owner.
+
+The telling's own steps come before its content's, so a telling that is only wanted, asked or supposed passes nothing on. A content that `vuorn` denies as a whole says nothing of its parts: *I deny that every cat walks* denies no one cat's walking.
+
+It reads normal readings, so one row takes both spellings of a claim: `ability.verb` takes `oda` on `/w/` before a claim's one quality or role word, as it takes the vowel built in.
 
 ## Statement kinds
 

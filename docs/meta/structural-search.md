@@ -2,7 +2,7 @@
 
 The code is `src/search/`, reached in the browser through `src/search/browser.ts` (the `@search-browser` alias, [browser entries](code-layout.md#browser-entries)); the interpreter CLI's `ask --grouped` prints its grouped view.
 
-**Structural search** asks an Ageben query of one or more passages and groups every clause whose reading fits the query's by how the clause is put forward: asserted, denied, asked, supposed, told by a source, held by a holder. It is a surface over the interpreter. The query is read against each passage with `readQuestion`, so its pronouns bind to the passage's terms, and asked with `ask` with `widen` and `infer` on ([matching](interpreter.md#matching), which owns every matching rule). Every heading, label, filter and count is read from what `ask`, `standingOf`, `commitment`, `evidenceOf` and `inForceReport` return. The search adds no matching rule and no frame rule of its own, so a fix to what a clause matches or how it stands goes to the interpreter, never here.
+**Structural search** asks an Ageben query of one or more passages and groups every clause whose reading fits the query's by how the clause is put forward: asserted, denied, asked, supposed, told by a source, held by a holder, the content of someone's act. It is a surface over the interpreter. The query is read against each passage with `readQuestion`, so its pronouns bind to the passage's terms, and asked with `ask` with `widen` and `infer` on ([matching](interpreter.md#matching), which owns every matching rule). Every heading, label, filter and count is read from what `ask`, `standingOf`, `commitment`, `evidenceOf` and `inForceReport` return. The search adds no matching rule and no frame rule of its own, so a fix to what a clause matches or how it stands goes to the interpreter, never here.
 
 ## What it never does
 
@@ -23,7 +23,27 @@ A heading is a [standing](interpreter.md#standing):
 
 - **Asserted** when `commitment` gives the speaker `yes`; **Denied** when it gives `denial`.
 - **Not settled** for a path with a pair no rule orders or a frame no standing row holds. Such a match is never filed under *Asserted*.
-- Otherwise the heading names the steps that hold the claim back, innermost first: an owner step reads *told by X* (a sourced report, a quote) or *held by X* (a holder's view), and a mode step names its mode. *Denied, told by azozon* is an owner step, then a `denied` step.
+- Otherwise the heading names the steps that hold the claim back, innermost first. *Denied, told by azozon* is an owner step, then a `denied` step.
+
+An owner step says whose the clause is. A place no word fills is *someone* after *told by*, and is left out after *content of*:
+
+| Heading | The clause is |
+|---------|---------------|
+| *Told by X* | a sourced report, a quote, or the sentence after a verb in `-rn` that is not the speaker's own act (`zazozon varn`) |
+| *Held by X* | in a holder's view |
+| *Content of V by X* | what X's act V is about: `V` is the verb as a bare citation (*Content of ezuyol by azozon*), since no page says which verbs have their doer hold the content |
+
+A mode step names its mode:
+
+| Heading | The clause is |
+|---------|---------------|
+| *Asked*, *Directed* | asked, or commanded or prohibited |
+| *Ought to happen* | an act that ought to happen for a sake ([prescription](../grammar/beginner/ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake)) |
+| *Proposed* | an action someone agrees to or declines (`vaern`, `vuern`) |
+| *Disputed* | a sentence whose premise someone disputes (`vuarn`) |
+| *Supposed*, *Conditional* | a condition, a scene in NOTIONAL, or the outcome of a condition |
+| *Possible*, *Aimed*, *Former*, *Ruled*, *Scoped* | what may or can be, a wish or a plan, what no longer holds, what someone has a say over, or a claim about some cases only |
+| *Unsaid* | inside a denied telling, or a part of a sentence that is denied as a whole |
 
 Headings come in this order: Asserted, Denied, the headings of steps, Not settled last. The headings of steps sort by their steps outermost first, an owner step before any mode and the modes in the order of `Mode` in `standing.ts`, so an owner heading comes before the mode headings beneath it. A party is shown as a bare citation (`azozon`), whatever role or seam word named it. Evidence is a label on the match, not a heading: an unsourced hearsay channel is no step, so a hearsay claim is Asserted, labelled *by hearsay*.
 
@@ -50,7 +70,7 @@ Text was chosen over readings by measure (5,586 spans, in Node). The text is abo
 
 ## Invariants
 
-- Each mode `standing.ts` gives a row has its heading, as do *told by* and *held by* (`src/search/search.test.ts`).
+- Each mode `standing.ts` gives a row has its heading, as do *told by*, *held by* and *content of* (`src/search/search.test.ts`).
 - A pair no rule orders, or a frame no row holds, files a match under *Not settled*, never *Asserted* (`src/search/search.test.ts`).
 - The acceptance test is a five-sentence passage asked *who paid Azozon?*: two Asserted payers (one by hearsay, its *her* resolved), one *Denied, told by azozon*, one *Supposed*, and no match for the reversed roles (`src/search/worked-example.test.ts`).
 
