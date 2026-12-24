@@ -45,6 +45,7 @@ You carry out one leaf of an Ageben story for its phase owner: a cluster of work
 - Never by hand: root spellings come from `npm run convert-word`, and a respelling goes through `retie-docs`.
 - Work out what an Ageben sentence means with `node scripts/parse.mjs --llm-prompt`, not by reading grammar pages, and count or list doc examples of a construction with `node scripts/find.mjs`, not grep.
 - Batch Ageben probes: gather every form a task will cite, test or propose, then check them in one `parse.mjs` call (and one `find.mjs --batch` or `reading.mjs` file), never one call per question.
+- When you shape code around what a function of ours does to its caller, that is a finding about the function: fix it if you may edit its file, else add an item naming it as `<file>#<name>` to `docs/backlog/follow-ups.md`, and mark the workaround `// works around: <file>#<name>: <what it does>` (`docs/meta/code-layout.md#workarounds`).
 - Never run prettier (a hook denies it): the repo has no prettier config, so it rewrites whole files. Match the surrounding code's formatting by hand.
 - Never link to a file under `docs/backlog/` or `docs/plans/`; name it by filename in backticks, and cite an epic's or a lone story's section as `` `name.md#id` ``.
 - Move a tracked file with `git mv`, and fix every link to it in the same change.

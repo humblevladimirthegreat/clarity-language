@@ -3876,6 +3876,13 @@
     ],
     "tracked": true
   },
+  "scripts/lib/workarounds.test.ts": {
+    "hash": "fcc6a1568f9d",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/worktree-gc.test.ts": {
     "hash": "521eaf2fdeff",
     "reads": [

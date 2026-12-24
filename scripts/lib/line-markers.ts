@@ -1,5 +1,6 @@
 // The `// <word>: <reason>` markers of a source file, which a lint takes as an allowed case on their line or the line
-// below: `// fallback:` (scripts/lint-fallbacks.ts) and `// default inventory:` (scripts/lint-inventory-sides.ts).
+// below: `// fallback:` (scripts/lint-fallbacks.ts) and `// default inventory:` (scripts/lint-inventory-sides.ts); and
+// the `// works around:` markers, which a lint counts (scripts/lib/workarounds.ts).
 import ts from "typescript";
 
 /** A file's markers by 0-based line, each its reason, trimmed: `""` for a bare one. */
