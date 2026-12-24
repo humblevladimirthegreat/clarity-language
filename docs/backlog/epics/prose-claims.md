@@ -1,0 +1,143 @@
+# Claims for the rule sentences
+
+**Status:** READY, 2026-12-24. Written from the trial's idea of that day. The user asked for this epic on 2026-12-24, with three parts: claims for the rule sentences the trial left, a claim for what does not follow from a sentence, and rows that quote whole sentences.
+
+**Related:** [claims](../../meta/grammar-tables.md#claims), [cites and verdicts](../../meta/grammar-tables.md#verdicts), `src/grammar/claims.ts`, `src/lint/claim-sentences.ts`, `src/lint/grammar-absolutes.ts`, `npm run grammar-rows -- --claims`, `npm run claims`.
+
+**Order:** every story but the first waits for `claims-match-sentences.md`, a lone story, which settles how a claim is written and compared with its sentence.
+
+**Areas:** `language`, `tooling`
+
+**Design authority:** none. No form gains, loses or changes a reading. A claim that turns out false changes the wording, or waits for the user (`#false`).
+
+## Problem
+
+A **claim** is typed data in a grammar file that says what a page's sentence says, and the build tries it on every word the sentence speaks of. The trial (`prose-claims-trial.md`) wrote claims for the 163 sentences that say one thing works like another. Five were false, and nobody had known of three of them.
+
+The build checks no other rule sentence, only the examples beside it. So *never*, *only* or *every* can be wrong there with nothing to show it, and a learner who trusts one builds a wrong sentence.
+
+Two gaps in the checks themselves came out of the trial:
+
+- **What does not follow.** Half of the 24 sentences with a part that no claim can state say what a form leaves open: *says nothing about who does it*. No kind of claim says that.
+- **Rows that quote part of a sentence.** Of the 2,035 quotes that rows take from stage pages, 345 stop inside a sentence, so an exception in the rest goes unseen. In 57 the words left out can limit the rule. The row on [right-close](../../grammar/beginner/joins.md#right-close) quotes *The join applies to every item right before it*, and the page goes on *back to the last fence*.
+
+## Goals
+
+- A rule sentence that speaks of a whole group is true of that group, and stays true when the grammar or the page changes.
+- A new rule sentence is checked when it is written.
+- Checking costs nothing on an edit that changes no claim, and never becomes the slowest part of the build.
+
+## Non-goals
+
+- Claims for every sentence that names a form. There are 7,236 on the stage pages, and most teach by example. In the trial's sample of 40, 13 said something a tool could check, and 11 of those 13 were already quoted by a row.
+- The recipe track, the Claritish track and the cheat sheets.
+- Ruling on the false claims that are marked `pending`.
+
+## Which sentences
+<a id="sentences"></a>
+
+A **rule sentence** is a prose sentence of a stage page that names a form in backticks, that a row quotes, and that speaks of a whole group with one of *any*, *every*, *all*, *always*, *never*, *no*, *only*, *none* or *each*. The trial counted 606 with no claim. A count by the same rule on main, 2026-12-24, gave 598:
+
+| Pages | Sentences left |
+|---|---|
+| Beginner | 213 |
+| Intermediate, *Names and spelling* to *Feelings and choices* | 160 |
+| Intermediate, *Quoting and mentioning* to the review | 147 |
+| Advanced | 78 |
+
+42 of them have a [`noise` verdict](../../meta/grammar-tables.md#verdicts), which says that they state no rule. Those need no claim.
+
+205 are quoted by a rejection row. The row already names the rejection and holds a sentence that the parser refuses, so its claim starts from there: `refused`, by that id, with the group in place of the one word.
+
+`npm run grammar-rows -- --claims` lists rule sentences beside the ones of the trial. For each with no claim it prints the rows that quote it, with their rejection ids and witnesses, so that nobody looks them up one at a time.
+
+## What does not follow
+<a id="not-follow"></a>
+
+A sixth kind of claim says that the solver must **not** answer *yes*. It has two frames and a third that guards it:
+
+| Part | For *Azozon wishes for sitting, whoever sits* |
+|---|---|
+| what is said | `zazozon valom dorl ….` |
+| what does not follow | `zazozon ….` |
+| what it does follow from | `zazozon ….` |
+
+- **The claim says which answer it means.** *Unknown* is for a sentence that leaves something open (*says nothing about who sits*). *No* is for one that rules it out (*leaves the listener out*).
+- **The third frame shows that the solver can read the question.** It must answer *yes* there. Without it, a question that the solver can't read would pass. Here it is the question itself, said as a statement.
+- **No other answer passes.** The solver answers *beyond* when a sentence is outside what it reads.
+
+Tried on 2026-12-24 with `follows` (`src/interpret/solve-questions.ts`): `zazozon valom dorl vehohel.` gives *unknown* for `zazozon vehohel.`, and `zazozon vehohel.` gives *yes*. `zazozon vowurol wruwul hal.` (*Azozon almost never walks*) gives *beyond* for `zazozon vowurul.`, so the trial's sentence on *almost never* stays `untestable` until the solver reads it.
+
+## Rows quote whole sentences
+<a id="quotes"></a>
+
+A row's quote is one or more whole sentences of its section, as a claim's is (`quoteProblem`). A script widens each quote that stops inside a sentence. Rows that each quote one clause of a sentence, such as the three endings of [already and still](../../grammar/beginner/already-still-yet.md#stage-of-change), then all quote the same one.
+
+43 quotes are table rows or run over several sentences. For a table, the whole row counts as the sentence. For a list item, the item does.
+
+**Reading the ones that can limit a rule.** Someone reads each quote whose left-out words can limit the rule, 57 by the trial's count, and asks whether the row says as much as its sentence. A row that says less is a difference between a page and a row, and it is [settled](../../meta/grammar-tables.md#settling) as any other.
+
+## Time
+<a id="time"></a>
+
+The 332 claims of the trial take 31 to 35 s alone, and 62 s inside a build whose slowest job took 125 s. The 75 that the solver answers take 48 s in one test file. At the trial's two claims a sentence, this epic adds about 1,100 more, so with nothing kept both would take four to five times as long.
+
+- **An edit that changes no claim runs none,** as now.
+- **The solver's claims keep their passes too,** by claim, as the parser's do. A changed claim then runs alone, and a change to a grammar file's prose runs no claim.
+- **A change to the parser or the solver runs every claim it can reach.** That work is split into parts that run beside each other, so that no part takes longer than the build's slowest other job.
+
+## Once a page has all its claims
+<a id="gate"></a>
+
+A page whose rule sentences all have claims is listed as claimed, as a judged page is listed for its verdicts. The build then fails on a rule sentence of that page with neither a claim nor a `noise` verdict, and prints what `--claims` prints for it. Without this the pages drift back as they are edited. It means that whoever writes a new *every* or *never* on a claimed page also writes its claim.
+
+## When a claim is false
+<a id="false"></a>
+
+As the trial did it: when the wording is wrong, the page changes, with every row message that says the same. When the parser looks wrong, the claim is `pending` with its reason, and the user rules. A second claim guards the words that do hold.
+
+Each story lists its false sentences under `#found`, so that the user can rule on them in one place. A `pending` one is also named in the story's last report.
+
+## Stories
+<a id="stories"></a>
+
+| Story | Builds |
+|---|---|
+| `row-quotes-whole` | whole-sentence quotes for rows, and the reading of those that can limit a rule |
+| `claims-not-follow` | the sixth kind, the list of rule sentences, the page gate, and the time |
+| `claims-beginner` | claims for the Beginner pages |
+| `claims-intermediate-first` | claims for Intermediate, *Names and spelling* to *Feelings and choices* |
+| `claims-intermediate-rest` | claims for Intermediate, *Quoting and mentioning* to the review |
+| `claims-advanced` | claims for the Advanced pages, and the close |
+
+## What was found
+<a id="found"></a>
+
+### By the trial
+
+Two sentences had the wrong wording, and it is fixed. [Here and there](../../grammar/beginner/here-there.md#place-indefinites) named `bar` as *somewhere*, where only `el blar` is a sentence. [Sentence linkers](../../grammar/intermediate/sentence-linkers.md#continue-x-overview), with the message and advice of `choiceJoinOpens`, told the reader to join the clauses in one sentence, which `xer` refuses.
+
+Three wait for the user. The parser and the page differ, and each claim is `pending`:
+
+| Page | The sentence says | The parser |
+|---|---|---|
+| [Topic](../../grammar/intermediate/topic.md#topic) | a topic word takes the same adjectives and hooks as any noun | refuses every adjective (`xodozel gadamul zalen vezuvel.`) and a hook with a stand-in clause. *Now, about the tired dog* is a natural thing to say, so the parser may be the side to change |
+| [Everything](../../grammar/beginner/joins.md#everything-ua) | a new-one pointer can follow a noun | refuses one after a noun on a pronoun's root, such as `duwel` *a microphone*. The parser looks wrong: it reads the root alone |
+| [Locative relations](../../grammar/intermediate/locative-relations.md#locative-relations) | a hook and a relation root take their landmark the same way | takes a tag on `-l` after a hook (`al blwal`) and not after a relation root (`hegalom blwal`). The parser looks wrong: its message asks for the host that stands there |
+
+How the trial's 163 sentences came out, where a sentence with several kinds counts in each:
+
+| Kind | Sentences | Claims |
+|---|---|---|
+| `works`: the parser takes every word | 111 | 178 |
+| `given`: the solver says it follows | 46 | 75 |
+| `worksIn`: what one frame takes, the other takes | 31 | 47 |
+| `refused`: the parser refuses every word | 7 | 8 |
+| `untestable`: a part no tool can check | 24 | 24 |
+
+Only 5 have nothing but an `untestable` claim. A reason for one can be wrong too: one of 25 said that the solver could not answer a question that it does answer.
+
+## Open decisions
+<a id="open-decisions"></a>
+
+None.

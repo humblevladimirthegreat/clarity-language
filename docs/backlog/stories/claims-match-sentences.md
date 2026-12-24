@@ -95,7 +95,7 @@ The claims' job keeps its passes by claim, so a changed claim still runs alone. 
 - An edit to a page that changes no claimed sentence runs no claim's words, and a changed claim runs alone, as before.
 - With no pass kept, the claims' job ends before the build's slowest job does, or is split until its parts do.
 - `docs/meta/grammar-tables.md` says how to write a claim with a group, how to leave a word out and how to confirm one, and no longer says that no check sees a claim narrower than its sentence.
-- The idea `docs/backlog/ideas/prose-claims-everywhere.md` says what this story changed, how many false sentences it found, and what of its question on a second reader is left.
+- `prose-claims.md#found` lists each false sentence this story found, with what was wrong and what happened.
 - `npm run engine-diff -- --diff` shows no text whose reading changed.
 - `npm run build` passes.
 - `npm run verify -- --since origin/main` passes.
