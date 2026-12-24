@@ -4,7 +4,7 @@
   "after": [],
   "related": [],
   "effort": "xhigh",
-  "size": null,
+  "size": 1,
   "defer_until": null,
   "cloud": false,
   "kind": "refill",
