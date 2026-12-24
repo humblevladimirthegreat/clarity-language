@@ -179764,5 +179764,547 @@
       "id": "form-guess-runs",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T22:00:18.871Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "phase-started",
+      "session": "58062ea4-d737-4bc0-85fb-548be655d1df"
+    },
+    "seq": 9114,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:00:34.758Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 5.48
+      },
+      "finished": "3",
+      "id": "page-parser-differences",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 38
+        },
+        "cells": {
+          "opus/process": 5.48
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 5.48
+      }
+    },
+    "seq": 9115,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:00:39.792Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 9116,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:02:01.315Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-runs",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9117,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:02:05.225Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T22:02:05.200Z",
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "taken-up"
+    },
+    "seq": 9118,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:02:06.778Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9119,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:02:06.851Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "run-started"
+    },
+    "seq": 9120,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:21:54.571Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "phase-started",
+      "session": "99d581b0-01f3-458a-a347-62652ae3eca2"
+    },
+    "seq": 9121,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:21:56.410Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.72
+      },
+      "finished": "1",
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "cells": {
+          "opus/process": 4.72
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.72
+      }
+    },
+    "seq": 9122,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:21:56.707Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "finishing"
+    },
+    "seq": 9123,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:21:56.776Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T22:21:56.757Z",
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "b79906676cb2d657b3edf5b17d4615b6827dd705",
+      "step": "retro",
+      "tip": "a7406bc1800f388d62e03be00cca2b457310c27c"
+    },
+    "seq": 9124,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:28:08.087Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "phase-started",
+      "session": "defc9392-6bd9-48ac-8d8a-d7145bd504a9"
+    },
+    "seq": 9125,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:28:18.579Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 6.21
+      },
+      "finished": "4",
+      "id": "page-parser-differences",
+      "kind": "phase-ended",
+      "next": "5",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "cells": {
+          "opus/process": 6.21
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 6.21
+      }
+    },
+    "seq": 9126,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:28:22.415Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0
+      }
+    },
+    "seq": 9127,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:36:02.254Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "cells": {
+          "opus/process": 1.07
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.07
+      }
+    },
+    "seq": 9128,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:36:02.327Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T22:36:02.304Z",
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "b79906676cb2d657b3edf5b17d4615b6827dd705",
+      "step": "rebase",
+      "tip": "9a12ab5b271dda404e328c9d22b3f23411850cc8"
+    },
+    "seq": 9129,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:37:25.202Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "merge-waited",
+      "ms": 80092
+    },
+    "seq": 9130,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:37:25.332Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T22:37:25.312Z",
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "a9b5d34f5251bf8b7b5724b1958c25d7d6a24b40",
+      "step": "rebase",
+      "tip": "a7f947ae0e5b76f3c051df38ae4a6a5102e7c2fb"
+    },
+    "seq": 9131,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:37:26.815Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T22:37:26.800Z",
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "a9b5d34f5251bf8b7b5724b1958c25d7d6a24b40",
+      "step": "verify",
+      "tip": "403a696b3460664a88aee69554d7b9e27ac20b1d"
+    },
+    "seq": 9132,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:39:13.288Z",
+    "by": "runner",
+    "command": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9133,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:39:13.381Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T22:39:13.362Z",
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "a9b5d34f5251bf8b7b5724b1958c25d7d6a24b40",
+      "step": "merge",
+      "tip": "403a696b3460664a88aee69554d7b9e27ac20b1d"
+    },
+    "seq": 9134,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:39:13.734Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T22:39:13.715Z",
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "a05b681ef3ec3b551cbf88c51c0b426d92e97197",
+      "step": "fold",
+      "tip": "403a696b3460664a88aee69554d7b9e27ac20b1d"
+    },
+    "seq": 9135,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:39:14.898Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T22:39:14.876Z",
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "a05b681ef3ec3b551cbf88c51c0b426d92e97197",
+      "step": "cleanup",
+      "tip": "403a696b3460664a88aee69554d7b9e27ac20b1d"
+    },
+    "seq": 9136,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T22:39:15.528Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 10,
+        "files_changed": 35,
+        "lines": {
+          "backlog": {
+            "added": 125,
+            "moved": 0,
+            "removed": 1
+          },
+          "code": {
+            "added": 204,
+            "moved": 2,
+            "removed": 63
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 11,
+            "moved": 0,
+            "removed": 10
+          },
+          "other": {
+            "added": 64,
+            "moved": 0,
+            "removed": 61
+          },
+          "test": {
+            "added": 133,
+            "moved": 0,
+            "removed": 15
+          }
+        },
+        "lines_added": 537,
+        "lines_modified": 145,
+        "lines_removed": 150
+      },
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "done"
+    },
+    "seq": 9137,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
   }
 ]

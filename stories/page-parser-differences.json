@@ -13,23 +13,41 @@
         "phase": "2",
         "units": 0,
         "usd": 6.57
+      },
+      {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 5.48
+      },
+      {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 6.21
       }
     ],
     "finished": [
       "1",
-      "2"
+      "2",
+      "3",
+      "4"
     ],
-    "phase": "3",
+    "phase": "5",
     "phases": [
       "1",
       "2",
-      "3"
+      "3",
+      "4",
+      "5"
     ],
     "rest": false,
     "sessions": [
       "af98165e-258e-4b7b-b01d-7017222b9e76",
       "02d4cb5d-e6fd-437e-9c16-53296e65bcf8",
-      "1d06872d-61bf-4169-8822-c44e180e3a88"
+      "1d06872d-61bf-4169-8822-c44e180e3a88",
+      "58062ea4-d737-4bc0-85fb-548be655d1df",
+      "defc9392-6bd9-48ac-8d8a-d7145bd504a9"
     ],
     "spent": [
       {
@@ -98,6 +116,70 @@
         "shared": true,
         "step": "rebase before phase 3",
         "usd": 0.68
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 38
+        },
+        "cells": {
+          "opus/process": 5.48
+        },
+        "id": "runner-5",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 5.48
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "id": "runner-6",
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "cells": {
+          "opus/process": 6.21
+        },
+        "id": "runner-7",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 6.21
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "id": "runner-8",
+        "shared": true,
+        "step": "rebase before phase 5",
+        "usd": 0
       }
     ],
     "status": "running",
