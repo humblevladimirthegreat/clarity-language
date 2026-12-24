@@ -4266,14 +4266,47 @@
     "tracked": true
   },
   "src/argument/exchange.test.ts": {
-    "hash": "6c1307f1950f",
+    "hash": "4b53a93d6075",
     "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/argument/lists.test.ts": {
+    "hash": "6d54e38b1f05",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/argument/same.test.ts": {
+    "hash": "c43bd0b01805",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "src/argument/sides.test.ts": {
     "hash": "143005a48fa7",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
+  "src/argument/trial.test.ts": {
+    "hash": "097c8cb2ebd2",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -4291,7 +4324,7 @@
     "tracked": true
   },
   "src/browser-entries.test.ts": {
-    "hash": "654786e36a4d",
+    "hash": "a240d59eae84",
     "reads": [
       "docs/grammar/.vitepress/config.ts",
       "tsconfig.json"

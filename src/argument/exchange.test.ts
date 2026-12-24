@@ -8,7 +8,7 @@ import { nameProblem, readExchange, writeExchange, type Exchange } from "./excha
 const TEXT = `Bea:
 Cal:
 Bea: zohol gugobum thahum blarl zohor vagowum.
-> 1 4-6 1
+> 1 5-6 1
 Cal: zohor vagowum vul.
 Cal: yuol.
 `;
@@ -19,7 +19,7 @@ describe("an exchange's text", () => {
       names: ["Bea", "Cal"],
       turns: [
         { by: 0, text: "zohol gugobum thahum blarl zohor vagowum." },
-        { by: 1, text: "zohor vagowum vul.", target: { turn: 0, words: [0, 3, 4, 5] } },
+        { by: 1, text: "zohor vagowum vul.", target: { turn: 0, words: [0, 4, 5] } },
         { by: 1, text: "yuol." },
       ],
     } satisfies Exchange);

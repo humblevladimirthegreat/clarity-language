@@ -43,6 +43,8 @@ export type Stand = Said & {
   evidence: Evidence[];
   /** What the act called for is for: each sake word on it. */
   sakes: Frame[];
+  /** Who a command with no subject is to: *shut it*, said by each to the other, calls for two acts. */
+  doer?: string;
   /** A *yes* to these words of the other person's holds the claim. */
   yesTo?: Said;
 };
@@ -77,7 +79,11 @@ export function sidesOf(exchange: Exchange, tables: ClassifyTables): Sides {
   for (const reading of tree.keys()) {
     const path = framePath(reading, tree);
     const where = said(reading, path);
-    if (!isEmpty(reading.claim)) stands.push(standOf(reading, path, where));
+    if (!isEmpty(reading.claim)) {
+      const stand = standOf(reading, path, where);
+      const directed = stand.steps.some((s) => s.kind === "mode" && s.mode === "directed");
+      stands.push(directed && !stand.claim.roles.subject ? { ...stand, doer: listenerOf(log, where.turn) } : stand);
+    }
     const reply = replyTo(path);
     const answered = reply && byId.get(reply.to);
     if (!answered) continue;
@@ -88,6 +94,12 @@ export function sidesOf(exchange: Exchange, tables: ClassifyTables): Sides {
   }
   const notRead = log.rejected.map((r) => ({ by: byOf(exchange, r.at), turn: r.at, text: r.text, error: r.error }));
   return { log, stands, noes, notRead, person: personsOf(log, byId) };
+}
+
+/** Who a turn is for, as the matcher names a person. */
+function listenerOf(log: Log, at: number): string {
+  const turn = log.entries.findIndex((e) => e.at === at);
+  return turnPersons(log.entries[turn], turn).listener;
 }
 
 function byOf(exchange: Exchange, turn: number): 0 | 1 {

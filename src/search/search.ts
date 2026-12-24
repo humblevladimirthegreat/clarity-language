@@ -97,7 +97,8 @@ export const CHANNEL_LABELS: Readonly<Record<string, string>> = {
   INTUITION: "by intuition",
 };
 
-function channelLabel(e: Evidence): string {
+/** One piece of evidence in words: *by hearsay from azozon (hand #2)*. */
+export function channelLabel(e: Evidence): string {
   if (!e.channel) return `passed on${e.hand ? ` (hand ${e.hand})` : ""}`;
   const label = CHANNEL_LABELS[e.channel];
   if (label === undefined) throw new Error(`structural search: no label for the channel ${e.channel}`);

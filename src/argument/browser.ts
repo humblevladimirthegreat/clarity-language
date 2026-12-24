@@ -1,0 +1,12 @@
+/**
+ * Browser entry for the argument map, as src/interpret/browser.ts is for the reader: no Node APIs, and data only through
+ * the tables (docs/meta/code-layout.md#browser-entries; src/browser-entries.test.ts checks it).
+ */
+
+export { exchangeLog, nameProblem, readExchange, writeExchange } from "./exchange.js";
+export type { Exchange, ExchangeTurn } from "./exchange.js";
+export { sidesOf } from "./sides.js";
+export type { Said, SentenceNo, Side, Sides, Stand } from "./sides.js";
+export { sameClaim } from "./same.js";
+export { LISTS, listsOf } from "./lists.js";
+export type { ArgumentLists, Line, ListName } from "./lists.js";

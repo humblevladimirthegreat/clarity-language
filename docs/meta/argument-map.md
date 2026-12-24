@@ -11,7 +11,7 @@ An exchange is two people's names and their turns in order. Its text is a conver
 A:
 B:
 A: zohol gugobum thahum blarl zohor vagowum.
-> 1 4-6
+> 1 5-6
 B: zohor vagowum vul.
 ```
 
@@ -40,3 +40,36 @@ B: zohor vagowum vul.
 - **The denial comes off the claim** (`bareClaim`), so a claim and its denial are one claim held and denied.
 - **A *yes* takes over claims, and no more.** What the sentence passes on from a source stays the source's.
 - **Turn persons** are one id a person, whoever says the word. In a quote, *I* is the person quoted. `zuwenx` and `zawanx` fit no other mention, since nothing says who else they cover.
+
+## The same claim
+<a id="same"></a>
+
+Two claims are the same (`sameClaim`, `src/argument/same.ts`) when each fits the other by [`match`](interpreter.md#matching), with no switch, a denial taken off both, and each turn person read as that person. `match` reads the claim alone, so three things it leaves out are compared here too:
+
+- **What a frame makes the claim cover.** *The dog barks* and *the dog always barks* are two claims. Only the families of `PUT_FORWARD`, which say how a claim is put (how you know it, why, for what sake), may differ. Where either claim is *not checked*, the pair still fits, and is shown as that.
+- **How many a noun names,** and who a command with no subject is to: *shut it*, said by each to the other, is two acts.
+- **Which one a noun names.** When the two nouns go back to different first mentions and either was brought in as new (`zodozel` *a dog*), the claims may be about two things, and the answer is `maybe`.
+
+[`sameReadings`](interpreter.md#equal-readings) is not used: to it a claim and its denial, or a claim heard and the same claim seen, are different. The rule leans toward missing a pair: a missed one costs little, and an invented one tells a person they agreed to something they did not.
+
+## The lists
+<a id="lists"></a>
+
+`listsOf` (`src/argument/lists.ts`) compares each claim where the first person stands now with each where the second does. A pair that is the same claim goes on one list:
+
+| List | The pair |
+|------|----------|
+| *You both accept* | both hold it, or both deny it |
+| *One of you denies* | one holds it and the other denies it |
+| *Passed on, and denied* | one passes it on from a source and the other says the opposite; the first never vouched for it |
+| *You disagree on why* | both hold the two ends of a hinge, and one denies the link (`thahum thul blarl`) |
+| *You both want it*, *You want opposite things* | both call for the act, or one calls against it, each with their sake |
+| *Might be the same* | a pair for another list, where `sameClaim` says `maybe` |
+| *Not checked* | either is *not checked*, and the other says something of the claim |
+
+- **A line** holds both people's words, by turn and place, and how each knows it (`evidenceOf`).
+- **A person's latest word** on a claim is where they stand, so a changed mind moves the line and shows no contradiction. What they pass on never replaces what they said themselves.
+- **A no to a whole sentence** (`noes`) is on no list, since it doesn't say which part is meant.
+- **What the lists miss:** a counter-case to an *every* or an *if*, half of an *and*, and a claim said with more detail. A smaller denial (*it didn't break at night*) is no denial of the whole. An empty list never means that two people agree on nothing, and a tool that shows the lists says so.
+
+The exchanges the rules were tried on are in `src/argument/trial.test.ts`, each with its lines.
