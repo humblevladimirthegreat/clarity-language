@@ -652,9 +652,10 @@ async function question<E>(reading: Reading, text: string, line: string, session
       const site = sites.find((s) => s.at === at);
       return site ? placeBlank(line, site, sites, tables) : undefined;
     };
+    // The host says the answer: a log term that names a person is said from the host to the asker; a held leaf already is.
     const leaves = verdict.answers.flatMap((a) => {
       const place = placeAt(a.at);
-      const leaf = a.leaf ? heldLeaf(a.leaf, place) : a.term ? answerLeaf(a.term, a.at, tables, place) : undefined;
+      const leaf = a.leaf ? heldLeaf(a.leaf, place) : a.term ? answerLeaf(a.term, a.at, tables, place, { log: session.log, asker: session.speaker }) : undefined;
       return leaf ? [{ at: a.at, place, ...leaf }] : [];
     });
     const unique = [...new Map(leaves.map((l) => [l.leaf, l])).values()];

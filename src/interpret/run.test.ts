@@ -6,7 +6,7 @@ import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { FRAME_KEYS } from "../parse/scope.js";
 import { ask, questionFilters } from "./ask.js";
 import { blankSites, COMPOSES, PASS_THROUGH, passThrough, type Effect, type Held, type Host, type Referent } from "./host.js";
-import { buildLog, readQuestion } from "./log.js";
+import { buildLog, readQuestion, type Turn } from "./log.js";
 import { throughAntecedent } from "./match.js";
 import { createSession, defaultVerdict, run, type TurnResult } from "./run.js";
 import type { Term } from "./types.js";
@@ -223,6 +223,59 @@ describe("run: questions and shared replies", () => {
     assert.equal(r!.replies[0]!.gloss, "z-Alazun");
     assert.equal(r!.replies[1]!.gloss, "z-Alazun | b-Azozon | v-pay");
     assert.equal(r!.replies[1]!.ageben, `${spell(PAID)}.`);
+  });
+
+  /** The fragment and the full clause of the answer to `question`, asked by `speaker` after `turns`, with the fragment's English. */
+  const answered = async (turns: readonly (readonly [speaker: string, text: string])[], question: string, { speaker = "user", host = {} }: { speaker?: string; host?: Host } = {}): Promise<(string | undefined)[]> => {
+    const session = createSession(host, tables, { speaker });
+    session.log = buildLog(turns.map(([who, text], at): Turn => ({ speaker: who, at, text })), tables);
+    session.at = turns.length;
+    assert.deepEqual(session.log.rejected, []);
+    const r = await run(question, session);
+    assert.equal(r.outcome, "ok", r.error ?? "");
+    const lines = r.replies.filter((x) => x.shape !== "why");
+    return [lines[0]!.english, ...lines.map((x) => x.ageben)];
+  };
+  const CANNOT_SAY = ["I can't say.", "zuwen vanam vul."];
+
+  for (const [what, said, question, answer] of [
+    ["the asker's I is you", "zuwen vowurol.", "yel zar vowurol.", ["you.", "zawan", "zawan vowurol."]],
+    ["the asker's you is the host's I", "zawan vehohel.", "yel zar vehohel.", ["me.", "zuwen", "zuwen vehohel."]],
+    ["in the object role", "zazozon duwen vayebel.", "yel zazozon dar vayebel.", ["you.", "dawan", "zazozon dawan vayebel."]],
+    ["in the extra-noun role", "zazozon dodozel buwen vezuvel.", "yel zazozon dodozel bar vezuvel.", ["you.", "bawan", "zazozon dodozel bawan vezuvel."]],
+    ["as a landmark", "zazozon vehohel em bluwen.", "yel zazozon vehohel em blar.", ["near you.", "em blawan", "zazozon vehohel em blawan."]],
+    ["I and others", "zuwenx vowurol.", "yel zar vowurol.", ["you.", "zawanx", "zawanx vowurol."]],
+    ["you all", "zawanx vowurol.", "yel zar vowurol.", ["me.", "zuwenx", "zuwenx vowurol."]],
+    ["we stays", "zayan vowurol.", "yel zar vowurol.", ["us.", "zayan", "zayan vowurol."]],
+    ["a name stays", "zazozon vowurol.", "yel zar vowurol.", ["Azozon.", "zazozon", "zazozon vowurol."]],
+    ["one the asker called is their name", "yazozon zawan vehohel.", "yel zar vehohel.", ["Azozon.", "zazozon", "zazozon vehohel."]],
+  ] as const) {
+    it(`a fill answer that names a person is said by the host: ${what}`, async () => {
+      assert.deepEqual(await answered([["user", said]], question), answer);
+    });
+  }
+
+  it("two speakers: each one's I and you is who they are to the asker, the second one", async () => {
+    const both = [["ahelan", "zuwen vowurol."], ["user", "zuwen vehohel."]] as const;
+    assert.deepEqual(await answered(both, "yel zar vehohel."), ["you.", "zawan", "zawan vehohel."]);
+    assert.deepEqual(await answered(both, "yel zar vowurol."), ["Ahelan.", "zahelan", "zahelan vowurol."]);
+    assert.deepEqual(await answered([["Bea", "yahelan zawan vehohel."]], "yel zar vehohel.", { speaker: "ahelan" }), ["you.", "zawan", "zawan vehohel."]);
+    // The first speaker's word, resumed in the asker's turn, is still theirs.
+    assert.deepEqual(await answered([["ahelan", "zuwen vowurol."], ["user", "zuwer vehohel."]], "yel zar vehohel."), ["Ahelan.", "zahelan", "zahelan vehohel."]);
+  });
+
+  it("someone the log has no name for is left out, never the host's I or you", async () => {
+    assert.deepEqual(await answered([["Bea", "zuwen vowurol."], ["user", "zuwen vehohel."]], "yel zar vowurol."), CANNOT_SAY);
+    assert.deepEqual(await answered([["Bea", "zayan vowurol."]], "yel zar vowurol."), CANNOT_SAY);
+    assert.deepEqual(await answered([["Bea", "zuwen vowurol."], ["user", "zalazun vowurol."]], "yel zar vowurol."), ["Alazun.", "zalazun", "zalazun vowurol."]);
+  });
+
+  it("a host's own verdict: a log term is said by the host, a quote's I is its teller, and a held leaf stays", async () => {
+    const framed: Host = { verdict: (_q, matches) => ({ kind: "fill", because: [], answers: matches.flatMap((m) => m.binding.blanks) }) };
+    assert.deepEqual(await answered([["user", "zalazun d[zuwen vowurol] vezuyol."]], "yel zar vowurol.", { host: framed }), ["Alazun.", "zalazun", "zalazun vowurol."]);
+    assert.deepEqual(await answered([["user", "zalazun vezuyol darl zuwen vowurol."]], "yel zar vowurol.", { host: framed }), ["you.", "zawan", "zawan vowurol."]);
+    const held: Host = { holds: () => [{ holds: true, source: "self", answers: { z: { leaf: "z-speaker", english: "me" } } }] };
+    assert.deepEqual(await answered([], "yel zar vowurol.", { host: held }), ["me.", "zuwen", "zuwen vowurol."]);
   });
 
   const WHERE = "y-question | [at | bl-wh] | z-Azozon | v-sit";
