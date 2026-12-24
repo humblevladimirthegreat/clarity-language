@@ -23,7 +23,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #spans: 2 grammar row cites (src/grammar/)
-- #writing: 4 construction homes, 2 interpreter classes, 1 frame key, 18 grammar row cites (src/grammar/)
+- #writing: 4 construction homes, 2 interpreter classes, 1 frame key, 17 grammar row cites (src/grammar/)
 - #exact-approximate-proper: 2 construction homes, 1 discourse slot cell, 20 grammar row cites (src/grammar/)
 - #loans: 1 construction home, 1 interpreter class, 20 grammar row cites (src/grammar/)
 - #y-spans: 2 rejections, 9 grammar row cites (src/grammar/)
@@ -39,7 +39,7 @@ Some parts of a sentence aren't ordinary Ageben words: a quote of what someone s
 
 ### Cite (`[…]`) {#writing}
 <a id="writing-vs-speech"></a>
-<!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside. Cue: `[…]` like quote marks. -->
+<!-- Agent summary: cite = role letter + `[…]` around quoted wording (what someone said, a title, a proverb as words). The whole span fills one role: `d[azozon]` = direct object of *said*. A quoted sentence keeps a role letter on each word inside; in the outer sentence the quote has only the letter before the bracket: `zazozon d[zalazun vezuvel] vezuyol.` = Azozon said "Alazun sleeps." A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #writing | rows b70fa0467d3f | prose 0197fcfd6fc2 | confirmed by agent 2026-12-18, prose unchanged
 rows: 9 (src/grammar/spans/core.ts)

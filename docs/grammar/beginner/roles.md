@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #roles: 1 grammar row cite (src/grammar/)
 - #role-compounds: 5 construction homes, 2 rejections, 1 interpreter class, 13 grammar row cites (src/grammar/)
-- #one-time-or-a-practice: 1 construction home, 13 grammar row cites (src/grammar/)
+- #one-time-or-a-practice: 1 construction home, 12 grammar row cites (src/grammar/)
 - #this-instance-r: 1 construction home, 7 grammar row cites (src/grammar/)
 - #the-undergoer-d: 1 construction home, 6 grammar row cites (src/grammar/)
 - #the-extra-b-party-b: 1 construction home, 23 grammar row cites (src/grammar/)
@@ -99,7 +99,7 @@ When the event is a dictionary word, a two-root word that the dictionary lists a
 A role compound has one part consonant, right after its reach vowel. It is never one piece of another compound.
 
 ### One time or a practice (`u`{data-form=form.vowelSeries.close} / `o`{data-form=form.vowelSeries.back}) {#one-time-or-a-practice}
-<!-- Agent summary: reach vowel slot: `u`{data-form=form.vowelSeries.close} = this episode: one act is enough, no claim about how often; `o`{data-form=form.vowelSeries.back} = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u`{data-form=form.vowelSeries.close} never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w`{data-form=form.wordMark.roleMarker} (no bare role word). Cues: `u`{data-form=form.vowelSeries.close} ≈ none (a speck of time; `u`{data-form=form.vowelSeries.close} means none, phonology.md#opposite-vowels), `o`{data-form=form.vowelSeries.back} ≈ medium (a life they inhabit). -->
+<!-- Agent summary: reach vowel slot: `u`{data-form=form.vowelSeries.close} = this episode: one act is enough, no claim about how often; `o`{data-form=form.vowelSeries.back} = a practiced role, often a job. `zwuzeduyol` someone who teaches vs `zwozeduyol` a teacher; `zwuzuvuvul vezuvel.` = someone who fights sleeps vs `zwozuvuvul vezuvel.` = a fighter sleeps. `u`{data-form=form.vowelSeries.close} never claims a practice: one fight → `zwuzuvuvul`, not a fighter. Every role compound has a reach vowel, at the front right after `w`{data-form=form.wordMark.roleMarker} (no bare role word). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #one-time-or-a-practice | rows c3bdd0daa28b | prose 3f2fdd488c5d | confirmed by agent 2026-12-23, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
