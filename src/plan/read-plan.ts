@@ -6,7 +6,6 @@
 import { invariant } from "../assert.js";
 import { HOSTED_KINDS } from "../grammar/hosted-kinds.js";
 import { ENDING } from "../grammar/jobs.generated.js";
-import { shape, type Shape } from "../interpret/evaluate.js";
 import { blankSites, isTimeHinge, type Host } from "../interpret/host.js";
 import { statementKind } from "../interpret/kinds.js";
 import { allReadings } from "../interpret/read.js";
@@ -17,6 +16,7 @@ import type { Detail, Frame, Reading, ReadingId, Term } from "../interpret/types
 import type { ClassifyTables } from "../parse/classify.js";
 import type { LexWord } from "../parse/types.js";
 import { rootOf } from "../realize/words.js";
+import { reached, stepsIn, treeOf, type PlanTree, type TreeStep } from "./tree.js";
 
 /** The rules that refuse a plan, each with what it tells the author (docs/meta/ageben-plan.md#refusals). */
 export const PLAN_RULES = {
@@ -46,22 +46,13 @@ export type PlanTag = { tag: string; word: LexWord };
 export type PlanRecall = PlanTag & { from: ReadingId; answer: boolean };
 
 /**
- * One act of a sentence. `path` is the evaluator's (`PlanNode`) from the sentence down, with a bare `e` where the
- * evaluator numbers each member of a set. `conditions` are the clauses it is done under, outermost first, and
- * `repeats` the sets it is done once for each member of. `wait` is what ends a wait, and its deadline.
+ * One act of a sentence. `wait` is what ends a wait, and its deadline; `event` when that may not come by itself, so that
+ * only the deadline is sure to.
  */
-export type PlanStep = {
-  path: string;
-  reading: Reading;
-  verb: string;
-  prohibition: boolean;
-  conditions: Reading[];
-  repeats: Term[];
-  wait?: { until: Detail; by?: Detail };
-};
+export type PlanStep = Omit<TreeStep, "kind"> & { wait?: { until: Detail; by?: Detail; event: boolean } };
 
-/** One sentence of a plan. A question has no steps. `after` is the command it follows, when it starts with *and then* or *and then not*. */
-export type PlanSentence = { id: ReadingId; reading: Reading; asks: boolean; after?: ReadingId; steps: PlanStep[]; tags: PlanTag[]; recalls: PlanRecall[] };
+/** One sentence of a plan. A question has no steps and no `tree`. `after` is the command it follows, when it starts with *and then* or *and then not*. */
+export type PlanSentence = { id: ReadingId; reading: Reading; asks: boolean; after?: ReadingId; tree?: PlanTree; steps: PlanStep[]; tags: PlanTag[]; recalls: PlanRecall[] };
 
 export type PlanRead = { sentences: PlanSentence[] } | { refusals: PlanRefusal[] };
 
@@ -147,32 +138,8 @@ const recallsOf = (said: Said): { tags: readonly string[]; word: LexWord; names?
     }),
   );
 
-const under = (path: string, seg: string): string => (path ? `${path}/${seg}` : seg);
-
-/** Whether a set given in an earlier step reaches this one: the binder's word, with no list of its own here. */
-const reached = (f: Frame): boolean => f.key === "joinSeries:everythingBut" && f.family === "binder" && !f.hosted;
-
-/** The acts of a command, in text order, off the evaluator's own tree. */
-function stepsOf(sentence: Reading, turn: readonly Reading[]): PlanStep[] {
-  const out: PlanStep[] = [];
-  let set: Term | undefined;
-  const walk = (s: Shape, path: string, conditions: Reading[], repeats: Term[]): void => {
-    if (s.kind === "condition") return walk(s.yes, under(path, "if"), [...conditions, s.condition], repeats);
-    if (s.kind === "join") return s.members.forEach((m, i) => walk(m, under(path, `m${i}`), conditions, repeats));
-    if (s.kind === "each") {
-      if (s.each.every) set = s.each.list;
-      return walk(s.body, under(path, "e"), conditions, [...repeats, s.each.list]);
-    }
-    const { reading, verb, prohibition } = s;
-    const again = set && reading.frames.some(reached) ? [set] : [];
-    out.push({ path, reading, verb, prohibition, conditions, repeats: [...again, ...repeats] });
-  };
-  walk(shape(sentence, turn), "", [], []);
-  return out;
-}
-
 /** What ends a step's wait, or the rules its time words break. An act that is not a wait takes none of them. */
-function waitOf(step: PlanStep, tables: ClassifyTables): PlanStep["wait"] | PlanRule[] {
+function waitOf(step: Omit<PlanStep, "wait">, tables: ClassifyTables): PlanStep["wait"] | PlanRule[] {
   const hinges = step.reading.claim.details.filter(isTimeHinge);
   const waits = step.verb === rootOf({ sense: WAIT }, tables) && !step.prohibition;
   const broken = hinges.flatMap((d): PlanRule[] => (waits && ["until", "by"].includes(gloss(d) ?? "") ? [] : [gloss(d) === "until" ? "until" : "beyond"]));
@@ -180,8 +147,9 @@ function waitOf(step: PlanStep, tables: ClassifyTables): PlanStep["wait"] | Plan
   const untils = hinges.filter((d) => gloss(d) === "until");
   const by = hinges.find((d) => gloss(d) === "by" && isTime(d.hosted, tables));
   if (!untils.length) return ["wait-end"];
-  if (!by && !untils.every((d) => isTime(d.hosted, tables))) return ["deadline"];
-  return { until: untils[0]!, ...(by ? { by } : {}) };
+  const event = untils.find((d) => !isTime(d.hosted, tables));
+  if (!by && event) return ["deadline"];
+  return { until: event ?? untils[0]!, ...(by ? { by } : {}), event: !!event };
 }
 
 /** The rule a part the loop calls beyond breaks in a plan: none for a wait's time words, which {@link waitOf} reads, or a set that reaches a later step. */
@@ -212,6 +180,7 @@ export function readPlan(readings: readonly Reading[], tables: ClassifyTables): 
     });
     const force = forceOf(reading);
     let steps: PlanStep[] = [];
+    let tree: PlanTree | undefined;
     if (force === "question") {
       const given = new Set(tags[i]!.filter((t) => t.blank).map((t) => t.word.at));
       if (reading.frames.some((f) => f.values["ask"] === "yesNo")) refuse("yes-no");
@@ -224,7 +193,8 @@ export function readPlan(readings: readonly Reading[], tables: ClassifyTables): 
         const rule = ruleOf(part);
         if (rule) refuse(rule, part.name);
       }
-      steps = stepsOf(reading, readings).map((step) => {
+      tree = treeOf(reading, readings);
+      steps = stepsIn(tree).map(({ kind: _, ...step }) => {
         const wait = waitOf(step, tables);
         if (!Array.isArray(wait)) return wait ? { ...step, wait } : step;
         wait.forEach((rule) => refuse(rule));
@@ -232,7 +202,7 @@ export function readPlan(readings: readonly Reading[], tables: ClassifyTables): 
       });
     }
     const after = startsWithThen(reading) ? commandBefore(readings.slice(0, i)) : undefined;
-    return { id: reading.id, reading, asks: force === "question", ...(after ? { after: after.id } : {}), steps, tags: tags[i]!.map(({ tag, word }) => ({ tag, word })), recalls };
+    return { id: reading.id, reading, asks: force === "question", ...(after ? { after: after.id } : {}), ...(tree ? { tree } : {}), steps, tags: tags[i]!.map(({ tag, word }) => ({ tag, word })), recalls };
   });
   if (!refusals.length && sentences.every((s) => s.asks)) refusals.push({ sentence: readings[0]!.id, at: 1, rule: "no-step", why: PLAN_RULES["no-step"] });
   return refusals.length ? { refusals } : { sentences };

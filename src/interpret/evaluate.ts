@@ -47,17 +47,18 @@ import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Ending, LexWord, Series } from "../parse/types.js";
 
 /**
- * How the walk runs a clause join: each member in turn (`sequence`), each in turn with the later members denied
- * (`thenNot`, `xun`: the reader gives them a `vul` verb), or the first the host does not refuse (`backup`).
+ * How the walk runs a clause join: each member in turn (`sequence`), each in turn though the text gives no order
+ * (`anyOrder`, `xam`), each in turn with the later members denied (`thenNot`, `xun`: the reader gives them a `vul` verb),
+ * or the first the host does not refuse (`backup`).
  */
-export type JoinRun = "sequence" | "thenNot" | "backup";
+export type JoinRun = "sequence" | "anyOrder" | "thenNot" | "backup";
 
 /**
  * The clause joins the walk runs, by the join word's series and ending: `xan`, `xam`, `xun`, `xen` and `xel`. Any other
  * join keeps a command beyond.
  */
 export const CLAUSE_JOINS: Readonly<Partial<Record<Series, Readonly<Partial<Record<Ending, JoinRun>>>>>> = {
-  [SERIES.and]: { [ENDING.named]: "sequence", [ENDING.abstract]: "sequence" },
+  [SERIES.and]: { [ENDING.named]: "sequence", [ENDING.abstract]: "anyOrder" },
   [SERIES.not]: { [ENDING.named]: "thenNot" },
   [SERIES.orExactlyOne]: { [ENDING.named]: "backup", [ENDING.concrete]: "backup" },
 };
