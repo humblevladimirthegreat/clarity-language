@@ -6,9 +6,9 @@
  */
 import { invariant } from "../assert.js";
 import { codeOfJob, codesByJob, codeText, defaultFormInventory, defaultSpelling, type FormInventory, formOfJob, heldSpelling, holdsCodes, jobOfCodeIn, jobOfFormIn, jobOfText } from "./inventory.js";
-import { asSpelling, type Code, type Spelling } from "./spelling.js";
+import { type Code, type Spelling } from "./spelling.js";
 import { hookSpellingParts } from "./hook-members.js";
-import { memberCode, memberSpelling, memberText } from "./set-jobs.js";
+import { memberCode, memberText } from "./set-jobs.js";
 import type { VowelJob } from "./vowel-parts.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import type { SetName } from "../grammar/sets.generated.js";
@@ -68,8 +68,8 @@ export function codeJob(sets: CodeSets, code: Code): { set: CodeSetName; job: st
 
 /**
  * The code of a word part `form` in `inventory`: that of its job in the first of `sets` that holds it
- * at `at`; undefined when none does. `form` is the part as its set holds a member (`heldSpelling` for a `sense` or
- * `rootEnding` set).
+ * at `at`; undefined when none does. `form` is the part as `inventory` holds a member of its set (`heldSpelling` for a
+ * `sense` or `rootEnding` set).
  */
 export function readCode(sets: CodeSets, form: Spelling, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): Code | undefined {
   for (const set of setsOf(sets)) {
@@ -82,8 +82,8 @@ export function readCode(sets: CodeSets, form: Spelling, inventory: FormInventor
 }
 
 /**
- * The member of the first of `sets` whose job's code is `code`, as `inventory` spells it and its set holds it (a
- * `sense` or `rootEnding` member with its ending as the tree spells it), and its set; undefined when none holds it at `at`.
+ * The member of the first of `sets` whose job's code is `code`, as `inventory` spells it, and its set; undefined when
+ * none holds it at `at`.
  */
 export function codeMember(sets: CodeSets, code: Code, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): { set: CodeSetName; member: Spelling } | undefined {
   for (const set of setsOf(sets)) {
@@ -95,24 +95,24 @@ export function codeMember(sets: CodeSets, code: Code, inventory: FormInventory,
 }
 
 /**
- * How `inventory` writes the word part whose code is `code`, in the first of `sets` that holds it at `at`: its member,
- * a `sense` or `rootEnding` member with its ending written as the inventory spells it. A code none holds there (an
- * inventory without its set) is its member as the tree spells it, its ending written the same way.
+ * How `inventory` writes the word part whose code is `code`, in the first of `sets` that holds it at `at`: its member. A
+ * code none holds there (an inventory without its set) is its member as the tree spells it, a `sense` or `rootEnding`
+ * member's ending written as the inventory spells it.
  */
 export function spellCode(sets: CodeSets, code: Code, inventory: FormInventory, at?: CodeSite, table: readonly CodeSetRow[] = CODE_TABLE): Spelling {
   const found = codeMember(sets, code, inventory, at, table);
-  const { part } = codeRow(found?.set ?? setsOf(sets)[0]!, table);
-  const member = found?.member ?? defaultSpelling(code);
+  if (found) return found.member;
+  const { part } = codeRow(setsOf(sets)[0]!, table);
+  const member = defaultSpelling(code);
   return part === "sense" || part === "rootEnding" ? endingWritten(member, inventory) : member;
 }
 
-/** A member as its set holds it (`heldSpelling`: `uwen`, `ubom`), its ending written as `inventory` spells it. */
+/** A member as the tree spells it (`uwen`, `ubom`), its ending and plural mark written as `inventory` spells them. */
 function endingWritten(form: Spelling, inventory: FormInventory): Spelling {
-  // default inventory: a set holds the ending as the tree spells it
+  // default inventory: the member is the tree's
   const parts = stemParts(form, defaultFormInventory());
   invariant(parts, () => `a pronoun or overlay sense form is a stem, a one-letter ending and an optional -x: ${form}`);
-  const plural = parts.plural ? memberSpelling("form.pluralMark", "plural", inventory) : "";
-  return asSpelling(`${parts.stem}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", parts.ending, inventory)}${plural}`);
+  return heldSpelling(parts.stem, memberCode("parser.WORD_ENDING_CONSTRUCTIONS", parts.ending), inventory, parts.plural);
 }
 
 /** The set and job of an act word's spelling in `inventory` (the `word` sets of the code table); undefined for any other. */
@@ -182,10 +182,10 @@ export function overlayKey(pos: OverlayRole, senseForm: Spelling): string {
 
 /**
  * The key of the `/th/` overlay row a compound's host names (`theyom` in `theyomazozor`): the host's stem, and its own
- * ending, which a holder's host keeps as its grade (`hostSplits`).
+ * ending, which a holder's host keeps as its grade (`hostSplits`), as the tables' `inventory` spells the row.
  */
-export function hostKey(stem: string, grade: Ending | undefined): string {
-  return overlayKey("stance", heldSpelling(stem, grade && memberCode("parser.WORD_ENDING_CONSTRUCTIONS", grade)));
+export function hostKey(stem: string, grade: Ending | undefined, inventory: FormInventory): string {
+  return overlayKey("stance", heldSpelling(stem, grade && memberCode("parser.WORD_ENDING_CONSTRUCTIONS", grade), inventory));
 }
 
 /** A `/th/` host's own ending before its holder (`m` in `theyomazozor`), by job. */

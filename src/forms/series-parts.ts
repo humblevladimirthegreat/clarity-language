@@ -50,11 +50,6 @@ const partsBySpelling = perInventory((inventory): ReadonlyMap<string, SeriesPart
   );
 });
 
-/** The series and the ending of a word spelled `form` in `inventory`, a sense form (`an`) or an act word (`yan`), by job; undefined for any other. */
-export function seriesSpellingParts(form: string, inventory: FormInventory): SeriesParts | undefined {
-  return partsBySpelling(inventory).get(form);
-}
-
 /** Each set's members' parts, by job, read once: the bare restrictors' from the parts their table states, the others' from the parse of the spelling their data file gives. */
 const partsByJob = perInventory((inventory): Readonly<Record<PartsSet, ReadonlyMap<string, SeriesParts>>> => {
   const stated = new Map(memberJobs("parser.TIME_JOINS").map((job): [string, SeriesParts] => {

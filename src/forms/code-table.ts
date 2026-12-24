@@ -27,9 +27,9 @@ export type CodeSetName = SetName | (typeof ROLE_LETTER_FORMS)["name"];
  * The part of a word a set's members spell:
  * - `word`: the whole word (`yem`, an act word), as written;
  * - `sense`: an overlay sense form after a role letter, a stem (a root or a join series) and an ending (`evum` in
- *   `thevum`), the ending held as the tree spells it;
- * - `rootEnding`: a one-root content word less its role letter, the root and the ending, held as the tree spells it, and a
- *   plural `-x` where the row says `plural` (`uwenx`);
+ *   `thevum`), as written;
+ * - `rootEnding`: a one-root content word less its role letter, the root and the ending (`uwen` in `zuwen`), and a plural
+ *   `-x` where the row says `plural` (`ayanx`), as written;
  * - `series`: a join word's series (`oe` in `zoel`), as written;
  * - `ending`: a word's ending (`m`), as written, read as its job (`abstract`);
  * - `seriesEnding`: a join word's series and ending (`al` in `hal`), as written, read by the job its series and ending

@@ -12,12 +12,14 @@ import { codeTables, respellerInventory, spellBuilt } from "./code-respell.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { HOSTED } from "./leaf-front.js";
 import { stemOn } from "../parse/gloss-inverse.js";
-import { defaultFormInventory, movedFormInventory, type FormInventory } from "./inventory.js";
+import { defaultFormInventory, type FormInventory } from "./inventory.js";
+import { inventoryMovedBy } from "./moved-inventory.js";
 import { DEFAULT_INVENTORY, respellWord, respellWordAlone } from "./respell.js";
 import { spellingMoves, asSpelling } from "./spelling.js";
 
 const tables = loadDefaultTables();
-const traded = (set: string, a: string, b: string) => movedFormInventory(defaultFormInventory(), set, spellingMoves([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
+const swap = (inventory: FormInventory, set: string, a: string, b: string) => inventoryMovedBy(inventory, new Map([[set, spellingMoves([[a, b], [b, a]])]]), `${set}: ${a} and ${b} traded`);
+const traded = (set: string, a: string, b: string) => swap(defaultFormInventory(), set, a, b);
 
 /** One case per code table part: the set, the two members traded, a word built in codes and its traded spelling. */
 const CASES: Record<CodePart, [set: string, a: string, b: string, word: string, spelled: string]> = {
@@ -51,6 +53,8 @@ describe("code respell", () => {
   it("trades a linker resumed on -r as the linker it resumes is spelled", () => {
     const to = respellerInventory(traded("closed.linker", "xezem", "xahom"), tables.overlays.values());
     assert.deepEqual([respellWordAlone("xezem", DEFAULT_INVENTORY, to), respellWordAlone("xezer", DEFAULT_INVENTORY, to)], ["xahom", "xahor"]);
+    const both = respellerInventory(swap(traded("closed.linker", "xezem", "xahom"), "parser.WORD_ENDING_CONSTRUCTIONS", "m", "r"), tables.overlays.values());
+    assert.deepEqual([respellWordAlone("xezem", DEFAULT_INVENTORY, both), respellWordAlone("xezer", DEFAULT_INVENTORY, both)], ["xahor", "xahom"], "each on the ending as the inventory spells it");
   });
   it("spells a built word under the tables' inventory, glossing it under the code tables", () => {
     const moved = { ...tables, inventory: traded("form.roleLetter", "z", "d") };
@@ -61,7 +65,6 @@ describe("code respell", () => {
     assert.equal(codeTables(tables), tables);
   });
   it("spells a built word from its sequence under an inventory that trades a series, an ending and a role letter", () => {
-    const swap = (inventory: FormInventory, set: string, a: string, b: string) => movedFormInventory(inventory, set, spellingMoves([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
     const inventory = swap(swap(swap(defaultFormInventory(), "parser.JOIN_SERIES", "ua", "oe"), "parser.WORD_ENDING_CONSTRUCTIONS", "l", "m"), "form.roleLetter", "z", "b");
     const moved = { ...tables, inventory };
     const join = [part("series", "ua"), endingPart(ENDING.concrete)];
@@ -75,7 +78,6 @@ describe("code respell", () => {
     assert.deepEqual(words.map((word) => spellBuilt(word, moved)), ["boem", "zloem", "bazozom", "buam"]);
   });
   it("spells a listed hook compound by the root, ending and hook its builder gives, and finds none in a root's letters", () => {
-    const swap = (inventory: FormInventory, set: string, a: string, b: string) => movedFormInventory(inventory, set, spellingMoves([[a, b], [b, a]]), `${set}: ${a} and ${b} traded`);
     const moved = { ...tables, inventory: swap(swap(defaultFormInventory(), "parser.WORD_ENDING_CONSTRUCTIONS", "l", "m"), "parser.HOOK_EXTRA_NOUN", "um", "el") };
     const [stem, ending] = [part("root", "owurolu"), endingPart(ENDING.concrete)];
     const leave = stemOn([stem], ending, tables);

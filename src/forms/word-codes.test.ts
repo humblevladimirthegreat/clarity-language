@@ -4,6 +4,7 @@ import { describe, it } from "node:test";
 import { placedAfter } from "./drill-sets.js";
 import { codeOfJob, defaultFormInventory, type FormInventory } from "./inventory.js";
 import { CODE_TABLE, type CodeSetRow } from "./code-table.js";
+import { inventoryMovedBy } from "./moved-inventory.js";
 import { codeMember, codeSets, readCode, spellCode } from "./word-codes.js";
 import { memberOfText, membersOfCode, membersOfSpelling } from "./set-jobs.js";
 import { ROLE } from "../grammar/jobs.generated.js";
@@ -41,9 +42,9 @@ describe("the code table", () => {
     assert.throws(() => readCode("closed.linker", asSpelling("xezem"), traded), /no set closed\.linker/);
   });
 
-  it("writes a pronoun's ending as the inventory spells it, and reads its plural from its code", () => {
-    const endings = moved("parser.WORD_ENDING_CONSTRUCTIONS", { abstract: "n", named: "m" });
-    assert.equal(codeMember("closed.pronoun", codeOfJob("closed.pronoun", "speaker"), endings)?.member, "uwen");
+  it("writes a pronoun as the inventory spells it, its ending with it, and reads its plural from its code", () => {
+    const endings = inventoryMovedBy(defaultFormInventory(), new Map([["parser.WORD_ENDING_CONSTRUCTIONS", new Map([["m", "n"], ["n", "m"]])]]), "endings");
+    assert.equal(codeMember("closed.pronoun", codeOfJob("closed.pronoun", "speaker"), endings)?.member, "uwem");
     assert.equal(spellCode("closed.pronoun", codeOfJob("closed.pronoun", "speaker"), endings), "uwem");
     const plural = moved("closed.pronoun", { speaker: "uwenx" });
     assert.equal(readCode("closed.pronoun", asSpelling("uwenx"), plural), codeOfJob("closed.pronoun", "speaker"));

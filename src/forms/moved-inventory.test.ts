@@ -7,7 +7,6 @@ import { cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory, trad
 import { defaultFormInventory, formOfJob, membersByJob } from "./inventory.js";
 import { closedWordParts, inventoryMovedBy } from "./moved-inventory.js";
 import { DEFAULT_INVENTORY, respellWord } from "./respell.js";
-import { partsOfMember } from "./tables.js";
 
 const base = defaultFormInventory();
 const ENDINGS = "parser.WORD_ENDING_CONSTRUCTIONS";
@@ -24,9 +23,11 @@ describe("inventoryMovedBy", () => {
     assert.deepEqual(membersByJob(moved, "closed.pronoun"), membersByJob(base, "closed.pronoun"));
   });
 
-  it("moves the act words and the bare restrictors with their join series, and no hook, whose vowels are its column", () => {
+  it("moves the act words, the bare restrictors, the list verbs and the join relations with their join series, and no hook, whose vowels are its column", () => {
     const moved = traded("parser.JOIN_SERIES", "a", "ao");
     assert.deepEqual([formOfJob(moved, "closed.turn", "statement"), formOfJob(moved, "closed.polar", "yes"), formOfJob(moved, "parser.TIME_JOINS", "never")], ["yaol", "yal", "aol"]);
+    assert.deepEqual([["overlay.listVerb", "includes"], ["overlay.joinRelation", "include"]].map(([set, job]) => formOfJob(moved, set!, job!)), ["aon", "aon"]);
+    for (const set of ["closed.pronoun", "closed.linker", "overlay.evidential"]) assert.deepEqual(membersByJob(moved, set), membersByJob(base, set), `${set}: a root's vowels are no series`);
     for (const set of ["closed.discourseHook", "closed.pointBackHook", "parser.HOOK_EXTRA_NOUN"]) assert.deepEqual(membersByJob(moved, set), membersByJob(base, set), set);
   });
 
@@ -34,7 +35,14 @@ describe("inventoryMovedBy", () => {
     const moved = traded(ENDINGS, "l", "m");
     const forms = (refs: readonly (readonly [string, string])[]) => refs.map(([set, job]) => formOfJob(moved, set, job));
     assert.deepEqual(forms([["closed.turn", "statement"], ["parser.TIME_JOINS", "never"], ["parser.DEGREE_WORDS", "very"], [ENDINGS, "nameInstance"]]), ["yam", "am", "welazel", "mn"]);
+    assert.deepEqual(forms([["closed.linker", "however"], ["parser.LINKER_ENGLISH", "however"], ["closed.pronoun", "softWe"], ["overlay.evidential", "clues"], ["overlay.evidential", "cluesStrong"]]), ["xezel", "ezel", "ayal", "eyol", "eyom"]);
     assert.deepEqual(forms([["closed.discourseHook", "add"], ["parser.HOOK_EXTRA_NOUN", "in"], ["parser.HOOK_IN_CLAUSE", "including"]]), ["am", "am", "am"]);
+  });
+
+  it("moves a group's pronoun with its ending and with the plural mark", () => {
+    assert.equal(formOfJob(traded(ENDINGS, "n", "m"), "closed.pronoun", "allOfUs"), "ayamx");
+    const mark = inventoryMovedBy(base, new Map([["form.pluralMark", new Map([["x", "zz"]])]]), "plural mark");
+    assert.deepEqual([formOfJob(mark, "closed.pronoun", "allOfUs"), formOfJob(mark, "closed.linker", "but")], ["ayanzz", formOfJob(base, "closed.linker", "but")]);
   });
 
   it("moves a hook in every hook set that lists it, whichever set the trade names", () => {
@@ -60,20 +68,23 @@ describe("inventoryMovedBy", () => {
     const words = Object.keys(base.sets).filter((set) => set.startsWith("closed.")).flatMap((set) => Object.values(membersByJob(base, set)));
     const index = partIndex([words.join(" "), "zazozon vowurol gelazem blozoln dowurar zuol zuel.", ...Object.values(membersByJob(base, "form.vowelSeries")).map((v) => `z${v}l gonumuth${v}l`)]);
     const overlays = parseOverlayCsv(readData("lexicon-overlays.csv"));
+    // A pronoun and a sense form are written after a role letter, which the cycle of the role letters moves alone.
+    const senseSets = ["closed.pronoun", ...Object.keys(base.sets).filter((one) => one.startsWith("overlay."))];
     for (const set of ["form.roleLetter", "form.vowelSeries", "parser.JOIN_SERIES", ENDINGS]) {
       const madeOf = measureSets(index).find((one) => one.set === set)!;
       const cycle = cycleOf(tradedMembers(madeOf, heldBackMembers()));
       const to = { ...tradedInventory(madeOf, heldBackMembers(), index, overlays)!, words: new Map<string, string>(), senses: new Map<string, string>() };
       const moved = inventoryMovedBy(base, new Map([[set, cycle]]), set);
-      let made = 0;
-      for (const closed of ["closed.turn", "closed.stance", "closed.polar", "closed.discourseHook", "closed.pointBackHook", "parser.DEGREE_WORDS"]) {
+      let followed = 0;
+      for (const closed of ["closed.turn", "closed.stance", "closed.polar", "closed.discourseHook", "closed.pointBackHook", "closed.linker", "parser.DEGREE_WORDS", ...senseSets]) {
         for (const [job, form] of Object.entries(membersByJob(base, closed))) {
           // The parts alone: the maps of whole words would only repeat the inventory.
-          if (closed === "parser.DEGREE_WORDS" ? partsOfMember(closed, job) : closedWordParts(closed, form, base)) made += 1;
-          assert.equal(formOfJob(moved, closed, job), respellWord(form, DEFAULT_INVENTORY, to), `${set}: ${closed}.${job}`);
+          if (formOfJob(moved, closed, job) !== form) followed += 1;
+          const [front, spelledFront] = senseSets.includes(closed) ? ["z", formOfJob(moved, "form.roleLetter", "subject")] : ["", ""];
+          assert.equal(`${spelledFront}${formOfJob(moved, closed, job)}`, respellWord(`${front}${form}`, DEFAULT_INVENTORY, to), `${set}: ${closed}.${job}`);
         }
       }
-      assert.ok(made > 50, set);
+      assert.ok(followed > 20, `${set} moves ${followed}`);
     }
   });
 });

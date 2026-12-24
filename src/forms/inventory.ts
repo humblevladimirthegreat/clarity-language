@@ -164,11 +164,15 @@ export function jobOfText(set: string, text: string): string | undefined {
 }
 
 /**
- * A `sense` or `rootEnding` member as its set holds it, to be looked up in an inventory: its stem as written, its ending
- * as the tree spells it (no such set's spelling moves with an ending), and any plural `-x`.
+ * A `sense` or `rootEnding` member as `inventory` holds it, to be looked up there: its stem as written, then its ending
+ * and any plural mark, which such a word moves with (`inventoryMovedBy`, moved-inventory.ts).
  */
-export function heldSpelling(stem: string, ending: Code | undefined, plural = false): Spelling {
-  return asSpelling(`${stem}${ending === undefined ? "" : codeText(ending)}${plural ? "x" : ""}`);
+export function heldSpelling(stem: string, ending: Code | undefined, inventory: FormInventory, plural = false): Spelling {
+  const spelled = (code: Code): Spelling => {
+    const { set, job } = namedBy(code);
+    return formOfJob(inventory, set, job);
+  };
+  return asSpelling(`${stem}${ending === undefined ? "" : spelled(ending)}${plural ? formOfJob(inventory, "form.pluralMark", "plural") : ""}`);
 }
 
 const TABLE_BY_NAME: ReadonlyMap<string, FormTable> = new Map(FORM_TABLES.map((table) => [table.name, table]));

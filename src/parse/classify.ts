@@ -40,30 +40,30 @@ import { DEFAULT_WORD_GRAMMAR, type WordParser, wordParserOf } from "../forms/wo
 import { isPartsSet, partsOf } from "../forms/series-parts.js";
 import { joinSeriesNames } from "./series.js";
 
-function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>): Set<string> {
+function sakeRootsFromOverlays(overlays: Iterable<OverlayRow>, inventory: FormInventory): Set<string> {
   const roots = new Set<string>();
   for (const overlay of overlays) {
     if (overlay.kind === "sake") {
-      roots.add(overlayRoot(overlay));
+      roots.add(overlayRoot(overlay, inventory));
     }
   }
   return roots;
 }
 
-function sakeGlossFromOverlays(overlays: Iterable<OverlayRow>): Map<string, string> {
+function sakeGlossFromOverlays(overlays: Iterable<OverlayRow>, inventory: FormInventory): Map<string, string> {
   const gloss = new Map<string, string>();
   for (const overlay of overlays) {
     if (overlay.kind !== "sake") continue;
-    const root = overlayRoot(overlay);
+    const root = overlayRoot(overlay, inventory);
     if (!gloss.has(root)) gloss.set(root, overlay.gloss);
   }
   return gloss;
 }
 
-function hostlessAbilityRootFromOverlays(overlays: Iterable<OverlayRow>): string | null {
+function hostlessAbilityRootFromOverlays(overlays: Iterable<OverlayRow>, inventory: FormInventory): string | null {
   for (const overlay of overlays) {
     if (overlay.kind === "ability") {
-      return overlayRoot(overlay);
+      return overlayRoot(overlay, inventory);
     }
   }
   return null;
@@ -161,7 +161,7 @@ function withSeries(word: MorphWord, family: Extract<MorphWord["family"], { kind
 
 /** True when the word is a closed overlay sense form for its PoS (`thewar` REPORTED.weak, not a resume). */
 export function hasClosedOverlay(word: MorphWord, tables: ClassifyTables): boolean {
-  const key = word.pos && wordSenseKey(word.pos, word);
+  const key = word.pos && wordSenseKey(word.pos, word, tables.inventory);
   return key !== undefined && tables.overlays.has(key);
 }
 
@@ -339,7 +339,7 @@ export function knownLexiconRoots(tables: ClassifyTables): ReadonlySet<string> {
       roots.add(stem);
     }
     for (const row of tables.overlays.values()) {
-      roots.add(overlayRoot(row));
+      roots.add(overlayRoot(row, tables.inventory));
     }
     knownRootsCache.set(tables, roots);
     known = roots;
@@ -458,9 +458,9 @@ function finishTables(
   wordParser: WordParser | undefined,
 ): ClassifyTables {
   const overlayList = [...overlays.values()];
-  const sakeRoots = sakeRootsFromOverlays(overlayList);
-  const sakeGloss = sakeGlossFromOverlays(overlayList);
-  const hostlessAbilityRoot = hostlessAbilityRootFromOverlays(overlayList);
+  const sakeRoots = sakeRootsFromOverlays(overlayList, inventory);
+  const sakeGloss = sakeGlossFromOverlays(overlayList, inventory);
+  const hostlessAbilityRoot = hostlessAbilityRootFromOverlays(overlayList, inventory);
   return { overlays, published, compounds, sakeRoots, sakeGloss, hostlessAbilityRoot, inventory, wordParser: wordParser ?? defaultWordParserFor(inventory) };
 }
 
@@ -529,7 +529,7 @@ export function createClassifyTablesFromRows(
 /** Sake and hostless-ability rows register `x` hosts; the sake / ability word on that host uses the row. */
 function hostOverlay(word: MorphWord, tables: ClassifyTables): { hostOverlay?: LexOverlay } {
   const host = word.family.kind === "x" ? word.family.leftRoots[0] : undefined;
-  const row = host && word.pos ? tables.overlays.get(senseKey(word.pos, host, ENDING.abstract)) : undefined;
+  const row = host && word.pos ? tables.overlays.get(senseKey(word.pos, host, ENDING.abstract, tables.inventory)) : undefined;
   return row && (row.kind === "sake" || row.kind === "ability") ? { hostOverlay: overlayFromRow(row) } : {};
 }
 
@@ -542,7 +542,7 @@ export function isGroundsChannel(word: LexWord, tables: ClassifyTables): boolean
   const family = word.family;
   const row =
     family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade))
+      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, tables.inventory))
       : word.overlay
         ? { kind: word.overlay.kind, gloss: word.overlay.gloss }
         : undefined;
@@ -580,7 +580,7 @@ export function isBarStance(word: LexWord, tables: ClassifyTables): boolean {
   if (word.reading === "ability") return true;
   const row =
     family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade))
+      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, tables.inventory))
       : word.overlay
         ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
         : undefined;
@@ -604,7 +604,7 @@ export function isZoneStance(word: LexWord, tables: ClassifyTables): boolean {
   if (family.kind === "say") return family.answer === VOWEL.close || family.answer === VOWEL.back;
   const row =
     family.kind === "x" && family.xFamily === "holder"
-      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade))
+      ? tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, tables.inventory))
       : word.overlay
         ? tables.overlays.get(overlayKey(word.pos!, word.overlay.senseForm))
         : undefined;
@@ -683,7 +683,7 @@ function seamHosts(word: MorphWord, tables: ClassifyTables): { host: string; gra
   const root = family.roots[0]!;
   if (tables.published.has(root)) return [];
   return hostSplits(root).flatMap(({ host, grade, holder }) => {
-    const row = /^[aeou]/.test(holder) ? tables.overlays.get(hostKey(host, grade)) : undefined;
+    const row = /^[aeou]/.test(holder) ? tables.overlays.get(hostKey(host, grade, tables.inventory)) : undefined;
     return row ? [{ host, grade, holder, kind: row.kind }] : [];
   });
 }
@@ -717,7 +717,7 @@ export function isHolderSeamW(word: MorphWord, tables: ClassifyTables): boolean 
   if (word.pos !== ROLE.stance || family.kind !== "content" || family.roots.length !== 1) return false;
   // Only the first seam before a `w` and a vowel is read.
   const split = hostSplits(family.roots[0]!).find(({ holder }) => /^w[aeou]/.test(holder));
-  const row = split && tables.overlays.get(hostKey(split.host, split.grade));
+  const row = split && tables.overlays.get(hostKey(split.host, split.grade, tables.inventory));
   return !!row && HOLDER_HOST_KINDS.has(row.kind);
 }
 
@@ -847,7 +847,7 @@ const CLASSIFY_RULES: ClassifyRule[] = [
   {
     source: "overlay",
     match(word, tables) {
-      const key = word.pos && wordSenseKey(word.pos, word);
+      const key = word.pos && wordSenseKey(word.pos, word, tables.inventory);
       const row = key === undefined ? undefined : tables.overlays.get(key);
       // Sake overlays register hosts for `x`+vowel sake words, and the mention marker reads only before a span
       // (`markMentions`); the bare spelling is ordinary.
@@ -1005,7 +1005,7 @@ export function missingAbstractSense(word: MorphWord, tables: ClassifyTables): s
 export function markMentions(words: LexWord[], tables: ClassifyTables): LexWord[] {
   return words.map((word, i) => {
     if (!word.gl || words[i + 1]?.family.kind !== "writingSpan") return word;
-    const key = wordSenseKey(ROLE.adjective, word);
+    const key = wordSenseKey(ROLE.adjective, word, tables.inventory);
     const row = key === undefined ? undefined : tables.overlays.get(key);
     return row?.kind === "mention" ? { ...word, overlay: overlayFromRow(row), reading: "mention" } : word;
   });
@@ -1038,7 +1038,7 @@ const CLAUSE_ROLE_POS = new Set<Pos>([ROLE.subject, ROLE.object, ROLE.extraNoun,
 /** The same-role row a bare word spells with `ending` (its own by default): `abam` on 🎒, whatever ending it was written with. */
 export function sameRoleRow(word: MorphWord, tables: ClassifyTables, ending: Ending | undefined = word.ending): OverlayTableRow | undefined {
   if (word.pos || word.plural || word.family.kind !== "content" || word.family.roots.length !== 1 || !ending) return undefined;
-  return tables.overlays.get(senseKey(SAME_ROLE_POS, word.family.roots[0]!, ending));
+  return tables.overlays.get(senseKey(SAME_ROLE_POS, word.family.roots[0]!, ending, tables.inventory));
 }
 
 /** A bare word on a same-role root with any ending: the ending decides whether it has a reading. */

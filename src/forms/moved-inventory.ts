@@ -7,19 +7,20 @@
  */
 import { invariant } from "../assert.js";
 import { hookSpellingParts } from "./hook-members.js";
-import { type FormInventory, formOfJob, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
-import { seriesSpellingParts } from "./series-parts.js";
+import { type FormInventory, formOfJob, jobOfFormIn, membersByJob, movedFormInventory, spellingRoot } from "./inventory.js";
+import { stemParts } from "./series-parts.js";
 import { asSpelling, type Spelling } from "./spelling.js";
-import { FORM_TABLES, type MemberPart, partAt } from "./tables.js";
+import { type MemberPart, partAt } from "./tables.js";
 import { codeSets } from "./word-codes.js";
 
 /** Moves by set, each spelling to its new one. */
 type SetMoves = Map<string, Map<Spelling, Spelling>>;
 
 /** The sets a closed word's parts are members of, with the letters their tables name. */
-const PART_HOLDERS: ReadonlySet<string> = new Set(["form.letter", "form.roleLetter", "form.vowelSeries", "parser.JOIN_SERIES", "parser.WORD_ENDING_CONSTRUCTIONS"]);
+const PART_HOLDERS: ReadonlySet<string> = new Set(["form.letter", "form.roleLetter", "form.vowelSeries", "parser.JOIN_SERIES", "parser.WORD_ENDING_CONSTRUCTIONS", "form.pluralMark"]);
 
-const TABLE_NAMES: ReadonlySet<string> = new Set(FORM_TABLES.map((table) => table.name));
+/** Whether a data file spells the words of `set`: the closed words and the overlay senses, each written whole. */
+const isDataSet = (set: string): boolean => /^(?:closed|overlay)\./.test(set);
 
 /** Adds a move of `set` to `all`. */
 function put(all: SetMoves, set: string, from: Spelling, to: Spelling): void {
@@ -27,23 +28,27 @@ function put(all: SetMoves, set: string, from: Spelling, to: Spelling): void {
 }
 
 /**
- * The parts of a closed word (`set`, a data file's) spelled `form` in `inventory`, by its parse: a hook's column and
- * ending; an act, stance or polar word's role letter, join series and ending; any other word's role letter and the rest
- * of it. So a word given another's spelling has that word's parts. Undefined for a word that starts with no role letter
- * (a pronoun) and for an overlay's sense form.
+ * The parts of a closed word (`set`, a data file's) spelled `form` in `inventory`, by its parse. A hook is its column and
+ * its ending. Any other word is a stem and an ending, after the role letter it is written with (a linker, an act, stance
+ * or polar word) and before the plural mark of a group's pronoun; a pronoun and an overlay's sense form have no role
+ * letter. A stem that a join series spells is that series (`yel`, a list verb's `an`), any other its letters, which no
+ * set owns. So a word given another's spelling has that word's parts.
  */
-export function closedWordParts(set: string, form: Spelling, inventory: FormInventory): readonly MemberPart[] | undefined {
-  if (!set.startsWith("closed.")) return undefined;
+export function closedWordParts(set: string, form: Spelling, inventory: FormInventory): readonly MemberPart[] {
   if ((codeSets("hook") as readonly string[]).includes(set)) {
     const { vowels, ending } = hookSpellingParts(form, inventory);
     return [{ set: "form.vowelSeries", job: vowels }, { set: "parser.WORD_ENDING_CONSTRUCTIONS", job: ending }];
   }
   const letter = partAt(form, "start", membersByJob(inventory, "form.roleLetter"));
-  if (!letter) return undefined;
-  const front: MemberPart = { set: "form.roleLetter", job: letter.job };
-  const act = (codeSets("word") as readonly string[]).includes(set) ? seriesSpellingParts(form, inventory) : undefined;
-  if (act) return [front, { set: "parser.JOIN_SERIES", job: act.series }, { set: "parser.WORD_ENDING_CONSTRUCTIONS", job: act.ending }];
-  return [front, { literal: form.slice(letter.form.length) }];
+  const parts = stemParts(form.slice(letter?.form.length ?? 0), inventory);
+  invariant(parts, () => `inventory ${inventory.name}: ${set}'s ${form} is no stem and one-letter ending`);
+  const series = jobOfFormIn(inventory, "parser.JOIN_SERIES", asSpelling(parts.stem));
+  return [
+    ...(letter ? [{ set: "form.roleLetter", job: letter.job }] : []),
+    series === undefined ? { literal: parts.stem } : { set: "parser.JOIN_SERIES", job: series },
+    { set: "parser.WORD_ENDING_CONSTRUCTIONS", job: parts.ending },
+    ...(parts.plural ? [{ set: "form.pluralMark", job: "plural" }] : []),
+  ];
 }
 
 /** The hook sets' members that are the hook spelled `form`: the same column and ending, whichever set lists it. */
@@ -93,11 +98,11 @@ export function inventoryMovedBy(inventory: FormInventory, moves: ReadonlyMap<st
   const parts: FormInventory = { name: inventory.name, sets: Object.fromEntries(Object.entries(inventory.sets).filter(([set]) => PART_HOLDERS.has(set))) };
   const spelled = move(parts, new Map([...all].filter(([set]) => PART_HOLDERS.has(set))));
   for (const [set, forms] of Object.entries(inventory.sets)) {
-    if (TABLE_NAMES.has(set)) continue;
+    if (!isDataSet(set)) continue;
     for (const form of Object.values(forms)) {
       if (all.get(set)?.has(form)) continue;
-      const to = closedWordParts(set, form, inventory)?.map((part) => ("literal" in part ? part.literal : formOfJob(spelled, part.set, part.job))).join("");
-      if (to !== undefined && to !== form) put(all, set, form, asSpelling(to));
+      const to = closedWordParts(set, form, inventory).map((part) => ("literal" in part ? part.literal : formOfJob(spelled, part.set, part.job))).join("");
+      if (to !== form) put(all, set, form, asSpelling(to));
     }
   }
   const moved = move(inventory, all);

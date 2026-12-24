@@ -4,12 +4,12 @@
  * Each takes a parsed word and the inventory its text is spelled in, where one is needed, and gives a job, a word's
  * parts, or text no set is asked for. Uses no Node API, since the site bundles the parser.
  */
+import { invariant } from "../assert.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
-import { senseFormRoot } from "../lexicon-search.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { frontOf, frontSpelling } from "./leaf-front.js";
 import { type SeriesParts, stemParts } from "./series-parts.js";
-import { memberCode, memberOfCode, memberSpelling, memberText } from "./set-jobs.js";
+import { memberCode, memberOfCode, memberSpelling } from "./set-jobs.js";
 import type { Ending, LexWord, MorphWord, Pos, Series } from "../parse/types.js";
 import { codeSets, overlayKey, type OverlayRole, readCode, wholeWordParts } from "./word-codes.js";
 import { parseWords, type WordParser } from "./word.js";
@@ -24,34 +24,36 @@ export function writtenJob(set: string, word: { readonly raw: Spelling }, invent
 /** The job of the member of `set` a one-root content word's root and ending spell (`odum` for a `parser.LINKER_ENGLISH` word); undefined when they spell none. */
 export function rootEndingJob(set: string, word: MorphWord, inventory: FormInventory): string | undefined {
   if (word.family.kind !== "content" || word.family.roots.length !== 1) return undefined;
-  return jobOfFormIn(inventory, set, heldSpelling(word.family.roots[0]!, word.ending && memberCode("parser.WORD_ENDING_CONSTRUCTIONS", word.ending)));
+  return jobOfFormIn(inventory, set, heldSpelling(word.family.roots[0]!, word.ending && memberCode("parser.WORD_ENDING_CONSTRUCTIONS", word.ending), inventory));
 }
 
-/** The key of the overlay row on `stem` and `ending` under a role (`ClassifyTables.overlays`). */
-export function senseKey(role: OverlayRole, stem: string, ending: Ending): string {
-  return overlayKey(role, heldSpelling(stem, memberCode("parser.WORD_ENDING_CONSTRUCTIONS", ending)));
+/** The key of the overlay row on `stem` and `ending` under a role (`ClassifyTables.overlays`), as the tables' `inventory` spells it. */
+export function senseKey(role: OverlayRole, stem: string, ending: Ending, inventory: FormInventory): string {
+  return overlayKey(role, heldSpelling(stem, memberCode("parser.WORD_ENDING_CONSTRUCTIONS", ending), inventory));
 }
 
 /**
- * The key of the overlay row that would list a word under a role: its root, or its join series' letters, and its ending.
- * Undefined for a word no row can list: one with no ending, or with more than one root.
+ * The key of the overlay row that would list a word under a role: its root, or its join series, and its ending, as the
+ * tables' `inventory` spells them. Undefined for a word no row can list: one with no ending, or with more than one root.
  */
-export function wordSenseKey(role: OverlayRole, word: MorphWord): string | undefined {
+export function wordSenseKey(role: OverlayRole, word: MorphWord, inventory: FormInventory): string | undefined {
   const { family, ending } = word;
   if (!ending) return undefined;
-  if (family.kind === "content" && family.roots.length === 1) return senseKey(role, family.roots[0]!, ending);
-  if (family.kind === "joinMarker") return senseKey(role, memberText("parser.JOIN_SERIES", family.series), ending);
+  if (family.kind === "content" && family.roots.length === 1) return senseKey(role, family.roots[0]!, ending, inventory);
+  if (family.kind === "joinMarker") return senseKey(role, memberSpelling("parser.JOIN_SERIES", family.series, inventory), ending, inventory);
   return undefined;
 }
 
-/** The root an overlay row sits on: its sense form less the ending. */
-export function overlayRoot(row: { readonly senseForm: string }): string {
-  return senseFormRoot(row.senseForm);
+/** The root an overlay row sits on: its sense form less the ending, as the row's tables' `inventory` spells it. */
+export function overlayRoot(row: { readonly senseForm: string }, inventory: FormInventory): string {
+  const parts = stemParts(row.senseForm, inventory);
+  invariant(parts, () => `inventory ${inventory.name}: the overlay sense form ${row.senseForm} is no stem and one-letter ending`);
+  return parts.stem;
 }
 
 /** The job of the pronoun `root`, `ending` and a plural `-x` spell in `inventory`; undefined when they spell none. */
 export function pronounOn(root: string, ending: Ending | undefined, plural: boolean, inventory: FormInventory): ClosedPronounJob | undefined {
-  const code = readCode(codeSets("rootEnding"), heldSpelling(root, ending && memberCode("parser.WORD_ENDING_CONSTRUCTIONS", ending), plural), inventory);
+  const code = readCode(codeSets("rootEnding"), heldSpelling(root, ending && memberCode("parser.WORD_ENDING_CONSTRUCTIONS", ending), inventory, plural), inventory);
   return code === undefined ? undefined : memberOfCode("closed.pronoun", code);
 }
 

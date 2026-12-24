@@ -10,11 +10,12 @@ import { invariant } from "../assert.js";
 import type { CompoundRow } from "../lexicon-compounds.js";
 import type { OverlayRow, PublishedRow } from "../lexicon-search.js";
 import { createClassifyTablesFromRows, overlayPrefix, type ClassifyTables } from "../parse/classify.js";
-import { CODE_TABLE, type CodeSetRow } from "./code-table.js";
-import { memberText } from "./set-jobs.js";
+import { CODE_TABLE } from "./code-table.js";
+import { stemParts } from "./series-parts.js";
+import { memberSpelling, memberText } from "./set-jobs.js";
 import { ENDING } from "../grammar/jobs.generated.js";
 import { isParseRejection } from "../parse/try-parse.js";
-import { overlaySetOf, readCode, spellCode } from "./word-codes.js";
+import { overlaySetOf, readCode } from "./word-codes.js";
 import { builtText, type BuiltWord } from "./built.js";
 import { defaultFormInventory, membersByJob, type FormInventory, codesByJob, codeText, defaultSpelling, holdsCodes } from "./inventory.js";
 import { UnspelledWord } from "./parts.js";
@@ -23,19 +24,27 @@ import { DEFAULT_INVENTORY, isDefaultInventory, resumeOnStem, spellSequence, ste
 /** The role letters' codes, each a word's first letter (form.roleLetter). */
 const roleCodes = (): string[] => Object.values(codesByJob("form.roleLetter")).map(codeText);
 
-/**
- * A row's members as `[code, written, member]`, each written as `inventory` spells its job, a sense member's ending
- * included; `member` is the job's member as `inventory` spells it, its ending not respelled.
- */
-function movedMembers(row: CodeSetRow, inventory: FormInventory): [string, string, string][] {
-  if (!Object.hasOwn(inventory.sets, row.set) || !holdsCodes(row.set)) return [];
-  const spelled = membersByJob(inventory, row.set);
-  return Object.entries(codesByJob(row.set)).flatMap(([job, code]): [string, string, string][] => {
-    if (!Object.hasOwn(spelled, job)) return [];
-    const member = spelled[job]!;
-    const written = row.part === "sense" || row.part === "rootEnding" ? spellCode(row.set, code, inventory) : member;
-    return written === defaultSpelling(code) ? [] : [[codeText(code), written, member]];
+/** The members of `set` that `inventory` spells otherwise than the tree, each as `[code, written]`. */
+function movedMembers(set: string, inventory: FormInventory): [string, string][] {
+  if (!Object.hasOwn(inventory.sets, set) || !holdsCodes(set)) return [];
+  const spelled = membersByJob(inventory, set);
+  return Object.entries(codesByJob(set)).flatMap(([job, code]): [string, string][] => {
+    const written = Object.hasOwn(spelled, job) ? spelled[job]! : undefined;
+    return written === undefined || written === defaultSpelling(code) ? [] : [[codeText(code), written]];
   });
+}
+
+/** A `/th/` sense form `inventory` spells, as a holder's host is written: its stem, and its ending as its code (`hostGradeOf`, word-codes.ts). */
+function hostSpelling(written: string, inventory: FormInventory): string {
+  const parts = stemParts(written, inventory);
+  invariant(parts, () => `inventory ${inventory.name}: the sense form ${written} is no stem and one-letter ending`);
+  return `${parts.stem}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", parts.ending)}`;
+}
+
+/** The resume of a linker `word` that `inventory` spells: its stem on the resume ending; undefined for one that is a resume itself, or no stem and ending. */
+function linkerResume(word: string, inventory: FormInventory): string | undefined {
+  const parts = stemParts(word, inventory);
+  return !parts || parts.ending === ENDING.resume ? undefined : `${parts.stem}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.resume, inventory)}`;
 }
 
 /** The `parser.*` sets of whole content words the respeller trades whole, as it does a closed word set no code table row reads. */
@@ -55,8 +64,8 @@ function put(map: Map<string, string>, from: string, to: string, set: string): v
  * same-role row, a `rootEnding` member
  * on every role letter, a `seriesEnding` member on each letter its row's `after` names; a `series`, `ending`,
  * `roleLetter` or `seamVowel` member by the per-slot rule (`series`, `ending`, `pos`, `seamVowel`). A row with `same` reads another row's members
- * and adds nothing. A `/th/` sense member is also a holder compound's host (`hosts`), as the member is spelled, its
- * ending kept as its code: a holder's host keeps its ending (`seamHosts`, classify.ts), so `theyomazozor` keeps its
+ * and adds nothing. A `/th/` sense member is also a holder compound's host (`hosts`), its ending written as its code
+ * (`hostSpelling`): a holder's host keeps its ending (`seamHosts`, classify.ts), so `theyomazozor` keeps its
  * `m` when an ending trade writes `theyom` as `theyol`.
  */
 export function respellerInventory(inventory: FormInventory, overlays: Iterable<OverlayRow> = []): Inventory {
@@ -73,7 +82,7 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
   }
   for (const row of CODE_TABLE) {
     if (row.same !== undefined) continue;
-    for (const [code, written, member] of movedMembers(row, inventory)) {
+    for (const [code, written] of movedMembers(row.set, inventory)) {
       if (row.part === "word") put(words, code, written, row.set);
       else if (row.part === "hook") {
         put(words, code, written, row.set);
@@ -81,7 +90,8 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
       } else if (row.part === "sense") {
         for (const pos of rolesOf.get(`${row.set}\0${code}`) ?? []) {
           put(senses, pos + code, written, row.set);
-          if (pos === "th" && member !== code) put(hosts, pos + code, member, row.set);
+          const host = pos === "th" ? hostSpelling(written, inventory) : code;
+          if (host !== code) put(hosts, pos + code, host, row.set);
         }
       }
       else if (row.part === "rootEnding") for (const pos of roleCodes()) put(senses, pos + code, written, row.set);
@@ -94,25 +104,21 @@ export function respellerInventory(inventory: FormInventory, overlays: Iterable<
   // before the ending of the linker it resumes, as that linker is spelled (`xugohul … xugohur`), so it is traded whole
   // too: the word step reads a word alone, never the linker before it (`spellSequence`).
   const rowSets = new Set<string>(CODE_TABLE.map((row) => row.set));
-  const plainEndings = [ENDING.concrete, ENDING.abstract, ENDING.named].map((ending) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending));
-  const resumeOf = (word: string): string | undefined => {
-    const end = plainEndings.find((code) => word.endsWith(code));
-    return end === undefined ? undefined : `${word.slice(0, -end.length)}${memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.resume)}`;
-  };
   // So is a set of whole content words that the readers read by their job (`parser.DEGREE_WORDS`: `welazem` is *very*
   // by its job, very-and-slightly.md#grading-a-quality), whose word in codes is its default spelling.
   // default inventory: the words in codes are built for the default, which spells each as its code
   for (const set of Object.keys(defaultFormInventory().sets)) {
     if (!(set.startsWith("closed.") || WHOLE_WORD_PARSER_SETS.has(set)) || rowSets.has(set)) continue;
-    for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) {
+    for (const [code, written] of movedMembers(set, inventory)) {
       put(words, code, written, set);
-      const [from, to] = [resumeOf(code), resumeOf(written)];
-      if (set === "closed.linker" && from !== undefined && to !== undefined && from !== to) put(words, from, to, set);
+      // default inventory: the word in codes is the tree's
+      const [from, to] = set === "closed.linker" ? [linkerResume(code, defaultFormInventory()), linkerResume(written, inventory)] : [];
+      if (from !== undefined && to !== undefined && from !== to) put(words, from, to, set);
     }
   }
   // The marks inside a word (`form.wordMark`) are no code table row, since no reader asks for one by code; the
   // approximate seam moves with the ending it is made of.
-  for (const [code, written] of movedMembers({ set: "form.wordMark", part: "word" } as unknown as CodeSetRow, inventory)) put(slot("seam"), code, written, "form.wordMark");
+  for (const [code, written] of movedMembers("form.wordMark", inventory)) put(slot("seam"), code, written, "form.wordMark");
   return { name: `${inventory.name} by the code table`, words, senses, hosts, slots };
 }
 
@@ -217,7 +223,7 @@ export function spellBuilt(word: BuiltWord, tables: ClassifyTables): string {
 function movedWholeStems(inventory: FormInventory): Map<string, string> {
   const out = new Map<string, string>();
   for (const set of WHOLE_WORD_PARSER_SETS) {
-    for (const [code, written] of movedMembers({ set, part: "word" } as unknown as CodeSetRow, inventory)) {
+    for (const [code, written] of movedMembers(set, inventory)) {
       const [from, to] = [stemOf(code), stemOf(written)];
       if (from !== undefined && to !== undefined && from !== to) out.set(from, to);
     }

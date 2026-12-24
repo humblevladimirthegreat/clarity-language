@@ -9,7 +9,7 @@ import type { GrammarFile } from "../../../src/grammar/types.js";
 import { drillVerdicts } from "./build.js";
 import type { Design } from "./cost.js";
 
-const LETTER_SETS = ["form.letter", "form.vowelSeries", "form.pluralMark", "form.roleLetter", "parser.WORD_ENDING_CONSTRUCTIONS"];
+const LETTER_SETS = ["form.letter", "form.vowelSeries", "form.pluralMark", "form.roleLetter", "parser.JOIN_SERIES", "parser.WORD_ENDING_CONSTRUCTIONS"];
 
 /** A design of `files` over the made-up `sets`, each its members' spellings by job. */
 export function fixtureDesign(files: readonly GrammarFile[], sets: Readonly<Record<string, Readonly<Record<string, string>>>>): Design {

@@ -328,7 +328,11 @@ export function movedInventory(
   return { ...base, senses };
 }
 
-/** The sets some member of which is made of parts, with those members' jobs: a form table's stated ones (`parts`, src/grammar/types.ts), and each closed word. */
+/**
+ * The sets some member of which is made of parts, with those members' jobs: a form table's stated ones (`parts`,
+ * src/grammar/types.ts), and each closed word. An overlay's sense form is made of parts too, but the slots spell it in a
+ * text (`theyom` as `theyol`), and a map of it would also respell a holder's host, whose ending stays (`spellHolder`).
+ */
 const PART_SETS: ReadonlyMap<string, readonly string[]> = new Map([
   ...FORM_TABLES.map((table) => [table.name, table.members.flatMap((member) => ("parts" in member ? [member.job] : []))] as const).filter(([, jobs]) => jobs.length > 0),
   ...Object.entries(DATA_FORMS).flatMap(([set, forms]) => (set.startsWith("closed.") ? [[set, Object.keys(forms)] as const] : [])),

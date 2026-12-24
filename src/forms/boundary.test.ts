@@ -123,13 +123,13 @@ function readingOf(text: string, tables: ClassifyTables): unknown {
     hookCompound: hookCompound && { ...hookCompound, stem: undefined },
   };
   if (overlay) return { ...parts, ending, family };
-  const key = wordSenseKey(word.gl ? "gl" : word.bl ? "bl" : (word.pos ?? SAME_ROLE_POS), word);
+  const key = wordSenseKey(word.gl ? "gl" : word.bl ? "bl" : (word.pos ?? SAME_ROLE_POS), word, inventory);
   const member =
     jobOf(key === undefined ? undefined : tables.overlays.get(key)) ??
     (word.pos === ROLE.joiner ? rootEndingJob("parser.LINKER_ENGLISH", word, inventory) : undefined) ??
     writtenJob("parser.DEGREE_WORDS", word, inventory);
   if (member) return { ...parts, member };
-  const host = family.kind === "x" && family.grade ? jobOf(tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade))) : undefined;
+  const host = family.kind === "x" && family.grade ? jobOf(tables.overlays.get(hostKey(family.leftRoots[0]!, family.grade, inventory))) : undefined;
   return { ...parts, ending, rootGloss, host, family: host ? { ...family, leftRoots: undefined, grade: undefined } : family };
 }
 
