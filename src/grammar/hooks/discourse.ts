@@ -611,8 +611,9 @@ export const grammar = {
         { anchor: "discourse-hooks.md#stacked-discourse", quote: "No other two-vowel hook opens a sentence" },
       ],
       agentText: [
-        { anchor: "discourse-hooks.md#discourse", says: "A hook on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`an`, `on`, `en`, `un`) has no reading there." },
+        { anchor: "discourse-hooks.md#discourse", says: "A hook on `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} (`an`, `on`, `en`, `un`) has no reading there.", home: "discourseHookCall#at" },
         { anchor: "discourse-hooks.md#stacked-discourse", saidBy: "hookDiscourseStack" },
+        { anchor: "discourse-hooks.md#discourse", template: "at", name: "at" },
       ],
       accept: [],
       reject: [

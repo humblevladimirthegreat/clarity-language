@@ -233,8 +233,9 @@ export const grammar = {
         { anchor: "more-turn-words.md#insisting", quote: "call | only a louder voice: the person you call is not more or less called" },
       ],
       agentText: [
-        { anchor: "more-turn-words.md#describe-turn-word", says: "A call takes no degree word." },
+        { anchor: "more-turn-words.md#describe-turn-word", says: "A call takes no degree word.", home: "turnWordModifier#partner" },
         { anchor: "more-turn-words.md#insisting", saidBy: "sentence.leftEdge.ForceEcho" },
+        { anchor: "more-turn-words.md#describe-turn-word", template: "partner", name: "partner" },
       ],
       accept: ["welazem glolamam yalazun.", { text: "welazem yemem.", teach: true }],
       reject: ["welazem yalazun."],

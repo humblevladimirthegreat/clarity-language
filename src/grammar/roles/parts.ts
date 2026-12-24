@@ -276,7 +276,8 @@ export const grammar = {
       message: "a state pointer takes no other vowel (a): no clause names a resulting state for the other to differ from",
       cite: [{ anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." }],
       agentText: [
-        { anchor: "role-parts.md#content-of-the-event", says: "No `a`{data-form=form.vowelSeries.open} pointer on `g`{data-form=form.roleLetter.adjective} or `w`{data-form=form.roleLetter.nextDescriber}." },
+        { anchor: "role-parts.md#content-of-the-event", says: "No `a`{data-form=form.vowelSeries.open} pointer on `g`{data-form=form.roleLetter.adjective} or `w`{data-form=form.roleLetter.nextDescriber}.", home: ["pointerOtherState#slots", "pointerOtherExtent#slots"] },
+        { anchor: "role-parts.md#content-of-the-event", template: "slots", name: "slots" },
       ],
       accept: ["zazozon dodozel vowurol. zahelan dwuger vayebel.", { text: "zazozon veruvol. zahelan dwuger vayebel.", teach: true }],
       reject: ["zazozon vowurol. zahelan dwugar vayebel."],
@@ -292,6 +293,7 @@ export const grammar = {
       cite: [{ anchor: "role-parts.md#content-of-the-event", quote: "`dwugar` and `dwuwar` are not words: no clause names a resulting state or an amount for *the other* to differ from." }],
       agentText: [
         { anchor: "role-parts.md#content-of-the-event", saidBy: "pointerOtherState" },
+        { anchor: "role-parts.md#content-of-the-event", template: "slots", name: "slots" },
       ],
       accept: [{ text: "zazozon vowurol. zahelan dwuwer vayebel.", teach: true }],
       reject: ["zazozon dodozel vowurol. zahelan dwuwar vayebel."],

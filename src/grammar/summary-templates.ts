@@ -62,7 +62,7 @@ const SET_WORDS: Partial<Record<SetName, string>> = { "parser.JOIN_SERIES": "joi
 const POSITION_WORDS: Record<Position, string | undefined> = {
   turn: "before the clause in a turn",
   sentenceStart: "at the start of a sentence",
-  leftEdge: "right before or after the act word",
+  leftEdge: "at the front of a sentence", // before or right after an act word, which the sentence need not have
   afterJoin: "at the start of a joined clause",
   afterLinker: "right after a linker",
   afterTopic: "right after a topic word",
@@ -331,7 +331,7 @@ const TEMPLATES: Record<TemplateKind, (input: Input) => string> = {
   endings: ({ row }) => {
     ownRule(row);
     const stated = alone(row, row.endings, "endings") ?? lacks("`endings`, alone on the row or on the one slot of its `slotsList`");
-    if (row.slotsList !== "rejected") return `Ends in ${list(stated.map(endingText), "or")}.`;
+    if (row.slotsList !== "rejected") return `Ends ${rejects(row) ? "only " : ""}in ${list(stated.map(endingText), "or")}.`;
     // The shorter list of the two, both exact: the refused endings, or every other one.
     const others = memberJobs("parser.WORD_ENDING_CONSTRUCTIONS").filter((e) => !stated.includes(e));
     return others.length < stated.length ? `Ends only in ${list(others.map(endingText), "or")}.` : `Never ends in ${list(stated.map(endingText), "or")}.`;
@@ -340,7 +340,7 @@ const TEMPLATES: Record<TemplateKind, (input: Input) => string> = {
   letters: ({ row }) => {
     ownRule(row);
     const letters = list((alone(row, row.seats, "roles") ?? lacks("`seats`, or `roles` alone on the one slot of its `slotsList`")).map(letterText), "or");
-    return row.slotsList === "rejected" ? `Never goes under ${letters}.` : `Goes under ${letters}.`;
+    return row.slotsList === "rejected" ? `Never goes under ${letters}.` : `Goes ${rejects(row) ? "only " : ""}under ${letters}.`;
   },
   /** The words of the row's sets, each with its English. */
   members: (input) => {

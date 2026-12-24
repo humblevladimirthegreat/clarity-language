@@ -225,6 +225,7 @@ export const grammar = {
         { anchor: "mirative.md#mirative", says: "With a holder the surprise is the holder's (`zalazun themem theyomazozon vudurul.`). ≠ *even* (`wemem` before the hook `al`: the one unexpected member of a set, `zalazun wemem al zazozon vowurol.`); *surprisingly* on one adjective → `wemem` on `/w/` right before it (`zazozon wemem gadamul vowurol.`), a degree word (tired to an unexpected degree), not MIRATIVE on the adjective; *tired, which I didn't expect* → `themem` on the clause.", name: "with-holder-surprise" },
         { anchor: "mirative.md#mirative", says: "Never a comparison bar; never after `uom`; never on a command, request or prohibition.", name: "never-comparison-bar" },
         { anchor: "mirative.md#mirative", says: "Against expectation, one table of three: MIRATIVE `themem` (you are surprised by the news: `zazozon themem vowurol.`), `uom` + stance (the event goes against that plan, source or rule, surprised or not: `zazozon vowurol uom thabem.`), `thezem` (against the expectation that what the hinge names would stop it: `zazozon vowurol thezem blerulal.`).", name: "near-miss" },
+        { anchor: "mirative.md#mirative", template: "hosted", name: "hosted" },
       ],
       accept: [
         "zalazun th{member} vudurul.",

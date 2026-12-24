@@ -25,6 +25,8 @@ describe("each template", () => {
     assert.equal(write("endings", { slots: [{ endings: ["named"] }], slotsList: "rejected" }), "Never ends in `-n`.");
     assert.equal(write("endings", { slots: [{ endings: ["named", "nameInstance", "standInLocked", "standInOpen", "standInNamed", "standInBack"] }], slotsList: "rejected" }), "Ends only in `-l`, `-m` or `-r`.");
     assert.equal(write("letters", { seats: ["adjective", "object"] }), "Goes under `/ɡ/` or `/d/`.");
+    assert.equal(write("letters", { seats: ["adjective", "object"], message: "no" }), "Goes only under `/ɡ/` or `/d/`.", "a row that raises a rejection refuses every other letter");
+    assert.equal(write("endings", { endings: ["concrete"], message: "no" }), "Ends only in `-l`.");
     assert.equal(write("letters", { slots: [{ roles: ["verb"] }], slotsList: "rejected" }), "Never goes under `/v/`.");
   });
 
@@ -52,6 +54,7 @@ describe("each template", () => {
   it("says where a word stands, how many a scope holds, and how far it reaches", () => {
     const hook: Slot[] = [{ kind: "hook", job: ["clause"], notEndings: ["resume"] }];
     assert.equal(write("at", { message: "no", slots: hook, at: ["beforeJoin", "clauseEnd"] }), "An in-clause hook in any ending but `-r` never stands right before a clause join or last in a clause.");
+    assert.equal(write("at", { message: "no", slots: [{ kind: "hook", job: ["discourse"], endings: ["named"] }], at: ["leftEdge", "afterLinker"] }), "A discourse hook in `-n` never stands at the front of a sentence or right after a linker.", "the front of a sentence with no act word too");
     assert.equal(write("count", { count: { slot: { roles: ["object"] }, max: 1, scope: "clause" } }), "A clause holds at most one `/d/` word.");
     assert.equal(write("count", { count: { slot: {}, max: 1, key: "perLetter", scope: "island" } }), "An island holds at most one word for each role letter.");
     assert.equal(write("count", { count: { slot: {}, min: 1, key: "distinctRoles", scope: "island" } }), "An island fills at least one role.");
