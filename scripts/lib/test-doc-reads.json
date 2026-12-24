@@ -9389,7 +9389,7 @@
     "tracked": true
   },
   "src/realize/meaning.test.ts": {
-    "hash": "ac3159a809e8",
+    "hash": "f86def0a23e1",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

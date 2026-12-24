@@ -10,7 +10,6 @@ import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { isMemberJob } from "../forms/set-jobs.js";
 import type { Pos } from "../parse/types.js";
 import type { MeaningDetail, MeaningTerm, NumberStem } from "./meaning.js";
-import { kinBody } from "../forms/number-body.js";
 import { numberLabel, numericKindLabel } from "../parse/morph-gloss-labels.js";
 import { fractionLabel, numberBlankLabel, numberEndingSuffix, scaleLabel } from "../parse/morph-gloss-tables.js";
 import { Unrealized } from "./gaps.js";
@@ -105,9 +104,12 @@ function leafOf(stem: NumberStem, pos: LeafFront, ending: string | undefined, as
 /** Whether values are a kin number's (generations.md#kin-generations): its `generation` and `closeness`, and no `number`. */
 export const isKin = (values: Record<string, string>): boolean => values["generation"] !== undefined;
 
+/** A kin number's rank as its body writes it (`#2e-1`): the closeness, left out when it is 1, then the generation as the exponent. */
+const kinRank = (values: Record<string, string>): string => `#${values["closeness"] === "1" ? "" : values["closeness"]}e${values["generation"]}`;
+
 /** The stem of a number's values: `values.number` and `values.marker`, or a kin number's rank from what it says. */
 const valuesStem = (values: Record<string, string>): NumberStem =>
-  isKin(values) ? numberStem(kinBody({ generation: Number(values["generation"]), closeness: Number(values["closeness"]) })) : numberStem(values["number"], values["marker"]);
+  isKin(values) ? numberStem(kinRank(values)) : numberStem(values["number"], values["marker"]);
 
 /**
  * A number in a detail, a frame or a thing under `pos`, on `values.ending`: its stem from its values, a digitless one on

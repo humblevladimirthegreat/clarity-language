@@ -188,8 +188,6 @@ const REALIZE_IMPORTS: Readonly<Record<string, { typeOnly?: true; names?: readon
     names: ["frontText", "frontLeaf", "frontPattern", "HOSTED", "LEFT_BOUND", "leafLabel", "refront", "splitLeaf"],
     typeNames: ["LeafFront"],
   },
-  // A kin number's rank in shorthand from its generation and closeness, the two values the view keeps: never a word.
-  "src/forms/number-body.ts": { names: ["kinBody"] },
   // The roles of a claim in their order, the meaning view's keys.
   "src/interpret/claim-roles.ts": { names: ["CLAIM_ROLES"], typeNames: ["ClaimRole"] },
 };
