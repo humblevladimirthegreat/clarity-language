@@ -187,6 +187,15 @@ const stage = (d: Detail): string | undefined => d.frames?.find((f) => f.key ===
  */
 const ability = (d: Detail): string | undefined => d.frames?.find((f) => f.key === "xFamily:ability")?.values["stanceVowel"];
 
+/** The ability vowel on a claim's verb, its denial aside, or on a verbless claim's one predicate word (can-and-cant.md#ability). */
+const claimAbility = (claim: Claim): string | undefined => {
+  const own = claim.verb ?? (claim.predicate.length === 1 ? claim.predicate[0] : undefined);
+  const word = own?.kind === "list" && own.members.length === 1 ? own.members[0] : own;
+  const frames = word && "frames" in word ? (word.frames ?? []) : [];
+  const built = [...frames, ...(claim.verb || word?.kind !== "thing" ? [] : word.details.flatMap((d) => d.frames ?? []))];
+  return built.find((f) => f.key === "xFamily:ability")?.values["stanceVowel"];
+};
+
 /** A detail that says *almost*. */
 const almost = (d: Detail): boolean => marginOf(d)?.name === "almost";
 
@@ -444,6 +453,8 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       // A denial inside the sentence is the sentence's own polarity (solver row 64), which no reader of the match
       // takes from the path: a sentence never fits one that denies it (`deniedMember`), as *said that Lee
       // paid* is not *said that Lee didn't pay*.
+      // Nor does it fit one with another ability: *said that Lee can sing* is not *said that Lee sings*.
+      if (claimAbility(query.reading.claim) !== claimAbility(target.reading.claim)) return false;
       const denials = state.listFrames.length;
       return tryIn(state, () => claimMatch(query.reading.claim, target.reading.claim, state, at, target.reading) && state.listFrames.length === denials);
     }

@@ -16,6 +16,7 @@ import { throughAntecedent, type ListTerm } from "./steps.js";
 import { type Translator } from "./translate.js";
 import { denies, readingParts } from "./translate-steps.js";
 import { orBounds, pool as poolClaim } from "./translate-conditions.js";
+import { clauseAbility, noteAbility } from "./translate-ability.js";
 import { readingFrames } from "./translate-frames.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
@@ -309,6 +310,11 @@ export function verbDenial(claim: Claim): ListTerm | undefined {
   return d && lists.length === 1 && d === claim.verb && denies(d, "joinSeries:not") && d.members.length === 1 && d.parts.length === 1 ? d : undefined;
 }
 
+/** Whether every list in `node` is an *and* list, so each of its clauses is claimed by itself. */
+function onlyAnd(node: ClauseNode): boolean {
+  return node.kind === "clause" || (node.job === "and" && node.members.every(onlyAnd));
+}
+
 /** Whether each `then` step inside `node` runs between clauses: no *or* list, denial or `xun` list is a step's end. */
 function plainSteps(node: ClauseNode): boolean {
   return node.kind === "clause" || ((node.job === "and" || node.job === "seq") && node.members.every(plainSteps));
@@ -318,14 +324,16 @@ function plainSteps(node: ClauseNode): boolean {
  * The list `t` as a {@link ClauseNode}, or undefined when a part has no row. Each member has a row, nested clauses
  * aside, and no frame but first mentions and a statement act word (row 52). An item of an *or* list or a denial, and
  * each clause of a list that is such an item (`grouped`), is a plain clause, with no first mention or link and no
- * list but a denial on its verb ({@link verbDenial}). A list that is an item is a group of any job, which
+ * list but a denial on its verb ({@link verbDenial}). A clause with an ability has a row in an *and* list alone. A list that is an item is a group of any job, which
  * {@link groupItem} gives a term (row 62); a sequence in a group steps between clauses only ({@link plainSteps}).
  */
 function clauseNode(tr: Translator, t: Term, under?: ClauseJob, grouped = false): ClauseNode | undefined {
   const strict = grouped || under === "or" || under === "deny";
   if (t.kind === "clause") {
     const m = t.reading;
-    if (m.claim.clauses || tr.unrowed(m) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f))) return undefined;
+    const able = clauseAbility(tr, m);
+    if (able && ("reason" in able || strict || under !== "and")) return undefined;
+    if (m.claim.clauses || tr.unrowed(m, !!able) || m.frames.some((f) => f.key !== "slot:newMember" && !statementAct(f))) return undefined;
     if (!strict) return { kind: "clause", reading: m };
     const denial = verbDenial(m.claim);
     if (m.frames.some((f) => f.key === "slot:newMember") || m.links.length || (!denial && claimTerms(m.claim).some((x) => x.kind === "list"))) return undefined;
@@ -409,6 +417,8 @@ export function clauseList(tr: Translator, outer: Reading): boolean {
   const root = clauseNode(tr, list);
   if (root?.kind !== "list") return false;
   const members = clauseLeaves(root);
+  // A step of a sequence is its act, and an ability claims none.
+  if (!onlyAnd(root) && members.some((m) => clauseAbility(tr, m))) return false;
   const id = str(outer.id);
   const out: string[] = [];
   tr.visited = [outer, ...members];
@@ -457,7 +467,12 @@ export function clauseList(tr: Translator, outer: Reading): boolean {
 function writeClauses(tr: Translator, node: ClauseNode, ctx: Ctx, gone: ReadonlySet<ReadingId>, keys: Map<ListTerm, string>, deny = false): true | Why {
   if (node.kind === "clause") {
     const m = node.reading;
-    return tr.body(m, readingFrames(m), { reading: m, id: ctx.id, subst: new Map(), asserted: true, out: gone.has(m.id) ? [] : ctx.out, ...(deny ? { deny: true } : {}) });
+    const able = clauseAbility(tr, m);
+    if (able && "reason" in able) return able;
+    const at: Ctx = { reading: m, id: ctx.id, subst: new Map(), asserted: !able, out: gone.has(m.id) ? [] : ctx.out, ...(able ? { wrap: able } : {}), ...(deny ? { deny: true } : {}) };
+    const ok = tr.body(m, readingFrames(m), at);
+    if (able && ok === true && !gone.has(m.id)) noteAbility(tr, m.claim, able, at);
+    return ok;
   }
   const noRow: Why = { construction: "clauseJoin", reason: "noRow" };
   // A withdrawn item would leave the list's bounds over an item no longer said.

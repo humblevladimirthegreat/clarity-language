@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
-import { buildLog } from "./log.js";
+import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
 import { follows } from "./solve-questions.js";
 import { translate } from "./translate.js";
@@ -15,6 +15,12 @@ const tables = loadDefaultTables();
 const logOf = (...texts: string[]) => buildLog(texts.map((text, at) => ({ speaker: "a", at, text })), tables);
 const tr = (...texts: string[]) => translate(logOf(...texts), { lexicon: tables });
 const ask = async (texts: string[], question: string) => (await follows(logOf(...texts), readText(question, tables)[0]!, { lexicon: tables })).verdict;
+/** As {@link ask}, of a question with a noun of its own (`zodozel`), read after the log as a turn's is. */
+const askNew = async (texts: string[], question: string) => {
+  const log = logOf(...texts);
+  const [reading] = readQuestion(log, question, tables, { speaker: "a" });
+  return (await follows(log, reading!, { lexicon: tables })).verdict;
+};
 /** The program's `holds` rules of the last reading, `t:0.<at>`: each head and body as written. */
 const rules = (program: string, at: number) => [...program.matchAll(new RegExp(`^holds\\((.*)\\) :- (.*), on\\("t:0\\.${at}"\\)\\.$`, "gm"))].map((m) => `${m[1]} :- ${m[2]}`);
 /** The left-out keys of a translation. */
@@ -31,6 +37,30 @@ describe("translate: a closed `zual` with leftovers or no kind (rows 8 and 88, j
     assert.equal(await ask([...CATS, text], "zalazun vezuvel."), "yes");
     assert.equal(await ask([...CATS, text], "zazozon vezuvel."), "unknown");
     assert.equal(await ask([...CATS, text], "zahelan vezuvel."), "unknown");
+  });
+
+  it("a kind with an owner covers that owner's only (social-ties.md#genitive, list-structure.md#a-word-for-the-whole-list)", async () => {
+    const text = "zual godozel om blazozon vowurol.";
+    const t = tr(text);
+    assert.deepEqual(t.left, []);
+    assert.deepEqual(rules(t.program, 0), ['owuro(z(X)) :- holds(isa(X,odoze)), detail(X,dt("hookJob:genitive","om",azozo,w))']);
+    assert.equal(await askNew([text], "yel zodozel om blazozon vowurol."), "yes");
+    assert.equal(await askNew([text], "yel zodozel om blalazun vowurol."), "unknown");
+    // The dog the log names, by whose it is.
+    assert.equal(await askNew(["zodozel om blazozon vehohel.", text], "yel zodozer vowurol."), "yes");
+    assert.equal(await askNew(["zodozel om blalazun vehohel.", text], "yel zodozer vowurol."), "unknown");
+    // *No K*, an open set, a say word that covers the set.
+    assert.equal(await askNew(["zul godozel om blazozon vowurol."], "yel zodozel om blazozon vowurol."), "no");
+    assert.equal(await askNew(["zul godozel om blazozon vowurol."], "yel zodozel om blalazun vowurol."), "unknown");
+    assert.equal(await askNew(["zuam godozel om blazozon vowurol."], "yel zodozel om blazozon vowurol."), "unknown");
+    const say = "hwuval zual godozel om blazozon vowurol.";
+    assert.equal(await askNew(["zodozel om blazozon vehohel.", say], "yel zodozer vowurol hwuval."), "yes");
+    assert.equal(await askNew(["zodozel om blalazun vehohel.", say], "yel zodozer vowurol hwuval."), "unknown");
+    assert.equal(await askNew([say], "yel hwuval zual godozel om blazozon vowurol."), "yes");
+    assert.equal(await askNew([say], "yel hwuval zual godozel vowurol."), "unknown");
+    // No row under a hinge, nor where the reader leaves the hook on the claim.
+    assert.deepEqual(left(`${text.slice(0, -1)} thohem blarl zalazun vehohel.`), ["noRow joinSeries:everythingBut"]);
+    assert.deepEqual(left("zazozon zual godozel om blalazun vowurol."), ["noRow joinSeries:everythingBut"]);
   });
 
   it("*everything* and *everything but X* range over any kind the log puts a thing in (row 88, rank-joins.md#invert-u-stacks)", async () => {

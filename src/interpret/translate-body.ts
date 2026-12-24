@@ -88,7 +88,9 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (ranged && !rangeRow(claim, frames, ctx, list!, ranged)) return { construction: f.construction, key: f.key, reason: "noRow" };
   // Open `zuam` + kind: the same kind, read through the closed condition (the step itself never runs on it).
   const instance = closed ?? (ranged?.row === 8 ? ranged.kind : undefined) ?? (list?.kind === "list" && !none && list.values["ending"] === ENDING.abstract ? universalInstance({ ...list, values: { ...list.values, ending: ENDING.concrete } }) : undefined);
-  if (!list || (!instance && !ranged) || (instance && (instance.kind !== "thing" || instance.details.length))) return { construction: f.construction, key: f.key, reason: "noRow" };
+  if (!list || (!instance && !ranged) || (instance && instance.kind !== "thing")) return { construction: f.construction, key: f.key, reason: "noRow" };
+  const owners = instance ? kindOwners(claim, instance, frames, ctx) : [];
+  if (!owners) return { construction: f.construction, key: f.key, reason: "noRow" };
   const open = !closed && !ranged;
   // R4b-21: MAY with a closed universal only (row 8), never with *no K* and no verb.
   const lone = !claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1;
@@ -102,6 +104,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (second && "reason" in second) return second;
   // Each leftover is written as its own constant, before `X` takes the list's place.
   const leftovers = (ranged?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));
+  const owned = owners.map((d) => tr.detail(d, { ...ctx, asserted: false }));
   ctx.subst.set(list, { text: "X" });
   tr.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
   if (instance) tr.bound.add(instance.head);
@@ -109,6 +112,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const premise = setPremise(tr, ranged, k, list, ctx);
   const isa = ctx.wrap?.kind === "say" ? premise : tr.w(ctx, premise);
   body.push({ atom: `holds(${isa})`, premise: isa });
+  for (const d of owned) body.push({ atom: `detail(X,${d})` });
   for (const m of [...leftovers, ...excepted(tr, reading.id, list)]) body.push({ atom: `X!=${m}` });
   const own = [...body];
   const other = second ? setLiterals(tr, reading, ctx, second) : [];
@@ -128,7 +132,8 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
     // no condition, so it would say outright what the hinge's rules say of each member.
     const every = (set: string, left: readonly string[]) => ({ text: `every(${[set, ...(left.length ? [`but(${left.join(",")})`] : [])].join(",")})` });
     const whole = new Map(ctx.subst);
-    if (covers) whole.set(list, every(setTerm(tr, ranged, k, ctx), leftovers));
+    const set = setTerm(tr, ranged, k, ctx);
+    if (covers) whole.set(list, every(owned.length ? `kd(${set},w(${owned.join(",")}))` : set, leftovers));
     if (second && coversToo) whole.set(second.list, every(second.kind ?? "all", second.leftovers));
     if (!frames.hinge) tr.rule(ctx, tr.w(ctx, tr.claim(claim, { ...ctx, subst: whole })), [...(covers ? [] : own), ...(coversToo ? [] : other)]);
   }
@@ -141,6 +146,22 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   }
   const kind = instance ? k : undefined;
   return ranged ? { sign, open, list, row: ranged.row, leftovers, kind, too: second } : { sign, open, list, row: 8, kind, too: second };
+}
+
+/**
+ * What a hook after a set's kind says of the kind: whose it is (`zual godozel om blazozon`, *every dog of Azozon's*). A
+ * hook right after a join with no items is SHARED and narrows the range the join covers (list-structure.md#a-word-for-the-whole-list,
+ * social-ties.md#genitive), so each is one more premise of the set, `detail(X, D)`, as a first mention's own detail is a
+ * fact. Undefined where the set has no row with one: any other detail, a hinge, whose rules run per member of the kind
+ * alone, a holder's view, where a noun's details are no facts, and a hook the reader leaves on the claim, which says
+ * nothing of whose the members are (`zazozon zual godozel om blalazun`).
+ */
+function kindOwners(claim: Claim, instance: Term, frames: Frames, ctx: Ctx): Detail[] | undefined {
+  if (claim.details.some((d) => d.key === "hookJob:genitive")) return undefined;
+  const details = instance.kind === "thing" ? instance.details : [];
+  if (!details.length) return [];
+  if (frames.hinge || (ctx.wrap && ctx.wrap.kind !== "say")) return undefined;
+  return details.every((d) => d.key === "hookJob:genitive" && d.hosted && !d.details?.length && !d.frames?.length && !d.content?.length) ? details : undefined;
 }
 
 /**

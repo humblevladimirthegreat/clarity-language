@@ -18,10 +18,11 @@
 import { rowRules } from "./translate-rows.js";
 import { claimTerms, replaceTerm, seamVowelOf, str, termFrames } from "./translate-helpers.js";
 import { denies } from "./translate-steps.js";
+import { readingFrames } from "./translate-frames.js";
 import { only } from "./translate-holder.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
-import type { Frames, Why, Wrap } from "./translate-types.js";
+import type { Ctx, Frames, Why, Wrap } from "./translate-types.js";
 import type { ListTerm } from "./steps.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Detail, Frame, Link, Reading, Term } from "./types.js";
@@ -67,22 +68,26 @@ export function verbAbility(claim: Claim): Frame | undefined {
   return termFrames(verb).find((f) => f.key === "xFamily:ability");
 }
 
-/** Whether `f` on term `t` of `reading`'s claim is one row 61 reads, so `unrowed` passes it; under a denial only on a reading of its `own`. */
+/**
+ * Whether `f` on term `t` of `reading`'s claim is one row 61 reads, so `unrowed` passes it: only where the clause's
+ * ability is written (`own`), on a reading of its own or as {@link clauseAbility} says. A condition, an item or a step has
+ * no row with one, since its term alone would say the act.
+ */
 export function abilityTermFrame(reading: Reading, t: unknown, f: Frame, own: boolean): boolean {
-  return f.key === "xFamily:ability" && (own || !deniedAbility(reading.claim)) && t === undenied(reading.claim).verb && verbAbility(reading.claim) === f;
+  return f.key === "xFamily:ability" && own && t === undenied(reading.claim).verb && verbAbility(reading.claim) === f;
 }
 
 /**
  * Whether the ability on an adjective detail of term `t` is one a row reads, so `unrowed` passes it: on a role's noun it
  * grades the adjective, and on the claim's one predicate word it is the claim's. In a list of predicate words it has no
- * row (`zazozon gozuyexal gelazem gal.`), since the word alone would say *is singing*. Denied, it has one on a reading of
- * its `own` only.
+ * row (`zazozon gozuyexal gelazem gal.`), since the word alone would say *is singing*. The claim's has one only where it
+ * is written (`own`), as {@link abilityTermFrame} says.
  */
 export function abilityDetail(claim: Claim, t: Term, d: Detail, own: boolean): boolean {
   const f = detailAbility(d);
   if (!f) return false;
   const quality = claim.predicate.some((p) => p === t || (p.kind === "list" && claimTerms({ roles: {}, predicate: [p], details: [] }).includes(t)));
-  return !quality || (predicateAbility(claim) === f && (own || !deniedAbility(claim)));
+  return !quality || (predicateAbility(claim) === f && own);
 }
 
 /**
@@ -113,7 +118,7 @@ export function predicateAbility(claim: Claim): Frame | undefined {
  * quality, the same word goes on `/ɡ/`" (can-and-cant.md#can-xa). A stated quality gives *can* of the act, as a stated
  * act does. Undefined for a verb with another role, a detail or another frame, and for a name or a built word.
  */
-export function qualityForm(claim: Claim): Claim | undefined {
+function qualityForm(claim: Claim): Claim | undefined {
   const { verb, ...rest } = undenied(claim);
   if (verb?.kind !== "thing" || verb.named || verb.values?.["built"] || verb.details.length || verb.frames?.some((f) => f.key !== "xFamily:ability")) return undefined;
   if (!claim.roles.subject || claim.roles.object || claim.roles.extraNoun || claim.predicate.length || claim.details.length || claim.clauses) return undefined;
@@ -142,6 +147,29 @@ export function abilityOf(tr: Translator, reading: Reading, frames: Frames): Abi
   return { kind: "ability", vowel, ...(activity ? { activity } : {}) };
 }
 
+/**
+ * Row 61's wrap for a clause that is no reading of its own: a clause of an *and* join (`zalazun vozuyexal xal zazozon
+ * vowurol.`), whose rules are its own, and a sentence that is another's term (`zazozon vezuyol balazun darl zahelan
+ * vozuyexal.`), which holds `able(V, T)` in its place. A `Why` when the ability stands with anything else, and
+ * undefined when the clause has none.
+ */
+export function clauseAbility(tr: Translator, clause: Reading): AbilityWrap | Why | undefined {
+  return verbAbility(clause.claim) ?? predicateAbility(clause.claim) ? abilityOf(tr, clause, readingFrames(clause)) : undefined;
+}
+
+/**
+ * Records what an ability claim names: its act joins the `abl(T)` domain, and a stated quality gives *can* of it
+ * (`asact(Q, A)`): `zazozon gozuyel.` answers `zazozon vozuyexal?`, which `zazozon gozuyexal.` and
+ * `zazozon wodaxal gozuyel.` are.
+ */
+export function noteAbility(tr: Translator, claim: Claim, wrap: AbilityWrap, ctx: Ctx): void {
+  const act = tr.claim(abilityAct(claim), ctx);
+  const quality = qualityForm(claim);
+  noteAct(tr, act);
+  if (wrap.vowel === VOWEL.open && deniedAbility(claim)) noteUnable(tr, ctx.id, act);
+  if (quality) noteQuality(tr, tr.claim(quality, ctx), act);
+}
+
 /** The resume link of a reading's `oda` word on `-r` (`resumedAbility`, read-resumed-frame.ts), if it has one. */
 function resumeLink(reading: Reading, f: Frame): Link | undefined {
   return reading.links.find((l) => l.kind === "anaphor" && l.bind?.antecedent && l.words.includes(f.words[0]!));
@@ -165,18 +193,18 @@ function resumedActivity(tr: Translator, resume: Link, seen = new Set<Link>()): 
 const ACTS = new WeakMap<Translator, Set<string>>();
 
 /** The act a reading's ability names, its denial aside: the claim row 61's term covers. */
-export const abilityAct = (claim: Claim): Claim => undenied(claim);
+const abilityAct = (claim: Claim): Claim => undenied(claim);
 
 /** Each translator's denied *can*s, the reading's id with the act, for the `unable(T)` rules. */
 const UNABLE = new WeakMap<Translator, { id: string; act: string }[]>();
 
 /** Record that the reading `id` denies *can* of `act` (`neg(able(open, T))`), so a stated act gives no *can* of it. */
-export function noteUnable(tr: Translator, id: string, act: string): void {
+function noteUnable(tr: Translator, id: string, act: string): void {
   UNABLE.set(tr, [...(UNABLE.get(tr) ?? []), { id, act }]);
 }
 
 /** Record `inner`, the act an ability term names. */
-export function noteAct(tr: Translator, inner: string): void {
+function noteAct(tr: Translator, inner: string): void {
   const acts = ACTS.get(tr) ?? new Set<string>();
   acts.add(inner);
   ACTS.set(tr, acts);
@@ -191,7 +219,7 @@ export function unnamedAct(id: string, args: readonly string[]): string {
 const QUALITIES = new WeakMap<Translator, Map<string, string>>();
 
 /** Record that the quality claim `quality` is the act `act`'s (`asact(Q, A)`), so a stated quality gives *can* of it. */
-export function noteQuality(tr: Translator, quality: string, act: string): void {
+function noteQuality(tr: Translator, quality: string, act: string): void {
   const pairs = QUALITIES.get(tr) ?? new Map<string, string>();
   pairs.set(quality, act);
   QUALITIES.set(tr, pairs);

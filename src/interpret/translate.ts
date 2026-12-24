@@ -46,7 +46,7 @@ import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescript
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although } from "./translate-although.js";
 import { soResult } from "./translate-result.js";
-import { ABILITY_TITLE, abilityAct, abilityDetail, abilityOf, abilitySection, abilityTermFrame, deniedAbility, detailAbility, noteAct, noteQuality, noteUnable, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
+import { ABILITY_TITLE, abilityDetail, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAbility, predicateAbility, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
 import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
@@ -586,8 +586,8 @@ export class Translator {
   // ── Readings ──
 
   /**
-   * Why a reading has no row, or undefined when every frame on it has one. `own`: the reading is written by itself, with
-   * row 61's wrap, and is no clause of a join, condition or content, where a denied *can* has no row.
+   * Why a reading has no row, or undefined when every frame on it has one. `own`: the reading is written with row 61's
+   * wrap, by itself or as `clauseAbility` says; any other clause (a condition, an item) has no row with an ability.
    */
   unrowed(reading: Reading, own = false): { construction: string; key?: string | undefined; reason: string } | undefined {
     if (reading.unread.length) {
@@ -860,15 +860,7 @@ export class Translator {
     }
     this.accounting.set(reading.id, { parts, used: this.used });
     if (wrapped) this.wraps.set(reading.id, wrapped);
-    // Row 61: the act an ability names joins the `abl(T)` domain, and a stated quality gives *can* of it (`asact(Q, A)`):
-    // `zazozon gozuyel.` answers `zazozon vozuyexal?`, which `zazozon gozuyexal.` and `zazozon wodaxal gozuyel.` are.
-    if (wrapped?.kind === "ability") {
-      const act = this.claim(abilityAct(reading.claim), ctx);
-      const quality = qualityForm(reading.claim);
-      noteAct(this, act);
-      if (wrapped.vowel === VOWEL.open && deniedAbility(reading.claim)) noteUnable(this, ctx.id, act);
-      if (quality) noteQuality(this, this.claim(quality, ctx), act);
-    }
+    if (wrapped?.kind === "ability") noteAbility(this, reading.claim, wrapped, ctx);
     const may = frames.may ?? frames.mayHost;
     r.acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (may) this.notes.push({ reading: reading.id, frame: may });
