@@ -31,3 +31,14 @@ The sound rows are a grammar file of literals that no engine reads. The owner de
 - [What a row holds](../../meta/grammar-tables.md#rows) states the sound rows: their fields, that no engine reads them, and that they back the sound pages' summaries.
 - `npm run engine-diff -- --diff` gives zero differences, and `npm run build` passes.
 - `npm run verify -- --since origin/main` passes.
+
+## Open decisions
+
+1. **The coverage report for the sound and root sentences.** 94 owned summary sentences on `phonology.md`, `phonotactics.md`, `letter-names.md`, `singability.md`, `place-name-roots.md`, `root-tails.md` and `tail-suffixes.md` now have a home in a sound row or the root rules, and wait beside it. The report is `tmp/out/summary-homes.md` in the run worktree (`npm run grammar-rows -- --homes` with those seven pages prints it again): each sentence as it is now, beside what replaces it. Most keep every word; the rest change a connecting word, or merge two sentences that said the same (country names have no tail) or belong together (the `ogoze` spelling example). Two are dropped with nothing in their place: the pitch drill's *Check me* and *Strict* tolerances, and the line that only announces the table of singable word shapes. Two also lose a pointer to other pages (*later pages name each family's set*, *as on phonology.md#opposite-vowels*).
+   - (a) Accept the report: the owned text goes, and the sound rows and root rules render the seven pages' summaries.
+   - (b) Accept it apart from the sentences you name, which keep their owned text.
+
+   **Class:** blocking, Scope.
+   **Recommendation (medium):** (a). Every rule a reader acts on is still stated; what goes is a drill control its own page explains, a line about a table, and pointers a summary's reader cannot use.
+
+   **User decision (2026-12-24):** (a). Every rule a reader acts on is still stated; what goes is a drill control its own page explains, a line about a table, and pointers a summary's reader cannot use.
