@@ -11898,3 +11898,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /test-times .*--alone/`
 - **Status:** deferred: a later retro finds another owner that tuned a test file whose own timings showed it could not reach the budget
 - **Runs:**
+
+### OPT-188 Read the failing sentence before a solver fix
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `fb6e1fc9c`, `tips-from_solver-interpreter-follow-ups-2026-12-24.md` #1
+- **Cause:** in `solver-interpreter-follow-ups-2026-12-24` P2 the owner fixed cluster C4 before it had printed the failing sentence's reading, so the fix went in three times (calls 43 to 51, 343k), and it ran `engine-diff` twice beside a probe that still gave wrong answers (medium confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the warning `reading-probe`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 170k weighted tokens and 3 minutes per run that fixes how the solver reads a sentence
+- **Watch:** owners and workers that fix a wrong solver answer: whether they print the failing sentence's reading and its program lines before the first edit, and run `engine-diff` only after the probe answers right
+- **Harm:** program lines printed for a whole batch, or readings printed for a fix whose cause was already known
+- **Probe:** `phase-owner: edit src/interpret/translate*.ts` or `worker: edit src/interpret/translate*.ts` or `phase-owner: bash /reading\.mjs probe/` or `worker: bash /reading\.mjs probe/`
+- **Status:** trial
+- **Runs:**
