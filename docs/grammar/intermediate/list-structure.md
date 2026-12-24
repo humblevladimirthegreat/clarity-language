@@ -31,7 +31,7 @@ Page shape read by code:
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #a-word-for-the-whole-list: 2 construction homes, 1 rejection, 4 interpreter classes, 44 grammar row cites (src/grammar/)
-- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 26 grammar row cites (src/grammar/)
+- #respectively: 2 construction homes, 3 rejections, 1 overlay row, 1 interpreter class, 26 grammar row cites (src/grammar/), 2 word test quotes (word-test-lists.ts)
 - #fence-nesting: 13 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
