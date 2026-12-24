@@ -20,13 +20,16 @@ export type FiledClaim = { file: string; claim: Claim };
 /** A claim that is tried on words. */
 export type TriedClaim = Exclude<Claim, { untestable: string }>;
 
+/** A claim the solver answers. */
+export type SolvedClaim = Extract<Claim, { given: string }>;
+
 /** Every claim of the files, in file order. */
 export const claimsOf = (files: readonly GrammarFile[]): FiledClaim[] => files.flatMap((file) => (file.claims ?? []).map((claim) => ({ file: file.file, claim })));
 
 export const isTried = (claim: Claim): claim is TriedClaim => !("untestable" in claim);
 
 /** Whether the solver answers the claim; `npm test` tries these, and the words job the rest. */
-export const isSolved = (claim: Claim): claim is Extract<Claim, { given: string }> => "given" in claim;
+export const isSolved = (claim: Claim): claim is SolvedClaim => "given" in claim;
 
 /** What an engine says of a text: it holds, or why not (`by`, the rejection id the parser gives). */
 export type Outcome = { ok: true } | { ok: false; by?: string; why: string };
@@ -159,6 +162,17 @@ export function tryClaim(claim: TriedClaim, options: PoolOptions, engine: Engine
     if (tried === 0) run.empty.push(`${JSON.stringify(fill)} finds no word${"worksIn" in claim ? " the first frame accepts" : ""}`);
   }
   return run;
+}
+
+/** Tries a claim the solver answers: the solver is asynchronous, so each kind's answer is awaited first, then read as a parser's. */
+export async function trySolved(claim: SolvedClaim, options: PoolOptions, parse: Engine["parse"], follows: (given: string, sentence: string) => Promise<Outcome>): Promise<ClaimRun> {
+  const own = claimOptions(claim, options);
+  const answers = new Map<string, Outcome>();
+  for (const { text } of claim.fill.flatMap((fill) => fillTries(fill, own))) {
+    const given = filled(claim.given, text);
+    if (!answers.has(given)) answers.set(given, await follows(given, filled(claim.follows, text)));
+  }
+  return tryClaim(claim, options, { parse, follows: (given) => answers.get(given)! });
 }
 
 /** What is wrong with a claim after a run, as one line; undefined when it holds, or is pending and still false. */

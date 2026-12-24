@@ -7132,6 +7132,18 @@
     ],
     "tracked": true
   },
+  "src/grammar/claims-solved.test.ts": {
+    "hash": "4aa5a362c843",
+    "reads": [
+      "data/closed-words.csv",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/grammar/claims.test.ts": {
     "hash": "a3b16c5d7416",
     "reads": [
