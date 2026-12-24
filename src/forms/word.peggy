@@ -709,13 +709,13 @@ GeneratedHookedJoinHook
   / "aer" { return "aer"; }
   / "uer" { return "uer"; }
   / "aor" { return "aor"; }
+  / "oer" { return "oer"; }
+  / "uar" { return "uar"; }
+  / "uor" { return "uor"; }
   / "oem" { return "oem"; }
   / "uam" { return "uam"; }
   / "uem" { return "uem"; }
   / "uom" { return "uom"; }
-  / "oer" { return "oer"; }
-  / "uar" { return "uar"; }
-  / "uor" { return "uor"; }
   / "ao" { return "aol"; }
   / "ae" { return "ael"; }
   / "am" { return "am"; }

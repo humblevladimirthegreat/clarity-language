@@ -32,12 +32,15 @@ export const DATA_FORMS = {
     therefore: "xahom",
   },
   "closed.pointBackHook": {
+    againstThere: "uor",
     forThat: "or",
     fromThere: "ur",
     inThere: "ar",
     onIt: "aer",
+    outOfThere: "uar",
     there: "er",
     throughThere: "uer",
+    towardThere: "oer",
     withIt: "aor",
   },
   "closed.polar": {

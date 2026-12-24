@@ -33,12 +33,15 @@ export const DATA_CUES: Readonly<Record<string, Readonly<Record<string, string>>
     therefore: "➡️: the sun’s path, so the talk moves on",
   },
   "closed.pointBackHook": {
+    againstThere: "the one already named, as what you go against",
     forThat: "the one already named, as a goal",
     fromThere: "the place already named, as a source",
     inThere: "inside the place already named",
     onIt: "the face already named",
+    outOfThere: "the place already named, as what you come out of",
     there: "the place already named",
     throughThere: "the path already named",
+    towardThere: "the place already named, as where you're headed",
     withIt: "the means already named",
   },
   "closed.polar": {

@@ -69,7 +69,6 @@ export type RejectionId =
   | "hookStandIn"
   | "hookedJoinClause"
   | "hookedJoinLandmark"
-  | "hookedJoinPointBack"
   | "hookedJoinPointBackLandmark"
   | "hookedJoinRestrictor"
   | "hookedJoinSlot"
@@ -158,7 +157,6 @@ export type RejectionId =
   | "slotlessHost"
   | "spanSlot"
   | "specialValueMarker"
-  | "stackedHookResume"
   | "stackedJoinResume"
   | "stackedPointBackBeforeVerb"
   | "stanceJoinNamed"
@@ -216,7 +214,7 @@ export const REJECTION_IDS = [
   "feelingNounNoVerb", "finalPeriod", "genericPlural", "genitiveHost", "glNoNoun", "groundsChannel", "handDepth",
   "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW",
   "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPlainLandmark", "hookPrefixSlot", "hookResumeNoun",
-  "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause", "hookedJoinLandmark", "hookedJoinPointBack",
+  "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause", "hookedJoinLandmark",
   "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot", "hookedJoinTime", "hookedJoinUnbound",
   "hostedJob", "islandBinder", "islandClauseNested", "islandClauseStandIn", "islandClauseWhole", "islandEdgeLetter",
   "islandOneSlot", "islandPerClause", "islandSlotRole", "islandStrayClose", "islandUnclosed", "joinDetail",
@@ -232,7 +230,7 @@ export const REJECTION_IDS = [
   "retiredDespiteHinge", "retiredIntentionRoot", "retiredNotYet", "retiredPurposeHinge", "retiredSomeone",
   "roleCompoundSlot", "roleCompoundStem", "sakeEnding", "sakeSlot", "sakeStackedVowel", "sameRoleEnding",
   "sameRoleExtraNoun", "sameRoleSides", "sayHost", "saySpeaker", "sentenceEndMark", "sequenceSeries",
-  "shortReplyNoSentence", "slotlessHost", "spanSlot", "specialValueMarker", "stackedHookResume", "stackedJoinResume",
+  "shortReplyNoSentence", "slotlessHost", "spanSlot", "specialValueMarker", "stackedJoinResume",
   "stackedPointBackBeforeVerb", "stanceJoinNamed", "stanceLikelihoodRange", "stanceNumber", "standInClause",
   "standInHost", "standInHostUndo", "standInNamedSeries", "standInRole", "standInSeries", "standInVerbRecipient",
   "tagBoundExpired", "tagBoundRebind", "tagConstantBound", "tagEnding", "tagNegatedEvery", "tagPairAssign", "tagPlural",
