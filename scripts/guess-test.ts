@@ -159,7 +159,11 @@ try {
   }
   console.log(`${STEP}: a run needs --over-cap`);
 }
-if (flags["dry-run"]) process.exit(0);
+if (flags["dry-run"]) {
+  // A pipe takes the prompts in parts, and an exit before it has them all would cut off the estimate.
+  await new Promise<void>((done) => process.stdout.write("", () => done()));
+  process.exit(0);
+}
 
 try {
   const answers = await askReaders(plan.calls, askReader);
