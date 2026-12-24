@@ -28,7 +28,8 @@
     "rest": false,
     "sessions": [
       "af98165e-258e-4b7b-b01d-7017222b9e76",
-      "02d4cb5d-e6fd-437e-9c16-53296e65bcf8"
+      "02d4cb5d-e6fd-437e-9c16-53296e65bcf8",
+      "1d06872d-61bf-4169-8822-c44e180e3a88"
     ],
     "spent": [
       {
@@ -80,6 +81,23 @@
         "shared": true,
         "step": "phase 2",
         "usd": 6.57
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 38
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 38
+        },
+        "cells": {
+          "opus/process": 0.68
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0.68
       }
     ],
     "status": "running",
