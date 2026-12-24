@@ -22,9 +22,9 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #body-sensation: 7 grammar row cites (src/grammar/)
-- #feeling-label: 6 grammar row cites (src/grammar/)
-- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 12 grammar row cites (src/grammar/)
-- #urges: 10 grammar row cites (src/grammar/)
+- #feeling-label: 8 grammar row cites (src/grammar/)
+- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 14 grammar row cites (src/grammar/)
+- #urges: 11 grammar row cites (src/grammar/)
 - #urge-landmark: 1 construction home, 10 grammar row cites (src/grammar/)
 - #feeling-about-a-thing: 12 grammar row cites (src/grammar/)
 - #feeling-no-object: 6 grammar row cites (src/grammar/)
