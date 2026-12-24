@@ -105,6 +105,19 @@ describe("forms drill", () => {
     );
   });
 
+  it("leaves a gloss's English labels alone, though one is spelled as a word of the text the trade respells", () => {
+    const to: Inventory = { name: "concrete and named traded", words: new Map(), senses: new Map(), slots: { ending: new Map([["l", "n"], ["n", "l"]]) } };
+    const text = "zazozon vehohel on blehohel. zalazun vehohel aer.";
+    const trade = new Map([...wordTrade(text, to), ["on", "ol"]]);
+    assert.equal(
+      forward("accept z-Azozon | NAME[v-sit | for | bl-chair] . z-Alazun | v-sit | on.it", text, trade, to),
+      "accept z-Azozol | NAME[v-sit | for | bl-chair] . z-Alazul | v-sit | on.it",
+    );
+    // A realized text holds forms, and its gloss after ` = ` labels; a reading holds forms.
+    assert.equal(forward("realized zalazun vehohel on blehohel. = z-Alazun | on.it", text, trade, to), "realized zalazul vehohen ol blehohen. = z-Alazul | on.it");
+    assert.equal(forward("detail place on of blehohel", text, trade, to), "detail place ol of blehohen");
+  });
+
   it("counts the texts that use a set and those whose values differ", async () => {
     const ctx = drillContext([
       { kind: "doc", text: "yel zazozon vowurol.", page: "p.md", line: 1 },

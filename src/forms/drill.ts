@@ -157,18 +157,25 @@ export function wordTrade(text: string, to: Inventory): Map<string, string> {
  * is a row message's own example (`zodozel gelazem.` in a short reply's message), which a row writes as it stands, so
  * it stays as it is. A name's gloss label is the name as written (name-labels.ts), so one the value holds takes the
  * trade's spelling of the `named` ending (`z-Azozon` → `z-Azozol`, `[Onurel | Alazun]` inside a span's gloss too).
+ * A morph gloss (a parse's value, and what follows ` = ` in a realized one) holds English labels, and no form but
+ * those names: its `on` in `on.it` is the hook `ael`'s label, not the hook `on`, so only its names are respelled.
  */
 export function forward(value: string, text: string, trade: ReadonlyMap<string, string>, to: Inventory): string {
+  const named = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named);
+  const tradedNamed = to.slots.ending?.get(named) ?? named;
+  if (value.startsWith("accept ")) return respellNameLabels(value, named, tradedNamed);
   const realized = /^realized (.*) = /.exec(value);
   const words = realized ? new Map([...trade, ...wordTrade(realized[1]!, to)]) : trade;
   const letters = "[a-z]+(?:'[a-z]+)*";
   const marked = [...words.keys()].filter((word) => !new RegExp(`^${letters}$`).test(word)).sort((a, b) => b.length - a.length);
   const escaped = marked.map((word) => `(?<![a-z])${word.replace(/[.*+?^${}()|[\]\\#-]/g, "\\$&")}(?![a-z0-9])`);
   const runs = new RegExp([...escaped, letters].join("|"), "g");
-  const named = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.named);
-  const tradedNamed = to.slots.ending?.get(named) ?? named;
   const respell = (part: string) => respellNameLabels(part.replace(runs, (run) => words.get(run) ?? run), named, tradedNamed);
-  return value.replace(/`[^`\n]*`|[^`]+|`/g, (part) => (part.length > 1 && part.startsWith("`") && !text.includes(part.slice(1, -1)) ? part : respell(part)));
+  const forms = realized ? realized[0] : value;
+  return (
+    forms.replace(/`[^`\n]*`|[^`]+|`/g, (part) => (part.length > 1 && part.startsWith("`") && !text.includes(part.slice(1, -1)) ? part : respell(part))) +
+    respellNameLabels(value.slice(forms.length), named, tradedNamed)
+  );
 }
 
 /** What one drill run shares across sets: the default tables, the corpus, its index, its default values. */

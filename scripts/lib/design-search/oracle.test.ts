@@ -28,6 +28,15 @@ describe("the oracle", () => {
     assert.ok(report.sweep && report.sweep.ran > 0, "the sweep judged the swap in the rows' witnesses");
   });
 
+  it("judges a trade of word endings the same where a gloss label is spelled as a traded hook (`on.it`)", async () => {
+    const hooks = ["zazozon vehohel on blehohel. zalazun vehohel aer."];
+    const hooksCtx = drillContext(hooks.map((text, i) => ({ kind: "doc" as const, text, page: "p.md", line: i + 1 })));
+    const endings = { name: "trade concrete and named", trade: { "parser.WORD_ENDING_CONSTRUCTIONS": { concrete: "n", named: "l" } } };
+    const report = await judgeCandidate(endings, hooksCtx, { kinds: ["parse", "realize"], examples: hooks, realize: hooks }, recordUnder);
+    assert.deepEqual(failures(report).map((j) => `${j.source}: ${j.expected} / ${j.got}`), []);
+    assert.ok(report.judged.some((j) => j.source === "parse" && j.respelled.includes(" ol ") && j.expected.endsWith("on.it")));
+  });
+
   it("gives a parse its verdict: gained, lost, changed or same", () => {
     assert.equal(verdictOf("parse", "reject a", "accept b"), "gained");
     assert.equal(verdictOf("sub", "accept a", "reject b"), "lost");
