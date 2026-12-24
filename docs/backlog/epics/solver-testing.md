@@ -115,6 +115,19 @@ Each line is one case of a file given to `node scripts/reading.mjs probe FILE`, 
 | `gagugom zerl zalazun vezuyol.` | `gagugom zarl zalazun vezuyol.` | yes | unknown | `stand-in-vowels.md` |
 | `zazozon vehohel. xezem xun zazozor vowurol.` | `zazozon vowurol.` | yes | no | `sentence-linkers.md` |
 | `zazozon vozuyel. xuon hal zazozor vozuyel.` | | clash | no clash | `sentence-linkers.md` |
+| `zazozon thevum vowurol.` | `zazozon thugem vowurol.` | yes | unknown | `knowing.md#live-vs-memory` |
+| `zazozon thevum vowurol. zazozon thugem vowurol vul.` | | clash | no clash | `knowing.md#live-vs-memory` |
+| `verulal thubol th+50.` | `verulal.` | yes | unknown | `number-roles.md#number-as-stance-by-marker` |
+| `zuwen thalor vowurol.` | `zuwen thalol vowurol.` | yes | unknown | `want-and-decide.md#want` |
+| `zuwen thagor vowurol.` | `zuwen thagol vowurol.` | yes | unknown | `intention.md#plan-predict` |
+| `zuwen thoger vowurol.` | `zuwen thogel vowurol.` | yes | unknown | `want-and-decide.md#decision-revisability` |
+| `zazozon huvur vowurol.` | `zazozon huvul vowurol.` | yes | unknown | `already-still-yet.md#stage-of-change` |
+| `zazozon vowurol thahum blerulal.` | `zazozon vowurol thewom thahum blerulal.` | yes | unknown | `cause.md#mechanism` |
+| `zuwen vowurol.` | `zuwenx vowurol.` | yes | unknown | `plurality.md#person-role-x` |
+| `zazozon vowurol hal.` | `zazozon vowurol wamezem hal.` | yes | unknown | `very-and-slightly.md#grading-a-quality` |
+| `zazozon waburom godozel.` | `zazozon godozel.` | yes | unknown | `very-and-slightly.md#grading-a-quality` |
+| `zazozon dogozelx wruabal grazal vayebel.` | `zazozon dogozelx grazal vayebel.` | yes | unknown | `stacked-markers.md#stacked-markers` |
+| `glegol z<kimchi> gamezem.` | `z<kimchi> gamezem.` | yes | unknown | `spans-as-words.md#mention` |
 
 **No page teaches these three directly.** A `u` join after a list its own join has closed denies the whole list (`set-joins.md#and-or-and-denying-a-whole-list`), and `zal` after one item is *just*, so the two together would be *not just*. The solver answers `no` to each question, as if the act itself were denied: `zazozon vowurol val vul.` (`zazozon vowurol.`), `zahelan zal zul vozuyel.` (`zahelan vozuyel.`), `zodozel gelazem gal gul.` (`zodozel gelazem.`).
 

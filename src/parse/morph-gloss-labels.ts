@@ -6,7 +6,7 @@ import { CLOSED } from "../closed-roots.js";
 import { pronounRoot } from "./pronoun-parts.js";
 import { assertNever, invariant } from "../assert.js";
 import { linkerEnglish } from "./linkers.js";
-import { degreeJob } from "./mark-context.js";
+import { degreeJob } from "../forms/word-reads.js";
 import { stripFlagSuffix } from "../flag-label.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isSingleVowel } from "../forms/vowel-parts.js";

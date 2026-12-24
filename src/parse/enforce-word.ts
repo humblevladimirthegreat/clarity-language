@@ -8,7 +8,7 @@ import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
 import { isTopicCompound, linkerEnglish } from "./linkers.js";
 import { rolePronounRoots } from "./resolve.js";
-import { degreeJob } from "./mark-context.js";
+import { degreeJob } from "../forms/word-reads.js";
 import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";

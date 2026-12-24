@@ -5,8 +5,9 @@ import { describe, it } from "node:test";
 
 import { grammarFile } from "../repo-paths.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
+import { checkSlot } from "../parse/slot-match.js";
 import { type HarmlessWord, type KnownWord, runWordTest, wordTestProblems } from "./word-test.js";
-import { HARMLESS_WORDS } from "./word-test-lists.js";
+import { HARMLESS_WORDS, KNOWN_WORDS } from "./word-test-lists.js";
 import { quoteProblems } from "./word-test-quotes.js";
 
 const tables = loadDefaultTables();
@@ -53,6 +54,10 @@ describe("word test: the lists", () => {
     assert.deepEqual(problems("A name keeps its ending. The rest follows."), []);
     assert.deepEqual(problems("A name loses its ending."), ['page.md#kinds: the section no longer holds "A name loses its ending."']);
     assert.deepEqual(problems("keeps its ending."), ['page.md#kinds: "keeps its ending." is no whole sentence']);
+  });
+
+  it("names only slots the parser can read", () => {
+    for (const { slot, to } of [...HARMLESS_WORDS, ...KNOWN_WORDS]) for (const one of to ? [slot, to] : [slot]) checkSlot("word test", one);
   });
 
   it("holds every quote of the harmless list to its page", () => {

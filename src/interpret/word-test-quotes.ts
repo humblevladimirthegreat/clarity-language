@@ -3,11 +3,11 @@ import { citeProblem, normalizeQuote, sectionQuoteText, splitAnchor } from "../g
 import { pageSections } from "../lint/learning-order.js";
 import type { HarmlessWord } from "./word-test.js";
 
-/** Whether a quote is one or more whole sentences of its section: it starts where one starts and ends where one ends. */
+/** Whether a quote is one or more whole sentences of its section: it starts where one starts (after an example's quoted English too) and ends where one ends. */
 function wholeSentences(section: string, quote: string): boolean {
   const own = normalizeQuote(quote);
   if (!/[.!?][)`"]*$/.test(own)) return false;
-  for (let at = section.indexOf(own); at >= 0; at = section.indexOf(own, at + 1)) if (at === 0 || /[.!?:|>)-]/.test(section[at - 1]!)) return true;
+  for (let at = section.indexOf(own); at >= 0; at = section.indexOf(own, at + 1)) if (at === 0 || /(?:[.!?:|>)-]|[.!?]["”])$/.test(section.slice(Math.max(0, at - 2), at))) return true;
   return false;
 }
 

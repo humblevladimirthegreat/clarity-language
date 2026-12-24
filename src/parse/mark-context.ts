@@ -86,7 +86,7 @@ import {
 } from "./tokens.js";
 import { isScaleStem } from "./series.js";
 import type { FormInventory } from "../forms/inventory.js";
-import { writtenJob } from "../forms/word-reads.js";
+import { degreeJob } from "../forms/word-reads.js";
 import { writtenMarkerJob } from "../forms/number-marker.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { isMemberIn } from "../forms/set-jobs.js";
@@ -479,15 +479,6 @@ const W_TARGET_HEADS: [WTarget, TokenType[]][] = [
   ["GlTurn", [GGlBefore.Turn]],
   ["GlCitation", [GGlBefore.Citation]],
 ];
-
-/**
- * A degree word's job in `parser.DEGREE_WORDS` (`very`, `sortOf`; very-and-slightly.md#grading-a-quality): a `/w/` word on
- * a lexicon root that an `/h/` restrictor hosts, as `inventory` spells it; undefined for any other word. The job is what the word means: the gloss, the reader and the realizer take it from here, never from the
- * root the word is spelled on (`wohalal` is *extremely*, though its root is *ocean*).
- */
-export function degreeJob(word: LexWord, inventory: FormInventory): string | undefined {
-  return word.pos === ROLE.nextDescriber && word.family.kind === "content" ? writtenJob("parser.DEGREE_WORDS", word, inventory) : undefined;
-}
 
 /**
  * A `/w/` word that grades the restrictor right after it (`restrictor.degree`, very-and-slightly.md#grading-a-quality):

@@ -30,6 +30,7 @@ import { citesIn, splitAnchor } from "../src/grammar/check.js";
 import { GRAMMAR_FILES } from "../src/grammar/index.js";
 import { loadSoundNames, SOUND_NAME_FILE } from "../src/sound-names.js";
 import { FAMILY_TERMS } from "../src/interpret/inspect-notes.js";
+import { HARMLESS_WORDS } from "../src/interpret/word-test-lists.js";
 import { CONSTRUCTIONS, REJECTIONS } from "../src/grammar/registry.js";
 import { FRAME_KEYS, PAIR_ROWS } from "../src/parse/scope.js";
 import { boundaryCells } from "../src/parse/boundaries.js";
@@ -82,6 +83,7 @@ const REGISTRIES: readonly Registry[] = [
   { name: "discourse-slots", kind: "section", singular: "discourse slot cell", plural: "discourse slot cells" },
   { name: "terms", kind: "section", singular: "inspect term", plural: "inspect terms" },
   { name: "grammar-rows", kind: "section", singular: "grammar row cite (src/grammar/)", plural: "grammar row cites (src/grammar/)" },
+  { name: "harmless-words", kind: "section", singular: "word test quote (word-test-lists.ts)", plural: "word test quotes (word-test-lists.ts)" },
   { name: "cues", kind: "page", singular: "cue (claritish-triggers.csv)", plural: "cues (claritish-triggers.csv)" },
   { name: "flows", kind: "page", singular: "flow (claritish-flows.json)", plural: "flows (claritish-flows.json)" },
   { name: "cheat-sheet", kind: "page", singular: "cheat-sheet row", plural: "cheat-sheet rows" },
@@ -99,6 +101,7 @@ const READ_FILES = new Set([
   "src/parse/boundaries.ts",
   "src/parse/discourse-slots.ts",
   "src/interpret/inspect-notes.ts",
+  "src/interpret/word-test-lists.ts",
   ...GRAMMAR_FILES.map((f) => f.file),
   // Not a registry: it reads the pages that grammar-row cites name, to check each quote (src/grammar/check.ts).
   "scripts/grammar-rows.ts",
@@ -332,6 +335,7 @@ function registryRefs(): RegistryRef[] {
   for (const [family, term] of Object.entries(FAMILY_TERMS)) {
     if (term?.anchor) refs.push(anchorRef("terms", term.anchor, `inspect-notes.ts ${family}`, "docs/meta"));
   }
+  for (const { why, quotes } of HARMLESS_WORDS) for (const { anchor } of quotes) refs.push(anchorRef("harmless-words", anchor, `word-test-lists.ts ${why}`));
   // A grammar file's rows cite the sections they rest on (src/grammar/check.ts reads the same cites).
   for (const file of GRAMMAR_FILES) {
     for (const cite of citesIn(file)) {
