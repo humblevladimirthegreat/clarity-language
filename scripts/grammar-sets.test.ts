@@ -11,7 +11,7 @@ import { buildSync } from "esbuild";
 
 import { GRAMMAR_SETS, membersOf } from "../src/grammar/sets.generated.ts";
 import type { FormTable, JobList } from "../src/grammar/types.ts";
-import { camelKind, collectRejectionIds, copyErrors, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, JOBS_OUTPUT, kindSets, listSet, OUTPUT, renderDataForms, renderIds, renderJobs, renderSets, syncSets, tableSet, typeBase, WORD_GRAMMAR, writePasses } from "./grammar-sets.ts";
+import { camelKind, collectRejectionIds, copyErrors, collectSets, DATA_FORMS_OUTPUT, dataForms, dataRows, IDS_OUTPUT, inventorySet, jobErrors, JOBS_OUTPUT, kindSets, listSet, OUTPUT, renderDataForms, renderIds, renderJobs, renderSets, syncSets, tableSet, typeBase, WORD_GRAMMAR, withParserSets, writePasses } from "./grammar-sets.ts";
 import { readImportGraph } from "./lib/test-imports.ts";
 
 /** A `.js` specifier read as the `.ts` beside it, as tsx maps it. */
@@ -57,6 +57,40 @@ describe("grammar-sets --write", () => {
     } finally {
       rmSync(root, { recursive: true, force: true });
     }
+  });
+
+  it("settles from data files whose spellings moved, though the rows expand against the set file of the old spellings", () => {
+    const root = sceneCheckout();
+    const run = (...args: string[]) => spawnSync(process.execPath, [TS_FOR_JS, "scripts/grammar-sets.ts", ...args], { cwd: root, encoding: "utf8" });
+    try {
+      const words = join(root, "data", "closed-words.csv");
+      const moved = readFileSync(words, "utf8").replace(/^ael,/m, "aen,");
+      assert.match(moved, /^aen,/m);
+      writeFileSync(words, moved);
+      const check = run();
+      assert.equal(check.status, 1);
+      assert.match(check.stderr, /sets\.generated\.ts is stale\. Fix/);
+      const first = run("--write");
+      assert.equal(first.status, 0, first.stderr);
+      assert.match(readFileSync(join(root, OUTPUT), "utf8"), /"aen"/);
+      const second = run("--write");
+      assert.equal(second.status, 0, second.stderr);
+      assert.doesNotMatch(second.stdout, /wrote/);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it("keeps the parser sets of the set file that the inventories lack, and no other set of it", () => {
+    const sets = withParserSets([{ name: "closed.turn", members: ["yon"], jobs: ["ask"] }], {
+      "closed.turn": { members: ["yol"], jobs: ["ask"] },
+      "closed.gone": { members: ["yom"] },
+      "parser.NESTED_KINDS": { members: ["quote"] },
+    });
+    assert.deepEqual(sets, [
+      { name: "closed.turn", members: ["yon"], jobs: ["ask"] },
+      { name: "parser.NESTED_KINDS", members: ["quote"], jobs: [] },
+    ]);
   });
 
   it("runs again while a run writes, and fails when the files never settle", async () => {
@@ -256,8 +290,8 @@ describe("grammar-sets", () => {
     ]);
   });
 
-  it("the generated rejection ids are current (fix: npm run grammar-sets -- --write)", () => {
-    assert.equal(readFileSync(join(import.meta.dirname, "..", IDS_OUTPUT), "utf8"), renderIds(collectRejectionIds()));
+  it("the generated rejection ids are current (fix: npm run grammar-sets -- --write)", async () => {
+    assert.equal(readFileSync(join(import.meta.dirname, "..", IDS_OUTPUT), "utf8"), renderIds(await collectRejectionIds()));
   });
 });
 

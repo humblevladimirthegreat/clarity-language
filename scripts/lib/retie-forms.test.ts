@@ -2,13 +2,46 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { FormsMap } from "../../src/forms/map.js";
-import { FORMS_REGENERATE, headingIdMoves, respellMorphNameLabels } from "./retie-forms.ts";
+import { FORMS_REGENERATE, headingIdMoves, respellMorphNameLabels, runFormsSteps, stepCommand, type FormsStep } from "./retie-forms.ts";
 
 describe("retie-forms", () => {
-  it("writes the exception list again after the set files it reads, before the row blocks that may stop on a stamp", () => {
-    const names = FORMS_REGENERATE.map((script) => script[0]);
-    assert.deepEqual(names, ["grammar-sets", "grammar-exceptions", "grammar-rows", "cheat-sheet-blocks"]);
-    assert.deepEqual(FORMS_REGENERATE[1], ["grammar-exceptions", "--", "--write"]);
+  it("runs the set files and the word parser first, and the row blocks that may stop on a stamp after everything else", () => {
+    assert.deepEqual(FORMS_REGENERATE.map(stepCommand), [
+      "npm run grammar-sets -- --write",
+      "npm run generate:word",
+      "npm run grammar-exceptions -- --write",
+      "npm run unassigned-rows -- --write",
+      "npm run page-readers -- --write",
+      "npm run cheat-sheet-blocks -- --write",
+      "UPDATE_GOLDEN=1 npm test -- --test-name-pattern solve- src/interpret/translate.test.ts",
+      "UPDATE_GOLDEN=1 npm test -- src/grammar/expand-rows.test.ts",
+      "npm run grammar-rows -- --render --write",
+    ]);
+  });
+
+  it("goes on past a step that fails, stops at one the rest need, and names each command left as the last lines", () => {
+    const steps: FormsStep[] = [{ args: ["run", "a"], needed: true }, { args: ["test", "--", "b"], env: { UPDATE_GOLDEN: "1" } }, { args: ["run", "c"], first: "read it" }];
+    /** The steps run when those of `failing` fail, and the lines after the message's first. */
+    const outcome = (...failing: string[]): { ran: string[]; left: string[] } => {
+      const ran: string[] = [];
+      const run = (step: FormsStep): void => {
+        ran.push(step.args.at(-1)!);
+        if (failing.includes(step.args.at(-1)!)) throw Object.assign(new Error("exit 1"), { status: 1 });
+      };
+      try {
+        runFormsSteps(steps, () => {}, run);
+      } catch (error) {
+        const lines = (error as Error).message.split("\n");
+        assert.match(lines.at(-1)!, /^Then .*npm run build/);
+        return { ran, left: lines.slice(1, -1) };
+      }
+      return { ran, left: [] };
+    };
+    const [a, b, c] = ["  npm run a", "  UPDATE_GOLDEN=1 npm test -- b", "  npm run c  (first read it)"];
+    assert.deepEqual(outcome(), { ran: ["a", "b", "c"], left: [] });
+    assert.deepEqual(outcome("b"), { ran: ["a", "b", "c"], left: [b] });
+    assert.deepEqual(outcome("b", "c"), { ran: ["a", "b", "c"], left: [b, c] });
+    assert.deepEqual(outcome("a"), { ran: ["a"], left: [a, b, c] });
   });
 
   it("respells a morph line's name labels as a trade of concrete and named moves the named ending, and nothing else", () => {
