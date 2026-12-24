@@ -1272,6 +1272,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1436,6 +1437,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1595,6 +1597,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2005,6 +2008,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2147,6 +2151,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2288,6 +2293,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2497,6 +2503,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2634,6 +2641,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2836,6 +2844,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call ran to its timeout
   - summaries-data-homes 2026-12-23: harm, 1 `deny-stdin-read` fire (P1, 23:21:35, pack call 41) on `sed -n … $f` whose `f=$(grep -rln …)` in the same command names an existing file (`src/lexicon-search.ts`), so it would not have blocked; 1 retry (call 42, about 29k); 0 `diagnose-background` fires, no heredoc call hung
   - forms-drill-moves-by-parts 2026-12-23: not exercised, heredoc calls by both phase owners, none hung; 0 `deny-stdin-read` and 0 `diagnose-background` fires
+  - plan-then-stops 2026-12-23: not exercised, at least 10 heredoc Bash calls by the phase owner, 0 `deny-stdin-read` and 0 `diagnose-background` fires, and no call ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3186,6 +3195,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3348,6 +3358,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3545,6 +3556,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3672,6 +3684,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -3882,6 +3895,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -4031,6 +4045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4154,6 +4169,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4277,6 +4293,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4399,6 +4416,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -4521,6 +4539,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4738,6 +4757,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -4857,6 +4877,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -4976,6 +4997,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -5095,6 +5117,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -5212,6 +5235,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -5329,6 +5353,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -5446,6 +5471,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -5562,6 +5588,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -5679,6 +5706,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -5795,6 +5823,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -5910,6 +5939,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -6079,6 +6109,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -6187,6 +6218,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -6294,6 +6326,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -6400,6 +6433,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -6502,6 +6536,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -6603,6 +6638,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -6704,6 +6740,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -6816,6 +6853,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, the preflight did not park; the match is call 8, a `git log` lookup beside a queue status check
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -6926,6 +6964,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -7019,6 +7058,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -7151,6 +7191,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -7241,6 +7282,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -7353,6 +7395,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -7442,6 +7485,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -7531,6 +7575,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -7731,6 +7776,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -7816,6 +7862,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -7954,6 +8001,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -8052,6 +8100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -8132,6 +8181,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -8212,6 +8262,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, no test file was deleted; both matches named the changed tests
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -8292,6 +8343,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -8422,6 +8474,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -8497,6 +8550,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -8572,6 +8626,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -8646,6 +8701,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -8715,6 +8771,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -8822,6 +8879,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -8886,6 +8944,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -8950,6 +9009,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -9073,6 +9133,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, the owner never ran `grammar-rows -- --summary-only`; its one `outline -- --prose` call (call 22, 2 sections, about 1k tokens, 5k of carry) is judged under OPT-177
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -9145,6 +9206,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -9197,6 +9259,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -9248,6 +9311,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -9396,6 +9460,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -9437,6 +9502,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -9477,6 +9543,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for the 10.3 min gap (the start baseline waited 6.7 min for the heavy slot and ran 5.6 min)
   - summaries-data-homes 2026-12-23: not exercised, no *Machine stops* section; `heavy-runs.jsonl` and the transcripts account for the gaps inside the phases (baselines, verifies, engine diffs), and the 53 min between sessions was the wait for the user's answer
   - forms-drill-moves-by-parts 2026-12-23: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for P2's 4.3 min of lock waits (179 s and 76 s, beside `summaries-data-homes`), and the runner's log for the 29.7 min between the phases (a reload)
+  - plan-then-stops 2026-12-23: not exercised, no *Machine stops* section; the two gaps (3.3 and 4.8 min) were an `engine-diff` (54 s wait, 54 s run) with its generators, and the full `verify` (12 s wait, 237 s run)
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -9518,6 +9585,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, the `grammar-markdown` warning reached the owner, but it wrote no foreign-word fence; `lint-md-balance.mjs` ran once, chained with other lints (call 48), and found nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -9559,6 +9627,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: no effect, the clusters edited docs but the owner never ran `--changed --lints`; all 5 scoped checks (calls 17, 32, 45, 51 and 61) passed first time
   - summaries-data-homes 2026-12-23: helped, `--changed --lints` ran twice and caught lint faults both times before a full scoped check: P1 call 45 (44 s, `lint meta docs` and `lint fallbacks`), after which C2's scoped check passed first time (call 46, 91 s), and P2 call 50 (47 s, `lint fallbacks`); P2's first scoped check (call 34, 231 s) ran without it and failed on `unassigned rows` and tests
   - forms-drill-moves-by-parts 2026-12-23: no effect, P1's C1 added a file, but neither owner ran `--changed --lints`; both scoped checks (P1 call 52, P2 call 39) passed first time
+  - plan-then-stops 2026-12-23: no effect, `--changed --lints` ran first on C2 (call 43, 51 s) and passed, so it caught nothing; the scoped check after it (call 44, 86 s) passed first time
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -9617,6 +9686,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: helped, 1 `guard-wait-loop` deny (P2 call 46, a wait on `pgrep -f`); the next wait (call 47) was one foreground `until` loop on the task's output file, and so was the wait on the full `verify` (call 56)
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -9658,6 +9728,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-158 Time one test file alone against its budget
 
@@ -9699,6 +9770,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -9784,6 +9856,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, no recording step named a failing test; the full `verify` failed on `word-shape.test.ts`, which the owner had not recorded
   - summaries-data-homes 2026-12-23: not exercised, trigger not met: P2 call 40's recording step named `src/forms/map.test.ts` as failing, and the scoped check chained after it (281 s) failed on that test, but both full verifies after a recording step passed; the step's exit code was hidden by `| tail -1 &&`
   - forms-drill-moves-by-parts 2026-12-23: not exercised, trigger not met: both full `verify` runs passed (230 s and 304 s)
+  - plan-then-stops 2026-12-23: not exercised, trigger not met: no recording step named a failing test, and the one full `verify` passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -9825,6 +9898,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -9899,6 +9973,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -9977,6 +10052,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, `outline --cluster` (call 6) showed no `open follow-up` line, and the owner met no item late
   - summaries-data-homes 2026-12-23: not exercised, `outline --cluster` printed open follow-ups in both phases (P1 call 27, P2's opening calls; lines 12, 38 and 47 of `follow-ups.md`), none of which the change settled; no owner widened the story for them or reported one met late
   - forms-drill-moves-by-parts 2026-12-23: not exercised, `outline --cluster` printed one open follow-up in P1 (`follow-ups.md` line 47, on `grammar-rows --summary-only`), which the change did not touch; neither owner widened the story or met an item late
+  - plan-then-stops 2026-12-23: not exercised, `outline --cluster` (call 46) printed no `open follow-up` line, and the owner met no item late
 
 ### OPT-169 Warn when a saved search is cut by head
 
@@ -10005,6 +10081,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -10091,6 +10168,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -10112,6 +10190,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -10132,6 +10211,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, no row id was removed or renamed and no file was added under `src/grammar/`
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, the matched greps looked for removed function names and doc anchors; no row id was removed or renamed and no file was added under `src/grammar/`
+  - plan-then-stops 2026-12-23: not exercised, the matched greps mapped mentions of `xevewom` and callers; no row id was removed or renamed and no file was added under `src/grammar/`
 
 ### OPT-176 Name the backlog test when a story or an epic is edited
 
@@ -10149,6 +10229,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -10165,6 +10246,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - forms-follow-ups-2026-12-23 2026-12-23: not exercised, probe matched nothing
   - summaries-data-homes 2026-12-23: not exercised, probe matched nothing
   - forms-drill-moves-by-parts 2026-12-23: not exercised, probe matched nothing
+  - plan-then-stops 2026-12-23: helped, 1 `grammar-prose` fire (call 15, a 193-line `sed -n` of `sentence-linkers.md`); the owner's next read of other stage pages went through `outline -- --prose` (call 22, 2 sections, about 1k tokens, 5k of carry), and its later slice of `sentence-linkers.md` (call 55, 21 lines) was to edit it
 
 ### OPT-178 Wait for the start baseline only before a scoped check
 
@@ -10178,3 +10260,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --wait/`
 - **Status:** trial
 - **Runs:**
+  - plan-then-stops 2026-12-23: not exercised, probe matched nothing
