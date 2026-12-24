@@ -8,7 +8,7 @@ import type { FormInventory } from "../forms/inventory.js";
 import { listHolds } from "../forms/job-lists.js";
 import { rootEndingJob } from "../forms/word-reads.js";
 import { labelOf } from "./morph-gloss-tables.js";
-import type { LexWord } from "./types.js";
+import type { LexWord, XFamily } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 
 /** Each linker's English tag by its job in `parser.LINKER_ENGLISH`. */
@@ -24,11 +24,14 @@ const LINKER_TAG: Record<string, string> = {
   byTheWay: "by-the-way",
 };
 
-/** An `x` compound (role compound, ordinary compound, numeric prefix) used as a topic word. */
+/** The `x` compounds that name a thing: a role compound, an ordinary compound, a numeric prefix, and a side of someone (`xewuhothazozon` *west of Azozon*). */
+const TOPIC_COMPOUNDS: ReadonlySet<XFamily> = new Set(["role", "compound", "numeric", "lateral"]);
+
+/** An `x` compound used as a topic word. */
 export function isTopicCompound(word: LexWord): boolean {
   const family = word.family;
   if (word.pos !== ROLE.joiner || family.kind !== "x" || word.overlay) return false;
-  return family.xFamily === "role" || family.xFamily === "compound" || family.xFamily === "numeric";
+  return TOPIC_COMPOUNDS.has(family.xFamily);
 }
 
 /** English tag of a published linker, or undefined when this `/x/` word is not one. */

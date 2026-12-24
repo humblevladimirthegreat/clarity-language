@@ -23,7 +23,7 @@ Sections named by data:
 - #number-as-interjection-by-marker: 1 construction home, 7 grammar row cites (src/grammar/)
 - #number-as-discourse-marker-by-marker: 1 construction home, 6 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #number-as-degree: 1 rejection, 14 grammar row cites (src/grammar/)
-- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 23 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #number-as-stance-by-marker: 1 construction home, 2 rejections, 1 interpreter class, 1 frame key, 24 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- number-roles.md
 -->
@@ -267,9 +267,9 @@ No other blank is used on `/w/` (`wrer`, `wrur`).
 
 ### A number as how likely {#number-as-stance-by-marker}
 <a id="likelihood"></a>
-<!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra`{data-form=form.numberMarker.plus} + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%). Digitless `th+` / `th-`{data-form=form.roleLetter.stance+form.writtenMarker.minus} (spelled `thral` / `thrul`) = likely / unlikely with no figure. `th_N` = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `th#N` (N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Nothing goes in `/b/` right after a number on `/th/`: a noun, a name or a date there = not a sentence. Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`th~+70`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named level (`th@+95`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
+<!-- Agent summary: `/th/` + number = stance on the whole claim: how likely, which numbered source, or how many hands. Spoken `thr…`. `ra`{data-form=form.numberMarker.plus} + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%); over 100 not used (`th+150`). Digitless `th+` / `th-`{data-form=form.roleLetter.stance+form.writtenMarker.minus} (spelled `thral` / `thrul`) = likely / unlikely with no figure. `th_N` = according to source N (footnote, reference, exhibit); digitless `th_` = per a source not named. `th#N` (N from 2; `throgel` third-hand) = N-th hand: hands between the event and the speaker, any channel that is not first-hand. *30% unlikely* → likelihood of the claim itself (`th+70`). Not used: `th-N` with digits, `th#-N`, `th#1` (first-hand is a live look or a memory, each with its own channel word: `thugem`, `thevum`; rank from 2 as in #number-as-degree). Nothing goes in `/b/` right after a number on `/th/`: a noun, a name or a date there = not a sentence. Endings: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} about (`th~+70`), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named level (`th@+95`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} same likelihood as before (`th=+70`); digitless `thrar` how likely? under question, `thror` how many hands? -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #number-as-stance-by-marker | rows 9ca0d38b57f6 | prose ed59e4b5531d | confirmed by agent 2026-12-24, prose changed
+stamp: #number-as-stance-by-marker | rows 37938a5ca922 | prose df50acd67815 | confirmed by agent 2026-12-24, prose changed
 rows: 4 (src/grammar/numbers/roles.ts)
 form pos.stance | set parser.NUMBER_FEATURE_CONSTRUCTIONS
 row number.pos.stance | word | allowed
@@ -285,11 +285,11 @@ row number.reserved.stanceMinus | word | open | rejects stanceNumber
   teach: zalazun vowurol thrul. ; zalazun vowurol th+70.
   reject: zalazun vowurol thrudol.
 row number.reserved.stanceLikelihoodRange | word | open | rejects stanceLikelihoodRange
-  slot: th family number body(markers ra, digits 1..)
+  slot: th family number body(markers ra, digits 1..) ; th family number body(markers ra, digits 0, special, exponent sign + value 2..)
   predicate: stanceLikelihoodRange (kept as code)
-  note: A likelihood is already a percent: `%` would say it twice, and a figure over 100 (*150% likely*) has no guessable reading.
+  note: A likelihood is already a percent: `%` would say it twice, and a figure over 100 (*150% likely*) or a size over 100 (`th+e2`, *hundreds of percent*) has no guessable reading.
   advice: Write the percent from 0 to 100 with no `%` (`th+70`); for *certain*, `thrawal` (`th+e`).
-  also cites: special-values.md#special-number-as-stance, special-values.md#special-number-as-stance
+  also cites: number-roles.md#number-as-stance-by-marker, special-values.md#special-number-as-stance, special-values.md#special-number-as-stance, special-values.md#special-number-as-stance
   accept: zalazun vowurol th+70.
   teach: zalazun vowurol th+70.
   reject: zalazun vowurol th+70%.
@@ -314,7 +314,7 @@ A number on `/th/` is your [stance](/clause#stance-th) on the whole claim: how l
 >
 > "Alazun is probably walking." (I'd put it at 70%)
 
-With `ra`{data-form=form.numberMarker.plus}, `th+N` is a likelihood of N percent: `th+70` is *70% likely*, and `th+99` is *99% likely*. The digits are already a percent, from 0 to 100, so don't add `%`.
+With `ra`{data-form=form.numberMarker.plus}, `th+N` is a likelihood of N percent: `th+70` is *70% likely*, and `th+99` is *99% likely*. The digits are already a percent, from 0 to 100, so don't add `%`. A number over 100 is no likelihood, so `th+150` isn't used.
 
 When you have no figure to give, leave the digits out. `th+` is spelled `thral` and `th-`{data-form=form.roleLetter.stance+form.writtenMarker.minus} is spelled `thrul`:
 

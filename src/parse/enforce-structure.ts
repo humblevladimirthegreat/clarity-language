@@ -8,15 +8,16 @@ import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceHosted, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
 import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
-import { isGenitiveHookWord, itemHookJob, nextUnit } from "./hook-jobs.js";
+import { isGenitiveHookWord, itemHookJob, nextUnit, phraseRole, sameRolePhrases } from "./hook-jobs.js";
 import { bodySign } from "../forms/number-body.js";
-import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
+import { kinNumber } from "./kin-number.js";
+import { rolePronounRoots, isTopicPronoun, isGenericPronoun, isQuantifierFence } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { hasVowel } from "../forms/vowel-parts.js";
-import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, ParseResult, Pos, Series, TurnWordMods, Unit } from "./types.js";
+import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ParseResult, Series, TurnWordMods, Unit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, hostedJoin, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
@@ -335,14 +336,6 @@ function edgeWord(unit: Unit | undefined, edge: "first" | "last"): LexWord | und
   return edge === "first" ? content[0] : content.at(-1);
 }
 
-/** The role a clause unit fills: a noun phrase's slot, a verb phrase, or its first word's letter; none for a hook or a clause. */
-function unitRole(unit: Unit | undefined): Pos | undefined {
-  if (!unit || unit.kind === "hook" || unit.kind === "clauseCoord" || unit.kind === "island" || unit.kind === "linker") return undefined;
-  if (unit.kind === "np") return unit.coord.level;
-  if (unit.kind === "vp") return ROLE.verb;
-  return edgeWord(unit, "first")?.pos;
-}
-
 /** A fill-ask blank as a whole phrase: one join word on **-r** with no items (`zar`, `dar`, `var`). */
 function isBlankUnit(unit: Unit | undefined): boolean {
   const parts = unit?.kind === "np" || unit?.kind === "vp" ? unit.coord.parts : undefined;
@@ -359,7 +352,7 @@ function isBlankUnit(unit: Unit | undefined): boolean {
 function enforceSameRoleWord(units: Unit[], at: number, position: Position | undefined, tables: ClassifyTables): void {
   const unit = units[at] as Extract<Unit, { kind: "hook" }>;
   const next = units[at + 1];
-  const role = unitRole(next);
+  const role = phraseRole(next);
   const run = [unit.word.raw, edgeWord(next, "first")?.raw].filter(Boolean).join(" ");
   // Code, not the rows `reserved.sameRoleExtraNoun` and its `.b`: their slot kind `hook` does not pick out a same-role
   // word, whose family is a content word's (run-state E13, Fields).
@@ -369,9 +362,9 @@ function enforceSameRoleWord(units: Unit[], at: number, position: Position | und
   // An opening hook opens its clause, so no clause word stands before it.
   if (position) enforceAt(position, { word: unit.word, job: unit.job, detail: run }, tables);
   if (!role) throw new ConstructionError("sameRoleSides", run);
-  const before = unitRole(units[at - 1]) === role;
-  const fronted = isBlankUnit(next) && !units.slice(0, at).some((u) => unitRole(u) === role);
-  const after = fronted && units.slice(at + 2).some((u) => unitRole(u) === role);
+  const before = phraseRole(units[at - 1]) === role;
+  const fronted = isBlankUnit(next) && !units.slice(0, at).some((u) => phraseRole(u) === role);
+  const after = fronted && units.slice(at + 2).some((u) => phraseRole(u) === role);
   if (!before && !after) throw new ConstructionError("sameRoleSides", run);
 }
 
@@ -392,12 +385,14 @@ export function enforceDependentContent(clause: Clause): void {
   // A noun stand-in (`zarl`) runs on into same-role nouns after it, which belong to the next sentence.
   const host = clause.units.at(-1);
   if (host?.kind === "np" && host.coord.parts.some((part) => part.items.length > 1)) return;
-  const units = dependent.clause.units;
-  if (!units.every((unit) => unit.kind === ROLE.adverb)) return;
-  const loneSake = units.length === 1 && units[0]!.kind === ROLE.adverb && units[0]!.unit.word.reading === "sake";
-  if (loneSake) return;
-  const words = units.map((unit) => (unit.kind === ROLE.adverb ? unit.unit.word.raw : "")).join(" ");
-  throw new ConstructionError("dependentStanceOnly", `${dependent.orodo.raw} ${words}`);
+  const words = stanceOnly(dependent.clause.units);
+  if (words.length > 0) throw new ConstructionError("dependentStanceOnly", [dependent.orodo, ...words].map((word) => word.raw).join(" "));
+}
+
+/** The words of a clause of `/h/` and `/th/` words alone, which names no event and no thing; none for any other clause, and for a lone sake word, a whole sentence. */
+function stanceOnly(units: readonly Unit[]): LexWord[] {
+  const words = units.flatMap((unit) => (unit.kind === ROLE.adverb ? [unit.unit.word] : []));
+  return words.length < units.length || (words.length === 1 && words[0]!.reading === "sake") ? [] : words;
 }
 
 /**
@@ -546,9 +541,15 @@ export function enforceUnitList(units: Unit[], tables: ClassifyTables): void {
     if (unit.kind === "hook") enforcePlacementRow("hookPlainLandmark", { word: unit.word, job: unit.job }, tables);
     // A hook on a noun, or an extra-noun hook, ends its list: the same role after its landmark would be a list going on past the hook (list-structure.md#a-word-for-the-whole-list).
     if (unit.kind === "hook" && (unit.onLeft || unit.job === "extraNoun") && sameRoleNps(units[i - 1], units[i + 2])) throw new ConstructionError("listHookNotLast", unit.word.raw);
-    // A clause hook between two phrases of one role (hooks.md#including-am-al).
+    // A clause hook between two phrases of one role (hooks.md#including-am-al): the phrases' roles agree (`zuvayal gelazem
+    // ul zazozon`), or the words right beside the hook do (`zodozel gelazem al gonumul`, two adjectives of one noun).
     if (unit.kind === "hook") {
-      const sides = { before: unitWords(units[i - 1]).reverse(), after: unitWords(units[i + 1]), afterClauseJoin: units[i - 1]?.kind === "clauseCoord" };
+      const sides = {
+        before: unitWords(units[i - 1]).reverse(),
+        after: unitWords(units[i + 1]),
+        afterClauseJoin: units[i - 1]?.kind === "clauseCoord",
+        sameRole: sameRolePhrases(units[i - 1], units[i + 1]),
+      };
       enforceSidesRow("hookSameRole", { word: unit.word, job: unit.job }, sides, tables);
       // Two number ends of a range share one line (ranges.md#number-ranges).
       if (unit.job === "span") enforceSidesRow("rangeEndpointKind", { word: unit.word, job: unit.job }, sides, tables);
@@ -649,6 +650,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           // A noun takes at most one as-of word, a pair or a resume (as-of.md#as-of).
           if (node.pkg.adjs.filter((adj) => isAsOfOverlay(adj.word)).length > 1) throw new ConstructionError("asOfPerHost", "two as-of pairs on one noun");
           node.pkg.adjs.forEach((adj, i) => enforceHingeStack(node.pkg.adjs[i - 1], adj));
+          enforceGenericNumber(node.pkg);
           // A hook + `/b/` before a list's join word rides on the last item as a hosted pair (buildNpCoord). The pair is
           // no unit of the clause's list, so the unit-list hook rows run here: a resume hook takes no landmark.
           for (const adj of node.pkg.adjs) {
@@ -735,9 +737,8 @@ export function enforceFenceTag(node: AstNode): void {
   if (node.kind !== "np") return;
   node.coord.parts.forEach((part, i) => {
     const join = part.join;
-    if (!part.tag || join?.family.kind !== "joinMarker") return;
+    if (!part.tag || join?.family.kind !== "joinMarker" || !isQuantifierFence(join)) return;
     const series = join.family.series;
-    if (!((series === SERIES.everythingBut && join.ending !== ENDING.named) || series === SERIES.not)) return;
     if (part.tag.ending === ENDING.named) throw new ConstructionError("tagConstantBound", `${join.raw} ${part.tag.raw}`);
     const before = node.coord.parts[i - 1]?.join;
     if (series === SERIES.not && part.items.length === 0 && before?.family.kind === "joinMarker" && before.family.series === SERIES.everythingBut) {
@@ -764,6 +765,16 @@ export function enforceTagHost(node: AstNode): void {
     throw new ConstructionError("tagPronoun", `${head.raw} ${node.pkg.tag.raw}`);
   }
   enforceTagCount(node.pkg.tag, `${head.raw} ${node.pkg.tag.raw}`);
+}
+
+/**
+ * The generic pronoun takes no number, since it already means people at large (the row `genericNumber`,
+ * pronouns.md#generic-pronoun; D-104). A kin number names a relative and counts nobody: `zeyen growubal`.
+ */
+export function enforceGenericNumber(pkg: NpPackage): void {
+  if (!isGenericPronoun(pkg.head)) return;
+  const number = [...pkg.glAdjs, ...pkg.adjs].find((adj) => adj.word.family.kind === "number" && kinNumber(adj.word) === undefined);
+  if (number) throw new ConstructionError("genericNumber", `${pkg.head.raw} ${number.word.raw}`);
 }
 
 /** The `tagPlural` row's phrase case: a tag **-l** with **-x** right after the phrase or list it names. */
@@ -878,6 +889,27 @@ function enforceLeadingFence<T extends { join?: LexWord }>(parts: T[], isEmpty: 
   if (parts.length >= 2 && first && isEmpty(first) && first.join) enforceAt("listFirst", { word: first.join }, tables);
 }
 
+/**
+ * The stand-in a sentence ends on, whose content is the next sentence when that one opens with no act word, call, hook or
+ * linker and is said by the same person (dependents.md#hinges), or undefined.
+ */
+function standInRightBefore(result: ParseResult, context: VerblessContext, utteranceIndex: number, bodyIndex: number): LexWord | undefined {
+  const utterance = result.utterances[utteranceIndex]!;
+  const { leadForce, force, vocatives, polars, interjections, hook } = utterance.left;
+  if (utterance.bodies[bodyIndex]!.linker) return undefined;
+  if (bodyIndex === 0 && (leadForce ?? force ?? hook ?? [...vocatives, ...polars, ...interjections][0])) return undefined;
+  const before = sentenceRightBefore(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
+  if (before?.bodyIndex === undefined) return undefined;
+  const speakers = result.resolve?.speakers;
+  if (speakers) {
+    const at = result.utterances.slice(0, utteranceIndex).reduce((n, u) => n + Math.max(u.bodies.length, 1), bodyIndex);
+    if (speakers[at] !== speakers[at - 1]) return undefined;
+  }
+  let last: LexWord | undefined;
+  visitClause(result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex]!.clause, { word: (word) => void (last = (word.at ?? 0) >= (last?.at ?? 0) ? word : last) });
+  return last && isStandIn(last) ? last : undefined;
+}
+
 /** A clause's words in text order, each once (a hinge's stand-in is visited as hosted and as the dependent's), for an error's detail. */
 function clauseText(clause: Clause): string {
   const words = new Set<LexWord>();
@@ -917,6 +949,10 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
         throw new ConstructionError("topicOnlyQuestion", `${act.raw} ${body.linker!.raw}`);
       if (!body.punct || verblessKind(result.utterances, context, utteranceIndex, bodyIndex) !== "shortReply") return;
       const { units } = body.clause;
+      // The sentence after a stand-in's period is its content, as it is with none (`enforceDependentContent`).
+      const stances = stanceOnly(units);
+      const standIn = stances.length > 0 ? standInRightBefore(result, context, utteranceIndex, bodyIndex) : undefined;
+      if (standIn) throw new ConstructionError("dependentStanceOnly", [standIn, ...stances].map((word) => word.raw).join(" "));
       const feeling = units.some((unit) => unit.kind === ROLE.adverb && unit.unit.word.pos === ROLE.stance && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);

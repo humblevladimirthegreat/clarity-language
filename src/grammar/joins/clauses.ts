@@ -377,6 +377,7 @@ export const grammar = {
         "list-structure.md#fence-nesting": "The section states the clause-join grouping rule only to point at joins.md#clause-joins and shows no clause join; the row's teaching witnesses stand there.",
       },
       accept: [
+        { text: "zodozel gelazem xam zogozel guzemel.", teach: true },
         { text: "zazozon vowurol xam zalazun veruvol.", teach: true },
         { text: "zazozon vowurol xel zalazun veruvol xel zahelan vezuvel.", teach: true },
         { text: "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.", teach: true },
@@ -599,7 +600,7 @@ export const grammar = {
       { anchor: "joins.md#negation-u", order: ["joinSeries.not#deny-listed-items (src/grammar/joins/lists.ts)", "sentence.unit.adjectiveCoord (src/grammar/joins/lists.ts)", "joinSeries.not#denial-is-join (src/grammar/joins/lists.ts)", "joinSeries.not#two-lists-in (src/grammar/joins/lists.ts)", "noise#same-as-tail"] },
       { anchor: "joins.md#everything-ua", order: ["joinSeries.everythingBut#everything-everyone-standalone", "joinSeries.everythingBut#one-item-before", "joinSeries.everythingBut#kind-after-it", "slot.newMember#order-such-phrase", "slot.newMember#each-dog-may", "reader joinSeries.everythingBut#who-did-what", "pending", "slot.newMember#table-phrase-takes", "slot.newMember#first-mention-noun", "reader joinSeries.everythingBut#command-and-kind"] },
       { anchor: "joins.md#rank-o", order: ["joinSeries.rankMore#rank-priority-favorite", "reader joinSeries.rankMore#joins-are-set", "reader joinSeries.rankMore#before-matters-more", "joinSeries.rankMore#one-item-closed", "noise#same-as-tail"] },
-      { anchor: "joins.md#unspecified-member-r-phrase", order: ["reader token.join#something-someone-one (src/grammar/joins/lists.ts)", "reader token.join#vowel-keeps-its (src/grammar/joins/lists.ts)", "stackedJoinResume#slots (src/grammar/joins/verbs.ts)", "join.plural", "token.join#near-misses-on (src/grammar/joins/lists.ts)", "stackedJoinResume#endings-on-join (src/grammar/joins/verbs.ts)", "token.join (src/grammar/joins/lists.ts)", "sentence.adjectiveCoordPart.adjectiveJoinClose (src/grammar/joins/lists.ts)"] },
+      { anchor: "joins.md#unspecified-member-r-phrase", order: ["reader token.join#something-someone-one (src/grammar/joins/lists.ts)", "reader token.join#vowel-keeps-its (src/grammar/joins/lists.ts)", "pointerUnbound (src/grammar/pronouns/pointers.ts)", "stackedJoinResume#slots (src/grammar/joins/verbs.ts)", "join.plural", "token.join#near-misses-on (src/grammar/joins/lists.ts)", "stackedJoinResume#endings-on-join (src/grammar/joins/verbs.ts)", "token.join (src/grammar/joins/lists.ts)", "sentence.adjectiveCoordPart.adjectiveJoinClose (src/grammar/joins/lists.ts)"] },
       { anchor: "joins.md#clause-joins", order: ["sentence.clause.midJoin#joining-whole-clauses", "sentence.clause.midJoin#groups-by-right", "sentence.bodyClause.crossJoin", "choiceJoinOpens (src/grammar/dependents/linkers.ts)", "pending", "sentence.clause.midJoin#each-joined-clause", "reader sentence.clause.midJoin#command-asks-for", "clauseSingleItem", "sentence.clauseItem.standIn", "clauseJoinSeries", "sentence.clause.midJoin#near-miss-sentence"] },
     ],
   },

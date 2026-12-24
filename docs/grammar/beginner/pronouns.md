@@ -31,7 +31,7 @@ Sections named by data:
 - #a-new-one: 1 construction home, 2 rejections, 19 grammar row cites (src/grammar/)
 - #share: 1 construction home, 2 rejections, 13 grammar row cites (src/grammar/)
 - #special-pronouns: 3 closed words, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #generic-pronoun: 1 rejection, 1 closed word, 9 grammar row cites (src/grammar/)
+- #generic-pronoun: 2 rejections, 1 closed word, 12 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- pronouns.md
 -->
@@ -177,7 +177,7 @@ A resume looks back through the whole conversation, across any change of topic, 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} + part consonant (role letter the person had in the earlier event: `z`{data-form=form.roleLetter.subject} doer, `d`{data-form=form.roleLetter.object} the one it happens to, `b`{data-form=form.roleLetter.extraNoun} the one told) + pointer vowel + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; the word ends there. Shorter than a resume. Most mentions → resume; a run of sentences about the same people, and *the other one* (`a`{data-form=form.vowelSeries.open}) → a role pointer. Vowel `e`{data-form=form.vowelSeries.front} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`; `a`{data-form=form.vowelSeries.open} = the other one, `o`{data-form=form.vowelSeries.back} = this sentence, `u`{data-form=form.vowelSeries.close} = the latest sentence that left that part unsaid. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x`{data-form=form.pluralMark.plural} like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-pointers | rows 5fb5ee4460dd | prose 8ab731f5ee2c | confirmed by agent 2026-12-24, prose unchanged
+stamp: #role-pointers | rows 0613c341e140 | prose 8ab731f5ee2c | confirmed by agent 2026-12-24, prose unchanged
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
@@ -225,9 +225,9 @@ row pointerSlot | word | allowed | rejects pointerSlot
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   depends on: antecedent
   bind: pointer unbound
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, spans-as-words.md#span-noun, spans-as-words.md#span-noun, topic.md#topic-resets
+  also cites: joins.md#unspecified-member-r-phrase, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, spans-as-words.md#span-noun, spans-as-words.md#span-noun, topic.md#topic-resets
   accept: zazozon vowurol. zwuzer vehohel.
-  teach: zazozon vowurol. zwuzer vehohel. ; xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol.
+  teach: zazozon vowurol. zwuzer vehohel. ; zar vowurol. zwuzer vezuvel. ; xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol.
   reject: zazozon vowurol th(zalazun dodozel vayebel). zahelan dwuder vayebel.
 row reserved.pointerSlot | word | open | rejects pointerSlot
   slot: v|g|w|th
@@ -254,7 +254,7 @@ English *they* can point back to someone from a recent sentence without repeatin
 | Piece | What it says |
 |-------|--------------|
 | Role letter | The person’s role in this sentence |
-| `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} | The `u`{data-form=form.vowelSeries.close} after `w`{data-form=form.wordMark.roleMarker} is this episode: the latest act is enough. It is the same `u`{data-form=form.vowelSeries.close} as in role compounds, where other vowels reach further; a role pointer always uses `u`{data-form=form.vowelSeries.close} |
+| `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} | The `u`{data-form=form.vowelSeries.close} after `w`{data-form=form.wordMark.roleMarker} is this episode: the latest act is enough. It is the same `u`{data-form=form.vowelSeries.close} as in role compounds, where other vowels reach further |
 | **Part consonant** | The role letter they had in the earlier event |
 | **Pointer vowel** | Which event: `e`{data-form=form.vowelSeries.front} *pick the one* (the latest), `a`{data-form=form.vowelSeries.open} *add another* (the other one), `o`{data-form=form.vowelSeries.back} *own* (this sentence), `u`{data-form=form.vowelSeries.close} *not said* (unsaid) |
 | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | The ending, as on a resume: who it is isn't in this word, and the vowel says where to find them |
@@ -640,16 +640,26 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 **Compare with:** *I and my people* / *you all* / *Azozon and associates* use `-x`{data-form=form.pluralMark.plural}. Inclusive *you and I* is `aya`.
 
 ### Generic pronoun {#generic-pronoun}
-<!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. A general claim → `zeyen`; your own experience → *I*. No number, no `-x`{data-form=form.pluralMark.plural}. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. -->
+<!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. A general claim → `zeyen`; your own experience → *I*. No number, no `-x`{data-form=form.pluralMark.plural}; how many people → `eyel`. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #generic-pronoun | rows 848f23e105aa | prose d31e4cfdac68 | confirmed by agent 2026-12-24, prose unchanged
-rows: 1 (src/grammar/pronouns/resume.ts)
+stamp: #generic-pronoun | rows 4a2062418359 | prose 0f1451362348 | confirmed by agent 2026-12-24, prose changed
+rows: 2 (src/grammar/pronouns/resume.ts)
 form eye
 row genericPlural | word | allowed | rejects genericPlural
   slot: z|d|b root eye -n plural ; -n plural +x right eye
   accept: zeyen vezuvel.
   teach: zeyen vezuvel.
   reject: zeyenx vezuvel.
+row genericNumber | partner | closed | rejects genericNumber
+  slot: g family number
+  partner: before z|d|b root eye -n [forbidden, not adjacent]
+  predicate: enforceGenericNumber (kept as code)
+  note: The generic pronoun already means people at large.
+  decision: D-104
+  advice: Count people with `eyel` *person* (`zeyel gradol`).
+  also cites: pronouns.md#generic-pronoun
+  accept: zeyel gradol vowurol.
+  reject: zeyen gradol vowurol.
 -->
 
 English *one* and generic *you* (*one never knows*, *you feel awful when that happens*) say something about people in general, not about the person listening. Ageben gives that its own pronoun: **`eye`** *person* with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, in `/z/`, `/d/`, or `/b/`. It means any person, as a rule, with exceptions allowed. (cue: same root as `eyel` *person*: a person in general)
@@ -678,7 +688,7 @@ The ending matters here. **`eyel`** *a person* and **`eyem`** *humanity* keep th
 >
 > "A person sleeps."
 
-The generic pronoun takes no number and no `-x`{data-form=form.pluralMark.plural}, because it already means people at large.
+The generic pronoun takes no number and no `-x`{data-form=form.pluralMark.plural}, because it already means people at large. To say how many people, use `eyel` *a person* instead.
 
 ### Practice {#beginner-practice}
 

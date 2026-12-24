@@ -350,6 +350,8 @@ export const grammar = {
       // ordinary `/h/` word's `/b/` is its landmark.
       hosted: [
         { when: { roles: ["stance"] }, jobs: [] },
+        // `hewer`, the resume of `hewem` *like*, already holds the thing `hewem` took (resume-sense.md#how-english-approximates-r).
+        { when: { roles: ["adverb"], endings: ["resume"], roots: ["ewe"] }, jobs: [], anchor: "resume-sense.md#how-english-approximates-r" },
         { when: { roles: ["adverb"] }, jobs: ["landmark"] },
       ],
       reads: { class: "detail:adverb", classKey: "unit:adverb" },

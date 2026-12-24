@@ -23,7 +23,7 @@ import { topicEffect } from "./linkers.js";
 import { writtenMarkerJob } from "../forms/number-marker.js";
 import { isMemberJob, type MemberJob } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "./classify.js";
-import type { LexWord, ParseResult, Unit } from "./types.js";
+import type { LexWord, ParseResult, Pos, Unit } from "./types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { hookParts, spanJobOfColumn } from "../forms/hook-members.js";
 
@@ -52,10 +52,26 @@ export function spanEndpointKind(word: LexWord | undefined): string | undefined 
   return isMemberJob("parser.SPAN_ENDPOINT_KIND", job) ? SPAN_ENDPOINT_KIND[job] : undefined;
 }
 
-/** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two same-role words. */
-export function isSpanHook(word: LexWord, prev: LexWord | undefined, next: LexWord | undefined): boolean {
-  if (word.family.kind !== "hook" || !prev || !next || prev.pos !== next.pos) return false;
-  return spanJobOfColumn(hookParts(word.family.members).column) !== undefined;
+/** Range hook (ranges.md#ranges): a stacked `oe` / `ue` / `ua` / `uo` / `ao` hook between two phrases of one role. */
+function isSpanHook(word: LexWord): boolean {
+  return word.family.kind === "hook" && spanJobOfColumn(hookParts(word.family.members).column) !== undefined;
+}
+
+/**
+ * The role a clause unit fills: a noun phrase's slot, whatever words follow its noun (`zuvayal gelazem`), a verb phrase,
+ * or its first word's letter; none for a hook, an island, a linker or a clause.
+ */
+export function phraseRole(unit: Unit | undefined): Pos | undefined {
+  if (!unit || unit.kind === "hook" || unit.kind === "clauseCoord" || unit.kind === "island" || unit.kind === "linker") return undefined;
+  if (unit.kind === "np") return unit.coord.level;
+  if (unit.kind === "vp") return ROLE.verb;
+  return unitWords(unit).find((w) => w.pos !== ROLE.nextDescriber)?.pos;
+}
+
+/** Whether the phrases on a hook's two sides fill one role (hooks.md#closed-open). */
+export function sameRolePhrases(before: Unit | undefined, after: Unit | undefined): boolean {
+  const role = phraseRole(before);
+  return role !== undefined && role === phraseRole(after);
 }
 
 /** Two number ends of a range on different lines (an amount and a rank): no reading (ranges.md#ranges). */
@@ -192,7 +208,8 @@ export function hookJob(units: Unit[], index: number, afterJoin: boolean, afterT
     return units.length === 2 && index === 0 ? "extraNoun" : "stray";
   }
   // A hook + landmark right after a landmark always describes that landmark, never a range (extra-noun-hooks.md).
-  if (!landmark && !afterJoin && isSpanHook(word, prevWord, nextWord)) return "span";
+  const sameRole = sameRolePhrases(units[index - 1], units[index + 1]) || (prevWord !== undefined && prevWord.pos === nextWord?.pos);
+  if (!landmark && !afterJoin && sameRole && isSpanHook(word)) return "span";
   // A resume hook (-r) takes no landmark: mid-clause it points back to the landmark (hooks.md § point back). Right after a
   // clause join, a resume hook + landmark keeps the job it has at the front, so the row `hookResumeNoun` rejects it there too.
   if (word.ending === ENDING.resume && (!afterJoin || landmark)) return "resume";

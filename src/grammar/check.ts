@@ -605,6 +605,7 @@ const BIND_STATE_KIND: Partial<Record<(typeof BIND_STATES)[number], (typeof BIND
   expired: "tag",
   ownSlot: "pointer",
   pinnedName: "content",
+  linkerGroup: "content",
 };
 
 /**

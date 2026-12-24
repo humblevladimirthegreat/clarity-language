@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #scope-islands: 5 construction homes, 8 rejections, 1 interpreter class, 3 boundary cells, 50 grammar row cites (src/grammar/)
+- #scope-islands: 5 construction homes, 8 rejections, 1 interpreter class, 3 boundary cells, 51 grammar row cites (src/grammar/)
 - #clause-groups: 2 construction homes, 3 rejections, 17 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- scope-islands.md
@@ -145,6 +145,14 @@ The next sentence has a join on each side. `zal` is inside, so it joins only wha
 > [z-Azozon | SCOPE[z-Alazun | z-and] | z-and.open] | v-walk
 >
 > "Azozon and (just Alazun) walk."
+
+Two items or more can stand before the island, and the outer join closes them and the island as one list:
+
+> `zazozon zalazun { zahelan zal } zam vowurol.`
+>
+> [z-Azozon | z-Alazun | SCOPE[z-Ahelan | z-and] | z-and.open] | v-walk
+>
+> "Azozon, Alazun and (just Ahelan) walk."
 
 The remaining rules are the island's own, and easier to learn in three groups. What goes inside the braces:
 

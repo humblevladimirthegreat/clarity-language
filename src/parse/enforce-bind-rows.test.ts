@@ -36,6 +36,7 @@ describe("enforce-bind-rows", () => {
     const unbound = row("numberResumeUnbound", "numberResumeUnbound", { kind: "number", state: "unbound" });
     const own = row("pointerOwnSlot", "pointerOwnSlot", { kind: "pointer", state: "ownSlot" });
     const pinned = row("resumeSenseName", "resumeSenseName", { kind: "content", state: "pinnedName" });
+    const linkerGroup = row("reserved.pluralLinkerAgain", "pluralOnPos", { kind: "content", state: "linkerGroup" });
     const anyTopic = row("anyTopic", "tagUnbound", { kind: "topic" });
     // The slots name the pronoun: tagUnbound as its row would state it, and a slot's pointer vowel read from the binding.
     const tagUnbound = row("tagUnbound", "tagUnbound", { kind: "tag", state: "unbound" }, [{ notEndings: ["concrete"] }]);
@@ -55,6 +56,9 @@ describe("enforce-bind-rows", () => {
       // A pin that resolve marked as after a name raises; a pin with no such name is the one you both know.
       [pinned, bound(zalazun, "content", { pinnedName: true }), "resumeSenseName"],
       [pinned, bound(zalazun, "content"), undefined],
+      // A linker's resume with `-x` has an antecedent, and raises on resolve's mark.
+      [linkerGroup, bound(zalazun, "content", { linkerGroup: true, antecedent: zalazun }), "pluralOnPos"],
+      [linkerGroup, bound(zalazun, "content", { antecedent: zalazun }), undefined],
       // A kind with no state is any binding of that kind.
       [anyTopic, bound(zalazun, "topic", { antecedent: zalazun }), "tagUnbound"],
       [tagUnbound, bound(zwar, "tag"), "tagUnbound"],

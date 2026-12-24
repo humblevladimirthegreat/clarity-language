@@ -179,7 +179,9 @@ export const grammar = {
         { anchor: "stand-in-vowels.md#stand-in", says: "The sentence after a stand-in runs to the end of the written sentence → a clause join inside it stays in the dependent; to join a clause to the main sentence, end the sentence and start the next one with the join; an `e`{data-form=parser.JOIN_SERIES.orExactlyOne} join can't start a sentence, so a set join reaches the main sentence by going first (`zahelan veruvol xel zazozon vayebel derl zalazun vowurol.`)." },
       ],
       accept: [{ text: "zazozon vowurol xen zazozor veruvol.", teach: true }, { text: "zazozon vehohel. xan zazozor vowurol.", teach: true }, "zazozon vowurol. xael zalazun veruvol.", "zahelan veruvol xel zazozon vayebel derl zalazun vowurol."],
-      reject: ["zazozon vowurol. xel zalazun veruvol.", "zazozon vowurol. xem zalazun veruvol.", "zazozon vowurol. xer zalazun veruvol.", "zazozon vowurol. xen zazozor veruvol.", "zazozon vowurol. xaen zazozor veruvol."],
+      reject: ["zazozon vowurol. xel zalazun veruvol.", "zazozon vowurol. xem zalazun veruvol.", "zazozon vowurol. xer zalazun veruvol.", "zazozon vowurol. xen zazozor veruvol.", "zazozon vowurol. xaen zazozor veruvol.",
+        // After a linker or a topic word the join still opens the sentence (`BodyClause.joinAfterLinker`).
+        "zazozon vehohel. xahom xen zazozor vowurol.", "zazozon vehohel. xodozel xel zalen veruvol."],
     },
   ],
   prose: {

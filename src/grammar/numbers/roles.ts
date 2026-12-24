@@ -431,33 +431,40 @@ export const grammar = {
       reject: ["zalazun vowurol thrudol.", "zalazun vowurol th-70."],
     },
     {
-      // A likelihood (`ra` with digits) on `/th/` with `%` or over 100. The `/th/` number site (enforce-word.ts) runs
-      // this row, and its predicate counts the value (likelihoodOutOfRange, number-body.ts). A special value has no digit
-      // group and is never out of range (`th+e`, `th+1e`, `th+0e`; special-values.md#special-number-as-stance).
+      // A likelihood (`ra` with digits) on `/th/` with `%` or over 100, or a size over 100 with no count (`th+e2`,
+      // *hundreds*; digitless-exponents.md#bare-oom). The `/th/` number site (enforce-word.ts) runs this row, and its
+      // predicate counts the value (likelihoodOutOfRange, number-body.ts). A special value has no digit group and no figure
+      // on its exponent, and is never out of range (`th+e`, `th+1e`, `th+0e`; special-values.md#special-number-as-stance).
       id: "number.reserved.stanceLikelihoodRange",
       shape: "word",
       rejection: "stanceLikelihoodRange",
-      slots: [{ roles: ["stance"], family: ["number"], body: { markers: ["ra"], digits: { min: 1 } } }],
+      slots: [
+        { roles: ["stance"], family: ["number"], body: { markers: ["ra"], digits: { min: 1 } } },
+        { roles: ["stance"], family: ["number"], body: { markers: ["ra"], special: true, digits: { min: 0, max: 0 }, exponent: { sign: "+", value: { min: 2 } } } },
+      ],
       predicate: "stanceLikelihoodRange",
       status: "open",
-      note: "A likelihood is already a percent: `%` would say it twice, and a figure over 100 (*150% likely*) has no guessable reading.",
+      note: "A likelihood is already a percent: `%` would say it twice, and a figure over 100 (*150% likely*) or a size over 100 (`th+e2`, *hundreds of percent*) has no guessable reading.",
       advice: "Write the percent from 0 to 100 with no `%` (`th+70`); for *certain*, `thrawal` (`th+e`).",
       message: "a likelihood on /th/ is already a percent, from 0 to 100, so it takes no % (th+70); certain is thrawal (th+e)",
       cite: [
         { anchor: "number-roles.md#number-as-stance-by-marker", quote: "The digits are already a percent, from 0 to 100, so don't add `%`." },
+        { anchor: "number-roles.md#number-as-stance-by-marker", quote: "A number over 100 is no likelihood, so `th+150` isn't used." },
         { anchor: "special-values.md#special-number-as-stance", quote: "To say how sure you are in extreme terms (*certain*, *no chance at all*, *a gazillion percent sure*), put a digitless special, zero × exponent, or hyperbole on the [stance](/number-roles#number-as-stance-by-marker) letter `/th/`, where a plain number is your estimate in percent." },
         { anchor: "special-values.md#special-number-as-stance", quote: "A plain number on `/th/` is an estimate, even at the top of the range: `th+100` is *I'd put it at 100%*." },
+        { anchor: "special-values.md#special-number-as-stance", quote: "As a percent it's over 100, so `th+e2` isn't used." },
       ],
       agentText: [
-        { anchor: "number-roles.md#number-as-stance-by-marker", says: "`ra`{data-form=form.numberMarker.plus} + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%)." },
+        { anchor: "number-roles.md#number-as-stance-by-marker", says: "`ra`{data-form=form.numberMarker.plus} + digits (`th+N`) = N percent likely; digits already a percent 0–100, no `%` (`zalazun vowurol th+70.` probably, 70%); over 100 not used (`th+150`)." },
         { anchor: "special-values.md#special-number-as-stance", says: "Digitless special, zero × exponent, or hyperbole on `/th/` keeps its meaning as a stance.", name: "digitless-special-zero" },
         { anchor: "special-values.md#special-number-as-stance", says: "`thrawal` certain (no exceptions; not an estimate); `thramowal` no chance at all (ruled out, not just 0%); `thrabawal` *a gazillion percent sure*; `thruwul` *virtually* / *practically* (the claim holds all but a hair); `thruwum` *more or less*.", name: "certain-no-exceptions" },
+        { anchor: "special-values.md#special-number-as-stance", says: "An exponent with a figure is an ordinary size, no special value: `th+e2` (*hundreds*) is over 100 percent, so not used.", name: "size-over-100" },
       ],
       accept: [
         { text: "zalazun vowurol th+70.", teach: true }, "zalazun vowurol th+100.", "zalazun vowurol th+0.", "zalazun vowurol th+99.5.", "zalazun vowurol th+e.",
         "zalazun vowurol th+1e.", "zalazun vowurol th+0e.",
       ],
-      reject: ["zalazun vowurol th+70%.", "zalazun vowurol th+150.", "zalazun vowurol th+70%*.", "zalazun vowurol th+5e2.", "zalazun vowurol th+1,000.", "zalazun vowurol th+100.5."],
+      reject: ["zalazun vowurol th+70%.", "zalazun vowurol th+150.", "zalazun vowurol th+70%*.", "zalazun vowurol th+5e2.", "zalazun vowurol th+1,000.", "zalazun vowurol th+100.5.", "zalazun vowurol th+e2.", "zalazun vowurol th+e3."],
     },
     {
       // The `th#-` half of `stanceNumber`: any `ruo` number on `/th/`, with digits or without. The slot states it in

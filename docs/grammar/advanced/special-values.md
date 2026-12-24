@@ -33,7 +33,7 @@ Sections named by data:
 - #hyperbole: 1 construction home, 11 grammar row cites (src/grammar/)
 - #scalar-ra-ru: 3 grammar row cites (src/grammar/)
 - #the-umpteenth-place-toward-the-end-or-the-start: 5 grammar row cites (src/grammar/)
-- #special-number-as-stance: 8 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #special-number-as-stance: 10 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #advanced-ageben-to-english: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- special-values.md
 -->
@@ -693,7 +693,7 @@ With `ra`{data-form=form.numberMarker.plus} in place of `ro`{data-form=form.numb
 Digitless `e`{data-form=parser.JOIN_SERIES.orExactlyOne} / `e-`{data-form=parser.JOIN_SERIES.orExactlyOne} sits in its own group, and no `ye`{data-form=form.numberWord.decimalPoint} / `yo`{data-form=form.numberWord.percent} / `yu`{data-form=form.numberWord.percentagePoints} is stacked in that group.
 
 ### Number as stance {#special-number-as-stance}
-<!-- Agent summary: Digitless special, zero × exponent, or hyperbole on `/th/` keeps its meaning as a stance. `thrawal` certain (no exceptions; not an estimate); `thramowal` no chance at all (ruled out, not just 0%); `thrabawal` *a gazillion percent sure*; `thruwul` *virtually* / *practically* (the claim holds all but a hair); `thruwum` *more or less*. Plain numbers stay estimates: `th+100`, `thramol`. -->
+<!-- Agent summary: Digitless special, zero × exponent, or hyperbole on `/th/` keeps its meaning as a stance. `thrawal` certain (no exceptions; not an estimate); `thramowal` no chance at all (ruled out, not just 0%); `thrabawal` *a gazillion percent sure*; `thruwul` *virtually* / *practically* (the claim holds all but a hair); `thruwum` *more or less*. An exponent with a figure is an ordinary size, no special value: `th+e2` (*hundreds*) is over 100 percent, so not used. Plain numbers stay estimates: `th+100`, `thramol`. -->
 
 To say how sure you are in extreme terms (*certain*, *no chance at all*, *a gazillion percent sure*), put a digitless special, zero × exponent, or hyperbole on the [stance](/number-roles#number-as-stance-by-marker) letter `/th/`, where a plain number is your estimate in percent. Each keeps its meaning there:
 
@@ -705,7 +705,7 @@ To say how sure you are in extreme terms (*certain*, *no chance at all*, *a gazi
 | **`th-e-`** | **virtually** / *practically*: the claim holds all but a hair |
 | **`th~-e-`** | *more or less* |
 
-A plain number on `/th/` is an estimate, even at the top of the range: `th+100` is *I'd put it at 100%*. The digitless infinity isn't an estimate: it says the claim is certain and allows no exceptions.
+A plain number on `/th/` is an estimate, even at the top of the range: `th+100` is *I'd put it at 100%*. The digitless infinity isn't an estimate: it says the claim is certain and allows no exceptions. An exponent with a figure, such as `e2` (*hundreds*), is an ordinary size. As a percent it's over 100, so `th+e2` isn't used.
 
 > `zodozel thrawal vowurol.`
 >

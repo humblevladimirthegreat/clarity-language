@@ -412,7 +412,9 @@ export const grammar = {
       advice: "Give the act its body (`yol vowurol.`, `yul vowurol.`), or answer with a polar word (`yaol.`, `yuol.`).",
       message: "a statement, command or prohibition word needs a body after it (`yol vowurol.`); alone, or before another act word, it states, orders or forbids nothing, and only a question word stands alone (`yel.`, *Huh?*)",
       accept: ["yol vowurol.", "yel.", "zazozon vowurol. yal yaol.", "yul azozon.", "yel yel.", "yal yel zazozon vowurol."],
-      reject: ["yal.", "yol.", "yul.", "yam.", "yel zazozon vowurol. yal.", "yom vowurol zayan. yal.", "yalazun yol.", "yal yal.", "yal yel.", "yol yel."],
+      reject: ["yal.", "yol.", "yul.", "yam.", "yel zazozon vowurol. yal.", "yom vowurol zayan. yal.", "yalazun yol.", "yal yal.", "yal yel.", "yol yel.",
+        // An aside's words are read as a text of their own (`enforceAsides`, enforce.ts; spans.md#asides-th).
+        "zazozon vowurol th(yul)."],
     },
     // A text of two or more sentences ends its last with a period, whatever its act; only a text of one sentence may leave
     // it off (`enforceResult`, enforce.ts; speech-moves.md#turn-y). The parser lets only a text's last sentence go
@@ -528,10 +530,13 @@ export const grammar = {
       status: "allowed",
       cite: [
         { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "Change the `o` to `u`, and you forbid the same action:" },
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "A command or a prohibition with no `/z/` word is for the person you're talking to." },
+        { anchor: "speech-moves.md#speech-act-statement-question-command", quote: "To give the job to someone else, name them on `/z/`, as in a statement: `yol vowurol zazozon.` is *Azozon is to walk*." },
         { anchor: "firm-soft.md#firm-or-soft-act", quote: "Every turn states, asks, commands, or forbids, and its [act word](speech-moves.md#speech-act-beginner) says which: `y`, a vowel for the act, and `-l`." },
         { anchor: "firm-soft.md#act-for-now", quote: "`-r` goes on all four act vowels:" },
       ],
       agentText: [
+        { anchor: "speech-moves.md#speech-act-statement-question-command", says: "A command or prohibition with no `/z/` word is for the listener to do; a `/z/` word names who is to do it (`yol vowurol zazozon.` = Azozon is to walk).", name: "who-is-to" },
         { anchor: "firm-soft.md#firm-or-soft-act", says: "`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} → you stand behind it; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} → you offer it, and the other person is free to take it up or not.", name: "you-stand-behind" },
         { anchor: "firm-soft.md#firm-or-soft-act", saidBy: "force.and#vowel-picks-act" },
         { anchor: "firm-soft.md#firm-or-soft-act", says: "*Let's* → `yom` with subject `zayan` (`yom vowurol zayan.`); *let's not* → `yum` (`yum zayan vezuvel.`).", name: "let-s-with" },
@@ -539,7 +544,7 @@ export const grammar = {
         { anchor: "firm-soft.md#act-for-now", says: "`yor` command for now: do this until told otherwise.", name: "command-for-now" },
         { anchor: "firm-soft.md#act-for-now", says: "`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is not the soft ending: `yor vowurol.` is still a command; `yom vowurol.` leaves the other person free not to.", name: "is-not-soft" },
       ],
-      accept: [{ text: "yol vowurol.", teach: true }, { text: "yom vowurol.", teach: true }, { text: "yor vowurol.", teach: true }, { text: "yom vowurol zayan.", teach: true }],
+      accept: [{ text: "yol vowurol.", teach: true }, { text: "yom vowurol.", teach: true }, { text: "yor vowurol.", teach: true }, { text: "yom vowurol zayan.", teach: true }, { text: "yol vowurol zazozon.", teach: true }],
       reject: [],
       differ: [["yol vowurol.", "yul vowurol."], ["yol vowurol.", "yom vowurol."], ["yor vowurol.", "yom vowurol."]],
     },
@@ -690,7 +695,7 @@ export const grammar = {
         { anchor: "sentence-linkers.md#continue-x-overview", says: "One of six linker roots + `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (three also firm `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) = sentence linker, glues a finished sentence to the next (`xahom` therefore).", name: "one-of-six" },
         { anchor: "sentence-linkers.md#continue-x-overview", says: "Any other content word under `/x/` = topic word: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} introduce a topic (`xodozel. zazozon vowurol.` = Now, about the dog. …), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} returns to one the talk moved away from (`xodozer. zazozon vowurol.` = Back to the dog. …).", name: "any-other-content" },
         { anchor: "sentence-linkers.md#sentence-linkers", says: "six sentence linkers = `/x/` + the root's abstract `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; each connects a finished sentence to the one after it and says how the next claim relates to the last.", name: "six-sentence-linkers" },
-        { anchor: "sentence-linkers.md#sentence-linkers", says: "Firm `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on three, when the link holds with no room for doubt (the pinned / open traits of knowing.md#ending-traits on the settled-to-passing scale, as on MAY: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (last claim blocked outright, next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`).", name: "firm-on-three" },
+        { anchor: "sentence-linkers.md#sentence-linkers", says: "Firm `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} on three, when the link holds with no room for doubt (the pinned / open traits of knowing.md#ending-traits on the settled-to-passing scale, as on MAY: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} middle): `xahol` it follows that (deduction: next claim must hold if the last does), `xezel` nevertheless / even so (contrast stands whatever the last claim said), `xugohul` on the contrary (blocks outright the claim just made, or after a denial the claim denied; the next claim replaces it: `zalazun vezuvel vul. xugohul zalazun veruvol.`).", name: "firm-on-three" },
       ],
       noTeaching: {
         "phonotactics.md#phonotactics": "The section tells the continue prefix from a compound seam by position; its one form, `xahom`, stands alone in prose, and a linker alone is no sentence.",
@@ -742,7 +747,7 @@ export const grammar = {
       { anchor: "speech-moves.md#turn-y", order: ["noise", "turnMidSentence#word-starts-new", "turnMidSentence#word-after-finished", "turnMidSentence#period-closes-body", "finalPeriod"] },
       { anchor: "speech-moves.md#vocative", order: ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative#word-in-is", "token.yVocative", "sentence.turnWord.Vocative#near-miss", "sentence.turnWord.adjectivePackage", "sentence.turnWord.Vocative#call-by-kind", "pending", "turnMidSentence", "link.listener"] },
       { anchor: "speech-moves.md#interjections-reactions", order: ["sentence.reaction.Interjection", "token.yInterjection", "sentence.reaction.adjectivePackage", "sentence.leftEdge.reaction"] },
-      { anchor: "speech-moves.md#speech-act-statement-question-command", order: ["token.force", "sentence.leftEdge.Force#act-word-vowel", "force.and", "sentence.leftEdge.Force#call-can-come"] },
+      { anchor: "speech-moves.md#speech-act-statement-question-command", order: ["token.force", "sentence.leftEdge.Force#act-word-vowel", "force.and", "force.rankMore#who-is-to", "sentence.leftEdge.Force#call-can-come"] },
       { anchor: "speech-moves.md#turn-edge", order: ["sentence.leftEdge.Force", "turnMidSentence"] },
       { anchor: "speech-moves.md#act-word-order", order: ["sentence.unit.objectCoord (src/grammar/clause/core.ts)", "sentence.leftEdge.Force#statement-verb-late", "sentence.leftEdge.Force#act-word-s", "sentence.leftEdge.Force#only-command-starts", "sentence.unit.extraNounCoord (src/grammar/clause/core.ts)", "sentence.leftEdge.Force#question-with-no"] },
       { anchor: "speech-moves.md#continue-x", order: ["turnMidSentence#word-continues-speech", "sentence.bodyClause.Linker", "noise#therefore-cat-runs", "turnMidSentence#contrast-starts-new", "noise#does-cat-run"] },

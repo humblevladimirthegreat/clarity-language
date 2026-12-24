@@ -155,6 +155,7 @@ describe("reader: a short reply rebuilds the clause of the sentence before", () 
     ["a lone sake word is kept", "zazozon vowurol. thomam thobathumum.", "[thomam] [thobathumum] v:-"],
     ["a subject and an intention adverb with nothing before is a bare *can't*", "zazozon hodaxol.", "[hodaxol] v:- z:zazozon"],
     ["a hook's blank goes with its hook (fill-ask-jobs.md#where)", "yel el blar zazozon vowurol. el blohahal.", "[blohahal] v:vowurol z:zazozon h:el"],
+    ["a blank a describing word hosts goes with that word (fill-ask-jobs.md#how)", "yel hewem blar zazozon vowurol. hewem blalazun.", "v:vowurol z:zazozon h:hewem"],
   ];
   it("fill-ask-jobs.md#short-replies: each short reply rebuilds the clause before", () => {
     assert.deepEqual(

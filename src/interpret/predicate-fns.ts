@@ -28,6 +28,7 @@ import {
   enforceSayHost,
   enforceSaySpeaker,
   enforceShared,
+  enforceGenericNumber,
   enforceTagHost,
   enforceTurnWordMods,
   enforceUnitList,
@@ -37,7 +38,7 @@ import {
   wReplyHost,
 } from "../parse/enforce-structure.js";
 import { enforceLocks, enforceSameRoleEndings, enforceThousandsGroups, enforceTones, enforceUnpicked, enforceWord, isUnpickedJoinHost } from "../parse/enforce-word.js";
-import { diagnoseParseError, enforceAsideTopics, enforceCitationSentences, enforceCiteInsides, enforceIslandEdges, enforceOnePerRole, enforceResult, enforceSpanClosers, enforceTokens } from "../parse/enforce.js";
+import { diagnoseParseError, enforceAsides, enforceCitationSentences, enforceCiteInsides, enforceIslandEdges, enforceOnePerRole, enforceResult, enforceSpanClosers, enforceTokens } from "../parse/enforce.js";
 import { hookJob } from "../parse/hook-jobs.js";
 import { classifySharedRole, fillAnswers, isQuestionForce, resolveVisitor } from "../parse/resolve.js";
 import { verblessKind } from "../parse/verbless.js";
@@ -112,10 +113,11 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   enforceSayHost: { fn: enforceSayHost, stays: "field", why: "a slot field for the say family's part and its reach" },
   enforceSaySpeaker: { fn: enforceSaySpeaker, stays: "field", why: "a slot for the say family's `v` part, and a scope for a statement with the speaker in its clause" },
   enforceShared: { fn: enforceShared, stays: "field", why: "a slot field for *not a scale number*" },
-  enforceAsideTopics: { fn: enforceAsideTopics, stays: "field", why: "a field for the words inside an aside, which the outer parse reads as one word" },
+  enforceAsides: { fn: enforceAsides, stays: "field", why: "a field for the words inside an aside, which the outer parse reads as one word" },
   enforceIslandEdges: { fn: enforceIslandEdges, stays: "field", why: "a text-level field: a letter written against a brace, before any word exists" },
   enforceSpanClosers: { fn: enforceSpanClosers, stays: "field", why: "a text-level field: the raw text after a close-all `|`" },
   enforceCiteInsides: { fn: enforceCiteInsides, stays: "field", why: "a text-level field: the words inside a span, which the outer parse reads as one word, and the span's close marks" },
+  enforceGenericNumber: { fn: enforceGenericNumber, stays: "field", why: "a slot that leaves out the kin numbers, and a number that is the claim itself" },
   enforceTagHost: { fn: enforceTagHost, stays: "field", why: "a slot on the package head that names a topic pronoun or a tag" },
   enforceThousandsGroups: { fn: enforceThousandsGroups, stays: "field", why: "a group-length field over a run of number groups" },
   enforceTokens: { fn: enforceTokens, stays: "field", why: "a token-type slot, and a position for the token before" },
@@ -131,6 +133,8 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   isNonHostSeam: { fn: isNonHostSeam, stays: "field", why: "a slot for where a seam sits, which takes a lexicon lookup of each cut of the root" },
   isSameRoleWord: { fn: PREDICATES["isSameRoleWord"]!, stays: "field", why: "a slot field that names a word's reading" },
   isUnpickedJoinHost: { fn: isUnpickedJoinHost, stays: "field", why: "a slot that names a hooked join or the tie on `-m`" },
+  pinsNoSense: { fn: PREDICATES["pinsNoSense"]!, stays: "field", why: "a slot field for the sense a resume is pinned to" },
+  showsEndingTwice: { fn: PREDICATES["showsEndingTwice"]!, stays: "field", why: "a slot field for the letters a number is written with beside its mark" },
   isZoneStance: { fn: isZoneStance, stays: "field", why: "a slot over overlay kinds, a say word's answer and a reading" },
   clauseHasOneIsland: { fn: clauseHasOneIsland, stays: "field", why: "a count of islands at any depth of a clause's own units, run as the walk leaves the clause" },
   islandGroupHasNoDependent: { fn: islandGroupHasNoDependent, stays: "field", why: "a field for a stand-in's dependent in any clause of an island's clause group" },

@@ -160,7 +160,7 @@ Three take `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for a firm 
 |--------|-----|---------|-------|
 | [`xahol`](/sentence-linkers#sentence-linkers) | the next claim follows necessarily | *it follows that* | I |
 | [`xezel`](/sentence-linkers#sentence-linkers) | the contrast stands | *nevertheless* / *even so* | I |
-| [`xugohul`](/sentence-linkers#sentence-linkers) | the last claim is blocked and replaced | *on the contrary* | I |
+| [`xugohul`](/sentence-linkers#sentence-linkers) | the last claim, or the one it denied, is blocked and replaced | *on the contrary* | I |
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|

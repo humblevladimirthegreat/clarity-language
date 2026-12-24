@@ -42,7 +42,7 @@ export const grammar = {
       shape: "word",
       summary: "content word",
       taughtAt: "phonology.md#word-edges",
-      slots: [{ endings: ["concrete", "abstract", "named", "nameInstance", "resume", "standInLocked", "standInOpen", "standInNamed"] }],
+      slots: [{ endings: ["concrete", "abstract", "named", "nameInstance", "resume", "standInLocked", "standInOpen"] }],
       reads: { class: "structure", classKey: "wordFamily:content", classAnchor: "phonology.md#word-edges", classNote: "Read by its `lexReading`" },
       status: "allowed",
       cite: [
@@ -508,12 +508,56 @@ export const grammar = {
       slotsList: "rejected",
       slots: [{ roles: ["subject", "object", "extraNoun", "verb", "joiner", "adjective", "adverb", "nextDescriber", "stance", "act"], set: "parser.JOIN_SERIES", endings: ["nameInstance"] }],
       status: "open",
-      note: "**-ln** names one thing a name applies to, and a join word names no thing: it closes a list or stands for a member of one.",
+      note: "**-ln** names one thing a name applies to. A join word closes a list or stands for a member of one, and as a name it takes `-n` and names the whole list (`dan`), so it has no one thing for `-ln` to pick.",
       advice: "Put `-ln` on the noun that names the thing (`dazozoln`); a join word ends in `-l`, `-m`, `-n` or `-r` (`dal`).",
       message: "-ln goes on a noun, one thing a name applies to (`dazozoln`); a join word takes no -ln, it ends in -l, -m, -n or -r (`dal`)",
       cite: { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },
       accept: [],
       reject: ["daln", "zaeln", "haln", "thuoln", "zazozon vowurol daln.", "zazozon waeln guzemel."],
+    },
+    // ---- endings whose letters the word has no reading for (`enforceEndingLetters`, src/parse/enforce-word.ts) ----
+    // The parser read these words without the letters. Both rows run last in `enforceWord`, so a word with a rule of its
+    // own (a tag, a sake word, `/v/` ability) is refused by that rule. The third of the kind is a number's
+    // (`number.reserved.markAndEnding`, numbers/markers.ts), and the fourth a linker's (`reserved.pluralLinkerAgain`,
+    // plurality.ts).
+    {
+      id: "reserved.standInEnding",
+      shape: "word",
+      rejection: "standInEnding",
+      slotsList: "rejected",
+      slots: [{ family: ["content", "number", "x"], endings: ["standInNamed"] }],
+      status: "open",
+      note: "`-rn` on a word with a root or a number: on a stand-in it names the kind of content the next sentence is (`varn` *states that*), and a root or a number says nothing of a next sentence.",
+      advice: "Take out one of the two letters: `zodozen` (a name) or `zodozer` (the dog again) for `zodozern`.",
+      message: "-rn is a stand-in's ending (`darn`, `vorn`); a word with a root, or a number, ends in one of its two letters",
+      cite: { anchor: "stand-in-roles.md#speech-act-verbs", quote: "Only a stand-in takes it, so `zodozern` and `gragern` are not words." },
+      agentText: [
+        { anchor: "stand-in-roles.md#speech-act-verbs", says: "Only a stand-in takes `-rn`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInNamed}; `zodozern` and `gragern` are not words.", name: "only-a-stand-in" },
+      ],
+      accept: ["zazozon varn zalazun vehohel.", "zodozer vowurol.", "zodozen vowurol."],
+      reject: ["zodozern vowurol.", "zazozorn vowurol.", "zuwern vowurol.", "zazozon vozuyern.", "zazozon vozuyexarn.", "zazozon gelazern.", "zazozon hewern vowurol.", "zodozel gragern vowurol.", "zanaxalazurn vowurol.", "zodozernx vowurol.", "odozern."],
+    },
+    {
+      // The word grammar reads `-rl` / `-rm` on a content word or a compound as `-r` pinned to a sense (`readResumeSense`,
+      // src/forms/word.ts), so a closed overlay word with a pin is one on `-r`: no slot field reads the pin.
+      id: "reserved.pinnedEnding",
+      shape: "word",
+      rejection: "pinnedEnding",
+      predicate: "pinsNoSense",
+      slots: [{ family: ["content"], reading: ["overlay"] }, { family: ["number", "x"], endings: ["standInLocked", "standInOpen"] }],
+      status: "open",
+      note: "`-rl` / `-rm` on a word that resumes no root: a pin says which sense of an earlier word you mean, and a word whose `-r` has a meaning of its own (`thagor`), a number, or a word built with `x` other than a compound has no two senses to pick from.",
+      advice: "Take out one of the two letters: `thomar` or `thomal` for `thomarl`.",
+      message: "-rl / -rm pins one sense of an earlier content word or compound (`zodozerl`), or ends a stand-in (`darl`); this word has no two senses, so it ends in one letter",
+      cite: [
+        { anchor: "resume-sense.md#resume-sense", quote: "Only a content word or a compound takes `-rl` / `-rm`; a name has no sense to pin." },
+        { anchor: "resume-sense.md#resume-sense", quote: "They have no earlier word to pin, so `thagorl` is not a word." },
+      ],
+      agentText: [
+        { anchor: "resume-sense.md#resume-sense", says: "A word whose `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} has a meaning of its own (`thagor`) takes no pin: `thagorl` is not a word.", name: "own-meaning-no-pin" },
+      ],
+      accept: ["zodozel vowurol. zodozerl vayebel.", "zazozon thomar vowurol.", "zazozon thagor vowurol."],
+      reject: ["zazozon thomarl vowurol.", "zazozon thomarm vowurol.", "zazozon thagorl vowurol.", "zodozel growubarl vowurol.", "zazozon vozuyexarl.", "alazuxerl.", "zalazun theyomazozorl vudurul."],
     },
   ],
   prose: {

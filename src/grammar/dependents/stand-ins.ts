@@ -259,12 +259,12 @@ export const grammar = {
       note: "The sentence after a stand-in needs a noun or a verb, except a lone sake word: a lone stance there adds nothing (`thezem blarl hwavul` says what `uom hwuvul` says).",
       advice: "Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`).",
       message: "the sentence after a stand-in names an event or a thing (`zazozon vowurol thahum blarl. zodozel gerulol.`), so stance words alone do not fill it",
-      cite: [{ anchor: "dependents.md#hinges", quote: "A stance word by itself doesn't fill it: `thahum blarl` followed by `thevemem` and nothing else isn't a sentence." }],
+      cite: [{ anchor: "dependents.md#hinges", quote: "A stance word by itself doesn't fill it: `thahum blarl` followed by `thevemem` and nothing else isn't a sentence, with a period between them or without." }],
       agentText: [
-        { anchor: "dependents.md#hinges", says: "Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`)." },
+        { anchor: "dependents.md#hinges", says: "Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it, with a period before it or without; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`)." },
       ],
-      accept: [{ text: "zalazun vehohel thahum blarl thevemem zazozon vowurol.", teach: true }, "zazozon vowurol thahum blarl."],
-      reject: ["zazozon vowurol thezem blarl hwavul.", "zazozon vowurol thahum blarl thevemem."],
+      accept: [{ text: "zalazun vehohel thahum blarl thevemem zazozon vowurol.", teach: true }, "zazozon vowurol thahum blarl.", "zazozon vowurol thahum blarl. yal thevemem."],
+      reject: ["zazozon vowurol thezem blarl hwavul.", "zazozon vowurol thahum blarl thevemem.", "zazozon vowurol thahum blarl. thevemem.", "zazozon vowurol thahum blarl. hwuvol."],
     },
   ],
   prose: {

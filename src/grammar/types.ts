@@ -299,10 +299,11 @@ export const BIND_KINDS = ["content", "number", "role", "pointer", "tag", "topic
 /**
  * The states of a resolved binding a row's `bind` names: `rebind`, a bound tag assigned again while it is live
  * (`boundRebind`); `expired`, a tag recalled after its bound reach ended (`boundExpired`); `unbound`, no antecedent; `ownSlot`, a self pointer that names its own slot (`ownSlot`);
- * `pinnedName`, a `-rl` / `-rm` resume with no earlier word of its sense and a name of its stem (`pinnedName`). All but
- * `rebind` are bindings with no antecedent.
+ * `pinnedName`, a `-rl` / `-rm` resume with no earlier word of its sense and a name of its stem (`pinnedName`);
+ * `linkerGroup`, a resume with `-x` of a published linker (`linkerGroup`). All but `rebind` and `linkerGroup` are
+ * bindings with no antecedent.
  */
-export const BIND_STATES = ["rebind", "expired", "unbound", "ownSlot", "pinnedName"] as const;
+export const BIND_STATES = ["rebind", "expired", "unbound", "ownSlot", "pinnedName", "linkerGroup"] as const;
 export type BindState = (typeof BIND_STATES)[number];
 
 /** A condition on one resolved binding (`AnaphorBind`, src/parse/types.ts): its kind, and the state it is in where one is named. */
@@ -471,7 +472,7 @@ export const HOSTED_JOBS = ["source", "offset", "laterOffset", "date", "stake", 
 export type HostedJob = (typeof HOSTED_JOBS)[number];
 
 /** The jobs of the words `when` picks out, in place of the row's slots: on a row whose words differ in their jobs (a holder, by the kind of its host), or whose slot the parser does not read. */
-export type HostedWhen = { when: Slot; jobs: HostedJob[] };
+export type HostedWhen = { when: Slot; jobs: HostedJob[]; anchor?: string };
 
 /** A kind of `/b/` (`HOSTED_KINDS`): the slot that picks out the word, or, with `amountOn`, a word that slot picks out with such a number after it; `thing` on a kind that names a thing, not a time. */
 export type HostedKindEntry = { slot: Slot; amountOn?: Slot; english: string; thing?: true };

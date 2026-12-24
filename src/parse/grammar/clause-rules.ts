@@ -65,6 +65,8 @@ export function defineClauseRules(p: GrammarParser): void {
             p.or(7, [
               { ALT: () => p.SUBRULE2(p.bodyClauseAfterTurn, { LABEL: "edgeBody" }) },
               { ALT: () => p.SUBRULE3(p.citation, { LABEL: "fragment" }) },
+              // Or a run of `/w/` words alone, a short reply said to them (`yalazun wamezem.`).
+              { ALT: () => p.AT_LEAST_ONE3(() => p.CONSUME3(WBefore.Other, { LABEL: "fragment" })) },
             ]),
           );
         },
@@ -72,7 +74,13 @@ export function defineClauseRules(p: GrammarParser): void {
       {
         ALT: () => {
           p.SUBRULE3(p.leftEdgeOther, { LABEL: "leftEdge" });
-          p.OPTION3(() => p.SUBRULE3(p.bodyClauseNoGlue, { LABEL: "edgeBody" }));
+          p.OPTION3(() =>
+            p.or(8, [
+              { ALT: () => p.SUBRULE3(p.bodyClauseNoGlue, { LABEL: "edgeBody" }) },
+              // A run of `/w/` words alone after a polar word or a discourse hook, a short reply (`yuol wamezem.`).
+              { ALT: () => p.AT_LEAST_ONE4(() => p.CONSUME4(WBefore.Other, { LABEL: "fragment" })) },
+            ]),
+          );
         },
       },
       { ALT: () => p.SUBRULE5(p.leftEdgeTag, { LABEL: "leftEdge" }) },
@@ -227,7 +235,13 @@ function bodyClauseRule(p: GrammarParser, name: string, opening: "any" | "noGlue
           p.OPTION4(() => p.CONSUME(GGlBefore.Linker, { LABEL: "topicMarker" }));
           p.CONSUME(Linker);
           // A topic word, or a marked topic span, may be the whole sentence (`xazawan.`, `glegol x[odoze] zalen gamezem.`; topic.md#topic).
-          p.OPTION5(() => crossOrClause(2, p.clause));
+          // So may a run of `/w/` words alone after it, a short reply (`xezem wamezem.`; fill-ask-jobs.md#short-replies).
+          p.OPTION5(() =>
+            p.or(4, [
+              { ALT: () => crossOrClause(2, p.clause) },
+              { ALT: () => p.AT_LEAST_ONE(() => p.CONSUME(WBefore.Other, { LABEL: "wReply" })) },
+            ]),
+          );
         },
       },
       { ALT: () => crossOrClause(3, first) },

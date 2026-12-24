@@ -347,9 +347,10 @@ export const grammar = {
       anaphor: { kind: "pointer", side: "unbound" },
       dependsOn: "antecedent",
       status: "allowed",
-      message: "a role pointer needs an earlier predicate with that role filled, and a `y` pointer an earlier turn (a: with someone else in it; u: with that role unsaid)",
+      message: "a role pointer needs an earlier predicate with that role filled (a question's blank fills none), and a `y` pointer an earlier turn (a: with someone else in it; u: with that role unsaid)",
       cite: [
         { anchor: "pronouns.md#role-pointers", quote: "If no earlier sentence has someone in that part, the pointer points at nothing, and the whole thing isn't a sentence." },
+        { anchor: "joins.md#unspecified-member-r-phrase", quote: "The one you leave unnamed is still someone in the event, so a [role pointer](pronouns.md#role-pointers) can point back to it: `zar vowurol. zwuzer vezuvel.` is *Something walks. It sleeps.*" },
         { anchor: "pronouns.md#role-pointers", quote: "Only a [goodbye](word-endings.md#greeting) stops it." },
         { anchor: "pronouns.md#role-pointers", quote: "Quoted words are kept apart: a pointer inside a quote finds only a sentence the quote holds, and one outside it never finds a sentence inside it." },
         { anchor: "pronouns.md#role-pointers", quote: "Only sentences count, not nouns that name an event: a storm named as a noun gives a pointer no doer to find." },
@@ -358,6 +359,7 @@ export const grammar = {
         { anchor: "topic.md#topic-resets", quote: "A role pointer such as `zwuder` names someone by the part they played in an earlier event, and a topic change doesn't stop it." },
       ],
       agentText: [
+        { anchor: "joins.md#unspecified-member-r-phrase", says: "Role pointers reach it: `zar vowurol. zwuzer vezuvel.` = Something walks. It sleeps." },
         { anchor: "pronouns.md#role-pointers", says: "Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached.", name: "looks-back-across" },
         { anchor: "pronouns.md#role-pointers", says: "One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence).", name: "one-line-key" },
         { anchor: "pronouns.md#role-pointers", says: "Only sentences count, not event nouns.", name: "only-sentences-count" },
@@ -370,6 +372,9 @@ export const grammar = {
       accept: [
         { text: "zazozon vowurol. zwuzer vehohel.", teach: true },
         "zazozon vowurol. xodozel. zwuzer vehohel.",
+        { text: "zar vowurol. zwuzer vezuvel.", teach: true },
+        "zazozon vowurol. zar veruvol. zwuzar vezuvel.",
+        "zar dwuzor vayebel.",
         { text: "xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel.", teach: true },
         { text: "zalazun d[azozon] vezuyol. zahelan dwuder varuyol.", teach: true },
         "zazozon d[zalazun dodozel vayebel] vezuyol. zahelan dwuder vayebel.",
@@ -379,6 +384,7 @@ export const grammar = {
         "zazozon vowurol th(zalazun dodozel vayebel). zahelan dwuder vayebel.",
         "zazozon d[zalazun bahelan dodozel vezuyol] vezuyol. zalazun dwuber vayebel.",
         "zwuzer vehohel.",
+        "yel zar vowurol. zwuzer vezuvel.",
         "zalazun vowurol. zwuzar vehohel.",
         "zalazun vowurol. zwuzur vehohel.",
         "alazuxan. zazozon vowurol. yaol alazuxun. zwuzer vehohel.",

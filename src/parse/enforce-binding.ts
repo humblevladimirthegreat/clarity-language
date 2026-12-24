@@ -3,6 +3,7 @@ import type { ClassifyTables } from "./classify.js";
 import { ConstructionError } from "./enforce.js";
 import { rolePronounRoots, isGenericPronoun } from "./resolve.js";
 import { enforceWordRow } from "./enforce-rows.js";
+import { withoutPlural, writeInstead } from "../forms/word-reads.js";
 import { enforceBindRow } from "./enforce-bind-rows.js";
 import { enforceRecastPlace } from "./enforce-recast.js";
 import type { AnaphorBind, LexWord } from "./types.js";
@@ -22,6 +23,8 @@ export function enforceBindings(anaphors: AnaphorBind[], tables: ClassifyTables,
     // letters do not show where a trade gives two pronouns one stem (`awan`, `awanx`): the row `topicOfTopic` reads it
     // on its antecedent's code root, after binding.
     if (bind.kind === "content" && bind.antecedent) enforceWordRow("topicOfTopic", resumeOnCode(bind.pronoun, bind.antecedent), tables);
+    // A linker again (`xahorx` after `xahom`): only the binding shows that the word is no topic, which takes `-x`.
+    if (bind.linkerGroup) enforceBindRow("reserved.pluralLinkerAgain", bind, tables, writeInstead(bind.pronoun, [withoutPlural(bind.pronoun)]));
     if (bind.antecedent) continue;
     enforceBindRow("tagBoundExpired", bind, tables);
     enforceBindRow("numberResumeUnbound", bind, tables);

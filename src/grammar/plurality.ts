@@ -476,6 +476,24 @@ export const grammar = {
       reject: ["zazozon vowurol hurolx.", "zazozon wowurolx vowurol.", "xahomx zazozon vowurol."],
     },
     {
+      // A resume of a published linker, or of an earlier resume of one, is that linker again (`considerLinker`,
+      // src/parse/resolve.ts); its own letters are a topic word's, which takes `-x`, so only the binding shows it.
+      id: "reserved.pluralLinkerAgain",
+      shape: "predicate",
+      complementOf: "pluralOnPos",
+      slots: [{ roles: ["joiner"], family: ["content"], plural: true }],
+      bind: { kind: "content", state: "linkerGroup" },
+      status: "open",
+      note: "A linker's resume is the linker again, and it names no group.",
+      advice: "Write it without the `-x`: `xahor` for `xahorx`.",
+      cite: { anchor: "collectives.md#associate-set-resolution", quote: "A linker's resume takes none either: after `xahom`, write `xahor`, not `xahorx`." },
+      agentText: [
+        { anchor: "collectives.md#associate-set-resolution", says: "A linker's resume takes no `-x`{data-form=form.pluralMark.plural}: `xahor` after `xahom`, not `xahorx`.", name: "resume-no-group" },
+      ],
+      accept: ["zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.", "xazozonx zazozon vowurol. zalazun vezuvel. xazozorx zahelan vehohel."],
+      reject: ["zalazun vuvuvul. xahom zazozon veruvol. xahorx zahelan vehohel.", "zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel. xahorx zalazun vezuvel."],
+    },
+    {
       // A holder on `/th/` takes `-x` (`theyomazozonx`): the code's `holder` exception, which no field holds.
       id: "reserved.pluralStance",
       shape: "word",
@@ -546,7 +564,7 @@ export const grammar = {
     order: [
       { anchor: "plurality.md#associative", order: ["word.plural.subject#no-one-person", "word.plural.subject#on-referent-name", "word.plural.subject#name-anchor-nearby", "word.plural.subject#group-with-its", "word.plural.subject#resume-earlier-one", "word.plural.subject#exception-pointer-over", "word.plural.subject#kind-indefinite-group", "word.plural.extraNoun"] },
       { anchor: "plurality.md#person-role-x", order: ["word.plural.subject#on-speaker-and", "link.addressees#exception-to-set", "word.plural.subject#follows-rule-speaker", "word.plural.subject#listener-in-you", "word.plural.object", "choose word.plural.subject", "link.addressees#you-and-yours"] },
-      { anchor: "collectives.md#associate-set-resolution", order: ["word.plural.subject#leaves-membership-open", "joinSeries.and (src/grammar/joins/lists.ts)", "word.plural.subject#else-listener-guesses", "word.plural.subject#wrong-reading-would", "reserved.pluralOnPos"] },
+      { anchor: "collectives.md#associate-set-resolution", order: ["word.plural.subject#leaves-membership-open", "joinSeries.and (src/grammar/joins/lists.ts)", "word.plural.subject#else-listener-guesses", "word.plural.subject#wrong-reading-would", "reserved.pluralOnPos", "reserved.pluralLinkerAgain#resume-no-group"] },
       { anchor: "collectives.md#verbs-v", order: ["word.plural.verb#on-verb-after", "word.plural.verb#no-verb-group", "word.plural.verb#noun-who-is", "word.plural.verb#named-person-verb", "word.plural.verb#group-kind-singular", "join.plural.verb (src/grammar/joins/clauses.ts)", "word.plural.verb#set-subject-counted", "word.plural.verb#resume-drops-marking", "choose word.plural.verb"] },
       { anchor: "collectives.md#reciprocal", order: ["reciprocal.each#each-other-join", "resolve.content.bound (src/grammar/pronouns/resume.ts)", "reciprocal.each#everyday-each-other", "reciprocal.each#near-miss"] },
       { anchor: "collectives.md#adjectives-g", order: ["word.plural.adjective#on-adjective-after", "word.plural.adjective#no-open-whether", "shared.collective", "overlay.identity.adjective (src/grammar/predication/core.ts)", "reader shared.collective#family-is-vast", "word.plural.adjective#on-resumes-prior", "choose word.plural.adjective#red-books-on", "word.plural.subject"] },

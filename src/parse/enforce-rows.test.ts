@@ -965,3 +965,33 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
     for (const [text, anchor] of Object.entries(links)) assert.equal(anchorOf(text), anchor, text);
   });
 });
+
+describe("enforce-rows: an ending letter the word has no reading for", () => {
+  it("names in the error the words to write in its place, those its own rows accept", () => {
+    const named = (text: string): string | undefined => {
+      try {
+        parse(text, tables);
+      } catch (error) {
+        if (!(error instanceof ConstructionError)) throw error;
+        return /^(.*?\)): /.exec(error.message)?.[1];
+      }
+      return undefined;
+    };
+    const cases = {
+      "zodozern vowurol.": "zodozern (write zodozen or zodozer)",
+      "zodozernx vowurol.": "zodozernx (write zodozenx or zodozerx)",
+      "zazozon thomarl vowurol.": "thomarl (write thomar or thomal)",
+      "zazozon thagorm vowurol.": "thagorm (write thagor or thagom)",
+      // A holder is a compound to the word grammar, which reads its pin as one.
+      "zalazun theyomazozorl vudurul.": "theyomazozorl (write theyomazozor or theyomazozol)",
+      "zodozel g@#2e-1l.": "g@#2e-1l (write g@#2e-1)",
+      "zodozel g~ragel.": "g~ragel (write gragem)",
+      "zazozon vowurol. xahom zalazun vezuvel. xahorx zahelan vehohel.": "xahorx (write xahor)",
+      // A code's letters after a mark are its own, and a compound or a content word takes a pin.
+      "z@_nl vowurol.": undefined,
+      "zodozerl vayebel.": undefined,
+      "zanaxalazurl vowurol.": undefined,
+    };
+    for (const [text, words] of Object.entries(cases)) assert.equal(named(text), words, text);
+  });
+});

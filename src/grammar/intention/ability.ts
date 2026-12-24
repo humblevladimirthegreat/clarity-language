@@ -317,9 +317,9 @@ export const grammar = {
         { anchor: "can-and-cant.md#intention-adverbs", says: "`hodaxol` is an intention adverb: Azozon can't, no verb named.", name: "is-intention-adverb" },
         { anchor: "can-and-cant.md#intention-adverbs", says: "It may sit anywhere in the sentence: alone, its place changes nothing (`hodaxol zazozon.` = `zazozon hodaxol.`); next to another word about the whole claim, the earlier of the two covers the later.", name: "it-may-sit" },
       ],
-      accept: [{ text: "zazozon hodaxol.", teach: true }, { text: "hodaxol zazozon.", teach: true }, "zalazun haram vudurul."],
+      accept: [{ text: "zazozon hodaxol.", teach: true }, { text: "hodaxol zazozon.", teach: true }, "zalazun haram vudurul.", "zazozon havem hodaxol.", "zazozon hawum hodaxol.", "zazozon thabem hodaxol.", "zazozon thomal hodaxol."],
       reject: [],
-      same: [["hodaxol zazozon.", "zazozon hodaxol."]],
+      same: [["hodaxol zazozon.", "zazozon hodaxol."], ["zazozon havem hodaxol.", "zazozon havem vodaxol."], ["zazozon thabem hodaxol.", "zazozon thabem vodaxol."]],
     },
     // ---- reservations ----
     // § Role compounds: ability on another letter.

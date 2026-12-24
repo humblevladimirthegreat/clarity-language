@@ -3,7 +3,7 @@
 // it names (`enforceAt`); a row whose partner has a `scope` runs over that scope (`enforceScope`). The sites
 // (enforce-structure.ts) hand over the word and name no row. A row whose `count` names a counted scope runs over the
 // scope's units (`enforceCount`). A `word` row is still run by its id (`enforceWordRow`).
-import { writtenBeside } from "../forms/word-reads.js";
+import { withoutSecondEnding, writtenBeside } from "../forms/word-reads.js";
 import { citesOf, expandFiles, rowSite } from "../grammar/expand.js";
 import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
@@ -43,6 +43,17 @@ export const PREDICATES: Record<string, WordPredicate> = {
   // A `/th/` likelihood with `%` or over 100 (number-roles.md#number-as-stance-by-marker): no slot field bounds the value
   // of a body with a point, an exponent or groups.
   stanceLikelihoodRange: (word) => word.pos === ROLE.stance && word.family.kind === "number" && likelihoodOutOfRange(word.family.stem),
+  // `-rl` / `-rm` on a word whose `-r` resumes no root (resume-sense.md#resume-sense): a closed overlay word's `-r` is a
+  // meaning of its own (`thomar`), and the word grammar has already read its pin as `-r` and a sense, which no slot field
+  // names; a number or an `x` word but a compound has no two senses.
+  pinsNoSense: (word) => {
+    const built = word.family.kind === "x" && word.family.xFamily !== "compound";
+    // A holder is a compound to the word grammar, so its pin is read as one too (`theyomazozorl`).
+    if (word.resumeSense !== undefined) return built || word.overlay !== undefined;
+    return (built || word.family.kind === "number") && (word.ending === ENDING.standInLocked || word.ending === ENDING.standInOpen);
+  },
+  // A number with an ending mark and an ending letter (number-markers.md#ending-marks-second-slot-after-pos): no slot field reads the letters a word is written with.
+  showsEndingTwice: (word, tables) => withoutSecondEnding(word, tables.inventory) !== undefined,
   // What may follow `uom` (`sentence.hookUnit.zone`): an overlay's kind from the overlay table, a say word's answer, an
   // ordinary content root (contrary-to.md#contrary-to-stance); no slot field names an overlay kind or a reading.
   isZoneStance,
@@ -175,10 +186,11 @@ export function openingAt(position: OpeningPosition): Opening | undefined {
  * word may be, and the parser raises the rejection when no slot picks it out (the hooks rows); `rejected`, they name
  * the words the row rejects, and the parser raises it when a slot does (the joins rows: `sequenceSeries` lists the
  * five series that take no sequence `-n`). The site decides which words the row is about. `bind` is the binding resolve
- * gave the word, where the site has one: the slots read a role pointer's event vowel and part from it.
+ * gave the word, where the site has one: the slots read a role pointer's event vowel and part from it. `detail` is the
+ * error's text where it says more than the word (the word to write in its place).
  */
-export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind): void {
-  runWordRow(rejectionRow(id, "word"), word, tables, bind);
+export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind, detail?: () => string): void {
+  runWordRow(rejectionRow(id, "word"), word, tables, bind, detail);
 }
 
 /** `enforceWordRow` with one row given whole, not by the grammar files (the tests' rows that no grammar file holds). */
@@ -188,17 +200,17 @@ export function readWordRow(row: ConstructionRow, word: LexWord, tables: Classif
   runWordRow(row as RejectionRow, word, tables, bind);
 }
 
-function runWordRow(row: RejectionRow, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind): void {
+function runWordRow(row: RejectionRow, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind, detail?: () => string): void {
   const { id } = row;
   if (!row.predicate) {
     if (!row.slots?.length || !row.slotsList) throw new Error(`grammar row ${id}: a word row with no predicate names the word in its slots and says how they read (slotsList)`);
     const picked = row.slots.some((slot) => slotMatches(slot, word, undefined, bind, tables));
-    if (picked === (row.slotsList === "rejected")) throw new ConstructionError(row.rejection, word.raw);
+    if (picked === (row.slotsList === "rejected")) throw new ConstructionError(row.rejection, detail?.() ?? word.raw);
     return;
   }
   const predicate = PREDICATES[row.predicate];
   if (!predicate) throw new Error(`grammar row ${id}: no registered predicate ${row.predicate}`);
-  if (predicate(word, tables)) throw new ConstructionError(row.rejection, word.raw);
+  if (predicate(word, tables)) throw new ConstructionError(row.rejection, detail?.() ?? word.raw);
 }
 
 /**
@@ -332,7 +344,7 @@ function rulesOfHosted(): HostedRule[] {
   const rows = [...ROWS.values()].filter((row) => row.hosted);
   hostedRules = [...rows.filter((row) => row.slots), ...rows.filter((row) => !row.slots)].flatMap((row) => {
     const anchor = hostedAnchor(row);
-    const byKind = row.hosted!.flatMap((entry) => (typeof entry === "string" ? [] : [{ slots: [entry.when], jobs: entry.jobs, anchor }]));
+    const byKind = row.hosted!.flatMap((entry) => (typeof entry === "string" ? [] : [{ slots: [entry.when], jobs: entry.jobs, anchor: entry.anchor ?? anchor }]));
     const rules = byKind.length ? byKind : [{ slots: row.slots!, jobs: row.hosted as HostedJob[], anchor }];
     for (const slot of rules.flatMap((rule) => rule.slots)) checkSlot(row.id, slot);
     return rules;
@@ -790,9 +802,11 @@ export function enforceUnitListHook(placed: Placed, tables?: SlotTables): void {
 
 /**
  * The words on each side of a word, nearest first, as far as its site reads them (the unit before and the unit after,
- * or the run of word tokens on each side). `afterClauseJoin`: the unit before is a clause join.
+ * or the run of word tokens on each side). `afterClauseJoin`: the unit before is a clause join. `sameRole`: the phrases
+ * on the two sides play one role, whatever letter the nearest words carry (`zuvayal gelazem ul zazozon`: a noun
+ * phrase's last word may be its adjective, or that word's `bl-` partner).
  */
-export type Sides = { before: readonly LexWord[]; after: readonly LexWord[]; afterClauseJoin?: boolean };
+export type Sides = { before: readonly LexWord[]; after: readonly LexWord[]; afterClauseJoin?: boolean; sameRole?: boolean };
 
 /** How the word before and the word after agree (`Partner.agree`). A word with no letter is no partner for `letter`. */
 const AGREE: Record<NonNullable<Partner["agree"]>, { has: (word: LexWord) => boolean; same: (a: LexWord, b: LexWord, tables: ClassifyTables) => boolean }> = {
@@ -804,7 +818,8 @@ const AGREE: Record<NonNullable<Partner["agree"]>, { has: (word: LexWord) => boo
 /** A rule no partner field holds on a both-sides row, by the row's `predicate`: whether the row runs here. */
 export const SIDE_PREDICATES: Record<string, (sides: Sides) => boolean> = {
   // An in-clause hook after a stand-in clause (`xual ul …`) hooks the clause after it (joins.md#clause-joins).
-  enforceSameRole: (sides) => !sides.afterClauseJoin,
+  // Two phrases of one role agree with no look at their nearest words (hooks.md#including-am-al).
+  enforceSameRole: (sides) => !sides.afterClauseJoin && !sides.sameRole,
 };
 
 const sidesRows = new Map<string, RejectionRow>();

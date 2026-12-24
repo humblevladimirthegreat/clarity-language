@@ -28,7 +28,7 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
-- #associate-set-resolution: 1 construction home, 1 interpreter class, 13 grammar row cites (src/grammar/)
+- #associate-set-resolution: 1 construction home, 1 interpreter class, 15 grammar row cites (src/grammar/)
 - #verbs-v: 1 construction home, 18 grammar row cites (src/grammar/)
 - #reciprocal: 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #adjectives-g: 1 construction home, 1 interpreter class, 19 grammar row cites (src/grammar/)
@@ -46,10 +46,10 @@ This page finishes the associative ending from Beginner. It covers who counts wh
 
 ### Who counts in the group {#associate-set-resolution}
 <a id="associate-resolution"></a>
-<!-- Agent summary: `-x`{data-form=form.pluralMark.plural} leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x`{data-form=form.pluralMark.plural} (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x`{data-form=form.pluralMark.plural} like any noun (`xazozonx`); the published linkers take none. -->
+<!-- Agent summary: `-x`{data-form=form.pluralMark.plural} leaves membership open unless said. List matters → name the members with a join (`zazozon zalazun zal vowurol.`). Else the listener guesses in order: a group already named in the conversation → the obvious group in the scene (this meeting, this household) → open, the listener may or may not be in it. Wrong reading would matter → say so: *you and I* = `aya` or a join; *not you* = speaker `-x`{data-form=form.pluralMark.plural} (`zuwenx vowurol.`) or the *except* hook `ul` (`zazozonx ul zawan vowurol.`). A topic word takes `-x`{data-form=form.pluralMark.plural} like any noun (`xazozonx`); the published linkers take none. A linker's resume takes no `-x`{data-form=form.pluralMark.plural}: `xahor` after `xahom`, not `xahorx`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #associate-set-resolution | rows 91a9fd577697 | prose b1f65ec19e49 | confirmed by agent 2026-12-22, prose unchanged
-rows: 2 (src/grammar/plurality.ts)
+stamp: #associate-set-resolution | rows ee0b3c5f3de3 | prose a628915aad6f | confirmed by agent 2026-12-24, prose changed
+rows: 3 (src/grammar/plurality.ts)
 form ahol / ahom / avedam / evewom / ezel / ezem / ugohul / ugohum / ugorom | set parser.LINKER_ENGLISH
 row resolve.group.bound | word | allowed
   slot: z|d|b -n plural
@@ -62,6 +62,13 @@ row reserved.pluralOnPos | word | open | rejects pluralOnPos
   advice: Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property.
   accept: xazozonx zazozon vowurol.
   reject: zazozon vowurol hurolx.
+row reserved.pluralLinkerAgain | predicate | open | rejects pluralOnPos
+  slot: x family content plural
+  bind: content linkerGroup
+  note: A linker's resume is the linker again, and it names no group.
+  advice: Write it without the `-x`: `xahor` for `xahorx`.
+  accept: zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel.
+  reject: zalazun vuvuvul. xahom zazozon veruvol. xahorx zahelan vehohel.
 -->
 
 English *Azozon and them* doesn't say who belongs. Ageben [`-x`{data-form=form.pluralMark.plural}](/plurality#associative) on a name is the same: who counts as an associate is **open** unless you say.
@@ -113,7 +120,7 @@ The other way keeps the name and subtracts the listener with the *except* [hook]
 | Obvious group in the scene | this meeting, this household | the scene’s default group |
 | Open | no further cue | the listener may or may not be in the set |
 
-**Compare with:** a [topic word](topic.md#topic-groups) takes `-x`{data-form=form.pluralMark.plural} like any noun (`xazozonx`, *now, about Azozon and associates*). The six [sentence linkers](sentence-linkers.md#sentence-linkers) take no `-x`{data-form=form.pluralMark.plural}.
+**Compare with:** a [topic word](topic.md#topic-groups) takes `-x`{data-form=form.pluralMark.plural} like any noun (`xazozonx`, *now, about Azozon and associates*). The six [sentence linkers](sentence-linkers.md#sentence-linkers) take no `-x`{data-form=form.pluralMark.plural}. A linker's resume takes none either: after `xahom`, write `xahor`, not `xahorx`.
 
 ### Verbs (`/v/`): collective {#verbs-v}
 <!-- Agent summary: `-x`{data-form=form.pluralMark.plural} on a verb, after its ending = collective: one shared act. No verb `-x`{data-form=form.pluralMark.plural} → a group subject leaves open together or separately (`zazozonx vozuyel.` vs `zazozonx vozuyelx.`), with a counted object too. Noun `-x`{data-form=form.pluralMark.plural} = who is in the group; verb `-x`{data-form=form.pluralMark.plural} = they did it as one act. Named person + verb `-x`{data-form=form.pluralMark.plural} = joint doing, unnamed others share the act, not a solo (`zazozon vozuyelx.`); it adds no associates to the name. Group-kind singular + verb `-x`{data-form=form.pluralMark.plural} = the group acts as one unit (`zuvayal vowurolx.`). A `/v/` join word takes it too (`zayan varx.`, `zayan valx.`). Set subject + counted object, same rule: no verb `-x`{data-form=form.pluralMark.plural} → apiece or total left open (`zazozon zalazun zal dogozelx gragel vayebel.`); verb `-x`{data-form=form.pluralMark.plural} → the count is the total for one shared act (`zazozon zalazun zal dogozelx gragel vayebelx.`). A resume drops the marking after the stem, so a plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after a collective verb resumes the action only and leaves together or separately open (`zazozon vozuyelx. zalazun vozuyer.` = Alazun sings too); `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} on `/v/` keeps it collective (`zazozon vozuyelx. zalazun vozuyerx.` = still as one shared act). *Three times* → a number under `/h/`; *always* → `hual`. -->

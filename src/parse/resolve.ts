@@ -43,8 +43,8 @@ export type Antecedent =
   | { kind: "number"; word: LexWord; identity: string; body: string }
   | { kind: "roleFrame"; word: LexWord; stem: string };
 
-/** A slot's filler: one word, or a joined group closed by its join word (pronouns.md#role-pointers). */
-export type Filler = { words: LexWord[]; join?: LexWord | undefined };
+/** A slot's filler: one word, or a joined group closed by its join word (pronouns.md#role-pointers); `unnamed` for a lone `zar` *something*. */
+export type Filler = { words: LexWord[]; join?: LexWord | undefined; unnamed?: true };
 
 /** One predicate and the participants a role pointer can read from its clause (pronouns.md#role-pointers). */
 export type Anchor = { predicate: LexWord; fillers: Partial<Record<RolePart, Filler>> };
@@ -387,6 +387,7 @@ function considerLinker(ctx: Ctx, word: LexWord): void {
     const antecedent = ctx.anaphors.at(-1)?.antecedent;
     if (antecedent && isLinkerAgain(ctx, antecedent)) {
       ctx.linkerReturns.add(word);
+      if (word.plural) ctx.anaphors.at(-1)!.linkerGroup = true;
       harvest(ctx, word);
       return;
     }
@@ -533,11 +534,14 @@ function assignTag(ctx: Ctx, word: TagWord, slot: WordSlot | undefined): void {
   if (named) ctx.anaphors.push({ pronoun: word, kind: "tag", antecedent: named, ...(each ? { each: true } : {}) });
 }
 
-/** A `zual` / `zuam` / `zul` fence (not the kind itself, `zuan`): a tag right after it binds each member in turn (universals-domains.md#bound-tags). */
-function isQuantifierFence(join: LexWord): boolean {
+/**
+ * A `zual` / `zuam` / `zul` fence: a tag right after it binds each member in turn (universals-domains.md#bound-tags).
+ * Not the kind itself (`zuan`), nor *something else* (`zur`), one member that the tag names as `zar zwal` names one.
+ */
+export function isQuantifierFence(join: LexWord): boolean {
   if (join.family.kind !== "joinMarker") return false;
   const series = join.family.series;
-  return (series === SERIES.everythingBut && join.ending !== ENDING.named) || series === SERIES.not;
+  return (series === SERIES.everythingBut && join.ending !== ENDING.named) || (series === SERIES.not && join.ending !== ENDING.resume);
 }
 
 /**
@@ -774,10 +778,15 @@ function noteRangeBlanks(ctx: Ctx, units: Unit[]): void {
  * A stacked `/th/` **-r** is a word only as such a blank (verb-and-stance-joins.md#standalone-stance-joins).
  */
 function pushGap(ctx: Ctx, word: LexWord): void {
-  const standIn = ctx.standIn?.family;
-  if (standIn?.kind === "joinMarker" && standIn.series === SERIES.orExactlyOne) ctx.innerGaps.push(word);
+  if (inWhether(ctx)) ctx.innerGaps.push(word);
   else if (ctx.question) ctx.gaps.push(word);
   else if (word.pos === ROLE.stance && word.family.kind === "joinMarker" && STACKED_SERIES.has(word.family.series)) throw new ConstructionError("stackedJoinResume", word.raw);
+}
+
+/** Whether the walk is in a `derl` dependent, which has its own blanks. */
+function inWhether(ctx: Ctx): boolean {
+  const standIn = ctx.standIn?.family;
+  return standIn?.kind === "joinMarker" && standIn.series === SERIES.orExactlyOne;
 }
 
 /** The stacked series, each of two vowels (`ao`, `ua`, `uo`, `ae`, `oe`, `ue`): a `/th/` **-r** on one is a word only as a blank. */
@@ -916,13 +925,13 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       if (node.kind === "body") {
         // Each sentence is a turn (role-parts.md#content-of-the-event); a statement stands as its predicate.
         ctx.currentTurn ??= {};
-        ctx.currentTurn.head ??= anchorOf(node.body.clause)?.predicate;
+        ctx.currentTurn.head ??= anchorOf(node.body.clause, ctx.question)?.predicate;
       }
       if (node.kind === "clause") noteRangeBlanks(ctx, node.clause.units);
       if (node.kind === "island") noteRangeBlanks(ctx, node.island.units);
       if (node.kind === "vp") for (const units of vpUnitLists(node.coord)) noteRangeBlanks(ctx, units);
       if (node.kind === "clause") {
-        const anchor = anchorOf(node.clause);
+        const anchor = anchorOf(node.clause, ctx.question || inWhether(ctx));
         if (anchor && ctx.pendingConsequence) {
           const prev = ctx.anchors.at(-1);
           if (prev) prev.fillers.joiner = { words: [anchor.predicate] };
@@ -1154,7 +1163,18 @@ export function fillAnswers(
     const letters = blankRoles.filter((role): role is Pos => role !== undefined && role !== "number");
     if (letters.length < blankRoles.length) return;
     const said = new Set<Pos | "">(body.wReply ? [ROLE.nextDescriber] : replyLetters(units));
-    if (letters.every((letter) => said.has(letter))) {
+    // A blank that completes an `/h/` or `/ɡ/` word (`hewem blar`) is answered with that word again and its own `bl-` noun
+    // (`hewem bladozal`, fill-ask-jobs.md#how).
+    const hosts = hostedBl((v) => visitUtterance(utterances[ask.utteranceIndex]!, ask.utteranceIndex, v));
+    // Two hosts are one word when their letter, stem and ending are.
+    const hostName = (host: LexWord): string => [host.pos, wholeStem(host, inventory), host.ending].join(" ");
+    const again = new Set([...hostedBl((v) => units.forEach((unit) => visitUnit(unit, v))).values()].map(hostName));
+    const hostOf = (blank: LexWord): LexWord | undefined => (hosts.get(blank)?.pos === ROLE.stance ? undefined : hosts.get(blank));
+    const filled = (blank: LexWord, i: number): boolean => {
+      const host = hostOf(blank);
+      return said.has(letters[i]!) || (host !== undefined && again.has(hostName(host)));
+    };
+    if (blanks.every(filled)) {
       // A `bl-` blank after a hook keeps its hook too (fill-ask-jobs.md#whose): `el blohahal` does not answer `om blar`.
       const mismatch = hookMismatch({ question: utterances[ask.utteranceIndex]!, index: ask.utteranceIndex, blanks, units }, inventory);
       // Held, not thrown: the reply's own hook word may fail a structure row, which names the fault first (`enforceResult`).
@@ -1164,7 +1184,12 @@ export function fillAnswers(
     // A blank answer keeps its blank's letter (fill-ask-jobs.md#short-replies): a short reply whose lettered words match
     // no blank is rejected. A `/th/` stance word (`thomam.` *maybe*) answers how sure, not the blank.
     else if (kind === "shortReply" && said.size > 0 && ![...said].some((letter) => letter === ROLE.stance || letters.some((want) => want === letter))) {
-      const want = [...new Set(letters)].map((letter) => (letter === ROLE.verb ? "a lone verb" : roleLetterWord(letter, inventory))).join(" and ");
+      const wanted = blanks.map((blank, at) => {
+        const host = hostOf(blank);
+        if (host) return `${host.raw} + a ${frontSpelling(HOSTED, inventory)}- word`;
+        return letters[at] === ROLE.verb ? "a lone verb" : roleLetterWord(letters[at]!, inventory);
+      });
+      const want = [...new Set(wanted)].join(" and ");
       const words: LexWord[] = [];
       for (const unit of units) visitUnit(unit, { word: (word) => void words.push(word) });
       words.push(...(body.wReply ?? []));
@@ -1173,6 +1198,19 @@ export function fillAnswers(
     }
   });
   return { answers, ...(held !== undefined ? { heldRejection: { rejection: "replyHookMismatch", detail: held } } : {}) };
+}
+
+/** Each `bl-` word that completes a describing word, with that word (`hewem` in `hewem blar`), in the order a walk reaches them. */
+function hostedBl(walk: (v: Visitor) => void): Map<LexWord, LexWord> {
+  const out = new Map<LexWord, LexWord>();
+  let host: LexWord | undefined;
+  walk({
+    word: (word, slot) => {
+      if (slot === "bound" && word.bl && host) out.set(word, host);
+      if (slot === "head") host = word;
+    },
+  });
+  return out;
 }
 
 /** Each `bl-` word with the hook right before it (`om` in `zodozel om blar`), in the order a walk reaches them. */

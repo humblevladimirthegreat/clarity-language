@@ -30,8 +30,8 @@ Sections named by data:
 - #marker-vowel-referential-identity: 1 construction home, 13 grammar row cites (src/grammar/)
 - #sign: 1 grammar row cite (src/grammar/)
 - #number-endings: 4 construction homes, 1 rejection, 21 grammar row cites (src/grammar/)
-- #writing-preferred-shorthand: 20 grammar row cites (src/grammar/)
-- #ending-marks-second-slot-after-pos: 3 grammar row cites (src/grammar/)
+- #writing-preferred-shorthand: 21 grammar row cites (src/grammar/)
+- #ending-marks-second-slot-after-pos: 1 rejection, 4 grammar row cites (src/grammar/)
 - #marker-not-written-as-r-v: 3 grammar row cites (src/grammar/)
 - #body: 3 grammar row cites (src/grammar/)
 - #starter-examples: 1 grammar row cite (src/grammar/)
@@ -266,7 +266,7 @@ With no digits, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is not a
 > "Alazun sees some number of them."
 
 ### Writing (preferred shorthand) {#writing-preferred-shorthand}
-<!-- Agent summary: shorthand = PoS + ending mark (`~` = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `@` = `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, `=` = `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; none = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) + marker symbol (`+` = `ra`{data-form=form.numberMarker.plus}, `-` = `ru`{data-form=form.numberMarker.minus}, `#` = `ro`{data-form=form.numberMarker.rank}, `_` = `re`{data-form=form.numberMarker.label}) + Arabic digits: `g+3` = `gragel`, `g+20` = `gradomol`, `g~+12` = `grabadom`. Both writings name the same word; speech is always spelled. Marks as on spans; hedged named number → `@` only; `=` never with another mark; `=` with a digit = resume (`g=+3`), with none = blank (`g=+`). Marker symbol right after the mark (or the role letter), before the digits, or last when there are none (`g=+`, `d=_`); a `_` label takes no sign. Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol. No digits → empty after the marker (`g+`, `d_`), with no ending letter: the mark alone shows the ending (`g~+`). Long values: one run of digits (`g+5860`) or split into groups of at most three mantissa digits, each group after the first with exactly three (`g+5,860`), one word, one marker; speech stresses the last digit of each group. Style: free number with two or more digits, exponent digits counted → shorthand (`g+12`); one digit or none → spelled (`gragel`, `gral`, `drar`); `_` label or code → shorthand (`d_5`); numeric prefix → spelled, required; inventory tables → shorthand; number words next to each other share one writing, shorthand if any needs it (`z+3 z+12 zal`); drills that teach the shorthand still show one-digit shorthand. A number built onto a content root is always spelled and never takes `~` / `@` / `=`. -->
+<!-- Agent summary: shorthand = PoS + ending mark (`~` = `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, `@` = `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, `=` = `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; none = `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) + marker symbol (`+` = `ra`{data-form=form.numberMarker.plus}, `-` = `ru`{data-form=form.numberMarker.minus}, `#` = `ro`{data-form=form.numberMarker.rank}, `_` = `re`{data-form=form.numberMarker.label}) + Arabic digits: `g+3` = `gragel`, `g+20` = `gradomol`, `g~+12` = `grabadom`. Both writings name the same word; speech is always spelled. Marks as on spans; hedged named number → `@` only; `=` never with another mark; `=` with a digit = resume (`g=+3`), with none = blank (`g=+`). Marker symbol right after the mark (or the role letter), before the digits, or last when there are none (`g=+`, `d=_`); a `_` label takes no sign. Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol. No digits → empty after the marker (`g+`, `d_`), with no ending letter: the mark alone shows the ending (`g~+`). A mark and an ending letter never go on one word: `g~+3` or `gragem`, not `g~ragel`. Long values: one run of digits (`g+5860`) or split into groups of at most three mantissa digits, each group after the first with exactly three (`g+5,860`), one word, one marker; speech stresses the last digit of each group. Style: free number with two or more digits, exponent digits counted → shorthand (`g+12`); one digit or none → spelled (`gragel`, `gral`, `drar`); `_` label or code → shorthand (`d_5`); numeric prefix → spelled, required; inventory tables → shorthand; number words next to each other share one writing, shorthand if any needs it (`z+3 z+12 zal`); drills that teach the shorthand still show one-digit shorthand. A number built onto a content root is always spelled and never takes `~` / `@` / `=`. -->
 
 English writes a number as a word (*three*) or in digits (*3*), and Ageben has the same two writings. Beginner spelled counts and ranks out (`gragel`, `gradomol`) and wrote codes and clock times with `_` (`d_7`, `h_15,30`). That `_` is one piece of a **shorthand** that covers the ending, marker, and digits of any free number: `g+3` for `gragel`, `g+20` for `gradomol`. Both writings name the same word, so the choice changes only how the page looks, never what you say aloud. The style table at the end of this section says which writing to use.
 
@@ -278,8 +278,8 @@ Read it left to right: the role letter, an ending mark when the ending is not `-
 
 #### Ending marks (second slot, after the role letter) {#ending-marks-second-slot-after-pos}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #ending-marks-second-slot-after-pos | rows bbeb7e244574 | prose caa647f9983f | confirmed by agent 2026-12-19, prose unchanged
-rows: 2 (src/grammar/numbers/markers.ts)
+stamp: #ending-marks-second-slot-after-pos | rows e670fdface05 | prose 2382e3904e63 | confirmed by agent 2026-12-24, prose changed
+rows: 3 (src/grammar/numbers/markers.ts)
 row number.writingMarkOne | word | allowed
   slot: family number body
   shape: [word] ((PoS:z|d|b|v|g|w|h|th|x|y | PoS:bl))? marks:@~|~@ marker:+|-|#|_|_-|+-|#-|_# body:…*
@@ -292,6 +292,13 @@ row number.resumeMarkAlone | word | allowed
   also cites: number-markers.md#writing-preferred-shorthand
   accept: zazozon d_7 vayebel. zalazun d=_7 vayebel.
   reject: zazozon d_7 vayebel. zalazun d=~_7 vayebel.
+row number.reserved.markAndEnding | word | open | rejects markAndEnding
+  slot: family number body
+  predicate: showsEndingTwice (kept as code)
+  note: A mark and an ending letter on one number: the mark stands for the last letter, so the word would have two endings.
+  advice: Write the shorthand with its mark alone (`g~+3`), or the spelled word with its letter alone (`gragem`).
+  accept: zalazun dodoralx g~+3 vayebel.
+  reject: zalazun dodoralx g~+3l vayebel.
 -->
 
 `~` and `@` are the marks from [spans](/spans#writing), with the same meanings: `~` approximate, `@` proper (a name). A number adds a third mark, `=`, for a resume.
@@ -315,6 +322,8 @@ The mark stands for the last letter of the spoken word. `g~+12` is `grabadom`, s
 > "Ahelan sees about twelve trophies."
 
 In the `=` row, a word with a digit is a resume (`g=+3` *that three again*), and a word with none is the digitless `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} blank (`g=+` *some amount*). A hedged named number (both `@` and `~`) is written with `@` only, as on spans. `=` is never combined with another mark. A spelled word shows its ending as the last letter (`gragel`, `gram`) instead of a mark.
+
+A number shows its ending once, so a word with a mark takes no ending letter: write `g~+3` or `gragem`, not `g~ragel`.
 
 The marks go on a code or a clock time the same way. In Beginner you spelled out a code or a time whose ending was not `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`dreren`, `hrebazathegemom`); in shorthand the mark comes right after the role letter:
 

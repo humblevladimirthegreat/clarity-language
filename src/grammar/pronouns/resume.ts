@@ -358,10 +358,36 @@ export const grammar = {
       cite: [{ anchor: "pronouns.md#generic-pronoun", quote: "The generic pronoun takes no number and no `-x`, because it already means people at large." }],
       agentText: [
         { anchor: "pronouns.md#generic-pronoun", says: "generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*.", name: "generic-pronoun-in" },
-        { anchor: "pronouns.md#generic-pronoun", says: "No number, no `-x`{data-form=form.pluralMark.plural}.", name: "no-number-no" },
+        { anchor: "pronouns.md#generic-pronoun", says: "No number, no `-x`{data-form=form.pluralMark.plural}; how many people → `eyel`.", name: "no-number-no" },
       ],
       accept: [{ text: "zeyen vezuvel.", teach: true }, "zalazun theyomeyen vudurul."],
       reject: ["zeyenx vezuvel.", "xazozon zeyenx vowurol.", "zalazun theyomeyenx vudurul."],
+    },
+    {
+      // A `/ɡ/` number in the pronoun's own noun phrase, an adjective before it or not. A kin number names a relative and
+      // counts nobody (`zeyen growubal`), and a number that is the claim itself describes and doesn't count (`zeyen grodol.`
+      // *one is second*); no slot field says either, so the test is code (`enforceGenericNumber`).
+      id: "genericNumber",
+      shape: "partner",
+      rejection: "genericNumber",
+      slots: [{ roles: ["adjective"], family: ["number"] }],
+      predicate: "enforceGenericNumber",
+      partner: { side: "before", need: "forbidden", adjacent: false, slot: { roles: ["subject", "object", "extraNoun"], root: { pronoun: "generic" }, endings: ["named"] } },
+      status: "closed",
+      decision: "D-104",
+      note: "The generic pronoun already means people at large.",
+      advice: "Count people with `eyel` *person* (`zeyel gradol`).",
+      message: "the generic pronoun already means people at large, so it takes no number; to count people, use eyel (zeyel gradol)",
+      messageAt: "pronouns.md#generic-pronoun",
+      cite: [
+        { anchor: "pronouns.md#generic-pronoun", quote: "The generic pronoun takes no number and no `-x`, because it already means people at large." },
+        { anchor: "pronouns.md#generic-pronoun", quote: "To say how many people, use `eyel` *a person* instead." },
+      ],
+      agentText: [
+        { anchor: "pronouns.md#generic-pronoun", saidBy: "genericPlural#no-number-no" },
+      ],
+      accept: ["zeyel gradol vowurol.", "zeyen growubal vowurol.", "zeyen gelazem vowurol.", "zeyen grodol."],
+      reject: ["zeyen gradol vowurol.", "zeyen gelazem gradol vowurol.", "zazozon deyen grodol vayebel."],
     },
   ],
   prose: {
@@ -404,8 +430,8 @@ export const grammar = {
       { anchor: "pronouns.md#share", order: ["pointer.share#pointer-share-participant (src/grammar/pronouns/pointers.ts)", "pointer.share#ahelan-sees-them (src/grammar/pronouns/pointers.ts)", "pointer.share#doing-what-it (src/grammar/pronouns/pointers.ts)", "pointer.share#vowels-as-before (src/grammar/pronouns/pointers.ts)"] },
       { anchor: "pronouns.md#special-pronouns", order: ["word.ending.named (src/grammar/endings.ts)", "reader link.speaker#speaker-i-listener", "reader link.speaker#i-see-you", "pending", "choose link.speaker#own-name-where", "choose link.speaker#i-and-my"] },
       { anchor: "pronouns.md#generic-pronoun", order: ["genericPlural#generic-pronoun-in", "reader link.listener#claims-nothing-about (src/grammar/speech/turns.ts)", "choose link.listener#speaker-chooses-between (src/grammar/speech/turns.ts)", "genericPlural#no-number-no", "reader link.listener#other-endings-keep (src/grammar/speech/turns.ts)"] },
-      { anchor: "resume-sense.md#how-english-approximates-r", order: ["resolve.content.bound#same-role-resume", "resolve.content.bound#closed-roots-resume", "resolve.content.bound#too-also-resume", "choose word.ending.resume"] },
-      { anchor: "resume-sense.md#resume-sense", order: ["resolve.content.bound#root-with-two", "resolve.content.bound#pin-when-both", "resolve.content.bound#resume-counts-as", "resumeSenseName#reach-plain-s", "choose word.ending.resume", "resolve.content.unbound", "resumeSenseName#only-content-word"] },
+      { anchor: "resume-sense.md#how-english-approximates-r", order: ["resolve.content.bound#same-role-resume", "resolve.content.bound#closed-roots-resume", "hostedJob (src/grammar/knowing/core.ts)", "resolve.content.bound#too-also-resume", "choose word.ending.resume"] },
+      { anchor: "resume-sense.md#resume-sense", order: ["resolve.content.bound#root-with-two", "resolve.content.bound#pin-when-both", "resolve.content.bound#resume-counts-as", "resumeSenseName#reach-plain-s", "choose word.ending.resume", "resolve.content.unbound", "resumeSenseName#only-content-word", "reserved.pinnedEnding#own-meaning-no-pin (src/grammar/endings.ts)"] },
       { anchor: "resume-sense.md#resuming-in-a-different-role", order: ["resolve.content.bound#recast-antecedent-s", "resolve.content.bound#reaches-another-kind", "resolve.content.bound#noun-antecedent-same", "resolve.content.bound#noun-of-that", "recastPlaceOnH", "resolve.content.bound#verb-noun-that", "resolve.content.bound#verb-by-doing", "resolve.content.bound#verb-is-doing", "resolve.content.bound#adjective-noun-always", "choose word.ending.resume#english-one-black", "choose word.ending.resume#resume-works-for", "resolve.content.bound#resume-property-same"] },
     ],
   },

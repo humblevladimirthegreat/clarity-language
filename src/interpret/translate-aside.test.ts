@@ -66,8 +66,8 @@ describe("translate: row 65, an aside (spans.md#asides-th)", () => {
     assert.deepEqual(log.readings.map(shape), before);
   });
 
-  it("an aside whose words do not parse, an aside as the predicate, and a cite stay left", () => {
-    assert.deepEqual(program("zazozon vowurol th(zzz).").left.map((l) => [l.reason, l.key]), [["quoteParse", "unit:writingSpan"]]);
+  it("an aside of a bare root, an aside as the predicate, and a cite stay left", () => {
+    assert.deepEqual(program("zazozon vowurol th(odoze).").left.map((l) => [l.reason, l.key]), [["quoteParse", "unit:writingSpan"]]);
     // Without its aside `zodozel g(gerulol).` is no sentence, so the row does not drop it.
     assert.deepEqual(program("zodozel g(gerulol).").left.map((l) => [l.reason, l.key]), [["noRow", "unit:writingSpan"]]);
     assert.deepEqual(program("zazozon d[zalazun vezuvel th(zahelan vozuyel)] vezuyol.").left.map((l) => [l.reason, l.key]), [["noRow", "unit:writingSpan"]]);

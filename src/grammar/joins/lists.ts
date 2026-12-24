@@ -400,11 +400,15 @@ export const grammar = {
       placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["subject"] }, min: 1 }] },
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
-      cite: [{ anchor: "joins.md#and-lists-a", quote: "To say *and*, write every item" }, { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A modifier that belongs to one item stays on that item instead, after its noun." }],
+      cite: [
+        { anchor: "joins.md#and-lists-a", quote: "To say *and*, write every item" },
+        { anchor: "list-structure.md#a-word-for-the-whole-list", quote: "A modifier that belongs to one item stays on that item instead, after its noun." },
+        { anchor: "scope-islands.md#scope-islands", quote: "Two items or more can stand before the island, and the outer join closes them and the island as one list:" },
+      ],
       agentText: [
         { anchor: "list-structure.md#a-word-for-the-whole-list", says: "A modifier for one item stays on that item: after its noun (`zodozel gamahum zogozel zal`) or before it with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} (`glamahum zodozel zogozel zal`)." },
       ],
-      accept: ["zodozel zogozel zal vowurol.", { text: "zodozel zogozel zal", teach: true }, { text: "zodozel gamahum zogozel zal", teach: true }, { text: "glamahum zodozel zogozel zal", teach: true }],
+      accept: ["zodozel zogozel zal vowurol.", { text: "zodozel zogozel zal", teach: true }, { text: "zodozel gamahum zogozel zal", teach: true }, { text: "glamahum zodozel zogozel zal", teach: true }, { text: "zazozon zalazun { zahelan zal } zam vowurol.", teach: true }, "zazozon zalazun { zahelan zal } zodozel zam vowurol."],
       reject: [],
       differ: [["zodozel gamahum zogozel zal vowurol.", "zodozel zogozel zal gamahum vowurol."]],
     },
@@ -416,7 +420,7 @@ export const grammar = {
       reads: { class: "structure", classKey: "unit:np", classAnchor: "clause.md#who-acts-and-the-action" },
       status: "allowed",
       cite: { anchor: "joins.md#right-close", quote: "Here `dal` applies to the dog and the cat, and it doesn't reach `zazozon`, because that word has another role." },
-      accept: [{ text: "zazozon dodozel dogozel dal vayebel.", teach: true }],
+      accept: [{ text: "zazozon dodozel dogozel dal vayebel.", teach: true }, "zazozon dodozel dogozel { dahelan dal } dam vayebel."],
       reject: [],
     },
     {
@@ -917,6 +921,8 @@ export const grammar = {
         { text: "zodozel zogozel dal vowurol.", rejection: "joinlessRun" },
         { text: "zazozon vowurol zalazun veruvol.", rejection: "joinlessRun" },
         { text: "zuwen vagol vowurol.", rejection: "joinlessRun" },
+        // the join inside the island closes only what the island holds
+        { text: "zazozon zalazun { zahelan zal } vowurol.", rejection: "joinlessRun" },
       ],
     },
   ],

@@ -193,11 +193,14 @@ export function wordPool(options: PoolOptions, roles?: readonly Pos[]): PoolWord
 
 const RETIRED = Object.keys(RETIRED_ROOTS) as (keyof typeof RETIRED_ROOTS)[];
 
-/** A word read alone, or undefined for text that is no word of the dictionary, a retired root's in its old role included. */
+/** The word rules that refuse an ending whose letters the word has no reading for (`zodozern`, `thomarl`), wherever it stands. */
+const ENDING_RULES = ["reserved.standInEnding", "reserved.pinnedEnding"] as const;
+
+/** A word read alone, or undefined for text that is no word of the dictionary: a retired root's in its old role, and one on an ending it has no reading for, included. */
 function readWord(text: string, tables: ClassifyTables): LexWord | undefined {
   const word = unlessRejected(() => {
     const read = classify(parseWord(text, tables.wordParser), tables);
-    for (const id of RETIRED) enforceWordRow(id, read, tables);
+    for (const id of [...RETIRED, ...ENDING_RULES]) enforceWordRow(id, read, tables);
     return read;
   });
   return word && word.reading !== "unknown" ? word : undefined;

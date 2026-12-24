@@ -220,6 +220,7 @@ function unitKinds(p: GrammarParser): {
     return [
       ...lists("First"),
       ...lists("Free"),
+      { ...unit, rule: r.run, state: "start" as const, end: "closed" as const },
       { ...unit, rule: r.nounTagged, state: level, end: "closed" as const },
       { ...unit, rule: r.noun, state: level, end: "open" as const },
       { ...unit, rule: r.tag, state: level, end: "open" as const, free: "never" as const },

@@ -144,6 +144,7 @@ export const grammar = {
         // linkers and agenda numbering leave it set.
         "xazozoln zalen vowurol.",
         "xwuzeduyol zalen vowurol.",
+        "xewuhothazozon zanal gelazem.",
         "xodozel om blazozon zalen vowurol.",
         "zazozon vowurol. zalazun veruvol. xowuror zalen vehohel.",
         "xazozon zalen vowurol xen zalen veruvol.",

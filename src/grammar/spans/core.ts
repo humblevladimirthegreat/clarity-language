@@ -548,6 +548,35 @@ export const grammar = {
       ],
       reject: ["zazozon d[tree] vezuyol.", "zahelan d[hello > there] vezuyol.", "zahelan d[count > 1] vezuyol.", "zazozon d[abez] vezuyol.", "y[Wow].", "zazozon d[ zalazun d[tree] vezuyol #] vezuyol."],
     },
+    {
+      // The same for an aside (`enforceCiteInsides`, enforce.ts). Words that are Ageben and no sentence, `th(yul)`, are
+      // refused by the row that refuses them alone (`enforceAsides`, enforce.ts).
+      id: "asideNotAgeben",
+      shape: "predicate",
+      rejection: "asideNotAgeben",
+      predicate: "enforceCiteInsides",
+      status: "closed",
+      decision: "design-decisions.md#cite-wording",
+      advice: "Write a foreign word in `<…>` inside the aside (`th(<tree>)`), or mark faulty or cut-off wording `#` (`th(tree#)`).",
+      message: "an aside's words are Ageben unless `#` just inside its closing bracket marks them as cut off or faulty: write a foreign word in `<…>` inside the aside (`th(<tree>)`), or mark faulty wording `#`",
+      cite: [
+        { anchor: "spans.md#asides-th", quote: "What goes inside is ordinary Ageben, either a fragment or a clause:" },
+        { anchor: "spans.md#asides-th", quote: "Words that aren't a sentence or a fragment on their own don't work in an aside either." },
+        { anchor: "spans.md#asides-th", quote: "A foreign word keeps its own <code>&lt;…&gt;</code> inside the parentheses: <code>zazozon vowurol th(&lt;tree&gt;).</code>" },
+      ],
+      agentText: [
+        { anchor: "spans.md#asides-th", says: "Words that are no sentence and no fragment alone are none in an aside; a foreign word there keeps its own opaque span: <code>zazozon vowurol th(&lt;tree&gt;).</code>" },
+      ],
+      accept: [
+        "zazozon vowurol th(<tree>).",
+        "zazozon vowurol th(tree#).",
+        "zazozon vowurol th(yul#).",
+        "zazozon vezuvel th(odoze).",
+        { text: "zazozon vowurol th(zemem gelazem).", teach: true },
+        { text: "zazozon vowurol th(zalazun vezuvel).", teach: true },
+      ],
+      reject: ["zazozon vowurol th(tree).", "zodozel g(tree) vowurol.", "zazozon d[ azozon th(tree) ] vezuyol."],
+    },
   ],
   families: [
     {
@@ -626,7 +655,7 @@ export const grammar = {
       { anchor: "spans.md#exact-approximate-proper", order: ["span.mark.~#mark-goes-after", "span.mark.~#no-mark-exact", "span.mark.~#approximate-quote-quoted", "choose span.mark.~", "span.mark.@#proper-work-whose", "span.mark.@#one-word-name", "span.mark.~#work-its-title", "span.mark.@#words-inside-keep"] },
       { anchor: "spans.md#loans", order: ["token.writingSpan#opaque-span-role", "word.family.foreign#inside-is-taken", "pending", "span.mark.~", "word.family.foreign#inside-keeps-source", "choose word.family.foreign#lexicon-has-matching", "token.writingSpan#outside-sentence-no", "choose word.family.foreign#convention-person-or"] },
       { anchor: "spans.md#y-spans", order: ["ySpanType#span-under-calls", "ySpanType#only-opaque-span", "ySpanType#decides-which-as", "word.family.foreign"] },
-      { anchor: "spans.md#asides-th", order: ["token.writingSpanSlot#aside-role-letter", "spanSlot.aside#whole-sentence-anywhere", "pending#remarks-on-whole", "spanSlot.aside#unlike-adverb-usually", "spanSlot.aside#never-under-aside", "token.writingSpanSlot#inside-ordinary-ageben", "token.writingSpanSlot#own-act-word", "pending#adds-to-noun", "pending#narrows-comment-to", "spanSlot.aside#one-word-comment", "choose token.writingSpan"] },
+      { anchor: "spans.md#asides-th", order: ["token.writingSpanSlot#aside-role-letter", "spanSlot.aside#whole-sentence-anywhere", "pending#remarks-on-whole", "spanSlot.aside#unlike-adverb-usually", "spanSlot.aside#never-under-aside", "token.writingSpanSlot#inside-ordinary-ageben", "asideNotAgeben", "token.writingSpanSlot#own-act-word", "pending#adds-to-noun", "pending#narrows-comment-to", "spanSlot.aside#one-word-comment", "choose token.writingSpan"] },
       { anchor: "spans.md#pos", order: ["spanSlot.cite#letter-before-bracket", "spanSlot.aside#cite-or-opaque", "spanSlot.aside#reason-for-sets", "spanSlot.cite#cite-as-verb", "spanSlot.cite#loan-word-opaque", "word.bl (src/grammar/clause/core.ts)"] },
       { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", order: ["closedSpanBracket#closing-bracket-normally", "closedSpanBracket#two-written-marks", "closedSpanBracket#editorial-wording-is", "closedSpanBracket#closes-every-span", "closeMarkOrder", "citeNotAgeben", "closeMarkStray", "sentence.npPackage.WritingSpan"] },
       { anchor: "span-nesting.md#nesting", order: ["closedSpanBracket#spans-nest-when", "spanSlot.cite", "pending", "closedSpanBracket#with-just-inside"] },

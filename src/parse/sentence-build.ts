@@ -38,6 +38,7 @@ import type { LexWord } from "./types.js";
 import { SentenceParseError, tokenIs } from "./sentence-shapes.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberIn } from "../forms/set-jobs.js";
+import { invariant } from "../assert.js";
 
 function punctFromToken(token: IToken): PunctKind {
   if (token.tokenType === Period) return "period";
@@ -540,6 +541,22 @@ function npCoordCst(parent: CstNode): CstNode | undefined {
 /** A noun list rule, or the rest of a list (`subjectCoordClosed`, `subjectCoordRestBare`, …). */
 const NP_LIST_RULE = /^(subject|object|extraNoun)Coord(Rest|Free)?(Grounds)?(Bare|Open|Shared|Closed)$/;
 
+/** Two nouns or more and the island right after them (`subjectRun`). */
+const NP_RUN_RULE = /^(subject|object|extraNoun)Run$/;
+
+/** A run's two units: its nouns, an open list that the join after the island closes (`mergeIslandJoins`), and the island. */
+function buildNpRun(cst: CstNode, tables: ClassifyTables): Unit[] {
+  const conjuncts = childNodes(cst, "npConjunct");
+  const packages = conjuncts.filter((item) => item.name !== "islandUnit").map(buildNpPackage);
+  const island = conjuncts.find((item) => item.name === "islandUnit");
+  invariant(island, "a run ends in an island");
+  const level = NP_RUN_RULE.exec(cst.name)![1] as NpCoord["level"];
+  return [
+    { kind: "np", coord: { level, parts: [{ items: packages.map((pkg): NpItem => ({ kind: "package", package: pkg })), shared: [] }] } },
+    { kind: "island", island: buildIsland(island, tables) },
+  ];
+}
+
 /** A noun list's parts, in order, with its right-recursive rest ({@link AgebenSentenceParser.npRules}) flattened. */
 function npPartNodes(parent: CstNode): CstNode[] {
   return childNodes(parent, `${parent.name.match(/^(subject|object|extraNoun)/)![1]}CoordPart`).flatMap((node) => (NP_LIST_RULE.test(node.name) ? npPartNodes(node) : [node]));
@@ -898,6 +915,7 @@ function expandUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
   const island = childNodes(cst, "islandUnit")[0];
   if (island) return [{ kind: "island", island: buildIsland(island, tables) }];
   const np = npCoordCst(cst);
+  if (np && NP_RUN_RULE.test(np.name)) return buildNpRun(np, tables);
   if (np) return [{ kind: "np", coord: buildNpCoord(np, tables) }];
   const vp = childNodes(cst, "vpCoord")[0];
   if (vp) return [{ kind: "vp", coord: buildVpCoord(vp, tables) }];
@@ -1025,12 +1043,17 @@ function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
 }
 
 function buildBodyClause(cst: CstNode, tables: ClassifyTables, trailingPunct?: IToken): BodyClause {
-  const linkerTok = childToken(cst, "Linker") ?? childToken(cst, "crossJoin");
+  const join = childToken(cst, "crossJoin");
+  const linkerTok = childToken(cst, "Linker") ?? join;
   const clauseCst = childNodes(cst, "clause")[0];
   const marker = childToken(cst, "topicMarker");
+  // A run of `/w/` words after the linker is a short reply (`xezem wamezem.`), as one alone is ({@link buildWReply}).
+  const wRun = (cst.children["wReply"] ?? []).filter((kid): kid is IToken => "image" in kid);
   return {
     ...(marker ? { topicMarker: lexWordFromToken(marker) } : {}),
+    ...(wRun.length > 0 ? { wReply: wRun.map(lexWordFromToken) } : {}),
     linker: linkerTok ? lexWordFromToken(linkerTok) : undefined,
+    ...(join && join !== linkerTok ? { joinAfterLinker: lexWordFromToken(join) } : {}),
     clause: clauseCst ? buildClause(clauseCst, tables) : { units: [] },
     punct: trailingPunct ? punctFromToken(trailingPunct) : undefined,
   };

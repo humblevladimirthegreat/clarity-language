@@ -329,8 +329,8 @@ export const grammar = {
       accept: ["zazozon grazal vayebel aer.", { text: "zazozon vehohel ael blehohel. zalazun vehohel aer.", teach: true }, "zazozon ul aer grazal vayebel."],
       reject: ["zazozon aer grazal vayebel.", "zazozon dodozel zalazun aer vayebel.", "zazozon dogozelx gragel aer grazal vayebel.", "zazozon gelazem aer gamezem.", "zazozon aer gamezem."],
     },
-    // The job `span` (hook-jobs.ts `isSpanHook`): a hook with range vowels between two words with the same letter, not
-    // an extra noun and not right after a clause join.
+    // The job `span` (hook-jobs.ts `isSpanHook`): a hook with range vowels between two phrases of one role, or two words
+    // with the same letter, not an extra noun and not right after a clause join.
     {
       id: "hookJob.span",
       shape: "word",
@@ -378,6 +378,8 @@ export const grammar = {
         { anchor: "open-ranges.md#rays", says: "Not a ray: a rank join on one number (`zrazal zol` only 5 matters, `zrazal zaol` start with 5).", name: "near-miss" },
       ],
       accept: [
+        // an end's adjectives are part of it, as with any hook between two phrases
+        "zodozel gelazem oel zogozel vowurol.",
         { text: "zazozon oel zahelan vowurol.", teach: true },
         { text: "zazozon uel zahelan vowurol.", teach: true },
         { text: "zazozon ual zahelan vowurol.", teach: true },

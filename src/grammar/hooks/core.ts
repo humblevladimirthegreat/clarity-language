@@ -86,8 +86,8 @@ export const grammar = {
       accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun."],
       reject: [],
     },
-    // An in-clause hook (job `clause`) pairs two phrases in the same role: the word before it and the word after it,
-    // each skipping `/w/`, share a part-of-speech letter (`enforceSameRole`, enforce-structure.ts). The parser skips the
+    // An in-clause hook (job `clause`) pairs two phrases in the same role (`sameRolePhrases`, hook-jobs.ts), or the word
+    // before it and the word after it, each skipping `/w/`, share a part-of-speech letter (`enforceSameRole`). The parser skips the
     // test when a side is missing or the unit before is a clause join (`xual ul …`): no field holds that exception, so
     // the predicate names the code.
     {
@@ -104,6 +104,7 @@ export const grammar = {
         { anchor: "hooks.md#including-am-al", quote: "Put a hook between the two phrases, which must play the same role in the clause (both subjects, both objects, both adjectives, …)." },
         // The one A rule of a word between two phrases: a same-role word follows it too (`token.sameRole`, relations/same-role.ts).
         { anchor: "hooks.md#closed-open", quote: "A is the phrase right before the hook, and it plays the same role as B." },
+        { anchor: "hooks.md#closed-open", quote: "The words that describe A's noun are part of A, so the hook comes after them." },
         { anchor: "hooks.md#instead-el", quote: "A and B can play any role, as long as both play the same one." },
         { anchor: "hooks.md#except-ul", quote: "The left side is then **`xual`** *everything*, a join with the `x` that [joins whole clauses](joins.md#clause-joins), and the right side is a clause:" },
         { anchor: "hooks.md#extra-noun", quote: "A hook between the recipient and another plain `/b/` word is the same-role *including* (`bazozon al balazun`)" },
@@ -115,8 +116,18 @@ export const grammar = {
         { anchor: "hooks.md#closed-open", says: "the one rule for every hook between two phrases (the box): the hook has no role letter; B, right after it, has A's role letter; A is the phrase right before the hook, in the same role as B; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = B is the whole of it, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = there may be more than B, the pinned and open endings of knowing#ending-traits." },
         { anchor: "hooks.md#extra-noun", says: "A hook between the recipient and another plain `/b/` word is same-role *including* (`zazozon vezuyol buvayal al balazun.`); inside a clause, a hook with a plain `/b/` after it and no recipient before it is not a sentence (write `al blohahal`)." },
       ],
-      accept: [{ text: "zuvayal al zazozon vowurol.", teach: true }, "zazozon gadamul ol guzemel.", "zazozon vezuyol buvayal al balazun.", "zazozon veruvol el vowurol.", "xual ul zazozon vowurol."],
-      reject: ["zazozon al gadamul vowurol.", "zazozon ol vowurol.", "zazozon vowurol ael zalazun."],
+      accept: [
+        { text: "zuvayal al zazozon vowurol.", teach: true },
+        "zazozon gadamul ol guzemel.",
+        "zazozon vezuyol buvayal al balazun.",
+        "zazozon veruvol el vowurol.",
+        "xual ul zazozon vowurol.",
+        // A's last word is an adjective, or the `bl-` word it hosts: A is still the whole noun phrase
+        { text: "zuvayal gelazem ul zazozon vezuvel.", teach: true },
+        "zexual blohahal ul zazozon vezuvel.",
+        "zazozon hewem blodozel ul hewem blogozel vowurol.",
+      ],
+      reject: ["zazozon al gadamul vowurol.", "zazozon ol vowurol.", "zazozon vowurol ael zalazun.", "zodozel gelazem ul vowurol."],
     },
     // Reserved (unassigned-reserved.md, Hooks — in-clause): `ae` on any ending as an in-clause hook (job `clause`).
     // The parser tests the vowels `ae` only (`enforceHookSlot`); `aer` there takes the job `resume`, not this one.

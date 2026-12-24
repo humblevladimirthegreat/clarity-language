@@ -285,6 +285,7 @@ export const grammar = {
         { anchor: "want-and-decide.md#decision-revisability", quote: "takes no `/b/`, not even a time offset" },
         { anchor: "want-and-decide.md#whose-intention", quote: "A count or a number label changes nothing: *five dogs* or `bl_5` (*number 5*) right after WANT or PLAN would still say whose it is, so neither is a sentence there." },
         { anchor: "want-and-decide.md#want", quote: "WANT alone can't say that: you give it with a [holder](holder.md#naming-a-holder), the person whose view a sentence gives, with their name joined onto a channel or MAY." },
+        { anchor: "resume-sense.md#how-english-approximates-r", quote: "So a `bl-` word right after `hewer` isn't a sentence." },
       ],
       agentText: [
         { anchor: "dependents.md#hinges", says: "*Despite* + noun (`thezem blalazun`): the noun = the obstacle, an act or a thing; a time measure (an offset from now) or a date there = not a sentence." },
@@ -308,6 +309,7 @@ export const grammar = {
         { anchor: "dated-channel.md#counting-from-now", says: "MAY and NOTIONAL take a date and nothing else: a noun or a name there (*five dogs*, *Alazun*) = not a sentence.", name: "date-only-after" },
         { anchor: "number-roles.md#number-as-stance-by-marker", says: "Nothing goes in `/b/` right after a number on `/th/`: a noun, a name or a date there = not a sentence." },
         { anchor: "tone-marks.md#speech-manner", says: "Nothing goes in `/b/` right after either word: a noun or a name there (*Alazun*) = not a sentence." },
+        { anchor: "resume-sense.md#how-english-approximates-r", says: "`hewer` after `hewem blazozon` already holds its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (like Azozon again), so a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it = not a sentence; another thing it is like → `hewem` + that thing." },
         { anchor: "holder.md#naming-a-holder", says: "MAY takes no source: a name in `/b/` right after `thomam` = not a sentence, and nothing goes in `/b/` right after a holder on MAY." },
         { anchor: "want-and-decide.md#want", says: "With nothing else marked the want is the speaker's; someone else's want is their view → a holder says whose it is and how you know it." },
         { anchor: "want-and-decide.md#decision-revisability", says: "DECISION ≠ PLAN: PLAN (`zuwen thagom vozuyel.`) = how fully planned, about a later act; DECISION = how readily the choice may change, carries no time (fits before the act and during it), takes no `/b/`, not even a time offset; act still ahead → add PLAN. ≠ a say word on yourself: `zuwen vowurol hwuzal.` (a promise others can hold you to) vs `zuwen thogel vowurol.` (a choice only you can see)." },
@@ -408,6 +410,9 @@ export const grammar = {
         "zazozon danal thomam bl[zazozon vowurol.] veham.",
         "yel zazozon danal theguyom blar veham.",
         "zazozon thalom bl#3 vowurol.",
+        // A resumed `hewem` holds its noun already.
+        "zahelan hewer blodozel vowurol.",
+        "zodozel vezuvel hewem blazozon. zahelan hewer blodozel vowurol.",
         "zazozon thogem blalazun vowurol.",
         "zazozon thogem blral vowurol.",
         "zazozon thogem blugorum grugel vowurol.",

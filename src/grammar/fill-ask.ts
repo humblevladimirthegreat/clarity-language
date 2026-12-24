@@ -155,25 +155,29 @@ export const grammar = {
       status: "closed",
       decision: "D-79",
       advice: "A blank answer keeps its blank's letter.",
-      message: "a reply that answers a question's blank keeps the blank's letter: a /w/ word for a /w/ blank, an /h/ word for an /h/ blank, a /b/ noun for a /b/ blank, a lone verb for `var`",
+      message: "a reply that answers a question's blank keeps the blank's letter: a /w/ word for a /w/ blank, an /h/ word for an /h/ blank, a /b/ noun for a /b/ blank, a lone verb for `var`, and for a blank after a describing word that word again with a bl- noun (`hewem bladozal` for `hewem blar`)",
       cite: [
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A reply that fills a blank keeps the blank's letter." },
         { anchor: "fill-ask-jobs.md#beginner-fix-it", quote: "*Never.* <!-- lint: error -->`yel war guzemel zazozon. hal.`" },
         { anchor: "fill-ask-jobs.md#when", quote: "The answer names the time or the case. Give it as the `/h/` word alone." },
+        { anchor: "fill-ask-jobs.md#how", quote: "Answer with `hewem` and the model, keeping the `bl-` word: `yel hewem blar zazozon vowurol. hewem bladozal.`" },
       ],
       agentText: [
         { anchor: "fill-ask-jobs.md#when", says: "Reply = the `/h/` word alone: a time (`hanurul`) or an occasion word (`hal` never, `hual` always, `huam` usually, `har` sometimes)." },
+        { anchor: "fill-ask-jobs.md#how", says: "Reply = `hewem` + the model, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`yel hewem blar zazozon vowurol. hewem bladozal.`)." },
         { anchor: "fill-ask-jobs.md#short-replies", saidBy: "reading.shortReply#three-jobs-fill" },
       ],
       accept: [
         { text: "yel bar zahelan vowurol. bazozon.", teach: true },
+        { text: "yel hewem blar zazozon vowurol. hewem bladozal.", teach: true },
+        "yel gewem blar zazozon. gewem blalazun.",
         { text: "yel war guzemel zazozon. wal.", teach: true },
         { text: "yel zar vowurol. zazozon.", teach: true },
         { text: "yel zodozel gelazem. thomam.", teach: true },
         "yel har zahelan vowurol. hanurul.",
         "yel har zahelan vowurol. hal.",
       ],
-      reject: ["yel bar zahelan vowurol. zazozon.", "yel war guzemel zazozon. hanurul.", "yel war guzemel zazozon. hal.", "yel har zahelan vowurol. gelazem.", "yel bar zahelan vowurol. hanurul."],
+      reject: ["yel bar zahelan vowurol. zazozon.", "yel war guzemel zazozon. hanurul.", "yel war guzemel zazozon. hal.", "yel har zahelan vowurol. gelazem.", "yel bar zahelan vowurol. hanurul.", "yel hewem blar zazozon vowurol. hadurom.", "yel hewem blar zazozon vowurol. hadowem bladozal."],
     },
     // The reply's hook against the hook before the question's `bl-` blank (`hookMismatch` in `fillAnswers`,
     // resolve.ts): no field compares hooks across sentences, as no field compares letters (`replyLetterMismatch`).
@@ -183,7 +187,7 @@ export const grammar = {
       rejection: "replyHookMismatch",
       predicate: "fillAnswers",
       status: "closed",
-      decision: "D-103",
+      decision: "D-105",
       advice: "A blank answer keeps its blank's hook (`om blazozon`).",
       message: "a reply that answers a `bl-` blank after a hook keeps the blank's hook: `om` + the user for `om blar` (`om blazozon`), `el` + a place for `el blar`",
       cite: [
@@ -212,12 +216,32 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#short-replies", quote: "With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "If that sentence has none, or two or more, it isn't clear which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*." },
         { anchor: "fill-ask-jobs.md#short-replies", quote: "A `/w/` reply with no sentence before it is not well formed either." },
+        { anchor: "fill-ask-jobs.md#short-replies", quote: "Like any reply, it can come right after a polar word or a call: `yel zodozel gelazem. yuol wamezem.` means *Is the dog big? No, slightly.*" },
       ],
       agentText: [
         { anchor: "fill-ask-jobs.md#short-replies", says: "A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed." },
       ],
-      accept: [{ text: "yel war guzemel zazozon. wal.", teach: true }, { text: "yel zodozel gelazem. welazem.", teach: true }, { text: "zodozer welazem gelazem. wamezem.", teach: true }],
+      accept: [{ text: "yel war guzemel zazozon. wal.", teach: true }, { text: "yel zodozel gelazem. welazem.", teach: true }, { text: "zodozer welazem gelazem. wamezem.", teach: true }, { text: "yel zodozel gelazem. yuol wamezem.", teach: true }, "yel zodozel gelazem. yalazun wamezem.", "zazozon gelazem. xezem wamezem."],
       reject: ["welazem.", "yel zazozon vowurol. welazem.", "yel zazozon guzemel gelazem vowurol. wal."],
+    },
+    // The same reply after a sentence linker or a topic word, which the body clause holds; one with no such word is
+    // `sentence.sentence.fragment`'s (endings.ts).
+    {
+      id: "sentence.bodyClause.wReply",
+      idKey: "body:fragment",
+      shape: "placement",
+      summary: "a run of /w/ words alone after a sentence linker or a topic word (a short reply)",
+      placement: {
+        scope: "sentence",
+        positions: [
+          { name: "linker", slot: { kind: "linker" }, min: 1, max: 1 },
+          { name: "details", slot: { roles: ["nextDescriber"] }, min: 1 },
+        ],
+      },
+      status: "allowed",
+      cite: [{ anchor: "fill-ask-jobs.md#short-replies", quote: "It can also follow a [linker](speech-moves.md#continue-x): with `xezem` *however*, `zazozon gelazem. xezem wamezem.` means *Azozon is big. However, slightly.*" }],
+      accept: [{ text: "zazozon gelazem. xezem wamezem.", teach: true }, "zazozon gelazem. xahom wamezem."],
+      reject: [],
     },
     // A short reply with no sentence before it (`enforceVerbless` after `verblessKind` and `sentenceBeforeReply`): no
     // position names the sentence before (run-state R4, Fields). Two rows on the one rejection: this and the lone `/b/`
@@ -255,8 +279,9 @@ export const grammar = {
         { anchor: "predication.md#identity", saidBy: "joinlessRun (src/grammar/joins/lists.ts)" },
         { anchor: "word-reach.md#past-the-period", saidBy: "linkerNoSentence#binding-table-every (src/grammar/dependents/linkers.ts)" },
       ],
-      accept: [{ text: "yel zahelan vowurol. har.", teach: true }, { text: "zodozel gelazem.", teach: true }, "zazozon vowurol. azozon. hanurul."],
-      reject: ["hanurul.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon."],
+      accept: [{ text: "yel zahelan vowurol. har.", teach: true }, { text: "zodozel gelazem.", teach: true }, "zazozon vowurol. azozon. hanurul.", "yohumal ol blazozon. zazozon vowurol."],
+      // `zazozon ewem zahelan guzemel.`: the `/ɡ/` describes the noun right before it, so nothing is said of the subject.
+      reject: ["hanurul.", "yohumal ol blazozon. hanurul.", "zazozon ewem zahelan guzemel.", "zevelal thohem blerulal.", "wal guzemel.", "zazozon vowurol. azozon. azozon. hanurul.", "zazozon balazun darl vezuyol zagayul veruvol.", "zalazun gorel dazozon."],
     },
     {
       id: "reserved.loneBNoun",
@@ -342,7 +367,7 @@ export const grammar = {
       { anchor: "fill-ask-jobs.md#when", order: ["restrictor.sometimes#when-in-what (src/grammar/restrictors/core.ts)", "replyLetterMismatch", "restrictor.sometimes#bare-sometimes-in (src/grammar/restrictors/core.ts)", "word.reading.restrictor (src/grammar/restrictors/core.ts)"] },
       { anchor: "fill-ask-jobs.md#where", order: ["token.hookHosting (src/grammar/hooks/core.ts)", "sentence.extraNounCoordPart.standaloneJoin (src/grammar/joins/lists.ts)", "sentence.hookUnit.ExtraNoun (src/grammar/hooks/core.ts)", "sentence.extraNounCoordPart.standaloneJoin#near-miss (src/grammar/joins/lists.ts)"] },
       { anchor: "fill-ask-jobs.md#whose", order: ["genitiveHost (src/grammar/relations/core.ts)", "reader hookJob.genitive (src/grammar/relations/core.ts)", "reading.shortReply", "replyHookMismatch"] },
-      { anchor: "fill-ask-jobs.md#how", order: ["noise", "overlay.like.adverb (src/grammar/clause/core.ts)", "word.bl (src/grammar/clause/core.ts)", "sentence.hookUnit.ExtraNoun (src/grammar/hooks/core.ts)"] },
+      { anchor: "fill-ask-jobs.md#how", order: ["noise", "overlay.like.adverb (src/grammar/clause/core.ts)", "replyLetterMismatch", "word.bl (src/grammar/clause/core.ts)", "sentence.hookUnit.ExtraNoun (src/grammar/hooks/core.ts)"] },
       { anchor: "fill-ask-jobs.md#why", order: ["overlay.because.stance (src/grammar/dependents/hinges.ts)", "reader overlay.soThat.stance#what-for-asks (src/grammar/dependents/hinges.ts)", "overlay.soThat.stance#in-statement-aim (src/grammar/dependents/hinges.ts)", "choose overlay.soThat.stance#people-can-report (src/grammar/dependents/hinges.ts)", "overlay.soThat.stance#with-another-subject (src/grammar/dependents/hinges.ts)"] },
       { anchor: "fill-ask-jobs.md#short-replies", order: ["reading.shortReply#short-reply-sentence", "reading.shortReply#it-reaches-back", "shortReplyNoSentence", "reading.shortReply#sentence-with-no", "reading.shortReply#three-jobs-fill", "wReplyHostless", "reading.shortReply#owner-rule-reply", "reading.shortReply#carried-over-verb", "reading.shortReply#reply-s-own", "reading.shortReply#lone-sentence-before", "pending#reply-word-replaces", "pending#no-slightly-which", "reading.shortReply#reply-of-alone", "reading.shortReply#denial-carried-from"] },
       { anchor: "fill-ask-roles.md#fill-ask-arity", order: ["ask.fillAsk#fill-ask-blank (src/grammar/questions/core.ts)", "ask.fillAsk#who-what-what (src/grammar/questions/core.ts)", "ask.fillAsk#contrast-which-dog (src/grammar/questions/core.ts)", "ask.fillAsk#nothing-listed-in (src/grammar/questions/core.ts)"] },
