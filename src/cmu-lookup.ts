@@ -11,7 +11,7 @@ export const CMU_VARIANTS: Record<string, number> = {
   tear: 2, wind: 2, id: 2, un: 2, us: 2, st: 2, record: 2,
 };
 
-/** Our own pronunciations (CMU phonemes) for labels CMU lacks and no CMU word replaces. */
+/** Our own pronunciations (CMU phonemes) for words CMU lacks: lexicon labels no CMU word replaces, and the English of the recipe tables. */
 export const CMU_OVERRIDES: Record<string, string> = {
   hibiscus: "HH AY0 B IH1 S K AH0 S",
   khanda: "K AA1 N D AH0",
@@ -30,6 +30,9 @@ export const CMU_OVERRIDES: Record<string, string> = {
   scepter: "S EH1 P T ER0",
   caduceus: "K AH0 D UW1 S IY0 AH0 S",
   lunchbox: "L AH1 N CH B AA2 K S",
+  // English of the recipe tables, whose syllables the design search counts (scripts/lib/design-search/gaps.ts).
+  counterexample: "K AW1 N T ER0 IH0 G Z AE2 M P AH0 L",
+  lioness: "L AY1 AH0 N AH0 S",
   // Places: keyed by the whole label, one primary stress per word, `|` between words.
   uae: "Y UW2 EY2 IY1",
   "bouvet-island": "B UW0 V EY1 | AY1 L AH0 N D",
@@ -51,6 +54,11 @@ export const CMU_OVERRIDES: Record<string, string> = {
   "timor-leste": "T IY1 M AO0 R | L EH1 S T EY0",
   turkiye: "T ER1 K IY0 Y EH0",
 };
+
+/** The error for a word or label neither CMU nor {@link CMU_OVERRIDES} has, which says where to add it. */
+export function noPronunciation(label: string): string {
+  return `no CMU pronunciation for "${label}": add its phonemes to CMU_OVERRIDES in src/cmu-lookup.ts`;
+}
 
 export type CmuParseOptions = {
   variants?: Record<string, number>;

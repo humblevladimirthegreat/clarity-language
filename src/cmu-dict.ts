@@ -5,7 +5,7 @@
  */
 import { existsSync, readFileSync } from "node:fs";
 
-import { lookupPronunciationIn, parseCmuDict } from "./cmu-lookup.ts";
+import { lookupPronunciationIn, noPronunciation, parseCmuDict } from "./cmu-lookup.ts";
 import { tmpPath } from "./tmp-paths.ts";
 
 export { CMU_OVERRIDES, CMU_VARIANTS, lookupPronunciationIn, parseCmuDict } from "./cmu-lookup.ts";
@@ -29,6 +29,6 @@ export function loadCmu(): Map<string, string[]> {
  */
 export function lookupPronunciation(label: string): string {
   const found = lookupPronunciationIn(loadCmu(), label);
-  if (found === undefined) throw new Error(`no CMU pronunciation for "${label}"`);
+  if (found === undefined) throw new Error(noPronunciation(label));
   return found;
 }

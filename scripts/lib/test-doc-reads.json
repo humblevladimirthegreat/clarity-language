@@ -1447,8 +1447,14 @@
     "tracked": true
   },
   "scripts/lib/design-search/gaps.test.ts": {
-    "hash": "3d9828709851",
+    "hash": "e6fa7c18d070",
     "reads": [
+      "data/lexicon-published.csv",
+      "docs/grammar/say-amounts.md",
+      "docs/grammar/say-people-places.md",
+      "docs/grammar/say-questions.md",
+      "docs/grammar/say-reasons.md",
+      "docs/grammar/say-tense.md",
       "package.json",
       "tsconfig.json"
     ],

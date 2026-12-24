@@ -8,8 +8,9 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import { CLOSED, HOUSE_CAST } from "../../../src/closed-roots.js";
+import { CLOSED, HOUSE_CAST, namedEnglish } from "../../../src/closed-roots.js";
 import { loadCmu } from "../../../src/cmu-dict.js";
+import { noPronunciation } from "../../../src/cmu-lookup.js";
 import { ensureCmuDict } from "../../../src/echo-pronunciation.js";
 import { expandFiles, rowSite } from "../../../src/grammar/expand.js";
 import { GRAMMAR_FILES } from "../../../src/grammar/index.js";
@@ -17,9 +18,10 @@ import { NO_CITE } from "../../../src/grammar/render.js";
 import { familyOf, reservedEntries, type ReservedEntry } from "../../../src/grammar/render-reserved.js";
 import type { GrammarFile } from "../../../src/grammar/types.js";
 import { headingSlug } from "../../../src/lint/grammar-anchors.js";
+import { parsePublishedCsv } from "../../../src/lexicon-search.js";
 import { spokenForm } from "../../../src/lint/number-speech-docs.js";
 import { recipeTables } from "../../../src/page-contracts.js";
-import { grammarFile } from "../../../src/repo-paths.js";
+import { dataPath, grammarFile } from "../../../src/repo-paths.js";
 import type { GapRow } from "../../../src/round-trip/round-trip.js";
 import { tmpPath } from "../../../src/tmp-paths.js";
 import { syllables } from "./cost.js";
@@ -128,20 +130,22 @@ const inWords = (text: string): string =>
     return `${ordinal ? words.replace(/two$/, "second").replace(/y$/, "ieth") : words}${percent ? " percent" : ""}`;
   });
 
-/** Words by their CMU phones (`parseCmuDict`), a vowel's phone ending in its stress digit. */
-type Cmu = ReadonlyMap<string, readonly string[]>;
+/** What gives an English word its syllables: the CMU phones by word (`parseCmuDict`, our own `CMU_OVERRIDES` with them), and the Ageben names English cells use (*Azozon*), in lower case. */
+export type Sounds = { cmu: ReadonlyMap<string, readonly string[]>; names: ReadonlySet<string> };
 
-/** A word's syllables guessed from its spelling: one per run of vowel letters (`y` a vowel), less a silent final `e` (not after `l`, as in *table*), at least one. */
-function spelledSyllables(word: string): number {
-  const groups = word.match(/[aeiouy]+/g)?.length ?? 0;
-  const silent = groups > 1 && /[^aeiouyl]e$/.test(word) ? 1 : 0;
-  return Math.max(1, groups - silent);
+/** One word's syllables: its vowels in CMU, whose phones end in a stress digit, or an Ageben name's own (*Azozon's* as *Azozon*). Throws on any other word. */
+function wordSyllables(word: string, { cmu, names }: Sounds): number {
+  const phones = cmu.get(word);
+  if (phones) return phones.filter((phone) => /\d$/.test(phone)).length;
+  const name = word.replace(/'s$/, "");
+  if (names.has(name)) return syllables(name);
+  throw new Error(noPronunciation(word));
 }
 
-/** Syllables of English text: each word's vowels in the CMU dictionary, or by its spelling when `cmu` lacks it (*Azozon*). A number counts as it is said. */
-export function englishSyllables(text: string, cmu: Cmu): number {
+/** Syllables of English text, a number counted as it is said. */
+export function englishSyllables(text: string, sounds: Sounds): number {
   const words = inWords(text.toLowerCase()).match(/[a-z]+(?:'[a-z]+)*/g) ?? [];
-  return words.reduce((n, word) => n + (cmu.get(word)?.filter((phone) => /\d$/.test(phone)).length ?? spelledSyllables(word)), 0);
+  return words.reduce((n, word) => n + wordSyllables(word, sounds), 0);
 }
 
 /**
@@ -179,9 +183,9 @@ const isSentence = (form: string): boolean => /[.?!]$/.test(form);
 const readsAsSentence = (english: string): boolean => /^[A-Z]/.test(english) || /[.?!…]$/.test(english);
 
 /** A cell's English: its longest italic span, else its text with forms and markup dropped. */
-function englishOf(cell: string, cmu: Cmu): string {
+function englishOf(cell: string, sounds: Sounds): string {
   const italic = [...cell.replace(/\*\*/g, "").matchAll(/(?<![*\w])\*([^*]+)\*(?![*\w])/g)].map((m) => m[1]!.trim());
-  if (italic.length) return italic.reduce((a, b) => (englishSyllables(b, cmu) > englishSyllables(a, cmu) ? b : a));
+  if (italic.length) return italic.reduce((a, b) => (englishSyllables(b, sounds) > englishSyllables(a, sounds) ? b : a));
   return cell.replace(/`[^`]*`/g, " ").replace(/\[([^\]]*)\]\([^)]*\)/g, "$1").replace(/[*_]/g, "").replace(/\s+/g, " ").trim();
 }
 
@@ -197,7 +201,7 @@ const isLong = (r: Recipe): boolean => r.ageben >= RECIPE_RATIO * r.english && r
  * forms are all whole sentences ({@link isSentence}) beside English that is not one (*agree with*: the example's
  * participants are not the recipe's cost); a form listed twice on the page is listed once.
  */
-function recipesBySection(page: string, content: string, cmu: Cmu): Map<string, { title: string; recipes: Recipe[] }> {
+function recipesBySection(page: string, content: string, sounds: Sounds): Map<string, { title: string; recipes: Recipe[] }> {
   const lines = content.split("\n");
   const out = new Map<string, { title: string; recipes: Recipe[] }>();
   const seen = new Set<string>();
@@ -214,13 +218,13 @@ function recipesBySection(page: string, content: string, cmu: Cmu): Map<string, 
       const cells = cellsOf(lines[i]!);
       if (cells.length !== header.length) throw new Error(`${page}:${i + 1}: a table row of ${cells.length} cells under a header of ${header.length}`);
       const forms = agebenForms(cells[ageben]!);
-      const job = englishOf(cells[english]!, cmu);
+      const job = englishOf(cells[english]!, sounds);
       if (!forms.length || !job || (forms.every(isSentence) && !readsAsSentence(job))) continue;
       const [written, form] = forms.map((f) => [f, countedForm(f, job)] as const).reduce((a, b) => (syllables(b[1]) < syllables(a[1]) ? b : a));
       if (seen.has(written)) continue;
       seen.add(written);
       if (!out.has(section)) out.set(section, { title, recipes: [] });
-      out.get(section)!.recipes.push({ job, form, ageben: syllables(form), english: englishSyllables(job, cmu) });
+      out.get(section)!.recipes.push({ job, form, ageben: syllables(form), english: englishSyllables(job, sounds) });
     }
     i--;
   }
@@ -233,8 +237,8 @@ function recipesBySection(page: string, content: string, cmu: Cmu): Map<string, 
  * every recipe of the section, long or not, so a table that gains rows while its phrases get shorter reads as shorter;
  * its `rows` are the long recipes, the longest for their English first.
  */
-export function recipeGaps(page: string, content: string, cmu: Cmu): Gap[] {
-  return [...recipesBySection(page, content, cmu)].flatMap(([section, { title, recipes }]): Gap[] => {
+export function recipeGaps(page: string, content: string, sounds: Sounds): Gap[] {
+  return [...recipesBySection(page, content, sounds)].flatMap(([section, { title, recipes }]): Gap[] => {
     const long = recipes.filter(isLong).sort((a, b) => b.ageben - b.english - (a.ageben - a.english));
     if (!long.length) return [];
     const average = (of: (r: Recipe) => number) => (recipes.reduce((n, r) => n + of(r), 0) / recipes.length).toFixed(1);
@@ -272,6 +276,14 @@ export function sortGaps(gaps: readonly Gap[]): Gap[] {
   return sorted;
 }
 
+/** The {@link recipeGaps} of every page of the `recipeTables` contract, by the cached CMU dictionary. */
+export function treeRecipeGaps(): Gap[] {
+  if (recipeTables.pages.kind !== "pages") throw new Error("recipeTables: a contract on named pages");
+  const roots = parsePublishedCsv(readFileSync(dataPath("lexicon-published.csv"), "utf8")).map((row) => row.root);
+  const sounds: Sounds = { cmu: loadCmu(), names: new Set(roots.map((root) => namedEnglish(root).toLowerCase())) };
+  return recipeTables.pages.pages.flatMap((page) => recipeGaps(page, readFileSync(grammarFile(page), "utf8"), sounds));
+}
+
 /**
  * Every gap of the tree, sorted ({@link sortGaps}), and a note for each optional report that is missing. `state` is the
  * `tmp/state` folder the reports are read from. The CMU dictionary is downloaded when it is not cached.
@@ -289,12 +301,10 @@ export async function treeGaps(state: string = tmpPath("state")): Promise<{ gaps
   if (report) gaps.push(...evalGaps(readFileSync(join(evalDir, report), "utf8")));
   // fallback: optional report: with no eval report the helper's failures are left out, and the note names the (paid) command that writes one
   else notes.push("no English helper eval report (tmp/state/english-helper-eval/report.md): its failures are left out; `npm run english-helper-eval` writes one (paid)");
-  if (recipeTables.pages.kind !== "pages") throw new Error("recipeTables: a contract on named pages");
-  // fallback: optional download: offline with no cached dictionary, English counts by its spelling, and the note says so
+  // fallback: optional download: offline with no cached dictionary the recipes are left out, and the note says so
   const failed = await ensureCmuDict().then(() => undefined, (error: unknown) => String(error));
-  if (failed) notes.push(`no CMU dictionary (${failed}): English syllables are guessed from the spelling`);
-  const cmu: Cmu = failed ? new Map() : loadCmu();
-  for (const page of recipeTables.pages.pages) gaps.push(...recipeGaps(page, readFileSync(grammarFile(page), "utf8"), cmu));
+  if (failed) notes.push(`no CMU dictionary (tmp/cache/cmudict.dict): the long recipes are left out; its download failed: ${failed}`);
+  else gaps.push(...treeRecipeGaps());
   return { gaps: sortGaps(gaps), notes };
 }
 

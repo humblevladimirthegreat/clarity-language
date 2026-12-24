@@ -510,7 +510,7 @@ export async function placePublishedRoots(
   // Place-name roots don't depend on the others, so they stay put for the short anneal.
   const placeTargets = targets.filter((item) => !item.eligible && item.row.kind === PLACE_KIND);
   const noPron = placeTargets.filter((item) => !item.cmu).map((item) => item.row.concrete);
-  if (noPron.length > 0) throw new Error(`place-name rows need a pronunciation (CMU_OVERRIDES in src/cmu-dict.ts): ${noPron.join(", ")}`);
+  if (noPron.length > 0) throw new Error(`place-name rows need a pronunciation (add it to CMU_OVERRIDES in src/cmu-lookup.ts): ${noPron.join(", ")}`);
   const places = new Map(placeTargets.map((item) => [item, placeRoot(item.cmu)]));
   const placeOwner = new Map<string, string>();
   for (const [item, root] of places) {

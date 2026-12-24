@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import { describe, it } from "node:test";
 
-import { parseCmuDict } from "../../../src/cmu-lookup.js";
+import { CMU_PATH, parseCmuDict } from "../../../src/cmu-dict.js";
 import type { ReservedEntry } from "../../../src/grammar/render-reserved.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
-import { constructionGaps, countedForm, englishSyllables, evalGaps, gapLines, gapsLines, lastEvalReport, openRowGaps, recipeGaps, roundTripGaps, sortGaps, type Gap } from "./gaps.js";
+import { constructionGaps, countedForm, englishSyllables, evalGaps, gapLines, gapsLines, lastEvalReport, openRowGaps, recipeGaps, roundTripGaps, sortGaps, treeRecipeGaps, type Gap, type Sounds } from "./gaps.js";
 
 const cite = { anchor: "fixture.md#ends", quote: "A sentence ends in a period." };
 const row = (fields: Partial<ConstructionRow>): ConstructionRow => ({ id: "fixture.row", shape: "word", status: "allowed", cite, accept: [], reject: [], ...fields });
@@ -57,23 +58,41 @@ describe("the English helper's failures", () => {
   });
 });
 
-/** The pinned CMU dictionary's lines for some of the words these tests read, so they need no download. */
+/** The pinned CMU dictionary's lines for the words these tests read, so they need no download. */
 const cmu = parseCmuDict([
+  "agrees AH0 G R IY1 Z",
+  "child CH AY1 L D",
+  "five F AY1 V",
   "hour AW1 ER0",
+  "hundred HH AH1 N D R AH0 D",
+  "in IH0 N",
+  "monthly M AH1 N TH L IY0",
   "nineteen N AY1 N T IY1 N",
   "ninety N AY1 N T IY0",
+  "often AO1 F AH0 N",
+  "percent P ER0 S EH1 N T",
+  "second S EH1 K AH0 N D",
+  "sixty S IH1 K S T IY0",
   "sometimes S AH0 M T AY1 M Z",
+  "three TH R IY1",
   "twentieth T W EH1 N T IY0 AH0 TH",
+  "two T UW1",
 ].join("\n"));
+const sounds: Sounds = { cmu, names: new Set(["azozon", "ahelan"]) };
 
 describe("the long recipes", () => {
   it("counts English syllables by the CMU dictionary, and a number as it is said", () => {
-    const counts = (texts: string[]) => texts.map((text) => englishSyllables(text, cmu));
+    const counts = (texts: string[]) => texts.map((text) => englishSyllables(text, sounds));
     assert.deepEqual(counts(["hour", "sometimes", "in 1962", "95%", "20th", "2nd child", "300"]), [2, 2, 6, 5, 3, 3, 3]);
   });
 
-  it("counts a word the dictionary lacks by its spelling: vowel groups, less a silent final e", () => {
-    assert.deepEqual(["azozon", "Azozon's", "table", "make"].map((text) => englishSyllables(text, cmu)), [3, 3, 2, 1]);
+  it("takes a word CMU lacks from our own list, counts an Ageben name by its spelling, and throws on any other", () => {
+    assert.deepEqual(["lioness", "Azozon", "Azozon's"].map((text) => englishSyllables(text, sounds)), [3, 3, 3]);
+    assert.throws(() => englishSyllables("in zorgle", sounds), /no CMU pronunciation for "zorgle": add its phonemes to CMU_OVERRIDES/);
+  });
+
+  it("has a pronunciation for every English word of the recipe tables", { skip: !existsSync(CMU_PATH) && "no cached CMU dictionary" }, () => {
+    assert.ok(treeRecipeGaps().length);
   });
 
   it("counts a form's own words: its numbers as said, without a house cast name the English does not say", () => {
@@ -106,7 +125,7 @@ describe("the long recipes", () => {
       "|---|---|",
       "| *hour* | `zazozon dalazun vanumol gamalom` |",
     ].join("\n");
-    assert.deepEqual(recipeGaps("say-amounts.md", page, cmu), [
+    assert.deepEqual(recipeGaps("say-amounts.md", page, sounds), [
       {
         source: "recipe",
         key: "say-amounts.md#frequency-words",
@@ -116,11 +135,11 @@ describe("the long recipes", () => {
         rows: ["monthly: 7 for 2, `herom blual gamalom`"],
       },
     ]);
-    assert.deepEqual(recipeGaps("say-amounts.md", "## Often {#often}\n\n| English | Ageben |\n|---|---|\n| *often* | `gol` |", cmu), [], "a section with no long recipe");
+    assert.deepEqual(recipeGaps("say-amounts.md", "## Often {#often}\n\n| English | Ageben |\n|---|---|\n| *often* | `gol` |", sounds), [], "a section with no long recipe");
   });
 
   it("throws on a table row whose cells do not match its header", () => {
-    assert.throws(() => recipeGaps("say-x.md", "| English | Ageben |\n|---|---|\n| *a* |", cmu), /say-x.md:3/);
+    assert.throws(() => recipeGaps("say-x.md", "| English | Ageben |\n|---|---|\n| *a* |", sounds), /say-x.md:3/);
   });
 });
 

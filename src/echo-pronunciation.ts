@@ -33,7 +33,7 @@ export type PronunciationReport = {
   exact: number;
   hyphenFix: number;
   parts: number;
-  /** Labels with no pronunciation: add a CMU_OVERRIDES entry in src/cmu-dict.ts or relabel the row. */
+  /** Labels with no pronunciation: add a CMU_OVERRIDES entry in src/cmu-lookup.ts or relabel the row. */
   missing: { emoji: string; label: string }[];
   reportPath: string;
 };
