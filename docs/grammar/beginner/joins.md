@@ -34,7 +34,7 @@ Sections named by data:
 - #new-member-in-a-statement: 1 grammar row cite (src/grammar/)
 - #new-member-in-a-command: 1 grammar row cite (src/grammar/)
 - #rank-o: 1 construction home, 1 interpreter class, 8 grammar row cites (src/grammar/)
-- #unspecified-member-r-phrase: 1 construction home, 3 rejections, 22 grammar row cites (src/grammar/)
+- #unspecified-member-r-phrase: 1 construction home, 3 rejections, 24 grammar row cites (src/grammar/)
 - #join-endings: 2 grammar row cites (src/grammar/)
 - #clause-joins: 3 construction homes, 2 rejections, 1 interpreter class, 2 boundary cells, 35 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -766,7 +766,7 @@ This `o`{data-form=parser.JOIN_SERIES.rankMore} is the same `o`{data-form=form.l
 ### Unspecified member (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) {#unspecified-member-r-phrase}
 <!-- Agent summary: *something* / *someone* / *one of these* without saying which = ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a join: the join stands for one member of its list that you are not naming (`zar`; `zeyel zar` = some person; `zedudal zogudal zar` = one of tea and coffee; as the verb, `zazozon var.` = does something). The vowel keeps its meaning: `zar` *something*, `zer` *anything* (any one option of a menu), `zor` *whatever ranks highest*, `zur` *something else* (`zazozon dar vayebel.` vs `zazozon dur vayebel.`). Role pointers reach it: `zar vowurol. zwuzer vezuvel.` = Something walks. It sleeps. There is no `/z/`, `/d/`, `/b/`, `/v/`, `/x/`, `/ɡ/`, `/h/` or `/w/` join word with the vowel `ao`{data-form=parser.JOIN_SERIES.inOrder}, `ua`{data-form=parser.JOIN_SERIES.everythingBut}, `uo`{data-form=parser.JOIN_SERIES.rankLess}, `ae`{data-form=parser.JOIN_SERIES.andOr}, `oe`{data-form=parser.JOIN_SERIES.equalRank} or `ue`{data-form=parser.JOIN_SERIES.anythingBut} in `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. More than one (*some of them*, *some people*) = `-x`{data-form=form.pluralMark.plural} after the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zarx`); on a `/z/` `/d/` `/b/` join, `-x`{data-form=form.pluralMark.plural} goes after `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} only. Near misses: on a content word, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the last match (`zeyer` = that person, already mentioned); standalone `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*. *Endings on a join* box (#join-endings), the ending traits on a join: pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = the claim exact and the list complete (`zazozon zalazun zal` both and nobody else, `zazozon zalazun zel` one of the two and nobody else); open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = exactness or completeness dropped, *(and possibly more)*, the one to say when unsure (`zom` mainly X; standalone `zam` nothing, as far as I know); displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = one unnamed member, one-vowel joins only, `-rx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume+form.pluralMark.plural} a group; designated `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = the join as one fixed unit; exception: plain `zem` *optional*. The same vowels and endings work under `/d/`, `/b/`, `/v/`, `/ɡ/` and `/x/`; match the join's first letter to the items. Closed `gal` after an adjective row (`zodozel gonumul gelazem gal vowurol.` = the angry and big dog walks) = the same claim as the bare row, the qualities taken as one list; `gam` adds *(and possibly more)*; the join adds only the fence that marks where the list ends. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #unspecified-member-r-phrase | rows c4f2182b9573 | prose ee1980098e13 | confirmed by agent 2026-12-24, prose changed
+stamp: #unspecified-member-r-phrase | rows c4f2182b9573 | prose f0f321bd1e67 | confirmed by agent 2026-12-24, prose changed
 rows: 3 (src/grammar/joins/clauses.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 row join.plural | word | allowed
@@ -791,7 +791,7 @@ row retiredSomeone | word | closed | rejects retiredSomeone
   reject: zumen vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #unspecified-member-r-phrase | rows 963235c2280a | prose ee1980098e13 | confirmed by agent 2026-12-24, prose changed
+stamp: #unspecified-member-r-phrase | rows 963235c2280a | prose f0f321bd1e67 | confirmed by agent 2026-12-24, prose changed
 rows: 1 (src/grammar/joins/verbs.ts)
 form ao / ua / uo / ae / oe / ue | set parser.JOIN_SERIES
 row stackedJoinResume | word | open | rejects stackedJoinResume
