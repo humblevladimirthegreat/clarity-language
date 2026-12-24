@@ -33,7 +33,7 @@ Inbound links: npm run page-refs -- word-endings.md
 
 # Word endings
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-endings | rows 6f92c991d19e | prose 94f4ad1ae122 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #word-endings | rows e50cbf07d4e2 | prose 94f4ad1ae122 | confirmed by agent 2026-12-24, prose unchanged
 rows: 2 (src/grammar/endings.ts)
 row word.family.content | word | allowed
   slot: -l|m|n|ln|r|rl|rm|rn
