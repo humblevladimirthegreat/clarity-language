@@ -3,7 +3,7 @@
 // it names (`enforceAt`); a row whose partner has a `scope` runs over that scope (`enforceScope`). The sites
 // (enforce-structure.ts) hand over the word and name no row. A row whose `count` names a counted scope runs over the
 // scope's units (`enforceCount`). A `word` row is still run by its id (`enforceWordRow`).
-import { writtenBeside } from "../forms/word-reads.js";
+import { withoutSecondEnding, writtenBeside } from "../forms/word-reads.js";
 import { citesOf, expandFiles, rowSite } from "../grammar/expand.js";
 import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
@@ -43,6 +43,17 @@ export const PREDICATES: Record<string, WordPredicate> = {
   // A `/th/` likelihood with `%` or over 100 (number-roles.md#number-as-stance-by-marker): no slot field bounds the value
   // of a body with a point, an exponent or groups.
   stanceLikelihoodRange: (word) => word.pos === ROLE.stance && word.family.kind === "number" && likelihoodOutOfRange(word.family.stem),
+  // `-rl` / `-rm` on a word whose `-r` resumes no root (resume-sense.md#resume-sense): a closed overlay word's `-r` is a
+  // meaning of its own (`thomar`), and the word grammar has already read its pin as `-r` and a sense, which no slot field
+  // names; a number or an `x` word but a compound has no two senses.
+  pinsNoSense: (word) => {
+    const built = word.family.kind === "x" && word.family.xFamily !== "compound";
+    // A holder is a compound to the word grammar, so its pin is read as one too (`theyomazozorl`).
+    if (word.resumeSense !== undefined) return built || word.overlay !== undefined;
+    return (built || word.family.kind === "number") && (word.ending === ENDING.standInLocked || word.ending === ENDING.standInOpen);
+  },
+  // A number with an ending mark and an ending letter (number-markers.md#ending-marks-second-slot-after-pos): no slot field reads the letters a word is written with.
+  showsEndingTwice: (word, tables) => withoutSecondEnding(word, tables.inventory) !== undefined,
   // What may follow `uom` (`sentence.hookUnit.zone`): an overlay's kind from the overlay table, a say word's answer, an
   // ordinary content root (contrary-to.md#contrary-to-stance); no slot field names an overlay kind or a reading.
   isZoneStance,
@@ -175,10 +186,11 @@ export function openingAt(position: OpeningPosition): Opening | undefined {
  * word may be, and the parser raises the rejection when no slot picks it out (the hooks rows); `rejected`, they name
  * the words the row rejects, and the parser raises it when a slot does (the joins rows: `sequenceSeries` lists the
  * five series that take no sequence `-n`). The site decides which words the row is about. `bind` is the binding resolve
- * gave the word, where the site has one: the slots read a role pointer's event vowel and part from it.
+ * gave the word, where the site has one: the slots read a role pointer's event vowel and part from it. `detail` is the
+ * error's text where it says more than the word (the word to write in its place).
  */
-export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind): void {
-  runWordRow(rejectionRow(id, "word"), word, tables, bind);
+export function enforceWordRow(id: string, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind, detail?: () => string): void {
+  runWordRow(rejectionRow(id, "word"), word, tables, bind, detail);
 }
 
 /** `enforceWordRow` with one row given whole, not by the grammar files (the tests' rows that no grammar file holds). */
@@ -188,17 +200,17 @@ export function readWordRow(row: ConstructionRow, word: LexWord, tables: Classif
   runWordRow(row as RejectionRow, word, tables, bind);
 }
 
-function runWordRow(row: RejectionRow, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind): void {
+function runWordRow(row: RejectionRow, word: LexWord, tables: ClassifyTables, bind?: AnaphorBind, detail?: () => string): void {
   const { id } = row;
   if (!row.predicate) {
     if (!row.slots?.length || !row.slotsList) throw new Error(`grammar row ${id}: a word row with no predicate names the word in its slots and says how they read (slotsList)`);
     const picked = row.slots.some((slot) => slotMatches(slot, word, undefined, bind, tables));
-    if (picked === (row.slotsList === "rejected")) throw new ConstructionError(row.rejection, word.raw);
+    if (picked === (row.slotsList === "rejected")) throw new ConstructionError(row.rejection, detail?.() ?? word.raw);
     return;
   }
   const predicate = PREDICATES[row.predicate];
   if (!predicate) throw new Error(`grammar row ${id}: no registered predicate ${row.predicate}`);
-  if (predicate(word, tables)) throw new ConstructionError(row.rejection, word.raw);
+  if (predicate(word, tables)) throw new ConstructionError(row.rejection, detail?.() ?? word.raw);
 }
 
 /**

@@ -7,13 +7,14 @@ import { grammarRow } from "./enforce-rows.js";
 import { checkSlot, type SlotTables, slotMatches } from "./slot-match.js";
 import type { AnaphorBind } from "./types.js";
 
-/** What each state reads on the binding (types.ts `BIND_STATES`): all but `rebind` are set only on a binding resolve left with no antecedent. */
+/** What each state reads on the binding (types.ts `BIND_STATES`): all but `rebind` and `linkerGroup` are set only on a binding resolve left with no antecedent. */
 const STATES: Record<BindState, (bind: AnaphorBind) => boolean> = {
   rebind: (bind) => Boolean(bind.boundRebind),
   expired: (bind) => Boolean(bind.boundExpired),
   unbound: (bind) => !bind.antecedent,
   ownSlot: (bind) => Boolean(bind.ownSlot),
   pinnedName: (bind) => Boolean(bind.pinnedName),
+  linkerGroup: (bind) => Boolean(bind.linkerGroup),
 };
 
 /** Whether a binding is as a row's `bind` says: of its kind, and in its state where it names one. */
@@ -32,21 +33,22 @@ function bindRow(id: string, row: ConstructionRow | undefined): BindRow {
   return row as BindRow;
 }
 
-function runBindRow(row: BindRow, bind: AnaphorBind, tables?: SlotTables): void {
+function runBindRow(row: BindRow, bind: AnaphorBind, tables?: SlotTables, detail?: string): void {
   if (!bindMatches(row.bind, bind)) return;
   // The slots, where the row has them, name the pronoun the rule is about, read with the binding (a pointer's vowel and part).
   if (row.slots?.length && !row.slots.some((slot) => slotMatches(slot, bind.pronoun, undefined, bind, tables))) return;
-  throw new ConstructionError(row.rejection, bind.pronoun.raw);
+  throw new ConstructionError(row.rejection, detail ?? bind.pronoun.raw);
 }
 
 /**
  * Runs the row `id` on one binding: the parser raises the row's rejection when the binding is of the row's `bind`
  * kind and state and, where the row has slots, one of them picks out its pronoun. The site decides which bindings the
  * row is about and in what order the rows run; a condition no field holds (a cite, the lexicon) stays the site's. The
- * slots read sets in the inventory of `tables` (the default spellings with none).
+ * slots read sets in the inventory of `tables` (the default spellings with none). `detail` is the error's text where it
+ * says more than the pronoun.
  */
-export function enforceBindRow(id: string, bind: AnaphorBind, tables?: SlotTables): void {
-  runBindRow(bindRow(id, grammarRow(id)), bind, tables);
+export function enforceBindRow(id: string, bind: AnaphorBind, tables?: SlotTables, detail?: string): void {
+  runBindRow(bindRow(id, grammarRow(id)), bind, tables, detail);
 }
 
 /** `enforceBindRow` with one row given whole, not by the grammar files (the tests' rows). */

@@ -58,6 +58,8 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "knowing|permission-consent.md": "Say words",
   "residue|already-still-yet.md": "Role-letter structure",
   "endings|proper-names.md": "Name instances (`-ln`)",
+  "endings|stand-in-roles.md": "Stand-ins and dependents",
+  "endings|resume-sense.md": "Pronouns and plurality",
   "clause|clause.md": "Role-letter structure",
   "clause|left-bound-adjectives.md": "Role-letter structure",
   "speech|speech-moves.md": "Turn words (`/y/`)",

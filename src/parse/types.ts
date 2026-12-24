@@ -654,6 +654,8 @@ export type AnaphorBind = {
   boundRebind?: true;
   /** A pinned resume (`-rl` / `-rm`) with no earlier word of its sense, after a name with its stem: never a sentence (resume-sense.md#resume-sense). */
   pinnedName?: true;
+  /** A resume with `-x` of a published linker (`xahorx` after `xahom`), which is only that linker again and names no group: never a sentence (collectives.md#associate-set-resolution). */
+  linkerGroup?: true;
   /** Absent when no prior match. */
   antecedent?: LexWord | undefined;
   /**

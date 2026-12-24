@@ -57,6 +57,7 @@ Source: [numbers.md](/numbers), [numeric-derivation.md](/numeric-derivation)
 - **closed ([D-61](design-decisions.md)):** Write the label below zero with its digits alone (`g_-1`), or the special value on `ra`, `ru` or `ro` (`growal`). Spellings: `xruewal zazozon vayebel.`, `x_-e zazozon vayebel.`, `zazozon gruewal vayebel.`, `zazozon g_-e vayebel.`, `zazozon g_-e- vayebel.`, `zazozon g_-0e vayebel.`, `zazozon g_-1e vayebel.`, `y_-e.`, `zazozon g_-3e vayebel.`, `zazozon g_-3e- vayebel.`, `zazozon g_-5e3 vayebel.`; parser: `specialValueMarker`. Row `number.reserved.negativeLabelSpecial`.
 - **closed ([D-96](design-decisions.md)):** Mark a struck point with `xromowal`, or number the point (`xrobal`). Spellings: `xramowal zazozon vayebel.`, `xrumowal zazozon vayebel.`, `xramowul zazozon vayebel.`, `xrumowul zazozon vayebel.`, `xramowam zazozon vayebel.`, `x+0e zazozon vayebel.`; parser: `discourseZeroAmount`. Row `number.reserved.discourseZeroAmount`.
 - **closed ([D-97](design-decisions.md)):** Mark the last or the starting point with `xrowal` or `xrowul`, a step back with `xruwul`, or number the point (`xrobal`). Spellings: `xrawal zazozon vayebel.`, `x+e zazozon vayebel.`, `xruwal zazozon vayebel.`, `x-e zazozon vayebel.`, `xrawul zazozon vayebel.`, `xrawam zazozon vayebel.`, `xruwam zazozon vayebel.`, `xrawan zazozon vayebel.`; parser: `discourseAmountLandmark`. Row `number.reserved.discourseAmountLandmark`.
+- **open:** A mark and an ending letter on one number: the mark stands for the last letter, so the word would have two endings. Write the shorthand with its mark alone (`g~+3`), or the spelled word with its letter alone (`gragem`). Spellings: `zalazun dodoralx g~+3l vayebel.`, `zalazun dodoralx g~ragel vayebel.`, `zalazun dodoralx g~ragem vayebel.`, `zodozel g@#2e-1l.`, `zazozon vowurol h@_#22,7l.`, `~+3l.`; parser: `markAndEnding`. Row `number.reserved.markAndEnding`.
 - **closed ([D-92](design-decisions.md)):** The label below zero is written `_-` (`g_-1`). Spellings: `zazozon debebul g#_1 vozedal.`; parser: no word. Row `number.reserved.labelStackReversed`.
 - **closed ([D-60](design-decisions.md)):** Write the code without `x`; `x` after a code is plural `-x` or a numeric prefix. Spellings: `zazozon debebul g_1xzy vozedal.`; parser: no word. Row `number.reserved.codeX`.
 - **closed ([D-61](design-decisions.md)):** A code takes no exponent and no percent: write the amount with `+` (`g+5%`). Spellings: `zazozon debebul g_e- vozedal.`, `zazozon debebul g_5% vozedal.`, `zazozon debebul g_5%* vozedal.`; parser: no word. Row `number.reserved.codeExponent`.
@@ -333,12 +334,17 @@ Source: [pronouns.md](/pronouns), [plurality.md](/plurality)
 - **closed ([D-42](design-decisions.md)):** A record or document is REPORTED with the source in `/b/` (`zalazun thebam blazozon vudurul.`); footage is LIVE or MEMORY with the device in `/b/`, a schedule is PLAN, and a tale is NOTIONAL. Spellings: `zazozon thegem vowurol.`, `zazozon thonom vowurol.`, `zazozon thegel vowurol.`, `zazozon thonor vowurol.`; parser: `retiredChannelRoot`. Row `retiredChannelRoot`.
 <!-- /generated -->
 
+<!-- generated:unassigned-rows endings -->
+- **open:** `-rl` / `-rm` on a word that resumes no root: a pin says which sense of an earlier word you mean, and a word whose `-r` has a meaning of its own (`thagor`), a number, or a word built with `x` other than a compound has no two senses to pick from. Take out one of the two letters: `thomar` or `thomal` for `thomarl`. Spellings: `zazozon thomarl vowurol.`, `zazozon thomarm vowurol.`, `zazozon thagorl vowurol.`, `zodozel growubarl vowurol.`, `zazozon vozuyexarl.`, `alazuxerl.`, `zalazun theyomazozorl vudurul.`; parser: `pinnedEnding`. Row `reserved.pinnedEnding`.
+<!-- /generated -->
+
 <!-- generated:unassigned-rows pronouns -->
 - **closed ([D-102](design-decisions.md)):** To say *there* of a place already named, write the hook that says where and resume the place in `/b/` (`al blohahar`). Spellings: `zazozon dohahal vayebel. zalazun vowurol hohahar.`; parser: `recastPlaceOnH`. Row `recastPlaceOnH`.
 <!-- /generated -->
 
 <!-- generated:unassigned-rows plurality -->
 - **open:** An adverb, a degree word, or a linker names no group. Put `-x` on the noun whose group it is, or on the `/v/` or `/ɡ/` word for a collective act or property. Spellings: `zazozon vowurol hurolx.`, `zazozon wowurolx vowurol.`, `xahomx zazozon vowurol.`; parser: `pluralOnPos`. Row `reserved.pluralOnPos`.
+- **open:** A linker's resume is the linker again, and it names no group. Write it without the `-x`: `xahor` for `xahorx`. Spellings: `zalazun vuvuvul. xahom zazozon veruvol. xahorx zahelan vehohel.`, `zalazun vuvuvul. xahom zazozon veruvol. xahor zahelan vehohel. xahorx zalazun vezuvel.`; parser: `pluralOnPos`. Row `reserved.pluralLinkerAgain`.
 - **closed ([D-37](design-decisions.md)):** Put the group on the holder (`theyomazozonx`), or on the subject. Spellings: `zazozon thomamx vowurol.`; parser: `pluralOnPos`. Row `reserved.pluralStance`.
 - **open:** An interjection addresses no one. Turn the kind into a title in `-n` and call it (`yogozenx`). Spellings: `yogozelx.`, `yogozemx.`; parser: `pluralInterjection`. Row `pluralInterjection`.
 <!-- /generated -->
@@ -397,6 +403,10 @@ An **-r** grade on a closed root without its own **-r** would take away the live
 ## Stand-ins and dependents
 
 Source: [dependents.md](/stand-in-vowels#stand-in)
+
+<!-- generated:unassigned-rows endings -->
+- **open:** `-rn` on a word with a root or a number: on a stand-in it names the kind of content the next sentence is (`varn` *states that*), and a root or a number says nothing of a next sentence. Take out one of the two letters: `zodozen` (a name) or `zodozer` (the dog again) for `zodozern`. Spellings: `zodozern vowurol.`, `zazozorn vowurol.`, `zuwern vowurol.`, `zazozon vozuyern.`, `zazozon vozuyexarn.`, `zazozon gelazern.`, `zazozon hewern vowurol.`, `zodozel gragern vowurol.`, `zanaxalazurn vowurol.`, `zodozernx vowurol.`, `odozern.`; parser: `standInEnding`. Row `reserved.standInEnding`.
+<!-- /generated -->
 
 <!-- generated:unassigned-rows dependents -->
 - **open:** The sentence after a stand-in needs a noun or a verb, except a lone sake word: a lone stance there adds nothing (`thezem blarl hwavul` says what `uom hwuvul` says). Give the dependent a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). Spellings: `zazozon vowurol thezem blarl hwavul.`, `zazozon vowurol thahum blarl thevemem.`, `zazozon vowurol thahum blarl. thevemem.`, `zazozon vowurol thahum blarl. hwuvol.`; parser: `dependentStanceOnly`. Row `dependentStanceOnly`.

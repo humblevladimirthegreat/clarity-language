@@ -9,7 +9,7 @@ import type { ClosedPronounJob } from "../grammar/sets.generated.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { frontOf, frontSpelling } from "./leaf-front.js";
 import { type SeriesParts, stemParts } from "./series-parts.js";
-import { memberCode, memberOfCode, memberSpelling } from "./set-jobs.js";
+import { memberCode, memberJobs, memberOfCode, memberSpelling } from "./set-jobs.js";
 import type { Ending, LexWord, MorphWord, Pos, Series } from "../parse/types.js";
 import { codeSets, overlayKey, type OverlayRole, readCode, wholeWordParts } from "./word-codes.js";
 import { parseWords, type WordParser } from "./word.js";
@@ -155,6 +155,59 @@ export function writtenEndingOf(word: { readonly ending?: Ending | undefined; re
 /** Whether a number word is written in letters (`grababal`), not in digits and marks (`g+11`). */
 export function writtenInLetters(word: { readonly raw: Spelling }): boolean {
   return /^[a-z][a-z']*$/.test(word.raw);
+}
+
+/** The endings a word may be written with, as `inventory` spells them, the longest first. */
+const writtenEndings = (inventory: FormInventory): Spelling[] =>
+  memberJobs("parser.WORD_ENDING_CONSTRUCTIONS").map((job) => memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", job, inventory)).sort((a, b) => b.length - a.length);
+
+/**
+ * A number written with both an ending mark and an ending letter (`g~+3l`, `g~ragel`), as the word that shows its ending
+ * once: the shorthand without the letter (`g~+3`), a spelled word without the mark, on the mark's ending (`gragem`).
+ * Undefined for any other word: a code's letters after a mark are its own (`z@_nl`, number-markers.md#letter-codes).
+ */
+export function withoutSecondEnding(word: MorphWord, inventory: FormInventory): string | undefined {
+  const { family } = word;
+  if (family.kind !== "number" || !family.writingEndingMark || word.ending === undefined) return undefined;
+  const bare = word.raw.replace(family.writingEndingMark, "");
+  const spelled = writtenInLetters({ raw: asSpelling(bare) });
+  if (!spelled && family.stem.groups.some((group) => group.code !== undefined)) return undefined;
+  const plural = word.plural ? "x" : "";
+  const cut = (text: string) => {
+    const body = text.slice(0, text.length - plural.length);
+    const letter = writtenEndings(inventory).find((ending) => body.endsWith(ending));
+    return letter === undefined ? undefined : body.slice(0, -letter.length);
+  };
+  const body = cut(spelled ? bare : word.raw);
+  if (body === undefined) return undefined;
+  return `${body}${spelled ? memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", word.ending, inventory) : ""}${plural}`;
+}
+
+/** The one-letter endings a two-letter ending is written of, by job: what is left when one of its letters comes out. */
+const LETTERS_OF: ReadonlyMap<Ending, readonly Ending[]> = new Map([
+  [ENDING.standInNamed, [ENDING.named, ENDING.resume]],
+  [ENDING.standInLocked, [ENDING.resume, ENDING.concrete]],
+  [ENDING.standInOpen, [ENDING.resume, ENDING.abstract]],
+]);
+
+/** A word on a two-letter ending with one of the letters taken out, each way (`zodozen` and `zodozer` for `zodozern`); none for any other word. */
+export function withoutOneEndingLetter(word: MorphWord, inventory: FormInventory): string[] {
+  const written = writtenEndingOf(word);
+  const left = written && LETTERS_OF.get(written);
+  if (!left) return [];
+  const plural = word.plural ? "x" : "";
+  const body = word.raw.slice(0, word.raw.length - plural.length - memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", written, inventory).length);
+  return left.map((ending) => `${body}${memberSpelling("parser.WORD_ENDING_CONSTRUCTIONS", ending, inventory)}${plural}`);
+}
+
+/** A word without its `-x`, as text (`xahor` for `xahorx`); as it is written when it has none. */
+export function withoutPlural(word: MorphWord): string {
+  return word.plural ? word.raw.slice(0, -1) : word.raw;
+}
+
+/** A refused word and the words to write in its place, for an error: `zodozern (write zodozen or zodozer)`. */
+export function writeInstead(word: { readonly raw: Spelling }, words: readonly string[]): string {
+  return words.length ? `${word.raw} (write ${words.join(" or ")})` : word.raw;
 }
 
 /** A word named by its role letter's sound, for a message: *an /h/ word*, *a /ɡ/ word*. */

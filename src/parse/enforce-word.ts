@@ -1,8 +1,9 @@
 /** Word-shape checks, run on the token stream before the sentence grammar: each word's slot, ending and plural, tone marks, and `bl-` hosts. */
-import { writtenBeside } from "../forms/word-reads.js";
+import { withoutOneEndingLetter, withoutSecondEnding, writeInstead, writtenBeside } from "../forms/word-reads.js";
+import { parseWord } from "../forms/word.js";
 import type { IToken } from "chevrotain";
 import { pronounRoot } from "./pronoun-parts.js";
-import { type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn } from "./classify.js";
+import { classify, type ClassifyTables, clauseSentences, isSameRoleRoot, isStandIn } from "./classify.js";
 import { enforceAfterRow, enforceWordRow, wordRuleAllows } from "./enforce-rows.js";
 import { ConstructionError, isAny } from "./enforce.js";
 import { series } from "./enforce-structure.js";
@@ -11,6 +12,7 @@ import { rolePronounRoots } from "./resolve.js";
 import { degreeJob } from "../forms/word-reads.js";
 import { joinHook } from "./series.js";
 import { isUnitWord } from "./stock-units.js";
+import { unlessRejected } from "./try-parse.js";
 import { Tone, Period, QMark, Bang, IslandOpen, IslandClose, type TokenPayload, isLexWordPayload, HostedB, HostedOdo, LateOdo, HostedBJoined, W, GPlain, isBItemToken, JoinB } from "./tokens.js";
 import type { LexWord, RolePart, ToneRecord, ToneScope, NumberStem, NumberMarker } from "./types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -491,6 +493,27 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
       enforceWordRow("odaEnding", word, tables);
     } else if (word.reading === "ability" && word.pos) enforceWordRow("abilitySlot", word, tables);
   }
+  enforceEndingLetters(word, tables);
+}
+
+/**
+ * An ending whose letters the word has no reading for, last, so that a word's own rows speak first: `-rn` off a stand-in
+ * (`zodozern`), `-rl` / `-rm` where `-r` resumes no root (`thomarl`, `growubarl`), and a number's ending letter beside its
+ * mark (`g~+3l`). The error names the word to write.
+ */
+function enforceEndingLetters(word: LexWord, tables: ClassifyTables): void {
+  const detail = (): string => writeInstead(word, withoutOneEndingLetter(word, tables.inventory).filter((text) => isWord(text, tables)));
+  enforceWordRow("reserved.standInEnding", word, tables, undefined, detail);
+  enforceWordRow("reserved.pinnedEnding", word, tables, undefined, detail);
+  enforceWordRow("number.reserved.markAndEnding", word, tables, undefined, () => writeInstead(word, [withoutSecondEnding(word, tables.inventory)!]));
+}
+
+/** Whether `text` is one word that its own rows accept. */
+function isWord(text: string, tables: ClassifyTables): boolean {
+  return unlessRejected(() => {
+    enforceWord(classify(parseWord(text, tables.wordParser), tables), tables);
+    return true;
+  }) ?? false;
 }
 
 const isMinus = (m: NumberMarker) => m === "-";

@@ -133,6 +133,8 @@ export const PREDICATE_FNS: Readonly<Record<string, PredicateEntry>> = {
   isNonHostSeam: { fn: isNonHostSeam, stays: "field", why: "a slot for where a seam sits, which takes a lexicon lookup of each cut of the root" },
   isSameRoleWord: { fn: PREDICATES["isSameRoleWord"]!, stays: "field", why: "a slot field that names a word's reading" },
   isUnpickedJoinHost: { fn: isUnpickedJoinHost, stays: "field", why: "a slot that names a hooked join or the tie on `-m`" },
+  pinsNoSense: { fn: PREDICATES["pinsNoSense"]!, stays: "field", why: "a slot field for the sense a resume is pinned to" },
+  showsEndingTwice: { fn: PREDICATES["showsEndingTwice"]!, stays: "field", why: "a slot field for the letters a number is written with beside its mark" },
   isZoneStance: { fn: isZoneStance, stays: "field", why: "a slot over overlay kinds, a say word's answer and a reading" },
   clauseHasOneIsland: { fn: clauseHasOneIsland, stays: "field", why: "a count of islands at any depth of a clause's own units, run as the walk leaves the clause" },
   islandGroupHasNoDependent: { fn: islandGroupHasNoDependent, stays: "field", why: "a field for a stand-in's dependent in any clause of an island's clause group" },

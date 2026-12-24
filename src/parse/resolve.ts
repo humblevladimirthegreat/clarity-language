@@ -387,6 +387,7 @@ function considerLinker(ctx: Ctx, word: LexWord): void {
     const antecedent = ctx.anaphors.at(-1)?.antecedent;
     if (antecedent && isLinkerAgain(ctx, antecedent)) {
       ctx.linkerReturns.add(word);
+      if (word.plural) ctx.anaphors.at(-1)!.linkerGroup = true;
       harvest(ctx, word);
       return;
     }
