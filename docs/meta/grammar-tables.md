@@ -13,6 +13,17 @@ A grammar file holds literals only (`GrammarFile`, `src/grammar/types.ts`), with
 - **Agent text:** the sentences of its sections' agent summaries that the row owns, on pages whose summaries are written from the rows: `agentText` ([owned summary text](#owned-text)).
 - **Reader note:** `reader`, a string or `{ prompt, says }`. The string, or `prompt`, is what the translation prompt shows in gloss notation, where a careful reader still misreads the construction. `says` holds the summary sentences that give what the form means, and that prompt leaves them out.
 - **Advice on a choice:** `choose`, for a writer who has several accepted forms to pick from: `{ anchor, picks, unsure }`, where each pick is a `form` with the job that picks it (`when`), and `unsure` is what to write when in doubt. `prefer` is another thing, the form the realizer writes.
+- **Templates:** an `agentText` entry `{ anchor, template }` has its sentence written from the row's own fields (`src/grammar/summary-templates.ts`), and one with `says` keeps the text a person wrote. A row chooses per section by which of the two it holds. Each template is named for the field it reads, and the check fails an entry on a row that lacks that field, or whose field states a condition the template has no words for:
+
+| Template | Reads | Writes |
+|----------|-------|--------|
+| `hosted` | `hosted`, the words its slots name | what may go in `/b/` right after the word, and what may not |
+| `endings` | `endings`, or a slot's alone | the endings the word takes, or never takes |
+| `letters` | `seats`, or a slot's `roles` alone | the role letters it goes under, or never goes under |
+| `members` | the words its slots name | each word with its English |
+| `count` | `count`, of at most one | how many of a letter's words one scope holds |
+
+  A rejection row's `advice` is rendered by its home, `near ROW`. A template reads no `summary`, `message` or other string written by hand.
 - **Homes of summary text:** a summary sentence that gives a reading, a choice between accepted forms or a near miss is rendered from the data that holds it, in place of `agentText`: the [table of homes](#owned-text) says which field each kind comes from.
 
 A reject witness must fail with its row's rejection (`src/grammar/check.test.ts`).
@@ -136,6 +147,7 @@ A noise or pending quote is checked like a cite, so a reworded sentence loses it
 Every stage page has its agent summaries written from the grammar files, and nobody edits a summary line on one. The pages with no rows, such as the recipe pages, keep summaries written by hand ([agent summaries](grammar-docs.md#agent-summaries)). Each sentence has one owner (`src/grammar/summary-text.ts`):
 
 - **A row** (a construction row, a member of a `members` group, a word rule, a family row or a pair exception) owns a sentence in its `agentText`: `{ anchor, says }`, where `says` is the sentence as the page prints it, with each fragment's `{data-form=…}` tag. A second sentence of one owner in one section gives both a `name`. Where the row's fields cannot state a part of the sentence yet, `pending` says why.
+- **A row whose fields say it** names a template in place of `says`: `{ anchor, template }` ([templates](#rows)). The order list names it as it names the row's own text.
 - **A row that shares the sentence** names its owner instead: `{ anchor, saidBy }`.
 - **A sentence no row states** is owned by the file, in its `summaries.texts`: `{ anchor, says, kind, why }`. The kind is `pending` for a rule no field can state yet, and `noise` for a sentence that states no rule of form, with what it is `about` (`NOISE_KINDS`, `src/grammar/types.ts`).
 - **A data home** gives a sentence in place of owned text (`src/grammar/summary-homes.ts`), and the order list names it by the home:
@@ -146,12 +158,12 @@ Every stage page has its agent summaries written from the grammar files, and nob
 | which accepted form to choose | the row's `choose` | `choose ROW` |
 | a near miss | the `advice` of the rejection row that rules the confusion out | `near ROW` |
 
-A noise sentence that a home is to replace names it in `home` (or `drop`, for one that only points elsewhere) and still renders until the user has reviewed the two side by side. Then the entry goes and the order list names the home; a sentence the user keeps loses its `home` and stays owned text.
+A noise sentence that a home is to replace names it in `home` (or `drop`, for one that only points elsewhere) and still renders until the user has reviewed the two side by side. Then the entry goes and the order list names the home; a sentence the user keeps loses its `home` and stays owned text. A row's own sentence waits the same way for the template or the near miss its `home` names.
 
 One file orders all the sections of a page, in its `summaries.order`: `{ anchor, order }`. A sentence is named there, and in a `saidBy`, by its owner (a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`), then `#NAME` when it has a name, then ` (FILE)` when another file holds it. One list names every sentence of a section, whichever files own them, and the check fails one that leaves a sentence out.
 
 - `npm run grammar-rows -- --render --write` writes the lines. Without `--write` it fails a line that differs from its render and shows the sentences that differ.
-- `npm run grammar-rows -- --summaries [PAGE|BAND…]` counts, per page and per band, the sentences from row text, from noise-kind text, from pending-kind text and from each data home, and lists each with its owner. It never fails.
+- `npm run grammar-rows -- --summaries [PAGE|BAND…]` counts, per page and per band, the sentences from a template, from row text, from noise-kind text, from pending-kind text and from each data home, and lists each with its owner. It never fails.
 - `npm run grammar-rows -- --own-summaries [PAGE|BAND…]` is the coverage report: each summary sentence at a base commit beside the one the page has now. It never fails.
 - `npm run grammar-rows -- --homes [PAGE|BAND…]` is what that review reads: each owned sentence whose `home` waits beside what the home gives, with the forms only the owned text holds. The report goes to `tmp/out/summary-homes.md`. It never fails.
 

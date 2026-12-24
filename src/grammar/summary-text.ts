@@ -11,7 +11,7 @@ import { stripFormTags } from "../forms/form-tag.js";
 import { sidebarPage } from "../lint/learning-order.js";
 import { MEMBER, sideString } from "./expand.js";
 import { adviceText, homeByName, HomeNameError, type HomeKind } from "./summary-homes.js";
-import type { AgentText, ConstructionRow, GrammarFile, NoiseKind, OwnedText, PairException } from "./types.js";
+import type { AgentText, ConstructionRow, GrammarFile, NoiseKind, OwnedText, PairException, TemplateKind } from "./types.js";
 
 /** Every stage page, by its file name: the pages whose agent summaries are rendered. */
 export const STAGE_PAGES: ReadonlySet<string> = new Set(bandLessons.flatMap((band) => band.items.map((item) => sidebarPage(item.link))));
@@ -19,8 +19,18 @@ export const STAGE_PAGES: ReadonlySet<string> = new Set(bandLessons.flatMap((ban
 /** A pair exception's row name: `pair OVER/UNDER`. */
 export const pairName = (r: Pick<PairException, "over" | "under">): string => `pair ${sideString(r.over)}/${sideString(r.under)}`;
 
-/** One sentence a grammar file owns: the owner (a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`), its text with its fragment tags, what a noise sentence is about, and why no row, or no field of the row, states it. */
-export type OwnedSentence = OwnedText & { file: string; owner: string; kind: "row" | "noise" | "pending" | HomeKind; about?: NoiseKind; home?: string; why?: string; pending?: string };
+/** One sentence a grammar file owns, in words: the owner (a row's id, `family F`, `pair OVER/UNDER`, `noise` or `pending`), its text with its fragment tags, what a noise sentence is about, and why no row, or no field of the row, states it. */
+export type SaidSentence = OwnedText & { file: string; owner: string; kind: "row" | "noise" | "pending" | "template" | HomeKind; about?: NoiseKind; home?: string; why?: string; pending?: string };
+/** A sentence a template writes from its row's fields, before it is written ({@link SayTemplate}). */
+export type TemplateSentence = { anchor: string; name?: string; file: string; owner: string; kind: "template"; template: TemplateKind; row: ConstructionRow };
+export type OwnedSentence = SaidSentence | TemplateSentence;
+/** Writes a template's sentence: `templateText` over an inventory (summary-templates.ts), which this module cannot import. */
+export type SayTemplate = (s: TemplateSentence) => string;
+/** Why a template cannot write its sentence from the row, or undefined (`templateProblem`, summary-templates.ts). */
+export type TemplateCheck = (kind: TemplateKind, row: ConstructionRow) => string | undefined;
+
+/** A sentence with its words: a template's is written now. */
+export const said = (s: OwnedSentence, say: SayTemplate): SaidSentence => ("template" in s ? { anchor: s.anchor, says: say(s), ...(s.name === undefined ? {} : { name: s.name }), file: s.file, owner: s.owner, kind: "template" } : s);
 
 /** The owners of a file's agent text, by name, each with its entries: its rows as written, a folded group's members, families and pair exceptions. */
 export function textOwners(file: GrammarFile): { owner: string; texts: readonly AgentText[] }[] {
@@ -36,11 +46,30 @@ export function textOwners(file: GrammarFile): { owner: string; texts: readonly 
   ].filter((o) => o.texts.length > 0);
 }
 
+/** The construction row an owner's name stands for, a folded group's member with its own fields over its row's; undefined for any other owner. */
+function rowNamed(file: GrammarFile, owner: string): ConstructionRow | undefined {
+  for (const r of file.constructions ?? []) {
+    if (r.id === owner) return r;
+    for (const [key, own] of Object.entries(r.members ?? {})) if ((r.memberId ?? r.id).split(MEMBER).join(key) === owner) return { ...r, ...own, id: owner };
+  }
+  return undefined;
+}
+
+function textSentences(f: GrammarFile, owner: string, texts: readonly AgentText[]): OwnedSentence[] {
+  return texts.flatMap((t): OwnedSentence[] => {
+    if ("says" in t) return [{ ...t, file: f.file, owner, kind: "row" }];
+    if (!("template" in t)) return [];
+    const row = rowNamed(f, owner);
+    if (!row) throw new Error(`${f.file}: ${owner} is no construction row, so no template can write its sentence in ${t.anchor}`);
+    return [{ ...t, file: f.file, owner, kind: "template", row }];
+  });
+}
+
 /** The sentences the rows' reader notes and choice advice give, each under `reader ROW` or `choose ROW` (summary-homes.ts). */
-function homeSentences(file: GrammarFile): OwnedSentence[] {
-  const of = (owner: string, r: Pick<ConstructionRow, "reader" | "choose">): OwnedSentence[] => [
-    ...(typeof r.reader === "object" ? r.reader.says.map((t): OwnedSentence => ({ ...t, file: file.file, owner: `reader ${owner}`, kind: "reader" })) : []),
-    ...(r.choose ?? []).map((a): OwnedSentence => ({ anchor: a.anchor, says: adviceText(a), ...(a.name === undefined ? {} : { name: a.name }), file: file.file, owner: `choose ${owner}`, kind: "choose" })),
+function homeSentences(file: GrammarFile): SaidSentence[] {
+  const of = (owner: string, r: Pick<ConstructionRow, "reader" | "choose">): SaidSentence[] => [
+    ...(typeof r.reader === "object" ? r.reader.says.map((t): SaidSentence => ({ ...t, file: file.file, owner: `reader ${owner}`, kind: "reader" })) : []),
+    ...(r.choose ?? []).map((a): SaidSentence => ({ anchor: a.anchor, says: adviceText(a), ...(a.name === undefined ? {} : { name: a.name }), file: file.file, owner: `choose ${owner}`, kind: "choose" })),
   ];
   return (file.constructions ?? []).flatMap((r) => [...of(r.id, r), ...Object.entries(r.members ?? {}).flatMap(([key, own]) => of((r.memberId ?? r.id).split(MEMBER).join(key), own))]);
 }
@@ -48,9 +77,9 @@ function homeSentences(file: GrammarFile): OwnedSentence[] {
 /** Every sentence the files own, in file order. */
 export function ownedSentences(files: readonly GrammarFile[]): OwnedSentence[] {
   return files.flatMap((f) => [
-    ...textOwners(f).flatMap(({ owner, texts }) => texts.flatMap((t): OwnedSentence[] => ("says" in t ? [{ ...t, file: f.file, owner, kind: "row" }] : []))),
+    ...textOwners(f).flatMap(({ owner, texts }) => textSentences(f, owner, texts)),
     ...homeSentences(f),
-    ...(f.summaries?.texts ?? []).map((t): OwnedSentence => ({ ...t, file: f.file, owner: t.kind })),
+    ...(f.summaries?.texts ?? []).map((t): SaidSentence => ({ ...t, file: f.file, owner: t.kind })),
   ]);
 }
 
@@ -88,16 +117,21 @@ export type SummaryTextProblem = { file: string; entry: string; message: string 
 const pageOf = (anchor: string): string => anchor.slice(0, Math.max(anchor.indexOf("#"), 0));
 
 /** What is wrong with the files' owned text and order lists; whether an anchor's heading exists is the cite check's and the render's to say. */
-export function summaryTextProblems(files: readonly GrammarFile[], stagePages: ReadonlySet<string> = STAGE_PAGES): SummaryTextProblem[] {
+export function summaryTextProblems(files: readonly GrammarFile[], templateProblem: TemplateCheck, stagePages: ReadonlySet<string> = STAGE_PAGES): SummaryTextProblem[] {
   const out: SummaryTextProblem[] = [];
   const sentences = ownedSentences(files);
   const at = Map.groupBy(sentences, (s) => s.anchor);
   for (const s of sentences) {
     const problem = (message: string) => out.push({ file: s.file, entry: textRef(s, s.file), message: `${s.anchor}: ${message}` });
     if (!stagePages.has(pageOf(s.anchor))) problem("owns summary text on a page that is no stage page, whose summaries are written by hand");
+    if (s.name !== undefined && !/^[\w-]+$/.test(s.name)) problem(`the name \`${s.name}\` is not letters, digits and hyphens`);
+    if ("template" in s) {
+      const lacks = templateProblem(s.template, s.row);
+      if (lacks) problem(`the \`${s.template}\` template needs ${lacks}`);
+      continue;
+    }
     if (!s.says.trim() || s.says !== s.says.trim() || s.says.includes("\n")) problem("`says` is one line with no space at its ends");
     if (s.says.includes("-->") || s.says.includes("<!--")) problem("`says` would end or open the HTML comment");
-    if (s.name !== undefined && !/^[\w-]+$/.test(s.name)) problem(`the name \`${s.name}\` is not letters, digits and hyphens`);
     if (s.kind === "row" ? s.pending?.trim() === "" : (s.kind === "noise" || s.kind === "pending") && !s.why?.trim()) problem("says no why");
   }
   for (const f of files) {
@@ -105,7 +139,7 @@ export function summaryTextProblems(files: readonly GrammarFile[], stagePages: R
     for (const { owner, texts } of textOwners(f))
       for (const t of texts) {
         if (!("saidBy" in t)) continue;
-        const said = byRef((at.get(t.anchor) ?? []).filter((s) => s.kind === "row"), f.file).get(t.saidBy);
+        const said = byRef((at.get(t.anchor) ?? []).filter((s) => s.kind === "row" || s.kind === "template"), f.file).get(t.saidBy);
         if (!said) problem(owner, `${t.anchor}: \`saidBy\` names ${t.saidBy}, which is no one sentence a row owns there`);
         else if (said.file === f.file && said.owner === owner) problem(owner, `${t.anchor}: \`saidBy\` names the row's own sentence`);
       }
@@ -123,7 +157,7 @@ export function summaryTextProblems(files: readonly GrammarFile[], stagePages: R
     // A home that is to replace an owned sentence waits outside the list until it does (`UnbackedText.home`).
     const waiting = new Set<string>();
     for (const s of refs.values()) {
-      if (s.home === undefined || s.home === "drop") continue;
+      if (!("home" in s) || s.home === undefined || s.home === "drop") continue;
       waiting.add(s.home);
       const wrong = refs.has(s.home) ? undefined : nameProblem(s.home, files);
       if (wrong) problem(`${textRef(s, o.file)} names the home ${s.home}: ${wrong}`);
@@ -144,21 +178,22 @@ export function summaryTextProblems(files: readonly GrammarFile[], stagePages: R
   return out;
 }
 
-/** The sentences of each section of a page by its anchor id, in the order its list gives; a ref the check would fail throws. */
-export function pageSentences(page: string, files: readonly GrammarFile[]): Map<string, OwnedSentence[]> {
+/** The sentences of each section of a page by its anchor id, in words and in the order its list gives; a ref the check would fail throws. */
+export function pageSentences(page: string, files: readonly GrammarFile[], say: SayTemplate): Map<string, SaidSentence[]> {
   const sentences = ownedSentences(files);
-  const out = new Map<string, OwnedSentence[]>();
+  const out = new Map<string, SaidSentence[]>();
   for (const f of files)
     for (const { anchor, order } of f.summaries?.order ?? []) {
       if (pageOf(anchor) !== page) continue;
       const refs = byRef(sentences.filter((s) => s.anchor === anchor), f.file);
       out.set(
         anchor.slice(page.length + 1),
-        order.map((ref) => {
+        order.map((ref): SaidSentence => {
           const home = homeByName(ref, files);
-          const s = home ? { ...home, anchor, file: f.file, owner: ref } : refs.get(ref);
+          if (home) return { ...home, anchor, file: f.file, owner: ref };
+          const s = refs.get(ref);
           if (!s) throw new Error(`${f.file}: the order list of ${anchor} names ${ref}, which owns no one sentence there`);
-          return s;
+          return said(s, say);
         }),
       );
     }
@@ -169,9 +204,9 @@ export function pageSentences(page: string, files: readonly GrammarFile[]): Map<
 export const summaryLine = (sentences: readonly { says: string }[]): string => `<!-- Agent summary: ${sentences.map((s) => s.says).join(" ")} -->`;
 
 /** A stage page's summary lines by anchor id ({@link pageSentences}), a section with no sentence left out; undefined for any other page. */
-export function renderedSummaries(page: string, files: readonly GrammarFile[], stagePages: ReadonlySet<string> = STAGE_PAGES): Map<string, string> | undefined {
+export function renderedSummaries(page: string, files: readonly GrammarFile[], say: SayTemplate, stagePages: ReadonlySet<string> = STAGE_PAGES): Map<string, string> | undefined {
   if (!stagePages.has(page)) return undefined;
-  return new Map([...pageSentences(page, files)].flatMap(([id, own]) => (own.length ? [[id, summaryLine(own)] as const] : [])));
+  return new Map([...pageSentences(page, files, say)].flatMap(([id, own]) => (own.length ? [[id, summaryLine(own)] as const] : [])));
 }
 
 /** The text a stamp takes in from a row a stage page shows: each sentence it owns, its fragment tags out. */

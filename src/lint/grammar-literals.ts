@@ -24,7 +24,7 @@ import { REPO_ROOT } from "../repo-paths.js";
 export type GrammarLiteralFinding = { file: string; line: number; message: string };
 
 /** Files directly under src/grammar/ that may hold code. */
-const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "check-word-shape.ts", "check-shape-rows.ts", "check-slots.ts", "expand.ts", "registry.ts", "render.ts", "render-reserved.ts", "rulings.ts", "traits.ts", "trait-badge.ts", "stamp.ts", "teaching.ts", "mark-teaching.ts", "add-verdicts.ts", "summary-text.ts", "summary-homes.ts", "summary-only.ts", "own-summaries.ts", "taught-rejections.ts"]);
+const EXEMPT = new Set(["types.ts", "index.ts", "check.ts", "check-word-shape.ts", "check-shape-rows.ts", "check-slots.ts", "expand.ts", "registry.ts", "render.ts", "render-reserved.ts", "rulings.ts", "traits.ts", "trait-badge.ts", "stamp.ts", "teaching.ts", "mark-teaching.ts", "add-verdicts.ts", "summary-text.ts", "summary-homes.ts", "summary-templates.ts", "summary-only.ts", "own-summaries.ts", "taught-rejections.ts"]);
 
 const TABLES = "src/grammar";
 const TABLES_DIR = join(REPO_ROOT, TABLES);

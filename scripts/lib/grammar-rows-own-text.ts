@@ -14,7 +14,7 @@ import { pairSentences, sentencesByHeading, type SentencePair } from "../../src/
 import { slotString, type Inventory } from "../../src/grammar/render.js";
 import { holders, offers, summaryOnlyPairs, type SummaryOnlyPair } from "../../src/grammar/summary-only.js";
 import { homeByName } from "../../src/grammar/summary-homes.js";
-import { ownedSentences, textRef } from "../../src/grammar/summary-text.js";
+import { ownedSentences, said, textRef, type SayTemplate } from "../../src/grammar/summary-text.js";
 import type { SectionsOf } from "../../src/grammar/teaching.js";
 import { NOISE_KINDS, type GrammarFile, type NoiseKind, type Slot } from "../../src/grammar/types.js";
 import { BANDS, withinSection } from "../../src/lint/learning-order.js";
@@ -86,22 +86,23 @@ export function ownSummaries(pages: readonly string[], options: { base?: string 
 }
 
 /** One owned sentence that names a data home: what the home gives (undefined for `drop`), and the forms only the sentence holds. */
-export type HomePair = { anchor: string; about: NoiseKind; home: string; says: string; gives?: string; leavesOut: string[] };
+export type HomePair = { anchor: string; about: NoiseKind | "row"; home: string; says: string; gives?: string; leavesOut: string[] };
 
 const formsIn = (text: string): string[] => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
 
-/** Each owned sentence that names a home, in file order, beside what the home gives. */
-export function homePairs(files: readonly GrammarFile[]): HomePair[] {
+/** Each owned sentence that names a home, in file order, beside what the home gives; `about` is `row` for a sentence a row owns. */
+export function homePairs(files: readonly GrammarFile[], say: SayTemplate): HomePair[] {
   const sentences = ownedSentences(files);
   const orderFile = new Map(files.flatMap((f) => (f.summaries?.order ?? []).map((o) => [o.anchor, f.file] as const)));
   const givenBy = (anchor: string, home: string): string => {
     const from = orderFile.get(anchor);
     invariant(from !== undefined, `no order list for ${anchor}`);
-    const says = homeByName(home, files)?.says ?? sentences.find((s) => s.anchor === anchor && textRef(s, from) === home)?.says;
+    const held = sentences.find((s) => s.anchor === anchor && textRef(s, from) === home);
+    const says = homeByName(home, files)?.says ?? (held && said(held, say).says);
     invariant(says !== undefined, `${anchor}: the home ${home} gives no sentence`);
     return stripFormTags(says);
   };
-  const named = sentences.flatMap((s) => (s.home === undefined ? [] : [{ anchor: s.anchor, about: s.about!, home: s.home, says: stripFormTags(s.says) }]));
+  const named = sentences.flatMap((s) => (!("home" in s) || s.home === undefined ? [] : [{ anchor: s.anchor, about: s.about ?? ("row" as const), home: s.home, says: stripFormTags(s.says) }]));
   return named.map((s): HomePair => {
     if (s.home === "drop") return { ...s, leavesOut: formsIn(s.says) };
     const gives = givenBy(s.anchor, s.home);
@@ -112,11 +113,11 @@ export function homePairs(files: readonly GrammarFile[]): HomePair[] {
 }
 
 /** `--homes`: the owned sentences that wait for the user's review, by what each is about, the reworded ones first. */
-export function reportHomes(pages: readonly string[], files: readonly GrammarFile[] = GRAMMAR_SOURCES): void {
-  const pairs = homePairs(files).filter((p) => pages.includes(p.anchor.slice(0, p.anchor.indexOf("#"))));
+export function reportHomes(pages: readonly string[], say: SayTemplate, files: readonly GrammarFile[] = GRAMMAR_SOURCES): void {
+  const pairs = homePairs(files, say).filter((p) => pages.includes(p.anchor.slice(0, p.anchor.indexOf("#"))));
   const lines = ["# Summary sentences and their data homes", "", "Each sentence a grammar file owns beside what its data home gives in its place: `now` the owned text, `home` the replacement, `leaves out` a form only the owned text holds."];
   const counts: string[] = [];
-  for (const about of NOISE_KINDS) {
+  for (const about of [...NOISE_KINDS, "row"] as const) {
     const own = pairs.filter((p) => p.about === about);
     if (!own.length) continue;
     const same = own.filter((p) => p.gives === p.says);
