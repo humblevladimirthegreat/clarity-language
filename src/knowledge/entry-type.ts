@@ -18,6 +18,12 @@ export type EntryStanding = { commitment: Commitment["value"]; owner?: { kind: O
 /** A `<task>.how` label: the entry says how a task is done. */
 export const isHow = (id: string): boolean => /^[^.]+\.how(-|$)/.test(id);
 
+/** A `<task>.call` label: the entry says which act a task is. */
+export const isCall = (id: string): boolean => /^[^.]+\.call(-|$)/.test(id);
+
+/** The task a label is about, before its dot. */
+export const taskOf = (id: string): string => id.split(".")[0]!;
+
 /** A `<name>.plan` label: the entry says what could be done, and orders nothing (docs/meta/ageben-plan.md). */
 export const isPlan = (id: string): boolean => /^[^.]+\.plan(-|$)/.test(id);
 
@@ -51,6 +57,9 @@ export function readMethod(text: string, tables: ClassifyTables): ActionHow | { 
   const [record] = readActions(`@ task.how\n${text}`, tables);
   return record!.hows[0] ?? { why: record!.gaps.map((gap) => gap.why).join("; ") };
 }
+
+/** Why a text is no call line, or nothing when it is one. */
+export const callFault = (text: string, tables: ClassifyTables): string | undefined => readActions(`@ task.call\n${text}`, tables)[0]!.gaps.map((gap) => gap.why).join("; ") || undefined;
 
 /** Whether a text says how a task is done: a result, and as its cause an act, or acts joined as the evaluator runs them. */
 export const isMethod = (text: string, tables: ClassifyTables): boolean => !("why" in readMethod(text, tables));

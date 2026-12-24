@@ -7989,12 +7989,13 @@
     "tracked": true
   },
   "src/knowledge/hash.test.ts": {
-    "hash": "5a79083828a0",
+    "hash": "52786d754e8c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "data/packs/core/",
+      "data/packs/methods/",
       "data/packs/taxonomy/",
       "data/packs/wizard/",
       "package.json",
@@ -8013,8 +8014,20 @@
     ],
     "tracked": true
   },
+  "src/knowledge/methods.test.ts": {
+    "hash": "4224244d44e5",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/methods/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/knowledge/pack.test.ts": {
-    "hash": "4697b2950b63",
+    "hash": "dc445b440c14",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8051,13 +8064,14 @@
     "tracked": true
   },
   "src/knowledge/stored-hashes.test.ts": {
-    "hash": "9ee46e48ff5c",
+    "hash": "0b2459f62aff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "data/packs/core/",
       "data/packs/hashes.json",
+      "data/packs/methods/",
       "data/packs/taxonomy/",
       "data/packs/wizard/",
       "package.json",

@@ -130,7 +130,7 @@ z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←ta
 
   it("reports every problem at once", () => {
     const found = problems({ "f.gloss": "stray\n@ a\nz-{nosuchsense} | g-guard\n@ b\nz-nosuchword | g-guard\n@ c\ny-question | z-{lion} | g-guard\n@ d\n\n@ c\nz-dog | g-animal\n@ e.how\nz-dog | g-animal\n", "x.txt": "" });
-    const about = ["x.txt", "stray", "`d` has no gloss", "nosuchsense", "nosuchword", "no fact, rule or policy", "already the entry", "a sequence of acts"];
+    const about = ["x.txt", "stray", "`d` has no gloss", "nosuchsense", "nosuchword", "no fact, rule or policy", "already the entry", "a method is CAUSE"];
     assert.equal(found.length, about.length, found.join("\n"));
     for (const what of about) assert.ok(found.some((p) => p.includes(what)), `${what} in ${found.join("\n")}`);
     assert.ok(problems({ "t.gloss": TOOL, "t.binding.json": '{"application":"eguyen","functions":{}}' })[0]?.includes("no binding"));
