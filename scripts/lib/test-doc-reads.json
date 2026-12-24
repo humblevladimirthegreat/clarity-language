@@ -371,11 +371,12 @@
     "tracked": true
   },
   "scripts/grammar-sets.test.ts": {
-    "hash": "ef5a758b6330",
+    "hash": "8eb8fc3e8b05",
     "reads": [
       "data/closed-words.csv",
       "data/lexicon-overlays.csv",
       "package.json",
+      "src/forms/word.peggy",
       "src/grammar/forms/",
       "src/grammar/ids.generated.ts",
       "tsconfig.json"

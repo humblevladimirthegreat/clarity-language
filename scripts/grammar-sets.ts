@@ -39,8 +39,13 @@
  * And it writes the generated blocks of the word grammar, `src/forms/word.peggy` (docs/meta/grammar-tables.md#word-grammar):
  * each rule or preamble table that lists spellings, written from the default inventory's form tables
  * (`fillWordGrammar`, src/forms/word-blocks.ts); the text outside the blocks is kept as it is.
+ *
+ * A module this process has loaded keeps the generated files as they were when it loaded, so a `--write` that writes a
+ * file runs again in a new process, until a run writes nothing ({@link writePasses}): the word grammar's hooks come from
+ * the data spellings, which the run before has just written.
  */
 
+import { spawnSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -467,6 +472,33 @@ export function syncSets(root: string, text: string, write: boolean, output: str
   return false;
 }
 
+/** The most runs one `--write` makes: the data spellings, the files made from them, the files made from those, and the run that finds nothing. */
+const MAX_PASSES = 5;
+/** Set in a run that a `--write` started: which of its runs it is. */
+const PASS_ENV = "GRAMMAR_SETS_PASS";
+
+/**
+ * One run of a `--write`, the `pass`-th, and the runs after it: `write` writes what is stale and says whether it wrote,
+ * `again` runs the next pass in a new process and gives its exit code. Fails when the last pass allowed still wrote.
+ */
+export async function writePasses(pass: number, write: () => Promise<{ wrote: boolean; code: number }>, again: (pass: number) => number): Promise<number> {
+  const { wrote, code } = await write();
+  if (!wrote) return code;
+  if (pass < MAX_PASSES) return again(pass + 1);
+  console.error(`grammar-sets: ${MAX_PASSES} runs of --write each wrote a file, so the generated files never settle`);
+  return 1;
+}
+
+/** This command again in a new process, as pass `pass`: its exit code. */
+function runAgain(pass: number): number {
+  const run = spawnSync(process.execPath, [...process.execArgv, fileURLToPath(import.meta.url), "--write"], {
+    stdio: "inherit",
+    env: { ...process.env, [PASS_ENV]: String(pass) },
+  });
+  if (run.error) throw run.error;
+  return run.status ?? 1;
+}
+
 const cli = defineCli({
   summary:
     "Grammar sets: writes, or checks, src/grammar/sets.generated.ts (every inventory a grammar row may name as a set),\n" +
@@ -474,25 +506,36 @@ const cli = defineCli({
     "rejection ids the row registry gives) and the generated blocks of\n" +
     "src/forms/word.peggy (the rules that list spellings, from the form tables). With no flag it writes nothing and\n" +
     "fails when a file on disk differs from what it would write.",
-  flags: { write: { type: "boolean", help: "write each file that is stale" } },
-  exits: { 0: "every file current, or written", 1: "a file is stale (no --write)" },
+  flags: { write: { type: "boolean", help: "write each file that is stale, then run again until nothing is" } },
+  exits: { 0: "every file current, or written", 1: ["a file is stale (no --write)", "a set or a table is wrong", "the files never settle (--write)"] },
 });
 
 async function main(argv: string[]): Promise<number> {
   const { write } = cli.parse(argv).flags;
+  if (!write) return (await sync(false)).code;
+  return writePasses(Number(process.env[PASS_ENV] ?? 1), () => sync(true), runAgain);
+}
+
+/** Checks every generated file, or with `write` writes each that is stale: whether it wrote one, and the exit code. */
+async function sync(write: boolean): Promise<{ wrote: boolean; code: number }> {
   const data = dataForms(dataRows());
   const dataText = renderDataForms(data);
   // The data spellings go first, so the parser modules that resolve a form table read them as they load.
   const dataCurrent = syncSets(ROOT, dataText, write, DATA_FORMS_OUTPUT);
+  if (write && !dataCurrent) {
+    // The form tables this process has loaded read the old data spellings, so the rest waits for the next run.
+    console.log(`grammar-sets: wrote ${DATA_FORMS_OUTPUT}.`);
+    return { wrote: true, code: 0 };
+  }
   const { sets, errors } = await collectSets(data);
   if (errors.length > 0) {
     for (const error of errors) console.error(`grammar-sets: ${error}`);
-    return 1;
+    return { wrote: false, code: 1 };
   }
   const ids = collectRejectionIds();
   let stale = false;
+  let wrote = false;
   if (dataCurrent) console.log(`grammar-sets: ${DATA_FORMS_OUTPUT} is current.`);
-  else if (write) console.log(`grammar-sets: wrote ${DATA_FORMS_OUTPUT}.`);
   else {
     console.error(`grammar-sets: ${DATA_FORMS_OUTPUT} is stale. Fix: npm run grammar-sets -- --write`);
     stale = true;
@@ -504,13 +547,15 @@ async function main(argv: string[]): Promise<number> {
     [WORD_GRAMMAR, await renderWordGrammar(), "its generated blocks"],
   ] as const) {
     if (syncSets(ROOT, text, write, output)) console.log(`grammar-sets: ${output} is current (${count}).`);
-    else if (write) console.log(`grammar-sets: wrote ${output} (${count}).`);
-    else {
+    else if (write) {
+      console.log(`grammar-sets: wrote ${output} (${count}).`);
+      wrote = true;
+    } else {
       console.error(`grammar-sets: ${output} is stale. Fix: npm run grammar-sets -- --write`);
       stale = true;
     }
   }
-  return stale ? 1 : 0;
+  return { wrote, code: stale ? 1 : 0 };
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) process.exitCode = await main(process.argv.slice(2));
