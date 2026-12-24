@@ -12224,3 +12224,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /engine-diff -- --diff/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-193 Print only the matching sentences of a section with outline --prose --grep
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `affa34e49`, `tips-from_solver-word-test.md` #1
+- **Cause:** in `solver-word-test` P2 and P3 the owners printed about 25 whole page sections, with `outline -- --prose`, `sed` or a section printer of P3's own, to find one sentence each to quote (P2 calls 38 to 42 and 44, about 111k; P3 calls 15, 23, 32, 35 and 36, about 71k), and P2's quotes took three rounds, since the check wants the page's raw Markdown (medium confidence)
+- **Change:** `scripts/outline.ts` (`--grep REGEX`, with `--prose`: under each section's line only its whole sentences that match, in the page's own Markdown, and a line for a section with none; the `--prose` help names it), `scripts/outline.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 120k weighted tokens per run that quotes a page sentence for each entry of a long list
+- **Watch:** sessions that hunt page sentences to quote: whether they run `outline -- --prose … --grep` and paste its sentences, or still print whole sections or write a section printer, and how many rounds the quotes take
+- **Harm:** a quote picked with `--grep` whose neighboring sentence, not printed, changes what it says, or a sentence missed because it stands in a table or an example
+- **Probe:** `bash /outline -- --prose/`
+- **Status:** trial
+- **Runs:**
