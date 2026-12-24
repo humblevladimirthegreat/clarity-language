@@ -7,6 +7,7 @@ import { after, beforeEach, describe, it } from "node:test";
 import { sourceHash } from "./doc-reads.ts";
 import { REPO_ROOT } from "../../src/repo-paths.ts";
 import { BUILD_JOBS, commandLine, splitParts, type BuildJob } from "./build-jobs.ts";
+import { exampleView } from "./example-view.ts";
 import { planJobs, READS_FILE, recordedReason, savePartResults, saveResults, type JobRecord, type JobRecords } from "./build-job-cache.ts";
 import { blobHash } from "./test-cache.ts";
 import type { GitRun } from "./git-run.ts";
@@ -123,6 +124,33 @@ describe("the build job cache", () => {
       write(path, `${readFileSync(join(root, path), "utf8")}changed\n`);
       assert.deepEqual(build(), ["lint words"], path);
     }
+  });
+
+  it("keys a job that reads the pages' examples on them alone: an edit to prose skips it, an edit to an example runs it", () => {
+    const WORDS: BuildJob = { label: "word test", command: "tsx", args: ["scripts/lint-words.ts"], cache: { entry: "scripts/lint-words.ts", pages: "examples" } };
+    const PAGE = "docs/grammar/beginner/joins.md";
+    const page = (prose: string, example: string) => write(PAGE, `# Joins\n\n<!-- A note on \`zul\`. -->\n\n${prose}\n\n> \`${example}\`\n`);
+    page("Close the list.", "zazozon zalazun zal vowurol.");
+    writeRecords({ [WORDS.label]: record(WORDS, { reads: [PAGE, "data/words.csv"] }) });
+    const skipped = (): boolean => {
+      const plan = planJobs(root, true, [WORDS], fakeGit);
+      if ("error" in plan) throw new Error(plan.error);
+      saveResults(root, plan, new Map([[WORDS.label, plan.skip.has(WORDS.label) ? "skipped" : "passed"]]));
+      return plan.skip.has(WORDS.label);
+    };
+    assert.equal(skipped(), false);
+    page("Close the list with its join.", "zazozon zalazun zal vowurol.");
+    assert.equal(skipped(), true);
+    page("Close the list with its join.", "zazozon zalazun zar vowurol.");
+    assert.equal(skipped(), false);
+    write("data/words.csv", "word\nother\n");
+    assert.equal(skipped(), false);
+    assert.equal(skipped(), true);
+  });
+
+  it("keeps a page's marked text alone in its example view: each code span once with its marker, and each fenced block", () => {
+    const page = "A `zal` b `zal` c `zul`{lint:skip} d.\n\n<!-- `zar` -->\n\n```\nzazozon vowurol.\n```\n\n> `` a`b `` e\n";
+    assert.equal(exampleView(page), "`zal`\n\n`zul`{lint:skip}\n\n```\nzazozon vowurol.\n```\n\n`` a`b ``\n");
   });
 
   it("runs every job when a shared input changes", () => {

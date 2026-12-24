@@ -24,6 +24,11 @@ export type JobCache =
       /** Caches of the job's own under tmp/cache/, which it keys itself: a read of one is no input. */
       caches?: readonly string[];
       /**
+       * The job reads each grammar page through `exampleView` (scripts/lib/example-view.ts): its key hashes that view of
+       * the pages in place of the pages, so an edit to prose does not run it.
+       */
+      pages?: "examples";
+      /**
        * A process the job starts that the read record cannot follow (not Node), by the program the record names, with
        * the files it reads, listed by hand.
        */

@@ -114,6 +114,7 @@
     "taxonomy-pack": "tsx scripts/taxonomy-pack.ts",
     "pack-hashes": "tsx scripts/pack-hashes.ts",
     "wizard-pack": "tsx scripts/wizard-pack.ts",
+    "word-test": "tsx scripts/word-test.ts",
     "realize": "tsx scripts/realize.ts",
     "realizer-tables": "tsx scripts/realizer-tables.ts",
     "reader-fields": "tsx scripts/reader-fields.ts",

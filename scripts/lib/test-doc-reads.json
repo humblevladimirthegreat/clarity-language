@@ -1203,7 +1203,7 @@
     "tracked": true
   },
   "scripts/lib/build-job-cache.test.ts": {
-    "hash": "eaa62b41a487",
+    "hash": "2a9a512b32f7",
     "reads": [
       "package.json",
       "scripts/agent-rules.ts",
@@ -1220,6 +1220,7 @@
       "scripts/lint-claritish-editor.ts",
       "scripts/lint-claritish-keywords.ts",
       "scripts/lint-cli-entries.ts",
+      "scripts/lint-form-literals.ts",
       "scripts/lint-forward-links.ts",
       "scripts/lint-game.ts",
       "scripts/lint-md-balance.mjs",

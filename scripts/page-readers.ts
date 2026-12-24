@@ -171,6 +171,7 @@ const WHOLE_SITE = [
   "scripts/free-english-diff-guard.ts",
   "scripts/free-english-review.ts",
   "scripts/hooks/procedure-at-edit.mjs",
+  "scripts/lib/build-job-cache.ts",
   "scripts/lib/changed-scope.ts",
   "scripts/lib/design-search/count-rows.ts",
   "scripts/lib/fresh-reader.ts",
