@@ -2,6 +2,8 @@
 
 **Status:** reports to check, written 2026-12-24. An agent met each one while it looked at something else. Most were not run again, and some may be readings the pages allow, so read the page before changing anything.
 
+**Where they went,** 2026-12-24: the clear faults are five items of `follow-ups.md`, the places where a page and the parser disagree and the words read with a letter ignored are the story `page-parser-differences.md`, and the solver lines are `solver-wrong-answers.md`'s. The forms that parse with no taught meaning wait for the user's pass over forms.
+
 The number at the start of a line is the report it came from (`20` is `20-hook-prefixes.md`, `u12` is `untaught-12-hooks.md`). The solver ones that were run again are in `solver-testing.md#known`, whose checks should find the rest.
 
 ## Waves 1 and 2
