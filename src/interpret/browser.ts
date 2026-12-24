@@ -11,6 +11,8 @@ export type { ClassName, ClassRow, OverlayRef } from "./classes.js";
 export type * from "./types.js";
 export { appendTurn, buildLog, emptyLog, entryOf, sentenceSpeakers } from "./log.js";
 export type { Log, LogEntry, LogOptions, Rejected, Turn } from "./log.js";
+export { parseConversation, parseTarget, targetLine } from "./conversation.js";
+export type { Conversation, ConversationTurn, Target } from "./conversation.js";
 export { framePath, listStandings, match, negated, readingTree, throughAntecedent } from "./match.js";
 export type { Binding, BlankBinding, FramePath, ListStanding, MatchOptions, Parent, PathFrame, Switch, TermSite, Via } from "./match.js";
 export { compareValues, measureValue, numberValue, sameNumberWord, samePayload, sameValue, termValue } from "./value.js";

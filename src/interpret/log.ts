@@ -67,7 +67,7 @@ export type Addressee = { kind: "call"; party: Term; frame: Frame; turn: number 
 
 /**
  * Who a turn is for (`zawan`, `zaya`). A turn's own calls name them (`by: "call"`). A turn with no call is for the
- * speaker's last call since anyone's goodbye (`lastCall`); with none, when the log has two speakers, for the other one (`otherSpeaker`); else it
+ * speaker's last call since anyone's goodbye (`lastCall`); with none, when the log has two speakers (`LogOptions.participants` counted), for the other one (`otherSpeaker`); else it
  * is for no one the log names, and the entry has no `addressees`. Decision D16 of `solver-coverage.md`: this carries
  * forward as the current addressees do for `awanx` (collectives.md#vocatives-y).
  */
@@ -110,6 +110,11 @@ export function ruleBroken(error: unknown): RuleBroken {
 export type LogOptions = {
   /** How many earlier turns are parsed with each new one, and more while the first of them leans on the one before it. Unset: the whole transcript. */
   window?: number;
+  /**
+   * Who takes part, as the turns name speakers, for a log that knows them before each has spoken: with two, a first turn's
+   * *you* and *we* name the other one ({@link Addressed}). Unset, the speakers so far.
+   */
+  participants?: readonly string[];
   /** The text id that starts every reading id. */
   text?: string;
   /**
@@ -277,7 +282,7 @@ function reread(log: Log, entries: LogEntry[], lastCount: number, tables: Classi
     return { ...entry, sentences: range, words, readings:readings.filter((r) => at(r) >= range.first && at(r) < range.first + count) };
   });
   const goodbyes = new Set((parse.resolve?.goodbyes ?? []).map((g) => `${g.utteranceIndex}.${g.bodyIndex}`));
-  return { ...log, entries: addressed(out, goodbyes), parse, readings };
+  return { ...log, entries: addressed(out, goodbyes, log.options.participants), parse, readings };
 }
 
 /**
@@ -302,14 +307,14 @@ function callsOf(entry: LogEntry, turn: number): Addressee[] {
 
 /**
  * Each turn's addressees, in log order (D16): its own calls; else its speaker's last call; else, with two speakers in
- * the log so far, the other one. A turn outside the window keeps the addressees it had. A goodbye by anyone ends every
+ * the log so far (its `participants` from the start), the other one. A turn outside the window keeps the addressees it had. A goodbye by anyone ends every
  * speaker's last call (interpreter.md#discourse-slots): a turn that holds one (`goodbyes`, the parse's
  * `utterance.body` keys) reads only its own calls, and no later turn reads a call from before it.
  */
-function addressed(entries: LogEntry[], goodbyes: ReadonlySet<string> = new Set()): LogEntry[] {
+function addressed(entries: LogEntry[], goodbyes: ReadonlySet<string>, participants: readonly string[] = []): LogEntry[] {
   const out: LogEntry[] = [];
   const lastCall = new Map<string, Addressee[]>();
-  const speakers: string[] = [];
+  const speakers: string[] = [...participants];
   entries.forEach((entry, i) => {
     if (!speakers.includes(entry.speaker)) speakers.push(entry.speaker);
     const saysGoodbye = entry.readings.some((r) => goodbyes.has(`${r.source.utterance}.${r.source.body}`));

@@ -1,0 +1,68 @@
+/** The exchange's text (docs/meta/argument-map.md#text). */
+import assert from "node:assert/strict";
+import { describe, it } from "node:test";
+
+import { parseConversation } from "../interpret/conversation.js";
+import { nameProblem, readExchange, writeExchange, type Exchange } from "./exchange.js";
+
+const TEXT = `Bea:
+Cal:
+Bea: zohol gugobum thahum blarl zohor vagowum.
+> 1 4-6 1
+Cal: zohor vagowum vul.
+Cal: yuol.
+`;
+
+describe("an exchange's text", () => {
+  it("reads two names, the turns, and a target as a turn and words in it", () => {
+    assert.deepEqual(readExchange(TEXT), {
+      names: ["Bea", "Cal"],
+      turns: [
+        { by: 0, text: "zohol gugobum thahum blarl zohor vagowum." },
+        { by: 1, text: "zohor vagowum vul.", target: { turn: 0, words: [0, 3, 4, 5] } },
+        { by: 1, text: "yuol." },
+      ],
+    } satisfies Exchange);
+  });
+
+  it("reads back what it wrote as the same exchange", () => {
+    const exchange = readExchange(TEXT);
+    assert.deepEqual(readExchange(writeExchange(exchange)), exchange);
+    const none: Exchange = { names: ["A", "B"], turns: [] };
+    assert.deepEqual(readExchange(writeExchange(none)), none);
+  });
+
+  it("writes a turn of several lines on one", () => {
+    const text = writeExchange({ names: ["A", "B"], turns: [{ by: 1, text: " zohol vagowum.\n\n zohor gugobum. " }] });
+    assert.equal(text, "A:\nB:\nB: zohol vagowum. zohor gugobum.\n");
+  });
+
+  it("is a conversation file: a target line is no turn", () => {
+    const { names, turns } = parseConversation(TEXT);
+    assert.deepEqual(names, ["Bea", "Cal"]);
+    assert.deepEqual(turns.map((t) => [t.speaker, t.at, t.line]), [["Bea", 0, 3], ["Cal", 1, 5], ["Cal", 2, 6]]);
+  });
+
+  it("refuses what is no exchange", () => {
+    const refused = (text: string, why: RegExp) => assert.throws(() => readExchange(text), why);
+    refused("A: zohol vagowum.\n", /starts with its two people/);
+    refused("A:\nB:\nC:\n", /starts with its two people/);
+    refused("A:\nB:\nC: zohol vagowum.\n", /line 3: C is not one of the two people/);
+    refused("A:\nB:\nA: zohol vagowum.\n+ C heard\n", /no witnesses/);
+    refused("A:\nB:\n> 1 1\nA: zohol vagowum.\n", /the turn one before it/);
+    refused("A:\nB:\nA: zohol vagowum.\n> 1\nB: yaol.\n", /a turn and its words/);
+    refused("A:\nB:\nA: zohol vagowum.\n> 1 2-1\nB: yaol.\n", /first word to its last/);
+    refused("A:\nB:\nA: zohol vagowum.\n> 1 x\nB: yaol.\n", /a word's number or a range/);
+    refused("A:\nB:\nA: zohol vagowum.\n> 1 1\n> 1 2\nB: yaol.\n", /one target line/);
+    refused("A:\nB:\nA: zohol vagowum.\n> 1 1\n", /line 4: a target line needs a turn after it/);
+  });
+
+  it("refuses to write what it could not read back", () => {
+    assert.match(nameProblem("Mary Ann") ?? "", /starts with a letter/);
+    assert.match(nameProblem("A", "A") ?? "", /different names/);
+    const refused = (exchange: Exchange, why: RegExp) => assert.throws(() => writeExchange(exchange), why);
+    refused({ names: ["A", "A"], turns: [] }, /different names/);
+    refused({ names: ["A", "B"], turns: [{ by: 0, text: " " }] }, /turn 1 is empty/);
+    refused({ names: ["A", "B"], turns: [{ by: 0, text: "yaol.", target: { turn: 0, words: [0] } }] }, /no part of an earlier turn/);
+  });
+});

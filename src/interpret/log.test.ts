@@ -194,6 +194,13 @@ describe("log", () => {
       tables,
     );
     assert.deepEqual(who(three), ["call alazu@0", "lastCall alazu@0", "otherSpeaker A", "-", "call azozo@4", "lastCall alazu@0"]);
+    // A log told who takes part names the other one before they speak; a third speaker still leaves no one named.
+    const told = { participants: ["A", "B"] };
+    const first = buildLog([{ speaker: "A", at: 0, text: "zayan vowurol." }], tables, told);
+    assert.deepEqual(who(first), ["otherSpeaker B"]);
+    const both = buildLog([{ speaker: "A", at: 0, text: "zayan vowurol." }, { speaker: "B", at: 1, text: "zayan vowurol." }], tables, told);
+    assert.equal(turnPersons(both.entries[0], 0).we, turnPersons(both.entries[1], 1).we);
+    assert.deepEqual(who(buildLog([{ speaker: "C", at: 0, text: "zayan vowurol." }], tables, told)), ["-"]);
     // The addressees stay with a turn that leaves the window.
     const windowed = buildLog(
       [

@@ -11,7 +11,8 @@ import clingo from "clingo-wasm";
 
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { ask } from "./ask.js";
-import { conversationLog, formatLog, formatMatch, formatReadings, main, parseConversation, readingsJson } from "./cli.js";
+import { conversationLog, formatLog, formatMatch, formatReadings, main, readingsJson } from "./cli.js";
+import { parseConversation } from "./conversation.js";
 import { buildLog } from "./log.js";
 import { parseProbe } from "./probe.js";
 import { readText } from "./read.js";
@@ -427,3 +428,15 @@ describe("reading CLI: party views", () => {
     assert.deepEqual(json[0].parties[0].questions[0].matches.map((m: { reading: string }) => m.reading), ["t:1.0", "t:1.1"]);
   });
 });
+describe("an exchange's file", () => {
+  it("ask reads it: its target line is no turn, and its names stand from the first turn", async () => {
+    const dir = mkdtempSync(join(tmpdir(), "exchange-"));
+    const file = join(dir, "talk.txt");
+    writeFileSync(file, "A:\nB:\nA: zayan vayebel dohol.\n> 1 2\nB: zohor vagowum.\n");
+    const asked = await run("ask", file, "yel zohor vagowum.");
+    assert.equal(asked.stderr, "");
+    assert.match(asked.stdout, /^match \S+ \[1\] B$/m);
+    assert.match((await run("log", file)).stdout, /addressed by otherSpeaker: B/);
+  });
+});
+
