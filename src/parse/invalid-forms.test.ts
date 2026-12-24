@@ -125,6 +125,8 @@ const ROWS: Row[] = [
   { invalid: "zuan gogozel vezuvelx.", rejection: "pluralKindReference", valid: "zuan gogozel vezuvel." },
   { invalid: "zuan gogozel gedozemx.", rejection: "pluralKindReference", valid: "zuan gogozel gedozem." },
   { invalid: "oer zazozon vowurol.", rejection: "hookDiscourseStack", valid: "zazozon vowurol oer." },
+  { invalid: "zazozon oer wemem zahelan vezuvel.", rejection: "wNoHost", valid: "zazozon wemem oer zahelan vezuvel." },
+  { invalid: "zoerxual vezuvel.", rejection: "hookedJoinUnbound", valid: "zazozon vowurol oel blohahal. zoerxual vezuvel." },
   { invalid: "zazozon vowurol uar blohahal.", rejection: "hookResumeNoun", valid: "zazozon vowurol ual blohahal." },
   { invalid: "aor zazozon vowurol.", rejection: "hookDiscourseStack", valid: "zazozon vowurol aor." },
   { invalid: "zuvayal ael zazozon.", rejection: "hookSameRoleStack", valid: "zuvayal am zazozon" },
