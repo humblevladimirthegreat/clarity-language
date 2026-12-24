@@ -2260,7 +2260,7 @@
     "tracked": true
   },
   "scripts/lib/phase-gate.test.ts": {
-    "hash": "362dc144e6c2",
+    "hash": "274b125373fe",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3599,7 +3599,7 @@
     "tracked": true
   },
   "scripts/lib/verify-reuse.test.ts": {
-    "hash": "01100094ecd1",
+    "hash": "883cc1830dd5",
     "reads": [
       "package.json",
       "scripts/lib/git-answers/verify-reuse.json",
@@ -3923,7 +3923,7 @@
     "tracked": true
   },
   "scripts/run-queue.test.ts": {
-    "hash": "bd8e606ffec0",
+    "hash": "2d0f497f2b7b",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4197,7 +4197,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "c0bbcfadd9a3",
+    "hash": "ca3a5f1b2777",
     "reads": [
       "package.json",
       "tsconfig.json"
