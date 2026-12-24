@@ -104,7 +104,7 @@ export const ROOT_TEXTS: ReadonlyMap<string, string> = new Map(Object.entries({
   suffixOrRoot: `Thing more specific than its tail → two full roots with a join letter (${suffixWord("bedroom")} = a bedroom vs \`zebahelohahal\` = a dormitory, ends in *house*; \`zoheleboral\` = a doorbell, ends in *bell*).`,
   suffixLookup: `Look these up; never add a tail to a root on the spot; to join two meanings yourself → ${SEAM} (\`zodozexohahal\` = a dog house), the one way to build a compound.`,
   place: "A country or territory name is a root spelled from the English sound; it still starts and ends with a vowel.",
-  placeCluster: "It may keep a consonant cluster from the English name (`avranza` from *France*).",
+  placeCluster: "It may keep a consonant cluster from the English name (`avranza`{data-form=none} from *France*).",
   placeLength: `With no cluster: at least ${PLACE_MIN_LETTERS} letters, ending in ${letters(PLACE_CLOSE)} + the last vowel (\`azabana\` from *Japan*), so it does not look like a three- or five-letter dictionary root.`,
   placeOther: "A person or place not in the lexicon can take the same spelling (the lexicon writes it for a name you type); to keep the original letters → a span.",
 }));
