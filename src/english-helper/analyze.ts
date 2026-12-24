@@ -14,7 +14,7 @@ import { frontText, HOSTED } from "../forms/leaf-front.js";
 import type { Pos } from "../parse/types.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { markerToSpeech, digitsToSyllables } from "../tts/numbers.js";
-import { COUNT_SLOT, grammarPath, matchCues, RANK_SLOT, resolveLink, type CueIndex, type GrammarJob } from "./cues.js";
+import { COUNT_SLOT, grammarPath, matchCues, RANK_SLOT, resolveLink, type CueIndex, type CueMatch, type GrammarJob } from "./cues.js";
 import type { CompoundRow } from "../lexicon-compounds.js";
 import { BOUNDABLE_JOINS, BOUNDABLE_RESTRICTORS, COMPOUND_LINKS, DEFAULT_HOLDER_CHANNEL, FEELING_LINKS, HOLDER_CHANNELS, HOLDER_FEELING, HOLDER_LINKS, holderHost, stanceOwner, detectClause, detectClauseOpener, detectHook, detectWord, extraNounHook, ROLE_LINKS, ROUTE_LINKS, ROUTE_QUALIFIERS, SAKE_ENDINGS, SPEAKER_ONLY_LINKS, SAME_ROLE_HOOKS, shownRole, type DetectorHit } from "./detectors.js";
 import { lookupLexicon, rootsByForm, sideEnding, type LexiconIndex, type LexiconSuggestion } from "./lexicon.js";
@@ -659,8 +659,6 @@ const spelled = (form: string | undefined) => (form ? { form } : {});
 const numberRoles = (): string => [...[...NOUN_ROLES, ROLE.adjective].map((role) => memberText("form.roleLetter", role)), shownRole(ROLE.adjective)].join("|");
 /** A number word as a row writes it: role, marker syllable, digit syllables, ending (`zrazal`, `zrawal`, `zrodol`). */
 const numberWordPattern = (): RegExp => new RegExp(`^(${numberRoles()})(r(?:ua|uo|ue|[aeiou]))([a-z]+)([lmnr])$`);
-/** A number in digit notation: role, marker, mantissa, optional exponent (`g#2`, `g+3e2`). */
-const digitWordPattern = (): RegExp => new RegExp(`^(${numberRoles()})(#-|#|\\+-|\\+|-)(\\d+)(e-?\\d+)?$`);
 
 /**
  * A row matched through a written number (*5 or more* for *five or more cars*), respelled with the
@@ -671,23 +669,20 @@ function numberCuePhrase(data: HelperData, job: GrammarJob, run: readonly Tagged
   const written = job.cue.match(/\d+/g) ?? [];
   const values = run.filter((t) => t.cls === "number");
   if (!written.length || written.length !== values.length || values.some((t) => t.value === undefined || !Number.isInteger(t.value) || t.value < 0)) return undefined;
-  // Digit syllables (`za` → `ga`) for spoken words, digits (`2` → `3`) for written ones.
+  // Digit syllables (`za` → `ga`): every row spells its numbers out.
   const swap = new Map<string, string>();
   for (const [k, digits] of written.entries()) {
-    const value = String(values[k]!.value);
-    for (const [from, to] of [[digitsToSyllables(digits), digitsToSyllables(value)], [digits, value]] as const) {
-      if (swap.has(from) && swap.get(from) !== to) return undefined;
-      swap.set(from, to);
-    }
+    const [from, to] = [digitsToSyllables(digits), digitsToSyllables(String(values[k]!.value))];
+    if (swap.has(from) && swap.get(from) !== to) return undefined;
+    swap.set(from, to);
   }
   let changed = false;
-  const [spokenWord, digitWord] = [numberWordPattern(), digitWordPattern()];
+  const numberWordForm = numberWordPattern();
   const words = job.form.split(" ").map((w) => {
-    const spoken = spokenWord.exec(w);
-    const digits = spoken ? undefined : digitWord.exec(w);
-    if (!spoken && !digits) return w;
-    const [, role, marker, body, tail] = (spoken ?? digits)!;
-    const out = `${beforeNoun ? memberText("form.roleLetter", ROLE.adjective) : role}${marker}${swap.get(body!) ?? body}${tail ?? ""}`;
+    const parts = numberWordForm.exec(w);
+    if (!parts) return w;
+    const [, role, marker, body, ending] = parts;
+    const out = `${beforeNoun ? memberText("form.roleLetter", ROLE.adjective) : role}${marker}${swap.get(body!) ?? body}${ending}`;
     if (out !== w) changed = true;
     return out;
   });
@@ -894,6 +889,17 @@ function readingOf(t: TaggedTerm): string | undefined {
   return undefined;
 }
 
+/**
+ * The cue a capitalized name matches: a kin name (*Mom*), by the row that writes it with its capital. No other name is a
+ * cue, since a table row that mentions *Azawan* is an example, not its job.
+ */
+function kinNameCue(match: CueMatch | undefined, name: TaggedTerm): CueMatch | undefined {
+  if (!match || match.end - match.start !== 1) return undefined;
+  const written = name.text.replace(/['’]s$/, "");
+  const jobs = match.jobs.filter((j) => j.cue === written && ROUTE_LINKS.kin.includes(j.link));
+  return jobs.length ? { ...match, jobs } : undefined;
+}
+
 export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeOptions = {}): Analysis {
   const { stage } = options;
   const clauses: AnalyzedClause[] = [];
@@ -920,8 +926,8 @@ export function analyzeEnglish(data: HelperData, text: string, options: AnalyzeO
         if (first.initial && !first.proper && first.cls === "noun" && /^\p{Lu}/u.test(first.text) && !lookupLexicon(data.lexicon, [first.lemma, first.normal]).length) {
           first.proper = true;
         }
-        // A name is not a cue: table rows that mention *Azawan* are examples, not its job.
-        const cue = auxBeforeVerb(first, i) || first.proper ? undefined : cueMatches.find((m) => m.start === i);
+        const started = auxBeforeVerb(first, i) ? undefined : cueMatches.find((m) => m.start === i);
+        const cue = first.proper ? kinNameCue(started, first) : started;
         // A multi-word lexicon sense (*living room*) is one slot, unless a longer cue starts here.
         const ngram = ngramMatch(data, terms, i);
         const useNgram = ngram && (!cue || cue.end <= ngram.end);

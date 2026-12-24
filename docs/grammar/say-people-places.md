@@ -355,6 +355,8 @@ English *sister*, *aunt* and *grandmother* each say two things at once: that the
 | *sister* | `zawayol growamol blazozon` |
 | *brother* | `zamayol growamol blazozon` |
 | *sibling* | `zeyel growamol blazozon` |
+| *son* | `zamayol growabal blazozon` |
+| *daughter* | `zawayol growabal blazozon` |
 | *grandmother* | `zawayol growudol blazozon` |
 | *grandfather* | `zamayol growudol blazozon` |
 | *grandchildren* | `zeyelx growadol blazozon` |
@@ -367,6 +369,7 @@ English *sister*, *aunt* and *grandmother* each say two things at once: that the
 | *step-parent* | `zeyel growubam blazozon` |
 | *mother-in-law* (the mother of a spouse) | `zawayol growubal blovobuyel gohuyam blazozon` |
 | *eldest* (*Alazun, Azozon's eldest sibling*) | `zalazun grobal growamol blazozon` |
+| *eldest child* | `zohoyol grobal growabal blazozon` |
 | *youngest child* | `zohoyol gruobal growabal blazozon` |
 | *2nd child* (birth order) | `zohoyol grodol growabal blazozon` |
 | *Mom* / *Dad* (the name you call a parent by) | `zrowuban` |
