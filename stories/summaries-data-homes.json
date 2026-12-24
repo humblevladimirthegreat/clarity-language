@@ -7,20 +7,46 @@
         "phase": "1",
         "units": 0,
         "usd": 3.97
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.34
       }
     ],
     "finished": [
       "1"
     ],
+    "park": {
+      "at": "2026-12-24T00:26:24.943Z",
+      "by": "phase",
+      "decisions": [
+        {
+          "answer": {
+            "accepted": false,
+            "at": "2026-12-24T01:00:15.725Z",
+            "text": "(b), with two of the three sentences moved into the data: replace every sentence as the report lists, but these three, which state a rule the replacement loses. (1) `thanks-and-sorry.md#saying-thanks` (`pick-sake-actually`): the `choose` entry on `link.sakeAct` gains a general pick beside its two examples, so that any other sake gives the met word of the sake the help served. (2) `numeric-derivation.md#numeric-derivation` (*Own tables only where the sense does not follow …*): it lists the exceptions to the rule, so it is not a pointer: it becomes a reader note of `word.xFamily.numeric`, word for word, in the same place in the summary. (3) `knowing.md#ending-traits` (`few-later-words`): it stays owned text, about a remark, since it says the traits have exceptions. The mnemonics of `ewem` and `ewel` stay as the branch has them."
+          },
+          "confidence": "medium",
+          "n": 1,
+          "recommendation": "(a). The choices and readings all carry over and the page lints pass on the result. The main loss is the \"same root as\" wording of some cues, and the mnemonic that takes its place tells the same picture.",
+          "text": "**Review of the summary sentences the data homes replace.** 353 agent-summary sentences wait to be replaced by text rendered from the data. The full list, old beside new, is `tmp/out/summary-homes-review.md` in the run worktree (`npm run grammar-rows -- --homes` writes it again). Agent summaries are read by agents, not learners. By kind:\n   - Readings (146): moved word for word.\n   - Advice (140): 14 the same, 126 reworded into *when → form* lines, such as \"One of the ten fits → the pair; unsure → leave the pair out.\"\n   - Cues (46): 18 the same, 28 reworded. Seven sections lose their \"same root as …\" cue and get the mnemonic from the data instead, for example `relations.md#exchange`: \"same root as `ehal` *currency exchange*\" becomes \"`eham` = currency arrows swap one for another; in-exchange-for is the other side of the swap in /b/\".\n   - Contrasts (1): `number-roles.md#number-as-degree` takes the near miss of the row that rejects a factor there.\n   - Pointers (20): dropped. Most only name a table; `numeric-derivation.md#numeric-derivation` also lists which bodies have a table of their own.\n\n   Two things the story did not say: the reading sentences are kept out of the translation prompt, though they sit in the row's reader note; and the flashcard mnemonics of `ewem` and `ewel` (*like*, *like nothing else*) now have one wording each, where they had several.\n   - (a) Accept the report: every sentence is replaced as listed.\n   - (b) Keep some: name the sentences (by section) that keep their owned text; the rest are replaced.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). The choices and readings all carry over and the page lints pass on the result. The main loss is the \"same root as\" wording of some cues, and the mnemonic that takes its place tells the same picture."
+        }
+      ],
+      "lifted": "2026-12-24T01:00:15.725Z",
+      "phase": "2"
+    },
     "phase": "2",
     "phases": [
       "1",
       "2"
     ],
-    "rest": false,
+    "rest": true,
     "sessions": [
       "25cbd235-7839-4ac4-984d-77ac9c37345f",
-      "ff9987f2-15b6-420e-842b-2efe381d0f28"
+      "ff9987f2-15b6-420e-842b-2efe381d0f28",
+      "b22aeccb-afc7-416e-aaa2-fb115156a5f2"
     ],
     "spent": [
       {
@@ -57,6 +83,24 @@
         "shared": true,
         "step": "rebase before phase 2",
         "usd": 0.42
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 5.34
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.34
       }
     ],
     "status": "running",

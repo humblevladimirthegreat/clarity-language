@@ -162372,5 +162372,590 @@
       "id": "argument-told-claims",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T00:20:03.881Z",
+    "by": "runner",
+    "command": {
+      "id": "argument-told-claims",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8304,
+    "subject": {
+      "id": "argument-told-claims",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:26:23.381Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "phase-started",
+      "session": "b22aeccb-afc7-416e-aaa2-fb115156a5f2"
+    },
+    "seq": 8305,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:26:24.931Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 5.34
+      },
+      "id": "summaries-data-homes",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 5.34
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 5.34
+      }
+    },
+    "seq": 8306,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:26:24.997Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-24T00:26:24.943Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). The choices and readings all carry over and the page lints pass on the result. The main loss is the \"same root as\" wording of some cues, and the mnemonic that takes its place tells the same picture.",
+            "text": "**Review of the summary sentences the data homes replace.** 353 agent-summary sentences wait to be replaced by text rendered from the data. The full list, old beside new, is `tmp/out/summary-homes-review.md` in the run worktree (`npm run grammar-rows -- --homes` writes it again). Agent summaries are read by agents, not learners. By kind:\n   - Readings (146): moved word for word.\n   - Advice (140): 14 the same, 126 reworded into *when → form* lines, such as \"One of the ten fits → the pair; unsure → leave the pair out.\"\n   - Cues (46): 18 the same, 28 reworded. Seven sections lose their \"same root as …\" cue and get the mnemonic from the data instead, for example `relations.md#exchange`: \"same root as `ehal` *currency exchange*\" becomes \"`eham` = currency arrows swap one for another; in-exchange-for is the other side of the swap in /b/\".\n   - Contrasts (1): `number-roles.md#number-as-degree` takes the near miss of the row that rejects a factor there.\n   - Pointers (20): dropped. Most only name a table; `numeric-derivation.md#numeric-derivation` also lists which bodies have a table of their own.\n\n   Two things the story did not say: the reading sentences are kept out of the translation prompt, though they sit in the row's reader note; and the flashcard mnemonics of `ewem` and `ewel` (*like*, *like nothing else*) now have one wording each, where they had several.\n   - (a) Accept the report: every sentence is replaced as listed.\n   - (b) Keep some: name the sentences (by section) that keep their owned text; the rest are replaced.\n\n   **Class:** blocking, Scope.\n   **Recommendation (medium):** (a). The choices and readings all carry over and the page lints pass on the result. The main loss is the \"same root as\" wording of some cues, and the mnemonic that takes its place tells the same picture."
+          }
+        ],
+        "phase": "2"
+      },
+      "subject": {
+        "id": "summaries-data-homes",
+        "kind": "story"
+      }
+    },
+    "seq": 8307,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:26:27.542Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-24T00:26:27.527Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 34,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 8308,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-24T00:26:28.488Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T00:26:28.474Z",
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "taken-up"
+    },
+    "seq": 8309,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:26:28.678Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T00:26:28.666Z",
+      "id": "forms-drill-moves-by-parts",
+      "kind": "taken-up"
+    },
+    "seq": 8310,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:26:30.055Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8311,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:26:30.432Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8312,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:26:30.450Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "run-started"
+    },
+    "seq": 8313,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:26:30.476Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "run-started"
+    },
+    "seq": 8314,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:50:03.960Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "phase-started",
+      "session": "367e31ec-522e-4ce2-acf9-1b3f29d1ec4a"
+    },
+    "seq": 8315,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T00:50:14.250Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.8
+      },
+      "finished": "1",
+      "id": "forms-drill-moves-by-parts",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 4.8
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.8
+      }
+    },
+    "seq": 8316,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:00:15.810Z",
+    "by": "agent",
+    "command": {
+      "accepted": false,
+      "at": "2026-12-24T01:00:15.725Z",
+      "kind": "decision-answered",
+      "n": 1,
+      "subject": {
+        "id": "summaries-data-homes",
+        "kind": "story"
+      },
+      "text": "(b), with two of the three sentences moved into the data: replace every sentence as the report lists, but these three, which state a rule the replacement loses. (1) `thanks-and-sorry.md#saying-thanks` (`pick-sake-actually`): the `choose` entry on `link.sakeAct` gains a general pick beside its two examples, so that any other sake gives the met word of the sake the help served. (2) `numeric-derivation.md#numeric-derivation` (*Own tables only where the sense does not follow …*): it lists the exceptions to the rule, so it is not a pointer: it becomes a reader note of `word.xFamily.numeric`, word for word, in the same place in the summary. (3) `knowing.md#ending-traits` (`few-later-words`): it stays owned text, about a remark, since it says the traits have exceptions. The mnemonics of `ewem` and `ewel` stay as the branch has them."
+    },
+    "seq": 8317,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:09:08.514Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "phase-started",
+      "session": "0e0ea22d-6bf2-48b2-a825-ba11719bb4be"
+    },
+    "seq": 8318,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:09:10.136Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.84
+      },
+      "finished": "1",
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 4.84
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.84
+      }
+    },
+    "seq": 8319,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:09:10.340Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "finishing"
+    },
+    "seq": 8320,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:09:10.377Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:09:10.365Z",
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "ca30e8bac8eae388e064d7c161da3a0169d8cb6f",
+      "step": "retro",
+      "tip": "08a26e54e51d886d96171f59f43a91197055f4a8"
+    },
+    "seq": 8321,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:14:21.137Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 1.21
+        },
+        "exit": 0,
+        "step": "retro",
+        "usd": 1.21
+      }
+    },
+    "seq": 8322,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:14:21.176Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:14:21.157Z",
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "ca30e8bac8eae388e064d7c161da3a0169d8cb6f",
+      "step": "rebase",
+      "tip": "64d81769832386303ddfa425fd39fb142b38e4ad"
+    },
+    "seq": 8323,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:14:21.283Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:14:21.269Z",
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "ca30e8bac8eae388e064d7c161da3a0169d8cb6f",
+      "step": "rebase",
+      "tip": "fc30f8e36fb85f105f2d0752986c7e05b6076987"
+    },
+    "seq": 8324,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:14:23.571Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:14:23.554Z",
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "ca30e8bac8eae388e064d7c161da3a0169d8cb6f",
+      "step": "verify",
+      "tip": "4126b9c5cc5b0a1740070572406ec9aa5e0a2195"
+    },
+    "seq": 8325,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:18:12.080Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8326,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:18:12.145Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:18:12.126Z",
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "ca30e8bac8eae388e064d7c161da3a0169d8cb6f",
+      "step": "merge",
+      "tip": "4126b9c5cc5b0a1740070572406ec9aa5e0a2195"
+    },
+    "seq": 8327,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:18:12.527Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:18:12.511Z",
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "c4980fc73f700bc3b13a6db8a1a1dbb047439be9",
+      "step": "fold",
+      "tip": "4126b9c5cc5b0a1740070572406ec9aa5e0a2195"
+    },
+    "seq": 8328,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:18:12.996Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:18:12.981Z",
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "step-begun",
+      "main": "c4980fc73f700bc3b13a6db8a1a1dbb047439be9",
+      "step": "cleanup",
+      "tip": "4126b9c5cc5b0a1740070572406ec9aa5e0a2195"
+    },
+    "seq": 8329,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:18:13.483Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 13,
+        "files_changed": 86,
+        "lines": {
+          "backlog": {
+            "added": 107,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 210,
+            "moved": 4,
+            "removed": 133
+          },
+          "data": {
+            "added": 34,
+            "moved": 0,
+            "removed": 34
+          },
+          "generated": {
+            "added": 26,
+            "moved": 0,
+            "removed": 26
+          },
+          "grammar": {
+            "added": 102,
+            "moved": 0,
+            "removed": 102
+          },
+          "meta": {
+            "added": 2,
+            "moved": 0,
+            "removed": 1
+          },
+          "other": {
+            "added": 16,
+            "moved": 0,
+            "removed": 12
+          },
+          "test": {
+            "added": 100,
+            "moved": 0,
+            "removed": 25
+          }
+        },
+        "lines_added": 597,
+        "lines_modified": 292,
+        "lines_removed": 333
+      },
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "done"
+    },
+    "seq": 8330,
+    "subject": {
+      "id": "forms-follow-ups-2026-12-23",
+      "kind": "story"
+    }
   }
 ]
