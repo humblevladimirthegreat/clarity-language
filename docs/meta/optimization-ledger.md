@@ -12123,3 +12123,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /verify -- --wait/`
 - **Status:** trial
 - **Runs:**
+
+### OPT-192 Run engine-diff once, after a phase's last cluster
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `1c9c91c09`, `tips-from_learner-follow-ups-2026-12-24.md` #1
+- **Cause:** in `learner-follow-ups-2026-12-24` P1 the owner ran `engine-diff -- --diff` after its first cluster (call 42: 267 s waiting for the heavy slot, 53 s running) and did nothing meanwhile, then ran it again on the finished story (call 66, 84 s), which covers the first cluster too, since the diff compares with the fork from `main`; the hook's `engine-diff` warning did not say that one run a phase is enough
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the `engine-diff` warning: a phase owner runs it once, after its last cluster and before the full `verify`, and earlier only when the next cluster builds on the engine change being right), `scripts/hooks/procedure-at-edit.test.ts`
+- **Expected:** about 5.3 critical-path minutes per run whose owner would take the diff after an early cluster and again at the end (medium confidence)
+- **Watch:** phase owners that run `engine-diff -- --diff`: whether they run it once, after the last cluster and before the full `verify`, and whether an earlier run had a next cluster that builds on the engine change
+- **Harm:** a difference found at the phase's end that took longer to trace to its cluster than an early run would have cost, or a phase that ended with no diff its Definition of Done names
+- **Probe:** `phase-owner: bash /engine-diff -- --diff/`
+- **Status:** trial
+- **Runs:**
