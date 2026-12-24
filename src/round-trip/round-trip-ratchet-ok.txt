@@ -734,6 +734,7 @@ hooks.md 11f797bc99 zazozon vezuyol buvayal al balazun.
 hooks.md 1971087dcf zazozon vehohel al blarl zalazun vowurol.
 hooks.md 2e001e0855 zuvayal ul zazozon vuguyol.
 hooks.md 33eef660f2 zuvayal ul zazozon
+hooks.md 5d3a034260 zuvayal gelazem ul zazozon vezuvel.
 hooks.md 5e74fa25b1 dedudal el dogudal
 hooks.md 5f4eefaaa6 zazozon daral varal ol blalazun.
 hooks.md 7a93773f02 zazozon dowudal vobuvul ul bledodal.
@@ -895,6 +896,7 @@ joins.md df5e5492ba zazozon dur vayebel.
 joins.md e199dce708 zazozon val.
 joins.md e57db8e3cf yol vohel dohel.
 joins.md ec7cb4ee1e zodozel zogozel zal gamahum vowurol.
+joins.md ed835a3eca zodozel gelazem xam zogozel guzemel.
 joins.md f137fbed3b zazozon dodozel vayebel. zahelan dwudel vayebel.
 joins.md f3ba03d7db zual gogozel vezuvel thahum blarl. zogozer guzemel.
 joins.md f4182aece3 zazozon vezuyol balazun bahelan bal.
@@ -1605,6 +1607,7 @@ resume-sense.md cfc0215aba zazozon dodozel vayebel. zalazun dodozem vayebel. zaz
 resume-sense.md e3b478cef0 zalazun vowurol. zalazur dodozel vayebel howuror.
 resume-sense.md eed23800c6 zalazun vowurol. zazozon vowuror.
 resume-sense.md f3361b0f10 zazozon dodozel gerulol vayebel. zalazun dar godozer gubule…
+resume-sense.md f8c1d170be zodozel vezuvel hewem blazozon. zahelan hewer vowurol.
 resume-sense.md fb02aaf2af zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowur…
 role-parts.md 1d2a883ef3 zazozon vowurol. zahelan dwuwer vayebel.
 role-parts.md 2eb36bf2ca zazozon vezuyol hewem blwozeduyol.
@@ -1942,6 +1945,7 @@ say-tense.md eb19694bf0 zazozon theyom blazurom gramol vowurol.
 say-tense.md ec6242e168 zuwen thagom vowurol thenam bl_#22,7.
 say-tense.md f9ecc4c62e zalazun thebamalazun thalom vowurol.
 scope-islands.md 4393ba1217 zazozon hogugem dodozel vayebel.
+scope-islands.md 4898b5d7cb zazozon zalazun { zahelan zal } zam vowurol.
 scope-islands.md 4fd05ccd5e zazozon vehohel xan { zalazun vowurol xel zahelan veruvol }.
 scope-islands.md 6dcdeee5d0 zazozon { hogugem dodozel } vayebel.
 scope-islands.md 7fa9b92c56 zazozon { hogugem balazun } vezuyol.
