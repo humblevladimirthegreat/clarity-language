@@ -11338,3 +11338,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - follow-ups-refill-2026-12-23-2 2026-12-24: not exercised, probe matched nothing
   - summaries-drop-cues 2026-12-24: not exercised, probe matched nothing
   - agent-ideas-refill-2026-12-23-3 2026-12-24: not exercised, probe matched nothing
+
+### OPT-184 Tell a subagent once when a turn outlived its cache
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `724e09dd9`, `tips-from_optimization-refill-2026-12-23-2.md` #1
+- **Cause:** in `optimization-refill-2026-12-23-2` P1 two researchers ran benchmark turns of 5.4 to 13.6 minutes, past their 5-minute prompt cache, and wrote their context again at 11 calls (S2 1.05M tokens, S1 150k); several of these turns held two Bash calls, which run one after the other (medium confidence)
+- **Change:** `scripts/hooks/count-calls.mjs` (once per agent, a line of context after a turn of 5 minutes or more, logged as `long-turn`; none for a turn that is a single `npm run` or `npm test`), `scripts/hooks/count-calls.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 1.1M weighted tokens per run whose subagents time long benchmarks
+- **Watch:** subagents the `long-turn` hook fired for: whether their later turns stay under 5 minutes, and how many calls after the fire still write the whole context again
+- **Harm:** a fire on a wait the agent could not split, or an agent that cuts a measurement short or polls in many small turns that cost more than the rewrite
+- **Probe:** `hook long-turn`
+- **Status:** trial
+- **Runs:**
