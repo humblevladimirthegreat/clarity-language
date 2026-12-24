@@ -26,8 +26,8 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #extra-noun-stacked-vowels-and-loose-m: 12 construction homes, 1 interpreter class, 27 grammar row cites (src/grammar/)
-- #abstract-landmarks: 19 grammar row cites (src/grammar/)
+- #extra-noun-stacked-vowels-and-loose-m: 12 construction homes, 1 interpreter class, 25 grammar row cites (src/grammar/)
+- #abstract-landmarks: 14 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- extra-noun-hooks.md
 -->
 

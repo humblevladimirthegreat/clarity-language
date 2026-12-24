@@ -22,13 +22,13 @@ Page shape read by code:
 Sections named by data:
 - #who-acts-and-the-action: 4 construction homes, 4 interpreter classes, 15 grammar row cites (src/grammar/)
 - #direct-object-d: 2 construction homes, 8 grammar row cites (src/grammar/)
-- #adjectives-ɡ: 2 construction homes, 1 interpreter class, 12 grammar row cites (src/grammar/)
+- #adjectives-ɡ: 2 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #adverbs-h: 3 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #stance-th: 11 grammar row cites (src/grammar/)
-- #which-covers-which: 100 pair-table rules, 27 grammar row cites (src/grammar/)
+- #stance-th: 10 grammar row cites (src/grammar/)
+- #which-covers-which: 100 pair-table rules, 26 grammar row cites (src/grammar/)
 - #extra-nouns: 5 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 27 grammar row cites (src/grammar/)
-- #role-letters: 18 grammar row cites (src/grammar/)
+- #role-letters: 17 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- clause.md
 -->

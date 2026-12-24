@@ -22,7 +22,7 @@ Page shape read by code:
 - table-source markers (4): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #yes-no-and-not-that: 2 grammar row cites (src/grammar/)
-- #the-six-polar-words: 1 construction home, 3 closed words, 24 grammar row cites (src/grammar/)
+- #the-six-polar-words: 1 construction home, 3 closed words, 23 grammar row cites (src/grammar/)
 - #polar-endings: 9 closed words, 3 grammar row cites (src/grammar/)
 - #answer-command: 8 grammar row cites (src/grammar/)
 - #polar-pairs: 7 grammar row cites (src/grammar/)

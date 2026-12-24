@@ -29,7 +29,7 @@ Sections named by data:
 - #hooked-joins-hooks: 14 grammar row cites (src/grammar/)
 - #hooked-joins-endings: 15 grammar row cites (src/grammar/)
 - #hooked-joins-point-back: 1 construction home, 3 rejections, 1 interpreter class, 1 discourse slot cell, 18 grammar row cites (src/grammar/)
-- #hooked-joins-time: 2 rejections, 20 grammar row cites (src/grammar/)
+- #hooked-joins-time: 2 rejections, 19 grammar row cites (src/grammar/)
 - #hooked-joins-clause: 1 rejection, 7 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 4 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 2 grammar row cites (src/grammar/)

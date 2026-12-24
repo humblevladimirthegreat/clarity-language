@@ -22,7 +22,7 @@ Sections named by data:
 - #role-parts: 1 grammar row cite (src/grammar/)
 - #reach: 15 grammar row cites (src/grammar/)
 - #acting-as: 1 construction home, 7 grammar row cites (src/grammar/)
-- #places-tools-times: 16 grammar row cites (src/grammar/)
+- #places-tools-times: 10 grammar row cites (src/grammar/)
 - #content-of-the-event: 13 construction homes, 2 rejections, 45 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- role-parts.md
 -->

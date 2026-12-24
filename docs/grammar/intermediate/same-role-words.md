@@ -19,9 +19,9 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #same-role-words: 16 grammar row cites (src/grammar/)
-- #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 33 grammar row cites (src/grammar/)
+- #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 32 grammar row cites (src/grammar/)
 - #same-role-while: 2 overlay rows, 16 grammar row cites (src/grammar/)
-- #same-role-like: 2 overlay rows, 1 interpreter class, 15 grammar row cites (src/grammar/)
+- #same-role-like: 2 overlay rows, 1 interpreter class, 14 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)

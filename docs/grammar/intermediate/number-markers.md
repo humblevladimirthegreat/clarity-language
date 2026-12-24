@@ -25,9 +25,9 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #word-shape: 19 grammar row cites (src/grammar/)
+- #word-shape: 17 grammar row cites (src/grammar/)
 - #parts-of-speech-on-numbers: 5 grammar row cites (src/grammar/)
-- #marker-vowel-referential-identity: 1 construction home, 15 grammar row cites (src/grammar/)
+- #marker-vowel-referential-identity: 1 construction home, 13 grammar row cites (src/grammar/)
 - #sign: 1 grammar row cite (src/grammar/)
 - #number-endings: 4 construction homes, 1 rejection, 18 grammar row cites (src/grammar/)
 - #writing-preferred-shorthand: 20 grammar row cites (src/grammar/)
@@ -36,7 +36,7 @@ Sections named by data:
 - #body: 3 grammar row cites (src/grammar/)
 - #starter-examples: 1 grammar row cite (src/grammar/)
 - #writing-style: 1 grammar row cite (src/grammar/)
-- #letter-codes: 1 construction home, 22 grammar row cites (src/grammar/)
+- #letter-codes: 1 construction home, 21 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- number-markers.md
 -->
 

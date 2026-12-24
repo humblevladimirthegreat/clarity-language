@@ -25,7 +25,7 @@ Page shape read by code:
 Sections named by data:
 - #spans-as-words: 1 grammar row cite (src/grammar/)
 - #written-only: 7 grammar row cites (src/grammar/)
-- #mention: 1 construction home, 2 overlay rows, 3 interpreter classes, 29 grammar row cites (src/grammar/)
+- #mention: 1 construction home, 2 overlay rows, 3 interpreter classes, 28 grammar row cites (src/grammar/)
 - #span-noun: 19 grammar row cites (src/grammar/)
 - #gl-spans: 8 grammar row cites (src/grammar/)
 - #one-of-a-title: 1 construction home, 9 grammar row cites (src/grammar/)

@@ -22,9 +22,9 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #compounds: 1 grammar row cite (src/grammar/)
-- #two-roots-one-word: 2 construction homes, 2 interpreter classes, 12 grammar row cites (src/grammar/)
-- #words-you-look-up-not-build: 13 grammar row cites (src/grammar/)
-- #one-thing-or-two: 10 grammar row cites (src/grammar/)
+- #two-roots-one-word: 2 construction homes, 2 interpreter classes, 11 grammar row cites (src/grammar/)
+- #words-you-look-up-not-build: 11 grammar row cites (src/grammar/)
+- #one-thing-or-two: 9 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- compounds.md
 -->

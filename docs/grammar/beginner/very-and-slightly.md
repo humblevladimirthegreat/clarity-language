@@ -26,8 +26,8 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #very-and-slightly: 1 grammar row cite (src/grammar/)
-- #grading-a-quality: 1 construction home, 19 grammar row cites (src/grammar/)
-- #grading-the-action: 9 grammar row cites (src/grammar/)
+- #grading-a-quality: 1 construction home, 17 grammar row cites (src/grammar/)
+- #grading-the-action: 7 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 2 grammar row cites (src/grammar/)
 - #beginner-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- very-and-slightly.md

@@ -39,7 +39,7 @@ Sections named by data:
 - #tone-marks-sitting: 1 grammar row cite (src/grammar/)
 - #showing-your-tone: 11 construction homes, 3 rejections, 1 interpreter class, 1 frame key, 1 pair-table rule, 5 boundary cells, 56 grammar row cites (src/grammar/)
 - #emphasis-and-clefts: 8 grammar row cites (src/grammar/)
-- #speech-manner: 11 grammar row cites (src/grammar/)
+- #speech-manner: 10 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- tone-marks.md
 -->

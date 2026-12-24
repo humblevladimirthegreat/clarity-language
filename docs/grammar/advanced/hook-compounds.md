@@ -20,8 +20,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #hook-compounds: 1 construction home, 1 interpreter class, 27 grammar row cites (src/grammar/)
-- #hook-prefixes: 1 construction home, 1 rejection, 1 interpreter class, 21 grammar row cites (src/grammar/)
+- #hook-compounds: 1 construction home, 1 interpreter class, 26 grammar row cites (src/grammar/)
+- #hook-prefixes: 1 construction home, 1 rejection, 1 interpreter class, 19 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hook-compounds.md
 -->
 

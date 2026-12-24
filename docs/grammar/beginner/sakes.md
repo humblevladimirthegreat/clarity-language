@@ -26,9 +26,9 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #sake-inventory: 6 grammar row cites (src/grammar/)
-- #which-sake: 11 grammar row cites (src/grammar/)
+- #which-sake: 8 grammar row cites (src/grammar/)
 - #met: 4 construction homes, 11 grammar row cites (src/grammar/)
-- #time-horizon-endings-on-met: 2 construction homes, 9 grammar row cites (src/grammar/)
+- #time-horizon-endings-on-met: 2 construction homes, 8 grammar row cites (src/grammar/)
 - #unmet-thu-detracts-from-the-sake: 4 construction homes, 11 grammar row cites (src/grammar/)
 - #word-shape: 3 rejections, 9 overlay rows, 3 interpreter classes, 3 frame keys, 23 grammar row cites (src/grammar/)
 - #personal-possession: 10 overlay rows, 2 interpreter classes, 2 frame keys, 15 grammar row cites (src/grammar/)

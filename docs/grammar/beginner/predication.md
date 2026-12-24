@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #property-is-adj: 1 rejection, 12 grammar row cites (src/grammar/)
 - #classification: 8 grammar row cites (src/grammar/)
-- #in-progress: 13 grammar row cites (src/grammar/)
+- #in-progress: 10 grammar row cites (src/grammar/)
 - #existence: 1 construction home, 1 rejection, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #identity: 1 overlay row, 2 interpreter classes, 15 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)

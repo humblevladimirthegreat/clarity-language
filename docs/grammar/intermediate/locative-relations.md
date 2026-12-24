@@ -17,8 +17,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #locative-relations: 6 overlay rows, 3 interpreter classes, 36 grammar row cites (src/grammar/)
-- #path-and-far-side: 8 overlay rows, 17 grammar row cites (src/grammar/)
+- #locative-relations: 6 overlay rows, 3 interpreter classes, 34 grammar row cites (src/grammar/)
+- #path-and-far-side: 8 overlay rows, 16 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- locative-relations.md
 -->

@@ -20,8 +20,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #counts: 3 construction homes, 10 sound-name rows, 1 interpreter class, 17 grammar row cites (src/grammar/)
-- #ordinals: 1 construction home, 7 grammar row cites (src/grammar/)
-- #more-than-one: 1 construction home, 7 grammar row cites (src/grammar/)
+- #ordinals: 1 construction home, 6 grammar row cites (src/grammar/)
+- #more-than-one: 1 construction home, 6 grammar row cites (src/grammar/)
 - #beginner-practice: 10 sound-name rows
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- numbers.md

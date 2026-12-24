@@ -17,9 +17,9 @@ Page shape read by code:
 Sections named by data:
 - #exclusive-and-ranked-times: 2 grammar row cites (src/grammar/)
 - #occasions-vs-a-dependent-when: 10 grammar row cites (src/grammar/)
-- #more-occasions: 1 construction home, 1 rejection, 25 grammar row cites (src/grammar/)
-- #ranked-with-listed-occasions: 1 construction home, 16 grammar row cites (src/grammar/)
-- #unspecified-member-r: 15 grammar row cites (src/grammar/)
+- #more-occasions: 1 construction home, 1 rejection, 24 grammar row cites (src/grammar/)
+- #ranked-with-listed-occasions: 1 construction home, 15 grammar row cites (src/grammar/)
+- #unspecified-member-r: 13 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 2 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- more-occasions.md

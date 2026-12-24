@@ -23,7 +23,7 @@ Page shape read by code:
 Sections named by data:
 - #causation: 1 grammar row cite (src/grammar/)
 - #if: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 28 grammar row cites (src/grammar/)
-- #only-if: 3 overlay rows, 1 pair-table rule, 21 grammar row cites (src/grammar/)
+- #only-if: 3 overlay rows, 1 pair-table rule, 20 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 5 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 6 grammar row cites (src/grammar/)
 - #beginner-fix-it: 4 grammar row cites (src/grammar/)

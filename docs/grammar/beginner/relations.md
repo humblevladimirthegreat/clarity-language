@@ -27,11 +27,11 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 35 grammar row cites (src/grammar/)
+- #likeness: 3 construction homes, 1 rejection, 2 overlay rows, 3 interpreter classes, 32 grammar row cites (src/grammar/)
 - #exactly-like: 7 grammar row cites (src/grammar/)
-- #like-nothing-else: 1 rejection, 2 overlay rows, 11 grammar row cites (src/grammar/)
-- #exchange: 2 overlay rows, 2 interpreter classes, 8 grammar row cites (src/grammar/)
-- #proxy: 2 overlay rows, 2 interpreter classes, 11 grammar row cites (src/grammar/)
+- #like-nothing-else: 1 rejection, 2 overlay rows, 10 grammar row cites (src/grammar/)
+- #exchange: 2 overlay rows, 2 interpreter classes, 7 grammar row cites (src/grammar/)
+- #proxy: 2 overlay rows, 2 interpreter classes, 10 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- relations.md
 -->

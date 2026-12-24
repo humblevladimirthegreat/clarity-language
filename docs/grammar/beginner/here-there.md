@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - #place-indefinites: 6 grammar row cites (src/grammar/)
-- #deixis: 16 grammar row cites (src/grammar/)
+- #deixis: 15 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- here-there.md
 -->
 

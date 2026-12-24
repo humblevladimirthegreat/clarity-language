@@ -20,8 +20,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #generations: 1 grammar row cite (src/grammar/)
-- #generation-counting: 18 grammar row cites (src/grammar/)
-- #kin-generations: 17 grammar row cites (src/grammar/)
+- #generation-counting: 16 grammar row cites (src/grammar/)
+- #kin-generations: 12 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- generations.md
 -->
 

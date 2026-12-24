@@ -26,12 +26,12 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #emotion-compose: 19 grammar row cites (src/grammar/)
+- #emotion-compose: 17 grammar row cites (src/grammar/)
 - #feeling-duration: 5 grammar row cites (src/grammar/)
 - #feeling-whose-stake: 1 construction home, 2 interpreter classes, 9 grammar row cites (src/grammar/)
-- #feeling-strength: 7 grammar row cites (src/grammar/)
-- #feeling-suggests: 11 grammar row cites (src/grammar/)
-- #speaker-attitude: 1 interpreter class, 1 frame key, 7 pair-table rules, 19 grammar row cites (src/grammar/)
+- #feeling-strength: 6 grammar row cites (src/grammar/)
+- #feeling-suggests: 10 grammar row cites (src/grammar/)
+- #speaker-attitude: 1 interpreter class, 1 frame key, 7 pair-table rules, 18 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- feelings.md
 -->
 

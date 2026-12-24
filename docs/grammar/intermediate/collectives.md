@@ -29,10 +29,10 @@ Page shape read by code:
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
 - #associate-set-resolution: 1 construction home, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #verbs-v: 1 construction home, 17 grammar row cites (src/grammar/)
+- #verbs-v: 1 construction home, 16 grammar row cites (src/grammar/)
 - #reciprocal: 1 interpreter class, 12 grammar row cites (src/grammar/)
-- #adjectives-g: 1 construction home, 1 interpreter class, 18 grammar row cites (src/grammar/)
-- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 10 grammar row cites (src/grammar/)
+- #adjectives-g: 1 construction home, 1 interpreter class, 16 grammar row cites (src/grammar/)
+- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 9 grammar row cites (src/grammar/)
 - #vocatives-y: 1 construction home, 1 rejection, 9 grammar row cites (src/grammar/)
 - #where-x-sits: 10 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)

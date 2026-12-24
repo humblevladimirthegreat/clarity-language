@@ -21,14 +21,14 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #body-sensation: 9 grammar row cites (src/grammar/)
-- #feeling-label: 8 grammar row cites (src/grammar/)
-- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 13 grammar row cites (src/grammar/)
-- #urges: 12 grammar row cites (src/grammar/)
-- #urge-landmark: 1 construction home, 11 grammar row cites (src/grammar/)
-- #feeling-about-a-thing: 13 grammar row cites (src/grammar/)
+- #body-sensation: 7 grammar row cites (src/grammar/)
+- #feeling-label: 6 grammar row cites (src/grammar/)
+- #feeling-word: 1 construction home, 1 rejection, 1 pair-table rule, 12 grammar row cites (src/grammar/)
+- #urges: 10 grammar row cites (src/grammar/)
+- #urge-landmark: 1 construction home, 10 grammar row cites (src/grammar/)
+- #feeling-about-a-thing: 12 grammar row cites (src/grammar/)
 - #feeling-no-object: 6 grammar row cites (src/grammar/)
-- #predicted-feeling: 8 grammar row cites (src/grammar/)
+- #predicted-feeling: 6 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- how-you-feel.md
 -->
 
