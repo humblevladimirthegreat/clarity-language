@@ -31,6 +31,8 @@ describe("backlog data", () => {
 
   it("each epic's and story's decisions keep the one shape, and each citation names an item", () => {
     const root = checkoutAt(REPO_ROOT);
-    assert.deepEqual(decisionProblems(backlogDecisionFiles(root), backlogDoneDecisionFiles(root)).map(problemLine), []);
+    const files = backlogDecisionFiles(root);
+    assert.ok(files.some((f) => f.path === "docs/backlog/follow-ups.md"), "a Source file's items are read too, since a refill quotes them");
+    assert.deepEqual(decisionProblems(files, backlogDoneDecisionFiles(root)).map(problemLine), []);
   });
 });

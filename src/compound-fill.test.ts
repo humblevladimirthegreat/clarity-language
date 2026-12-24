@@ -10,6 +10,7 @@ import {
   type DraftRow,
   type Lexicon,
 } from "./compound-fill.js";
+import { loadClosedWords } from "./closed-words.js";
 import { parseCompoundCsv } from "./lexicon-compounds.js";
 import { parseOverlayCsv, parsePublishedCsv } from "./lexicon-search.js";
 import { readData } from "./repo-paths.js";
@@ -18,6 +19,7 @@ const lexicon: Lexicon = {
   published: parsePublishedCsv(readData("lexicon-published.csv")),
   compounds: parseCompoundCsv(readData("lexicon-compounds.csv")),
   overlays: parseOverlayCsv(readData("lexicon-overlays.csv")),
+  closed: loadClosedWords(),
 };
 const bySeed = (seed: string) => lexicon.published.find((row) => row.emoji === seed)!;
 
@@ -54,6 +56,12 @@ describe("resolveCue", () => {
 });
 
 describe("senseCoverage", () => {
+  it("finds a closed word by its English, never by the note beside it", () => {
+    const hits = senseCoverage("command", { ...lexicon, published: [], compounds: [], overlays: [] });
+    assert.deepEqual(hits.map((h) => [h.kind, h.form]), [["closed", lexicon.closed.find((row) => row.job === "command")!.form]]);
+    assert.deepEqual(senseCoverage("do this", { ...lexicon, published: [], compounds: [], overlays: [] }), []);
+  });
+
   it("finds root and compound senses", () => {
     const herb = bySeed("🌿");
     assert.ok(senseCoverage(herb.concrete, lexicon).some((h) => h.kind === "concrete" && h.form === herb.root));
@@ -100,10 +108,11 @@ describe("draftCompounds", () => {
     assert.ok(result!.errors.some((e) => e.includes("has none")));
   });
 
-  it("warns on a generic head and an off-pattern mnemonic", () => {
-    const [result] = draftCompounds([draft({ head: "𓄛", mnemonic: "made up" })], lexicon);
+  it("warns on a generic head, an off-pattern mnemonic and a sense a closed word has", () => {
+    const [result] = draftCompounds([draft({ english: "command", head: "𓄛", mnemonic: "made up" })], lexicon);
     assert.ok(result!.warnings.some((w) => w.startsWith("generic head")));
     assert.ok(result!.warnings.some((w) => w.startsWith("mnemonic does not open")));
+    assert.ok(result!.warnings.some((w) => w.startsWith('"command" is already the closed word')), "a warning, not an error");
   });
 
   it("treats room as an ordinary head", () => {

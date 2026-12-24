@@ -4,6 +4,7 @@
  */
 import { readFileSync, writeFileSync } from "node:fs";
 
+import { loadClosedWords } from "../src/closed-words.js";
 import {
   DRAFT_HEADERS,
   describeRow,
@@ -70,7 +71,7 @@ const cli = defineCli({
       exits: { 0: "the candidates printed" },
     },
     check: {
-      summary: "Exact hits of each English word on an existing sense.",
+      summary: "Exact hits of each English word on an existing sense, a closed word's included.",
       flags: { json },
       args: [{ name: "word", variadic: true, help: "English words (basil mint parsley), or `-` alone for one word per line on stdin" }],
       exits: { 0: "the hits printed", 2: "`-` read no word from stdin" },
@@ -97,6 +98,7 @@ function loadLexicon(): Lexicon {
     published: parsePublishedCsv(readFileSync(dataPath("lexicon-published.csv"), "utf8")),
     compounds: parseCompoundCsv(readFileSync(compoundsPath, "utf8")),
     overlays: parseOverlayCsv(readFileSync(dataPath("lexicon-overlays.csv"), "utf8")),
+    closed: loadClosedWords(),
   };
 }
 

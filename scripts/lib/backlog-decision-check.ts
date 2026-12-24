@@ -1,11 +1,14 @@
 /**
  * The decision checks of `npm test`'s story checks (docs/meta/procedures/backlog.md#story-checks): on every epic and
  * every story not done, each **Open decisions** section keeps the one shape (`fileDepartures`), and each citation of a
- * decision names an item that is there (docs/meta/procedures/planning.md, *Cites, not copies*).
+ * decision names an item that is there (docs/meta/procedures/planning.md, *Cites, not copies*). A standing epic's
+ * **Source:** file is read too, since its items are quoted word for word by the stories a refill writes: the change that
+ * deletes an epic an item cites fails here, not the refill.
  */
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
 
+import { epicStanding } from "./backlog-standing.ts";
 import { fileDecisions, fileDepartures, outsideDecisions } from "./backlog-decisions.ts";
 import type { Checkout } from "./checkouts.ts";
 import { epicFiles, storyDir } from "./plan-paths.ts";
@@ -77,9 +80,11 @@ const storyPaths = (root: Checkout, done: boolean): string[] => {
 
 const readFiles = (root: Checkout, paths: string[]): DecisionFile[] => paths.map((path) => ({ path, text: readFileSync(join(root, path), "utf8") }));
 
-/** Every epic and every story not done of the checkout, as the checks read them. */
+/** Every epic, each standing epic's **Source:** file and every story not done of the checkout, as the checks read them. */
 export function backlogDecisionFiles(root: Checkout): DecisionFile[] {
-  return readFiles(root, [...epicFiles(root).map((e) => e.rel), ...storyPaths(root, false)]);
+  const epics = readFiles(root, epicFiles(root).map((e) => e.rel));
+  const sources = [...new Set(epics.flatMap((e) => epicStanding(e.text)?.source ?? []))];
+  return [...epics, ...readFiles(root, [...sources, ...storyPaths(root, false)])];
 }
 
 /** Every done story of the checkout, which the checks read only as a citation's target. */
