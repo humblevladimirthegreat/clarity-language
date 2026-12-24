@@ -9,7 +9,7 @@ import type { Reading } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { parseWithTables } from "../parse/parse-core.js";
-import { plainParse } from "../parse/corpus-parse.js";
+import { keptPlainParse } from "../parse/corpus-parse.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import type { ParseResult } from "../parse/types.js";
 import { buildExampleIndex } from "../parse/llm-examples.js";
@@ -52,14 +52,15 @@ export function readTurn(text: string, tables: ClassifyTables, source?: string):
 
 /**
  * {@link readTurn}'s readings, with the parse with no options they were read from and its text (`closed`, as the log
- * closes the turn), for a next step that parses that text again (`morphGlossLine`'s `parsed`). The text is parsed once:
- * a doc text not at all, since `corpusParse` holds it (`plainParse`).
+ * closes the turn), for a next step that parses that text again (`morphGlossLine`'s `parsed`). The text is parsed once a
+ * process, or not at all when `corpusParse` holds it, and its parse is kept there (`keptPlainParse`) for the readers that
+ * parse the text next (`lineParse`, `canonicalText`): a caller never changes `parsed`.
  */
 export function readTurnParsed(text: string, tables: ClassifyTables, source?: string): { readings: Reading[]; parsed: ParseResult; parsedText: string } {
   if (text.trim() && isPhrase(text)) {
     let parsed: ParseResult;
     try {
-      parsed = plainParse(text.trim(), tables);
+      parsed = keptPlainParse(text.trim(), tables);
     } catch (error) {
       if (!isParseRejection(error)) throw error;
       throw new TurnRejected(error.message.split("\n")[0]);
@@ -78,15 +79,15 @@ export function readTurnParsed(text: string, tables: ClassifyTables, source?: st
 
 /**
  * The parse a one-turn log makes its parses with (`LogOptions.parse`), so the turn is parsed once. With no options: the
- * text's `plainParse`, kept for this turn only. With one speaker and the kept text: the kept parse with
- * `resolve.speakers`, the only field `speakers` changes when one person speaks (`carriedFrames` keys its frames by
+ * text's `keptPlainParse`, which stays in the table of parses, so a reader of it never changes it. With one speaker and
+ * the same text: that parse with `resolve.speakers`, the only field `speakers` changes when one person speaks (`carriedFrames` keys its frames by
  * speaker, src/parse/carry.ts). Anything else parses fresh.
  */
 export function oneTurnParse(tables: ClassifyTables): { parse: LogParse; plain: () => { text: string; parsed: ParseResult } | undefined } {
   let kept: { text: string; parsed: ParseResult } | undefined;
   const parse: LogParse = (text, given, options = {}) => {
     const keys = Object.keys(options);
-    if (given === tables && !keys.length) return (kept = { text, parsed: plainParse(text, tables) }).parsed;
+    if (given === tables && !keys.length) return (kept = { text, parsed: keptPlainParse(text, tables) }).parsed;
     const { speakers } = options;
     if (given === tables && kept?.text === text && keys.length === 1 && speakers && new Set(speakers).size <= 1) {
       return { ...kept.parsed, resolve: { ...kept.parsed.resolve!, speakers } };
