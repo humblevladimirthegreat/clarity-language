@@ -167,7 +167,6 @@ Three take `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} for a firm 
 | [Therefore](/speech-moves#continue-x) | `zodozel vowurol. xahom zogozel veruvol.` | *A dog walks. Therefore a cat runs.* | B |
 | [On the contrary](/sentence-linkers#sentence-linkers) | `zalazun vezuvel vul. xugohul zalazun veruvol.` | *Alazun isn't sleeping. On the contrary, Alazun is running.* | I |
 | [Topic, then linker](/sentence-linkers#sentence-linkers) | `xazozon. xezem zalazun veruvol.` | *Now, about Azozon. However, Alazun runs.* | I |
-| [A command that needs the one before](/sentence-linkers#sentence-linkers) | `yol vehohel. xan vowurol.` | *Sit. And then walk.* (if you can't sit, you don't walk) | I |
 | [Linker in a new turn](/sentence-linkers#sentence-linkers) | `zazozon vehohel. yem xevewom zawan vowurol.` | *Azozon sits. So, do you want to walk?* | I |
 
 Linkers come only at the start of a sentence. They never follow a [clause join](/joins#clause-joins) and never open the sentence after a stand-in. For writing and speech rhythm across all of these, see [what carries past a period](/sentence-linkers#past-a-period).
