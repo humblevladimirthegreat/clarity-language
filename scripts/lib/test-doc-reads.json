@@ -399,7 +399,7 @@
     "tracked": true
   },
   "scripts/hooks/count-calls.test.ts": {
-    "hash": "d20d58d45e0f",
+    "hash": "74bb5bf08a99",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

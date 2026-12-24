@@ -11,7 +11,7 @@ import { DEFAULT_CONTEXT, parseArgs } from "../conduct.ts";
 import { contextTokens as thresholdTokens, DEFAULT_CONTEXT_THRESHOLD, NO_STANDING, standingOf } from "../lib/run-queue-settings.ts";
 
 // @ts-expect-error: a plain .mjs hook with no type declarations
-import { contextDue, contextTokens, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isWrite, nudgeFor, peakContextTokens, readTail, THRESHOLD_ENV, transcriptPath, WORKER_CAP, workerThreshold, workerWarning } from "./count-calls.mjs";
+import { CACHE_MS, contextDue, contextTokens, DEFAULT_THRESHOLD, IDLE, IDLE_TEXT, idleDue, isSingleCheck, isWrite, latestTurn, longTurnDue, longTurnText, nudgeFor, peakContextTokens, readTail, THRESHOLD_ENV, transcriptPath, WORKER_CAP, workerThreshold, workerWarning } from "./count-calls.mjs";
 
 const hook = join(dirname(fileURLToPath(import.meta.url)), "count-calls.mjs");
 
@@ -199,11 +199,62 @@ describe("count-calls: idle nudge", () => {
   });
 });
 
+describe("count-calls: long-turn nudge", () => {
+  const START = Date.parse("2026-12-23T10:00:00.000Z");
+  const bash = (command: string) => ({ type: "tool_use", name: "Bash", input: { command } });
+  const call = (id: string, at: number, command: string) =>
+    JSON.stringify({ type: "assistant", timestamp: new Date(at).toISOString(), message: { id, content: [bash(command)] } });
+  const result = (at: number) => JSON.stringify({ type: "user", timestamp: new Date(at).toISOString(), message: { content: "x" } });
+
+  it("reads the latest turn's time and all its calls, skipping a cut first line", () => {
+    const tail = ['ut": 3}}}', call("m1", START - 9_000, "ls"), result(START - 8_000), call("m2", START - 1_000, "a"), call("m2", START, "b"), result(START + 5_000), ""].join("\n");
+    assert.deepEqual(latestTurn(tail), { at: START, calls: [bash("a"), bash("b")] });
+    assert.equal(latestTurn(result(START)), null);
+    assert.equal(latestTurn(null), null);
+  });
+
+  it("takes one npm check for a wait the agent cannot split, and no loop, second check or second call", () => {
+    for (const command of ["npm run verify -- --changed 2>&1 | tail -20", "cd /w && npm test -- a.test.ts", "X=1 npm run -s round-trip"]) assert.ok(isSingleCheck([bash(command)]), command);
+    for (const command of ["bash tmp/scratch/bench.sh", "for i in 1 2 3; do npm run round-trip; done", "npm run a && npm run b"]) assert.ok(!isSingleCheck([bash(command)]), command);
+    assert.ok(!isSingleCheck([bash("npm test"), bash("npm run build")]));
+    assert.ok(!isSingleCheck([]));
+  });
+
+  it("fires once per agent from 5 minutes on, logged as long-turn, and never for a single check or another agent type", () => {
+    const dir = mkdtempSync(join(tmpdir(), "long-turn-"));
+    const log = join(dir, "fires.jsonl");
+    const subagents = join(dir, "sess", "subagents");
+    const was = process.env["HOOK_FIRE_LOG"];
+    process.env["HOOK_FIRE_LOG"] = log;
+    const agent = (id: string, type: string, lines: string[]) => {
+      writeFileSync(join(subagents, `agent-${id}.jsonl`), lines.join("\n") + "\n");
+      return { session_id: "s1", agent_id: id, agent_type: type, transcript_path: join(dir, "sess.jsonl"), tool_name: "Bash" };
+    };
+    const dirs = { context: join(dir, "context"), idle: join(dir, "idle"), longTurn: join(dir, "long-turn") };
+    try {
+      mkdirSync(subagents, { recursive: true });
+      const s2 = agent("s2", "researcher", [call("m1", START, "bash bench.sh a"), call("m1", START, "bash bench.sh b")]);
+      assert.equal(nudgeFor(s2, {}, dirs, START + CACHE_MS - 1), null);
+      assert.equal(nudgeFor(s2, {}, dirs, START + 6.5 * 60_000), longTurnText(6.5 * 60_000));
+      assert.match(longTurnText(6.5 * 60_000), /^This turn ran 6 minutes, past your 5-minute prompt cache/);
+      assert.equal(nudgeFor(s2, {}, dirs, START + 2 * CACHE_MS), null, "once per agent");
+      assert.equal(longTurnDue(agent("w1", "worker", [call("m1", START, "npm run verify -- --changed")]), dirs.longTurn, START + 2 * CACHE_MS), null);
+      assert.equal(longTurnDue(agent("p1", "phase-owner", [call("m1", START, "bash bench.sh")]), dirs.longTurn, START + 2 * CACHE_MS), null);
+      const lines = readFileSync(log, "utf8").trimEnd().split("\n").map((l) => JSON.parse(l) as Record<string, unknown>);
+      assert.deepEqual(lines.map((l) => [l["hook"], l["kind"], l["agent"]]), [["long-turn", "nudge", "s2"]]);
+    } finally {
+      if (was === undefined) delete process.env["HOOK_FIRE_LOG"];
+      else process.env["HOOK_FIRE_LOG"] = was;
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
 describe("count-calls: fire log", () => {
   it("logs one line for each nudge and none for a pass-through", () => {
     const dir = mkdtempSync(join(tmpdir(), "fire-log-"));
     const log = join(dir, "fires.jsonl");
-    const dirs = { context: join(dir, "context"), idle: join(dir, "idle") };
+    const dirs = { context: join(dir, "context"), idle: join(dir, "idle"), longTurn: join(dir, "long-turn") };
     const transcript = join(dir, "sess.jsonl");
     const subagents = join(dir, "sess", "subagents");
     const env = { [THRESHOLD_ENV]: "1000" };

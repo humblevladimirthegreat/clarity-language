@@ -16,6 +16,9 @@
  *
  * For the agent types in COUNTED it also counts, under tmp/cache/idle-calls/, the calls since the agent last wrote a
  * file (`isWrite`). At IDLE calls with no write it says once per agent to write the first item now.
+ *
+ * For every agent type in WARNED it also says, once per agent (a marker under tmp/cache/long-turn/, logged as
+ * `long-turn`), that a turn ran past the agent's prompt cache (`longTurnDue`).
  */
 import { closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
@@ -46,6 +49,18 @@ export const IDLE = 20;
 export const IDLE_TEXT =
   `You have made ${IDLE} tool calls and written nothing. Write and check your first item now from what you have read. ` +
   "If no item can be written yet, stop and report **left:** and **read:**.";
+
+/** How long a subagent's prompt cache lasts, in milliseconds: a turn this long makes the next call write the context again. */
+export const CACHE_MS = 5 * 60_000;
+
+/** The text of the long-turn nudge for a turn of `ms` milliseconds. */
+export function longTurnText(ms) {
+  return (
+    `This turn ran ${Math.floor(ms / 60_000)} minutes, past your 5-minute prompt cache, so your next call writes your whole context again. ` +
+    "Bash calls in one message run one after another: keep the runs of one message under about 4 minutes in all, " +
+    "and split a benchmark loop over several turns."
+  );
+}
 
 /** Bash shapes that write a file: `sed -i`, a `>` or `>>` redirect (not to /dev/), a `python3 -` heredoc with `open(…, "w")`. */
 const BASH_WRITES = [
@@ -219,10 +234,65 @@ export function contextDue(input, env, dir, context = (file) => contextTokens(re
 }
 
 /**
- * The text the hook gives the agent of hook input `input`, or null: the context warning, the idle nudge, or both,
- * each logged as a fire. `dirs` holds the two marker folders.
+ * The turn a transcript's tail ends in: `at`, the time of its latest assistant entry in milliseconds, and `calls`, the
+ * tool calls of that entry's message (one entry each, with one message id). Null when no assistant entry has a time.
  */
-export function nudgeFor(input, env, dirs = { context: tmpPath("cache", "worker-context"), idle: tmpPath("cache", "idle-calls") }) {
+export function latestTurn(tail) {
+  if (typeof tail !== "string") return null;
+  let turn = null;
+  for (const line of tail.split("\n")) {
+    if (!line.trim()) continue;
+    let entry;
+    try {
+      entry = JSON.parse(line);
+    } catch (error) {
+      if (!(error instanceof SyntaxError)) throw error;
+      continue; // the tail's first line may be cut
+    }
+    const at = entry?.type === "assistant" ? Date.parse(entry.timestamp) : NaN;
+    if (Number.isNaN(at)) continue;
+    const id = entry.message?.id;
+    const content = Array.isArray(entry.message?.content) ? entry.message.content : [];
+    const before = turn && id !== undefined && turn.id === id ? turn.calls : [];
+    turn = { id, at, calls: [...before, ...content.filter((block) => block?.type === "tool_use")] };
+  }
+  return turn && { at: turn.at, calls: turn.calls };
+}
+
+/** Whether a turn's calls are one wait the agent cannot split: a single Bash call that runs one `npm run` or `npm test`, after any `cd`. */
+export function isSingleCheck(calls) {
+  const command = calls.length === 1 && calls[0].name === "Bash" ? calls[0].input?.command : null;
+  if (typeof command !== "string") return false;
+  const statements = command.split(/;|&&|\|\||\n/).map((s) => s.trim()).filter((s) => s && !/^cd\s/.test(s));
+  return statements.length === 1 && /^(?:\w+=\S*\s+)*npm\s+(?:(?:-s|--silent)\s+)*(?:run|run-script|test|t)\b/.test(statements[0]);
+}
+
+/**
+ * The long-turn nudge due for hook input `input` at the time `now`, or null: null for an agent type not in WARNED, an
+ * agent already told (its marker in `dir`), a turn under CACHE_MS or of unknown length, and a single check
+ * (`isSingleCheck`). A nudge writes the marker.
+ */
+export function longTurnDue(input, dir, now = Date.now()) {
+  const agentId = input?.agent_id;
+  if (typeof agentId !== "string" || !agentId || !WARNED.has(input?.agent_type ?? "")) return null;
+  const marker = join(dir, agentId.replace(/[^A-Za-z0-9_-]/g, "_"));
+  if (existsSync(marker)) return null;
+  const file = transcriptPath(input);
+  const turn = file ? latestTurn(readTail(file)) : null;
+  if (!turn || now - turn.at < CACHE_MS || isSingleCheck(turn.calls)) return null;
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(marker, `${new Date(now).toISOString()} ${now - turn.at}\n`);
+  return longTurnText(now - turn.at);
+}
+
+/** The marker folders of the three nudges. */
+const MARKERS = { context: tmpPath("cache", "worker-context"), idle: tmpPath("cache", "idle-calls"), longTurn: tmpPath("cache", "long-turn") };
+
+/**
+ * The text the hook gives the agent of hook input `input` at the time `now`, or null: the idle nudge, the context
+ * warning and the long-turn nudge, those that are due, each logged as a fire. `dirs` holds the marker folders.
+ */
+export function nudgeFor(input, env, dirs = MARKERS, now = Date.now()) {
   const agentId = input?.agent_id;
   if (typeof agentId !== "string" || !agentId || !WARNED.has(input?.agent_type ?? "")) return null;
   let text = contextDue(input, env, dirs.context);
@@ -230,6 +300,11 @@ export function nudgeFor(input, env, dirs = { context: tmpPath("cache", "worker-
   if (COUNTED.has(input.agent_type) && idleDue(dirs.idle, agentId, isWrite(input?.tool_name, input?.tool_input))) {
     logFire("count-calls-idle", "nudge", input);
     text = text ? `${IDLE_TEXT} ${text}` : IDLE_TEXT;
+  }
+  const longTurn = longTurnDue(input, dirs.longTurn, now);
+  if (longTurn) {
+    logFire("long-turn", "nudge", input);
+    text = text ? `${text} ${longTurn}` : longTurn;
   }
   return text;
 }
