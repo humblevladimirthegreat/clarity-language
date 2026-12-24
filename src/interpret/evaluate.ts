@@ -230,7 +230,7 @@ export type EvaluateOptions = {
 };
 
 /** A node of the walk before any host call. `sentence` is the command the walk started on: a join's member is read under its edge frames. */
-type Shape =
+export type Shape =
   | { kind: "step"; reading: Reading; sentence: Reading; verb: string; prohibition: boolean }
   | { kind: "condition"; reading: Reading; hinge: ConditionHinge; condition: Reading; yes: Shape }
   | { kind: "join"; reading: Reading; join: string; run: JoinRun; members: Shape[] }
@@ -243,7 +243,7 @@ const under = (path: string, seg: string): string => (path ? `${path}/${seg}` : 
  * whose binder the reader orders over a condition wraps it (the condition is asked per member); any other wraps the step.
  * A join's member is shaped under the same `sentence`, which holds the turn's edge frames (its act word, its calls).
  */
-function shape(reading: Reading, turn: readonly Reading[], sentence: Reading = reading): Shape {
+export function shape(reading: Reading, turn: readonly Reading[], sentence: Reading = reading): Shape {
   const hinges = conditionHinges(reading, turn).filter((h) => h.condition);
   const joined = reading.claim.clauses ? joinMembers(reading.claim.clauses) : undefined;
   const group = (g: JoinGroup): Shape => ({ kind: "join", reading, join: g.join, run: g.run, members: g.members.map((m) => ("run" in m ? group(m) : shape(m, turn, sentence))) });
