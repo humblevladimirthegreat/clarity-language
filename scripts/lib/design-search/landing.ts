@@ -6,11 +6,11 @@
  */
 import { invariant } from "../../../src/assert.js";
 import { formsCorpus } from "../../../src/forms/corpus.js";
-import { inventoryMovedBy } from "../../../src/forms/drill.js";
+import { inventoryMovedBy } from "../../../src/forms/moved-inventory.js";
 import { partIndex } from "../../../src/forms/drill-sets.js";
 import { formOfJob, spellingRoot, type FormInventory } from "../../../src/forms/inventory.js";
 import { formsMap, formTableFiles, readSpellingInventory, type FormsMap } from "../../../src/forms/map.js";
-import { FORM_TABLES } from "../../../src/forms/tables.js";
+import { FORM_TABLES, partsOfMember } from "../../../src/forms/tables.js";
 import { walkForms } from "../retie-forms.ts";
 import { formsRetieInputs } from "../retie-inputs.js";
 import { candidateMoves, movedMembers } from "./build.js";
@@ -49,7 +49,8 @@ const movedInventory = (candidate: Candidate, base: FormInventory): FormInventor
 /**
  * The edits that land a candidate's trade: the spelling root of each member spelled apart in the base and in the
  * candidate's inventory, once, with the members that take their spelling from it. A member whose own root stays (it is
- * cut by a spelling that moved) needs no edit: the root it is cut by has one.
+ * cut by a spelling that moved) needs no edit: the root it is cut by has one. Nor does a form table's member made of
+ * parts that moved, while a closed word, which its data file spells whole, has its own.
  */
 export function landingEdits(candidate: Candidate, base: FormInventory): LandingEdit[] {
   const after = movedInventory(candidate, base);
@@ -61,6 +62,9 @@ export function landingEdits(candidate: Candidate, base: FormInventory): Landing
       const ref = `${root.set}.${root.job}`;
       const [from, to] = [formOfJob(base, root.set, root.job), formOfJob(after, root.set, root.job)];
       if (from === to) continue;
+      // A form table's member made of parts is spelled from them, so the parts' edits move it.
+      const parts = root.set.startsWith("closed.") ? undefined : partsOfMember(root.set, root.job);
+      if (parts?.map((part) => ("literal" in part ? part.literal : formOfJob(after, part.set, part.job))).join("") === to) continue;
       const member = FORM_TABLES.find((table) => table.name === root.set)?.members.find((m) => m.job === root.job);
       const edit = edits.get(ref) ?? { file: fileOf(root.set, tables), set: root.set, job: root.job, from, to, ...(member && "same" in member ? { letter: member.same } : {}), moves: [] };
       edit.moves.push(`${set}.${job}`);

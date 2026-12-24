@@ -204,9 +204,9 @@ export function spellingRoot(inventory: FormInventory, set: string, job: string)
  * moved one, whole or in part (`part`), or is made of it (`parts`) takes the new spelling, since each table is resolved
  * again against the moved sets. A member made of parts that `moves` moves itself takes its own new spelling, and keeps it
  * through a later move of a part.
- * `also` moves other sets' members in the same pass, by set, before any table is resolved again: a role letter that
- * moves takes the closed words that start with it along (`closedWordMoves`, drill-sets.ts), and a table that names such
- * a word less its letter (`parser.LINKER_ENGLISH`) finds the moved letter on it.
+ * `also` moves other sets' members in the same pass, by set, before any table is resolved again, so a table that names a
+ * closed word less its letter (`parser.LINKER_ENGLISH`) finds a moved letter on it. The data files' words made of a moved
+ * part are not moved here: a trade moves them with `inventoryMovedBy` (moved-inventory.ts), which calls this.
  * Throws on a key that is no member of its set.
  */
 export function movedFormInventory(

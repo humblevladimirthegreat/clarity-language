@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, it } from "node:test";
 
-import { wordsMovedWith } from "../../../src/forms/drill.js";
-import { defaultFormInventory, formsOfJobs, membersByJob, movedFormInventory } from "../../../src/forms/inventory.js";
+import { inventoryMovedBy } from "../../../src/forms/moved-inventory.js";
+import { defaultFormInventory, formsOfJobs, membersByJob } from "../../../src/forms/inventory.js";
 import { familyOf } from "../../../src/grammar/render-reserved.js";
 import type { GrammarFile } from "../../../src/grammar/types.js";
 import { REPO_ROOT } from "../../../src/repo-paths.js";
@@ -90,11 +90,11 @@ describe("design-search cost", () => {
     const inventory = base.inventory;
     for (const set of rowDrivenSets()) {
       const { trade, moves } = firstSwap(inventory, set);
-      const engines = movedSets(inventory, movedFormInventory(inventory, set, moves, "swap", wordsMovedWith(set, moves, inventory)));
+      const engines = movedSets(inventory, inventoryMovedBy(inventory, new Map([[set, moves]]), "swap"));
       assert.deepEqual(movedSets(inventory, applyCandidate(base, { name: set, trade }).inventory), engines, set);
     }
     const joins = applyCandidate(base, { name: "and and more", trade: { "parser.JOIN_SERIES": { and: "o", rankMore: "a" } } });
-    assert.deepEqual([...movedSets(inventory, joins.inventory).keys()].sort(), ["JOIN_JOB_STANDALONE", "JOIN_SERIES", "STAND_IN_CONSTRUCTIONS"].map((s) => `parser.${s}`));
+    assert.deepEqual([...movedSets(inventory, joins.inventory).keys()].sort(), ["closed.stance", "closed.turn", "parser.JOIN_JOB_STANDALONE", "parser.JOIN_SERIES", "parser.STAND_IN_CONSTRUCTIONS", "parser.TIME_JOINS"], "the act words and the bare restrictors on the two series move with them");
   });
 
   it("moves two traded sets that name one member once, and refuses a trade that spells it two ways", () => {

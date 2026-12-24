@@ -14,7 +14,6 @@ import {
   perInventory,
   type FormInventory,
 } from "./inventory.ts";
-import { closedWordMoves } from "./drill-sets.ts";
 import { FORM_TABLES } from "./tables.ts";
 import { spellingMoves, asSetForms, asSpelling } from "./spelling.js";
 
@@ -90,21 +89,6 @@ describe("form inventory", () => {
     assert.equal(formOfJob(later, "form.vowelSeries", "open"), "e");
     const letters = movedFormInventory(base, "form.letter", spellingMoves([["a", "e"], ["e", "a"]]), "letters");
     assert.equal(formOfJob(letters, "form.vowelSeries", "open"), "e", "an unmoved member still names its letter");
-  });
-
-  it("moves other sets in the same pass, so a role letter takes the closed words on it along", () => {
-    const base = defaultFormInventory();
-    const [joiner, subject] = [formOfJob(base, "form.roleLetter", "joiner"), formOfJob(base, "form.roleLetter", "subject")];
-    const letters = new Map([[joiner, subject], [subject, joiner]]);
-    const closed = closedWordMoves("form.roleLetter", letters, base);
-    const next = formOfJob(base, "closed.linker", "next");
-    assert.equal(closed.get("closed.linker")?.get(next), subject + next.slice(joiner.length));
-    assert.equal(closed.has("closed.turn"), false, "no act word starts with a traded letter");
-    const moved = movedFormInventory(base, "form.roleLetter", letters, "traded", closed);
-    assert.equal(formOfJob(moved, "form.roleLetter", "joiner"), subject);
-    assert.equal(formOfJob(moved, "closed.linker", "next"), subject + next.slice(joiner.length));
-    assert.equal(formOfJob(moved, "parser.LINKER_ENGLISH", "next"), formOfJob(base, "parser.LINKER_ENGLISH", "next"));
-    assert.equal(closedWordMoves("parser.JOIN_SERIES", new Map([["a", "ao"], ["ao", "a"]]), base).size, 0, "only a role-letter trade moves closed words");
   });
 
   it("builds a derived value once per inventory, never shared between two", () => {

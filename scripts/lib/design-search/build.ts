@@ -8,7 +8,8 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { partMoves, senseRoles, withPartMoves } from "../../../src/forms/drill-sets.js";
-import { inventoryMovedBy, movedTables, type DrillContext } from "../../../src/forms/drill.js";
+import { movedTables, type DrillContext } from "../../../src/forms/drill.js";
+import { inventoryMovedBy } from "../../../src/forms/moved-inventory.js";
 import { formOfJob, membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
 import { mapInventory, type FormsMap } from "../../../src/forms/map.js";
 import type { Inventory } from "../../../src/forms/respell.js";
@@ -115,5 +116,5 @@ export function buildCandidate(candidate: Candidate, ctx: DrillContext, verdicts
   // The members made of a moved part follow it, in the words as in the tables.
   const followed = partMoves(ctx.tables.inventory, inventoryMovedBy(ctx.tables.inventory, moves, name));
   const to = withPartMoves(mapInventory(map), followed, ctx.index, ctx.overlays);
-  return { tables: movedTables(moves, to, ctx, name), to, moves };
+  return { tables: movedTables(moves, ctx, name), to, moves };
 }

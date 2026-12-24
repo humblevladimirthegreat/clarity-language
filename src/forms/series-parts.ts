@@ -2,8 +2,8 @@
  * What a closed word is made of, by its job (grammar-tables.md#code-table). An act, stance or polar word is its role
  * letter, a join series and an ending (`yel`, `yom`, `yaol`), and a list verb's or join relation's sense form a series
  * and an ending (`an`): the data files spell each whole, so its parts are the parse of that spelling, read once
- * (`partsOf`). A bare restrictor of `parser.TIME_JOINS` (`al`) states its vowels and its ending, and its series is the
- * join series on those vowels. A trade of the series or of the endings respells such a word with its parts (respell.ts),
+ * (`partsOf`). A bare restrictor of `parser.TIME_JOINS` (`al`) states its series and its ending in
+ * its table. A trade of the series or of the endings respells such a word with its parts (respell.ts),
  * so no reading of it moves, and a word given another word's spelling has that word's parts. Any other closed word is a
  * stem and an ending (`stemParts`, `memberStemParts`). Uses no Node API, since the site bundles the parser.
  */
@@ -50,19 +50,17 @@ const partsBySpelling = perInventory((inventory): ReadonlyMap<string, SeriesPart
   );
 });
 
-/** The join series made of `vowels`, by job: the one whose member of `parser.JOIN_SERIES` names them. */
-function seriesOfVowels(vowels: MemberJob<"form.vowelSeries">): Series {
-  const found = memberJobs("parser.JOIN_SERIES").find((series) => memberPart("parser.JOIN_SERIES", series, "form.vowelSeries") === vowels);
-  invariant(found, () => `no join series is made of the vowels ${vowels}`);
-  return found;
+/** The series and the ending of a word spelled `form` in `inventory`, a sense form (`an`) or an act word (`yan`), by job; undefined for any other. */
+export function seriesSpellingParts(form: string, inventory: FormInventory): SeriesParts | undefined {
+  return partsBySpelling(inventory).get(form);
 }
 
 /** Each set's members' parts, by job, read once: the bare restrictors' from the parts their table states, the others' from the parse of the spelling their data file gives. */
 const partsByJob = perInventory((inventory): Readonly<Record<PartsSet, ReadonlyMap<string, SeriesParts>>> => {
   const stated = new Map(memberJobs("parser.TIME_JOINS").map((job): [string, SeriesParts] => {
-    const [vowels, ending] = [memberPart("parser.TIME_JOINS", job, "form.vowelSeries"), memberPart("parser.TIME_JOINS", job, "parser.WORD_ENDING_CONSTRUCTIONS")];
-    invariant(vowels && ending, () => `parser.TIME_JOINS.${job} states no vowels and ending, as a bare restrictor is made of`);
-    return [job, { series: seriesOfVowels(vowels), ending }];
+    const [series, ending] = [memberPart("parser.TIME_JOINS", job, "parser.JOIN_SERIES"), memberPart("parser.TIME_JOINS", job, "parser.WORD_ENDING_CONSTRUCTIONS")];
+    invariant(series && ending, () => `parser.TIME_JOINS.${job} states no join series and ending, as a bare restrictor is made of`);
+    return [job, { series, ending }];
   }));
   const parsed = <S extends (typeof PARSED_SETS)[number]>(set: S): Map<string, SeriesParts> =>
     new Map(memberJobs(set).map((job): [string, SeriesParts] => {

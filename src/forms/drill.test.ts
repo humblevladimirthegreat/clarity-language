@@ -11,7 +11,7 @@ import { readData } from "../repo-paths.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { realizeViews } from "../round-trip/round-trip.js";
 import { codeTables, respellerInventory } from "./code-respell.js";
-import { composedMembers, cycleOf, heldBackMembers, measureSets, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
+import { cycleOf, heldBackMembers, measureSets, ownPartMembers, partIndex, tradedInventory, writtenMembers } from "./drill-sets.js";
 import { brokenPrefixStem, compareLines, drillContext, drillSet, forward, movedTables, resultLine, resultLines, verdictOf, wordTrade } from "./drill.js";
 import { jobOfFormIn } from "./inventory.js";
 import { DEFAULT_INVENTORY, respellText, type Inventory } from "./respell.js";
@@ -30,12 +30,18 @@ describe("forms drill sets", () => {
     assert.deepEqual(heldBackMembers().filter((h) => h.set === "form.roleLetter"), []);
   });
 
-  it("holds back the composed endings, each named with the row that reads it, so the one-letter endings trade alone", () => {
-    const held = composedMembers().filter((h) => h.set === "parser.WORD_ENDING_CONSTRUCTIONS");
+  it("holds back a member made of a part of its own set, a composed ending named with the row that reads it, so the one-letter endings trade alone", () => {
+    const held = ownPartMembers().filter((h) => h.set === "parser.WORD_ENDING_CONSTRUCTIONS");
     assert.deepEqual(held.map((h) => h.member), ["ln", "rl", "rm", "rn", "rth"]);
     assert.equal(held[0]!.row, "src/grammar/endings.ts#word.ending.nameInstance");
     assert.ok(held.every((h) => h.row.endsWith(`#word.ending.${memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", h.member)}`)));
-    assert.equal(composedMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").length, 0);
+    // The approximate seam is the open ending and the compound seam, a mark of its own set; no other table names its own members.
+    assert.deepEqual(ownPartMembers().filter((h) => h.set !== "parser.WORD_ENDING_CONSTRUCTIONS").map((h) => [h.set, h.member]), [["form.wordMark", "mx"]]);
+  });
+
+  it("trades a member made of other sets' parts within its own set", () => {
+    const held = heldBackMembers();
+    for (const set of ["parser.JOIN_SERIES", "parser.HOOK_EXTRA_NOUN", "parser.TIME_JOINS", "parser.DEGREE_WORDS"]) assert.deepEqual(held.filter((h) => h.set === set), [], set);
   });
 
   it("holds back what a written table spells, in it and in a table that names it as a written twin, symbols no inventory spells, named with the row that says both writings are one word", () => {
@@ -199,7 +205,7 @@ describe("forms drill", () => {
     ];
     const ctx = drillContext(texts.map((text, line) => ({ kind: "doc" as const, text, page: "p.md", line })));
     const swap = new Map([["welazem", "wohalal"], ["wohalal", "welazem"]]);
-    const tables = movedTables(new Map([["parser.DEGREE_WORDS", swap]]), undefined, ctx, "very and extremely traded");
+    const tables = movedTables(new Map([["parser.DEGREE_WORDS", swap]]), ctx, "very and extremely traded");
     assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", asSpelling("wohalal")), "very");
     assert.equal(jobOfFormIn(tables.inventory, "parser.DEGREE_WORDS", asSpelling("welazem")), "extremely");
     const to = respellerInventory(tables.inventory, codeTables(tables).overlays.values());

@@ -4,6 +4,7 @@
  * member takes the next member's spelling.
  */
 import { invariant } from "../assert.js";
+import { DATA_FORMS } from "../grammar/data-forms.generated.js";
 import { citesOf, keySpelling } from "../grammar/expand.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
@@ -12,13 +13,14 @@ import type { GrammarFile } from "../grammar/types.js";
 import type { OverlayRow } from "../lexicon-search.js";
 import { isTreeRoot } from "../parse/default-tables.js";
 import { CODE_TABLE } from "./code-table.js";
-import { isMemberJob, memberText } from "./set-jobs.js";
+import { memberText } from "./set-jobs.js";
 import { tryParseWord } from "../parse/try-parse.js";
-import { defaultFormInventory, formOfJob, jobOfForm, membersByJob, movedFormInventory, spellingRoot, type FormInventory } from "./inventory.js";
+import { defaultFormInventory, formOfJob, membersByJob, spellingRoot, type FormInventory } from "./inventory.js";
 import { OPAQUE_SLOTS, wordParts, type PartSlot } from "./parts.js";
 import { slotSpelledAs, textWords, type Inventory, type TradeSlot } from "./respell.js";
-import { FORM_TABLES, partAt, writtenTwin } from "./tables.js";
-import { type Spelling, asSpelling, spellingMoves } from "./spelling.js";
+import { FORM_TABLES, partsOfMember, writtenTwin } from "./tables.js";
+import { inventoryMovedBy } from "./moved-inventory.js";
+import { type Spelling, asSpelling } from "./spelling.js";
 
 /** The spellings the corpus words hold, by where they sit: whole words, role letter plus sense form, each slot's values. */
 export type PartIndex = {
@@ -170,12 +172,12 @@ export function measureSets(index: PartIndex, sets: Readonly<Record<string, { me
   }));
 }
 
-/** The role letters. */
-const ROLE_LETTERS = "form.roleLetter";
+/** The word endings. */
+const ENDINGS = "parser.WORD_ENDING_CONSTRUCTIONS";
 
 /**
- * A member held back from its set's trade, since a row gives its spelling a second job, a row spells it as another
- * member and more (a composed ending), or a `written` form table spells it (a written number marker); `row` names the row, or the form tables.
+ * A member held back from its set's trade, since a row gives its spelling a second job, it is made of a part
+ * of its own set (a composed ending), or a `written` form table spells it (a written number marker); `row` names the row, or the form tables.
  */
 export type HeldBack = { set: string; member: string; row: string; why: string };
 
@@ -187,11 +189,11 @@ function eachMemberSet(row: { slots?: readonly { set?: string }[] }): string | u
 /**
  * The members held back: on a set row (`eachMember`), each member whose `reads.toByMember` gives it a discourse slot to
  * point at that the set's other members do not (the resume hooks `ar`, `er`, `or`, which also point at the sentence
- * before), named with the row's file and id; each composed ending ({@link composedMembers}); and each member a
+ * before), named with the row's file and id; each member made of a part of its own set ({@link ownPartMembers}); and each member a
  * `written` table spells ({@link writtenMembers}).
  */
 export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
-  const out: HeldBack[] = [...composedMembers(files), ...writtenMembers(files)];
+  const out: HeldBack[] = [...ownPartMembers(files), ...writtenMembers(files)];
   for (const file of files) {
     for (const row of file.constructions ?? []) {
       if (!row.eachMember) continue;
@@ -209,37 +211,25 @@ export function heldBackMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): 
 }
 
 /**
- * The composed endings, held back: in a set that spells its members itself and whose members row slots name as
- * `endings`, each member spelled as another member and more (`parser.WORD_ENDING_CONSTRUCTIONS`: `ln` is **-l** then
- * `n`, `rl` **-r** then `l`). A composed ending carries the jobs of its parts, so it differs from the one-letter members
- * in more than one job, and a cycle through it would spell a one-letter ending as a composed one (**-l** as `ln`), a
- * trade no inventory makes. The one-letter members trade among themselves; each composed one is named with the row
- * that reads it (`reads.classKey` `ending:<member>`), else the first whose slot gives it alone, else the set.
+ * The members made of a part of their own set, held back (`parser.WORD_ENDING_CONSTRUCTIONS`: `ln` is **-l** and **-n**,
+ * `rl` **-r** and **-l**). Such a member carries the jobs of its parts, so it differs from the set's others in more than
+ * one job, and it moves as its parts do: a cycle through it would spell a one-letter ending as a composed one, a trade
+ * no inventory makes. A member made of other sets' parts alone trades within its own set. Each is named with the row
+ * that reads it (`reads.classKey` `ending:<job>`), else the first whose slot gives it alone, else the set.
  */
-export function composedMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
+export function ownPartMembers(files: readonly GrammarFile[] = GRAMMAR_FILES): HeldBack[] {
   // default inventory: the drill plans its trades from the tree's spellings
   const inventory = defaultFormInventory();
-  // A slot's ending as the default inventory spells it, the spelling the set's members are compared in.
-  const codeOf = (ending: string): string => {
-    invariant(isMemberJob("parser.WORD_ENDING_CONSTRUCTIONS", ending), () => `a row slot names ${ending}, no ending of the word ending set`);
-    return memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending);
-  };
   const rows = files.flatMap((file) => (file.constructions ?? []).map((row) => ({ file: file.file, row })));
-  const endings = new Set(rows.flatMap(({ row }) => (row.slots ?? []).flatMap((slot) => (slot.endings ?? []).map(codeOf))));
-  const out: HeldBack[] = [];
-  for (const set of Object.keys(inventory.sets)) {
-    const members = Object.values(membersByJob(inventory, set));
-    if (!spellsOwn(set) || !members.some((m) => endings.has(m))) continue;
-    for (const member of members) {
-      const part = members.find((other) => other !== member && member.startsWith(other));
-      if (part === undefined) continue;
-      const alone = rows.filter(({ row }) => (row.slots ?? []).some((slot) => slot.endings?.length === 1 && codeOf(slot.endings[0]!) === member));
-      const own = alone.find(({ row }) => row.reads?.classKey === `ending:${jobOfForm(inventory, set, member)}`) ?? alone[0];
-      const row = own ? `${own.file}#${own.row.id}` : set;
-      out.push({ set, member, row, why: `composed: ${member} is ${part} and more, so it carries more than one job` });
-    }
-  }
-  return out;
+  return FORM_TABLES.flatMap(({ name: set, members }) =>
+    members.flatMap(({ job }): HeldBack[] => {
+      const own = (partsOfMember(set, job) ?? []).flatMap((part) => ("set" in part && part.set === set ? [part.job] : []));
+      if (own.length === 0) return [];
+      const alone = set === ENDINGS ? rows.filter(({ row }) => (row.slots ?? []).some((slot) => slot.endings?.length === 1 && slot.endings[0] === job)) : [];
+      const reader = alone.find(({ row }) => row.reads?.classKey === `ending:${job}`) ?? alone[0];
+      return [{ set, member: formOfJob(inventory, set, job), row: reader ? `${reader.file}#${reader.row.id}` : set, why: `made of its own set's ${own.join(" and ")}, so it carries more than one job` }];
+    }),
+  );
 }
 
 /** The section and the start of the cite by which a row says a written number names the same word as the spoken one. */
@@ -338,10 +328,11 @@ export function movedInventory(
   return { ...base, senses };
 }
 
-/** The sets some member of which is made of parts (`parts`, src/grammar/types.ts), with those members' jobs. */
-const PART_SETS: ReadonlyMap<string, readonly string[]> = new Map(
-  FORM_TABLES.map((table) => [table.name, table.members.flatMap((member) => ("parts" in member ? [member.job] : []))] as const).filter(([, jobs]) => jobs.length > 0),
-);
+/** The sets some member of which is made of parts, with those members' jobs: a form table's stated ones (`parts`, src/grammar/types.ts), and each closed word. */
+const PART_SETS: ReadonlyMap<string, readonly string[]> = new Map([
+  ...FORM_TABLES.map((table) => [table.name, table.members.flatMap((member) => ("parts" in member ? [member.job] : []))] as const).filter(([, jobs]) => jobs.length > 0),
+  ...Object.entries(DATA_FORMS).flatMap(([set, forms]) => (set.startsWith("closed.") ? [[set, Object.keys(forms)] as const] : [])),
+]);
 
 /**
  * What the members made of parts move by between two inventories, by set: each one's old spelling to its new, where a
@@ -400,36 +391,10 @@ export function tradedInventory(
   const cycle = cycleOf(tradedMembers(madeOf, held));
   const moved = movedInventory(`${madeOf.set} traded`, madeOf, cycle, senseRoles(madeOf.set, index, overlays));
   if (!moved) return undefined;
-  const closedMoves = closedWordMoves(madeOf.set, cycle);
-  const closed = [...closedMoves.values()].flatMap((moves) => [...moves]);
   // default inventory: the drill plans its trades from the tree's spellings
   const tree = defaultFormInventory();
-  const followed = Object.hasOwn(tree.sets, madeOf.set) ? partMoves(tree, movedFormInventory(tree, madeOf.set, spellingMoves(cycle), moved.name, closedMoves)) : new Map();
-  return withPartMoves(closed.length > 0 ? { ...moved, words: new Map([...moved.words, ...closed]) } : moved, followed, index, overlays);
-}
-
-/**
- * The closed words a trade of role letters moves, by set: a word's first letter is its role letter, closed words
- * included (clause.md#role-letters: the linkers on `x`, the act, stance and polar words on `y`), so each closed word
- * that starts with a traded letter takes that letter's new spelling, the rest kept. The trade stays a bijection on
- * first letters, so no spelling is new, and a table that names such a word less its letter (`parser.LINKER_ENGLISH`)
- * still finds it there. Empty for a trade of anything but role letters.
- */
-export function closedWordMoves(set: string, cycle: ReadonlyMap<string, string>, inventory: FormInventory = defaultFormInventory()): Map<string, Map<Spelling, Spelling>> { // default inventory: the drill plans its trades from the tree's spellings
-  const out = new Map<string, Map<Spelling, Spelling>>();
-  if (cycle.size === 0 || set !== ROLE_LETTERS) return out;
-  const letters = membersByJob(inventory, ROLE_LETTERS);
-  for (const [closed, words] of Object.entries(inventory.sets)) {
-    if (!closed.startsWith("closed.")) continue;
-    for (const word of Object.values(words)) {
-      const letter = partAt(word, "start", letters)?.form;
-      const to = letter === undefined ? undefined : cycle.get(letter);
-      if (to === undefined) continue;
-      if (!out.has(closed)) out.set(closed, new Map());
-      out.get(closed)!.set(word, asSpelling(to + word.slice(letter!.length)));
-    }
-  }
-  return out;
+  const followed = Object.hasOwn(tree.sets, madeOf.set) ? partMoves(tree, inventoryMovedBy(tree, new Map([[madeOf.set, cycle]]), moved.name)) : new Map();
+  return withPartMoves(moved, followed, index, overlays);
 }
 
 /** The overlay rows with an overlay set's traded senses moved: each row of its kind takes its sense form's next one. */

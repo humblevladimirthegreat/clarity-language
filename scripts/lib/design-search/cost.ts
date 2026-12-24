@@ -7,7 +7,7 @@
  */
 import { readFileSync } from "node:fs";
 
-import { inventoryMovedBy } from "../../../src/forms/drill.js";
+import { inventoryMovedBy } from "../../../src/forms/moved-inventory.js";
 import { defaultFormInventory, membersByJob, type FormInventory } from "../../../src/forms/inventory.js";
 import { GRAMMAR_FILES } from "../../../src/grammar/index.js";
 import { MEMBER } from "../../../src/grammar/expand.js";
@@ -101,8 +101,7 @@ export function checkedCandidate(json: unknown, where: string): Candidate {
 
 /**
  * The design with the candidate applied: each traded member respelled with every member the engines move with it
- * (`inventoryMovedBy`, src/forms/drill.ts), each removed row gone, each added row in its file. The respeller's
- * respelling of whole words by their parts (`recomposedPlaced` there) is the build's alone: it needs the corpus.
+ * (`inventoryMovedBy`, src/forms/moved-inventory.ts), each removed row gone, each added row in its file.
  */
 export function applyCandidate(base: Design, candidate: Candidate): Design {
   const inventory = inventoryMovedBy(base.inventory, candidateMoves(candidate, base.inventory), `candidate ${candidate.name}`);

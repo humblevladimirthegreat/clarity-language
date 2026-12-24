@@ -4,9 +4,8 @@
  * trade spellings (`a` and `e`, `o` and `uo`, `ua` and `ue`), each member the parts of the other in the form table
  * itself, before anything reads it: the default inventory is the traded one, as after a committed trade, and the word
  * parser is built from it, as `npm run generate:word` would write it. The series sets that name it by `same`
- * (`parser.KIND_SERIES`, `parser.RANK_SERIES`, `parser.STAND_IN_CONSTRUCTIONS`, …) follow. A bare restrictor is made of the
- * vowel series and not of the join series, so `parser.TIME_JOINS` trades the same vowels, and the act, stance and polar
- * words and the list verbs' and join relations' sense forms are respelled with their series (test-trades.ts).
+ * (`parser.KIND_SERIES`, `parser.RANK_SERIES`, `parser.STAND_IN_CONSTRUCTIONS`, …) follow, and so do
+ * the bare restrictors, which `parser.TIME_JOINS` makes of a join series and an ending. The act, stance and polar words and the list verbs' and join relations' sense forms are respelled with their series (test-trades.ts).
  * Every reading, row key, classification key and gloss stays as it was: a join word's series is its job, and only its
  * spelling moved. The file runs in a process of its own, since the trade is the process's default.
  */
@@ -14,7 +13,6 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { JOIN_SERIES_FORMS } from "../grammar/forms/join-series.js";
-import { TIME_JOINS_FORMS } from "../grammar/forms/time-joins.js";
 import { commitPartTrade } from "./test-trades.js";
 
 /** Trades the parts of each pair of jobs in a form table's members, after checking the tree makes them of the vowels `before`. */
@@ -27,11 +25,6 @@ function trade(members: { job: string; parts: string[] }[], pairs: readonly (rea
 
 // The trade, before any module that reads the form tables is loaded: each import below runs after it.
 trade(JOIN_SERIES_FORMS.members, [["and", "orExactlyOne"], ["rankMore", "rankLess"], ["everythingBut", "anythingBut"]], ["open", "front", "back", "closeBack", "closeOpen", "closeFront"]);
-const VOWEL_TRADE: Readonly<Record<string, string>> = { open: "front", front: "open", back: "closeBack", closeBack: "back", closeOpen: "closeFront", closeFront: "closeOpen" };
-for (const member of TIME_JOINS_FORMS.members as { job: string; parts: string[] }[]) {
-  const vowels = member.parts[0]!.slice("form.vowelSeries.".length);
-  member.parts = [`form.vowelSeries.${VOWEL_TRADE[vowels] ?? vowels}`, ...member.parts.slice(1)];
-}
 const tradedOverlays = await commitPartTrade({ series: { a: "e", e: "a", o: "uo", uo: "o", ua: "ue", ue: "ua" } });
 
 const { defaultFormInventory } = await import("./inventory.js");

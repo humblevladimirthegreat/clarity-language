@@ -5,7 +5,7 @@
  * oracle's check before any build, each refusal going back to the solver as a constraint.
  */
 import { invariant } from "../../../src/assert.js";
-import { inventoryMovedBy } from "../../../src/forms/drill.js";
+import { inventoryMovedBy } from "../../../src/forms/moved-inventory.js";
 import { membersByJob } from "../../../src/forms/inventory.js";
 import { call, MAX_PROGRAM_BYTES, splitAtom, unquote } from "../../../src/interpret/solve-clingo.js";
 import { movedMembers } from "./build.js";
