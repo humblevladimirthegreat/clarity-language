@@ -79,8 +79,8 @@ describe("run-queue reload", () => {
       "run-queue: s1 changed the runner's code (a.ts, b.ts, c.ts, d.ts, e.ts, and 2 more); no reload without the story's reload flag, so the runner goes on with its launch code until a reload (--reload or the runner UI)",
     );
     assert.equal(staleLine("s1", files), "runner code changed since launch (by s1: a.ts, b.ts, c.ts, d.ts, e.ts, and 2 more); reload to pick it up");
-    assert.equal(skipLine("s1", ["a.ts"], true), "run-queue: s1 changed the runner's code (a.ts); autoReload is on, so the runner reloads at its next phase or story");
-    assert.equal(staleLine("s1", ["a.ts"], true), "runner code changed since launch (by s1: a.ts); autoReload picks it up at the next phase or story");
+    assert.equal(skipLine("s1", ["a.ts"], true), "run-queue: s1 changed the runner's code (a.ts); autoReload is on, so the runner reloads before its next story, or at a phase with no other story running");
+    assert.equal(staleLine("s1", ["a.ts"], true), "runner code changed since launch (by s1: a.ts); autoReload picks it up before its next story, or at a phase with no other story running");
   });
 
   it("gives the files committed on main since launch, not an uncommitted edit nor a change taken back, with one diff for each HEAD", () => {

@@ -3096,7 +3096,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-reload.test.ts": {
-    "hash": "cf9ebb0200a5",
+    "hash": "c3f4f77c38c8",
     "reads": [
       "docs/grammar/.vitepress/lib/holding-list.ts",
       "package.json",
@@ -4539,7 +4539,7 @@
     "tracked": true
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "312d056a2b19",
+    "hash": "3d67bcd59487",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

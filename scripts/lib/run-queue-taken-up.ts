@@ -212,13 +212,14 @@ export function spend(tr: QueueRun, id: string, write = true): { after: Reading 
  * on from there; the end line says why (`storiesEnd`), and the run exits 0 once no slot is busy. 1 waits for the top
  * of the loop, after the merge has counted it down. A reload waits for a phase (`phase` true): the story's state
  * record already holds it at that phase, so the reloaded runner starts it, whoever set the reload (a person, or a
- * merged story's flag); while `main` holds a raised store version none ends here, since the stories under way finish
+ * merged story's flag); one that only `autoReload` asks for ends no slot while another story runs and none waits for a
+ * free slot (`QueueRun.autoReloadDue`); while `main` holds a raised store version none ends here, since the stories under way finish
  * and merge first (`storeRaised`). Once a stop in another slot ends the run, any step ends this slot, with no stop
  * recorded (`halt`).
  */
 export async function checkStop(tr: QueueRun, id: string, next: string, phase = false): Promise<void> {
   if (tr.stopping) return halt(tr, id, next);
-  const { stories, reload } = tr.refreshLimits();
+  const { stories, reload } = tr.refreshLimits(id);
   if (stories === 0) {
     if (tr.open.has(id)) spend(tr, id);
     tr.flush(id);
