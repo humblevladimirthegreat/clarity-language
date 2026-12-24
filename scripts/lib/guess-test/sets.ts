@@ -16,21 +16,36 @@ export function spreadTaught(taught: readonly GuessItem[], count: number): Guess
   return Array.from({ length: count }, (_, i) => inOrder[Math.floor(((i + 0.5) * inOrder.length) / count)]!.item);
 }
 
+/**
+ * `count` fair taught forms: those of the spread over every askable form, with each unfair one replaced from a spread
+ * over the fair ones left. So a change to what is fair keeps the other forms, and their paid replies, good or bad.
+ */
+export function fairSpread(askable: readonly GuessItem[], fair: (item: GuessItem) => boolean, count: number): GuessItem[] {
+  const kept = spreadTaught(askable, count).filter(fair);
+  return [...kept, ...spreadTaught(askable.filter((i) => fair(i) && !kept.includes(i)), count - kept.length)];
+}
+
 /** What a run asks for: a set, some forms by name, one band's taught forms, or a set narrowed by the other two. */
 export type Wanted = { set?: SetName | undefined; band?: Band | undefined; forms: readonly string[] };
 
 /**
- * The items of a run. The shortlist takes as many taught forms as it has ideas that can be asked, `askable` saying of
- * an item that its summaries don't hold its form. A form that no item of the run has throws.
+ * What an item's summaries allow. `askable`: they don't hold its form. `fair`: they show every part of it, so a reader
+ * could work it out, as an idea's always do; a form that brings in a new stem or letter measures what must be taught.
  */
-export function pickItems(wanted: Wanted, taught: readonly GuessItem[], proposed: readonly GuessItem[], askable: (item: GuessItem) => boolean): GuessItem[] {
+export type Fits = { askable: (item: GuessItem) => boolean; fair: (item: GuessItem) => boolean };
+
+/**
+ * The items of a run. The shortlist takes as many taught forms as it has ideas that can be asked, from those that can
+ * be asked and are fair. A form that no item of the run has throws.
+ */
+export function pickItems(wanted: Wanted, taught: readonly GuessItem[], proposed: readonly GuessItem[], { askable, fair }: Fits): GuessItem[] {
   const rated = (rating: string): GuessItem[] => proposed.filter((i) => i.from.kind === "proposed" && i.from.rating === rating);
   const ofSet = (): GuessItem[] => {
     if (wanted.set === "strong" || wanted.set === "possible") return rated(wanted.set);
     if (wanted.set === "taught") return [...taught];
     if (wanted.set === undefined) return [...proposed, ...taught];
     const ideas = proposed.filter((i) => i.from.kind === "proposed" && i.from.shortlist);
-    return [...ideas, ...spreadTaught(taught.filter(askable), ideas.filter(askable).length)];
+    return [...ideas, ...fairSpread(taught.filter(askable), fair, ideas.filter(askable).length)];
   };
   const items = ofSet().filter((i) => wanted.band === undefined || (i.from.kind === "taught" && i.from.band === wanted.band));
   if (wanted.forms.length === 0) return items;

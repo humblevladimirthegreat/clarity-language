@@ -2,7 +2,526 @@
 
 **Status:** ideas only. Nothing here is assigned, and no page, row or engine changed. Written 2026-12-24.
 
-The user asked for a search of the forms with no reading, to see whether an intuitive meaning could be given to each. 76 agents each took a few entries of `unassigned-reserved.md` marked open, or one area's forms that parse though no page teaches them, and wrote a report in this folder. The entries closed by a design decision were left out. The user plans a later pass over all forms for intuitiveness, so no meaning here was tried on a reader who didn't know it.
+The user asked for a search of the forms with no reading, to see whether an intuitive meaning could be given to each. 76 agents each took a few entries of `unassigned-reserved.md` marked open, or one area's forms that parse though no page teaches them, and wrote a report in this folder. The entries closed by a design decision were left out. The strong and possible ideas were then tried on readers who didn't know the meanings, and the first section below has the forms that did well. The user plans a later pass over all forms for intuitiveness.
+
+## The shortlist after the guess test
+
+The strong and possible ideas were tried on readers who had never been told the meanings, three who read each form and three others who had to come up with it. `guess-results.md` has every form's result, and says how far to trust one: asked twice, about a third of a small sample changed. The readers were models, so a form here still wants a try with people. The *Audit* column is the rating the form had before anyone guessed.
+
+Two kinds of form are left out: 28 whose readers only came near the meaning, and 85 that could not be asked, since the pages already use the word somewhere. No sentence was found to give its form away.
+
+### Understood, and said first
+
+Most readers understood these 85 forms, and most of the others came up with the same word for the meaning.
+
+| Form | Meaning | Understood | Said | Audit | Report |
+|---|---|---|---|---|---|
+| `zal zol wrodol` | both share second place | 3 of 3 | 3 of 3 | strong | `05-numbers-free-forms-5.md` |
+| `uom thevemem` | contrary to my doubts | 3 of 3 | 3 of 3 | strong | `19-hooks-in-clause-4.md` |
+| `hewem blexual blohahal` | like everyone at the house | 3 of 3 | 3 of 3 | strong | `21-hooked-joins.md` |
+| `voern` | won't say whether … | 3 of 3 | 3 of 3 | strong | `35-stand-ins-and-dependents-2.md` |
+| `zol wrobawal gelazem` | the umpteenth biggest | 3 of 3 | 3 of 3 | strong | `01-numbers-free-forms-1.md` |
+| `yalazun yul` | Alazun, don't! | 3 of 3 | 3 of 3 | strong | `37-turn-words-1.md` |
+| `zuwen zwal` | I, call me A | 3 of 3 | 3 of 3 | strong | `29-tag-pronouns-2.md` |
+| `yel xror` | Which point is that? | 3 of 3 | 3 of 3 | strong | `36-sentence-linkers.md` |
+| `hanel` | on behalf of B and no one else | 3 of 3 | 3 of 3 | strong | `33-closed-root-endings.md` |
+| `thodetham` | and that's a pleasure to me | 3 of 3 | 3 of 3 | strong | `44-role-letter-structure-3.md` |
+| `glugomam y<Diwali>` | Happy Diwali! | 3 of 3 | 3 of 3 | strong | `37-turn-words-1.md` |
+| `wamezem halam blozulul` | a little after the storm | 3 of 3 | 3 of 3 | strong | `untaught-01-clause.md` |
+| `herol thahum` | only while B, and because of it | 3 of 3 | 3 of 3 | strong | `35-stand-ins-and-dependents-2.md` |
+| `dual om bluwen` | everything of mine | 3 of 3 | 3 of 3 | strong | `untaught-10-relations.md` |
+| `hazabanam` | in the Japanese way | 3 of 3 | 3 of 3 | strong | `untaught-02-endings-names.md` |
+| `yael hanurul` | sure, at night | 3 of 3 | 3 of 3 | strong | `untaught-05-questions.md` |
+| `yuwen` | a call to yourself | 3 of 3 | 3 of 3 | strong | `untaught-03-pronouns-topic.md` |
+| `yavulul yavulul` | Fire! Fire! | 3 of 3 | 3 of 3 | strong | `untaught-06-speech-acts.md` |
+| `gorel blar` | is who? | 3 of 3 | 3 of 3 | strong | `untaught-18-predication-labels.md` |
+| `hodaxal zoel halozum` | as quietly as you can | 3 of 3 | 3 of 3 | strong | `untaught-17-comparatives.md` |
+| `zol war` | sometimes more than | 3 of 3 | 3 of 3 | strong | `untaught-17-comparatives.md` |
+| `welazem thalom` | really want to | 3 of 3 | 3 of 3 | strong | `untaught-22-intention.md` |
+| `gwuhezuyol` | is a way of talking | 3 of 3 | 3 of 3 | strong | `untaught-25-roles.md` |
+| `wodetham halozum` | pleasantly quietly | 3 of 3 | 3 of 3 | strong | `untaught-20-sakes.md` |
+| `theyom thudathumum` | from the signs, something is off for me, and I want to get away | 3 of 3 | 3 of 3 | strong | `untaught-21-feelings.md` |
+| `thogem huvum` | have decided to stop | 3 of 3 | 3 of 3 | strong | `untaught-22-intention.md` |
+| `dogozelx wruwul grazal` | almost five cats | 3 of 3 | 3 of 3 | strong | `untaught-29-special-numbers.md` |
+| `wruwul gradomol` | almost twenty | 3 of 3 | 3 of 3 | strong | `untaught-28-numbers.md` |
+| `yral` | More! | 3 of 3 | 3 of 3 | strong | `untaught-28-numbers.md` |
+| `thagom blrodol` | I plan it as the second step | 3 of 3 | 3 of 3 | possible | `15-hosted-relations.md` |
+| `uom thewemum` | contrary to my fears | 3 of 3 | 3 of 3 | possible | `19-hooks-in-clause-4.md` |
+| `zol wrowal gelazem` | last in size | 3 of 3 | 3 of 3 | possible | `01-numbers-free-forms-1.md` |
+| `gruwuxuoxuvuvul` | a quasi-opponent of fighting | 3 of 3 | 3 of 3 | possible | `06-numbers-numeric-prefixes-1.md` |
+| `yozuyexal` | Able to sing! (a cheer) | 3 of 3 | 3 of 3 | possible | `24-role-compounds-2.md` |
+| `uom hodaxul` | though it had seemed impossible for them | 3 of 3 | 3 of 3 | possible | `18-hooks-in-clause-3.md` |
+| `welazem yrobal` | Truly first! | 3 of 3 | 3 of 3 | possible | `37-turn-words-1.md` |
+| `gwal` | call that quality A | 3 of 3 | 3 of 3 | possible | `28-tag-pronouns-1.md` |
+| `xrobar` | Back to point one. | 3 of 3 | 3 of 3 | possible | `36-sentence-linkers.md` |
+| `zawanx zar` | which of you? | 3 of 3 | 3 of 3 | possible | `untaught-03-pronouns-topic.md` |
+| `balazun bahelan bal` | to Alazun and Ahelan | 3 of 3 | 3 of 3 | possible | `42-role-letter-structure-1.md` |
+| `yel xahol` | does it follow that …? | 3 of 3 | 3 of 3 | possible | `untaught-09-linkers-sequence.md` |
+| `yom vehohel thahum blarl` | please sit, because … | 3 of 3 | 3 of 3 | possible | `untaught-19-causation.md` |
+| `wamezem hwudam` | they agreed, but only faintly | 3 of 3 | 3 of 3 | possible | `untaught-21-feelings.md` |
+| `yel thebam` | is that something you heard? | 3 of 3 | 3 of 3 | possible | `untaught-23-knowing.md` |
+| `vodozexowurol` | dog-walks | 3 of 3 | 3 of 3 | possible | `untaught-26-compounds.md` |
+| `wrawal golamal` | infinitely dear | 3 of 3 | 2 of 3 | strong | `01-numbers-free-forms-1.md` |
+| `yom xevewom` | Please move on | 3 of 3 | 2 of 3 | strong | `36-sentence-linkers.md` |
+| `zazozoln zar` | which Azozon, of those with that name? | 3 of 3 | 2 of 3 | strong | `untaught-02-endings-names.md` |
+| `yom xazozon` | Please talk about Azozon | 3 of 3 | 2 of 3 | strong | `untaught-03-pronouns-topic.md` |
+| `yalazun yul al blorahol` | Alazun, not in the road! | 3 of 3 | 2 of 3 | strong | `untaught-06-speech-acts.md` |
+| `ul zragel` | all but three of them | 3 of 3 | 2 of 3 | strong | `untaught-12-hooks.md` |
+| `vun dorl` | refuses to | 3 of 3 | 2 of 3 | strong | `untaught-16-verb-stance-joins.md` |
+| `zar zwal` | one of the two; call that one A | 3 of 3 | 2 of 3 | strong | `untaught-15-joins.md` |
+| `yol hawum vowurol` | Keep walking. | 3 of 3 | 2 of 3 | strong | `untaught-24-residue.md` |
+| `druadoyuxuruyol` | research with a margin of two points | 3 of 3 | 2 of 3 | possible | `07-numbers-numeric-prefixes-2.md` |
+| `yel xevewom` | What's next? | 3 of 3 | 2 of 3 | possible | `36-sentence-linkers.md` |
+| `yaol thebam` | yes, so I hear | 3 of 3 | 2 of 3 | possible | `untaught-23-knowing.md` |
+| `yol theyul vozuyel` | Practice singing. | 3 of 3 | 2 of 3 | possible | `untaught-24-residue.md` |
+| `xuoxuvuvul` | now, about an opponent of fighting (a topic) | 2 of 3 | 3 of 3 | strong | `20-hook-prefixes.md` |
+| `thohem blerulal zol` | more than if it rains | 2 of 3 | 3 of 3 | strong | `14-comparison-bars.md` |
+| `dozuyexel` | not being able to sing yet | 2 of 3 | 3 of 3 | strong | `24-role-compounds-2.md` |
+| `hehal` | in exchange for B and nothing more | 2 of 3 | 3 of 3 | strong | `33-closed-root-endings.md` |
+| `azozon guzemel` | Hello, sleepy Azozon here | 2 of 3 | 3 of 3 | strong | `untaught-02-endings-names.md` |
+| `abam zual` | ahead of everyone else | 2 of 3 | 3 of 3 | strong | `untaught-11-same-role-as-of.md` |
+| `thahur blar` | what's part of the reason? | 2 of 3 | 3 of 3 | strong | `untaught-19-causation.md` |
+| `vezuvexowurol` | sleepwalks | 2 of 3 | 3 of 3 | strong | `untaught-26-compounds.md` |
+| `veruvol bunobam grazal hrubal blugorum` | runs five miles an hour | 2 of 3 | 3 of 3 | strong | `untaught-30-measures.md` |
+| `hradol hrugel` | two times out of three | 2 of 3 | 3 of 3 | strong | `untaught-30-measures.md` |
+| `wwozeduyol` | in the role of a teacher, about that one quality | 2 of 3 | 3 of 3 | possible | `23-role-compounds-1.md` |
+| `uom thovam blarl` | which works against my aim that … | 2 of 3 | 3 of 3 | possible | `18-hooks-in-clause-3.md` |
+| `yel xrodol` | And point two? | 2 of 3 | 3 of 3 | possible | `36-sentence-linkers.md` |
+| `thahum thezem` | because of B, and in spite of it | 2 of 3 | 3 of 3 | possible | `35-stand-ins-and-dependents-2.md` |
+| `yol haram vudurul` | Leave, and stay gone. | 2 of 3 | 3 of 3 | possible | `untaught-24-residue.md` |
+| `aol blarl` | by means of that, by doing that | 2 of 3 | 2 of 3 | strong | `17-hooks-in-clause-2.md` |
+| `guoxrazamoyoxunugem` | against half-truths | 2 of 3 | 2 of 3 | strong | `06-numbers-numeric-prefixes-1.md` |
+| `hanem bluwen` | for myself, in my own name | 2 of 3 | 2 of 3 | strong | `untaught-10-relations.md` |
+| `yol vehohel zahelan` | have Ahelan sit | 2 of 3 | 2 of 3 | strong | `untaught-06-speech-acts.md` |
+| `gohamul gogomul gaol` | hot, then cold | 2 of 3 | 2 of 3 | strong | `untaught-15-joins.md` |
+| `thevum blrur` | how long ago, as you remember it? | 2 of 3 | 2 of 3 | strong | `untaught-29-special-numbers.md` |
+| `yel wrar halam blozulul` | how long after the storm? | 2 of 3 | 2 of 3 | strong | `untaught-29-special-numbers.md` |
+| `grobaxal` | can be first | 2 of 3 | 2 of 3 | possible | `06-numbers-numeric-prefixes-1.md` |
+| `uom theyum` | contrary to what I pictured | 2 of 3 | 2 of 3 | possible | `18-hooks-in-clause-3.md` |
+| `yoxazozon` | Supporter of Azozon! (a call) | 2 of 3 | 2 of 3 | possible | `20-hook-prefixes.md` |
+| `zuwenx gragel` | three of us | 2 of 3 | 2 of 3 | possible | `untaught-04-plurality.md` |
+| `wruwul al blohahal` | almost in the house | 2 of 3 | 2 of 3 | possible | `untaught-29-special-numbers.md` |
+
+### Understood by all three readers
+
+Few readers could come up with these 147 forms, but all three understood them.
+
+| Form | Meaning | Audit | Report |
+|---|---|---|---|
+| `uom blarl` | despite the fact that | strong | `17-hooks-in-clause-2.md` |
+| `zol w+20% garolem` | 20% heavier | strong | `01-numbers-free-forms-1.md` |
+| `xarx` | some things happened | strong | `12-joins-1.md` |
+| `zoer` | who is equally … (as the one named)? | strong | `13-joins-2.md` |
+| `uom helam` | unlike before | strong | `18-hooks-in-clause-3.md` |
+| `woen blalazun guremem` | as calm as Alazun | strong | `11-restrictors.md` |
+| `dedudal dogudal duer` | anything else, whichever you like (after tea and coffee) | strong | `13-joins-2.md` |
+| `uom howam` | despite trying not to | strong | `18-hooks-in-clause-3.md` |
+| `blodaxol` | not being able right now, as a thing you can talk about | strong | `24-role-compounds-2.md` |
+| `blwudom` | what this does to them | strong | `27-role-pointers-2.md` |
+| `thovam blubuval zoel` | enough for the party | strong | `14-comparison-bars.md` |
+| `uom thobathem` | against my advice for the sake of health | strong | `18-hooks-in-clause-3.md` |
+| `zaxuan blazabanan guwozul` | the wolf of Japan, as a kind | strong | `19-hooks-in-clause-4.md` |
+| `wuxal blozulul guzemel` | never sleepy since the thunderstorm, said of the quality alone | strong | `21-hooked-joins.md` |
+| `hwohowurol` | the way one usually walks, as usual | strong | `23-role-compounds-1.md` |
+| `vwuver` | does so too | strong | `26-role-pointers-1.md` |
+| `yodaxal` | Can do! | strong | `24-role-compounds-2.md` |
+| `gwudel` | is one too | strong | `26-role-pointers-1.md` |
+| `zodozelx zwalx` | some dogs, call them A | strong | `28-tag-pronouns-1.md` |
+| `gazozoln` | who is named Azozon | strong | `32-name-instances.md` |
+| `yel xahom` | So? (tell me the rest) | strong | `36-sentence-linkers.md` |
+| `yagayuthun` | you on guard this time! | strong | `22-label-reach.md` |
+| `daler` | the star (the one already mentioned, or the one you both know) | strong | `31-pronouns-and-plurality.md` |
+| `yael xezem` | Sure, but… | strong | `36-sentence-linkers.md` |
+| `blaerth` | what was agreed | strong | `35-stand-ins-and-dependents-2.md` |
+| `yel waburom yaol` | …, is that sort of right? | strong | `38-turn-words-2.md` |
+| `glelazem godozel` | is a big dog | strong | `43-role-letter-structure-2.md` |
+| `welazem y<Wow>` | truly “wow!” | strong | `37-turn-words-1.md` |
+| `yowethar` | Aha! | strong | `40-values-and-sakes-1.md` |
+| `waburom duzudal` | a sort of soup | strong | `43-role-letter-structure-2.md` |
+| `bazozon balazun bal` | for Azozon and Alazun, written on the thing they get | strong | `45-role-letter-structure-4.md` |
+| `hodaxoel` | is getting there | strong | `46-vowel-series-and-tone-marks.md` |
+| `wuhuram thahum blerulal` | entirely because of the rain | strong | `untaught-01-clause.md` |
+| `zol wrobal gelazem` | first in size | strong | `01-numbers-free-forms-1.md` |
+| `dedudal eln dogudal` | a Coffee-Instead-of-Tea (one of what the hook phrase names) | strong | `32-name-instances.md` |
+| `thahum thebem` | because, and only because | strong | `35-stand-ins-and-dependents-2.md` |
+| `yel xan` | And then? | strong | `36-sentence-linkers.md` |
+| `x=<kimchi>` | that same kimchi | strong | `39-spans.md` |
+| `waburom vezuvel` | sort of sleeps | strong | `43-role-letter-structure-2.md` |
+| `yol azozon` | Let it be Azozon! | strong | `44-role-letter-structure-3.md` |
+| `bual` | For everyone. | strong | `45-role-letter-structure-4.md` |
+| `thezem herom` | even while | strong | `35-stand-ins-and-dependents-2.md` |
+| `vwuver` | does that too, after a span as the verb | strong | `39-spans.md` |
+| `yudathumum` | Eek! Get me away! (a feeling as a cry) | strong | `40-values-and-sakes-1.md` |
+| `wemem zahelan` | even Ahelan, of all people | strong | `43-role-letter-structure-2.md` |
+| `yom ozemem` | Silence, please. | strong | `44-role-letter-structure-3.md` |
+| `welazem wamezem gonumul` | very slightly angry | strong | `untaught-01-clause.md` |
+| `yom vunuvem zuwen` | Let me rest. | strong | `untaught-06-speech-acts.md` |
+| `gamahum zorl` | it's hard to … | strong | `untaught-08-dependents.md` |
+| `xan hal` | never after that | strong | `untaught-09-linkers-sequence.md` |
+| `zeyen gadamul` | people who are tired, as a rule | strong | `untaught-03-pronouns-topic.md` |
+| `thahum blorth` | because he was told to | strong | `untaught-08-dependents.md` |
+| `yavulul al blohahal` | Fire in the house! | strong | `untaught-06-speech-acts.md` |
+| `yol em bluwen` | Over here! | strong | `untaught-13-hook-compounds.md` |
+| `wal hadurom` | never hastily | strong | `untaught-14-restrictors.md` |
+| `zarx gradol` | two of them | strong | `untaught-15-joins.md` |
+| `?hanurul` | maybe at night, that part being open | strong | `untaught-07-tone-thanks.md` |
+| `thezem thohem bler` | no matter what | strong | `untaught-08-dependents.md` |
+| `gozowum bledavol` | taken off a train | strong | `untaught-10-relations.md` |
+| `hanurul ewem homurol` | at night, just as in the morning | strong | `untaught-11-same-role-as-of.md` |
+| `ul zal` | with no one left out | strong | `untaught-12-hooks.md` |
+| `zoel zol` | tied for the most | strong | `untaught-17-comparatives.md` |
+| `thezem thohem blurl` | even if … not | strong | `untaught-19-causation.md` |
+| `yol vur zawan` | do something else | strong | `untaught-05-questions.md` |
+| `howam guremem` | trying to be calm | strong | `untaught-22-intention.md` |
+| `webam thahum blerulal` | reportedly because of the rain | strong | `untaught-23-knowing.md` |
+| `thenam blar` | at one point, at some moment I'm not naming | strong | `untaught-11-same-role-as-of.md` |
+| `theyom ol thomam` | the signs say, or rather, it may be, that … | strong | `untaught-12-hooks.md` |
+| `huexanurul` | all night | strong | `untaught-13-hook-compounds.md` |
+| `thagom thubom thal zol` | more than both planned and usual | strong | `untaught-20-sakes.md` |
+| `wal hwudam` | they never agreed to it | strong | `untaught-21-feelings.md` |
+| `womam hanurul` | maybe at night | strong | `untaught-23-knowing.md` |
+| `yawaxen` | you there, I have time for one thing | strong | `untaught-26-compounds.md` |
+| `zodebem al bluwen` | there is a sadness in me | strong | `untaught-12-hooks.md` |
+| `h_9 blomurol` | at 9 in the morning | strong | `untaught-28-numbers.md` |
+| `dodozel g(yel)` | a dog (?): I'm not sure about this word | strong | `untaught-27-spans.md` |
+| `vral` | goes up | strong | `untaught-29-special-numbers.md` |
+| `thebam blrubawal` | ages ago | strong | `untaught-29-special-numbers.md` |
+| `zoel wrodol gelazem` | tied for second biggest | possible | `05-numbers-free-forms-5.md` |
+| `w+50% guhuram` | 50% complete | possible | `01-numbers-free-forms-1.md` |
+| `g+#10%` | in the top 10 percent | possible | `02-numbers-free-forms-2.md` |
+| `zal wrodol gelazem` | are both second biggest | possible | `05-numbers-free-forms-5.md` |
+| `duer` | anything else | possible | `13-joins-2.md` |
+| `wramol gonumul` | zero angry, not angry at all | possible | `01-numbers-free-forms-1.md` |
+| `th+110` | 110% sure | possible | `02-numbers-free-forms-2.md` |
+| `h_#22,7,2e3` | on 22 July 2000 | possible | `05-numbers-free-forms-5.md` |
+| `zaor` | the one whose turn it is, here asked | possible | `13-joins-2.md` |
+| `hwubum bol` | past the point where they said no | possible | `14-comparison-bars.md` |
+| `thebam blrogel` | according to the third one (of my sources) | possible | `15-hosted-relations.md` |
+| `ul gadamul` | except the tired ones | possible | `17-hooks-in-clause-2.md` |
+| `wregel gonumul` | a 3 for anger, as a rating | possible | `01-numbers-free-forms-1.md` |
+| `vragemxal` | can add about three | possible | `06-numbers-numeric-prefixes-1.md` |
+| `gruazayoxunugem` | a fact, give or take five percent | possible | `07-numbers-numeric-prefixes-2.md` |
+| `druobayezaxobewom` | a draft in between the second-to-last and the last | possible | `10-numbers-numeric-prefixes-5.md` |
+| `xaon` | starting with A, then B | possible | `12-joins-1.md` |
+| `al vowurol` | also walks | possible | `17-hooks-in-clause-2.md` |
+| `ol blarl` | for that to happen: what the act serves | possible | `17-hooks-in-clause-2.md` |
+| `th-70` | 70% unlikely | possible | `01-numbers-free-forms-1.md` |
+| `uol blarl zalazun vudurul` | against Alazun's leaving | possible | `17-hooks-in-clause-2.md` |
+| `gelazem aer gamezem` | the big one is small on it | possible | `18-hooks-in-clause-3.md` |
+| `vwuzer` | does the same to them | possible | `26-role-pointers-1.md` |
+| `wozuyexol` | too much so to sing right now | possible | `24-role-compounds-2.md` |
+| `gwuzer` | is the one who did it | possible | `26-role-pointers-1.md` |
+| `vodaxorth` | can't do that right now (what was just said) | possible | `25-role-compounds-3.md` |
+| `zayathen` | us, as this pair | possible | `23-role-compounds-1.md` |
+| `haduromx` | hastily as a group, though perhaps no one member is hasty | possible | `31-pronouns-and-plurality.md` |
+| `zuwen zwan` | I, call me A; I am not giving my name | possible | `29-tag-pronouns-2.md` |
+| `daerl` | says yes to … (says yes, …) | possible | `35-stand-ins-and-dependents-2.md` |
+| `hwuwowurol` | as much as one walks | possible | `23-role-compounds-1.md` |
+| `duorl` | says no, it isn't so that … | possible | `35-stand-ins-and-dependents-2.md` |
+| `yrawagel gelazem` | Thousands more big ones! | possible | `37-turn-words-1.md` |
+| `uom thrul` | against the odds | possible | `18-hooks-in-clause-3.md` |
+| `yexuan bluzahal` | everyone in the school! (a call) | possible | `21-hooked-joins.md` |
+| `darl hwuvul` | (says) that it is forbidden | possible | `34-stand-ins-and-dependents-1.md` |
+| `wamezem yuel` | I'd slightly rather not | possible | `38-turn-words-2.md` |
+| `d[=]` | the same words again | possible | `39-spans.md` |
+| `zobathum` | harm to my health | possible | `40-values-and-sakes-1.md` |
+| `zodozel zogozel zam zwalx` | a dog and a cat, call that group A | possible | `28-tag-pronouns-1.md` |
+| `wual yaol` | yes, always | possible | `38-turn-words-2.md` |
+| `v[=]` | says the same words | possible | `39-spans.md` |
+| `yom ogudal` | Coffee, please. | possible | `44-role-letter-structure-3.md` |
+| `welazem yel` | I'm really asking: … | possible | `38-turn-words-2.md` |
+| `g[=]` | described by that same word again | possible | `39-spans.md` |
+| `hlogugem dodozel` | possibly a dog | possible | `42-role-letter-structure-1.md` |
+| `vowurol werulal har` | sometimes walks when it rains | possible | `43-role-letter-structure-2.md` |
+| `hobathom` | with health in mind | possible | `40-values-and-sakes-1.md` |
+| `danal balazun` | a book for Alazun, on a label or a list | possible | `45-role-letter-structure-4.md` |
+| `gonumul blalazun` | angry at Alazun | possible | `untaught-01-clause.md` |
+| `hewum blawan` | mutually with you, each of us the other | possible | `untaught-04-plurality.md` |
+| `yom thodetham blawan` | enjoy yourself! | possible | `untaught-07-tone-thanks.md` |
+| `war thahum` | sometimes because of … | possible | `untaught-08-dependents.md` |
+| `hegobom blazozon` | as Azozon's boss, in the tie to Azozon | possible | `untaught-10-relations.md` |
+| `hon blomurol` | in the morning, by preference | possible | `untaught-11-same-role-as-of.md` |
+| `hual ul al bledavol` | always, except on the train | possible | `untaught-12-hooks.md` |
+| `haxual blohahal` | always, when in the house | possible | `untaught-13-hook-compounds.md` |
+| `?thebam` | I was told so, I think | possible | `untaught-07-tone-thanks.md` |
+| `gabobemx` | strong together with others | possible | `untaught-04-plurality.md` |
+| `yom dowulal buwen` | Water for me, please. | possible | `untaught-06-speech-acts.md` |
+| `?yalazun` | Alazun? Is that you? | possible | `untaught-07-tone-thanks.md` |
+| `vaorth` | confirms that | possible | `34-stand-ins-and-dependents-1.md` |
+| `horem blazozon` | the same way as Azozon | possible | `untaught-18-predication-labels.md` |
+| `thebem thahur` | it wouldn't have happened without that, but that isn't the whole reason | possible | `untaught-19-causation.md` |
+| `glegol d^@[odoze]` | one "odoze" on the page, one place where the word stands | possible | `untaught-27-spans.md` |
+| `!;` | with all my heart | possible | `46-vowel-series-and-tone-marks.md` |
+| `hual h_9` | every day at nine | possible | `untaught-30-measures.md` |
+| `wobathom gabobem` | strong for safety's sake | possible | `untaught-20-sakes.md` |
+| `hradozayol` | a quarter of the time | possible | `untaught-30-measures.md` |
+
+### Understood by two of three readers
+
+Few readers could come up with these 84 forms, and two of three understood them.
+
+| Form | Meaning | Audit | Report |
+|---|---|---|---|
+| `balazun bahelan banx` | the Alazun-and-Ahelan pair and the people around them | strong | `12-joins-1.md` |
+| `aer gamezem` | is small on it | strong | `18-hooks-in-clause-3.md` |
+| `theyomalazun thevum zol` | more than Alazun remembers | strong | `14-comparison-bars.md` |
+| `wuxuzubam gadamul` | tired from effort: the relation belongs to the adjective | strong | `20-hook-prefixes.md` |
+| `xagayuthul` | as for whoever is on guard this time | strong | `22-label-reach.md` |
+| `wrual grazal` | five, give or take | strong | `01-numbers-free-forms-1.md` |
+| `duonxawulol` | "Against the Wind": the whole phrase is a name | strong | `20-hook-prefixes.md` |
+| `vexual blohahal` | does everything there is to do at the house | strong | `21-hooked-joins.md` |
+| `hwuhowuror` | the same way | strong | `23-role-compounds-1.md` |
+| `zwuyom` | what saying this does | strong | `27-role-pointers-2.md` |
+| `hwar` | on A, the night named earlier | strong | `28-tag-pronouns-1.md` |
+| `uom th_3` | contrary to source 3 | strong | `18-hooks-in-clause-3.md` |
+| `welazethum` | very much so this time | strong | `22-label-reach.md` |
+| `xalenx` | now, about the topic and the people around it | strong | `31-pronouns-and-plurality.md` |
+| `thahum blarl hwuvol` | because the rules require it | strong | `34-stand-ins-and-dependents-1.md` |
+| `waburom yaol` | sort of true | strong | `38-turn-words-2.md` |
+| `zol wruodol gelazem` | second from last in size | strong | `01-numbers-free-forms-1.md` |
+| `yezozulx` | a shout at more than one snake | strong | `31-pronouns-and-plurality.md` |
+| `thaorn` | I confirm | strong | `34-stand-ins-and-dependents-1.md` |
+| `y<Bravo> gelazem` | a big “bravo!” | strong | `37-turn-words-1.md` |
+| `d(gerulol)` | something, with a side comment that it's red | strong | `39-spans.md` |
+| `el blohahal blezahol bal blal` | at just those two places | strong | `42-role-letter-structure-1.md` |
+| `zalen zwal` | the topic, call it A | strong | `29-tag-pronouns-2.md` |
+| `dogudal dedudal daln` | a Coffee-and-Tea (one of what the list names) | strong | `32-name-instances.md` |
+| `thebem thohem` | if and only if | strong | `35-stand-ins-and-dependents-2.md` |
+| `welazem yrowal` | At long last! | strong | `37-turn-words-1.md` |
+| `wuzulel gogomul` | ice-cold | strong | `untaught-01-clause.md` |
+| `xewal thawetham` | about the present: thank you | strong | `untaught-07-tone-thanks.md` |
+| `xahom xan` | so then | strong | `untaught-09-linkers-sequence.md` |
+| `thewemum erom theguyom` | I'm worried and hopeful at the same time | strong | `untaught-11-same-role-as-of.md` |
+| `dodozel gar` | some kind of dog | strong | `untaught-15-joins.md` |
+| `yalazun yul vehohel zahelan thewom blawan` | Alazun, don't make Ahelan sit | strong | `untaught-19-causation.md` |
+| `womam gragel` | maybe three | strong | `untaught-23-knowing.md` |
+| `yom thelom vudurul` | Please don't leave yet. | strong | `untaught-24-residue.md` |
+| `dwuwelazem om blazozon` | how big Azozon is, Azozon's size | strong | `untaught-25-roles.md` |
+| `guburom blovuvam gradomol` | is twenty years old | strong | `untaught-30-measures.md` |
+| `h_#1 blamalom` | on the first of the month | strong | `untaught-30-measures.md` |
+| `wruwul thrawal` | almost certain | strong | `untaught-29-special-numbers.md` |
+| `droedodotherethedomodovoxagom` | the 22 July 2026 plan: the one fixed by that date | possible | `07-numbers-numeric-prefixes-2.md` |
+| `drozamoyoxobewom` | a halfway draft | possible | `10-numbers-numeric-prefixes-5.md` |
+| `hwuvul zol` | past the point where the rules forbid it | possible | `14-comparison-bars.md` |
+| `wen` | for … only, and for nobody else | possible | `11-restrictors.md` |
+| `th+10%*` | 10 points likelier than before | possible | `02-numbers-free-forms-2.md` |
+| `gruowum` | somewhere among the last few | possible | `04-numbers-free-forms-4.md` |
+| `hwuvem zoel` | as much as they like; I leave it to them | possible | `14-comparison-bars.md` |
+| `h~_#e-` | in the first days, around the start date | possible | `04-numbers-free-forms-4.md` |
+| `thomamalazun zol` | more than Alazun may think | possible | `14-comparison-bars.md` |
+| `uom thonumum` | despite my anger | possible | `19-hooks-in-clause-4.md` |
+| `yuoxuvuvul` | No to fighting! (a slogan or a shout) | possible | `20-hook-prefixes.md` |
+| `vwozeduyol` | do the teacher's part | possible | `23-role-compounds-1.md` |
+| `blwuzom` | through their own doing | possible | `27-role-pointers-2.md` |
+| `zuwethun` | me as I am this time | possible | `23-role-compounds-1.md` |
+| `blwozom` | out of their own practice at it | possible | `27-role-pointers-2.md` |
+| `hwuvamx blalazun blazozon blal` | Alazun and Azozon allow it together | possible | `30-say-words.md` |
+| `thahum blerulal zol` | more than the rain accounts for | possible | `14-comparison-bars.md` |
+| `uom hwudem` | though it was Alazun's call to make | possible | `18-hooks-in-clause-3.md` |
+| `goxazuvoxal` | can be for swimming (ability after an act) | possible | `20-hook-prefixes.md` |
+| `thahuthum blerulal` | because of the rain, this time | possible | `22-label-reach.md` |
+| `hayebexol` | without being able to see right now | possible | `24-role-compounds-2.md` |
+| `uom thebem blerulal` | though it was only to happen if it rains | possible | `18-hooks-in-clause-3.md` |
+| `hanurulx` | on some nights | possible | `31-pronouns-and-plurality.md` |
+| `yobevamx` | Problems! | possible | `31-pronouns-and-plurality.md` |
+| `hahol` | with B as the only result | possible | `33-closed-root-endings.md` |
+| `thahum blarl thagom` | because that is my plan | possible | `34-stand-ins-and-dependents-1.md` |
+| `uom thelom` | sooner than expected | possible | `18-hooks-in-clause-3.md` |
+| `gonumul wlelazem` | angry, very much so | possible | `42-role-letter-structure-1.md` |
+| `dobathel` | a piece of health advice | possible | `40-values-and-sakes-1.md` |
+| `thlevemem zodozel vowurol` | something walks, and I doubt it is a dog | possible | `42-role-letter-structure-1.md` |
+| `dogozel ewen dodozel` | a name: “A Cat Like a Dog” | possible | `45-role-letter-structure-4.md` |
+| `thaburom` | in a way | possible | `untaught-01-clause.md` |
+| `wazabanan gelazem` | big by Japan's measure | possible | `untaught-02-endings-names.md` |
+| `wamezem haburom vunuvem` | rest just a little | possible | `untaught-01-clause.md` |
+| `zlagayul` | the guard, as a second name for the subject | possible | `42-role-letter-structure-1.md` |
+| `y(zalazun vezuvel) yol` | (Alazun is asleep:) do …, a side comment on why you say it | possible | `38-turn-words-2.md` |
+| `vobatham` | does my health good | possible | `40-values-and-sakes-1.md` |
+| `eror` | at the same time as him, the one just named | possible | `45-role-letter-structure-4.md` |
+| `y(zalazun vezuvel)` | (Alazun is asleep.), a remark that asks for no reply | possible | `38-turn-words-2.md` |
+| `xudatham` | On what does me good: … | possible | `40-values-and-sakes-1.md` |
+| `hragel hal` | three times and no more | possible | `untaught-14-restrictors.md` |
+| `zoel guderem hradol` | twice as expensive (as the one we are talking about) | possible | `untaught-17-comparatives.md` |
+| `gowurothal` | is the walking type | possible | `untaught-18-predication-labels.md` |
+| `thahum theyom` | B is the reason, and B is how I can tell | possible | `35-stand-ins-and-dependents-2.md` |
+| `zeyelx grobal gragel` | the first three people | possible | `untaught-28-numbers.md` |
+| `zual gruwul` | almost everyone | possible | `untaught-29-special-numbers.md` |
+
+### Forms that readers took another way
+
+At least two of three readers gave each of these 169 forms the same other meaning. That meaning may suit the form better than the suggested one, or show that the form would mislead.
+
+| Form | Suggested meaning | What readers took it for | Audit | Report |
+|---|---|---|---|---|
+| `bl_#e-` | the first day | the first form of something; its beginning | strong | `04-numbers-free-forms-4.md` |
+| `druobawaxobewom` | an umpteenth-to-last draft (the end is nowhere in sight) | an umpteenth draft, comically late in a long series (the meaning of `drobawaxobewom`) | strong | `10-numbers-numeric-prefixes-5.md` |
+| `homurol hanurul haor` | in the morning or at night, whichever comes first | preferably in the morning, or else at night | strong | `11-restrictors.md` |
+| `xoen` | A, and at the same time B | and before that; the second thing happened first | strong | `12-joins-1.md` |
+| `thogem dol` | more than I decided | as many as was decided (the meaning of `thogem doel`) | strong | `14-comparison-bars.md` |
+| `vrobaxal` | can come first | to come first; to take first place | strong | `06-numbers-numeric-prefixes-1.md` |
+| `druwamoyamoxaram` | a debt too small for whole units to show | a tiny remainder, with almost nothing left | strong | `08-numbers-numeric-prefixes-3.md` |
+| `drowubaxovaham` | a parent company, the one that another company came from | a second-rank or secondary office | strong | `09-numbers-numeric-prefixes-4.md` |
+| `grubamoyoxunugem` | a fact with a tenth missing | something only partly true | strong | `10-numbers-numeric-prefixes-5.md` |
+| `huer` | any other time, whichever you pick | there, or about that: the thing just mentioned (the meaning of `hruer`) | strong | `11-restrictors.md` |
+| `thobathem dol` | more than I should, for my health | as much as is good for one's health | strong | `14-comparison-bars.md` |
+| `zol wragel gral` | three more (cats than dogs) | in third place by amount | strong | `01-numbers-free-forms-1.md` |
+| `drawamoxadowem` | a voice of a few: the kind in single figures, one to nine | a voice that has been emptied or silenced | strong | `07-numbers-numeric-prefixes-2.md` |
+| `huor` | at the least preferred time: when's worst? | at the best time; when is best? (the meaning of `hor`) | strong | `11-restrictors.md` |
+| `vaor` | is at one of these steps, in their order | first one and then the other, in that order (the meaning of `vaol`) | strong | `13-joins-2.md` |
+| `xexar` | something happened at | now, about someone at (a place) | strong | `21-hooked-joins.md` |
+| `druwamoyagexezuyol` | a dialogue without a three-part structure | a dialogue without a twelve-part structure | strong | `08-numbers-numeric-prefixes-3.md` |
+| `thwozebebul` | speaking as a doctor | as a patient; as someone who takes medicine | strong | `23-role-compounds-1.md` |
+| `gwozruxonom` | someone whose practice is to take tales apart | someone who regularly undoes things | strong | `06-numbers-numeric-prefixes-1.md` |
+| `thuor` | I have an objection, which I'm not naming | for an unstated reason that counts for little | strong | `13-joins-2.md` |
+| `theguyothuom` | speaking for myself, I hope | hopefully, though not as part of one's role | strong | `22-label-reach.md` |
+| `vodaxan` | can do Odan, the thing with that name | to be able to do it, without saying what | strong | `25-role-compounds-3.md` |
+| `zol w+3e- gelazem` | the biggest, by three gazillionths | the biggest, but only by a tiny margin | strong | `01-numbers-free-forms-1.md` |
+| `than blerulal` | taking the rain into account | because of the rain | strong | `13-joins-2.md` |
+| `huxel` | either one of these, since | except when that happens (the meaning of `huel`) | strong | `21-hooked-joins.md` |
+| `xozuyexar` | now, about being able to do that | so can someone else; can do it too | strong | `24-role-compounds-2.md` |
+| `vahuyal vwal` | hugs, call that act A | just hugs, and does nothing else (the meaning of `vahuyal val`) | strong | `28-tag-pronouns-1.md` |
+| `hwudamx` | they agreed as one: one shared yes, not a yes from each | with their agreement; both of them said yes | strong | `30-say-words.md` |
+| `hwahowurol` | walking-style | as a walker, the way a typical walker would (the meaning of `hwazowurol`) | strong | `23-role-compounds-1.md` |
+| `doern` | a refusal to answer, a no-comment | a refusal; saying no to something proposed (the meaning of `duern`) | strong | `35-stand-ins-and-dependents-2.md` |
+| `hogareln` | at one of them (one Christmas) | in the manner of a particular Christmas tree or Christmas tradition | strong | `32-name-instances.md` |
+| `wobather goyom` | is something I'd recommend, for that sake | good for your body right now (the meaning of `wobathar goyom`) | strong | `41-values-and-sakes-2.md` |
+| `gadal` | holding only B | with something in it; containing | strong | `33-closed-root-endings.md` |
+| `thobathuem` | ought not to, for the sake of health | bad for one's body, with a feeling or pull about it | strong | `40-values-and-sakes-1.md` |
+| `theyurazozon` | suppose Azozon thinks … | in a situation that Azozon imagines or supposes | strong | `32-name-instances.md` |
+| `haral` | has happened, and the outcome is for good | with the result still in effect now | strong | `33-closed-root-endings.md` |
+| `thobathuem` | ought not to, for the sake of health | ought to, for the good of one's own body | strong | `46-vowel-series-and-tone-marks.md` |
+| `dazozorn` | that Azozon again, not the swan (points back to the word used as a name) | that same swan, the one named Azozon | strong | `untaught-02-endings-names.md` |
+| `yewum` | Likewise! Same to you! | Hooray! | strong | `untaught-04-plurality.md` |
+| `wadurom alam zahelan` | right behind Ahelan | behind someone, as quickly as possible | strong | `untaught-11-same-role-as-of.md` |
+| `yel hur` | when else? | does it also happen at some other time? (a yes-or-no question) | strong | `untaught-14-restrictors.md` |
+| `thahum blaral thal thul` | not only because of the money | because of the money and for no other reason | strong | `untaught-16-verb-stance-joins.md` |
+| `zawanx gradol` | two of you | all of you, and two things (you all do it to two) (the meaning of `zawanx dradol`) | strong | `untaught-03-pronouns-topic.md` |
+| `welazem halam` | long after | very soon after, right after | strong | `untaught-08-dependents.md` |
+| `xuon vayebel` | but look first | and then don't look (the meaning of `xun vayebel`) | strong | `untaught-09-linkers-sequence.md` |
+| `erom val` | and does nothing else meanwhile | while also doing something else | strong | `untaught-11-same-role-as-of.md` |
+| `thahum blalazun thur` | for some reason other than Alazun | because of Alazun, but only in a passing way | strong | `untaught-16-verb-stance-joins.md` |
+| `zarx zal` | only some of them | and some other people as well | strong | `untaught-15-joins.md` |
+| `thar zol` | more … than what? | on what grounds do you say so? | strong | `untaught-20-sakes.md` |
+| `gahul` | is the fault of | because of it, and someone is to blame | strong | `untaught-19-causation.md` |
+| `thugem blebal` | I can hear it | I can see or hear it through some device | strong | `untaught-23-knowing.md` |
+| `zol wragel gelazem` | the biggest, by three | third biggest, third in the ranking by size | possible | `01-numbers-free-forms-1.md` |
+| `graogel` | the first three | third in order (the meaning of `grogel`) | possible | `02-numbers-free-forms-2.md` |
+| `xruowal` | And so, right back to the first one: | finally; the last one in the list | possible | `04-numbers-free-forms-4.md` |
+| `drabamomoyonxuhudal` | juice titled "100 percent" | one-hundred-percent juice, pure juice | possible | `06-numbers-numeric-prefixes-1.md` |
+| `droebaxaral` | the first-of-the-month money | money labelled with a negative number, minus one (the meaning of `druebaxaral`) | possible | `07-numbers-numeric-prefixes-2.md` |
+| `drowamoyamoxobewom` | a zeroth draft, on the level we are on now | a draft ranked like a second cousin in a family | possible | `08-numbers-numeric-prefixes-3.md` |
+| `druwagexabowam` | a gathering that isn't thousands strong | a gathering that lacks a three-thousand-part structure | possible | `10-numbers-numeric-prefixes-5.md` |
+| `huar` | always, except at some time I'm not naming | sometimes, at a time I'm not naming (the meaning of `har`) | possible | `11-restrictors.md` |
+| `xor` | A or B, whichever matters more | something unnamed happens, whatever matters most (the meaning of `xar`) | possible | `12-joins-1.md` |
+| `zaer` | at least one person | someone there, at the place just mentioned | possible | `13-joins-2.md` |
+| `thobathum zoel` | enough to do harm | as much as is safe for the body | possible | `14-comparison-bars.md` |
+| `gruowal` | the very first, all the way back | the very last, counted from the end (the meaning of `gruobal`) | possible | `04-numbers-free-forms-4.md` |
+| `dragerxezuyol` | a dialogue in that same three | in three parts, the same number as before | possible | `06-numbers-numeric-prefixes-1.md` |
+| `wubam var` | one does the one and the other does the other; I'm not saying who | respectively, each in the order named | possible | `11-restrictors.md` |
+| `xuel` | anything but A or B | or anything but the one named next | possible | `12-joins-1.md` |
+| `thebam blruobal` | the last I heard | according to the last one of the sources | possible | `15-hosted-relations.md` |
+| `gruowamoyabal` | the most distant relative of that generation | youngest brother or sister | possible | `03-numbers-free-forms-3.md` |
+| `drowamoyadoxobewom` | a cousin draft, made from a sister of the draft that another one came from | a second-ranked draft at the current level | possible | `09-numbers-numeric-prefixes-4.md` |
+| `druobamoyoxuhunam` | a bottom-ten-percent team | the last tenth of some teamwork | possible | `10-numbers-numeric-prefixes-5.md` |
+| `gruwumoxaram` | a debt wiped in appearance only | a debt with only a tiny trace left | possible | `09-numbers-numeric-prefixes-4.md` |
+| `zoer` | which of these are tied | are they all equally so? | possible | `13-joins-2.md` |
+| `zrowamoyamol` | the person themself, the one a family is counted from | first cousin (the meaning of `zrowamoyadol`) | possible | `03-numbers-free-forms-3.md` |
+| `h_#1e` | on the umpteenth of never | on some date or other, left unsaid | possible | `04-numbers-free-forms-4.md` |
+| `zualx` | all of them | everyone together, as one group | possible | `12-joins-1.md` |
+| `zuar` | everyone but who | who else? | possible | `13-joins-2.md` |
+| `danozal aen dodozel` | a title: Animals, for Example Dogs | an animal, for example a dog, not as a title | possible | `17-hooks-in-clause-2.md` |
+| `humxual` | always, in the aftermath of | never since that event | possible | `21-hooked-joins.md` |
+| `yrowamoyamon` | Self!, said to yourself | Cousin! (calling out to a cousin) | possible | `03-numbers-free-forms-3.md` |
+| `wewem gelazem` | about that big | as big as something, which goes unnamed | possible | `15-hosted-relations.md` |
+| `ar blohahal` | whereabouts in the house? | in, inside the place named next | possible | `18-hooks-in-clause-3.md` |
+| `thuoxuvuvul` | speaking as someone against fighting | in a peaceful spirit, being against fighting | possible | `20-hook-prefixes.md` |
+| `g_#0e` | with its date called off | struck out or disqualified, with number zero | possible | `04-numbers-free-forms-4.md` |
+| `gwozwodeduyol` | someone who teaches themself (is self-taught) | a teacher, as their regular role | possible | `25-role-compounds-3.md` |
+| `x_#e` | Last day:, as a heading | finally; the last point in a list | possible | `04-numbers-free-forms-4.md` |
+| `gwar` | of A's kind | that same one, the one called A | possible | `28-tag-pronouns-1.md` |
+| `ual blarl` | outside the times when | once that is over; after coming out of that state | possible | `17-hooks-in-clause-2.md` |
+| `glwar` | of A's kind, said before the noun | that same one called A, said before the noun | possible | `28-tag-pronouns-1.md` |
+| `thewom blazozon zol` | more than Azozon makes them | more often than Azozon does | possible | `14-comparison-bars.md` |
+| `danaxoxohoyol` | a book for a child: a hook between two roots | a child's eye, or something like one | possible | `20-hook-prefixes.md` |
+| `thaxual blonam` | all things in the policy considered | for everyone the policy covers | possible | `21-hooked-joins.md` |
+| `thogethum` | I've decided to, just this once | I've decided to, though it does some harm | possible | `22-label-reach.md` |
+| `vodaxarl` | can do that, the concrete one | can do that same thing too | possible | `25-role-compounds-3.md` |
+| `thwuther` | for that same reason | this does a little harm, for now | possible | `26-role-pointers-1.md` |
+| `zwar zwel` | A, call them E | A and someone new, called E | possible | `29-tag-pronouns-2.md` |
+| `thagom thubom zol` | more than planned, and the plan was already more than usual | I plan for it to be more than usual | possible | `14-comparison-bars.md` |
+| `gwuver` | is doing so | is the one who is doing that | possible | `26-role-pointers-1.md` |
+| `zwozemx` | their practices, their crafts | the people who do that work, as a group | possible | `27-role-pointers-2.md` |
+| `hwudun` | gave the agreed stop word | with that person's agreement | possible | `30-say-words.md` |
+| `theyulazozon` | let's practice seeing it as Azozon does | as Azozon imagines it | possible | `32-name-instances.md` |
+| `helal` | used to, and that is over for good | used to, with nothing said about now | possible | `33-closed-root-endings.md` |
+| `thagom theyomalazun zol` | more than Alazun planned | I plan for it to be more than Alazun planned | possible | `14-comparison-bars.md` |
+| `wemethum gonumul` | angry, surprisingly so this time | surprisingly, more than expected | possible | `22-label-reach.md` |
+| `wwuzer` | as … as they are | too, likewise | possible | `26-role-pointers-1.md` |
+| `huxuer blozulul` | any other time since | at any time since (the meaning of `huxer blozulul`) | possible | `21-hooked-joins.md` |
+| `yenumuthal` | Always these untruths! | Lies, as a kind of thing! | possible | `22-label-reach.md` |
+| `gwuzuwen` | be me, play my part | is the one speaking, the one who says "I" | possible | `24-role-compounds-2.md` |
+| `blwudomx` | what this does to them and those around them | what was done to the one it happened to | possible | `27-role-pointers-2.md` |
+| `yel xahol` | What must follow from that? | does that follow? | possible | `36-sentence-linkers.md` |
+| `hwuyowurol` | with a remark about walking | as someone who walks (the meaning of `hwuzowurol`) | possible | `23-role-compounds-1.md` |
+| `zwarm` | A, for one | both of them, A and O, together | possible | `28-tag-pronouns-1.md` |
+| `yohumalx` | hooray from all of us! | hooray for someone and the people with them | possible | `31-pronouns-and-plurality.md` |
+| `theyuruwen` | suppose I thought … | as I imagine it; I suppose | possible | `32-name-instances.md` |
+| `thewol` | B alone makes it happen | makes someone do it (the meaning of `thewom`) | possible | `33-closed-root-endings.md` |
+| `thewol thahum` | because of B, which is the whole of what makes it happen | because of B, which is definitely how it happens | possible | `33-closed-root-endings.md` |
+| `blaerl` | it's agreed that … | that …, simply what the next sentence says | possible | `35-stand-ins-and-dependents-2.md` |
+| `welazem yalazun` | Alazun, I really need you! | Alazun!, called out with extra force | possible | `37-turn-words-1.md` |
+| `gowethem` | this thing of mine is one to use, for that sake | meant to help someone understand | possible | `41-values-and-sakes-2.md` |
+| `glohamul waburom duzudal` | a hot thing that is sort of soup | a soup that is sort of hot | possible | `43-role-letter-structure-2.md` |
+| `hedal` | exactly halfway between | between these two things and no others (the meaning of `hedam`) | possible | `33-closed-root-endings.md` |
+| `herth` | either way, whether that is so or not | in that case, going by the question just asked | possible | `34-stand-ins-and-dependents-1.md` |
+| `thoern` | I'm not saying whether | it is so, but I won't say more about it | possible | `35-stand-ins-and-dependents-2.md` |
+| `yom xezem` | Please give the other side | however, please … (the meaning of `yom xezerm`) | possible | `36-sentence-linkers.md` |
+| `yol yaol` | admit that … | yes, go ahead and do it! | possible | `38-turn-words-2.md` |
+| `y[=]` | the same call or cry again | "Equals!", calling out the sign itself | possible | `39-spans.md` |
+| `hobathem` | the way one should, for health | for the good of the body | possible | `40-values-and-sakes-1.md` |
+| `vowuroxuol` | can walk just now, though usually can't | can never walk (the meaning of `vowuroxul`) | possible | `46-vowel-series-and-tone-marks.md` |
+| `wubal` | respectively, each with its own and no other | respectively, the two lists matched in order | possible | `33-closed-root-endings.md` |
+| `horth` | as instructed | as I said | possible | `34-stand-ins-and-dependents-1.md` |
+| `thebem halam` | only after | only if something else happens afterward | possible | `35-stand-ins-and-dependents-2.md` |
+| `d=[]` | what exact words? | the same words as before | possible | `39-spans.md` |
+| `vugugem` | becomes Christian | is a Christian, or acts like one | possible | `untaught-02-endings-names.md` |
+| `thohel thahum` | because of B, and B was all it took | only if B happens, and because of B | possible | `35-stand-ins-and-dependents-2.md` |
+| `v(zazozon vezuvel)` | says in passing that … | says the words in the brackets | possible | `39-spans.md` |
+| `globulol` | a blue one | blue, describing Azozon | possible | `43-role-letter-structure-2.md` |
+| `yol vawan` | Be yourself | do something, you! | possible | `untaught-03-pronouns-topic.md` |
+| `dodozel dar dul` | which dog … not? | something other than the dog | possible | `untaught-05-questions.md` |
+| `thorm` | with a mind to B, partly so that B | on the understanding that …, expecting it in return | possible | `34-stand-ins-and-dependents-1.md` |
+| `guwathaol` | puts my skill to use | used as a tool for some purpose | possible | `46-vowel-series-and-tone-marks.md` |
+| `thahum hahom` | B is both the reason and the result (a vicious circle) | because of a fear so strong that it has this result | possible | `35-stand-ins-and-dependents-2.md` |
+| `glegol y[odoze]` | that word!, said of the word just quoted | the word as it is spelled, said as a call | possible | `38-turn-words-2.md` |
+| `th@<Sam>` | according to Sam | a side remark that names Sam | possible | `39-spans.md` |
+| `yawethom` | To friendship! (a toast) | hooray, I feel close to someone | possible | `40-values-and-sakes-1.md` |
+| `thobathuom` | at the expense of my health, by choice | it harms my body, and I want to push back | possible | `46-vowel-series-and-tone-marks.md` |
+| `zuwen vuern dabuyom` | I decline the apology | I refuse to apologize | possible | `untaught-08-dependents.md` |
+| `xugohum zalazun` | but the same holds of Alazun | but Alazun does not | possible | `untaught-09-linkers-sequence.md` |
+| `theguyom alam thewemum` | I'm hopeful now, after being worried | I'm hopeful about it and also worried | possible | `untaught-11-same-role-as-of.md` |
+| `hrobal hal` | only the first time | never, not even a first time | possible | `untaught-14-restrictors.md` |
+| `zar gradol` | one of the two | some two of them | possible | `untaught-15-joins.md` |
+| `wuarn` | disputedly | rejects what a claim or question takes for granted (the meaning of `vuarn`) | possible | `34-stand-ins-and-dependents-1.md` |
+| `thol thul` | I'm not impartial about it | my first reason is the main one; I give no judgment | possible | `untaught-16-verb-stance-joins.md` |
+| `glegon y@<Sam>` | calling a name as it is written | the name Sam as it is spelled | possible | `38-turn-words-2.md` |
+| `thobathuom` | at the expense of my health, and I choose that | it harms my body, and I want to push back | possible | `40-values-and-sakes-1.md` |
+| `thar zol` | more … than what? | on what grounds do you say it is more …? | possible | `untaught-17-comparatives.md` |
+| `thobatham thul` | it does nothing for my health | it's good for my health, but I give no judgment | possible | `untaught-20-sakes.md` |
+| `hodaxol valamal vul` | can't help laughing right now | can't laugh right now | possible | `untaught-22-intention.md` |
+| `hal hual` | not all the time | never, at any time | possible | `untaught-14-restrictors.md` |
+| `gonumuthuol blagayul` | angry as herself, not as the guard | angry at the guard personally, not as part of a role | possible | `untaught-18-predication-labels.md` |
+| `thagom thul` | not by any plan of mine | I plan to, and I give no judgment about it | possible | `untaught-22-intention.md` |
+| `honuhothahozum` | downstream | ahead, in the direction a jellyfish is facing (the meaning of `honuhothahozul`) | possible | `untaught-25-roles.md` |
+| `zudathumum` | this urge to get away, as a thing to talk about | I feel a need unmet and want to get away (the meaning of `thudathumum`) | possible | `40-values-and-sakes-1.md` |
+| `hual blohahal` | in every house | always, at the house | possible | `untaught-14-restrictors.md` |
+| `yum huvum` | please don't stop doing it | please don't do it anymore | possible | `untaught-24-residue.md` |
+| `vudurul h[zuwen guzemel]` | leaves with the words "I'm sleepy" | by the way, I'm sleepy | possible | `untaught-27-spans.md` |
+| `hradol blazurom` | twice that day | twice a day | possible | `untaught-28-numbers.md` |
+| `hudathumum` | in a way that makes me want to get away | feeling uneasy and wanting to get away while doing it | possible | `40-values-and-sakes-1.md` |
+| `gawetharl` | gives that same lasting payoff | good for our bond, in a way the next sentence tells | possible | `40-values-and-sakes-1.md` |
+| `dogudaxogudal` | coffee coffee: the ordinary, real kind | a drink made with coffee | possible | `untaught-26-compounds.md` |
+| `ayaxen` | we have time for one thing, all of us here | hello from Aya, who has time for one question or comment | possible | `untaught-26-compounds.md` |
 
 ## Counts
 
@@ -13,9 +532,9 @@ The user asked for a search of the forms with no reading, to see whether an intu
 
 A row is one kind of form, often several spellings. A rating is its agent's own judgment, and no one compared ratings between reports. **Strong** says that the parts add up to the meaning and that nothing clashes. It doesn't say that people would use the word: some strong ones are long and rarely needed. The parser refuses most of the open forms, so their sentences were checked with a working word in the form's place.
 
-## A shortlist
+## The audit's own shortlist
 
-The main session picked these from the strong ideas for the open list: short forms with an everyday use. They are a place to start, not a ruling.
+The main session picked these before the guess test, from the strong ideas for the open list: short forms with an everyday use. They are a place to start, not a ruling.
 
 **Commands and replies** (`37-turn-words-1.md`, `36-sentence-linkers.md`, `45-role-letter-structure-4.md`, `24-role-compounds-2.md`, `40-values-and-sakes-1.md`)
 

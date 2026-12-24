@@ -24,8 +24,8 @@ import { planJudging, plannedJudging, type JudgeCall } from "./lib/guess-test/ju
 import { paidRefusal } from "./lib/guess-test/paid.js";
 import { formResults, reportLines } from "./lib/guess-test/report.js";
 import { askJudge, askReaders, expectedJudging, isRecorded, JUDGE, nearOnce, recordedAsk, scoreAll, type Ask } from "./lib/guess-test/run.js";
-import { pickItems, SET_NAMES, type SetName } from "./lib/guess-test/sets.js";
-import { siteTaughtItems, taughtLines } from "./lib/guess-test/taught.js";
+import { pickItems, SET_NAMES, type Fits, type SetName } from "./lib/guess-test/sets.js";
+import { siteTaughtItems, taughtLines, unmetParts } from "./lib/guess-test/taught.js";
 import { costKnown, modelCaller, ModelIdUnsetError, UnknownModelError, type ModelCaller } from "./lib/models/registry.js";
 
 const STEP = "guess-test";
@@ -38,7 +38,7 @@ const cli = defineCli({
     "Writes tmp/state/guess-test/: replies.jsonl (replies by model, prompt and reader, reused by a rerun) and the\n" +
     "report. Procedure: docs/meta/procedures/fresh-reader.md.",
   flags: {
-    set: { type: "string", value: "SET", choices: [...SET_NAMES], help: "the audit's shortlist with as many taught forms, its strong or possible ideas, or every taught form" },
+    set: { type: "string", value: "SET", choices: [...SET_NAMES], help: "the audit's shortlist with as many taught forms made of parts already shown, its strong or possible ideas, or every taught form" },
     band: { type: "string", value: "BAND", choices: [...BANDS], help: "only the taught forms of this band" },
     form: { type: "string", gathers: true, value: "WORD", help: "only these forms, from the set or, without --set, from all the items" },
     items: { type: "string", path: true, value: "FILE", help: `the proposed forms (default ${AUDIT_ITEMS})` },
@@ -89,15 +89,17 @@ const glossOf = (sentence: string, form: string): string => {
   return morphGlossWords(sentence, tables).slice(before, before + form.split(" ").length).map((w) => w.gloss).join(" ");
 };
 const taught = siteTaughtItems(glossOf);
+const fits: Fits = { askable: (i) => !holdsForm(contextOf(i), i.form), fair: (i) => unmetParts(i.form, contextOf(i)).length === 0 };
 let items: GuessItem[];
 try {
-  items = pickItems({ set, band: flags.band as Band | undefined, forms }, taught.items, readItems(flags.items ?? join(REPO_ROOT, AUDIT_ITEMS)), (i) => !holdsForm(contextOf(i), i.form));
+  items = pickItems({ set, band: flags.band as Band | undefined, forms }, taught.items, readItems(flags.items ?? join(REPO_ROOT, AUDIT_ITEMS)), fits);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);
 }
 const plan = planCalls(items, { readers: Number(flags.readers), tables });
-for (const line of taughtLines(taught)) console.log(line);
+const barLines = set === "shortlist" ? [`the bar: taught forms made only of parts their summaries show, ${taught.items.filter((i) => fits.askable(i) && fits.fair(i)).length} of the ${taught.items.filter(fits.askable).length} that can be asked`] : [];
+for (const line of [...taughtLines(taught), ...barLines]) console.log(line);
 for (const item of plan.withheld) console.log(`not asked: ${itemId(item)}: the summaries hold \`${item.form}\``);
 if (plan.calls.length === 0) {
   console.log("no form is left to ask about");
@@ -157,7 +159,11 @@ try {
   }
   console.log(`${STEP}: a run needs --over-cap`);
 }
-if (flags["dry-run"]) process.exit(0);
+if (flags["dry-run"]) {
+  // A pipe takes the prompts in parts, and an exit before it has them all would cut off the estimate.
+  await new Promise<void>((done) => process.stdout.write("", () => done()));
+  process.exit(0);
+}
 
 try {
   const answers = await askReaders(plan.calls, askReader);
@@ -168,6 +174,7 @@ try {
     `Readers: ${reader.model.id}, ${flags.readers} each way. Judge: ${judge.model.id}.`,
     `${spentLine(STEP, estimate, spent)}.`,
     ...taughtLines(taught).slice(0, 1),
+    ...barLines,
   ];
   writeFileSync(out, reportLines({ title: `Guess test: ${set ?? "forms"}`, judged, results: formResults(judged, scoreAll(answers, tables)), withheld: plan.withheld, notes }).join("\n"));
   console.log(`report: ${out}`);

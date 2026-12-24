@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { GuessItem, Origin } from "./items.ts";
-import { pickItems, spreadTaught } from "./sets.ts";
+import { fairSpread, pickItems, spreadTaught } from "./sets.ts";
 
 const item = (form: string, from: Origin): GuessItem => ({ form, sentence: form, english: "", meaning: "", spellings: [form], from });
 const taught = Array.from({ length: 40 }, (_, i) => item(`t${i}`, { kind: "taught", row: `t${i}`, anchor: "x.md#one", band: i % 4 === 0 ? "advanced" : "beginner", wordKind: i % 2 ? "v content" : "z tag" }));
 const idea = (form: string, rating: "strong" | "possible" | "weak", shortlist: boolean): GuessItem => item(form, { kind: "proposed", report: "a.md", row: form, rating, shortlist });
 const ideas = [idea("s1", "strong", true), idea("s2", "strong", false), idea("p1", "possible", false), idea("w1", "weak", true), idea("held", "strong", true)];
-const pick = (wanted: Partial<Parameters<typeof pickItems>[0]>) => pickItems({ forms: [], ...wanted }, taught, ideas, (i) => i.form !== "held");
+const pick = (wanted: Partial<Parameters<typeof pickItems>[0]>) => pickItems({ forms: [], ...wanted }, taught, ideas, { askable: (i) => i.form !== "held", fair: (i) => i.from.kind !== "taught" || i.from.band === "advanced" });
 const forms = (items: readonly GuessItem[]) => items.map((i) => i.form);
 const kindOf = ({ from }: GuessItem) => (from.kind === "taught" ? `${from.band} ${from.wordKind}` : from.rating);
 
@@ -24,6 +24,20 @@ describe("the taught forms of a shortlist", () => {
     const got = pick({ set: "shortlist" });
     assert.deepEqual(forms(got).slice(0, 3), ["s1", "w1", "held"]);
     assert.equal(got.length, 3 + 2);
+  });
+
+  it("keep each fair form of the whole spread, and replace only the unfair ones", () => {
+    const whole = spreadTaught(taught, 8);
+    const unfair = new Set([whole[0], whole[5]]);
+    const got = fairSpread(taught, (i) => !unfair.has(i), 8);
+    assert.deepEqual(got.slice(0, 6), whole.filter((i) => !unfair.has(i)));
+    assert.equal(new Set(got).size, 8);
+    assert.ok(got.every((i) => !unfair.has(i)));
+  });
+
+  it("are only those whose parts the summaries show, while the other sets keep the rest", () => {
+    assert.deepEqual(pick({ set: "shortlist" }).slice(3).map(kindOf), ["advanced z tag", "advanced z tag"]);
+    assert.equal(pick({ set: "taught" }).length, 40);
   });
 });
 

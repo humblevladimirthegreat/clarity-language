@@ -46,7 +46,7 @@ A finding that changes what the grammar accepts or rejects is a design question 
 
 The user writes that line, or tells a session to. No phase owner writes one for its own story.
 
-**What is asked.** `--set` takes `shortlist` (the audit's shortlist, some ideas it rated weak, and as many taught forms as there are ideas to ask), `strong`, `possible` or `taught`; `--band` and `--form` narrow it. Taught forms are made from the grammar rows at each run, and the command prints how many rows gave none and why. Proposed forms come from the audit's items file, or from `--items FILE`.
+**What is asked.** `--set` takes `shortlist` (the audit's shortlist, some ideas it rated weak, and as many taught forms as there are ideas to ask, each made only of parts that its summaries show), `strong`, `possible` or `taught`; `--band` and `--form` narrow it. Taught forms are made from the grammar rows at each run, and the command prints how many rows gave none and why. Proposed forms come from the audit's items file, or from `--items FILE`.
 
 **Forms not asked.** The command names each form that its summaries already hold, and asks nobody about it. Many are words the pages teach in one place and an idea puts in another. Such an idea has not failed; it is untested.
 
@@ -60,7 +60,7 @@ The user writes that line, or tells a session to. No phase owner writes one for 
 Read it in its own order:
 
 1. **The judge's known pairs.** When the judge got more than one in ten wrong, don't trust the verdicts below them.
-2. **The share guessed.** The taught forms are the bar. A share among proposed forms means nothing alone, only beside theirs, and the weak ideas should come out well below. A taught form that a reader knew with no summaries is left out of the bar and listed.
+2. **The share guessed.** The taught forms are the bar. In `shortlist` they are forms that a reader could work out, since a form with a new stem or letter only shows that it must be taught. A share among proposed forms means nothing alone, only beside theirs, and the weak ideas should come out well below. A taught form that a reader knew with no summaries is left out of the bar and listed.
 3. **The forms by verdict.** *Guessed*, *mistaken for* an accepted word one letter away, *another meaning* that most readers agreed on, or *split*. Read what the readers went by before you rely on a verdict: a sentence can give a form's meaning away.
 4. **Another way to say it.** The parser accepts each of these words in the gap, which doesn't mean that it says the same thing. Read its gloss.
 

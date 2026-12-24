@@ -3,7 +3,7 @@ import { describe, it } from "node:test";
 
 import type { GrammarFile } from "../../../src/grammar/types.ts";
 import { formRuns } from "./items.ts";
-import { readingPath, siteTaughtItems, taughtItems, taughtLines, wordPattern } from "./taught.ts";
+import { readingPath, siteTaughtItems, taughtItems, taughtLines, unmetParts, wordPattern } from "./taught.ts";
 
 const page = (band: string, ...sections: string[]) => `---\nband: ${band}\n---\n# Page\n\n${sections.join("\n\n")}\n`;
 const example = (ageben: string, english: string, note = "") => `> \`${ageben}\`\n>\n> "${english}"${note}`;
@@ -22,6 +22,17 @@ describe("patterns", () => {
     assert.notEqual(wordPattern("vowurol"), wordPattern("vowuror"));
     assert.notEqual(wordPattern("thagom"), wordPattern("thebam"));
     assert.equal(wordPattern("A"), undefined);
+  });
+});
+
+describe("the parts a reader has not met", () => {
+  const text = "Text with `zazozon vowurol.` and `thagom`, and dezuver outside the code marks.";
+  it("are the letters no word of the text has in the same slot, a content root left out", () => {
+    assert.deepEqual(unmetParts("vezuvel", text), []);
+    assert.deepEqual(unmetParts("dezuver", text), ["pos d", "ending r"]);
+    assert.deepEqual(unmetParts("thagol", text), []);
+    assert.deepEqual(unmetParts("thebam", text), ["root eba"]);
+    assert.deepEqual(unmetParts("vezuvel dowurol", text), ["pos d"]);
   });
 });
 
