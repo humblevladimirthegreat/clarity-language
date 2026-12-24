@@ -295,4 +295,10 @@ describe("outline --prose", () => {
     assert.deepEqual(out.missing, ["can.md#sheet", "no.md#x"]);
     assert.deepEqual(out.lines.filter((l) => l.startsWith("==")), ["== can.md#ability", "== can.md#next"]);
   });
+
+  it("with a pattern prints only the whole sentences that match, in the page's Markdown, and names a section with none", () => {
+    page("prose/beginner/joins.md", ["# Joins {#joins}", "## Links {#links}", '<a id="a-link"></a>', "First one. A *link* joins `x`, e.g. two words. Last.", "", "> A link in an example.", "", "## Rest {#rest}", "Nothing here."].join("\n"));
+    const out = proseDump(["joins.md#links", "joins.md#rest"], dir, /link/);
+    assert.deepEqual(out.lines, ["== joins.md#links", "A *link* joins `x`, e.g. two words.", "", "== joins.md#rest", "(no sentence matches /link/)"]);
+  });
 });

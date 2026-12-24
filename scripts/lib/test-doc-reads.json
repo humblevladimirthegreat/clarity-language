@@ -4024,11 +4024,10 @@
     "tracked": true
   },
   "scripts/outline.test.ts": {
-    "hash": "4e73dc8e13bb",
+    "hash": "140f3534ef1f",
     "reads": [
       "docs/grammar/terminology.md",
       "package.json",
-      "src/parse/tokens.ts",
       "tsconfig.json"
     ],
     "tracked": true
