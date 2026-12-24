@@ -1317,6 +1317,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1508,6 +1509,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1694,6 +1696,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2131,6 +2134,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2300,6 +2304,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2468,6 +2473,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2704,6 +2710,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2868,6 +2875,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -3097,6 +3105,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call hung
   - solver-truth-check 2026-12-24: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call hung
   - form-guess-runs 2026-12-24: helped, 1 `diagnose-background` fire on the paid `shortlist` run; the owner let it go on and read its output, with no rerun; no heredoc call hung, and `deny-stdin-read` never fired
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, 0 `deny-stdin-read` and 0 `diagnose-background` fires; no heredoc call ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3474,6 +3483,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, not a follow-ups refill; the probe matched the owner reading `follow-ups.md` to add an item
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3663,6 +3673,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3887,6 +3898,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: helped, weakly: 1 fire (P1b, before call 47), then no chain of three lone lookups; little lookup work was left
   - form-guess-runs 2026-12-24: helped, 1 fire in `1ef0905b` near call 24; the lookups after it went out together (calls 25 and 26, 27 to 29, 30 and 31), with no later one-lookup chain
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: helped, `lookup-chain` fired once, after calls 50 to 52 (114k weighted at 237k to 244k of context); no one-lookup chain followed, and the owner's next lookups were chained into its edit calls (53 and 54)
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -4041,6 +4053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4278,6 +4291,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -4454,6 +4468,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, 1 fire in the run and no later chain
   - form-guess-runs 2026-12-24: not exercised, no later chain followed the one fire
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, one `lookup-chain` fire and no later chain, so the second nudge never came due
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4604,6 +4619,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4754,6 +4770,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4903,6 +4920,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -5052,6 +5070,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -5296,6 +5315,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -5442,6 +5462,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -5588,6 +5609,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -5734,6 +5756,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -5878,6 +5901,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -6022,6 +6046,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, 3 and then 4 review workers ran at once, none running tests, and no nudge fired
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -6166,6 +6191,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -6309,6 +6335,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -6453,6 +6480,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -6596,6 +6624,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -6738,6 +6767,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -6934,6 +6964,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, the match was a copy of paid replies; no `full-runs.jsonl` line was corrected
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -7069,6 +7100,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -7203,6 +7235,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -7336,6 +7369,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -7465,6 +7499,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -7593,6 +7628,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -7721,6 +7757,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -7860,6 +7897,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -7997,6 +8035,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -8117,6 +8156,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -8276,6 +8316,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -8393,6 +8434,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -8532,6 +8574,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -8648,6 +8691,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -8764,6 +8808,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -8991,6 +9036,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: helped, the warning came (20:10:01) before the tests were written; the fixture story is the made-up `foo`, no lint failed on a fixture name, and no rename touched a JSON file
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -9103,6 +9149,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -9268,6 +9315,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -9393,6 +9441,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, its trigger was not met: no owner made 10 one-search turns past 150k; P1a's lookups there came three to a turn
   - form-guess-runs 2026-12-24: not exercised, no run of 10 one-search turns past 150k context
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, trigger not met: past 150k context the longest run of lookup-only turns was 4 (calls 48 to 52, about 157k)
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -9500,6 +9549,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -9607,6 +9657,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -9966,6 +10017,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -10068,6 +10120,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -10169,6 +10222,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -10265,6 +10319,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -10399,6 +10454,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -10490,6 +10546,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -10581,6 +10638,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -10827,6 +10885,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -10984,6 +11043,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -11159,6 +11219,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -11227,6 +11288,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -11294,6 +11356,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, the pack has no *Machine stops* section, and the one long wait (5.3 min) was the full `verify` (317 s)
   - solver-truth-check 2026-12-24: not exercised, the pack has no *Machine stops* section
   - form-guess-runs 2026-12-24: not exercised, the pack has no *Machine stops* section, and its long gaps were paid runs
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for the 266 s lock wait (the baseline of `page-parser-differences`), and the 4.6 min gap is the owner's own full `verify`
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -11362,6 +11425,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -11430,6 +11494,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: harm, by its **Harm:** line: C3 was committed (call 57) on a `--changed --lints` pass alone (call 53, 57 s) and its page tests by name (call 51); the full `verify` passed later, so nothing slipped through. On C1 and C2 it helped: `--lints` (call 42) found a test-hook fault first, and the scoped check then passed at once (call 43, 79 s); still `regressed`, since the revert of `dcff54227` already conflicted once
   - solver-truth-check 2026-12-24: helped, P1b ran `--changed --lints` first (call 48), fixed what it found, ran it again until it passed (call 54), and its full scoped check (call 55) then failed on a test and on no lint job
   - form-guess-runs 2026-12-24: not exercised, the one `verify -- --changed` (call 18) passed at once, without `--lints` before it
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, no scoped check failed on a lint job; C5 edited docs and the owner ran no `--lints` round, and its one scoped check (call 60, 64 s) passed first time
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -11622,6 +11687,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -11734,6 +11800,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, its trigger was not met: the recorded tests passed, and so did the full `verify`
   - solver-truth-check 2026-12-24: not exercised, its trigger was not met: both full verifies passed
   - form-guess-runs 2026-12-24: not exercised, the recording step named no failing test and the full verify passed
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, trigger not met: the full `verify` after the recording steps passed
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -11802,6 +11869,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -11903,6 +11971,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -12044,6 +12113,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -12157,6 +12227,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -12205,6 +12276,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, the `sleep 240` waited on a paid run with no scoped check left to run beside it
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -12288,6 +12360,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -12369,6 +12442,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -12404,6 +12478,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -12452,6 +12527,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -12484,6 +12560,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-184 Tell a subagent once when a turn outlived its cache
 
@@ -12510,6 +12587,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-185 Warn a timing batch to run old and new source in turn
 
@@ -12535,6 +12613,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-186 Share the scene checkout helper that runs a script without tsx
 
@@ -12546,7 +12625,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** agents that build a copied checkout to run a repo script in, or tune one for time: how many tries it takes, and whether they copy from `scripts/grammar-sets.test.ts`
 - **Harm:** a helper shaped by one script that the second caller has to work around
 - **Probe:** `phase-owner: bash /registerHooks|experimental-transform-types|sceneCheckout/` or `worker: bash /registerHooks|experimental-transform-types|sceneCheckout/`
-- **Status:** deferred: a later retro finds another agent that builds a copied checkout to run a repo script in, or tunes one for time
+- **Status:** dormant (was deferred: a later retro finds another agent that builds a copied checkout to run a repo script in, or tunes one for time)
 - **Runs:**
   - knowledge-realizer-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
   - solver-interpreter-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
@@ -12557,6 +12636,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-187 Tune a slow test only when its own timings can reach the budget
 
@@ -12578,6 +12658,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-188 Read the failing sentence before a solver fix
 
@@ -12598,6 +12679,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, no owner fixed a solver answer; the probes asked what the solver answers, to write rules
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-189 Name a leaf's two checks as two calls in its brief
 
@@ -12618,6 +12700,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, the 7 briefs told the workers to run no build or test
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-190 Stop timing slow solver code at the first slow size
 
@@ -12638,6 +12721,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, its trigger was not met: the one timed run asked all 7,532 questions in 48 s, once
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-191 Read and draft the next cluster before waiting for the baseline
 
@@ -12657,6 +12741,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, the one `--wait` (call 63) was on the full `verify` at the phase's end, with no cluster left to draft
   - solver-truth-check 2026-12-24: not exercised, the `--wait` call (P2 call 39) was on the full `verify` at the phase's end, with no cluster left to draft
   - form-guess-runs 2026-12-24: not exercised, `verify -- --wait` blocked for under a minute (call 18)
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-192 Run engine-diff once, after a phase's last cluster
 
@@ -12675,6 +12760,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-193 Print only the matching sentences of a section with outline --prose --grep
 
@@ -12691,6 +12777,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: no effect, P1b printed 13 sections whole to quote from (calls 24 and 25, 34k of carry) and wrote its own sentence printer, `tmp/scratch/sentences.ts` (call 28); the one `--grep` (P1a call 31) searched for no quote
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, no page sentence was hunted to quote; the probe matched the text of an edit to OPT-141's entry (call 58)
 
 ### OPT-194 Run a sweep diff beside the baseline or full verify, its output in a file
 
@@ -12707,6 +12794,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, probe matched nothing
   - solver-truth-check 2026-12-24: not exercised, probe matched nothing
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-195 Ask the engine about a long list before sorting it by hand
 
@@ -12723,6 +12811,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - reload-installs-packages 2026-12-24: not exercised, its trigger was not met: no list of examples was sorted
   - solver-truth-check 2026-12-24: not exercised, its trigger was not met: scripts grouped the 875 differences, and none was sorted by hand
   - form-guess-runs 2026-12-24: not exercised, the lists sorted were readers' answers, which the engine can't judge
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, trigger not met: no list of examples was sorted
 
 ### OPT-196 Start the full verify only once the commit has returned
 
@@ -12738,6 +12827,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Runs:**
   - solver-truth-check 2026-12-24: not exercised, its trigger was not met: P2's commit (call 33) had returned before its full `verify` (call 37)
   - form-guess-runs 2026-12-24: not exercised, probe matched nothing
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-197 Look for the user's decisions before reading code at preflight
 
@@ -12751,6 +12841,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: report /^PARKED/`
 - **Status:** trial
 - **Runs:**
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-198 Have the edit-time hook see pathlib writes
 
@@ -12764,6 +12855,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /\.write_(?:text|bytes)\(/` or `worker: bash /\.write_(?:text|bytes)\(/`
 - **Status:** trial
 - **Runs:**
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-199 Write the guess test's results as JSON with --json
 
@@ -12777,6 +12869,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /guess-test -- --set/`
 - **Status:** trial
 - **Runs:**
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-200 Let the guess test make up to 8 calls at once with --at-once
 
@@ -12790,3 +12883,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /guess-test -- --set/`
 - **Status:** trial
 - **Runs:**
+  - runner-tooling-follow-ups-2026-12-24 2026-12-24: not exercised, probe matched nothing
