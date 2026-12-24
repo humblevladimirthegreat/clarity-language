@@ -40,7 +40,7 @@ z-{lion} | g-guard
 
 An entry of any other kind is refused, as is a paragraph whose sentences are of two types.
 
-**A type is not a claim that holds.** *Lion can talk*, *Lion doesn't walk* and *Lee says Lion walks* are facts too. Each entry carries its `commitment`, and its `owner` when a source or a holder has the claim. Use a bare claim as true only when the commitment is `yes`.
+**A type is not a claim that holds.** *Lion can talk*, *Lion doesn't walk* and *Lee says Lion walks* are facts too. Each entry carries its `commitment`, and its `owner` when a source or a holder has the claim, or when the claim is [the content of a telling](interpreter.md#standing). Use a bare claim as true only when the commitment is `yes`.
 
 ## Packs
 <a id="packs"></a>
