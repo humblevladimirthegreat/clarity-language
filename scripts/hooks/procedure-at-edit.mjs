@@ -310,7 +310,9 @@ export const WARNINGS = [
       "record came from. Run `--save` only before a second engine edit, so the next diff shows that edit alone. For the check, run " +
       "`npm run verify -- --changed`, then `npm run engine-diff -- --diff` in the foreground in its own call (Bash timeout 600000 ms, since a " +
       "base it computes adds a few minutes), never in the background with a wait loop; when the call moves to the background, run " +
-      "`npm run engine-diff -- --wait` in the foreground. When you also want `npm run sweep -- --diff`, start it first, in its own call with " +
+      "`npm run engine-diff -- --wait` in the foreground. A phase owner runs it once, after its last cluster and before the full `verify`, " +
+      "since it compares the whole story with the fork; run one earlier only when the next cluster builds on the engine change being right. " +
+      "When you also want `npm run sweep -- --diff`, start it first, in its own call with " +
       "`run_in_background`, since it takes about 4 minutes and no heavy slot, and collect it with `npm run sweep -- --wait` in the foreground.",
   },
 ];

@@ -284,6 +284,12 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run sweep -- --wait`/);
   });
 
+  it("warns a phase owner to run engine-diff once, after its last cluster", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "engine-diff");
+    assert.match(warning.text, /A phase owner runs it once, after its last cluster and before the full `verify`/);
+    assert.match(warning.text, /run one earlier only when the next cluster builds on the engine change being right/);
+  });
+
   it("warns a page-readers run to chain the quick checks in front of the scoped verify", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "page-readers");
     const [name] = runNames("npm run -s page-readers -- --write | tail -3; npm run -s verify -- --changed");
