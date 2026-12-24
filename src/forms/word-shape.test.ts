@@ -157,7 +157,7 @@ describe("the shape rows of the word grammar (grammar-tables.md#shape-rows)", ()
       ["ragel", "citation", ["citation.2"]],
       ["=+", "citation", ["citation.2"]],
       ["abalbbal", "citation", ["citation.4"]], ["zabalbbal", "prefixedWord", ["prefixedWord.4"]],
-      ["erulal", "citation", ["citation.4", "citation.5"]],
+      ["erulal", "citation", ["citation.4"]], ["erulalal", "citation", ["citation.4", "citation.5"]],
       ["guwathamam", "prefixedWord", ["prefixedWord.4"]],
       ["ragexabal", "citation", ["citation.1"]],
     ];
