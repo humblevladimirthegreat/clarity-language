@@ -9,9 +9,11 @@ import { checkSlot, slotMatches, unitMatches } from "./slot-match.js";
 import { tokenizeUtterance } from "../forms/tokenize.js";
 import type { LexWord } from "./types.js";
 import { GRAMMAR_SETS } from "../grammar/sets.generated.js";
+import { GRAMMAR_FILES } from "../grammar/index.js";
 import { jobOfText } from "../forms/inventory.js";
 import { loadDefaultTables } from "./default-tables.js";
 import { HOOK_MEMBER_SETS } from "../forms/hook-members.js";
+import { CLOSED_ENTRIES, withLexiconClosedRoots } from "../closed-roots.js";
 
 /** The overlay whose row's sense form the tree writes as `form`: of the first of `sets` that holds it. */
 const overlayOf = (form: string, sets: readonly string[] = OVERLAY_SETS) => {
@@ -328,5 +330,19 @@ describe("slot-match: a number body's sign, as an offset from now reads it", () 
     assert.equal(slotMatches({ body: { sign: ["-"] } }, lex("brul")), true);
     assert.equal(slotMatches({ body: { sign: ["+", "-"] } }, lex("gramol")), false);
     assert.equal(slotMatches({ body: { sign: ["+", "-"] } }, lex("thavurom")), false);
+  });
+});
+
+describe("slot-match: a root named by its pronoun's job", () => {
+  /** The slots that refuse the generic pronoun its plural. */
+  const generic = GRAMMAR_FILES.flatMap((file) => file.constructions ?? []).find((row) => row.id === "genericPlural")!.slots!;
+  const plural = (raw: string) => ({ raw, pos: ROLE.subject, ending: "named", plural: true, family: { kind: "content", roots: [raw.slice(1, 4)] } }) as unknown as LexWord;
+  const refused = () => ["zeyenx", "zalenx"].map((raw) => generic.some((slot) => slotMatches(slot, plural(raw))));
+
+  it("follows a trade of topic and generic: zalenx is refused as the generic pronoun is, and zeyenx is not", () => {
+    assert.deepEqual(refused(), [true, false]);
+    const [star, person] = ["star", "person"].map((name) => CLOSED_ENTRIES.find((entry) => entry.name === name)!) as [(typeof CLOSED_ENTRIES)[number], (typeof CLOSED_ENTRIES)[number]];
+    const traded = new Map([[star.root, { emoji: person.emoji, root: star.root }], [person.root, { emoji: star.emoji, root: person.root }]]);
+    withLexiconClosedRoots(traded, () => assert.deepEqual(refused(), [false, true]));
   });
 });

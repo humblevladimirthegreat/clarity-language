@@ -10,6 +10,7 @@ import { closedDerived, closedRootNow } from "../closed-roots.js";
 import { memberStemParts } from "../forms/series-parts.js";
 import { memberJobs } from "../forms/set-jobs.js";
 import type { ClosedPronounJob } from "../grammar/sets.generated.js";
+import type { SlotRoot } from "../grammar/types.js";
 import type { Ending } from "./types.js";
 
 /** A pronoun's parts, its root spelled as the lexicon being read spells it. */
@@ -34,6 +35,9 @@ export function pronounParts(job: ClosedPronounJob): PronounParts {
 
 /** The lexicon root of the pronoun whose job is `job` (`uwe` for `speaker`): for a reader of the root, whatever its ending. */
 export const pronounRoot = (job: ClosedPronounJob): string => pronounParts(job).root;
+
+/** The letters of a root a row's slot names: read when the slot is, since a pronoun's root follows the lexicon being read. */
+export const slotRootText = (root: SlotRoot): string => (typeof root === "string" ? root : pronounRoot(root.pronoun));
 
 /** Whether `root` is a pronoun's, so a word on it names no one of its own. */
 export const isPronounRoot = (root: string): boolean => [...partsByJob().values()].some((parts) => parts.root === root);

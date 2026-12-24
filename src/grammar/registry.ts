@@ -6,6 +6,7 @@
 import { expandFiles, rowSite } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
 import type { ConstructionRow, GrammarFile, RegistryEntry, WordRule } from "./types.js";
+import { slotRootText } from "../parse/pronoun-parts.js";
 
 /**
  * `summary` is for maintainers (Ageben terms allowed). `reader`, when set, explains the construction in gloss notation
@@ -33,7 +34,7 @@ export function memberRowIds(file: string, row: ConstructionRow): Map<string, st
   const at = setSlot(row);
   const ids = new Map<string, string>();
   if (!row.eachMember || at < 0) return ids;
-  for (const member of expandFiles([{ file, constructions: [row] }])[0]!.constructions ?? []) ids.set(member.slots![at]!.root!, member.id);
+  for (const member of expandFiles([{ file, constructions: [row] }])[0]!.constructions ?? []) ids.set(slotRootText(member.slots![at]!.root!), member.id);
   return ids;
 }
 

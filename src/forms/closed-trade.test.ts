@@ -42,6 +42,7 @@ const { formatReadings } = await import("../interpret/cli.js");
 const { constructionKey } = await import("../interpret/classes.js");
 const { readData } = await import("../repo-paths.js");
 const { formOfJob } = await import("./inventory.js");
+const { ConstructionError } = await import("../parse/enforce.js");
 
 const inventory = defaultFormInventory();
 const tables = createClassifyTables(readData("lexicon-published.csv"), overlaysAsCommitted(readData("lexicon-overlays.csv")), readData("lexicon-compounds.csv"), inventory, builtWordParser(inventory));
@@ -85,4 +86,16 @@ describe("a trade of two evidential senses and of the pronouns committed to the 
       assert.deepEqual(valuesOf(text), expected);
     });
   }
+
+  it("refuses the plural on the generic pronoun's new spelling, and reads the topic pronoun's as a topic (a row's slot names each by its job)", () => {
+    const refusal = (text: string) => {
+      try {
+        parseWithTables(text, tables);
+        return undefined;
+      } catch (error) {
+        return error instanceof ConstructionError ? error.rejection : String(error);
+      }
+    };
+    assert.deepEqual(["zalenx vowurol.", "zeyenx vowurol."].map(refusal), ["genericPlural", "topicUnbound"]);
+  });
 });

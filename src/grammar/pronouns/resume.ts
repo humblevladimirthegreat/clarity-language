@@ -335,8 +335,8 @@ export const grammar = {
       rejection: "genericPlural",
       slotsList: "rejected",
       slots: [
-        { roles: ["subject", "object", "extraNoun"], root: "eye", endings: ["named"], plural: true },
-        { seam: "x", rightRoots: ["eye"], endings: ["named"], plural: true },
+        { roles: ["subject", "object", "extraNoun"], root: { pronoun: "generic" }, endings: ["named"], plural: true },
+        { seam: "x", rightRoots: [{ pronoun: "generic" }], endings: ["named"], plural: true },
       ],
       status: "allowed",
       message: "the generic pronoun already means people at large, so it takes no -x",

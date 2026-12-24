@@ -85,6 +85,10 @@ describe("wordShapeHit", () => {
   it("names the three-letter-root row for its cite form, which has no PoS letter", () => {
     assert.equal(wordShapeHit("analul", { miss: true })?.id, "reserved.hookCompound.threeLetterRoot");
   });
+  it("names the stacked-hook row for a three-letter root on a stacked hook, which is no word", () => {
+    assert.deepEqual(["vabamuel", "vabaluel", "vabamaol"].map((text) => wordShapeHit(text)?.id), Array(3).fill("reserved.hookCompound.threeLetterRootStackedHook"));
+    assert.equal(wordShapeHit("vowuroluel"), undefined);
+  });
   it("answers a swap's rows inside it and the grammar's after it, never from the other's memo", () => {
     const grammarHit = (text: string) => withWordShapeRows(wordShapeRowsOf(GRAMMAR_FILES), () => wordShapeHit(text))?.id;
     withWordShapeRows(ROWS, () => assert.equal(wordShapeHit("geaxavuvul")?.id, "fixture.twoHookVowels"));

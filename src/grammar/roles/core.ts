@@ -371,7 +371,7 @@ export const grammar = {
       id: "roleCompoundStem",
       shape: "word",
       rejection: "roleCompoundStem",
-      slots: [{ endings: ["named"], rightRoots: ["uwe", "awa", "aya"] }],
+      slots: [{ endings: ["named"], rightRoots: [{ pronoun: "speaker" }, { pronoun: "listener" }, { pronoun: "youAndMe" }] }],
       slotsList: "rejected",
       status: "open",
       note: "It is neither an event nor a label.",

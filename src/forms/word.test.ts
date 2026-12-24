@@ -53,6 +53,7 @@ const WORDS: [string, object][] = [
   ["zuoxavuvuthol", { pos: ROLE.subject, ending: "concrete", family: { kind: "x", xFamily: "hookPrefix", leftRoots: [], hook: "against", rightRoots: ["avuvu"], reachVowel: "back" } }],
   ["bluoxavuvul", { pos: ROLE.extraNoun, bl: true, ending: "concrete", family: { kind: "x", xFamily: "hookPrefix", leftRoots: [], hook: "against", rightRoots: ["avuvu"] } }],
   ["awalalual", { ending: "concrete", family: { kind: "hookCompound", leftRoot: "awala", leftEnding: "concrete", hook: "outOf" } }],
+  ["vowuroluel", { pos: ROLE.verb, ending: "concrete", family: { kind: "hookCompound", leftRoot: "owuro", leftEnding: "concrete", hook: "through" } }],
   ["ululon", { ending: "named", family: { kind: "content", roots: ["ululo"] } }],
   ["dragemxezuyol", { pos: ROLE.object, ending: "concrete", family: { kind: "x", xFamily: "numeric", leftRoots: [], rightRoots: ["ezuyo"], numberStem: { marker: "+", groups: [{ mantissa: "3" }] }, approx: true } }],
   ["zragexahehaxowurel", { pos: ROLE.subject, ending: "concrete", family: { kind: "x", xFamily: "numeric", leftRoots: [], rightRoots: ["aheha", "owure"], numberStem: { marker: "+", groups: [{ mantissa: "3" }] } } }],
@@ -75,13 +76,13 @@ const WORDS: [string, object][] = [
 
 // Spellings no word has: a bad mark or span, a missing group separator, a code with an exponent, percent or x,
 // a hooked join or hook prefix the shape refuses, a numeric prefix on a body it refuses, a reversed stack, an ending
-// letter after a bare marker symbol, a comma (spoken `the`) between a letter and a digit of a code.
+// letter after a bare marker symbol, a comma (spoken `the`) between a letter and a digit of a code, a three-letter root + a stacked hook.
 const REJECTED = [
   "d^<iPhone>", "~+", "d[=]", "d[hi", "hewezathwazar", "hrovothamol", "g#1.9vm", "grobayenavemel", "zrezayol", "z_1xb",
   "vwazuwuruxam", "zoxarl", "guelxavuvul", "gorxahehal", "zolovelrawal", "zragexal", "zrageyuxezuyol", "zruabaxezuyol",
   "zroebaxezuyol", "zragexezuyerl", "zrawamoxolamal", "zrawamoyagexolamal", "zrowamoyamoxolamal", "zruwugexezuyol",
   "zruwagexolamal", "zrubayoxezuyol", "hweral", "zwazuduyethel", "yoal", "wuwathuroar", "g+l", "g+m", "g#r", "g_#l",
-  "=+l", "g_b,12", "g_1,b", "g_a1,b2", "grebuthebadol", "grebathebul",
+  "=+l", "g_b,12", "g_1,b", "g_a1,b2", "grebuthebadol", "grebathebul", "vabamuel", "vabaluel",
 ];
 
 describe("parseWord", () => {
