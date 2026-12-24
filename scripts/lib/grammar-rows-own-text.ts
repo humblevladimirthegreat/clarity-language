@@ -86,7 +86,7 @@ export function ownSummaries(pages: readonly string[], options: { base?: string 
 }
 
 /** One owned sentence that names a data home (or several, joined with ` + `): what the home gives (undefined for `drop`), and the forms only the sentence holds. */
-export type HomePair = { anchor: string; about: NoiseKind | "row"; home: string; says: string; gives?: string; leavesOut: string[] };
+export type HomePair = { anchor: string; about: NoiseKind | "pending" | "row"; home: string; says: string; gives?: string; leavesOut: string[] };
 
 const formsIn = (text: string): string[] => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
 
@@ -102,7 +102,7 @@ export function homePairs(files: readonly GrammarFile[], say: SayTemplate): Home
     invariant(says !== undefined, `${anchor}: the home ${home} gives no sentence`);
     return stripFormTags(says);
   };
-  const named = sentences.flatMap((s) => (!("home" in s) || s.home === undefined ? [] : [{ anchor: s.anchor, about: s.about ?? ("row" as const), homes: [s.home].flat(), says: stripFormTags(s.says) }]));
+  const named = sentences.flatMap((s) => (!("home" in s) || s.home === undefined ? [] : [{ anchor: s.anchor, about: s.about ?? (s.kind === "pending" ? "pending" as const : "row" as const), homes: [s.home].flat(), says: stripFormTags(s.says) }]));
   return named.map(({ homes, ...rest }): HomePair => {
     const s = { ...rest, home: homes.join(" + ") };
     if (s.home === "drop") return { ...s, leavesOut: formsIn(s.says) };
@@ -118,7 +118,7 @@ export function reportHomes(pages: readonly string[], say: SayTemplate, files: r
   const pairs = homePairs(files, say).filter((p) => pages.includes(p.anchor.slice(0, p.anchor.indexOf("#"))));
   const lines = ["# Summary sentences and their data homes", "", "Each sentence a grammar file owns beside what its data home gives in its place: `now` the owned text, `home` the replacement, `leaves out` a form only the owned text holds."];
   const counts: string[] = [];
-  for (const about of [...NOISE_KINDS, "row"] as const) {
+  for (const about of [...NOISE_KINDS, "pending", "row"] as const) {
     const own = pairs.filter((p) => p.about === about);
     if (!own.length) continue;
     const same = own.filter((p) => p.gives === p.says);

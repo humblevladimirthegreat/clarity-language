@@ -23,6 +23,10 @@ export const AGEBEN_CONSONANTS = [
   "r",
 ] as const;
 
+/** A place-name root with no consonant cluster has at least this many letters and ends in {@link PLACE_CLOSE} and a vowel. */
+export const PLACE_MIN_LETTERS = 7;
+export const PLACE_CLOSE = "n";
+
 /**
  * Whether `root` is a legal place-name root (place-name-roots.md#place-name-roots): a vowel first and last,
  * consonant runs between single vowels, no **-l** / **-m** + `r` seam, and either a cluster or at least
@@ -30,7 +34,7 @@ export const AGEBEN_CONSONANTS = [
  */
 export function isPlaceRootShape(root: string): boolean {
   if (!/^[aeou]([bdgvzmnhwylr]+[aeou])+$/.test(root) || /[lm]r/.test(root)) return false;
-  return /[^aeou]{2}/.test(root) || (root.length >= 7 && root.at(-2) === "n");
+  return /[^aeou]{2}/.test(root) || (root.length >= PLACE_MIN_LETTERS && root.at(-2) === PLACE_CLOSE);
 }
 
 /**

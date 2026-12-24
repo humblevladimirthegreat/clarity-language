@@ -14,7 +14,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #phonotactics-word-shape: 8 grammar row cites (src/grammar/)
+- #phonotactics-word-shape: 9 grammar row cites (src/grammar/)
 - #phonotactics: 2 grammar row cites (src/grammar/)
 - #number-word-exception: 11 grammar row cites (src/grammar/)
 - #syllabic-l: 7 grammar row cites (src/grammar/)
@@ -116,7 +116,7 @@ A code (marker `re`{data-form=form.numberMarker.label}) may hold letters as well
 The role letter plus `r`{data-form=none} already tells you a number is coming, so a code never sounds like a root. You'll meet the `'` only inside a code.
 
 ### Syllabic `l`{data-form=none} {#syllabic-l}
-<!-- Agent summary: a hosted extra noun writes `l`{data-form=form.wordMark.hosted} after its `b`{data-form=form.roleLetter.extraNoun}. Before a vowel, `bl`{data-form=none} is one ordinary start of a beat (`blazozon`). When the hosted word is a number (`r`{data-form=none} next), the `l`{data-form=none} is a beat of its own, like the end of English *bottle*, and `r`{data-form=none} starts the next beat: `bragel` /bɹä.ɡe̞l/ vs `blragel` /bl̩.ɹä.ɡe̞l/ = *bl-ra-gel*. So no syllable inside the word ends on a consonant (the edge table counts it as a held beat, not a close), and the consonant that closes the last beat still ends the word. The only beat with no vowel letter; it can be held like a vowel. -->
+<!-- Agent summary: a hosted extra noun writes `l`{data-form=form.wordMark.hosted} after its `b`{data-form=form.roleLetter.extraNoun}. Before a vowel → `bl`{data-form=none} is one ordinary start of a beat (`blazozon`). When the hosted word is a number (`r`{data-form=none} next) → the `l`{data-form=none} is a beat of its own, like the end of English *bottle*, and `r`{data-form=none} starts the next beat (`bragel` /bɹä.ɡe̞l/ vs `blragel` /bl̩.ɹä.ɡe̞l/ = *bl-ra-gel*). So no syllable inside the word ends on a consonant (the edge table counts it as a held beat, not a close), and the consonant that closes the last beat still ends the word. The only beat with no vowel letter; it can be held like a vowel. -->
 
 A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, has `l`{data-form=form.wordMark.hosted} after its `b`{data-form=form.roleLetter.extraNoun}. Before a vowel, `bl`{data-form=none} is one ordinary start of a beat (`blazozon` /blä.zo̞.zo̞n/). A number word has no vowel there, because its `r`{data-form=none} comes next. When the hosted word is a number, say the `l`{data-form=none} as a beat of its own, like the end of English *bottle* <IpaPlay file="En-us-bottle.mp3" label="bottle" />. The `r`{data-form=none} then starts the next beat as usual.
 

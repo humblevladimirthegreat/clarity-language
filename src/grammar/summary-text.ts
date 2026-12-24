@@ -10,7 +10,7 @@ import { bandLessons } from "../../docs/grammar/.vitepress/lib/reading-order.js"
 import { stripFormTags } from "../forms/form-tag.js";
 import { sidebarPage } from "../lint/learning-order.js";
 import { MEMBER, sideString } from "./expand.js";
-import { adviceText, homeByName, HomeNameError, type HomeKind } from "./summary-homes.js";
+import { adviceText, homeByName, HomeNameError, namesHome, type HomeKind } from "./summary-homes.js";
 import type { AgentText, ConstructionRow, GrammarFile, NoiseKind, OwnedText, PairException, TemplateKind } from "./types.js";
 
 /** Every stage page, by its file name: the pages whose agent summaries are rendered. */
@@ -145,6 +145,8 @@ export function summaryTextProblems(files: readonly GrammarFile[], templateProbl
       }
   }
   const orders = files.flatMap((f) => (f.summaries?.order ?? []).map((o) => ({ ...o, file: f.file })));
+  // The sections whose summary takes a sound row's sentence, or is to once the review is through, by the row's id.
+  const soundsAt = new Map<string, string[]>();
   for (const o of orders) {
     const problem = (message: string) => out.push({ file: o.file, entry: `order ${o.anchor}`, message });
     if (orders.find((other) => other.anchor === o.anchor) !== o) {
@@ -166,16 +168,29 @@ export function summaryTextProblems(files: readonly GrammarFile[], templateProbl
     }
     const seen = new Set<string>();
     for (const ref of o.order) {
-      const named = refs.has(ref) || !ref.startsWith("near ") ? undefined : nameProblem(ref, files);
+      const named = refs.has(ref) || !namesHome(ref) ? undefined : nameProblem(ref, files);
       if (seen.has(ref)) problem(`names ${ref} twice`);
-      else if (ref.startsWith("near ")) {
+      else if (namesHome(ref)) {
         if (named) problem(`names ${ref}: ${named}`);
       }
       else if (!refs.has(ref)) problem(`names ${ref}, which owns no one sentence there`);
       seen.add(ref);
     }
+    for (const ref of [...seen, ...waiting]) if (ref.startsWith("sound ")) soundsAt.set(ref.slice(6), [...(soundsAt.get(ref.slice(6)) ?? []), o.anchor]);
     for (const ref of refs.keys()) if (!seen.has(ref) && !waiting.has(ref)) problem(`leaves out ${ref}, which owns a sentence there`);
   }
+  const ids = new Set<string>();
+  for (const f of files)
+    for (const r of f.sounds ?? []) {
+      const problem = (message: string) => out.push({ file: f.file, entry: r.id, message });
+      if (ids.has(r.id)) problem("two sound rows have the id");
+      ids.add(r.id);
+      if (!/^sound\.[a-z][A-Za-z]*$/.test(r.id)) problem("a sound row's id is `sound.` and a name in camelCase");
+      const cited = [r.cite].flat().map((c) => c.anchor);
+      const sections = soundsAt.get(r.id) ?? [];
+      if (!sections.length) problem("no section's order list names the sound row, so no summary states it");
+      for (const anchor of sections) if (!cited.includes(anchor)) problem(`the summary of ${anchor} states the row, which does not cite that section`);
+    }
   for (const [anchor, own] of at) if (!orders.some((o) => o.anchor === anchor)) out.push({ file: own[0]!.file, entry: textRef(own[0]!, own[0]!.file), message: `${anchor}: no order list names the section's sentences` });
   return out;
 }

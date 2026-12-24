@@ -53,6 +53,12 @@ export type Size = keyof typeof SIZE_VOWELS;
 /** Kinds with no size: every feeling would be `none`, which says nothing the consonant hasn't. Every other kind needs one. */
 export const UNSIZED_KINDS: ReadonlySet<Kind> = new Set(["mind"]);
 
+/** Kinds no tail suffix has: a five-letter root + `lV` / `mV` + **-l** / **-m** spells a hook compound, and counting words take a full second root. */
+export const NO_SUFFIX_KINDS: ReadonlySet<Kind> = new Set(["nature", "mind", "counting"]);
+
+/** Jobs in the order they are tested: the first that fits is a thing's shape. */
+export const JOB_ORDER = ["takes-away", "holds", "order"] as const satisfies readonly Shape[];
+
 /** The `kind` of a country or territory row, which takes a place-name root and no tail. */
 export const PLACE_KIND = "named";
 
