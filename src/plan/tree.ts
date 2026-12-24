@@ -4,8 +4,8 @@
  * reader takes its steps from the tree, and the machine is read off it (docs/meta/ageben-plan.md). Browser-safe: no Node
  * APIs.
  */
-import { shape, type Each, type JoinRun, type Shape } from "../interpret/evaluate.js";
-import type { Frame, Reading, Term } from "../interpret/types.js";
+import { reached, shape, type Each, type JoinRun, type Shape } from "../interpret/evaluate.js";
+import type { Reading, Term } from "../interpret/types.js";
 
 /** A node of a sentence. `path` is the evaluator's (`PlanNode`) from the sentence down, with a bare `e` where the evaluator numbers each member of a set. */
 export type PlanTree =
@@ -21,9 +21,6 @@ type Part = { shape: Shape; path: string };
 type SetAt = { each: Each; path: string };
 
 export const under = (path: string, seg: string): string => (path ? `${path}/${seg}` : seg);
-
-/** Whether a set given in an earlier step reaches this one: the binder's word, with no list of its own here. */
-export const reached = (f: Frame): boolean => f.key === "joinSeries:everythingBut" && f.family === "binder" && !f.hosted;
 
 /** Each act in a shape, and each *every* set given there, outermost first. */
 function actsAndSets({ shape: s, path }: Part): { acts: Reading[]; sets: SetAt[] } {

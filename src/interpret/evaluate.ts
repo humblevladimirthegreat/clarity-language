@@ -115,6 +115,9 @@ export function stepVerb(reading: Reading, sentence: Reading = reading): { root:
  */
 export type Each = { every: boolean; role: ClaimRole; list: Term; binder?: Frame; place?: Detail };
 
+/** Whether a set given in an earlier step reaches this one: the binder's word, with no list of its own here (universals-domains.md#bound-tags). */
+export const reached = (f: Frame): boolean => f.key === "joinSeries:everythingBut" && f.family === "binder" && !f.hosted;
+
 /** How a refusal names an {@link Each}: its role letter, or `place`. */
 const eachName = (each: Each): string => (each.place ? "place" : each.role);
 

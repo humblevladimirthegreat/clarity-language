@@ -216,6 +216,14 @@ export function commandFrames(reading: Reading): Frame[] {
 }
 
 
+/** A host that takes every verb, for text that is read and never run: with it {@link commandBeyond} says only what no host could run. */
+export const ANY_HOST: Host<unknown> = {
+  handler: () => () => {
+    throw new Error("this text is read, never run");
+  },
+  refer: () => ({ kind: "none" }),
+};
+
 /**
  * What puts a command (or one member of its clause join) beyond the loop: a frame on neither `PASS_THROUGH` nor
  * `COMPOSES` (and on a prohibition, any `COMPOSES` frame), a time hinge, a clause join the walk does not run (and any

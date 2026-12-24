@@ -3,11 +3,13 @@ import { existsSync, readFileSync } from "node:fs";
 import { describe, it } from "node:test";
 
 import { grammarHeadings } from "../lint/grammar-anchors.js";
+import { spellGloss } from "../knowledge/spell.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { grammarFile } from "../repo-paths.js";
-import { ACTION_PARTS, readActions, type ActionRecord, type ActionRole } from "./actions.js";
+import { ACTION_PARTS, readActions, stepsOf, type ActionRecord, type ActionRole, type HowSteps } from "./actions.js";
 import type { Reading } from "./types.js";
 import { memberText } from "../forms/set-jobs.js";
+import { rootOf } from "../realize/words.js";
 
 const tables = loadDefaultTables();
 const wizard = readActions(readFileSync(new URL("./fixtures/actions-wizard.txt", import.meta.url), "utf8"), tables);
@@ -129,6 +131,88 @@ describe("readActions gaps", () => {
       r!.gaps.map((gap) => [gap.part, gap.entry?.label]),
       [["needs", "see.needs"]],
     );
+  });
+});
+
+/** The one record of a description whose lines are in morph gloss, by label. */
+function described(lines: Record<string, string>): ActionRecord {
+  const text = Object.entries(lines).map(([label, gloss]) => {
+    const spelled = spellGloss(gloss, tables);
+    assert.ok("text" in spelled, JSON.stringify(spelled));
+    return `@ ${label}\n${spelled.text}\n`;
+  });
+  const [only, ...rest] = readActions(text.join("\n"), tables);
+  assert.equal(rest.length, 0);
+  return only!;
+}
+
+describe("readActions on a method", () => {
+  const HOLD = "z-tag.A | d-tag.O | v-hold | th-CAUSE | [th-if | bl-that-clause]";
+  const [CARRY, OPEN, SEE] = ["carry", "open", "see"].map((verb) => `z-←tag.A | d-←tag.O | v-${verb}`) as [string, string, string];
+  const by = (steps: string): ActionRecord => described({ "get.how": `${HOLD} | ${steps}` });
+  const verbs = new Map(["luggage", "door", "eye", "find-lens"].flatMap((sense) => [[rootOf({ sense }, tables), sense] as const]));
+  const drawn = (s: HowSteps): string => (s.kind === "step" ? `${s.prohibition ? "not " : ""}${verbs.get(s.verb) ?? s.verb}` : s.kind === "join" ? `${s.run}(${s.members.map(drawn).join(", ")})` : `${s.sense}(${drawn(s.yes)})`);
+
+  it("groups the steps as each join runs them, and takes one act alone", () => {
+    const table: [string, string][] = [
+      [CARRY, "luggage"],
+      [`[${CARRY} | x-and-then | ${OPEN}]`, "sequence(luggage, door)"],
+      [`[${CARRY} | x-and.open | ${OPEN}]`, "anyOrder(luggage, door)"],
+      [`[${CARRY} | x-and-then-not | ${OPEN}]`, "thenNot(luggage, not door)"],
+      [`[${CARRY} | x-or-else | ${OPEN}]`, "backup(luggage, door)"],
+      [`[${CARRY} | x-and-then | SCOPE[${OPEN} | x-or-else | ${SEE}]]`, "sequence(luggage, backup(door, eye))"],
+      [`[${CARRY} | x-and-then | SCOPE[${OPEN} | x-and.open | ${SEE}] | x-and-then | ${CARRY}]`, "sequence(luggage, anyOrder(door, eye), luggage)"],
+      [`[${CARRY} | x-and-then | ${OPEN} | [th-if | bl-that-clause] | z-←tag.O | g-big]`, "sequence(luggage, if(door))"],
+    ];
+    for (const [steps, tree] of table) {
+      const { hows, gaps } = by(steps);
+      assert.deepEqual([hows.length, gaps], [1, []], steps);
+      assert.equal(drawn(hows[0]!.steps), tree, steps);
+    }
+  });
+
+  it("gives the result, and each step's roles", () => {
+    const { hows } = by(`[z-←tag.A | [d-book | d-tag.U] | v-carry | x-and-then | z-←tag.A | d-←tag.O | v-give | b-tag.E]`);
+    assert.equal(root(hows[0]!.result), rootOf({ sense: "hold" }, tables));
+    assert.deepEqual(stepsOf(hows[0]!.steps).map((step) => step.roles.map(roleText)), [["z=a", `d=u:${rootOf({ sense: "book" }, tables)}`], ["z=a", "d=o", "b=e"]]);
+  });
+
+  it("refuses a cause that is no act, naming the step", () => {
+    const table: [string, string][] = [
+      ["z-←tag.O | g-big", "step 1: it says what something is"],
+      [`[${CARRY} | x-and-then | z-←tag.O | g-big]`, "step 2: it says what something is"],
+      [`[${CARRY} | x-and-then | z-←tag.O | [in | bl-folder]]`, "step 2: it says what something is"],
+      [`[${CARRY} | x-and-then | z-door | v-exist]`, "step 2: it says that something exists"],
+      [`[${CARRY} | x-and-then | ${SEE} | x-and-then | z-←tag.A | d-←tag.O | v-open-able]`, "step 3: it holds something that no run"],
+      [`[${CARRY} | x-and-then | z-←tag.A | h-already | d-←tag.O | v-open]`, "step 2: it holds something that no run"],
+      [`[${CARRY} | x-and-then | z-←tag.A | th-MAY | d-←tag.O | v-open]`, "step 2: it holds something that no run"],
+      [`[${CARRY} | x-and-then | z-←tag.A | d-←tag.O | [v-open | v-not]]`, "step 2: it is no act to do"],
+      [`[${CARRY} | x-or.open | ${OPEN}]`, "step 1: its acts are joined by a word that no run follows"],
+    ];
+    for (const [steps, why] of table) {
+      const { hows, gaps } = by(steps);
+      assert.deepEqual([hows.length, gaps.length], [0, 1], steps);
+      assert.ok(gaps[0]!.why.startsWith(why), `${steps}: ${gaps[0]!.why}`);
+    }
+    // A result with no cause is no method.
+    assert.equal(described({ "get.how": "z-{lion} | d-door | v-hold" }).gaps[0]?.part, "how");
+  });
+
+  it("keeps the ways to do one task in their order, beside its call", () => {
+    const { hows, calls, gaps, verb } = described({
+      "get.how-open": `${HOLD} | ${OPEN}`,
+      "get.call": "th-NOTIONAL-rehearse | z-tag.A | [d-book | d-tag.O] | v-hold | b-tag.E",
+      "get.how-carry": `${HOLD} | ${CARRY}`,
+      "get.how": `${HOLD} | ${SEE}`,
+    });
+    assert.deepEqual(labels(hows), ["get.how-open", "get.how-carry", "get.how"]);
+    assert.deepEqual([calls.length, gaps, verb], [1, [], rootOf({ sense: "hold" }, tables)]);
+  });
+
+  it("takes all four tags on a call line", () => {
+    const { calls, gaps } = described({ "give.call": "th-NOTIONAL-rehearse | z-tag.A | d-tag.O | [in | [bl-house | b-tag.U]] | v-give | b-tag.E" });
+    assert.deepEqual(gaps, []);
+    assert.deepEqual(calls[0]!.roles.map((r) => r.tag), ["open", "back", "front", "close"]);
   });
 });
 

@@ -3,7 +3,8 @@
  * at again. Browser-safe: no Node APIs.
  */
 import type { ClassifyTables } from "../parse/classify.js";
-import { methodAct } from "./entry-type.js";
+import { stepsOf } from "../interpret/actions.js";
+import { readMethod } from "./entry-type.js";
 import { nameOf } from "./names.js";
 import { liveEntries, namesOf, type Entry } from "./pack.js";
 import { filled, meets, shapesOf } from "./rule-map.js";
@@ -17,7 +18,10 @@ import type { Store } from "./store.js";
 export function usersOf(store: Store, name: string, tables: ClassifyTables): Entry[] {
   const ids = new Set(store.entries.filter((e) => nameOf(e) === name).flatMap(namesOf));
   const calls = store.manifests.flatMap((m) => m.functions).filter((f) => f.name === name).flatMap((f) => f.record.calls.map((c) => shapesOf([c.reading], tables).claims[0]!));
-  const steps = (method: Entry) => shapesOf([methodAct(method.text, tables)!], tables).claims.filter((step) => step.says.size);
+  const steps = (entry: Entry) => {
+    const method = readMethod(entry.text, tables);
+    return "why" in method ? [] : stepsOf(method.steps).map((step) => shapesOf([step.reading], tables).claims[0]!);
+  };
   const hasStep = (e: Entry): boolean => calls.length > 0 && e.type === "method" && steps(e).some((step) => calls.some((call) => meets(call, filled(step))));
   const isFrom = (e: Entry): boolean => [e, ...(e.joined ?? [])].some(({ from }) => from?.some((id) => ids.has(id)));
   return liveEntries(store).filter((e) => nameOf(e) !== name && (isFrom(e) || hasStep(e)));

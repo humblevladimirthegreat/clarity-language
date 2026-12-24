@@ -7028,16 +7028,18 @@
     "tracked": true
   },
   "src/interpret/actions.test.ts": {
-    "hash": "36ef4d0b7dd2",
+    "hash": "4658de18cb21",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "docs/grammar/beginner/causation.md",
+      "docs/grammar/beginner/clause-sequence.md",
       "docs/grammar/beginner/questions.md",
       "docs/grammar/intermediate/cause.md",
       "docs/grammar/intermediate/fill-ask-roles.md",
       "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/scope-islands.md",
       "docs/grammar/intermediate/tag-pronouns.md",
       "package.json",
       "src/interpret/fixtures/actions-wizard.txt",

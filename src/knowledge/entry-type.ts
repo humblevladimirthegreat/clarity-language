@@ -1,10 +1,9 @@
 /**
  * What an entry is, read from its own readings (docs/meta/knowledge-store.md#types): its statement kinds, and the steps
- * and commitment of its standing. The store has no frame rule of its own: a method's shape is `readActions`'s `gives`
- * convention with a sequence of acts as the cause. Browser-safe: no Node APIs.
+ * and commitment of its standing. The store has no frame rule of its own: a method's shape is `readActions`'s `how` part.
+ * Browser-safe: no Node APIs.
  */
-import { SERIES } from "../grammar/jobs.generated.js";
-import { readActions } from "../interpret/actions.js";
+import { readActions, type ActionHow } from "../interpret/actions.js";
 import { statementKind } from "../interpret/kinds.js";
 import { framePath, readingTree, type FramePath } from "../interpret/match.js";
 import { commitment, standingOf, type Commitment, type OwnerKind, type Step } from "../interpret/standing.js";
@@ -47,11 +46,11 @@ export function readingStanding(reading: Reading): EntryStanding & { type?: "fac
   return { ...standing, ...(type ? { type } : {}) };
 }
 
-/** What a method's text says to do: the sequence of acts that is the cause of its result; nothing when the text is no method. */
-export function methodAct(text: string, tables: ClassifyTables): Reading | undefined {
-  const act = readActions(`@ task.gives\n${text}`, tables)[0]?.gives[0]?.act;
-  return act?.claim.clauses?.kind === "list" && act.claim.clauses.values["series"] === SERIES.and ? act : undefined;
+/** The method a text says, or why it says none. */
+export function readMethod(text: string, tables: ClassifyTables): ActionHow | { why: string } {
+  const [record] = readActions(`@ task.how\n${text}`, tables);
+  return record!.hows[0] ?? { why: record!.gaps.map((gap) => gap.why).join("; ") };
 }
 
-/** Whether a text says how a task is done: a result, and as its cause a sequence of acts. */
-export const isMethod = (text: string, tables: ClassifyTables): boolean => methodAct(text, tables) !== undefined;
+/** Whether a text says how a task is done: a result, and as its cause an act, or acts joined as the evaluator runs them. */
+export const isMethod = (text: string, tables: ClassifyTables): boolean => !("why" in readMethod(text, tables));

@@ -175,6 +175,15 @@ A verb handler's behaviour is described in Ageben, so a tool can read what an ac
 
 A record goes by the one verb of its calls, so a call with no verb is a gap. A yields line may have another verb, or none, with its blank in a role or in the place: *where is O?* (`yel zwol el blar.`) is what pointing at O tells. A tag on that line stands for the call's role with the same tag.
 
+A **`how` line** says one way to do the task: a result, as on a gives line, whose cause is the steps that bring it about. The record's `hows` holds each one's result and steps.
+
+- **The steps** are one act, or acts joined as the [evaluator](interpreter-hosts.md#the-host) runs them (`shape`), a group in braces included. Each step has its verb and its roles, as a call has. `stepsOf` lists them in text order.
+- **A step that is no act is refused**, by its number: a label, a place, *there is X*, a bare *not*, or a stance that no run of an act can have. A question or a statement with its act word never gets that far, since the parser takes no `/y/` word inside a clause.
+- **Several `how` lines for one task** are other ways to do it. They keep the text's order, and none is ranked.
+- **A task needs no call line** when it has only `how` lines, since its result names it.
+
+A tag on any line is A, O, E or U.
+
 A part the grammar cannot say yet is left out of a description and not invented. A part the convention does not cover comes back in `gaps`, named and not guessed.
 
 ## Parse or reading
