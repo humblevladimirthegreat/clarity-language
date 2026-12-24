@@ -86,7 +86,7 @@ An idea the refill does not write stays in its folder: the next refill reads it 
 ### The clean-up
 
 1. `git rm` every idea file `S.md` lists under *Written* or *Stale*, and no other. Leave each idea under *Left*.
-2. For each file removed, run `npm run page-refs -- <path>` and fix any link to it outside `docs/backlog/` and `docs/plans/`, naming the story that took it by filename in backticks.
+2. For each file removed, run `git grep -n '<name>' -- ':!docs/backlog' ':!docs/plans'` with its file name (`page-refs` reads no idea) and fix any link to it, naming the story that took it by filename in backticks.
 3. Run `npm run verify -- --changed`, and commit as `{story} C: remove N ideas the stories took`.
 
 The refill fixes nothing itself: it writes stories and run-state files, removes the idea files its stories took, and probes in `tmp/scratch/`. It never edits `AGENTS.md`, anything under `.claude/`, `data/`, `docs/grammar/`, `src/` or `scripts/`, `package.json`, or this epic, never writes into `docs/backlog/ideas/agent-created/` or `docs/backlog/ideas/root-cause/`, and never links to a file under `docs/backlog/` or `docs/plans/`: it names it by filename in backticks. No style pass, recall check or checkpoint work. The owner's final report ends with the line `refill: written N, auto N, stale N, left N`, and names, story by story, each decision the refill settled, flagged ones first, and each one the user is still asked for.
