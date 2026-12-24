@@ -642,7 +642,7 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 ### Generic pronoun {#generic-pronoun}
 <!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. The speaker chooses between a general claim (`zeyen`) and their own experience. No number, no `-x`{data-form=form.pluralMark.plural}. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. Cue: same root as `eyel` *person*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #generic-pronoun | rows ab5667e43048 | prose d31e4cfdac68 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #generic-pronoun | rows 848f23e105aa | prose d31e4cfdac68 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/pronouns/resume.ts)
 form eye
 row genericPlural | word | allowed | rejects genericPlural
