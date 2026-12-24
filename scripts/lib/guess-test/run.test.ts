@@ -9,7 +9,7 @@ import type { CallRecord } from "../fresh-reader.ts";
 import type { CompleteResult } from "../models/provider.ts";
 import { planCalls } from "./ask.ts";
 import type { GuessItem, Origin } from "./items.ts";
-import { planJudging } from "./judge.ts";
+import { JUDGE_ROUNDS, planJudging } from "./judge.ts";
 import { formResults, reportLines, resultJson } from "./report.ts";
 import { askJudge, askReaders, expectedJudging, fewAtOnce, isRecorded, recordedAsk, scoreAll } from "./run.ts";
 
@@ -63,11 +63,13 @@ async function run(calls: CallRecord[], made: { n: number }) {
     ...setup,
     call: async (_, prompt) => {
       made.n++;
-      return structured(judging.find((c) => c.prompt === prompt)!.entries.flatMap((e, n) => {
+      const asked = judging.find((c) => c.prompt === prompt)!;
+      return structured(asked.entries.flatMap((e, n) => {
         const one = (guess: string, k: number) => ({ n: n + 1, reading: "abc"[k], verdict: guess === "=" ? "same" : guess === "W" ? "word" : "different", word: guess === "W" ? "hwuver" : "", group: guess === "=" || guess === "W" ? "" : guess });
         // The judge misses one known pair: *Walk!* and *Don't walk.* are different.
         if (e.kind === "known") return [one(e.pair.same || e.pair.one === "Walk!" ? "=" : "other", 0)];
-        return e.answers.map((a, k) => one(a.english!, k));
+        // In its second round the judge takes the first reading of `vaorn` for another meaning.
+        return e.answers.map((a, k) => one(asked.reader === "judge-2" && e.item.form === "vaorn" && k === 0 ? "runs" : a.english!, k));
       }));
     },
   }));
@@ -96,6 +98,12 @@ describe("a run from recorded replies", async () => {
   it("opens with the known pairs that the judge got wrong", () => {
     assert.ok(text.indexOf("## The judge's known pairs") < text.indexOf("## The share guessed"));
     assert.match(section("The judge's known pairs"), /1 of 24 \(4%\) wrong\.\n\n- \*Walk!\* and \*Don't walk\.\* .*: different, judged the same/);
+  });
+
+  it("says how many verdicts the judge changed between rounds, and which", () => {
+    assert.match(section("The judge's known pairs"), /changed its verdict between rounds on 1 of 24 \(4%\) of the readings/);
+    assert.match(section("What each reader said"), /read-1, same in 2 of 3 rounds: \*=\*/);
+    assert.deepEqual(resultJson(results[3]!, 4).readings.map((x) => [x.agreed, x.rounds]), [[2, 3], [3, 3], [3, 3]]);
   });
 
   it("leaves a taught form known from memory out of the bar, and lists it", () => {
@@ -175,7 +183,7 @@ describe("a call", () => {
 
   it("of the judge can be estimated before any reader has answered", () => {
     const entries = expectedJudging(plan.calls, near).flatMap((c) => c.entries);
-    assert.equal(entries.filter((e) => e.kind === "read").length, ITEMS.length);
-    assert.equal(entries.filter((e) => e.kind === "memory").length, 3);
+    assert.equal(entries.filter((e) => e.kind === "read").length, ITEMS.length * JUDGE_ROUNDS);
+    assert.equal(entries.filter((e) => e.kind === "memory").length, 3 * JUDGE_ROUNDS);
   });
 });

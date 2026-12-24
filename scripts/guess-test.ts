@@ -20,10 +20,10 @@ import type { Caller, CallRecord } from "./lib/fresh-reader.js";
 import { git } from "./lib/git-run.js";
 import { contextOf, holdsForm, planCalls, plannedCall, type ReaderCall } from "./lib/guess-test/ask.js";
 import { AUDIT_ITEMS, formRuns, itemId, readItems, type GuessItem } from "./lib/guess-test/items.js";
-import { planJudging, plannedJudging, type JudgeCall } from "./lib/guess-test/judge.js";
+import { JUDGE_ROUNDS, planJudging, plannedJudging, type JudgeCall } from "./lib/guess-test/judge.js";
 import { paidRefusal } from "./lib/guess-test/paid.js";
 import { formResults, reportLines, resultJson } from "./lib/guess-test/report.js";
-import { askJudge, askReaders, AT_ONCE, expectedJudging, isRecorded, JUDGE, MOST_AT_ONCE, nearOnce, recordedAsk, scoreAll, type Ask } from "./lib/guess-test/run.js";
+import { askJudge, askReaders, AT_ONCE, expectedJudging, isRecorded, MOST_AT_ONCE, nearOnce, recordedAsk, scoreAll, type Ask } from "./lib/guess-test/run.js";
 import { pickItems, SET_NAMES, type Fits, type SetName } from "./lib/guess-test/sets.js";
 import { siteTaughtItems, taughtLines, unmetParts } from "./lib/guess-test/taught.js";
 import { costKnown, modelCaller, ModelIdUnsetError, UnknownModelError, type ModelCaller } from "./lib/models/registry.js";
@@ -33,8 +33,9 @@ const STEP = "guess-test";
 const cli = defineCli({
   summary:
     "The guess test: for each form, readers who know only the summaries a learner has read by then say what it means in\n" +
-    "a sentence, others give the word for a gap, and a second model judges the readings against the meaning. Calls a paid\n" +
-    "model, so it costs money: prints the estimate first, refuses under `npm run verify`, and inside a run needs --story.\n" +
+    "a sentence, others give the word for a gap, and a second model judges the readings against the meaning, each in\n" +
+    `${JUDGE_ROUNDS} calls whose majority counts. Calls a paid model, so it costs money: prints the estimate first, refuses under\n` +
+    "`npm run verify`, and inside a run needs --story.\n" +
     "Writes tmp/state/guess-test/: replies.jsonl (replies by model, prompt and reader, reused by a rerun) and the\n" +
     "report. Procedure: docs/meta/procedures/fresh-reader.md.",
   flags: {
@@ -133,14 +134,14 @@ const plannedOf = <T extends { prompt: string }>(list: readonly T[], of: (t: T) 
 const askReader = askOf(reader, plannedOf<ReaderCall>(plan.calls, plannedCall));
 
 // With every reading recorded the judge's calls are known; until then they are estimated from what readers would say.
-const known = toCall.length === 0 ? planJudging(await askReaders(plan.calls, askReader), near).filter((c) => !recorded.judge(c, JUDGE)) : undefined;
+const known = toCall.length === 0 ? planJudging(await askReaders(plan.calls, askReader), near).filter((c) => !recorded.judge(c, c.reader)) : undefined;
 const judging = known ?? expectedJudging(plan.calls, near);
 const estimate = estimateCallUsd(reader.model.id, toCall.map(plannedCall)) + estimateCallUsd(judge.model.id, judging.map(plannedJudging));
 
 if (flags["dry-run"]) {
   const whole = [
     ...[...new Map(plan.calls.map((c) => [c.prompt, c])).values()].map((c) => ({ who: plan.calls.filter((o) => o.prompt === c.prompt).map((o) => o.reader).join(", "), ...c })),
-    ...judging.map((c) => ({ who: JUDGE, ...c })),
+    ...judging.map((c) => ({ who: c.reader, ...c })),
   ];
   for (const c of whole) {
     const task = c.prompt.lastIndexOf("\n## Task\n");
@@ -174,7 +175,7 @@ try {
   const judged = await askJudge(judgeCalls, askOf(judge, plannedOf(judgeCalls, plannedJudging)), atOnce);
   const out = flags.out ?? join(OUT, `${set ?? "forms"}.md`);
   const notes = [
-    `Readers: ${reader.model.id}, ${flags.readers} each way. Judge: ${judge.model.id}.`,
+    `Readers: ${reader.model.id}, ${flags.readers} each way. Judge: ${judge.model.id}, ${JUDGE_ROUNDS} rounds.`,
     `${spentLine(STEP, estimate, spent)}.`,
     ...taughtLines(taught).slice(0, 1),
     ...barLines,

@@ -8,16 +8,13 @@ import type { ClassifyTables } from "../../../src/parse/classify.ts";
 import { recordedCaller, replyKey, type Caller, type CallRecord } from "../fresh-reader.ts";
 import { withRetry, type CompleteResult } from "../models/provider.ts";
 import { readAnswers, type Answer, type ReaderCall } from "./ask.ts";
-import { nearWords, planJudging, readJudging, scoreSaid, type JudgeCall, type JudgedEntry, type NearWord, type Said } from "./judge.ts";
+import { mergeRounds, nearWords, planJudging, readJudging, scoreSaid, type JudgeCall, type JudgedEntry, type NearWord, type Said } from "./judge.ts";
 
 /** A call as it is sent, and as its reply is keyed. */
 export type Sent = { system: string; prompt: string; schema: object };
 
 /** Sends a call in a reader's name and gives what `read` makes of the reply. */
 export type Ask = <T>(sent: Sent, reader: string, read: (reply: CompleteResult) => T) => Promise<T>;
-
-/** The name the judge's replies are recorded under. */
-export const JUDGE = "judge";
 
 export type AskSetup = { call: Caller; model: string; file: string; calls: CallRecord[]; fresh?: boolean; retry?: typeof withRetry };
 
@@ -95,8 +92,9 @@ export const expectedJudging = (calls: readonly ReaderCall[], near: (form: strin
     near,
   );
 
+/** The judge's verdicts, each what most of its rounds gave. */
 export const askJudge = async (calls: readonly JudgeCall[], ask: Ask, atOnce = AT_ONCE): Promise<JudgedEntry[]> =>
-  (await fewAtOnce(calls, (c) => ask(c, JUDGE, (reply) => readJudging(c, reply)), atOnce)).flat();
+  mergeRounds((await fewAtOnce(calls, (c) => ask(c, c.reader, (reply) => readJudging(c, reply)), atOnce)).flat());
 
 /** The scores of the words readers gave for a gap. */
 export const scoreAll = (answers: readonly Answer[], tables: ClassifyTables): Said[] => answers.filter((a) => a.direction === "say").map((a) => scoreSaid(a, tables));

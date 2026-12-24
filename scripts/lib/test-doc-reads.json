@@ -2101,7 +2101,7 @@
     "tracked": true
   },
   "scripts/lib/guess-test/judge.test.ts": {
-    "hash": "466c530f60b2",
+    "hash": "92f2dd337544",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -2121,7 +2121,7 @@
     "tracked": true
   },
   "scripts/lib/guess-test/run.test.ts": {
-    "hash": "0f602cc625fa",
+    "hash": "620466536d28",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

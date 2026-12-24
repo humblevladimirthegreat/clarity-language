@@ -1,7 +1,8 @@
 /**
  * How the guess test scores what its readers said (docs/meta/procedures/fresh-reader.md). A second model compares the
  * English of each reading with the item's, and sees nothing that says whether the form is taught; its known pairs are
- * mixed in. Code scores the words that readers gave for a gap, and the parser says which other words it accepts there.
+ * mixed in. It compares everything in several rounds, and what most of them say counts. Code scores the words that
+ * readers gave for a gap, and the parser says which other words it accepts there.
  */
 import { CONSONANT_LETTERS, VOWEL_LETTERS } from "../../../src/finger-code.ts";
 import type { ClassifyTables } from "../../../src/parse/classify.ts";
@@ -67,7 +68,8 @@ export type JudgeEntry =
   | { kind: "read" | "memory"; item: GuessItem; answers: Answer[]; near: NearWord[] }
   | { kind: "known"; pair: KnownPair };
 
-export type JudgeCall = { entries: JudgeEntry[]; system: string; prompt: string; schema: object };
+/** One call of a round; `reader` is the name its reply is recorded under. */
+export type JudgeCall = { reader: string; entries: JudgeEntry[]; system: string; prompt: string; schema: object };
 
 /** The most forms one judging call compares, its known pairs apart. */
 export const ENTRIES_PER_CALL = 15;
@@ -137,9 +139,37 @@ export const judgePrompt = (entries: readonly JudgeEntry[]): string =>
     }),
   ].join("\n");
 
+/** How often the judge compares each reading, each time in another call. A verdict is what most of its rounds gave. */
+export const JUDGE_ROUNDS = 3;
+
+/** The name a round's replies are recorded under, so that no round takes another's reply to the same prompt. */
+const roundName = (round: number): string => (round === 0 ? "judge" : `judge-${round + 1}`);
+
+/** Which call each entry goes to, by round: the first round in order, each later one with entries it has met least. */
+function dealRounds(entries: readonly { item: GuessItem }[]): number[][] {
+  const count = Math.ceil(entries.length / ENTRIES_PER_CALL);
+  const room = Math.ceil(entries.length / count);
+  const ids = entries.map((e) => itemId(e.item));
+  const rounds = [entries.map((_, i) => Math.floor(i / ENTRIES_PER_CALL))];
+  while (rounds.length < JUDGE_ROUNDS) {
+    const calls = Array.from({ length: count }, (): number[] => []);
+    const met = (a: number, b: number): number => (ids[a] === ids[b] ? JUDGE_ROUNDS : rounds.filter((r) => r[a] === r[b]).length);
+    const round = entries.map((_, i) => {
+      const cost = (call: readonly number[]): number => call.reduce((n, other) => n + met(i, other), 0);
+      const open = calls.flatMap((call, c) => (call.length < room ? [{ c, cost: cost(call), size: call.length }] : []));
+      const { c } = open.reduce((best, o) => (o.cost < best.cost || (o.cost === best.cost && o.size < best.size) ? o : best));
+      calls[c]!.push(i);
+      return c;
+    });
+    rounds.push(round);
+  }
+  return rounds;
+}
+
 /**
- * The judging calls for the readings of a run: a form's readings together, its reading with no summaries as an entry
- * of its own, and the known pairs dealt out among the calls and spread through each.
+ * The judging calls for the readings of a run, round by round: a form's readings together, its reading with no
+ * summaries as an entry of its own, and the known pairs dealt out among a round's calls and spread through each.
+ * Every round holds the same entries, in other company and in another order.
  */
 export function planJudging(answers: readonly Answer[], nearOf: (form: string) => NearWord[], known: readonly KnownPair[] = KNOWN_PAIRS): JudgeCall[] {
   const forms = new Map<string, Extract<JudgeEntry, { item: GuessItem }>>();
@@ -150,15 +180,21 @@ export function planJudging(answers: readonly Answer[], nearOf: (form: string) =
     if (entry) entry.answers.push(answer);
     else forms.set(key, { kind: answer.direction, item: answer.item, answers: [answer], near: nearOf(answer.item.form) });
   }
+  if (forms.size === 0) return [];
   // The readings with no summaries come last, so a form seldom stands twice in one call.
   const all = [...forms.values()].sort((a, b) => Number(a.kind === "memory") - Number(b.kind === "memory"));
+  const pairs = known.map((pair): JudgeEntry => ({ kind: "known", pair }));
   const count = Math.ceil(all.length / ENTRIES_PER_CALL);
-  return Array.from({ length: count }, (_, c) => {
-    const entries: JudgeEntry[] = all.slice(c * ENTRIES_PER_CALL, (c + 1) * ENTRIES_PER_CALL);
-    const pairs = known.filter((_, i) => i % count === c);
-    pairs.forEach((pair, i) => entries.splice(Math.floor(((i + 1) * entries.length) / (pairs.length + 1)), 0, { kind: "known", pair }));
-    return { entries, system: JUDGE_SYSTEM, prompt: judgePrompt(entries), schema: JUDGE_SCHEMA };
-  });
+  return dealRounds(all).flatMap((callOf, round) =>
+    Array.from({ length: count }, (_, c) => {
+      const mine = all.filter((_, i) => callOf[i] === c);
+      const from = Math.floor((round * mine.length) / JUDGE_ROUNDS);
+      const entries: JudgeEntry[] = [...mine.slice(from), ...mine.slice(0, from)];
+      const dealt = pairs.filter((_, i) => (i + round) % count === c);
+      dealt.forEach((pair, i) => entries.splice(Math.floor(((i + 1) * entries.length) / (dealt.length + 1)), 0, pair));
+      return { reader: roundName(round), entries, system: JUDGE_SYSTEM, prompt: judgePrompt(entries), schema: JUDGE_SCHEMA };
+    }),
+  );
 }
 
 /** The judge's output for one reading, in tokens. */
@@ -176,10 +212,13 @@ export const plannedJudging = (call: JudgeCall): PlannedCall => ({
 export type Judged = { verdict: "same" } | { verdict: "word"; word: string } | { verdict: "different"; group: string };
 
 /** One entry with the judge's answer on each of its readings, in order. */
-export type JudgedEntry = { entry: JudgeEntry; judged: Judged[] };
+export type RoundEntry = { entry: JudgeEntry; judged: Judged[] };
+
+/** An entry with the answer that most rounds gave on each reading, and how many of its rounds gave it. */
+export type JudgedEntry = RoundEntry & { agreed: number[]; rounds: number };
 
 /** The judge's answers in a call's reply; a reply that leaves a reading out, gives one twice, or names an unlisted word throws. */
-export function readJudging(call: JudgeCall, reply: Pick<CompleteResult, "text" | "structured">): JudgedEntry[] {
+export function readJudging(call: JudgeCall, reply: Pick<CompleteResult, "text" | "structured">): RoundEntry[] {
   const body = (reply.structured ?? JSON.parse(reply.text.match(/\{[\s\S]*\}/)?.[0] ?? "null")) as { answers?: Record<string, unknown>[] } | null;
   if (!Array.isArray(body?.answers)) throw new Error("the judge: malformed reply: no `answers` array");
   return call.entries.map((entry, i) => {
@@ -197,6 +236,35 @@ export function readJudging(call: JudgeCall, reply: Pick<CompleteResult, "text" 
       return { verdict, word };
     });
     return { entry, judged };
+  });
+}
+
+/** What rounds vote on: the verdict, with its word. A group is left out, since its label means something only inside one call. */
+const voteOf = (j: Judged): string => (j.verdict === "word" ? `word ${j.word}` : j.verdict);
+
+/** Whether a round gave two readings one meaning that is not the item's. */
+const sameGroup = (a: Judged, b: Judged): boolean => a.verdict === "different" && b.verdict === "different" && a.group === b.group;
+
+/**
+ * Each entry's rounds put together, in the first round's order. A reading on which no answer has more than half of the
+ * rounds counts as different, and agrees with no other. Two different readings agree when more than half of the rounds
+ * gave them one group.
+ */
+export function mergeRounds(judged: readonly RoundEntry[]): JudgedEntry[] {
+  const byEntry = new Map<JudgeEntry, Judged[][]>();
+  for (const { entry, judged: one } of judged) byEntry.set(entry, [...(byEntry.get(entry) ?? []), one]);
+  return [...byEntry].map(([entry, rounds]) => {
+    const most = (n: number): boolean => n * 2 > rounds.length;
+    const merged: Judged[] = [];
+    const agreed = rounds[0]!.map((_, k) => {
+      const answers = rounds.map((r) => r[k]!);
+      const votes = (a: Judged): number => answers.filter((b) => voteOf(b) === voteOf(a)).length;
+      const top = answers.reduce((best, a) => (votes(a) > votes(best) ? a : best));
+      const partner = merged.find((m, j) => m.verdict === "different" && most(rounds.filter((r) => sameGroup(r[j]!, r[k]!)).length));
+      merged.push(most(votes(top)) && top.verdict !== "different" ? top : (partner ?? { verdict: "different", group: letterOf(k) }));
+      return votes(top);
+    });
+    return { entry, judged: merged, agreed, rounds: rounds.length };
   });
 }
 

@@ -10,7 +10,8 @@ import { knownRight, verdictOf, type Judged, type JudgedEntry, type Said, type V
 /** What a run found out about one form. */
 export type FormResult = {
   item: GuessItem;
-  readings: { answer: Answer; judged: Judged }[];
+  /** `agreed` is how many of the judge's `rounds` gave the answer that most gave; with no more than half, the verdict is *different*. */
+  readings: { answer: Answer; judged: Judged; agreed: number; rounds: number }[];
   verdict: Verdict;
   said: Said[];
   /** The reading with no summaries, for a taught form; `known` when it gave the meaning. */
@@ -21,13 +22,13 @@ export type FormResult = {
 export function formResults(judged: readonly JudgedEntry[], said: readonly Said[]): FormResult[] {
   const memory = new Map<string, NonNullable<FormResult["memory"]>>();
   for (const { entry, judged: [one] } of judged) if (entry.kind === "memory") memory.set(itemId(entry.item), { answer: entry.answers[0]!, known: one!.verdict === "same" });
-  return judged.flatMap(({ entry, judged: verdicts }) => {
+  return judged.flatMap(({ entry, judged: verdicts, agreed, rounds }) => {
     if (entry.kind !== "read") return [];
     const id = itemId(entry.item);
     const known = memory.get(id);
     return {
       item: entry.item,
-      readings: entry.answers.map((answer, i) => ({ answer, judged: verdicts[i]! })),
+      readings: entry.answers.map((answer, i) => ({ answer, judged: verdicts[i]!, agreed: agreed[i]!, rounds })),
       verdict: verdictOf(verdicts),
       said: said.filter((s) => itemId(s.answer.item) === id),
       ...(known ? { memory: known } : {}),
@@ -48,7 +49,7 @@ export function resultJson(r: FormResult, n: number) {
     english: item.english,
     meaning: item.meaning,
     verdict: r.verdict,
-    readings: r.readings.map(({ answer, judged }) => ({ ...reading(answer), judged })),
+    readings: r.readings.map(({ answer, judged, agreed, rounds }) => ({ ...reading(answer), judged, agreed, rounds })),
     ...(r.memory ? { memory: { ...reading(r.memory.answer), known: r.memory.known } } : {}),
     said: r.said.map(({ answer: a, outcome, gloss }) => ({ reader: a.reader, word: a.word, sure: a.sure, wentBy: a.wentBy, outcome, gloss })),
   };
@@ -88,12 +89,15 @@ function verdictText(r: FormResult): string {
 function judgeLines(judged: readonly JudgedEntry[]): string[] {
   const pairs = judged.filter((e) => e.entry.kind === "known");
   const missed = pairs.filter((e) => !knownRight(e));
+  const readings = judged.filter((e) => e.entry.kind !== "known").flatMap((e) => e.agreed.map((n) => n < e.rounds));
   return [
     "## The judge's known pairs",
     "",
     `The judge got ${share(missed.length, pairs.length)} wrong.`,
     ...(missed.length ? [""] : []),
     ...missed.flatMap(({ entry }) => (entry.kind === "known" ? [`- *${entry.pair.one}* and *${entry.pair.other}* (${entry.pair.section}): ${entry.pair.same ? "the same, judged different" : "different, judged the same"}`] : [])),
+    "",
+    `The judge changed its verdict between rounds on ${share(count(readings, (changed) => changed), readings.length)} of the readings.`,
     "",
   ];
 }
@@ -159,7 +163,10 @@ function verdictLines(results: readonly FormResult[]): string[] {
 /** A list under a heading, or nothing when it is empty. */
 const listed = (heading: string, intro: string, lines: readonly string[]): string[] => (lines.length ? [`## ${heading}`, "", intro, "", ...lines, ""] : []);
 
-const judgedText = (j: Judged): string => (j.verdict === "word" ? `the meaning of \`${j.word}\`` : j.verdict);
+function judgedText({ judged: j, agreed, rounds }: FormResult["readings"][number]): string {
+  if (agreed * 2 <= rounds) return "different, since no answer had most of the rounds";
+  return `${j.verdict === "word" ? `the meaning of \`${j.word}\`` : j.verdict}${agreed < rounds ? ` in ${agreed} of ${rounds} rounds` : ""}`;
+}
 
 function saidText(s: Said): string {
   const word = s.answer.word ? `\`${s.answer.word}\`` : "nothing";
@@ -176,7 +183,7 @@ function detailLines(r: FormResult, n?: number): string[] {
     "",
     `Verdict: ${verdictText(r)}`,
     "",
-    ...r.readings.map(({ answer: a, judged }) => `- ${a.reader}, ${judgedText(judged)}: *${a.english}* The form: *${a.means}* ${by(a)}`),
+    ...r.readings.map((x) => `- ${x.answer.reader}, ${judgedText(x)}: *${x.answer.english}* The form: *${x.answer.means}* ${by(x.answer)}`),
     ...(r.memory ? [`- with no summaries, ${r.memory.known ? "same" : "not the same"}: *${r.memory.answer.english}* The form: *${r.memory.answer.means}* ${by(r.memory.answer)}`] : []),
     ...r.said.map((s) => `- ${s.answer.reader}: ${saidText(s)} ${by(s.answer)}`),
     "",
