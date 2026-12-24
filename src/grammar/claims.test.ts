@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { quoteProblem } from "../lint/claim-sentences.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { namedRoots } from "./claim-words.js";
+import { kindsFor, namedRoots } from "./claim-words.js";
 import { parserOutcome, runProblem, sentenceProblems, tryClaim, type TriedClaim } from "./claims.js";
 import { GRAMMAR_FILES } from "./index.js";
-import type { Claim } from "./types.js";
+import type { Claim, WordSlot } from "./types.js";
 
 const tables = loadDefaultTables();
 const options = { tables, roots: namedRoots(GRAMMAR_FILES) };
@@ -80,4 +80,21 @@ test("a claim quotes whole sentences of its section", () => {
   assert.equal(problem("A topic word takes a hook. And one after."), undefined);
   assert.match(problem("A topic word takes a")!, /whole sentences/);
   assert.match(problem("A topic word takes a hook.", "A topic word takes a hook, unless it is a name.")!, /whole sentences/);
+});
+
+test("the words tried are those the sentence speaks of", () => {
+  const texts = (slot: WordSlot, claimRoots = new Set<string>()) => new Set([...kindsFor(slot, { ...options, claimRoots }).values()].flat().map((w) => w.text));
+  // A root the slot names is tried, whether or not it is one of the dictionary's first.
+  const named: TriedClaim = { cite: cite("A."), works: "zazozon ….", fill: [{ roles: ["adjective"], roots: ["evemu", "ehamu"], endings: ["concrete"], plural: false, notGl: true }] };
+  assert.equal(run(named).tried, 2);
+  // A word with no role letter, by an empty list of roles.
+  const citations = texts({ roles: [], family: ["content"] });
+  assert.ok(citations.has("ageben") && ![...citations].some((text) => text.startsWith("z")));
+  // A retired root in its old role is no word; a hooked join is tried only where the slot asks for one.
+  assert.ok(!texts({ roles: ["adverb"], family: ["content"] }).has("helom"));
+  const joins: WordSlot = { set: "parser.JOIN_SERIES", root: "and", roles: ["subject"], endings: ["resume"], plural: false };
+  assert.deepEqual([...texts(joins)], ["zar"]);
+  assert.ok(texts({ ...joins, vowels: ["open"] }).has("zaxar"));
+  // A field no site reads on a word is refused, not passed over.
+  assert.throws(() => texts({ kind: "act" }), /reads only the hook, stand-in and linker kinds/);
 });

@@ -667,6 +667,11 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "here-there.md#place-indefinites", quote: "Outside a question, **`el blar`** is some unnamed place (*somewhere*), the same way `zar` is *someone*, and under `yel` it is the *where?* blank." }, works: "zazozon vowurol el ….", fill: [{ set: "parser.JOIN_SERIES", root: "and", roles: ["extraNoun"], endings: ["resume"], bl: true, plural: false }] },
+    { cite: { anchor: "here-there.md#place-indefinites", quote: "Outside a question, **`el blar`** is some unnamed place (*somewhere*), the same way `zar` is *someone*, and under `yel` it is the *where?* blank." }, works: "yel el … zazozon vowurol.", fill: [{ set: "parser.JOIN_SERIES", root: "and", roles: ["extraNoun"], endings: ["resume"], bl: true, plural: false }] },
+    { cite: { anchor: "here-there.md#place-indefinites", quote: "Outside a question, **`el blar`** is some unnamed place (*somewhere*), the same way `zar` is *someone*, and under `yel` it is the *where?* blank." }, works: "… vowurol.", fill: [{ set: "parser.JOIN_SERIES", root: "and", roles: ["subject"], endings: ["resume"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "here-there.md#place-indefinites", says: "Contrast set: `zodozel vezuvel el blar.`, `zodozel vezuvel el blur.`, `zodozel vezuvel el blal.`; `zazozon vowurol el blual.`; `zazozon vehohel el bler.`", kind: "noise", about: "remark", why: "lists the section's examples; it states no rule of its own" },

@@ -531,6 +531,9 @@ export const grammar = {
       { anchor: "place-name-roots.md#place-name-roots", quote: "A name with no cluster is at least seven letters and ends in `n` plus its last vowel, so `azabana`, from *Japan*, ends in `na`.", why: "a root-shape rule (`convert-word`); no field states a root's shape" },
     ],
   },
+  claims: [
+    { cite: { anchor: "word-endings.md#greeting", quote: "Since the greeting doesn't name the other person, it works the same for a stranger whose name you don't know and for a whole room: `SELFn.` said to a group is *hi, all*." }, untestable: "Whether a greeting is said to a stranger, a friend or a room is no part of the text." },
+  ],
   summaries: {
     texts: [
       { anchor: "word-endings.md#named-n", says: "Most roots can be a name, including the reader's own (name helper or lexicon).", name: "most-roots-can", kind: "noise", about: "remark", why: "a pointer to the name helper and the lexicon; it names no root that cannot be a name" },

@@ -274,6 +274,9 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "already-still-yet.md#stage-of-change", quote: "*Still* and *no longer* take `-l` and `-r` the same way:" }, works: "zazozon … vowurol.", fill: [{ set: "overlay.phasal", roots: ["stillLasting", "stillForNow", "noLongerLasting", "noLongerForNow"], roles: ["adverb"] }] },
+  ],
   summaries: {
     texts: [
       { anchor: "already-still-yet.md#stage-of-change", says: "The same act commanded again with `huvum` ends a standing order (`yol huvum vowurol.` after `yol vowurol hual.`).", kind: "pending", why: "the interpreter ends the order (host.ts `COMPOSES`: `withdraws` on a command's *no longer* frame), but no grammar row field states a standing order or its withdrawal" },

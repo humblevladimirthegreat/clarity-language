@@ -193,7 +193,7 @@ export type SlotRoot = string | { pronoun: ClosedPronounJob };
 
 /** One word as a row picks it out. Every field given must hold. */
 export type Slot = {
-  /** The word's role, by its job, is one of these. */
+  /** The word's role, by its job, is one of these; `[]` is a word with no role letter (a citation, a hook). */
   roles?: Pos[];
   /** The word's ending is one of these. */
   endings?: Ending[];

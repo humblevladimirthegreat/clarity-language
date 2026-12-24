@@ -616,6 +616,11 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "very-and-slightly.md#grading-the-action", quote: "Like any adverb, `haburom` may stand anywhere in the sentence: `zazozon vowurol haburom.` means the same as `zazozon haburom vowurol.`" }, given: "zazozon vowurol ….", follows: "zazozon … vowurol.", fill: [{ roles: ["adverb"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false }, { roles: ["adverb"], root: "aburo", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "very-and-slightly.md#grading-the-action", quote: "Like any adverb, `haburom` may stand anywhere in the sentence: `zazozon vowurol haburom.` means the same as `zazozon haburom vowurol.`" }, given: "zazozon … vowurol.", follows: "zazozon vowurol ….", fill: [{ roles: ["adverb"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false }, { roles: ["adverb"], root: "aburo", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "very-and-slightly.md#grading-the-action", quote: "Like any adverb, `haburom` may stand anywhere in the sentence: `zazozon vowurol haburom.` means the same as `zazozon haburom vowurol.`" }, given: "zazozon vowurol ….", follows: "… zazozon vowurol.", fill: [{ roles: ["adverb"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false }, { roles: ["adverb"], root: "aburo", endings: ["abstract"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "very-and-slightly.md#grading-a-quality", says: "Six fixed words.", name: "six-fixed-words", kind: "noise", about: "remark", why: "counts the degree words the table lists; they are lexicon roots, and it rules out no form" },

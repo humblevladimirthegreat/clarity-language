@@ -497,6 +497,12 @@ export const grammar = {
       },
     ],
   },
+  claims: [
+    { cite: { anchor: "relations.md#exactly-like", quote: "When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), grade the likeness word with [`wuhuram`](very-and-slightly.md#grading-a-quality) *completely*." }, given: "zazozon … hewem blodozel vowurol.", follows: "zazozon hewem blodozel vowurol.", fill: [{ roles: ["nextDescriber"], root: "uhura", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "relations.md#exactly-like", quote: "When English says the match is exact (*walks exactly like a duck*, *a house just like Azozon's*), grade the likeness word with [`wuhuram`](very-and-slightly.md#grading-a-quality) *completely*." }, given: "zohahal … gewem blohahal.", follows: "zohahal gewem blohahal.", fill: [{ roles: ["nextDescriber"], root: "uhura", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "`gegunum` after a person is odd in the same way: `zazozon gegunum blalazun vowurol.` says that Alazun owns Azozon, and people are not owned." }, works: "… gegunum blalazun vowurol.", fill: [{ roles: ["subject"], endings: ["named"], family: ["content"], plural: false, notSet: "closed.pronoun" }, { roles: ["subject"], root: "azozo", endings: ["named"] }] },
+    { cite: { anchor: "social-ties.md#genitive", quote: "`gegunum` after a person is odd in the same way: `zazozon gegunum blalazun vowurol.` says that Alazun owns Azozon, and people are not owned." }, untestable: "That it is odd to own a person is about the world; the grammar takes the sentence." },
+  ],
   summaries: {
     texts: [
       { anchor: "relations.md#likeness", says: "Ordinary `zewel` = a mirror.", name: "ordinary-mirror", kind: "noise", about: "lexicon", why: "a gloss of the plain noun; no form is ruled out" },

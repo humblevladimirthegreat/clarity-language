@@ -332,6 +332,12 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "numbers.md#counts", quote: "Without it, the count is what the sentence says about the set, as any `/ɡ/` word after a noun is:" }, works: "zogozelx ….", fill: [{ roles: ["adjective"], family: ["number"], body: { plain: true, markers: ["ra"], digits: { min: 1 } }, endings: ["concrete"], notGl: true, plural: false }, { roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }] },
+    { cite: { anchor: "numbers.md#counts", quote: "In the same way *twelve* is `grabadol`, and *105* is `grabamozal`, with `mo` for the zero in the middle." }, given: "… grabadol.", follows: "… g+12l.", fill: [{ roles: ["subject"], family: ["content"], reading: ["ordinary"], endings: ["concrete"], plural: true }] },
+    { cite: { anchor: "numbers.md#counts", quote: "In the same way *twelve* is `grabadol`, and *105* is `grabamozal`, with `mo` for the zero in the middle." }, given: "… grabamozal.", follows: "… g+105l.", fill: [{ roles: ["subject"], family: ["content"], reading: ["ordinary"], endings: ["concrete"], plural: true }] },
+    { cite: { anchor: "numbers.md#counts", quote: "On its own, outside a sentence (in a list, or as a reply), a number drops its role letter like any [citation](word-endings.md#citation-forms): **`ragel`** is *three*." }, works: "….", fill: [{ roles: [], family: ["number"], body: { plain: true, markers: ["ra"], digits: { min: 1 } }, endings: ["concrete", "abstract"] }, { roles: [], family: ["content"], reading: ["ordinary"], endings: ["concrete", "abstract", "named"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "numbers.md#counts", says: "Neighbouring consonants in a group (`b`{data-form=none} `d`{data-form=none} `g`{data-form=none}; `h`{data-form=none} `z`{data-form=none} `v`{data-form=none}; `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) have different vowels → one misheard consonant gives a non-digit.", name: "neighbouring-consonants-in", kind: "noise", about: "remark", why: "a fact of the digit table's design and listening advice, not a rule a word can break" },

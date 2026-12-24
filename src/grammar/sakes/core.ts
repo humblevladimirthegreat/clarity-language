@@ -497,6 +497,10 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "sakes.md#word-shape", quote: "Every sake root works the same way on `/th/`:" }, works: "zuwen vudurol ….", fill: [{ roles: ["stance"], reading: ["sake"], horizon: false, stanceVowel: ["open", "close"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+    { cite: { anchor: "sakes.md#personal-possession", quote: "Every sake root works the same way before `goyom`:" }, works: "zobeval … goyom.", fill: [{ roles: ["nextDescriber"], reading: ["sake"], horizon: false, stanceVowel: ["open", "close"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "sakes.md#time-horizon-endings-on-met", says: "Neither end is better.", name: "neither-end-is", kind: "noise", about: "remark", why: "a remark on the endings' worth; no form rule" },

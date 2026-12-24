@@ -236,6 +236,9 @@ export const grammar = {
       { anchor: "tail-suffixes.md#tail-suffixes", quote: "you never add a tail to a root on the spot", why: "only the lexicon's rows are words (`zodozehal` is not in the lexicon); no field states it" },
     ],
   },
+  claims: [
+    { cite: { anchor: "compounds.md#two-roots-one-word", quote: "Two names join the same way: `zazozoxalazun` is one person, *Azozon-Alazun*." }, works: "… vowurol.", fill: [{ roles: ["subject"], endings: ["named"], leftRoots: ["azozo", "alazu"], rightRoots: ["azozo", "alazu"] }] },
+  ],
   summaries: {
     texts: [
       { anchor: "compounds.md#words-you-look-up-not-build", says: "Right root = the kind of thing, so the word keeps that root's tail (`eboral`, `oheleboral`: `ra`{data-form=form.letter.approximant+form.letter.openVowel}).", name: "right-root-kind", kind: "noise", about: "lexicon", why: "a gloss of what the entry names and its tail, which no grammar reads; no form is ruled out" },

@@ -11,7 +11,7 @@ import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { unknownWordsWith } from "../parse/unknown-words.js";
 import type { LexWord } from "../parse/types.js";
-import { frameWord, kindOf, kindsFor, type KindOptions, type PoolOptions, type PoolWord } from "./claim-words.js";
+import { frameWord, kindOf, kindsFor, slotRoots, type KindOptions, type PoolOptions, type PoolWord } from "./claim-words.js";
 import type { Claim, Fill, GrammarFile, WordSlot } from "./types.js";
 
 /** A claim and the grammar file that holds it. */
@@ -92,10 +92,10 @@ function rootsOf(word: LexWord): string[] {
   return family.kind === "x" ? [...family.leftRoots, ...(family.rightRoots ?? [])] : [];
 }
 
-/** The options a claim's kinds are told apart by: the roots its frames hold keep their letters, since a word may point back to one. */
+/** The options a claim's kinds are told apart by: the roots its frames hold keep their letters, since a word may point back to one, and so do those its fills name, since the sentence speaks of each. */
 export function claimOptions(claim: TriedClaim, options: PoolOptions): KindOptions {
   const read = framesOf(claim).flatMap(wordsIn).map((text) => frameWord(text, options.tables));
-  return { ...options, frameRoots: new Set(read.flatMap((word) => (word ? rootsOf(word) : []))) };
+  return { ...options, claimRoots: new Set([...read.flatMap((word) => (word ? rootsOf(word) : [])), ...claim.fill.flatMap(slotsOf).flatMap(slotRoots)]) };
 }
 
 /** What a claim's answer depends on beside the parser: the claim, the kinds it tries, and how its frames' words read. */
@@ -190,20 +190,27 @@ const GROUP = /\b(any|every|all)\b|\bthe same\b.*\bas\b/i;
 /** Text outside inline code and link targets. */
 const outsideCode = (text: string) => text.replace(/`[^`]*`/g, "").replace(/\]\([^)]*\)/g, "]");
 
-/** The forms a sentence names in backticks, by word; a span of marks alone names none. */
+/** The forms a sentence names in backticks, by word, a sound between slashes (`/z/`) by its letter; a span of marks alone names none. */
 function formsNamed(sentence: string): string[] {
   const spans = [...sentence.replace(/\{data-form=[^}]*\}/g, "").matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
-  return [...new Set(spans.flatMap(wordsIn))].filter((form) => /[\p{L}\d]/u.test(form));
+  const forms = spans.flatMap(wordsIn).map((form) => form.replace(/^\/(.+)\/$/, (_, sound: string) => sound.replace("ɡ", "g")));
+  return [...new Set(forms)].filter((form) => /[\p{L}\d]/u.test(form));
 }
 
-/** Whether a word tried or in a frame holds a form the sentence names: the word, its part before or after a hyphen, or the word less its role letter or its ending. */
+/** Part of a word written alone: a vowel run (`ua`), or a letter with or without one (`x`, `mo`, `the`). */
+const PART = /^(?:th|[^aeiou])?[aeiou]*$/;
+
+/**
+ * Whether a word tried or in a frame holds a form the sentence names: the word, its part before or after a hyphen, a
+ * {@link PART} anywhere in it, or the word less its role letter, with or without its ending or what a seam joins to it.
+ */
 function holds(word: string, form: string): boolean {
   if (word === form) return true;
   if (form.startsWith("-")) return word.endsWith(form.slice(1));
   if (form.endsWith("-")) return word.startsWith(form.slice(0, -1));
-  if (/^([aeiou]+|.|th)$/.test(form)) return word.includes(form);
+  if (PART.test(form)) return word.includes(form);
   const bare = word.replace(/^(?:bl|gl|th|[^aeiou])(?=[aeiou])/, "");
-  return bare === form || (bare.startsWith(form) && /^[lmnr]{0,2}x?$/.test(bare.slice(form.length)));
+  return bare === form || (bare.startsWith(form) && /^(?:[lmnr]{0,2}x?|(?:x|th)[aeiou].*)$/.test(bare.slice(form.length)));
 }
 
 /** What a slot picks out: one root, or a group. */

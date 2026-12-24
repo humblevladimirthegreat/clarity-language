@@ -246,7 +246,8 @@ function rootMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
 
 /** A slot's form fields: role, ending, root, bracket, set, hook vowels, seam and `bl`. */
 function formMatches(slot: Slot, word: LexWord, tables?: SlotTables): boolean {
-  if (slot.roles && (word.pos === undefined || !slot.roles.includes(word.pos))) return false;
+  // An empty list is a word with no role letter: a citation, or a hook.
+  if (slot.roles && !(word.pos === undefined ? slot.roles.length === 0 : slot.roles.includes(word.pos))) return false;
   if (slot.endings && (word.ending === undefined || !slot.endings.includes(word.ending))) return false;
   if (word.ending !== undefined && slot.notEndings?.includes(word.ending)) return false;
   // A stand-in's root is its series job (`blarl` is the `and` stand-in).

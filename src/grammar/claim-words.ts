@@ -13,11 +13,16 @@ import { parseWord } from "../forms/word.js";
 import { membersByJob } from "../forms/inventory.js";
 import { classify, type ClassifyTables } from "../parse/classify.js";
 import { seriesGlossIndex } from "../parse/gloss-inverse.js";
-import { slotMatches } from "../parse/slot-match.js";
+import { senseFormRoot } from "../lexicon-search.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
+import type { ClosedPronounJob } from "./sets.generated.js";
+import { enforceWordRow } from "../parse/enforce-rows.js";
+import { checkSlot, slotMatches } from "../parse/slot-match.js";
 import { unlessRejected } from "../parse/try-parse.js";
 import type { LexWord, Pos } from "../parse/types.js";
 import { ENDING, ROLE } from "./jobs.generated.js";
-import type { GrammarFile, Slot, WordSlot } from "./types.js";
+import { RETIRED_ROOTS } from "./retired-roots.js";
+import type { GrammarFile, Slot, SlotRoot, WordSlot } from "./types.js";
 
 /** The fields of a slot that name roots by their letters: a root so named is one the parser may treat apart. */
 const ROOT_FIELDS = ["root", "roots", "leftRoots", "rightRoots"] as const;
@@ -51,17 +56,30 @@ const DIGITS: readonly (readonly string[])[] = [[], ["zero"], ["one"], ["three"]
 /** Each string of `items`, joined to each of `others`. */
 const pairs = (items: readonly string[], others: readonly string[]): string[] => items.flatMap((a) => others.map((b) => a + b));
 
-/** The dictionary roots a build tries: the first root and the first compound, and each root a row names, a sake or an overlay is made of. */
+/** The roots the parser's code reads by a job, whatever a row's slot says: the pronouns' and the ability word's. */
+const jobRoots = (() => {
+  const kept = new WeakMap<ClassifyTables, ReadonlySet<string>>();
+  return (tables: ClassifyTables): ReadonlySet<string> => {
+    let out = kept.get(tables);
+    if (!out) {
+      const abilities = Object.values(membersByJob(tables.inventory, "overlay.ability")).map(senseFormRoot);
+      kept.set(tables, (out = new Set([...Object.keys(membersByJob(tables.inventory, "closed.pronoun")).map((job) => pronounRoot(job as ClosedPronounJob)), ...abilities])));
+    }
+    return out;
+  };
+})();
+
+/** The dictionary roots a build tries: the first root and the first compound, and each root a row names, a pronoun, a sake or an overlay is made of. */
 function sampleRoots(tables: ClassifyTables, named: NamedRoots): string[] {
   const roots = [...tables.published.keys()];
-  return [...new Set([roots[0]!, [...tables.compounds.keys()][0]!, ...roots.filter((root) => named.has(root) || tables.sakeRoots.has(root))])];
+  return [...new Set([roots[0]!, [...tables.compounds.keys()][0]!, ...roots.filter((root) => named.has(root) || tables.sakeRoots.has(root)), ...jobRoots(tables)])];
 }
 
 /** What a pool holds: the tables it is spelled by, the roots rows name, the roles its words take (all with none), and whether it holds every root. */
 export type PoolOptions = { tables: ClassifyTables; roots: NamedRoots; every?: boolean };
 
-/** The spellings a pool is made of, after the role letters of `roles` alone; most open-ended ones are no word. */
-function* spellings({ tables, roots: named, every }: PoolOptions, roles: readonly Pos[] | undefined): Generator<string> {
+/** The parts a pool's words are spelled from: a set's members, and what stands before a root and after it. */
+function partsOf(tables: ClassifyTables, roles: readonly Pos[] | undefined) {
   const byJob = (set: string): Readonly<Record<string, string>> => membersByJob(tables.inventory, set);
   const forms = (set: string) => Object.values(byJob(set));
   const form = (set: string, job: string): string => {
@@ -73,28 +91,46 @@ function* spellings({ tables, roots: named, every }: PoolOptions, roles: readonl
   const fronts = (roles ?? (Object.keys(byJob("form.roleLetter")) as Pos[])).flatMap((role) =>
     role === ROLE.extraNoun || role === ROLE.adjective ? [letter(role), `${letter(role)}l`] : [letter(role)],
   );
-  if (!roles) fronts.push("");
+  if (!roles?.length) fronts.push("");
   const plain = [ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.resume].map((job) => form("parser.WORD_ENDING_CONSTRUCTIONS", job));
   const endings = [...new Set([...forms("parser.WORD_ENDING_CONSTRUCTIONS"), ...plain.map((ending) => `${ending}x`)])];
+  return { forms, form, letter, fronts, plain, endings, vowels: forms("form.vowelSeries") };
+}
+
+/** The words of a root in each shape that takes one: plain, a compound of two (`other` on its other side), with a reach or an ability vowel, and a role compound. */
+function* rootSpellings(root: string, other: string, { fronts, plain, endings, vowels, letter }: ReturnType<typeof partsOf>): Generator<string> {
+  yield* pairs(pairs(fronts, [root]), endings);
+  yield* pairs(pairs(fronts, [`${root}x${other}`, `${other}x${root}`]), plain);
+  yield* pairs(pairs(fronts, pairs([`${root}th`, `${root}x`], vowels)), plain);
+  yield* pairs(pairs(fronts, pairs(pairs(["w"], vowels), [`${letter(ROLE.subject)}${root}`, `${letter(ROLE.object)}${root}`, root])), plain);
+}
+
+/** The spellings a pool is made of, after the role letters of `roles` alone; most open-ended ones are no word. */
+function* spellings({ tables, roots: named, every }: PoolOptions, roles: readonly Pos[] | undefined): Generator<string> {
+  const parts = partsOf(tables, roles);
+  const { forms, form, fronts, plain, endings, vowels } = parts;
   const roots = every ? [...tables.published.keys(), ...tables.compounds.keys()] : sampleRoots(tables, named);
   yield* pairs(pairs(fronts, roots), endings);
   yield* closedSpellings(tables);
+  yield* pairs(pairs(fronts, vowels), plain);
   for (const { form: word } of loadClosedWords()) yield* pairs(fronts, [word]);
   for (const row of tables.overlays.values()) yield* pairs(fronts, [row.senseForm]);
-  // Each vowel, and one stacked pair.
-  const vowels = [...["open", "close", "back", "front"].map((job) => form("form.vowelSeries", job)), form("form.vowelSeries", "openBack")];
   yield* pairs(pairs(fronts, pairs(["w"], vowels)), endings);
   const digits = DIGITS.map((jobs) => jobs.map((job) => form("form.digit", job)).join(""));
   const word = (job: string) => form("form.numberWord", job);
   const tails = [word("exponentUp"), word("exponentDown"), form("form.digit", "zero") + word("exponentUp"), word("percent"), word("percentagePoints")];
   const markers = forms("form.numberMarker");
   yield* pairs(pairs(fronts, [...pairs(markers, digits), ...pairs(pairs(markers, ["", form("form.digit", "three")]), tails)]), plain);
-  // The open-ended shapes: a name and a common root on either side of each seam.
+  // The open-ended shapes: a name and a common root on either side of each seam, and each sake with its stance and its urge.
   const common = roots[0]!;
-  const sides = [common, NAME_ROOT];
-  yield* pairs(pairs(fronts, pairs(pairs(sides, ["x"]), sides)), plain);
-  yield* pairs(pairs(fronts, pairs(pairs(["w"], vowels), [`${letter(ROLE.subject)}${common}`, `${letter(ROLE.object)}${common}`, common])), plain);
-  yield* pairs(pairs(fronts, pairs(pairs([common, ...tables.sakeRoots], ["th"]), vowels)), plain);
+  yield* rootSpellings(common, NAME_ROOT, parts);
+  yield* rootSpellings(NAME_ROOT, NAME_ROOT, parts);
+  yield* pairs(pairs(fronts, pairs([senseFormRoot(form("overlay.ability", "ability")) + "x"], vowels)), endings);
+  const sakes = [...tables.sakeRoots].map((root) => `${root}th`);
+  yield* pairs(pairs(fronts, pairs(sakes, vowels)), plain);
+  const met = [form("form.vowelSeries", "open"), form("form.vowelSeries", "close")];
+  const abstract = form("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract);
+  yield* pairs(pairs(fronts, pairs(pairs(sakes, met), pairs(pairs(plain, vowels), [abstract]))), [""]);
   for (const open of ["<azozon>", "[azozon]", "(zazozon vowurol)"]) yield* pairs(pairs(fronts, ["", "@", "~"]), [open]);
 }
 
@@ -110,6 +146,13 @@ const closedSpellings = (() => {
     return out;
   };
 })();
+
+/** The role letters a slot's words take: its own, or those of its kind, so that no pool is made of every role for a hook. */
+const rolesOf = (slot: WordSlot): readonly Pos[] | undefined => slot.roles ?? (slot.kind === "hook" ? [] : slot.kind === "linker" ? [ROLE.joiner] : undefined);
+
+/** The roots a slot names by their letters, which the pool holds whatever the dictionary's first roots are. */
+export const slotRoots = (slot: WordSlot): string[] =>
+  slot.set !== undefined ? [] : ROOT_FIELDS.flatMap((field) => [slot[field]].flat() as readonly (SlotRoot | undefined)[]).filter((root) => typeof root === "string");
 
 /** A word of the pool, as text and as the parser reads it alone. */
 export type PoolWord = { text: string; word: LexWord };
@@ -132,46 +175,75 @@ export function wordPool(options: PoolOptions, roles?: readonly Pos[]): PoolWord
   return out;
 }
 
-/** A word read alone, or undefined for text that is no word of the dictionary. */
+const RETIRED = Object.keys(RETIRED_ROOTS) as (keyof typeof RETIRED_ROOTS)[];
+
+/** A word read alone, or undefined for text that is no word of the dictionary, a retired root's in its old role included. */
 function readWord(text: string, tables: ClassifyTables): LexWord | undefined {
-  const word = unlessRejected(() => classify(parseWord(text, tables.wordParser), tables));
+  const word = unlessRejected(() => {
+    const read = classify(parseWord(text, tables.wordParser), tables);
+    for (const id of RETIRED) enforceWordRow(id, read, tables);
+    return read;
+  });
   return word && word.reading !== "unknown" ? word : undefined;
 }
 
 /** The word fields that hold letters or English for show, which no rule of the parser reads. */
 const SHOWN = new Set(["raw", "at", "rootGloss", "potentialCompounds", "senseForm", "gloss", "definition", "mnemonic", "anchor", "payload"]);
 
-/** What tells the kinds of a claim apart: the pool's options, and the roots its frames hold, kept by their letters. */
-export type KindOptions = PoolOptions & { frameRoots?: ReadonlySet<string> };
+/** What tells the kinds of a claim apart: the pool's options, and the roots its frames and fills name, kept by their letters. */
+export type KindOptions = PoolOptions & { claimRoots?: ReadonlySet<string> };
+
+/** The word rules that look for a seam at each cut of a root's letters, so a root may be refused for how it is spelled (`thoheleboral`). */
+const CUT_RULES = ["holderHost", "holderSeamW"] as const;
+
+/** Whether a rule of {@link CUT_RULES} refuses the word. */
+const cutRefused = (word: LexWord, tables: ClassifyTables): boolean =>
+  unlessRejected(() => {
+    for (const id of CUT_RULES) enforceWordRow(id, word, tables);
+    return true;
+  }) === undefined;
 
 /**
  * The kind of a word: all the parser knows of it, with an open root's letters left out. Two open roots of one word keep
  * whether they are the same, and a sake root its letters, since a sake word is read by its host.
  */
-export function kindOf(word: LexWord, { roots, tables, frameRoots }: KindOptions): string {
+export function kindOf(word: LexWord, { roots, tables, claimRoots }: KindOptions): string {
   const open = new Map<string, string>();
   const rootName = (root: string): string => {
     const roles = roots.get(root);
-    if (frameRoots?.has(root) || roles?.has("any") || (word.pos !== undefined && roles?.has(word.pos))) return root;
+    if (claimRoots?.has(root) || jobRoots(tables).has(root) || roles?.has("any") || (word.pos !== undefined && roles?.has(word.pos))) return root;
     if (word.family.kind === "x" && tables.sakeRoots.has(root)) return root;
     let name = open.get(root);
     if (name === undefined) open.set(root, (name = `*${open.size}`));
     return name;
   };
-  return JSON.stringify(word, (key, value: unknown) => {
+  const shape = JSON.stringify(word, (key, value: unknown) => {
     if (SHOWN.has(key)) return undefined;
     if (key === "roots" || key === "leftRoots" || key === "rightRoots") return (value as string[]).map(rootName);
     if (key === "leftRoot") return rootName(value as string);
     if (key === "hookCompound") return value === undefined ? undefined : "listed";
     return value;
   });
+  return cutRefused(word, tables) ? `${shape} cut` : shape;
 }
+
+/** The words of the roots a slot names, which the pool may lack. */
+function ownWords(slot: WordSlot, { tables }: PoolOptions): PoolWord[] {
+  const parts = partsOf(tables, rolesOf(slot));
+  const texts = new Set(slotRoots(slot).flatMap((root) => [...rootSpellings(root, NAME_ROOT, parts)]));
+  return [...texts].flatMap((text) => readWord(text, tables) ?? []).map((word) => ({ text: word.raw, word }));
+}
+
+/** Whether a hooked join (`zaxar`) is one a slot speaks of: it stands for a place an earlier phrase names, so only a slot that names its seam or its hook's vowels picks it out. */
+const hookedJoinAsked = (slot: WordSlot, word: LexWord): boolean => !(word.family.kind === "joinMarker" && word.family.hook) || slot.seam !== undefined || slot.vowels !== undefined;
 
 /** The words a slot picks out of the pool, by kind, in pool order. */
 export function kindsFor(slot: WordSlot, options: KindOptions): Map<string, PoolWord[]> {
+  checkSlot("of a claim", slot as Slot);
   const out = new Map<string, PoolWord[]>();
-  for (const entry of wordPool(options, slot.roles)) {
-    if (!slotMatches(slot as Slot, entry.word, undefined, undefined, options.tables)) continue;
+  const words = new Map([...ownWords(slot, options), ...wordPool(options, rolesOf(slot))].map((entry) => [entry.text, entry]));
+  for (const entry of words.values()) {
+    if (!slotMatches(slot as Slot, entry.word, undefined, undefined, options.tables) || !hookedJoinAsked(slot, entry.word)) continue;
     const kind = kindOf(entry.word, options);
     const kept = out.get(kind);
     if (kept) kept.push(entry);

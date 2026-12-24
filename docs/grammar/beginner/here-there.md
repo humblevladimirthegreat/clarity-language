@@ -15,7 +15,7 @@ Page shape read by code:
 - cheat-sheet markers (1): each marker names a sheet id and sits right before a table whose forms are on that sheet (scripts/lint-cheat-sheets.ts)
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #place-indefinites: 6 grammar row cites (src/grammar/)
+- #place-indefinites: 9 grammar row cites (src/grammar/)
 - #deixis: 15 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- here-there.md
 -->
@@ -29,7 +29,7 @@ Nothing on this page is a new word. Each phrase takes two choices from grids you
 ### Somewhere, nowhere, everywhere {#place-indefinites}
 <!-- Agent summary: *somewhere* / *nowhere* / *everywhere* = place hook + standalone join on `/b/`; the join keeps its meaning from other roles (`dar`, `dur`, `dal`, `dual`). `el blar` = *somewhere*, some unnamed place, as `zar` = *someone* (under `yel`: the *where?* blank); `el blur` = *somewhere else*; `el blal` = *nowhere*, also English *not … anywhere*; `el blual` = *everywhere*; `el bler` = *anywhere*, any one place will do (under `yel`: *anywhere?*). Contrast set: `zodozel vezuvel el blar.`, `zodozel vezuvel el blur.`, `zodozel vezuvel el blal.`; `zazozon vowurol el blual.`; `zazozon vehohel el bler.` -->
 
-For English *somewhere*, *nowhere*, and *everywhere*, put a [standalone join](joins.md#standalone-phrase), a join with no items before it, as the `/b/` word after a place hook such as `el` *at*. That way you build these place words from words you already know. Outside a question, **`bar`** is some unnamed place (*somewhere*), the same way `zar` is *someone*, and under `yel` it is the *where?* blank.
+For English *somewhere*, *nowhere*, and *everywhere*, put a [standalone join](joins.md#standalone-phrase), a join with no items before it, as the `/b/` word after a place hook such as `el` *at*. That way you build these place words from words you already know. Outside a question, **`el blar`** is some unnamed place (*somewhere*), the same way `zar` is *someone*, and under `yel` it is the *where?* blank.
 
 | Ageben | English |
 |--------|---------|

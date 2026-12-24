@@ -419,6 +419,13 @@ export const grammar = {
       { anchor: "label-seams.md#reach-role", quote: "A role word takes no `th` seam after its stem: its reach is written once, at the front.", why: "the parser gives no word for `zwazuduyethel` and raises no id; the closed § Role compounds entry is the roles batch's" },
     ],
   },
+  claims: [
+    { cite: { anchor: "label-seams.md#reach-vowels", quote: "- A [role compound](roles.md#one-time-or-a-practice), a word that names a person by their part in an act, takes the same vowels in its own slot, right after `w`." }, works: "… veruvol.", fill: [{ roles: ["subject"], part: ["subject"], rightRoots: ["eduyo"], endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "label-seams.md#reach-role", quote: "A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`." }, works: "… veruvol.", fill: [{ roles: ["subject"], part: ["subject"], rightRoots: ["eduyo"], endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "label-seams.md#reach-stacks", quote: "Pairs follow the [stack rule](joins.md#join-series), not the size series: a pair with `u` first inverts the other vowel, as a join's *everything but* does, so a `u` that comes first doesn't mean the narrowest; any other pair combines its two vowels the way the same pair does on [extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m) (`ae` *on* / *over*, `ao` *using*, `oe` *toward*)." }, works: "zazozon ….", fill: [{ roles: ["adjective"], stanceVowel: 2, endings: ["concrete"], notGl: true, reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "label-seams.md#reach-stacks", quote: "Pairs follow the [stack rule](joins.md#join-series), not the size series: a pair with `u` first inverts the other vowel, as a join's *everything but* does, so a `u` that comes first doesn't mean the narrowest; any other pair combines its two vowels the way the same pair does on [extra-noun hooks](extra-noun-hooks.md#extra-noun-stacked-vowels-and-loose-m) (`ae` *on* / *over*, `ao` *using*, `oe` *toward*)." }, untestable: "How a pair's meaning is made from its two vowels' is for the reader; no tool reads it." },
+    { cite: { anchor: "label-seams.md#reach-stacks", quote: "It takes its `bl-` party the same way `the` does." }, worksIn: "zazozon gonumuthel ….", soWorksIn: "zazozon gonumuthuel ….", fill: [{ roles: ["extraNoun"], bl: true }] },
+  ],
   summaries: {
     texts: [
     ],

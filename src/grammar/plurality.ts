@@ -524,6 +524,12 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "plurality.md#associative", quote: "An abstract word works the same way with `-mx`:" }, works: "zazozon … vayebel.", fill: [{ roles: ["object"], endings: ["abstract"], plural: true, family: ["content"] }] },
+    { cite: { anchor: "plurality.md#person-role-x", quote: "If they aren't, use `uwenx`, which leaves the listener out in the same way that `awanx` leaves the speaker out." }, given: "… vowurol.", follows: "zuwen vowurol.", fill: [{ set: "closed.pronoun", root: "meAndMine", roles: ["subject"] }] },
+    { cite: { anchor: "plurality.md#person-role-x", quote: "If they aren't, use `uwenx`, which leaves the listener out in the same way that `awanx` leaves the speaker out." }, works: "… vowurol.", fill: [{ set: "closed.pronoun", roots: ["meAndMine", "youAll"], roles: ["subject"] }] },
+    { cite: { anchor: "plurality.md#person-role-x", quote: "If they aren't, use `uwenx`, which leaves the listener out in the same way that `awanx` leaves the speaker out." }, untestable: "That the word leaves someone out is what does not follow from it, and a claim says only what does." },
+  ],
   summaries: {
     texts: [
     ],

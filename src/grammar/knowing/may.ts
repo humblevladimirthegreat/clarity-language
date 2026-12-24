@@ -6,6 +6,10 @@ import type { GrammarFile } from "../types.js";
 
 export const grammar = {
   file: "src/grammar/knowing/may.ts",
+  claims: [
+    { cite: { anchor: "knowing.md#may", quote: "Take `thomam` out, and the same words make a report:" }, worksIn: "zalazun thomam dahelan ….", soWorksIn: "zalazun dahelan ….", fill: [{ roles: ["verb"] }] },
+    { cite: { anchor: "knowing.md#may", quote: "Take `thomam` out, and the same words make a report:" }, given: "zalazun dahelan ….", follows: "zalazun dahelan ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
+  ],
   constructions: [
     // ---- MAY (knowing.md#may, #follow-up-endings-may) ----
     {

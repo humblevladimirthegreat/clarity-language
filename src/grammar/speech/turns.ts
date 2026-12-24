@@ -723,6 +723,12 @@ export const grammar = {
       { anchor: "speech-moves.md#vocative", quote: "If you have called no one and only two people are talking, it's the other one.", why: "the log's addressee rule (decision D16 of `solver-coverage.md`): no field states a default addressee" },
     ],
   },
+  claims: [
+    { cite: { anchor: "firm-soft.md#firm-or-soft-act", quote: "In the same way, `yul vowurol.` (*Don't walk.*) forbids the walking, and `yum` says you'd prefer that the other person didn't:" }, works: "yul ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }, { roles: ["verb"], root: "owuro", endings: ["concrete"] }] },
+    { cite: { anchor: "firm-soft.md#firm-or-soft-act", quote: "In the same way, `yul vowurol.` (*Don't walk.*) forbids the walking, and `yum` says you'd prefer that the other person didn't:" }, works: "yum ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }, { roles: ["verb"], root: "owuro", endings: ["concrete"] }] },
+    { cite: { anchor: "speech-moves.md#vocative", quote: "In the same way, `yalazun guzemel.` is *sleepy Alazun!*." }, works: "yalazun ….", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }, { roles: ["adjective"], root: "uzeme", endings: ["concrete"], notGl: true }] },
+    { cite: { anchor: "speech-moves.md#act-word-order", quote: "An act word with another ending, which you'll meet later, takes the same order as the `-l` word with its vowel." }, untestable: "A default order is advice: the parser takes the words of any act in every order." },
+  ],
   summaries: {
     texts: [
       { anchor: "speech-moves.md#turn-y", says: "turn = one speech move (statement, question, command, other act; also talk only to yourself).", kind: "noise", about: "remark", why: "a definition of *turn*; no form is ruled out" },

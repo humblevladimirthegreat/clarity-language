@@ -384,6 +384,9 @@ export const grammar = {
       { anchor: "pronouns.md#special-pronouns", quote: "`awa` is always the person actually listening, never *anyone at all*: English generic *you* has its own pronoun, taught in the next section.", why: "a closed word's reading, which no field states" },
     ],
   },
+  claims: [
+    { cite: { anchor: "pronouns.md#generic-pronoun", quote: "`zeyen` claims nothing about any other particular individual either, so a speaker has to choose between reporting their own experience and making a general claim." }, untestable: "It says what does not follow from a sentence with `zeyen`, and a claim says only what does." },
+  ],
   summaries: {
     texts: [
       { anchor: "pronouns.md#role-pointers", says: "Shorter than a resume.", name: "shorter-than-resume", kind: "noise", about: "remark", why: "compares the two forms' length; it states no rule" },

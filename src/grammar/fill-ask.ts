@@ -326,6 +326,11 @@ export const grammar = {
       { anchor: "fill-ask-jobs.md#short-replies", quote: "Every other word is added, and covers the whole sentence as if it were said first in it:", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
     ],
   },
+  claims: [
+    { cite: { anchor: "fill-ask-jobs.md#why", quote: "The third row asks for a condition in the same way: `yel thohem blar zazozon vowurol.` is *Under what condition does Azozon walk?*" }, works: "yel … blar zazozon vowurol.", fill: [{ set: "overlay.clauseHinge", root: "if", roles: ["stance"] }] },
+    { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "In the same way, `yel zodozel gelazem. wamezem.` means *Is the dog big? Slightly.*" }, given: "yel zodozel gelazem. ….", follows: "zodozel … gelazem.", fill: [{ roles: ["nextDescriber"], roots: ["ameze", "adowe", "elaze", "ohala", "uhura", "aburo"], endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "fill-ask-jobs.md#short-replies", quote: "In the same way, it corrects the user that the sentence before names: `zodozel om blalazun veruvol. om blazozon.` means *Alazun's dog runs.* *Azozon's.*" }, given: "zodozel om blalazun veruvol. om ….", follows: "zodozel om … veruvol.", fill: [{ roles: ["extraNoun"], bl: true, endings: ["concrete", "named"], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun" }, { roles: ["extraNoun"], root: "azozo", endings: ["named"], bl: true }] },
+  ],
   summaries: {
     texts: [
       { anchor: "fill-ask-jobs.md#how", says: "*how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank.", kind: "noise", about: "remark", why: "an overview of the shape; its two forms, `hewem blar` and `aol blar`, are the next sentences' and backed there" },

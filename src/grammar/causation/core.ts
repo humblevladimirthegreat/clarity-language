@@ -352,6 +352,9 @@ export const grammar = {
       { anchor: "causation.md#only-if", quote: "That rules out a walk on a dry day, and it rules out a rainy day with no walk.", why: "a reading the solver gives (row 7); no word row states a reading" },
     ],
   },
+  claims: [
+    { cite: { anchor: "causation.md#if", quote: "With `thohem blarl`, the same words set a condition on the seeing:" }, given: "zalazun vayebel … blarl zazozon vowurol. zazozon vowurol.", follows: "zalazun vayebel.", fill: [{ set: "overlay.clauseHinge", root: "if", roles: ["stance"] }] },
+  ],
   summaries: {
     texts: [
       { anchor: "causation.md#if", says: "Noun `zohel` = a door.", name: "noun-door", kind: "noise", about: "lexicon", why: "a lexicon gloss of the root as a noun; no form rule" },

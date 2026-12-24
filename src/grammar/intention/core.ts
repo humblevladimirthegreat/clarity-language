@@ -278,6 +278,10 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "intention.md#plan", quote: "Take `thagom` out, and the same words report the walk as happening:" }, worksIn: "zuwen thagom ….", soWorksIn: "zuwen ….", fill: [{ roles: ["verb"] }] },
+    { cite: { anchor: "intention.md#plan", quote: "Take `thagom` out, and the same words report the walk as happening:" }, given: "zuwen ….", follows: "zuwen ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "intention.md#plan", says: "No level is better: match the detail to the plan.", name: "no-level-is", kind: "noise", about: "remark", why: "usage advice; no form is ruled out" },

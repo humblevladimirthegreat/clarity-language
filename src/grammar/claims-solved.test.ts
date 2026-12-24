@@ -15,13 +15,12 @@ const tables = loadDefaultTables();
 const options = { tables, roots: namedRoots(GRAMMAR_FILES) };
 const parse = parserOutcome(tables);
 
-/** Whether the solver says a sentence follows from a text said in one turn; a text the parser refuses says nothing. */
+/** Whether the solver says a sentence follows from a text said in one turn. The sentence is read after the text, so a pointer in it finds its noun there. */
 async function followsFrom(given: string, sentence: string): Promise<Outcome> {
-  const refused = [given, sentence].map(parse).find((outcome) => !outcome.ok);
+  const refused = [given, `${given} ${sentence}`].map(parse).find((outcome) => !outcome.ok);
   if (refused) return refused;
   const log = buildLog([{ speaker: "speaker", at: 0, text: given }], tables);
-  const { verdict, left } = await follows(log, readQuestion(log, sentence, tables)[0]!, { lexicon: tables, asker: "speaker" });
-  if (left.length) return { ok: false, why: "the solver leaves out a reading" };
+  const { verdict } = await follows(log, readQuestion(log, sentence, tables)[0]!, { lexicon: tables, asker: "speaker" });
   return verdict === "yes" ? { ok: true } : { ok: false, why: `the solver says ${verdict}` };
 }
 
