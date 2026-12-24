@@ -56,7 +56,7 @@ OPT-153: not exercised, no foreign-word fence was written and no verify failed o
 OPT-154: helped, on C1 and C2, which added files and edited pages, `--changed --lints` ran first (P2 call 82, 45 s) and caught 9 findings in 3 lint jobs, and passed after the fix (call 88, 39 s)
 OPT-161: not exercised, no test failed while recording, and both full verifies passed
 OPT-168: no effect, `open follow-up` lines printed in P1 call 24 and P2 call 5 (4 and 5 items); none was about kin numbers and none was settled
-OPT-175: helped, P2 added `src/grammar/numbers/generations.ts` and ran `grammar-literals.test.ts` and `render-reserved.test.ts` (call 69) before any verify; the full verify failed on neither
+OPT-175: helped, P2 added `src/grammar/numbers/generations.ts` and named both test files at once (call 69), but that call crashed on a path that does not exist; the next (call 70) ran `src/grammar/*.test.ts`, `render-reserved.test.ts` among them, before any verify, and the full verify failed on neither test
 OPT-177: no effect, 1 fire in each phase; neither owner then read a stage page through `outline -- --prose`, and P1 calls 11, 28 and 29 read pages by `sed -n` (about 40k carry); P2's later reads were to edit
 OPT-178: helped, P1 worked on through the baseline, and its `--wait` (call 50) returned in 4 s with the scoped check as the next call (call 51)
 OPT-025: not exercised, probe matched nothing
