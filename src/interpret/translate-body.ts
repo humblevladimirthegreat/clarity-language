@@ -9,7 +9,7 @@ import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-m
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { zoneOf } from "./translate-say.js";
 import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
-import { type Ctx, type Frames, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
+import { type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, BesideSet, Denials, Every, Join, SetVariable, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
 import { assertNever } from "../assert.js";
@@ -117,11 +117,11 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const own = [...body];
   const other = second ? setLiterals(tr, reading, ctx, second) : [];
   body.push(...other);
-  // A hinge runs per member of a kind with no leftovers only (rangeRow keeps it off the others).
-  if (!ranged) ctx.every = { list, kind: k };
+  // A hinge runs per member of a kind, or of any kind, with no leftovers only (rangeRow keeps it off the others).
+  if (frames.hinge) ctx.every = [{ list, kind: instance ? k : undefined, word: instance?.head, variable: "X" }, ...(second ? [{ list: second.list, kind: second.kind, word: second.word, variable: "Y" as const }] : [])];
   const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
-  // The hinge's rules run per member of the set only, so a list beside it would stay whole and give no member its say.
-  if (say && frames.hinge && claimMemberLists(claim, reading, new Set([list])).size) return { construction: "frameCombination", reason: "noRow" };
+  // The hinge's rules run per member of the sets only, so a list beside them would stay whole and give no member its say.
+  if (say && frames.hinge && claimMemberLists(claim, reading, new Set([list, ...(second ? [second.list] : [])])).size) return { construction: "frameCombination", reason: "noRow" };
   const covers = !!say && !!frames.say && over(reading, frames.say, f);
   const coversToo = !!say && !!frames.say && !!frames.universalToo && over(reading, frames.say, frames.universalToo);
   if (covers || coversToo) {
@@ -167,9 +167,10 @@ function kindOwners(claim: Claim, instance: Term, frames: Frames, ctx: Ctx): Det
 /**
  * A second closed `zual` in the clause (rows 8 and 88): *any file to any person* holds for every pair, whichever set
  * comes first (joins.md#everything-ua). Its list term becomes `Y`; its leftovers are written before that. A kind, or no
- * kind, beside another such set (`pairs`), on a plain claim or under a say word; any other has no row.
+ * kind, beside another such set (`pairs`), on a plain claim, under a say word or under a hinge; any other has no row.
+ * `word`: its kind word, which a hinge's condition may resume.
  */
-function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: Ctx, denied: Denials, pairs: boolean): SetVariable | Why {
+function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: Ctx, denied: Denials, pairs: boolean): (SetVariable & Pick<HingeSet, "word">) | Why {
   const list = f.hosted;
   const plain = list && universalInstance(list);
   const ranged = !plain && list ? universalSet(list) : undefined;
@@ -185,7 +186,7 @@ function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: 
   const leftovers = (ranged?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));
   ctx.subst.set(list, { text: "Y" });
   tr.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
-  return { list, kind, leftovers };
+  return { list, kind, leftovers, word: instance?.kind === "thing" ? instance.head : undefined };
 }
 
 /** The premises of a second set: its kind's `isa(Y, K)`, with no kind any kind (`L`, a variable of its own), and its exceptions. */
@@ -263,12 +264,14 @@ function domainClaim(tr: Translator, domain: UniversalSetOf<89>, list: Term | un
 /**
  * Whether a closed `zual` over a set of its own has its row (8, 88, 89 or 92): its list in a `/z/`, `/d/` or `/b/` role
  * of a claim with a verb, each leftover one the log names (a name, through a resume pronoun too, or a literal), and the
- * claim plain or under a say word. A hinge, MAY, a restrictor, a zone, *because* and any other wrap have no row on it
- * yet. Row 89's party is a name, a literal or a person, and row 92 takes no say word either.
+ * claim plain or under a say word. A hinge has its row over *everything* with no leftovers only (rows 88 and 22). MAY, a
+ * restrictor, a zone, *because* and any other wrap have no row on it yet. Row 89's party is a name, a literal or a
+ * person, and row 92 takes no say word either.
  */
 function rangeRow(claim: Claim, frames: Frames, ctx: Ctx, list: Term, set: UniversalSet): boolean {
   if (!claim.verb || claim.verb === list || !CLAIM_ROLES.some((r) => claim.roles[r] === list)) return false;
-  if (frames.hinge || frames.restrictor || frames.may || frames.mayHost || frames.likely || frames.because || frames.although || frames.cause || frames.result || frames.zone) return false;
+  if (frames.hinge && (set.row !== 88 || set.leftovers.length)) return false;
+  if (frames.restrictor || frames.may || frames.mayHost || frames.likely || frames.because || frames.although || frames.cause || frames.result || frames.zone) return false;
   if (ctx.wrap && ctx.wrap.kind !== "say") return false;
   if (set.row === 89 && set.party && !named(set.party) && !PERSONS.has(set.party.kind)) return false;
   if (set.row === 92 && ctx.wrap) return false;

@@ -144,12 +144,12 @@ describe("translate: a closed `zual` beside a list or a second set (rows 8, 11 a
     assert.match(tr("hwovul zazozon dual gavonal vobohal bual geyel.").program, /^holds\(say\(.*d\(every\(avona\)\),b\(every\(eye\)\)\)\)\) :- on\("t:0\.0"\)\.$/m);
   });
 
-  it("two *and* lists claim no pair, a set and a list under *if* stay whole, and a second set beside another frame has no row", async () => {
+  it("two *and* lists claim no pair, a set and a list under *if* stay whole, and a second set beside MAY has no row", async () => {
     assert.equal(await ask(["zazozon dabedal daledel dal vobohal balazun bahelan bal."], "zazozon dabedal vobohal balazun."), "unknown");
     const under = [file, "zazozon dual gavonal vobohal balazun bahelan bal thohem blerulal.", "zerulal vuzuvem."];
     assert.deepEqual(tr(...under).left, []);
     assert.equal(await ask(under, "zazozon d<src/a.ts> vobohal balazun."), "unknown");
-    assert.deepEqual(left("zazozon dual gavonal vobohal bual geyel thohem blerulal."), ["noRow joinSeries:everythingBut"]);
+    assert.deepEqual(left("thomam zazozon dual gavonal vobohal bual geyel."), ["noRow joinSeries:everythingBut"]);
   });
 
   it("a condition over a set's say word bans each member once it holds, and says nothing outright", async () => {
@@ -206,5 +206,100 @@ describe("translate: a closed `zual` bounded by a role compound (row 89, univers
     ]) {
       assert.deepEqual(left(text), ["noRow joinSeries:everythingBut"], text);
     }
+  });
+});
+
+describe("translate: a hinge over bound tags and over two sets (row 22, universals-domains.md#bound-tags)", () => {
+  const people = ["zazozon geyel.", "zahelan geyel.", "z<src/a.ts> gavonal.", "z<src/b.ts> gavonal."];
+  const holds = "zual zwal dual dwol vohurol thohem blarl zwar dwor velobal.";
+  /** The pairs the program's member conditionals are built for. */
+  const pairs = (program: string) => [...program.matchAll(/^pair\("[^"]*",(.*)\)\.$/gm)].map((m) => m[1]);
+
+  it("a tag names the member as a resume of the kind does, with or without a kind", async () => {
+    for (const set of ["zual gogozel zwal", "zual zwal"]) {
+      const log = [...CATS, `${set} vezuvel thohem blarl zwar guzemel.`, "zazozon guzemel."];
+      assert.deepEqual(left(...log), [], set);
+      assert.equal(await ask(log, "zazozon vezuvel."), "yes", set);
+      assert.equal(await ask(log, "zalazun vezuvel."), "unknown", set);
+    }
+  });
+
+  it("*everyone A and everything O: A holds O if A carries O* holds for the pair the condition is said of", async () => {
+    const log = [...people, holds, "zazozon d<src/a.ts> velobal."];
+    assert.deepEqual(left(...log), []);
+    assert.equal(await ask(log, "zazozon d<src/a.ts> vohurol."), "yes");
+    assert.equal(await ask(log, "zazozon vohurol."), "yes");
+    assert.equal(await ask(log, "zahelan d<src/a.ts> vohurol."), "unknown");
+    assert.equal(await ask(log, "zazozon d<src/b.ts> vohurol."), "unknown");
+    // Back: with the outcome denied, the condition is.
+    assert.equal(await ask([...people, holds, "zazozon d<src/a.ts> vohurol vul."], "zazozon d<src/a.ts> velobal."), "no");
+    // The sets' kinds, each resumed.
+    const kinds = "zual geyel dual gavonal vohurol thohem blarl zeyer davonar velobal.";
+    assert.equal(await ask([...people, kinds, "zazozon d<src/a.ts> velobal."], "zazozon d<src/a.ts> vohurol."), "yes");
+    assert.equal(await ask([...people, kinds, "zalazun d<src/a.ts> velobal."], "zalazun d<src/a.ts> vohurol."), "unknown");
+  });
+
+  it("*only if*, *iff* and *unless* run on the pair too, and so does MAY in the condition", async () => {
+    const hinged = (hinge: string, may = "") => `zual geyel zwal dual gavonal dwol vohurol ${hinge} zwar dwor ${may}velobal.`;
+    const [held, carried] = ["zazozon d<src/a.ts> vohurol.", "zazozon d<src/a.ts> velobal."];
+    assert.equal(await ask([...people, hinged("thebem blarl"), held], carried), "yes");
+    assert.equal(await ask([...people, hinged("thewum blarl"), held], carried), "yes");
+    assert.equal(await ask([...people, hinged("thewum blarl"), carried], held), "yes");
+    assert.equal(await ask([...people, hinged("thohem blurl"), "zazozon d<src/a.ts> velobal vul."], held), "yes");
+    assert.equal(await ask([...people, hinged("thohem blarl", "thomam "), carried], held), "yes");
+  });
+
+  it("two tags on one kind keep the two members apart, in a question about the whole too", async () => {
+    const crossed = "zual gogozel zwal dual gogozel dwol vayebel thohem blarl zwor dwar vayebel.";
+    const log = [...CATS, crossed, "zazozon dalazun vayebel."];
+    assert.equal(await ask(log, "zalazun dazozon vayebel."), "yes");
+    assert.equal(await ask(log, "zazozon dazozon vayebel."), "unknown");
+    assert.equal(await askNew([...CATS, crossed], `yel ${crossed}`), "yes");
+    assert.equal(await askNew([...CATS, crossed], "yel zual gogozel zwal dual gogozel dwol vayebel thohem blarl zwar dwor vayebel."), "unknown");
+    // A question about one pair's conditional.
+    assert.equal(await ask([...people, holds], "zazozon d<src/a.ts> vohurol thohem blarl zazozon d<src/a.ts> velobal."), "yes");
+    assert.equal(await ask([...people, holds], "zazozon d<src/a.ts> vohurol thohem blarl zazozon d<src/b.ts> velobal."), "unknown");
+  });
+
+  it("builds only the pairs a claim names, through a chain of hinges too", async () => {
+    const sees = "zual geyel zwal dual gavonal dwol vayebel thohem blarl zwar dwor vohurol.";
+    const log = [...people, sees, holds, "zazozon d<src/a.ts> velobal."];
+    assert.deepEqual(pairs(tr(...people, sees, holds).program), []);
+    assert.deepEqual(pairs(tr(...log).program), ['azozo,lit("src/a.ts")', 'azozo,lit("src/a.ts")']);
+    assert.equal(await ask(log, "zazozon d<src/a.ts> vayebel."), "yes");
+    // A thing the log puts in no kind is in neither set.
+    assert.deepEqual(pairs(tr(...people, holds, "zalazun d<src/a.ts> velobal.").program), []);
+  });
+
+  it("a set the condition does not name takes each member, and so does one a denied claim leaves unsaid", async () => {
+    const kind = "zual geyel zwal dual gavonal dwol vohurol";
+    const awake = [...people, `${kind} thohem blarl zwar guzemel.`, "zazozon guzemel."];
+    assert.deepEqual(pairs(tr(...awake).program), ['azozo,lit("src/a.ts")', 'azozo,lit("src/b.ts")']);
+    for (const file of ["src/a.ts", "src/b.ts"]) assert.equal(await ask(awake, `zazozon d<${file}> vohurol.`), "yes");
+    assert.equal(await ask(awake, "zazozon vohurol."), "yes");
+    assert.equal(await ask(awake, "zahelan d<src/a.ts> vohurol."), "unknown");
+    const rain = [...people, `${kind} thohem blerulal.`];
+    assert.equal(await ask([...rain, "zerulal vuzuvem."], "zahelan d<src/b.ts> vohurol."), "yes");
+    assert.equal(await ask(rain, "zahelan d<src/b.ts> vohurol."), "unknown");
+    // *Azozon carries nothing* is a denial of each file, and *Azozon holds nothing* of each one held.
+    const unless = [...people, `${kind} thohem blurl zwar dwor velobal.`, "zazozon velobal vul."];
+    assert.equal(await ask(unless, "zazozon vohurol."), "yes");
+    assert.equal(await ask([...people, holds, "zazozon vohurol vul."], "zazozon d<src/a.ts> velobal."), "no");
+  });
+
+  it("a say word on the outcome is said of each pair once the condition holds", async () => {
+    const ban = [...people, "zazozon dual gavonal vobohal bual geyel thohem blerulal hwovul."];
+    const asked = "zazozon d<src/a.ts> vobohal bahelan hwovul.";
+    assert.deepEqual(left(...ban), []);
+    assert.equal(await ask(ban, asked), "unknown");
+    assert.equal(await ask([...ban, "zerulal vuzuvem."], asked), "yes");
+  });
+
+  it("leaves a pair of tags, a resume of the kind both sets share, a set with leftovers and MAY over the hinge with no row", () => {
+    const sees = "zual gogozel zwal dual gogozel dwol vayebel thohem blarl";
+    assert.deepEqual(left(`${sees} zwaor vowurol.`), ["noRow overlay:clause_hinge:stance"]);
+    assert.deepEqual(left("zual gogozel dual gogozel vayebel thohem blarl zogozer guzemel."), ["noRow overlay:clause_hinge:stance"]);
+    assert.deepEqual(left("zazozon zual zwal dual dwol vohurol thohem blarl zwar dwor velobal."), ["noRow joinSeries:everythingBut"]);
+    assert.deepEqual(left(`thomam ${sees} zwar guzemel.`), ["noRow joinSeries:everythingBut"]);
   });
 });

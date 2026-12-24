@@ -1012,6 +1012,7 @@ export const PLACEHOLDERS = [
   "Id",
   "T",
   "T[X]",
+  "T[X,Y]",
   "T[k]",
   "T[a][b]",
   "T[v]",

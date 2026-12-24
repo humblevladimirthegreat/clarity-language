@@ -64,8 +64,9 @@ export function readingFrames(reading: Reading, skip?: ReadonlySet<Frame>, withN
     else out.other ??= f;
   }
   settleNoteSlots(reading, out, withNotes);
-  // Rows 8 and 88: a second closed `zual` on a plain claim or under a say word, and beside no other frame.
-  if (out.universalToo && !only(out, ["universal", "universalToo", "say", "standalone"])) {
+  // Rows 8 and 88: a second closed `zual` on a plain claim, under a say word or under a hinge (row 22), and beside no
+  // other frame.
+  if (out.universalToo && !only(out, ["universal", "universalToo", "say", "hinge", "standalone"])) {
     out.other ??= out.universalToo;
     delete out.universalToo;
   }

@@ -1,7 +1,9 @@
 /** Translator conditions (docs/meta/solver.md): hinges, *because*, noun conditions, *or* lists and the fits pool, as functions taking the translator. */
 import { throughAntecedent, type ListTerm } from "./steps.js";
 import type { Claim, Frame, Reading, Term } from "./types.js";
-import { wrapText, type Conditional, type Ctx, type Frames, type Literal, type MayOver, type Why } from "./translate-types.js";
+import type { LexWord } from "../parse/types.js";
+import { claimHolds, walkOwnText } from "./list-walk.js";
+import { wrapText, type Conditional, type Ctx, type Frames, type HingeSet, type Literal, type MayOver, type Why } from "./translate-types.js";
 import { readingFrames } from "./translate-frames.js";
 import { CONDITIONAL, accountReading, becauseDenied, claimTerms, denied, held, hingeDenied, isOrList, name, orRow, plainView, str, termFrames, type NounHinge } from "./translate-helpers.js";
 import { pooled } from "./translate-links.js";
@@ -281,10 +283,10 @@ type HingeParts = HingeCondition & {
   condClaim: Claim;
   condSite: Reading;
   condText: string;
-  /** The universal the hinge runs over. */
+  /** The sets the hinge runs over, one or two. */
   every: Ctx["every"];
-  /** The condition's pronouns that are the universal's member, `X`. */
-  bound: Term[];
+  /** The condition's words that name a set's member, each with its set. */
+  bound: ReadonlyMap<Term, HingeSet>;
   /** R4e-3: a denied conditional (`thohem thul blarl`). */
   denied: boolean;
 };
@@ -309,13 +311,11 @@ function hingeParts(tr: Translator, reading: Reading, frame: Frame, heads: Outco
   if (sayOut && !sayRules) return undefined;
   const every = universal ? ctx.every : undefined;
   if (universal && !every) return undefined;
-  // R4b-16 (usually-vs-must.md#how-things-work): a resume pronoun in the condition whose antecedent the universal binds
-  // is the member, `X`, and so is any resume of its kind there, whichever earlier word of the kind the parser gave it.
-  const bound = every && cond ? claimTerms(cond.claim).filter((t) => t.kind === "pronoun" && (boundBy(tr, t) || resumesKind(t, every.kind))) : [];
+  const bound = memberWords(every ?? [], cond);
+  if (!bound) return undefined;
   const condSubst = new Map(ctx.subst);
-  bound.forEach((t) => condSubst.set(t, { text: "X" }));
+  bound.forEach((set, t) => condSubst.set(t, { text: set.variable }));
   const condText = noun?.text ?? tr.claim(cond!.claim, { ...ctx, reading: cond!, asserted: false, subst: condSubst });
-  if (!bound.length && /\bX\b/.test(condText)) return undefined;
   const denied = hingeDenied(reading) === frame;
   // A denied conditional on a universal (R4e open decision 2), with MAY, in a wrap or beside *because* has no row.
   // R4e-5: a holder's denied conditional is the holder's view, `view(H, neg(if(..)))`.
@@ -342,9 +342,11 @@ type HingeSlots = {
 };
 
 function hingeSlots(tr: Translator, ctx: Ctx, h: Outcome, { sayOut, unless, every }: HingeParts): HingeSlots {
-  // R4b-16: on a universal the rules run over the member's slots, `c(Id, X)` / `o(Id, X)`, built per stated member.
-  const c = every ? `c(${ctx.id},X)` : `c(${ctx.id})`;
-  const o = every ? `o(${ctx.id},X)` : `o(${ctx.id})`;
+  // R4b-16: on a universal the rules run over the member's slots, `c(Id, X)` / `o(Id, X)`, built per stated member; over
+  // two sets, `c(Id, X, Y)` / `o(Id, X, Y)`, built per pair (`everyHingeMembers`).
+  const id = [ctx.id, ...(every ?? []).map((s) => s.variable)].join(",");
+  const c = `c(${id})`;
+  const o = `o(${id})`;
   const w = (t: string): string => tr.w(ctx, t);
   const wc = (t: string): string => (sayOut ? t : w(t));
   // R4a-9: under a say word the outcome's denial is the say term's (a ban's `neg(say(..))`).
@@ -368,7 +370,7 @@ function hingeSlots(tr: Translator, ctx: Ctx, h: Outcome, { sayOut, unless, ever
  * R4e-1: the conditional as a claim term over the reading's own slots (`term`). R4e-6: MAY on the condition is
  * `if(may(c(Id)), o(Id))`, MAY under the hinge `if(c(Id), may(o(Id)))`; MAY over the hinge keeps the plain term.
  * R4e decision 2 (c): on a universal, the template term over `c(Id)` / `o(Id)`, claimed once, gives a member term over
- * `c(Id, X)` / `o(Id, X)` for each member (`member`); the rules take the member term.
+ * `c(Id, X)` / `o(Id, X)` for each member (`member`), or with `Y` for each pair; the rules take the member term.
  */
 function hingeConditional(reading: Reading, ctx: Ctx, h: Outcome, { termName, mayCond, mayOutcome, unless, denied }: HingeParts, { c, o }: HingeSlots): { term: string; member: string; conditional: Omit<Conditional, "id"> } {
   const shape = (cs: string, os: string): string => {
@@ -392,9 +394,9 @@ function claimConditional(tr: Translator, ctx: Ctx, { mayGate, every }: HingePar
     tr.rule(ctx, w(`may(${term})`), []);
   } else for (const r of claims) write(tr, ctx, fillRule(r, { values: { Id: ctx.id }, units: { [rowConditional(r.head)]: term }, wrap: w }));
   if (!every) return;
-  // Row 22: each member's conditional from the template's; the universal's body stands for its `holds(isa(X, K))`.
-  for (const r of rowRules(22)) {
-    const f = fillRule(r, { values: { Id: ctx.id, T: term, "T[X]": member }, leadFor: ["holds(isa(X, K))"], wrap: w });
+  // Row 22: each member's conditional from the template's, or each pair's; the universal's body stands for the sets' premises.
+  for (const r of rowRules(22, every.length > 1 ? "pair" : "member")) {
+    const f = fillRule(r, { values: { Id: ctx.id, T: term, "T[X]": member, "T[X,Y]": member }, leadFor: ["holds(isa(X, K))", "holds(isa(Y, K2))"], wrap: w });
     write(tr, ctx, { ...f, body: [...f.body, ...body] });
   }
 }
@@ -481,7 +483,7 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: Out
   }
   const { term, member, conditional } = hingeConditional(reading, ctx, h, parts, slots);
   if (!sayOut && !every) tr.conditionals.set(term, { ...conditional, id: ctx.id });
-  if (every) tr.everyHinges.push({ reading, condSite, ctx, cond: condClaim, bound, out: h.claim, list: every.list, kind: every.kind, member, template: term, conditional });
+  if (every) tr.everyHinges.push({ reading, condSite, ctx, cond: condClaim, bound, out: h.claim, sets: every, member, template: term, conditional });
   if (parts.denied) {
     // R4e-3 (say-reasons.md#arguments: "only that the link fails"): the link denied, nothing else claimed.
     // Row 18's rule, its conditional term the computed one (its name, MAY and the outcome's sign).
@@ -500,7 +502,7 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: Out
   else if (mayOutcome) mayOutcomeRules(tr, ctx, parts, slots, gate, body);
   else plainHingeRules(tr, ctx, h, parts, slots, rules.filter((r) => !claims.includes(r)), member, [...gate, ...body], zone);
   tr.use(frame, mayCond);
-  for (const l of cond?.links ?? []) if (l.kind === "anaphor" && bound.some((t) => t.kind === "pronoun" && l.words.includes(t.word))) tr.used.add(l);
+  for (const l of cond?.links ?? []) if (l.kind === "anaphor" && [...bound.keys()].some((t) => t.kind === "pronoun" && l.words.includes(t.word))) tr.used.add(l);
   return true;
 }
 
@@ -519,16 +521,40 @@ function write(tr: Translator, ctx: Ctx, r: RowRule): void {
   tr.rule(ctx, r.head, r.body, r.kind);
 }
 
-/** A pronoun whose antecedent the current reading's universal binds (its kind word). */
-export function boundBy(tr: Translator, term: Term): boolean {
+/**
+ * The sets whose member a word of the condition may name (R4b-16, usually-vs-must.md#how-things-work): the one a tag names
+ * (`zual gogozel zwal … zwar`, universals-domains.md#bound-tags), each of the ones a pair of tags does (`zwaor`), or each
+ * of the kind a **-r** word resumes, whichever earlier word of the kind the parser gave it (universals-domains.md#not-every).
+ */
+function setsOf(sets: readonly HingeSet[], term: Term): readonly HingeSet[] {
+  if (term.kind !== "pronoun") return [];
+  const binds = (s: HingeSet, w: LexWord): boolean => w === s.word || (s.list.kind === "list" && s.list.parts.some((p) => p.join === w));
+  const pair = term.bind?.antecedents ?? [];
+  if (pair.length > 1) return sets.filter((s) => pair.some((w) => binds(s, w)));
   const t = throughAntecedent(term);
-  return t.kind === "thing" && tr.bound.has(t.head);
+  const tagged = sets.filter((s) => s.list === t);
+  if (tagged.length || t.kind !== "thing") return tagged;
+  const kind = t.named || term.bind?.kind !== "content" ? undefined : name(t.root);
+  return sets.filter((s) => t.head === s.word || (kind !== undefined && kind === s.kind));
 }
 
-/** Whether a **-r** resume names a common noun of this kind (`zeyer` after an earlier *person*, under *every person*). */
-function resumesKind(term: Term, kind: string): boolean {
-  const t = throughAntecedent(term);
-  return term.kind === "pronoun" && term.bind?.kind === "content" && t.kind === "thing" && !t.named && name(t.root) === kind;
+/**
+ * The words of a hinge's condition that name a member of a set it runs over, each with its set, or undefined when one has
+ * no row: a pair of tags (`zwaor`), a resume of the kind two sets share, which "could not tell them apart"
+ * (universals-domains.md#bound-tags), and a word below the condition's own roles, where no member can take its place.
+ */
+function memberWords(sets: readonly HingeSet[], cond: Reading | undefined): ReadonlyMap<Term, HingeSet> | undefined {
+  const bound = new Map<Term, HingeSet>();
+  if (!cond || !sets.length) return bound;
+  const placed = new Set(claimTerms(cond.claim, false));
+  let rowed = true;
+  walkOwnText(claimHolds(cond), (part) => {
+    const of = part.kind === "term" ? setsOf(sets, part.term) : [];
+    if (part.kind !== "term" || !of.length) return;
+    if (of.length > 1 || !placed.has(part.term) || (part.term.kind === "pronoun" && (part.term.bind?.antecedents?.length ?? 0) > 1)) rowed = false;
+    else bound.set(part.term, of[0]!);
+  });
+  return rowed ? bound : undefined;
 }
 
 /** R4b-1: a `bl-` common noun as a hinge's condition (`thahum blerulal`) reads as its kind K, matched as *there is K*. */
@@ -658,7 +684,7 @@ export function listItems(tr: Translator, reading: Reading, claim: Claim, list: 
 }
 
 export function pool(tr: Translator, reading: Reading, text: string, claim: Claim, sign: number): void {
-  if (/\bX\d*\b/.test(text)) return;
+  if (/\b[XY]\d*\b/.test(text.replace(/"(?:[^"\\]|\\.)*"/g, ""))) return;
   if (tr.top !== undefined && tr.top === tr.options.asked && !tr.asked.has(text)) tr.asked.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
   if (!tr.terms.has(text)) tr.terms.set(text, { reading: reading.id, claim: pooled(tr, claim, reading) });
   if (sign < 0) tr.denied.add(text);

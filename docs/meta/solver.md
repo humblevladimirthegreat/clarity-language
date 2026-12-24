@@ -51,6 +51,8 @@ holds(neg(P)) :- candidate(P), not holds(P), switch(closed).
 
 `T[X]` is a universal's template with its member as `X`: Clingo cannot substitute into a stored term, so the template is emitted per reading as a rule over `X`.
 
+**A hinge over two sets** (row 22: *A holds O if A carries O*, for every A and O) gets slots only for the pairs that a claim of the log names in the condition or the outcome (`everyHingeMembers`, `src/interpret/translate-hinge-members.ts`). Slots for every pair of individuals would grow with the square of the log.
+
 The rows are the `solve` and `table` fields of the [grammar rows](grammar-tables.md), and `npm run solve-rows` prints them.
 
 Membership and closed universal to instance always run in a solver job, since the pages state them as what the sentence says. `widen` stays a switch, named in the answer, since a compound's head is the lexicon's.
@@ -68,7 +70,7 @@ Code and rows name these items by number (*Holders row 4*, *say row 6*).
 - **Row 4. Inference inside one view.** The holder's own stated rules run inside the view, each term wrapped; your own rules and claims never reach a view.
 - **Row 5. A say word** is `holds(say(Who, Part, Reach, Answer, Ending, T)) :- on(Id).` and no `holds(T)`: every say word is wrapped, consent too (`src/interpret/translate.test.ts`). The answers are `a` (permission), `o` (requirement), `u` (ban) and `e` (*their call*). Pair reach `e` on `z` / `d` / `b` keeps its `bl-` word as a seventh argument, `to(X)`.
   - **Two say words in one clause** are each a say on the one act ([say reach](../grammar/intermediate/permission-consent.md#say-reach)): each writes its own `say` term over the same claim, the lines two turns would write, so they clash and rank as across turns, and the reader orders neither over the other. Only a plain say wrap on a statement takes a second one; beside a holder, MAY, a hinge, a universal, a restrictor or another wrap, or in a question, it is left `noRow`.
-  - **A hinge over a say word:** rows 5 to 7 with the say term as the outcome and no conditional term. On a closed set of a kind the rules run per member; a list beside that set leaves the sentence out.
+  - **A hinge over a say word:** rows 5 to 7 with the say term as the outcome and no conditional term. On a closed set the rules run per member, and on two sets per pair; a list beside them leaves the sentence out.
   - **A say word over a hinge, because, although, MAY or a contrary zone** is data, one `say` term over the whole. No part holds, no MAY choice, no hinge rule. *Although* is `although(C, O)` in it and *even if* `evenif(C, O)`: outside a say word only the claimed obstacle tells the two apart, and here nothing is claimed.
 - **Row 6. Which say words clash.** Same `Who`, `Part`, `Reach`, `Ending` and a fitting act, with answers `open` (allow) and `close` (forbid), or `back` (require) and `close`: `clash(say(W, P, R, close, E, T)) :- holds(say(W, P, R, open, E, T)), holds(say(W, P, R, close, E, T)).`, the `back` line, and the `fits` forms.
 - **Row 6. Which say word holds.** The `sayStands` job ranks the say words on a fitting act that do not clash, each keyed `s(I, Say)` by its reading and its term, so two say words of one clause rank as two. A later say with the opposite answer and the same `Who`, `Part`, `Reach`, `Ending` and act withdraws the earlier one, whichever is the ban, and so does the say repeated under `huvu-` (*no longer*, the phase word over the say word); say over phase, and `huvur` (*paused*), withdraw nothing.
