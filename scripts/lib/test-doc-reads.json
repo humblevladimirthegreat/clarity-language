@@ -8500,7 +8500,7 @@
     "tracked": true
   },
   "src/lint/agent-summaries.test.ts": {
-    "hash": "5dc33e101faa",
+    "hash": "91db760f000f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
