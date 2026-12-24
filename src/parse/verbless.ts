@@ -34,10 +34,12 @@ function sentencesOf(utterances: readonly Utterance[]): SentenceAt[] {
   );
 }
 
-/** A sentence with a clause: a body that is not a citation and not a lone clause join with no clause in it. */
+/** A sentence with a clause: a body that is not a citation, a reaction's target or a lone clause join with no clause in it. */
 function hasClause(utterances: readonly Utterance[], at: SentenceAt): boolean {
   const body = at.bodyIndex === undefined ? undefined : utterances[at.utteranceIndex]!.bodies[at.bodyIndex];
   if (!body || body.fragment || isGreeting(body.clause)) return false;
+  // What a reaction reacts to is no clause, so a reply skips it as it skips a bare interjection.
+  if (at.bodyIndex === 0 && isReactionTarget(utterances[at.utteranceIndex]!)) return false;
   return !isEmptyClauseJoin(body.clause) && body.clause.units.length > 0;
 }
 
@@ -180,10 +182,10 @@ export function isLoneTopic(body: BodyClause): boolean {
   return word.family.kind === "content" || isTopicCompound(word) || isTopicSpan(word);
 }
 
-/** A reaction with its hook and `/b/`: what you react to (`yohumal ol bazozon.`, more-turn-words.md). */
+/** A turn whose first sentence is a reaction with its hook and `/b/`: what you react to (`yohumal ol blazozon.`, more-turn-words.md). */
 function isReactionTarget(utterance: Utterance): boolean {
   const [hook, target, ...rest] = utterance.bodies[0]!.clause.units;
-  if (utterance.left.interjections.length === 0 || rest.length > 0 || utterance.bodies.length !== 1) return false;
+  if (utterance.left.interjections.length === 0 || rest.length > 0) return false;
   return hook?.kind === "hook" && hook.job === "extraNoun" && target?.kind === "np" && target.coord.level === ROLE.extraNoun;
 }
 
@@ -192,8 +194,26 @@ function isIntentionAdverb(word: LexWord): boolean {
   return isClauseAdverb(word) && word.overlay?.kind !== "residue" && word.overlay?.kind !== "former_climate";
 }
 
+/** The ability word on `/h/`, which says there what it says in the verb's place (can-and-cant.md#ability-fallback). */
+function isAbilityAdverb(word: LexWord): boolean {
+  return isIntentionAdverb(word) && (word.overlay ?? word.hostOverlay)?.kind === "ability";
+}
+
+/** A word about the whole claim: a `/th/` word, a clause adverb, or already / still / not yet / no longer on `/h/`. */
+function isWholeClaimWord(word: LexWord): boolean {
+  return word.pos === ROLE.stance || isClauseAdverb(word) || word.overlay?.kind === "phasal";
+}
+
+/** Clauses joined by an `/x/` join, each a claim with no verb (`zodozel gelazem xam zogozel guzemel.`, joins.md#clause-joins). */
+function joinsClaims(clause: Clause, shared: readonly SharedRecord[]): boolean {
+  const [unit, ...rest] = clause.units;
+  if (unit?.kind !== "clauseCoord" || rest.length > 0) return false;
+  const members = [unit.coord.first, ...unit.coord.links.map((link) => link.clause)];
+  return members.every((member) => member !== undefined && (verblessClaim(member, shared) !== undefined || joinsClaims(member, shared)));
+}
+
 /**
- * What a verbless body reads as: a claim (a subject plus a predicate), a kept reading (a lone feeling or sake word, a
+ * What a verbless body reads as: a claim (a subject plus a predicate, or a join of such claims), a kept reading (a lone feeling or sake word, a
  * citation, a command with no command before it, a bare *can't* with no clause before it, a lone clause join, a lone topic
  * word, a reaction's hook and `/b/`), or a short
  * reply to the sentence before. `undefined` for a body with a verb.
@@ -210,14 +230,17 @@ export function verblessKind(
   if (hasVerb(clause.units)) return undefined;
   if (body.fragment || isGreeting(clause) || isLoneSake(clause) || isEmptyClauseJoin(clause) || isLoneTopic(body)) return "kept";
   if (bodyIndex === 0 && isReactionTarget(utterance)) return "kept";
-  if (verblessClaim(clause, context.shared)) return "claim";
+  if (verblessClaim(clause, context.shared) || joinsClaims(clause, context.shared)) return "claim";
   const before = sentenceBeforeReply(utterances, context.goodbyes, utteranceIndex, bodyIndex);
   // A command or prohibition word (`yol`, `yul`).
   const command = (word: LexWord | undefined): boolean => word?.family.kind === "joinMarker" && (word.family.series === SERIES.rankMore || word.family.series === SERIES.not);
   if (command(actWord(utterance.left)) && !(before && command(actWord(utterances[before.utteranceIndex]!.left)))) return "kept";
-  // A bare *can't*: a subject and intention adverbs, in either order (can-and-cant.md#intention-adverbs).
+  // A bare *can't*: a subject and intention adverbs, in either order (can-and-cant.md#intention-adverbs). Beside the ability
+  // word, any word about the whole claim may stand, as it may beside `oda` on `/v/` (`zazozon havem hodaxol.`).
   const subjects = clause.units.filter((unit) => unit.kind === "np" && unit.coord.level === ROLE.subject);
-  const adverbs = clause.units.filter((unit) => unit.kind === ROLE.adverb && isIntentionAdverb(unit.unit.word));
+  const ability = clause.units.some((unit) => unit.kind === ROLE.adverb && isAbilityAdverb(unit.unit.word));
+  const about = ability ? isWholeClaimWord : isIntentionAdverb;
+  const adverbs = clause.units.filter((unit) => unit.kind === ROLE.adverb && about(unit.unit.word));
   if (!before && subjects.length === 1 && adverbs.length > 0 && subjects.length + adverbs.length === clause.units.length) return "kept";
   return "shortReply";
 }

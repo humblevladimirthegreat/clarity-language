@@ -377,6 +377,7 @@ export const grammar = {
         "list-structure.md#fence-nesting": "The section states the clause-join grouping rule only to point at joins.md#clause-joins and shows no clause join; the row's teaching witnesses stand there.",
       },
       accept: [
+        { text: "zodozel gelazem xam zogozel guzemel.", teach: true },
         { text: "zazozon vowurol xam zalazun veruvol.", teach: true },
         { text: "zazozon vowurol xel zalazun veruvol xel zahelan vezuvel.", teach: true },
         { text: "zazozon vowurol xel zalazun veruvol xal zahelan vezuvel.", teach: true },
