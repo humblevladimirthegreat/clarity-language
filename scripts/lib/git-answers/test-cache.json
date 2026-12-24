@@ -1,0 +1,43 @@
+{
+  "git": "git version 2.55.0",
+  "sceneHash": "e79024182c2bb677",
+  "scenes": {
+    "unstaged": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          "docs/a.md": "a\n",
+          "docs/b.md": "b\n",
+          "docs/c.md": "c\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 78981922613b2afb6025042ff6bd878ac1994e85 0\tdocs/a.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tdocs/b.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\tdocs/c.md\u0000",
+          "tree": "9e5a1ee4eca2c36f"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": " M docs/a.md\u0000 D docs/c.md\u0000?? docs/d.md\u0000",
+          "tree": "9e5a1ee4eca2c36f"
+        }
+      ]
+    }
+  }
+}

@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { sourceHash, type DocReads } from "./doc-reads.ts";
+import { replay } from "./git-replay.ts";
+import { SCENES } from "./git-scenes/test-cache.ts";
 import { EMPTY_CACHE, blobHash, cacheMode, carriedTimes, fileKeys, parseLsFiles, parseStatus, selectRuns, updateCache, type KeyInputs, type RunOutcome } from "./test-cache.ts";
 import { scanImports } from "./test-imports.ts";
 
@@ -19,6 +21,12 @@ describe("the tree", () => {
       changed: ["src/m.ts", "data/new.csv", "src/to.ts"],
       deleted: ["src/from.ts", "gone.ts", "staged-gone.ts"],
     });
+    // Trimmed, the first entry has lost a space, and its path would read as `rc/m.ts`.
+    assert.throws(() => parseStatus(" M src/m.ts\0".trim()), /printed an entry it never prints: "M src\/m\.ts/);
+  });
+
+  it("reads an edit nobody staged from the disk, when it is the first change", () => {
+    assert.deepEqual(replay(SCENES, "unstaged").result, { "docs/a.md": blobHash("edited\n"), "docs/b.md": blobHash("b\n"), "docs/d.md": blobHash("new\n") });
   });
 });
 

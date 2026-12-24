@@ -17,7 +17,7 @@ import { dirname, join } from "node:path";
 
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { sourceHash, type DocReads } from "./doc-reads.ts";
-import { git as realGit, type GitRun } from "./git-run.ts";
+import { gitRaw, type GitRun } from "./git-run.ts";
 import { scanGraph, scanImports, scanKey, type GraphNode, type ImportScan } from "./test-imports.ts";
 
 /** Bumped when the key's recipe changes, so every stored key misses. */
@@ -78,7 +78,11 @@ export function parseLsFiles(out: string): Map<string, string> {
   return tree;
 }
 
-/** The paths `git status --porcelain=v1 -z` names: `changed` whose content differs from the index (edited, added, untracked), and `deleted`. */
+/**
+ * The paths `git status --porcelain=v1 -z` names: `changed` whose content differs from the index (edited, added,
+ * untracked), and `deleted`. An entry not of the form `XY path` throws: trimmed output loses the first space of ` M path`,
+ * which would name another file and leave the edited one with the index's hash.
+ */
 export function parseStatus(out: string): { changed: string[]; deleted: string[] } {
   const changed: string[] = [];
   const deleted: string[] = [];
@@ -86,6 +90,7 @@ export function parseStatus(out: string): { changed: string[]; deleted: string[]
   for (let index = 0; index < entries.length; index++) {
     const entry = entries[index]!;
     if (!entry) continue;
+    if (entry[2] !== " ") throw new Error(`git status --porcelain -z printed an entry it never prints: ${JSON.stringify(entry)}`);
     const [x, y, path] = [entry[0], entry[1], entry.slice(3)];
     // A rename or copy is followed by its old path, which the tree no longer holds under the index's hash.
     if (x === "R" || x === "C") deleted.push(entries[++index]!);
@@ -110,9 +115,9 @@ function diskHash(root: string, path: string): string | undefined {
 
 /**
  * Every tracked and untracked (not ignored) file of the checkout at `root`, with the blob hash of what is on disk: the
- * index's hash, and a read only for each file `git status` names; or why git failed.
+ * index's hash, and a read only for each file `git status` names; or why git failed. `git` leaves its output untrimmed.
  */
-export function readTree(root: string, git: GitRun = realGit): { tree: Map<string, string> } | { error: string } {
+export function readTree(root: string, git: GitRun = gitRaw): { tree: Map<string, string> } | { error: string } {
   const listed = git(root, "ls-files", "-s", "-z");
   if (!listed.ok) return { error: `git ls-files failed: ${listed.out}` };
   const status = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all");
@@ -379,7 +384,7 @@ export type CachePlan = { run: string[]; skip: string[]; keys: Map<string, FileK
  * reads, scans the modules (from the scan cache where it can), keys each file, and picks the files to run. An error
  * when git fails, so the run runs every file.
  */
-export function planFromCache(root: string, files: readonly string[], git: GitRun = realGit): CachePlan | { error: string } {
+export function planFromCache(root: string, files: readonly string[], git: GitRun = gitRaw): CachePlan | { error: string } {
   const start = performance.now();
   const reads = JSON.parse(readFileSync(join(root, READS_FILE), "utf8")) as DocReads;
   const read = readTree(root, git);

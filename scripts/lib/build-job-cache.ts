@@ -17,7 +17,7 @@ import { dirname, join } from "node:path";
 
 import { tmpRel } from "../../src/tmp-paths.ts";
 import { sourceHash } from "./doc-reads.ts";
-import { git as realGit, type GitRun } from "./git-run.ts";
+import { gitRaw, type GitRun } from "./git-run.ts";
 import { BUILD_JOBS, commandLine, type BuildJob, type JobCache } from "./build-jobs.ts";
 import { blobHash, readJson, readTree, unitKeys, writeJson, type FileKey, type KeyUnit } from "./test-cache.ts";
 import { scanImports, scanKey, type ImportScan } from "./test-imports.ts";
@@ -167,7 +167,7 @@ export type JobPlan = { keys: Map<string, FileKey>; skip: Set<string>; results: 
  * where it can), and keys each cacheable job. With `use` false (BUILD_NO_CACHE) it skips nothing, but still keys every
  * job, so the build saves its passes. An error when git fails, so the build runs every job.
  */
-export function planJobs(root: string, use: boolean, jobs: readonly BuildJob[] = BUILD_JOBS, git: GitRun = realGit): JobPlan | { error: string } {
+export function planJobs(root: string, use: boolean, jobs: readonly BuildJob[] = BUILD_JOBS, git: GitRun = gitRaw): JobPlan | { error: string } {
   const read = readTree(root, git);
   if ("error" in read) return read;
   const { tree } = read;
