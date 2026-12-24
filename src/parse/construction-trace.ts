@@ -218,7 +218,7 @@ function traceRuleOf(name: string): string {
   if (name === "adjectiveJoinCloseRespectively") return "adjectiveJoinClose";
   if (/^asOfWPair[A-Z]/.test(name)) return "asOfWPair";
   if (/^likenessWPair[A-Z]/.test(name)) return "likenessWPair";
-  if (/^(g(Package|Lone|Shared)(Open|Closed)|gListItem|gRespItem|glPackage(Z|D|B|Turn|Citation))$/.test(name)) return "adjectivePackage";
+  if (/^((adjectivePackage|gLone|gShared)(Open|Closed)|gListItem|gRespItem|glPackage(Z|D|B|Turn|Citation))$/.test(name)) return "adjectivePackage";
   if (/^hSingle(Open|Closed)?$/.test(name) || name === "hGrounds") return "adverbCoordPart";
   if (/^hUnit(Open|Closed)$/.test(name) || /^(hStandIn|hScale(Open|Closed)?|zoneUnit(Open|Closed)?|barUnit|fenceBarUnit|barStandIn)$/.test(name)) return "hUnitRule";
   if (/^(sharedAdj(Open|Closed)|sharedScale(Open)?)$/.test(name)) return "sharedAfterJoin";

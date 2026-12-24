@@ -7253,7 +7253,7 @@
     "tracked": true
   },
   "src/grammar/summary-templates.test.ts": {
-    "hash": "6918d61ed0d6",
+    "hash": "265ba0987c62",
     "reads": [
       "tsconfig.json"
     ],
@@ -7686,7 +7686,7 @@
     "tracked": true
   },
   "src/interpret/read.test.ts": {
-    "hash": "a6b042bbc2d1",
+    "hash": "62aa4cb9b35b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8915,7 +8915,7 @@
     "tracked": true
   },
   "src/parse/construction-registry.test.ts": {
-    "hash": "3191496dd6a4",
+    "hash": "ad6529319690",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8992,7 +8992,7 @@
     "tracked": true
   },
   "src/parse/enforce-count.test.ts": {
-    "hash": "0c529f97a4b6",
+    "hash": "f8d38d9c9f76",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9014,7 +9014,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "53e0edc60bc8",
+    "hash": "5628203fa58a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9178,7 +9178,7 @@
     "tracked": true
   },
   "src/parse/parse.test.ts": {
-    "hash": "c6fa2a0dec89",
+    "hash": "f512e037f63d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9235,7 +9235,7 @@
     "tracked": true
   },
   "src/parse/sentence-parser.test.ts": {
-    "hash": "2568fba118fb",
+    "hash": "846881564bd3",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9246,7 +9246,7 @@
     "tracked": true
   },
   "src/parse/slot-match.test.ts": {
-    "hash": "f737b75029a1",
+    "hash": "fa1a76f5b90b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9969,7 +9969,7 @@
     "tracked": true
   },
   "src/realize/terms-thing.test.ts": {
-    "hash": "4510819012df",
+    "hash": "a66a3cadeebd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
