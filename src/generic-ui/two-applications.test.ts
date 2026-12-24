@@ -128,6 +128,11 @@ describe("two applications: narrowing by the records", () => {
     }
     const back = posts(needs("zwer ganozal."));
     assert.deepEqual(asks(await back.say("zalazun ganozal gul.", "zalazun ganozal.", SEND)), TIED);
+    // What the person denies in so many words counts; what they pass on from someone else does not (interpreter.md#standing).
+    const own = posts(needs("zwer ganozal."));
+    await own.say("zuwen vuorn zalazun ganozal.", SEND);
+    assert.deepEqual(own.calls, [sent("ovonan")]);
+    for (const passedOn of ["zazozon vuorn zalazun ganozal.", "zazozon vezuyol darl zalazun ganozal gul."]) assert.deepEqual(asks(await posts(needs("zwer ganozal.")).say(passedOn, SEND)), TIED, passedOn);
   });
 
   it("a query in the application of the act that uses its result comes first", async () => {

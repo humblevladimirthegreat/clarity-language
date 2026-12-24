@@ -9,7 +9,7 @@ import { memberText } from "../forms/set-jobs.js";
 import type { Ending } from "../parse/types.js";
 
 /** The modes in the order of `Mode` in standing.ts: the order of the mode headings. */
-export const MODE_ORDER: readonly Mode[] = ["denied", "asked", "directed", "supposed", "conditional", "possible", "aimed", "former", "ruled", "scoped", "unsaid"];
+export const MODE_ORDER: readonly Mode[] = ["denied", "asked", "directed", "ought", "proposed", "disputed", "supposed", "conditional", "possible", "aimed", "former", "ruled", "scoped", "unsaid"];
 
 /** A heading's kind: the speaker's plain claim or denial, a path held back by steps, or one no order settles. */
 export type HeadingKind = "asserted" | "denied" | "steps" | "not-settled";
@@ -35,10 +35,17 @@ export function termText(term: Term | undefined): string {
   return "word" in t ? t.word.raw : t.kind;
 }
 
-/** The words of one step: `told by X`, `held by X`, or the mode's name. */
+/** The modes whose name does not say how the clause is put forward. */
+const MODE_WORDS: Partial<Record<Mode, string>> = { ought: "ought to happen" };
+
+/**
+ * The words of one step: `told by X`, `held by X`, `content of V by X` (what X's `V` is about, `V` the verb as a bare
+ * citation; no *by* when no one is named), or the mode's words.
+ */
 export function stepWords(step: Step): string {
+  if (step.kind === "owner" && step.owner === "act") return `content of ${step.act ? termText(step.act) : "another clause"}${step.party ? ` by ${termText(step.party)}` : ""}`;
   if (step.kind === "owner") return `${step.owner === "told" ? "told by" : "held by"} ${termText(step.party)}`;
-  if (step.kind === "mode") return step.mode;
+  if (step.kind === "mode") return MODE_WORDS[step.mode] ?? step.mode;
   return step.kind === "unsettled" ? "unsettled" : "not classified";
 }
 

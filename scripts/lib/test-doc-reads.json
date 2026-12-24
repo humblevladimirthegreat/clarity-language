@@ -6741,7 +6741,7 @@
     "tracked": true
   },
   "src/generic-ui/two-applications.test.ts": {
-    "hash": "e80771feeaad",
+    "hash": "c56326fc28bc",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7364,7 +7364,7 @@
     "tracked": true
   },
   "src/interpret/run.test.ts": {
-    "hash": "2f31f7ad84b9",
+    "hash": "0b1a50178a6b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7536,7 +7536,7 @@
     "tracked": true
   },
   "src/interpret/standing.test.ts": {
-    "hash": "1595bbfa8f24",
+    "hash": "30ff8b9a7888",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9817,7 +9817,7 @@
     "tracked": true
   },
   "src/search/search.test.ts": {
-    "hash": "1d1ea8e9e282",
+    "hash": "8523ce4a08bb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

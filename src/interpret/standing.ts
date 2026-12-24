@@ -3,29 +3,39 @@
  * {@link standingOf} lists the steps of a path, outermost first; {@link commitment} says whether an owner commits to the
  * bare claim: `yes`, `denial` or `no`. {@link plain} is a match with no step, no switch and no unsettled pair.
  *
+ * A **content** is a clause another reading says, sees or is about: the sentence after a verb in `-rn` (`zuwen vuorn`),
+ * after a stand-in in a role (`darl`, `zarl`), or past a period from either. Whose it is and how it is put forward are
+ * the rows of {@link CONTENT}, and the steps that hold its telling back come first.
+ *
  * Reads the path's readings, their frames and the claim's verb term, never the parse tree (interpreter.md#reader-rules).
  * {@link STANDING} is the one table of what a frame does, each row citing its grammar section, as `PASS_THROUGH` in
  * `host.ts`; no host widens it. A frame no row holds is `unclassified`, and never asserted. Browser-safe: no Node APIs.
  */
 import { crosses, type BoundaryColumn } from "../parse/boundaries.js";
 import { FRAME_KEYS, isActFrameKey, type FrameFamily } from "../parse/scope.js";
+import { invariant } from "../assert.js";
 import type { Match } from "./ask.js";
-import type { FramePath } from "./match.js";
+import { verbContent, type FramePath, type Via } from "./match.js";
 import { nestedKinds } from "./read-context.js";
 import { universalInstance } from "./steps.js";
-import type { Detail, Frame, Reading, Term } from "./types.js";
+import type { Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 import { marginOf } from "./value.js";
-import { ENDING, SERIES } from "../grammar/jobs.generated.js";
+import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import type { Ending, Series } from "../parse/types.js";
 
 /**
  * What a frame does to the claim it governs: the claim is not the speaker's plain statement (`denied` flips it).
- * `unsaid`: the content of a denied telling, of which nothing is said (word-reach.md#boxes).
+ * `ought`: the act ought to happen, for a sake. `proposed`: an action someone agrees to or declines. `disputed`: its
+ * premise is disputed. `unsaid`: the content of a denied telling, of which nothing is said (word-reach.md#boxes).
  */
-export type Mode = "denied" | "asked" | "directed" | "supposed" | "conditional" | "possible" | "aimed" | "former" | "ruled" | "scoped" | "unsaid";
+export type Mode = "denied" | "asked" | "directed" | "ought" | "proposed" | "disputed" | "supposed" | "conditional" | "possible" | "aimed" | "former" | "ruled" | "scoped" | "unsaid";
 
-/** Whose the rest of the path is: a source (`told`: REPORTED with a source, a quote) or a holder (`view`). */
-export type OwnerKind = "told" | "view";
+/**
+ * Whose the rest of the path is: whoever says it (`told`: REPORTED with a source, a quote, a verb in `-rn`), a holder
+ * (`view`), or whoever does an act it is the content of (`act`: *sees that …*, *tells … that …*). An `act` step says
+ * nothing of whether that party holds the content, which hangs on the verb (*sees*, *fears*) and which no page states.
+ */
+export type OwnerKind = "told" | "view" | "act";
 
 /**
  * Where the claim stands to a frame: on the frame's own reading (`own`: the outcome of a hinge, the claim under a
@@ -45,24 +55,42 @@ export type StandingRow = {
   /** A condition on the frame, read from its values and its reading's other frames. */
   when?: (frame: Frame, reading: Reading) => boolean;
   /** What the frame does: a mode, a hand-off to an owner, or nothing (`transparent`). */
-  does: Mode | OwnerKind | "transparent";
+  does: Mode | Exclude<OwnerKind, "act"> | "transparent";
   /** The grammar sections that say what the frame does. */
   anchors: readonly string[];
   /** What those sections say, in one line. */
   why: string;
 };
 
-/** One step of a path, outermost first. */
+/**
+ * Who puts a content forward: the speaker, in making the act a verb in `-rn` names (`own`: `zuwen vuorn`); anyone else
+ * whose act such a verb reports (`report`: `zazozon vuorn`, `vuorn`); whoever's statement, denial … a noun in `-rn` names
+ * (`noun`: `darn`, `duorn`); or no one by the word itself (`role`: `darl`, `zarl`).
+ */
+export type Teller = "own" | "report" | "noun" | "role";
+
+/** One row of the content table: who puts the content forward (`teller`), or how, by its stand-in's vowels (`series`). */
+export type ContentRow = Pick<StandingRow, "name" | "anchors" | "why"> &
+  (
+    | { teller: Teller; does: "told" | "act" | "transparent" }
+    /** `part`: the content is more than the bare claim asked about, or the claim is only a part of it. */
+    | { series: readonly Series[]; part?: true; does: Mode | "transparent" }
+    /** The mode of a step on the telling itself, and what it leaves of the content. */
+    | { telling: Mode; does: Mode }
+  );
+
+/** One step of a path, outermost first. A content's step has the `link` from its telling and no `frame`. */
 export type Step =
-  | { kind: "mode"; mode: Mode; frame: Frame; reading: Reading; row: StandingRow }
-  | { kind: "owner"; owner: OwnerKind; party?: Term; frame: Frame; reading: Reading; row: StandingRow }
+  | { kind: "mode"; mode: Mode; frame?: Frame; link?: Link; reading: Reading; row: StandingRow | ContentRow }
+  /** `act`: the verb, or the lone predicate word, whose content the rest of the path is (an `act` owner's). */
+  | { kind: "owner"; owner: OwnerKind; party?: Term; act?: Term; frame?: Frame; link?: Link; reading: Reading; row: StandingRow | ContentRow }
   /** A frame no row holds in this place: never asserted. */
   | { kind: "unclassified"; frame: Frame; reading: Reading; place: Place }
   /** A pair no rule orders (`FramePath.unsettled`): never asserted. */
   | { kind: "unsettled"; pair: [Frame, Frame] };
 
-/** An owner to ask {@link commitment} about: by its frame when given, else by kind and party. */
-export type Owner = { kind: OwnerKind; party?: Term | undefined; frame?: Frame };
+/** An owner to ask {@link commitment} about: by its frame when given, else by kind and party. Never an `act`'s doer. */
+export type Owner = { kind: Exclude<OwnerKind, "act">; party?: Term | undefined; frame?: Frame | undefined };
 
 export type Commitment =
   | { value: "yes" }
@@ -132,6 +160,11 @@ const afterSource = (frame: Frame, reading: Reading): boolean =>
 /** The reasoned channels, which take grounds after `blarl`: CLUES, PATTERN, DEDUCED (evidentiality.md#evidence-clause). */
 const reasoned = (frame: Frame): boolean => ["CLUES", "PATTERN", "DEDUCED"].includes(glossBase(frame));
 
+/** A sake word with the stance vowel `e`: the act ought to happen (ought-for-a-sake.md). */
+const prescription = (frame: Frame): boolean => frame.values["stanceVowel"] === VOWEL.front;
+
+const onClause = (frame: Frame): boolean => FRAME_KEYS[frame.key]?.reach === "clause";
+
 /** Contrary to a stance: what follows `uom` is a stance word or an intention adverb only (no say word, no holder). */
 export const contraryToStance = (frame: Frame): boolean => {
   const inner = frame.inner ?? [];
@@ -152,17 +185,14 @@ export const STANDING: readonly StandingRow[] = [
   { name: "force.question", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && f.values["series"] === SERIES.orExactlyOne, does: "asked", anchors: [ACTS], why: "`yel` asks a question (yes/no and fill-in ask): it claims nothing." },
   { name: "force.bare-question", family: "force", key: "reading:bareQuestion", does: "asked", anchors: ["questions.md#question"], why: "A question with no act word asks; it claims nothing." },
   { name: "force.command", family: "force", key: "edge:force", when: (f, r) => firstForce(f, r) && (f.values["series"] === SERIES.rankMore || f.values["series"] === SERIES.not), does: "directed", anchors: [ACTS], why: "`yol` commands and `yul` prohibits: they ask for the act and claim nothing." },
-  { name: "force.question.content", family: "force", key: "edge:force", place: "content", when: (f, r) => firstForce(f, r) && f.values["series"] === SERIES.orExactlyOne, does: "asked", anchors: [BOXES, ACTS], why: "Asking whether a telling happened says nothing about its `darl` content." },
   { name: "force.later", family: "force", key: "edge:force", when: (f, r) => !firstForce(f, r), does: "transparent", anchors: ["more-turn-words.md#stacked-acts", "more-turn-words.md#doubled-act"], why: "In two act words the first is what you really do; the second only says how it sounds, and a doubled one grows more insistent." },
   // polarity
   { name: "polarity.negation", family: "polarity", key: "joinSeries:not", does: "denied", anchors: ["joins.md#negation-u"], why: "To deny the event, the `u` join goes on the verb; on a list it denies its items." },
-  { name: "polarity.negation.content", family: "polarity", key: "joinSeries:not", place: "content", does: "unsaid", anchors: [BOXES, "joins.md#negation-u"], why: "A denied telling says nothing about its `darl` content: it is neither claimed nor denied." },
   { name: "polarity.standalone", family: "polarity", key: "joinSeries:not:standalone", does: "transparent", anchors: ["verb-and-stance-joins.md#standalone-stance-joins"], why: "A standalone `/th/` join (`thul`) closes the stance words before it; it does not deny the claim." },
   // say
   { name: "say", family: "say", key: "wordFamily:say", does: "ruled", anchors: ["permission-consent.md#say-words"], why: "A say word tells who has a say over an act and what they say, not that the act happens." },
   // stance
   { name: "stance.may", family: "stance", key: "overlay:may:stance", does: "possible", anchors: ["knowing.md#may"], why: "MAY says the claim could be so, not that it is." },
-  { name: "stance.may.content", family: "stance", key: "overlay:may:stance", place: "content", does: "possible", anchors: [BOXES, "knowing.md#may"], why: "A telling that may have happened says nothing about its `darl` content as so." },
   { name: "stance.sourced", family: "stance", key: "overlay:evidential:stance", when: sourced, does: "told", anchors: ["evidentiality.md#source"], why: "REPORTED with a `bl-` source passes the claim on from that source: it is the source's." },
   { name: "stance.channel", family: "stance", key: "overlay:evidential:stance", when: (f) => !sourced(f), does: "transparent", anchors: ["evidentiality.md#evidentiality"], why: "A channel says how you know the claim, which you still make." },
   { name: "stance.grounds", family: "stance", key: "overlay:evidential:stance", place: "content", when: reasoned, does: "transparent", anchors: ["evidentiality.md#evidence-clause"], why: "The grounds after a reasoned channel's `blarl` are asserted." },
@@ -208,7 +238,8 @@ export const STANDING: readonly StandingRow[] = [
   { name: "occasion.always", family: "occasion", key: "lexReading:restrictor", when: restrictor(SERIES.everythingBut, ENDING.concrete), does: "transparent", anchors: ["restrictors.md#always-hual"], why: "A bare `hual` (*always*) holds on every occasion." },
   { name: "occasion.other", family: "occasion", key: "lexReading:restrictor", when: (f) => !restrictor(SERIES.and, ENDING.concrete)(f) && !restrictor(SERIES.everythingBut, ENDING.concrete)(f), does: "scoped", anchors: ["restrictors.md#restrictors"], why: "Any other restrictor (`ham` as far as I know among them) limits the claim to some occasions." },
   // sake, attitude, call
-  { name: "sake.clause", family: "sake", when: (f) => FRAME_KEYS[f.key]?.reach === "clause", does: "transparent", anchors: ["for-a-sake.md#whose-stake", "how-you-feel.md#feeling-word"], why: "A sake word on the clause is your own remark on what the act serves." },
+  { name: "sake.prescription", family: "sake", when: (f) => onClause(f) && prescription(f), does: "ought", anchors: ["ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake"], why: "A sake word with `the` says the act ought to happen, not that it is happening." },
+  { name: "sake.clause", family: "sake", when: (f) => onClause(f) && !prescription(f), does: "transparent", anchors: ["for-a-sake.md#whose-stake", "how-you-feel.md#feeling-word"], why: "A sake word on the clause is your own remark on what the act serves." },
   { name: "attitude", family: "attitude", does: "transparent", anchors: ["tone-marks.md#showing-your-tone", "feelings.md#speaker-attitude", "tone-marks.md#speech-manner"], why: "A tone mark, speaker attitude or speech manner is your own, never part of the claim." },
   { name: "call", family: "call", does: "transparent", anchors: ["speech-moves.md#vocative"], why: "A call names who the turn is for and does not change what it claims." },
   // quote
@@ -224,6 +255,51 @@ export const STANDING: readonly StandingRow[] = [
   { name: "binder.no-kind", family: "binder", key: "joinSeries:not:kind", does: "denied", anchors: [UNIVERSALS], why: "*No K* is `zul` and a kind: it denies the claim of each K." },
   { name: "binder.but", family: "binder", key: "joinSeries:rankLess", does: "scoped", anchors: ["rank-joins.md#invert-u-stacks"], why: "A `uo` binder ranks who counts: the claim is about a scope." },
 ];
+
+const SPEECH_ACT = "stand-in-roles.md#speech-act-verbs";
+const STAND_IN = "stand-in-vowels.md#stand-in";
+const DEPENDENT = "dependents.md#dependent-clauses";
+
+/**
+ * What a telling does to its content: a step for who puts it forward (`teller`), then one for how (`series`). A denied
+ * content that is more than its bare claim (a joined sentence, *every K*, a hinge) is denied as a whole, and nothing is
+ * said of a part (`part`). `telling` turns a step on the telling itself into what it leaves of the content.
+ */
+export const CONTENT: readonly ContentRow[] = [
+  { name: "content.own", teller: "own", does: "transparent", anchors: [SPEECH_ACT], why: "With yourself as the subject (`zuwen`), a verb in `-rn` makes the act as you say it: the content is yours." },
+  { name: "content.report", teller: "report", does: "told", anchors: [SPEECH_ACT], why: "With someone else as the subject you report their act, and claim nothing about the sentence; with none, who made it is left open." },
+  { name: "content.noun", teller: "noun", does: "told", anchors: [SPEECH_ACT], why: "`darn` and its like name a statement, a denial …, and do not say whose it is." },
+  { name: "content.role", teller: "role", does: "act", anchors: [BOXES, DEPENDENT], why: "A dependent only fills a role in the main sentence, so your act word stays out of it: you say nothing about it as so." },
+  { name: "content.statement", series: [SERIES.and, SERIES.inOrder], does: "transparent", anchors: [SPEECH_ACT, STAND_IN], why: "`varn` states its sentence and `vaorn` confirms it." },
+  { name: "content.denial", series: [SERIES.rankLess], does: "denied", anchors: [SPEECH_ACT], why: "`vuorn` claims that the sentence after it is false." },
+  { name: "content.denial.part", series: [SERIES.rankLess], part: true, does: "unsaid", anchors: [SPEECH_ACT], why: "`vuorn` denies its sentence as a whole, and does not say which part fails." },
+  { name: "content.question", series: [SERIES.orExactlyOne], does: "asked", anchors: [SPEECH_ACT, STAND_IN], why: "`e` marks question-like content (`vern`, `derl`), which leaves a yes or no open." },
+  { name: "content.instruction", series: [SERIES.rankMore, SERIES.not], does: "directed", anchors: [SPEECH_ACT, STAND_IN], why: "`o` marks an instruction and `u` something to avoid: the act is called for, or against." },
+  { name: "content.proposal", series: [SERIES.andOr, SERIES.anythingBut], does: "proposed", anchors: [SPEECH_ACT], why: "`vaern` agrees to a proposed action and `vuern` declines it; neither says it happens." },
+  { name: "content.premise", series: [SERIES.everythingBut], does: "disputed", anchors: [SPEECH_ACT], why: "`vuarn` disputes the premise its sentence takes for granted, and leaves the sentence unclaimed." },
+  { name: "content.denied-telling", telling: "denied", does: "unsaid", anchors: [BOXES, "joins.md#negation-u"], why: "A denied telling says nothing about its content: it is neither claimed nor denied." },
+];
+
+/** The row for who puts a content forward. */
+function tellerRow(teller: Teller): Extract<ContentRow, { teller: Teller }> {
+  for (const row of CONTENT) if ("teller" in row && row.teller === teller) return row;
+  throw new Error(`standing: no content row for the teller ${teller}`);
+}
+
+/** The row for how a stand-in's vowels put its content forward; a `part` row only where the content is not `whole`. */
+function seriesRow(series: string | undefined, whole: boolean): Extract<ContentRow, { series: readonly Series[] }> {
+  const rows = CONTENT.flatMap((row) => ("series" in row && row.series.some((s) => s === series) ? [row] : []));
+  const row = rows.find((r) => !!r.part === !whole) ?? rows[0];
+  invariant(row, `standing: no content row for the stand-in vowels ${series}`);
+  return row;
+}
+
+/** A step on the telling as it stands for the content: a denied telling leaves it `unsaid`. */
+function heldStep(step: Step): Step {
+  if (step.kind !== "mode") return step;
+  for (const row of CONTENT) if ("telling" in row && row.telling === step.mode) return { ...step, mode: row.does, row };
+  return step;
+}
 
 /**
  * Families with no row: what such a frame does is not stated, so it is `unclassified`. `unknown` is a word with no
@@ -281,12 +357,25 @@ function verbFrames(reading: Reading): Frame[] {
 }
 
 /**
- * The next reading is a `darl` content: a clause filling one of the reading's roles (word-reach.md#boxes, a dependent),
- * not a clause nested deeper in a term (an object or relative clause) nor a member of a clause join.
+ * The link from a telling to its content when the next reading hangs in it as one: the sentence after a verb in `-rn`, or
+ * a clause filling a role of its own (word-reach.md#boxes, a dependent). Not a frame's content (a hinge's condition), a
+ * clause nested deeper in a term (an object or relative clause), nor a member of a clause join.
  */
-function roleContent(reading: Reading, term: Term | undefined, next: Reading | undefined): boolean {
-  return !!term && term.kind === "clause" && term.reading === next && Object.values(reading.claim.roles).includes(term);
+function contentLink(telling: Reading, via: Via | undefined, next: Reading): Link | undefined {
+  const { claim } = telling;
+  const term = via?.term;
+  const inRole = term?.kind === "clause" && term.reading === next && Object.values(claim.roles).includes(term);
+  if (!inRole && verbContent(claim)?.content?.[0] !== next) return undefined;
+  const link = telling.links.find((l) => l.kind === "standIn" && l.to === next.id);
+  invariant(link, `standing: the content ${next.id} has no stand-in link from ${telling.id}`);
+  return link;
 }
+
+/** The speaker alone, as a claim's `/z/`: `zuwen`, not a group, a described or a framed one. */
+export const speakerAlone = (z: Term | undefined): boolean => z?.kind === "speaker" && !z.values?.["plural"] && !z.details?.length && !z.frames?.length;
+
+/** The frames a sentence may carry and still be no more than its bare claim: a first mention, a standalone `/th/` join. */
+const bareFrame = (frame: Frame): boolean => frame.key === "slot:newMember" || /^joinSeries:\w+:standalone$/.test(frame.key);
 
 function stepOf(frame: Frame, reading: Reading, place: Place): Step | undefined {
   const row = standingRow(frame, reading, place);
@@ -299,39 +388,111 @@ function stepOf(frame: Frame, reading: Reading, place: Place): Step | undefined 
   return { kind: "mode", mode: row.does, frame, reading, row };
 }
 
+/** Whether a content is no more than its bare claim, and the claim the path ends at. */
+const bareContent = (rest: FramePath): boolean => {
+  const [content] = rest.readings;
+  return rest.readings.length === 1 && !rest.stanceLists.length && !!content && content.frames.every(bareFrame);
+};
+
+/** The steps after the innermost quote's: those that hold a telling back from whoever says its words. */
+function sinceQuote(steps: readonly Step[]): readonly Step[] {
+  const at = steps.map((s) => s.kind === "owner" && s.frame?.family === "quote").lastIndexOf(true);
+  return steps.slice(at + 1);
+}
+
 /**
- * The steps of a frame path, outermost first: each pair no rule orders, then for each reading on the path the frames
- * that govern the claim at its end, in scope order. The claim's own reading gives every frame on it (its own, carried,
- * list and island frames) and the frames on its verb term (a `vul` verb list is denied, an ability built into the verb
- * possible). An outer reading gives the frame the next reading hangs from, in its `content` place; when the next reading
- * is a clause in one of its roles (a `darl` content, {@link roleContent}), also each of its frames and verb frames that
- * has a `content` row (a `vul` verb list, MAY, a question: word-reach.md#boxes); and its other frames only where every
- * boundary down to the claim passes them by nesting (interpreter.md#boundaries: `outerFrames`, and `holder` for a
- * holder). A transparent frame gives no step; a frame no row holds gives an `unclassified` step.
+ * What a telling does to its content: who puts it forward, then how. The act is the speaker's own when `zuwen` makes it
+ * and nothing holds the telling back; inside a quote *I* is the quoted person (here-there.md#deixis), who makes it there.
+ */
+function contentSteps(held: readonly Step[], reading: Reading, link: Link, rest: FramePath): Step[] {
+  const { claim } = reading;
+  const word = link.words[0];
+  const named = link.values?.["ending"] === ENDING.standInNamed;
+  const onVerb = named && claim.verb?.kind === "thing" && claim.verb.head === word;
+  const teller: Teller = !named ? "role" : !onVerb ? "noun" : speakerAlone(claim.roles.subject) && !sinceQuote(held).length ? "own" : "report";
+  const who = tellerRow(teller);
+  const how = seriesRow(link.values?.["series"], bareContent(rest));
+  const steps: Step[] = [];
+  if (who.does !== "transparent") {
+    // The content filling the subject role has no doer: *it is important that …*.
+    const subject = claim.roles.subject;
+    const isContent = subject?.kind === "clause" || (!!subject && "word" in subject && subject.word === word);
+    const party = teller === "noun" || isContent ? undefined : subject;
+    const act = who.does === "act" ? (claim.verb ?? claim.predicate[0]) : undefined;
+    steps.push({ kind: "owner", owner: who.does, ...(party ? { party } : {}), ...(act ? { act } : {}), link, reading, row: who });
+  }
+  if (how.does !== "transparent") steps.push({ kind: "mode", mode: how.does, link, reading, row: how });
+  return steps;
+}
+
+/** The path cut at its innermost content: the telling's own path, its link, and the path from the content on. */
+function splitAtContent(path: FramePath): { telling: FramePath; link: Link; rest: FramePath } | undefined {
+  for (let i = path.readings.length - 2; i >= 0; i--) {
+    const link = contentLink(path.readings[i]!, path.via[i], path.readings[i + 1]!);
+    if (!link) continue;
+    const readings = path.readings.slice(0, i + 1);
+    const outer = new Set(readings);
+    const unsettled = readings.flatMap((r) => r.unordered);
+    const stanceLists = readings.flatMap((r) => r.stanceLists ?? []);
+    const { stoodFor, ...inner } = path;
+    return {
+      telling: { readings, via: path.via.slice(0, i), frames: path.frames.filter((pf) => outer.has(pf.reading)), stanceLists, unsettled, ...(stoodFor ? { stoodFor } : {}) },
+      link,
+      rest: {
+        ...inner,
+        readings: path.readings.slice(i + 1),
+        via: path.via.slice(i + 1),
+        frames: path.frames.filter((pf) => !outer.has(pf.reading)),
+        stanceLists: path.stanceLists.filter((l) => !stanceLists.includes(l)),
+        unsettled: path.unsettled.filter((pair) => !unsettled.includes(pair)),
+      },
+    };
+  }
+  return path.stoodFor && { telling: path.stoodFor.path, link: path.stoodFor.link, rest: path };
+}
+
+/**
+ * The steps of a frame path, outermost first. A content (`darl`, `varn`, …) takes its telling's own steps first, since a
+ * telling only wanted, asked or reported passes nothing on, a denied one leaving its content `unsaid`; then the
+ * telling's {@link CONTENT} rows; then the steps from the content on ({@link frameSteps}).
  */
 export function standingOf(path: FramePath): Step[] {
+  const byId = new Map([...path.readings, ...path.frames.map((pf) => pf.reading)].map((r) => [r.id, r]));
+  const cut = splitAtContent(path);
+  if (!cut) return frameSteps(path, byId);
+  const held = standingOf(cut.telling).map(heldStep);
+  const reading = cut.telling.readings[cut.telling.readings.length - 1]!;
+  return [...held, ...contentSteps(held, reading, cut.link, cut.rest), ...frameSteps(cut.rest, byId)];
+}
+
+/**
+ * The steps the frames of a path with no content on it give, outermost first: each pair no rule orders, then for each
+ * reading the frames that govern the claim at the end, in scope order. The claim's own reading gives every frame on it
+ * (its own, carried, list and island frames) and the frames on its verb term (a `vul` verb list is denied, an ability
+ * built into the verb possible). An outer reading gives the frame the next reading hangs from, in its `content` place,
+ * and its other frames only where every boundary down to the claim passes them by nesting (interpreter.md#boundaries:
+ * `outerFrames`, and `holder` for a holder). A transparent frame gives no step; a frame no row holds gives an
+ * `unclassified` step.
+ */
+function frameSteps(path: FramePath, byId: ReadonlyMap<ReadingId, Reading>): Step[] {
   const claim = path.readings[path.readings.length - 1];
   const steps: Step[] = path.unsettled.map((pair): Step => ({ kind: "unsettled", pair }));
   if (!claim) return steps;
   const outer = new Set(path.readings.slice(0, -1));
-  const byId = new Map([...path.readings, ...path.frames.map((pf) => pf.reading)].map((r) => [r.id, r]));
   const kinds = nestedKinds(claim, byId);
   const reaches = (reading: Reading, column: BoundaryColumn): boolean => kinds.slice(depthOf(reading)).every((kind) => crosses(kind, column, "nesting"));
   const groups = new Map<Reading, Frame[]>();
   for (const pf of path.frames) groups.set(pf.reading, [...(groups.get(pf.reading) ?? []), pf.frame]);
   path.readings.forEach((reading, i) => {
+    const own = groups.get(reading) ?? [];
     if (outer.has(reading)) {
       const via = path.via[i]?.frame;
-      const role = roleContent(reading, path.via[i]?.term, path.readings[i + 1]);
-      const own = groups.get(reading) ?? [];
       for (const frame of scopeOrder(own, reading)) {
-        if (frame === via || (role && standingRow(frame, reading, "content"))) push(stepOf(frame, reading, "content"));
+        if (frame === via) push(stepOf(frame, reading, "content"));
         else if (reaches(reading, frame.family === "holder" ? "holder" : "outerFrames")) push(stepOf(frame, reading, "own"));
       }
-      if (role) for (const frame of verbFrames(reading).filter((f) => !own.includes(f) && standingRow(f, reading, "content"))) push(stepOf(frame, reading, "content"));
       return;
     }
-    const own = groups.get(reading) ?? [];
     const verb = verbFrames(reading).filter((f) => !own.includes(f));
     for (const frame of [...scopeOrder(own, reading), ...verb]) push(stepOf(frame, reading, "own"));
   });
@@ -364,7 +525,7 @@ function isOwner(step: Step, owner: Owner): boolean {
  * Whether an owner commits to the bare claim, from the steps of its path (the speaker when `owner` is absent). An
  * unsettled pair or an unclassified frame gives `no` for anyone. The speaker's reach starts at the first step; another
  * owner's at its own owner step, and only when nothing but other owner steps comes before it. In the owner's reach an
- * owner step hands the rest on and gives `no`, `denied` flips, and any other mode gives `no`; with none of these the
+ * owner step (an `act` too) hands the rest on and gives `no`, `denied` flips, and any other mode gives `no`; with none of these the
  * answer is `yes`, or `denial` after an odd number of flips.
  */
 export function commitment(steps: readonly Step[], owner?: Owner): Commitment {

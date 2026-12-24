@@ -4,8 +4,9 @@ import { describe, it } from "node:test";
 import { CLOSED } from "../closed-roots.js";
 import { bareGlossIndex, glossToAgeben } from "../parse/gloss-inverse.js";
 import { FRAME_KEYS } from "../parse/scope.js";
-import { questionFilters } from "./ask.js";
+import { ask, questionFilters } from "./ask.js";
 import { blankSites, COMPOSES, PASS_THROUGH, passThrough, type Effect, type Held, type Host, type Referent } from "./host.js";
+import { buildLog, readQuestion } from "./log.js";
 import { throughAntecedent } from "./match.js";
 import { createSession, defaultVerdict, run, type TurnResult } from "./run.js";
 import type { Term } from "./types.js";
@@ -652,5 +653,19 @@ describe("run: the loop probe (every frame family, turn boundaries)", () => {
         assert.equal(t.calls.length, 0, label);
       }
     }
+  });
+});
+
+describe("the default verdict", () => {
+  it("counts what the speaker claims, never what someone else is said to say, see or deny, nor what ought to happen", () => {
+    const kind = (said: string, asked: string): string => {
+      const log = buildLog([{ speaker: "A", at: 0, text: said }], tables);
+      const question = readQuestion(log, asked, tables)[0]!;
+      return defaultVerdict(question, ask(question, log, { lexicon: tables }), []).kind;
+    };
+    const EATS = "yel zodozel vodozel.";
+    assert.equal(kind("zuwen vaorn zodozel vodozel.", EATS), "yes");
+    for (const said of ["zuwen vuorn zodozel vodozel.", "zazozon vuorn zodozel vodozel.", "zazozon vezuyol darl zodozel vodozel.", "zazozon vayebel darl zodozel vodozel.", "varn zodozel vodozel."]) assert.equal(kind(said, EATS), "unknown", said);
+    assert.equal(kind("zazozon valewul dohol thobathem.", "yel zazozon valewul dohol."), "unknown");
   });
 });
