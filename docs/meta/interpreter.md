@@ -155,6 +155,10 @@ The log's readings, and a question's from `readQuestion`, are [normal readings](
 - **Whoever the verb in `-rn` reports**, as `told`: that party holds or denies it. With no subject, and after a noun in `-rn` (`darn`), the step names no one.
 - **The content of someone's act** after any other verb or description, as `act`: the step names the subject and the verb. Whether the doer holds the content hangs on the verb (*sees*, *fears*), which no page states, so `commitment` answers for no `act` owner.
 
+**A hinge's or a channel's clause past a period** (`thohem blarl. zodozel vodozel.`) stands as it would in the hinge's own sentence: supposed after *if*, claimed after *because* (`src/interpret/standing.test.ts`).
+
+**An act called for** is no claim that it happens: `calledFor` says whether a path calls for the act or against it. **A reply to a whole sentence** (`yaol`, `zuwen vuorn darth`) makes no claim of its own: `replyTo` gives the sentence and whether the reply holds it or says no to it, by the same rows of `CONTENT`. A soft or provisional *yes* (`yaom`, `yaor`) gives neither.
+
 The telling's own steps come before its content's, so a telling that is only wanted, asked or supposed passes nothing on. A content that `vuorn` denies as a whole says nothing of its parts: *I deny that every cat walks* denies no one cat's walking.
 
 It reads normal readings, so one row takes both spellings of a claim: `ability.verb` takes `oda` on `/w/` before a claim's one quality or role word, as it takes the vowel built in.

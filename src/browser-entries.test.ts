@@ -29,6 +29,7 @@ const NO_ALIAS_YET = [
   ["the knowledge store's gate", join(root, "src/knowledge/admission.ts")],
   ["the knowledge store's hash", join(root, "src/knowledge/hash.ts")],
   ["the knowledge store's derived results", join(root, "src/knowledge/derived.ts")],
+  ["the argument map", join(root, "src/argument/browser.ts")],
   ["the plan reader", join(root, "src/plan/read-gloss.ts")],
 ] as const;
 

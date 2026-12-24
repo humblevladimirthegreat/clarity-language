@@ -2,6 +2,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
 import { buildLog, readQuestion, type Log, type Turn } from "./log.js";
+import { NAME_LINE, addWitnesses } from "./conversation.js";
 import { clashes, fill, type Answer, type ClashResult, type FillAnswer, type SolveOptions } from "./solve.js";
 import { couldBe, follows } from "./solve-questions.js";
 import { ownProgram, translate } from "./translate.js";
@@ -40,26 +41,6 @@ export type ProbeResult = {
   log?: Log;
 };
 
-const SPEAKER = /^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/;
-
-/**
- * A witness line, `+ alazun heard, ahelan saw`: who else has the turn just before it (`Turn.witnesses`, view.ts), each
- * a speaker key and `heard` or `saw`. `line` is the file line, for the error a malformed one throws.
- */
-export function parseWitnesses(text: string, line: number): NonNullable<Turn["witnesses"]> {
-  return text.replace(/^\+/, "").split(",").map((part) => {
-    const m = /^\s*([A-Za-z][A-Za-z0-9_-]*)\s+(heard|saw)\s*$/.exec(part);
-    if (!m) throw new Error(`line ${line}: a witness line is \`+ party heard|saw, ...\`: ${text}`);
-    return { party: m[1]!, how: m[2] as "heard" | "saw" };
-  });
-}
-
-/** Add a witness line's witnesses to the turn before it; throws when there is none. */
-export function addWitnesses(turn: Turn | undefined, text: string, line: number): void {
-  if (!turn) throw new Error(`line ${line}: a witness line needs a turn before it: ${text}`);
-  turn.witnesses = [...(turn.witnesses ?? []), ...parseWitnesses(text, line)];
-}
-
 /** What `--program` prints: the case's own lines, or every line with `full`; `terms` keeps only lines naming one of those predicates. */
 export type ProgramView = { full?: boolean; terms?: string[] };
 
@@ -79,7 +60,7 @@ export function programView(program: string, view: ProgramView): string {
  * blanks are skipped; `Name:` sets the speaker for the case's later turns, and the asker of its later questions;
  * `? text` and `?~ text` are questions.
  * A solve fixture's lines read too: `@ id` tags the next turn, `= English` is skipped, so a fixture file is one case,
- * one log, as `translate.test.ts` reads it. A `+` line gives the case's last turn its witnesses (`parseWitnesses`); a
+ * one log, as `translate.test.ts` reads it. A `+` line gives the case's last turn its witnesses (`parseWitnesses`, conversation.ts); a
  * malformed one, or one before the case's first turn, throws.
  */
 export function parseProbe(text: string, possible = false): ProbeCase[] {
@@ -107,7 +88,7 @@ export function parseProbe(text: string, possible = false): ProbeCase[] {
       if (q) c.questions.push({ text: q, job: couldBeAsked || possible ? "couldBe" : "follows", line: i + 1, asker: speaker });
       return;
     }
-    const named = SPEAKER.exec(line);
+    const named = NAME_LINE.exec(line);
     if (named) {
       speaker = named[1]!;
       line = named[2]!.trim();

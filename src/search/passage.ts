@@ -3,12 +3,13 @@
  * each text as one passage of one turn, the words a match marks in it, and the plain result the page shows.
  * Browser-safe: no Node APIs.
  */
-import { invariant } from "../assert.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { clauseWords, type PassageWord } from "../interpret/clause-words.js";
 import { buildLog } from "../interpret/log.js";
-import type { Reading } from "../interpret/types.js";
 import { stepWords } from "./headings.js";
 import type { NotRead, Passage, SearchMatch, SearchResult } from "./search.js";
+
+export type { PassageWord };
 
 /** Who says a pasted passage: the page names no speaker, so the tally's owner of an unowned claim reads `speaker`. */
 export const PASSAGE_SPEAKER = "speaker";
@@ -52,40 +53,9 @@ export function exampleLink(span: ExampleSpan): string {
   return `/${span.page.replace(/\.md$/, ".html")}${span.anchor ? `#${span.anchor}` : ""}`;
 }
 
-/** A quote's readings point into the quote's own parse, so their word positions are not the text's. */
-const inQuote = (reading: Reading): boolean => reading.id.includes("/q");
-
-/** A word of the passage: its position (`LexWord.at`) and its spelling as written. */
-export type PassageWord = { at: number; raw: string };
-
-/** Every word under a clause, leaving out its dependent sentence (another reading's clause). */
-function collect(node: unknown, out: Map<number, string>, seen: Set<object>): void {
-  if (node === null || typeof node !== "object" || seen.has(node)) return;
-  seen.add(node);
-  if (Array.isArray(node)) {
-    for (const item of node) collect(item, out, seen);
-    return;
-  }
-  const record = node as { raw?: unknown; at?: unknown };
-  if (typeof record.raw === "string" && typeof record.at === "number") {
-    out.set(record.at, record.raw);
-    return;
-  }
-  for (const [key, value] of Object.entries(record)) if (key !== "dependent") collect(value, out, seen);
-}
-
-/**
- * The words of the clause a match marks in its passage, in text order: the matched clause's own words, without its
- * dependent; for a match inside a quote, the words of the clause that holds the quote.
- */
+/** The words of the clause a match marks in its passage ({@link clauseWords}). */
 export function matchWords(m: SearchMatch): PassageWord[] {
-  const { readings } = m.match.path;
-  const quoteAt = readings.findIndex(inQuote);
-  const reading = quoteAt === -1 ? m.match.reading : readings[quoteAt - 1];
-  invariant(reading, `structural search: the match ${m.match.reading.id} sits in a quote with no clause around it`);
-  const out = new Map<number, string>();
-  collect(reading.source.clause, out, new Set());
-  return [...out].sort(([a], [b]) => a - b).map(([at, raw]) => ({ at, raw }));
+  return clauseWords(m.match.path.readings);
 }
 
 /** One match as the page shows it: text and numbers only. */

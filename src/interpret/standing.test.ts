@@ -13,7 +13,7 @@ import { passThrough } from "./host.js";
 import { buildLog, readQuestion } from "./log.js";
 import { readText } from "./read.js";
 import { framePath, readingTree, type FramePath } from "./match.js";
-import { commitment, CONTENT, NO_ROW, plain, STANDING, standingOf, standingRow, type Step } from "./standing.js";
+import { calledFor, commitment, CONTENT, NO_ROW, plain, STANDING, replyTo, standingOf, standingRow, type Step } from "./standing.js";
 import { follows } from "./solve-questions.js";
 import { warmSolver } from "./solve-warm.js";
 import type { Frame, Reading, Term } from "./types.js";
@@ -451,5 +451,34 @@ describe("standing: plain", () => {
       return now === (WIDENED.get(gloss) ?? old) ? [] : [`${gloss}: old ${old}; steps ${standingOf(path).map(label).join(", ")}`];
     });
     assert.deepEqual(disagree, []);
+  });
+});
+
+describe("standing: past a period, calls and replies", () => {
+  /** The path of the last reading of a text. */
+  const last = (text: string): FramePath => read(text).at(-1)!.path;
+
+  it("a hinge's clause past a period stands as in the hinge's own sentence", () => {
+    const steps = (text: string): string[] => standingOf(last(text)).map(label);
+    assert.deepEqual(steps("zazozon vowurol thohem blarl. zodozel vodozel."), ["supposed"]);
+    assert.deepEqual(steps("zazozon vowurol thohem blarl. zodozel vodozel vul."), ["supposed", "denied"]);
+    // The denial and the restrictor of the hinge's own clause stay out of it.
+    for (const text of ["zazozon vowurol vul thahum blarl. zodozel vodozel.", "zazozon vowurol hal thahum blarl. zodozel vodozel."]) assert.deepEqual(steps(text), [], text);
+  });
+
+  it("calledFor: an ought or a command, turned round by a denial of the act or a prohibition", () => {
+    const called = (text: string) => calledFor(standingOf(last(text)));
+    assert.equal(called("zayan valewul dohol thobathem."), "for");
+    assert.equal(called("zayan valewul vul dohol thobathem."), "against");
+    assert.equal(called("yol valewul dohol."), "for");
+    assert.equal(called("yul valewul dohol."), "against");
+    for (const text of ["zayan valewul dohol.", "zohol vagowum vul.", "yel zayan valewul dohol thobathem."]) assert.equal(called(text), undefined, text);
+  });
+
+  it("replyTo: a firm polar word, or your own confirming or denying of that same claim", () => {
+    const says = (text: string) => replyTo(last(`zohol vagowum. ${text}`))?.says;
+    for (const yes of ["yaol.", "zuwen vaorn darth."]) assert.equal(says(yes), "yes", yes);
+    for (const no of ["yuol.", "zuwen vuorn darth."]) assert.equal(says(no), "no", no);
+    for (const other of ["yaom.", "yaor.", "yuom.", "yel yaol.", "zazozon vaorn darth.", "zuwen vaorn darl zohor vagowum."]) assert.equal(says(other), undefined, other);
   });
 });

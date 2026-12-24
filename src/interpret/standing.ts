@@ -452,6 +452,21 @@ function splitAtContent(path: FramePath): { telling: FramePath; link: Link; rest
 }
 
 /**
+ * What a hinge or a channel does to its clause past a period (`thohem blarl. zodozel vodozel.`): what it does to one in
+ * its own sentence (sentence-linkers.md#past-a-period), its `content` place, after the other frames of its reading that
+ * reach into a dependent.
+ */
+function groundsSteps(telling: FramePath, reading: Reading, frame: Frame): Step[] {
+  const outer = telling.readings.length > 1 ? standingOf(telling) : [];
+  const own = scopeOrder(telling.frames.filter((pf) => pf.reading === reading).map((pf) => pf.frame), reading);
+  const steps = own.map((f): Step | undefined => {
+    if (f === frame) return stepOf(f, reading, "content");
+    return crosses("standInDependent", f.family === "holder" ? "holder" : "outerFrames", "nesting") ? stepOf(f, reading, "own") : undefined;
+  });
+  return [...outer, ...steps.filter((s) => s !== undefined)];
+}
+
+/**
  * The steps of a frame path, outermost first. A content (`darl`, `varn`, …) takes its telling's own steps first, since a
  * telling only wanted, asked or reported passes nothing on, a denied one leaving its content `unsaid`; then the
  * telling's {@link CONTENT} rows; then the steps from the content on ({@link frameSteps}).
@@ -460,8 +475,9 @@ export function standingOf(path: FramePath): Step[] {
   const byId = new Map([...path.readings, ...path.frames.map((pf) => pf.reading)].map((r) => [r.id, r]));
   const cut = splitAtContent(path);
   if (!cut) return frameSteps(path, byId);
-  const held = standingOf(cut.telling).map(heldStep);
   const reading = cut.telling.readings[cut.telling.readings.length - 1]!;
+  if (cut.link.frame) return [...groundsSteps(cut.telling, reading, cut.link.frame), ...frameSteps(cut.rest, byId)];
+  const held = standingOf(cut.telling).map(heldStep);
   return [...held, ...contentSteps(held, reading, cut.link, cut.rest), ...frameSteps(cut.rest, byId)];
 }
 
@@ -546,6 +562,47 @@ export function commitment(steps: readonly Step[], owner?: Owner): Commitment {
   }
   if (!active) return { value: "no", why: "absent" };
   return flips.length % 2 ? { value: "denial", by: flips } : { value: "yes" };
+}
+
+/**
+ * Whether a path calls for the act at its end, or against it: an act that ought to happen for a sake
+ * (ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake) or a command
+ * (speech-moves.md#speech-act-statement-question-command), with nothing before it. A denial of the act turns it round
+ * (`valewul vul dohol thawethem`), as does an act word or a stand-in on `u`, which prohibits. Undefined for a denied,
+ * asked or reported *ought*, and for any other step.
+ */
+export function calledFor(steps: readonly Step[]): "for" | "against" | undefined {
+  const [first, ...rest] = steps;
+  if (first?.kind !== "mode" || (first.mode !== "ought" && first.mode !== "directed")) return undefined;
+  if (!rest.every((step) => step.kind === "mode" && step.mode === "denied")) return undefined;
+  const prohibits = first.mode === "directed" && (first.link ?? first.frame)?.values?.["series"] === SERIES.not;
+  return (rest.length % 2 === 1) !== prohibits ? "against" : "for";
+}
+
+/**
+ * What a reply to a whole sentence does with it: `yes` holds it, `no` says no to it and to no one claim in it. A firm
+ * polar word (`yaol`, `yuol`, polar-inventory.md#the-six-polar-words), or `zuwen` and a verb in `-rn` with the sentence
+ * as its object (`zuwen vaorn darth`, stand-in-roles.md#speech-act-verbs); each does what the {@link CONTENT} row of its
+ * vowels does to a content. `to` is the sentence. Undefined for a reply that is only asked, wanted or reported, for a soft
+ * or provisional yes, and for any other reading.
+ */
+export function replyTo(path: FramePath): { says: "yes" | "no"; to: ReadingId } | undefined {
+  const reading = path.readings[path.readings.length - 1];
+  if (!reading || commitment(standingOf(path)).value !== "yes") return undefined;
+  const { verb, roles } = reading.claim;
+  for (const link of reading.links) {
+    if (!link.to) continue;
+    let series: string | undefined;
+    if (link.kind === "polar" && link.values?.["ending"] === ENDING.concrete) series = link.values["series"];
+    else if (link.kind === "standInBack" && verb?.kind === "thing" && verb.values?.["ending"] === ENDING.standInNamed && speakerAlone(roles.subject)) {
+      if (roles.object && "word" in roles.object && link.words.includes(roles.object.word)) series = verb.values["series"];
+    }
+    if (series === undefined) continue;
+    const row = CONTENT.find((r) => "series" in r && r.series.some((s) => s === series));
+    if (row?.does === "transparent") return { says: "yes", to: link.to };
+    if (row?.does === "denied") return { says: "no", to: link.to };
+  }
+  return undefined;
 }
 
 /**

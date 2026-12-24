@@ -13,9 +13,10 @@ import type { LexWord } from "../parse/types.js";
 import { ask, type Match } from "./ask.js";
 import { cli, type CommandLine } from "./cli-args.js";
 import { actionsFile, viewCommand, viewMatchLines } from "./cli-view.js";
+import { parseConversation, type Conversation } from "./conversation.js";
 import { buildLog, readQuestion, type Addressee, type Log, type LogEntry, type Turn } from "./log.js";
 import { throughAntecedent } from "./match.js";
-import { addWitnesses, formatProbe, isFillAsk, parseProbe, probeJson, runProbeCase, type ProgramView } from "./probe.js";
+import { formatProbe, isFillAsk, parseProbe, probeJson, runProbeCase, type ProgramView } from "./probe.js";
 import { readText } from "./read.js";
 import { impliedDenial } from "./read-clauses.js";
 import { cannotSayDraft, clashReply, fillAnswerReply, firstReply, giveUpReply, noDraft, whyReply, yesDraft, type Reply } from "./reply.js";
@@ -238,28 +239,6 @@ function circularJson(value: unknown): string {
 }
 
 /**
- * The turns of a conversation file: one per line, `Name:` sets the speaker, which carries to the lines after it. A `+`
- * line gives the turn before it its witnesses (`parseWitnesses` in probe.ts); a malformed one, or one before any turn,
- * throws. A spec file's `@ id` and `= English` lines are skipped, as in a probe file.
- */
-export function parseConversation(text: string): { turns: (Turn & { line: number })[] } {
-  const turns: (Turn & { line: number })[] = [];
-  let speaker = "speaker";
-  text.split("\n").forEach((raw, i) => {
-    let line = raw.trim();
-    if (!line || line.startsWith("#") || line.startsWith("@") || line.startsWith("=")) return;
-    if (line.startsWith("+")) return addWitnesses(turns.at(-1), line, i + 1);
-    const named = /^([A-Za-z][A-Za-z0-9_-]*):\s*(.*)$/.exec(line);
-    if (named) {
-      speaker = named[1]!;
-      line = named[2]!.trim();
-    }
-    if (line) turns.push({ speaker, at: turns.length, text: line, line: i + 1 });
-  });
-  return { turns };
-}
-
-/**
  * A line's morph gloss. Each line here (a logged turn, a query) was read with the turns before it, but no gloss takes
  * them, so a line that fails alone (a point-back whose landmark an earlier turn set) says so: `(this line alone) no
  * gloss: …`.
@@ -275,15 +254,16 @@ const glossOf = (text: string, tables: ClassifyTables): string => {
 
 /** Build the log of a conversation file; a turn that does not parse is reported on stderr with its line and skipped. */
 export function conversationLog(file: string, tables: ClassifyTables, window?: number): Log {
-  let turns: (Turn & { line: number })[];
+  let read: Conversation;
   try {
-    turns = parseConversation(readFileSync(file, "utf8")).turns;
+    read = parseConversation(readFileSync(file, "utf8"));
   } catch (error) {
     console.error(`${file}: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
     process.exit(1);
   }
-  const log = buildLog(turns, tables, window === undefined ? {} : { window });
-  for (const r of log.rejected) console.error(`${file}:${(turns[r.at] as { line: number }).line}: skipped: ${r.error.split("\n")[0]}`);
+  const { names, turns } = read;
+  const log = buildLog(turns, tables, { ...(window === undefined ? {} : { window }), ...(names.length ? { participants: names } : {}) });
+  for (const r of log.rejected) console.error(`${file}:${turns[r.at]!.line}: skipped: ${r.error.split("\n")[0]}`);
   return log;
 }
 
