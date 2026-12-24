@@ -51,7 +51,9 @@ describe("Claritish notes", () => {
     for (const form of [...formulaTable!.header, ...formulaTable!.rows.flat()].flatMap(spans)) {
       if (!elsewhere.has(form)) assert.ok(!fronts.has(form), form);
     }
-    assert.ok(!fronts.has(spans(sheet.tables.get("sounds")![0]!.rows.at(-1)![0]!)[0]!), "the x sound");
+    const sounds = sheet.tables.get("sounds")![0]!.rows.flat();
+    const xAt = sounds.findIndex((cell) => cell.includes("*vision*")) - 1;
+    assert.ok(xAt >= 0 && !fronts.has(spans(sounds[xAt]!)[0]!), "the x sound");
   });
 
   it("drills each ending scale once: later rows of a table get their -m form, with -l and -r on the back", () => {

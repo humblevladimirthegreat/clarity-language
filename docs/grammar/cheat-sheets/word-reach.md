@@ -100,7 +100,7 @@ Most columns name something from outside the box, and **yes** means it reaches i
 
 ## Carry: what carries past a period {#past-the-period}
 
-Most words stop at the period ([what carries past a period](/word-reach#past-the-period)). The things below carry on into later sentences, each a *frame*, a *thread*, a *pointer*, or an *address*, until one of the events under **Ends with**. A goodbye ends every row of the first table, a quote begins with nothing carried in, and a written statement word ends only a frame. **Speakers** says whether each speaker keeps their own or both share one.
+Most words stop at the period ([what carries past a period](/word-reach#past-the-period)). The things below, each a *frame*, a *thread*, a *pointer*, or an *address*, carry on until one of the events under **Ends with**. A goodbye ends every row, a quote begins with nothing carried in, and a written statement word ends only a frame. A sentence that starts with `xan` ends the topic too, as *next* (`xevewom`) does ([sentence linkers](/sentence-linkers#sentence-linkers)). **Speakers** says whether each speaker keeps their own or both share one.
 
 <!-- generated: discourse-slots -->
 | What carries | Read by | Ends with | Speakers | Into a quote | Into an aside | Stage |
@@ -119,5 +119,3 @@ Most words stop at the period ([what carries past a period](/word-reach#past-the
 | Who *you* is | `zawan` (*you*) in a turn with no call | [a new one](/speech-moves#vocative), [a goodbye by either speaker](/speech-moves#vocative) | [each their own](/speech-moves#vocative) | [no](/spans#exact-approximate-proper) | [yes](/spans#asides-th) | B |
 | Who *you all* is: everyone you have called | `zawanx` (*you all*) | [a goodbye by either speaker](/collectives#addressing-several-people) | [each their own](/collectives#addressing-several-people) | [no](/collectives#addressing-several-people) | [yes](/collectives#addressing-several-people) | I |
 <!-- /generated -->
-
-A sentence that starts with `xan` ends the topic too, as one that starts with *next* (`xevewom`) does ([sentence linkers](/sentence-linkers#sentence-linkers)).

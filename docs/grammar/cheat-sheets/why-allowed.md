@@ -199,13 +199,13 @@ Duration is how long the feeling lasts, not how strong it is. For strength, put 
 | [`zezuyol wamezem wuwathuruem goyom`](/feelings#feeling-suggests) | *a little uneasy about the dialogue* | I |
 | [`zezuyol wuwathumuor guzezam`](/feelings#feeling-suggests) | *the dialogue is frustratingly slow* | I |
 
+<PageBreak />
+
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
 | [A feeling with no object](/how-you-feel#feeling-no-object) | `thawethumum.` | *Connection is missing, and I want to hide.* | B |
 | [Name its cause](/how-you-feel#feeling-no-object) | `thudathumum thahum blerulal.` | *Something is off, and I want to get away. The rain caused it.* | B |
 | [A feeling about an event](/how-you-feel#feeling-no-object) | `zalazun vowurol thawethamam.` | *moved that Alazun walks, and I want to stay in it* | B |
-
-<PageBreak />
 
 ## Allowed and required {#deontic}
 

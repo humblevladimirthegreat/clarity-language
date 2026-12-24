@@ -5215,7 +5215,7 @@
     "tracked": true
   },
   "src/flashcards-claritish.test.ts": {
-    "hash": "bf8b40f12513",
+    "hash": "9ec4a51f8b89",
     "reads": [
       "data/claritish-keywords.csv",
       "docs/grammar/claritish/allowed-required-agreed.md",

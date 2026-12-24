@@ -15,11 +15,10 @@ Inbound links: npm run page-refs -- claritish/cheat-sheet.md
 
 ## Vowels and x {#sounds}
 
-| Letter | Like | Letter | Like |
-|--------|------|--------|------|
-| `u`{data-form=none} | *you*, without the *y* | `a`{data-form=none} | *spa* |
-| `o`{data-form=none} | *Cambodia*, no glide | `e`{data-form=none} | *bet* |
-| `x`{data-form=none} | the *si* in *vision* (not English *x*) | | |
+| Letter | Like | Letter | Like | Letter | Like |
+|------|------|------|------|------|------|
+| `u`{data-form=none} | *you*, without the *y* | `a`{data-form=none} | *spa* | `x`{data-form=none} | the *si* in *vision* (not English *x*) |
+| `o`{data-form=none} | *Cambodia*, no glide | `e`{data-form=none} | *bet* | | |
 
 Each vowel always sounds the same; two vowels in a row are two beats. All other letters sound like English.
 
@@ -62,11 +61,10 @@ Each vowel always sounds the same; two vowels in a row are two beats. All other 
 
 ## [Tone marks](tone-marks.md) {#tone-marks}
 
-| Mark | Meaning | Mark | Meaning |
-|------|---------|------|---------|
-| `%` | joking, teasing | `?` | unsure about it |
-| `;` | warm, affectionate | `!` | strong feeling |
-| `&` | contrast: this one, not another | | |
+| Mark | Meaning | Mark | Meaning | Mark | Meaning |
+|------|------|------|------|------|------|
+| `%` | joking, teasing | `;` | warm, affectionate | `&` | contrast: this one, not another |
+| `?` | unsure about it | `!` | strong feeling | | |
 
 <PageBreak />
 
@@ -102,14 +100,12 @@ Feeling word: a thanks or sorry word + urge + how long it lasts. The first four 
 |---------|-------|-----|------|-----|
 | autonomy | unmet | default ending | push back (urge) | settled in (how long) |
 
-| [Urge](what-a-feeling-wants.md) | [Pulls you to](what-a-feeling-wants.md) | [Urge](feelings.md) | [Pulls you to](feelings.md) |
-|---------------------------------|-----------------------------------------|----------------------|------------------------------|
-| `a`{data-form=form.vowelSeries.open} | stay in it | `oe`{data-form=form.vowelSeries.backFront} | turn to someone |
-| `e`{data-form=form.vowelSeries.front} | act on someone | `uo`{data-form=form.vowelSeries.closeBack} | push back |
-| `o`{data-form=form.vowelSeries.back} | do something for someone | `ua`{data-form=form.vowelSeries.closeOpen} | let go |
-| `u`{data-form=form.vowelSeries.close} | move off | `ao`{data-form=form.vowelSeries.openBack} | keep the peace |
-| | | `ae`{data-form=form.vowelSeries.openFront} | stay on the spot |
-| | | `ue`{data-form=form.vowelSeries.closeFront} | go, but can't tell which way |
+| [Urge](what-a-feeling-wants.md) | [Pulls you to](what-a-feeling-wants.md) | [Urge](feelings.md) | [Pulls you to](feelings.md) | [Urge](feelings.md) | [Pulls you to](feelings.md) |
+|------|------|------|------|------|------|
+| `a`{data-form=form.vowelSeries.open} | stay in it | `oe`{data-form=form.vowelSeries.backFront} | turn to someone | `ao`{data-form=form.vowelSeries.openBack} | keep the peace |
+| `e`{data-form=form.vowelSeries.front} | act on someone | `uo`{data-form=form.vowelSeries.closeBack} | push back | `ae`{data-form=form.vowelSeries.openFront} | stay on the spot |
+| `o`{data-form=form.vowelSeries.back} | do something for someone | `ua`{data-form=form.vowelSeries.closeOpen} | let go | `ue`{data-form=form.vowelSeries.closeFront} | go, but can't tell which way |
+| `u`{data-form=form.vowelSeries.close} | move off | | | | |
 
 How long it lasts: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled in, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} lingering, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} a wave that will pass.
 

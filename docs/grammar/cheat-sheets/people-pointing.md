@@ -79,6 +79,8 @@ A [tag](/tag-pronouns#naming-with-a-tag) is a label you choose (role letter, `w`
 | [Two tags](/tag-pronouns#tag-pairs) and associates | `zwaorx` | *A, O, and associates* | I |
 | [Two pseudonyms](/tag-pronouns#tag-pairs) together, both already assigned | `zwaon` | *A and O*, two real people | I |
 
+<PageBreak />
+
 ## The topic {#topic}
 
 Only an `/x/` word at the start of a sentence sets the [topic](/topic#topic). Being first, being the subject, and *as for* don't.
@@ -93,8 +95,6 @@ Only an `/x/` word at the start of a sentence sets the [topic](/topic#topic). Be
 | [The topic itself, in any slot](/topic#topic-pronoun) | `zalen` / `dalen` / `balen` | *the topic* | I |
 
 The topic pronoun is never a topic word or a resume. A dropped subject is never the topic: write `zalen`. A [topic change](/topic#topic-resets) resets bare-number magnitude; role pointers, whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} and tags carry on.
-
-<PageBreak />
 
 ## People in the conversation {#people}
 
