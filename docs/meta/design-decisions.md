@@ -331,7 +331,18 @@ No adjective for someone else's feeling: it would bypass the holder warrant. A n
 *Puppy*, *mare* and *ewe* are the animal's root plus a `/ɡ/` adjective (`zodozel gohoyol`, `zohazol guvugel`), taught in [young, male and female animals](../grammar/say-people-places.md#young-animals). Two alternatives were rejected:
 
 - **A live `x` compound** (`zohoyoxodozel`, *child* + *dog*). A compound's left root narrows the head without saying how. The dictionary's *baby* + *room* is a room **for** a baby, so *child* + *dog* reads as *a dog for children* just as easily as *a young dog*. The adjective says the dog **is** young. The compound stays legal, but it is not what the recipe teaches.
-- **A dictionary row per English word** (*puppy*, *mare*, *gelding*, *cygnet*). Age and sex are properties of one animal, not kinds of it: a puppy becomes a dog. Rule 1 of [when a compound earns a row](procedures/lexicon.md#when-a-compound-earns-a-row) keeps out a thing plus a property. Rows would also add hundreds of English-specific words that one pattern already covers, and the [kin words](../grammar/say-people-places.md#kin-words) say sex with the same adjectives.
+- **A dictionary row per English word** (*puppy*, *mare*, *gelding*, *cygnet*). Age and sex are properties of one animal, not kinds of it: a puppy becomes a dog. Rule 1 of [when a compound earns a row](procedures/lexicon.md#when-a-compound-earns-a-row) keeps out a thing plus a property. Rows would also add hundreds of English-specific words that one pattern already covers.
+
+### Kin numbers {#kin-numbers}
+
+A kin number is a rank with a generation, and on a noun letter or `/ɡ/` its digit says how close the relative is ([kin](/generations#kin-generations)): `growubal` *parent*, `growubayadol` *aunt or uncle*. Rejected:
+
+- **Birth order in the digit.** An ordinary rank before the kin number says it (`zohoyol grodol growabal blazozon` *Azozon's second child*). The digit reaches the relatives off the direct line, which people name far more often and which otherwise take two or three steps.
+- **The path up and down** (`growudothewabal`, up two and down one). It is exact, but the word is longer, and it gives siblings two forms.
+- **`-m` for the side branch** (`growubam` as *aunt or uncle*). It can't tell a first cousin from a second. On a kin number `-m` is worth more as someone in that place without strictly being that relative, such as a step-parent.
+- **A `bl-` word after a kin noun** (`zrowubal blazozon`). Kin numbers would be the only nouns to host one, against D-22. To say whose, a noun goes first: `zeyel growubal blazozon`.
+- **`om` after a kin noun.** It says *in use*, and after a relation word it goes to the wrong noun: in `zalazun gewem blrowubal om blazozon` it lands on Alazun.
+- **Roots or compounds for *mother*, *father*, *aunt* and *uncle*.** With closeness in the digit, each one is *woman* or *man* plus one kin number ([kin words](../grammar/say-people-places.md#kin-words)).
 
 ### Denying a list
 
