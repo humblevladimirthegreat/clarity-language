@@ -143,6 +143,12 @@ export class LocalMode implements RunMode {
   }
 }
 
+/** Why git refused a push, on one line: its first line past `To <url>`, which heads a rejected ref and says where, not why. */
+function pushRefusal(out: string): string {
+  const lines = out.trim().split("\n");
+  return (lines.find((line) => !line.startsWith("To ")) ?? lines[0]!).trim();
+}
+
 /**
  * The single-story mode of a cloud session (`cloud-runs.md#in-the-session`):
  * the one story `id`, which `pick` takes up once whatever its status; the run ends after it, each step is pushed, and
@@ -319,7 +325,7 @@ export class CloudMode implements RunMode {
       const r = tr.deps.git(tr.deps.root, ...args);
       pushed = r.ok;
       if (pushed) continue;
-      tr.deps.log(`run-queue: push failed: ${r.out.trim().split("\n")[0] ?? ""}`);
+      tr.deps.log(`run-queue: push failed: ${pushRefusal(r.out)}`);
       if (attempt >= retries) break;
       tr.deps.pause(PUSH_PAUSE_MS);
     }

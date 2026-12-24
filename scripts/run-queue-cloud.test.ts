@@ -161,6 +161,8 @@ describe("run-queue single story", () => {
     assert.equal(r.exit, 1);
     assert.deepEqual(pushes(r.w).slice(2), Array(2 + PUSH_RETRIES).fill(["push", `--force-with-lease=run/alpha:${r.held}`, "origin", "run/alpha"]), "phase 2's push, then the end's and its retries");
     assert.deepEqual([r.origin.tip, r.origin.subjects[0]], [r.other, "another writer"]);
+    const why = r.w.lines.filter((l) => l.startsWith("run-queue: push failed")).map((l) => l.trimEnd().replace(/ +/g, " "));
+    assert.deepEqual(why, Array(2 + PUSH_RETRIES).fill("run-queue: push failed: ! [rejected] run/alpha -> run/alpha (stale info)"), "each names git's reason, not the address above it");
   });
 
   it("stops when the rebase before a phase conflicts and the run merger settles nothing, pushing the stop on the branch as it was", async () => {
