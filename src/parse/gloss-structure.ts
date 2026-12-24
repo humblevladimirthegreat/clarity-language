@@ -8,7 +8,7 @@
  * (vocatives, force, linkers, …) stay flat at clause level.
  */
 
-import { isKindReference, predicateAdjs } from "./ast-walk.js";
+import { isKindReference, predicateAdjs, visitUnit } from "./ast-walk.js";
 import { assertNever } from "../assert.js";
 import { isClauseAdverb } from "./classify.js";
 import { sharedHookJoin } from "./scope.js";
@@ -214,7 +214,7 @@ type NodeKind = "plain" | "landmark";
  * or, after a landmark (a hook pair or a hosted host), inside the landmark's `/b/` (`[in | [bl-village | [near | bl-speaker]]]`).
  * Right after another pair (`after`), it goes inside that pair's landmark, however deep the pair sits: a chain nests, each
  * hook on the nearest noun before it (`[z-dog | [used-by | [bl-Azozon | [used-by | bl-Alazun]]]]`, social-ties.md#genitive);
- * `after` is also the `/ɡ/` word of the noun before it whose hosted list the hook is SHARED on ({@link sharedHostNode}).
+ * `after` is also the `/ɡ/` word of the noun before it whose hosted list or landmark the hook describes ({@link sharedHostNode}).
  */
 function attachLeft(out: GlossNode[], kinds: NodeKind[], pair: GlossNode, after?: GlossNode): void {
   const last = out.pop()!;
@@ -276,14 +276,28 @@ function subjectAndPredicate(cur: Cursor, clause: Clause): GlossNode[] | undefin
 
 /**
  * The bracket of a noun's `/ɡ/` word whose hosted list the hook after the noun is SHARED on ({@link sharedHookJoin}):
- * `[g-like | [bl-dog | bl-cat | b-and]]`, the noun's last word, or the clause's predicate (`first`). Undefined when the
+ * `[g-like | [bl-dog | bl-cat | b-and]]`, the noun's last word, or the clause's predicate (`first`); or of the `/ɡ/`
+ * word whose one landmark an extra-noun hook describes: `[g-IDENTITY | [bl-cat | [in | bl-house]]]`. Undefined when the
  * hook is on the noun itself or on a role's list.
  */
 function sharedHostNode(before: Unit | undefined, hook: Extract<Unit, { kind: "hook" }>, node: GlossNode | undefined, first: boolean): GlossNode | undefined {
   if (before?.kind !== "np" || !node) return undefined;
   const join = sharedHookJoin(before, hook.job);
-  if (!join || before.coord.parts.some((part) => part.join === join)) return undefined;
+  if (join ? before.coord.parts.some((part) => part.join === join) : hook.job !== "extraNoun" || !endsInLandmark(before)) return undefined;
   return first || node.t !== "group" ? node : node.kids.at(-1);
+}
+
+/** Whether a noun phrase ends in the one landmark that a `/ɡ/` word of it hosts. */
+function endsInLandmark(np: Extract<Unit, { kind: "np" }>): boolean {
+  let last: LexWord | undefined;
+  let landmark: LexWord | undefined;
+  visitUnit(np, {
+    word: (word) => void (last = word),
+    exit: (node) => {
+      if (node.kind === "gPackage" && node.pkg.hosted) landmark = last;
+    },
+  });
+  return !!last && last === landmark;
 }
 
 /** Clause units, then the sentence a stand-in opens. */

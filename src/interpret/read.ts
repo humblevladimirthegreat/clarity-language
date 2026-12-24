@@ -327,11 +327,16 @@ function sharedOccasions(verb: Term, here: Here, clause: Clause): Term {
  * The hook is that term's detail, as a hook inside a noun phrase is: this gives the term's details. The adjectives
  * after a noun belong to it (social-ties.md#genitive: `zodozel gelazem om bluwen`), so a genitive after them still
  * describes that noun: the walk skips the adjectives of a noun package. An extra-noun hook is on its left only right
- * after a landmark, a `/ɡ/` word's own `bl-` word too, which it describes (`zalazun gorel blazozon el blohahal.`).
+ * after a landmark, a `/ɡ/` word's own `bl-` word too, which it describes (`zalazun gorel blazozon el blohahal.`). A
+ * genitive after a kind and its adjectives is the kind's (`zuan godozel om blazozon`): the kind is one individual, named
+ * as a person is (universals-domains.md#kind-reference).
  */
 function leftDetails(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: Clause): Detail[] | undefined {
   const before = clause.units[clause.units.indexOf(unit) - 1];
   if (!before) return undefined;
+  const join = sharedHookJoin(before, unit.job);
+  const kind = join && here.ctx.lists.get(join);
+  if (kind?.kind === "thing") return kind.details;
   const words: LexWord[] = [];
   const parents: string[] = [];
   const genitive = unit.job === "genitive";

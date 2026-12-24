@@ -37,6 +37,10 @@ describe("round trip", () => {
     const cases: [string, string[], "asSentence"?][] = [
       // Realizes the bare clause in the default order, two new members too, since either order says the same (clause.md#direct-object-d).
       ["zodozel vowurol.", ["zodozel vowurol."]],
+      // A hook after a `/ɡ/` word's landmark, a linker on -r that resumes nothing, and a degree word before a resumed adjective.
+      ["zodozel gorel blogozel al blohahal.", ["zodozel gorel blogozel al blohahal."]],
+      ["xahor zazozon vowurol.", ["xahor zazozon vowurol."]],
+      ["zalazun vowurol. zazozon welazem gowuror.", ["zalazun vowurol.", "zazozon welazem gowuror."]],
       ["zodozel gonumul dogozel vayebel.", ["zodozel gonumul dogozel vayebel."]],
       ["dogozel zodozel vayebel.", ["zodozel dogozel vayebel."]],
       ["dogozel zal godozel vayebel.", ["dogozel zal godozel vayebel."]],

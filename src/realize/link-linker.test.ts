@@ -49,6 +49,7 @@ describe("topic words", () => {
       [{ root: "eduyo", ending: "concrete", built: "role", part: "subject", reach: "close" }, "x-episode-agent-teach"],
       [{ root: "azozo", ending: "resume" }, "x-←Azozon"],
       [{ root: "odoze", ending: "resume" }, "x-←dog"],
+      [{ root: "aho", ending: "resume" }, "x-←east"],
     ];
     assert.deepEqual(cases.map(([values]) => topicLeaf({ values }, real)), cases.map(([, out]) => out));
   });

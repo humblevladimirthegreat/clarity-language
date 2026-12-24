@@ -833,6 +833,7 @@ function kindReference(coord: NpCoord, here: Here, clause: Clause): Term | undef
     ...(kind.frames?.length ? { frames: kind.frames } : {}),
   };
   if (part.tag) tagLink(part.tag, here).tagged = term;
+  here.ctx.lists.set(part.join, term);
   return term;
 }
 

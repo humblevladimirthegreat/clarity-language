@@ -214,6 +214,9 @@ const LINES: [string, string][] = [
   ["zodozel om blazozon om blalazun vowurol", "[z-dog | [used-by | [bl-Azozon | [used-by | bl-Alazun]]]] | v-walk"],
   ["zodozel om blazozon gelazem om blalazun vowurol", "[z-dog | [used-by | [bl-Azozon | g-big | [used-by | bl-Alazun]]]] | v-walk"],
   ["zodozel gewem blogozel om blazozon vowurol", "[z-dog | [g-like | bl-cat] | [used-by | bl-Azozon]] | v-walk"],
+  // An extra-noun hook after a `/ɡ/` word's own landmark describes that landmark (extra-noun-hooks.md), in a verbless clause too.
+  ["zodozel gorel blogozel al blohahal", "z-dog | [g-IDENTITY | [bl-cat | [in | bl-house]]]"],
+  ["zodozel gorel blogozel al blohahal vowurol", "[z-dog | [g-IDENTITY | [bl-cat | [in | bl-house]]]] | v-walk"],
   // Right after a hosted list's join it is each item's (list-structure.md#a-word-for-the-whole-list).
   ["zodozel gewem blodozel blogozel bal om blazozon vowurol", "[z-dog | [g-like | [bl-dog | bl-cat | b-and | [used-by | bl-Azozon]]]] | v-walk"],
   ["zodozel gelazem al blahaham om bluwen", "[z-dog | g-big] | [in | [bl-locality | [used-by | bl-speaker]]]"],

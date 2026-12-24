@@ -290,6 +290,11 @@ describe("reader audit (R4): doc examples, one per test, checked against the doc
       const { claim } = readText(text, tables)[0]!;
       assert.deepEqual([sharedOn(claim.roles.subject)?.at(-1), claim.details], [genitive, []], text);
     }
+    // The kind itself is one individual and no list (universals-domains.md#kind-reference), so the genitive is its own.
+    const { claim } = readText("zuan godozel om blazozon vowurol.", tables)[0]!;
+    const kind = claim.roles.subject;
+    assert.ok(kind?.kind === "thing" && kind.values?.["reading"] === "kind");
+    assert.deepEqual([kind.details.map((d) => [d.key, d.values["role"]]), claim.details], [[["hookJob:genitive", undefined]], []]);
   });
 
   it("holder.md:84: a topic-pronoun holder carries the topic it is bound to", () => {

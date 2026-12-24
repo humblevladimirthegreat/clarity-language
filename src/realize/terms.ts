@@ -228,6 +228,10 @@ const isRelationWord = (detail: MeaningDetail, pos: LeafFront): boolean =>
 export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | undefined, tables: ClassifyTables): string {
   // A tone mark on the word (tone-marks.md#showing-your-tone: `zual ?godozel`) is written in front of it, as on a noun.
   const tones = (detail.frames ?? []).filter((frame) => toneOf(frame));
+  // Its degree words go before a resume as before any word (very-and-slightly.md#grading-a-quality: `welazem gowuror`).
+  const { details = [], ...alone } = detail;
+  const degreesOnly = details.length > 0 && details.every((d) => d.key !== "slot:asOf" && d.key !== "slot:likeness");
+  if (detail.values["ending"] === ENDING.resume && degreesOnly && (detail.frames?.length ?? 0) === tones.length) return unit([...details.map((d) => degreeLeaf(d, detail.key, tables)), plainWord(alone, pos, root, tables)]);
   // A resume of any word on any letter (`hewer` after `hewem`, say-people-places.md: `gelazer` after `welazem`); its pronoun
   // names the word it resumes.
   const plain = !detail.content && !detail.details?.length && (detail.frames?.length ?? 0) === tones.length && (!detail.hosted || detail.hosted.kind === "pronoun");
