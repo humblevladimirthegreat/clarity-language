@@ -3,7 +3,7 @@
  * that `readActions` reads, one record per function; the binding is a sidecar that says, per function, which tool to
  * call and how each role is written. The two must name the same functions, and everything wrong is reported at once.
  */
-import { KIND_SENSES, type ResourceKind } from "../agent/permissions/act.js";
+import { ACTION_SENSES, KIND_SENSES, type ActionClass, type ResourceKind } from "../agent/permissions/act.js";
 import { readActions, type ActionRecord, type ActionRole } from "../interpret/actions.js";
 import { memberText } from "../forms/set-jobs.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -14,8 +14,13 @@ import { isNameWord } from "./values.js";
 /** Where a parameter's value sits in the call: a role letter, or the landmark of the call's place detail. */
 export type Slot = "z" | "d" | "b" | "place";
 
-/** `resource` says what the value is to the permissions check: the path of a file or a folder, or a command. */
-export type ParamBinding = { from: Slot; as: WrittenAs; optional?: boolean; resource?: ResourceKind };
+/**
+ * `resource` says what the value is to the permissions check: the path of a file or a folder, or a command. `act`, on a
+ * query's input, names a second act that the query amounts to, with this value in `role`: listing a folder reads it. The
+ * check is asked about that act too, since the query's own has the host on `/z/` and may have no place for the input.
+ */
+export type ParamBinding = { from: Slot; as: WrittenAs; optional?: boolean; resource?: ResourceKind; act?: ActBinding };
+export type ActBinding = { class: ActionClass; role: "d" | "b" };
 
 /**
  * How a query's text lists its values, one to a line: `kinds` gives what each line starts with, and the kind of resource
@@ -51,6 +56,8 @@ export const slotOf = (role: ActionRole): Slot => slotAt("role" in role.place ? 
 const SLOTS = new Set<unknown>(["z", "d", "b", "place"]);
 const WRITTEN = new Set<unknown>(["handle", "string", "number"]);
 const RESOURCES = new Set<unknown>(Object.keys(KIND_SENSES));
+const CLASSES = new Set<unknown>(Object.keys(ACTION_SENSES));
+const isAct = (x: unknown): boolean => isObject(x) && CLASSES.has(x["class"]) && (x["role"] === "d" || x["role"] === "b");
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 
 /** What is wrong with one function's binding as data, before it is held to its record. */
@@ -60,6 +67,7 @@ function shapeProblems(name: string, b: unknown): string[] {
   for (const [param, p] of Object.entries(b["params"]))
     if (!isObject(p) || !SLOTS.has(p["from"]) || !WRITTEN.has(p["as"])) out.push(`${name}: the parameter ${param} gives from (z, d, b or place) and as (handle, string or number)`);
     else if (p["resource"] !== undefined && !RESOURCES.has(p["resource"])) out.push(`${name}: the parameter ${param}'s resource is file, folder or command`);
+    else if (p["act"] !== undefined && !isAct(p["act"])) out.push(`${name}: the parameter ${param}'s act gives a class (${[...CLASSES].join(", ")}) and a role (d or b)`);
   const { lines } = b;
   if (lines === undefined) return out;
   if (!isObject(lines) || !isObject(lines["kinds"]) || !Object.values(lines["kinds"]).every((k) => RESOURCES.has(k))) out.push(`${name}: lines gives kinds, each file, folder or command`);
@@ -82,6 +90,7 @@ function functionProblems(record: ActionRecord, binding: FunctionBinding, query:
   if (!query && taken.has("z")) out.push(`${name}: a parameter takes /z/, which is the host in a command`);
   // The permissions check is told a query's inputs by role, so one in a place would pass it unseen.
   if (query && taken.has("place")) out.push(`${name}: a query's call gives each input in a role, not in the place`);
+  for (const [param, p] of Object.entries(binding.params)) if (!query && p.act) out.push(`${name}: the parameter ${param} names an act, and a command is asked about as its own`);
   if (query && !binding.returns) out.push(`${name}: a query's binding says what it returns`);
   if (!query && binding.returns) out.push(`${name}: only a query returns values, and this has ${record.yields.length ? "a gives line" : "no yields line"}`);
   return out;

@@ -25,8 +25,12 @@ describe("statementKind", () => {
     ["zahelan theyul vozuyel.", ["scenario"]],
     ["zalazun thugem vozuyel.", ["fact"]],
     ["zazozon vowurol.", ["fact"]],
-    // Decision 2: a say word and a stacked act give two kinds, force first.
-    ["yol yal vowurol zawan hwovol.", ["norm", "requirement"]],
+    // Two kinds, force first; a command or prohibition covers its say word, which states none (permission-consent.md#say-words).
+    ["yol yal vowurol zawan hwovol.", ["norm"]],
+    ["yul yal zazozon davonal vobohal hwovul.", ["norm"]],
+    ["yul yal zahelan vehohel hwuval.", ["norm"]],
+    ["yul zazozon davonal vobohal hwovul.", ["task"]],
+    ["yal yul zazozon davonal vobohal hwovul.", ["requirement"]],
     ["yel zazozon vowurol hwovol.", ["question", "requirement"]],
     // Answer 11: MAY, plan, attempt, `theyur` and `theyum` fit no kind.
     ["zalazun thomam dahelan vudurul.", ["other"]],

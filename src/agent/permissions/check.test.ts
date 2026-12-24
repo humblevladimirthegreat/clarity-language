@@ -155,4 +155,14 @@ describe("checkPermission: turns it cannot read", () => {
     assert.deepEqual(r.unread.map((u) => [u.at, u.outcome]), [[2, "parse"], [1, "beyond"]]);
     assert.match(r.unread[1]!.why.join(), /writingSpan/);
   });
+
+  it("a command or prohibition is no rule, a say word in it included, and is reported with that reason", async () => {
+    const send = { action: "send", payload: "x.txt", agent: "azozon" } as const;
+    for (const rule of ["yul yal zazozon davonal vobohal hwovul.", "yol yal zazozon davonal vobohal hwoval.", "yul zazozon davonal vobohal hwovul.", "yul yal zazozon davonal vobohal."]) {
+      const r = await checkPermission(turns(["policy", rule]), send, { tables });
+      assert.deepEqual([r.verdict, r.basis, r.unread.map((u) => [u.text, u.why])], ["deny", "silence", [[rule, ["a command or prohibition states no say"]]]]);
+    }
+    const plain = await checkPermission(turns(["policy", "zazozon vobohal hwovul."]), send, { tables });
+    assert.deepEqual([plain.basis, plain.unread], ["forbidden", []]);
+  });
 });

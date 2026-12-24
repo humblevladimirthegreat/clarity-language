@@ -28,7 +28,7 @@ describe("specRecords", () => {
       ["q1", ["question"]],
       ["n1", ["norm"]],
       ["t1", ["task"]],
-      ["nr1", ["norm", "requirement"]],
+      ["nr1", ["norm"]],
       ["r1", ["requirement"]],
       ["d1", ["decision"]],
       ["w1", ["wish"]],

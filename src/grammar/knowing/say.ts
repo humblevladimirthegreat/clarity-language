@@ -46,6 +46,8 @@ export const grammar = {
           anchor: "permission-consent.md#say-reach",
           quote: "A different person, part, ending, or reach never clashes, so you can give a standing permission (\`hwovam\`) and a ban on this one walk (\`hwuvum\`) together, as in \`zazozon vowurol hwovam hwuvum.\`",
         },
+        // The act word covers the say word (clause.md#which-covers-which), so the reader gives such a sentence no say.
+        { anchor: "permission-consent.md#say-words", quote: "In the same way, a say word under a command or a prohibition states no say." },
         { anchor: "permission-consent.md#permission", quote: "Ageben marks that say with `v`, and the ending says which of the three it is." },
       ],
       agentText: [
@@ -57,6 +59,7 @@ export const grammar = {
         { anchor: "permission-consent.md#say-words", says: "Beside an if / because / maybe / contrary to in the clause, the earlier of the two covers the later.", name: "beside-if-because" },
         { anchor: "permission-consent.md#say-words", says: "Say word first → it allows or forbids the whole thought, and says nothing about a part of it alone (`hwuvam zazozon vowurol thohem blerulal.` = I allow this: Azozon walks if it rains).", name: "say-word-first" },
         { anchor: "permission-consent.md#say-words", says: "Say word after → the other word covers it (`zazozon vowurol thohem blerulal hwuvam.` = if it rains, Azozon may walk; `zazozon thomam vowurol hwuvam.` = maybe Azozon is allowed to walk).", name: "say-word-after" },
+        { anchor: "permission-consent.md#say-words", says: "An act word covers the say word too: under ask it asks for a say (`yem zuwen vehohel hwuvam.` = May I sit?); under a command or a prohibition, stacked or not, it states no say (`yul yal zahelan vehohel hwuval.` grants and bans nothing by the rules). A rule = a plain statement with its say word: `zahelan vehohel hwuvul.`", name: "say-under-act" },
         { anchor: "permission-consent.md#permission", says: "`v`{data-form=form.roleLetter.verb} = the say of someone outside the act: a rule (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, pinned), a person with the standing to decide (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, open), custom (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, displaced: nobody said).", name: "say-of-someone" },
         { anchor: "permission-consent.md#permission", says: "On `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} that person is the speaker, unless a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after names someone else: `zazozon vowurol hwuvam blalazun.` = Alazun lets Azozon walk.", name: "on-that-person" },
         { anchor: "permission-consent.md#permission", says: "Answers × endings: `hwuval` / `hwuvam` / `hwuvar` allow; `hwuvul` / `hwuvum` / `hwuvur` forbid; `hwuvol` / `hwuvom` / `hwuvor` require (`hwuvor` = is supposed to); `hwuvel` / `hwuvem` / `hwuver` optional, up to you.", name: "answers-endings-allow" },
@@ -105,6 +108,8 @@ export const grammar = {
         { text: "zazozon vowurol thohem blerulal hwuvam.", teach: true },
         { text: "zazozon thomam vowurol hwuvam.", teach: true },
         "hwuvam zazozon thomam vowurol.",
+        // Under a prohibition the say word states no say (permission-consent.md#say-words).
+        { text: "yul yal zahelan vehohel hwuval.", teach: true },
       ],
       reject: [],
       // Two say words in either order: each is a say on the one act (permission-consent.md#say-reach).
@@ -343,7 +348,7 @@ export const grammar = {
       { anchor: "permission-consent.md#say-reach", says: "Over a list or an every: the say word applies to each member, whatever its answer, a ban included (`zazozon zalazun zal vowurol hwuvul.` forbids each walk).", name: "over-list-or", kind: "pending", why: "the solver runs it (`members`, translate.ts), but no field states the spread over a list's members" },
     ],
     order: [
-      { anchor: "permission-consent.md#say-words", order: ["word.family.say#say-word-one", "word.family.say#shape-in-order", "word.family.say#azozon-may-walk", "word.family.say#say-word-states", "choose word.family.say", "word.family.say#needs-no-channel", "word.family.say#beside-if-because", "word.family.say#say-word-first", "word.family.say#say-word-after"] },
+      { anchor: "permission-consent.md#say-words", order: ["word.family.say#say-word-one", "word.family.say#shape-in-order", "word.family.say#azozon-may-walk", "word.family.say#say-word-states", "choose word.family.say", "word.family.say#needs-no-channel", "word.family.say#beside-if-because", "word.family.say#say-word-first", "word.family.say#say-word-after", "word.family.say#say-under-act"] },
       { anchor: "permission-consent.md#permission", order: ["word.family.say#say-of-someone", "word.family.say#on-that-person", "word.family.say#answers-endings-allow", "pending", "saySpeaker#speaker-in-clause", "saySpeaker#ask-permission-under", "word.family.say#near-miss", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "permission-consent.md#consent", order: ["sayHost", "word.family.say#alazun-agreed-to", "word.family.say#say-word-states", "word.family.say#up-to-them", "reader word.family.say", "word.family.say#check-in-letter", "word.family.say#verb-that-puts", "reserved.sayPlural"] },
       { anchor: "permission-consent.md#say-reach", order: ["word.family.say#reach-vowel-after", "word.family.say#this-act-yes", "choose word.family.say", "word.family.say#standing-generally-fine", "sayHost#toward-one-party", "word.family.say#type-across-scenes", "word.family.say#pairs-compose-as", "sayHost#only-and-pair", "word.family.say#two-say-words", "pending#which-one-holds", "pending#then-either-order", "pending#over-list-or", "word.family.say#not-both-requirement"] },

@@ -6,6 +6,7 @@
  */
 import { assertNever, invariant } from "../../assert.js";
 import { appendTurn, emptyLog, type Log, type LogEntry, type Turn } from "../../interpret/log.js";
+import { isDirected } from "../../interpret/kinds.js";
 import { allReadings } from "../../interpret/read.js";
 import { sayStands, type SayEntry, type SayStanding, type SayTest, type SayVerdict } from "../../interpret/solve-browser.js";
 import { claimMemberLists, throughAntecedent, universalInstance, universalSet } from "../../interpret/steps.js";
@@ -143,6 +144,12 @@ const isAct = (l: LeftOut): boolean => l.reading.startsWith("?");
 
 const named = (l: LeftOut): string => `${l.construction} (${l.reason})`;
 
+/** Why a command or a prohibition is no rule: its act word covers any say word in it (permission-consent.md#say-words). */
+export const NO_SAY = "a command or prohibition states no say";
+
+/** Why the solver left a reading out, for whoever wrote the turn: of a command, not which row its act word lacks. */
+const whyLeft = (log: Log, l: LeftOut): string => (l.key === "edge:force" && log.readings.some((r) => r.id === l.reading && isDirected(r)) ? NO_SAY : named(l));
+
 /** The solver's left-out readings of the log as unread turns, one per turn. */
 function leftTurns(log: Log, left: readonly LeftOut[]): Unread[] {
   const out = new Map<LogEntry, Unread>();
@@ -150,7 +157,8 @@ function leftTurns(log: Log, left: readonly LeftOut[]): Unread[] {
     if (isAct(l)) continue;
     const entry = turnOf(log, l.reading);
     const u = out.get(entry) ?? { ...turn(entry), outcome: "beyond" as const, why: [] };
-    u.why.push(named(l));
+    const why = whyLeft(log, l);
+    if (!u.why.includes(why)) u.why.push(why);
     out.set(entry, u);
   }
   return [...out.values()];

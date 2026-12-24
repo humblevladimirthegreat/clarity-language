@@ -4222,7 +4222,7 @@
     "tracked": true
   },
   "src/agent/permissions/check.test.ts": {
-    "hash": "e37eddbfe3a1",
+    "hash": "7858a08568bb",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6629,7 +6629,7 @@
     "tracked": true
   },
   "src/generic-ui/filesystem.test.ts": {
-    "hash": "b61744c88669",
+    "hash": "790679b7b36a",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6646,7 +6646,7 @@
     "tracked": true
   },
   "src/generic-ui/host.test.ts": {
-    "hash": "d2b4c08a60ce",
+    "hash": "a8fe916c8c41",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -6676,7 +6676,7 @@
     "tracked": true
   },
   "src/generic-ui/manifest.test.ts": {
-    "hash": "4b5c063381c2",
+    "hash": "e8160ab4c07f",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -7288,7 +7288,7 @@
     "tracked": true
   },
   "src/interpret/kinds.test.ts": {
-    "hash": "e3b4c0fe929e",
+    "hash": "0d6e1e38a624",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -10150,7 +10150,7 @@
     "tracked": true
   },
   "src/spec/ir.test.ts": {
-    "hash": "97980d80b268",
+    "hash": "745fcaa91160",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

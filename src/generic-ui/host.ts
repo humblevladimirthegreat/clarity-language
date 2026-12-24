@@ -3,9 +3,9 @@
  * come from the applications' manifests, its values from their adapters, and every call goes through the permissions
  * check. The loop (src/interpret/run.ts) dispatches; this file reads readings only.
  */
-import { KIND_SENSES } from "../agent/permissions/act.js";
-import { checkPermission, type Silence } from "../agent/permissions/check.js";
-import type { CommandCall } from "../agent/permissions/command.js";
+import { classClaim, KIND_SENSES } from "../agent/permissions/act.js";
+import { checkPermission, type PermissionResult, type Silence } from "../agent/permissions/check.js";
+import type { CommandCall, RoleValue } from "../agent/permissions/command.js";
 import { CLAIM_ROLES, type ClaimRole } from "../interpret/claim-roles.js";
 import { plan, joinMembers, joinReadings, stepVerb, type PlanNode } from "../interpret/evaluate.js";
 import { blankSites, firstPlace, isEvery, passThrough, type Action, type Asking, type Bound, type Effect, type HandlerResult, type Held, type HeldRefusal, type Host, type ReferCtx, type Referent, type Refusal, type Session, type Verdict } from "../interpret/host.js";
@@ -27,6 +27,7 @@ import { holderIn, namesIn, namesOn, needDenied, preferred, whichApplication, wi
 import { claimAsCall, kindFits, queryCall, queryFit, type QueryFit } from "./query.js";
 import { sameValues, sitesOf, termAt, type Site } from "./sites.js";
 import { soughtBy, unreadIn } from "./terms.js";
+import { deciding, forbidding } from "./verdicts.js";
 import { answerLeaf, isNameWord, linesOf, nameTerm, nothingLeaf, roleValue, show, valueKey, valueOf, written, type Value } from "./values.js";
 
 /**
@@ -52,7 +53,10 @@ export type UiHostOptions = {
  * I?*), what an action's tool said of it, and each rule (a norm or a requirement, or a turn of the policy) that the check
  * could not read, so that a ban it missed is never silent.
  */
-export type CallMade = { application: string; tool: string; args: Record<string, string | number>; basis: string; text?: string; unreadRules?: string[] };
+export type CallMade = { application: string; tool: string; args: Record<string, string | number>; basis: string; text?: string; unreadRules?: UnreadRule[] };
+
+/** A rule that changed no verdict: its text, and why the check did not read it. */
+export type UnreadRule = { text: string; why: string[] };
 
 /**
  * One step of a dry run: the call it would make, and what each role refers to. A query that finds a described role is a
@@ -340,30 +344,73 @@ export function createUiHost(options: UiHostOptions): Host<Entity> {
   }
 
   /**
-   * The check's basis for an act of the host's. A person's own command or question is held back only by `forbidden`; a
-   * call the person did not name runs only on *allow*, and asks *may I?* when the check does.
+   * A value as the check takes it, once for each spelling when it is a path: a rule holds one path in the spelling it
+   * uses, and each spelling comes with every folder in every spelling. The function's own adapter says them, or when it
+   * knows no paths every adapter that does.
    */
-  async function gate(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>, asker: Asker): Promise<Pick<CallMade, "basis" | "unreadRules"> | Refusal | Asking<Entity>> {
-    const turns = [...policy, ...session.log.entries].map(({ speaker, text }, at) => ({ speaker, at, text }));
-    const roles: NonNullable<CommandCall["roles"]> = {};
+  async function roleValues(fn: UiFunction, v: Value, resource = v.resource): Promise<RoleValue[]> {
+    const value = roleValue(v, resource);
+    if (!("payload" in value) || v.type !== "string" || (resource !== "file" && resource !== "folder")) return [value];
+    const own = adapterOf(fn);
+    const known = own.spellings ? [own] : applications.flatMap((a) => Object.values(a.adapters));
+    const given = await Promise.all(known.flatMap((a) => a.spellings?.(v.value) ?? []));
+    if (!given.length) return [value];
+    const folders = [...new Set([...(v.folders ?? []), ...given.flatMap((g) => g.folders)])];
+    return [...new Set([value.payload, ...given.flatMap((g) => g.paths)])].map((payload) => ({ ...value, payload, folders }));
+  }
+
+  /**
+   * The acts a call is asked about, each with every spelling of each path in its roles: its own claim, and the act that a
+   * query's input names in the binding (`act`).
+   */
+  async function actsOf(fn: UiFunction, claim: Claim, slots: Slots): Promise<CommandCall[][]> {
+    let acts: CommandCall[] = [{ claim, agent: name }];
     for (const role of [ROLE.object, ROLE.extraNoun] as const) {
       const slot = slotAt(role);
       const v = slots[slot];
       if (!v) continue;
       const said = claim.roles[role] && soughtBy(claim.roles[role], names);
       // The host is its name to a rule, whatever handle an application gave it.
-      roles[role] = said && "kind" in said && said.kind === "host" ? { name } : roleValue(v, v.resource ?? paramAt(fn, slot)?.resource);
+      const values = said && "kind" in said && said.kind === "host" ? [{ name }] : await roleValues(fn, v, v.resource ?? paramAt(fn, slot)?.resource);
+      acts = acts.flatMap((act) => values.map((value) => ({ ...act, roles: { ...act.roles, [role]: value } })));
     }
-    const { verdict, basis, act, unread, question } = await checkPermission(turns, { claim, agent: name, roles }, { tables, ...(silence ? { silence } : {}) });
-    const named = act === undefined ? "" : `: ${act}`;
-    if (basis === "forbidden") return { ok: false, reason: `forbidden${named}` };
+    const named: CommandCall[][] = [];
+    for (const { from, act, resource } of Object.values(fn.binding.params)) {
+      const v = slots[from];
+      if (!act || !v) continue;
+      const role = slotAt(ROLE.object) === act.role ? ROLE.object : ROLE.extraNoun;
+      named.push((await roleValues(fn, v, v.resource ?? resource)).map((value) => ({ claim: classClaim(act.class, name, tables), agent: name, roles: { [role]: value } })));
+    }
+    return [acts, ...named];
+  }
+
+  /**
+   * The check's basis for a call of the host's, over each act it is asked about (verdicts.ts). A person's own command or question is held back only by `forbidden`; a call the person
+   * did not name runs only on *allow*, and asks *may I?* when the check does.
+   */
+  async function gate(fn: UiFunction, claim: Claim, slots: Slots, session: Session<Entity>, asker: Asker): Promise<Pick<CallMade, "basis" | "unreadRules"> | Refusal | Asking<Entity>> {
+    const turns = [...policy, ...session.log.entries].map(({ speaker, text }, at) => ({ speaker, at, text }));
+    const byAct: PermissionResult[][] = [];
+    const named = ({ act }: PermissionResult): string => (act === undefined ? "" : `: ${act}`);
+    for (const spelled of await actsOf(fn, claim, slots)) {
+      const checked: PermissionResult[] = [];
+      for (const act of spelled) checked.push(await checkPermission(turns, act, { tables, ...(silence ? { silence } : {}) }));
+      byAct.push(checked);
+    }
+    const ban = byAct.flatMap((r) => forbidding(r) ?? [])[0];
+    if (ban) return { ok: false, reason: `forbidden${named(ban)}` };
+    const results = byAct.flat();
+    const settling = deciding(results);
+    const { verdict, basis, question } = settling;
     if (asker === "host" && verdict !== "allow") {
-      if (verdict === "deny") return { ok: false, reason: `not allowed${named}` };
+      if (verdict === "deny") return { ok: false, reason: `not allowed${named(settling)}` };
       const gloss = question && "gloss" in question ? { gloss: question.gloss } : {};
-      return { ok: false, ask: { kind: "may", about: `not allowed yet${named}`, ...gloss, english: `May I use ${fn.name} of ${fn.application}?` } };
+      return { ok: false, ask: { kind: "may", about: `not allowed yet${named(settling)}`, ...gloss, english: `May I use ${fn.name} of ${fn.application}?` } };
     }
     const isRule = (at: number): boolean => at < policy.length || session.log.entries[at - policy.length]!.readings.some((r) => statementKind(r).some((k) => k === "norm" || k === "requirement"));
-    const unreadRules = unread.filter((u) => isRule(u.at)).map((u) => u.text);
+    // The same turns were read for each act, and one act can miss a rule that another did not.
+    const unread = new Map(results.flatMap((r) => r.unread).map((u) => [u.at, u]));
+    const unreadRules = [...unread.values()].filter((u) => isRule(u.at)).sort((a, b) => a.at - b.at).map(({ text, why }) => ({ text, why }));
     return { basis: asker === "agreed" && verdict !== "allow" ? "agreed" : basis, ...(unreadRules.length ? { unreadRules } : {}) };
   }
 

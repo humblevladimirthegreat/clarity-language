@@ -1,4 +1,4 @@
-# Spec fixture for the IR (src/spec/ir.test.ts): one sentence per statement kind, a say word over `yol yal`, a
+# Spec fixture for the IR (src/spec/ir.test.ts): one sentence per statement kind, a say word under `yol yal`, a
 # sentence with no `@` tag, and a topic. Format: a label line "@ <id>", then one Ageben sentence, then "= <English>".
 # Lines starting with # are comments; blank lines separate entries.
 
@@ -16,7 +16,7 @@ yol veruvol zawan.
 
 @ nr1
 yol yal vowurol zawan hwovol.
-= You are to walk, as the rules require.
+= You are to walk under a rule that requires it.
 
 @ r1
 zahelan vozuyel hwovol.
