@@ -163385,5 +163385,377 @@
       "id": "summaries-data-homes",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T01:46:14.582Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "phase-started",
+      "session": "5d8c114e-e9ca-4d13-8177-39cc372cbb73"
+    },
+    "seq": 8350,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:46:16.310Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.52
+      },
+      "finished": "2",
+      "id": "forms-drill-moves-by-parts",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 4.52
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.52
+      }
+    },
+    "seq": 8351,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:46:16.511Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "finishing"
+    },
+    "seq": 8352,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:46:16.551Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:46:16.536Z",
+      "id": "forms-drill-moves-by-parts",
+      "kind": "step-begun",
+      "main": "07e867634a152d6fa28507f9da21cabfdcff0320",
+      "step": "retro",
+      "tip": "f8085adb77de39e321ec8f0b6294879f7f24660d"
+    },
+    "seq": 8353,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:46:35.187Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-data-homes",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8354,
+    "subject": {
+      "id": "summaries-data-homes",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:46:36.975Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:46:36.963Z",
+      "id": "plan-then-stops",
+      "kind": "taken-up"
+    },
+    "seq": 8355,
+    "subject": {
+      "id": "plan-then-stops",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:46:37.794Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-then-stops",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8356,
+    "subject": {
+      "id": "plan-then-stops",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:46:37.982Z",
+    "by": "runner",
+    "command": {
+      "id": "plan-then-stops",
+      "kind": "run-started"
+    },
+    "seq": 8357,
+    "subject": {
+      "id": "plan-then-stops",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:50:32.448Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "cells": {
+          "opus/process": 1.39
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.39
+      }
+    },
+    "seq": 8358,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:50:32.488Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:50:32.474Z",
+      "id": "forms-drill-moves-by-parts",
+      "kind": "step-begun",
+      "main": "d815a523814a2197d7a68eaf2324b29824a33304",
+      "step": "rebase",
+      "tip": "77a5875aa53bff7f3b9ce3d891bf0af804b93336"
+    },
+    "seq": 8359,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:50:32.662Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:50:32.635Z",
+      "id": "forms-drill-moves-by-parts",
+      "kind": "step-begun",
+      "main": "d815a523814a2197d7a68eaf2324b29824a33304",
+      "step": "rebase",
+      "tip": "d7ec151c024e6508a1b7f55f031a81305b67376a"
+    },
+    "seq": 8360,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:50:34.911Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:50:34.886Z",
+      "id": "forms-drill-moves-by-parts",
+      "kind": "step-begun",
+      "main": "d815a523814a2197d7a68eaf2324b29824a33304",
+      "step": "verify",
+      "tip": "feb3b3aa9ccf99c3e21c9c986fa964cbab641c17"
+    },
+    "seq": 8361,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:57:52.602Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 19
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8362,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:57:52.671Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:57:52.653Z",
+      "id": "forms-drill-moves-by-parts",
+      "kind": "step-begun",
+      "main": "d815a523814a2197d7a68eaf2324b29824a33304",
+      "step": "merge",
+      "tip": "feb3b3aa9ccf99c3e21c9c986fa964cbab641c17"
+    },
+    "seq": 8363,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:57:52.913Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:57:52.890Z",
+      "id": "forms-drill-moves-by-parts",
+      "kind": "step-begun",
+      "main": "42fbec7c2def75f844a26af81d1537932a2c7390",
+      "step": "fold",
+      "tip": "feb3b3aa9ccf99c3e21c9c986fa964cbab641c17"
+    },
+    "seq": 8364,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:57:53.416Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T01:57:53.393Z",
+      "id": "forms-drill-moves-by-parts",
+      "kind": "step-begun",
+      "main": "42fbec7c2def75f844a26af81d1537932a2c7390",
+      "step": "cleanup",
+      "tip": "feb3b3aa9ccf99c3e21c9c986fa964cbab641c17"
+    },
+    "seq": 8365,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T01:57:53.913Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 47,
+        "lines": {
+          "backlog": {
+            "added": 126,
+            "moved": 0,
+            "removed": 26
+          },
+          "code": {
+            "added": 308,
+            "moved": 18,
+            "removed": 368
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 10,
+            "moved": 0,
+            "removed": 10
+          },
+          "other": {
+            "added": 22,
+            "moved": 0,
+            "removed": 15
+          },
+          "test": {
+            "added": 135,
+            "moved": 1,
+            "removed": 53
+          }
+        },
+        "lines_added": 601,
+        "lines_modified": 208,
+        "lines_removed": 472
+      },
+      "id": "forms-drill-moves-by-parts",
+      "kind": "done"
+    },
+    "seq": 8366,
+    "subject": {
+      "id": "forms-drill-moves-by-parts",
+      "kind": "story"
+    }
   }
 ]
