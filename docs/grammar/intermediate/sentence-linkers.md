@@ -48,7 +48,7 @@ row choiceJoinOpens | placement | closed | rejects choiceJoinOpens
   slot: x root orExactlyOne {parser.JOIN_SERIES} ; x root andOr {parser.JOIN_SERIES} -n
   at: sentenceStart
   decision: D-90
-  advice: Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
+  advice: Join the clauses in one sentence with `xel`, `xem`, `xen` or `xaen`, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`
   also cites: sentence-linkers.md#continue-x-overview, joins.md#clause-joins, joins.md#clause-joins, list-verbs.md#list-verbs, stand-in-vowels.md#stand-in, scope-islands.md#clause-groups
   accept: zazozon vowurol xen zazozor veruvol.
   teach: zazozon vowurol xen zazozor veruvol. ; zazozon vehohel. xan zazozor vowurol.
