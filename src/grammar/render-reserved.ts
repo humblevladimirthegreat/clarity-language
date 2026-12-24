@@ -112,6 +112,7 @@ export const PLACEMENT: Readonly<Record<string, string>> = {
   "fill-ask|fill-ask-jobs.md": "Role-letter structure",
   "dependents|sentence-linkers.md#past-a-period": "Role-letter structure",
   "spans|spans.md#pos": "Spans",
+  "spans|spans.md#asides-th": "Spans",
   "spans|span-nesting.md": "Spans",
   "spans|spans.md#y-spans": "Turn words (`/y/`)",
   "spans|scope-islands.md": "Role-letter structure",

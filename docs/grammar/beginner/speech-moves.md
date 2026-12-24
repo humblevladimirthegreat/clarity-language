@@ -256,7 +256,7 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 <a id="speech-act-beginner"></a>
 <!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y`{data-form=form.roleLetter.act} + a vowel + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A command or prohibition with no `/z/` word is for the listener to do; a `/z/` word names who is to do it (`yol vowurol zazozon.` = Azozon is to walk). A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows f0ab8a86913a | prose 055f3dcccef2 | confirmed by agent 2026-12-24, prose changed
+stamp: #speech-act-statement-question-command | rows 35afd07ca6fc | prose 055f3dcccef2 | confirmed by agent 2026-12-24, prose unchanged
 rows: 7 (src/grammar/speech/turns.ts)
 form and / orExactlyOne / rankMore / not | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
@@ -308,7 +308,7 @@ row force.not | word | allowed
   teach: yul vowurol. ; yum vowurol. ; yur vowurol. ; yum zayan vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 055f3dcccef2 | confirmed by agent 2026-12-24, prose changed
+stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 055f3dcccef2 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/speech/frames.ts)
 family force | seat edge | order text | forms edge:force/clause, ask:yesNo/clause, ask:fillAsk/clause, ask:rhetorical/clause, reading:bareQuestion/clause, reading:greeting/clause, lexReading:greeting/clause
   in a short reply: dropped

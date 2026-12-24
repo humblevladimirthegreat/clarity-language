@@ -412,7 +412,9 @@ export const grammar = {
       advice: "Give the act its body (`yol vowurol.`, `yul vowurol.`), or answer with a polar word (`yaol.`, `yuol.`).",
       message: "a statement, command or prohibition word needs a body after it (`yol vowurol.`); alone, or before another act word, it states, orders or forbids nothing, and only a question word stands alone (`yel.`, *Huh?*)",
       accept: ["yol vowurol.", "yel.", "zazozon vowurol. yal yaol.", "yul azozon.", "yel yel.", "yal yel zazozon vowurol."],
-      reject: ["yal.", "yol.", "yul.", "yam.", "yel zazozon vowurol. yal.", "yom vowurol zayan. yal.", "yalazun yol.", "yal yal.", "yal yel.", "yol yel."],
+      reject: ["yal.", "yol.", "yul.", "yam.", "yel zazozon vowurol. yal.", "yom vowurol zayan. yal.", "yalazun yol.", "yal yal.", "yal yel.", "yol yel.",
+        // An aside's words are read as a text of their own (`enforceAsides`, enforce.ts; spans.md#asides-th).
+        "zazozon vowurol th(yul)."],
     },
     // A text of two or more sentences ends its last with a period, whatever its act; only a text of one sentence may leave
     // it off (`enforceResult`, enforce.ts; speech-moves.md#turn-y). The parser lets only a text's last sentence go

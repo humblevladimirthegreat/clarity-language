@@ -111,13 +111,17 @@ export function bodyDigitValue(stem: NumberStem): number | undefined {
 }
 
 /**
- * Whether a `ra` body with digit groups is no likelihood on `/th/`, which is a percent from 0 to 100 with no `%`
+ * Whether a `ra` body with digits is no likelihood on `/th/`, which is a percent from 0 to 100 with no `%`
  * (number-roles.md#number-as-stance-by-marker): it has a `%` or `%*`, or its value is over 100. The value counts as
  * `numberValue` (src/interpret/value.ts) does: a point and an exponent as written, and a group with no exponent that
- * is not the last in thousands. A special value has no group (`th+1e`, special-values.md) and is never out of range.
+ * is not the last in thousands. A bare exponent with a figure is a size (`+e2`, *hundreds*), over 100 from 2 up. A
+ * special value has no figure on its exponent (`th+1e`, special-values.md) and is never out of range.
  */
 export function likelihoodOutOfRange(stem: NumberStem): boolean {
-  if (stem.marker !== "+" || stem.groups.length === 0 || stem.digitlessExp) return false;
+  if (stem.marker !== "+") return false;
+  const size = stem.digitlessExp?.match(/^e(\d+)$/)?.[1];
+  if (size !== undefined) return Number(size) >= 2;
+  if (stem.groups.length === 0 || stem.digitlessExp) return false;
   if (stem.groups.some((group) => group.percent)) return true;
   const last = stem.groups.length - 1;
   const value = stem.groups.reduce((sum, group, i) => {

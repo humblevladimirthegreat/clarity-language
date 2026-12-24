@@ -31,7 +31,7 @@ Page shape read by code:
 - movedFrom entries (5): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #resume-further: 1 grammar row cite (src/grammar/)
-- #how-english-approximates-r: 13 grammar row cites (src/grammar/)
+- #how-english-approximates-r: 16 grammar row cites (src/grammar/)
 - #resume-sense: 1 rejection, 1 discourse slot cell, 15 grammar row cites (src/grammar/)
 - #resuming-in-a-different-role: 1 rejection, 20 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- resume-sense.md
@@ -42,7 +42,7 @@ Inbound links: npm run page-refs -- resume-sense.md
 These sections take the whole-stem resume from Beginner further: the English it stands for in each role, how to refer back to one sense of a root that has two, and how to change only the role letter to recast the same thing as a doing, a kind, or a manner.
 
 ### English words for *the same one again* {#how-english-approximates-r}
-<!-- Agent summary: same-role resume (the antecedent's role letter + whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) → English by role: `/z/` *he / she / it / they*, *that one*; `/d/` *him / her / it / them*, *that one*; `/b/` *him / her / it / them* as recipient or as a relation's argument; `/v/` *do so / do that*; `/ɡ/` *such / that / so* (`zazozon gugowul. zalazun gugowur.` = so is Alazun); `/w/` *that* degree or frame (`zazozon welazem gugowul. zalazun welazer gerulol.` = very red too; roots differ, so `welazer` reaches `welazem`); same kind first: a resume takes the most recent word of its own kind with the stem (`/z/` `/d/` `/b/` one kind, every other role letter its own), else the most recent of any kind (`zazozon welazem gelazem. zalazun welazer gugowul.` = `welazer` is *very*, not *big*); `/h/` *thus / so / that way / then* (`zazozon vowurol hugowul. zalazun veruvol hugowur.` = runs that way); `/th/` *if so / in that case*; `/x/` = that linker again (`zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.` = a second *however*); `/y/` = call the same person again (`yazozon … yazozor`), or repeat the exclamation (`yemel. yemer.`). Closed roots resume the same way (`zalazun vowurol thohem blerulal. zazozon vowurol thoher.` = in that case Azozon walks too), except a few where `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a meaning of its own, the light end of a scale: `thomar`, `thagor` ≠ resume. *too / also* → resume the action: new subject + resumed verb (`zalazun vowurol. zazozon vowuror.` = Azozon does too); same subject + new object + resumed verb (`zazozon dogozel vayebel. zazozon dodozel vayeber.` = sees a dog too). *That* pointing at a quoted title, proverb or aside → the role pointer `dwuder`, not whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. -->
+<!-- Agent summary: same-role resume (the antecedent's role letter + whole stem + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) → English by role: `/z/` *he / she / it / they*, *that one*; `/d/` *him / her / it / them*, *that one*; `/b/` *him / her / it / them* as recipient or as a relation's argument; `/v/` *do so / do that*; `/ɡ/` *such / that / so* (`zazozon gugowul. zalazun gugowur.` = so is Alazun); `/w/` *that* degree or frame (`zazozon welazem gugowul. zalazun welazer gerulol.` = very red too; roots differ, so `welazer` reaches `welazem`); same kind first: a resume takes the most recent word of its own kind with the stem (`/z/` `/d/` `/b/` one kind, every other role letter its own), else the most recent of any kind (`zazozon welazem gelazem. zalazun welazer gugowul.` = `welazer` is *very*, not *big*); `/h/` *thus / so / that way / then* (`zazozon vowurol hugowul. zalazun veruvol hugowur.` = runs that way); `/th/` *if so / in that case*; `/x/` = that linker again (`zalazun veruvol. xezem zazozon vehohel. xezer zahelan vowurol.` = a second *however*); `/y/` = call the same person again (`yazozon … yazozor`), or repeat the exclamation (`yemel. yemer.`). Closed roots resume the same way (`zalazun vowurol thohem blerulal. zazozon vowurol thoher.` = in that case Azozon walks too), except a few where `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a meaning of its own, the light end of a scale: `thomar`, `thagor` ≠ resume. `hewer` after `hewem blazozon` already holds its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (like Azozon again), so a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after it = not a sentence; another thing it is like → `hewem` + that thing. *too / also* → resume the action: new subject + resumed verb (`zalazun vowurol. zazozon vowuror.` = Azozon does too); same subject + new object + resumed verb (`zazozon dogozel vayebel. zazozon dodozel vayeber.` = sees a dog too). *That* pointing at a quoted title, proverb or aside → the role pointer `dwuder`, not whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. -->
 
 A [resume](/pronouns#resume-r) is a role letter, then the whole stem of an earlier word (everything between its role letter and its ending), then `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}. It means the most recent word with that stem, the same one again. English has no single word for that, and uses a different one in each role: *he* for a subject, *him* for an object, *do so* for an action. In Ageben you write whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} in the same role as the earlier word, keeping its role letter, so one ending covers all of these. Use the table to find the English for a resume in each role:
 
@@ -73,6 +73,14 @@ You can learn the rows in three groups. The first three (`/z/`, `/d/`, `/b/`) ho
 > z-Azozon | v-walk | h-quiet . z-Alazun | v-run | h-←quiet
 >
 > "Azozon walks quietly. Alazun runs that way."
+
+A relation word brings back the noun it had, too. After `hewem blazozon` *like Azozon*, `hewer` alone is *like Azozon* again. So a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `hewer` isn't a sentence. For something else that it's like, write `hewem` again with the new noun:
+
+> `zodozel vezuvel hewem blazozon. zahelan hewer vowurol.`
+>
+> z-dog | v-sleep | [h-like | bl-Azozon] . z-Ahelan | h-←like | v-walk
+>
+> "A dog sleeps like Azozon. Ahelan walks that way."
 
 A `/w/` resume is the same degree again. Like every resume, it takes the most recent word with its stem, so after `welazem` *very*, `welazer` is *very* once more:
 

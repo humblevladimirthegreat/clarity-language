@@ -520,7 +520,7 @@ const ROWS: Row[] = [
   // A close-all `|` closes every span still open, whatever its brackets, so a closing bracket after it closes nothing
   // (span-nesting.md#close-forms-complete-editorial-close-all).
   { invalid: "zazozon d[ azozon th(hugowul |) alazun ] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon th(hugowul) alazun ] vezuyol." },
-  { invalid: "zazozon th( azozon d[hugowul |] alazun ) vezuyol.", rejection: "closedSpanBracket", valid: "zazozon th( azozon d[hugowul] alazun ) vezuyol." },
+  { invalid: "zazozon th( zalazun d[hugowul |] vezuyol ) vowurol.", rejection: "closedSpanBracket", valid: "zazozon th( zalazun d[hugowul] vezuyol ) vowurol." },
   { invalid: "zazozon d[ azozon d[hugowul |] alazun ] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon d[hugowul] alazun ] vezuyol." },
   { invalid: "zazozon d[ azozon th(hugowul |)] vezuyol.", rejection: "closedSpanBracket", valid: "zazozon d[ azozon th(hugowul |) vezuyol." },
   // With no close-all too: a closing bracket with no span open closes nothing, whichever bracket it is.

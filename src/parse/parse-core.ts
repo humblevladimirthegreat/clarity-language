@@ -6,7 +6,7 @@
 
 import { withLexiconClosedRoots } from "../closed-roots.js";
 import { collectAmbiguity } from "./ambiguity.js";
-import { ConstructionError, diagnoseParseError, enforceAsideTopics, enforceCiteInsides, enforceIslandEdges, enforceResult, enforceSpanClosers, enforceTokens } from "./enforce.js";
+import { ConstructionError, diagnoseParseError, enforceAsides, enforceCiteInsides, enforceIslandEdges, enforceResult, enforceSpanClosers, enforceTokens } from "./enforce.js";
 import { enforceTones } from "./enforce-word.js";
 import type { ClassifyTables } from "./classify.js";
 import { resolve } from "./resolve.js";
@@ -82,16 +82,18 @@ function parseIn(text: string, tables: ClassifyTables, options: ParseOptions): P
   let result = resolve({ utterances }, tables, toned.tones, options.speakers, options.aside, options.cite);
   // A cite's or an aside's close ends its last sentence, as a period does (speech-moves.md#turn-y).
   enforceResult(result, tables, options.cite, options.afterSentence, Boolean(options.cite) || options.aside !== undefined);
-  // An aside's words, read as the reader reads them: a rejection of theirs is the reader's to report, but a topic
-  // word in an aside, at any depth, fails the sentence (quote-contents.md#topic-quotes).
-  enforceAsideTopics(result, (inside, aside) => {
+  // An aside's words, read as the reader reads them: what is no sentence and no fragment fails the sentence around it
+  // (spans.md#asides-th). A bare root, the one word the word grammar refuses that gets here (`enforceCiteInsides`), and the
+  // wording a `#` marks as faulty are the reader's to report, but a topic word fails the sentence even there.
+  enforceAsides(result, (inside, aside, faulty) => {
     try {
       return parseIn(inside, tables, { aside });
     } catch (error) { // fallback: user input, which the reader reports as unread (`quoteParse`)
-      if (!isParseRejection(error) || (error instanceof ConstructionError && error.rejection === "asideTopic")) throw error;
+      if (!isParseRejection(error) || (error instanceof SentenceParseError && !faulty)) throw error;
+      if (error instanceof ConstructionError && error.rejection === "asideTopic") throw error;
       return undefined;
     }
-  }, tables.inventory);
+  }, tables);
   if (constructions) {
     addResolveConstructions(result.resolve, constructions);
     addReadingConstructions(result, tables, constructions, options.cite);

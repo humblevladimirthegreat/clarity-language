@@ -471,7 +471,7 @@ export const HOSTED_JOBS = ["source", "offset", "laterOffset", "date", "stake", 
 export type HostedJob = (typeof HOSTED_JOBS)[number];
 
 /** The jobs of the words `when` picks out, in place of the row's slots: on a row whose words differ in their jobs (a holder, by the kind of its host), or whose slot the parser does not read. */
-export type HostedWhen = { when: Slot; jobs: HostedJob[] };
+export type HostedWhen = { when: Slot; jobs: HostedJob[]; anchor?: string };
 
 /** A kind of `/b/` (`HOSTED_KINDS`): the slot that picks out the word, or, with `amountOn`, a word that slot picks out with such a number after it; `thing` on a kind that names a thing, not a time. */
 export type HostedKindEntry = { slot: Slot; amountOn?: Slot; english: string; thing?: true };

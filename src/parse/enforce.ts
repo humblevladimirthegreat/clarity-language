@@ -124,11 +124,12 @@ const REVERSED_CLOSE_MARKS = /(?<![#|])\|#[\])]/;
 /**
  * A cite's and an aside's close marks are `#`, `|` or `#|`, once, just inside the closing bracket, so a word inside
  * either that the word grammar refuses and that holds a `#` or a `|` is a doubled or stray mark (`d[abezum##]`,
- * `d[abe|zum]`), with `#` or without. A cite's words are Ageben unless its close carries `#`: each word the word grammar
- * refuses is a bare spelling of a well-formed root (`d[odoze]`, phonotactics.md#phonotactics), or the cite is no
- * Ageben (`d[tree]`; span-nesting.md#close-forms-complete-editorial-close-all). Words that are Ageben but no sentence
- * stay the reader's (`fragmentParts`, read-terms.ts), and an aside's words are read as its own text there. Runs on the
- * text, before its words are read, at every depth; an opaque payload (`<…>`) keeps its spelling.
+ * `d[abe|zum]`), with `#` or without. A cite's or an aside's words are Ageben unless its close carries `#`: each word
+ * the word grammar refuses is a bare spelling of a well-formed root (`d[odoze]`, phonotactics.md#phonotactics), or the
+ * span is no Ageben (`d[tree]`, `th(tree)`; span-nesting.md#close-forms-complete-editorial-close-all,
+ * spans.md#asides-th). Words that are Ageben but no sentence stay the reader's in a cite (`fragmentParts`,
+ * read-terms.ts), and in an aside are its own text's to refuse ({@link enforceAsides}). Runs on the text, before its
+ * words are read, at every depth; an opaque payload (`<…>`) keeps its spelling.
  */
 export function enforceCiteInsides(text: string, tables: ClassifyTables): void {
   for (const segment of segmentUtterance(text, tables.inventory)) {
@@ -149,11 +150,12 @@ function enforceSpanInside(text: string, tables: ClassifyTables): void {
     else if (/[#|]/.test(segment.text)) throw new ConstructionError("closeMarkStray", `"${text}"`);
     else refused.push(segment.text);
   }
-  if (family.bracket !== "[" || close.includes("#")) return;
+  if (close.includes("#")) return;
   // A bare `>` is wording `<…>` cannot hold, so a cite takes it as written; the foreign words beside it keep their own
   // `<…>` (say-people-places.md#literal-content: `d[ d<count> > d<1> ]`).
-  const foreign = refused.find((spelling) => spelling !== ">" && !isAgebenRootShape(spelling) && !isPlaceRootShape(spelling));
-  if (foreign !== undefined) throw new ConstructionError("citeNotAgeben", `"${foreign}" in "${text}"`);
+  const cite = family.bracket === "[";
+  const foreign = refused.find((spelling) => !(cite && spelling === ">") && !isAgebenRootShape(spelling) && !isPlaceRootShape(spelling));
+  if (foreign !== undefined) throw new ConstructionError(cite ? "citeNotAgeben" : "asideNotAgeben", `"${foreign}" in "${text}"`);
 }
 
 /** Word- and slot-level checks over the token stream, before the sentence grammar runs. */
@@ -217,25 +219,31 @@ function setsTopic(linker: LexWord, binds: readonly AnaphorBind[], linkerReturns
 }
 
 /**
- * An aside starts with the speaker's topic and takes no topic word of its own (quote-contents.md#topic-quotes). The
- * outer parse reads a span as one word, so this reads each aside's words as the reader does, with what passes into the
- * aside (`ResolveInfo.asides`), through `parseInside`: `undefined` for words that do not parse, which stay the
- * reader's to report. A sentence linker, *next* or *by the way* inside an aside sets no topic and stays allowed.
+ * An aside holds ordinary Ageben, a sentence or a fragment (spans.md#asides-th), so what is refused as a text of its own
+ * is refused inside one (`th(yul)`, as `yul.`), unless `#` marks its wording as cut off or faulty (`th(yul#)`). It starts
+ * with the speaker's topic and takes no topic word of its own (quote-contents.md#topic-quotes). The outer parse reads a
+ * span as one word, so this reads each aside's words as the reader does, with what passes into the aside
+ * (`ResolveInfo.asides`), through `parseInside`, whose rejection fails the sentence. It gives `undefined` for a bare root
+ * (`th(odoze)`, which {@link enforceCiteInsides} lets by) and for marked wording it refuses: both stay the reader's to
+ * report, as does a foreign word or name on its own, which has no letter (`th(<tree>)`, spans.md#loans) and so no
+ * sentence. A sentence linker, *next* or *by the way* inside an aside sets no topic and stays allowed.
  */
-export function enforceAsideTopics(
+export function enforceAsides(
   result: ParseResult,
-  parseInside: (text: string, aside: AsideContext) => ParseResult | undefined,
-  inventory: FormInventory,
+  parseInside: (text: string, aside: AsideContext, faulty: boolean) => ParseResult | undefined,
+  tables: ClassifyTables,
 ): void {
   for (const [word, passing] of result.resolve?.asides ?? []) {
     if (word.family.kind !== "writingSpan") continue;
-    const text = spanInside(word.family.payload).text;
-    const inside = text ? parseInside(text, passing) : undefined;
+    const { text, close } = spanInside(word.family.payload);
+    const alone = unlessRejected(() => parseWord(text, tables.wordParser));
+    if (alone && !alone.pos && alone.family.kind === "writingSpan") continue;
+    const inside = text ? parseInside(text, passing, close.includes("#")) : undefined;
     if (!inside) continue;
     const binds = inside.resolve?.anaphors ?? [];
     for (const { bodies } of inside.utterances) {
       for (const { linker } of bodies) {
-        if (linker && setsTopic(linker, binds, passing.linkerReturns, inventory)) throw new ConstructionError("asideTopic", linker.raw);
+        if (linker && setsTopic(linker, binds, passing.linkerReturns, tables.inventory)) throw new ConstructionError("asideTopic", linker.raw);
       }
     }
   }
@@ -257,12 +265,17 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
       if (body.linker && !body.wReply && body.clause.units.length === 0 && (topicEffect(body.linker, tables.inventory) === "none" || isSequenceLinker(body.linker))) {
         throw new ConstructionError("linkerAlone", body.linker.raw);
       }
-      // The rows at `sentenceStart` (`choiceJoinOpens`: an `e` clause join or `xaen` doesn't open a sentence), on the body's linker
-      // with the body's clause units after it.
-      if (body.linker) enforceAt("sentenceStart", { word: body.linker, unit: { kind: "linker", word: body.linker }, later: body.clause.units }, tables);
-      // A join that opens a sentence joins it to the one before, so `ua`, `ue` and `-r` don't (the row `clauseJoinSeries`,
-      // whose slots pick out join words only).
-      if (body.linker) enforceWordRow("clauseJoinSeries", body.linker, tables);
+      // On the body's linker, and on a clause join right after it (`xahom xen …`), which joins the sentence before as one
+      // that opens the sentence does:
+      for (const word of [body.linker, body.joinAfterLinker]) {
+        if (!word) continue;
+        // the rows at `sentenceStart` (`choiceJoinOpens`: an `e` clause join or `xaen` doesn't open a sentence), with the
+        // body's clause units after the word;
+        enforceAt("sentenceStart", { word, unit: { kind: "linker", word }, later: body.clause.units }, tables);
+        // the row `clauseJoinSeries`, whose slots pick out join words only: a join to the sentence before is never `ua`, `ue`
+        // or `-r`.
+        enforceWordRow("clauseJoinSeries", word, tables);
+      }
       // A turn of one citation opens with a statement word (`yal azozon.`, a reply), a question word (`yel azozon.`, a guess
       // or an echo) or a prohibition word (`yul azozon.`, *not Azozon!*); a command needs an action a bare noun does not
       // name (questions.md#fill-ask).

@@ -160,7 +160,7 @@ export const grammar = {
       ],
     },
 
-    // ---- a topic word inside an aside (`enforceAsideTopics`, enforce.ts) ----
+    // ---- a topic word inside an aside (`enforceAsides`, enforce.ts) ----
     // The outer parse reads a span as one word, so the rule reads each aside's words after the sentence is resolved, at
     // any depth of asides; a cite's words are the quoted speaker's, and are not read for it. A topic word is an `/x/`
     // word that sets a topic (an introduce or a return, topic.md#topic): a sentence linker, a clause join and the topic
@@ -169,7 +169,7 @@ export const grammar = {
       id: "asideTopic",
       shape: "predicate",
       rejection: "asideTopic",
-      predicate: "enforceAsideTopics",
+      predicate: "enforceAsides",
       status: "allowed",
       message: "an aside starts with your topic and takes no topic word of its own: set a topic at the start of your own sentence",
       cite: [{ anchor: "quote-contents.md#topic-quotes", quote: "It starts with your topic, and a topic word is not allowed inside it." }, { anchor: "topic.md#topic", quote: "It never follows a clause join and never sits inside a dependent or an aside." }, { anchor: "topic.md#topic-dependents", quote: "An aside uses your stretch and never changes the topic." }],

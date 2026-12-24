@@ -286,8 +286,11 @@ export const grammar = {
         { anchor: "fill-ask-jobs.md#how", quote: "`hewem` is a relation word, so its model is a `bl-` word and the blank is `blar`." },
         { anchor: "phonotactics.md#syllabic-l", quote: "A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, has `l` after its `b`." },
         { anchor: "generations.md#kin-generations", quote: "To say whose relative it is, put that person in a `bl-` word right after the number." },
+        // Which roots name a relation is the lexicon's to say, one by one, so the parser takes a `bl-` word after any.
+        { anchor: "clause.md#role-letters", quote: "Nothing in the spelling of a root says whether it names a relation, so a `bl-` word after an ordinary word such as `hadurom` is still a sentence, but it seldom says what you mean." },
       ],
       agentText: [
+        { anchor: "clause.md#role-letters", says: "A root's spelling does not say whether it names a relation, so `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} after an ordinary `/ɡ/`, `/h/` or `/th/` word is a sentence with another meaning: `zalazun hadurom blazozon varal.` ties Azozon to the haste and names nobody who is paid.", name: "ordinary-word-hosts" },
         { anchor: "clause.md#extra-nouns", saidBy: "sentence.hUnitRule.B" },
         { anchor: "fill-ask-jobs.md#how", says: "`hewem` is a relation word, so its model is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word and the blank is `blar`; a hook's landmark is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word too, so its blank is also `blar`; `bar` after `hewem` asks for the recipient." },
         { anchor: "spans.md#pos", says: "`bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} + span = an extra noun that completes the host right before it, as a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word does; the span reads as under any other letter: `bl@` + name after `gorel` = is the one with that name, `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} + a foreign word after `hewem` = like that thing (the foreign word as a noun)." },
@@ -318,9 +321,12 @@ export const grammar = {
         "zazozon vowurol el blohahal bl@<Ann> bal.",
         { text: "yel hewem blar zazozon vowurol.", teach: true },
         { text: "zalazun growamol blazozon vowurol.", teach: true },
+        // After a word that names no relation: a sentence, whose `bl-` word names no one paid and no one the anger is at.
+        { text: "zalazun hadurom blazozon varal.", teach: true },
+        "zodozel gonumul blazozon vowurol.",
       ],
       reject: [],
-      differ: [["yel hewem bar zazozon vowurol.", "yel hewem blar zazozon vowurol."]],
+      differ: [["yel hewem bar zazozon vowurol.", "yel hewem blar zazozon vowurol."], ["zalazun hadurom blazozon varal.", "zalazun hadurom bazozon varal."]],
     },
     // `hewem` *like*, the `/h/` form of the likeness overlay (`lexicon-overlays.csv`, kind `likeness`).
     {
@@ -509,7 +515,7 @@ export const grammar = {
       { anchor: "clause.md#stance-th", order: ["sentence.unit.adverbCoord (src/grammar/clause/modifiers.ts)", "sentence.unit.vpCoord", "sentence.hUnitRule.H (src/grammar/clause/modifiers.ts)", "reader sentence.unit.adverbCoord (src/grammar/clause/modifiers.ts)"] },
       { anchor: "clause.md#which-covers-which", order: ["reader sentence.unit.adverbCoord#stance-word-is (src/grammar/clause/modifiers.ts)", "sentence.unit.adverbCoord#with-two-such (src/grammar/clause/modifiers.ts)", "slot.newMember (src/grammar/joins/clauses.ts)", "sentence.unit.adverbCoord#name-brings-nobody (src/grammar/clause/modifiers.ts)", "sentence.unit.adverbCoord#with-one-such (src/grammar/clause/modifiers.ts)", "sentence.unit.adverbCoord#ordinary-adverbs-never (src/grammar/clause/modifiers.ts)", "noise#table-words-with", "noise#then-seven-traits", "noise#holders-taught-later"] },
       { anchor: "clause.md#extra-nouns", order: ["sentence.unit.extraNounCoord", "sentence.npPackage.B#plain-who-receives", "sentence.hUnitRule.B", "overlay.like.adverb", "sentence.npPackage.B#word-not-right"] },
-      { anchor: "clause.md#role-letters", order: ["noise#eight-role-letters", "reserved.blAfterRole#nouns-subject-direct", "reader sentence.unit.vpCoord#action-verb", "wNoHost#describers-noun-right (src/grammar/clause/modifiers.ts)", "wNoHost#attach-column-head (src/grammar/clause/modifiers.ts)", "wNoHost#binder-with-no (src/grammar/clause/modifiers.ts)", "reserved.leanL", "reserved.blAfterRole#hosting-rule-word"] },
+      { anchor: "clause.md#role-letters", order: ["noise#eight-role-letters", "reserved.blAfterRole#nouns-subject-direct", "reader sentence.unit.vpCoord#action-verb", "wNoHost#describers-noun-right (src/grammar/clause/modifiers.ts)", "wNoHost#attach-column-head (src/grammar/clause/modifiers.ts)", "wNoHost#binder-with-no (src/grammar/clause/modifiers.ts)", "reserved.leanL", "reserved.blAfterRole#hosting-rule-word", "word.bl#ordinary-word-hosts"] },
       { anchor: "no-subject.md#no-subject", order: ["sentence.unit.unit", "sentence.npPackage.D#verb-and-its", "sentence.npPackage.D#near-miss-english", "sentence.npPackage.D#what-is-acted"] },
     ],
   },

@@ -187,7 +187,7 @@ export const grammar = {
       rejection: "replyHookMismatch",
       predicate: "fillAnswers",
       status: "closed",
-      decision: "D-103",
+      decision: "D-105",
       advice: "A blank answer keeps its blank's hook (`om blazozon`).",
       message: "a reply that answers a `bl-` blank after a hook keeps the blank's hook: `om` + the user for `om blar` (`om blazozon`), `el` + a place for `el blar`",
       cite: [

@@ -332,7 +332,7 @@ function rulesOfHosted(): HostedRule[] {
   const rows = [...ROWS.values()].filter((row) => row.hosted);
   hostedRules = [...rows.filter((row) => row.slots), ...rows.filter((row) => !row.slots)].flatMap((row) => {
     const anchor = hostedAnchor(row);
-    const byKind = row.hosted!.flatMap((entry) => (typeof entry === "string" ? [] : [{ slots: [entry.when], jobs: entry.jobs, anchor }]));
+    const byKind = row.hosted!.flatMap((entry) => (typeof entry === "string" ? [] : [{ slots: [entry.when], jobs: entry.jobs, anchor: entry.anchor ?? anchor }]));
     const rules = byKind.length ? byKind : [{ slots: row.slots!, jobs: row.hosted as HostedJob[], anchor }];
     for (const slot of rules.flatMap((rule) => rule.slots)) checkSlot(row.id, slot);
     return rules;

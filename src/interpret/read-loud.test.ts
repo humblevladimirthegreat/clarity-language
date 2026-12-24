@@ -40,7 +40,7 @@ describe("reader: a quote's sub-parse", () => {
   const text = "zazozon v[vezohul].";
 
   it("a rejection is read as an unparsed quote", () => {
-    assert.ok(readText("zazozon d[azozon th(qqq)] vezuyol.", tables).some((r) => r.unread.some((u) => u.reason === "quoteParse")));
+    assert.ok(readText("zazozon d[azozon th(odoze)] vezuyol.", tables).some((r) => r.unread.some((u) => u.reason === "quoteParse")));
   });
 
   it("a cite whose words are no sentence keeps them in order, an aside among them read (span-nesting.md#nesting)", () => {

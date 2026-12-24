@@ -547,6 +547,8 @@ export type BodyClause = {
   topicMarker?: LexWord;
   /** The `/x/` linker word that opens the body. */
   linker?: LexWord | undefined;
+  /** The clause join right after a linker or a topic word (`xan` in `xahom xan zazozor vowurol.`), which opens the sentence as the linker does. */
+  joinAfterLinker?: LexWord;
   clause: Clause;
   /**
    * A one-citation sentence (`azozon.`, `SELFn.`): its one unit is the citation phrase, which fills no slot, so its

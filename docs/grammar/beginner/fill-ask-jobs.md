@@ -127,7 +127,7 @@ stamp: #whose | rows 87f83c718032 | prose 7a8f38220c2c | first stamp by agent 20
 rows: 1 (src/grammar/fill-ask.ts)
 row replyHookMismatch | predicate | closed | rejects replyHookMismatch
   predicate: fillAnswers (kept as code)
-  decision: D-103
+  decision: D-105
   advice: A blank answer keeps its blank's hook (`om blazozon`).
   also cites: fill-ask-jobs.md#where, fill-ask-jobs.md#whose
   accept: yel zodozel om blar vowurol. om blazozon.

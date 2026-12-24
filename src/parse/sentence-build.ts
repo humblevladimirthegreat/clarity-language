@@ -1043,7 +1043,8 @@ function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
 }
 
 function buildBodyClause(cst: CstNode, tables: ClassifyTables, trailingPunct?: IToken): BodyClause {
-  const linkerTok = childToken(cst, "Linker") ?? childToken(cst, "crossJoin");
+  const join = childToken(cst, "crossJoin");
+  const linkerTok = childToken(cst, "Linker") ?? join;
   const clauseCst = childNodes(cst, "clause")[0];
   const marker = childToken(cst, "topicMarker");
   // A run of `/w/` words after the linker is a short reply (`xezem wamezem.`), as one alone is ({@link buildWReply}).
@@ -1052,6 +1053,7 @@ function buildBodyClause(cst: CstNode, tables: ClassifyTables, trailingPunct?: I
     ...(marker ? { topicMarker: lexWordFromToken(marker) } : {}),
     ...(wRun.length > 0 ? { wReply: wRun.map(lexWordFromToken) } : {}),
     linker: linkerTok ? lexWordFromToken(linkerTok) : undefined,
+    ...(join && join !== linkerTok ? { joinAfterLinker: lexWordFromToken(join) } : {}),
     clause: clauseCst ? buildClause(clauseCst, tables) : { units: [] },
     punct: trailingPunct ? punctFromToken(trailingPunct) : undefined,
   };
