@@ -30,6 +30,11 @@ export const grammar = {
       ],
       accept: ["zalazun wenam b_#22,7 gamahum vudurul.", { text: "zazozon zalazun zol wenam b_#22,7 gamahum. xalazun wenar gamahum.", teach: true }],
       reject: [],
+      reader: { says: [
+        { anchor: "as-of.md#as-of", says: "whose-now = the \"now\" a clause is measured from; default speech-now.", name: "whose-now-now" },
+        { anchor: "as-of.md#as-of", says: "Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb (`zalazun thebam blazurom grugel henam bl_#22,7 vudurul.` = three days before 22 July; `zazozon hual vozuyel helam henam bl_#22,7.` = the pattern was over by 22 July).", name: "counted-from-whose" },
+        { anchor: "as-of.md#as-of", says: "Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't stretch a pair past its own clause.", name: "still-from-speech" },
+      ] },
     },
     {
       id: "sentence.asOfWPair.B",
@@ -158,6 +163,11 @@ export const grammar = {
         { text: "zalazun thevum thenam bl_#22,7 thomam vudurul.", teach: true },
       ],
       reject: [],
+      reader: { says: [
+        { anchor: "as-of.md#stance-as-of", says: "a bare stance = yours at speech-now.", name: "bare-stance-yours" },
+        { anchor: "as-of.md#stance-as-of", says: "A channel word = how you know at speech-now, even under the `/th/` pair.", name: "channel-word-how" },
+        { anchor: "as-of.md#stance-as-of", says: "With a holder, `thenam` dates the holder's stance.", name: "with-holder-dates" },
+      ] },
     },
     {
       id: "overlay.asOfLedgerResume.adverb",
@@ -566,16 +576,10 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "as-of.md#as-of", says: "whose-now = the \"now\" a clause is measured from; default speech-now.", name: "whose-now-now", kind: "noise", why: "a gloss of whose-now and its default reading; no form is ruled out" },
-      { anchor: "as-of.md#as-of", says: "Counted from whose-now: forecast `blral`, signed offset, RESIDUE, FORMER, a bare verb (`zalazun thebam blazurom grugel henam bl_#22,7 vudurul.` = three days before 22 July; `zazozon hual vozuyel helam henam bl_#22,7.` = the pattern was over by 22 July).", name: "counted-from-whose", kind: "noise", why: "a reading claim (which words count from whose-now); no form is ruled out" },
-      { anchor: "as-of.md#as-of", says: "Still from speech-now: MAY, CAUSE, every other stance, and channel words (apart from LIVE at the snapshot). ≠ `halam`, `el` (place the event); ≠ `thohem` (condition judged at speech-now); ≠ NOTIONAL (pretend); scope islands don't stretch a pair past its own clause.", name: "still-from-speech", kind: "noise", why: "a reading claim (which words still count from speech-now) beside contrasts with other words' readings; no form is ruled out" },
-      { anchor: "as-of.md#stance-as-of", says: "a bare stance = yours at speech-now.", name: "bare-stance-yours", kind: "noise", why: "a reading claim (a bare stance's default now); no form is ruled out" },
-      { anchor: "as-of.md#stance-as-of", says: "A channel word = how you know at speech-now, even under the `/th/` pair.", name: "channel-word-how", kind: "noise", why: "a reading claim (the channel word says how you know at speech-now); no form is ruled out" },
-      { anchor: "as-of.md#stance-as-of", says: "With a holder, `thenam` dates the holder's stance.", name: "with-holder-dates", kind: "noise", why: "a reading claim (whose stance the pair dates); no form is ruled out" },
     ],
     order: [
-      { anchor: "as-of.md#as-of", order: ["noise#whose-now-now", "asOfIntroduceBound#as-of-pair", "overlay.asOfLedger.adverb#snapshot-claimed-as", "asOfResumeBound", "asOfResumeUnbound", "resolve.asOf.bound", "asOfPerHost#at-most-one", "sentence.asOfWPair.W", "asOfPerHost#clause-snapshot-and", "asOfIntroduceBound#snapshot-clock-time", "asOfOffset", "overlay.asOfLedger.adverb#bare-person-as", "overlay.asOfLedger.adverb#separate-beside-pair", "asOfPerHost#clock-time-before", "noise#counted-from-whose", "overlay.asOfLedger.adverb#pair-right-before", "noise#still-from-speech"] },
-      { anchor: "as-of.md#stance-as-of", order: ["noise#bare-stance-yours", "overlay.asOfLedger.stance#stance-as-of", "overlay.asOfLedger.stance#every-stance-word", "overlay.asOfLedger.stance#pair-dates-only", "overlay.asOfBookmark.stance", "asOfOffset", "noise#channel-word-how", "noise#with-holder-dates", "overlay.asOfLedger.stance#i-remember-feeling"] },
+      { anchor: "as-of.md#as-of", order: ["reader sentence.asOfWPair.W#whose-now-now", "asOfIntroduceBound#as-of-pair", "overlay.asOfLedger.adverb#snapshot-claimed-as", "asOfResumeBound", "asOfResumeUnbound", "resolve.asOf.bound", "asOfPerHost#at-most-one", "sentence.asOfWPair.W", "asOfPerHost#clause-snapshot-and", "asOfIntroduceBound#snapshot-clock-time", "asOfOffset", "overlay.asOfLedger.adverb#bare-person-as", "overlay.asOfLedger.adverb#separate-beside-pair", "asOfPerHost#clock-time-before", "reader sentence.asOfWPair.W#counted-from-whose", "overlay.asOfLedger.adverb#pair-right-before", "reader sentence.asOfWPair.W#still-from-speech"] },
+      { anchor: "as-of.md#stance-as-of", order: ["reader overlay.asOfLedger.stance#bare-stance-yours", "overlay.asOfLedger.stance#stance-as-of", "overlay.asOfLedger.stance#every-stance-word", "overlay.asOfLedger.stance#pair-dates-only", "overlay.asOfBookmark.stance", "asOfOffset", "reader overlay.asOfLedger.stance#channel-word-how", "reader overlay.asOfLedger.stance#with-holder-dates", "overlay.asOfLedger.stance#i-remember-feeling"] },
     ],
   },
 } satisfies GrammarFile;

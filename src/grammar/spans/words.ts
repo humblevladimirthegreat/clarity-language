@@ -46,6 +46,9 @@ export const grammar = {
         ["glegol z[odoze] gamezem.", "glegol zodozel gamezem."],
         ["glegol z[odoze] gamezem.", "glegon z[odoze] gamezem."],
       ],
+      choose: [
+        { anchor: "spans-as-words.md#mention", picks: [{ form: "*the word …* or *the phrase …*, the Ageben spelling kept", when: "the English for a mention" }] },
+      ],
     },
     {
       id: "overlay.nameMention.adjective",
@@ -215,10 +218,8 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "spans-as-words.md#written-only", says: "a span is written only: no word for its open or close, no spoken resume; aloud, say the words inside it and say its marks as words.", kind: "noise", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
-      { anchor: "spans-as-words.md#mention", says: "English: *the word …* / *the phrase …*, keep the Ageben spelling.", kind: "noise", why: "how to put a mention into English; no Ageben form is ruled out" },
-      { anchor: "spans-as-words.md#gl-spans", says: "Not the mention marker: that is a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} word before a span (`glegol z[odoze]`), not `gl`{data-form=form.roleLetter.adjective+form.wordMark.hosted} on the span itself.", kind: "noise", why: "a pointer contrasting the mention marker, whose rule the #mention sentences state (overlay.mention.adjective); no rule of its own" },
-      { anchor: "spans-as-words.md#one-of-a-title", says: "Cue: `^` points up to the name the thing falls under.", kind: "noise", why: "a memory aid for the mark; it states no rule" },
+      { anchor: "spans-as-words.md#written-only", says: "a span is written only: no word for its open or close, no spoken resume; aloud, say the words inside it and say its marks as words.", kind: "noise", about: "sound", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
+      { anchor: "spans-as-words.md#one-of-a-title", says: "Cue: `^` points up to the name the thing falls under.", kind: "noise", about: "remark", why: "a memory aid for the mark; it states no rule" },
       { anchor: "spans-as-words.md#span-noun", says: "A span on `/v/` (`v[vezohul]`) has no resume pronoun.", kind: "pending", why: "the spans hand entry with no spelling, which stays by hand (plan Open decision 3); no form to write as a witness" },
       { anchor: "quote-contents.md#quote-acts", says: "The cite is a closed box (spans#writing), a speech act of its own; the rest of your sentence stays outside: your act word and stance words are about your claim that the words were said, never about the words themselves (`thevemem zazozon d[zalazun vowurol] vezuyol.` = you doubt the saying, not the walking; `zazozon d[thevemem zalazun vowurol] vezuyol.` = the doubt is in Azozon's words); the reach of an *every* phrase stops at the cite.", kind: "pending", why: "the quote box's traits: the holder family's `quote` boundary cell (knowing/holder.ts) and `QUOTE_ACTS` (boundaries.ts) run it, but a boundary cell's cite holds no quote, and no row field states what a box lets in, such as an *every* phrase's reach (run-state R2, Fields)" },
       { anchor: "quote-contents.md#topic-quotes", says: "a cite is a closed box, so a topic never carries into it or out of it.", name: "cite-is-closed", kind: "pending", why: "the scope stage's quote cells (`QUOTE_TOPICS`, boundaries.ts) run it; no row field states where a topic reaches (run-state R2, Fields)" },
@@ -229,9 +230,9 @@ export const grammar = {
       { anchor: "quote-contents.md#quote-acts", order: ["sentence.npPackage.WritingSpan#quoted-question-or (src/grammar/spans/core.ts)", "sentence.npPackage.WritingSpan#azozon-said-does (src/grammar/spans/core.ts)", "pending"] },
       { anchor: "quote-contents.md#topic-quotes", order: ["pending#cite-is-closed", "pending#inside-cite-no", "pending#when-cite-ends", "sentence.npPackage.WritingSpan (src/grammar/spans/core.ts)", "asideTopic", "spanSlot.cite (src/grammar/spans/core.ts)"] },
       { anchor: "spans-as-words.md#written-only", order: ["noise", "spanSlot.cite (src/grammar/spans/core.ts)", "word.family.foreign (src/grammar/spans/core.ts)"] },
-      { anchor: "spans-as-words.md#mention", order: ["overlay.mention.adjective#mention-marker-letters", "overlay.mention.adjective#word-or-phrase", "overlay.mention.adjective#span-cite-when", "noise", "span.mark.@ (src/grammar/spans/core.ts)", "overlay.mention.adjective#marker-only-directly", "ySpanType (src/grammar/spans/core.ts)", "sentence.bodyClause.topicMarker"] },
+      { anchor: "spans-as-words.md#mention", order: ["overlay.mention.adjective#mention-marker-letters", "overlay.mention.adjective#word-or-phrase", "overlay.mention.adjective#span-cite-when", "choose overlay.mention.adjective", "span.mark.@ (src/grammar/spans/core.ts)", "overlay.mention.adjective#marker-only-directly", "ySpanType (src/grammar/spans/core.ts)", "sentence.bodyClause.topicMarker"] },
       { anchor: "spans-as-words.md#span-noun", order: ["sentence.npPackage.WritingSpan#span-fills-role (src/grammar/spans/core.ts)", "sentence.npPackage.WritingSpan#same-for-loan (src/grammar/spans/core.ts)", "pointer.new (src/grammar/pronouns/pointers.ts)", "pointerUnbound#aside-gives-role (src/grammar/pronouns/pointers.ts)", "pointerUnbound#tag-assigned-inside (src/grammar/pronouns/pointers.ts)", "pointerUnbound#pointer-reaches-span (src/grammar/pronouns/pointers.ts)", "pending", "word.bl (src/grammar/clause/core.ts)"] },
-      { anchor: "spans-as-words.md#gl-spans", order: ["word.gl#span-on-can (src/grammar/clause/modifiers.ts)", "glNoNoun (src/grammar/clause/modifiers.ts)", "word.gl#works-for-loan (src/grammar/clause/modifiers.ts)", "word.gl#aside-before-noun (src/grammar/clause/modifiers.ts)", "noise"] },
+      { anchor: "spans-as-words.md#gl-spans", order: ["word.gl#span-on-can (src/grammar/clause/modifiers.ts)", "glNoNoun (src/grammar/clause/modifiers.ts)", "word.gl#works-for-loan (src/grammar/clause/modifiers.ts)", "word.gl#aside-before-noun (src/grammar/clause/modifiers.ts)", "word.gl#near-miss (src/grammar/clause/modifiers.ts)"] },
       { anchor: "spans-as-words.md#one-of-a-title", order: ["span.mark.^@#span-with-work", "span.mark.^@#span-s-form", "span.mark.^@#two-row-table", "noise", "span.mark.^@#named-work-one", "span.mark.^@#same-marks-on"] },
     ],
   },

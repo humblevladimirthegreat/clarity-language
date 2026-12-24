@@ -28,7 +28,7 @@ Sections named by data:
 - #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 32 grammar row cites (src/grammar/)
 - #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 14 grammar row cites (src/grammar/)
 - #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 18 grammar row cites (src/grammar/)
-- #turn-edge: 6 grammar row cites (src/grammar/)
+- #turn-edge: 5 grammar row cites (src/grammar/)
 - #act-word-order: 13 grammar row cites (src/grammar/)
 - #continue-x: 2 construction homes, 11 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -74,7 +74,7 @@ Every sentence ends with a period. Only a text of a single sentence may leave it
 ### Call someone (`/y/` + name) {#vocative}
 <!-- Agent summary: call = `/y/` + a name in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; the whole turn, or before a clause. A `/y/` word in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `yagayun`. A call only says who is addressed, never changes the claim → it changes nothing a stance word says. Like every `/y/` word, the call goes before the clause, so before a stance word too. *you*: `zawan` = the one called, until the next call or a goodbye (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows cc4f6d29a19a | prose 2bf1e71d1a8b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vocative | rows cc4f6d29a19a | prose 2bf1e71d1a8b | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/clause/modifiers.ts)
 row sentence.turnWord.glAdj | placement | allowed
   template: [sentence] adjectives:g+ call:y
@@ -85,7 +85,7 @@ row sentence.turnWord.glAdj | placement | allowed
   teach: glonumul yalazun.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows b7f1202822fb | prose 2bf1e71d1a8b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vocative | rows d0fdd94365fa | prose 2bf1e71d1a8b | confirmed by agent 2026-12-24, prose unchanged
 rows: 6 (src/grammar/speech/turns.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 form awan = you (the listener) | job listener | set closed.pronoun
@@ -135,7 +135,7 @@ row link.listener | predicate | allowed
   teach: yalazun. zawan vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows 994076e25566 | prose 2bf1e71d1a8b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vocative | rows 994076e25566 | prose 2bf1e71d1a8b | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/speech/frames.ts)
 family call | seat edge | order commutes | forms edge:vocative/clause
   in a short reply: dropped
@@ -364,7 +364,7 @@ A call can come first in the same turn, before the act word:
 > "Alazun, walk!"
 
 #### The opening of a turn {#turn-edge}
-<!-- Agent summary: one template for a turn's opening, slot by slot: calls and reactions (any number) → the act word (left out for a plain statement) → the body: `yalazun yemel yol vowurol.`. A `/y/` word after the body starts the next turn (#turn-y). Later pages add their own slot to this template. -->
+<!-- Agent summary: one template for a turn's opening, slot by slot: calls and reactions (any number) → the act word (left out for a plain statement) → the body: `yalazun yemel yol vowurol.`. A `/y/` word after the body starts the next turn (#turn-y). -->
 
 Each turn opens in the same order. Each `/y/` word you know so far has its own slot, a fixed place in that order, and the body comes last:
 

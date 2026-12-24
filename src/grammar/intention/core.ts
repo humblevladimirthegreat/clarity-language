@@ -84,6 +84,12 @@ export const grammar = {
         ["zuwen th{member} vowurol.", "zuwen th{other} vowurol."],
         ["zuwen thagom thalom vowurol.", "zuwen thalom thagom vowurol."],
       ],
+      reader: { says: [
+        { anchor: "intention.md#plan", says: "From the speaker, `thagom` is taken as no backups yet (else `thagol`).", name: "from-speaker-is" },
+      ] },
+      choose: [
+        { anchor: "intention.md#plan", name: "default", picks: [{ form: "`thagom`", when: "by default" }] },
+      ],
     },
     {
       id: "overlay.attempt.adverb",
@@ -140,6 +146,7 @@ export const grammar = {
         { anchor: "want-and-decide.md#want", says: "Wanting a person or thing → name the act that would get it, the person or thing in `/d/`: `zuwen thalom dazozon vayebel.` Ending = how long the wanting lasts, the settled-to-passing scale read as duration: `thalol` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) a want that keeps coming back; `thalom` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) the middle, *these days*, holds through this stretch of life, the form when unsure (knowing.md#when-unsure); `thalor` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) a want that will pass, a whim; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary proper name.", name: "wanting-person-or" },
         { anchor: "want-and-decide.md#want", says: "Contrast set: `zalazun thalol vozuyel.`, `zalazun thalom vozuyel.`, `zalazun thalor vozuyel.` WANT + PLAN stack, WANT first: `zuwen thalol thagom vowurol.` *Against my wishes* = WANT after the hook `uom`, and then the event is claimed: `zazozon vowurol uom thalom.`; someone else's wishes → a holder between `uom` and WANT.", name: "contrast-set-want" },
         { anchor: "want-and-decide.md#whose-intention", says: "Someone else's *hopes* = holder + WANT: `zalazun theyomazozon thalom vowurol.` *Against their wishes* = `uom`, then the holder word, then the stance: `zalazun vezuvel uom theyomazozon thalom.` Question: bare WANT / PLAN / DECISION asks about the listener's mind, no holder (`yel zawan vowurol thalom.`); a holder in a question asks how the listener can tell what that person has in mind (`yel zazozon vowurol theyomazozon thalom.`); a rhetorical question is the speaker's claim, so its stance stays the speaker's." },
+        { anchor: "want-and-decide.md#want", says: "Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want.", name: "near-miss" },
       ],
       accept: [
         "zuwen th{member} vowurol.",
@@ -186,6 +193,7 @@ export const grammar = {
         { anchor: "want-and-decide.md#decision-revisability", says: "`zuwen thogem vozuyel.` = I've decided to sing.", name: "i-ve-decided" },
         { anchor: "want-and-decide.md#decision-revisability", says: "Ending = how final the decision is, not how long the act lasts; the two ends of the settled-to-passing scale, as changeability on an unmet sake: `thogel` (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) irreversible, *for good*; `thoger` (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) temporary, *for now*; `thogem` (`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}) leaves how final unstated, the form when unsure whether it is final (knowing.md#when-unsure); from the speaker it suggests the decision can still change (else `thogel`), an implicature like *no backups yet* on the speaker's own PLAN, not a claim; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → ordinary name.", name: "ending-how-final" },
         { anchor: "want-and-decide.md#decision-revisability", says: "Contrast: `zuwen thogel vozuyel.` vs `zuwen thoger vozuyel.` Stacked, the earlier covers the later (clause#which-covers-which); the usual order is WANT, PLAN, DECISION: `zuwen thagom thogel vowurol.`, `zuwen thalol thagom thogel vowurol.`; turned around, they still read in the order said: `zuwen thogel thagom vowurol.` = I've firmly decided to plan to walk, `zuwen thagom thalom vowurol.` = I plan to want to walk; PLAN and DECISION endings both run `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} most settled → `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} most passing: `zuwen thagor thoger vowurol.` *Against my decision* = DECISION after the hook `uom`: `zazozon vowurol uom thogem.`, `zuwen vowurol uom thogel.`", name: "contrast-vs-stacked" },
+        { anchor: "want-and-decide.md#whose-intention", says: "Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon.", name: "near-miss" },
       ],
       accept: [
         "zuwen th{member} vowurol.",
@@ -271,21 +279,17 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "intention.md#plan", says: "Default `thagom`.", name: "default", kind: "noise", why: "the ending to pick when unsure (knowing.md#when-unsure); every ending is accepted, so no form is ruled out" },
-      { anchor: "intention.md#plan", says: "No level is better: match the detail to the plan.", name: "no-level-is", kind: "noise", why: "usage advice; no form is ruled out" },
-      { anchor: "intention.md#plan", says: "From the speaker, `thagom` is taken as no backups yet (else `thagol`).", name: "from-speaker-is", kind: "noise", why: "what a listener infers from the ending; no form is ruled out" },
-      { anchor: "try.md#trying", says: "As a plain noun the root keeps its meaning (`zowal` a tube).", kind: "noise", why: "a gloss of the root's own lexicon sense (`owa`, tube); the attempt reading needs `/h/` (the overlay row's slot), and no form is ruled out" },
-      { anchor: "want-and-decide.md#want", says: "Near misses: `zazozon theguyom vowurol.` (hopefully) = hope about whether a claim turns out true, `thalom` = wanting the act itself; a motive says which sake the act serves, not that it is wanted; SEEKING among a feeling's stacked urges = turning toward someone for comfort, not a plain want.", kind: "noise", why: "a comparison of WANT's reading with hope, motive and SEEKING; no form is ruled out" },
-      { anchor: "want-and-decide.md#decision-revisability", says: "As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick).", kind: "noise", why: "a gloss of the root's own lexicon sense (`oge`, check); the DECISION reading needs `/th/` (the overlay row's slot), and no form is ruled out" },
-      { anchor: "want-and-decide.md#whose-intention", says: "Near miss: requirement `zazozon vowurol hwuvom blalazun.` (Alazun requires Azozon to walk) = a demand on Azozon, who owes the walk, vs `zazozon thogem vowurol.` (I've decided that Azozon walks) = the speaker chose how things go, nothing asked of Azozon.", kind: "noise", why: "a comparison of two readings (a requirement and DECISION); no form is ruled out" },
+      { anchor: "intention.md#plan", says: "No level is better: match the detail to the plan.", name: "no-level-is", kind: "noise", about: "remark", why: "usage advice; no form is ruled out" },
+      { anchor: "try.md#trying", says: "As a plain noun the root keeps its meaning (`zowal` a tube).", kind: "noise", about: "lexicon", why: "a gloss of the root's own lexicon sense (`owa`, tube); the attempt reading needs `/h/` (the overlay row's slot), and no form is ruled out" },
+      { anchor: "want-and-decide.md#decision-revisability", says: "As a plain noun or verb the root keeps its own meaning (`zogel` a checkmark, `vogel` to check / tick).", kind: "noise", about: "lexicon", why: "a gloss of the root's own lexicon sense (`oge`, check); the DECISION reading needs `/th/` (the overlay row's slot), and no form is ruled out" },
     ],
     order: [
-      { anchor: "intention.md#plan", order: ["overlay.plan.stance#plan-ending-as", "noise#default", "overlay.plan.stance#contrast-i-plan", "joinlessRun (src/grammar/joins/lists.ts)", "overlay.plan.stance#plan-is-speaker", "retiredIntentionRoot", "overlay.plan.stance#whole-sentence-scope", "overlay.plan.stance#endings-how-fully", "noise#no-level-is", "noise#from-speaker-is"] },
+      { anchor: "intention.md#plan", order: ["overlay.plan.stance#plan-ending-as", "choose overlay.plan.stance#default", "overlay.plan.stance#contrast-i-plan", "joinlessRun (src/grammar/joins/lists.ts)", "overlay.plan.stance#plan-is-speaker", "retiredIntentionRoot", "overlay.plan.stance#whole-sentence-scope", "overlay.plan.stance#endings-how-fully", "noise#no-level-is", "reader overlay.plan.stance#from-speaker-is"] },
       { anchor: "try.md#trying", order: ["overlay.attempt.adverb#attempt-ending-word", "overlay.attempt.adverb#says-attempt-happens", "overlay.attempt.adverb#intention-adverb-about", "overlay.plan.stance", "joinlessRun (src/grammar/joins/lists.ts)", "noise", "overlay.attempt.adverb#endings-commitment-on", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "try.md#fallback", order: ["sentence.clause.midJoin (src/grammar/joins/clauses.ts)", "overlay.attempt.adverb", "overlay.plan.stance"] },
-      { anchor: "want-and-decide.md#want", order: ["overlay.want.stance#want-ending-as", "overlay.want.stance#azozon-walks-vs", "hostedJob (src/grammar/knowing/core.ts)", "overlay.want.stance#wanting-person-or", "overlay.want.stance#contrast-set-want", "noise"] },
+      { anchor: "want-and-decide.md#want", order: ["overlay.want.stance#want-ending-as", "overlay.want.stance#azozon-walks-vs", "hostedJob (src/grammar/knowing/core.ts)", "overlay.want.stance#wanting-person-or", "overlay.want.stance#contrast-set-want", "overlay.want.stance#near-miss"] },
       { anchor: "want-and-decide.md#decision-revisability", order: ["overlay.decision.stance#decision-ending-as", "overlay.decision.stance#i-ve-decided", "noise", "hostedJob (src/grammar/knowing/core.ts)", "overlay.decision.stance#ending-how-final", "overlay.decision.stance#contrast-vs-stacked"] },
-      { anchor: "want-and-decide.md#whose-intention", order: ["hostedJob#bare-want-decision (src/grammar/knowing/core.ts)", "hostedJob#someone-else-s (src/grammar/knowing/core.ts)", "overlay.want.stance", "hostedJob#we-stance-alone (src/grammar/knowing/core.ts)", "noise", "hostedJob#count-or-label (src/grammar/knowing/core.ts)"] },
+      { anchor: "want-and-decide.md#whose-intention", order: ["hostedJob#bare-want-decision (src/grammar/knowing/core.ts)", "hostedJob#someone-else-s (src/grammar/knowing/core.ts)", "overlay.want.stance", "hostedJob#we-stance-alone (src/grammar/knowing/core.ts)", "overlay.decision.stance#near-miss", "hostedJob#count-or-label (src/grammar/knowing/core.ts)"] },
     ],
   },
 } satisfies GrammarFile;

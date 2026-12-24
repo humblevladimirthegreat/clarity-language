@@ -107,6 +107,7 @@ export const grammar = {
         { anchor: "in-clause-hooks.md#parallel-chains", says: "C never applies to B alone: no *including (B except C)*.", name: "c-never-applies" },
         { anchor: "in-clause-hooks.md#parallel-chains", says: "A list join after the hook is finished first → the whole list is B (`zodozel el zogozel zebezel zam` = a cat and a bird, and possibly more, instead of a dog; `zuvayal al zazozon zalazun zal vowurol.`).", name: "list-join-after" },
         { anchor: "ranges.md#number-ranges", says: "`zragel al zrazal` = 3, including 5, a plain hook; `zragel zrazal zaol` = 3, then 5; `zragel zrazal zal` = 3 and 5; a place path = two extra-noun hooks, each with its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word." },
+        { anchor: "hooks.md#instead-el", says: "*On behalf of* is not `el`: nobody is replaced.", name: "on-behalf-of" },
       ],
       accept: [
         "zalazun al zazozon vowurol.",
@@ -140,6 +141,10 @@ export const grammar = {
         ["zazozon gadamul ol guzemel.", "zazozon gadamul el guzemel."],
         ["zuvayal ul zazozon vuguyol.", "zuvayal al zazozon vuguyol."],
         ["zuvayal ul zazozon", "zuvayal um zazozon"],
+      ],
+      choose: [
+        { anchor: "hooks.md#rather-ol", name: "fixes-word-already", picks: [{ form: "`ol`", when: "fixing a word already said" }, { form: "a thinking sound", when: "filling the pause before you find a word" }] },
+        { anchor: "hooks.md#closed-open", name: "unsure-when-unsure", picks: [], unsure: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}" },
       ],
     },
     // The job `resume` (hook-jobs.ts): a hook on `-r` that is not right after a clause join and is not a range hook
@@ -327,6 +332,8 @@ export const grammar = {
         { anchor: "open-ranges.md#rays", says: "On a count: `zazozon dogozelx grazal oel grawal vayebel.`; −∞ = no lower limit (`zogozelx gruwal oel grazal` up to five cats).", name: "on-count-no" },
         { anchor: "open-ranges.md#named-ranges", says: "the range hook takes the other hook endings.", name: "range-hook-takes" },
         { anchor: "open-ranges.md#named-ranges", says: "`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} names the band as a whole (`z+13 oen z+19`, spoken `zrabagel oen zrabanal`, *the teens*).", name: "names-band-as" },
+        { anchor: "ranges.md#ranges", says: "`zal` join = the two ends only; `zaol` join = an order that names every member.", name: "join-two-ends" },
+        { anchor: "open-ranges.md#rays", says: "Not a ray: a rank join on one number (`zrazal zol` only 5 matters, `zrazal zaol` start with 5).", name: "near-miss" },
       ],
       accept: [
         { text: "zazozon oel zahelan vowurol.", teach: true },
@@ -373,6 +380,9 @@ export const grammar = {
         ["zragel uel zrazal vezuvel.", "zrazal uel zragel vezuvel."],
         ["zrawal uel zrazal vezuvel.", "zrazal uel zrawal vezuvel."],
         ["z+13 oen z+19 vezuvel.", "z+13 oel z+19 vezuvel."],
+      ],
+      choose: [
+        { anchor: "ranges.md#ranges", name: "through-in-range", picks: [{ form: "`oel`", when: "*through* in a range" }] },
       ],
     },
     // A range hook on `-r` stands for one member: a set row over the five (`rangeMember.<job>` in the parser's trace).
@@ -548,19 +558,15 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "in-clause-hooks.md#in-clause", says: "Role letters and what `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} say about B: the box, hooks#closed-open (linked, not restated).", kind: "noise", why: "a pointer to hooks.md#closed-open, which states the rule; it states none here" },
-      { anchor: "ranges.md#ranges", says: "Memory aid, the stack rule of the join series (joins#join-series): `oel` for + at, `aol` in + for combine; `u`{data-form=form.vowelSeries.close}-first stacks invert (`uel` not stopping at B, `ual` not in the stretch); `uol` = the one cell to learn by heart, the reading left over.", name: "memory-aid-stack", kind: "noise", why: "a memory aid for meanings learned per hook; no form is ruled out" },
-      { anchor: "ranges.md#ranges", says: "*Through* in a range = `oel`.", name: "through-in-range", kind: "noise", why: "advice on translating English *through*; no form is ruled out" },
-      { anchor: "ranges.md#ranges", says: "`zal` join = the two ends only; `zaol` join = an order that names every member.", name: "join-two-ends", kind: "noise", why: "a comparison with joins taught on joins.md; no form is ruled out" },
       { anchor: "in-clause-hooks.md#hook-resume", says: "A written `yal` or a *by the way* in between leaves it in play; a goodbye takes it out of play (a hook with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} after one never points to a landmark named before it; in the goodbye sentence itself it still takes the landmark in play).", name: "written-or-by", kind: "pending", why: "the reader follows it (read.test.ts, interpreter.md#discourse-slots), but no field states how far back a point-back hook looks" },
       { anchor: "in-clause-hooks.md#hook-resume", says: "Inside a quote: looks only within the quoted words.", name: "inside-quote-looks", kind: "pending", why: "the reader follows it (read.test.ts), but no field states how far back a point-back hook looks" },
     ],
     order: [
-      { anchor: "in-clause-hooks.md#in-clause", order: ["hookJob.clause#same-role-hooks", "noise", "hookJob.clause#hook-with-whole", "hookJob.clause#near-miss-no"] },
+      { anchor: "in-clause-hooks.md#in-clause", order: ["hookJob.clause#same-role-hooks", "hookJob.clause#hook-with-whole", "hookJob.clause#near-miss-no"] },
       { anchor: "in-clause-hooks.md#parallel-chains", order: ["hookJob.clause#more-than-one", "hookJob.clause#chain-case-of", "hookJob.clause#c-never-applies", "hookJob.clause#list-join-after"] },
       { anchor: "in-clause-hooks.md#hook-w", order: ["sentence.hookUnit.W#detail-on-hook", "sentence.hookUnit.W#same-role-hook", "sentence.hookUnit.W#between-two-people", "sentence.hookUnit.W#extra-noun-hook", "sentence.leftEdge.W"] },
       { anchor: "in-clause-hooks.md#hook-resume", order: ["hookJob.resume#extra-noun-hook", "hookResumeNoun", "hookJob.resume#one-hook-rule", "hookJob.resume#no-verb-hook", "joinlessRun (src/grammar/joins/lists.ts)", "hookJob.resume#one-carry-rule", "hookJob.resume#for-these-free", "pending#written-or-by", "hookJob.resume#no-landmark-in", "hookJob.resume#one-line-key", "hookJob.resume#stacked-on-it", "pending#inside-quote-looks"] },
-      { anchor: "ranges.md#ranges", order: ["hookJob.span#range-two-same", "hookJob.span#b-and-everything", "noise#memory-aid-stack", "hookJob.span#endings-keep-their", "rangeMember", "stackedHookResume", "hookJob.span#ends-share-any", "sentence.hookUnit.W", "noise#through-in-range", "noise#join-two-ends", "hookJob.fromTo"] },
+      { anchor: "ranges.md#ranges", order: ["hookJob.span#range-two-same", "hookJob.span#b-and-everything", "cue parser.HOOK_EXTRA_NOUN.toward+parser.HOOK_EXTRA_NOUN.using+parser.HOOK_EXTRA_NOUN.through+parser.HOOK_EXTRA_NOUN.outOf+parser.HOOK_EXTRA_NOUN.against", "hookJob.span#endings-keep-their", "rangeMember", "stackedHookResume", "hookJob.span#ends-share-any", "sentence.hookUnit.W", "choose hookJob.span#through-in-range", "hookJob.span#join-two-ends", "hookJob.fromTo"] },
       { anchor: "ranges.md#number-ranges", order: ["hookJob.span#range-of-numbers", "hookJob.span#range-of-count", "hookJob.span#landmark-s-number", "hookJob.fromTo", "hookJob.span#other-hooks-and", "rangeEndpointKind", "hookJob.clause"] },
     ],
   },

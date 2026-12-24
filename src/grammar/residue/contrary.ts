@@ -142,6 +142,10 @@ export const grammar = {
         ["zazozon vowurol uom thagor.", "zazozon vowurol uom thagom."],
         ["zazozon vowurol thebam.", "zazozon vowurol uom thebam."],
       ],
+      choose: [
+        { anchor: "contrary-to.md#contrary-to-say", picks: [{ form: "the refusal: `zazozon vezuyol bahelan uom hwubum.`", when: "a yes taken back, which is a no" }, { form: "the promise in its own sentence after `thezem blarl` *although*: `zuwen vezuvel thezem blarl zuwen vowurol hwuzal.` = I sleep, although I promised to walk", when: "a broken promise" }] },
+        { anchor: "contrary-to.md#channel-zone", picks: [{ form: "`uom thagom`", when: "*off schedule*, which goes against a plan" }] },
+      ],
     },
     // A holder word in the zone followed by WANT, PLAN or DECISION (`HZoneHeld`, mark-context.ts): the plan the event goes
     // against is the holder's. The solver writes `against(E, plan(H))`; a holder on the zone's own channel is the zone row.
@@ -220,6 +224,7 @@ export const grammar = {
         { anchor: "mirative.md#mirative", says: "Says unexpected, never good or bad: add a feeling word; MIRATIVE after `goyom` = the stimulus was unexpected (`zewal wawethamar goyom themem.`).", name: "says-unexpected-never" },
         { anchor: "mirative.md#mirative", says: "With a holder the surprise is the holder's (`zalazun themem theyomazozon vudurul.`). ≠ *even* (`wemem` before the hook `al`: the one unexpected member of a set, `zalazun wemem al zazozon vowurol.`); *surprisingly* on one adjective → `wemem` on `/w/` right before it (`zazozon wemem gadamul vowurol.`), a degree word (tired to an unexpected degree), not MIRATIVE on the adjective; *tired, which I didn't expect* → `themem` on the clause.", name: "with-holder-surprise" },
         { anchor: "mirative.md#mirative", says: "Never a comparison bar; never after `uom`; never on a command, request or prohibition.", name: "never-comparison-bar" },
+        { anchor: "mirative.md#mirative", says: "Against expectation, one table of three: MIRATIVE `themem` (you are surprised by the news: `zazozon themem vowurol.`), `uom` + stance (the event goes against that plan, source or rule, surprised or not: `zazozon vowurol uom thabem.`), `thezem` (against the expectation that what the hinge names would stop it: `zazozon vowurol thezem blerulal.`).", name: "near-miss" },
       ],
       accept: [
         "zalazun th{member} vudurul.",
@@ -373,16 +378,13 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "contrary-to.md#contrary-to-say", says: "A yes taken back = a no → the refusal: `zazozon vezuyol bahelan uom hwubum.` A broken promise → the promise in its own sentence after `thezem blarl` *although*: `zuwen vezuvel thezem blarl zuwen vowurol hwuzal.` = I sleep, although I promised to walk.", kind: "noise", why: "advice on what to write for a yes taken back or a broken promise; the form rule is `zoneKind`'s, which the sentences before state" },
-      { anchor: "contrary-to.md#channel-zone", says: "*Off schedule* goes against a plan: `uom thagom`.", kind: "noise", why: "an English phrase's rendering; the form `uom thagom` is the plan zone the first section states" },
-      { anchor: "mirative.md#mirative", says: "Against expectation, one table of three: MIRATIVE `themem` (you are surprised by the news: `zazozon themem vowurol.`), `uom` + stance (the event goes against that plan, source or rule, surprised or not: `zazozon vowurol uom thabem.`), `thezem` (against the expectation that what the hinge names would stop it: `zazozon vowurol thezem blerulal.`).", kind: "noise", why: "a comparison of three forms, each backed in its own section; it states no rule of its own" },
     ],
     order: [
       { anchor: "contrary-to.md#contrary-to-stance", order: ["sentence.hookUnit.zone#hook-contrary-to", "sentence.hookUnit.zone#stance-keeps-its", "sentence.hookUnit.zone#on-command-request", "sentence.hookUnit.zone#before-fence-pair", "sentence.hookUnit.zone#word-after-must", "sentence.hookUnit.zone#not-sake-word"] },
-      { anchor: "contrary-to.md#contrary-to-say", order: ["sentence.hookUnit.zone#right-before-say", "sentence.hookUnit.zone#no-say-word", "sentence.hookUnit.zone#answer-their-call", "noise"] },
-      { anchor: "contrary-to.md#channel-zone", order: ["sentence.hookUnit.zone#channel-after-pair", "sentence.hookUnit.zone#after-live-contrary", "sentence.hookUnit.zone#channel-that-takes", "sentence.hookUnit.zone#channel-after-keeps", "noise", "sentence.hookUnit.zone#may-does-not"] },
+      { anchor: "contrary-to.md#contrary-to-say", order: ["sentence.hookUnit.zone#right-before-say", "sentence.hookUnit.zone#no-say-word", "sentence.hookUnit.zone#answer-their-call", "choose sentence.hookUnit.zone"] },
+      { anchor: "contrary-to.md#channel-zone", order: ["sentence.hookUnit.zone#channel-after-pair", "sentence.hookUnit.zone#after-live-contrary", "sentence.hookUnit.zone#channel-that-takes", "sentence.hookUnit.zone#channel-after-keeps", "choose sentence.hookUnit.zone", "sentence.hookUnit.zone#may-does-not"] },
       { anchor: "contrary-to.md#contrary-to-holder", order: ["sentence.hUnitRule.Held#plan-or-channel", "sentence.hUnitRule.Held#someone-else-s", "sentence.hUnitRule.Held#holder-on-channel", "sentence.hUnitRule.Held#holder-owns-only", "sentence.hUnitRule.Held#despite-rain-against", "overlay.although.stance (src/grammar/dependents/hinges.ts)"] },
-      { anchor: "mirative.md#mirative", order: ["overlay.mirative.stance#mirative-stance-word", "overlay.mirative.stance#not-channel-says", "overlay.mirative.stance#in-question-surprise", "overlay.mirative.stance#does-not-end", "overlay.mirative.stance#says-unexpected-never", "overlay.mirative.stance#with-holder-surprise", "overlay.mirative.stance#never-comparison-bar", "noise", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "mirative.md#mirative", order: ["overlay.mirative.stance#mirative-stance-word", "overlay.mirative.stance#not-channel-says", "overlay.mirative.stance#in-question-surprise", "overlay.mirative.stance#does-not-end", "overlay.mirative.stance#says-unexpected-never", "overlay.mirative.stance#with-holder-surprise", "overlay.mirative.stance#never-comparison-bar", "overlay.mirative.stance#near-miss", "hostedJob (src/grammar/knowing/core.ts)"] },
     ],
   },
 } satisfies GrammarFile;

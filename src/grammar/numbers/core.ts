@@ -56,6 +56,7 @@ export const grammar = {
         { anchor: "number-markers.md#writing-preferred-shorthand", says: "Citation: no role letter, any ending (`+12`, `#2`, `=+3`, `=+`); it keeps a digit or the `=`, so a lone `+` is a symbol." },
         { anchor: "phonotactics.md#number-word-exception", says: "number word = `r`{data-form=none} right after the role letter; ordinary words never have that cluster (their roots start with a vowel) → role letter + `r`{data-form=none} = a number is coming (`gonumul` angry vs `gragel` three)." },
         { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", says: "Role letter + `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} → a number, not the join word `uo`{data-form=parser.JOIN_SERIES.rankLess}." },
+        { anchor: "digitless-exponents.md#a-number-with-no-digits", says: "*Many*, *few*, *enough*, *too much* = comparatives, not number words.", name: "near-miss" },
       ],
       accept: [
         { text: "zazozon bozerom gradom vowurol.", teach: true },
@@ -78,6 +79,10 @@ export const grammar = {
       ],
       reject: [],
       same: [["zazozon vowurol bugorum g+3.", "zazozon vowurol bugorum gragel."]],
+      choose: [
+        { anchor: "number-markers.md#word-shape", name: "speech-always-spelled", picks: [{ form: "always spelled", when: "speech" }, { form: "the shorthand", when: "writing an amount or rank with two or more digits (`g+12`), or a code (`d_7`)" }, { form: "spelled (`gragel`, `gral`)", when: "writing an amount or rank with one digit or none" }] },
+        { anchor: "number-markers.md#word-shape", name: "group-of-people", picks: [{ form: "`-x`{data-form=form.pluralMark.plural} on an ordinary noun", when: "a group of people or things" }] },
+      ],
     },
     // The `number.*` ids are trace marks of `numberFeatures` (construction-trace.ts): no rejection, and the parser runs
     // none of them. The body each one reads (marker, digit groups, the date's `_#`, the `/h/` letter) is in no slot
@@ -108,6 +113,7 @@ export const grammar = {
       cite: [{ anchor: "numbers.md#ordinals", quote: "To say which place a thing has in a series (*the first*, *the second*, …), swap the count marker `ra` for the **rank marker** **`ro`**." }],
       agentText: [
         { anchor: "numbers.md#ordinals", says: "rank (which place in a series) = the count word with rank marker `ro`{data-form=form.numberMarker.rank} in place of `ra`{data-form=form.numberMarker.plus}, digits unchanged: `grobal` 1st, `grodol` 2nd, `grogel` 3rd." },
+        { anchor: "numbers.md#ordinals", says: "`danalx gragel` three books vs `danal grogel` the third book.", name: "three-books-vs" },
       ],
       accept: [{ text: "zanal grodol vuzuvem.", teach: true }, "zazozon grogel vayebel."],
       reject: [],
@@ -138,6 +144,12 @@ export const grammar = {
       ],
       accept: [{ text: "zogozelx gral vuzuvem.", teach: true }, "zalazun dral vayebel.", { text: "yel hrar zodozel veruvol.", teach: true }, { text: "yel dogozelx grar zazozon vayebel.", teach: true }, { text: "zogozelx gral vehohel.", teach: true }, { text: "gral", teach: true }, "zrul", "grol", "drel", "zazozon drar vayebel.", "yel drar zazozon vayebel.", "zogozelx gram vehohel.", "zedudal gral vehohel.", "zalazun drul vayebel.", "zazozon grol vehohel.", "zalazun drel vayebel.", "yel el blror zalazun vehohel.", "yel drer zazozon vayebel.", "yel dogozelx g=+ zazozon vayebel.", "yel wrar gelazem zodozel."],
       reject: [],
+      reader: { says: [
+        { anchor: "digitless-exponents.md#how-many", says: "Cue: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} names this member; marker vowel = count, place, or code." },
+      ] },
+      choose: [
+        { anchor: "numbers.md#more-than-one", picks: [{ form: "the noun + `-x`{data-form=form.pluralMark.plural} (`zogozelx vuzuvem.`)", when: "English *some cats*" }, { form: "`gral`", when: "the amount being more than one is what you mean" }] },
+      ],
     },
     {
       id: "number.marker.label",
@@ -200,6 +212,7 @@ export const grammar = {
       cite: [{ anchor: "digit-strings.md#time", quote: "A date takes the calendar-ordinal **`oe`**, which marks the digits as a calendar date (spoken **`hroe`**, written `h_#…`)." }],
       agentText: [
         { anchor: "digit-strings.md#time", says: "`h_9` at 9:00 vs `h_#9` on the 9th." },
+        { anchor: "digit-strings.md#time", says: "Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes.", name: "near-misses-three" },
       ],
       accept: [
         { text: "h_#22,7 zazozon vowurol.", teach: true },
@@ -211,6 +224,9 @@ export const grammar = {
       ],
       reject: [{ text: "h_#22,7,2,026 zazozon vowurol.", rejection: "dateFields" }],
       differ: [["h_9 zazozon vowurol.", "h_#9 zazozon vowurol."]],
+      choose: [
+        { anchor: "digit-strings.md#time", name: "decade-plural-label", picks: [{ form: "a plural label", when: "a decade" }] },
+      ],
     },
     // A date has at most three fields, day, month and year, and the year is one group (D-101): a fourth group is a
     // year split at a thousands comma. The slot names no letter, so it covers a date on any role letter.
@@ -248,6 +264,9 @@ export const grammar = {
       ],
       accept: [{ text: "h_15,30 zazozon vowurol.", teach: true }, { text: "h_9 zazozon vowurol.", teach: true }, "h_15,30,00 zazozon vowurol.", "hrebazathegemol zazozon vowurol."],
       reject: [],
+      reader: { says: [
+        { anchor: "digit-strings.md#time", says: "No past or future ending.", name: "no-past-or" },
+      ] },
     },
     // Only a label with digits or a code takes plural `-x` (enforce-word.ts, `isPluralLabel`): read on a plural number
     // word, which the site gates on; `groupCount: { min: 1 }` is a group with a mantissa or a code (`z_b12x`).
@@ -318,25 +337,19 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "numbers.md#counts", says: "Consonants: `b`{data-form=none} `d`{data-form=none} `g`{data-form=none} (stops, each further back), `h`{data-form=none} `z`{data-form=none} `v`{data-form=none} (breathy, each further forward), `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (word endings).", name: "consonants-stops-each", kind: "noise", why: "a memory aid: the consonant pattern of the digit table, partly a rule of sound; the digits sentence states the syllables" },
-      { anchor: "numbers.md#counts", says: "Vowels repeat `a`{data-form=none} `o`{data-form=none} `e`{data-form=none} `u`{data-form=none}.", name: "vowels-repeat", kind: "noise", why: "a memory aid: the vowel pattern of the digit table, whose syllables the digits sentence states" },
-      { anchor: "numbers.md#counts", says: "Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit.", name: "neighbouring-consonants-in", kind: "noise", why: "a fact of the digit table's design and listening advice, not a rule a word can break" },
-      { anchor: "numbers.md#ordinals", says: "`danalx gragel` three books vs `danal grogel` the third book.", name: "three-books-vs", kind: "noise", why: "an example pair glossing a count against a rank; the sentence before states the rank marker" },
-      { anchor: "numbers.md#ordinals", says: "Cues: `a`{data-form=form.vowelSeries.open} ≈ add (count), `o`{data-form=form.vowelSeries.back} ≈ rank.", name: "cues-add-count", kind: "noise", why: "a memory aid; it states no rule" },
-      { anchor: "numbers.md#more-than-one", says: "English *some cats* → noun + `-x`{data-form=form.pluralMark.plural} (`zogozelx vuzuvem.`); `gral` when the amount being more than one is what you mean.", kind: "noise", why: "translation advice: which accepted form fits the English; no form is ruled out" },
-      { anchor: "digit-strings.md#time", says: "Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a year → the year's label in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `herom` (`zazozon vowurol herom bl_1962.`), as the decade.", name: "weekday-ordinal-on", kind: "noise", why: "a lexical recipe: which root names the weekday, the month and the year, and where the count starts; the forms are ordinary rank and label words, which number.marker.ordinalFwd and number.marker.label state" },
-      { anchor: "digit-strings.md#time", says: "No past or future ending.", name: "no-past-or", kind: "noise", why: "names an ending that does not exist; no form is ruled out" },
-      { anchor: "digit-strings.md#time", says: "Timezone, era, calendar system = lexicon `/h/` beside the number word.", name: "timezone-era-calendar", kind: "noise", why: "a lexical recipe: an ordinary `/h/` word beside the number; no form rule of its own" },
-      { anchor: "digit-strings.md#time", says: "Decade → plural label.", name: "decade-plural-label", kind: "noise", why: "a pointer to plural labels, which #plural-labels teaches and numberPlural states" },
-      { anchor: "digit-strings.md#time", says: "Near misses: `hragel` three times, `hrogel` for the third time (counts, not clock times); a code uses the same `_` under `/d/` `/b/` `/ɡ/`, not bare `/h/`; restrictor `har` = sometimes.", name: "near-misses-three", kind: "noise", why: "glosses near misses against a clock time; each form's rule is its own row's (number.marker.scalarPos, number.pos.adverb)" },
+      { anchor: "numbers.md#counts", says: "Consonants: `b`{data-form=none} `d`{data-form=none} `g`{data-form=none} (stops, each further back), `h`{data-form=none} `z`{data-form=none} `v`{data-form=none} (breathy, each further forward), `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} `l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (word endings).", name: "consonants-stops-each", kind: "noise", about: "remark", why: "a memory aid: the consonant pattern of the digit table, partly a rule of sound; the digits sentence states the syllables" },
+      { anchor: "numbers.md#counts", says: "Vowels repeat `a`{data-form=none} `o`{data-form=none} `e`{data-form=none} `u`{data-form=none}.", name: "vowels-repeat", kind: "noise", about: "remark", why: "a memory aid: the vowel pattern of the digit table, whose syllables the digits sentence states" },
+      { anchor: "numbers.md#counts", says: "Neighbouring consonants in a group have different vowels → one misheard consonant gives a non-digit.", name: "neighbouring-consonants-in", kind: "noise", about: "remark", why: "a fact of the digit table's design and listening advice, not a rule a word can break" },
+      { anchor: "digit-strings.md#time", says: "Weekday = ordinal on `olero` from Monday (`zolerom grobal`); month = ordinal on `amalo` from January (`zamalom grogel`); year = label on `ovuva` (`zovuvam g_1962`); event in a year → the year's label in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after `herom` (`zazozon vowurol herom bl_1962.`), as the decade.", name: "weekday-ordinal-on", kind: "noise", about: "lexicon", why: "a lexical recipe: which root names the weekday, the month and the year, and where the count starts; the forms are ordinary rank and label words, which number.marker.ordinalFwd and number.marker.label state" },
+      { anchor: "digit-strings.md#time", says: "Timezone, era, calendar system = lexicon `/h/` beside the number word.", name: "timezone-era-calendar", kind: "noise", about: "lexicon", why: "a lexical recipe: an ordinary `/h/` word beside the number; no form rule of its own" },
       { anchor: "numbers.md#counts", says: "Digits 1–0: `ba`{data-form=form.digit.one} `do`{data-form=form.digit.two} `ge`{data-form=form.digit.three} `hu`{data-form=form.digit.four} `za`{data-form=form.digit.five} `vo`{data-form=form.digit.six} `re`{data-form=form.digit.seven} `lu`{data-form=form.digit.eight} `na`{data-form=form.digit.nine} `mo`{data-form=form.digit.zero}.", kind: "pending", why: "the digit syllables are the form table `form.digit`, which no row names, and the word grammar spells them itself; no row field states which syllable is which digit" },
     ],
     order: [
       { anchor: "digit-strings.md#digit-strings", order: ["number.marker.label#number-as-code", "number.marker.label#spoken-like-count", "number.reserved.codeExponent (src/grammar/numbers/markers.ts)", "number.marker.label#any-role-to", "word.family.number", "number.marker.label#digits-kept-exactly", "number.groups", "numberPlural"] },
-      { anchor: "digit-strings.md#time", order: ["number.pos.adverb#clock-or-calendar", "number.pos.adverb#clock-marker-spoken", "number.reserved.dateFields", "number.calendar", "noise#weekday-ordinal-on", "word.family.number", "noise#no-past-or", "noise#timezone-era-calendar", "reading.fromTo", "noise#decade-plural-label", "noise#near-misses-three"] },
+      { anchor: "digit-strings.md#time", order: ["number.pos.adverb#clock-or-calendar", "number.pos.adverb#clock-marker-spoken", "number.reserved.dateFields", "number.calendar", "noise#weekday-ordinal-on", "word.family.number", "reader number.pos.adverb#no-past-or", "noise#timezone-era-calendar", "reading.fromTo", "choose number.calendar#decade-plural-label", "number.calendar#near-misses-three"] },
       { anchor: "numbers.md#counts", order: ["number.marker.scalarPos", "sentence.unit.predicate (src/grammar/predication/core.ts)", "pending", "noise#consonants-stops-each", "noise#vowels-repeat", "noise#neighbouring-consonants-in", "word.family.number#more-digits-still", "word.family.number#alone-outside-sentence"] },
-      { anchor: "numbers.md#ordinals", order: ["number.marker.ordinalFwd", "noise#three-books-vs", "word.family.number", "noise#cues-add-count"] },
-      { anchor: "numbers.md#more-than-one", order: ["number.digitless#count-marker-with", "number.digitless#not-same-as", "noise"] },
+      { anchor: "numbers.md#ordinals", order: ["number.marker.ordinalFwd", "number.marker.ordinalFwd#three-books-vs", "word.family.number", "cue form.vowelSeries.open+form.vowelSeries.back"] },
+      { anchor: "numbers.md#more-than-one", order: ["number.digitless#count-marker-with", "number.digitless#not-same-as", "choose number.digitless"] },
     ],
   },
 } satisfies GrammarFile;

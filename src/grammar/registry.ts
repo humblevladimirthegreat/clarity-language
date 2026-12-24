@@ -5,7 +5,7 @@
 // summary per construction id, and every anchor a section. Pure, with no Node API: it names no grammar path.
 import { expandFiles, rowSite } from "./expand.js";
 import { GRAMMAR_FILES } from "./index.js";
-import type { ConstructionRow, GrammarFile, RegistryEntry, WordRule } from "./types.js";
+import type { ConstructionRow, GrammarFile, ReaderNote, RegistryEntry, WordRule } from "./types.js";
 import { slotRootText } from "../parse/pronoun-parts.js";
 
 /**
@@ -14,6 +14,9 @@ import { slotRootText } from "../parse/pronoun-parts.js";
  * reader still misreads get one.
  */
 export type ConstructionEntry = { anchor: string; summary: string; reader?: string };
+
+/** The note of a `reader` that the translation prompt shows, which the summary sentences of a {@link ReaderNote} are no part of. */
+export const promptNote = (reader: string | ReaderNote | undefined): string | undefined => (typeof reader === "object" ? reader.prompt : reader);
 
 /** What a construction id's entry rests on: the id, the row or member entry that gives it, and where the row sits. */
 export type EntrySource = { id: string; file: string; entry: RegistryEntry; site: string | undefined };
@@ -45,7 +48,8 @@ export function entrySources(files: readonly GrammarFile[]): EntrySource[] {
     for (const row of file.constructions ?? []) {
       const site = rowSite(row);
       if (row.summary !== undefined) {
-        const { summary, taughtAt, reader } = row;
+        const { summary, taughtAt } = row;
+        const reader = promptNote(row.reader);
         out.push({ id: row.id, file: file.file, site, entry: { summary, ...(taughtAt ? { taughtAt } : {}), ...(reader ? { reader } : {}) } });
       }
       if (!row.memberEntries) continue;
@@ -94,7 +98,8 @@ export function registryOf(files: readonly GrammarFile[]): {
   const overlayReaders = new Map<string, string>();
   for (const file of files) {
     for (const row of file.constructions ?? []) {
-      if (row.id.startsWith(OVERLAY_PREFIX) && row.reader !== undefined && !overlayReaders.has(row.id)) overlayReaders.set(row.id, row.reader);
+      const reader = promptNote(row.reader);
+      if (row.id.startsWith(OVERLAY_PREFIX) && reader !== undefined && !overlayReaders.has(row.id)) overlayReaders.set(row.id, reader);
     }
   }
   const rejections: Record<string, ConstructionEntry> = {};

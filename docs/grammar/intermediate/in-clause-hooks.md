@@ -30,7 +30,7 @@ Page shape read by code:
 - movedFrom entries (4): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (3): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #in-clause: 1 interpreter class, 8 grammar row cites (src/grammar/)
+- #in-clause: 1 interpreter class, 7 grammar row cites (src/grammar/)
 - #parallel-chains: 6 grammar row cites (src/grammar/)
 - #hook-w: 2 construction homes, 12 grammar row cites (src/grammar/)
 - #hook-resume: 7 construction homes, 2 rejections, 7 closed words, 1 interpreter class, 8 discourse slot cells, 31 grammar row cites (src/grammar/)
@@ -42,9 +42,9 @@ Inbound links: npm run page-refs -- in-clause-hooks.md
 Inside a clause, a hook ties B to A, or names a landmark. The first section collects the four hooks with closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} and open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, which say how complete B is, and shows how to turn a whole hooked phrase into a name. The next three let you say more than one thing about the same A, add detail to the hook itself, and point back, with `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}, to a landmark already named.
 
 ### Four hooks between phrases, closed and open {#in-clause}
-<!-- Agent summary: same-role hooks (`A HOOK B`, both phrases in one role) with both endings: `al` including B / `am` including B, and maybe more; `ol` or rather B / `om` or rather B, and maybe more; `el` B in place of A / `em` B instead of A, B one of several possible replacements; `ul` except B / `um` except B, and maybe more. Role letters and what `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} say about B: the box, hooks#closed-open (linked, not restated). Hook with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = the whole `A HOOK B` phrase is a name (`dedudal en dogudal`); otherwise `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; the two sides keep their usual endings. Near miss: *no dog* / *not X* = prefixed join (`zodozel zul`); hook `ul`, no role letter, always takes a B out of A. -->
+<!-- Agent summary: same-role hooks (`A HOOK B`, both phrases in one role) with both endings: `al` including B / `am` including B, and maybe more; `ol` or rather B / `om` or rather B, and maybe more; `el` B in place of A / `em` B instead of A, B one of several possible replacements; `ul` except B / `um` except B, and maybe more. Hook with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = the whole `A HOOK B` phrase is a name (`dedudal en dogudal`); otherwise `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} or `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}; the two sides keep their usual endings. Near miss: *no dog* / *not X* = prefixed join (`zodozel zul`); hook `ul`, no role letter, always takes a B out of A. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #in-clause | rows 59710de0097d | prose 9c383209d46b | confirmed by agent 2026-12-18, prose unchanged
+stamp: #in-clause | rows 256f6b69052d | prose 9c383209d46b | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/hooks/in-clause.ts)
 row hookJob.clause | word | allowed
   slot: hook job clause

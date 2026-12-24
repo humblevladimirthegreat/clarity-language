@@ -21,12 +21,12 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #word-endings: 3 grammar row cites (src/grammar/)
-- #concrete-l: 5 grammar row cites (src/grammar/)
-- #abstract-m: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
-- #named-n: 7 grammar row cites (src/grammar/)
+- #concrete-l: 4 grammar row cites (src/grammar/)
+- #abstract-m: 1 construction home, 1 interpreter class, 9 grammar row cites (src/grammar/)
+- #named-n: 6 grammar row cites (src/grammar/)
 - #named-n-beginner: 3 grammar row cites (src/grammar/)
 - #greeting: 11 construction homes, 3 interpreter classes, 2 frame keys, 23 grammar row cites (src/grammar/)
-- #citation-forms: 11 grammar row cites (src/grammar/)
+- #citation-forms: 10 grammar row cites (src/grammar/)
 - #beginner-practice: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- word-endings.md
 -->
@@ -223,7 +223,7 @@ In a written text, the first time a name greets is its hello. When the same name
 
 ### Writing {#citation-forms}
 <a id="prefix-less-citation"></a>
-<!-- Agent summary: citation = lowercase root + ending, no first letter: `azozol`, `azozom`, `azozon` (a name is lowercase too). English for a citation = the bare sense, no article: *swan*, *grace*, *Azozon*. In a sentence, a first letter for the word's role is added. Greeting = named citation + period (`SELFn.`). Table: the three endings on `azozo`. -->
+<!-- Agent summary: citation = lowercase root + ending, no first letter: `azozol`, `azozom`, `azozon` (a name is lowercase too). English for a citation = the bare sense, no article: *swan*, *grace*, *Azozon*. In a sentence, a first letter for the word's role is added. Greeting = named citation + period (`SELFn.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #citation-forms | rows de26d1da9a70 | prose bff25c591393 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/endings.ts)

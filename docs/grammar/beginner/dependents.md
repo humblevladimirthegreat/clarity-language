@@ -41,7 +41,7 @@ You already write one clause, where each word's first letter says its role ([rol
 
 ### Which person or thing (*who / that / which*)
 <a id="which-noun"></a>
-<!-- Agent summary: English relative clause (*the guard who sits*): Ageben has no *who / that / which* word. One-word description = `/ɡ/` adjective right after the noun, no second sentence (`bagayul gonumul` = an angry guard; English *a guard who is angry* is the same adjective). A description that is a clause needs a sentence of its own; saying which one with a clause (*the guard who sits*) is taught later, once the next sentence can pick the noun up (pronouns#resume-r, not linked). Near miss: *tells Alazun that a dog runs* → what is told, not a description of a noun = dependent clause. -->
+<!-- Agent summary: English relative clause (*the guard who sits*): Ageben has no *who / that / which* word. One-word description = `/ɡ/` adjective right after the noun, no second sentence (`bagayul gonumul` = an angry guard; English *a guard who is angry* is the same adjective). A description that is a clause (*the guard who sits*) → a sentence of its own. Near miss: *tells Alazun that a dog runs* → what is told, not a description of a noun = dependent clause. -->
 
 English can describe a noun with a whole clause that starts with *who*, *that*, or *which* (*the guard who sits*). Ageben has no such word.
 
@@ -200,7 +200,7 @@ The inner sentence only fills a role. The main sentence's act word (the word tha
 ### Because, although (hinges) {#hinges}
 <!-- Agent summary: *because*, *although*, time links = a pair kept together: hinge word (names the link, ends `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: abstract sense of its root) + stand-in `blarl`; pair last in the main sentence for the same reason as `darl` (the sentence `blarl` stands for comes right after it; cites #dependent-clauses). `blarl` = the hinge's hosted `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} extra noun (hinge = relation word; a clause completes it). Hinge letter: `/th/` = speaker's stance (`thahum` because = why the claim holds; `thovam` so that = speaker's aim; `thezem` although = speaker's expectation that the obstacle would normally have stopped the event); `/h/` = describes the event (`herom` while, `harum` until, `huvahum` by the time, `habam` before, `halam` after). Hinge orders at the place of the sentence it links → pair counts as last → an earlier whole-claim word covers it (`thevemem … thahum blarl …` = the doubt covers the *because*). *Despite* + noun = `thezem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun in place of `blarl` (`thezem blalazun`); obstacle taken as fact, no second word. *Whereas* = `hezem blarl`: two facts side by side, no expectation, always with a sentence. Sentence after `blarl` needs a noun or a verb; a stance word alone does not fill it; give it a claim with a verb (`zalazun vehohel thahum blarl thevemem zazozon vowurol.`). *However* / *therefore* start a new sentence after a finished claim ≠ *although*. Root's ordinary word unchanged (`zezel` = a zebra). *Despite* + noun (`thezem blalazun`): the noun = the obstacle, an act or a thing; a time measure (an offset from now) or a date there = not a sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows e26a1ce9b637 | prose 86a591eeef7c | confirmed by agent 2026-12-23, prose unchanged
+stamp: #hinges | rows e26a1ce9b637 | prose 86a591eeef7c | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/dependents/stand-ins.ts)
 row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   slot: b -rl|rm ; th|h
@@ -212,7 +212,7 @@ row dependentStanceOnly | predicate | open | rejects dependentStanceOnly
   reject: zazozon vowurol thezem blarl hwavul.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #hinges | rows 1134921316c9 | prose 86a591eeef7c | confirmed by agent 2026-12-23, prose unchanged
+stamp: #hinges | rows ff24bdc4cb40 | prose 86a591eeef7c | confirmed by agent 2026-12-24, prose unchanged
 rows: 15 (src/grammar/dependents/hinges.ts)
 form thahum = because | job because | set overlay.clauseHinge
 form thezem = although | job although | set overlay.clauseHinge
@@ -421,7 +421,7 @@ The sentence after `blarl` has to name an event or a thing, so it needs a noun o
 **Compare with:** *however* and *therefore* start a new sentence after a finished claim, so they aren't *although*. A hinge attaches a clause to the sentence it's in.
 
 ### Times (*while*, *before*, *after*, *until*, *by*) {#time-hinges}
-<!-- Agent summary: time hinges take a noun like *despite*: event or period in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `herom` during, `habam` before, `halam` after, `harum` until, `huvahum` by (`halam blozulul` = after the thunderstorm) → no second sentence needed. `harum` = the event lasts up to the endpoint; `huvahum` = the event is done at the endpoint or sooner. *As soon as* / *once* = `wadurom` (haste, `/w/`) in front of `halam`: `wadurom halam blarl`, the gap as short as it can be. *Since* meaning *because* = `thahum blarl`. Verbs have no past or future form; these hinges place the event in time relative to the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun or the next sentence. -->
+<!-- Agent summary: time hinges take a noun like *despite*: event or period in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `herom` during, `habam` before, `halam` after, `harum` until, `huvahum` by (`halam blozulul` = after the thunderstorm) → no second sentence needed. `harum` = the event lasts up to the endpoint; `huvahum` = the event is done at the endpoint or sooner. *As soon as* / *once* = `wadurom` (haste, `/w/`) in front of `halam`: `wadurom halam blarl`, the gap as short as it can be. *Since* meaning *because* → `thahum blarl`. Verbs have no past or future form; these hinges place the event in time relative to the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun or the next sentence. -->
 
 English *during*, *before*, *after*, and *until* can take a noun instead of a clause (*after the thunderstorm*). The time hinges take a noun the same way as *despite*: put the event or period in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `herom` *during*, `habam` *before*, `halam` *after*, or `harum` *until*. You can then place an event in time without writing a second sentence.
 

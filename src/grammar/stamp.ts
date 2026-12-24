@@ -44,6 +44,7 @@ export const WORDS_ONLY: ReadonlySet<string> = new Set([
   "advice",
   "summary",
   "reader",
+  "choose",
   "taughtAt",
   "memberEntries",
   "message",

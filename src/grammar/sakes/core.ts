@@ -180,6 +180,7 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", says: "A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`)." },
         { anchor: "for-a-sake.md#attachment-sites", says: "Several sakes → several `/ɡ/` or `/th/` words, one sake each: `zuwen vezuyol thuwathal thawethom.` The noun or verb described keeps its own ending (concrete or abstract)." },
         { anchor: "for-a-sake.md#whose-stake", says: "A sake word on the clause, with or without `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, is your own remark and stays yours: a question or command asks only about the act, `yel zazozon vowurol thobatham.` (Is Azozon walking?" },
+        { anchor: "sakes.md#which-sake", says: "Near pairs: competence (how well it goes; whether it works) vs purpose (worth doing) vs understanding (makes sense); novelty for its own sake → pleasure, novelty that fits → understanding; relatedness (the bond, both ways) vs beneficence (the effect of your act on someone, bond or not); being helped is not your beneficence, it serves whichever sake of yours the help met; purpose (an aim that matters to you) vs beneficence (someone actually better off); autonomy (chose it) vs purpose (it matters).", name: "near-pairs-competence" },
       ],
       noTeaching: {
         "sakes.md#sake-inventory": "Its sakes.md#sake-inventory cite lists the nine roots; the sake form is taught from sakes.md#met on, so the inventory can show no sake word.",
@@ -188,6 +189,11 @@ export const grammar = {
       reject: [],
       // Without the stance vowel the root keeps its everyday sense.
       differ: [["zazozon vezuyol thuwatham.", "zazozon vezuyol thuwam."]],
+      choose: [
+        { anchor: "sakes.md#which-sake", name: "pick-sake-by", picks: [{ form: "autonomy", when: "*I chose it*" }, { form: "competence", when: "*it worked, I can do this*" }, { form: "understanding", when: "*it makes sense, I learned something*" }, { form: "purpose", when: "*it matters*" }, { form: "relatedness", when: "*we're connected*" }, { form: "beneficence", when: "*someone is better off because of me*" }, { form: "pleasure", when: "*it feels good*" }, { form: "physical", when: "*my body is cared for and safe*" }] },
+        { anchor: "sakes.md#which-sake", name: "no-pick-among", picks: [{ form: "`uda`", when: "no pick among the eight" }] },
+        { anchor: "sakes.md#which-sake", name: "act-that-serves", picks: [{ form: "name both", when: "an act that serves two sakes" }] },
+      ],
     },
     // ---- a lone sake word: the act before it, and whose stake (`sakeActLink`, read.ts; `takesParty`, read-context.ts) ----
     // No slot field holds a sentence with no claim, nor the `bl-` word after the sake word, as for `reading.feelingStake`
@@ -217,6 +223,13 @@ export const grammar = {
       reject: [],
       // The `bl-` word says whose stake it is.
       differ: [["thawethum.", "thawethum blawan."], ["thawetham.", "thawetham blalazun."]],
+      reader: { says: [
+        { anchor: "thanks-and-sorry.md#saying-thanks", says: "Endings = the met sake word's own, how long the effect lasts (sakes#time-horizon-endings-on-met): `…thal` the help lasts, `…tham` *for a while* (the most common; the open ending when unsure, knowing#when-unsure), `…thar` landed right when needed; neither end is better: `thuwathal.` vs `thuwathar.` Name who you thank with a call before it: `yalazun thawetham.`", name: "endings-met-sake" },
+        { anchor: "thanks-and-sorry.md#saying-sorry", says: "Sake root = the sake that was hurt: `thuwathum blawan.` Endings = the unmet sake word's own, changeability, how long the harm lasts (sakes#sake-changeability): `…thul blawan` irreversible (*I'm deeply sorry*), `…thum blawan` can be changed (the open ending when unknown), `…thur blawan` passing (*my bad*)." },
+      ] },
+      choose: [
+        { anchor: "thanks-and-sorry.md#saying-thanks", name: "pick-sake-actually", picks: [{ form: "`thawetham.`", when: "the help served relatedness" }, { form: "`thuwatham.`", when: "the help served competence" }, { form: "the met word of the sake the help served", when: "any other sake" }] },
+      ],
     },
     // ---- the stance vowel and the ending (`SAKE_FEATURE_CONSTRUCTIONS`): written one by one, since a set row would
     // also write the `e` and `o` stances (the stances file's) and `emotion` (how-you-feel.md) ----
@@ -263,6 +276,9 @@ export const grammar = {
       accept: [{ text: "zohahal guwatham.", teach: true }, "zazozon vezuyol thuwatham."],
       reject: [],
       differ: [["zanal guwatham.", "zanal guwathal."]],
+      choose: [
+        { anchor: "sakes.md#time-horizon-endings-on-met", name: "horizon-unsure-open", picks: [{ form: "`…tham`, the open ending", when: "the horizon is unsure" }] },
+      ],
     },
     {
       id: "sake.ending.open.concrete",
@@ -483,19 +499,14 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "sakes.md#sake-inventory", says: "Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`.", kind: "noise", why: "a memory aid grouping the nine sakes by what they are about; no form rule" },
-      { anchor: "sakes.md#which-sake", says: "Pick the sake by what pays off: autonomy *I chose it*; competence *it worked, I can do this*; understanding *it makes sense, I learned something*; purpose *it matters*; relatedness *we're connected*; beneficence *someone is better off because of me*; pleasure *it feels good*; physical *my body is cared for and safe*.", name: "pick-sake-by", kind: "noise", why: "a gloss of what pays off for each sake, for picking one; no form rule" },
-      { anchor: "sakes.md#which-sake", says: "No pick among the eight → `uda`.", name: "no-pick-among", kind: "noise", why: "restates the inventory's gloss of `uda`, the unspecified sake, as advice on picking; no form rule" },
-      { anchor: "sakes.md#which-sake", says: "An act that serves two sakes: name both.", name: "act-that-serves", kind: "noise", why: "advice on what to say; that two sake words stand on one clause is #word-shape's sentence (overlay.sake.stance)" },
-      { anchor: "sakes.md#which-sake", says: "Near pairs: competence (how well it goes; whether it works) vs purpose (worth doing) vs understanding (makes sense); novelty for its own sake → pleasure, novelty that fits → understanding; relatedness (the bond, both ways) vs beneficence (the effect of your act on someone, bond or not); being helped is not your beneficence, it serves whichever sake of yours the help met; purpose (an aim that matters to you) vs beneficence (someone actually better off); autonomy (chose it) vs purpose (it matters).", name: "near-pairs-competence", kind: "noise", why: "glosses telling easily mixed sakes apart by meaning; no form rule" },
-      { anchor: "sakes.md#time-horizon-endings-on-met", says: "Horizon unsure → `…tham`, the open ending (knowing.md#when-unsure).", name: "horizon-unsure-open", kind: "noise", why: "advice on choosing an ending when unsure (knowing.md#when-unsure); every ending parses, so no form is ruled out" },
-      { anchor: "sakes.md#time-horizon-endings-on-met", says: "Neither end is better.", name: "neither-end-is", kind: "noise", why: "a remark on the endings' worth; no form rule" },
+      { anchor: "sakes.md#sake-inventory", says: "Memory aid: four about your own activity (`una`, `uwa`, `owe`, `uro`), two about other people (`awe`, `ewa`), two about feeling good and being well (`ode`, `oba`), then `uda`.", kind: "noise", about: "remark", why: "a memory aid grouping the nine sakes by what they are about; no form rule" },
+      { anchor: "sakes.md#time-horizon-endings-on-met", says: "Neither end is better.", name: "neither-end-is", kind: "noise", about: "remark", why: "a remark on the endings' worth; no form rule" },
     ],
     order: [
       { anchor: "sakes.md#sake-inventory", order: ["word.xFamily.sake", "word.reading.sake", "noise"] },
-      { anchor: "sakes.md#which-sake", order: ["noise#pick-sake-by", "noise#no-pick-among", "noise#act-that-serves", "noise#near-pairs-competence"] },
+      { anchor: "sakes.md#which-sake", order: ["choose word.reading.sake#pick-sake-by", "choose word.reading.sake#no-pick-among", "choose word.reading.sake#act-that-serves", "word.reading.sake#near-pairs-competence"] },
       { anchor: "sakes.md#met", order: ["sake.stance.open", "word.reading.sake", "word.xFamily.sake", "sake.ending.open.abstract"] },
-      { anchor: "sakes.md#time-horizon-endings-on-met", order: ["sake.ending.open.concrete#ending-on-word", "sake.ending.open.resume", "noise#horizon-unsure-open", "noise#neither-end-is", "sake.ending.open.concrete#contrast-in-long"] },
+      { anchor: "sakes.md#time-horizon-endings-on-met", order: ["sake.ending.open.concrete#ending-on-word", "sake.ending.open.resume", "choose sake.ending.open.abstract#horizon-unsure-open", "noise#neither-end-is", "sake.ending.open.concrete#contrast-in-long"] },
       { anchor: "sakes.md#unmet-thu-detracts-from-the-sake", order: ["sake.stance.close#belonging-of-yours", "sake.stance.close#contrast-serves-competence", "sake.ending.close.concrete", "sake.stance.close#one-noun-can"] },
       { anchor: "sakes.md#word-shape", order: ["word.xFamily.sake", "sake.stance.open", "sakeStackedVowel", "sakeEnding", "sakeSlot", "word.reading.sake#on-after-it", "word.reading.sake#any-sake-root"] },
       { anchor: "sakes.md#personal-possession", order: ["word.reading.sake", "overlay.sake.nextDescriber#any-sake-root", "overlay.sake.nextDescriber#sake-word-before", "overlay.stimulus.adjective", "sakeSlot"] },

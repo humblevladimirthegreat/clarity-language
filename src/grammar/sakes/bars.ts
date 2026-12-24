@@ -16,7 +16,15 @@ export const grammar = {
       id: "sentence.subjectCoordPart.bar",
       shape: "placement",
       summary: "/th/ stance word as a rank fence's bar",
-      reader: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",
+      reader: {
+        prompt: "A `th-` word (or an intention `h-` word) inside a ranking bracket, right before the rank word, is what the item is ranked against: `[z-X | th-plan-itinerary | z-rank/more | b-later] | v-departure` = X leaves later than planned; a pattern there = than usual (`rank/less | g-strength` = less strong than usual); a permission there = than allowed. The same word outside the bracket covers the whole sentence.",
+        says: [
+          { anchor: "vague-amounts.md#vague-amounts", says: "The bar is never dropped: single-item `zogozelx zol gral` = the most cats (a superlative).", name: "bar-is-never" },
+          { anchor: "stance-bars.md#who-sets-the-bar", says: "On a rank join an event root on `/ɡ/` = the scale, how well the act goes." },
+          { anchor: "stance-bars.md#ranking-a-kind", says: "Open `zuam` = people of that kind, as a rule.", name: "open-people-of" },
+          { anchor: "stance-bars.md#ranking-a-kind", says: "`zazozon thubom zol hral vabezum.` = Azozon makes mistakes more often than usual vs `zuam gwuzadamul thubom zol hral vabezum.` = tired people make mistakes more often than usual.", name: "azozon-makes-mistakes" },
+        ],
+      },
       slots: [{ roles: ["stance", "adverb"] }],
       placement: {
         scope: "list",
@@ -64,6 +72,7 @@ export const grammar = {
         { anchor: "stance-bars.md#who-sets-the-bar", says: "A say word over the act (`hwuvom`, `hwuvam`) → the person who demands or grants (`zohahal hwuvom blalazun zoel gabobem.` = as strong as Alazun demands; `zedudal hwuvam blalazun zol gral.` = more tea than Alazun allows).", name: "say-word-over" },
         { anchor: "stance-bars.md#who-sets-the-bar", says: "PATTERN → whose cases set the pattern, the population compared against (`zazozon thubom blwozeluyolx zol gozuyel.` = sings well for a learner); no `/b/` → the ranked item's own usual level, or the usual case in the situation (`zazozon thubom zol gozuyel.`).", name: "pattern-whose-cases" },
         { anchor: "stance-bars.md#ranking-a-kind", says: "One kind against another: one kind as the item, the other in the PATTERN bar's `/b/` (`zuam gwuzunuvem thubom bleyelx gadamum zol hemebom vuzubal.` = rested people work more successfully than exhausted people)." },
+        { anchor: "bars.md#bars", says: "A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`).", name: "near-miss" },
       ],
       accept: [
         { text: "zazozon thagom zol bral vavurol.", teach: true },
@@ -90,6 +99,10 @@ export const grammar = {
         ["zedudal thobatham zol gohamul.", "zedudal zol gohamul thobatham."],
         ["zazozon thabem zol guzemel.", "zazozon thabemalazun zol guzemel."],
         ["zazozon thubom zol hral vowurol.", "zazozon zol hral vowurol thubom."],
+      ],
+      choose: [
+        { anchor: "bars.md#channel-bars", picks: [{ form: "the PLAN bar `thagom`", when: "*than scheduled*" }] },
+        { anchor: "bars.md#sake-bars", picks: [{ form: "the unspecified sake `uda` (`thudatham`)", when: "the sake is not named" }] },
       ],
     },
     {
@@ -374,14 +387,11 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "bars.md#bars", says: "A name before the rank join = someone you rank against (`zazozon zalazun zol guzemel`).", kind: "noise", why: "It contrasts the ordinary comparison of two names, which comparatives.md teaches; no form is ruled out." },
-      { anchor: "bars.md#channel-bars", says: "*Than scheduled* = the PLAN bar `thagom`.", kind: "noise", why: "It maps an English phrasing onto the PLAN bar, a form the bar rows accept; no form is ruled out." },
-      { anchor: "bars.md#sake-bars", says: "Sake not named → the unspecified sake `uda` (`thudatham`).", kind: "noise", why: "It says which sake word to write when no sake is named; every met sake word is accepted as a bar, so no form is ruled out." },
     ],
     order: [
-      { anchor: "bars.md#bars", order: ["sentence.subjectCoordPart.bar#bar-stance-word", "sentence.subjectCoordPart.bar#later-than-planned", "sentence.subjectCoordPart.bar#same-word-after", "barKind", "reserved.barKind", "sentence.subjectCoordPart.bar#owner-rule-bar", "barCount", "sentence.objectCoordPart.bar", "sentence.subjectCoordPart.bar#hook-and-its", "noise"] },
-      { anchor: "bars.md#channel-bars", order: ["barKind#channel-right-before", "sentence.subjectCoordPart.bar#after-comparison-same", "barKind#bars-live-than", "barKind#may-gives-no", "noise", "sentence.subjectCoordPart.bar#holder-on-bar"] },
-      { anchor: "bars.md#sake-bars", order: ["barKind#enough-too-met", "barKind#reaches-it-enough", "noise", "barKind#only-met-sake", "barKind#bar-keeps-its", "barKind#quality-as-scale", "sentence.subjectCoordPart.bar#named-sake-which", "sentence.subjectCoordPart.bar#time-scale-too"] },
+      { anchor: "bars.md#bars", order: ["sentence.subjectCoordPart.bar#bar-stance-word", "sentence.subjectCoordPart.bar#later-than-planned", "sentence.subjectCoordPart.bar#same-word-after", "barKind", "reserved.barKind", "sentence.subjectCoordPart.bar#owner-rule-bar", "barCount", "sentence.objectCoordPart.bar", "sentence.subjectCoordPart.bar#hook-and-its", "sentence.subjectCoordPart.bar#near-miss"] },
+      { anchor: "bars.md#channel-bars", order: ["barKind#channel-right-before", "sentence.subjectCoordPart.bar#after-comparison-same", "barKind#bars-live-than", "barKind#may-gives-no", "choose sentence.subjectCoordPart.bar", "sentence.subjectCoordPart.bar#holder-on-bar"] },
+      { anchor: "bars.md#sake-bars", order: ["barKind#enough-too-met", "barKind#reaches-it-enough", "choose sentence.subjectCoordPart.bar", "barKind#only-met-sake", "barKind#bar-keeps-its", "barKind#quality-as-scale", "sentence.subjectCoordPart.bar#named-sake-which", "sentence.subjectCoordPart.bar#time-scale-too"] },
     ],
   },
 } satisfies GrammarFile;

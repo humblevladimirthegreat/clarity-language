@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { summaryOnlyPairs } from "../../src/grammar/summary-only.js";
 import type { ConstructionRow, GrammarFile } from "../../src/grammar/types.js";
 import { pageSections } from "../../src/lint/learning-order.js";
-import { sectionLines } from "./grammar-rows-own-text.ts";
+import { homePairs, sectionLines } from "./grammar-rows-own-text.ts";
 
 const PAGE = [
   "# Fixture",
@@ -46,5 +46,30 @@ describe("grammar-rows --summary-only --by-section", () => {
     assert.match(out, /^### b \(f\.ts\)\n- row: no summary \| allowed \| slots: none$/m);
     assert.equal(lines.filter((l) => l.includes("Say `zohel` next.") && !l.startsWith("- ")).length, 1);
     assert.match(out, /^Prose: under fixture\.md#ends$/m);
+  });
+});
+
+describe("grammar-rows --homes", () => {
+  it("lays each owned sentence beside what its home gives, with the forms the home leaves out", () => {
+    const noise = { kind: "noise", why: "advice" } as const;
+    const files: GrammarFile[] = [
+      {
+        file: "f.ts",
+        constructions: [row("a", "ends", "Put it", { choose: [{ anchor: "ends.md#ends", picks: [{ form: "`gan`", when: "a mark" }] }] })],
+        summaries: {
+          texts: [
+            { ...noise, anchor: "ends.md#ends", says: "A mark takes `gan`, not `zohel`.", name: "mark", about: "advice", home: "choose a" },
+            { ...noise, anchor: "ends.md#ends", says: "See the table.", name: "table", about: "pointer", home: "drop" },
+            { ...noise, anchor: "ends.md#ends", says: "A remark.", name: "rest", about: "remark" },
+          ],
+          order: [{ anchor: "ends.md#ends", order: ["noise#mark", "noise#table", "noise#rest"] }],
+        },
+      },
+    ];
+    const at = { anchor: "ends.md#ends" };
+    assert.deepEqual(homePairs(files), [
+      { ...at, about: "advice", home: "choose a", says: "A mark takes `gan`, not `zohel`.", gives: "A mark → `gan`.", leavesOut: ["zohel"] },
+      { ...at, about: "pointer", home: "drop", says: "See the table.", leavesOut: [] },
+    ]);
   });
 });

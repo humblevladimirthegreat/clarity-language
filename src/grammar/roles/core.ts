@@ -10,7 +10,12 @@ export const grammar = {
       id: "word.xFamily.role",
       shape: "word",
       summary: "role compound",
-      reader: "A role word `REACH-PART-verb` names one part of the verb's event: `agent` the one who does it, `patient` what it acts on or makes, `recipient` the one it is given or told to, or the other party of a relation; or a quality of that event: `manner` how, `state` what it left, `stance` the reason or feeling, `extent` how much, `move` the remark, `outcome` what followed. The reach word first says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role). `z-episode-agent-teach` = someone who teaches (this time), `z-role-agent-teach` = a teacher, `g-role-agent-teach` = is a teacher, `h-role-agent-teach` = as a teacher (the role the act is done in), `d-episode-manner-walk` = a way of walking.",
+      reader: {
+        prompt: "A role word `REACH-PART-verb` names one part of the verb's event: `agent` the one who does it, `patient` what it acts on or makes, `recipient` the one it is given or told to, or the other party of a relation; or a quality of that event: `manner` how, `state` what it left, `stance` the reason or feeling, `extent` how much, `move` the remark, `outcome` what followed. The reach word first says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role). `z-episode-agent-teach` = someone who teaches (this time), `z-role-agent-teach` = a teacher, `g-role-agent-teach` = is a teacher, `h-role-agent-teach` = as a teacher (the role the act is done in), `d-episode-manner-walk` = a way of walking.",
+        says: [
+          { anchor: "role-parts.md#places-tools-times", says: "a role compound names participants only (the doer, what the event acts on or makes, the extra `/b/` party); a place, tool, or time = a landmark on an extra-noun hook (`al blohahal`, `aol blanewul`), no role compound.", name: "role-compound-names" },
+        ],
+      },
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "role" }],
       // `-n` names no one: like `-l` and `-m` it is any such participant (`ywozebebun` calls the doctor).
       reads: { class: "label", classKey: "xFamily:role", named: false },
@@ -39,6 +44,7 @@ export const grammar = {
         { anchor: "roles.md#the-event-itself", says: "Use `wuz`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.subject}, `wud`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.object}, `wub`{data-form=form.wordMark.roleMarker+form.vowelSeries.close+form.roleLetter.extraNoun} only for who fights, who is fought, or the extra `/b/` party (`zazozon dwuzuvuvul vayebel.` = Azozon sees someone who fights)." },
         { anchor: "compound-families.md#families-by-shape", says: "Not a family: a role compound or role pointer (opens with `w`{data-form=form.wordMark.roleMarker}, a reach vowel and a part consonant: `zwuzeduyol`, `zwuzer`); only a noun inside its stem takes `x`{data-form=form.wordMark.compoundSeam}.", pending: "a role compound's stem shape is the word grammar's (the roles batch's construction); no field states it, and the parser reads the stem's last root as the event (`zwuzowuroxodozel`)" },
         { anchor: "role-parts.md#reach", saidBy: "reserved.roleReachAfterStem" },
+        { anchor: "roles.md#the-event-itself", says: "Related: a verb's own `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the event (`vuvuvur` that fighting); a role compound names the people.", name: "near-miss" },
       ],
       accept: [
         { text: "zwuzeduyol", teach: true },
@@ -60,6 +66,14 @@ export const grammar = {
       differ: [
         ["zwuzuvuvul veruvol.", "zwuzuvuvum veruvol."],
         ["zazozon duvuvul vayebel.", "zazozon dwuzuvuvul vayebel."],
+      ],
+      choose: [
+        { anchor: "roles.md#saying-someone-does-it", picks: [{ form: "two sentences, not this role word", when: "*the guard who fought (that time)* with extra participants or a place" }] },
+        { anchor: "role-parts.md#places-tools-times", name: "kind-of-tool", picks: [{ form: "an ordinary compound with a head root (`daruyoxuwal` a writing tool, `dezuvexodurol` bedtime)", when: "a kind of tool, place, or time" }] },
+        { anchor: "role-parts.md#places-tools-times", name: "landmark-clause-named", picks: [{ form: "resume its noun (`zazozon vuguyol aol blanewul. zahelan danewur vayebel.`)", when: "the landmark a clause named, as a thing" }] },
+        { anchor: "role-parts.md#places-tools-times", name: "that-landmark-as", picks: [{ form: "the hook's own pointer: `ar` in there, `er` there, `ur` from there, `aor` with it (`zazozon vuguyol aol blanewul. zahelan vuguyol aor.`)", when: "that landmark as a place or means" }] },
+        { anchor: "role-parts.md#places-tools-times", name: "landmark-nobody-named", picks: [{ form: "say it as *somewhere* with `el blar`, then the pointer (`zazozon vezuvel el blar. zahelan vezuvel er.`)", when: "a landmark nobody named" }] },
+        { anchor: "role-parts.md#places-tools-times", name: "who-pays-who", picks: [{ form: "the hook in a clause (`uol` against, `ol` for, plus `/b/`), then a resume", when: "who pays, or who it is for" }] },
       ],
     },
 
@@ -160,6 +174,9 @@ export const grammar = {
         { text: "zwuzeduyol", teach: true },
       ],
       reject: [],
+      reader: { says: [
+        { anchor: "roles.md#one-time-or-a-practice", says: "Cues: `u`{data-form=form.vowelSeries.close} ≈ none (a speck of time; `u`{data-form=form.vowelSeries.close} means none, phonology.md#opposite-vowels), `o`{data-form=form.vowelSeries.back} ≈ medium (a life they inhabit)." },
+      ] },
     },
     {
       id: "role.scope.back",
@@ -394,7 +411,17 @@ export const grammar = {
       id: "word.xFamily.lateral",
       shape: "word",
       summary: "viewpoint lateral",
-      reader: "A direction joined by `-th-` to a person (or `←X`, one already named) is a side of that one's facing, not a compass point: north-th = ahead of them, south-th = behind, west-th = on their left, east-th = on their right (`h-west-th-X` = on X's left). `-th-landmark` with a `bl-` noun is that thing's own front: `[g-north-th-landmark | bl-car]` = in front of the car. A bare direction is the compass point.",
+      reader: {
+        prompt: "A direction joined by `-th-` to a person (or `←X`, one already named) is a side of that one's facing, not a compass point: north-th = ahead of them, south-th = behind, west-th = on their left, east-th = on their right (`h-west-th-X` = on X's left). `-th-landmark` with a `bl-` noun is that thing's own front: `[g-north-th-landmark | bl-car]` = in front of the car. A bare direction is the compass point.",
+        says: [
+          { anchor: "viewpoint.md#a-side-of-a-facing-person", says: "Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context." },
+          { anchor: "viewpoint.md#gravity", says: "gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words, usually with no `th`{data-form=form.wordMark.reachSeam} + facing person: up and down are the same for everyone.", name: "gravity-up-down" },
+          { anchor: "viewpoint.md#gravity", says: "`yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up!", name: "walk-up-walk" },
+          { anchor: "viewpoint.md#landmark-facing", says: "Same house three ways: `zodozel vehohel gewuhothel blohahal.` = on the house's left; `zodozel vehohel gewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel gewuhol blohahal.` = west of the house.", name: "same-house-three" },
+          { anchor: "viewpoint.md#landmark-facing", says: "Landmark's front = where its design or current use faces.", name: "landmark-s-front" },
+          { anchor: "viewpoint.md#endings-and-resume", says: "A bare direction word takes its ending on the direction itself: `gewuhol` west, `gabuhol` / `habuhol` up." },
+        ],
+      },
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "lateral" }],
       reads: { class: "label", classKey: "xFamily:lateral" },
       status: "allowed",
@@ -426,6 +453,7 @@ export const grammar = {
         { anchor: "viewpoint.md#endings-and-resume", says: "one ordinary ending, on the last root, as in any word of several roots (compounds.md#two-roots-one-word).", name: "one-ordinary-ending" },
         { anchor: "viewpoint.md#endings-and-resume", says: "In a viewpoint lateral it applies to the viewpoint anchor (the person or thing whose facing counts), not to the direction root: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} indefinite / kind anchor (`zalazun vehohel hewuhothodozel.` = Alazun sits on a dog's left), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract-sense anchor (`hewuhothodozem` on loyalty's left; rare, since an idea seldom has a facing), `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} named anchor (`hewuhothazozon`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the most recent matching anchor, inside an earlier lateral or alone, by ordinary pronoun rules (`zalazun vehohel hewuhothazozon. zahelan vehohel hahothazozor.` = Ahelan sits on Azozon's right).", name: "in-viewpoint-lateral" },
         { anchor: "viewpoint.md#endings-and-resume", says: "Special pronoun anchors: `gewuhothuwen` my left, `gewuhothawan` your left, `gewuhothayan` our left.", name: "special-pronoun-anchors" },
+        { anchor: "viewpoint.md#viewpoint-vs-landmark", says: "Locative *at* / *on* / *inside* name how the figure sits relative to the landmark, no compass heading.", name: "locative-at-on" },
       ],
       accept: [
         { text: "gewuhothazozon", teach: true },
@@ -445,6 +473,10 @@ export const grammar = {
       ],
       // A sake root before `th` starts a sake word, which takes no `-n`: no lateral is read.
       reject: [{ text: "zanal gurothazozon.", rejection: "sakeEnding" }],
+      choose: [
+        { anchor: "viewpoint.md#the-eight-arrow-roots", name: "indoor-headings-may", picks: [{ form: "a local map may set them (building north)", when: "indoor headings" }, { form: "name the viewpoint (`hewuhothazozon`) or use the listener (`hewuhothawan`)", when: "directions from a body" }] },
+        { anchor: "viewpoint.md#viewpoint-vs-landmark", name: "up-hill-path", picks: [{ form: "*along* with the hill as its landmark, then a bare gravity word with no `/b/` (`zazozon vowurol herahom blamahul habuhol.`, or `hoduhol` for *down*)", when: "*up the hill*, a path on the slope and not the space above it" }] },
+      ],
     },
 
     // ---- the landmark's own front: arrow root + `th` + `e` (`enforceWord`, and the row below) ----
@@ -516,35 +548,23 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "roles.md#one-time-or-a-practice", says: "Cues: `u`{data-form=form.vowelSeries.close} ≈ none (a speck of time; `u`{data-form=form.vowelSeries.close} means none, phonology.md#opposite-vowels), `o`{data-form=form.vowelSeries.back} ≈ medium (a life they inhabit).", kind: "noise", why: "a memory cue for the two reach vowels, with a pointer" },
-      { anchor: "roles.md#the-event-itself", says: "Related: a verb's own `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the event (`vuvuvur` that fighting); a role compound names the people.", kind: "noise", why: "points to another page's form, the verb resume (pronouns.md)" },
-      { anchor: "roles.md#saying-someone-does-it", says: "*The guard who fought (that time)* with extra participants or a place → two sentences, not this role word.", kind: "noise", why: "advice on rendering an English relative clause, which the resume of pronouns.md carries" },
-      { anchor: "viewpoint.md#a-side-of-a-facing-person", says: "Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context.", kind: "noise", why: "says what counts as a front, a meaning no written form shows; no form is ruled out" },
-      { anchor: "viewpoint.md#the-eight-arrow-roots", says: "Memory aid: forward diagonals `unuho` / `anuho` share `n`{data-form=form.letter.alveolarNasal} with `onuho`, back diagonals `ozuho` / `uzuho` share `z`{data-form=form.letter.alveolarFricative} with `azuho`.", name: "memory-aid-forward", kind: "noise", why: "a memory aid for the diagonal roots; no form is ruled out" },
-      { anchor: "viewpoint.md#the-eight-arrow-roots", says: "Indoor headings may follow a local map (building north); for directions from a body, name the viewpoint (`hewuhothazozon`) or use the listener (`hewuhothawan`).", name: "indoor-headings-may", kind: "noise", why: "advice on which frame to name indoors; no form is ruled out" },
-      { anchor: "viewpoint.md#gravity", says: "gravity *up* / *down* = `abuho` (skyward) / `oduho` (toward the pull), ordinary content words, usually with no `th`{data-form=form.wordMark.reachSeam} + facing person: up and down are the same for everyone.", name: "gravity-up-down", kind: "noise", why: "glosses the gravity roots and says a person is seldom named; the section goes on to name one after `th`, so no form is ruled out" },
-      { anchor: "viewpoint.md#gravity", says: "`yol vowurol habuhol.` = walk up; `yol vowurol hoduhol.` = walk down; `yabuhol.` = Up!", name: "walk-up-walk", kind: "noise", why: "glosses the section's examples of plain gravity words; no form is ruled out" },
-      { anchor: "viewpoint.md#gravity", says: "`evuhol` = the up–down axis only.", name: "up-down-axis", kind: "noise", why: "glosses a root's meaning; no form is ruled out" },
-      { anchor: "viewpoint.md#viewpoint-vs-landmark", says: "*Up the hill* = a path on the slope, not the space above it: *along* with the hill as its landmark, then a bare gravity word with no `/b/` (`zazozon vowurol herahom blamahul habuhol.`; *down* swaps in `hoduhol`).", name: "up-hill-path", kind: "noise", why: "advice on saying *up the hill*; no form is ruled out" },
-      { anchor: "viewpoint.md#viewpoint-vs-landmark", says: "Locative *at* / *on* / *inside* name how the figure sits relative to the landmark, no compass heading.", name: "locative-at-on", kind: "noise", why: "contrasts the locative relations' meaning; no form is ruled out" },
-      { anchor: "viewpoint.md#landmark-facing", says: "Same house three ways: `zodozel vehohel gewuhothel blohahal.` = on the house's left; `zodozel vehohel gewuhothazozon blohahal.` = left of the house, from Azozon's view; `zodozel vehohel gewuhol blohahal.` = west of the house.", name: "same-house-three", kind: "noise", why: "sets three examples side by side, whose forms the page's other summary sentences state; no form is ruled out" },
-      { anchor: "viewpoint.md#landmark-facing", says: "Landmark's front = where its design or current use faces.", name: "landmark-s-front", kind: "noise", why: "says what counts as a landmark's front, a meaning no written form shows; no form is ruled out" },
-      { anchor: "viewpoint.md#endings-and-resume", says: "A bare direction word takes its ending on the direction itself: `gewuhol` west, `gabuhol` / `habuhol` up.", kind: "noise", why: "says what the ending reads on a bare direction word; no form is ruled out" },
+      { anchor: "viewpoint.md#the-eight-arrow-roots", says: "Memory aid: forward diagonals `unuho` / `anuho` share `n`{data-form=form.letter.alveolarNasal} with `onuho`, back diagonals `ozuho` / `uzuho` share `z`{data-form=form.letter.alveolarFricative} with `azuho`.", name: "memory-aid-forward", kind: "noise", about: "remark", why: "a memory aid for the diagonal roots; no form is ruled out" },
+      { anchor: "viewpoint.md#gravity", says: "`evuhol` = the up–down axis only.", name: "up-down-axis", kind: "noise", about: "lexicon", why: "glosses a root's meaning; no form is ruled out" },
     ],
     order: [
       { anchor: "roles.md#role-compounds", order: ["word.xFamily.role#role-compound-one", "word.xFamily.role#someone-who-teaches", "word.xFamily.role#ending-everyday-concrete", "word.xFamily.role#stem-names-event", "word.xFamily.role#two-root-dictionary", "word.xFamily.role#after-first-letter", "word.xFamily.role#one-part-consonant"] },
-      { anchor: "roles.md#one-time-or-a-practice", order: ["role.scope.close#reach-vowel-slot", "role.scope.back", "role.scope.close#never-claims-practice", "word.xFamily.role", "noise"] },
+      { anchor: "roles.md#one-time-or-a-practice", order: ["role.scope.close#reach-vowel-slot", "role.scope.back", "role.scope.close#never-claims-practice", "word.xFamily.role", "reader role.scope.close"] },
       { anchor: "roles.md#this-instance-r", order: ["role.instance#on-role-compound", "role.instance#build-person-or", "resolve.role.unbound", "role.instance#reach-vowel-reads"] },
       { anchor: "roles.md#the-undergoer-d", order: ["role.part.object#part-consonant-undergoer", "role.part.object#stem-takes-root", "role.part.object#anyone-it-happens", "role.part.object#as-direct-object"] },
       { anchor: "roles.md#the-extra-b-party-b", order: ["role.part.extraNoun#part-consonant-extra", "role.part.extraNoun#one-spoken-to", "role.part.extraNoun#no-prior-event", "role.part.extraNoun#relation-stem-then", "role.part.extraNoun#not-for-party", "role.part.object", "roleCompoundSlot", "roleCompoundStem", "word.xFamily.role"] },
-      { anchor: "roles.md#the-event-itself", order: ["roleCompoundEventPart", "word.xFamily.role", "noise"] },
-      { anchor: "roles.md#saying-someone-does-it", order: ["roleCompoundSlot#role-compound-on", "role.scope.close", "role.scope.back", "role.instance", "roleCompoundSlot#after-noun-in", "noise", "roleCompoundSlot#so-role-compound"] },
-      { anchor: "viewpoint.md#a-side-of-a-facing-person", order: ["word.xFamily.lateral#viewpoint-lateral-role", "word.xFamily.lateral#walk-left-azozon", "word.xFamily.lateral#anchor-special-pronoun", "word.xFamily.lateral#role-letter-as", "noise", "word.xFamily.lateral#sake-roots-are"] },
-      { anchor: "viewpoint.md#the-eight-arrow-roots", order: ["word.xFamily.lateral#eight-arrow-roots", "word.xFamily.lateral#walk-north-walk", "noise#memory-aid-forward", "noise#indoor-headings-may"] },
-      { anchor: "viewpoint.md#gravity", order: ["noise#gravity-up-down", "noise#walk-up-walk", "word.xFamily.lateral#contrast-walk-ahead", "word.xFamily.lateral#with-person-gravity", "noise#up-down-axis"] },
-      { anchor: "viewpoint.md#viewpoint-vs-landmark", order: ["word.xFamily.lateral", "sentence.gPackage.B#bare-compass-word (src/grammar/predication/core.ts)", "sentence.gPackage.B#gravity-bare-under (src/grammar/predication/core.ts)", "noise#up-hill-path", "noise#locative-at-on"] },
-      { anchor: "viewpoint.md#landmark-facing", order: ["landmarkLateralBound#landmark-s-own", "noise#same-house-three", "labelReachArrow#label-reach-on", "labelReachArrow#arrow-roots-take", "noise#landmark-s-front", "landmarkLateralBound#dir-word-always"] },
-      { anchor: "viewpoint.md#endings-and-resume", order: ["word.xFamily.lateral#one-ordinary-ending", "word.xFamily.lateral#in-viewpoint-lateral", "noise", "word.xFamily.lateral#special-pronoun-anchors"] },
+      { anchor: "roles.md#the-event-itself", order: ["roleCompoundEventPart", "word.xFamily.role", "word.xFamily.role#near-miss"] },
+      { anchor: "roles.md#saying-someone-does-it", order: ["roleCompoundSlot#role-compound-on", "role.scope.close", "role.scope.back", "role.instance", "roleCompoundSlot#after-noun-in", "choose word.xFamily.role", "roleCompoundSlot#so-role-compound"] },
+      { anchor: "viewpoint.md#a-side-of-a-facing-person", order: ["word.xFamily.lateral#viewpoint-lateral-role", "word.xFamily.lateral#walk-left-azozon", "word.xFamily.lateral#anchor-special-pronoun", "word.xFamily.lateral#role-letter-as", "reader word.xFamily.lateral", "word.xFamily.lateral#sake-roots-are"] },
+      { anchor: "viewpoint.md#the-eight-arrow-roots", order: ["word.xFamily.lateral#eight-arrow-roots", "word.xFamily.lateral#walk-north-walk", "noise#memory-aid-forward", "choose word.xFamily.lateral#indoor-headings-may"] },
+      { anchor: "viewpoint.md#gravity", order: ["reader word.xFamily.lateral#gravity-up-down", "reader word.xFamily.lateral#walk-up-walk", "word.xFamily.lateral#contrast-walk-ahead", "word.xFamily.lateral#with-person-gravity", "noise#up-down-axis"] },
+      { anchor: "viewpoint.md#viewpoint-vs-landmark", order: ["word.xFamily.lateral", "sentence.gPackage.B#bare-compass-word (src/grammar/predication/core.ts)", "sentence.gPackage.B#gravity-bare-under (src/grammar/predication/core.ts)", "choose word.xFamily.lateral#up-hill-path", "word.xFamily.lateral#locative-at-on"] },
+      { anchor: "viewpoint.md#landmark-facing", order: ["landmarkLateralBound#landmark-s-own", "reader word.xFamily.lateral#same-house-three", "labelReachArrow#label-reach-on", "labelReachArrow#arrow-roots-take", "reader word.xFamily.lateral#landmark-s-front", "landmarkLateralBound#dir-word-always"] },
+      { anchor: "viewpoint.md#endings-and-resume", order: ["word.xFamily.lateral#one-ordinary-ending", "word.xFamily.lateral#in-viewpoint-lateral", "reader word.xFamily.lateral", "word.xFamily.lateral#special-pronoun-anchors"] },
     ],
   },
 } satisfies GrammarFile;

@@ -331,6 +331,9 @@ export const grammar = {
       // The attached mark replaces the outer one on its word, so the start `!` colors `zazozon` alone.
       same: [["! zazozon ?vowurol.", "!zazozon ?vowurol."]],
       differ: [["! zazozon ?vowurol.", "! zazozon ?!vowurol."]],
+      reader: { says: [
+        { anchor: "tone-marks.md#speech-manner", says: "A tone mark changes only your voice." },
+      ] },
     },
     // A free-standing mark colors the words after it, up to the period or the next free-standing mark (`enforceTones`,
     // enforce-word.ts); a start mark that reaches the whole sentence is a whole-clause frame (scope.ts).

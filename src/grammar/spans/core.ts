@@ -82,6 +82,9 @@ export const grammar = {
       ],
       accept: [{ text: "zazozon d[azozon] vezuyol.", teach: true }, { text: "zazozon d<kimchi> vayebel.", teach: true }],
       reject: [],
+      choose: [
+        { anchor: "spans.md#asides-th", picks: [{ form: "a hinge word + `blarl`", when: "*because*" }, { form: "identity", when: "a second name for the same person" }] },
+      ],
     },
     {
       id: "token.writingSpanSlot",
@@ -177,6 +180,9 @@ export const grammar = {
       reject: [],
       same: [["zahelan d~@[onuren alazun] vozuyel.", "zahelan d@~[onuren alazun] vozuyel."]],
       differ: [["zalazun d[zazozon vozuyel] varuyol.", "zalazun d~[zazozon vozuyel] varuyol."]],
+      choose: [
+        { anchor: "spans.md#exact-approximate-proper", picks: [{ form: "a dependent clause (`darl` what they said, `derl` what they asked), no cite", when: "the meaning only, in your own words" }] },
+      ],
     },
     {
       id: "span.mark.@",
@@ -244,6 +250,10 @@ export const grammar = {
         ["zazozon d<Kimchi> vayebel.", "zazozon d<kimchi> vayebel."],
         // the same letters read as Ageben in a cite and unread in an opaque span (spans-as-words.md#written-only)
         ["zazozon d[azozon] vezuyol.", "zazozon d<azozon> vezuyol."],
+      ],
+      choose: [
+        { anchor: "spans.md#loans", name: "lexicon-has-matching", picks: [{ form: "the ordinary word (`dogozel`), no span", when: "the lexicon has a matching root" }] },
+        { anchor: "spans.md#loans", name: "convention-person-or", picks: [{ form: "by convention the name respelled in Ageben (in the lexicon, following the English sound)", when: "a person or place you talk about" }, { form: "the span, which stays allowed elsewhere, only less usual", when: "the original spelling matters" }] },
       ],
     },
 
@@ -591,12 +601,7 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "spans.md#writing", says: "Cue: `[…]` like quote marks.", kind: "noise", why: "a memory aid for the bracket; it states no rule" },
-      { anchor: "spans.md#exact-approximate-proper", says: "Meaning only, in your own words → dependent clause (`darl` what they said, `derl` what they asked), no cite.", kind: "noise", why: "advice to report the meaning with a dependent clause (dependents.md#dependent-clauses) instead of a cite; no form is ruled out" },
-      { anchor: "spans.md#loans", says: "Lexicon has a matching root → the ordinary word (`dogozel`), no span.", name: "lexicon-has-matching", kind: "noise", why: "advice on choosing a root over a loan; no form is ruled out" },
-      { anchor: "spans.md#loans", says: "Convention: a person or place you talk about → respell the name in Ageben (lexicon, follows the English sound); keep the span when the original spelling matters; the span stays allowed elsewhere, only less usual.", name: "convention-person-or", kind: "noise", why: "a usage convention (respelling a name); no form is ruled out" },
-      { anchor: "spans.md#asides-th", says: "*Because* → hinge word + `blarl`; a second name for the same person → identity.", kind: "noise", why: "pointers to the sections that teach *because* (dependents.md#hinges) and identity (predication.md#identity); it states no rule" },
-      { anchor: "spans.md#pos", says: "Table = the eight role letters.", kind: "noise", why: "a pointer to the section's table; it states no rule" },
+      { anchor: "spans.md#writing", says: "Cue: `[…]` like quote marks.", kind: "noise", about: "remark", why: "a memory aid for the bracket; it states no rule" },
       { anchor: "spans.md#writing", says: "A cite is a closed box: a word outside applies to the quote as a whole, never to the words inside, and nothing inside applies outside.", kind: "pending", why: "the quote box's traits (word-reach.md#boxes): the scope stage's quote cells (`QUOTE_ACTS`, `QUOTE_TOPICS`, boundaries.ts) run it; no row field states what a box lets in" },
       { anchor: "spans.md#loans", says: "Like a cite, a closed box: a word outside applies to the span as a whole, never to the spelling inside.", kind: "pending", why: "the inside of an opaque span is no Ageben (`word.family.foreign`), so nothing can reach it; no row field states what a box lets in" },
       { anchor: "spans.md#asides-th", says: "`th(…)` remarks on the whole claim (what goes with it, why you say it: `zazozon vowurol th(zemem gelazem).` = a big surprise); `h(…)` adds a side detail of the action (how, where, when), as an adverb would.", name: "remarks-on-whole", kind: "pending", why: "what a `th(…)` or `h(…)` aside comments on: the reader attaches both alike, as an `aside` detail of the clause (`zazozon vowurol th(hugowul).` and `zazozon vowurol h(hugowul).` differ only in the letter), and the solver drops every aside (translation row 65), so no row reads it" },
@@ -606,11 +611,11 @@ export const grammar = {
     ],
     order: [
       { anchor: "spans.md#writing", order: ["token.writingSpan", "sentence.npPackage.WritingSpan#whole-span-fills", "sentence.npPackage.WritingSpan#quoted-sentence-keeps", "pending", "noise"] },
-      { anchor: "spans.md#exact-approximate-proper", order: ["span.mark.~#mark-goes-after", "span.mark.~#no-mark-exact", "span.mark.~#approximate-quote-quoted", "noise", "span.mark.@#proper-work-whose", "span.mark.@#one-word-name", "span.mark.~#work-its-title", "span.mark.@#words-inside-keep"] },
-      { anchor: "spans.md#loans", order: ["token.writingSpan#opaque-span-role", "word.family.foreign#inside-is-taken", "pending", "span.mark.~", "word.family.foreign#inside-keeps-source", "noise#lexicon-has-matching", "token.writingSpan#outside-sentence-no", "noise#convention-person-or"] },
+      { anchor: "spans.md#exact-approximate-proper", order: ["span.mark.~#mark-goes-after", "span.mark.~#no-mark-exact", "span.mark.~#approximate-quote-quoted", "choose span.mark.~", "span.mark.@#proper-work-whose", "span.mark.@#one-word-name", "span.mark.~#work-its-title", "span.mark.@#words-inside-keep"] },
+      { anchor: "spans.md#loans", order: ["token.writingSpan#opaque-span-role", "word.family.foreign#inside-is-taken", "pending", "span.mark.~", "word.family.foreign#inside-keeps-source", "choose word.family.foreign#lexicon-has-matching", "token.writingSpan#outside-sentence-no", "choose word.family.foreign#convention-person-or"] },
       { anchor: "spans.md#y-spans", order: ["ySpanType#span-under-calls", "ySpanType#only-opaque-span", "ySpanType#decides-which-as", "word.family.foreign"] },
-      { anchor: "spans.md#asides-th", order: ["token.writingSpanSlot#aside-role-letter", "spanSlot.aside#whole-sentence-anywhere", "pending#remarks-on-whole", "spanSlot.aside#unlike-adverb-usually", "spanSlot.aside#never-under-aside", "token.writingSpanSlot#inside-ordinary-ageben", "token.writingSpanSlot#own-act-word", "pending#adds-to-noun", "pending#narrows-comment-to", "spanSlot.aside#one-word-comment", "noise"] },
-      { anchor: "spans.md#pos", order: ["spanSlot.cite#letter-before-bracket", "noise", "spanSlot.aside#cite-or-opaque", "spanSlot.aside#reason-for-sets", "spanSlot.cite#cite-as-verb", "spanSlot.cite#loan-word-opaque", "word.bl (src/grammar/clause/core.ts)"] },
+      { anchor: "spans.md#asides-th", order: ["token.writingSpanSlot#aside-role-letter", "spanSlot.aside#whole-sentence-anywhere", "pending#remarks-on-whole", "spanSlot.aside#unlike-adverb-usually", "spanSlot.aside#never-under-aside", "token.writingSpanSlot#inside-ordinary-ageben", "token.writingSpanSlot#own-act-word", "pending#adds-to-noun", "pending#narrows-comment-to", "spanSlot.aside#one-word-comment", "choose token.writingSpan"] },
+      { anchor: "spans.md#pos", order: ["spanSlot.cite#letter-before-bracket", "spanSlot.aside#cite-or-opaque", "spanSlot.aside#reason-for-sets", "spanSlot.cite#cite-as-verb", "spanSlot.cite#loan-word-opaque", "word.bl (src/grammar/clause/core.ts)"] },
       { anchor: "span-nesting.md#close-forms-complete-editorial-close-all", order: ["closedSpanBracket#closing-bracket-normally", "closedSpanBracket#two-written-marks", "closedSpanBracket#editorial-wording-is", "closedSpanBracket#closes-every-span", "closeMarkOrder", "citeNotAgeben", "closeMarkStray", "sentence.npPackage.WritingSpan"] },
       { anchor: "span-nesting.md#nesting", order: ["closedSpanBracket#spans-nest-when", "spanSlot.cite", "pending", "closedSpanBracket#with-just-inside"] },
     ],

@@ -42,6 +42,13 @@ export const grammar = {
         // MAY keeps text order with a sake on the clause, where a channel commutes (evidentiality.md#evidence-clause)
         ["zalazun vezuyol th{member} thawetham.", "zalazun vezuyol thawetham th{member}."],
       ],
+      reader: { says: [
+        { anchor: "knowing.md#follow-up-endings-may", says: "The order is the settled-to-passing scale (taught here first): `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} settled (the question will be settled, not a firmer guess), `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} the middle and most common reading, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} passing; later stance endings reuse it, each with its own gloss.", name: "order-is-settled" },
+        { anchor: "how-you-feel.md#predicted-feeling", says: "MAY keeps its follow-up endings: `thomal thobathumum.` = … and I will find out whether it is real.", name: "may-keeps-its" },
+      ] },
+      choose: [
+        { anchor: "knowing.md#may", name: "i-think-as", picks: [{ form: "MAY", when: "*I think* as a guess (*could be* fits in its place)" }, { form: "the verb `vevemel` (`zazozon vevemel.`)", when: "*I think* as the act of thinking" }] },
+      ],
     },
     {
       id: "overlay.may.stance",

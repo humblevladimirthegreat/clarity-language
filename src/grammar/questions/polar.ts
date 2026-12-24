@@ -37,9 +37,13 @@ export const grammar = {
         { anchor: "questions.md#polar-particle", says: "Stands alone as a whole turn, or opens a turn before a sentence body (then no `yal` as well: `yaol zazozon vowurol`)." },
         { anchor: "polar-inventory.md#the-six-polar-words", says: "Placement: alone (`yaol`), before a body (`yaol zazozon vowurol`), or as a check-back in the next turn; after polar word + body continue with `/x/`; another polar word after the body only in a new turn." },
         { anchor: "polar-inventory.md#confirming-a-negative", says: "Contrast: `yel zazozon veruvol vul. yaol.` vs `yel zazozon veruvol vul. yuol.` Restate the body after the polar word to make the answer unmistakable (`yel zazozon veruvol vul. yaol veruvol vul.`)." },
+        { anchor: "polar-inventory.md#the-six-polar-words", says: "*not* inside the clause = `zul` / `vul`.", name: "not-inside-clause" },
       ],
       accept: [{ text: "zazozon vowurol. yaol.", teach: true }, { text: "yel zazozon vowurol. yaol zazozon vowurol.", teach: true }, { text: "yel zazozon vowurol. yaol zazozon vowurol.", teach: true }, "zahelan veruvol. yalazun yaol zazozon vowurol.", { text: "yel zazozon vowurol. yaol yuol.", teach: true }, "zazozon vowurol. yel yaol yuol.", { text: "yom vowurol zawan. yuel yuel.", teach: true }, { text: "yel zazozon veruvol vul. yaol veruvol vul.", teach: true }],
       reject: [],
+      reader: { says: [
+        { anchor: "polar-inventory.md#the-six-polar-words", says: "Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle.", name: "thinking-aloud-correction" },
+      ] },
     },
     // ---- the check-back: an act word and a polar word with no body (`addReadingConstructions`, construction-trace.ts).
     // Any act word opens one, and it reads as that act applied to the polar answer: the act word is an `edge:force`
@@ -343,11 +347,9 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "polar-inventory.md#the-six-polar-words", says: "Thinking aloud: `yuol` a correction, `yael` the next step, `yaol` a point you settle.", name: "thinking-aloud-correction", kind: "noise", why: "glosses what three polar words mark when you think aloud on your own; no form is ruled out" },
-      { anchor: "polar-inventory.md#the-six-polar-words", says: "*not* inside the clause = `zul` / `vul`.", name: "not-inside-clause", kind: "noise", why: "a contrast that points to the in-clause denial, whose own rows (joins') state its form; no polar form is read or ruled out here" },
     ],
     order: [
-      { anchor: "polar-inventory.md#the-six-polar-words", order: ["token.polar#six-polar-words", "token.polar#first-vowel-family", "polar.fuller", "token.polar#endings-on-settled", "polar.starter", "tone.scope.word (src/grammar/questions/core.ts)", "sentence.leftEdge.Polar", "noise#thinking-aloud-correction", "noise#not-inside-clause", "polarOrder#turn-edge-slot", "token.polar#endings-closed-vowel", "polarOrder#two-polar-words"] },
+      { anchor: "polar-inventory.md#the-six-polar-words", order: ["token.polar#six-polar-words", "token.polar#first-vowel-family", "polar.fuller", "token.polar#endings-on-settled", "polar.starter", "tone.scope.word (src/grammar/questions/core.ts)", "sentence.leftEdge.Polar", "reader sentence.leftEdge.Polar#thinking-aloud-correction", "sentence.leftEdge.Polar#not-inside-clause", "polarOrder#turn-edge-slot", "token.polar#endings-closed-vowel", "polarOrder#two-polar-words"] },
       { anchor: "polar-inventory.md#check-backs", order: ["reading.checkBack#check-back-act", "reading.checkBack#after-claim-right", "reading.checkBack#after-two-stacked", "polar.pair", "reading.checkBack#polar-word-alone", "reading.checkBack#any-act-word"] },
       { anchor: "polar-inventory.md#confirming-a-negative", order: ["token.polar#question-that-already", "sentence.leftEdge.Polar", "token.polar#offer-words-still"] },
       { anchor: "polar-inventory.md#yes-no-with-single-item-standalone", order: ["reading.shortReply#yes-no-question (src/grammar/fill-ask.ts)", "reading.shortReply#single-item-confirm (src/grammar/fill-ask.ts)", "ask.fillAsk (src/grammar/questions/core.ts)"] },

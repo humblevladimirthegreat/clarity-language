@@ -44,6 +44,7 @@ export const grammar = {
         { anchor: "scope-islands.md#scope-islands", says: "Prefer the scope-taking word first in the island, and spaces inside the braces.", name: "prefer-scope-taking" },
         { anchor: "word-reach.md#reach-sizes", says: "**span**: what its braces or brackets hold: an island's binder (`zazozon { hogugem zodozel gerulol } vayebel.`: `hogugem` reaches only the red dog), a tone mark before a bracket." },
         { anchor: "word-reach.md#boxes", says: "Island (`{ … }`): everything that reaches the clause gets in; its binder reaches only the island (`zazozon { hogugem zodozel gerulol } vayebel.`)." },
+        { anchor: "scope-islands.md#scope-islands", says: "Quoting, asides, mentions and opaque text use spans, not islands.", name: "near-miss" },
       ],
       accept: [
         { text: "zazozon { hogugem zodozel gerulol } vayebel.", teach: true },
@@ -388,12 +389,11 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "scope-islands.md#scope-islands", says: "Quoting, asides, mentions and opaque text use spans, not islands.", kind: "noise", why: "a contrast with spans (spans.md#writing); no form is ruled out" },
-      { anchor: "scope-islands.md#clause-groups", says: "Aloud: a break before the first clause and after the last.", kind: "noise", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
+      { anchor: "scope-islands.md#clause-groups", says: "Aloud: a break before the first clause and after the last.", kind: "noise", about: "sound", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
       { anchor: "scope-islands.md#scope-islands", says: "Box: open, the opposite of a cite: whatever reaches the clause reaches inside; the binder alone stops at the braces.", kind: "pending", why: "the island box's traits (word-reach.md#boxes): the binder's stop is `sentence.unit.islandUnit`'s, but no row field states what a box lets in, such as an act or stance word outside reaching the words inside (run-state R2, Fields)" },
     ],
     order: [
-      { anchor: "scope-islands.md#scope-islands", order: ["sentence.unit.islandUnit#braces-group-chunk", "islandBinder", "sentence.unit.islandUnit#azozon-sees-what", "sentence.unit.islandUnit#join-inside-joins", "sentence.unit.islandUnit#and-join-may", "islandOneSlot", "sentence.islandUnit.unit", "islandEdgeLetter", "reserved.blNoHost (src/grammar/clause/core.ts)", "emptyIsland", "sentence.unit.islandUnit#prefer-scope-taking", "tone.scope.island", "pending", "noise"] },
+      { anchor: "scope-islands.md#scope-islands", order: ["sentence.unit.islandUnit#braces-group-chunk", "islandBinder", "sentence.unit.islandUnit#azozon-sees-what", "sentence.unit.islandUnit#join-inside-joins", "sentence.unit.islandUnit#and-join-may", "islandOneSlot", "sentence.islandUnit.unit", "islandEdgeLetter", "reserved.blNoHost (src/grammar/clause/core.ts)", "emptyIsland", "sentence.unit.islandUnit#prefer-scope-taking", "tone.scope.island", "pending", "sentence.unit.islandUnit#near-miss"] },
       { anchor: "scope-islands.md#clause-groups", order: ["sentence.islandUnit.midJoin#island-may-also", "sentence.islandUnit.midJoin#one-sentence-where", "islandClauseWhole", "islandClauseNested", "islandClauseStandIn", "noise"] },
     ],
   },

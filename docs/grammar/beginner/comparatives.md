@@ -21,7 +21,7 @@ Sections named by data:
 - #comparatives: 8 grammar row cites (src/grammar/)
 - #superlatives-zol-one-name: 8 grammar row cites (src/grammar/)
 - #degree-much-slightly: 4 grammar row cites (src/grammar/)
-- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 13 grammar row cites (src/grammar/)
+- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 12 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- comparatives.md
 -->
 
@@ -33,7 +33,7 @@ English does three different things with a quality like *challenging*. *More …
 
 ### Comparatives (`o`{data-form=parser.JOIN_SERIES.rankMore}) {#comparatives}
 <a id="comparative-shared-scale"></a>
-<!-- Agent summary: *A is more ADJ than B* = both names, then the rank join `zol` (vowel `o`{data-form=parser.JOIN_SERIES.rankMore}), then the adjective they share on `/ɡ/`; the first name ranks higher on that quality: `zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun; `zalazun zazozon zol gamahum.` = the reverse. `zol` goes after both names, never between them like *than*. Says only who ranks higher: both may have the quality. Cue: `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank; the shared `/ɡ/` is the ladder. -->
+<!-- Agent summary: *A is more ADJ than B* = both names, then the rank join `zol` (vowel `o`{data-form=parser.JOIN_SERIES.rankMore}), then the adjective they share on `/ɡ/`; the first name ranks higher on that quality: `zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun; `zalazun zazozon zol gamahum.` = the reverse. `zol` goes after both names, never between them like *than*. Says only who ranks higher: both may have the quality. Cue: `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank. The shared `/ɡ/` is the ladder. -->
 
 To say *Azozon is more challenging than Alazun*, you put two people in order on one quality. The [rank join](joins.md#rank-o) already puts items in order: in `zedudal zogudal zol`, *tea before coffee*, the earlier item outranks the later one. Write both names, then **`zol`**, then the adjective they share (`/ɡ/`), and the first name ranks higher on that quality than the second. (cue: think of `o`{data-form=parser.JOIN_SERIES.rankMore} as *rank*, and of the shared adjective as the ladder the two stand on)
 
@@ -111,7 +111,7 @@ Without the degree word, this is `zazozon zalazun zol gamahum.` again, which say
 <a id="equatives"></a>
 <a id="equative"></a>
 <a id="as-as"></a>
-<!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o`{data-form=parser.JOIN_SERIES.rankMore} then `e`{data-form=parser.JOIN_SERIES.orExactlyOne}), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`zoel`) = exact; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). Unsure whether exact → `zoem` (#when-unsure). A tie says only that the two match, not that either has the quality. A tie has no gap to size, so no `/w/` word goes between it and the adjective. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe`{data-form=parser.JOIN_SERIES.equalRank} ≈ rank then choice (one shared rank). -->
+<!-- Agent summary: *A is as ADJ as B* = both names, then the tie `zoel` (a rank join with two vowels, `o`{data-form=parser.JOIN_SERIES.rankMore} then `e`{data-form=parser.JOIN_SERIES.orExactlyOne}), then the shared adjective on `/ɡ/`: the two have the quality to the same degree (`zazozon zalazun zoel gamahum.`). Ending = how close the match is: closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`zoel`) = exact; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`zoem`) = *about as … as* (`zazozon zalazun zoem gamahum.`). Unsure whether exact → `zoem`. A tie says only that the two match, not that either has the quality. A tie has no gap to size, so no `/w/` word goes between it and the adjective. Near misses: `zol` ranks the first name higher; *is ADJ* = name + adjective (`zazozon gamahum`); *both are ADJ* = *and*-list + adjective (`zazozon zalazun zal gamahum`): each has the quality, no ranking and no match; *both are very ADJ* = the `/w/` word on that list's adjective (`zazozon zalazun zal welazem gamahum`), never after a tie; *walks like* = resemblance, `hewem` (`zazozon vowurol hewem blalazun.`). Cue: `oe`{data-form=parser.JOIN_SERIES.equalRank} ≈ rank, then choice (one shared rank). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #equatives-oe-shared-scale | rows 5a1295733a17 | prose 579d5478b8c7 | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/comparatives/core.ts)

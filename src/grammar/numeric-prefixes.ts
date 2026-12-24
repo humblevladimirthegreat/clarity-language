@@ -215,7 +215,12 @@ export const grammar = {
       id: "word.xFamily.numeric",
       shape: "word",
       summary: "numeric prefix",
-      reader: "`NUM-x-STEM` is a numeric prefix, one word like English *quasi-*, *proto-*, *multi-*, *tri-*: the number says what kind of stem it is, and the word is a kind of the stem, never a count of things in the sentence. `z-infinity-x-love` = the essence of love; `z-grain-x-love` = a grain of love; `z-void-x-fear` = a void of fear; `z-quasi-x-friend` = a quasi-friend; `z-origin-x-love` = love in its beginning form; `z-telos-x-story` = the story's final form; `z-poly-x-faith` = multi-faith; `v-de-x-tale` = to de-tale; `z-three-x-discourse` = a three-part dialogue; `d-1st-x-pencil` = a first draft. `.about` on the number is approximate: `d-three.about-x-discourse` = a roughly three-part dialogue.",
+      reader: {
+        prompt: "`NUM-x-STEM` is a numeric prefix, one word like English *quasi-*, *proto-*, *multi-*, *tri-*: the number says what kind of stem it is, and the word is a kind of the stem, never a count of things in the sentence. `z-infinity-x-love` = the essence of love; `z-grain-x-love` = a grain of love; `z-void-x-fear` = a void of fear; `z-quasi-x-friend` = a quasi-friend; `z-origin-x-love` = love in its beginning form; `z-telos-x-story` = the story's final form; `z-poly-x-faith` = multi-faith; `v-de-x-tale` = to de-tale; `z-three-x-discourse` = a three-part dialogue; `d-1st-x-pencil` = a first draft. `.about` on the number is approximate: `d-three.about-x-discourse` = a roughly three-part dialogue.",
+        says: [
+          { anchor: "numeric-derivation.md#numeric-derivation", says: "Own tables only where the sense does not follow: limit bodies, quasi-, privative `-N`, wiped rank `#0e`; other bodies = the rule applied." },
+        ],
+      },
       // Every role letter parses (bl- and gl- too, which `Letter` has no member for); on `th` the word is a stance word built
       // on its root (tone-marks.md#speech-manner), so the reader keys it slot:stance.
       slots: [{ roles: ["subject", "object", "extraNoun", "verb", "adjective", "nextDescriber", "adverb", "stance", "act", "joiner"] }],
@@ -334,6 +339,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", says: "`-e-xROOT` (spelled `ruwu`{data-form=form.numberMarker.minus+form.numberWord.exponentDown} + `x`{data-form=form.wordMark.compoundSeam}) = quasi-ROOT: the kind's shape without a full claim that the thing is that kind.", name: "spelled-quasi-root" },
         { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", says: "`zahelan gahuyayel.` is a friend / `zahelan gruwuxahuyayel.` is a quasi-friend.", name: "is-friend-is" },
         { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", says: "Any role letter: `zruwuxahuyayel` noun, `vruwuxahuyayel` verb, `gruwuxezazem` adjective, `glruwuxezazem zahuyayel` adjective before its noun (a quasi-official friend), `hruwuxezazem` adverb, `wruwuxubemum gubemum` extra detail, `yruwuxahuyayel` interjection, `xruwuxahuyayel` topic (now, about a quasi-friend).", name: "any-role-letter" },
+        { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", says: "No root → a number: `gruwul` just short.", name: "near-miss" },
       ],
       accept: [
         "zruwuxahuyayel vayebel.", { text: "zruwuxahuyayel", teach: true }, { text: "zahelan gruwuxahuyayel.", teach: true }, "zazozon vruwuxahuyayel.",
@@ -442,6 +448,8 @@ export const grammar = {
         { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "`+0xROOT` emptied or resettable (`dramoxaram` a wiped debt), `-0` won't zero (`drumoxaram`); any role letter.", name: "emptied-or-resettable" },
         { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "`-exROOT` void of the kind ≠ `+0xROOT` a resettable instance: `gruwaxeguyom` void of hope / `grumoxeguyom` hope that won't go to zero.", name: "void-of-kind" },
         { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "Seam `mx`{data-form=form.wordMark.approximateSeam} → nearly wiped (`dramomxaram`).", name: "seam-nearly-wiped" },
+        { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "`#N` is a different job (which order).", name: "is-different-job" },
+        { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "Stronger wipe → `+0exROOT`; with no root, `vramowal` annihilate.", name: "stronger-wipe-with" },
       ],
       accept: ["zragexezuyol vayebel.", "zrubaxadowem vayebel.", "zazozon vramoxodoram.", "zramomxaram vayebel.", { text: "zazozon dramoxaram vayebel.", teach: true }, { text: "zazozon dradoxabewom vayebel.", teach: true },
         { text: "zazozon drumoxaram vayebel.", teach: true },
@@ -471,6 +479,9 @@ export const grammar = {
         "zrawabayamoxaram vayebel.", "zrawudoyamoxaram vayebel.", "zrawadoyamoxaram vayebel.", "zruwudoyamoxaram vayebel.", { text: "zazozon dramowaxaram vayebel.", teach: true },
       ],
       reject: ["zrumowadoxaram vayebel."],
+      reader: { says: [
+        { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", says: "Free `grawamol` (`mo`{data-form=form.digit.zero} = the exponent's own digit, no mantissa) = order of magnitude 0, not a wipe." },
+      ] },
     },
     {
       id: "numeric.body.rankWiped",
@@ -497,9 +508,15 @@ export const grammar = {
         { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "`zalazun drobaxobewom varuyol.` a first draft (kind) / `zalazun dobewom grobal varuyol.` the first draft in the series (free `g#N` after the noun) / `zalazun drabaxobewom varuyol.` a single draft (`+1` = parts).", name: "first-draft-kind" },
         { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "`#1` first-class, `#2` secondary, `#3` tertiary, `#4` to `#9` Nth-order, `#0` zeroth-order.", name: "first-class-secondary" },
         { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "Any role letter, as on a free rank (free `v#1` take 1st place, `y#1` First!): `zrodoxobewom`, `vrobaxamahum`, `grodoxumunom`, `hromoxaborom`, `wrogexezuyol gezuyol`, `yrobaxobewom`.", name: "any-role-letter" },
+        { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated.", name: "stage-between-first" },
+        { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "`_N` = which code.", name: "which-code" },
       ],
       accept: ["zazozon drobaxobewom vayebel.", "zromoxaborom vayebel.", { text: "zalazun drobaxobewom varuyol.", teach: true }],
       reject: [],
+      choose: [
+        { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", name: "lacks-n-parts", picks: [{ form: "`-N`", when: "lacks N parts" }] },
+        { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", name: "digits-that-are", picks: [{ form: "the label marker `_`", when: "digits that are a code, not a rank" }] },
+      ],
     },
     {
       // A code's fields are of any length (digit-strings.md#code-fields), unlike a count's groups; a code may hold a decimal point.
@@ -526,6 +543,10 @@ export const grammar = {
         { text: "zazozon drebaxubewal vayebel.", teach: true },
       ],
       reject: [],
+      choose: [
+        { anchor: "numeric-derivation.md#label-code-sense", name: "number-only-argument", picks: [{ form: "a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12", when: "the number is only an argument of an ordinary noun" }, { form: "the prefix: `zazozon drebadoxurahal vayebel.` room-12 as a coded kind", when: "the number is part of the kind" }] },
+        { anchor: "numeric-derivation.md#label-code-sense", name: "cite-numbered-point", picks: [{ form: "free `x_…`", when: "citing a numbered point" }, { form: "free `v_…`", when: "dialing or entering a code" }] },
+      ],
     },
     {
       // A `1` mantissa is the special value `1e` (`bawa`, `bawu`), which counts no digit; any other mantissa is digits before a bare tail.
@@ -545,6 +566,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#hyperbole-sense", says: "`+1exROOT` gazillion- (`zrabawaxazulam`), `+1e-xROOT` gazillionth- (`zrabawuxadevem`), `#1exROOT` umpteenth- (`zrobawaxoguvol`).", name: "gazillion-gazillionth-umpteenth" },
         { anchor: "numeric-derivation.md#hyperbole-sense", says: "Mantissa of several digits or a decimal, on any of its markers: body `+12e` (`zrabadowaxazulam` a twelve-gazillion mess).", name: "mantissa-of-several" },
         { anchor: "numeric-derivation.md#hyperbole-sense", says: "Free `hrobawal` = for the gazillionth time (clause adverb); prefix `zrobawaxayam` = an umpteenth co-participation (noun kind).", name: "free-for-gazillionth" },
+        { anchor: "numeric-derivation.md#hyperbole-sense", says: "Not hyperbole: exponent digits after `wa`{data-form=form.numberWord.exponentUp} / `wu`{data-form=form.numberWord.exponentDown} = a part count (`+3e3`); `+0e-1` = the kind measured as zero to the tenths (`zrawubayamoxobevam`).", name: "near-miss" },
       ],
       accept: [
         "zrabawaxazulam vayebel.", "zrabawuxadevem vayebel.", "zrobawaxoguvol vayebel.", "zrobawuxazulam vayebel.",
@@ -620,6 +642,7 @@ export const grammar = {
         { anchor: "numeric-derivation.md#portion-of-a-kind", says: "`yo`{data-form=form.numberWord.percent} is last in the body, right before `x`{data-form=form.wordMark.compoundSeam}: `+50%` = `ra`{data-form=form.numberMarker.plus} `za`{data-form=form.digit.five} `mo`{data-form=form.digit.zero} `yo`{data-form=form.numberWord.percent} (`grazamoyoxunugem` a half-truth), `+25%` (`zradozayoxunugem` a quarter-truth).", name: "is-last-in" },
         { anchor: "numeric-derivation.md#portion-of-a-kind", says: "Pair: `zemunam gunugem.` a fact / `zemunam grazamoyoxunugem.` a half-truth.", name: "pair-fact-half" },
         { anchor: "numeric-derivation.md#portion-of-a-kind", says: "Quasi- (`ruwu`{data-form=form.numberMarker.minus+form.numberWord.exponentDown}) = the kind's shape, no amount; a percent body = how much.", name: "quasi-kind-s" },
+        { anchor: "numeric-derivation.md#portion-of-a-kind", says: "Free percent after a noun = a share of the things, each a whole one: `zazozon dunugemx g+50% vayebel.` half of the facts.", name: "near-miss" },
       ],
       accept: ["zrageyoxezuyol vayebel.", { text: "zemunam grazamoyoxunugem.", teach: true }],
       // `yo` closes the body, right before the `x`.
@@ -635,6 +658,8 @@ export const grammar = {
       agentText: [
         { anchor: "numeric-derivation.md#rank-from-the-end", says: "Example of the prefix rule: a free rank from the end (`#-N`, stacked marker `ruo`{data-form=form.numberMarker.rankFromEnd}) is a body too; before `x`{data-form=form.wordMark.compoundSeam} = which rank the kind holds, counted back from the end: `#-1xROOT` the last of its kind (`druobaxobewom` a last draft), `#-2` second to last (`druodoxobewom`).", name: "example-of-prefix" },
         { anchor: "numeric-derivation.md#rank-from-the-end", says: "Pair: `zalazun druobaxobewom varuyol.` a last draft (kind) / `zalazun dobewom gruobal varuyol.` the last draft in this stack (free `g#-1` after the noun).", name: "pair-last-draft" },
+        { anchor: "numeric-derivation.md#rank-from-the-end", says: "`ro`{data-form=form.numberMarker.rank} counts from the start (`drobaxobewom` a first draft).", name: "counts-from-start" },
+        { anchor: "numeric-derivation.md#rank-from-the-end", says: "Digitless `#e` = the kind's final form, what it is when finished (`drowaxonom`); `#-1` = a place in a run.", name: "digitless-kind-s" },
       ],
       accept: ["zruobaxezuyol vayebel.", { text: "zalazun druobaxobewom varuyol.", teach: true }],
       reject: [],
@@ -649,9 +674,13 @@ export const grammar = {
       agentText: [
         { anchor: "numeric-derivation.md#label-below-zero", says: "Example of the prefix rule: a free label below zero (`_-N`, stacked marker `rue`{data-form=form.numberMarker.negativeLabel}) is a body too; before `x`{data-form=form.wordMark.compoundSeam} = item −N, the code below zero part of the kind (`druebaxurahal` room −1, `zruebaxubewal` sample −1).", name: "example-of-prefix" },
         { anchor: "numeric-derivation.md#label-below-zero", says: "Pair: `zazozon druebaxurahal vayebel.` room −1 as a coded kind / `zazozon durahal gruebal vayebel.` the room numbered −1 (free label after the noun).", name: "pair-room-as" },
+        { anchor: "numeric-derivation.md#label-below-zero", says: "`re`{data-form=form.numberMarker.label} is the plain label (`drebadoxurahal` room-12).", name: "is-plain-label" },
       ],
       accept: ["zruebaxezuyol vayebel.", { text: "zazozon druebaxurahal vayebel.", teach: true }],
       reject: [],
+      choose: [
+        { anchor: "numeric-derivation.md#label-below-zero", name: "prefix-when-code", picks: [{ form: "the prefix", when: "the code is part of what the thing is" }, { form: "a free label", when: "the number is only an argument of an ordinary noun" }] },
+      ],
     },
     {
       id: "numeric.body.percentPoints",
@@ -758,6 +787,9 @@ export const grammar = {
       // The count compares by its value, as a free count does (equal.ts `countValues`); a bare size is no count.
       same: [["zalazun drawageyagexobeval vayebel.", "zalazun dragethemomomoxobeval vayebel."], ["zrawubayadozaxonom vayebel.", "zradoyezaxonom vayebel."]],
       differ: [["zrawagexadowem vayebel.", "zrabamomomoxadowem vayebel."]],
+      choose: [
+        { anchor: "numeric-derivation.md#part-count-with-exponent", picks: [{ form: "the exponent", when: "a count you would write with an exponent as a free number" }, { form: "plain digits", when: "any other count" }] },
+      ],
     },
     {
       id: "numeric.body.hyperboleMinus",
@@ -1075,41 +1107,23 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "numeric-derivation.md#numeric-derivation", says: "Own tables only where the sense does not follow: limit bodies, quasi-, privative `-N`, wiped rank `#0e`; other bodies = the rule applied.", kind: "noise", why: "a page overview of which bodies get a table of their own; no form is ruled out" },
-      { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", says: "No root → a number: `gruwul` just short.", kind: "noise", why: "*no root* names a free number, another page's form" },
-      { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "No per-digit sense: a coined word may settle on a narrower sense of its count (`zrahuxuhuyom` a framed judgment), which belongs to that word; a newly coined `+N` word = the plain count.", name: "no-per-digit", kind: "noise", why: "a coined word's own sense is the lexicon's, and the plain count is the reading the section's first sentence states (numeric.body.parts)" },
-      { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "`#N` is a different job (which order).", name: "is-different-job", kind: "noise", why: "a pointer to the rank body, which numeric.body.rank states" },
-      { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "Stronger wipe → `+0exROOT`; with no root, `vramowal` annihilate.", name: "stronger-wipe-with", kind: "noise", why: "a pointer to the total null, which numeric.body.zeroExponent states; *no root* names a free number, another page's form" },
-      { anchor: "numeric-derivation.md#part-count-with-exponent", says: "Pick the exponent for a count you would write that way as a free number; plain digits otherwise.", kind: "noise", why: "advice: a choice between two accepted forms" },
-      { anchor: "numeric-derivation.md#portion-of-a-kind", says: "Free percent after a noun = a share of the things, each a whole one: `zazozon dunugemx g+50% vayebel.` half of the facts.", kind: "noise", why: "a free percent after a noun is another page's form (measures-and-percent.md#percent-and-percentage-points)" },
-      { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", says: "Free `grawamol` (`mo`{data-form=form.digit.zero} = the exponent's own digit, no mantissa) = order of magnitude 0, not a wipe.", kind: "noise", why: "spells out one free-number example; no form is ruled out" },
-      { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "A stage between `#e-` first form and `#e` final form; `#0e` = rank annihilated.", name: "stage-between-first", kind: "noise", why: "a pointer to the limit bodies and the wiped rank, which numeric.body.origin, numeric.body.telos and numeric.body.rankWiped state" },
-      { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "Lacks N parts → `-N`.", name: "lacks-n-parts", kind: "noise", why: "a pointer to the privative, which numeric.body.parts states" },
-      { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "Digits that are a code, not a rank → the label marker `_`.", name: "digits-that-are", kind: "noise", why: "a pointer to the label body, which numeric.body.code states" },
-      { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", says: "`_N` = which code.", name: "which-code", kind: "noise", why: "a pointer to the label body, which numeric.body.code states" },
-      { anchor: "numeric-derivation.md#rank-from-the-end", says: "`ro`{data-form=form.numberMarker.rank} counts from the start (`drobaxobewom` a first draft).", name: "counts-from-start", kind: "noise", why: "a pointer to the rank from the start, which numeric.body.rank states" },
-      { anchor: "numeric-derivation.md#rank-from-the-end", says: "Digitless `#e` = the kind's final form, what it is when finished (`drowaxonom`); `#-1` = a place in a run.", name: "digitless-kind-s", kind: "noise", why: "a pointer to the final form, which numeric.body.telos states" },
-      { anchor: "numeric-derivation.md#label-code-sense", says: "Number only an argument of an ordinary noun → ordinary syntax, a free label after the noun: `zazozon durahal g_12 vayebel.` the room numbered 12 / `zazozon drebadoxurahal vayebel.` room-12 as a coded kind.", name: "number-only-argument", kind: "noise", why: "advice: a choice between two accepted forms" },
-      { anchor: "numeric-derivation.md#label-code-sense", says: "Cite a numbered point → free `x_…`; dial or enter a code → free `v_…`.", name: "cite-numbered-point", kind: "noise", why: "free `x_…` and `v_…` are free numbers, another page's form" },
-      { anchor: "numeric-derivation.md#label-below-zero", says: "`re`{data-form=form.numberMarker.label} is the plain label (`drebadoxurahal` room-12).", name: "is-plain-label", kind: "noise", why: "a pointer to the plain label, which numeric.body.code states" },
-      { anchor: "numeric-derivation.md#label-below-zero", says: "Prefix when the code is part of what the thing is; free label when the number is only an argument of an ordinary noun.", name: "prefix-when-code", kind: "noise", why: "advice: a choice between two accepted forms" },
-      { anchor: "numeric-derivation.md#hyperbole-sense", says: "Not hyperbole: exponent digits after `wa`{data-form=form.numberWord.exponentUp} / `wu`{data-form=form.numberWord.exponentDown} = a part count (`+3e3`); `+0e-1` = the kind measured as zero to the tenths (`zrawubayamoxobevam`).", kind: "noise", why: "a pointer to the part count with an exponent and the zero × exponent body, which numeric.body.partsExponent and numeric.body.zeroExponent state" },
+      { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", says: "No per-digit sense: a coined word may settle on a narrower sense of its count (`zrahuxuhuyom` a framed judgment), which belongs to that word; a newly coined `+N` word = the plain count.", name: "no-per-digit", kind: "noise", about: "lexicon", why: "a coined word's own sense is the lexicon's, and the plain count is the reading the section's first sentence states (numeric.body.parts)" },
     ],
     order: [
-      { anchor: "numeric-derivation.md#numeric-derivation", order: ["word.xFamily.numeric#rule-any-free", "word.xFamily.numeric#shape-pos-number", "numeric.ending#body-free-number", "word.xFamily.numeric#says-what-kind", "numeric.approx", "numeric.spelledBody", "noise", "word.xFamily.numeric#role-letter-may", "numeric.ending#ending-as-on", "numeric.plural"] },
+      { anchor: "numeric-derivation.md#numeric-derivation", order: ["word.xFamily.numeric#rule-any-free", "word.xFamily.numeric#shape-pos-number", "numeric.ending#body-free-number", "word.xFamily.numeric#says-what-kind", "numeric.approx", "numeric.spelledBody", "reader word.xFamily.numeric", "word.xFamily.numeric#role-letter-may", "numeric.ending#ending-as-on", "numeric.plural"] },
       { anchor: "numeric-derivation.md#limit-polarity-stage", order: ["numeric.body.infinity#digitless-body-root", "numeric.body.infinity#essence-grain-void", "numeric.body.telos", "numeric.body.grain"] },
-      { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", order: ["numeric.body.quasi#spelled-quasi-root", "numeric.body.quasi#is-friend-is", "numeric.body.quasi#any-role-letter", "noise", "numeric.body.quasiN#quasi-n-as", "numeric.body.quasiN#contrast-real-mutual", "numeric.reserved.quasiZero"] },
-      { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", order: ["numeric.body.parts#one-digit-plus", "numeric.body.parts#mutual-one-sided", "noise#no-per-digit", "noise#is-different-job", "numeric.body.parts#emptied-or-resettable", "numeric.body.parts#void-of-kind", "numeric.body.parts#seam-nearly-wiped", "noise#stronger-wipe-with"] },
+      { anchor: "numeric-derivation.md#quasi-the-shape-of-a-kind", order: ["numeric.body.quasi#spelled-quasi-root", "numeric.body.quasi#is-friend-is", "numeric.body.quasi#any-role-letter", "numeric.body.quasi#near-miss", "numeric.body.quasiN#quasi-n-as", "numeric.body.quasiN#contrast-real-mutual", "numeric.reserved.quasiZero"] },
+      { anchor: "numeric-derivation.md#scalar-digit-morphs-n-n", order: ["numeric.body.parts#one-digit-plus", "numeric.body.parts#mutual-one-sided", "noise#no-per-digit", "numeric.body.parts#is-different-job", "numeric.body.parts#emptied-or-resettable", "numeric.body.parts#void-of-kind", "numeric.body.parts#seam-nearly-wiped", "numeric.body.parts#stronger-wipe-with"] },
       { anchor: "numeric-derivation.md#longer-part-count", order: ["numeric.body.partsLong#example-of-prefix", "numeric.body.partsLong#several-digits-twelve", "numeric.body.decimal", "numeric.body.groups", "numeric.spelledBody", "numeric.body.partsLong#pair-twelve-dialogues", "numeric.body.privativeLong"] },
-      { anchor: "numeric-derivation.md#part-count-with-exponent", order: ["numeric.body.partsExponent#example-of-prefix", "numeric.body.partsExponent#body-piece-puzzle", "numeric.body.partsExponent#negative-exponent-as", "numeric.body.privativeLong", "noise"] },
+      { anchor: "numeric-derivation.md#part-count-with-exponent", order: ["numeric.body.partsExponent#example-of-prefix", "numeric.body.partsExponent#body-piece-puzzle", "numeric.body.partsExponent#negative-exponent-as", "numeric.body.privativeLong", "choose numeric.body.partsExponent"] },
       { anchor: "numeric-derivation.md#thousands-of-a-kind", order: ["numeric.body.magnitude#example-of-prefix", "numeric.body.magnitude#each-exponent-digit", "numeric.body.magnitude#pair-thousands-of", "numeric.body.magnitude#exponent-or-more", "numeric.body.magnitude#by-what-follows"] },
-      { anchor: "numeric-derivation.md#portion-of-a-kind", order: ["numeric.body.percent#example-of-prefix", "numeric.body.percent#is-last-in", "numeric.body.percent#pair-fact-half", "noise", "numeric.body.percent#quasi-kind-s"] },
-      { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", order: ["numeric.body.zeroExponent#zero-exponent-body", "numeric.body.zeroExponent#digitless-bodies-marker", "numeric.body.zeroExponent#exponent-with-digits", "numeric.body.zeroExponent#totally-wiped-absolute", "numeric.body.zeroExponent#emptiness-chain-void", "numeric.body.zeroExponent#spelling-digitless-closes", "noise", "numeric.body.zeroExponent#any-role-letter", "numeric.body.rankWiped"] },
-      { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", order: ["numeric.body.rank#spoken-digit-which", "numeric.body.rank#first-draft-kind", "numeric.body.rank#first-class-secondary", "numeric.body.rankLong", "noise#stage-between-first", "noise#lacks-n-parts", "noise#digits-that-are", "numeric.body.rank#any-role-letter", "noise#which-code"] },
-      { anchor: "numeric-derivation.md#rank-from-the-end", order: ["numeric.body.rankFromEnd#example-of-prefix", "noise#counts-from-start", "numeric.body.rankFromEnd#pair-last-draft", "noise#digitless-kind-s"] },
-      { anchor: "numeric-derivation.md#label-code-sense", order: ["numeric.body.code#item-n-body", "numeric.body.code#bears-code-code", "numeric.body.codeLetters", "numeric.body.code#fields-with-as", "noise#number-only-argument", "noise#cite-numbered-point", "numeric.body.code#digitless-what-kind"] },
-      { anchor: "numeric-derivation.md#label-below-zero", order: ["numeric.body.codeBelowZero#example-of-prefix", "noise#is-plain-label", "numeric.body.codeBelowZero#pair-room-as", "noise#prefix-when-code"] },
-      { anchor: "numeric-derivation.md#hyperbole-sense", order: ["numeric.body.hyperbole#mantissa-digitless-exponent", "numeric.body.hyperbole#gazillion-gazillionth-umpteenth", "numeric.body.hyperboleMinus", "numeric.body.hyperbole#mantissa-of-several", "noise", "numeric.body.infinity", "numeric.body.hyperbole#free-for-gazillionth"] },
+      { anchor: "numeric-derivation.md#portion-of-a-kind", order: ["numeric.body.percent#example-of-prefix", "numeric.body.percent#is-last-in", "numeric.body.percent#pair-fact-half", "numeric.body.percent#near-miss", "numeric.body.percent#quasi-kind-s"] },
+      { anchor: "numeric-derivation.md#a-kind-wiped-out-or-left-as-a-residue", order: ["numeric.body.zeroExponent#zero-exponent-body", "numeric.body.zeroExponent#digitless-bodies-marker", "numeric.body.zeroExponent#exponent-with-digits", "numeric.body.zeroExponent#totally-wiped-absolute", "numeric.body.zeroExponent#emptiness-chain-void", "numeric.body.zeroExponent#spelling-digitless-closes", "reader numeric.body.zeroExponent", "numeric.body.zeroExponent#any-role-letter", "numeric.body.rankWiped"] },
+      { anchor: "numeric-derivation.md#ordinal-digit-morphs-n", order: ["numeric.body.rank#spoken-digit-which", "numeric.body.rank#first-draft-kind", "numeric.body.rank#first-class-secondary", "numeric.body.rankLong", "numeric.body.rank#stage-between-first", "choose numeric.body.rank#lacks-n-parts", "choose numeric.body.rank#digits-that-are", "numeric.body.rank#any-role-letter", "numeric.body.rank#which-code"] },
+      { anchor: "numeric-derivation.md#rank-from-the-end", order: ["numeric.body.rankFromEnd#example-of-prefix", "numeric.body.rankFromEnd#counts-from-start", "numeric.body.rankFromEnd#pair-last-draft", "numeric.body.rankFromEnd#digitless-kind-s"] },
+      { anchor: "numeric-derivation.md#label-code-sense", order: ["numeric.body.code#item-n-body", "numeric.body.code#bears-code-code", "numeric.body.codeLetters", "numeric.body.code#fields-with-as", "choose numeric.body.code#number-only-argument", "choose numeric.body.code#cite-numbered-point", "numeric.body.code#digitless-what-kind"] },
+      { anchor: "numeric-derivation.md#label-below-zero", order: ["numeric.body.codeBelowZero#example-of-prefix", "numeric.body.codeBelowZero#is-plain-label", "numeric.body.codeBelowZero#pair-room-as", "choose numeric.body.codeBelowZero#prefix-when-code"] },
+      { anchor: "numeric-derivation.md#hyperbole-sense", order: ["numeric.body.hyperbole#mantissa-digitless-exponent", "numeric.body.hyperbole#gazillion-gazillionth-umpteenth", "numeric.body.hyperboleMinus", "numeric.body.hyperbole#mantissa-of-several", "numeric.body.hyperbole#near-miss", "numeric.body.infinity", "numeric.body.hyperbole#free-for-gazillionth"] },
     ],
   },
 } satisfies GrammarFile;

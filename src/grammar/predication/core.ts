@@ -48,6 +48,7 @@ export const grammar = {
         { anchor: "predication.md#existence", says: "When the point is what the thing is like → `/ɡ/` word and no `vuzuvem`: noun + `/ɡ/` word is that one claim whatever the noun's ending; a new noun (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}) brings its thing in anyway (`zodozel gelazem.` = a dog is big); a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or resumed noun (`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}) is already known (`zodozer gelazem.` = the dog is big)." },
         { anchor: "predication.md#identity", says: "A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer." },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", says: "the kind word stays on `/ɡ/` after the name, unchanged (`zazozon godozel.` = Azozon is a dog); one more word says how firmly the kind holds." },
+        { anchor: "how-you-feel.md#feeling-label", says: "Body sentence (`zobal gegewal.`) is about a body part; label (`zuwen gevemul.`) is about you and names the feeling.", name: "body-sentence-is" },
       ],
       accept: [{ text: "zazozon gebayol.", teach: true }, { text: "zazozon gamahum.", teach: true }, { text: "zazozon godozel.", teach: true }, { text: "zodozel gonumul gelazem.", teach: true }, { text: "zazozon godozel gelazem.", teach: true }, { text: "zodozel gelazem.", teach: true }, { text: "zodozer gelazem.", teach: true }, { text: "zogozelx gragel.", teach: true }],
       reject: [],
@@ -167,6 +168,9 @@ export const grammar = {
         ["zazozon gebayol.", "zazozon gorel blebayol."],
         ["zalazun zazozon zal gorel blagayulx.", "zalazun zazozon zal gorelx blagayulx."],
         ["zalazun gorel blazozon.", "zalazun gorem blazozon."],
+      ],
+      choose: [
+        { anchor: "label-reach.md#identity-endings", picks: [{ form: "`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}", when: "you claim the match outright" }, { form: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}", when: "only *basically*" }] },
       ],
     },
     // The `/ɡ/` host's hosted `/b/` reads `slot:hosted`, the key of a hosted word. The row is homed where its key is
@@ -290,22 +294,18 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "predication.md#classification", says: "Called classification: it puts someone in a category.", kind: "noise", why: "the name of the construction; it rules out no form" },
-      { anchor: "predication.md#in-progress", says: "event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it (`zazozon gowurol.` = Azozon is walking).", name: "event-root-walk", kind: "noise", why: "what an event root means as the predicate, whose form `sentence.unit.predicate` backs; it rules out no form" },
-      { anchor: "predication.md#in-progress", says: "The same root as the verb reports the event without saying it is under way (`zazozon vowurol.` = Azozon walks).", name: "same-root-as", kind: "noise", why: "what the plain verb means against the `/ɡ/` form; it rules out no form" },
-      { anchor: "predication.md#in-progress", says: "Ending picks the sense as always: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday event, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its abstract sense (`guvuvum` = struggling).", name: "ending-picks-sense", kind: "noise", why: "*as always* recaps the ending rule of word-endings.md#abstract-m (`word.ending.abstract`), backed there; no form is ruled out" },
-      { anchor: "label-reach.md#identity-endings", says: "Claim the match outright → `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}; only *basically* → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.", kind: "noise", why: "advice on choosing the ending; both the `gorel` and the `gorem` pair are accepted" },
+      { anchor: "predication.md#classification", says: "Called classification: it puts someone in a category.", kind: "noise", about: "remark", why: "the name of the construction; it rules out no form" },
       { anchor: "predication.md#in-progress", says: "A thing root on `/ɡ/` stays a kind (`godozel` = is a dog).", name: "thing-root-on", kind: "pending", why: "a reading rule (only an event sense reads as under way): the predicate reads every `/ɡ/` root alike, as `isa`, and no field can state a root's sense as an event" },
       { anchor: "predication.md#in-progress", says: "One way: *is walking* gives *walks* and clashes with *doesn't walk*; *walks* does not give *is walking*.", name: "one-way-is", kind: "pending", why: "what follows from an event root (the user's decision 3 of story solver-reading-rulings): no solver row gives it yet, since no field states a root's sense as an event" },
     ],
     order: [
       { anchor: "predication.md#property-is-adj", order: ["sentence.unit.predicate#x-is-adj", "sentence.npPackage.gPackage (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#several-bare-words", "predicateAfterVerb", "word.ending.abstract (src/grammar/endings.ts)"] },
       { anchor: "predication.md#classification", order: ["sentence.unit.predicate#x-is-kind", "sentence.unit.predicate#with-quality-after", "noise", "sentence.npPackage.Z (src/grammar/clause/core.ts)"] },
-      { anchor: "predication.md#in-progress", order: ["noise#event-root-walk", "noise#same-root-as", "pending#one-way-is", "noise#ending-picks-sense", "sentence.npPackage.gPackage (src/grammar/clause/modifiers.ts)", "pending#thing-root-on"] },
+      { anchor: "predication.md#in-progress", order: ["reader sentence.npPackage.gPackage#event-root-walk (src/grammar/clause/modifiers.ts)", "reader sentence.npPackage.gPackage#same-root-as (src/grammar/clause/modifiers.ts)", "pending#one-way-is", "reader sentence.npPackage.gPackage#ending-picks-sense (src/grammar/clause/modifiers.ts)", "sentence.npPackage.gPackage (src/grammar/clause/modifiers.ts)", "pending#thing-root-on"] },
       { anchor: "predication.md#existence", order: ["reading.existence#there-is-x", "reading.existence#always-write-verb", "reading.existence#yes-no-question", "sentence.unit.predicate"] },
       { anchor: "predication.md#identity", order: ["overlay.identity.adjective#two-labels-for", "joinlessRun (src/grammar/joins/lists.ts)", "sentence.unit.predicate", "overlay.identity.adjective#no-word-after"] },
       { anchor: "label-reach.md#how-firmly-a-kind-holds", order: ["sentence.unit.predicate", "sentence.gPackage.W (src/grammar/clause/modifiers.ts)", "restrictor.always (src/grammar/restrictors/core.ts)", "joinSeries.not (src/grammar/joins/lists.ts)", "sentence.unit.hCoord#placement-follows-attachment (src/grammar/clause/modifiers.ts)", "sentence.unit.hCoord#has-operand-reach (src/grammar/clause/modifiers.ts)", "sentence.unit.hCoord#english-can-put (src/grammar/clause/modifiers.ts)"] },
-      { anchor: "label-reach.md#identity-endings", order: ["sentence.gPackage.B#identity-first-label", "overlay.identity.adjective", "sentence.gPackage.B#leave-match-open", "noise", "joinSeries.not (src/grammar/joins/lists.ts)", "reading.looseIdentityHostless", "sentence.npPackage.gPackage (src/grammar/clause/modifiers.ts)", "sentence.gPackage.B#ordinary-noun-coin"] },
+      { anchor: "label-reach.md#identity-endings", order: ["sentence.gPackage.B#identity-first-label", "overlay.identity.adjective", "sentence.gPackage.B#leave-match-open", "choose overlay.identity.adjective", "joinSeries.not (src/grammar/joins/lists.ts)", "reading.looseIdentityHostless", "sentence.npPackage.gPackage (src/grammar/clause/modifiers.ts)", "sentence.gPackage.B#ordinary-noun-coin"] },
     ],
   },
 } satisfies GrammarFile;

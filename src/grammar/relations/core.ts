@@ -57,6 +57,9 @@ export const grammar = {
       ],
       accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }],
       reject: [],
+      choose: [
+        { anchor: "relations.md#likeness", name: "choice-match-is", picks: [{ form: "the equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`)", when: "the match is the whole claim" }, { form: "`wewem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}", when: "the sentence is about one thing and the other is only the measure" }] },
+      ],
     },
     // The likeness pair (`gPackage` with a `/w/` likeness word): `/w/` + plain `/b/` model + `/ɡ/` adjective. All three
     // ids read `slot:likeness` (classes.ts, the likeness-pair regex).
@@ -376,6 +379,7 @@ export const grammar = {
         { anchor: "social-ties.md#genitive", says: "A person on the left parses but is odd: `om` = that person is in B's use, `gegunum` = B owns them (`zazozon om blalazun vowurol.`, `zazozon gegunum blalazun vowurol.`), so *Azozon's friend* takes neither.", name: "person-on-left" },
         { anchor: "social-ties.md#genitive", says: "A feeling or trait on the left reads the same, *in B's use*, so it is odd too, since B has it rather than uses it (`zazozon devemul om blalazun vayebel.`); B's own trait = `/ɡ/` word on B.", name: "feeling-or-trait" },
         { anchor: "social-ties.md#genitive", says: "*for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`).", name: "for-b-on" },
+        { anchor: "social-ties.md#social-relations", says: "a person tied to a person: `om` doesn't say it (after a person = *in B's use*, #genitive).", name: "person-tied-to" },
       ],
       accept: [
         { text: "zodozel om blazozon veruvol.", teach: true },
@@ -399,6 +403,15 @@ export const grammar = {
         ["zodozel gelazem om blazozon vezuvel.", "zodozel om blazozon gelazem vezuvel."],
         // `om` goes with the noun B uses; `ol` + `/b/` goes with the act and names who it is meant for.
         ["zazozon dogobal om blalazun vuruyel.", "zazozon dogobal vuruyel ol blalazun."],
+      ],
+      reader: { says: [
+        { anchor: "fill-ask-jobs.md#whose", says: "`om` says the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun uses the thing, so the question asks who uses it." },
+        { anchor: "relations.md#likeness", says: "Plain `/b/` = only ever the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`).", name: "plain-only-ever" },
+      ] },
+      choose: [
+        { anchor: "social-ties.md#genitive", picks: [{ form: "its own sentence", when: "B's act" }] },
+        { anchor: "social-ties.md#social-relations", name: "other-side-of", picks: [{ form: "a role compound with part consonant `b`{data-form=form.roleLetter.extraNoun} (`zwubamayar`)", when: "the other side of the tie, without repeating anyone" }] },
+        { anchor: "social-ties.md#social-relations", name: "plain-s-on", picks: [{ form: "`om`", when: "plain *'s* on a thing" }, { form: "`gegunum`", when: "ownership" }] },
       ],
     },
     // With no host the job is `stray` (bare `om` + `/b/` alone is `extraNoun`), and `enforceUnitList`
@@ -486,29 +499,19 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "relations.md#likeness", says: "Plain `/b/` = only ever the recipient, the page's one statement, linking hooks#landmark-test (`zazozon hewem blahelan vezuyol balazun.`).", name: "plain-only-ever", kind: "noise", why: "a pointer: it restates clause.md's recipient rule, which `sentence.npPackage.B` states, to link hooks.md#landmark-test" },
-      { anchor: "relations.md#likeness", says: "Choice: the match is the whole claim → equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`); the sentence is about one thing and the other is only the measure → `wewem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}.", name: "choice-match-is", kind: "noise", why: "advice on choosing between two forms by what the sentence is about; both parse, and the next sentence's differ pair says how they read" },
-      { anchor: "relations.md#likeness", says: "Ordinary `zewel` = a mirror.", name: "ordinary-mirror", kind: "noise", why: "a gloss of the plain noun; no form is ruled out" },
-      { anchor: "relations.md#likeness", says: "Cue: same root as `ewel` *mirror*.", name: "cue-same-root", kind: "noise", why: "a memory cue; no form is ruled out" },
-      { anchor: "relations.md#like-nothing-else", says: "Cue: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} ≈ the list of models stops at B.", kind: "noise", why: "a memory cue; no form is ruled out" },
-      { anchor: "relations.md#exchange", says: "Ordinary `zehal` = a currency exchange; `veham` = to trade.", name: "ordinary-currency-exchange", kind: "noise", why: "glosses of the plain noun and verb; no form is ruled out" },
-      { anchor: "relations.md#exchange", says: "Cue: same root as `ehal` *currency exchange*.", name: "cue-same-root", kind: "noise", why: "a memory cue; no form is ruled out" },
-      { anchor: "relations.md#proxy", says: "Ordinary `zanel` = an id.", name: "ordinary-id", kind: "noise", why: "a gloss of the plain noun; no form is ruled out" },
-      { anchor: "relations.md#proxy", says: "Cue: same root as `anel` *id*.", name: "cue-same-root", kind: "noise", why: "a memory cue; no form is ruled out" },
-      { anchor: "social-ties.md#genitive", says: "B's act → its own sentence.", kind: "noise", why: "a pointer to the resume form of pronouns.md#resume-r for *B's act*; no form is ruled out" },
-      { anchor: "social-ties.md#social-relations", says: "a person tied to a person: `om` doesn't say it (after a person = *in B's use*, #genitive).", name: "person-tied-to", kind: "noise", why: "a pointer back to #genitive, where `hookJob.genitive` backs what `om` after a person says" },
-      { anchor: "social-ties.md#social-relations", says: "Other side of the tie without repeating anyone → role compound with part consonant `b`{data-form=form.roleLetter.extraNoun} (`zwubamayar`).", name: "other-side-of", kind: "noise", why: "a pointer to the role compound of roles.md#the-extra-b-party-b, whose row `role.part.extraNoun` states the form (`zazozon gawem blalazun. zwubawer veruvol.`)" },
-      { anchor: "social-ties.md#social-relations", says: "Plain *'s* on a thing = `om`; ownership = `gegunum`.", name: "plain-s-on", kind: "noise", why: "a pointer back to #genitive, whose backed sentences state both forms" },
+      { anchor: "relations.md#likeness", says: "Ordinary `zewel` = a mirror.", name: "ordinary-mirror", kind: "noise", about: "lexicon", why: "a gloss of the plain noun; no form is ruled out" },
+      { anchor: "relations.md#exchange", says: "Ordinary `zehal` = a currency exchange; `veham` = to trade.", name: "ordinary-currency-exchange", kind: "noise", about: "lexicon", why: "glosses of the plain noun and verb; no form is ruled out" },
+      { anchor: "relations.md#proxy", says: "Ordinary `zanel` = an id.", name: "ordinary-id", kind: "noise", about: "lexicon", why: "a gloss of the plain noun; no form is ruled out" },
       { anchor: "social-ties.md#social-relations", says: "Joined subject and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the tie points at the other members (`zazozon zalazun zal gamayam.` = are friends; `zazozon zalazun zal gohuyam.`).", kind: "pending", why: "the reader takes a tie word after the join as a SHARED adjective of each member (`shared:distribute`, `slot:adj`) with no landmark, so nothing points at the other members; only the likeness overlay gets each member to each other member (solver row 28)" },
     ],
     order: [
-      { anchor: "relations.md#likeness", order: ["overlay.like.adverb#like-model-relation (src/grammar/clause/core.ts)", "overlay.like.adverb#optional-word-right (src/grammar/clause/core.ts)", "overlay.like.adjective#adverb-describes-action", "noise#plain-only-ever", "overlay.like.adverb#model-event-pair (src/grammar/clause/core.ts)", "overlay.like.adjective#joined-subject-and", "likenessIntroduceModel", "sentence.gPackage.likenessWPair#after-adjective-names", "noise#choice-match-is", "sentence.gPackage.likenessWPair#before-verb-they", "noise#ordinary-mirror", "noise#cue-same-root"] },
+      { anchor: "relations.md#likeness", order: ["overlay.like.adverb#like-model-relation (src/grammar/clause/core.ts)", "overlay.like.adverb#optional-word-right (src/grammar/clause/core.ts)", "overlay.like.adjective#adverb-describes-action", "reader hookJob.genitive#plain-only-ever", "overlay.like.adverb#model-event-pair (src/grammar/clause/core.ts)", "overlay.like.adjective#joined-subject-and", "likenessIntroduceModel", "sentence.gPackage.likenessWPair#after-adjective-names", "choose overlay.like.nextDescriber#choice-match-is", "sentence.gPackage.likenessWPair#before-verb-they", "noise#ordinary-mirror", "cue overlay.likeness.like"] },
       { anchor: "relations.md#exactly-like", order: ["overlay.like.adjective#exactly-like-model", "overlay.like.adjective#model-word-right", "sentence.likenessWPair.B", "overlay.like.adjective#weaker-degree-word"] },
-      { anchor: "relations.md#like-nothing-else", order: ["overlay.likeClosed.adverb#likeness-relation-word", "overlay.likeClosed.adverb#leaves-other-models", "overlay.likeClosed.adverb#not-exactly-like", "likenessDegreeClosed", "noise"] },
-      { anchor: "relations.md#exchange", order: ["overlay.inExchangeFor.adverb#other-side-of", "overlay.inExchangeFor.adverb#word-other-half", "overlay.inExchangeFor.adjective", "noise#ordinary-currency-exchange", "noise#cue-same-root"] },
-      { anchor: "relations.md#proxy", order: ["overlay.onBehalfOf.adverb#acting-as-another", "overlay.onBehalfOf.adverb#subject-does-act", "overlay.onBehalfOf.adverb#recipient-can-follow", "overlay.onBehalfOf.adjective", "overlay.onBehalfOf.adverb#not-benefit-hook", "noise#ordinary-id", "noise#cue-same-root"] },
-      { anchor: "social-ties.md#genitive", order: ["hookJob.genitive#thing-user-in", "hookJob.genitive#one-hook-whose", "hookJob.genitive#my-your", "hookJob.genitive#thing-s-word", "hookJob.genitive#no-verb-same", "hookJob.genitive#things-b-uses", "sentence.gPackage.B (src/grammar/predication/core.ts)", "genitiveHost", "noise", "hookJob.genitive#person-on-left", "hookJob.genitive#feeling-or-trait", "hookJob.genitive#for-b-on", "word.reading.sake (src/grammar/sakes/core.ts)"] },
-      { anchor: "social-ties.md#social-relations", order: ["noise#person-tied-to", "sentence.gPackage.B#tie-root-on (src/grammar/predication/core.ts)", "sentence.gPackage.B#on-noun-in (src/grammar/predication/core.ts)", "pending", "sentence.gPackage.B#roots-friend-of (src/grammar/predication/core.ts)", "noise#other-side-of", "noise#plain-s-on"] },
+      { anchor: "relations.md#like-nothing-else", order: ["overlay.likeClosed.adverb#likeness-relation-word", "overlay.likeClosed.adverb#leaves-other-models", "overlay.likeClosed.adverb#not-exactly-like", "likenessDegreeClosed", "cue overlay.likeness.likeClosed"] },
+      { anchor: "relations.md#exchange", order: ["overlay.inExchangeFor.adverb#other-side-of", "overlay.inExchangeFor.adverb#word-other-half", "overlay.inExchangeFor.adjective", "noise#ordinary-currency-exchange", "cue overlay.exchange.inExchangeFor"] },
+      { anchor: "relations.md#proxy", order: ["overlay.onBehalfOf.adverb#acting-as-another", "overlay.onBehalfOf.adverb#subject-does-act", "overlay.onBehalfOf.adverb#recipient-can-follow", "overlay.onBehalfOf.adjective", "overlay.onBehalfOf.adverb#not-benefit-hook", "noise#ordinary-id", "cue overlay.proxy.onBehalfOf"] },
+      { anchor: "social-ties.md#genitive", order: ["hookJob.genitive#thing-user-in", "hookJob.genitive#one-hook-whose", "hookJob.genitive#my-your", "hookJob.genitive#thing-s-word", "hookJob.genitive#no-verb-same", "hookJob.genitive#things-b-uses", "sentence.gPackage.B (src/grammar/predication/core.ts)", "genitiveHost", "choose hookJob.genitive", "hookJob.genitive#person-on-left", "hookJob.genitive#feeling-or-trait", "hookJob.genitive#for-b-on", "word.reading.sake (src/grammar/sakes/core.ts)"] },
+      { anchor: "social-ties.md#social-relations", order: ["hookJob.genitive#person-tied-to", "sentence.gPackage.B#tie-root-on (src/grammar/predication/core.ts)", "sentence.gPackage.B#on-noun-in (src/grammar/predication/core.ts)", "pending", "sentence.gPackage.B#roots-friend-of (src/grammar/predication/core.ts)", "choose hookJob.genitive#other-side-of", "choose hookJob.genitive#plain-s-on"] },
     ],
   },
 } satisfies GrammarFile;

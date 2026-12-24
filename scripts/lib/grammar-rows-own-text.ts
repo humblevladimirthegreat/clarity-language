@@ -1,7 +1,7 @@
 /**
- * Two modes of `grammar-rows` over the agent summaries: `--own-summaries`, the coverage report
- * (src/grammar/own-summaries.ts), and `--summary-only`, the rows
- * only a summary backs (src/grammar/summary-only.ts). Each writes its report under tmp/out/ and prints its counts.
+ * Three modes of `grammar-rows` over the agent summaries: `--own-summaries`, the coverage report
+ * (src/grammar/own-summaries.ts), `--homes`, each owned sentence beside what the data home that is to replace it gives
+ * (src/grammar/summary-homes.ts), and `--summary-only`, the rows only a summary backs (src/grammar/summary-only.ts). Each writes its report under tmp/out/ and prints its counts.
  */
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
@@ -13,8 +13,10 @@ import { GRAMMAR_SOURCES } from "../../src/grammar/index.js";
 import { pairSentences, sentencesByHeading, type SentencePair } from "../../src/grammar/own-summaries.js";
 import { slotString, type Inventory } from "../../src/grammar/render.js";
 import { holders, offers, summaryOnlyPairs, type SummaryOnlyPair } from "../../src/grammar/summary-only.js";
+import { homeByName } from "../../src/grammar/summary-homes.js";
+import { ownedSentences, textRef } from "../../src/grammar/summary-text.js";
 import type { SectionsOf } from "../../src/grammar/teaching.js";
-import type { GrammarFile, Slot } from "../../src/grammar/types.js";
+import { NOISE_KINDS, type GrammarFile, type NoiseKind, type Slot } from "../../src/grammar/types.js";
 import { BANDS, withinSection } from "../../src/lint/learning-order.js";
 import { GRAMMAR_DIR, REPO_ROOT } from "../../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../../src/tmp-paths.js";
@@ -24,6 +26,7 @@ import { git } from "./git-run.ts";
 import { showAt } from "./grammar-git.ts";
 
 const COVERAGE = ["summary-coverage.md"] as const;
+const HOMES = ["summary-homes.md"] as const;
 const SUMMARY_ONLY = ["summary-only.md"] as const;
 const BY_SECTION = ["summary-only-sections.md"] as const;
 const TABLE_ROW_WIDTH = 160;
@@ -80,6 +83,53 @@ export function ownSummaries(pages: readonly string[], options: { base?: string 
   const report = writeReport(COVERAGE, lines);
   if (perPage.length <= MAX_LINES) for (const l of perPage) console.log(`grammar-rows --own-summaries ${l}`);
   console.log(`grammar-rows --own-summaries: ${tally(total)}, on ${pages.length} page(s) against ${base.slice(0, 12)}; report in ${report}`);
+}
+
+/** One owned sentence that names a data home: what the home gives (undefined for `drop`), and the forms only the sentence holds. */
+export type HomePair = { anchor: string; about: NoiseKind; home: string; says: string; gives?: string; leavesOut: string[] };
+
+const formsIn = (text: string): string[] => [...text.matchAll(/`([^`]+)`/g)].map((m) => m[1]!);
+
+/** Each owned sentence that names a home, in file order, beside what the home gives. */
+export function homePairs(files: readonly GrammarFile[]): HomePair[] {
+  const sentences = ownedSentences(files);
+  const orderFile = new Map(files.flatMap((f) => (f.summaries?.order ?? []).map((o) => [o.anchor, f.file] as const)));
+  const givenBy = (anchor: string, home: string): string => {
+    const from = orderFile.get(anchor);
+    invariant(from !== undefined, `no order list for ${anchor}`);
+    const says = homeByName(home, files)?.says ?? sentences.find((s) => s.anchor === anchor && textRef(s, from) === home)?.says;
+    invariant(says !== undefined, `${anchor}: the home ${home} gives no sentence`);
+    return stripFormTags(says);
+  };
+  const named = sentences.flatMap((s) => (s.home === undefined ? [] : [{ anchor: s.anchor, about: s.about!, home: s.home, says: stripFormTags(s.says) }]));
+  return named.map((s): HomePair => {
+    if (s.home === "drop") return { ...s, leavesOut: formsIn(s.says) };
+    const gives = givenBy(s.anchor, s.home);
+    // Several sentences may share a home, so a form is left out only where the home holds it nowhere.
+    const held = new Set(formsIn(gives));
+    return { ...s, gives, leavesOut: formsIn(s.says).filter((f) => !held.has(f)) };
+  });
+}
+
+/** `--homes`: the owned sentences that wait for the user's review, by what each is about, the reworded ones first. */
+export function reportHomes(pages: readonly string[], files: readonly GrammarFile[] = GRAMMAR_SOURCES): void {
+  const pairs = homePairs(files).filter((p) => pages.includes(p.anchor.slice(0, p.anchor.indexOf("#"))));
+  const lines = ["# Summary sentences and their data homes", "", "Each sentence a grammar file owns beside what its data home gives in its place: `now` the owned text, `home` the replacement, `leaves out` a form only the owned text holds."];
+  const counts: string[] = [];
+  for (const about of NOISE_KINDS) {
+    const own = pairs.filter((p) => p.about === about);
+    if (!own.length) continue;
+    const same = own.filter((p) => p.gives === p.says);
+    const reworded = own.filter((p) => p.gives !== undefined && p.gives !== p.says);
+    const dropped = own.filter((p) => p.gives === undefined);
+    counts.push(`${about}: ${same.length} the same, ${reworded.length} worded anew, ${dropped.length} dropped`);
+    lines.push("", `## ${counts.at(-1)}`);
+    for (const p of [...reworded, ...dropped]) lines.push("", `${p.anchor} [${p.home}]`, `- now: ${p.says}`, ...(p.gives === undefined ? [] : [`- home: ${p.gives}`]), ...(p.leavesOut.length ? [`- leaves out: ${p.leavesOut.map((f) => `\`${f}\``).join(", ")}`] : []));
+    if (same.length) lines.push("", "The same, word for word:", "", ...same.map((p) => `- ${p.anchor} [${p.home}]: ${p.says}`));
+  }
+  const report = writeReport(HOMES, lines);
+  for (const l of counts) console.log(`grammar-rows --homes ${l}`);
+  console.log(`grammar-rows --homes: ${pairs.length} owned sentence(s) with a home; report in ${report}`);
 }
 
 const KINDS = ["prose", "example", "table", "nothing"] as const;
