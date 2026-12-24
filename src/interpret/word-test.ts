@@ -1,0 +1,113 @@
+/**
+ * The word test (docs/meta/solver.md#word-test): each word of an example sentence the translator takes whole is taken
+ * away, and each closed word is swapped for every other member of its set in the same role. A sentence that still
+ * parses and gives the same program is one whose word the solver did not notice. It compares programs and never solves.
+ */
+import { invariant } from "../assert.js";
+import { CORPUS_PARSER, parseExample } from "../find/examples.js";
+import type { FoundWord } from "../find/query.js";
+import { wordEdits } from "../forms/word-swaps.js";
+import type { Slot } from "../grammar/types.js";
+import type { ClassifyTables } from "../parse/classify.js";
+import { slotMatches } from "../parse/slot-match.js";
+import type { LexWord } from "../parse/types.js";
+import { normalize } from "./normalize.js";
+import { ownProgram, translate } from "./translate.js";
+
+/** What was done to the word: taken away, or swapped for another member of its set. */
+export type WordChange = "removal" | "swap";
+
+/** A changed sentence that gives the program of the sentence as written: the word that went unnoticed, the word put in for a swap, and the change as a message says it (`said`). */
+export type Unnoticed = { file: string; text: string; word: LexWord; change: WordChange; to?: LexWord; said: string; edited: string };
+
+/** One page's whole sentences, quoted as a row's cite quotes them. */
+export type PageQuote = { anchor: string; quote: string };
+
+/** Which unnoticed words an entry covers: the word, the change (either, when it is `both`), and for a swap the word put in, any when left out. */
+export type Covers = { slot: Slot; change: WordChange | "both"; to?: Slot };
+
+/** A word whose loss or swap may leave the program as it is, with the page sentences that say why. */
+export type HarmlessWord = Covers & { why: string; quotes: readonly [PageQuote, ...PageQuote[]] };
+
+/** A known wrong answer, not yet fixed: `statement` is the sentence that shows it. Its mark comes off with the fix. */
+export type KnownWord = Covers & { statement: string };
+
+/** The word test's result: how many changed sentences were tried and still parsed, and the words that went unnoticed. */
+export type WordTest = { sentences: number; tried: number; parsed: number; unnoticed: Unnoticed[] };
+
+type Program = { text: string; whole: boolean; words: FoundWord[] };
+
+/** The sentence's own program lines with its comments left out; undefined for a text the parser rejects or that has no reading. */
+function programOf(text: string, tables: ClassifyTables): Program | undefined {
+  const parsed = parseExample(text, "sentence", tables, CORPUS_PARSER);
+  if (!parsed?.readings.length) return undefined;
+  const { program, left } = translate({ readings: normalize(parsed.readings) }, { lexicon: tables });
+  const lines = ownProgram(program).split("\n").filter((line) => line.trim() && !line.startsWith("%"));
+  return { text: lines.join("\n"), whole: left.length === 0, words: parsed.words };
+}
+
+/**
+ * The word test over `examples`: each sentence the translator takes whole, with each word taken away and each closed
+ * word swapped. A changed sentence with a part reported left out (`Translation.left`) was noticed; a note
+ * (`Translation.notes`) reports nothing, since the program drops what it names.
+ */
+export function runWordTest(examples: readonly { file: string; text: string }[], tables: ClassifyTables): WordTest {
+  const out: WordTest = { sentences: 0, tried: 0, parsed: 0, unnoticed: [] };
+  const programs = new Map<string, Program | undefined>();
+  const read = (text: string): Program | undefined => {
+    if (!programs.has(text)) programs.set(text, programOf(text, tables));
+    return programs.get(text);
+  };
+  const seen = new Set<string>();
+  for (const { file, text } of examples) {
+    if (seen.has(text)) continue;
+    seen.add(text);
+    const base = read(text);
+    if (!base?.whole) continue;
+    out.sentences++;
+    for (const at of base.words) {
+      if (at.position < 0) continue;
+      for (const { text: edited, change, said } of wordEdits(text, at, tables.inventory)) {
+        out.tried++;
+        const next = read(edited);
+        if (!next) continue;
+        out.parsed++;
+        if (next.text !== base.text || !next.whole) continue;
+        const to = change === "swap" ? next.words.find((w) => w.position === at.position)?.word : undefined;
+        invariant(change === "removal" || to, () => `${edited}: no word at ${at.position}`);
+        out.unnoticed.push({ file, text, word: at.word, change, ...(to && { to }), said, edited });
+      }
+    }
+  }
+  return out;
+}
+
+/** Whether an entry covers an unnoticed word: its change, the word, and the word put in where the entry names one. */
+export function covers(entry: Covers, one: Unnoticed, tables: ClassifyTables): boolean {
+  if (entry.change !== "both" && entry.change !== one.change) return false;
+  if (!slotMatches(entry.slot, one.word, undefined, undefined, tables)) return false;
+  return entry.to === undefined || (one.to !== undefined && slotMatches(entry.to, one.to, undefined, undefined, tables));
+}
+
+/** One line for a word nothing covers: the sentence, the word, and what it was swapped for. */
+const uncoveredLine = ({ file, text, said, edited }: Unnoticed): string =>
+  `${file}: ${text}: the solver does not notice ${said} (${edited})`;
+
+/**
+ * What fails: each unnoticed word no entry covers, each harmless entry that covers nothing, and each known mark that
+ * covers nothing, whose line has come right. A known mark is asked first, so a harmless entry never hides a wrong answer.
+ */
+export function wordTestProblems(unnoticed: readonly Unnoticed[], harmless: readonly HarmlessWord[], known: readonly KnownWord[], tables: ClassifyTables): string[] {
+  const used = new Set<Covers>();
+  const open: string[] = [];
+  for (const one of unnoticed) {
+    const entry = known.find((k) => covers(k, one, tables)) ?? harmless.find((h) => covers(h, one, tables));
+    if (entry) used.add(entry);
+    else open.push(uncoveredLine(one));
+  }
+  return [
+    ...open,
+    ...harmless.filter((h) => !used.has(h)).map((h) => `harmless entry covers nothing: ${JSON.stringify(h.slot)} (${h.why})`),
+    ...known.filter((k) => !used.has(k)).map((k) => `known line came right, take its mark off: ${k.statement}`),
+  ];
+}

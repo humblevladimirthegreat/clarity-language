@@ -29,6 +29,16 @@ A row touches these places:
 - **Test.** `src/interpret/translate-<name>.test.ts`.
 - **Table.** The row's `solve` and its `table` line, with the next free number of the [translation table](#translation-table), on the grammar row it reads; a function the `solve` names joins `SOLVE_FNS` in `src/interpret/solve-fns.ts`.
 
+## The word test
+<a id="word-test"></a>
+
+The word test (`src/interpret/word-test.ts`) finds the words the solver does not notice. It takes each word away from each example sentence the translator takes whole, and swaps each closed word for every other member of its set in the same role. A changed sentence that still parses and gives the same program fails, unless `Translation.left` reports the part left out. A new row's words are tried with no case written for them. A part in `Translation.notes` is not reported: the program drops it.
+
+Two typed lists in `src/interpret/word-test-lists.ts` name what may go unnoticed, and an entry of either that covers nothing fails:
+
+- **Harmless words** (`HARMLESS_WORDS`): a `Slot`, the change it covers (a removal, a swap or both), the word put in where only some swaps are harmless, and a reason that quotes whole sentences of a page. `npm test` holds each quote to its page. Name the narrowest slot the quote speaks of, since a wide one hides wrong answers.
+- **Known wrong answers** (`KNOWN_WORDS`): a mark on a fault not yet fixed, asked before the harmless list. Take it off with the fix.
+
 ## Encoding
 
 - **One predicate.** A claim is `holds(T)` with every claim term inside it, and a classification is `holds(isa(X, K))`, so a step rule can name the kind as a variable; one `holds/1` keeps the rules one line each, and a predicate per root, which grounds faster, waits until a consumer needs the speed.

@@ -971,7 +971,7 @@ export const learnerText = perSection((markdown) => markdown.split("\n").filter(
  * from its heading, but its agent summary is written for agents, from the rows on a stage page: a quote only the summary
  * holds fails on any page, since a cite points at what a learner reads.
  */
-function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): string | undefined {
+export function citeProblem(cite: Cite, sectionsOf: (page: string) => (PageSections & { markdown: string }) | undefined): string | undefined {
   const { page, id } = splitAnchor(cite.anchor);
   if (!page) return `${cite.anchor}: names no page; write page.md#${id}`;
   const sections = sectionsOf(page);

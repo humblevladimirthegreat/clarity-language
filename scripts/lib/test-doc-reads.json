@@ -8320,6 +8320,17 @@
     ],
     "tracked": true
   },
+  "src/interpret/word-test.test.ts": {
+    "hash": "0907940613b8",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/knowledge/admission.test.ts": {
     "hash": "e2aa774ee3a5",
     "reads": [
