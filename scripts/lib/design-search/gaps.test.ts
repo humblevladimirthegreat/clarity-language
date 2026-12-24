@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { parseCmuDict } from "../../../src/cmu-lookup.js";
 import type { ReservedEntry } from "../../../src/grammar/render-reserved.js";
 import type { ConstructionRow, GrammarFile } from "../../../src/grammar/types.js";
 import { constructionGaps, countedForm, englishSyllables, evalGaps, gapLines, gapsLines, lastEvalReport, openRowGaps, recipeGaps, roundTripGaps, sortGaps, type Gap } from "./gaps.js";
@@ -56,9 +57,23 @@ describe("the English helper's failures", () => {
   });
 });
 
+/** The pinned CMU dictionary's lines for some of the words these tests read, so they need no download. */
+const cmu = parseCmuDict([
+  "hour AW1 ER0",
+  "nineteen N AY1 N T IY1 N",
+  "ninety N AY1 N T IY0",
+  "sometimes S AH0 M T AY1 M Z",
+  "twentieth T W EH1 N T IY0 AH0 TH",
+].join("\n"));
+
 describe("the long recipes", () => {
-  it("counts English syllables by vowel groups, less a silent final e, and a number as it is said", () => {
-    assert.deepEqual(["monthly", "table", "make", "per hour", "25%", "2nd child", "in 1962", "about 40", "300"].map(englishSyllables), [2, 2, 1, 2, 5, 3, 6, 4, 3]);
+  it("counts English syllables by the CMU dictionary, and a number as it is said", () => {
+    const counts = (texts: string[]) => texts.map((text) => englishSyllables(text, cmu));
+    assert.deepEqual(counts(["hour", "sometimes", "in 1962", "95%", "20th", "2nd child", "300"]), [2, 2, 6, 5, 3, 3, 3]);
+  });
+
+  it("counts a word the dictionary lacks by its spelling: vowel groups, less a silent final e", () => {
+    assert.deepEqual(["azozon", "Azozon's", "table", "make"].map((text) => englishSyllables(text, cmu)), [3, 3, 2, 1]);
   });
 
   it("counts a form's own words: its numbers as said, without a house cast name the English does not say", () => {
@@ -91,7 +106,7 @@ describe("the long recipes", () => {
       "|---|---|",
       "| *hour* | `zazozon dalazun vanumol gamalom` |",
     ].join("\n");
-    assert.deepEqual(recipeGaps("say-amounts.md", page), [
+    assert.deepEqual(recipeGaps("say-amounts.md", page, cmu), [
       {
         source: "recipe",
         key: "say-amounts.md#frequency-words",
@@ -101,11 +116,11 @@ describe("the long recipes", () => {
         rows: ["monthly: 7 for 2, `herom blual gamalom`"],
       },
     ]);
-    assert.deepEqual(recipeGaps("say-amounts.md", "## Often {#often}\n\n| English | Ageben |\n|---|---|\n| *often* | `gol` |"), [], "a section with no long recipe");
+    assert.deepEqual(recipeGaps("say-amounts.md", "## Often {#often}\n\n| English | Ageben |\n|---|---|\n| *often* | `gol` |", cmu), [], "a section with no long recipe");
   });
 
   it("throws on a table row whose cells do not match its header", () => {
-    assert.throws(() => recipeGaps("say-x.md", "| English | Ageben |\n|---|---|\n| *a* |"), /say-x.md:3/);
+    assert.throws(() => recipeGaps("say-x.md", "| English | Ageben |\n|---|---|\n| *a* |", cmu), /say-x.md:3/);
   });
 });
 

@@ -414,7 +414,7 @@ async function run(argv: string[]): Promise<void> {
   if (flags.audit) return auditReport(flags.audit, { limit: flags.limit, structural: flags.structural === true, overCap: flags["over-cap"] === true });
   if (flags.feature) return featureReport(flags.feature, flags.limit);
   if (flags.gaps) {
-    console.log(gapsLines(treeGaps()).join("\n"));
+    console.log(gapsLines(await treeGaps()).join("\n"));
     return;
   }
   if (flags.cost) return costReport(flags);

@@ -301,7 +301,7 @@ Every change lowers the exceptions term, which reads no rate, so each is an impr
 | `recipe` | a section of a `recipeTables` page (`src/page-contracts.ts`) with a recipe whose Ageben has at least twice the syllables of its English, and at least 4 more: how many of its recipes are long, the average over all of them, and under it each long one |
 | `open-row` | an *open* reservation row, with its note |
 
-A recipe's length counts its own words (`countedForm`): numbers in either language count as they are said, and a [house cast](grammar-docs.md#house-cast) name the English does not say is left out, since it only fills a slot of the example (`blazozon` in the recipe for *mother*). Other example words, such as the cats of *too many cats*, do count.
+English syllables come from the CMU dictionary, by spelling only for a word it lacks. A recipe's length counts its own words (`countedForm`): numbers in either language count as they are said, and a [house cast](grammar-docs.md#house-cast) name the English does not say is left out, since it only fills a slot of the example (`blazozon` in the recipe for *mother*). Other example words, such as the cats of *too many cats*, do count.
 
 A missing round-trip table or eval report is a note in the report, not an error: its source then lists nothing.
 

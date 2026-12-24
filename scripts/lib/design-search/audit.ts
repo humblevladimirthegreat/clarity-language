@@ -275,7 +275,7 @@ export async function runAudit(options: AuditOptions): Promise<AuditReport> {
     worth.map((h) => ({ id: recommendationId("holes", `${h.spelling}:${h.set}`), item: h })),
     (h) => `${h.item.spelling}:${h.item.set}`,
   );
-  const tree = treeGaps(options.state);
+  const tree = await treeGaps(options.state);
   const scopedGaps = options.families.length ? tree.gaps.filter((g) => g.family !== undefined && names.includes(g.family)) : tree.gaps;
   const gaps = scopedGaps.map((g) => ({ id: recommendationId("gaps", `${g.source}:${g.key}`), item: g }));
   const ranking = rankRecommendations([...slotRecommendations(slots), ...exceptionRecommendations(exceptions)]);
