@@ -50,7 +50,7 @@ The user writes that line, or tells a session to. No phase owner writes one for 
 
 **Forms not asked.** The command names each form that its summaries already hold, and asks nobody about it. Many are words the pages teach in one place and an idea puts in another. Such an idea has not failed; it is untested.
 
-**Cost.** The summaries are nearly all of it. Proposed forms share a call, up to 15 of them, since each is read with the whole path's summaries. A taught form can't share one: its summaries stop before the section that teaches it, and two forms of one section never go together. So the taught forms are most of what `shortlist` costs, and `taught` costs several times the other sets.
+**Cost.** The summaries are nearly all of it. Proposed forms share a call, up to 15 of them, since each is read with the whole path's summaries. A taught form can't share one: its summaries stop before the section that teaches it, and two forms of one section never go together. So the taught forms are most of what `shortlist` costs, and `taught` costs several times the other sets. For a set of over 100 calls, pass `--at-once 8`: the calls go out faster and cost the same.
 
 **When it stops.** Give the same command again. It takes the recorded replies in `tmp/state/guess-test/` and pays only for the rest, and a rerun of a finished run costs nothing. `--fresh` pays for all of them again.
 

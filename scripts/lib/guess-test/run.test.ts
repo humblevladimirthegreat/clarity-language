@@ -157,6 +157,22 @@ describe("a call", () => {
     assert.deepEqual(ended, [1, 2]);
   });
 
+  it("runs beside as many others as it is told to", async () => {
+    const most = async (atOnce?: number): Promise<number> => {
+      let now = 0;
+      let top = 0;
+      const ask = async () => {
+        top = Math.max(top, ++now);
+        await new Promise((r) => setImmediate(r));
+        now--;
+        return [] as never;
+      };
+      await askReaders(Array.from({ length: 20 }, () => plan.calls[0]!), ask, atOnce);
+      return top;
+    };
+    assert.deepEqual([await most(), await most(8)], [4, 8]);
+  });
+
   it("of the judge can be estimated before any reader has answered", () => {
     const entries = expectedJudging(plan.calls, near).flatMap((c) => c.entries);
     assert.equal(entries.filter((e) => e.kind === "read").length, ITEMS.length);

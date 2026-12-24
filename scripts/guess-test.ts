@@ -23,7 +23,7 @@ import { AUDIT_ITEMS, formRuns, itemId, readItems, type GuessItem } from "./lib/
 import { planJudging, plannedJudging, type JudgeCall } from "./lib/guess-test/judge.js";
 import { paidRefusal } from "./lib/guess-test/paid.js";
 import { formResults, reportLines, resultJson } from "./lib/guess-test/report.js";
-import { askJudge, askReaders, expectedJudging, isRecorded, JUDGE, nearOnce, recordedAsk, scoreAll, type Ask } from "./lib/guess-test/run.js";
+import { askJudge, askReaders, AT_ONCE, expectedJudging, isRecorded, JUDGE, MOST_AT_ONCE, nearOnce, recordedAsk, scoreAll, type Ask } from "./lib/guess-test/run.js";
 import { pickItems, SET_NAMES, type Fits, type SetName } from "./lib/guess-test/sets.js";
 import { siteTaughtItems, taughtLines, unmetParts } from "./lib/guess-test/taught.js";
 import { costKnown, modelCaller, ModelIdUnsetError, UnknownModelError, type ModelCaller } from "./lib/models/registry.js";
@@ -45,6 +45,7 @@ const cli = defineCli({
     readers: { type: "string", value: "N", default: "3", check: (v: string) => /^[1-9]\d*$/.test(v) || "a whole number from 1", help: "readers of each form in each direction" },
     model: { type: "string", value: "M", default: "standard", help: "the readers' model: a tier or an alias (npm run models)" },
     judge: { type: "string", value: "M", default: "deep", help: "the judge's model, of a higher tier than the readers'" },
+    "at-once": { type: "string", value: "N", default: String(AT_ONCE), check: (v: string) => (/^[1-9]\d*$/.test(v) && Number(v) <= MOST_AT_ONCE) || `a whole number from 1 to ${MOST_AT_ONCE}`, help: `calls that run at once, ${MOST_AT_ONCE} at most; the number paid for stays the same` },
     "dry-run": { type: "boolean", help: "print each prompt, its summaries by their length, and the estimate; write the whole prompts to prompts.md; make no call" },
     "over-cap": { type: "boolean", help: "run although the estimate is over the cap; a phase owner passes it only when its story's line covers it" },
     story: { type: "string", value: "ID", help: "inside a run: the story whose **Paid runs:** line on main authorizes the set" },
@@ -167,9 +168,10 @@ if (flags["dry-run"]) {
 }
 
 try {
-  const answers = await askReaders(plan.calls, askReader);
+  const atOnce = Number(flags["at-once"]);
+  const answers = await askReaders(plan.calls, askReader, atOnce);
   const judgeCalls: JudgeCall[] = planJudging(answers, near);
-  const judged = await askJudge(judgeCalls, askOf(judge, plannedOf(judgeCalls, plannedJudging)));
+  const judged = await askJudge(judgeCalls, askOf(judge, plannedOf(judgeCalls, plannedJudging)), atOnce);
   const out = flags.out ?? join(OUT, `${set ?? "forms"}.md`);
   const notes = [
     `Readers: ${reader.model.id}, ${flags.readers} each way. Judge: ${judge.model.id}.`,

@@ -48,8 +48,9 @@ export function isRecorded(file: string, model: string): (sent: Sent, reader: st
   return (sent, reader) => keys.has(replyKey(model, sent.system, sent.prompt, reader));
 }
 
-/** How many calls run at once. */
-const AT_ONCE = 4;
+/** How many calls run at once, and the most that `--at-once` may ask for. */
+export const AT_ONCE = 4;
+export const MOST_AT_ONCE = 8;
 
 /** `run` on each of `list`, a few at once. After a failure no more start, and those under way end first, so their replies are recorded. */
 export async function fewAtOnce<T, R>(list: readonly T[], run: (t: T) => Promise<R>, atOnce = AT_ONCE): Promise<R[]> {
@@ -72,8 +73,8 @@ export async function fewAtOnce<T, R>(list: readonly T[], run: (t: T) => Promise
 }
 
 /** Every reader's answers. */
-export const askReaders = async (calls: readonly ReaderCall[], ask: Ask): Promise<Answer[]> =>
-  (await fewAtOnce(calls, (c) => ask(c, c.reader, (reply) => readAnswers(c, reply)))).flat();
+export const askReaders = async (calls: readonly ReaderCall[], ask: Ask, atOnce = AT_ONCE): Promise<Answer[]> =>
+  (await fewAtOnce(calls, (c) => ask(c, c.reader, (reply) => readAnswers(c, reply)), atOnce)).flat();
 
 /** The accepted words near a form, each form's worked out once. */
 export function nearOnce(tables: ClassifyTables): (form: string) => NearWord[] {
@@ -94,8 +95,8 @@ export const expectedJudging = (calls: readonly ReaderCall[], near: (form: strin
     near,
   );
 
-export const askJudge = async (calls: readonly JudgeCall[], ask: Ask): Promise<JudgedEntry[]> =>
-  (await fewAtOnce(calls, (c) => ask(c, JUDGE, (reply) => readJudging(c, reply)))).flat();
+export const askJudge = async (calls: readonly JudgeCall[], ask: Ask, atOnce = AT_ONCE): Promise<JudgedEntry[]> =>
+  (await fewAtOnce(calls, (c) => ask(c, JUDGE, (reply) => readJudging(c, reply)), atOnce)).flat();
 
 /** The scores of the words readers gave for a gap. */
 export const scoreAll = (answers: readonly Answer[], tables: ClassifyTables): Said[] => answers.filter((a) => a.direction === "say").map((a) => scoreSaid(a, tables));
