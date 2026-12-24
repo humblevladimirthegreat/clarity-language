@@ -6,7 +6,7 @@
 import type { ClassifyTables } from "../parse/classify.js";
 import { SERIES } from "../grammar/jobs.generated.js";
 import { invariant } from "../assert.js";
-import { clauseWords } from "../interpret/clause-words.js";
+import { saidWords } from "../interpret/clause-words.js";
 import { evidenceOf, type Evidence } from "../interpret/evidence.js";
 import { callParty, linkedYou, turnPersons, type Log } from "../interpret/log.js";
 import { framePath, readingTree, throughAntecedent, withListFrames, type Binding, type FramePath } from "../interpret/match.js";
@@ -69,9 +69,8 @@ export function sidesOf(exchange: Exchange, tables: ClassifyTables): Sides {
   const said = (from: Reading, path: FramePath): Said => {
     const entry = log.entries.find((e) => e.readings.includes((path.readings[0] ?? from)));
     invariant(entry?.words, `argument: the reading ${from.id} is in no turn`);
-    const words = clauseWords(path.readings);
-    const own = words.length ? words : from.links.flatMap((l) => (l.kind === "polar" ? l.words.flatMap(({ at, raw }) => (at === undefined ? [] : [{ at, raw }])) : []));
-    return { by: byOf(exchange, entry.at), turn: entry.at, words: own.map((w) => w.at - entry.words!.first), text: own.map((w) => w.raw).join(" ") };
+    const words = saidWords(path.readings);
+    return { by: byOf(exchange, entry.at), turn: entry.at, words: words.map((w) => w.at - entry.words!.first), text: words.map((w) => w.raw).join(" ") };
   };
   const stands: Stand[] = [];
   const noes: SentenceNo[] = [];

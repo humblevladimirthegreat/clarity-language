@@ -88,7 +88,7 @@ describe("buildMap", () => {
   it("puts an although badge on the clause at depth 1 and folds the dependent's content", () => {
     const { root, nodeOf } = build("zazozon vozuyel thezem blarl zalazun vowurol.");
     const clause = root.children[0]!;
-    assert.deepEqual(clause.badges, [{ family: "hinge", text: "although", term: "Clause hinge" }]);
+    assert.deepEqual(clause.badges, [{ family: "hinge", text: "although", term: "Clause hinge", words: [2] }]);
     assert.deepEqual(
       [clause, ...clause.children].map((c) => [c.kind, c.label, c.depth, c.foldedByDefault, labels(c)]),
       [
@@ -104,7 +104,7 @@ describe("buildMap", () => {
     const readings = readText("zazozon vowurol.", tables);
     readings[0]!.frames.push(frame("unknown"));
     const clause = buildMap([stretch(readings)], [], tables).root.children[0]!;
-    assert.deepEqual(clause.badges, [{ family: "unknown", text: "frame" }]);
+    assert.deepEqual(clause.badges, [{ family: "unknown", text: "frame", words: [0, 1] }]);
   });
 
   it("marks an unordered pair by its badge indexes", () => {
@@ -225,6 +225,31 @@ describe("buildMap: carried frames", () => {
     readings[1]!.links.push({ kind: "carriedFrame", key: "carry:test", anchor: "", words: [], to: readings[0]!.id, frame: carried });
     const { root } = buildMap([stretch(readings)], [], tables);
     assert.deepEqual(root.children[0]!.badges, []);
-    assert.deepEqual(root.children[1]!.badges, [{ family: "stance", text: frameLabel(carried, tables.inventory), term: "Stance" }]);
+    assert.deepEqual(root.children[1]!.badges, [{ family: "stance", text: frameLabel(carried, tables.inventory), term: "Stance", words: [2, 3] }]);
+  });
+});
+
+/** Every node of a tree, the ones a bracket shares left out. */
+const nodesOf = (node: MapNode): MapNode[] => [node, ...node.children.flatMap(nodesOf)];
+
+describe("buildMap: parts a reply can point to", () => {
+  const partsOf = (text: string) => nodesOf(build(text).root).flatMap((n) => (n.part ? [{ part: n.part, hinged: !!n.hinged, badges: n.badges.map((b) => [b.text, b.words] as const) }] : []));
+
+  it("gives a clause its own words, without its dependent's, and a badge its frame's", () => {
+    assert.deepEqual(partsOf("zayan valewul dohol thobathem thahum blarl zohor thebam blalazun vagowum."), [
+      { part: [0, 1, 2, 3, 4, 5], hinged: false, badges: [["new member", [2]], ["ought", [3]], ["because", [4]]] },
+      { part: [6, 7, 8, 9], hinged: true, badges: [["reported", [7]]] },
+    ]);
+  });
+
+  it("marks a clause that a hinge holds past a period, and none that another word holds", () => {
+    assert.deepEqual(partsOf("zohol gugobum thahum blarl. zohor vagowum.").map((p) => p.hinged), [false, true]);
+    assert.deepEqual(partsOf("zazozon vezuyol darl zodozel vodozel.").map((p) => p.hinged), [false, false]);
+  });
+
+  it("names the clause that holds a quote for a clause in it, whose own words have no place in the passage", () => {
+    const [outer, inner] = partsOf("zalazun d[zazozon vozuyel] varuyol.");
+    assert.ok(outer!.part.length);
+    assert.deepEqual(inner!.part, outer!.part);
   });
 });

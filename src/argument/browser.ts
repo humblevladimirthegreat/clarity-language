@@ -11,3 +11,6 @@ export { sameClaim } from "./same.js";
 export { LISTS, listsOf } from "./lists.js";
 export type { ArgumentLists, Line, ListName } from "./lists.js";
 export { WHAT_THE_LISTS_HOLD, formatLists } from "./format.js";
+export { claimAt, wholeAnswer } from "./reply.js";
+export type { WholeAnswer } from "./reply.js";
+export { LINK_LIMIT, readLink, writeLink } from "./link.js";

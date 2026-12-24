@@ -17,12 +17,15 @@ The **mind map** draws a passage as a collapsible tree whose frame badges stay v
 ## Drawing rules
 
 - A single child merges into its parent, but a clause node never merges, so a clause's badges stay at depth 1 (`src/mind-map/build.test.ts`).
-- A frame's kind is lifted and its content folded: an *although* dependent is a badge on its clause at depth 1, and what it says folds below (`src/mind-map/build.test.ts`).
+- A frame's kind is lifted and its content folded: an *although* dependent is a badge on its clause at depth 1, and what it says folds below (`src/mind-map/build.test.ts`). A clause that a hinge holds is marked `hinged`, and a page may open those clauses by a fold rule of its own, as the argument map does; `foldedByDefault` stays the same for every page.
 - An `unknown` frame is a badge like any other, so a new frame family needs no change here (`src/mind-map/build.test.ts`).
 - An unsettled pair is shown, never resolved: when a reading's `unordered` holds two frames, both badges stay and neither goes inside the other (`src/mind-map/build.test.ts`).
 - A carried frame is a badge on the clause that receives it, since that sentence's claim is no longer the speaker's plain claim (`src/mind-map/build.test.ts`).
 - A list has no node of its own: its members are siblings under the parent, with one bracket over them (`src/mind-map/build.test.ts`).
 - A passage with a sentence that does not parse still maps, with that sentence as an `unparsed` leaf in its place (`src/mind-map/map.test.ts`).
+
+- A clause and each badge carry the words that name them as a part of the passage, for a reader who replies to one ([replying to a part](argument-map.md#targets)). A badge with no word of its own has its clause's, and so does everything in a quote, whose words have no place in the passage (`src/mind-map/build.test.ts`).
+- A turn that does not parse without the turns before it (*yes*) is drawn from the log's readings of it (`turnMap`, `src/mind-map/map.test.ts`).
 
 A linking construction the map should show gets its row in the classification table first, then a drawing rule here.
 

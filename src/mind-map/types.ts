@@ -10,11 +10,21 @@ export type Badge = {
   text: string;
   /** The family's learner term (FAMILY_TERMS in src/interpret/inspect-notes.ts), for the hover. */
   term?: string;
+  /** The words that name this badge as a part of the passage ({@link MapNode.part}): the frame's own, or its clause's when it has none. */
+  words: number[];
   /** Frames nested in this one. */
   inner?: Badge[];
 };
 /** Indexes into the parent's children, inclusive. */
-export type Bracket = { from: number; to: number; join: string; badges: string[]; shared: MapNode[] };
+export type Bracket = {
+  from: number;
+  to: number;
+  join: string;
+  badges: string[];
+  shared: MapNode[];
+  /** The frames among `badges`, which come first there, when the list has any. */
+  frames?: Badge[];
+};
 export type CrossLink = {
   kind: LinkKind;
   to: string;
@@ -34,6 +44,14 @@ export type MapNode = {
   gloss: string;
   /** The indexes (`LexWord.at`) of the words the label is made of, in text order; empty on a root, a wordless topic or an unparsed leaf. */
   words: number[];
+  /**
+   * Clause nodes only: the clause's words, without its dependents (`saidWords`), which name it as a part of the
+   * passage a reply can point to (docs/meta/argument-map.md#targets). A clause in a quote has those of the clause that
+   * holds the quote.
+   */
+  part?: number[];
+  /** A clause that a hinge holds (*because*, *if* …), for a page that opens on its reasons. */
+  hinged?: true;
   /** Role letter on the link from the parent. */
   role?: string;
   /** Topic nodes only. */
