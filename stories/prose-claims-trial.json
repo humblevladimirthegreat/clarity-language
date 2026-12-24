@@ -1,6 +1,55 @@
 {
   "created": "2026-12-24T15:04:12.225Z",
   "life": {
+    "changes": {
+      "commits": 21,
+      "files_changed": 164,
+      "lines": {
+        "backlog": {
+          "added": 216,
+          "moved": 0,
+          "removed": 0
+        },
+        "code": {
+          "added": 1316,
+          "moved": 0,
+          "removed": 11
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 134,
+          "moved": 0,
+          "removed": 132
+        },
+        "meta": {
+          "added": 51,
+          "moved": 0,
+          "removed": 2
+        },
+        "other": {
+          "added": 340,
+          "moved": 0,
+          "removed": 4
+        },
+        "test": {
+          "added": 237,
+          "moved": 0,
+          "removed": 1
+        }
+      },
+      "lines_added": 2294,
+      "lines_modified": 150,
+      "lines_removed": 150
+    },
     "costs": [
       {
         "model": "opus",
@@ -13,22 +62,38 @@
         "phase": "2",
         "units": 0,
         "usd": 5.74
+      },
+      {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.93
+      },
+      {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 3.64
       }
     ],
     "finished": [
       "1",
-      "2"
+      "2",
+      "3",
+      "4"
     ],
-    "phase": "3",
+    "mergeWaitMs": 0,
     "phases": [
       "1",
       "2",
-      "3"
+      "3",
+      "4"
     ],
-    "rest": false,
     "sessions": [
       "a9a5e539-44db-4e4e-86d9-9ba35586d9a8",
-      "6e35d618-0b09-498f-a2d6-2339b217c5ab"
+      "6e35d618-0b09-498f-a2d6-2339b217c5ab",
+      "71cd40f0-80ae-46d9-b5b8-82a66ea57f08",
+      "066d40a9-3337-49d9-bb08-4c4218f94ee2"
     ],
     "spent": [
       {
@@ -94,9 +159,91 @@
         "shared": true,
         "step": "rebase before phase 3",
         "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 6.93
+        },
+        "id": "runner-5",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 6.93
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "id": "runner-6",
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 3.64
+        },
+        "id": "runner-7",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 3.64
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 2
+        },
+        "exit": 0,
+        "id": "runner-8",
+        "shared": true,
+        "step": "retro",
+        "usd": 2
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "id": "runner-9",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-24T15:30:34.911Z"
   },
   "priority": {

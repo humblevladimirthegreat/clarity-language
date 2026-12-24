@@ -175720,5 +175720,722 @@
       "id": "follow-ups-refill-2026-12-24",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T16:47:33.323Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T16:47:33.304Z",
+      "id": "solver-word-test",
+      "kind": "taken-up"
+    },
+    "seq": 8929,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T16:47:34.123Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8930,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T16:47:34.174Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "run-started"
+    },
+    "seq": 8931,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T16:49:58.088Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "reload-installs-packages",
+        "kind": "story"
+      },
+      "value": 2.5
+    },
+    "seq": 8932,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T16:49:59.249Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "one-bash-hook",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 8933,
+    "subject": {
+      "id": "one-bash-hook",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:05:32.874Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": 2,
+      "id": "solver-word-test",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map forecast: C1 built the walk (about 60k); it finds 4,923 unnoticed changes in 239 kinds of word, not the 148 removals the epic counted, so sorting them with page quotes is two clusters of about 100k (C2, C6), the translator's reports one of about 100k (C3), and the build job, its cache key and the landing about 60k (C4, C5)",
+      "to": 4
+    },
+    "seq": 8934,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:09:23.864Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "phase-started",
+      "session": "915e07f5-7901-4ee7-8794-0ee862766cc7"
+    },
+    "seq": 8935,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:10:44.653Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.61
+      },
+      "finished": "1",
+      "id": "solver-word-test",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 4.61
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.61
+      }
+    },
+    "seq": 8936,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:10:59.290Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "shared": true,
+        "step": "rebase before phase 2",
+        "usd": 0
+      }
+    },
+    "seq": 8937,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:11:54.458Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-claims-trial",
+      "kind": "phase-started",
+      "session": "71cd40f0-80ae-46d9-b5b8-82a66ea57f08"
+    },
+    "seq": 8938,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:12:11.939Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "3",
+        "units": 0,
+        "usd": 6.93
+      },
+      "finished": "3",
+      "id": "prose-claims-trial",
+      "kind": "phase-ended",
+      "next": "4",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 6.93
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 3",
+        "usd": 6.93
+      }
+    },
+    "seq": 8939,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:12:20.281Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-claims-trial",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "shared": true,
+        "step": "rebase before phase 4",
+        "usd": 0
+      }
+    },
+    "seq": 8940,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:23:41.648Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "plan-rehearse",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 8941,
+    "subject": {
+      "id": "plan-rehearse",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:23:42.666Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "plan-run",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 8942,
+    "subject": {
+      "id": "plan-run",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:23:43.636Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "plan-resume",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 8943,
+    "subject": {
+      "id": "plan-resume",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:23:47.325Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "plan-files",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 8944,
+    "subject": {
+      "id": "plan-files",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:26:08.539Z",
+    "by": "user",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "plan-executor.md",
+        "kind": "epic"
+      },
+      "value": 12
+    },
+    "seq": 8945,
+    "subject": {
+      "id": "plan-executor.md",
+      "kind": "epic"
+    }
+  },
+  {
+    "at": "2026-12-24T17:34:15.012Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "phase-started",
+      "session": "033416a1-427b-4be6-953f-d1e5e34639b1"
+    },
+    "seq": 8946,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:34:34.407Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.15
+      },
+      "finished": "2",
+      "id": "solver-word-test",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 6.15
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.15
+      }
+    },
+    "seq": 8947,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:34:40.352Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "shared": true,
+        "step": "rebase before phase 3",
+        "usd": 0
+      }
+    },
+    "seq": 8948,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:40:30.791Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-claims-trial",
+      "kind": "phase-started",
+      "session": "066d40a9-3337-49d9-bb08-4c4218f94ee2"
+    },
+    "seq": 8949,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:40:32.455Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "4",
+        "units": 0,
+        "usd": 3.64
+      },
+      "finished": "4",
+      "id": "prose-claims-trial",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 3.64
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 4",
+        "usd": 3.64
+      }
+    },
+    "seq": 8950,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:40:32.677Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-claims-trial",
+      "kind": "finishing"
+    },
+    "seq": 8951,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:40:32.723Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T17:40:32.709Z",
+      "id": "prose-claims-trial",
+      "kind": "step-begun",
+      "main": "d8483a9063991e995b971766ebdef713ded587a1",
+      "step": "retro",
+      "tip": "f0aaf576e85133a6a39c7d76d7ecf0e6a7e88e52"
+    },
+    "seq": 8952,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:43:41.890Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-claims-trial",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "cells": {
+          "opus/process": 2
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2
+      }
+    },
+    "seq": 8953,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:43:41.935Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T17:43:41.916Z",
+      "id": "prose-claims-trial",
+      "kind": "step-begun",
+      "main": "d8483a9063991e995b971766ebdef713ded587a1",
+      "step": "rebase",
+      "tip": "0a8a38309438ecd51edbedd3ed9dbf12fe7a26c0"
+    },
+    "seq": 8954,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:43:42.033Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T17:43:42.019Z",
+      "id": "prose-claims-trial",
+      "kind": "step-begun",
+      "main": "d8483a9063991e995b971766ebdef713ded587a1",
+      "step": "rebase",
+      "tip": "7772ebb327cafcda4c282f40dd5f39490e4d0636"
+    },
+    "seq": 8955,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:44:25.892Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "claims-match-sentences",
+        "kind": "story"
+      },
+      "value": 5.5
+    },
+    "seq": 8956,
+    "subject": {
+      "id": "claims-match-sentences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:45:13.717Z",
+    "by": "runner",
+    "command": {
+      "id": "prose-claims-trial",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 29
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8957,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:45:13.857Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T17:45:13.830Z",
+      "id": "prose-claims-trial",
+      "kind": "step-begun",
+      "main": "d8483a9063991e995b971766ebdef713ded587a1",
+      "step": "merge",
+      "tip": "8f83125517a53fabb28c5d7df0ecdc4a22356adb"
+    },
+    "seq": 8958,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:45:14.803Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T17:45:14.770Z",
+      "id": "prose-claims-trial",
+      "kind": "step-begun",
+      "main": "ea5d58e55d12291b2ac9ab12a663fbd30a86918b",
+      "step": "fold",
+      "tip": "8f83125517a53fabb28c5d7df0ecdc4a22356adb"
+    },
+    "seq": 8959,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:45:15.846Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T17:45:15.816Z",
+      "id": "prose-claims-trial",
+      "kind": "step-begun",
+      "main": "ea5d58e55d12291b2ac9ab12a663fbd30a86918b",
+      "step": "cleanup",
+      "tip": "8f83125517a53fabb28c5d7df0ecdc4a22356adb"
+    },
+    "seq": 8960,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T17:45:17.495Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 21,
+        "files_changed": 164,
+        "lines": {
+          "backlog": {
+            "added": 216,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1316,
+            "moved": 0,
+            "removed": 11
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 134,
+            "moved": 0,
+            "removed": 132
+          },
+          "meta": {
+            "added": 51,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 340,
+            "moved": 0,
+            "removed": 4
+          },
+          "test": {
+            "added": 237,
+            "moved": 0,
+            "removed": 1
+          }
+        },
+        "lines_added": 2294,
+        "lines_modified": 150,
+        "lines_removed": 150
+      },
+      "id": "prose-claims-trial",
+      "kind": "done"
+    },
+    "seq": 8961,
+    "subject": {
+      "id": "prose-claims-trial",
+      "kind": "story"
+    }
   }
 ]
