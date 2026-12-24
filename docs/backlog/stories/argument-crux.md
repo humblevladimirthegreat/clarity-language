@@ -15,7 +15,7 @@
   ]
 }
 ---
-What takes more than one step in an exchange, with the solver in the page: the crux, open steps, and the note to the writer alone (`argument-map.md#later`). It waits for a priority until the user has tried the first version.
+What takes more than one step in an exchange, with the solver in the page: the crux, open steps, and the note to the writer alone (`argument-map.md#later`). The user gave it a priority on 2026-12-24.
 
 ## Definition of Done
 
