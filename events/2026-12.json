@@ -171918,5 +171918,629 @@
       "id": "summaries-sound-lexicon",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T13:03:55.048Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-templates",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8748,
+    "subject": {
+      "id": "summaries-templates",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:05:33.330Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-sound-lexicon",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8749,
+    "subject": {
+      "id": "summaries-sound-lexicon",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:05:35.861Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-24T13:05:35.843Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 34,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 8750,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-24T13:05:36.832Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:05:36.818Z",
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "taken-up"
+    },
+    "seq": 8751,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:05:37.056Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:05:37.034Z",
+      "id": "gate-rule-rulings",
+      "kind": "taken-up"
+    },
+    "seq": 8752,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:05:38.521Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8753,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:05:38.565Z",
+    "by": "runner",
+    "command": {
+      "id": "gate-rule-rulings",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8754,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:05:38.587Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "run-started"
+    },
+    "seq": 8755,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:05:38.619Z",
+    "by": "runner",
+    "command": {
+      "id": "gate-rule-rulings",
+      "kind": "run-started"
+    },
+    "seq": 8756,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:29:49.993Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "every-day-and-per-day",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 8757,
+    "subject": {
+      "id": "every-day-and-per-day",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:33:26.658Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "phase-started",
+      "session": "0e0d5260-3c75-40c9-a274-6ba5605cc28d"
+    },
+    "seq": 8758,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:33:28.268Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.16
+      },
+      "finished": "1",
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 5.16
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.16
+      }
+    },
+    "seq": 8759,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:33:28.487Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "finishing"
+    },
+    "seq": 8760,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:33:28.616Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:33:28.603Z",
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "c1f802f263b5c7c99b87b9f2366a12e4758556ff",
+      "step": "retro",
+      "tip": "49e0f1983cb8c6aa52abb485c6c5fcb2c6f53155"
+    },
+    "seq": 8761,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:33:40.116Z",
+    "by": "runner",
+    "command": {
+      "id": "gate-rule-rulings",
+      "kind": "phase-started",
+      "session": "c219dac1-9d58-4f54-9c2a-fb6ac456986c"
+    },
+    "seq": 8762,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:33:41.701Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 4.65
+      },
+      "finished": "1",
+      "id": "gate-rule-rulings",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 4.65
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 4.65
+      }
+    },
+    "seq": 8763,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:33:41.911Z",
+    "by": "runner",
+    "command": {
+      "id": "gate-rule-rulings",
+      "kind": "finishing"
+    },
+    "seq": 8764,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:33:41.948Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:33:41.934Z",
+      "id": "gate-rule-rulings",
+      "kind": "step-begun",
+      "main": "c1f802f263b5c7c99b87b9f2366a12e4758556ff",
+      "step": "retro",
+      "tip": "047a8d18b5755628566cc076be83485da0ad2794"
+    },
+    "seq": 8765,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:36:13.045Z",
+    "by": "runner",
+    "command": {
+      "id": "gate-rule-rulings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 1.07
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.07
+      }
+    },
+    "seq": 8766,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:36:13.078Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:36:13.065Z",
+      "id": "gate-rule-rulings",
+      "kind": "step-begun",
+      "main": "c1f802f263b5c7c99b87b9f2366a12e4758556ff",
+      "step": "rebase",
+      "tip": "9591c27a1a3e240a16b266cb7b9ebe3229d7208b"
+    },
+    "seq": 8767,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:36:13.184Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:36:13.170Z",
+      "id": "gate-rule-rulings",
+      "kind": "step-begun",
+      "main": "c1f802f263b5c7c99b87b9f2366a12e4758556ff",
+      "step": "rebase",
+      "tip": "036af49f95f0aa0642684e40ed81a5a4d705f0a5"
+    },
+    "seq": 8768,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:36:14.850Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:36:14.827Z",
+      "id": "gate-rule-rulings",
+      "kind": "step-begun",
+      "main": "c1f802f263b5c7c99b87b9f2366a12e4758556ff",
+      "step": "verify",
+      "tip": "37e9e407416b7bd9150ce8a9c28086fa3d296175"
+    },
+    "seq": 8769,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:38:40.496Z",
+    "by": "runner",
+    "command": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 1.05
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.06
+      }
+    },
+    "seq": 8770,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:38:40.531Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:38:40.518Z",
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "c1f802f263b5c7c99b87b9f2366a12e4758556ff",
+      "step": "rebase",
+      "tip": "22f0cbf41bcce5d702f96aacd7e959c31af98781"
+    },
+    "seq": 8771,
+    "subject": {
+      "id": "tooling-notes-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:38:44.384Z",
+    "by": "runner",
+    "command": {
+      "id": "gate-rule-rulings",
+      "kind": "session-added",
+      "session": "488dc3e7-a705-4bfb-88df-7c99b94be32f"
+    },
+    "seq": 8772,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:39:12.987Z",
+    "by": "runner",
+    "command": {
+      "id": "gate-rule-rulings",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 0.28
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0.28
+      }
+    },
+    "seq": 8773,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:39:13.044Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:39:13.027Z",
+      "id": "gate-rule-rulings",
+      "kind": "step-begun",
+      "main": "c1f802f263b5c7c99b87b9f2366a12e4758556ff",
+      "step": "merge",
+      "tip": "9cc8ee7ea54ed39c7fb09ab1e7d6054cb4cc02fa"
+    },
+    "seq": 8774,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:39:13.267Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:39:13.248Z",
+      "id": "gate-rule-rulings",
+      "kind": "step-begun",
+      "main": "72759ee80d5870a4b1fe7b833c8edb74d2f8e614",
+      "step": "fold",
+      "tip": "9cc8ee7ea54ed39c7fb09ab1e7d6054cb4cc02fa"
+    },
+    "seq": 8775,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:39:13.736Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T13:39:13.720Z",
+      "id": "gate-rule-rulings",
+      "kind": "step-begun",
+      "main": "72759ee80d5870a4b1fe7b833c8edb74d2f8e614",
+      "step": "cleanup",
+      "tip": "9cc8ee7ea54ed39c7fb09ab1e7d6054cb4cc02fa"
+    },
+    "seq": 8776,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T13:39:14.156Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 11,
+        "files_changed": 26,
+        "lines": {
+          "backlog": {
+            "added": 125,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 191,
+            "moved": 2,
+            "removed": 29
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 7,
+            "moved": 0,
+            "removed": 5
+          },
+          "meta": {
+            "added": 11,
+            "moved": 0,
+            "removed": 8
+          },
+          "other": {
+            "added": 6,
+            "moved": 0,
+            "removed": 6
+          },
+          "test": {
+            "added": 127,
+            "moved": 0,
+            "removed": 11
+          }
+        },
+        "lines_added": 467,
+        "lines_modified": 59,
+        "lines_removed": 59
+      },
+      "id": "gate-rule-rulings",
+      "kind": "done"
+    },
+    "seq": 8777,
+    "subject": {
+      "id": "gate-rule-rulings",
+      "kind": "story"
+    }
   }
 ]
