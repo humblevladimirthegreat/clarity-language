@@ -180704,5 +180704,435 @@
       "id": "forms-trade-generators",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T23:10:29.684Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:10:29.670Z",
+      "id": "one-reader-per-command",
+      "kind": "taken-up"
+    },
+    "seq": 9156,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:10:30.748Z",
+    "by": "runner",
+    "command": {
+      "id": "one-reader-per-command",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9157,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:10:30.784Z",
+    "by": "runner",
+    "command": {
+      "id": "one-reader-per-command",
+      "kind": "run-started"
+    },
+    "seq": 9158,
+    "subject": {
+      "id": "one-reader-per-command",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:21:22.276Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "phase-started",
+      "session": "59796022-66e2-4530-b648-fdadcd3f0268"
+    },
+    "seq": 9159,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:21:34.152Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "6",
+        "units": 0,
+        "usd": 6.61
+      },
+      "finished": "6",
+      "id": "page-parser-differences",
+      "kind": "phase-ended",
+      "next": "7",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "cells": {
+          "opus/process": 6.61
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 6",
+        "usd": 6.61
+      }
+    },
+    "seq": 9160,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:21:37.410Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "shared": true,
+        "step": "rebase before phase 7",
+        "usd": 0
+      }
+    },
+    "seq": 9161,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:37:32.883Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "phase-started",
+      "session": "d33b0e5d-a52e-421e-9808-fdc78b97302a"
+    },
+    "seq": 9162,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:37:34.293Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "7",
+        "units": 0,
+        "usd": 3.05
+      },
+      "finished": "7",
+      "id": "page-parser-differences",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 41
+        },
+        "cells": {
+          "fable/process": 1.18,
+          "opus/process": 1.88
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 7",
+        "usd": 3.05
+      }
+    },
+    "seq": 9163,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:37:34.530Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "finishing"
+    },
+    "seq": 9164,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:37:34.576Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:37:34.562Z",
+      "id": "page-parser-differences",
+      "kind": "step-begun",
+      "main": "01dcbd9a0005f43088f94c349d3c8d397bf79329",
+      "step": "retro",
+      "tip": "f0b92ba21a1364b383e2f39d5674e0bae2a6b2f8"
+    },
+    "seq": 9165,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:40:47.394Z",
+    "by": "agent",
+    "command": {
+      "after": {
+        "id": "page-parser-differences",
+        "phases": 7,
+        "size": 3
+      },
+      "from": 2,
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "resize",
+      "phase": null,
+      "reason": "page-parser-differences, the same kind of work (settling forms on their grammar rows, with parser, page and records), ran 7 phases against 3; this has three parts and about 7 items of several forms each, so each part takes a phase or more, plus the close",
+      "to": 4
+    },
+    "seq": 9166,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:42:12.232Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "cells": {
+          "opus/process": 2.86
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 2.86
+      }
+    },
+    "seq": 9167,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:42:12.266Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:42:12.252Z",
+      "id": "page-parser-differences",
+      "kind": "step-begun",
+      "main": "f36d94690a8410bbdd72ee1ea551d32d22330116",
+      "step": "rebase",
+      "tip": "26c39560b348532121841b03187fe6376514e5ea"
+    },
+    "seq": 9168,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:42:12.356Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:42:12.343Z",
+      "id": "page-parser-differences",
+      "kind": "step-begun",
+      "main": "f36d94690a8410bbdd72ee1ea551d32d22330116",
+      "step": "rebase",
+      "tip": "912c793ed5655fadacbeb87750495f90582c7c74"
+    },
+    "seq": 9169,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:43:28.484Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 42
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9170,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:43:28.569Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:43:28.546Z",
+      "id": "page-parser-differences",
+      "kind": "step-begun",
+      "main": "f36d94690a8410bbdd72ee1ea551d32d22330116",
+      "step": "merge",
+      "tip": "7755ee76985b6a7643951c7680f5f320be0a18ab"
+    },
+    "seq": 9171,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:43:29.139Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:43:29.119Z",
+      "id": "page-parser-differences",
+      "kind": "step-begun",
+      "main": "f4a34a793316742c973728a51b7cdfbbca748a8f",
+      "step": "fold",
+      "tip": "7755ee76985b6a7643951c7680f5f320be0a18ab"
+    },
+    "seq": 9172,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:43:29.698Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T23:43:29.676Z",
+      "id": "page-parser-differences",
+      "kind": "step-begun",
+      "main": "f4a34a793316742c973728a51b7cdfbbca748a8f",
+      "step": "cleanup",
+      "tip": "7755ee76985b6a7643951c7680f5f320be0a18ab"
+    },
+    "seq": 9173,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T23:43:30.496Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 31,
+        "files_changed": 97,
+        "lines": {
+          "backlog": {
+            "added": 203,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 751,
+            "moved": 4,
+            "removed": 196
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 39,
+            "moved": 0,
+            "removed": 34
+          },
+          "grammar": {
+            "added": 232,
+            "moved": 0,
+            "removed": 114
+          },
+          "meta": {
+            "added": 29,
+            "moved": 0,
+            "removed": 16
+          },
+          "other": {
+            "added": 10,
+            "moved": 0,
+            "removed": 6
+          },
+          "test": {
+            "added": 76,
+            "moved": 0,
+            "removed": 34
+          }
+        },
+        "lines_added": 1340,
+        "lines_modified": 389,
+        "lines_removed": 400
+      },
+      "id": "page-parser-differences",
+      "kind": "done"
+    },
+    "seq": 9174,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
   }
 ]

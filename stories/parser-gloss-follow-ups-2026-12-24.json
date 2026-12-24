@@ -8,6 +8,21 @@
     "by": "ui",
     "value": 1
   },
+  "sizes": [
+    {
+      "after": {
+        "id": "page-parser-differences",
+        "phases": 7,
+        "size": 3
+      },
+      "at": "2026-12-24T23:40:47.394Z",
+      "by": "agent",
+      "from": 2,
+      "phase": null,
+      "reason": "page-parser-differences, the same kind of work (settling forms on their grammar rows, with parser, page and records), ran 7 phases against 3; this has three parts and about 7 items of several forms each, so each part takes a phase or more, plus the close",
+      "to": 4
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
