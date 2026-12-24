@@ -345,7 +345,7 @@ export const grammar = {
 
     // ---- the as-of rejections (no hand entry) ----
     // An as-of word (a ledger or bookmark member of `overlay.clauseHinge`, not its resume) needs its hosted or paired `/b/` right after it.
-    // The bound-word sites of enforce-structure.ts run these rows, for an `hUnit`, a `adjectivePackage` word and the
+    // The bound-word sites of enforce-structure.ts run these rows, for an `hUnit`, an `adjectivePackage` word and the
     // `/w/` pair.
     {
       id: "asOfIntroduceBound",

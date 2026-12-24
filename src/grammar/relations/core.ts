@@ -136,7 +136,7 @@ export const grammar = {
       accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }, { text: "zodozel wuhuram wewem bladozal gelazem vowurol.", teach: true }],
       reject: [],
     },
-    // A likeness `/w/` word with no bound `/b/` model right after it (a `adjectivePackage`'s likeness
+    // A likeness `/w/` word with no bound `/b/` model right after it (an `adjectivePackage`'s likeness
     // site in enforce-structure.ts runs this row).
     {
       id: "likenessIntroduceModel",

@@ -85,7 +85,7 @@ row sentence.turnWord.glAdj | placement | allowed
   teach: glonumul yalazun.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows d0fdd94365fa | prose 2bf1e71d1a8b | confirmed by agent 2026-12-24, prose unchanged
+stamp: #vocative | rows 962e7dc96ace | prose 2bf1e71d1a8b | confirmed by agent 2026-12-24, prose unchanged
 rows: 6 (src/grammar/speech/turns.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 form awan = you (the listener) | job listener | set closed.pronoun
@@ -190,7 +190,7 @@ The second sentence has no call of its own, and its `zawan` is still Alazun: in 
 ### Interjections: reactions
 <!-- Agent summary: interjection = a short reaction or exclamation standing on its own: the reaction under `/y/` with an ordinary ending, `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract sense: `yemel.` = What a surprise!, `yemem.` = Amazing!. The ending tells a reaction from a call: `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} calls (`yalazun`, `yagayun`), `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} react: `yagayul` = Guard! shouted as an alarm, `yagayun` calls the guard over. A `/ɡ/` word right after a reaction describes it: `yemel gelazem.` = What a big surprise!, still one reaction. To react and then say something is big: period after the reaction, then a new sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #interjections-reactions | rows ebbaaf2e26e7 | prose 27597b5c5759 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #interjections-reactions | rows 228943269fbb | prose 27597b5c5759 | confirmed by agent 2026-12-24, prose unchanged
 rows: 4 (src/grammar/speech/turns.ts)
 row sentence.leftEdge.reaction | placement | allowed
   template: [sentence] reaction:y

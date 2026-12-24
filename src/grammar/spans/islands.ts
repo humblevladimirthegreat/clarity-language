@@ -201,7 +201,7 @@ export const grammar = {
       accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }],
       reject: ["zazozon { } vayebel."],
     },
-    // Some unit at any depth is a binder (an `h` or clause-join unit, a joined part, a `adjectiveCoord`, recursing into
+    // Some unit at any depth is a binder (an `h` or clause-join unit, a joined part, an `adjectiveCoord`, recursing into
     // nested islands): no field states it. Runs before the role counts, so an island with no binder and no role, or
     // with no binder and two roles, raises this id.
     {
