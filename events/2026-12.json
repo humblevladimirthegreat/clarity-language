@@ -177686,5 +177686,507 @@
       "id": "solver-word-test",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T19:21:11.623Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-word-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9020,
+    "subject": {
+      "id": "solver-word-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:21:13.374Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:21:13.359Z",
+      "id": "solver-truth-check",
+      "kind": "taken-up"
+    },
+    "seq": 9021,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:21:14.240Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-check",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9022,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:21:14.284Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-check",
+      "kind": "run-started"
+    },
+    "seq": 9023,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:33:15.219Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-test",
+      "kind": "phase-started",
+      "session": "54d2cfc9-fd82-4f34-80ac-a374d685f5ec"
+    },
+    "seq": 9024,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:33:17.942Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 4.09
+      },
+      "finished": "2",
+      "id": "form-guess-test",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 4.09
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 4.09
+      }
+    },
+    "seq": 9025,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:33:18.202Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-test",
+      "kind": "finishing"
+    },
+    "seq": 9026,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:33:18.250Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:33:18.229Z",
+      "id": "form-guess-test",
+      "kind": "step-begun",
+      "main": "70ec18ebfd1fbdaecc070e5990e2279111a8b3af",
+      "step": "retro",
+      "tip": "ae32da5945e1dfa5b1da00b51675330621094688"
+    },
+    "seq": 9027,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:33:32.306Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-check",
+      "kind": "phase-started",
+      "session": "dd55cb78-a3a5-4707-9b22-bd578a31cc91"
+    },
+    "seq": 9028,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:33:33.773Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.78
+      },
+      "id": "solver-truth-check",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 3.78
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.78
+      }
+    },
+    "seq": 9029,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:33:33.833Z",
+    "by": "runner",
+    "command": {
+      "kind": "parked",
+      "park": {
+        "at": "2026-12-24T19:33:33.782Z",
+        "by": "phase",
+        "decisions": [
+          {
+            "confidence": "medium",
+            "n": 1,
+            "recommendation": "(a). A learner keeps one rule for every *except*. The page's own example already denies Alazun in words when it means to: `zuvayal vowurol. ul zalazun vowurol vul.` The class was unclear, so it takes the stricter one: the story sends an open truth to the user, and the epic's table and the pages point different ways.",
+            "text": "**Whether *except* denies the one it takes out.** After *everyone walks, except Azozon*, does Azozon not walk, or does the sentence not say? `hooks.md#except-ul` says only that the claim *holds for A with B taken out*. For times the pages do say: `restrictors.md#always-hual` has the excepted times *left out, not denied*, and *English except when often hints that he doesn't; in Ageben that is context*. The table in `solver-testing.md#known` expects `no` in four lines with `ul`. The solver's `yes` is wrong either way.\n   - (a) Left open everywhere, as with `hual`: the right answer about Azozon is `unknown`. `hooks.md#except-ul` and `joins.md#everything-ua` each gain a sentence saying so, and the four lines of the table change to `unknown`.\n   - (b) The hook `ul` denies him, and `zazozon zual` and `hual` leave him out. `hooks.md#except-ul` gains a sentence saying so.\n   - (c) `ul` and `zazozon zual` both deny him, and only `hual` leaves its times open. Both pages gain a sentence.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (medium):** (a). A learner keeps one rule for every *except*. The page's own example already denies Alazun in words when it means to: `zuvayal vowurol. ul zalazun vowurol vul.` The class was unclear, so it takes the stricter one: the story sends an open truth to the user, and the epic's table and the pages point different ways."
+          },
+          {
+            "confidence": "medium",
+            "n": 2,
+            "recommendation": "(a). What a closed list commits a speaker to is a theme of `purpose.md#open-and-closed-lists`, which says that its items are *the only ones in play*, so a false *either … or* shows up as a wrong claim. For *not*, `joins.md#negation-u` says the denial *reaches only the items in its list, and the rest of the sentence stands*. `joins.md#join-endings` gains an example with `zel`.",
+            "text": "**Whether a closed *or* or *not* list speaks of people it does not name.** `joins.md#join-endings` says of every join that `-l` makes the list complete, but its only example is *and*. So take `zazozon zalazun zel vowurol.` (*either Azozon or Alazun walks*): does Ahelan not walk, or does the sentence not say?\n   - (a) A closed *or* list (`zel`, `zael`) shuts everyone else out, as *and* does, and a denied list (`zul`) says nothing of the others.\n   - (b) Only *and* shuts the others out: *or* and *not* say nothing of them.\n   - (c) Every closed list speaks of the rest: `zel` shuts them out, and `zazozon zul vowurol.` also says that everyone else walks.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (medium):** (a). What a closed list commits a speaker to is a theme of `purpose.md#open-and-closed-lists`, which says that its items are *the only ones in play*, so a false *either … or* shows up as a wrong claim. For *not*, `joins.md#negation-u` says the denial *reaches only the items in its list, and the rest of the sentence stands*. `joins.md#join-endings` gains an example with `zel`."
+          }
+        ],
+        "phase": "1"
+      },
+      "subject": {
+        "id": "solver-truth-check",
+        "kind": "story"
+      }
+    },
+    "seq": 9030,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:33:35.413Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:33:35.392Z",
+      "id": "page-parser-differences",
+      "kind": "taken-up"
+    },
+    "seq": 9031,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:33:36.296Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9032,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:33:36.336Z",
+    "by": "runner",
+    "command": {
+      "id": "page-parser-differences",
+      "kind": "run-started"
+    },
+    "seq": 9033,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:35:23.282Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "cells": {
+          "opus/process": 1.02
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.02
+      }
+    },
+    "seq": 9034,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:35:23.334Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:35:23.310Z",
+      "id": "form-guess-test",
+      "kind": "step-begun",
+      "main": "70ec18ebfd1fbdaecc070e5990e2279111a8b3af",
+      "step": "rebase",
+      "tip": "f15f78f667dc0f493dd65abed77f4ee42d64efdd"
+    },
+    "seq": 9035,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:35:23.441Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:35:23.421Z",
+      "id": "form-guess-test",
+      "kind": "step-begun",
+      "main": "70ec18ebfd1fbdaecc070e5990e2279111a8b3af",
+      "step": "rebase",
+      "tip": "42f8287412fde3121d8228ca6916cf07506588fc"
+    },
+    "seq": 9036,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:35:25.387Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:35:25.363Z",
+      "id": "form-guess-test",
+      "kind": "step-begun",
+      "main": "70ec18ebfd1fbdaecc070e5990e2279111a8b3af",
+      "step": "verify",
+      "tip": "535154e63c9144063624d2de15534b5a9b9f77d6"
+    },
+    "seq": 9037,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:39:37.750Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-test",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 30
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9038,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:39:37.831Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:39:37.818Z",
+      "id": "form-guess-test",
+      "kind": "step-begun",
+      "main": "70ec18ebfd1fbdaecc070e5990e2279111a8b3af",
+      "step": "merge",
+      "tip": "535154e63c9144063624d2de15534b5a9b9f77d6"
+    },
+    "seq": 9039,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:39:38.024Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:39:38.010Z",
+      "id": "form-guess-test",
+      "kind": "step-begun",
+      "main": "571c31a6f39c8a6cb6a1f03732788f9988011cde",
+      "step": "fold",
+      "tip": "535154e63c9144063624d2de15534b5a9b9f77d6"
+    },
+    "seq": 9040,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:39:38.423Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T19:39:38.408Z",
+      "id": "form-guess-test",
+      "kind": "step-begun",
+      "main": "571c31a6f39c8a6cb6a1f03732788f9988011cde",
+      "step": "cleanup",
+      "tip": "535154e63c9144063624d2de15534b5a9b9f77d6"
+    },
+    "seq": 9041,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T19:39:38.806Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 13,
+        "files_changed": 30,
+        "lines": {
+          "backlog": {
+            "added": 9829,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 1439,
+            "moved": 0,
+            "removed": 16
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 47,
+            "moved": 0,
+            "removed": 7
+          },
+          "other": {
+            "added": 314,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 523,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 12152,
+        "lines_modified": 21,
+        "lines_removed": 23
+      },
+      "id": "form-guess-test",
+      "kind": "done"
+    },
+    "seq": 9042,
+    "subject": {
+      "id": "form-guess-test",
+      "kind": "story"
+    }
   }
 ]
