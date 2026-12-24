@@ -219,7 +219,7 @@ export const grammar = {
       reject: [],
     },
     // A tag `-n` (a constant) right after a quantifier fence (`enforceFenceTag`, enforce-structure.ts). The fence set
-    // (`ua` not on `-n`, or `u` on any ending) is no one partner slot, so the predicate names the code; not live.
+    // (`ua` not on `-n`, or `u` not on `-r`) is no one partner slot, so the predicate names the code; not live.
     {
       id: "tagConstantBound",
       shape: "partner",
@@ -237,7 +237,7 @@ export const grammar = {
         { anchor: "universals-domains.md#bound-tags", says: "After an ordinary list a tag names the whole group (`zodozel zogozel zam zwal`), and after `zuan` it names the kind as one individual (`zuan gogozel zwan`; a later sentence's `zwar` still recalls it); *all together* stays collective `-x`{data-form=form.pluralMark.plural} on the verb.", name: "after-ordinary-list" },
         { anchor: "universals-domains.md#bound-tags", says: "A constant `zwan` after `zual gogozel` = not a sentence; no tag on the `zul` that denies a `zual` phrase (*some cat A does not sleep* = `zogozel zwal vezuvel vul.`).", name: "constant-after-not" },
       ],
-      accept: [{ text: "zual gogozel zwal vezuvel.", teach: true }, "zuan gogozel zwan gedozem.", "zuan gogozel zwan gedozem. zwar guyazum."],
+      accept: [{ text: "zual gogozel zwal vezuvel.", teach: true }, "zuan gogozel zwan gedozem.", "zuan gogozel zwan gedozem. zwar guyazum.", "zur zwan vowurol. zwar vehohel."],
       reject: ["zual gogozel zwan vezuvel.", "zuam gogozel zwan vezuvel.", "zul gogozel zwan vezuvel."],
     },
     // A tag on the `zul` that denies a `zual` fence (`enforceFenceTag`): it reads the previous list part's join and
@@ -278,6 +278,7 @@ export const grammar = {
       message: "a tag bound by a `zual` / `zuam` / `zul` fence, or assigned inside its reach, expires at the end of that sentence (plus the sentences its stand-ins point to); a recall after that with no earlier holder is out of scope (`zual gogozel zwal vezuvel. zwar guzemel.`), tags never fall back; keep the recall inside the reach (`… thohem blarl zwar guzemel.`) or tag a plain phrase",
       cite: [
         { anchor: "universals-domains.md#bound-tags", quote: "At the end of that sentence it expires, and a recall after that is not a sentence." },
+        { anchor: "universals-domains.md#bound-tags", quote: "After `zur` *something else* a tag names that one thing, so `zur zwal vowurol. zwar vehohel.` is *Something else walks. It sits.*" },
         { anchor: "universals-domains.md#bound-tags", quote: "It also holds through every sentence that a [stand-in](/dependents#hinges) in that stretch points to: a `blarl` condition, a `darl` content, and so on, as deep as they nest." },
         {
           anchor: "universals-domains.md#bound-tags",
@@ -293,7 +294,7 @@ export const grammar = {
         { anchor: "word-reach.md#past-the-period", quote: "An *every* phrase and a bound tag end with their sentence, though they reach on into the sentences a stand-in in that stretch points to." },
       ],
       agentText: [
-        { anchor: "universals-domains.md#bound-tags", says: "Reach: from the assigning phrase to the end of its sentence, plus every sentence a stand-in in that stretch points to (`blarl`, `darl`, nested); then it expires and a later recall is not a sentence, while a tag on a plain phrase carries on (`zogozel zwal vezuvel. zwar guzemel.`).", name: "reach-from-assigning" },
+        { anchor: "universals-domains.md#bound-tags", says: "Reach: from the assigning phrase to the end of its sentence, plus every sentence a stand-in in that stretch points to (`blarl`, `darl`, nested); then it expires and a later recall is not a sentence, while a tag on a plain phrase, or on `zur` *something else*, carries on (`zogozel zwal vezuvel. zwar guzemel.`, `zur zwal vowurol. zwar vehohel.`).", name: "reach-from-assigning" },
         { anchor: "universals-domains.md#bound-tags", says: "A tag assigned inside the reach expires with it.", name: "tag-assigned-inside" },
         { anchor: "universals-domains.md#bound-tags", says: "Shadowing: a live bound A hides an earlier A; after expiry A is its earlier holder again, or free; assigning A again while bound and live = not a sentence.", name: "shadowing-live-bound" },
         { anchor: "universals-domains.md#bound-tags", says: "Order: a tag assigned later is inside the reach of every bound tag before it; for wider scope move the phrase earlier in the clause or into an earlier sentence.", name: "order-tag-assigned" },
@@ -306,6 +307,7 @@ export const grammar = {
         { text: "zogozel zwal vezuvel. zwar guzemel.", teach: true },
         { text: "zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel.", teach: true },
         "zual gogozel zwal vayebel darl zwar vowurol.",
+        { text: "zur zwal vowurol. zwar vehohel.", teach: true },
       ],
       reject: [
         "zual gogozel zwal vezuvel. zwar guzemel.",

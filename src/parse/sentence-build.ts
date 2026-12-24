@@ -1028,8 +1028,11 @@ function buildBodyClause(cst: CstNode, tables: ClassifyTables, trailingPunct?: I
   const linkerTok = childToken(cst, "Linker") ?? childToken(cst, "crossJoin");
   const clauseCst = childNodes(cst, "clause")[0];
   const marker = childToken(cst, "topicMarker");
+  // A run of `/w/` words after the linker is a short reply (`xezem wamezem.`), as one alone is ({@link buildWReply}).
+  const wRun = (cst.children["wReply"] ?? []).filter((kid): kid is IToken => "image" in kid);
   return {
     ...(marker ? { topicMarker: lexWordFromToken(marker) } : {}),
+    ...(wRun.length > 0 ? { wReply: wRun.map(lexWordFromToken) } : {}),
     linker: linkerTok ? lexWordFromToken(linkerTok) : undefined,
     clause: clauseCst ? buildClause(clauseCst, tables) : { units: [] },
     punct: trailingPunct ? punctFromToken(trailingPunct) : undefined,

@@ -12,9 +12,16 @@ import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 
 // ── Role pointers (pronouns.md#role-pointers) ──────────────────────────────
 
-function npFiller(coord: NpCoord): Filler | undefined {
+/**
+ * Who a noun phrase names. A lone join on **-r** that is no blank (`zar vowurol.` *something walks*) names one the
+ * speaker leaves unnamed; an `asked` one names no one yet.
+ */
+function npFiller(coord: NpCoord, asked: boolean): Filler | undefined {
   const words = coord.parts.flatMap((part) => part.items.flatMap((item) => (item.kind === "package" ? [item.package.head] : [])));
-  if (words.length === 0) return undefined;
+  if (words.length === 0) {
+    const join = coord.parts[0]?.join;
+    return !asked && join?.ending === ENDING.resume ? { words: [join], unnamed: true } : undefined;
+  }
   return { words, join: [...coord.parts].reverse().find((part) => part.join)?.join };
 }
 
@@ -88,9 +95,9 @@ export function isConsequenceLinker(word: LexWord, inventory: FormInventory): bo
  * The anchor of a clause: its verb (or its `/ɡ/` word with no verb) and the overt filler of each
  * role. Doer `/z/`, undergoer `/d/`; the extra party is the verb's unhosted `/b/` or the `/b/` a
  * `/ɡ/` predicate hosts. Content-rule parts harvest manner `/h/` and stance `/th/` words here
- * (role-parts.md#content-of-the-event).
+ * (role-parts.md#content-of-the-event). `asked`: the clause's joins on **-r** are blanks (`yel zar vowurol.`).
  */
-export function anchorOf(clause: Clause): Anchor | undefined {
+export function anchorOf(clause: Clause, asked: boolean): Anchor | undefined {
   let verb: LexWord | undefined;
   let gPredicate: { word: LexWord; hosted?: Hosted | undefined } | undefined;
   let sharedPredicate: { word: LexWord; hosted?: Hosted | undefined } | undefined;
@@ -110,7 +117,7 @@ export function anchorOf(clause: Clause): Anchor | undefined {
         return;
       }
       case "np": {
-        const filler = npFiller(unit.coord);
+        const filler = npFiller(unit.coord, asked);
         if (!filler) return;
         if (unit.coord.level === ROLE.subject) {
           fillers.subject ??= filler;
@@ -345,7 +352,8 @@ export function bindPointer(ctx: Ctx, pronoun: LexWord): void {
       return;
     }
   } else if (pointerVowel === VOWEL.close) {
-    anchor = earlier.find((item) => !item.fillers[part]);
+    // *Something* says nobody either, so whoever it was is that one (`zar vowurol. zwuzur vezuvel.`).
+    anchor = earlier.find((item) => !item.fillers[part] || item.fillers[part].unnamed);
   } else {
     const filled = earlier.filter((item) => item.fillers[part]);
     anchor = filled[0];
@@ -357,5 +365,7 @@ export function bindPointer(ctx: Ctx, pronoun: LexWord): void {
   }
   if (!anchor) return;
   if (pointerVowel !== VOWEL.close && !filler) return;
+  // A new one (**-l**) copies a kind, and *something* names none (pronouns.md#a-new-one).
+  if (filler?.unnamed && pronoun.ending === ENDING.concrete) return;
   pinPointer(ctx, bind, pronoun, part, filler, anchor.predicate);
 }

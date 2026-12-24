@@ -68,7 +68,7 @@ class Reread<V> extends Map<LexWord, V> {
 type ReadClause = (clause: Clause, utterance: number, body: number, id: ReadingId, ctx: Ctx) => Reading;
 
 /** A word with the `/w/` words that grade it: an adjective, an `/h/` or `/th/` word, a hook. */
-type Graded = { word: LexWord; modifiers: LexWord[] };
+type Graded = { word: LexWord; modifiers: LexWord[]; hosted?: Hosted | undefined };
 
 /** Whether a unit of the earlier clause carries into a reply (D3): not a `/th/` word. The turn's edge is no unit of the clause. */
 function carries(unit: Unit): boolean {
@@ -207,6 +207,19 @@ function place(build: Build, words: readonly LexWord[], from: number, to: number
   words.forEach((word, i) => build.keys.set(word, from + ((to - from) * (i + 1)) / (words.length + 1)));
 }
 
+/** A `/h/` unit's word and what it hosts, or a predicate's; none for any other unit. */
+function hostIn(unit: Unit | undefined): Graded | undefined {
+  if (unit?.kind === ROLE.adverb) return unit.unit;
+  return unit?.kind === "predicate" ? unit.adj : undefined;
+}
+
+/** Whether a reply's one unit says again the word `blank` completes, with a noun of its own (`hewem bladozal` after `hewem blar`; fill-ask-jobs.md#how). */
+function saysHostAgain(root: Clause, blank: LexWord, group: readonly Unit[]): boolean {
+  const said = group.length === 1 ? hostIn(group[0]) : undefined;
+  const [asked] = nodesWhere(root, (node): node is Graded => isGraded(node) && node.hosted?.bound === blank);
+  return !!said?.hosted?.bound.bl && !!asked && asked.word.pos === said.word.pos && wordKey(asked.word) === wordKey(said.word);
+}
+
 /**
  * Put a reply's filler units (`group`) where `blank` sits under `root`; false when the tree has no place for them. The
  * blank's own phrase, verb list, predicate or `/h/` word goes whole, as a role's term does; an adjective asked on a
@@ -240,6 +253,12 @@ function fill(build: Build, root: Clause, blank: LexWord, group: readonly Unit[]
   if (unit.kind === ROLE.adverb && unit.unit.word === blank) return put(unit, [...group]);
   const [only, ...more] = group;
   if (!only || more.length) return false;
+  // The word the blank completes, said again with its own noun, takes the place of the two.
+  if (saysHostAgain(root, blank, group)) {
+    if (hostIn(unit)?.hosted?.bound === blank) return put(unit, [only]);
+    const [asked] = nodesWhere(unit, (node): node is Graded => isGraded(node) && node.hosted?.bound === blank);
+    return asked ? put(asked, hostIn(only)) : false;
+  }
   if (blank.pos === ROLE.adjective && only.kind === "predicate") {
     const [asked] = nodesWhere(unit, (node): node is AdjectivePackage => isGraded(node) && node.word === blank);
     return asked ? put(asked, only.adj) : false;
@@ -313,7 +332,7 @@ function fillBlanks(build: Build, src: Clause, units: readonly Unit[], blanks: r
   let last: LexWord | undefined;
   let between: Unit[] = [];
   for (const group of groupsOf(units)) {
-    const blank = cited ? blanks[0] : blanks.find((b) => group.role !== undefined && b.pos === group.role);
+    const blank = cited ? blanks[0] : blanks.find((b) => (group.role !== undefined && b.pos === group.role) || saysHostAgain(src, b, group.units));
     // A word with no role between two fillers of one blank is part of the answer (`zazozon ewem zahelan.`).
     if (!blank && last && group.role === undefined) {
       between.push(...group.units);

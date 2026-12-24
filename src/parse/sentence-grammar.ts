@@ -191,9 +191,12 @@ export class AgebenSentenceParser extends CstParser {
 export type GrammarParser = Pick<AgebenSentenceParser, keyof AgebenSentenceParser> & {
   AT_LEAST_ONE: CstParser["AT_LEAST_ONE"];
   AT_LEAST_ONE2: CstParser["AT_LEAST_ONE2"];
+  AT_LEAST_ONE3: CstParser["AT_LEAST_ONE3"];
+  AT_LEAST_ONE4: CstParser["AT_LEAST_ONE4"];
   CONSUME: CstParser["CONSUME"];
   CONSUME2: CstParser["CONSUME2"];
   CONSUME3: CstParser["CONSUME3"];
+  CONSUME4: CstParser["CONSUME4"];
   MANY: CstParser["MANY"];
   MANY2: CstParser["MANY2"];
   MANY3: CstParser["MANY3"];

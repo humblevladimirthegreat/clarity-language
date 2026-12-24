@@ -254,7 +254,7 @@ export function enforceResult(result: ParseResult, tables: ClassifyTables, cite 
     const directive = act !== undefined && isDirectiveAct(act);
     for (const body of bodies) {
       // A linker joins the sentence before it to the one it starts, so a clause follows it (sentence-linkers.md#sentence-linkers).
-      if (body.linker && body.clause.units.length === 0 && (topicEffect(body.linker, tables.inventory) === "none" || isSequenceLinker(body.linker))) {
+      if (body.linker && !body.wReply && body.clause.units.length === 0 && (topicEffect(body.linker, tables.inventory) === "none" || isSequenceLinker(body.linker))) {
         throw new ConstructionError("linkerAlone", body.linker.raw);
       }
       // The rows at `sentenceStart` (`choiceJoinOpens`: an `e` clause join or `xaen` doesn't open a sentence), on the body's linker

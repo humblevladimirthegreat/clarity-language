@@ -32,7 +32,7 @@ Sections named by data:
 - #kind-reference: 1 construction home, 1 rejection, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #generic-neighbors: 9 grammar row cites (src/grammar/)
 - #kind-domains: 11 grammar row cites (src/grammar/)
-- #bound-tags: 1 construction home, 4 rejections, 5 boundary cells, 32 grammar row cites (src/grammar/)
+- #bound-tags: 1 construction home, 4 rejections, 5 boundary cells, 33 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 4 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)
@@ -346,9 +346,9 @@ The bounding word works after the other joins too, and the join keeps its own me
 Once the set is named, the listener can name someone in it, which an unbounded *everyone* never allows.
 
 ### Bound tags {#bound-tags}
-<!-- Agent summary: a tag right after a `zual`, `zuam` or `zul` phrase, with or without the kind, binds = names each member in turn, not the group: `zual gogozel zwal` = every cat, each one A; a `zwar` after it = whichever cat is up. After an ordinary list a tag names the whole group (`zodozel zogozel zam zwal`), and after `zuan` it names the kind as one individual (`zuan gogozel zwan`; a later sentence's `zwar` still recalls it); *all together* stays collective `-x`{data-form=form.pluralMark.plural} on the verb. Table: `zogozel zwal` a cat A; `zual gogozel zwal`; `zul gogozel zwal` no cat A; `zual zwal` everything, each one A; `zuam gogozel zwal`; `zwan` or a name = one fixed one. A constant `zwan` after `zual gogozel` = not a sentence; no tag on the `zul` that denies a `zual` phrase (*some cat A does not sleep* = `zogozel zwal vezuvel vul.`). Reach: from the assigning phrase to the end of its sentence, plus every sentence a stand-in in that stretch points to (`blarl`, `darl`, nested); then it expires and a later recall is not a sentence, while a tag on a plain phrase carries on (`zogozel zwal vezuvel. zwar guzemel.`). A tag assigned inside the reach expires with it. Shadowing: a live bound A hides an earlier A; after expiry A is its earlier holder again, or free; assigning A again while bound and live = not a sentence. Order: a tag assigned later is inside the reach of every bound tag before it; for wider scope move the phrase earlier in the clause or into an earlier sentence. Connectives: *and* / *or* = set joins, *not* = `vul` / `zul`, *if* / *only if* / *iff* = condition hinges inside the reach, *x is y* = identity. Two variables of one kind → two tags (`zual gogozel zwal dual gogozel dwol vayebel.`). A pair (`zwaor`) recalls two bound tags inside their reach. Bound tag = explicit form of the resume-after-`blarl` rule. -->
+<!-- Agent summary: a tag right after a `zual`, `zuam` or `zul` phrase, with or without the kind, binds = names each member in turn, not the group: `zual gogozel zwal` = every cat, each one A; a `zwar` after it = whichever cat is up. After an ordinary list a tag names the whole group (`zodozel zogozel zam zwal`), and after `zuan` it names the kind as one individual (`zuan gogozel zwan`; a later sentence's `zwar` still recalls it); *all together* stays collective `-x`{data-form=form.pluralMark.plural} on the verb. Table: `zogozel zwal` a cat A; `zual gogozel zwal`; `zul gogozel zwal` no cat A; `zual zwal` everything, each one A; `zuam gogozel zwal`; `zwan` or a name = one fixed one. A constant `zwan` after `zual gogozel` = not a sentence; no tag on the `zul` that denies a `zual` phrase (*some cat A does not sleep* = `zogozel zwal vezuvel vul.`). Reach: from the assigning phrase to the end of its sentence, plus every sentence a stand-in in that stretch points to (`blarl`, `darl`, nested); then it expires and a later recall is not a sentence, while a tag on a plain phrase, or on `zur` *something else*, carries on (`zogozel zwal vezuvel. zwar guzemel.`, `zur zwal vowurol. zwar vehohel.`). A tag assigned inside the reach expires with it. Shadowing: a live bound A hides an earlier A; after expiry A is its earlier holder again, or free; assigning A again while bound and live = not a sentence. Order: a tag assigned later is inside the reach of every bound tag before it; for wider scope move the phrase earlier in the clause or into an earlier sentence. Connectives: *and* / *or* = set joins, *not* = `vul` / `zul`, *if* / *only if* / *iff* = condition hinges inside the reach, *x is y* = identity. Two variables of one kind → two tags (`zual gogozel zwal dual gogozel dwol vayebel.`). A pair (`zwaor`) recalls two bound tags inside their reach. Bound tag = explicit form of the resume-after-`blarl` rule. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #bound-tags | rows 4c009754ecbc | prose c7e2b7355800 | confirmed by agent 2026-12-21, prose unchanged
+stamp: #bound-tags | rows 38925705ceb7 | prose 024c506679fd | confirmed by agent 2026-12-24, prose changed
 rows: 4 (src/grammar/joins/universals.ts)
 row tagConstantBound | partner | closed | rejects tagConstantBound
   slot: -n
@@ -376,9 +376,9 @@ row tagBoundExpired | binding | closed | rejects tagBoundExpired
   bind: tag expired
   decision: D-72
   advice: Keep the recall inside the reach (`zual gogozel zwal vezuvel thohem blarl zwar guzemel`).
-  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period
+  also cites: universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, universals-domains.md#bound-tags, word-reach.md#reach-sizes, word-reach.md#boxes, word-reach.md#past-the-period
   accept: zual gogozel zwal vezuvel thohem blarl zwar guzemel.
-  teach: zual gogozel zwal vezuvel thohem blarl zwar guzemel. ; zogozel zwal vezuvel. zwar guzemel. ; zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel.
+  teach: zual gogozel zwal vezuvel thohem blarl zwar guzemel. ; zogozel zwal vezuvel. zwar guzemel. ; zodozel zwal vowurol. zual gogozel zwal vezuvel. zwar guzemel. ; zur zwal vowurol. zwar vehohel.
   reject: zual gogozel zwal vezuvel. zwar guzemel.
 row tagBoundRebind | binding | closed | rejects tagBoundRebind
   depends on: fence
@@ -393,6 +393,8 @@ row tagBoundRebind | binding | closed | rejects tagBoundRebind
 In English *Every cat sleeps if it's sleepy*, the word *it* stands for each cat in turn. In Ageben a [tag](/tag-pronouns#naming-with-a-tag) can do that job. A tag is a label you choose for a person or thing, such as A, so that you can recall it later.
 
 Right after a `zual`, `zuam`, or `zul` phrase, with or without the kind, a tag **binds**: it names each member in turn, not the group. `zual gogozel zwal` is *every cat, each one A*, and a `zwar` after it is the cat named on that turn. After an ordinary list, a tag still names the whole group (`zodozel zogozel zam zwal` is *a dog and a cat, call them A*), and *all of them together* stays [collective `-x`{data-form=form.pluralMark.plural}](/plurality) on the verb. After a `zuan` phrase a tag doesn't bind either, because [`zuan`](#kind-reference) names the kind itself as one individual. `zuan gogozel zwan` is *the cat as a kind, A*, and a `zwar` in a later sentence still recalls the kind.
+
+After `zur` *something else* a tag names that one thing, so `zur zwal vowurol. zwar vehohel.` is *Something else walks. It sits.*
 
 The table sets each shape next to the way logic writes it, with a variable *x* where Ageben has the tag. The first five rows put the tag after a phrase, and the last row is a constant: `zwan`, like a name, is one fixed individual.
 

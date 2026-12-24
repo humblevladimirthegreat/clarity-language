@@ -177,7 +177,7 @@ A resume looks back through the whole conversation, across any change of topic, 
 ### Role pointers {#role-pointers}
 <!-- Agent summary: role pointer = role letter (role in this sentence) + `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} + part consonant (role letter the person had in the earlier event: `z`{data-form=form.roleLetter.subject} doer, `d`{data-form=form.roleLetter.object} the one it happens to, `b`{data-form=form.roleLetter.extraNoun} the one told) + pointer vowel + `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}; the word ends there. Shorter than a resume. Most mentions → resume; a run of sentences about the same people, and *the other one* (`a`{data-form=form.vowelSeries.open}) → a role pointer. Vowel `e`{data-form=form.vowelSeries.front} = the latest sentence with someone in that part: `zwuzer`, `zwuder`, `zwuber`; `a`{data-form=form.vowelSeries.open} = the other one, `o`{data-form=form.vowelSeries.back} = this sentence, `u`{data-form=form.vowelSeries.close} = the latest sentence that left that part unsaid. Part consonant finds the person, role letter says their role now: `zazozon dalazun vayebel. zwuzer veruvol.` = Azozon runs; `zazozon dalazun vayebel. zwuder veruvol.` = Alazun runs; `zazozon dalazun vayebel. zahelan dwuder vayebel.` = Ahelan sees Alazun. A sentence with nobody in that part does not count (`verulal.` has no doer). Looks back across turns, paragraphs, other speakers and topic changes; only a goodbye stops it, and quoted words neither reach out nor are reached. One line: key = the part consonant, selector = the vowel's sentence, window = the conversation since the last goodbye, fallback = none (not a sentence). Only sentences count, not event nouns. Takes associative `-x`{data-form=form.pluralMark.plural} like a name. No earlier sentence with someone in that part → not a sentence. Only `/z/`, `/d/`, `/b/` hold a participant, so no pointer on `/ɡ/`, `/h/`, `/w/`, `/th/` (*does so*, *such* = whole-stem `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}). `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = who it is isn't in this word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-pointers | rows 5fb5ee4460dd | prose 8ab731f5ee2c | confirmed by agent 2026-12-24, prose unchanged
+stamp: #role-pointers | rows 0613c341e140 | prose 8ab731f5ee2c | confirmed by agent 2026-12-24, prose unchanged
 rows: 11 (src/grammar/pronouns/pointers.ts)
 form pointer | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.pointer | word | allowed
@@ -225,9 +225,9 @@ row pointerSlot | word | allowed | rejects pointerSlot
 row pointerUnbound | predicate | allowed | rejects pointerUnbound
   depends on: antecedent
   bind: pointer unbound
-  also cites: pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, spans-as-words.md#span-noun, spans-as-words.md#span-noun, topic.md#topic-resets
+  also cites: joins.md#unspecified-member-r-phrase, pronouns.md#role-pointers, pronouns.md#role-pointers, pronouns.md#role-pointers, spans-as-words.md#span-noun, spans-as-words.md#span-noun, topic.md#topic-resets
   accept: zazozon vowurol. zwuzer vehohel.
-  teach: zazozon vowurol. zwuzer vehohel. ; xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol.
+  teach: zazozon vowurol. zwuzer vehohel. ; zar vowurol. zwuzer vezuvel. ; xazozon zalen dalazun vayebel. xodozel zwuder dalen vayebel. ; zalazun d[azozon] vezuyol. zahelan dwuder varuyol.
   reject: zazozon vowurol th(zalazun dodozel vayebel). zahelan dwuder vayebel.
 row reserved.pointerSlot | word | open | rejects pointerSlot
   slot: v|g|w|th

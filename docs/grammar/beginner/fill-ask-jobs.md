@@ -18,9 +18,9 @@ Sections named by data:
 - #when: 8 grammar row cites (src/grammar/)
 - #where: 12 grammar row cites (src/grammar/)
 - #whose: 1 rejection, 9 grammar row cites (src/grammar/)
-- #how: 8 grammar row cites (src/grammar/)
+- #how: 10 grammar row cites (src/grammar/)
 - #why: 10 grammar row cites (src/grammar/)
-- #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 51 grammar row cites (src/grammar/)
+- #short-replies: 1 construction home, 3 rejections, 1 interpreter class, 52 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #beginner-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #beginner-fix-it: 2 grammar row cites (src/grammar/)
@@ -146,7 +146,7 @@ To ask *whose?*, write the hook `om` (*used by*) after the thing, then the blank
 Answer with the hook and the user, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `yel zodozel om blar vowurol. om blazozon.` ("Whose dog walks?" "Azozon's."). On its own, `om` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} is not a sentence; as a reply to *whose?* it is a short reply. The reply keeps the blank's hook: `el blohahal` (*at home*) answers *where?*, not *whose?*, so as a reply to this question it is not well formed.
 
 ### How? {#how}
-<!-- Agent summary: *how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank. Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?* (`yel hewem blar zazozon vowurol.`). `hewem` is a relation word, so its model is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word and the blank is `blar`; a hook's landmark is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word too, so its blank is also `blar`; `bar` after `hewem` asks for the recipient. Means (*with what?*) = the *using* hook + the blank, `aol blar` (`yel aol blar zazozon varuyol.`). -->
+<!-- Agent summary: *how?* = the shape of *where?*: a word that says how the answer relates to the event + a blank. Manner (*in what way?*) = `hewem` *like* + `blar`, so *like what?* (`yel hewem blar zazozon vowurol.`). Reply = `hewem` + the model, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`yel hewem blar zazozon vowurol. hewem bladozal.`). `hewem` is a relation word, so its model is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word and the blank is `blar`; a hook's landmark is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word too, so its blank is also `blar`; `bar` after `hewem` asks for the recipient. Means (*with what?*) = the *using* hook + the blank, `aol blar` (`yel aol blar zazozon varuyol.`). -->
 
 To ask *how?*, use the same shape as *where?*: a word that says how the answer relates to the event, then the blank. English *how* can ask about manner or about means, and each has its own word. For manner (*in what way?*), that word is [`hewem`](relations.md) *like* and the blank is `blar`, so the question asks *like what?*
 
@@ -155,6 +155,8 @@ To ask *how?*, use the same shape as *where?*: a word that says how the answer r
 > y-question | [h-like | bl-wh] | z-Azozon | v-walk
 >
 > "How does Azozon walk?" (*like what?*)
+
+Answer with `hewem` and the model, keeping the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word: `yel hewem blar zazozon vowurol. hewem bladozal.` ("How does Azozon walk?" "Like a duck.")
 
 `hewem` is a relation word, so its model is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word and the blank is `blar`. A hook's landmark is a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word too, so its blank is also `blar` (`el blar` *where?*). With `bar` after `hewem`, the blank is the recipient.
 
@@ -193,8 +195,8 @@ The third row asks for a condition in the same way: `yel thohem blar zazozon vow
 ### Short replies {#short-replies}
 <!-- Agent summary: short reply = a sentence with no verb that is not a claim without a verb (such as a subject with a `/ɡ/` word). It reaches back to the sentence right before it, whoever said it, and adds its words to that sentence. With nothing before it, it has nothing to join: to start a conversation, use a verb, or a subject with a `/ɡ/` word. A sentence with no clause (polar word, call, interjection) is skipped; a reply never reaches past a goodbye or a quote; a reply after a reply adds to the same sentence as the first reply left it. Three jobs: fill a blank (keeps the blank's letter, which is right after any blank: a `/b/` noun after `bar`, an `/h/` word after `har`, `yel zar vowurol. zazozon.`; after a blank that asks for a noun, such as `zar` or `bar`, one noun may be a citation instead; an `/h/` word after `bar` answers nothing); answer a yes/no question with `vul`, how often (`har`) or how sure (`thomam`); add to a statement or correct it. A `/w/` reply describes one word of the sentence before: the adjective after `war`, the `/ɡ/` word of a claim, otherwise the one `/ɡ/`, `/h/` or `/th/` word (none, or two or more → write the word after the `/w/` word, `welazem gelazem`); with no sentence before it, not well formed. Owner rule: the reply says the sentence before again without that speaker's own words (the act word and the `/th/` stance words), then puts its words in by letter. Carried over: the verb, the nouns, the `/h/` words, a `vul` denial, and person pointers with the people they pointed to. The reply's own act word applies. A lone `vul` = the sentence before with the `u`{data-form=parser.JOIN_SERIES.not} join of the denied word's letter added where a one-sentence denial goes: `vul` on its verb; after a claim without a verb, `gul` on its `/ɡ/` word or `/ɡ/` list (`zodozer gelazem. vul.` = `zodozer gelazem gul.`), `blul` on a place claim's landmark (`zazozon el blohahal. vul.` = `zazozon el blohahal blul.`, hooks#extra-noun); it takes the place of a denial already there, so the reply agrees. A reply word replaces what the sentence holds once (restrictor, `/ɡ/` word, blank, noun in a filled role, the degree word on the word a `/w/` reply describes: `zodozer welazem gelazem. wamezem.` = The dog is very big. No, slightly.), which is how to correct; every other word is added and covers the whole sentence. A reply of `om` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} alone is not added: `om` needs a noun on its left, so the reply takes the place of the one `om` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} in the sentence before (it fills the blank of *whose?*, or corrects the user: `zodozel om blalazun veruvol. om blazozon.`); with none, or two or more, it is not a sentence, so say the noun again (`zodozel veruvol. zodozel om blazozon.`). A denial carried from the question stays inside the reply: `yel zahelan vowurol vul. har.` = *sometimes she doesn't*; to say she sometimes does, `yuol` + the whole sentence. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #short-replies | rows 67dc8f7d700c | prose 45825ed4b0b3 | confirmed by agent 2026-12-24, prose changed
-rows: 5 (src/grammar/fill-ask.ts)
+stamp: #short-replies | rows 6dd03e1765f6 | prose affcda6fd4cf | confirmed by agent 2026-12-24, prose unchanged
+rows: 6 (src/grammar/fill-ask.ts)
 row reading.shortReply | predicate | allowed
   reads: structure | key reading:shortReply
   prefer: implied when absent: carried | realizer saidPart
@@ -206,18 +208,21 @@ row replyLetterMismatch | predicate | closed | rejects replyLetterMismatch
   predicate: fillAnswers (kept as code)
   decision: D-79
   advice: A blank answer keeps its blank's letter.
-  also cites: fill-ask-jobs.md#beginner-fix-it, fill-ask-jobs.md#when
+  also cites: fill-ask-jobs.md#beginner-fix-it, fill-ask-jobs.md#when, fill-ask-jobs.md#how
   accept: yel bar zahelan vowurol. bazozon.
-  teach: yel bar zahelan vowurol. bazozon. ; yel war guzemel zazozon. wal. ; yel zar vowurol. zazozon. ; yel zodozel gelazem. thomam.
+  teach: yel bar zahelan vowurol. bazozon. ; yel hewem blar zazozon vowurol. hewem bladozal. ; yel war guzemel zazozon. wal. ; yel zar vowurol. zazozon. ; yel zodozel gelazem. thomam.
   reject: yel bar zahelan vowurol. zazozon.
 row wReplyHostless | predicate | closed | rejects wReplyHostless
   predicate: wReplyHost (kept as code)
   decision: D-80
   advice: The host is written after it (`zodozel vowurol. wal guzemel.`).
-  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
+  also cites: fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies, fill-ask-jobs.md#short-replies
   accept: yel war guzemel zazozon. wal.
-  teach: yel war guzemel zazozon. wal. ; yel zodozel gelazem. welazem. ; zodozer welazem gelazem. wamezem.
+  teach: yel war guzemel zazozon. wal. ; yel zodozel gelazem. welazem. ; zodozer welazem gelazem. wamezem. ; yel zodozel gelazem. yuol wamezem.
   reject: welazem.
+row sentence.bodyClause.wReply | placement | allowed
+  template: [sentence] linker:linker details:w+
+  accept: zazozon gelazem. xezem wamezem.
 row shortReplyNoSentence | predicate | closed | rejects shortReplyNoSentence
   predicate: enforceVerbless (kept as code)
   decision: D-81
@@ -285,6 +290,8 @@ A `/w/` word can be a reply of its own. It describes one word of the sentence be
 > y-question | z-dog | g-big . w-very
 >
 > "Is the dog big?" "Very."
+
+Like any reply, it can come right after a polar word or a call: `yel zodozel gelazem. yuol wamezem.` means *Is the dog big? No, slightly.*
 
 With no blank and no claim, the reply describes the one `/ɡ/`, `/h/` or `/th/` word in the sentence before. If that sentence has none, or two or more, it isn't clear which word you mean, so write the word after the `/w/` word: `welazem gelazem` *very big*. A `/w/` reply with no sentence before it is not well formed either.
 

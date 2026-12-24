@@ -10,7 +10,7 @@ import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
 import { isGenitiveHookWord, itemHookJob, nextUnit } from "./hook-jobs.js";
 import { bodySign } from "../forms/number-body.js";
-import { rolePronounRoots, isTopicPronoun, isGenericPronoun } from "./resolve.js";
+import { rolePronounRoots, isTopicPronoun, isGenericPronoun, isQuantifierFence } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
@@ -392,12 +392,14 @@ export function enforceDependentContent(clause: Clause): void {
   // A noun stand-in (`zarl`) runs on into same-role nouns after it, which belong to the next sentence.
   const host = clause.units.at(-1);
   if (host?.kind === "np" && host.coord.parts.some((part) => part.items.length > 1)) return;
-  const units = dependent.clause.units;
-  if (!units.every((unit) => unit.kind === ROLE.adverb)) return;
-  const loneSake = units.length === 1 && units[0]!.kind === ROLE.adverb && units[0]!.unit.word.reading === "sake";
-  if (loneSake) return;
-  const words = units.map((unit) => (unit.kind === ROLE.adverb ? unit.unit.word.raw : "")).join(" ");
-  throw new ConstructionError("dependentStanceOnly", `${dependent.orodo.raw} ${words}`);
+  const words = stanceOnly(dependent.clause.units);
+  if (words.length > 0) throw new ConstructionError("dependentStanceOnly", [dependent.orodo, ...words].map((word) => word.raw).join(" "));
+}
+
+/** The words of a clause of `/h/` and `/th/` words alone, which names no event and no thing; none for any other clause, and for a lone sake word, a whole sentence. */
+function stanceOnly(units: readonly Unit[]): LexWord[] {
+  const words = units.flatMap((unit) => (unit.kind === ROLE.adverb ? [unit.unit.word] : []));
+  return words.length < units.length || (words.length === 1 && words[0]!.reading === "sake") ? [] : words;
 }
 
 /**
@@ -735,9 +737,8 @@ export function enforceFenceTag(node: AstNode): void {
   if (node.kind !== "np") return;
   node.coord.parts.forEach((part, i) => {
     const join = part.join;
-    if (!part.tag || join?.family.kind !== "joinMarker") return;
+    if (!part.tag || join?.family.kind !== "joinMarker" || !isQuantifierFence(join)) return;
     const series = join.family.series;
-    if (!((series === SERIES.everythingBut && join.ending !== ENDING.named) || series === SERIES.not)) return;
     if (part.tag.ending === ENDING.named) throw new ConstructionError("tagConstantBound", `${join.raw} ${part.tag.raw}`);
     const before = node.coord.parts[i - 1]?.join;
     if (series === SERIES.not && part.items.length === 0 && before?.family.kind === "joinMarker" && before.family.series === SERIES.everythingBut) {
@@ -878,6 +879,27 @@ function enforceLeadingFence<T extends { join?: LexWord }>(parts: T[], isEmpty: 
   if (parts.length >= 2 && first && isEmpty(first) && first.join) enforceAt("listFirst", { word: first.join }, tables);
 }
 
+/**
+ * The stand-in a sentence ends on, whose content is the next sentence when that one opens with no act word, call, hook or
+ * linker and is said by the same person (dependents.md#hinges), or undefined.
+ */
+function standInRightBefore(result: ParseResult, context: VerblessContext, utteranceIndex: number, bodyIndex: number): LexWord | undefined {
+  const utterance = result.utterances[utteranceIndex]!;
+  const { leadForce, force, vocatives, polars, interjections, hook } = utterance.left;
+  if (utterance.bodies[bodyIndex]!.linker) return undefined;
+  if (bodyIndex === 0 && (leadForce ?? force ?? hook ?? [...vocatives, ...polars, ...interjections][0])) return undefined;
+  const before = sentenceRightBefore(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);
+  if (before?.bodyIndex === undefined) return undefined;
+  const speakers = result.resolve?.speakers;
+  if (speakers) {
+    const at = result.utterances.slice(0, utteranceIndex).reduce((n, u) => n + Math.max(u.bodies.length, 1), bodyIndex);
+    if (speakers[at] !== speakers[at - 1]) return undefined;
+  }
+  let last: LexWord | undefined;
+  visitClause(result.utterances[before.utteranceIndex]!.bodies[before.bodyIndex]!.clause, { word: (word) => void (last = (word.at ?? 0) >= (last?.at ?? 0) ? word : last) });
+  return last && isStandIn(last) ? last : undefined;
+}
+
 /** A clause's words in text order, each once (a hinge's stand-in is visited as hosted and as the dependent's), for an error's detail. */
 function clauseText(clause: Clause): string {
   const words = new Set<LexWord>();
@@ -917,6 +939,10 @@ export function enforceVerbless(result: ParseResult, tables: ClassifyTables, aft
         throw new ConstructionError("topicOnlyQuestion", `${act.raw} ${body.linker!.raw}`);
       if (!body.punct || verblessKind(result.utterances, context, utteranceIndex, bodyIndex) !== "shortReply") return;
       const { units } = body.clause;
+      // The sentence after a stand-in's period is its content, as it is with none (`enforceDependentContent`).
+      const stances = stanceOnly(units);
+      const standIn = stances.length > 0 ? standInRightBefore(result, context, utteranceIndex, bodyIndex) : undefined;
+      if (standIn) throw new ConstructionError("dependentStanceOnly", [standIn, ...stances].map((word) => word.raw).join(" "));
       const feeling = units.some((unit) => unit.kind === ROLE.adverb && unit.unit.word.pos === ROLE.stance && unit.unit.word.family.kind === "x" && unit.unit.word.family.xFamily === "sake");
       if (feeling && units.some((unit) => unit.kind === "np")) throw new ConstructionError("feelingNounNoVerb", clauseText(body.clause));
       const before = sentenceBeforeReply(result.utterances, context.goodbyes, utteranceIndex, bodyIndex);

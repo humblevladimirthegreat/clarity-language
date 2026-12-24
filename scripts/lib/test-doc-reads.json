@@ -8139,7 +8139,7 @@
     "tracked": true
   },
   "src/interpret/read-reply.test.ts": {
-    "hash": "bdbdef4895d4",
+    "hash": "1a0cd9c55000",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
