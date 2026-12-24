@@ -14,7 +14,7 @@
     "engine"
   ],
   "kind": "dead-code",
-  "audit": "auto"
+  "audit": "review"
 }
 ---
 Delete six exports that nothing imports or uses, in three files, output unchanged.
@@ -45,3 +45,5 @@ Delete six exports that nothing imports or uses, in three files, output unchange
 - `npm run round-trip -- --check` passes.
 - `npm test` passes.
 - `npm run verify -- --changed` passes, run once, last.
+
+**Audit:** moved to review: its `areas` do not cover what it changes ([areas](../../meta/procedures/backlog.md#areas)): it names `engine`, which owns none of its three files by `scripts/lib/story-areas.ts`; `src/forms/word-codes.ts` and `src/grammar/types.ts` are `language`, and `scripts/lib/design-search/estimate.ts` is `tooling`. Its findings, line numbers, kind rules and effort hold.
