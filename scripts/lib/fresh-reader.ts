@@ -25,11 +25,17 @@ import { VERIFY_JOB_ENV } from "./verify.ts";
 // ── Refusal ──
 
 
-/** Why the command must not run in this environment: inside a run (the queue runner's children, a phase owner) or under `verify`; undefined when it may. */
+/** Whether this environment is inside a run: a child of the queue runner, or a phase owner. */
+export const insideRun = (env: NodeJS.ProcessEnv): boolean => Boolean(env["RUN_QUEUE_CHILD"] || env["PHASE_OWNER_CONTEXT"]);
+
+/** Why a paid command must not run under `verify`, when this is one of its jobs. */
+export const verifyRefusal = (env: NodeJS.ProcessEnv): string | undefined =>
+  env[VERIFY_JOB_ENV] ? "refuses to run under npm run verify: it makes paid calls, and runs only on request" : undefined;
+
+/** Why the command must not run in this environment: inside a run or under `verify`; undefined when it may. */
 export function refusal(env: NodeJS.ProcessEnv): string | undefined {
-  if (env["RUN_QUEUE_CHILD"] || env["PHASE_OWNER_CONTEXT"]) return "refuses to run inside a run: it makes paid calls, and runs only on request";
-  if (env[VERIFY_JOB_ENV]) return "refuses to run under npm run verify: it makes paid calls, and runs only on request";
-  return undefined;
+  if (insideRun(env)) return "refuses to run inside a run: it makes paid calls, and runs only on request";
+  return verifyRefusal(env);
 }
 
 // ── Sections ──
@@ -71,7 +77,7 @@ export function sectionText(markdown: string, ref: SectionRef): SectionText {
 }
 
 /** Markdown heading depth the summaries dump reads (all of them). */
-const DEPTH = 6;
+export const DEPTH = 6;
 
 /**
  * The agent summaries of the reading path up to the section: every page before the section's page as
@@ -238,14 +244,15 @@ export type CallRecord = { cost: number; cached: boolean };
 /** The recorded replies, one JSON line each: the key of the model (its concrete id) and prompt, and the reply. */
 type Recorded = { key: string; reply: { text: string; structured?: unknown; cost: number } };
 
-export const replyKey = (model: string, system: string, prompt: string): string =>
-  createHash("sha256").update([model, system, prompt].join("\0")).digest("hex").slice(0, 16);
+export const replyKey = (model: string, system: string, prompt: string, reader?: string): string =>
+  createHash("sha256").update([model, system, prompt, ...(reader === undefined ? [] : [reader])].join("\0")).digest("hex").slice(0, 16);
 
 /**
  * `call`, answered from the recorded replies in `file` when one has the same model and prompt (a cached reply costs
  * nothing again), and each new reply appended to `file`. `fresh` ignores the recording. `calls` collects each call.
+ * `reader` names one of several readers given the same prompt: each has replies of its own.
  */
-export function recordedCaller(call: Caller, model: string, file: string, calls: CallRecord[], fresh = false): Caller {
+export function recordedCaller(call: Caller, model: string, file: string, calls: CallRecord[], fresh = false, reader?: string): Caller {
   const recorded = new Map<string, Recorded["reply"]>();
   if (!fresh && existsSync(file)) {
     for (const line of readFileSync(file, "utf8").split("\n").filter(Boolean)) {
@@ -254,7 +261,7 @@ export function recordedCaller(call: Caller, model: string, file: string, calls:
     }
   }
   return async (system, prompt, schema) => {
-    const key = replyKey(model, system, prompt);
+    const key = replyKey(model, system, prompt, reader);
     const hit = recorded.get(key);
     if (hit) {
       calls.push({ cost: hit.cost, cached: true });
