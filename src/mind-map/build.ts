@@ -8,7 +8,7 @@ import { isMemberIn, memberJob, memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { assertNever } from "../assert.js";
 import { FAMILY_TERMS } from "../interpret/inspect-notes.js";
-import { replyWords, saidWords } from "../interpret/clause-words.js";
+import { ownWords, replyWords, saidWords } from "../interpret/clause-words.js";
 import { frameLabel } from "../interpret/labels.js";
 import { readingTree } from "../interpret/match.js";
 import { carriedOf } from "../interpret/reply-record.js";
@@ -80,6 +80,17 @@ function sharedWords(reading: Reading): LexWord[] {
   const lists = Object.values(reading.claim.roles).filter((t): t is ListTerm => t?.kind === "list");
   const words = lists.flatMap((l) => (l.sharedDetails ?? []).flatMap((d) => d.words));
   return words.sort((a, b) => wordAt(a) - wordAt(b));
+}
+
+/**
+ * What a clause node says: its verb or its predicate, else the detail its lists share, else a short reply's polar word,
+ * else the clause's own words (`zazozon hodaxol`). A sentence with no clause says its frames' words (`yer.`) or its
+ * links' (`xazozon.`). The words stay on the nodes below too, so no box is empty.
+ */
+function clauseLabel(reading: Reading, labelTerms: readonly Term[]): LexWord[] {
+  if (labelTerms.length) return labelTerms.flatMap(termWords);
+  const from = [sharedWords(reading), replyWords(reading), ownWords(reading), reading.frames.flatMap((f) => f.words)].find((words) => words.length);
+  return from ?? reading.links.flatMap((l) => l.words);
 }
 
 /** The clause being drawn, as a part of the passage: its words, and whether it stands in a quote, whose own words have no place there. */
@@ -201,8 +212,7 @@ class Builder {
       return nodes;
     }
     const labelTerms = claim.verb ? [claim.verb] : claim.predicate;
-    const shared = labelTerms.length ? [] : sharedWords(reading);
-    const wording = this.wording(labelTerms.length ? labelTerms.flatMap(termWords) : shared.length ? shared : replyWords(reading));
+    const wording = this.wording(clauseLabel(reading, labelTerms));
     const node = this.node("clause", wording.label, wording.gloss, role, wording.words);
     node.part = this.clause.words;
     this.readingNode.set(reading, node);

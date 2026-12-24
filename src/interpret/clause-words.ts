@@ -10,7 +10,7 @@ export type PassageWord = { at: number; raw: string };
 const inQuote = (reading: Reading): boolean => reading.id.includes("/q");
 
 /** Every word under a clause, leaving out its dependent sentence (another reading's clause). */
-function collect(node: unknown, out: Map<number, string>, seen: Set<object>): void {
+function collect(node: unknown, out: Map<number, LexWord>, seen: Set<object>): void {
   if (node === null || typeof node !== "object" || seen.has(node)) return;
   seen.add(node);
   if (Array.isArray(node)) {
@@ -19,10 +19,17 @@ function collect(node: unknown, out: Map<number, string>, seen: Set<object>): vo
   }
   const record = node as { raw?: unknown; at?: unknown };
   if (typeof record.raw === "string" && typeof record.at === "number") {
-    out.set(record.at, record.raw);
+    out.set(record.at, node as LexWord);
     return;
   }
   for (const [key, value] of Object.entries(record)) if (key !== "dependent") collect(value, out, seen);
+}
+
+/** The words of a reading's own clause, in text order, without its dependent; in a quote, the words of the quote's parse. */
+export function ownWords(reading: Reading): LexWord[] {
+  const out = new Map<number, LexWord>();
+  collect(reading.source.clause, out, new Set());
+  return [...out].sort(([a], [b]) => a - b).map(([, word]) => word);
 }
 
 /**
@@ -33,9 +40,7 @@ export function clauseWords(readings: readonly Reading[]): PassageWord[] {
   const quoteAt = readings.findIndex(inQuote);
   const reading = quoteAt === -1 ? readings[readings.length - 1] : readings[quoteAt - 1];
   invariant(reading, `clause words: ${readings[quoteAt]?.id ?? "an empty path"} has no clause around it`);
-  const out = new Map<number, string>();
-  collect(reading.source.clause, out, new Set());
-  return [...out].sort(([a], [b]) => a - b).map(([at, raw]) => ({ at, raw }));
+  return ownWords(reading).flatMap(({ at, raw }) => (at === undefined ? [] : [{ at, raw }]));
 }
 
 /** The words of a short reply that says no clause of its own (`yaol.`): its polar word, which its link carries. */

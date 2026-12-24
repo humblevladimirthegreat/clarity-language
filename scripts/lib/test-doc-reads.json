@@ -8837,7 +8837,7 @@
     "tracked": true
   },
   "src/mind-map/build.test.ts": {
-    "hash": "78049babb4da",
+    "hash": "70fb2ff3ba7e",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -9061,7 +9061,7 @@
     "tracked": true
   },
   "src/parse/enforce-rows.test.ts": {
-    "hash": "5628203fa58a",
+    "hash": "a97291f01a64",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

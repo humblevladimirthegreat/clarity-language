@@ -229,6 +229,20 @@ describe("buildMap: carried frames", () => {
   });
 });
 
+describe("buildMap: what a clause box says", () => {
+  /** The label and gloss of each clause node below the root, in text order. */
+  const boxes = (text: string) => build(text).root.children.map((n) => [n.kind, n.label, n.gloss, n.children.map((c) => c.label)]);
+
+  it("labels a clause with no verb and no quality with its own words", () => {
+    assert.deepEqual(boxes("zazozon hodaxol."), [["clause", "zazozon hodaxol", "Azozon ABIL-unable-temporary", ["zazozon"]]]);
+    assert.deepEqual(boxes("zodozel al blohahal.").map(([, label]) => label), ["zodozel al blohahal"]);
+  });
+
+  it("labels a sentence with no clause with its act word or its topic word", () => {
+    assert.deepEqual(["yer.", "xazozon."].flatMap((text) => boxes(text).map(([, label]) => label)), ["yer", "xazozon"]);
+  });
+});
+
 /** Every node of a tree, the ones a bracket shares left out. */
 const nodesOf = (node: MapNode): MapNode[] => [node, ...node.children.flatMap(nodesOf)];
 

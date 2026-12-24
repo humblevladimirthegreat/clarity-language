@@ -21,6 +21,7 @@ The **mind map** draws a passage as a collapsible tree whose frame badges stay v
 - An `unknown` frame is a badge like any other, so a new frame family needs no change here (`src/mind-map/build.test.ts`).
 - An unsettled pair is shown, never resolved: when a reading's `unordered` holds two frames, both badges stay and neither goes inside the other (`src/mind-map/build.test.ts`).
 - A carried frame is a badge on the clause that receives it, since that sentence's claim is no longer the speaker's plain claim (`src/mind-map/build.test.ts`).
+- A clause's label is its verb, or its quality when it has no verb. A clause with neither is labelled with its own words (`zazozon hodaxol.`), and a sentence with no clause with the words of its frames (`yer.`) or its links (`xazozon.`), so no box is empty; the nodes below still draw each of those words (`src/mind-map/build.test.ts`).
 - A list has no node of its own: its members are siblings under the parent, with one bracket over them (`src/mind-map/build.test.ts`).
 - A passage with a sentence that does not parse still maps, with that sentence as an `unparsed` leaf in its place (`src/mind-map/map.test.ts`).
 

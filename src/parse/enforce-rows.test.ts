@@ -942,4 +942,26 @@ describe("enforce-rows: the jobs of a word's /b/ (hosted)", () => {
     assert.throws(() => enforceHosted({ word: word("thalom"), after: word("bl_5") }, tables), /a number label in \/b\/; thalom takes an offset from now or a date, and nothing else/);
     assert.throws(() => enforceHosted({ word: word("helam"), after: word("bl_#22,7") }, tables), /a date in \/b\/; helam takes nothing there/);
   });
+
+  it("links the section that says what the word's own /b/ holds", () => {
+    const anchorOf = (text: string): string | undefined => {
+      try {
+        parse(text);
+      } catch (error) {
+        if (error instanceof ConstructionError && error.message.endsWith(` — ${error.anchor}`)) return error.anchor;
+        throw error;
+      }
+      return undefined;
+    };
+    const links = {
+      "zazozon danal helam blazozon veham.": "residue-and-former.md#former-climate",
+      // Its row sits at #residue, and the page rules its /b/ with FORMER's.
+      "zazozon haram blazozon vowurol.": "residue-and-former.md#former-climate",
+      "zazozon thomam blral vowurol.": "knowing.md#may",
+      "zazozon hwuvam blral vowurol.": "permission-consent.md#permission",
+      // No section of its page is cited for the /b/, so the link is where the word is taught.
+      "zazozon thagom blazozon vowurol.": "intention.md#plan",
+    };
+    for (const [text, anchor] of Object.entries(links)) assert.equal(anchorOf(text), anchor, text);
+  });
 });
