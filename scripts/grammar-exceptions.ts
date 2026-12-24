@@ -94,7 +94,7 @@ function familyExceptions(f: DerivedFamilyRow, push: (e: Omit<GrammarException, 
   if (f.operand) push({ kind: "order", row: f.family, what: `the ${f.operand.families.join(" / ")} word right after it is its operand, so it commutes with that family elsewhere`, site: f.operand.cite.anchor });
   for (const m of f.members ?? []) {
     for (const c of m.cases ?? []) {
-      const what = c.order === "commutes" ? `commutes with ${c.with}` : `${c.with} covers it, wherever each sits`;
+      const what = c.order === "commutes" ? `commutes with ${c.with}` : `covers ${c.with}, wherever each sits`;
       push({ kind: "order", row: `${f.family}.${m.id}`, what, site: c.cites[0]?.anchor ?? m.anchor });
     }
   }

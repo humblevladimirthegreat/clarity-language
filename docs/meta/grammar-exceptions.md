@@ -50,14 +50,14 @@ Scope order: a word that does not follow text order (the earlier word covers the
 | [evidentiality.md#evidence-clause](../grammar/intermediate/evidentiality.md#evidence-clause) | `stance.channel` | commutes with attitude |
 | [evidentiality.md#evidence-clause](../grammar/intermediate/evidentiality.md#evidence-clause) | `stance.channel` | commutes with mirative |
 | [evidentiality.md#evidence-clause](../grammar/intermediate/evidentiality.md#evidence-clause) | `stance.channel` | commutes with sake |
-| [evidentiality.md#evidence-clause](../grammar/intermediate/evidentiality.md#evidence-clause) | `stance.channel` | hinge covers it, wherever each sits |
+| [evidentiality.md#evidence-clause](../grammar/intermediate/evidentiality.md#evidence-clause) | `stance.channel` | covers hinge, wherever each sits |
 | [evidentiality.md#hand-depth](../grammar/intermediate/evidentiality.md#hand-depth) | `stance.channel` | commutes with stance |
 | [feelings.md#speaker-attitude](../grammar/intermediate/feelings.md#speaker-attitude) | `attitude` | a remark: commutes with another remark |
 | [for-a-sake.md#whose-stake](../grammar/intermediate/for-a-sake.md#whose-stake) | `sake` | a remark: commutes with another remark |
 | [holder.md#what-the-holder-covers](../grammar/intermediate/holder.md#what-the-holder-covers) | `holder` | covers its whole clause, wherever it sits |
 | [mirative.md#mirative](../grammar/intermediate/mirative.md#mirative) | `mirative` | a remark: commutes with another remark |
 | [more-turn-words.md#doubled-act](../grammar/intermediate/more-turn-words.md#doubled-act) | `force.repeat` | commutes with force |
-| [residue-and-former.md#former-climate](../grammar/intermediate/residue-and-former.md#former-climate) | `residue.former` | occasion covers it, wherever each sits |
+| [residue-and-former.md#former-climate](../grammar/intermediate/residue-and-former.md#former-climate) | `residue.former` | covers occasion, wherever each sits |
 | [speech-moves.md#vocative](../grammar/beginner/speech-moves.md#vocative) | `call` | commutes with every frame |
 
 ### Frame pairs (2)
@@ -69,16 +69,13 @@ Frame pairs: a word that covers only the link when it is right before a hinge, n
 | [contrary-to.md#contrary-to-holder](../grammar/intermediate/contrary-to.md#contrary-to-holder) | `pair` | stance.may over hinge.although (right before it): 5 rules of its own |
 | [fault.md#fault](../grammar/beginner/fault.md#fault) | `pair` | stance.may over hinge.because (right before it): 5 rules of its own |
 
-### Fixed phrases (4)
+### Fixed phrases (1)
 
 Fixed phrases: a join grid cell whose reading the vowel and the ending do not give.
 
 | Where | Row | Exception |
 |-------|-----|-----------|
-| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `a` + `-n`, no item before: named empty add, *null* / *void* (with items, `-n` instead names the bundle) |
-| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `ae` + `-l`, no item before: closed empty inclusive, *all set* / *nothing more needed* |
 | `src/grammar/joins/arity.ts` (no cite) | `join arity` | `ao` + `-l`, no item before: closed empty route, *in no particular order* / *any order* |
-| `src/grammar/joins/arity.ts` (no cite) | `join arity` | `u` + `-n`, no item before: fixed empty deny, *No* (fixed phrase) |
 
 ### Solver pairs (38)
 
