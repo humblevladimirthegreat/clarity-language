@@ -1290,6 +1290,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-026 Runner reads only the slice of another procedure page
 
@@ -1463,6 +1464,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-027 A conductor that outlives its runner session
 
@@ -1631,6 +1633,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-028 Nudge at a worker's first Bash read of a file
 
@@ -2050,6 +2053,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-039 A --since mode for round-trip --check
 
@@ -2201,6 +2205,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-040 Workers save sweep before their first edit
 
@@ -2351,6 +2356,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-041 The conductor passes on earlier phases' Inefficient lines
 
@@ -2569,6 +2575,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-046 Print verify's unbaselined note where tail keeps it
 
@@ -2715,6 +2722,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-047 brief's procedure warning says what to cut and by how much
 
@@ -2926,6 +2934,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, about 20 heredoc calls, none ran to its timeout; 0 `deny-stdin-read` and 0 `diagnose-background` fires
   - kin-numbers-closeness 2026-12-23: not exercised, heredoc calls in both phases and the leaf, no `deny-stdin-read` or `diagnose-background` fire, none ran to its timeout
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, heredoc calls by the phase owner matched the probe, 0 `deny-stdin-read` and 0 `diagnose-background` fires, and the pack flags no timeout
+  - argument-page 2026-12-24: not exercised, 19 matched heredoc calls, no `deny-stdin-read` or `diagnose-background` fire, none ran to its timeout
 
 ### OPT-052 Plan lists the tests that compare a changed value whole
 
@@ -3285,6 +3294,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, no follow-ups refill; the owner read two items of `follow-ups.md` (call 29) and removed the one it fixed
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, no follow-ups refill; the probe matched one read of `follow-ups.md`
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-061 Size a cluster you may not finish without reading its bodies
 
@@ -3456,6 +3466,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-063 Choose leaves before reading their bodies
 
@@ -3662,6 +3673,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: no effect, 2 `lookup-chain` fires, both in P2; after the first (04:11) later lookups were often paired, but a chain of three single turns still ran at calls 100 to 102 (68k)
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-066 token-report tests skip cluster growth's git log
 
@@ -3798,6 +3810,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-067 Let lookup-chain reach a session build
 
@@ -4017,6 +4030,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-070 verify --changed says a clean tree checked nothing
 
@@ -4175,6 +4189,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: helped, the re-armed fire came at P2 call 102 (04:20); no chain of three one-lookup turns followed, and calls 109 to 114 went out in pairs
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-072 npm test --times lists each test's milliseconds
 
@@ -4307,6 +4322,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-073 test-times --compare times a test file old against new
 
@@ -4439,6 +4455,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-074 Size a respelling cluster by where the old form occurs
 
@@ -4570,6 +4587,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-075 Dry-run a pattern rewrite before it writes
 
@@ -4701,6 +4719,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-076 Reuse the owner's full verify at the gate
 
@@ -4927,6 +4946,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, no recall run; the two matched P1 calls (56 and 60) only searched for its flags or named it in text
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-081 Read a crashed phase's uncommitted edits before running them
 
@@ -5055,6 +5075,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-082 test-times names the main checkout's times and reads them with --dir
 
@@ -5183,6 +5204,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-083 A memory guard stops a test run or build that runs away
 
@@ -5311,6 +5333,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-084 unit-worktree list --overlap names the units a rebase would conflict
 
@@ -5437,6 +5460,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-085 Nudge an owner that starts a third test-running leaf
 
@@ -5563,6 +5587,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, P1 started one `worker` and no other leaf ran beside it
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-086 A trim has no count target, and merging tests never lowers the count
 
@@ -5689,6 +5714,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-087 test-times --compare --git counts each side's git starts
 
@@ -5814,6 +5840,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-088 A worker always ends with the scoped check
 
@@ -5940,6 +5967,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-089 unit-worktree counts a unit's commits from its fork
 
@@ -6065,6 +6093,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-090 Predict shard seconds before a full run after a packer change
 
@@ -6189,6 +6218,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-091 A leaf may edit every file on the paths it is to change
 
@@ -6367,6 +6397,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-094 guard-long-read refuses a whole read of a long saved tool output
 
@@ -6484,6 +6515,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, the 1 `guard-long-read` fire refused a grammar page, not a saved tool output
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-095 Session builds batch lookups past 150k context
 
@@ -6600,6 +6632,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-096 land-story stage loads settling a decision
 
@@ -6715,6 +6748,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-097 Start the largest test-running leaf first
 
@@ -6826,6 +6860,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-098 Size a test-rewriting leaf at a quarter of the split size
 
@@ -6936,6 +6971,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-099 A shared coverage-diff script that controls build caches
 
@@ -7046,6 +7082,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-100 Nudge a phase owner's long read of a non-procedure page once
 
@@ -7167,6 +7204,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, the preflight did not park; the matched `git log` over `docs/plans/active/` (call 16) looked for a handoff to copy for an ordinary one, and `handoff-check` failed on no id range
 
 ### OPT-102 Give the probe-file format and reading log in probe-in-batches
 
@@ -7286,6 +7324,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-104 Gate only on test failures that are new against main
 
@@ -7388,6 +7427,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-105 Raise CLUSTER_FACTOR to 3.25 from measured cluster growth
 
@@ -7529,6 +7569,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-108 Check fixtures with find.mjs before an engine-side change
 
@@ -7628,6 +7669,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, trigger not met: no leaf ran, and `engine-diff` showed 0 differences; the probe matched the report's line on the trial fixture
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-109 Nudge a phase owner to size clusters before reading their bodies
 
@@ -7749,6 +7791,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-111 Runner UI DOM tests install the shared window
 
@@ -7847,6 +7890,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-112 Start a cluster that needs only another's record shape beside it
 
@@ -7945,6 +7989,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-113 Run the --writes before a scoped check; skip it right before the full verify
 
@@ -8154,6 +8199,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-119 Re-record warning on a settings-key edit
 
@@ -8248,6 +8294,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-120 Name --test-timeout in the npm-test-file warning, and fire it on the runner's fake world
 
@@ -8395,6 +8442,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-122 Leave an owner's opening out of the lookup chain
 
@@ -8502,6 +8550,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, no owner made 10 one-search turns in a row past 150k; the longest chains were 3 to 4 turns
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-124 Say that --compare takes the named sets, and what a full drill costs
 
@@ -8591,6 +8640,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-125 Say that a test-doc-reads write drops deleted tests
 
@@ -8680,6 +8730,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-126 Preflight settles decisions, not each item's change
 
@@ -8769,6 +8820,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-127 Name the scoped cluster check in the phase owner's file
 
@@ -8908,6 +8960,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-129 Run the cluster's scoped check before its commit
 
@@ -8992,6 +9045,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-130 guard-long-read carries the summary outline or task table in its refusal
 
@@ -9076,6 +9130,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: no effect, 1 fire on the checkpoint-writer's whole read of `generations.md`; its next turn read the page whole with `sed -n 1,372p` (7k tokens, 18k carry)
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
@@ -9159,6 +9214,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-132 Give no leaf a cluster over the split size on a guess that it reads by slices
 
@@ -9237,6 +9293,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-133 Name the agent summaries' verdict check in the grammar-markdown warning
 
@@ -9353,6 +9410,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-136 Warn a site component edit how to probe the site in a browser
 
@@ -9364,7 +9422,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** sessions that probe the site with a Playwright script: whether they start the server through `node` and restart it after each build, and how many probe reruns come from faults in the probe or its servers
 - **Harm:** a session that starts a browser check its story did not need because the warning names one
 - **Probe:** `bash /vitepress(\.js)? preview/` or `bash /from "playwright"/`
-- **Status:** dormant (was trial)
+- **Status:** trial
 - **Runs:**
   - rulings-binders-and-rank-glosses 2026-12-22: not exercised, probe matched nothing
   - generic-ui-two-applications 2026-12-22: not exercised, probe matched nothing
@@ -9426,6 +9484,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: helped, the `site-probe` warning came at the first component edit (call 42); the owner started both servers through `node`, stopped the dev server, and started the preview after its build; two browser walks (calls 44 and 51), no rerun for a fault in the probe or its servers
 
 ### OPT-137 A shared script that serves the site and opens a page for a probe
 
@@ -9499,6 +9558,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, trigger not met: no browser probe was rerun for a probe or server fault
 
 ### OPT-138 Put the grammar row check in front of the scoped verify, in one command
 
@@ -9631,6 +9691,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, no owner ran `grammar-rows -- --summary-only`; the one `outline -- --prose` call named a meta page
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-142 Warn a call that joins an edit script to its check with `;`
 
@@ -9712,6 +9773,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-144 Lay the summary-only pairs out by section
 
@@ -9773,6 +9835,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-145 Chain the view writers after a cite-only row edit
 
@@ -9833,6 +9896,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-146 Warn an edit of a test file to record its doc reads
 
@@ -9990,6 +10054,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-151 Deny a filter whose only file is an unquoted list from a search, beside a heredoc
 
@@ -10040,6 +10105,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-152 Name a machine stop in the retro pack
 
@@ -10089,6 +10155,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, the pack names no machine stop, and the heavy lock waited 0.0 min
   - kin-numbers-closeness 2026-12-23: not exercised, the pack has no *Machine stops* section and no wait was left unexplained
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, no *Machine stops* section; `heavy-runs.jsonl` accounts for the 4.2 min lock wait (the start baseline, 253 s, behind the baseline of `argument-page`)
+  - argument-page 2026-12-24: not exercised, no *Machine stops* section, and the heavy lock was waited on for 0.0 min
 
 ### OPT-153 Name the foreign-word fence escape and the balance lint in the grammar-markdown warning
 
@@ -10139,6 +10206,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, no foreign-word fence was written and no verify failed on `lint md balance`; 1 `lint-md-balance` run by the checkpoint-writer
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, no foreign-word fence was written; the one `lint md balance` finding was the new `<ArgumentMap>` tag missing from the lint's list
 
 ### OPT-154 verify --changed --lints runs the lint jobs alone
 
@@ -10189,6 +10257,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: harm, by its **Harm:** line: `--changed --lints` passed first time in all four clusters (calls 35, 47, 54 and 63; the last three took 29 s, 51 s and 33 s), and the scoped checks after them passed at once (120 s, 76 s, 67 s and 63 s), so the lint rounds caught nothing, about 2 min in all; still `regressed`, since the revert of `dcff54227` already conflicted once
   - kin-numbers-closeness 2026-12-23: helped, on C1 and C2, which added files and edited pages, `--changed --lints` ran first (P2 call 82, 45 s) and caught 9 findings in 3 lint jobs, and passed after the fix (call 88, 39 s)
   - hygiene-trim-queues-engine-pages 2026-12-24: harm, by its **Harm:** line: the owner committed C1 and C2 (call 38) on a `--changed --lints` pass (call 37, 33 s, passed first time) with no scoped check after it; C1's tests had been run by name (call 33), and the full `verify` after the commits passed (call 39, 240 s), so nothing slipped through; still `regressed`, since the revert of `dcff54227` already conflicted once
+  - argument-page 2026-12-24: helped, `--changed --lints` ran first on both clusters and caught findings in 2 lint jobs each time (call 33, 69 s; call 47, 27 s); each full scoped check then passed at once (call 40, 93 s; call 49, 94 s)
 
 ### OPT-155 Typecheck a scripted edit before the scoped verify
 
@@ -10217,7 +10286,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** agents the `guard-wait-loop` hook fired for: whether their next wait is one foreground `until` loop on the task's output file, or `sleep N; tail` turns
 - **Harm:** a wait on a wrong or missing output file that runs to its 600 s timeout, or an agent that waits while other work was ready
 - **Probe:** `hook guard-wait-loop` or `phase-owner: bash /sleep \d{2,}; .*\/tasks/`
-- **Status:** trial
+- **Status:** dormant (was trial)
 - **Runs:**
   - permission-tool-word-roots 2026-12-23: not exercised, probe matched nothing
   - store-taxonomy 2026-12-23: not exercised, probe matched nothing
@@ -10256,6 +10325,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-157 Save the last full forms drill as the baseline without a rerun
 
@@ -10352,6 +10422,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-159 Nudge a phase owner whose cat Bash would save
 
@@ -10446,6 +10517,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, trigger not met: no recording step named a failing test, and the one full `verify` passed (233 s)
   - kin-numbers-closeness 2026-12-23: not exercised, no test failed while recording, and both full verifies passed
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, trigger not met: the tests recorded in call 36 had passed in call 33, and the one full `verify` passed
+  - argument-page 2026-12-24: not exercised, trigger not met: the recording step named a failing test (call 33), fixed before the full `verify`, which failed only on `eslint`
 
 ### OPT-162 Add only new sets to the forms drill's baseline
 
@@ -10496,6 +10568,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-163 Skip the last cluster's scoped verify only when the full verify is the very next check
 
@@ -10579,6 +10652,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-166 Print the own-phase sections in two parallel calls
 
@@ -10702,6 +10776,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, the probe matched a slice of a saved outline (call 11), not a search, and the warning did not fire
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-170 A later check waits for the earlier one to pass
 
@@ -10797,6 +10872,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-174 Run a one-off script's long set last, beside the checks
 
@@ -10827,6 +10903,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-175 Grep an old row id after the edit, in the grammar-row warning
 
@@ -10856,6 +10933,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: helped, P2 added `src/grammar/numbers/generations.ts` and named both test files at once (call 69), but that call crashed on a path that does not exist; the next (call 70) ran `src/grammar/*.test.ts`, `render-reserved.test.ts` among them, before any verify, and the full verify failed on neither test
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, no row id was removed or renamed and no file was added under `src/grammar/`
 
 ### OPT-176 Name the backlog test when a story or an epic is edited
 
@@ -10882,6 +10960,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-177 Name outline --prose at a wide grammar read
 
@@ -10945,6 +11024,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-180 verify --lints takes --since REV
 
@@ -10962,6 +11042,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
   - argument-sides 2026-12-23: not exercised, probe matched nothing
   - kin-numbers-closeness 2026-12-23: not exercised, probe matched nothing
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-181 Say that the handoff's folder may be missing
 
@@ -10973,10 +11054,11 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that write a story's first handoff by a Bash command: whether `mkdir -p docs/plans/active` comes before it, and whether any still writes the handoff twice because the folder was missing
 - **Harm:** an owner that spends an API call of its own on the `mkdir`
 - **Probe:** `phase-owner: bash /cat > docs\/plans\/active\//` or `phase-owner: edit docs/plans/active/*.md`
-- **Status:** trial
+- **Status:** kept
 - **Runs:**
   - argument-sides 2026-12-23: helped, `mkdir -p docs/plans/active` opened the command that first wrote the handoff (call 31), which was written once, with no call of its own for the `mkdir`
   - hygiene-trim-queues-engine-pages 2026-12-24: helped, `mkdir -p docs/plans/active` opened the command that first wrote the handoff (call 12), with no call of its own and no second write for a missing folder
+  - argument-page 2026-12-24: helped, `docs/plans/active/` was missing at the start (call 3); `mkdir -p` opened the command that wrote the handoff (call 24), which was written once
 
 ### OPT-182 Warn at a text fixture that no retie walks
 
@@ -10991,6 +11073,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
 
 ### OPT-183 Say what the realizer may import where its files are edited
 
@@ -11005,3 +11088,4 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Status:** trial
 - **Runs:**
   - hygiene-trim-queues-engine-pages 2026-12-24: not exercised, probe matched nothing
+  - argument-page 2026-12-24: not exercised, probe matched nothing
