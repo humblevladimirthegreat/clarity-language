@@ -28,10 +28,10 @@ Sections named by data:
 - #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 12 grammar row cites (src/grammar/)
 - #including: 1 grammar row cite (src/grammar/)
 - #rather-ol: 1 construction home, 5 grammar row cites (src/grammar/)
-- #instead-el: 1 construction home, 7 grammar row cites (src/grammar/)
-- #except-ul: 1 construction home, 6 grammar row cites (src/grammar/)
+- #instead-el: 1 construction home, 9 grammar row cites (src/grammar/)
+- #except-ul: 1 construction home, 7 grammar row cites (src/grammar/)
 - #closed-open: 3 construction homes, 9 grammar row cites (src/grammar/)
-- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 22 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
+- #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 27 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #extra-noun: 1 rejection, 25 grammar row cites (src/grammar/)
 - #since: 1 rejection, 13 grammar row cites (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
@@ -165,9 +165,9 @@ A and B can play any role, as long as both play the same one. They can even be v
 
 ### Except (`ul`)
 <a id="except"></a>
-<!-- Agent summary: `A ul B` = *A except B*: what you say holds for A with B taken out (`zuvayal ul zazozon` = the family except Azozon; `zuvayal ul zazozon vuguyol.` vs `zuvayal al zazozon vuguyol.`). The left side can be `xual` *everything*; the right side is then a clause (`xual ul zazozon vowurol.` = everything happened except that Azozon walked). The four vowels between two phrases: `a`{data-form=form.vowelSeries.open} add a member (*including*), `o`{data-form=form.vowelSeries.back} a better wording (*rather*), `e`{data-form=form.vowelSeries.front} swap the item (*instead*), `u`{data-form=form.vowelSeries.close} take out an exception (*except*). -->
+<!-- Agent summary: `A ul B` = *A except B*: what you say holds for A with B taken out (`zuvayal ul zazozon` = the family except Azozon; `zuvayal ul zazozon vuguyol.` vs `zuvayal al zazozon vuguyol.`); whether it also holds for B is left open. The left side can be `xual` *everything*; the right side is then a clause (`xual ul zazozon vowurol.` = everything happened except that Azozon walked). The four vowels between two phrases: `a`{data-form=form.vowelSeries.open} add a member (*including*), `o`{data-form=form.vowelSeries.back} a better wording (*rather*), `e`{data-form=form.vowelSeries.front} swap the item (*instead*), `u`{data-form=form.vowelSeries.close} take out an exception (*except*). -->
 
-For English *A except B*, use the vowel `u`{data-form=form.vowelSeries.close}: `A ul B`. What you say about A then holds for A with B taken out. (cue: think of `u`{data-form=form.vowelSeries.close} as *undo*)
+For English *A except B*, use the vowel `u`{data-form=form.vowelSeries.close}: `A ul B`. What you say about A then holds for A with B taken out. Whether it also holds for B is left open, so if you mean that it doesn't, say that too. (cue: think of `u`{data-form=form.vowelSeries.close} as *undo*)
 
 > `zuvayal ul zazozon`
 >

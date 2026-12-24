@@ -28,9 +28,9 @@ const cli = defineCli({
   summary:
     "Compares the solver's answer to every short question the grammar rows' `truth` rules give with the right answer,\n" +
     "worked out by counting small worlds. Prints each difference that src/truth-check/known.ts does not mark (the statement,\n" +
-    `the question, both answers, a world that shows it), and each mark that has come right; ${tmpRel("logs", ...LOG)} has the\n` +
-    `known differences and the gaps too. Asks the solver only what ${ANSWERS_FILE} does not hold. Exits 1 on a new\n` +
-    "difference or a mark to take off.",
+    "the question, both answers, a world that shows it), and each mark that has come right or whose number of cases changed.\n" +
+    `${tmpRel("logs", ...LOG)} has the known differences and the gaps too. Asks the solver only what\n` +
+    `${ANSWERS_FILE} does not hold. Exits 1 on a new difference or a mark to change.`,
   flags: { "no-cache": { type: "boolean", help: "ask every question again, whatever is kept (the answers are still saved)" } },
 });
 
@@ -54,7 +54,7 @@ async function main(): Promise<number> {
   for (const line of stale) console.error(line);
   console.log(
     `truth-check: ${rules.length} rule(s), ${asked + kept} question(s), ${asked} asked and ${kept} kept; ${fresh.length} new difference(s), ` +
-      `${known.length} known under ${KNOWN.length} mark(s), ${stale.length} mark(s) to take off, ${gaps.length} gap(s) (${((performance.now() - started) / 1000).toFixed(1)}s); all in ${tmpRel("logs", ...LOG)}`,
+      `${known.length} known under ${KNOWN.length} mark(s), ${stale.length} mark(s) to change, ${gaps.length} gap(s) (${((performance.now() - started) / 1000).toFixed(1)}s); all in ${tmpRel("logs", ...LOG)}`,
   );
   return fresh.length || stale.length ? 1 : 0;
 }

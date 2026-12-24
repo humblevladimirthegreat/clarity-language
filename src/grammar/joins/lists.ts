@@ -68,6 +68,16 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} {B} zal {P}.", truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }, { every: "X", of: "people", but: ["A", "B"], holds: { not: { does: "P", who: "X" } } }] }, cite: { anchor: "joins.md#join-endings", quote: "`zazozon zalazun zal` is Azozon and Alazun, and nobody else." } },
+        { says: "{A} {P} {Q} val.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }, { every: "Y", of: "acts", but: ["P", "Q"], holds: { not: { does: "Y", who: "A" } } }] }, cite: { anchor: "joins.md#and-lists-a", quote: "Closed `-l`, as above, means these are the only items." } },
+        { says: "{A} {B} zam {P}.", truth: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }] }, cite: { anchor: "joins.md#and-lists-a", quote: "Open `-m` means there may be others, and the translations show that as *(and possibly more)*:" } },
+        { says: "{A} {P} {Q} vam.", truth: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] }, cite: { anchor: "joins.md#and-lists-a", quote: "Open `-m` means there may be others, and the translations show that as *(and possibly more)*:" } },
+        { says: "{A} zal {P}.", truth: { all: [{ does: "P", who: "A" }, { every: "X", of: "people", but: ["A"], holds: { not: { does: "P", who: "X" } } }] }, cite: { anchor: "joins.md#standalone-phrase", quote: "`zazozon zal` adds Azozon and nobody else: *just Azozon*." } },
+        { says: "{A} {P} val.", truth: { all: [{ does: "P", who: "A" }, { every: "Y", of: "acts", but: ["P"], holds: { not: { does: "Y", who: "A" } } }] }, cite: { anchor: "joins.md#standalone-phrase", quote: "Closed `-l` says that item is the whole list, and open `-m` leaves room for others:" } },
+        { says: "{A} zam {P}.", truth: { does: "P", who: "A" }, cite: { anchor: "joins.md#standalone-phrase", quote: "Closed `-l` says that item is the whole list, and open `-m` leaves room for others:" } },
+        { says: "zal {P}.", truth: { every: "X", of: "people", holds: { not: { does: "P", who: "X" } } }, cite: { anchor: "joins.md#standalone-phrase", quote: "`zal` alone adds nothing: *nothing*." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "joins.md#and-lists-a", quote: "To say *and*, write every item, then one join word with the vowel `a`, which means the items go together as one group." },
@@ -107,6 +117,10 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "orExactlyOne" }],
       reads: { class: "structure", classKey: "joinSeries:orExactlyOne", classNote: "A list term, choice" },
+      truth: [
+        { says: "{A} {B} zel {P}.", truth: { all: [{ oneOf: [{ does: "P", who: "A" }, { does: "P", who: "B" }] }, { every: "X", of: "people", but: ["A", "B"], holds: { not: { does: "P", who: "X" } } }] }, cite: { anchor: "joins.md#join-endings", quote: "`zazozon zalazun zel` is exactly one of the two, and nobody else." } },
+        { says: "{A} {P} {Q} vel.", truth: { all: [{ oneOf: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] }, { every: "Y", of: "acts", but: ["P", "Q"], holds: { not: { does: "Y", who: "A" } } }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "`e` alone is still at most one, and closed `-l` is pick one. Put `vel` in place of `vael` and both at once is ruled out:" } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "joins.md#choice-e", quote: "With closed `-l` (`zel`), the listener picks exactly one of the listed items. English *or* sometimes allows both, and `zel` never does." },
@@ -180,6 +194,16 @@ export const grammar = {
             program: "For each pair (a, b) of the two lists' items, `holds(neg(T[a][b])) :- on(Id).` (`zazozon zalazun zul dodozel dogozel dul vayebel.`). Both plain `u` lists of listed items, on a claim with no universal, hinge, *because*, restrictor or zone",
           },
         },
+      ],
+      truth: [
+        { says: "{A} {P} vul.", truth: { not: { does: "P", who: "A" } }, cite: { anchor: "joins.md#negation-u", quote: "One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*." } },
+        { says: "{A} zul {P}.", truth: { not: { does: "P", who: "A" } }, cite: { anchor: "joins.md#negation-u", quote: "One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*." } },
+        { says: "{A} {B} zul {P}.", truth: { all: [{ not: { does: "P", who: "A" } }, { not: { does: "P", who: "B" } }] }, cite: { anchor: "joins.md#negation-u", quote: "One item before `zul` is *not X*, two are *neither A nor B*, and more are *none of these*; the join alone (`zul` / `zum`) is *no*." } },
+        { says: "{A} {P} {Q} vul.", truth: { all: [{ not: { does: "P", who: "A" } }, { not: { does: "Q", who: "A" } }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When the verbs come straight before it, `vul` denies each verb:" } },
+        { says: "{A} {P} {Q} val vul.", truth: { not: { all: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] } }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u` join after it." } },
+        { says: "{A} {B} zal zul {P}.", truth: { not: { all: [{ does: "P", who: "A" }, { does: "P", who: "B" }] } }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When English would deny a list as a whole (*not both*), close the list with its own join, then add a `u` join after it." } },
+        { says: "{A} {P} {Q} vel vul.", truth: { not: { oneOf: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] } }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "When their own `val` or `vel` closes them first, `vul` denies what that inner list says:" } },
+        { says: "zual {K} zul {P}.", truth: { any: "X", of: "K", holds: { not: { does: "P", who: "X" } } }, cite: { anchor: "universals-domains.md#not-every", quote: "The last two come to the same thing: if not every cat sleeps, some cat stays awake." } },
       ],
       status: "allowed",
       cite: [

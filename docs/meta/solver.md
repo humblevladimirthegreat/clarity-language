@@ -73,6 +73,7 @@ A construction row holds its rules in `truth`: `says`, a pattern of one sentence
 
 - **A gap** is an *unknown* where the count says more and the solver reports a part left out. That is honest, so it is listed in the run's log and never fails. With no part reported it is a difference, as any other wrong answer is.
 - **A known wrong answer** has a mark in `src/truth-check/known.ts`: the rule whose sentence the solver gets wrong, whether said or asked, each way it answers wrong, and the shortest statement and question that show it. The mark covers that rule's wrong answers of those kinds and no others. When its line comes right, the check fails until the mark is taken off, and what the mark still covered shows as new.
+- **The number of cases** on each way of answering wrong is how many questions of the full run it holds for, so a new wrong answer under an old mark shows. The full run fails when the number changes and prints the new one. A new rule changes it too, since every other rule's sentence is then asked about its own; when it rose for any other reason, find the new cases in the log before you raise it.
 
 ### When to run it
 <a id="truth-run"></a>

@@ -10945,7 +10945,7 @@
     "tracked": true
   },
   "src/truth-check/truth-rules.test.ts": {
-    "hash": "a5a35f1ed7f3",
+    "hash": "b4bd54d4aa0b",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",

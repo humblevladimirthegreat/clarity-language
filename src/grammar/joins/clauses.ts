@@ -116,6 +116,12 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "zual {P}.", truth: { every: "X", of: "people", holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." } },
+        { says: "{A} zual {P}.", truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }, cite: { anchor: "joins.md#everything-ua", quote: "An item before it, in the same role, is the one thing left out: *everything but* that item. That item isn't denied, so whether the claim also holds for it is left open." } },
+        { says: "zual {K} {P}.", truth: { every: "X", of: "K", holds: { does: "P", who: "X" } }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." } },
+        { says: "zual {K} {P}. {A} {K}.", truth: { all: [{ every: "X", of: "K", holds: { does: "P", who: "X" } }, { isA: "K", who: "A" }] }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "For English *every cat*, write the *everything* join `zual` and put the kind right after it, as an adjective on `/ɡ/`." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "joins.md#everything-ua", quote: "To say *everything* or *everyone*, write a join on its own with two vowels, `u` then `a`: `zual`." },
@@ -128,7 +134,7 @@ export const grammar = {
       ],
       agentText: [
         { anchor: "joins.md#everything-ua", says: "*everything* / *everyone* = a standalone join with two vowels in one word, `u`{data-form=parser.JOIN_SERIES.not} then `a`{data-form=parser.JOIN_SERIES.and} (`zual`).", name: "everything-everyone-standalone" },
-        { anchor: "joins.md#everything-ua", says: "One item before it, in the same role = *everything but* that item (`zazozon zual`).", name: "one-item-before" },
+        { anchor: "joins.md#everything-ua", says: "One item before it, in the same role = *everything but* that item (`zazozon zual`); whether the claim also holds for it is left open.", name: "one-item-before" },
         { anchor: "joins.md#everything-ua", says: "A kind after it, on `/ɡ/` = every member of that kind (`zual godozel` = every dog).", name: "kind-after-it" },
         { anchor: "list-structure.md#a-word-for-the-whole-list", says: "A list hosted by a relation word or a hinge (`bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}) reads as it does in a role: the word after `blual` names its range (`hewem blual godozel` = like every dog), and the *every* phrase covers what comes after it." },
         { anchor: "universals-domains.md#universals-domains-generics", says: "Standalone `zual` = *everything* / *everyone*." },
