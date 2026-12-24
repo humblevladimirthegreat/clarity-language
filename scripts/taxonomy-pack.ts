@@ -5,10 +5,11 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 
+import { invariant } from "../src/assert.js";
 import { defineCli } from "../src/define-cli.mjs";
 import { loadPack } from "../src/knowledge/pack.js";
 import { packFiles, packFolder } from "../src/knowledge/read-pack.js";
-import { taxonomy, TAXONOMY_PACK, taxonomyPack, type KindOf } from "../src/knowledge/taxonomy.js";
+import { taxonomy, TAXONOMY_PACK, taxonomyPack, WRONG_KINDS, type KindOf } from "../src/knowledge/taxonomy.js";
 import { parsePublishedCsv } from "../src/lexicon-search.js";
 import { loadDefaultTables } from "../src/parse/default-tables.js";
 import { dataPath, REPO_ROOT } from "../src/repo-paths.js";
@@ -30,6 +31,8 @@ const { flags } = cli.parse(process.argv.slice(2));
 
 const rows = parsePublishedCsv(readFileSync(dataPath("lexicon-published.csv"), "utf8"));
 const found = taxonomy(rows, new Wordnet(await ensureWordnet()));
+const unused = WRONG_KINDS.filter((w) => !found.wrong.some(({ sense }) => sense === w.sense));
+invariant(!unused.length, () => `the rule no longer finds ${unused.map(({ sense }) => sense).join(", ")}: take each out of WRONG_KINDS in src/knowledge/taxonomy.ts`);
 const want = taxonomyPack(found.kinds, rows);
 // A pack that does not load is never written: `loadPack` throws with every problem.
 loadPack(want, loadDefaultTables());
@@ -38,6 +41,7 @@ const kindOf = ({ sense, above }: KindOf): string => `${sense}: ${above}`;
 const reasons: [string, string[]][] = [
   ["senses reach different roots, or some none (`-`)", found.disagree.map(({ sense, reaches }) => `${sense}: ${reaches.map((r) => r.join(" and ") || "-").join(" | ")}`)],
   ["the root above is of another kind in the lexicon", found.otherKind.map(kindOf)],
+  ["a pair the code lists as wrong", found.wrong.map(kindOf)],
   ["no hypernym among the roots", found.noHypernym],
   ["no noun synset", found.noSynset],
 ];

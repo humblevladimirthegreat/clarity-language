@@ -141,10 +141,11 @@ The `taxonomy` pack, `data/packs/taxonomy/`, says which published root is a kind
 
 - **A root's senses** are the ones the English helper's index gives its sense word (`broaderSenses` in `src/english-helper/wordnet-index.ts`). The taxonomy has no mapping of its own.
 - **The root above** is the nearest hypernym that is the first sense of another root's word.
-- **A root gets a sentence only when every sense reaches the same root above.** *Dog* gets none, since it is also a word for a person. A sense that reaches no root counts as a different answer.
+- **The root's `kind` in the lexicon rules senses out.** A sense whose root above is of another `kind` is dropped: *dog* is also a word for a person, but the root is a creature, so only the animal is left. For a creature, a sense that reaches no root is dropped too, since its `kind` already says that it is an animal.
+- **A root gets a sentence only when every sense left reaches the same root above.** For any other root than a creature, a sense that reaches no root counts as a different answer.
 - **Both roots must have the same `kind` in the lexicon.** Otherwise WordNet means another sense of one of the words: its *factory* is a *plant*, but the root *plant* grows.
 - **The report**, `tmp/logs/taxonomy-pack.log`, lists each root with no sentence, by reason.
-- **The rule can still miss.** WordNet reads *police* and *deaf* only as groups of people, so the pack does too.
+- **`WRONG_KINDS` lists the pairs the rule gets wrong**, which the pack leaves out. WordNet reads *police* and *deaf* only as groups of people, where the root names one person. The script fails on a listed pair that the rule no longer finds.
 - **After a change to a root's concrete sense or `kind`**, or a new root, write the pack again. `npm test` fails until then, and needs no WordNet to tell.
 
 ## Index
