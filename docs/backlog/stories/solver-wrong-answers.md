@@ -21,6 +21,8 @@ Effort is `xhigh` because a new solver rule can take away right answers elsewher
 
 Read the cited section first. A line whose page allows the solver's answer comes off the list with that sentence quoted. A line no page settles goes to the user, as the three *not just* lines may.
 
+The audit of unassigned forms met more, most not run again: the **Solver** lines of `docs/backlog/ideas/unassigned-audit/bugs-met.md`. Run each once. One that still gives a wrong answer with no part reported joins the list.
+
 ## Definition of Done
 
 - Every line of `solver-testing.md#known` gives the answer in its *Should be* column, is off the list with the page sentence that allows the solver's answer, or is with the user as a question.
