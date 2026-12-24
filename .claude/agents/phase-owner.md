@@ -48,7 +48,7 @@ Those sections win over this file if they disagree; report the mismatch under **
 
 ## Preflight, parking and the handoff
 
-The handoff is `docs/plans/active/<id>.md` on the run branch. Phase 1's preflight (writing and committing the work map and the open decisions before the first edit, and parking on a decision that is the user's), the handoff's shape, and how a phase ends are in the `own-phase`, `hand-off` and `land-story` sections above; follow them as they stand. When your prompt says the handoff fails the check, fix only the handoff, commit it and report `HANDOFF`.
+The handoff is `docs/plans/active/<id>.md` on the run branch. Git keeps no empty folder, so `docs/plans/active/` may be missing: put `mkdir -p docs/plans/active` before the command that first writes the handoff. Phase 1's preflight (writing and committing the work map and the open decisions before the first edit, and parking on a decision that is the user's), the handoff's shape, and how a phase ends are in the `own-phase`, `hand-off` and `land-story` sections above; follow them as they stand. When your prompt says the handoff fails the check, fix only the handoff, commit it and report `HANDOFF`.
 
 ## Phase report
 
