@@ -449,7 +449,7 @@
     "tracked": true
   },
   "scripts/hooks/deny-run-queue.test.ts": {
-    "hash": "48228ae3e5ba",
+    "hash": "c9bb27c7680a",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -2265,7 +2265,7 @@
     "tracked": true
   },
   "scripts/lib/mem-guard-log.test.ts": {
-    "hash": "428b16c5ee0b",
+    "hash": "ceb17c9bacb2",
     "reads": [
       "tsconfig.json"
     ],
@@ -2644,6 +2644,14 @@
     ],
     "tracked": true
   },
+  "scripts/lib/run-queue-grant.test.ts": {
+    "hash": "b61e263b4fd5",
+    "reads": [
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lib/run-queue-leftover.test.ts": {
     "hash": "dd8a9582fa4e",
     "reads": [
@@ -3001,7 +3009,7 @@
     "tracked": true
   },
   "scripts/lib/runner-lock.test.ts": {
-    "hash": "cb45d1269399",
+    "hash": "923e3592fd6d",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3019,7 +3027,7 @@
     "tracked": true
   },
   "scripts/lib/runner-status.test.ts": {
-    "hash": "700ffee0c324",
+    "hash": "2e10897bfe35",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4164,11 +4172,12 @@
     "tracked": true
   },
   "scripts/runner-ui-done.test.ts": {
-    "hash": "0823b80c2237",
+    "hash": "4d3a027fb075",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
       "scripts/runner-ui/advice-view.ts",
+      "scripts/runner-ui/agent-options-view.ts",
       "scripts/runner-ui/agent-selects.ts",
       "scripts/runner-ui/backlog-panel.ts",
       "scripts/runner-ui/cards.ts",
