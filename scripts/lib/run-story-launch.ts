@@ -399,7 +399,7 @@ export async function launch(root: Checkout, args: Extract<StoryArgs, { mode: "l
 }
 
 /**
- * The runner's launch of story `id` (its cloud fill, queues.md#slots): the launch's own checks and fire, with
+ * The runner's launch of story `id` (its cloud fill, slots.md#slots): the launch's own checks and fire, with
  * `ceiling` as its `--ceiling` and its store records the runner's (`by`). It never holds: a story the slot checks keep
  * back comes back `passed`, with nothing written. It logs only the fire's lines, through `deps.log`.
  */

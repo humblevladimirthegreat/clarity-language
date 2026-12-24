@@ -10,7 +10,7 @@ import { QueueRun } from "./run-queue.ts";
 
 const MARK = { reason: "scope grew", rest: "story", by: "user", at: "2026-12-18T10:00:00.000Z" } as const;
 
-describe("run-queue: a cut story (queues.md#cutting-a-story)", () => {
+describe("run-queue: a cut story (stops.md#cutting-a-story)", () => {
   it("runs the phase after the cut as its final phase with the cut's reason, takes its split, and takes the mark off", async () => {
     const w = world(["alpha"], { phases: 4 });
     w.usage = [10];

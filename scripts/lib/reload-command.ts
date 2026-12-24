@@ -1,4 +1,4 @@
-// The command at reload (docs/meta/procedures/queues.md#the-runner-ui): one shell command the user types into the runner
+// The command at reload (docs/meta/procedures/runner-ui.md#the-runner-ui): one shell command the user types into the runner
 // UI, kept in tmp/state/queues/reload-command.json, that the launcher runs once at the runner's next reload, after the old
 // child has exited and before the new one starts, so nothing of the runner is running while it does.
 import { spawn } from "node:child_process";

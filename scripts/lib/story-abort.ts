@@ -1,5 +1,5 @@
 /**
- * Aborting a story under way (`npm run backlog -- abort`, queues.md#cutting-a-story): an abort lands nothing. It tags
+ * Aborting a story under way (`npm run backlog -- abort`, stops.md#cutting-a-story): an abort lands nothing. It tags
  * the run branch's tip `aborted/<id>/<date>`, then removes the run worktree (its uncommitted work thrown away), the
  * branch, the handoff and the run state, and sends the store's `aborted`, which puts the story back to `todo`; what
  * is left of the story then (`requeue`, `remove`, `turn-down`, `to-idea`) is the caller's (`finishAbort` in

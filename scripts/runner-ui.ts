@@ -1,5 +1,5 @@
 // `node --import tsx scripts/runner-ui.ts [flags]`, one process (`npm run runner-ui` runs that same command under an npm
-// process): one local page (docs/meta/procedures/queues.md#the-runner-ui) that shows the runner's
+// process): one local page (docs/meta/procedures/runner-ui.md#the-runner-ui) that shows the runner's
 // status and the product backlog (it still answers the log routes below, which the page no longer reads), and sets the run keys (`stories` 0 is a stop), reloads,
 // starts and resumes the runner with the runner's own checks and messages, and sets the backlog's priorities. A
 // `node:http` server on 127.0.0.1 only
@@ -430,7 +430,7 @@ function resumeStopped(root: Checkout, id: string): Answer {
 
 /**
  * Marks story `name` last (`on` true) or takes the mark off (`{ name, on }`) in the backlog's store, as the writer `ui`
- * (`queues.md#last-stories`); no file changes and nothing is committed. 404 for no story of that name; a value the
+ * (`slots.md#last-stories`); no file changes and nothing is committed. 404 for no story of that name; a value the
  * record already holds sends no command, and a command the store refuses answers with its refusal.
  */
 function lastMark(root: Checkout, body: ActionBody<"last">): Answer {
@@ -943,7 +943,7 @@ const minutes = (text: string): true | string => {
 export const cli = defineCli({
   summary:
     "Serves one local page that shows the runner's status and the product backlog, sets the run keys, starts and\n" +
-    "resumes the runner, and sets the backlog's priorities (docs/meta/procedures/queues.md#the-runner-ui). Its start\n" +
+    "resumes the runner, and sets the backlog's priorities (docs/meta/procedures/runner-ui.md#the-runner-ui). Its start\n" +
     "command is `node --import tsx scripts/runner-ui.ts`, one process; `npm run runner-ui` runs that same command\n" +
     "under an npm process. It serves until SIGTERM, SIGINT or SIGHUP, which also end each child it waits on (the\n" +
     "doctor, run-story); a store at another version than this code starts it again as a fresh process, whose exit code\n" +

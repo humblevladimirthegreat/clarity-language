@@ -17,7 +17,7 @@ How the session the user talks to carries one story through every phase, without
 | Role | Who | Does |
 |------|-----|------|
 | **Runner** | the session the user talks to | runs the [ceiling check](#phase-budget-check), starts one phase owner per phase, reads its [phase report](#phase-report), decides whether to go on |
-| **Phase owner** | a top-level `claude -p` process that runs the `phase-owner` agent, started by `npm run conduct`; under the queue runner's [`transport`](queues.md#run-keys) `session`, a subagent of [the driver session](queues.md#the-driver-session) | one phase of the story, as [the phase owner](queues.md#the-phase-owner) says: it works from the handoff, does the work, commits, and writes the next handoff or finishes |
+| **Phase owner** | a top-level `claude -p` process that runs the `phase-owner` agent, started by `npm run conduct`; under the queue runner's [`transport`](queues.md#run-keys) `session`, a subagent of [the driver session](driver-session.md#the-driver-session) | one phase of the story, as [the phase owner](queues.md#the-phase-owner) says: it works from the handoff, does the work, commits, and writes the next handoff or finishes |
 | **Leaf** | `worker`, `checkpoint-writer` or `style-editor`, started by the phase owner | one cluster that shares no file with the rest, or one specialist job |
 
 The runner stays lean so that it can last the whole run:
@@ -39,7 +39,7 @@ A run goes in a worktree of its own, the run worktree, so the main checkout stay
 1. **Where.** Make the run worktree with `git worktree add -b run/<id> .claude/worktrees/<id> main`. It must not sit under `tmp/worktrees/`: a worktree there counts as a unit worktree, so heavy builds refuse to start in it. `.claude/worktrees/` is ignored by git.
 2. **Seed it.** Link `node_modules` and `.venv` to the main checkout's, unless the worktree's `package-lock.json` needs packages of its own: then remove the link and run `npm ci` in the worktree ([dependency sync](queues.md#dependency-sync)). Copy `tmp/cache/` and `tmp/state/`; the copied `rate-limits.jsonl` and `full-runs.jsonl` give the [forecast](#phase-budget-check) its history.
 3. **Run from it.** The runner runs every command in the run worktree, `usage-window` and `conduct` included. The launcher starts the phase owner in the worktree it runs from, so reports, logs and the launch log land in that worktree's `tmp/`. A leaf's unit worktree still goes under the main checkout's `tmp/worktrees/`, seeded from the run worktree, and merges onto the run branch. Its folder and branch are named `<name>.<ID>` (`<name>` being the run worktree's folder), so two runs can both have a `U1`; `unit-worktree` commands still take the plain ID. The run worktree has a heavy-build lock of its own, shared with its unit worktrees, so its builds never wait on the main checkout's or another run's. Several runs at once each run their own full build, which only a machine with the memory for them should do.
-4. **Stops.** A [stop](#stopping-early) commits its run state on the run branch. A `PARKED` phase [parks](queues.md#a-parked-story) the story instead: its open decisions go in the [store](backlog.md#story-state-files), and nothing is committed on `main`, so the user answers them with `npm run backlog -- decide` from their own checkout and never edits the run worktree. A [resumed run](#resuming-a-stopped-run) continues in the same worktree, after the runner rebases the run branch onto `main`. The stop message names the branch and the worktree's path.
+4. **Stops.** A [stop](#stopping-early) commits its run state on the run branch. A `PARKED` phase [parks](stops.md#a-parked-story) the story instead: its open decisions go in the [store](backlog.md#story-state-files), and nothing is committed on `main`, so the user answers them with `npm run backlog -- decide` from their own checkout and never edits the run worktree. A [resumed run](#resuming-a-stopped-run) continues in the same worktree, after the runner rebases the run branch onto `main`. The stop message names the branch and the worktree's path.
 
 ### Merging the run branch
 <a id="merging-the-run-branch"></a>
@@ -81,7 +81,7 @@ HANDOFF
 - Resized: none
 ```
 
-- **First line:** the outcome alone. `DONE` when the story's Definition of Done holds and the handoff is deleted; `HANDOFF` when a next phase goes on from the handoff this phase wrote; `PARKED` when a decision is the user's ([a parked story](queues.md#a-parked-story)).
+- **First line:** the outcome alone. `DONE` when the story's Definition of Done holds and the handoff is deleted; `HANDOFF` when a next phase goes on from the handoff this phase wrote; `PARKED` when a decision is the user's ([a parked story](stops.md#a-parked-story)).
 - **`- Incidents:`** each leaf that failed or was started again, each handoff the phase had to fix, and anything else the next phase or the retro must know, or `none`.
 - **`- Checks:`** the phase's final verify line.
 - **`- Inefficient:`** anything wasteful in the phase, or `none`.
@@ -92,7 +92,7 @@ HANDOFF
 
 [The retro gate](queues.md#the-retro-gate) reads the first line and **Incidents:**: a phase whose report is not `DONE`, or whose **Incidents:** is missing or anything but `none`, makes the story's retro run.
 
-On `PARKED` the report ends, after the fields, with an `## Open decisions` section that holds the whole write-up, in the [shape](conducting.md#open-decisions) an epic's Open decisions take. The section does not count toward the 150 words, and the runner records it as the decisions of the story's park ([a parked story](queues.md#a-parked-story)). A section that departs from the shape parks nothing: the runner stops the story with the check's reasons, as it stops on a report with no outcome.
+On `PARKED` the report ends, after the fields, with an `## Open decisions` section that holds the whole write-up, in the [shape](conducting.md#open-decisions) an epic's Open decisions take. The section does not count toward the 150 words, and the runner records it as the decisions of the story's park ([a parked story](stops.md#a-parked-story)). A section that departs from the shape parks nothing: the runner stops the story with the check's reasons, as it stops on a report with no outcome.
 
 ## After each phase
 <!-- when: task=run-plan -->
@@ -110,7 +110,7 @@ The runner:
 4. Acts on the outcome:
    - `DONE`: [ends the run](#ending-the-run).
    - `HANDOFF`: runs [the handoff check](queues.md#the-handoff-check), `npm run -s handoff-check -- docs/plans/active/<id>.md docs/backlog/stories/<id>.md`. Once the handoff passes, it runs [the gate](queues.md#the-gate): the full `npm test`, then `npm run verify -- --since main`, which fails on a failing test or on a new error in a file the handoff lists under **Closed files**. On an issue from either it launches the same phase once more, with `--fix-handoff` or `--fix-gate`, runs both again, and stops when one still fails. Then the [rebase between phases](#rebase-between-phases), the ceiling check, and the next phase. The phase whose number equals [`phaseCap`](queues.md#standing-keys), its rest and fixes included, runs with `--final`, and its owner cuts the story at a landable end when the Definition of Done will not hold ([the cut at the phase cap](conducting.md#cap-cut)). Only when that phase reports `HANDOFF` is the phase whose number would pass `phaseCap` not launched: the runner asks the user whether to raise the cap or split the rest into a story of its own.
-   - `PARKED`: [parks](queues.md#a-parked-story) the story, unless its Open decisions depart from their shape, which stops it instead: moves the run state on the run branch ([stopping early](#stopping-early), steps 1 to 4), records the report's open decisions as the story's park in the [store](backlog.md#story-state-files), and commits nothing on `main`. It tells the user what the report says and that `npm run backlog -- decide` answers it. Once each decision is answered, it [takes the story up](#resuming-a-stopped-run).
+   - `PARKED`: [parks](stops.md#a-parked-story) the story, unless its Open decisions depart from their shape, which stops it instead: moves the run state on the run branch ([stopping early](#stopping-early), steps 1 to 4), records the report's open decisions as the story's park in the [store](backlog.md#story-state-files), and commits nothing on `main`. It tells the user what the report says and that `npm run backlog -- decide` answers it. Once each decision is answered, it [takes the story up](#resuming-a-stopped-run).
 
 ### Ending the run
 <a id="ending-the-run"></a>
@@ -152,7 +152,7 @@ A stop never moves a file that the build reads.
 
 A phase owner learns a decision only from the story file, its epic, the handoff and the story's record in the [store](backlog.md#story-state-files): the launcher passes no more than the phase and its flags. So the answer to a decision that parked the story is recorded before another owner starts, and nothing in the [run worktree](#running-in-a-worktree) is edited by hand:
 
-1. The user answers each decision with `npm run backlog -- decide <id> <n> "<answer>"` (or `--accept`, `--accept-all`), or the runner UI's buttons ([lifting a park](queues.md#lifting-a-park)), which commit each answer into the story file on `main` and record it in the store. When the user answers the runner session instead, the runner runs `decide` for them. Nobody edits the story file's decisions by hand.
+1. The user answers each decision with `npm run backlog -- decide <id> <n> "<answer>"` (or `--accept`, `--accept-all`), or the runner UI's buttons ([lifting a park](stops.md#lifting-a-park)), which commit each answer into the story file on `main` and record it in the store. When the user answers the runner session instead, the runner runs `decide` for them. Nobody edits the story file's decisions by hand.
 2. While a decision is open, the park stays and the story waits. The last answer lifts the park.
 3. The runner rebases the run branch onto `main` in the run worktree, settling conflicts as the [rebase between phases](#rebase-between-phases) does, so the story file with the user's answers is on the run branch.
 4. The runner runs the [ceiling check](#phase-budget-check), then launches the parked phase again with `--rest`; its owner reads the answers in the story file and lands each one.

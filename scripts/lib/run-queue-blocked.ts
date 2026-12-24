@@ -1,6 +1,6 @@
 /**
  * What `npm run run-queue` does with a phase that returned `PARKED` (an older conductor's `BLOCKED`)
- * (docs/meta/procedures/queues.md#a-parked-story): the open decisions taken from the phase report, which the story's
+ * (docs/meta/procedures/stops.md#a-parked-story): the open decisions taken from the phase report, which the story's
  * park in the backlog's store holds, once they keep the shape.
  */
 import { type DecisionInput, parseDecisions, sectionDepartures } from "./backlog-decisions.ts";

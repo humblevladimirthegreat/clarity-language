@@ -355,7 +355,7 @@ function launchResult(file: string, start: Date): unknown | null {
 }
 
 /**
- * The launch request of a queue agent under the session transport (queues.md#the-driver-session): its prompt after
+ * The launch request of a queue agent under the session transport (driver-session.md#the-driver-session): its prompt after
  * `launchNote`, no context threshold and no model overrides (a `-p` launch of these roles sets neither variable), its
  * result file and launch-log line, and the agent to resume.
  */
@@ -470,7 +470,7 @@ export function subagentSpans(cwd: string, session: string, since: Date): Subage
 /**
  * How a phase's `conduct` ended: `line` its result line. `driver` is true when, under the session transport, its launch
  * was given up on the driver session's side (`DRIVER_EXIT`): the runner records no stop, and the phase goes on as its
- * rest under `--ended` once a driver is there (queues.md#an-ended-phase).
+ * rest under `--ended` once a driver is there (stops.md#an-ended-phase).
  */
 export type PhaseRun = { ok: boolean; exit: number; session: string | null; report: string | null; line: string; driver?: boolean };
 

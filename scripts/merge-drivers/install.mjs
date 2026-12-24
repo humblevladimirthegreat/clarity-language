@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Defines the merge drivers that `.gitattributes` names (`docs/meta/procedures/queues.md#merge-safe-paths`) in the
+// Defines the merge drivers that `.gitattributes` names (`docs/meta/procedures/slots.md#merge-safe-paths`) in the
 // config of the git checkout it runs in (the working directory), which its worktrees share. The npm `prepare` script
 // runs it, so `npm ci` in any clone installs them. It sets only what differs, so a second run changes nothing, and
 // outside a git checkout it does nothing; either way it exits 0. It imports only Node's builtins,

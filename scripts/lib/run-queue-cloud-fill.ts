@@ -1,4 +1,4 @@
-// The runner's cloud fill (docs/meta/procedures/queues.md#slots, cloud-runs.md#the-launch): at each poll that reads
+// The runner's cloud fill (docs/meta/procedures/slots.md#slots, cloud-runs.md#the-launch): at each poll that reads
 // `parallel` and whenever a story ends, before its local slots, the local runner launches ready cloud-safe stories
 // (`cloudPick`) while fewer than `cloudCap` are in the cloud, with the launch's own code (`runnerLaunch`). It never
 // holds a launch and never retries a fire: a story the launch's slot checks keep back is passed over and asked again at

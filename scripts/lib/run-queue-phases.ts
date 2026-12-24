@@ -80,13 +80,13 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (effort === undefined) return stop(tr, id, `story ${id} sets no \`effort\`, which its phase owners run at: set one of ${EFFORTS.join(", ")} in its front matter (backlog.md#frontmatter-fields, planning.md#choosing-effort)`, "story");
     // A cut `--now` lands the landable cut the handoff names, with no owner unless none of its commits is named for
     // it; a pause, with `now` or not, and a slot a lowering of `parallel` with `now` owes hold the story here, before a
-    // phase fresh or a rest and before its rebase (queues.md#cutting-a-story).
+    // phase fresh or a rest and before its rebase (stops.md#cutting-a-story).
     const marked = marks(() => readCut(tr.deps.root, id));
     if (marked?.now && (await cutNow(tr, id, cwd, phase, marked)) === "landed") continue;
     const at = `phase ${phase}${story.life.rest ? " (rest)" : ""}`;
     await phaseHolds(tr, id, at);
     const { phaseCap } = tr.settings;
-    // A cut (`backlog cut`, queues.md#cutting-a-story) makes the next phase the story's final one; a phase after the
+    // A cut (`backlog cut`, stops.md#cutting-a-story) makes the next phase the story's final one; a phase after the
     // cut's stops the story, since the cut phase handed off without reaching a landable cut.
     let cut: CutMark | null;
     try {
@@ -103,7 +103,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
     if (!rest) await yieldOverParallel(tr, id, `phase ${phase}`);
     if (!rest) liftHold(tr, id);
     // Read once, so the driver check and the owner's launch agree: a change of `transport` between the two would
-    // otherwise send a launch to a driver no check had found (queues.md#the-driver-session).
+    // otherwise send a launch to a driver no check had found (driver-session.md#the-driver-session).
     const transport = sessionTransport(tr);
     // A phase whose owner handed off but whose gate a mark ended (`gateOwed`): the handoff check and the gate run again
     // with no owner session, so no rebase, reading, ceiling or driver is waited for; a fix waits for its driver as ever.
@@ -137,7 +137,7 @@ export async function runPhases(tr: QueueRun, id: string): Promise<void> {
       continue;
     }
     // Under the session transport every agent launches through the driver session: with none there, the story waits
-    // for one (queues.md#the-driver-session).
+    // for one (driver-session.md#the-driver-session).
     const quiet = transport.transport ? tr.deps.driver() : null;
     if (quiet !== null) {
       await waitHere(tr, id, at, DRIVER_WAIT, `${quiet}; phase ${phase}'s owner launches once its heartbeat is fresh`);
@@ -364,7 +364,7 @@ export function sessionTransport(tr: Pick<QueueRun, "refreshLimits">): { transpo
 export type PhaseLaunch = {
   /** The phase was started before (`--rest`). */
   rest: boolean;
-  /** With `rest`, the phase ended partway, with no report, when its driver was lost or a pause now or an owed slot ended it (`--ended`, queues.md#an-ended-phase). */
+  /** With `rest`, the phase ended partway, with no report, when its driver was lost or a pause now or an owed slot ended it (`--ended`, stops.md#an-ended-phase). */
   ended?: boolean | undefined;
   /** The phase is the last the `phaseCap` allows, or a cut's (`--final`), so it ends with its Definition of Done holding or at a landable cut (`conducting.md#cap-cut`). */
   final: boolean;
@@ -414,7 +414,7 @@ async function waitHere(tr: QueueRun, id: string, at: string, reason: string, li
 /**
  * Story `id`'s phase `phase`, or its fix, ended partway when the driver session's side gave its launch up (`what`):
  * the story waits in its slot, the phase as it is, and a later pass launches it as its rest under `--ended`
- * (`endedPartway`) once a driver is there, with no rebase and the worktree as the phase left it (queues.md#an-ended-phase).
+ * (`endedPartway`) once a driver is there, with no rebase and the worktree as the phase left it (stops.md#an-ended-phase).
  */
 async function endedWait(tr: QueueRun, id: string, phase: PhaseName, what: string): Promise<void> {
   await waitHere(tr, id, `phase ${phase} (rest)`, DRIVER_WAIT, `${what}; it goes on as its rest once a driver session is there`);

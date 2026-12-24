@@ -1,5 +1,5 @@
 /**
- * The runner UI's **Done** panel (`/api/done`, docs/meta/procedures/queues.md#the-runner-ui): the stories most recently
+ * The runner UI's **Done** panel (`/api/done`, docs/meta/procedures/runner-ui.md#the-runner-ui): the stories most recently
  * done, newest first, each a row of what the run records keep, with its steps. It reads the backlog's store (each
  * story's last `done` or `marked-done` event, its record), the run lines of `tmp/state/full-runs.jsonl` (the checkout's, or
  * the `runsRoot` the server passes: the main checkout's) and each story's file, and nothing else: no git and no other process. `doneRow`, `doneSteps` and `lastDone` take plain

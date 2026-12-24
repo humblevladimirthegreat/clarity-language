@@ -1,4 +1,4 @@
-// The rules of the runner's slots (`queues.md#slots`): which story may start in a free slot while
+// The rules of the runner's slots (`slots.md#slots`): which story may start in a free slot while
 // others are under way (`slotBlock`), and whether two lists of paths overlap (`overlapPaths`, with the hub list and the
 // merge-safe paths), as a session build's footprint warning reads them; and the lock that keeps the slots' writes in the main checkout one at a time
 // (`Mutex`). Functions over a loaded backlog and handoff text, no CLI; only `rankedNext` runs git, through the `GitRun` it is given. Last, the start check of `stopAt`
@@ -24,7 +24,7 @@ import { mergeAttributes, REPO_DRIVERS } from "../merge-drivers/attributes.ts";
 // ── Hubs ──
 
 /**
- * The hub list (`queues.md#footprints`): paths a tool rewrites across
+ * The hub list (`slots.md#footprints`): paths a tool rewrites across
  * the repo, so two runs that both touch one conflict even when their plans name different files. `docs/grammar/` as a
  * whole is not one, nor is its `cheat-sheets/` folder: two runs overlap there only on a shared page, and a run that
  * rewrites across it (a retie, a mover) lists the folder in its work map.
@@ -40,7 +40,7 @@ export const HUB_PATHS: readonly string[] = [
 // ── Merge-safe paths ──
 
 /**
- * Files besides the `merge=union` ones that two runs may both change without an overlap (`queues.md#merge-safe-paths`):
+ * Files besides the `merge=union` ones that two runs may both change without an overlap (`slots.md#merge-safe-paths`):
  * `AGENTS.md`, hand-written, whose rows each run adds or edits, git merging rows that are not adjacent and the run
  * merger keeping both sides of adjacent ones; and `scripts/lib/test-doc-reads.json`, a record a tool writes, of which
  * the run merger takes `main`'s side and then rewrites the branch's own entries (`conducting.md#rebasing-onto-main`).

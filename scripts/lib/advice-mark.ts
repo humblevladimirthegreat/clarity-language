@@ -1,4 +1,4 @@
-// The mark the advice on `parallel` measures from (docs/meta/procedures/queues.md#overload): a time the runner UI's
+// The mark the advice on `parallel` measures from (docs/meta/procedures/slots.md#overload): a time the runner UI's
 // "measure from now" sets, kept in tmp/state/queues/advice-since.json of the main checkout. While it is set the advice
 // reads the load and heavy-run logs from it on, in place of the last 24 hours; neither log loses a line.
 import { existsSync, readFileSync, rmSync } from "node:fs";

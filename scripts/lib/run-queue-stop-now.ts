@@ -1,5 +1,5 @@
 /**
- * The runner's side of the user's controls on a story under way (queues.md#cutting-a-story), besides the plain cut:
+ * The runner's side of the user's controls on a story under way (stops.md#cutting-a-story), besides the plain cut:
  * the pause, which holds a story at its next step boundary and frees its slot, and with `now` ends the step under way
  * first, its work kept; a lowering of `parallel` with `now`, which does the same for the slots it owes, with no mark;
  * the cut `--now`, which ends the phase under way at once and lands the branch at the landable cut its handoff names;

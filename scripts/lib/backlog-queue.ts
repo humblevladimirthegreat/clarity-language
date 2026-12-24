@@ -70,7 +70,7 @@ function asMerged(backlog: Backlog, done: ReadonlySet<string>): Backlog {
 type HoldReason = (s: Story) => string | null;
 
 /**
- * The area preference (`queues.md#slots`): each area of a story's (`slotAreas`, in its order) that a story `underWay`
+ * The area preference (`slots.md#slots`): each area of a story's (`slotAreas`, in its order) that a story `underWay`
  * holds, with the first story under way that holds it; empty when it shares none. A story under way with no areas
  * holds none.
  */
@@ -92,7 +92,7 @@ export function sharedAreasText(shared: readonly SharedArea[]): string {
 }
 
 /**
- * One slot's pick with the area preference (`queues.md#slots`), for the runner's `pickNext` and for `fillSlots` alike:
+ * One slot's pick with the area preference (`slots.md#slots`), for the runner's `pickNext` and for `fillSlots` alike:
  * `pick` with `exclude` plus each story whose areas share one with a story `underWay` (`areaBlock`), then, when that
  * finds none, again allowing one shared area, then two, and so on, the last pass with `exclude` alone, so the story
  * that shares the fewest areas starts. Priority order holds within each pass, and a slot is never left empty because
@@ -121,7 +121,7 @@ export function areaFirst<R extends NextResult>(
   return shared.length ? { result, fallback: { firstPass, shares: shared } } : { result };
 }
 
-/** The stories under way, as the runner's pick counts them (`queues.md#slots`); `underWayNow` builds it. */
+/** The stories under way, as the runner's pick counts them (`slots.md#slots`); `underWayNow` builds it. */
 export type UnderWay = {
   /**
    * In a slot or carried into one, in the order the runner takes them up: the runner's lock's, then each other open
@@ -346,7 +346,7 @@ export const cloudSafe = (s: Story): boolean => s.cloud === true && s.kind !== R
 export const NOT_CLOUD_SAFE = "cloud: not cloud-safe";
 
 /**
- * The story the runner's cloud fill launches next (`queues.md#slots`): a new start alone, through `pickStory`'s own
+ * The story the runner's cloud fill launches next (`slots.md#slots`): a new start alone, through `pickStory`'s own
  * start pass (the slot checks against every story under way, local, in the cloud or claimed; the focus epic; the area
  * preference; last stories), over the cloud-safe stories (`cloudSafe`) that `passOver` gives no reason against (a
  * story whose launch the runner's fill refused, until its file changes). It never carries on a story under way, takes
@@ -395,7 +395,7 @@ function ledBy(pick: AreaPick, lead: string): AreaPick {
  * one more kind let in, its pick's `why` saying so. In the order they are let in:
  * - with `cloudFirst` (`cloudCap` above 0), a cloud-safe story (`cloudSafe`; `CLOUD_WAITS`, `CLOUD_TAKEN`);
  * - a story of a parallel epic beside another of its stories under way (`sibling`; `parallelWaits`, `PARALLEL_TAKEN`);
- * - a story marked last (`queues.md#last-stories`; `LAST_WAITS`, `LAST_TAKEN`).
+ * - a story marked last (`slots.md#last-stories`; `LAST_WAITS`, `LAST_TAKEN`).
  *
  * So none of them starts while a story let in before it could, whatever areas that one shares; within a pass, the order
  * `choose` keeps holds. With no pick in any pass, the last pass's result says why.
@@ -541,7 +541,7 @@ export function pickSettings(root: string): { parallel: number; prioritize: Prio
 export const PARALLEL_ZERO = "parallel 0 starts no story";
 
 /**
- * The runner's room (`queues.md#slots`): `parallel` less the stories in its slots (`inSlots`) and the stories a
+ * The runner's room (`slots.md#slots`): `parallel` less the stories in its slots (`inSlots`) and the stories a
  * session build claimed (`claims`, `UnderWay.sessionBuilds`). A free slot starts a story only while it is above 0, and
  * a room below 0 ends nothing: the stories under way run on.
  */

@@ -1,5 +1,5 @@
 // The driver command: what the driver session runs to start the runner's agents as its subagents, under the run key
-// `transport` `session` (docs/meta/procedures/queues.md#the-driver-session). `wait` claims the next launch request
+// `transport` `session` (docs/meta/procedures/driver-session.md#the-driver-session). `wait` claims the next launch request
 // and prints it, its prompt a one-line pointer to the prompt file the runner wrote beside the request; the session
 // starts the agent it names with the Agent tool, in the background. `done` records how a
 // launch ended once its agent has finished: its cost, read from the transcripts (scripts/lib/launch-cost.ts), on its
@@ -35,7 +35,7 @@ export const WAIT_MINUTES = 50;
 export const cli = defineCli({
   summary:
     "The driver session's command: starts the queue runner's agents as its subagents under the run key `transport`\n" +
-    "`session` (queues.md#the-driver-session). `wait` claims the next launch request and prints it; `done` records\n" +
+    "`session` (driver-session.md#the-driver-session). `wait` claims the next launch request and prints it; `done` records\n" +
     "how a launch ended, with its cost, and answers the runner.",
   commands: {
     wait: {
@@ -165,7 +165,7 @@ function setIdleWaits(dir: string, n: number): void {
 }
 
 /**
- * The driver's wait (queues.md#the-driver-session): `waitForRequest`'s polls, reading the runner (`env.runner`) at
+ * The driver's wait (driver-session.md#the-driver-session): `waitForRequest`'s polls, reading the runner (`env.runner`) at
  * each one, until a request or a cancel comes or `timeoutMs` has passed; then what the runner did says the turn
  * (`DriverTurn`). A runner seen alive and then gone returns `gone` once it has stayed gone `RUNNER_GONE_MS`, so a
  * reload's restart, when its child exits and a new one takes the lock, returns nothing; a gap still open at the

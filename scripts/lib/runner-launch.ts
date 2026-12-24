@@ -1,4 +1,4 @@
-// Start and Resume for the runner UI (docs/meta/procedures/queues.md#the-runner-ui): the runner's own launch checks, then
+// Start and Resume for the runner UI (docs/meta/procedures/runner-ui.md#the-runner-ui): the runner's own launch checks, then
 // the launcher started as `npm run run-queue` starts it, as one `node` with the tsx loader (scripts/lib/tsx-child.ts),
 // detached in its own process group with its output discarded, so a run outlives the UI and its terminal. The launcher writes its log itself (tmp/logs/queue/runner.log).
 import { spawn } from "node:child_process";

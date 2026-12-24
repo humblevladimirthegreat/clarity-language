@@ -305,7 +305,7 @@ async function claim(root: Checkout, args: SessionBuildArgs, session: string, de
 }
 
 /**
- * The line a claim of story `id` prints when it leaves the runner no room (`roomOf` at 0 or below, `queues.md#slots`)
+ * The line a claim of story `id` prints when it leaves the runner no room (`roomOf` at 0 or below, `slots.md#slots`)
  * beside other stories under way: the runner starts no story until there is room again, and the stories in its slots
  * and the other claims run on, each named, since a claim ends nothing. Null while room is left, or with no other story
  * in a slot or claimed.

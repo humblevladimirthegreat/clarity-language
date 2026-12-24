@@ -209,7 +209,7 @@ async function apply(arg: string, deps: Deps): Promise<number> {
   const launch = { role: "optimization-applier", id, model: resolveAlias(deps.model ?? "deep"), effort: "medium", cwd, ...(deps.transport === "session" ? { transport: "session" as const } : {}) } as const;
   const run = await deps.agent({ ...launch, prompt: applierPrompt(tipsRel, cwd, branch, resultPath(cwd, launch)) });
   // A launch the driver session's side gave up is no fault of the tips: an exit of its own, on which the runner waits
-  // for a driver and launches the applier again from its start (queues.md#the-driver-session).
+  // for a driver and launches the applier again from its start (driver-session.md#the-driver-session).
   if (run.driver !== undefined) {
     log(`optimize: FAIL the applier's launch was given up on the driver session's side (${run.driver})${deps.inPlace ? "" : `; left ${where}`}`);
     return DRIVER_EXIT;
@@ -283,7 +283,7 @@ export const cli = defineCli({
       value: "KIND",
       choices: TRANSPORTS,
       default: "process",
-      help: "how the applier is launched: a `claude -p` process, or through the runner's driver session (queues.md#the-driver-session)",
+      help: "how the applier is launched: a `claude -p` process, or through the runner's driver session (driver-session.md#the-driver-session)",
     },
   },
   args: [

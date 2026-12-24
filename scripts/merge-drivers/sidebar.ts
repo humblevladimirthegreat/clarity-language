@@ -1,6 +1,6 @@
 /**
  * Git merge driver `ageben-sidebar` for the sidebar's reading order, `docs/grammar/.vitepress/lib/reading-order.json`
- * (`.gitattributes`; `docs/meta/procedures/queues.md#merge-safe-paths`): `tsx scripts/merge-drivers/sidebar.ts %O %A %B`.
+ * (`.gitattributes`; `docs/meta/procedures/slots.md#merge-safe-paths`): `tsx scripts/merge-drivers/sidebar.ts %O %A %B`.
  * Each top-level key maps to an ordered list of units (an element with `items`, keyed by its `text`) or items (keyed by
  * their `link`). Each such list, a unit's `items` included, merges three-way: an element one side adds, drops or moves
  * is added, dropped or moved, and two added after the same element both stay, ours first. An element's other fields

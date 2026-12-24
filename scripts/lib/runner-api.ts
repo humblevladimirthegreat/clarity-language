@@ -285,7 +285,7 @@ export const backlogStorySchema = z.object({
   global: z.boolean(),
   areas: z.array(z.string()),
   skipRetro: z.boolean(),
-  /** Whether its record marks it last: the runner starts it only when no other story can start (`queues.md#last-stories`). */
+  /** Whether its record marks it last: the runner starts it only when no other story can start (`slots.md#last-stories`). */
   last: z.boolean(),
   /** Its record's cut (`backlog cut`), null with none. */
   cut: cutViewSchema.nullable(),

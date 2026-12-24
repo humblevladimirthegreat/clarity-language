@@ -1,5 +1,5 @@
 // Launch requests: how the runner, under the run key `transport` `session`, has a driver session start each of its
-// agents as a subagent (docs/meta/procedures/queues.md#the-driver-session). The runner's side (`conduct` for a phase
+// agents as a subagent (docs/meta/procedures/driver-session.md#the-driver-session). The runner's side (`conduct` for a phase
 // owner, `runAgent` for the others) writes a request into the main checkout's tmp/state/queues/launches/ and waits for
 // its response, the agent's prompt in a file beside the request. The driver command (scripts/launch-driver.ts) claims
 // a request, prints it for the driver session with a one-line prompt that points to that file, and
@@ -24,7 +24,7 @@ export const POLL_MS = 2_000;
 /**
  * `conduct`'s exit when its launch request was given up on the driver session's side (`LaunchOutcome`): no fault of
  * the story's, so the runner records no stop, waits in the story's slot for a driver and launches the phase again as
- * its rest (queues.md#an-ended-phase).
+ * its rest (stops.md#an-ended-phase).
  */
 export const DRIVER_EXIT = 3;
 /** A request id: the story, the role, a phase or tag, and a random part; what file names and prompts carry. */
@@ -316,7 +316,7 @@ export const realClock: LaunchClock = { now: () => Date.now(), sleep: (ms) => ne
 /**
  * How a launch request ended: its response, or why the runner gave it up. Every way to give one up is the driver
  * session's (none there, a request it never took, a heartbeat gone quiet), never the story's: the runner records no
- * stop on one, and the story waits in its slot for a driver, then runs the step again (queues.md#the-driver-session).
+ * stop on one, and the story waits in its slot for a driver, then runs the step again (driver-session.md#the-driver-session).
  */
 export type LaunchOutcome = { ok: true; response: LaunchResponse } | { ok: false; reason: string };
 
@@ -342,7 +342,7 @@ export async function requestLaunch(
   const staleMs = o.staleMs ?? HEARTBEAT_STALE_MS;
   const quiet = (): string | null => driverQuiet(dir, clock.now(), staleMs);
   const gone = quiet();
-  if (gone !== null) return { ok: false, reason: `launch ${request.id} not written: ${gone} (queues.md#the-driver-session)` };
+  if (gone !== null) return { ok: false, reason: `launch ${request.id} not written: ${gone} (driver-session.md#the-driver-session)` };
   mkdirSync(dir, { recursive: true });
   const { prompt, ...fields } = launchRequestSchema.parse(request);
   const promptFile = promptPath(dir, request.id);

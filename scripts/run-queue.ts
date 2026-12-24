@@ -210,11 +210,11 @@ export type Deps = {
   changedSinceLaunch?(): string[];
   /**
    * Why no driver session is there now to take a launch request in `root` (`driverQuiet`), null while one is: read
-   * under the session transport before each agent launch (queues.md#the-driver-session).
+   * under the session transport before each agent launch (driver-session.md#the-driver-session).
    */
   driver(): string | null;
   /**
-   * The runner's cloud launches (`CloudFill`, queues.md#slots): the launch with the launch's own code, and the lock's
+   * The runner's cloud launches (`CloudFill`, slots.md#slots): the launch with the launch's own code, and the lock's
    * lines of the stories it fired and of why its launches stopped. Left out (a cloud run, a landing), no cloud fills.
    */
   cloud?: CloudFillDeps;
@@ -833,7 +833,7 @@ export class QueueRun {
 
   /**
    * The stories a session build claimed (`UnderWay.sessionBuilds`: open, and not in the cloud), which count against
-   * `parallel` as the stories in slots do (queues.md#slots).
+   * `parallel` as the stories in slots do (slots.md#slots).
    */
   claims(backlog: Backlog): Story[] {
     const claimed = new Set(claimIds(backlog));
@@ -842,7 +842,7 @@ export class QueueRun {
   }
 
   /**
-   * The slots a lowered `parallel` still owes (queues.md#slots): at the read that lowered it, the stories in slots not
+   * The slots a lowered `parallel` still owes (slots.md#slots): at the read that lowered it, the stories in slots not
    * already leaving plus the claims, less the new value; `owedSlot` takes them off as stories give their slots up.
    */
   private owed = 0;
@@ -916,7 +916,7 @@ export class QueueRun {
 
   /**
    * Waits in story `id`'s slot until a driver session is there to take `what`'s launch (`deps.driver`), with nothing
-   * recorded (queues.md#the-driver-session); at once while one is. The caller asks under the session transport only.
+   * recorded (driver-session.md#the-driver-session); at once while one is. The caller asks under the session transport only.
    * A watched step's launch gives its `ended`: the wait ends too at the first poll after it is true, and the caller,
    * reading it again, launches nothing.
    */
@@ -1336,7 +1336,7 @@ async function main(): Promise<void> {
   console.log(`run-queue: settings: ${standingLine(sent.settings)}`);
   console.log(`run-queue: limits: ${limitsLine(sent.settings, runCeiling)}`);
   // Under the session transport the start needs no driver session: a story waits in its slot for one before each
-  // agent launch (`QueueRun.driverFor`, queues.md#the-driver-session).
+  // agent launch (`QueueRun.driverFor`, driver-session.md#the-driver-session).
   let asked = false;
   // Set once the sampler starts, just before the run.
   let stopSampler = (): void => {};

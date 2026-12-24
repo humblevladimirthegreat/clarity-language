@@ -1,5 +1,5 @@
 /**
- * The runner UI's edits of a story file's frontmatter (`queues.md#the-runner-ui`): moving a story to another epic or
+ * The runner UI's edits of a story file's frontmatter (`runner-ui.md#the-runner-ui`): moving a story to another epic or
  * making it a lone story (`moveStory`), setting or clearing one of its flags, `global`, `reload` or `cloud`
  * (`setStoryFlag`), and setting its `effort` or its `model`, or clearing its `model` (`setStoryAgent`). Each writes the story file in its canonical shape and commits that file alone on `main`
  * (`commitFiles`); a refusal writes nothing.

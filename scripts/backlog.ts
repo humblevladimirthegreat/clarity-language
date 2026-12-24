@@ -331,7 +331,7 @@ function branchLandableCut(root: Checkout, id: string, git: GitRun): string | nu
 }
 
 /**
- * Cuts story `args.id`, as `by` (`queues.md#cutting-a-story`): writes its cut mark on its record in the store, which the
+ * Cuts story `args.id`, as `by` (`stops.md#cutting-a-story`): writes its cut mark on its record in the store, which the
  * runner reads before the story's next phase and runs that phase as its final one; with `clear`, takes the mark off.
  * Refuses a story that has not started, is merging or is done, and one in the cloud or claimed by a session build,
  * whose runs read no mark (`ownedRefusal`). A mark there already is replaced, so a cut phase that reached no landable
@@ -369,7 +369,7 @@ function cutStory(root: Checkout, backlog: Backlog, args: CutCommand, by: Who, g
 }
 
 /**
- * Pauses story `id` (`on`) or takes its pause off, as `by` (`queues.md#cutting-a-story`): the runner holds a paused
+ * Pauses story `id` (`on`) or takes its pause off, as `by` (`stops.md#cutting-a-story`): the runner holds a paused
  * story at its next step boundary, with no stop recorded and its slot freed, and takes it up again once the pause is
  * off. With `now` the step under way ends at once and the story holds there, its work kept, so a phase goes on as its
  * rest once the pause is off; a plain pause there is raised to one with `now`. Refuses a story that has not started,
@@ -415,7 +415,7 @@ type AbortCommand = Extract<BacklogArgs, { command: "abort" }>;
 const THEN_WORDS: Record<AbortMark["then"], string> = { requeue: "todo again with its priority", remove: "removed", "turn-down": "turned down", "to-idea": "cut back to an idea" };
 
 /**
- * Aborts story `args.id`, as `by` (`queues.md#cutting-a-story`): lands nothing, and leaves the story as `args.then`
+ * Aborts story `args.id`, as `by` (`stops.md#cutting-a-story`): lands nothing, and leaves the story as `args.then`
  * says. Refuses a story that has not started or is done, one in the cloud or claimed by a session build
  * (`ownedRefusal`), one merging in the live runner or whose branch `main` holds already, one another story names in
  * `after` unless `force`, and an outcome that would be refused (`turnDownEpic`; an idea file there already), having
@@ -768,7 +768,7 @@ function reviewDecisions(root: Checkout, args: Extract<BacklogArgs, { command: "
 }
 
 /**
- * Marks story `id` last, so the runner starts it only when no other story can start (`queues.md#last-stories`), or
+ * Marks story `id` last, so the runner starts it only when no other story can start (`slots.md#last-stories`), or
  * takes the mark off. Refused for a done story, which no pick reads. `git` finds the store.
  */
 function setLast(root: Checkout, id: string, on: boolean, by: Who, git: GitRun): string[] {
@@ -811,7 +811,7 @@ function forgetStory(root: Checkout, id: string, by: Who, git: GitRun): string[]
 }
 
 /**
- * Clears story `id`'s stop in the store (`queues.md#stops`), as `by`: `resume <id>`, and the runner UI's **Resume** on
+ * Clears story `id`'s stop in the store (`stops.md#stops`), as `by`: `resume <id>`, and the runner UI's **Resume** on
  * a stopped story. Refused (a throw) for a story with no file and one with no stop.
  */
 export function resumeStory(root: Checkout, id: string, by: Who): string[] {

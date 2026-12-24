@@ -37,7 +37,7 @@ export type StopWhen = (typeof STOP_WHENS)[number];
 /** The values of the run key `transport`, how the runner starts its agents (`TRANSPORTS` of full-runs-line.ts). */
 export { TRANSPORTS };
 export type { Transport };
-/** The transport with no `transport` set: `session`, each agent a subagent of the driver session (queues.md#the-driver-session). */
+/** The transport with no `transport` set: `session`, each agent a subagent of the driver session (driver-session.md#the-driver-session). */
 export const DEFAULT_TRANSPORT: Transport = "session";
 
 /** The values `parallel` may take: how many stories may be under way at once; at 0 the runner starts none and stays up (queues.md#standing-keys). */
@@ -72,7 +72,7 @@ export function parallelWord(word: string | undefined): unknown {
  * `forceNext` (a story id) is the story the next start takes ahead of every other, once it is ready (`pickStory`).
  * `transport` is how each agent the runner starts is launched (`TRANSPORTS`), read at each launch. `parallelNow`
  * (`--parallel N --now`, **Pause all now**) asks the runner to end at once the steps of the stories a lowered
- * `parallel` owes (queues.md#slots); the runner clears it once it has ended them, and every launch clears it.
+ * `parallel` owes (slots.md#slots); the runner clears it once it has ended them, and every launch clears it.
  */
 export type RunLimits = { ceiling: number | null; stories: number | null; reload: boolean; skipRetro: boolean; stopAt: string | null; stopAfter: string | null; forceNext: string | null; transport: Transport; parallelNow: boolean };
 

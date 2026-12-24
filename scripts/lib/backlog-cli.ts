@@ -326,7 +326,7 @@ export const cli = defineCli({
     },
     cut: {
       summary:
-        "Cuts a story under way (`queues.md#cutting-a-story`): its next phase runs as its final one, whose owner lands\n" +
+        "Cuts a story under way (`stops.md#cutting-a-story`): its next phase runs as its final one, whose owner lands\n" +
         "the branch at a landable cut and moves the rest into a new story, as at the phase cap (`conducting.md#cap-cut`).\n" +
         "Writes a mark the runner reads before each phase; a phase under way runs on to its end first, unless --now.",
       args: [
@@ -355,7 +355,7 @@ export const cli = defineCli({
     },
     pause: {
       summary:
-        "Pauses a story under way (`queues.md#cutting-a-story`): the runner holds it at its next step boundary, with no\n" +
+        "Pauses a story under way (`stops.md#cutting-a-story`): the runner holds it at its next step boundary, with no\n" +
         "stop recorded and its slot freed, and does not take it up until `unpause`. Set in the store.",
       args: [{ name: "id", help: "the story's id" }],
       flags: {
@@ -379,7 +379,7 @@ export const cli = defineCli({
     },
     abort: {
       summary:
-        "Aborts a story under way, landing nothing (`queues.md#cutting-a-story`).\n" +
+        "Aborts a story under way, landing nothing (`stops.md#cutting-a-story`).\n" +
         "Tags its branch's tip `aborted/<id>/<date>`, then removes its run worktree (uncommitted work thrown away), its\n" +
         "branch, its handoff and its run state, and leaves the story todo with its priority, or as a flag says. A story\n" +
         "a live runner holds, or an abort with --retro, is recorded for the runner, which ends a phase under way at once.",
@@ -577,7 +577,7 @@ export const cli = defineCli({
     last: {
       summary:
         "Marks a story last (`on`), so the runner starts it only when no other story can start, even one sharing areas\n" +
-        "with the stories under way; `off` takes the mark off. Set in the store. See `queues.md#last-stories`.",
+        "with the stories under way; `off` takes the mark off. Set in the store. See `slots.md#last-stories`.",
       args: [
         { name: "id", help: "the story's id" },
         { name: "state", choices: ["on", "off"], help: "`on` or `off`" },
@@ -588,7 +588,7 @@ export const cli = defineCli({
       summary:
         "Clears a stopped story's stop in the store once you have settled it.\n" +
         "A running runner takes the story up at its next pick, a stopped one at its next launch, with no `--resume`\n" +
-        "(`queues.md#stops`).",
+        "(`stops.md#stops`).",
       args: [{ name: "id", help: "the story's id" }],
       exits: { 0: "the stop cleared", 2: ["a bad argument", "no such story, or one with no stop", STORE_REFUSED] },
     },

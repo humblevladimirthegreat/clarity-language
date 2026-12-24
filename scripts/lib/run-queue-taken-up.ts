@@ -139,7 +139,7 @@ export async function advance(tr: QueueRun, id: string, resumed: boolean): Promi
         await runPhases(tr, id);
         break;
       case "finishing":
-        // An abort, or a pause before the end steps begin (queues.md#cutting-a-story); a merge once begun runs on.
+        // An abort, or a pause before the end steps begin (stops.md#cutting-a-story); a merge once begun runs on.
         await finishMarks(tr, id);
         await tr.mode.finishEnd(tr, id);
         break;
@@ -152,7 +152,7 @@ export async function advance(tr: QueueRun, id: string, resumed: boolean): Promi
 }
 
 /**
- * Records a stop, moves a started run's state into git and ends the slot (docs/meta/procedures/queues.md#stops). A
+ * Records a stop, moves a started run's state into git and ends the slot (docs/meta/procedures/stops.md#stops). A
  * `story` stop ends only this slot, and the runner goes on with the others and the next story; a `runner` stop ends the
  * loop, every other slot at its next boundary. The caller names the scope; `scopeOf` may widen a story stop. Either way
  * the story waits for `npm run backlog -- resume` or `--resume`. Nothing is committed on main for it. A blocking

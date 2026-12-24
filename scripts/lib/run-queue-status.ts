@@ -163,7 +163,7 @@ export type BacklogStoryView = {
   areas: string[];
   /** Whether it is marked to skip its retro and optimize (`"skipRetro": true`). */
   skipRetro: boolean;
-  /** Whether its record marks it last: the runner starts it only when no other story can start (`queues.md#last-stories`). */
+  /** Whether its record marks it last: the runner starts it only when no other story can start (`slots.md#last-stories`). */
   last: boolean;
   /** Its record's cut (`backlog cut`), null with none. */
   cut: CutMark | null;
