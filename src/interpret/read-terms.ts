@@ -14,7 +14,7 @@ import { isParseRejection } from "../parse/try-parse.js";
 import { isTopicPronoun, isGenericPronoun } from "../parse/resolve.js";
 import { hostedJoin, hostedShared, isHostedNoKind } from "../parse/scope.js";
 import { gradesRestrictor } from "../parse/mark-context.js";
-import type { LexWord, Clause, Hosted, GPackage, NpPackage, GCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
+import type { LexWord, Clause, Hosted, AdjectivePackage, NpPackage, AdjectiveCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
@@ -535,7 +535,7 @@ export function resumedSnapshot(word: LexWord, here: Here, detail: Detail): void
 }
 
 /** A `/ɡ/` on a noun or a clause-level adjective: a detail, or a frame nested under the adjective (rule 2). */
-export function adjDetail(pkg: GPackage, here: Here, clause: Clause): Detail {
+export function adjDetail(pkg: AdjectivePackage, here: Here, clause: Clause): Detail {
   const word = pkg.word;
   // A hook the parser hands over as an adjective (a landmark list member's, `blul(blohahal al blezahol)`) has no unit
   // job; it is read by the job the parser gives an item's hook (`itemHookJob`), as a clause unit's is by `readHook`, and
@@ -586,7 +586,7 @@ function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
   const term = mention ? mentionTerm(pkg.head, here) : headTerm(pkg.head, here, clause);
   // A joined adjective list (joins.md#right-close) is read as its list, joins and fences included; `adjs` repeats its
   // adjectives flat, so only the ones outside it are read one by one.
-  const inList = pkg.adjCoord ? gPackagesOf(pkg.adjCoord) : new Set<GPackage>();
+  const inList = pkg.adjCoord ? adjectivePackagesOf(pkg.adjCoord) : new Set<AdjectivePackage>();
   // The parser's `predicateAdj`, a stacked hinge pair's lead with it: what a verbless clause's noun is (predication.md#property-is-adj).
   const predicate = predicateAdjs(clause, pkg.adjs);
   const own = pkg.adjs.filter((adj) => !inList.has(adj) && !predicate.includes(adj));
@@ -598,8 +598,8 @@ function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
     here.reading.claim.predicate.push(claim);
   }
   if (pkg.adjCoord) {
-    const anchor = rowOf("unit:gCoord").anchor;
-    details.push({ kind: "adjective", construction: "unit:gCoord", key: "unit:gCoord", anchor, words: [], values: {}, hosted: gTerm(pkg.adjCoord, here, clause) });
+    const anchor = rowOf("unit:adjectiveCoord").anchor;
+    details.push({ kind: "adjective", construction: "unit:adjectiveCoord", key: "unit:adjectiveCoord", anchor, words: [], values: {}, hosted: gTerm(pkg.adjCoord, here, clause) });
   }
   if (pkg.tag) tagLink(pkg.tag, here).tagged = term;
   addDetails(term, details);
@@ -607,10 +607,10 @@ function itemTerm(pkg: NpPackage, here: Here, clause: Clause): Term {
 }
 
 /** The adjectives a `/ɡ/` list holds, its islands' lists included. */
-function gPackagesOf(coord: GCoord, out = new Set<GPackage>()): Set<GPackage> {
+function adjectivePackagesOf(coord: AdjectiveCoord, out = new Set<AdjectivePackage>()): Set<AdjectivePackage> {
   const units = (list: Unit[]): void => {
     for (const unit of list) {
-      if (unit.kind === "gCoord") gPackagesOf(unit.coord, out);
+      if (unit.kind === "adjectiveCoord") adjectivePackagesOf(unit.coord, out);
       else if (unit.kind === "predicate") out.add(unit.adj);
       else if (unit.kind === "island") units(unit.island.units);
     }
@@ -691,7 +691,7 @@ export function readCovarying(members: Reading[], words: LexWord[], join: LexWor
 /** The shared words of one list part (list-structure.md#a-word-for-the-whole-list), each read by its class. */
 function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor?: LexWord, noKind = false): Detail[] {
   const out = shared.map((item) => {
-    const detail = item.word.pos === ROLE.adjective ? adjDetail(item as GPackage, here, clause) : hDetail(item as HUnit, here, clause);
+    const detail = item.word.pos === ROLE.adjective ? adjDetail(item as AdjectivePackage, here, clause) : hDetail(item as HUnit, here, clause);
     const record = here.ctx.sharedItems.get(item);
     if (record) detail.values["role"] = noKind ? "kind" : record.role;
     // A digitless number as a rank fence's shared word names the scale it ranks on: on `/ɡ/` its own kind by its marker,
@@ -864,7 +864,7 @@ export function npTerm(coord: NpCoord, here: Here, clause: Clause): Term {
   return term;
 }
 
-export function gTerm(coord: GCoord, here: Here, clause: Clause): Term {
+export function gTerm(coord: AdjectiveCoord, here: Here, clause: Clause): Term {
   const shared: Detail[] = [];
   const parts = coord.parts.map((part) => {
     const marks = joinModifiers(part.joinModifiers, part.join, here);

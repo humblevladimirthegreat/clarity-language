@@ -61,7 +61,7 @@ row overlay.like.nextDescriber | word | allowed
   reads: detail:likeness | key overlay:likeness:nextDescriber
   accept: zodozel wewem blohahal gelazem vowurol.
   teach: zodozel wewem blohahal gelazem vowurol.
-row sentence.gPackage.likenessWPair | placement | allowed
+row sentence.adjectivePackage.likenessWPair | placement | allowed
   template: [clause] likeness:(w {overlay.likeness}) model:(b bl) adjective:g
   reads: detail:likeness | key slot:likeness
   also cites: relations.md#likeness, relations.md#likeness

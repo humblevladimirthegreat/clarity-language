@@ -186,7 +186,7 @@ export const grammar = {
 
     // ---- what an island holds (`enforceIsland`, enforce-structure.ts), in the order the code checks it ----
     // Each count runs over one island's own top-level units; `distinctRoles` counts the distinct phrase roles (an
-    // `np` its level, `v` for a `vp`, `g` for a predicate or `gCoord`; none for `h`, a hook, a join or a nested island).
+    // `np` its level, `v` for a `vp`, `g` for a predicate or `adjectiveCoord`; none for `h`, a hook, a join or a nested island).
     {
       id: "emptyIsland",
       shape: "placement",
@@ -201,7 +201,7 @@ export const grammar = {
       accept: [{ text: "zazozon { hogugem dodozel } vayebel.", teach: true }],
       reject: ["zazozon { } vayebel."],
     },
-    // Some unit at any depth is a binder (an `h` or clause-join unit, a joined part, a `gCoord`, recursing into
+    // Some unit at any depth is a binder (an `h` or clause-join unit, a joined part, a `adjectiveCoord`, recursing into
     // nested islands): no field states it. Runs before the role counts, so an island with no binder and no role, or
     // with no binder and two roles, raises this id.
     {

@@ -56,7 +56,7 @@ export const grammar = {
       ],
     },
     {
-      id: "sentence.vJoinClose.W",
+      id: "sentence.verbJoinClose.W",
       idKey: "wordFamily:joinMarker",
       shape: "placement",
       summary: "respectively /w/ before a verb join word",
@@ -79,7 +79,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.gJoinClose.W",
+      id: "sentence.adjectiveJoinClose.W",
       idKey: "wordFamily:joinMarker",
       shape: "placement",
       summary: "respectively /w/ before an adjective join word",
@@ -610,9 +610,9 @@ export const grammar = {
       { anchor: "list-structure.md#fence-nesting", says: "fence = a list together with the join word that closes it.", kind: "noise", about: "remark", why: "defines the term fence; no form is ruled out" },
     ],
     order: [
-      { anchor: "list-structure.md#a-word-for-the-whole-list", order: ["shared.distribute#shared-word-right", "sentence.subjectCoordPart.npConjunct (src/grammar/joins/lists.ts)", "joinlessRun (src/grammar/joins/lists.ts)", "sentence.npCoordPart.itemHook", "shared.distribute#that-hosts-right", "shared.distribute#two-shared-rules", "shared.scale#shared-by-join", "joinSeries.everythingBut (src/grammar/joins/clauses.ts)", "shared.scale#three-named-exceptions", "sentence.unit.hCoord (src/grammar/clause/modifiers.ts)"] },
-      { anchor: "list-structure.md#respectively", order: ["overlay.respectively.nextDescriber#two-lists-in", "joinDetail#respectively-right-before", "overlay.respectively.nextDescriber#on-both-lists", "respectivePartner#with-list-of", "respectivePartner#partner-another-list", "joinDetail#one-slot-of", "sentence.vJoinClose.W", "sentence.gJoinClose.W#without-right-after", "sentence.gJoinClose.W#inside-such-list"] },
-      { anchor: "list-structure.md#fence-nesting", order: ["noise", "sentence.subjectCoord.subjectCoordPart#one-list-inside (src/grammar/joins/lists.ts)", "sentence.subjectCoord.subjectCoordPart#by-grouping-rule (src/grammar/joins/lists.ts)", "sentence.subjectCoordPart.npJoinClose (src/grammar/joins/lists.ts)", "sentence.gCoord.gCoordPart (src/grammar/joins/lists.ts)", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)"] },
+      { anchor: "list-structure.md#a-word-for-the-whole-list", order: ["shared.distribute#shared-word-right", "sentence.subjectCoordPart.npConjunct (src/grammar/joins/lists.ts)", "joinlessRun (src/grammar/joins/lists.ts)", "sentence.npCoordPart.itemHook", "shared.distribute#that-hosts-right", "shared.distribute#two-shared-rules", "shared.scale#shared-by-join", "joinSeries.everythingBut (src/grammar/joins/clauses.ts)", "shared.scale#three-named-exceptions", "sentence.unit.adverbCoord (src/grammar/clause/modifiers.ts)"] },
+      { anchor: "list-structure.md#respectively", order: ["overlay.respectively.nextDescriber#two-lists-in", "joinDetail#respectively-right-before", "overlay.respectively.nextDescriber#on-both-lists", "respectivePartner#with-list-of", "respectivePartner#partner-another-list", "joinDetail#one-slot-of", "sentence.verbJoinClose.W", "sentence.adjectiveJoinClose.W#without-right-after", "sentence.adjectiveJoinClose.W#inside-such-list"] },
+      { anchor: "list-structure.md#fence-nesting", order: ["noise", "sentence.subjectCoord.subjectCoordPart#one-list-inside (src/grammar/joins/lists.ts)", "sentence.subjectCoord.subjectCoordPart#by-grouping-rule (src/grammar/joins/lists.ts)", "sentence.subjectCoordPart.npJoinClose (src/grammar/joins/lists.ts)", "sentence.adjectiveCoord.adjectiveCoordPart (src/grammar/joins/lists.ts)", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)"] },
       { anchor: "rank-joins.md#rank-joins", order: ["joinSeries.equalRank#tie-rank-join", "shared.equative", "joinSeries.equalRank#in-tie-order", "joinSeries.equalRank#ending-exact-match", "shared.scale#near-miss-plain", "shared.scale#more-most-and"] },
       { anchor: "rank-joins.md#invert-u-stacks", order: ["joinSeries.rankLess#leading-inverts-vowel", "joinSeries.anythingBut#invert-add-everything", "joinSeries.rankLess#shared-adjective-less", "shared.kind (src/grammar/joins/universals.ts)", "joinSeries.anythingBut#endings-optional-plain", "joinSeries.anythingBut#as-two-vowel", "joinSeries.not (src/grammar/joins/lists.ts)"] },
       { anchor: "rank-joins.md#route-ao", order: ["joinSeries.inOrder#then-b-itinerary", "joinSeries.inOrder#first-item-where", "joinSeries.inOrder#open-roughly-then", "reader joinSeries.inOrder#one-item-start", "reader joinSeries.inOrder#standalone-in-no", "joinSeries.inOrder#route-does-not", "joinSeries.inOrder#two-numbers-in"] },

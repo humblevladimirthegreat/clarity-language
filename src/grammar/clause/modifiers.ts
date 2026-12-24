@@ -8,7 +8,7 @@ export const grammar = {
   constructions: [
     // ---- adjectives: `/ɡ/` after its noun (np-rules.ts, package-rules.ts) ----
     {
-      id: "sentence.npPackage.gPackage",
+      id: "sentence.npPackage.adjectivePackage",
       shape: "placement",
       summary: "adjective on a noun (gl- before, /ɡ/ after)",
       placement: {
@@ -67,7 +67,7 @@ export const grammar = {
     },
     // The plain `/ɡ/` word of a package; a `gl-` word's traces as `word.gl` alone (construction-trace.ts `GL_PACKAGE`).
     {
-      id: "sentence.gPackage.G",
+      id: "sentence.adjectivePackage.G",
       shape: "placement",
       summary: "/ɡ/ adjective",
       placement: { scope: "clause", positions: [{ name: "adjective", slot: { roles: ["adjective"] }, min: 1, max: 1 }] },
@@ -79,7 +79,7 @@ export const grammar = {
         { anchor: "measures-and-percent.md#measure-phrases", quote: "The third row puts the unit in `/ɡ/` after another noun (`zodozel gozerom g+2`, *a two-meter dog*), and that is rare." },
       ],
       agentText: [
-        { anchor: "clause.md#adjectives-ɡ", saidBy: "sentence.npPackage.gPackage#adjective-property-of" },
+        { anchor: "clause.md#adjectives-ɡ", saidBy: "sentence.npPackage.adjectivePackage#adjective-property-of" },
         { anchor: "measures-and-percent.md#measure-phrases", says: "Role letter on the unit: `/b/` extra noun (`bozerom g+2`), subject / object (`zazerom g+3`; `zazozon duberem grazal vayebel.` = sees five grams); `/ɡ/` unit after a noun (`zodozel gozerom g+2` = a two-meter dog) = modifier, rare → prefer `/b/` or a freestanding noun phrase." },
       ],
       accept: [{ text: "zodozel gozerom g+2", teach: true }, { text: "zodozel gonumul gowurol dogozel vayebel.", teach: true }],
@@ -88,7 +88,7 @@ export const grammar = {
 
     // ---- `/w/`: detail on the word right after it (modifier-rules.ts, package-rules.ts) ----
     {
-      id: "sentence.gPackage.W",
+      id: "sentence.adjectivePackage.W",
       shape: "placement",
       summary: "/w/ detail on an adjective",
       placement: {
@@ -171,7 +171,7 @@ export const grammar = {
       ],
       agentText: [
         { anchor: "clause.md#adverbs-h", says: "A `/w/` word goes right before an `/h/` word too (`welazem hadurom` = very hastily)." },
-        { anchor: "very-and-slightly.md#grading-a-quality", saidBy: "sentence.gPackage.W#before-adjective-how" },
+        { anchor: "very-and-slightly.md#grading-a-quality", saidBy: "sentence.adjectivePackage.W#before-adjective-how" },
       ],
       noTeaching: {
         "clause.md#adjective-detail-w": "clause.md#adjective-detail-w states the /w/ rule for adjectives; adverbs come in the next section, clause.md#adverbs-h, so no example here can put a /w/ word before an adverb.",
@@ -218,7 +218,7 @@ export const grammar = {
         { anchor: "clause.md#role-letters", says: "A binder with no suitable neighbour on its side has no reading (`/ɡ/` ahead of every noun, `/w/` before a noun or verb, `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} with no host).", name: "binder-with-no" },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", says: "A `/w/` word still goes immediately before it (`welazem glonumul zodozel`); a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word it hosts still follows it." },
         { anchor: "restrictors.md#on-the-following-adjective-w", says: "A `/w/` occasion goes before a `/w/` restrictor only; before `hal` the occasion is on `/h/` (`herulal hal`)." },
-        { anchor: "very-and-slightly.md#grading-a-quality", saidBy: "sentence.gPackage.W#degree-word-right" },
+        { anchor: "very-and-slightly.md#grading-a-quality", saidBy: "sentence.adjectivePackage.W#degree-word-right" },
         { anchor: "very-and-slightly.md#grading-the-action", says: "Like any adverb it may stand anywhere: `zazozon vowurol haburom.` = `zazozon haburom vowurol.` A `/w/` degree word grades the adjective or adverb after it and never the verb: `wamezem gonumul` = slightly angry, `zazozon gonumul haburom vowurol.` = an angry Azozon kind of walks." },
         { anchor: "digitless-exponents.md#how-big", says: "how much of a quality = the same blank on `/w/`, `wrar`, immediately before the adjective or adverb: `yel wrar gelazem zodozel.` *how big?*; `yel wrar hadurom zodozel veruvol.` *how fast?* Other role letters take the same blank (marker, no digits, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}): `hrar` *how many times?* (`yel hrar zodozel veruvol.`)." },
       ],
@@ -241,7 +241,7 @@ export const grammar = {
 
     // ---- adverbs: `/h/` anywhere (modifier-rules.ts) ----
     {
-      id: "sentence.unit.hCoord",
+      id: "sentence.unit.adverbCoord",
       shape: "placement",
       summary: "/h/ or stance /th/ unit",
       placement: { scope: "clause", positions: [{ name: "adverbs", slot: { roles: ["adverb", "stance"] }, min: 1 }] },
@@ -331,7 +331,7 @@ export const grammar = {
       ] },
     },
     {
-      id: "sentence.hCoordPart.hUnitRule",
+      id: "sentence.adverbCoordPart.hUnitRule",
       shape: "placement",
       summary: "adverb or stance word",
       placement: { scope: "clause", positions: [{ name: "adverb", slot: { roles: ["adverb", "stance"] }, min: 1, max: 1 }] },
@@ -414,7 +414,7 @@ export const grammar = {
       ],
       agentText: [
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", says: "`gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective = `/ɡ/` + `l`{data-form=form.wordMark.hosted} + root + ending; it describes the next noun, not the one before, and means the same as the plain `/ɡ/` word after the noun (`glonumul zodozel` = `zodozel gonumul` = an angry dog).", name: "adjective-root-ending" },
-        { anchor: "left-bound-adjectives.md#left-bound-adjectives", saidBy: "sentence.npPackage.gPackage" },
+        { anchor: "left-bound-adjectives.md#left-bound-adjectives", saidBy: "sentence.npPackage.adjectivePackage" },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", says: "Several `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} words can stand before one noun, each describing it (`glonumul glelazem zodozel` = `zodozel gonumul gelazem`).", name: "several-words-can" },
         { anchor: "left-bound-adjectives.md#left-bound-adjectives", says: "Between two nouns the `l`{data-form=form.wordMark.hosted} decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat.", name: "between-two-nouns" },
         { anchor: "spans-as-words.md#gl-spans", says: "a span on `/ɡ/` can come before its noun, the way a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective does: write `gl`{data-form=form.roleLetter.adjective+form.wordMark.hosted} before the bracket.", name: "span-on-can" },
@@ -477,7 +477,7 @@ export const grammar = {
       slots: [{ unit: ["predicate"], hosts: false }],
       atOnly: {
         clauseStart: {
-          skip: [{ unit: ["adverb", "hook", "linker", "writingSpan", "island", "clauseCoord", "gCoord"] }],
+          skip: [{ unit: ["adverb", "hook", "linker", "writingSpan", "island", "clauseCoord", "adjectiveCoord"] }],
           when: { side: "after", need: "required", adjacent: false, slot: { unit: ["vp"] } },
         },
       },
@@ -527,10 +527,10 @@ export const grammar = {
       reject: ["zazozon globulol.", "zazozon dedavol globulol vayebel.", "zodozel glonumul.", "zodozel gl<rouge>.", "zazozon vowurol gl<rouge>."],
     },
 
-    // ---- adjectives on a host's `bl-` noun (longer-chains.md): package-rules.ts `gPackageRule`, modifier-rules.ts
+    // ---- adjectives on a host's `bl-` noun (longer-chains.md): package-rules.ts `adjectivePackageRule`, modifier-rules.ts
     // `trailingAdjRun` ----
     {
-      id: "sentence.gPackage.gPackage",
+      id: "sentence.adjectivePackage.adjectivePackage",
       shape: "placement",
       summary: "adjective on the landmark after a /ɡ/ host",
       taughtAt: "longer-chains.md#complex-chaining",
@@ -563,7 +563,7 @@ export const grammar = {
       differ: [["zagayul gorel blazozon guzemel", "zagayul guzemel gorel blazozon"]],
     },
     {
-      id: "sentence.hUnitRule.gPackage",
+      id: "sentence.hUnitRule.adjectivePackage",
       shape: "placement",
       summary: "adjective on the landmark after an /h/ host",
       taughtAt: "longer-chains.md#complex-chaining",
@@ -622,10 +622,10 @@ export const grammar = {
       { anchor: "very-and-slightly.md#grading-the-action", says: "The one fixed word for this.", name: "one-fixed-word", kind: "noise", about: "remark", why: "says `haburom` is the only word the page gives for this job; it rules out no form" },
     ],
     order: [
-      { anchor: "left-bound-adjectives.md#left-bound-adjectives", order: ["word.gl#adjective-root-ending", "sentence.npPackage.gPackage", "word.gl#several-words-can", "word.gl#between-two-nouns", "predicateBeforeNoun#near-miss-in", "predicateBeforeNoun#attachment-clause-md", "wNoHost", "glNoNoun", "sentence.turnWord.glAdj", "reserved.blNoHost (src/grammar/clause/core.ts)"] },
-      { anchor: "very-and-slightly.md#grading-a-quality", order: ["sentence.gPackage.W#degree-word-right", "noise#six-fixed-words", "reader sentence.gPackage.W#four-weakest-to", "choose sentence.gPackage.W#no-degree-word", "sentence.gPackage.W#degree-word-keeps", "sentence.gPackage.W#before-adjective-how", "restrictor.degree (src/grammar/restrictors/core.ts)"] },
+      { anchor: "left-bound-adjectives.md#left-bound-adjectives", order: ["word.gl#adjective-root-ending", "sentence.npPackage.adjectivePackage", "word.gl#several-words-can", "word.gl#between-two-nouns", "predicateBeforeNoun#near-miss-in", "predicateBeforeNoun#attachment-clause-md", "wNoHost", "glNoNoun", "sentence.turnWord.glAdj", "reserved.blNoHost (src/grammar/clause/core.ts)"] },
+      { anchor: "very-and-slightly.md#grading-a-quality", order: ["sentence.adjectivePackage.W#degree-word-right", "noise#six-fixed-words", "reader sentence.adjectivePackage.W#four-weakest-to", "choose sentence.adjectivePackage.W#no-degree-word", "sentence.adjectivePackage.W#degree-word-keeps", "sentence.adjectivePackage.W#before-adjective-how", "restrictor.degree (src/grammar/restrictors/core.ts)"] },
       { anchor: "very-and-slightly.md#grading-the-action", order: ["reader sentence.hUnitRule.W#kind-of-sort", "noise#one-fixed-word", "wNoHost", "choose sentence.hUnitRule.W#english-kind-of"] },
-      { anchor: "longer-chains.md#complex-chaining", order: ["sentence.gPackage.W", "sentence.gPackage.gPackage#plain-adjective-after", "sentence.hUnitRule.gPackage", "sentence.gPackage.gPackage#second-relation-word", "sentence.unit.hCoord", "hookPlainLandmark (src/grammar/hooks/core.ts)"] },
+      { anchor: "longer-chains.md#complex-chaining", order: ["sentence.adjectivePackage.W", "sentence.adjectivePackage.adjectivePackage#plain-adjective-after", "sentence.hUnitRule.adjectivePackage", "sentence.adjectivePackage.adjectivePackage#second-relation-word", "sentence.unit.adverbCoord", "hookPlainLandmark (src/grammar/hooks/core.ts)"] },
     ],
   },
 } satisfies GrammarFile;

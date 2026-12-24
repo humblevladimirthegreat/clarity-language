@@ -21,7 +21,7 @@ import { linkerEnglish } from "../parse/linkers.js";
 import { defaultFormInventory, type FormInventory } from "../forms/inventory.js";
 import { senseLabel } from "../parse/morph-gloss-labels.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
-import type { BodyCarry, CarryKind, Clause, GPackage, HUnit, LeftEdge, LexWord, NpCoord, NpLevel, ParseResult, Pos, Series, TurnWordMods, Unit } from "../parse/types.js";
+import type { BodyCarry, CarryKind, Clause, AdjectivePackage, HUnit, LeftEdge, LexWord, NpCoord, NpLevel, ParseResult, Pos, Series, TurnWordMods, Unit } from "../parse/types.js";
 import { assertNever, invariant } from "../assert.js";
 import { classOf, rowOf } from "./classes.js";
 import { rebuildReplies } from "./read-reply.js";
@@ -343,7 +343,7 @@ function leftDetails(unit: Extract<Unit, { kind: "hook" }>, here: Here, clause: 
   visitUnit(before, {
     word: (w) => words.push(w),
     enter: (node) => {
-      if (genitive && (node.kind === "gPackage" || node.kind === "g") && parents.at(-1) === "npPackage") return SKIP;
+      if (genitive && (node.kind === "adjectivePackage" || node.kind === "g") && parents.at(-1) === "npPackage") return SKIP;
       parents.push(node.kind);
     },
     exit: () => void parents.pop(),
@@ -533,7 +533,7 @@ function firstWord(coord: NpCoord): LexWord | undefined {
 }
 
 /** A counted noun's number: the noun phrase is one noun whose last `/ɡ/` is a number (numbers.md#counts). */
-function countedNumber(unit: Unit | undefined): { level: NpLevel; number: GPackage } | undefined {
+function countedNumber(unit: Unit | undefined): { level: NpLevel; number: AdjectivePackage } | undefined {
   if (unit?.kind !== "np" || unit.coord.parts.length !== 1) return undefined;
   const part = unit.coord.parts[0]!;
   const item = part.items[0];
@@ -542,7 +542,7 @@ function countedNumber(unit: Unit | undefined): { level: NpLevel; number: GPacka
   return number && isNumberAdj(number) ? { level: unit.coord.level, number } : undefined;
 }
 
-function isNumberAdj(pkg: GPackage): boolean {
+function isNumberAdj(pkg: AdjectivePackage): boolean {
   return pkg.word.pos === ROLE.adjective && pkg.word.reading === "number" && pkg.word.family.kind === "number";
 }
 
@@ -639,7 +639,7 @@ export function readUnit(unit: Unit, here: Here, clause: Clause): void {
       here.reading.claim.predicate.push(term);
       return;
     }
-    case "gCoord":
+    case "adjectiveCoord":
       here.reading.claim.predicate.push(gTerm(unit.coord, here, clause));
       return;
     case ROLE.adverb:

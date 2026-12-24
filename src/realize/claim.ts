@@ -246,7 +246,7 @@ export function bodyPieces(slots: FrameSlots, said: LinkWords, late: string[], l
   const hostsStandIn = (term: ClauseTerm): boolean => view.links.some((link) => link.kind === "standIn" && link.to === term.reading.id);
   const style: ListStyle = { ...said.style, clause: (term) => (hostsStandIn(term) ? standIns.clause(term, ROLE.extraNoun) : undefined) };
   // A list hinge's stand-in word comes right after the list's join (verb-and-stance-joins.md#stance-join-before-barl).
-  for (const term of listClauses) slotWords(slots, ["sentence.hCoordPart.hJoinClose"]).push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, HOSTED), PLACEHOLDER));
+  for (const term of listClauses) slotWords(slots, ["sentence.adverbCoordPart.adverbJoinClose"]).push(attempt(view.stanceLists![0]!.key, () => standIns.clause(term, HOSTED), PLACEHOLDER));
   const hinges = placeHinges(slots);
   const says = placeSays(slots);
   const { first: early, afterFramed: framedEarly } = earlyPieces(view, slots.early, new Set(framed.keys()));

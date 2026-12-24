@@ -118,13 +118,13 @@ row sentence.vpCoord.vpCoordPart | placement | allowed
   reads: structure | key unit:vp
   accept: zazozon vowurol veruvol vam.
   teach: vowurol veruvol vam.
-row sentence.vpCoordPart.vJoinClose | placement | allowed
+row sentence.vpCoordPart.verbJoinClose | placement | allowed
   template: [list] join:(v {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
   accept: zazozon vowurol veruvol vam.
   teach: vowurol veruvol vam.
-row sentence.vJoinClose.JoinV | word | allowed
+row sentence.verbJoinClose.JoinV | word | allowed
   slot: v {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
   accept: zazozon vowurol veruvol vam.
@@ -249,7 +249,7 @@ row sentence.npJoinClose.sharedAfterJoin | placement | allowed
   also cites: joins.md#right-close, universals-domains.md#kind-domains
   accept: zodozel zogozel zal gamahum vowurol.
   teach: zodozel zogozel zal gamahum vowurol. ; zal gwedanam blayan
-row sentence.sharedAfterJoin.gPackage | placement | allowed
+row sentence.sharedAfterJoin.adjectivePackage | placement | allowed
   template: [list] shared:g
   at: afterListJoin
   reads: detail:adjective | key slot:adj
@@ -257,27 +257,27 @@ row sentence.sharedAfterJoin.gPackage | placement | allowed
   also cites: joins.md#right-close
   accept: zodozel zogozel zal gamahum vowurol.
   teach: zodozel zogozel zal gamahum vowurol.
-row sentence.unit.gCoord | placement | allowed
+row sentence.unit.adjectiveCoord | placement | allowed
   template: [clause] list:g+
-  reads: structure | key unit:gCoord
+  reads: structure | key unit:adjectiveCoord
   prefer: slot afterHost
   also cites: joins.md#negation-u
   accept: zazozon gamahum gul.
   teach: gamahum gul
-row sentence.gCoord.gCoordPart | placement | allowed
+row sentence.adjectiveCoord.adjectiveCoordPart | placement | allowed
   template: [list] items:g* join:(g {parser.JOIN_SERIES})
-  reads: structure | key unit:gCoord
+  reads: structure | key unit:adjectiveCoord
   also cites: joins.md#negation-u, list-structure.md#fence-nesting
   accept: zazozon gamahum gul.
   teach: gamahum gul ; gerulol gamezem gul gelazem gal
-row sentence.gCoordPart.gPackage | placement | allowed
+row sentence.adjectiveCoordPart.adjectivePackage | placement | allowed
   template: [list] items:g+
-  reads: structure | key unit:gCoord
+  reads: structure | key unit:adjectiveCoord
   also cites: joins.md#negation-u
   accept: zazozon gamahum gul.
   teach: gamahum gul
 row joinlessRun | placement | allowed | rejects joinlessRun
-  count: 0 to 1 of z|d|b|v perLetter in unitList
+  count: 0 to 1 of z|d|b|v perWordRole in unitList
   predicate: enforceOnePerRole (kept as code)
   also cites: joins.md#right-close, joins.md#right-close, joins.md#right-close, join-limits.md#constraints, in-clause-hooks.md#hook-resume, clause.md#extra-nouns, dependents.md#dependent-clauses, predication.md#identity, joins.md#right-close, comparatives.md#comparatives, intention.md#plan, joins.md#and-lists-a, list-structure.md#a-word-for-the-whole-list, try.md#trying, singability.md#speech-edges
   accept: zazozon zalazun zal vowurol.
@@ -299,7 +299,7 @@ row word.family.joinMarker | word | allowed
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #right-close | rows 153bdefc5a12 | prose 6a2fb0ad8002 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/fill-ask.ts)
-row sentence.gCoordPart.standaloneJoin | placement | allowed
+row sentence.adjectiveCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(g {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
   also cites: fill-ask-jobs.md#what-kind, fill-ask-jobs.md#what-kind
@@ -512,14 +512,14 @@ row joinSeries.not | word | allowed
   also cites: joins.md#negation-u, joins.md#negation-u, label-reach.md#how-firmly-a-kind-holds, label-reach.md#identity-endings, rank-joins.md#invert-u-stacks, set-joins.md#and-or-and-denying-a-whole-list, universals-domains.md#universals-domains-generics, universals-domains.md#not-every
   accept: zazozon gamahum gul.
   teach: zazozon zul vowurol. ; zazozon vowurol vul. ; zazozon zalazun zul dodozel dogozel dul vayebel. ; zul vowurol. ; zedudal zogudal zul ; vowurol veruvol val vul. ; zazozon godozel gul. ; zalazun gorel blazozon gul. ; zodozel zul ; zual gogozel zul vezuvel.
-row sentence.gCoordPart.gJoinClose | placement | allowed
+row sentence.adjectiveCoordPart.adjectiveJoinClose | placement | allowed
   template: [list] join:(g {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker
   also cites: joins.md#unspecified-member-r-phrase
   accept: zazozon gamahum gezamel gal.
   teach: gamahum gul ; zodozel gonumul gelazem gal vowurol.
-row sentence.gJoinClose.JoinG | word | allowed
+row sentence.adjectiveJoinClose.JoinG | word | allowed
   slot: g {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
   accept: zazozon gamahum gul.

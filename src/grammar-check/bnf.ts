@@ -2,7 +2,7 @@
  * Flatten a Chevrotain grammar (its GAST) into plain BNF, for checks that ignore gates.
  *
  * Every `OPTION` / `MANY` / `AT_LEAST_ONE` / `OR` becomes its own nonterminal, named after the
- * rule and the DSL call that made it (`gPackage.MANY2`), so a finding points back at the decision
+ * rule and the DSL call that made it (`adjectivePackage.MANY2`), so a finding points back at the decision
  * in sentence-grammar.ts. Gates, `ACTION`s and rule arguments are invisible here: the BNF is the
  * grammar the parser would have with every gate deleted.
  *

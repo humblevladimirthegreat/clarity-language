@@ -221,7 +221,7 @@ describe("reader: every word in one place (R6a coverage fixes)", () => {
     const reading = placed("[z-dog | [g-red | SCOPE[g-small | g-not] | g-and]] | v-walk");
     const subject = reading.claim.roles.subject;
     assert.ok(subject?.kind === "thing");
-    const adjectives = list(subject.details.find((d) => d.key === "unit:gCoord")?.hosted);
+    const adjectives = list(subject.details.find((d) => d.key === "unit:adjectiveCoord")?.hosted);
     assert.equal(adjectives.members.length, 2);
   });
 });

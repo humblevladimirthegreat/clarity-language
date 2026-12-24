@@ -294,7 +294,7 @@ function countText(c: Count, input: Input): string {
   const of = (n: number): string => (roles ? (n === 1 ? "one role" : `${n} roles`) : any ? `${n === 1 ? "one word" : `${n} words`}` : n === 1 ? `one ${what}` : lacks("words for a count of more than one of a slot"));
   const range = c.min !== undefined && c.min === c.max ? `exactly ${of(c.min)}` : [...(c.min ? [`at least ${of(c.min)}`] : []), ...(c.max === undefined ? [] : [`at most ${of(c.max)}`])].join(" and ");
   if (!range) lacks("a `min` or a `max`");
-  const per = c.key === "perLetter" ? " for each role letter" : c.key === "perRole" ? " for each role" : "";
+  const per = c.key === "perWordRole" ? " for each role letter" : c.key === "perRole" ? " for each role" : "";
   const when = c.when ? ` when it holds ${phrase(c.when, input)}` : "";
   return `${capital(article(scope))} ${scope} ${roles ? "fills" : "holds"} ${range}${per}${when}.`;
 }

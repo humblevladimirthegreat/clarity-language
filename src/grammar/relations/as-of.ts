@@ -5,10 +5,10 @@ import type { GrammarFile } from "../types.js";
 export const grammar = {
   file: "src/grammar/relations/as-of.ts",
   constructions: [
-    // ---- the as-of pair (`asOfWPair`, `gPackage` in package-rules.ts): `/w/` as-of word + optional `/b/` snapshot,
+    // ---- the as-of pair (`asOfWPair`, `adjectivePackage` in package-rules.ts): `/w/` as-of word + optional `/b/` snapshot,
     // before one `/ɡ/` adjective. All three ids read `slot:asOf` (classes.ts, the as-of-pair regex). Only `enam`, `enar`,
     // `unom`, `unor` of `overlay.clauseHinge` have a `/w/` row in lexicon-overlays.csv, so the `/w/` slot picks them out.
-    // A second pair before the same adjective fails in the parser grammar with no rejection id (`gPackageRule`).
+    // A second pair before the same adjective fails in the parser grammar with no rejection id (`adjectivePackageRule`).
     {
       id: "sentence.asOfWPair.W",
       shape: "placement",
@@ -51,7 +51,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.gPackage.asOfWPair",
+      id: "sentence.adjectivePackage.asOfWPair",
       shape: "placement",
       summary: "as-of pair before an adjective",
       placement: {
@@ -345,7 +345,7 @@ export const grammar = {
 
     // ---- the as-of rejections (no hand entry) ----
     // An as-of word (a ledger or bookmark member of `overlay.clauseHinge`, not its resume) needs its hosted or paired `/b/` right after it.
-    // The bound-word sites of enforce-structure.ts run these rows, for an `hUnit`, a `gPackage` word and the
+    // The bound-word sites of enforce-structure.ts run these rows, for an `hUnit`, a `adjectivePackage` word and the
     // `/w/` pair.
     {
       id: "asOfIntroduceBound",
@@ -509,7 +509,7 @@ export const grammar = {
       ],
     },
     // `enforceOffsets` (enforce-structure.ts, `/h/` units only, not `/th/`) and, for a noun's `/ɡ/` pair and the `/w/`
-    // pair, `structureVisitor`'s `gPackage` case: `offsetSign` on the hosted `/b/` (a signed time measure or a sign word
+    // pair, `structureVisitor`'s `adjectivePackage` case: `offsetSign` on the hosted `/b/` (a signed time measure or a sign word
     // such as `blrul`). The offset is a number word (`family`): a noun with a signed numeric prefix is a noun.
     {
       id: "asOfOffset",

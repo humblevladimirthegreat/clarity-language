@@ -32,7 +32,7 @@ row word.gl | word | allowed
   teach: glonumul zodozel vowurol. ; glonumul zodozel gelazem vowurol. ; zodozel glonumul dogozel vayebel. ; glonumul glelazem zodozel vowurol. ; gl<rouge> zodozel vowurol. ; gl(gerulol) zodozel gamezem vowurol. ; glonumul zodozel
 row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun
   slot: unit predicate !hosts
-  at: clauseStart (when after unit vp [required, not adjacent]; skip unit h|hook|linker|writingSpan|island|clauseCoord|gCoord)
+  at: clauseStart (when after unit vp [required, not adjacent]; skip unit h|hook|linker|writingSpan|island|clauseCoord|adjectiveCoord)
   note: A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.
   advice: To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).
   also cites: clause.md#role-letters

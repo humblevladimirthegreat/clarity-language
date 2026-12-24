@@ -80,7 +80,7 @@ export function groupsOf(units: readonly Unit[]): { units: Unit[]; role?: Pos }[
       i++;
       continue;
     }
-    const role = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? ROLE.verb : unit.kind === "predicate" || unit.kind === "gCoord" ? ROLE.adjective : unit.kind === ROLE.adverb ? unit.unit.word.pos : undefined;
+    const role = unit.kind === "np" ? unit.coord.level : unit.kind === "vp" ? ROLE.verb : unit.kind === "predicate" || unit.kind === "adjectiveCoord" ? ROLE.adjective : unit.kind === ROLE.adverb ? unit.unit.word.pos : undefined;
     out.push({ units: [unit], ...(role ? { role } : {}) });
   }
   return out;

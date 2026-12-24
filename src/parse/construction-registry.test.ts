@@ -120,10 +120,10 @@ describe("construction registry", () => {
   it("traces a reaction and what describes it under its own ids, never a call's", () => {
     const turnIds = (input: string): string[] => ids(input).filter((id) => /^sentence\.(leftEdge\.(turnWord|reaction)|turnWord\.|reaction\.)/.test(id));
     const cases: [string, string[]][] = [
-      ["yemel gelazem.", ["sentence.leftEdge.reaction", "sentence.reaction.Interjection", "sentence.reaction.gPackage"]],
+      ["yemel gelazem.", ["sentence.leftEdge.reaction", "sentence.reaction.Interjection", "sentence.reaction.adjectivePackage"]],
       ["welazem yemem.", ["sentence.leftEdge.reaction", "sentence.reaction.Interjection", "sentence.reaction.W"]],
       ["glugomam yuburol.", ["sentence.leftEdge.reaction", "sentence.reaction.Interjection", "sentence.reaction.glAdj"]],
-      ["yalazun guzemel.", ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative", "sentence.turnWord.gPackage"]],
+      ["yalazun guzemel.", ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative", "sentence.turnWord.adjectivePackage"]],
       ["glolamam yalazun.", ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative", "sentence.turnWord.glAdj"]],
       // A reaction and a call in one opening: each keeps its own.
       ["yemel yalazun yol vowurol.", ["sentence.leftEdge.reaction", "sentence.leftEdge.turnWord", "sentence.reaction.Interjection", "sentence.turnWord.Vocative"]],
@@ -137,13 +137,13 @@ describe("construction registry", () => {
   it("traces a lone /ɡ/ join after a plain adjective as its right close, and one after a noun or an -r join as a standalone join", () => {
     // `zodozel gar` (what kind?) and an -r join after an adjective stay standalone joins.
     const cases: [string, string[]][] = [
-      ["zodozel gonumul gelazem gal vowurol.", ["sentence.gCoordPart.gJoinClose"]],
-      ["zodozel gonumul gelazem gam vowurol.", ["sentence.gCoordPart.gJoinClose"]],
-      ["zodozel gar.", ["sentence.gCoordPart.standaloneJoin"]],
-      ["zodozel gonumul gar.", ["sentence.gCoordPart.standaloneJoin"]],
+      ["zodozel gonumul gelazem gal vowurol.", ["sentence.adjectiveCoordPart.adjectiveJoinClose"]],
+      ["zodozel gonumul gelazem gam vowurol.", ["sentence.adjectiveCoordPart.adjectiveJoinClose"]],
+      ["zodozel gar.", ["sentence.adjectiveCoordPart.standaloneJoin"]],
+      ["zodozel gonumul gar.", ["sentence.adjectiveCoordPart.standaloneJoin"]],
     ];
     assert.deepEqual(
-      cases.map(([input]) => [input, ids(input).filter((id) => id.startsWith("sentence.gCoordPart."))]),
+      cases.map(([input]) => [input, ids(input).filter((id) => id.startsWith("sentence.adjectiveCoordPart."))]),
       cases,
     );
   });
@@ -324,7 +324,7 @@ describe("construction registry", () => {
   it("reads a label after a hosted /b/ as an adjective on the landmark, not an offset amount", () => {
     const traced = ids("zazozon vowurol herom blovuvam g_1962.");
     assert.deepEqual(
-      ["sentence.hUnitRule.G", "sentence.gPackage.G"].map((id) => traced.includes(id)),
+      ["sentence.hUnitRule.G", "sentence.adjectivePackage.G"].map((id) => traced.includes(id)),
       [false, true],
     );
   });

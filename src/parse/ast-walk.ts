@@ -11,8 +11,8 @@ import type {
   Clause,
   ClauseCoord,
   CoordShared,
-  GCoord,
-  GPackage,
+  AdjectiveCoord,
+  AdjectivePackage,
   Hosted,
   HUnit,
   IslandUnit,
@@ -68,7 +68,7 @@ export type WordSlot =
 /** Where a join word sits: its coord, part index, and (for a clause chain) the link. */
 export type JoinSite =
   | { kind: "np"; coord: NpCoord; index: number }
-  | { kind: "g"; coord: GCoord; index: number }
+  | { kind: "g"; coord: AdjectiveCoord; index: number }
   | { kind: "vp"; coord: VpCoord; index: number }
   | { kind: "clauseCoord"; coord: ClauseCoord; index: number };
 
@@ -78,10 +78,10 @@ export type AstNode =
   | { kind: "body"; body: BodyClause }
   | { kind: "clause"; clause: Clause }
   | { kind: "np"; coord: NpCoord }
-  | { kind: "g"; coord: GCoord }
+  | { kind: "g"; coord: AdjectiveCoord }
   | { kind: "vp"; coord: VpCoord }
   | { kind: "clauseCoord"; coord: ClauseCoord }
-  | { kind: "gPackage"; pkg: GPackage }
+  | { kind: "adjectivePackage"; pkg: AdjectivePackage }
   | { kind: "hUnit"; unit: HUnit }
   | { kind: "npPackage"; pkg: NpPackage }
   | { kind: "shared"; join: LexWord | undefined; item: CoordShared }
@@ -103,7 +103,7 @@ export function isScaleShared(item: CoordShared): item is ScaleShared {
 }
 
 /** A shared `/ɡ/` package (adjective shared by every conjunct). */
-export function isSharedGPackage(item: CoordShared): item is GPackage {
+export function isSharedAdjectivePackage(item: CoordShared): item is AdjectivePackage {
   return item.word.pos === ROLE.adjective;
 }
 
@@ -115,7 +115,7 @@ export function isKindReference(part: NpCoord["parts"][number]): boolean {
     join?.family.kind === "joinMarker" &&
     join.family.series === SERIES.everythingBut &&
     join.ending === ENDING.named &&
-    part.shared.some(isSharedGPackage)
+    part.shared.some(isSharedAdjectivePackage)
   );
 }
 
@@ -123,8 +123,8 @@ export function isKindReference(part: NpCoord["parts"][number]): boolean {
  * A `/ɡ/` clause hinge with no `/b/` of its own right before one that has one: one hinge, sharing that `/b/`
  * (`gebem gahum blugalal`, because-and-iff.md#choosing-a-hinge).
  */
-function stacksGHinge(lead: GPackage | undefined, hinge: GPackage | undefined): boolean {
-  const isHinge = (adj: GPackage | undefined) => adj?.word.pos === ROLE.adjective && adj.word.reading === "overlay" && adj.word.overlay?.kind === "clause_hinge";
+function stacksGHinge(lead: AdjectivePackage | undefined, hinge: AdjectivePackage | undefined): boolean {
+  const isHinge = (adj: AdjectivePackage | undefined) => adj?.word.pos === ROLE.adjective && adj.word.reading === "overlay" && adj.word.overlay?.kind === "clause_hinge";
   return isHinge(lead) && !lead!.hosted && isHinge(hinge) && !!hinge!.hosted;
 }
 
@@ -132,7 +132,7 @@ function stacksGHinge(lead: GPackage | undefined, hinge: GPackage | undefined): 
  * The `/ɡ/` words a verbless clause's predicate holds among a noun's adjectives: its `predicateAdj`, with a stacked hinge
  * right before it ({@link stacksGHinge}); none when the noun does not hold it (predication.md#property-is-adj).
  */
-export function predicateAdjs(clause: Clause, adjs: readonly GPackage[]): GPackage[] {
+export function predicateAdjs(clause: Clause, adjs: readonly AdjectivePackage[]): AdjectivePackage[] {
   const at = clause.predicateAdj ? adjs.indexOf(clause.predicateAdj) : -1;
   if (at < 0) return [];
   return stacksGHinge(adjs[at - 1], adjs[at]) ? [adjs[at - 1]!, adjs[at]!] : [adjs[at]!];
@@ -150,7 +150,7 @@ export function isNoKindFence(part: NpCoord["parts"][number]): boolean {
     join.reading === "join" &&
     join.family.series === SERIES.not &&
     join.ending === ENDING.concrete &&
-    part.shared.some(isSharedGPackage)
+    part.shared.some(isSharedAdjectivePackage)
   );
 }
 
@@ -163,7 +163,7 @@ export function isGreeting(clause: Clause): boolean {
   if (more.length > 0 || part!.join || item?.kind !== "package") return false;
   const { head, adjs, glAdjs, adjCoord } = item.package;
   // A full name greets too (`SELFn galuden.`): only family-name `/ɡ/` words on **-n** (proper-names.md#multipart-names).
-  const familyName = (adj: GPackage) => adj.word.ending === ENDING.named && !adj.hosted && adj.modifiers.length === 0;
+  const familyName = (adj: AdjectivePackage) => adj.word.ending === ENDING.named && !adj.hosted && adj.modifiers.length === 0;
   return !head.pos && head.ending === ENDING.named && !adjCoord && adjs.every(familyName) && glAdjs.every(familyName);
 }
 
@@ -203,10 +203,10 @@ export function visitUtterance(utterance: Utterance, index: number, v: Visitor):
 
 /** A turn word (a call or a reaction) with its modifiers: a `/ɡ/` before it, its `w` words, then its `/ɡ/` words after it. */
 export function turnWord(word: LexWord, mods: TurnWordMods | undefined, slot: WordSlot, v: Visitor): void {
-  for (const adj of mods?.glAdjs ?? []) visitGPackage(adj, v);
+  for (const adj of mods?.glAdjs ?? []) visitAdjectivePackage(adj, v);
   for (const x of mods?.w ?? []) v.word?.(x, "modifier");
   v.word?.(word, slot);
-  for (const adj of mods?.adjs ?? []) visitGPackage(adj, v);
+  for (const adj of mods?.adjs ?? []) visitAdjectivePackage(adj, v);
 }
 
 function visitLeftEdge(left: LeftEdge, v: Visitor): void {
@@ -259,10 +259,10 @@ export function visitUnit(unit: Unit, v: Visitor): void {
       visitVp(unit.coord, v);
       return;
     case "predicate":
-      visitGPackage(unit.adj, v);
+      visitAdjectivePackage(unit.adj, v);
       return;
-    case "gCoord":
-      visitGCoord(unit.coord, v);
+    case "adjectiveCoord":
+      visitAdjectiveCoord(unit.coord, v);
       return;
     case ROLE.adverb:
       visitHUnit(unit.unit, v);
@@ -294,12 +294,12 @@ function visitHosted(hosted: Hosted | undefined, v: Visitor): void {
   if (hosted.boundJoin) v.word?.(hosted.boundJoin.join, "boundJoinClose");
   if (hosted.amount) v.word?.(hosted.amount, "boundAmount");
   if (hosted.grounds) v.word?.(hosted.grounds, "boundGrounds");
-  for (const adj of hosted.adjs ?? []) visitGPackage(adj, v);
+  for (const adj of hosted.adjs ?? []) visitAdjectivePackage(adj, v);
 }
 
 /** Walks a `/ɡ/` package: its modifiers, any as-of and likeness words, the head, then its hosted `/b/` slot. */
-export function visitGPackage(pkg: GPackage, v: Visitor): void {
-  const node: AstNode = { kind: "gPackage", pkg };
+export function visitAdjectivePackage(pkg: AdjectivePackage, v: Visitor): void {
+  const node: AstNode = { kind: "adjectivePackage", pkg };
   if (v.enter?.(node) === SKIP) return;
   for (const mod of pkg.modifiers) v.word?.(mod, "modifier");
   if (pkg.asOf) {
@@ -328,10 +328,10 @@ export function visitHUnit(unit: HUnit, v: Visitor): void {
 function visitNpPackage(pkg: NpPackage, v: Visitor): void {
   const node: AstNode = { kind: "npPackage", pkg };
   if (v.enter?.(node) === SKIP) return;
-  for (const adj of pkg.glAdjs) visitGPackage(adj, v);
+  for (const adj of pkg.glAdjs) visitAdjectivePackage(adj, v);
   v.word?.(pkg.head, "head");
-  if (pkg.adjCoord) visitGCoord(pkg.adjCoord, v);
-  else for (const adj of pkg.adjs) visitGPackage(adj, v);
+  if (pkg.adjCoord) visitAdjectiveCoord(pkg.adjCoord, v);
+  else for (const adj of pkg.adjs) visitAdjectivePackage(adj, v);
   if (pkg.tag) v.word?.(pkg.tag, "tag");
   v.exit?.(node);
 }
@@ -348,7 +348,7 @@ function visitShared(join: LexWord | undefined, shared: CoordShared[], v: Visito
   for (const item of shared) {
     const node: AstNode = { kind: "shared", join, item };
     if (v.enter?.(node) === SKIP) continue;
-    if (item.word.pos === ROLE.adjective) visitGPackage(item as GPackage, v);
+    if (item.word.pos === ROLE.adjective) visitAdjectivePackage(item as AdjectivePackage, v);
     else visitHUnit(item as HUnit, v);
     v.exit?.(node);
   }
@@ -369,12 +369,12 @@ function visitNp(coord: NpCoord, v: Visitor): void {
   v.exit?.(node);
 }
 
-function visitGCoord(coord: GCoord, v: Visitor): void {
+function visitAdjectiveCoord(coord: AdjectiveCoord, v: Visitor): void {
   const node: AstNode = { kind: "g", coord };
   if (v.enter?.(node) === SKIP) return;
   coord.parts.forEach((part, index) => {
     for (const item of part.items) {
-      if (item.kind === "adj") visitGPackage(item.adj, v);
+      if (item.kind === "adj") visitAdjectivePackage(item.adj, v);
       else visitIsland(item.island, v);
     }
     for (const mod of part.joinModifiers ?? []) v.word?.(mod, "joinModifier");
@@ -397,7 +397,7 @@ export function joinParts(units: Unit[]): { items: number; join?: LexWord; joinM
       for (const part of unit.coord.parts) {
         for (const item of part.items) if (item.kind === "package" && item.package.adjCoord) coords.push(item.package.adjCoord);
       }
-    } else if (unit.kind === "vp" || unit.kind === "gCoord") coords.push(unit.coord);
+    } else if (unit.kind === "vp" || unit.kind === "adjectiveCoord") coords.push(unit.coord);
   }
   return coords.flatMap((coord) =>
     coord.parts.map((part) => ({ items: part.items.length, ...(part.join ? { join: part.join } : {}), joinModifiers: "joinModifiers" in part ? (part.joinModifiers ?? []) : [] })),

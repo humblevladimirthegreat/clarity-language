@@ -92,7 +92,7 @@ function hasGenitiveHost(units: Unit[], index: number, afterTopic: boolean): boo
       return Boolean(prev.unit.hosted);
     case "np":
     case "predicate":
-    case "gCoord":
+    case "adjectiveCoord":
     case "writingSpan":
     case "island":
       return true;
@@ -263,7 +263,7 @@ export function hookJobsByPosition(result: ParseResult): Map<number, HookJob> {
       for (const units of lists) {
         for (const unit of units) if (unit.kind === "hook" && unit.word.at !== undefined && unit.job) jobs.set(unit.word.at, unit.job);
       }
-      if (node.kind === "gPackage" && node.pkg.word.family.kind === "hook" && node.pkg.word.at !== undefined) jobs.set(node.pkg.word.at, "extraNoun");
+      if (node.kind === "adjectivePackage" && node.pkg.word.family.kind === "hook" && node.pkg.word.at !== undefined) jobs.set(node.pkg.word.at, "extraNoun");
     },
   });
   return jobs;

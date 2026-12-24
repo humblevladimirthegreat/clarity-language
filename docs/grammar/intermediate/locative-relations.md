@@ -40,7 +40,7 @@ row sentence.hUnitRule.boundJoinTail | placement | allowed
   accept: zazozon han blalazun blahelan bal vowurol.
   teach: zazozon han blalazun blahelan bal vowurol. ; zalazun vehohel hedam bledavol blezahol bal.
   reject: zazozon han blalazun blahelan vowurol. (blNoHost)
-row sentence.gPackage.boundJoinTail | placement | allowed
+row sentence.adjectivePackage.boundJoinTail | placement | allowed
   slot: g
   template: [list] host:g first:b members:b* join:(b {parser.JOIN_SERIES})
   at: hosted

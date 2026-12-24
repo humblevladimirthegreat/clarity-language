@@ -5,11 +5,11 @@ import type { GrammarFile } from "./types.js";
 export const grammar = {
   file: "src/grammar/fill-ask.ts",
   constructions: [
-    // ---- the what-kind blank: the `/ɡ/` standalone join (modifier-rules.ts `gCoordPart`) ----
+    // ---- the what-kind blank: the `/ɡ/` standalone join (modifier-rules.ts `adjectiveCoordPart`) ----
     // `construction-trace.ts` traces it on a `/ɡ/` join that is not `-r` closing a non-join `/ɡ/` word, and on the blank
     // `gar` itself; the sibling rows are `joins/lists.ts`'s and `joins/verbs.ts`'s.
     {
-      id: "sentence.gCoordPart.standaloneJoin",
+      id: "sentence.adjectiveCoordPart.standaloneJoin",
       shape: "placement",
       summary: "/ɡ/ join closing the adjective on the noun before it",
       taughtAt: "fill-ask-jobs.md#what-kind",
@@ -333,7 +333,7 @@ export const grammar = {
       { anchor: "fill-ask-jobs.md#short-replies", says: "No, slightly.), which is how to correct; every other word is added and covers the whole sentence.", name: "no-slightly-which", kind: "pending", why: "the replace-or-add rule is the reader's rebuild (`read-reply.ts`); no field states it" },
     ],
     order: [
-      { anchor: "fill-ask-jobs.md#what-kind", order: ["sentence.gCoordPart.standaloneJoin#what-kind-what", "link.answer (src/grammar/questions/core.ts)", "sentence.gCoordPart.standaloneJoin#what-else-is", "sentence.gCoordPart.standaloneJoin#near-miss"] },
+      { anchor: "fill-ask-jobs.md#what-kind", order: ["sentence.adjectiveCoordPart.standaloneJoin#what-kind-what", "link.answer (src/grammar/questions/core.ts)", "sentence.adjectiveCoordPart.standaloneJoin#what-else-is", "sentence.adjectiveCoordPart.standaloneJoin#near-miss"] },
       { anchor: "fill-ask-jobs.md#when", order: ["restrictor.sometimes#when-in-what (src/grammar/restrictors/core.ts)", "replyLetterMismatch", "restrictor.sometimes#bare-sometimes-in (src/grammar/restrictors/core.ts)", "word.reading.restrictor (src/grammar/restrictors/core.ts)"] },
       { anchor: "fill-ask-jobs.md#where", order: ["token.hookHosting (src/grammar/hooks/core.ts)", "sentence.extraNounCoordPart.standaloneJoin (src/grammar/joins/lists.ts)", "sentence.hookUnit.ExtraNoun (src/grammar/hooks/core.ts)", "sentence.extraNounCoordPart.standaloneJoin#near-miss (src/grammar/joins/lists.ts)"] },
       { anchor: "fill-ask-jobs.md#whose", order: ["genitiveHost (src/grammar/relations/core.ts)", "reader hookJob.genitive (src/grammar/relations/core.ts)", "reading.shortReply", "replyHookMismatch"] },

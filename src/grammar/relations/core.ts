@@ -61,10 +61,10 @@ export const grammar = {
         { anchor: "relations.md#likeness", name: "choice-match-is", picks: [{ form: "the equative `zoel` / `zoem` (`zodozel zohahal zoem gelazem.`)", when: "the match is the whole claim" }, { form: "`wewem` + `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}", when: "the sentence is about one thing and the other is only the measure" }] },
       ],
     },
-    // The likeness pair (`gPackage` with a `/w/` likeness word): `/w/` + plain `/b/` model + `/ɡ/` adjective. All three
+    // The likeness pair (`adjectivePackage` with a `/w/` likeness word): `/w/` + plain `/b/` model + `/ɡ/` adjective. All three
     // ids read `slot:likeness` (classes.ts, the likeness-pair regex).
     {
-      id: "sentence.gPackage.likenessWPair",
+      id: "sentence.adjectivePackage.likenessWPair",
       shape: "placement",
       summary: "likeness pair before an adjective",
       placement: {
@@ -136,7 +136,7 @@ export const grammar = {
       accept: [{ text: "zodozel wewem blohahal gelazem vowurol.", teach: true }, { text: "zodozel wuhuram wewem bladozal gelazem vowurol.", teach: true }],
       reject: [],
     },
-    // A likeness `/w/` word with no bound `/b/` model right after it (a `gPackage`'s likeness
+    // A likeness `/w/` word with no bound `/b/` model right after it (a `adjectivePackage`'s likeness
     // site in enforce-structure.ts runs this row).
     {
       id: "likenessIntroduceModel",
@@ -505,13 +505,13 @@ export const grammar = {
       { anchor: "social-ties.md#social-relations", says: "Joined subject and no `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → the tie points at the other members (`zazozon zalazun zal gamayam.` = are friends; `zazozon zalazun zal gohuyam.`).", kind: "pending", why: "the reader takes a tie word after the join as a SHARED adjective of each member (`shared:distribute`, `slot:adj`) with no landmark, so nothing points at the other members; only the likeness overlay gets each member to each other member (solver row 28)" },
     ],
     order: [
-      { anchor: "relations.md#likeness", order: ["overlay.like.adverb#like-model-relation (src/grammar/clause/core.ts)", "overlay.like.adverb#optional-word-right (src/grammar/clause/core.ts)", "overlay.like.adjective#adverb-describes-action", "reader hookJob.genitive#plain-only-ever", "overlay.like.adverb#model-event-pair (src/grammar/clause/core.ts)", "overlay.like.adjective#joined-subject-and", "likenessIntroduceModel", "sentence.gPackage.likenessWPair#after-adjective-names", "choose overlay.like.nextDescriber#choice-match-is", "sentence.gPackage.likenessWPair#before-verb-they", "noise#ordinary-mirror"] },
+      { anchor: "relations.md#likeness", order: ["overlay.like.adverb#like-model-relation (src/grammar/clause/core.ts)", "overlay.like.adverb#optional-word-right (src/grammar/clause/core.ts)", "overlay.like.adjective#adverb-describes-action", "reader hookJob.genitive#plain-only-ever", "overlay.like.adverb#model-event-pair (src/grammar/clause/core.ts)", "overlay.like.adjective#joined-subject-and", "likenessIntroduceModel", "sentence.adjectivePackage.likenessWPair#after-adjective-names", "choose overlay.like.nextDescriber#choice-match-is", "sentence.adjectivePackage.likenessWPair#before-verb-they", "noise#ordinary-mirror"] },
       { anchor: "relations.md#exactly-like", order: ["overlay.like.adjective#exactly-like-model", "overlay.like.adjective#model-word-right", "sentence.likenessWPair.B", "overlay.like.adjective#weaker-degree-word"] },
       { anchor: "relations.md#like-nothing-else", order: ["overlay.likeClosed.adverb#likeness-relation-word", "overlay.likeClosed.adverb#leaves-other-models", "overlay.likeClosed.adverb#not-exactly-like", "likenessDegreeClosed"] },
       { anchor: "relations.md#exchange", order: ["overlay.inExchangeFor.adverb#other-side-of", "overlay.inExchangeFor.adverb#word-other-half", "overlay.inExchangeFor.adjective", "noise#ordinary-currency-exchange"] },
       { anchor: "relations.md#proxy", order: ["overlay.onBehalfOf.adverb#acting-as-another", "overlay.onBehalfOf.adverb#subject-does-act", "overlay.onBehalfOf.adverb#recipient-can-follow", "overlay.onBehalfOf.adjective", "overlay.onBehalfOf.adverb#not-benefit-hook", "noise#ordinary-id"] },
-      { anchor: "social-ties.md#genitive", order: ["hookJob.genitive#thing-user-in", "hookJob.genitive#one-hook-whose", "hookJob.genitive#my-your", "hookJob.genitive#thing-s-word", "hookJob.genitive#no-verb-same", "hookJob.genitive#things-b-uses", "sentence.gPackage.B (src/grammar/predication/core.ts)", "genitiveHost", "choose hookJob.genitive", "hookJob.genitive#person-on-left", "hookJob.genitive#feeling-or-trait", "hookJob.genitive#for-b-on", "word.reading.sake (src/grammar/sakes/core.ts)"] },
-      { anchor: "social-ties.md#social-relations", order: ["hookJob.genitive#person-tied-to", "sentence.gPackage.B#tie-root-on (src/grammar/predication/core.ts)", "sentence.gPackage.B#on-noun-in (src/grammar/predication/core.ts)", "pending", "sentence.gPackage.B#roots-friend-of (src/grammar/predication/core.ts)", "choose hookJob.genitive#other-side-of", "choose hookJob.genitive#plain-s-on"] },
+      { anchor: "social-ties.md#genitive", order: ["hookJob.genitive#thing-user-in", "hookJob.genitive#one-hook-whose", "hookJob.genitive#my-your", "hookJob.genitive#thing-s-word", "hookJob.genitive#no-verb-same", "hookJob.genitive#things-b-uses", "sentence.adjectivePackage.B (src/grammar/predication/core.ts)", "genitiveHost", "choose hookJob.genitive", "hookJob.genitive#person-on-left", "hookJob.genitive#feeling-or-trait", "hookJob.genitive#for-b-on", "word.reading.sake (src/grammar/sakes/core.ts)"] },
+      { anchor: "social-ties.md#social-relations", order: ["hookJob.genitive#person-tied-to", "sentence.adjectivePackage.B#tie-root-on (src/grammar/predication/core.ts)", "sentence.adjectivePackage.B#on-noun-in (src/grammar/predication/core.ts)", "pending", "sentence.adjectivePackage.B#roots-friend-of (src/grammar/predication/core.ts)", "choose hookJob.genitive#other-side-of", "choose hookJob.genitive#plain-s-on"] },
     ],
   },
 } satisfies GrammarFile;

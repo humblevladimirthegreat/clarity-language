@@ -15,9 +15,9 @@ import type {
   BodyClause,
   Clause,
   CoordShared,
-  GCoord,
+  AdjectiveCoord,
   GItem,
-  GPackage,
+  AdjectivePackage,
   TurnWordMods,
   Hosted,
   HUnit,
@@ -140,7 +140,7 @@ function splitPredicateList(clause: Clause): Clause {
   clause.units = [
     ...units.slice(0, npAt),
     { kind: "np", coord: { level: coord.level, parts: [{ items: [{ kind: "package", package: { ...pkg, adjs: [] } }], shared: [] }] } },
-    { kind: "gCoord", coord: adjCoord },
+    { kind: "adjectiveCoord", coord: adjCoord },
     ...units.slice(npAt + 1),
   ];
   return clause;
@@ -356,9 +356,9 @@ function childNodes(parent: CstNode, key: string): CstNode[] {
   return (parent.children[key] ?? []) as CstNode[];
 }
 
-/** The adjective packages under `gPackage`, in order, with a trailing run ({@link AgebenSentenceParser.trailingAdjRun}) flattened. */
+/** The adjective packages under `adjectivePackage`, in order, with a trailing run ({@link AgebenSentenceParser.trailingAdjRun}) flattened. */
 function adjNodes(parent: CstNode): CstNode[] {
-  return childNodes(parent, "gPackage").flatMap((node) => (node.name === "trailingAdjRun" ? adjNodes(node) : [node]));
+  return childNodes(parent, "adjectivePackage").flatMap((node) => (node.name === "trailingAdjRun" ? adjNodes(node) : [node]));
 }
 function buildBoundJoin(parent: CstNode): BoundJoin | undefined {
   const tail = childNodes(parent, "boundJoinTail")[0];
@@ -388,7 +388,7 @@ function buildAsOfPair(cst: CstNode): { word: LexWord; bound?: LexWord | undefin
 /** The hosted `/b/` slot a host rule parsed (its `/b/`, join, amount and landmark adjectives), or `undefined` with no `/b/`. */
 function buildHosted(cst: CstNode, bound: IToken | undefined, amount: IToken | undefined, grounds?: IToken): Hosted | undefined {
   if (!bound) return undefined;
-  const adjs = adjNodes(cst).map(buildGPackage);
+  const adjs = adjNodes(cst).map(buildAdjectivePackage);
   const boundJoin = buildBoundJoin(cst);
   return {
     bound: lexWordFromToken(bound),
@@ -399,7 +399,7 @@ function buildHosted(cst: CstNode, bound: IToken | undefined, amount: IToken | u
   };
 }
 
-function buildGPackage(cst: CstNode): GPackage {
+function buildAdjectivePackage(cst: CstNode): AdjectivePackage {
   const gTok = childToken(cst, "G")!;
   const asOfCst = childNodes(cst, "asOfWPair")[0];
   const likenessCst = childNodes(cst, "likenessWPair")[0];
@@ -414,12 +414,12 @@ function buildGPackage(cst: CstNode): GPackage {
 }
 
 function buildNpPackage(cst: CstNode): NpPackage {
-  const gPackages = adjNodes(cst);
+  const adjectivePackages = adjNodes(cst);
   // The `gl-` adjectives open the package, each leaning on its head (left-bound-adjectives.md#left-bound-adjectives).
-  const leading = gPackages.findIndex((g) => !(childToken(g, "G")?.payload as LexWord | undefined)?.gl);
-  const glCount = leading < 0 ? gPackages.length : leading;
-  const glAdjs = gPackages.slice(0, glCount).map(buildGPackage);
-  const trailingAdjs = gPackages.slice(glCount).map(buildGPackage);
+  const leading = adjectivePackages.findIndex((g) => !(childToken(g, "G")?.payload as LexWord | undefined)?.gl);
+  const glCount = leading < 0 ? adjectivePackages.length : leading;
+  const glAdjs = adjectivePackages.slice(0, glCount).map(buildAdjectivePackage);
+  const trailingAdjs = adjectivePackages.slice(glCount).map(buildAdjectivePackage);
   const headTok =
     childToken(cst, "Z") ??
     childToken(cst, "D") ??
@@ -437,7 +437,7 @@ function buildNpPackage(cst: CstNode): NpPackage {
 }
 
 /** Tag a shared `/ɡ/` / `/h/` digitless `+` right after a rank join as the scale. */
-function tagScale(join: LexWord | undefined, item: GPackage | HUnit, tables: ClassifyTables): CoordShared {
+function tagScale(join: LexWord | undefined, item: AdjectivePackage | HUnit, tables: ClassifyTables): CoordShared {
   const series = join?.family.kind === "joinMarker" ? join.family.series : undefined;
   const { family } = item.word;
   return series !== undefined && isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", series) && family.kind === "number" && isScaleStem(family.stem) ? { ...item, kind: "scale" } : item;
@@ -447,8 +447,8 @@ function buildShared(cst: CstNode | undefined, join: LexWord | undefined, tables
   if (!cst) return [];
   const scale = childToken(cst, "scale");
   if (scale) return [{ kind: "scale", word: lexWordFromToken(scale), modifiers: [] }];
-  const g = childNodes(cst, "gPackage");
-  if (g.length > 0) return g.map(buildGPackage).map((item) => tagScale(join, item, tables));
+  const g = childNodes(cst, "adjectivePackage");
+  if (g.length > 0) return g.map(buildAdjectivePackage).map((item) => tagScale(join, item, tables));
   const h = childNodes(cst, "hUnitRule")[0];
   if (h) return [tagScale(join, buildHUnit(h), tables)];
   return [];
@@ -528,7 +528,7 @@ function coordParts(cst: CstNode, coordRule: string, partRule: string): CstNode[
   return isCoordRule(cst.name, coordRule) ? childNodes(cst, partRule) : [cst];
 }
 
-/** A list rule in any of its forms (`subjectCoord`, `subjectCoordOpen`, `gCoordLead`, …). */
+/** A list rule in any of its forms (`subjectCoord`, `subjectCoordOpen`, `adjectiveCoordLead`, …). */
 function isCoordRule(name: string, coordRule: string): boolean {
   return new RegExp(`^${coordRule}(Open|Closed|Shared|Bare|Grounds|Lead|PlainLead|JoinLead)?$`).test(name);
 }
@@ -642,7 +642,7 @@ function buildVpCoord(cst: CstNode, tables: ClassifyTables): VpCoord {
   const parts = cst.name === "vpCoord" ? vpPartNodes(cst) : [cst];
   return {
     parts: parts.map((part) => {
-      const close = partJoinClose(part, "vJoinClose");
+      const close = partJoinClose(part, "verbJoinClose");
       const { join, shared, joinModifiers } = joinFromClose(close, tables);
       const verbs = childTokens(part, "V");
       const hostedVerbs = childTokens(part, "B").map((b) => {
@@ -719,11 +719,11 @@ function buildSameRolePair(cst: CstNode): Unit[] {
 }
 
 function flattenHUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
-  const parts = coordParts(cst, "hCoord", "hCoordPart");
+  const parts = coordParts(cst, "adverbCoord", "adverbCoordPart");
   const units: Unit[] = [];
   for (const part of parts) {
     const hUnits = childNodes(part, "hUnitRule").map(buildHUnit);
-    const close = partJoinClose(part, "hJoinClose");
+    const close = partJoinClose(part, "adverbJoinClose");
     const { join } = joinFromClose(close, tables);
     const lateBound = childToken(part, "lateBound");
     const last = hUnits.at(-1);
@@ -735,11 +735,11 @@ function flattenHUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
   return units;
 }
 
-function buildGCoord(cst: CstNode, tables: ClassifyTables): GCoord {
+function buildAdjectiveCoord(cst: CstNode, tables: ClassifyTables): AdjectiveCoord {
   return {
-    parts: coordParts(cst, "gCoord", "gCoordPart").map((part) => {
-      const { join, shared, joinModifiers } = joinFromClose(partJoinClose(part, "gJoinClose"), tables);
-      const items: GItem[] = childNodes(part, "gPackage").map((g) => ({ kind: "adj", adj: buildGPackage(g) }));
+    parts: coordParts(cst, "adjectiveCoord", "adjectiveCoordPart").map((part) => {
+      const { join, shared, joinModifiers } = joinFromClose(partJoinClose(part, "adjectiveJoinClose"), tables);
+      const items: GItem[] = childNodes(part, "adjectivePackage").map((g) => ({ kind: "adj", adj: buildAdjectivePackage(g) }));
       return { items, ...(join ? { join } : {}), shared, ...(joinModifiers ? { joinModifiers } : {}) };
     }),
   };
@@ -747,12 +747,12 @@ function buildGCoord(cst: CstNode, tables: ClassifyTables): GCoord {
 
 /** `/ɡ/` material that can continue an adjective list: an adjective, a `/ɡ/` coord, or an island of those. */
 function isGMaterial(unit: Unit | undefined): boolean {
-  if (unit?.kind === "predicate" || unit?.kind === "gCoord") return true;
+  if (unit?.kind === "predicate" || unit?.kind === "adjectiveCoord") return true;
   return unit?.kind === "island" && unit.island.units.length > 0 && unit.island.units.every(isGMaterial);
 }
 
 function hasGJoin(unit: Unit): boolean {
-  if (unit.kind === "gCoord") return true;
+  if (unit.kind === "adjectiveCoord") return true;
   if (unit.kind === "predicate") return unit.adj.word.family.kind === "joinMarker";
   return unit.kind === "island" && unit.island.units.some(hasGJoin);
 }
@@ -766,7 +766,7 @@ function gTokens(unit: Unit): GToken[] {
       ? [{ kind: "join", join: unit.adj.word, shared: [] }]
       : [{ kind: "adj", adj: unit.adj }];
   }
-  if (unit.kind === "gCoord") {
+  if (unit.kind === "adjectiveCoord") {
     return unit.coord.parts.flatMap((part): GToken[] => [
       ...part.items,
       ...(part.join
@@ -778,8 +778,8 @@ function gTokens(unit: Unit): GToken[] {
 }
 
 /** Right-close parts from a flat run: each join closes the items since the previous join. */
-function gCoordFromTokens(tokens: GToken[]): GCoord {
-  const parts: GCoord["parts"] = [];
+function adjectiveCoordFromTokens(tokens: GToken[]): AdjectiveCoord {
+  const parts: AdjectiveCoord["parts"] = [];
   let items: GItem[] = [];
   for (const token of tokens) {
     if (token.kind === "join") {
@@ -791,12 +791,12 @@ function gCoordFromTokens(tokens: GToken[]): GCoord {
   return { parts };
 }
 
-function gCoordAdjs(coord: GCoord): GPackage[] {
+function adjectiveCoordAdjs(coord: AdjectiveCoord): AdjectivePackage[] {
   return coord.parts.flatMap((part) =>
     part.items.flatMap((item) =>
       item.kind === "adj"
         ? [item.adj]
-        : item.island.units.flatMap((u) => (u.kind === "predicate" || u.kind === "gCoord" ? gTokens(u) : []))
+        : item.island.units.flatMap((u) => (u.kind === "predicate" || u.kind === "adjectiveCoord" ? gTokens(u) : []))
             .flatMap((t) => (t.kind === "adj" ? [t.adj] : [])),
     ),
   );
@@ -804,7 +804,7 @@ function gCoordAdjs(coord: GCoord): GPackage[] {
 
 /**
  * Gather a joined `/ɡ/` list into one structure (joins.md § right-close). After a noun whose package already
- * has adjectives, the list is attributive on that package; elsewhere it is one predicate `gCoord` unit.
+ * has adjectives, the list is attributive on that package; elsewhere it is one predicate `adjectiveCoord` unit.
  */
 function mergeAdjLists(units: Unit[]): Unit[] {
   const out: Unit[] = [];
@@ -829,12 +829,12 @@ function mergeAdjLists(units: Unit[]): Unit[] {
     const lastItem = lastPart && !lastPart.join ? lastPart.items.at(-1) : undefined;
     // `/ɡ/` right after a noun describes it (as `npPackage` does); a bare leading join (`zodogol gal`) stays apart.
     const first = run[0]!;
-    const leadingJoin = first.kind === "gCoord" && first.coord.parts[0]!.items.length === 0;
+    const leadingJoin = first.kind === "adjectiveCoord" && first.coord.parts[0]!.items.length === 0;
     const attributive =
       lastItem?.kind === "package" &&
       !lastItem.package.adjCoord &&
       (lastItem.package.adjs.length > 0 || !leadingJoin);
-    if (!attributive && run.length === 1 && run[0]!.kind === "gCoord") {
+    if (!attributive && run.length === 1 && run[0]!.kind === "adjectiveCoord") {
       out.push(run[0]!);
       i = j;
       continue;
@@ -842,28 +842,28 @@ function mergeAdjLists(units: Unit[]): Unit[] {
     if (attributive && lastItem.kind === "package") {
       const pkg = lastItem.package;
       const tokens: GToken[] = [...pkg.adjs.map((adj): GItem => ({ kind: "adj", adj })), ...run.flatMap(gTokens)];
-      const adjCoord = gCoordFromTokens(tokens);
-      lastItem.package = { ...pkg, adjs: gCoordAdjs(adjCoord), adjCoord };
+      const adjCoord = adjectiveCoordFromTokens(tokens);
+      lastItem.package = { ...pkg, adjs: adjectiveCoordAdjs(adjCoord), adjCoord };
     } else {
-      out.push({ kind: "gCoord", coord: gCoordFromTokens(run.flatMap(gTokens)) });
+      out.push({ kind: "adjectiveCoord", coord: adjectiveCoordFromTokens(run.flatMap(gTokens)) });
     }
     i = j;
   }
   return out;
 }
 
-function flattenGCoord(cst: CstNode, tables: ClassifyTables): Unit[] {
-  const parts = coordParts(cst, "gCoord", "gCoordPart");
+function flattenAdjectiveCoord(cst: CstNode, tables: ClassifyTables): Unit[] {
+  const parts = coordParts(cst, "adjectiveCoord", "adjectiveCoordPart");
   const units: Unit[] = [];
   for (const part of parts) {
-    for (const g of childNodes(part, "gPackage")) {
-      units.push({ kind: "predicate", adj: buildGPackage(g) });
+    for (const g of childNodes(part, "adjectivePackage")) {
+      units.push({ kind: "predicate", adj: buildAdjectivePackage(g) });
     }
     // Keep the fence (`gul`, `gel`, …) and its shared word so neither is silently dropped.
-    const { join, shared } = joinFromClose(partJoinClose(part, "gJoinClose"), tables);
+    const { join, shared } = joinFromClose(partJoinClose(part, "adjectiveJoinClose"), tables);
     if (join) units.push({ kind: "predicate", adj: { word: join, modifiers: [] } });
     for (const item of shared) {
-      if (item.word.pos === ROLE.adjective) units.push({ kind: "predicate", adj: item as GPackage });
+      if (item.word.pos === ROLE.adjective) units.push({ kind: "predicate", adj: item as AdjectivePackage });
       else if (item.word.pos === ROLE.adverb) units.push({ kind: ROLE.adverb, unit: item as HUnit });
     }
   }
@@ -877,12 +877,12 @@ function buildUnit(cst: CstNode, tables: ClassifyTables): Unit {
   if (np) return { kind: "np", coord: buildNpCoord(np, tables) };
   const vp = childNodes(cst, "vpCoord")[0];
   if (vp) return { kind: "vp", coord: buildVpCoord(vp, tables) };
-  const g = childNodes(cst, "gCoord")[0];
+  const g = childNodes(cst, "adjectiveCoord")[0];
   if (g) {
-    const preds = flattenGCoord(g, tables);
+    const preds = flattenAdjectiveCoord(g, tables);
     return preds[0] ?? { kind: "predicate", adj: { word: lexWordFromToken(childToken(g, "G")!), modifiers: [] } };
   }
-  const h = childNodes(cst, "hCoord")[0];
+  const h = childNodes(cst, "adverbCoord")[0];
   if (h) {
     const hs = flattenHUnits(h, tables);
     return hs[0] ?? { kind: ROLE.adverb, unit: { word: lexWordFromToken(childToken(h, "H")!), modifiers: [] } };
@@ -901,12 +901,12 @@ function expandUnits(cst: CstNode, tables: ClassifyTables): Unit[] {
   if (np) return [{ kind: "np", coord: buildNpCoord(np, tables) }];
   const vp = childNodes(cst, "vpCoord")[0];
   if (vp) return [{ kind: "vp", coord: buildVpCoord(vp, tables) }];
-  const g = childNodes(cst, "gCoord")[0];
+  const g = childNodes(cst, "adjectiveCoord")[0];
   if (g) {
-    const coord = buildGCoord(g, tables);
-    return coord.parts.some((part) => part.join) ? [{ kind: "gCoord", coord }] : flattenGCoord(g, tables);
+    const coord = buildAdjectiveCoord(g, tables);
+    return coord.parts.some((part) => part.join) ? [{ kind: "adjectiveCoord", coord }] : flattenAdjectiveCoord(g, tables);
   }
-  const h = childNodes(cst, "hCoord")[0];
+  const h = childNodes(cst, "adverbCoord")[0];
   if (h) return flattenHUnits(h, tables);
   const hook = childNodes(cst, "hookUnit")[0];
   if (hook) return [buildHookUnit(hook)];
@@ -992,7 +992,7 @@ function buildLeftEdge(edge: CstNode | undefined): LeftEdge {
   const words = childNodes(cst, "turnWord");
   const mods = (word: CstNode): TurnWordMods => {
     const w = childTokens(word, "W").map(lexWordFromToken);
-    return { glAdjs: childNodes(word, "glAdj").map(buildGPackage), ...(w.length > 0 ? { w } : {}), adjs: adjNodes(word).map(buildGPackage) };
+    return { glAdjs: childNodes(word, "glAdj").map(buildAdjectivePackage), ...(w.length > 0 ? { w } : {}), adjs: adjNodes(word).map(buildAdjectivePackage) };
   };
   const described = (list: TurnWordMods[]) => list.some((m) => m.glAdjs.length > 0 || m.w || m.adjs.length > 0);
   const calls = words.filter((word) => childToken(word, "Vocative"));

@@ -110,7 +110,7 @@ row token.yVocative | word | allowed
   also cites: speech-moves.md#vocative
   accept: yalazun.
   teach: yalazun.
-row sentence.turnWord.gPackage | placement | allowed
+row sentence.turnWord.adjectivePackage | placement | allowed
   template: [sentence] turnWord:y adjectives:g+
   at: turn
   reads: frame:call | key edge:vocative
@@ -207,7 +207,7 @@ row sentence.reaction.Interjection | placement | allowed
   also cites: speech-moves.md#interjections-reactions
   accept: yemel.
   teach: yemel. ; yemem. ; yagayul.
-row sentence.reaction.gPackage | placement | allowed
+row sentence.reaction.adjectivePackage | placement | allowed
   template: [sentence] reaction:y adjectives:g+
   at: turn
   reads: frame:attitude | key edge:interjection

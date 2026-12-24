@@ -73,7 +73,7 @@ row sentence.vpItemUnit.extraNounCoord | placement | allowed
   reads: structure | key unit:vp
   accept: zazozon vowurol bahelan vezuyol val.
   teach: zazozon vowurol bahelan vezuyol val. ; zalazun bahelan vezuyol bazozon varal val.
-row sentence.vpItemUnit.hCoord | placement | allowed
+row sentence.vpItemUnit.adverbCoord | placement | allowed
   template: [list] items:h+
   reads: structure | key unit:vp
   accept: zazozon vowurol hadurom veruvol val.
@@ -83,7 +83,7 @@ row sentence.vpItemUnit.hookUnit | placement | allowed
   reads: structure | key unit:vp
   accept: zazozon vowurol al blahaham vezuvel val.
   teach: zazozon vowurol al blahaham vezuvel val.
-row sentence.vJoinClose.sharedAfterJoin | placement | allowed
+row sentence.verbJoinClose.sharedAfterJoin | placement | allowed
   template: [list] shared:d|b|h+
   at: afterListJoin
   reads: structure | key unit:vp
@@ -113,7 +113,7 @@ row reading.verbSharedNoun | placement | allowed
   accept: zazozon vugudol vozedal val dabedal.
   teach: zazozon vugudol vozedal val dabedal. ; vugudol vozedal val dabedal. ; zalazun vezuyol varal val bazozon hahunom.
 row verbSharedOwn | placement | closed | rejects verbSharedOwn
-  count: 0 to 1 of d|b perLetter in unitList
+  count: 0 to 1 of d|b perWordRole in unitList
   predicate: doubledVerbSlot (kept as code)
   decision: D-47
   advice: Put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`), or share it and drop the item's own.
@@ -291,13 +291,13 @@ A clause join with no clause before it is standalone, like `zal` *nothing*: `xal
 stamp: #stance-joins | rows 3fd281ea7adc | prose 98cf0f8d1581 | confirmed by agent 2026-12-22, prose unchanged
 rows: 2 (src/grammar/joins/verbs.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
-row sentence.hCoord.hCoordPart | placement | allowed
+row sentence.adverbCoord.adverbCoordPart | placement | allowed
   template: [list] items:th* join:(th {parser.JOIN_SERIES})
   reads: detail:adverb | key unit:adverb
   accept: zazozon vowurol thahum blerulal thul.
   teach: zazozon vowurol thahum blerulal thul. ; zazozon vowurol thahum blerulal thohem blalazun thol. ; zazozon vowurol thahum blerulal thal.
   reject: zazozon vowurol thahum thul blerulal. (blNoHost)
-row sentence.hJoinClose.JoinH | word | allowed
+row sentence.adverbJoinClose.JoinH | word | allowed
   slot: th {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
   accept: zazozon vowurol thahum blerulal thul.
@@ -373,7 +373,7 @@ Nothing is SHARED after an `/h/` or `/th/` join.
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #stance-join-before-barl | rows 7f31b204ed3f | prose 60004d97dd2c | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/joins/verbs.ts)
-row sentence.hCoordPart.lateBound | placement | allowed
+row sentence.adverbCoordPart.lateBound | placement | allowed
   template: [list] hinge:th join:(th {parser.JOIN_SERIES}) standIn:standIn
   reads: detail:adverb | key unit:adverb
   also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-joins
@@ -397,7 +397,7 @@ Only one join fits there, and only when the last stance word before it is a hing
 stamp: #standalone-stance-joins | rows 5a15baef8d81 | prose 50f1029cb2d1 | confirmed by agent 2026-12-22, prose unchanged
 rows: 11 (src/grammar/joins/verbs.ts)
 form u / a / o / ao / ua / uo / e / ae / oe / ue | set parser.JOIN_SERIES
-row sentence.hCoordPart.standaloneJoin | placement | allowed
+row sentence.adverbCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(th {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
   also cites: verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#stance-joins
@@ -549,7 +549,7 @@ The four single-vowel words are the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTI
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #stance-join-reach | rows 5d37c4b08cd7 | prose 1fd55405b5eb | confirmed by agent 2026-12-22, prose unchanged
 rows: 1 (src/grammar/joins/verbs.ts)
-row sentence.hCoordPart.hJoinClose | placement | allowed
+row sentence.adverbCoordPart.adverbJoinClose | placement | allowed
   template: [list] join:(th {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker

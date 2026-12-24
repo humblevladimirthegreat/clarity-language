@@ -2,7 +2,7 @@
 import { listHolds } from "../forms/job-lists.js";
 import { writtenBeside } from "../forms/word-reads.js";
 import { pronounRoot } from "./pronoun-parts.js";
-import { joinParts, isKindReference, isSharedGPackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
+import { joinParts, isKindReference, isSharedAdjectivePackage, isSharedHUnit, isScaleShared, visitUnit, type Visitor, vpUnitLists, type AstNode, visitClause, islandClauseGroup } from "./ast-walk.js";
 import { isStandIn, type ClassifyTables, isGroundsChannel, isAsOfOverlay, isBarStance } from "./classify.js";
 import { enforceRetiredHUnit } from "./enforce-retired.js";
 import { enforceAfterRow, enforceHosted, enforceWordRow, type Placed, enforceAt, enforceCount, enforcePlacementRow, enforceScope, enforceSidesRow, enforceUnitListHook, enforceUnitsRow, rowPredicate } from "./enforce-rows.js";
@@ -108,7 +108,7 @@ export function enforceShared(join: LexWord | undefined, shared: CoordShared[], 
     if (isMemberIn("parser.RANK_SERIES", "parser.JOIN_SERIES", s) && isSharedHUnit(item) && !isScaleShared(item) && item.word.family.kind === "number") {
       throw new ConstructionError("rankJoinNumberManner", `${join!.raw} ${item.word.raw}`);
     }
-    const degree = isSharedGPackage(item) ? item.modifiers[0] : undefined;
+    const degree = isSharedAdjectivePackage(item) ? item.modifiers[0] : undefined;
     if (degree) enforceAt("afterListJoin", { word: degree, before: join, detail: `${join!.raw} ${degree.raw}` }, tables);
   }
 }
@@ -633,7 +633,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
         case "g":
           enforceLeadingFence(node.coord.parts as { items: unknown[]; join?: LexWord }[], (part) => part.items.length === 0, tables);
           return;
-        case "gPackage":
+        case "adjectivePackage":
           enforceBoundRows({ word: node.pkg.word, after: node.pkg.hosted?.bound }, tables);
           // A noun's as-of pair takes no offset either: the `/ɡ/` word hosts its snapshot (as-of.md#as-of).
           if (node.pkg.hosted && isAsOfOverlay(node.pkg.word)) {
@@ -970,7 +970,7 @@ function clauseParts(clause: Clause, tag: string, kind: PartWords): Map<string, 
       if (last) for (const [key, words] of clauseParts(last, `${tag}:${i}:last`, kind)) put(key, words);
       return;
     }
-    const own = unit.kind === "predicate" || unit.kind === "gCoord" ? "predicate" : unit.kind === "np" ? `role:${unit.coord.level}` : unit.kind === "vp" ? "verb" : `${tag}:${i}`;
+    const own = unit.kind === "predicate" || unit.kind === "adjectiveCoord" ? "predicate" : unit.kind === "np" ? `role:${unit.coord.level}` : unit.kind === "vp" ? "verb" : `${tag}:${i}`;
     const hooked = kind.onHost && host !== undefined && (unit.kind === "hook" || clause.units[i - 1]?.kind === "hook");
     if (!hooked) host = own;
     visitUnit(unit, { word: add(hooked ? host! : own) });
@@ -1056,7 +1056,7 @@ type BodyAt = { utteranceIndex: number; bodyIndex: number };
 
 /** The parts of the clause before that a reply's words replace (D5): a `/ɡ/` predicate the predicate, a noun its role, a verb the verb. */
 function replacedParts(clause: Clause): string[] {
-  const replaced = clause.units.flatMap((unit) => (unit.kind === "predicate" || unit.kind === "gCoord" ? ["predicate"] : unit.kind === "np" ? [`role:${unit.coord.level}`] : unit.kind === "vp" ? ["verb"] : []));
+  const replaced = clause.units.flatMap((unit) => (unit.kind === "predicate" || unit.kind === "adjectiveCoord" ? ["predicate"] : unit.kind === "np" ? [`role:${unit.coord.level}`] : unit.kind === "vp" ? ["verb"] : []));
   if (clause.predicateAdj) replaced.push("predicate");
   return replaced;
 }

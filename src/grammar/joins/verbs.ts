@@ -75,7 +75,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.vpItemUnit.hCoord",
+      id: "sentence.vpItemUnit.adverbCoord",
       shape: "placement",
       summary: "/h/ unit inside a verb item",
       placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["adverb"] }, min: 1 }] },
@@ -102,10 +102,10 @@ export const grammar = {
       accept: [{ text: "zazozon vowurol al blahaham vezuvel val.", teach: true }],
       reject: [],
     },
-    // Shared words after the join (`vJoinClose.sharedAfterJoin`, vp-rules.ts): an `/h/` adverb is a unit of the join's
+    // Shared words after the join (`verbJoinClose.sharedAfterJoin`, vp-rules.ts): an `/h/` adverb is a unit of the join's
     // close; a shared `/d/` or `/b/` is a clause unit the trace marks `reading.verbSharedNoun`.
     {
-      id: "sentence.vJoinClose.sharedAfterJoin",
+      id: "sentence.verbJoinClose.sharedAfterJoin",
       shape: "placement",
       summary: "shared /h/ after a verb join (covers every verb)",
       at: ["afterListJoin"],
@@ -191,7 +191,7 @@ export const grammar = {
       id: "verbSharedOwn",
       shape: "placement",
       rejection: "verbSharedOwn",
-      count: { slot: { roles: ["object", "extraNoun"] }, max: 1, key: "perLetter", scope: "unitList" },
+      count: { slot: { roles: ["object", "extraNoun"] }, max: 1, key: "perWordRole", scope: "unitList" },
       predicate: "doubledVerbSlot",
       status: "closed",
       decision: "D-47",
@@ -274,7 +274,7 @@ export const grammar = {
 
     // ---- stance lists: the `/h/` list rules, on `/th/` stance words (modifier-rules.ts) ----
     {
-      id: "sentence.hCoord.hCoordPart",
+      id: "sentence.adverbCoord.adverbCoordPart",
       shape: "placement",
       summary: "/h/ phrase parts",
       placement: {
@@ -298,7 +298,7 @@ export const grammar = {
       differ: [["zazozon vowurol thahum blerulal thul.", "zazozon vowurol vul thahum blerulal."]],
     },
     {
-      id: "sentence.hCoordPart.hJoinClose",
+      id: "sentence.adverbCoordPart.adverbJoinClose",
       shape: "placement",
       summary: "/h/ join after its adverbs",
       taughtAt: "verb-and-stance-joins.md#stance-joins",
@@ -325,7 +325,7 @@ export const grammar = {
       ] },
     },
     {
-      id: "sentence.hJoinClose.JoinH",
+      id: "sentence.adverbJoinClose.JoinH",
       shape: "word",
       summary: "/h/ join fence",
       slots: [{ roles: ["stance"], set: "parser.JOIN_SERIES" }],
@@ -339,7 +339,7 @@ export const grammar = {
     // modifier-rules.ts). The limit to a hinge with no `/b/` yet is held by other pages' rules (clause.md#extra-nouns,
     // dependents.md#dependent-clauses), so the reject witnesses carry no id of this page.
     {
-      id: "sentence.hCoordPart.lateBound",
+      id: "sentence.adverbCoordPart.lateBound",
       shape: "placement",
       summary: "stance join between a hinge and its blarl",
       placement: {
@@ -371,7 +371,7 @@ export const grammar = {
 
     // ---- standalone stance joins: a `/th/` join that closes no stance words ----
     {
-      id: "sentence.hCoordPart.standaloneJoin",
+      id: "sentence.adverbCoordPart.standaloneJoin",
       shape: "placement",
       summary: "standalone stance /th/ join",
       placement: { scope: "list", positions: [{ name: "join", slot: { roles: ["stance"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 }] },
@@ -547,7 +547,7 @@ export const grammar = {
       { anchor: "verb-and-stance-joins.md#stance-joins", quote: "Change `thal` to `thel` and only one of the two grounds holds", why: "It gives the reading of `thel`; no form is ruled out." },
       { anchor: "verb-and-stance-joins.md#stance-joins", quote: "with one ground, closed `thal` says the ground you give is the only one", why: "It gives the one-ground reading of `thal`; no form is ruled out." },
       { anchor: "verb-and-stance-joins.md#stance-joins", quote: "English *only because* is the hinge pair `thebem thahum`, which says the walk needs the rain", why: "It points to another form for *only because*; no form is ruled out." },
-      { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "When English would say how to take a claim without naming any grounds (*at face value*, *no judgment*, *all things considered*), put a `/th/` join with no stance words before it.", why: "It says when to use the form the `sentence.hCoordPart.standaloneJoin` row cites; the *no* is in the English." },
+      { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "When English would say how to take a claim without naming any grounds (*at face value*, *no judgment*, *all things considered*), put a `/th/` join with no stance words before it.", why: "It says when to use the form the `sentence.adverbCoordPart.standaloneJoin` row cites; the *no* is in the English." },
       { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "Each `-m` word is the open version of the `-l` word beside it, and most of them say so with *I think* or *that I know of*", why: "A way to learn the table's readings; no form is ruled out." },
       { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "As a memory aid for the rows, start from what the vowel does on any join", why: "A memory aid; it states no rule." },
       { anchor: "verb-and-stance-joins.md#standalone-stance-joins", quote: "To learn a two-vowel question, pair it with the `-l` word of the same vowel where the two match", why: "A memory aid; it states no rule." },
@@ -565,8 +565,8 @@ export const grammar = {
     texts: [
     ],
     order: [
-      { anchor: "verb-and-stance-joins.md#vp-clause-forms", order: ["clauseSingleItem (src/grammar/joins/clauses.ts)", "reader sentence.vpCoordPart.vpItemUnit", "stackedJoinResume", "sentence.vpCoordPart.vpItemUnit#items-item-verb", "reading.verbFirstItem", "sentence.vJoinClose.sharedAfterJoin", "verbSharedOwn", "sentence.vpCoordPart.vpItemUnit#stance-word-and", "reading.verbSharedNoun", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)"] },
-      { anchor: "verb-and-stance-joins.md#stance-joins", order: ["sentence.hCoord.hCoordPart#join-word-after", "sentence.hCoord.hCoordPart#one-rule-join", "reader sentence.hCoordPart.hJoinClose#vowels-as-on", "reader sentence.hCoordPart.hJoinClose#one-ground-closes", "sentence.hCoord.hCoordPart#nothing-shared-after", "sentence.hCoordPart.lateBound", "stackedJoinResume#standalone-no-stance", "stackedJoinResume#under-question-standalone", "sentence.hCoordPart.standaloneJoin", "joinSeries.not.standalone", "reader sentence.hCoordPart.hJoinClose#asks-for-speaker", "sentence.hCoordPart.hJoinClose"] },
+      { anchor: "verb-and-stance-joins.md#vp-clause-forms", order: ["clauseSingleItem (src/grammar/joins/clauses.ts)", "reader sentence.vpCoordPart.vpItemUnit", "stackedJoinResume", "sentence.vpCoordPart.vpItemUnit#items-item-verb", "reading.verbFirstItem", "sentence.verbJoinClose.sharedAfterJoin", "verbSharedOwn", "sentence.vpCoordPart.vpItemUnit#stance-word-and", "reading.verbSharedNoun", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)"] },
+      { anchor: "verb-and-stance-joins.md#stance-joins", order: ["sentence.adverbCoord.adverbCoordPart#join-word-after", "sentence.adverbCoord.adverbCoordPart#one-rule-join", "reader sentence.adverbCoordPart.adverbJoinClose#vowels-as-on", "reader sentence.adverbCoordPart.adverbJoinClose#one-ground-closes", "sentence.adverbCoord.adverbCoordPart#nothing-shared-after", "sentence.adverbCoordPart.lateBound", "stackedJoinResume#standalone-no-stance", "stackedJoinResume#under-question-standalone", "sentence.adverbCoordPart.standaloneJoin", "joinSeries.not.standalone", "reader sentence.adverbCoordPart.adverbJoinClose#asks-for-speaker", "sentence.adverbCoordPart.adverbJoinClose"] },
     ],
   },
 } satisfies GrammarFile;

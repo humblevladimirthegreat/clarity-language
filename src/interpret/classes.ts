@@ -39,7 +39,7 @@ const OTHER_TABLE: Record<string, FromRows> = {
   "unit:hook": FROM_ROWS,
   "unit:island": FROM_ROWS,
   "unit:clauseCoord": FROM_ROWS,
-  "unit:gCoord": FROM_ROWS,
+  "unit:adjectiveCoord": FROM_ROWS,
   "hookJob:discourse": FROM_ROWS,
   "hookJob:clause": FROM_ROWS,
   "hookJob:extraNoun": FROM_ROWS,

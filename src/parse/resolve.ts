@@ -11,7 +11,7 @@ import { defaultFormInventory, type FormInventory } from "../forms/inventory.js"
 import { wholeStem, roleLetterWord } from "../forms/word-reads.js";
 import { frontSpelling, HOSTED } from "../forms/leaf-front.js";
 import { actWord, isDigitless, joinHook } from "./series.js";
-import { isGreeting, isSharedGPackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
+import { isGreeting, isSharedAdjectivePackage, joinParts, visitResult, visitUnit, visitUtterance, vpUnitLists, type Visitor, type WordSlot } from "./ast-walk.js";
 import { ConstructionError } from "./enforce.js";
 import { isGenitiveHookWord } from "./hook-jobs.js";
 import { closedDerived } from "../closed-roots.js";
@@ -258,7 +258,7 @@ export function classifySharedRole(join: LexWord, shared: CoordShared, inventory
   if (isMemberIn("parser.SCALE_SERIES", "parser.JOIN_SERIES", series)) return "scale";
   if (series === SERIES.equalRank) return "equative";
   if (isMemberIn("parser.KIND_SERIES", "parser.JOIN_SERIES", series)) return "kind";
-  if (series === SERIES.and) return isSharedGPackage(shared) && shared.word.plural ? "collective" : "distribute";
+  if (series === SERIES.and) return isSharedAdjectivePackage(shared) && shared.word.plural ? "collective" : "distribute";
   return "ordinary";
 }
 
@@ -958,7 +958,7 @@ export function resolveVisitor(ctx: Ctx): Visitor {
       }
       // A join word a hinge or a relation hosts (`herom blual gazurom`) is the list it is in a role, so the count and the
       // plain adjectives after it are its shared words, read by its series as a role phrase's are (`hostedShared`, scope.ts).
-      if (node.kind === "hUnit" || node.kind === "gPackage") {
+      if (node.kind === "hUnit" || node.kind === "adjectivePackage") {
         const hosted = node.kind === "hUnit" ? node.unit.hosted : node.pkg.hosted;
         const join = hostedJoin(hosted);
         if (hosted && join) for (const item of hostedShared(hosted)) ctx.shared.push({ join, role: classifySharedRole(join, item, ctx.inventory), shared: item });
@@ -1210,7 +1210,7 @@ function replyLetters(units: readonly Unit[]): (Pos | "")[] {
   return units.flatMap((unit): (Pos | "")[] => {
     if (unit.kind === "np") return [unit.coord.level];
     if (unit.kind === ROLE.adverb) return [unit.unit.word.pos ?? ""];
-    if (unit.kind === "predicate" || unit.kind === "gCoord") return [ROLE.adjective];
+    if (unit.kind === "predicate" || unit.kind === "adjectiveCoord") return [ROLE.adjective];
     if (unit.kind === "vp") return [ROLE.verb];
     return [];
   });

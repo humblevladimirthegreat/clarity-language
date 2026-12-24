@@ -121,7 +121,7 @@ function saysG(clause: Clause, shared: readonly SharedRecord[]): boolean {
   if (subjectAt < 0) return false;
   if (clause.predicateAdj) return true;
   // A `/ɡ/` predicate, graded or a blank, may come before its subject too (`gamahum zarl zazozon vowurol.`, `yel gar zodozel.`).
-  if (clause.units.some((unit) => unit.kind === "predicate" || unit.kind === "gCoord")) return true;
+  if (clause.units.some((unit) => unit.kind === "predicate" || unit.kind === "adjectiveCoord")) return true;
   const rest = clause.units.slice(subjectAt + 1);
   const subject = clause.units[subjectAt] as { coord: NpCoord };
   const next = rest[0];

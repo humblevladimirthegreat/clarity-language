@@ -212,7 +212,7 @@ describe("slot-match: a unit's kind and what it hosts", () => {
 
   it("reads a unit's kind, and the slot's word fields on the unit's own word", () => {
     assert.equal(unitMatches({ unit: ["predicate"], roles: ["adjective"] }, plain), true);
-    assert.equal(unitMatches({ unit: ["gCoord", "np"] }, plain), false);
+    assert.equal(unitMatches({ unit: ["adjectiveCoord", "np"] }, plain), false);
     assert.equal(unitMatches({ unit: ["np"] }, np), true);
     assert.equal(unitMatches({ unit: ["np"], roles: ["subject"] }, np), false);
     assert.equal(unitMatches({ kind: "hook", job: ["resume"] }, resume), true);

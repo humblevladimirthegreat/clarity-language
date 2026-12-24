@@ -251,13 +251,13 @@ row overlay.respectively.nextDescriber | word | allowed
   also cites: list-structure.md#respectively, list-structure.md#respectively
   accept: zazozon zalazun zal dogozel dodozel wubam dal vayebel.
   teach: zazozon zalazun zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun wubam zal dogozel dodozel dal vayebel. ; zazozon zalazun wubam zal dogozel dodozel wubam dal vayebel. ; zazozon zalazun zahelan zal dogozel dodozel debezel wubam dal vayebel.
-row sentence.vJoinClose.W | placement | allowed
+row sentence.verbJoinClose.W | placement | allowed
   slot: w {overlay.pairing}
   template: [list] items:v+ pairing:(w {overlay.pairing}) join:(v {parser.JOIN_SERIES})
   at: listLast
   accept: zazozon zalazun zal vowurol veruvol wubam val.
   teach: zazozon zalazun zal vowurol veruvol wubam val.
-row sentence.gJoinClose.W | placement | allowed
+row sentence.adjectiveJoinClose.W | placement | allowed
   slot: w {overlay.pairing}
   template: [list] items:g+ pairing:(w {overlay.pairing}) join:(g {parser.JOIN_SERIES})
   at: listLast

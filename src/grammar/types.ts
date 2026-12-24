@@ -181,10 +181,10 @@ export type WordKind = (typeof WORD_KINDS)[number];
 
 /**
  * The kinds of unit a slot may name at a unit position (a closed list, the parser's `Unit` kinds): `np` a noun phrase,
- * `vp` a verb phrase, `predicate` a `/ɡ/` predicate, `gCoord` a `/ɡ/` join, `adverb` an `/h/` or `/th/` word, `hook` a
+ * `vp` a verb phrase, `predicate` a `/ɡ/` predicate, `adjectiveCoord` a `/ɡ/` join, `adverb` an `/h/` or `/th/` word, `hook` a
  * hook, `linker` an `/x/` linker, `writingSpan` a writing span, `island` a scope island, `clauseCoord` a clause join.
  */
-export const UNIT_KINDS = ["np", "vp", "predicate", "gCoord", "adverb", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly Unit["kind"][];
+export const UNIT_KINDS = ["np", "vp", "predicate", "adjectiveCoord", "adverb", "hook", "linker", "writingSpan", "island", "clauseCoord"] as const satisfies readonly Unit["kind"][];
 export type UnitKind = (typeof UNIT_KINDS)[number];
 
 /** A root a slot names: its letters, or the root of a pronoun by the pronoun's job, whatever root the data gives it (`pronounRoot`). */
@@ -480,7 +480,7 @@ export type DependsOn = "none" | "antecedent" | "clause" | "fence" | "priorSente
 export type PartnerAgree = "letter" | "endpointKind";
 
 /** What a count is kept by: one count per part-of-speech letter, one per role, or the number of distinct roles. */
-export const COUNT_KEYS = ["perLetter", "perRole", "distinctRoles"] as const;
+export const COUNT_KEYS = ["perWordRole", "perRole", "distinctRoles"] as const;
 export type CountKey = (typeof COUNT_KEYS)[number];
 
 /**

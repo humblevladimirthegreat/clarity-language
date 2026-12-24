@@ -489,9 +489,9 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
     return termHook(detail, tables);
   }
   // Joined adjectives (joins.md: `zodozel gonumul gelazem gal`, `[z-dog | [g-angry | g-big | g-and]]`), the list as a predicate is,
-  // after the noun as `sentence.unit.gCoord` names (`afterHost`).
-  if (detail.key === "unit:gCoord" && detail.hosted?.kind === "list" && !detail.details?.length && !detail.frames?.length && !detail.content) {
-    onlyOnSide("sentence.unit.gCoord", "after", "joined adjectives");
+  // after the noun as `sentence.unit.adjectiveCoord` names (`afterHost`).
+  if (detail.key === "unit:adjectiveCoord" && detail.hosted?.kind === "list" && !detail.details?.length && !detail.frames?.length && !detail.content) {
+    onlyOnSide("sentence.unit.adjectiveCoord", "after", "joined adjectives");
     return predicateTerm(detail.hosted, tables);
   }
   // A join relation after its noun (join-relations.md#join-relations: `zugedal gan bluwedal vowurol.`).

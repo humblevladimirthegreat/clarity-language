@@ -69,7 +69,7 @@ row sentence.asOfWPair.B | placement | allowed
   reads: detail:time | key slot:asOf
   accept: zalazun wenam b_#22,7 gamahum vudurul.
   teach: zazozon zalazun zol wenam b_#22,7 gamahum.
-row sentence.gPackage.asOfWPair | placement | allowed
+row sentence.adjectivePackage.asOfWPair | placement | allowed
   template: [clause] pair:(w {overlay.clauseHinge}) snapshot:b? adjective:g
   reads: detail:time | key slot:asOf
   also cites: as-of.md#as-of
