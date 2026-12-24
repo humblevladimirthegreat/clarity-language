@@ -22,8 +22,8 @@ Page shape read by code:
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #restrictors: 2 grammar row cites (src/grammar/)
-- #only-when-never-hal: 2 construction homes, 1 interpreter class, 1 frame key, 13 grammar row cites (src/grammar/)
-- #always-hual: 1 construction home, 23 grammar row cites (src/grammar/)
+- #only-when-never-hal: 2 construction homes, 1 interpreter class, 1 frame key, 15 grammar row cites (src/grammar/)
+- #always-hual: 1 construction home, 25 grammar row cites (src/grammar/)
 - #sometimes-anytime-some-other-time: 1 construction home, 13 grammar row cites (src/grammar/)
 - #again: 9 grammar row cites (src/grammar/)
 - #on-the-following-adjective-w: 1 interpreter class, 1 frame key, 11 grammar row cites (src/grammar/)

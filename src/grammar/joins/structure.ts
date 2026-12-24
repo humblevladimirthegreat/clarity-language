@@ -464,6 +464,11 @@ export const grammar = {
       shape: "word",
       slots: [{ set: "parser.JOIN_SERIES", root: "andOr" }],
       reads: { class: "structure", classKey: "joinSeries:andOr", classNote: "A list term" },
+      truth: [
+        { says: "{A} {P} {Q} vael.", truth: { all: [{ some: [{ does: "P", who: "A" }, { does: "Q", who: "A" }] }, { every: "Y", of: "acts", but: ["P", "Q"], holds: { not: { does: "Y", who: "A" } } }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "It says that at least one of them is true, without saying how many." } },
+        { says: "{A} {B} zael {P}.", truth: { all: [{ some: [{ does: "P", who: "A" }, { does: "P", who: "B" }] }, { every: "X", of: "people", but: ["A", "B"], holds: { not: { does: "P", who: "X" } } }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "It says that at least one of them is true, without saying how many." } },
+        { says: "{A} {B} zaem {P}.", truth: { some: [{ does: "P", who: "A" }, { does: "P", who: "B" }] }, cite: { anchor: "set-joins.md#and-or-and-denying-a-whole-list", quote: "`zedudal zogudal zaem` is *tea and/or coffee (and possibly more)*: at least one of the two listed items still holds, and other items may be added." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "set-joins.md#set-joins-with-one-item-or-none", quote: "Closed `zael` says the item is enough, and open `zaem` says *at least* that item" },

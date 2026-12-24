@@ -27,8 +27,8 @@ Page shape read by code:
 - movedFrom entries (8): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #talking-about-a-whole-kind: 2 grammar row cites (src/grammar/)
-- #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 23 grammar row cites (src/grammar/)
-- #not-every: 34 grammar row cites (src/grammar/)
+- #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 26 grammar row cites (src/grammar/)
+- #not-every: 35 grammar row cites (src/grammar/)
 - #kind-reference: 1 construction home, 1 rejection, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #generic-neighbors: 9 grammar row cites (src/grammar/)
 - #kind-domains: 11 grammar row cites (src/grammar/)

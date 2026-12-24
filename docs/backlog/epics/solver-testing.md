@@ -1,6 +1,6 @@
 # Solver testing: every word counts, and every short answer is checked
 
-**Status:** READY, 2026-12-24. Written at the user's request of 2026-12-24, who asked how to test the solver exhaustively, chose an epic over the word test alone, and asked for its stories to have priorities.
+**Status:** READY, 2026-12-24. Written at the user's request of 2026-12-24, who asked how to test the solver exhaustively, chose an epic over the word test alone, and asked for its stories to have priorities. Story `solver-truth-check.md` landed 2026-12-24.
 **Related:** the [solver](../../meta/solver.md) and its [jobs](../../meta/solver-jobs.md); the self-answer check of `npm run sweep` ([self-answer.ts](../../../src/interpret/self-answer.ts), [accounting-walk.ts](../../../src/interpret/accounting-walk.ts)); [translate.ts](../../../src/interpret/translate.ts); the [grammar rows](../../meta/grammar-tables.md); the [test caches](../../meta/test-caches.md). The lone story `prose-claims-trial` gives a page sentence a claim, whose meaning kind asks this solver.
 **Areas:** `engine`, `language`
 **Design authority:** *none*. No spelling and no taught reading changes. A row gains a field that states when its sentence is true, taken from the page sentence it quotes. Where a page leaves that open, [settling a difference](../../meta/grammar-tables.md#settling) decides who settles it.
@@ -100,13 +100,15 @@ The user asked on 2026-12-24 that new checks run only when they need to.
 
 Each line is one case of a file given to `node scripts/reading.mjs probe FILE`, run on 2026-12-24. No part was reported left out then. `solver-word-test` has since made the translation report the word at fault (reason `dropped`) in the lines with `wamezem hal`, `waburom`, `wruabal`, `z<kimchi>`, `zazozon dal vayebel.`, `zalazun dedal dehedel dal dul vozedal.`, `zazedal gerulol gamezem gul gelazem gal.` and `doxar bluwen vuzuvem.`; their answers are still wrong. Read the cited section before changing anything: a line may be a reading the page allows.
 
+The truth check (`npm run truth-check`) added the lines after the one with `zazozon varuyol xam al zalazun vehohel.` on 2026-12-24. Each is the line of one mark in `src/truth-check/known.ts`, as the line `zazozon el zalazun vowurol.` ? `zazozon vowurol.` is, and it stands for all the wrong answers its mark covers. Together the 32 marks cover 875 of 7,532 questions. Most come from few causes: a closed list (`zal`, `val`, `zel`, `vel`, `zael`, `vael`) shuts nobody out, `zual` covers no one person, `el` between two phrases reads as its first phrase, and `ul zazozon.` after a sentence says its claim of Azozon.
+
 | Statement | Question | The solver | Should be | Page |
 |---|---|---|---|---|
-| `zuvayal vowurol. ul zalazun.` | `zalazun vowurol.` | yes | no | `hooks.md#discourse-hooks` |
-| `zual gogozel vezuvel. ul zazozon.` | `zazozon vezuvel.` | yes | no | `hooks.md#discourse-hooks` |
-| `zazozonx ul zazozor vowurol.` | `zazozon vowurol.` | yes | no | `hooks.md` |
+| `zuvayal vowurol. ul zalazun.` | `zalazun vowurol.` | yes | unknown | `hooks.md#discourse-hooks` |
+| `zual gogozel vezuvel. ul zazozon.` | `zazozon vezuvel.` | yes | unknown | `hooks.md#discourse-hooks` |
+| `zazozonx ul zazozor vowurol.` | `zazozon vowurol.` | yes | unknown | `hooks.md` |
 | `zazozonx vowurol. ul zazozor vowurol vul.` | | clash | no clash | `hooks.md#discourse-hooks` |
-| `zazozon vowurol hual ul hanurul.` | `zazozon hanurul vowurol.` | yes | no | `hooks.md` |
+| `zazozon vowurol hual ul hanurul.` | `zazozon hanurul vowurol.` | yes | unknown | `hooks.md` |
 | `zazozon el zalazun vowurol.` | `zazozon vowurol.` | yes | no | `hooks.md` |
 | `zazozon el zalazun vowurol.` | `zalazun vowurol.` | unknown | yes | `hooks.md` |
 | `zazozon zalazun zar vowurol.` | `zazozon vowurol.` | yes | unknown | `joins.md` |
@@ -141,6 +143,37 @@ Each line is one case of a file given to `node scripts/reading.mjs probe FILE`, 
 | `zazozon vozuyel haxual blozulul.` | `zazozon vozuyel hual.` | yes | unknown | `hooked-joins.md#hooked-joins-time` |
 | `doxar bluwen vuzuvem.` | `duxar bluwen vuzuvem.` | yes | unknown | `hooked-joins.md#hooked-joins-hooks` |
 | `zazozon varuyol xam al zalazun vehohel.` | `zazozon varuyol xam el zalazun vehohel.` | yes | unknown | `hooks.md#discourse-hooks` |
+| `zazozon vowurol.` | `zalazun zahelan zal vowurol.` | unknown | no | `joins.md#join-endings` |
+| `zazozon vowurol.` | `zazozon vozuyel vezuvel val.` | unknown | no | `joins.md#and-lists-a` |
+| `zazozon vowurol.` | `zazozon zal vowurol.` | yes | unknown | `joins.md#standalone-phrase` |
+| `zazozon vowurol.` | `zazozon vowurol val.` | yes | unknown | `joins.md#standalone-phrase` |
+| `zazozon vowurol.` | `zalazun zahelan zel vowurol.` | unknown | no | `joins.md#join-endings` |
+| `zazozon vowurol.` | `zazozon vozuyel vezuvel vel.` | unknown | no | `set-joins.md#and-or-and-denying-a-whole-list` |
+| `zazozon vowurol.` | `zazozon vowurol vozuyel vael.` | yes | unknown | `set-joins.md#and-or-and-denying-a-whole-list` |
+| `zazozon vowurol.` | `zazozon zalazun zael vowurol.` | yes | unknown | `set-joins.md#and-or-and-denying-a-whole-list` |
+| `zazozon vowurol.` | `zazozon el zalazun vowurol.` | unknown | no | `hooks.md#instead-el` |
+| `zazozon vowurol.` | `zazozon vowurol el vozuyel.` | unknown | no | `hooks.md#instead-el` |
+| `zazozon zalazun zal vowurol.` | `zahelan vowurol.` | unknown | no | `joins.md#join-endings` |
+| `zazozon vowurol vozuyel val.` | `zazozon vezuvel.` | unknown | no | `joins.md#and-lists-a` |
+| `zazozon zal vowurol.` | `zalazun vowurol.` | unknown | no | `joins.md#standalone-phrase` |
+| `zazozon vowurol val.` | `zazozon vozuyel.` | unknown | no | `joins.md#standalone-phrase` |
+| `zazozon zalazun zel vowurol.` | `zahelan vowurol.` | unknown | no | `joins.md#join-endings` |
+| `zazozon vowurol vozuyel vel.` | `zazozon vezuvel.` | unknown | no | `set-joins.md#and-or-and-denying-a-whole-list` |
+| `zazozon vowurol vozuyel vael.` | `zazozon vezuvel.` | unknown | no | `set-joins.md#and-or-and-denying-a-whole-list` |
+| `zazozon zalazun zael vowurol.` | `zahelan vowurol.` | unknown | no | `set-joins.md#and-or-and-denying-a-whole-list` |
+| `zual vowurol.` | `zazozon vowurol.` | unknown | yes | `joins.md#everything-ua` |
+| `zazozon zual vowurol.` | `zalazun vowurol.` | unknown | yes | `joins.md#everything-ua` |
+| `zazozon vowurol el vozuyel.` | `zazozon vowurol.` | yes | no | `hooks.md#instead-el` |
+| `zual vowurol. ul zazozon.` | `zazozon vowurol.` | yes | unknown | `hooks.md#discourse-hooks` |
+| `zual gebayol vowurol. ul zazozon.` | `zazozon vowurol.` | yes | unknown | `hooks.md#discourse-hooks` |
+| `zual vowurol. ul zazozon vowurol vul.` | `zalazun vowurol.` | unknown | yes | `hooks.md#discourse-hooks` |
+| `zazozon zalazun zam vowurol.` | `zahelan zual vowurol.` | unknown | yes | `joins.md#everything-ua` |
+| `zazozon vowurol vul.` | `zual vowurol.` | unknown | no | `joins.md#everything-ua` |
+| `zazozon vowurol vozuyel vam.` | `zazozon vowurol vozuyel vel vul.` | unknown | yes | `set-joins.md#and-or-and-denying-a-whole-list` |
+| `zazozon vowurol herulal hal.` | `zazozon vowurol hal.` | unknown | no | `restrictors.md#only-when-never-hal` |
+| `zazozon vowurol hal.` | `zazozon vowurol herulal hal.` | unknown | no | `restrictors.md#only-when-never-hal` |
+| `zazozon vowurol hal.` | `zazozon vowurol herulal hual.` | unknown | no | `restrictors.md#always-hual` |
+| `zazozon vowurol herulal hual.` | `zazozon vowurol hal.` | unknown | no | `restrictors.md#always-hual` |
 
 **No page teaches these three directly.** A `u` join after a list its own join has closed denies the whole list (`set-joins.md#and-or-and-denying-a-whole-list`), and `zal` after one item is *just*, so the two together would be *not just*. The solver answers `no` to each question, as if the act itself were denied: `zazozon vowurol val vul.` (`zazozon vowurol.`), `zahelan zal zul vozuyel.` (`zahelan vozuyel.`), `zodozel gelazem gal gul.` (`zodozel gelazem.`).
 

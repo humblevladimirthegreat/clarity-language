@@ -490,6 +490,10 @@ export const grammar = {
           program: "Row 1 on the body; the hook goes to the notes; the `to` reading's `on(Id)` fact is dropped from the program, so nothing it claimed holds (`zalazun veruvol. el zalazun vezuvel.`: *does Alazun run?* is unknown)",
         },
       },
+      truth: [
+        { says: "{A} {P}. el {B} {P}.", truth: { all: [{ does: "P", who: "B" }, { open: { does: "P", who: "A" } }] }, cite: { anchor: "hooks.md#discourse-hooks", quote: "After `el` the new claim replaces the old one, so use the same `el …` for *actually* when you correct what someone expected." } },
+        { says: "{A} {P}. el {A} {Q}.", truth: { all: [{ does: "Q", who: "A" }, { open: { does: "P", who: "A" } }] }, cite: { anchor: "hooks.md#discourse-hooks", quote: "After `el` the new claim replaces the old one, so use the same `el …` for *actually* when you correct what someone expected." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "After `el` the new claim replaces the old one, so use the same `el …` for *actually* when you correct what someone expected." },
@@ -542,6 +546,11 @@ export const grammar = {
           program: "Row 1 on the body; the hook goes to the notes. Each named individual in a role of the exception whose role in the `to` reading is a universal or a list (rows 8, 10) is skipped there: the universal or member rule takes `X != M` (`holds(ewobo(z(X))) :- holds(isa(X,ebeze)), X!=alazu, on(Id).`), the template, member and universal-hinge terms skip M. The two never clash through M. With a first mention in that role (`zuvayal vowurol. ul zalazun vowurol vul.`) nothing is skipped, and the exception's own claim answers",
         },
       },
+      truth: [
+        { says: "zual {P}. ul {A}.", truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }, cite: { anchor: "hooks.md#discourse-hooks", quote: "It takes out only the people or things it names, in the same role as in that claim, and the rest of the claim still stands." } },
+        { says: "zual {K} {P}. ul {A}.", truth: { every: "X", of: "K", but: ["A"], holds: { does: "P", who: "X" } }, cite: { anchor: "hooks.md#discourse-hooks", quote: "It takes out only the people or things it names, in the same role as in that claim, and the rest of the claim still stands." } },
+        { says: "zual {P}. ul {A} {P} vul.", truth: { all: [{ every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }, { not: { does: "P", who: "A" } }] }, cite: { anchor: "hooks.md#discourse-hooks", quote: "Everyone else in the family still walks, so the two sentences never contradict each other." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "hooks.md#discourse-hooks", quote: "`ul …` makes an exception to the claim before it." },

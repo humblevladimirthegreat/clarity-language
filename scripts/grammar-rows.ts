@@ -20,8 +20,10 @@ import { badStampLines, blockWithStamp, pageBlocksOf, stampBlocks, stampReport, 
 import { grammarFilePath, grammarLiteralFiles, lintGrammarLiterals } from "../src/lint/grammar-literals.js";
 import { acceptedWith, formTriggers, grammarAbsolutes, hasVerdict, judgedPages, proseVerdicts, rowCites, splitTagged, verdictProblems, type AbsoluteFinding } from "../src/lint/grammar-absolutes.js";
 import { headingSummaries } from "../src/lint/agent-summaries.js";
-import { claimsOf, type FiledClaim } from "../src/grammar/claims.js";
+import { claimsOf, parserOutcome, type FiledClaim } from "../src/grammar/claims.js";
 import { likenessSentences, quoteProblem, quotes } from "../src/lint/claim-sentences.js";
+import { truthFindings } from "../src/truth-check/row-check.js";
+import { truthRules } from "../src/truth-check/rules.js";
 import { expandFiles, expandRows } from "../src/grammar/expand.js";
 import { HOME_KINDS, type HomeKind } from "../src/grammar/summary-homes.js";
 import { pageSentences, renderedSummaries, STAGE_PAGES, textRef, type SayTemplate } from "../src/grammar/summary-text.js";
@@ -82,7 +84,8 @@ const cli = defineCli({
       help:
         "check every row of the files src/grammar/index.ts lists (or only those named, by file or by a page their rows\n" +
         "cite; a file from the repo root or from src/grammar/, `hooks/discourse.ts`): witnesses, same/differ pairs, cites,\n" +
-        "solver placeholders (src/grammar/check.ts), and that each claim quotes whole sentences (src/lint/claim-sentences.ts)",
+        "solver placeholders (src/grammar/check.ts), and that each claim quotes whole sentences (src/lint/claim-sentences.ts), and that\n" +
+        "each truth rule does, parses, and says something of every gap of its pattern (src/truth-check/row-check.ts)",
     },
     page: {
       type: "string",
@@ -384,12 +387,16 @@ function runCheck(names: string[]): boolean {
   printList("findings:", findings.map((f: Finding) => `${f.file} ${f.row} [${f.kind}] ${f.message}`));
   const claims = claimsOf(files);
   const quotesWrong = claims.flatMap(({ file, claim }) => {
-    const problem = quoteProblem(claim, readPage);
+    const problem = quoteProblem(claim.cite, readPage);
     return problem ? [`${file} ${problem}`] : [];
   });
   if (claims.length) console.log(`grammar-rows --check: ${claims.length} claim(s), ${quotesWrong.length} whose quote is wrong`);
   printList("claims whose quote is wrong (quote whole sentences of the section, and check that the claim still says what they do):", quotesWrong);
-  return findings.length === 0 && quotesWrong.length === 0;
+  const truths = truthRules(GRAMMAR_SOURCES.filter(({ file }) => files.some((f) => f.file === file)));
+  const truthsWrong = truthFindings(truths, parserOutcome(tables), readPage);
+  console.log(`grammar-rows --check: ${truths.length} truth rule(s), ${truthsWrong.length} finding(s)`);
+  printList("truth rules that do not hold together (docs/meta/solver.md#truth-check):", truthsWrong);
+  return findings.length === 0 && quotesWrong.length === 0 && truthsWrong.length === 0;
 }
 
 /**

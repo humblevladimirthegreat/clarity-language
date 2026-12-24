@@ -76,6 +76,11 @@ export const grammar = {
       // The realizer writes the hook and B right after A, between two `/ɡ/` words right after the first; on `-n` it
       // writes A, the hook and B as one name, the hook as on `-l`.
       prefer: { preferSlot: "afterFirstPhrase", realize: "rangeDetail" },
+      truth: [
+        { says: "{A} el {B} {P}.", truth: { all: [{ not: { does: "P", who: "A" } }, { does: "P", who: "B" }] }, cite: { anchor: "hooks.md#instead-el", quote: "A, on the left, is what you named or expected first, and B, on the right, is what really belongs in that role." } },
+        { says: "{A} {P} el {Q}.", truth: { all: [{ not: { does: "P", who: "A" } }, { does: "Q", who: "A" }] }, cite: { anchor: "hooks.md#instead-el", quote: "A, on the left, is what you named or expected first, and B, on the right, is what really belongs in that role." } },
+        { says: "zual ul {A} {P}.", truth: { every: "X", of: "people", but: ["A"], holds: { does: "P", who: "X" } }, cite: { anchor: "hooks.md#except-ul", quote: "What you say about A then holds for A with B taken out. Whether it also holds for B is left open, so if you mean that it doesn't, say that too." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "in-clause-hooks.md#in-clause", quote: "each follows the one [rule for a hook between two phrases](/hooks#closed-open), including what its `-l` and `-m` say about B" },
@@ -95,7 +100,7 @@ export const grammar = {
         { anchor: "hooks.md#rather-ol", says: "`ol` between two same-role phrases = *A, or rather B*: B is a better way to say A, and both describe the same thing, so B is not an extra member (`zazozon gadamul ol guzemel.` = Azozon is tired, or rather, sleepy)." },
         { anchor: "hooks.md#instead-el", says: "`A el B` = *B instead of A*: A (left) is what you named or expected first, B (right) is what really belongs in that role; the reverse of the English order (`dedudal el dogudal` = coffee instead of tea).", name: "b-instead-of" },
         { anchor: "hooks.md#instead-el", says: "`ol` vs `el`: with `ol` B is the same thing, better worded; with `el` B is a different thing in A's place (`zazozon gadamul el guzemel.` = sleepy instead of tired).", name: "vs-with-b" },
-        { anchor: "hooks.md#except-ul", says: "`A ul B` = *A except B*: what you say holds for A with B taken out (`zuvayal ul zazozon` = the family except Azozon; `zuvayal ul zazozon vuguyol.` vs `zuvayal al zazozon vuguyol.`).", name: "except-b-what" },
+        { anchor: "hooks.md#except-ul", says: "`A ul B` = *A except B*: what you say holds for A with B taken out (`zuvayal ul zazozon` = the family except Azozon; `zuvayal ul zazozon vuguyol.` vs `zuvayal al zazozon vuguyol.`); whether it also holds for B is left open.", name: "except-b-what" },
         { anchor: "hooks.md#except-ul", says: "The four vowels between two phrases: `a`{data-form=form.vowelSeries.open} add a member (*including*), `o`{data-form=form.vowelSeries.back} a better wording (*rather*), `e`{data-form=form.vowelSeries.front} swap the item (*instead*), `u`{data-form=form.vowelSeries.close} take out an exception (*except*).", name: "four-vowels-between" },
         { anchor: "hooks.md#closed-open", says: "Closed `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (`al` / `ol` / `el` / `ul`) = like plain *including B* or *except B* (`zuvayal ul zazozon`).", name: "closed-like-plain" },
         { anchor: "hooks.md#closed-open", says: "Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`am` / `om` / `em` / `um`) = *and maybe more* (`zuvayal um zazozon` = the family except Azozon, and maybe others; `zuvayal am zazozon`; `dedudal em dogudal`).", name: "open-and-maybe" },

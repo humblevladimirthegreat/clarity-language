@@ -2,13 +2,12 @@
 // (`quoteProblem`), and the sentences that say one thing works like another (`likenessSentences`), which
 // `npm run grammar-rows -- --claims` lists with the claims of each. It reads pages and parses nothing.
 import { normalizeQuote, splitAnchor } from "../grammar/check.js";
-import type { Claim } from "../grammar/types.js";
+import type { Cite, Claim } from "../grammar/types.js";
 import { proseSentences } from "./grammar-absolutes.js";
 import { pageSections } from "./learning-order.js";
 
-/** What is wrong with a claim's quote on its page: no such section, or a quote that is not one or more whole sentences of it, one after the other. */
-export function quoteProblem(claim: Claim, markdownOf: (page: string) => string | undefined): string | undefined {
-  const { anchor, quote } = claim.cite;
+/** What is wrong with the quote of a claim or a truth rule on its page: no such section, or a quote that is not one or more whole sentences of it, one after the other. */
+export function quoteProblem({ anchor, quote }: Cite, markdownOf: (page: string) => string | undefined): string | undefined {
   const { page, id } = splitAnchor(anchor);
   const markdown = markdownOf(page);
   if (markdown === undefined) return `${anchor}: no page ${page}`;

@@ -110,6 +110,9 @@ export const grammar = {
           program: "`clash(none(Id)) :- holds(isa(X, K)), on(Id).` (`zul godozel vuzuvem.`)",
         },
       },
+      truth: [
+        { says: "zul {K} {P}.", truth: { every: "X", of: "K", holds: { not: { does: "P", who: "X" } } }, cite: { anchor: "universals-domains.md#universals-domains-generics", quote: "*No cat* has the same shape, with the denying join `zul` in the place of `zual`:" } },
+      ],
       status: "allowed",
       cite: [{ anchor: "universals-domains.md#universals-domains-generics", quote: "*No cat* has the same shape, with the denying join `zul` in the place of `zual`:" }, { anchor: "universals-domains.md#not-every", quote: "With `zul`, the property reading and the *there is* reading say the same thing: `zul godozel gubulel.` is both *no dog is black* and *there is no black dog*." }],
       agentText: [

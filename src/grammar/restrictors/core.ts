@@ -70,6 +70,12 @@ export const grammar = {
           },
         },
       ],
+      truth: [
+        { says: "{A} {P} {T} hal.", truth: { all: [{ does: "P", who: "A", when: "T" }, { every: "W", of: "times", but: ["T"], holds: { not: { does: "P", who: "A", when: "W" } } }] }, cite: { anchor: "restrictors.md#only-when-never-hal", quote: "It comes last, the way a [join](joins.md) word comes after its items, and its closed `-l` means what it means on a join: the list is complete, so these are all the times the claim holds." } },
+        { says: "{A} {P} hal.", truth: { every: "W", of: "times", holds: { not: { does: "P", who: "A", when: "W" } } }, cite: { anchor: "restrictors.md#only-when-never-hal", quote: "The list of times is empty and still closed, so there's no time when the claim holds, and bare `hal` means *never*:" } },
+        { says: "{A} {P} hual.", truth: { every: "W", of: "times", holds: { does: "P", who: "A", when: "W" } }, cite: { anchor: "restrictors.md#always-hual", quote: "It covers every time, including whatever time a plain sentence is about, so *Ahelan always sings* and *Ahelan doesn't sing* can't both be true." } },
+        { says: "{A} {P} {T} hual.", truth: { every: "W", of: "times", but: ["T"], holds: { does: "P", who: "A", when: "W" } }, cite: { anchor: "restrictors.md#always-hual", quote: "The excepted times are left out, not denied: the sentence claims nothing about rainy days, so whether Azozon walks in the rain is left open." } },
+      ],
       status: "allowed",
       cite: [
         { anchor: "restrictors.md#only-when-never-hal", quote: "In Ageben you name each of those times with an **occasion** word, a time or case word on the adverb letter `h`, and then end the list with the restrictor **`hal`**." },
