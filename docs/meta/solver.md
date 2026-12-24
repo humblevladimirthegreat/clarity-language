@@ -26,7 +26,7 @@ A row touches these places:
 - **Dispatch.** One call in `Translator.reading()` in `src/interpret/translate.ts`; a row inside one term goes in `term()`.
 - **Parts.** Every part the row reads is marked with `tr.use(…)`, and a nested reading it writes is pushed onto `tr.visited`, so the unused-parts check counts it; a row that returns early runs that check itself. A list or a detail that the row writes by its own path, and not through `term()` or `detail()`, is marked with `tr.write(…)`, or it is reported [dropped](#dropped-parts).
 - **Name.** A new predicate name joins `RESERVED` in `src/interpret/translate-helpers.ts`, so a root with that name is written through `act/N`.
-- **Test.** `src/interpret/translate-<name>.test.ts`.
+- **Test.** `src/interpret/translate-<name>.test.ts`, then `npm run word-test`, which tries each word of the examples the row now takes ([the word test](#word-test)).
 - **Table.** The row's `solve` and its `table` line, with the next free number of the [translation table](#translation-table), on the grammar row it reads; a function the `solve` names joins `SOLVE_FNS` in `src/interpret/solve-fns.ts`.
 
 ## The word test
@@ -38,6 +38,8 @@ Two typed lists in `src/interpret/word-test-lists.ts` name what may go unnoticed
 
 - **Harmless words** (`HARMLESS_WORDS`): a `Slot`, the change it covers (a removal, a swap or both), the word put in where only some swaps are harmless, and a reason that quotes whole sentences of a page. `npm test` holds each quote to its page. Name the narrowest slot the quote speaks of, since a wide one hides wrong answers.
 - **Known wrong answers** (`KNOWN_WORDS`): a mark on a fault not yet fixed, asked before the harmless list. Take it off with the fix.
+
+The build runs the word test as its `word test` job (`npm run word-test`), since it takes about a minute, too long for `npm test`. The [build job cache](test-caches.md#build-job-cache) skips the job while its inputs are unchanged: the pages' example sentences, the parser, the grammar rows, the lexicon, the translator, and the two lists above. So an edit to a page's prose does not run it. `npm run verify -- --since` runs it when an input changed, and `npm run verify -- --changed` never does, so run it yourself after a change to a row or to the translator.
 
 ## Dropped parts
 <a id="dropped-parts"></a>
