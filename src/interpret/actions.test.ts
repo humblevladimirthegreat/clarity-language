@@ -160,6 +160,7 @@ describe("readActions on a method", () => {
       [`[${CARRY} | x-and.open | ${OPEN}]`, "anyOrder(luggage, door)"],
       [`[${CARRY} | x-and-then-not | ${OPEN}]`, "thenNot(luggage, not door)"],
       [`[${CARRY} | x-or-else | ${OPEN}]`, "backup(luggage, door)"],
+      [`[${CARRY} | x-or-exactly-one | ${OPEN}]`, "backup(luggage, door)"],
       [`[${CARRY} | x-and-then | SCOPE[${OPEN} | x-or-else | ${SEE}]]`, "sequence(luggage, backup(door, eye))"],
       [`[${CARRY} | x-and-then | SCOPE[${OPEN} | x-and.open | ${SEE}] | x-and-then | ${CARRY}]`, "sequence(luggage, anyOrder(door, eye), luggage)"],
       [`[${CARRY} | x-and-then | ${OPEN} | [th-if | bl-that-clause] | z-←tag.O | g-big]`, "sequence(luggage, if(door))"],
