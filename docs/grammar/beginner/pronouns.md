@@ -31,7 +31,7 @@ Sections named by data:
 - #a-new-one: 1 construction home, 2 rejections, 19 grammar row cites (src/grammar/)
 - #share: 1 construction home, 2 rejections, 13 grammar row cites (src/grammar/)
 - #special-pronouns: 3 closed words, 1 interpreter class, 9 grammar row cites (src/grammar/)
-- #generic-pronoun: 1 rejection, 1 closed word, 9 grammar row cites (src/grammar/)
+- #generic-pronoun: 2 rejections, 1 closed word, 12 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- pronouns.md
 -->
@@ -254,7 +254,7 @@ English *they* can point back to someone from a recent sentence without repeatin
 | Piece | What it says |
 |-------|--------------|
 | Role letter | The person’s role in this sentence |
-| `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} | The `u`{data-form=form.vowelSeries.close} after `w`{data-form=form.wordMark.roleMarker} is this episode: the latest act is enough. It is the same `u`{data-form=form.vowelSeries.close} as in role compounds, where other vowels reach further; a role pointer always uses `u`{data-form=form.vowelSeries.close} |
+| `wu`{data-form=form.wordMark.roleMarker+form.vowelSeries.close} | The `u`{data-form=form.vowelSeries.close} after `w`{data-form=form.wordMark.roleMarker} is this episode: the latest act is enough. It is the same `u`{data-form=form.vowelSeries.close} as in role compounds, where other vowels reach further |
 | **Part consonant** | The role letter they had in the earlier event |
 | **Pointer vowel** | Which event: `e`{data-form=form.vowelSeries.front} *pick the one* (the latest), `a`{data-form=form.vowelSeries.open} *add another* (the other one), `o`{data-form=form.vowelSeries.back} *own* (this sentence), `u`{data-form=form.vowelSeries.close} *not said* (unsaid) |
 | `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} | The ending, as on a resume: who it is isn't in this word, and the vowel says where to find them |
@@ -640,16 +640,26 @@ English *we* can mean “you and I” or “I and my people, not you.” Inclusi
 **Compare with:** *I and my people* / *you all* / *Azozon and associates* use `-x`{data-form=form.pluralMark.plural}. Inclusive *you and I* is `aya`.
 
 ### Generic pronoun {#generic-pronoun}
-<!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. A general claim → `zeyen`; your own experience → *I*. No number, no `-x`{data-form=form.pluralMark.plural}. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. -->
+<!-- Agent summary: generic pronoun = `eye` + `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} in `/z/`, `/d/` or `/b/` (`zeyen`): any person, as a rule, exceptions allowed; English *one*, generic *you*, *people*. Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep. A general claim → `zeyen`; your own experience → *I*. No number, no `-x`{data-form=form.pluralMark.plural}; how many people → `eyel`. Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #generic-pronoun | rows 848f23e105aa | prose d31e4cfdac68 | confirmed by agent 2026-12-24, prose unchanged
-rows: 1 (src/grammar/pronouns/resume.ts)
+stamp: #generic-pronoun | rows 4a2062418359 | prose 0f1451362348 | confirmed by agent 2026-12-24, prose changed
+rows: 2 (src/grammar/pronouns/resume.ts)
 form eye
 row genericPlural | word | allowed | rejects genericPlural
   slot: z|d|b root eye -n plural ; -n plural +x right eye
   accept: zeyen vezuvel.
   teach: zeyen vezuvel.
   reject: zeyenx vezuvel.
+row genericNumber | partner | closed | rejects genericNumber
+  slot: g family number
+  partner: before z|d|b root eye -n [forbidden, not adjacent]
+  predicate: enforceGenericNumber (kept as code)
+  note: The generic pronoun already means people at large.
+  decision: D-104
+  advice: Count people with `eyel` *person* (`zeyel gradol`).
+  also cites: pronouns.md#generic-pronoun
+  accept: zeyel gradol vowurol.
+  reject: zeyen gradol vowurol.
 -->
 
 English *one* and generic *you* (*one never knows*, *you feel awful when that happens*) say something about people in general, not about the person listening. Ageben gives that its own pronoun: **`eye`** *person* with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}, in `/z/`, `/d/`, or `/b/`. It means any person, as a rule, with exceptions allowed. (cue: same root as `eyel` *person*: a person in general)
@@ -678,7 +688,7 @@ The ending matters here. **`eyel`** *a person* and **`eyem`** *humanity* keep th
 >
 > "A person sleeps."
 
-The generic pronoun takes no number and no `-x`{data-form=form.pluralMark.plural}, because it already means people at large.
+The generic pronoun takes no number and no `-x`{data-form=form.pluralMark.plural}, because it already means people at large. To say how many people, use `eyel` *a person* instead.
 
 ### Practice {#beginner-practice}
 

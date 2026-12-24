@@ -10,13 +10,14 @@ import { isRankMarker, isUnpickedJoinHost } from "./enforce-word.js";
 import { ConstructionError, firstWord } from "./enforce.js";
 import { isGenitiveHookWord, itemHookJob, nextUnit, phraseRole, sameRolePhrases } from "./hook-jobs.js";
 import { bodySign } from "../forms/number-body.js";
+import { kinNumber } from "./kin-number.js";
 import { rolePronounRoots, isTopicPronoun, isGenericPronoun, isQuantifierFence } from "./resolve.js";
 import { isLoneTopic, readsSentenceBefore, sentenceBeforeReply, sentenceRightBefore, verblessKind, type VerblessContext } from "./verbless.js";
 import { joinHook, actWord } from "./series.js";
 import type { Position } from "../grammar/types.js";
 import { ENDING, ROLE, SERIES, VOWEL } from "../grammar/jobs.generated.js";
 import { hasVowel } from "../forms/vowel-parts.js";
-import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, ParseResult, Series, TurnWordMods, Unit } from "./types.js";
+import type { Clause, CoordShared, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, ParseResult, Series, TurnWordMods, Unit } from "./types.js";
 import { doubledVerbSlot } from "./verb-items.js";
 import { hingeSense, hostedJoin, isAskingAct, restrictorOccasions } from "./scope.js";
 import { unitWord } from "./slot-match.js";
@@ -649,6 +650,7 @@ export function structureVisitor(tables: ClassifyTables, places: { seen: Set<Lex
           // A noun takes at most one as-of word, a pair or a resume (as-of.md#as-of).
           if (node.pkg.adjs.filter((adj) => isAsOfOverlay(adj.word)).length > 1) throw new ConstructionError("asOfPerHost", "two as-of pairs on one noun");
           node.pkg.adjs.forEach((adj, i) => enforceHingeStack(node.pkg.adjs[i - 1], adj));
+          enforceGenericNumber(node.pkg);
           // A hook + `/b/` before a list's join word rides on the last item as a hosted pair (buildNpCoord). The pair is
           // no unit of the clause's list, so the unit-list hook rows run here: a resume hook takes no landmark.
           for (const adj of node.pkg.adjs) {
@@ -763,6 +765,16 @@ export function enforceTagHost(node: AstNode): void {
     throw new ConstructionError("tagPronoun", `${head.raw} ${node.pkg.tag.raw}`);
   }
   enforceTagCount(node.pkg.tag, `${head.raw} ${node.pkg.tag.raw}`);
+}
+
+/**
+ * The generic pronoun takes no number, since it already means people at large (the row `genericNumber`,
+ * pronouns.md#generic-pronoun; D-104). A kin number names a relative and counts nobody: `zeyen growubal`.
+ */
+export function enforceGenericNumber(pkg: NpPackage): void {
+  if (!isGenericPronoun(pkg.head)) return;
+  const number = [...pkg.glAdjs, ...pkg.adjs].find((adj) => adj.word.family.kind === "number" && kinNumber(adj.word) === undefined);
+  if (number) throw new ConstructionError("genericNumber", `${pkg.head.raw} ${number.word.raw}`);
 }
 
 /** The `tagPlural` row's phrase case: a tag **-l** with **-x** right after the phrase or list it names. */

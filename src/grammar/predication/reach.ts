@@ -379,29 +379,29 @@ export const grammar = {
       reject: ["wowurothul", "thowurothul", "zalazun vowurol wowurothul.", "zalazun vowurol thowurothul."],
     },
     {
-      // A special pronoun (`rolePronounRoots()`, resolve.ts, as literals) left of the seam, on `-n`. The slot holds on any
+      // A special pronoun (`rolePronounRoots()`, resolve.ts, as literals) or the generic one left of the seam, on `-n`. The slot holds on any
       // x family; the site runs it on a scope word only. The first cite places the row with the § Role compounds hand
       // entry it replaces half of; the second states the rule.
       id: "reserved.labelReachStem",
       shape: "word",
       rejection: "labelReachStem",
-      slots: [{ endings: ["named"], leftRoots: [{ pronoun: "speaker" }, { pronoun: "listener" }, { pronoun: "youAndMe" }] }],
+      slots: [{ endings: ["named"], leftRoots: [{ pronoun: "speaker" }, { pronoun: "listener" }, { pronoun: "youAndMe" }, { pronoun: "generic" }] }],
       slotsList: "rejected",
       status: "open",
-      note: "A special pronoun is neither an event nor a label.",
-      advice: "Put the reach on a content word.",
-      message: "a reach seam labels a content root, not a special pronoun",
+      note: "A special pronoun or the generic pronoun is neither an event nor a label.",
+      advice: "Put the reach on a content word (`zeyethul`).",
+      message: "a reach seam labels a content root, not a special pronoun or the generic pronoun",
       messageAt: "label-seams.md#reach-vowels",
       cite: [
         { anchor: "label-seams.md#reach-role", quote: "A [role compound](roles.md#role-compounds) takes the same four vowels, written right after `w`." },
-        { anchor: "label-seams.md#reach-vowels", quote: "A [special pronoun](pronouns.md#special-pronouns) with `-n`, such as `uwen` *I*, takes none, because the seam (the mid-word `th` with its reach vowel) labels a content word." },
-        { anchor: "label-seams.md#reach-vowels", quote: "Its root on `-l` is an ordinary word and takes one as usual (`zuwethul`, *a microphone, this time*)." },
+        { anchor: "label-seams.md#reach-vowels", quote: "A [special pronoun](pronouns.md#special-pronouns) with `-n`, such as `uwen` *I*, takes none, and neither does the [generic pronoun](pronouns.md#generic-pronoun) `eyen` *one*, because the seam (the mid-word `th` with its reach vowel) labels a content word." },
+        { anchor: "label-seams.md#reach-vowels", quote: "The same roots on `-l` are ordinary words and take one as usual (`zuwethul`, *a microphone, this time*)." },
       ],
       agentText: [
-        { anchor: "label-seams.md#reach-vowels", says: "None on a special pronoun with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; sake roots use the spot for their own stances; a role compound writes the same vowels right after `w`{data-form=form.wordMark.roleMarker} and takes no `th`{data-form=form.wordMark.reachSeam} seam after its stem (`gwozeduyol` = is a teacher)." },
+        { anchor: "label-seams.md#reach-vowels", says: "None on a special pronoun or the generic pronoun with `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; sake roots use the spot for their own stances; a role compound writes the same vowels right after `w`{data-form=form.wordMark.roleMarker} and takes no `th`{data-form=form.wordMark.reachSeam} seam after its stem (`gwozeduyol` = is a teacher)." },
       ],
-      accept: ["zuwethul vowurol."],
-      reject: ["zuwethun gelazem.", "zuwethun vowurol.", "zuwethun"],
+      accept: ["zuwethul vowurol.", "zeyethul vowurol."],
+      reject: ["zuwethun gelazem.", "zuwethun vowurol.", "zuwethun", "zeyethun vowurol."],
     },
   ],
   prose: {

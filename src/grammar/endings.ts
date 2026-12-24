@@ -508,7 +508,7 @@ export const grammar = {
       slotsList: "rejected",
       slots: [{ roles: ["subject", "object", "extraNoun", "verb", "joiner", "adjective", "adverb", "nextDescriber", "stance", "act"], set: "parser.JOIN_SERIES", endings: ["nameInstance"] }],
       status: "open",
-      note: "**-ln** names one thing a name applies to, and a join word names no thing: it closes a list or stands for a member of one.",
+      note: "**-ln** names one thing a name applies to. A join word closes a list or stands for a member of one, and as a name it takes `-n` and names the whole list (`dan`), so it has no one thing for `-ln` to pick.",
       advice: "Put `-ln` on the noun that names the thing (`dazozoln`); a join word ends in `-l`, `-m`, `-n` or `-r` (`dal`).",
       message: "-ln goes on a noun, one thing a name applies to (`dazozoln`); a join word takes no -ln, it ends in -l, -m, -n or -r (`dal`)",
       cite: { anchor: "proper-names.md#name-instance--ln", quote: "End the word in `-ln` instead of `-n`, on `/z/`, `/d/`, or `/b/`, or on `/x/` and `/y/` (the last two examples of this section)." },

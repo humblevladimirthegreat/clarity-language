@@ -27,7 +27,7 @@ Sections named by data:
 - #turn-y: 2 rejections, 12 grammar row cites (src/grammar/)
 - #vocative: 5 construction homes, 1 rejection, 2 interpreter classes, 1 frame key, 18 pair-table rules, 7 discourse slot cells, 33 grammar row cites (src/grammar/), 1 word test quote (word-test-lists.ts)
 - #interjections-reactions: 4 construction homes, 1 interpreter class, 1 frame key, 14 grammar row cites (src/grammar/)
-- #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 18 grammar row cites (src/grammar/)
+- #speech-act-statement-question-command: 8 construction homes, 1 rejection, 4 closed words, 1 interpreter class, 1 frame key, 8 pair-table rules, 21 grammar row cites (src/grammar/)
 - #turn-edge: 5 grammar row cites (src/grammar/)
 - #act-word-order: 14 grammar row cites (src/grammar/)
 - #continue-x: 2 construction homes, 11 grammar row cites (src/grammar/)
@@ -254,9 +254,9 @@ That's still one reaction, and it doesn't say that anything is big. To react and
 
 ### Speech act: statement, question, command
 <a id="speech-act-beginner"></a>
-<!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y`{data-form=form.roleLetter.act} + a vowel + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
+<!-- Agent summary: speech act = the one thing a turn does: state, ask, command, forbid. Act word = `y`{data-form=form.roleLetter.act} + a vowel + `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, immediately before the body: `yal` statement, `yel` question (yes/no and fill-in ask), `yol` command / instruction, `yul` prohibition (don't…): `yol vowurol.` = Walk!, `yul vowurol.` = Don't walk, `yel zodozel vowurol.` = Does a dog walk? A period already marks a statement → `yal` is usually left out: `yal zodozel vowurol.` = `zodozel vowurol.`. A command or prohibition with no `/z/` word is for the listener to do; a `/z/` word names who is to do it (`yol vowurol zazozon.` = Azozon is to walk). A call can come first in the same turn: `yalazun yol vowurol.` = Alazun, walk! -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows e1b03cf76d9a | prose b0c97a72cae6 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #speech-act-statement-question-command | rows f0ab8a86913a | prose 055f3dcccef2 | confirmed by agent 2026-12-24, prose changed
 rows: 7 (src/grammar/speech/turns.ts)
 form and / orExactlyOne / rankMore / not | set parser.FORCE_CONSTRUCTIONS
 row sentence.leftEdge.Force | placement | allowed
@@ -297,9 +297,9 @@ row force.orExactlyOne | word | allowed
 row force.rankMore | word | allowed
   slot: root rankMore {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
-  also cites: firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
+  also cites: speech-moves.md#speech-act-statement-question-command, speech-moves.md#speech-act-statement-question-command, firm-soft.md#firm-or-soft-act, firm-soft.md#act-for-now
   accept: yol vowurol.
-  teach: yol vowurol. ; yom vowurol. ; yor vowurol. ; yom vowurol zayan.
+  teach: yol vowurol. ; yom vowurol. ; yor vowurol. ; yom vowurol zayan. ; yol vowurol zazozon.
 row force.not | word | allowed
   slot: root not {parser.FORCE_CONSTRUCTIONS}
   reads: frame:force | key edge:force
@@ -308,7 +308,7 @@ row force.not | word | allowed
   teach: yul vowurol. ; yum vowurol. ; yur vowurol. ; yum zayan vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose b0c97a72cae6 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #speech-act-statement-question-command | rows 0657acd70376 | prose 055f3dcccef2 | confirmed by agent 2026-12-24, prose changed
 rows: 1 (src/grammar/speech/frames.ts)
 family force | seat edge | order text | forms edge:force/clause, ask:yesNo/clause, ask:fillAsk/clause, ask:rhetorical/clause, reading:bareQuestion/clause, reading:greeting/clause, lexReading:greeting/clause
   in a short reply: dropped
@@ -344,6 +344,8 @@ Change the `o`{data-form=parser.JOIN_SERIES.rankMore} to `u`{data-form=parser.JO
 > y-prohibition | v-walk
 >
 > "Don't walk."
+
+A command or a prohibition with no `/z/` word is for the person you're talking to. To give the job to someone else, name them on `/z/`, as in a statement: `yol vowurol zazozon.` is *Azozon is to walk*.
 
 With `yel` you ask. This is a yes/no question:
 

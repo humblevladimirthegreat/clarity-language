@@ -379,28 +379,28 @@ export const grammar = {
       accept: [],
       reject: [],
     },
-    // The § Role compounds hand entry: a special pronoun (root + `-n`) as the stem, the special pronouns
+    // The § Role compounds hand entry: a special pronoun or the generic one (root + `-n`) as the stem, the special pronouns
     // (`rolePronounRoots()`, resolve.ts) as literals. The slot holds on any x family; the site runs it on a role word only.
     {
       id: "roleCompoundStem",
       shape: "word",
       rejection: "roleCompoundStem",
-      slots: [{ endings: ["named"], rightRoots: [{ pronoun: "speaker" }, { pronoun: "listener" }, { pronoun: "youAndMe" }] }],
+      slots: [{ endings: ["named"], rightRoots: [{ pronoun: "speaker" }, { pronoun: "listener" }, { pronoun: "youAndMe" }, { pronoun: "generic" }] }],
       slotsList: "rejected",
       status: "open",
       note: "It is neither an event nor a label.",
       advice: "Use the root on `-l` as the stem (`zwuzuwel`).",
-      message: "a role compound names a role of an event; a special pronoun is not an event",
+      message: "a role compound names a role of an event; a special pronoun or the generic pronoun is not an event",
       messageAt: "roles.md#role-compounds",
       cite: [
-        { anchor: "roles.md#the-extra-b-party-b", quote: "A [special pronoun](pronouns.md#special-pronouns) such as `uwen` (*the speaker*) names a person, not an event, so `zwuzuwen` is not a word." },
-        { anchor: "roles.md#the-extra-b-party-b", quote: "The same root on `-l` is an ordinary content word with a verb sense (*perform*), so it can be a stem: `zwuzuwel` is *someone who performs*." },
+        { anchor: "roles.md#the-extra-b-party-b", quote: "A [special pronoun](pronouns.md#special-pronouns) such as `uwen` (*the speaker*) or the [generic pronoun](pronouns.md#generic-pronoun) `eyen` (*one*) names a person, not an event, so `zwuzuwen` and `zwuzeyen` are not words." },
+        { anchor: "roles.md#the-extra-b-party-b", quote: "The root of `uwen` on `-l` is an ordinary content word with a verb sense (*perform*), so it can be a stem: `zwuzuwel` is *someone who performs*." },
       ],
       agentText: [
-        { anchor: "roles.md#the-extra-b-party-b", says: "Stem = an event or a state (`zwuzonumul` someone who is angry); a special pronoun is not a stem (`zwuzuwen` is not a word), the same root on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is (`zwuzuwel` someone who performs)." },
+        { anchor: "roles.md#the-extra-b-party-b", says: "Stem = an event or a state (`zwuzonumul` someone who is angry); a special pronoun or the generic pronoun is not a stem (`zwuzuwen` is not a word), the root of `uwen` on `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is (`zwuzuwel` someone who performs)." },
       ],
       accept: ["zwuzuwel vezuvel."],
-      reject: ["zwuzuwen vezuvel.", "zwuzuwen"],
+      reject: ["zwuzuwen vezuvel.", "zwuzuwen", "zwuzeyen vezuvel."],
     },
 
     // ---- the viewpoint lateral (`classify.ts` reads it `xFamily:lateral`): arrow root + mid-word `th` + anchor + ending ----

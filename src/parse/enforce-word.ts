@@ -447,7 +447,7 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // opaque not under `/th/`. The rows' slots name the bracket, so they pick out span words only.
   enforceWordRow("reserved.spanSlot", word, tables);
   enforceWordRow("reserved.spanSlotTopicAside", word, tables);
-  // `-ln` on a join word names no thing (proper-names.md#name-instance--ln), whatever its letter.
+  // `-ln` on a join word has no one thing to name (proper-names.md#name-instance--ln), whatever its letter.
   enforceWordRow("reserved.joinNameInstance", word, tables);
   enforceNameInstance(word);
   // A stacked join `-r` on `z d b v x g h` (joins.md#unspecified-member-r-phrase); on `/th/`, `pushGap` (resolve.ts).

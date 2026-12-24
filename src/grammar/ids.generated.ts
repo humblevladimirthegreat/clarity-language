@@ -47,6 +47,7 @@ export type RejectionId =
   | "emptyIsland"
   | "feelingNounNoVerb"
   | "finalPeriod"
+  | "genericNumber"
   | "genericPlural"
   | "genitiveHost"
   | "glNoNoun"
@@ -213,8 +214,8 @@ export const REJECTION_IDS = [
   "clauseSingleItem", "closeMarkOrder", "closeMarkStray", "closedSpanBracket", "dateExponent", "dateFields",
   "degreeNumber", "degreePlaceShape", "dependentStanceOnly", "directiveChannel", "directiveMay", "directiveMirative",
   "discourseAmountLandmark", "discourseHookCall", "discourseZeroAmount", "emotionTail", "emptyIsland",
-  "feelingNounNoVerb", "finalPeriod", "genericPlural", "genitiveHost", "glNoNoun", "groundsChannel", "handDepth",
-  "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW",
+  "feelingNounNoVerb", "finalPeriod", "genericNumber", "genericPlural", "genitiveHost", "glNoNoun", "groundsChannel",
+  "handDepth", "handDepthChannel", "hingeOffsetWarrant", "hingeStack", "holderHost", "holderSeamSpeaker", "holderSeamW",
   "holderTwice", "hookBeforeJoin", "hookDiscourseStack", "hookPlainLandmark", "hookPrefixSlot", "hookResumeNoun",
   "hookSameRole", "hookSameRoleStack", "hookStandIn", "hookedJoinClause", "hookedJoinLandmark",
   "hookedJoinPointBackLandmark", "hookedJoinRestrictor", "hookedJoinSlot", "hookedJoinTime", "hookedJoinUnbound",
