@@ -173,6 +173,7 @@ export const grammar = {
       cite: [
         { anchor: "in-clause-hooks.md#hook-resume", quote: "after the verb, the hook points back to a landmark already named" },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "Each vowel keeps the meaning it has before a `bl-` word" },
+        { anchor: "in-clause-hooks.md#hook-resume", quote: "With the four one-vowel hooks above, that makes ten: every extra-noun hook points back." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "Naming a new landmark replaces the one in play." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "With no landmark in play, a hook with `-r` means the place you both already know, the way [resume](/pronouns#resume-r) `-r` with no earlier word means the one you both know." },
         { anchor: "in-clause-hooks.md#hook-resume", quote: "In short, a hook with `-r` looks for a landmark, whatever named it, takes the latest one, looks back as far as the last goodbye, and with none means the place you both know." },
