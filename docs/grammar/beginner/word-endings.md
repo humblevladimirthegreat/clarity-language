@@ -223,7 +223,7 @@ In a written text, the first time a name greets is its hello. When the same name
 
 ### Writing {#citation-forms}
 <a id="prefix-less-citation"></a>
-<!-- Agent summary: citation = lowercase root + ending, no first letter: `azozol`, `azozom`, `azozon` (a name is lowercase too). English for a citation = the bare sense, no article: *swan*, *grace*, *Azozon*. In a sentence, a first letter for the word's role is added. Greeting = named citation + period (`SELFn.`). Table: the three endings on `azozo`. -->
+<!-- Agent summary: citation = lowercase root + ending, no first letter: `azozol`, `azozom`, `azozon` (a name is lowercase too). English for a citation = the bare sense, no article: *swan*, *grace*, *Azozon*. In a sentence, a first letter for the word's role is added. Greeting = named citation + period (`SELFn.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #citation-forms | rows de26d1da9a70 | prose bff25c591393 | first stamp by agent 2026-12-12
 rows: 1 (src/grammar/endings.ts)

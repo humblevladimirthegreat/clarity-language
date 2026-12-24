@@ -364,7 +364,7 @@ A call can come first in the same turn, before the act word:
 > "Alazun, walk!"
 
 #### The opening of a turn {#turn-edge}
-<!-- Agent summary: one template for a turn's opening, slot by slot: calls and reactions (any number) → the act word (left out for a plain statement) → the body: `yalazun yemel yol vowurol.`. A `/y/` word after the body starts the next turn (#turn-y). Later pages add their own slot to this template. -->
+<!-- Agent summary: one template for a turn's opening, slot by slot: calls and reactions (any number) → the act word (left out for a plain statement) → the body: `yalazun yemel yol vowurol.`. A `/y/` word after the body starts the next turn (#turn-y). -->
 
 Each turn opens in the same order. Each `/y/` word you know so far has its own slot, a fixed place in that order, and the body comes last:
 

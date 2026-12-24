@@ -122,7 +122,7 @@ On its own, outside a sentence (in a list, or as a reply), a number drops its ro
 > "Three."
 
 ### Ordinals {#ordinals}
-<!-- Agent summary: rank (which place in a series) = the count word with rank marker `ro`{data-form=form.numberMarker.rank} in place of `ra`{data-form=form.numberMarker.plus}, digits unchanged: `grobal` 1st, `grodol` 2nd, `grogel` 3rd. `danalx gragel` three books vs `danal grogel` the third book. `r`{data-form=form.letter.approximant} right after the role letter = a number word; no other word has a consonant there. Cues: `a`{data-form=form.vowelSeries.open} ≈ add (count), `o`{data-form=form.vowelSeries.back} ≈ rank. -->
+<!-- Agent summary: rank (which place in a series) = the count word with rank marker `ro`{data-form=form.numberMarker.rank} in place of `ra`{data-form=form.numberMarker.plus}, digits unchanged: `grobal` 1st, `grodol` 2nd, `grogel` 3rd. `danalx gragel` three books vs `danal grogel` the third book. `r`{data-form=form.letter.approximant} right after the role letter = a number word; no other word has a consonant there. Cues: `a`{data-form=form.vowelSeries.open} ≈ add, `o`{data-form=form.vowelSeries.back} ≈ rank. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #ordinals | rows 17567b9c2f11 | prose fd0c113e9b86 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/numbers/core.ts)
@@ -162,7 +162,7 @@ The noun changes too. Three books are a group, so `danalx` has [`-x`{data-form=f
 When `r`{data-form=form.letter.approximant} comes right after the role letter, the word is a number: no other word has a consonant there.
 
 ### More than one (`gral`) {#more-than-one}
-<!-- Agent summary: `gral` = count marker `ra`{data-form=form.numberMarker.plus} with no digits = more than one, count not named. Not the same as `-x`{data-form=form.pluralMark.plural} on the noun: `-x`{data-form=form.pluralMark.plural} = a group (a set in this situation, no count), `gral` = how much; both may sit on one noun (`zogozelx gral`). English *some cats* → noun + `-x`{data-form=form.pluralMark.plural} (`zogozelx vuzuvem.`); `gral` when the amount being more than one is what you mean. -->
+<!-- Agent summary: `gral` = count marker `ra`{data-form=form.numberMarker.plus} with no digits = more than one, count not named. Not the same as `-x`{data-form=form.pluralMark.plural} on the noun: `-x`{data-form=form.pluralMark.plural} = a group (a set in this situation, no count), `gral` = how much; both may sit on one noun (`zogozelx gral`). English *some cats* → the noun + `-x`{data-form=form.pluralMark.plural} (`zogozelx vuzuvem.`); the amount being more than one is what you mean → `gral`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
 stamp: #more-than-one | rows 09bd491fa77b | prose c283bc85c902 | confirmed by agent 2026-12-18, prose unchanged
 rows: 1 (src/grammar/numbers/core.ts)
