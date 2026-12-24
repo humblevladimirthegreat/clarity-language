@@ -4641,10 +4641,13 @@
   "src/english-helper/analyze.test.ts": {
     "hash": "97564f665e4c",
     "reads": [
-      "data/",
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
       "docs/grammar/",
       "package.json",
-      "src/",
+      "src/english-helper/cases.tsv",
+      "src/generated/english-wordnet.json",
       "tsconfig.json"
     ],
     "tracked": true
