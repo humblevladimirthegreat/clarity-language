@@ -127,6 +127,12 @@ Uzozen's second cousin runs.	second cousin	form:growamoyagel	*second cousin* is 
 Uzozen's niece runs.	niece	form:growabayadol	*niece* has a kin row
 Uzozen's nephew runs.	nephew	form:growabayadol	*nephew* has a kin row
 Uzozen is Ahelan's sibling.	sibling	link:say-people-places.md#kin-words	*sibling* has a kin row
+Mom walks.	Mom	shape:zrowuban	*Mom* as a name gets the row for what you call a parent
+Uzozen called Dad.	Dad	shape:zrowuban	a kin name in the middle of a sentence too
+Dad's dog sleeps.	Dad's	shape:zrowuban	a kin name as an owner too
+My son walks.	son	link:say-people-places.md#kin-words	*son* has a kin row
+My daughter walks.	daughter	link:say-people-places.md#kin-words	*daughter* has a kin row
+My eldest child walks.	eldest child	link:say-people-places.md#kin-words	*eldest child* is a child's row, not the eldest sibling's
 # Initials
 The BZ writes.	BZ	form:z@_bz	capital initials are spelled as a letter code with `@`
 Uzozen sees the NM.	NM	form:d@_nm	the code takes the slot's role

@@ -91,13 +91,14 @@ export class ConstructionError extends SentenceParseError {
   /** The grammar section that states the rule (`page.md#id`). */
   readonly anchor: string;
 
-  constructor(rejection: RejectionId, detail: string) {
+  /** `anchor` is the section for this word, where a rule is stated word by word; without it, the rejection's own. */
+  constructor(rejection: RejectionId, detail: string, anchor?: string) {
     const entry = REJECTIONS[rejection];
     if (!entry) throw new Error(`rejection ${rejection} has no row in the grammar registry (src/grammar/registry.ts)`);
-    super(`${detail}: ${entry.summary} — ${entry.anchor}`);
+    super(`${detail}: ${entry.summary} — ${anchor ?? entry.anchor}`);
     this.name = "ConstructionError";
     this.rejection = rejection;
-    this.anchor = entry.anchor;
+    this.anchor = anchor ?? entry.anchor;
   }
 }
 

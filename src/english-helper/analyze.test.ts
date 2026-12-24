@@ -191,6 +191,23 @@ describe("WordNet tiers and routes", () => {
     assert.ok(row?.kind === "job" && row.phrase?.endsWith(" grohul growabal blazozon"), JSON.stringify(row));
   });
 
+  it("answers *son*, *daughter* and *eldest child* with their own kin rows", () => {
+    const rows = { son: ["man", "growabal"], daughter: ["woman", "growabal"], "eldest child": ["child", "grobal growabal"] } as const;
+    for (const [word, [person, numbers]] of Object.entries(rows)) {
+      const slot = slotsOf(`My ${word} walks.`).find((s) => s.text === word)!;
+      const jobs = slot.suggestions.filter((s) => s.kind === "job");
+      assert.deepEqual(jobs.map((s) => [s.form, s.link]), [[`z${root(person)}l ${numbers} blazozon`, "say-people-places.md#kin-words"]], word);
+    }
+  });
+
+  it("answers a capitalized *Mom* or *Dad* with the name you call a parent by, and no other name with a row", () => {
+    for (const [text, word] of [["Mom walks.", "Mom"], ["Uzozen called Dad.", "Dad"]] as const) {
+      const jobs = slotsOf(text).find((s) => s.text === word)!.suggestions.filter((s) => s.kind === "job");
+      assert.deepEqual(jobs.map((s) => s.form), ["zrowuban"], text);
+    }
+    assert.ok(!slotsOf("Azozon walks.").find((s) => s.text === "Azozon")!.suggestions.some((s) => s.kind === "job"));
+  });
+
   it("says a young animal as the animal's root plus a /ɡ/ word", () => {
     const route = slotsOf("Azozon sees a piglet.").find((s) => s.text === "piglet")!.suggestions.find((s): s is ClassSuggestion => s.kind === "class")!;
     assert.deepEqual([route.class, route.animal!.form, route.qualifier!.form, route.phrase, route.links], [

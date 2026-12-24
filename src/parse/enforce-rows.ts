@@ -4,7 +4,7 @@
 // (enforce-structure.ts) hand over the word and name no row. A row whose `count` names a counted scope runs over the
 // scope's units (`enforceCount`). A `word` row is still run by its id (`enforceWordRow`).
 import { writtenBeside } from "../forms/word-reads.js";
-import { expandFiles } from "../grammar/expand.js";
+import { citesOf, expandFiles, rowSite } from "../grammar/expand.js";
 import { invariant } from "../assert.js";
 import { GRAMMAR_FILES } from "../grammar/index.js";
 import { CLOSED } from "../closed-roots.js";
@@ -308,29 +308,48 @@ function runAfterRow(row: RejectionRow, placed: Placed, tables: ClassifyTables):
   if (partner.need === "required" ? !found : found) throw new ConstructionError(row.rejection, placed.detail ?? writtenBeside(placed.word, placed.after));
 }
 
-/** The words a slot of `slots` picks out, and the jobs their row gives a `/b/` right after them. */
-type HostedRule = { slots: readonly Slot[]; jobs: readonly HostedJob[] };
+/** The words a slot of `slots` picks out, the jobs their row gives a `/b/` right after them, and the section that says so. */
+type HostedRule = { slots: readonly Slot[]; jobs: readonly HostedJob[]; anchor: string };
 
 let hostedRules: HostedRule[] | undefined;
+
+/**
+ * The section that says what a `/b/` after a row's words may hold: where the row sits, when `hostedJob` cites that
+ * section; else the first section of the same page it cites (`haram` sits at `#residue`, and `#former-climate` rules
+ * its `/b/`); else where the row sits.
+ */
+function hostedAnchor(row: ConstructionRow): string {
+  const site = rowSite(row);
+  invariant(site, `grammar row ${row.id}: hosted on a row that sits nowhere`);
+  const cited = citesOf(rejectionRow("hostedJob", "partner").cite).map((cite) => cite.anchor);
+  const page = site.slice(0, site.indexOf("#") + 1);
+  return cited.includes(site) ? site : (cited.find((anchor) => anchor.startsWith(page)) ?? site);
+}
 
 /** The rows' `hosted` jobs: a row's words by its slots, or by each `when`; the row of the words with none of their own (no slots) last. */
 function rulesOfHosted(): HostedRule[] {
   if (hostedRules) return hostedRules;
   const rows = [...ROWS.values()].filter((row) => row.hosted);
   hostedRules = [...rows.filter((row) => row.slots), ...rows.filter((row) => !row.slots)].flatMap((row) => {
-    const byKind = row.hosted!.flatMap((entry) => (typeof entry === "string" ? [] : [{ slots: [entry.when], jobs: entry.jobs }]));
-    const rules = byKind.length ? byKind : [{ slots: row.slots!, jobs: row.hosted as HostedJob[] }];
+    const anchor = hostedAnchor(row);
+    const byKind = row.hosted!.flatMap((entry) => (typeof entry === "string" ? [] : [{ slots: [entry.when], jobs: entry.jobs, anchor }]));
+    const rules = byKind.length ? byKind : [{ slots: row.slots!, jobs: row.hosted as HostedJob[], anchor }];
     for (const slot of rules.flatMap((rule) => rule.slots)) checkSlot(row.id, slot);
     return rules;
   });
   return hostedRules;
 }
 
-/** The jobs a `/th/` or `/h/` word has for a `/b/` right after it, from its own row or its family's. */
-export function hostedJobsOf(word: LexWord, tables: ClassifyTables): readonly HostedJob[] {
+/** What the word's own row, or its family's, says of a `/b/` right after a `/th/` or `/h/` word. */
+function hostedRuleOf(word: LexWord, tables: ClassifyTables): HostedRule {
   const rule = rulesOfHosted().find(({ slots }) => slots.some((slot) => slotMatches(slot, word, undefined, undefined, tables)));
   invariant(rule, `${word.raw}: no grammar row states the jobs of its /b/ (hosted)`);
-  return rule.jobs;
+  return rule;
+}
+
+/** The jobs a `/th/` or `/h/` word has for a `/b/` right after it, from its own row or its family's. */
+export function hostedJobsOf(word: LexWord, tables: ClassifyTables): readonly HostedJob[] {
+  return hostedRuleOf(word, tables).jobs;
 }
 
 type HostedKind = keyof typeof HOSTED_KINDS;
@@ -348,17 +367,17 @@ function hostedKindOf(bound: LexWord, amount: LexWord | undefined, tables: Class
 
 /**
  * The row `hostedJob`: a `/b/` right after a `/th/` or `/h/` word is of a kind a job of that word takes, or the sentence
- * fails, and the message names the kind and the word's jobs. A forward stand-in is `standInHost`'s to rule.
+ * fails, and the message names the kind and the word's jobs, and links the word's own section. A forward stand-in is `standInHost`'s to rule.
  */
 export function enforceHosted(placed: Placed, tables: ClassifyTables): void {
   const { word, after, amount } = placed;
   if (!after || (word.pos !== ROLE.stance && word.pos !== ROLE.adverb) || isStandIn(after)) return;
-  const jobs = hostedJobsOf(word, tables);
+  const { jobs, anchor } = hostedRuleOf(word, tables);
   const kind = hostedKindOf(after, amount, tables);
   const { thing, english }: HostedKindEntry = HOSTED_KINDS[kind];
   if (jobs.some((job) => (JOB_KINDS[job] as HostedJobEntry).kinds.some((taken) => (taken === "thing" ? thing : taken === kind)))) return;
   const takes = jobs.length ? `takes ${jobs.map((job) => JOB_KINDS[job].english).join(" or ")}, and nothing else` : "takes nothing there";
-  throw new ConstructionError("hostedJob", `${placed.detail ?? writtenBeside(word, after)} (${english} in /b/; ${word.raw} ${takes})`);
+  throw new ConstructionError("hostedJob", `${placed.detail ?? writtenBeside(word, after)} (${english} in /b/; ${word.raw} ${takes})`, anchor);
 }
 
 /** The row fields `partnerHolds` reads or lets pass: its slots and partner, and what only documents the row. */
