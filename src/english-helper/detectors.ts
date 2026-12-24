@@ -72,6 +72,9 @@ export const ROLE_LINKS: Readonly<Partial<Record<Pos, string>>> = {
 /** A role letter as the pages name its sound (`/ɡ/` for the written `g`). */
 export const shownRole = (role: Pos): string => memberText("form.roleLetter", role).replace("g", "ɡ");
 
+/** The role letter a word is written with, of the letter `shownRole` gives (`g` for `ɡ`). */
+export const writtenRole = (shown: string): string => shown.replace("ɡ", "g");
+
 /** Classes the lexicon leaves out on purpose (wordnet-index.ts routes) → the sections that say them. */
 export const ROUTE_LINKS: Readonly<Record<RouteClass, string[]>> = {
   kin: ["generations.md#kin-generations", "say-people-places.md#kin-words"],

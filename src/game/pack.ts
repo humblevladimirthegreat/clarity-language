@@ -6,8 +6,8 @@
  */
 import { invariant } from "../assert.js";
 import { namedEnglish } from "../closed-roots.js";
+import { nameLabel } from "../forms/name-labels.js";
 import { HOSTED } from "../forms/leaf-front.js";
-import { memberText } from "../forms/set-jobs.js";
 import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 import { closed } from "../interpret/reply.js";
 import { parseEntries } from "../knowledge/entries.js";
@@ -40,15 +40,17 @@ const capital = (text: string): string => `${text.charAt(0).toUpperCase()}${text
 
 /** Names as the pack writes them: a `{concrete}` slot in a gloss, and the sense as a name (*Lion*) in English. */
 function namesOf(tables: ClassifyTables): { slots: (gloss: string) => string; english: (text: string) => string } {
-  const senses = new Map([...tables.published.values()].map((row) => [namedEnglish(row.root), row.concrete]));
+  const rows = [...tables.published.values()];
+  const byLabel = new Map(rows.map((row) => [nameLabel(row.root, tables.inventory), row.concrete]));
+  const byEnglish = new Map(rows.map((row) => [namedEnglish(row.root), row.concrete]));
   return {
     slots: (gloss) =>
       gloss.replace(/(?<=[-←])[A-Z][a-z]+\b/g, (name) => {
-        const sense = senses.get(name);
+        const sense = byLabel.get(name);
         invariant(sense, () => `no published root is named ${name} in ${gloss}`);
         return `{${sense}}`;
       }),
-    english: (text) => text.replace(/\b[A-Z][a-z]+\b/g, (word) => (senses.has(word) ? capital(senses.get(word)!) : word)),
+    english: (text) => text.replace(/\b[A-Z][a-z]+\b/g, (word) => (byEnglish.has(word) ? capital(byEnglish.get(word)!) : word)),
   };
 }
 
@@ -86,7 +88,7 @@ function factLines(world: World, lex: GameLexicon): Line[] {
   const nouns = all.filter((e) => !e.name).map((e) => e.root);
   invariant(new Set(nouns).size === nouns.length, "the wizard pack: two things of the scene share a noun");
 
-  const word = (role: typeof ROLE.adjective | typeof ROLE.verb, concrete: string, ending: Sense): string => voice.leaf(role, lex.root(concrete), memberText("parser.WORD_ENDING_CONSTRUCTIONS", ending));
+  const word = (role: typeof ROLE.adjective | typeof ROLE.verb, concrete: string, ending: Sense): string => voice.leaf(role, lex.root(concrete), ending);
   const adjective = (concrete: string, ending: Sense = ENDING.concrete): string => word(ROLE.adjective, concrete, ending);
   const verb = (concrete: string, ending: Sense = ENDING.concrete): string => word(ROLE.verb, concrete, ending);
   const at = (id: EntityId, front: typeof ROLE.subject | typeof ROLE.object): string => gen.mention(world, id, front, view);

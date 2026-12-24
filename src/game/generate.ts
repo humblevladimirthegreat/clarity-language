@@ -16,7 +16,7 @@ import { type MemberJob, memberOfTextIn, memberText } from "../forms/set-jobs.js
 import { HOOK_EXTRA_NOUN_GLOSS } from "../parse/morph-gloss-tables.js";
 import type { Act, EntityId, Spoken, World } from "./types.js";
 import { frontLeaf, HOSTED, type LeafFront } from "../forms/leaf-front.js";
-import { ROLE } from "../grammar/jobs.generated.js";
+import { ENDING, ROLE } from "../grammar/jobs.generated.js";
 
 /** English for a thing whose concrete sense is not a noun (`magnify` is a *magnifier*). */
 export const NOUN_ENGLISH: Record<string, string> = {
@@ -99,14 +99,14 @@ export function createGenerator(voice: Voice, lex: GameLexicon): Generator {
       return MASS_NOUNS.has(lex.concrete(e.root)) ? `some ${noun}` : `${/^[aeiou]/.test(noun) ? "an" : "a"} ${noun}`;
     },
     mention(world, id, front, view, fresh = false) {
-      if (id === view.speaker) return voice.leaf(front, pronounRoot("speaker"), "n");
-      if (id === view.listener) return voice.leaf(front, pronounRoot("listener"), "n");
+      if (id === view.speaker) return voice.leaf(front, pronounRoot("speaker"), ENDING.named);
+      if (id === view.listener) return voice.leaf(front, pronounRoot("listener"), ENDING.named);
       const e = entity(world, id);
-      if (e.name) return voice.leaf(front, e.name, "n");
-      return voice.leaf(front, e.root, !fresh && view.said?.has(id) ? "r" : "l");
+      if (e.name) return voice.leaf(front, e.name, ENDING.named);
+      return voice.leaf(front, e.root, !fresh && view.said?.has(id) ? ENDING.resume : ENDING.concrete);
     },
     nounEnglish,
-    verbLeaf: (root) => voice.leaf(ROLE.verb, root, "l"),
+    verbLeaf: (root) => voice.leaf(ROLE.verb, root, ENDING.concrete),
     hookLeaf(hook) {
       const member = memberOfTextIn("parser.HOOK_EXTRA_NOUN", hook);
       return member && HOOK_EXTRA_NOUN_GLOSS[member];
@@ -143,7 +143,7 @@ export function listDrafts(gen: Generator, world: World, subject: EntityId, item
 
 /** Describe a thing: `z-←book | g-red`. */
 export function describeDrafts(gen: Generator, world: World, id: EntityId, prop: string, view: View, english: string): Draft[] {
-  return [{ gloss: join([gen.mention(world, id, ROLE.subject, view), gen.voice.leaf(ROLE.adjective, prop, "l")]), english, mentions: [id] }];
+  return [{ gloss: join([gen.mention(world, id, ROLE.subject, view), gen.voice.leaf(ROLE.adjective, prop, ENDING.concrete)]), english, mentions: [id] }];
 }
 
 /** Say where a thing is: `z-book | [at | bl-←table]`. */
@@ -157,5 +157,5 @@ export function whereDrafts(gen: Generator, world: World, id: EntityId, hook: st
 
 /** A greeting: the speaker's own name as a citation (word-endings.md#greeting). */
 export function greetingDrafts(gen: Generator, nameRoot: string): Draft[] {
-  return [{ gloss: gen.voice.leaf(undefined, nameRoot, "n"), english: "Hello.", mentions: [] }];
+  return [{ gloss: gen.voice.leaf(undefined, nameRoot, ENDING.named), english: "Hello.", mentions: [] }];
 }

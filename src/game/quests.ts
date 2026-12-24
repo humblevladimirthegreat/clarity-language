@@ -17,7 +17,7 @@ import { fillNames } from "../knowledge/spell.js";
 
 /** Fill each `{concrete}` slot with the name label of that row's root (`y-{guard}` is the guard called by title). */
 export function expandGloss(gloss: string, lex: GameLexicon): string {
-  return fillNames(gloss, (concrete) => lex.root(concrete));
+  return fillNames(gloss, (concrete) => lex.root(concrete), lex.tables.inventory);
 }
 
 export type Quest = {
