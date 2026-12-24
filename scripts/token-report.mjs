@@ -310,7 +310,7 @@ function options(flags) {
 
 /**
  * The report for command line `argv`, written through `io` (default: this process's working directory, environment,
- * stdout and stderr, and the real git: `git` trimmed, `gitRaw` untrimmed, `gitInput` with stdin); resolves to the exit
+ * stdout and stderr, and the real git: `git` without the newline that ends its stdout, `gitRaw` whole, `gitInput` with stdin); resolves to the exit
  * code. Tests call it in the process instead of spawning the script, with a mocked git.
  */
 export async function tokenReport(argv, io = {}) {

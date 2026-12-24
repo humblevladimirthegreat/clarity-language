@@ -15,7 +15,7 @@ describe("run-queue procs: git's readers", () => {
   it("reads status entries, changed files and a remote tip: a leading-space code, a path with a space, an untracked file, a rename's new path", () => {
     const { status, changed, added, tip, none, main } = replay(SCENES, "readers").result;
     assert.deepEqual(status, [
-      { code: "R ", path: "g.txt" },
+      { code: "R ", path: "g.txt", from: "f.txt" },
       { code: " M", path: "keep.txt" },
       { code: "??", path: "with space.txt" },
     ]);

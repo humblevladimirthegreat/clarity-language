@@ -1,14 +1,17 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "e79024182c2bb677",
+  "sceneHash": "71083f15620b0526",
   "scenes": {
-    "unstaged": {
+    "none": {
       "tree": {
         "dotGit": "folder",
         "files": {
-          "docs/a.md": "a\n",
-          "docs/b.md": "b\n",
-          "docs/c.md": "c\n"
+          " lead.md": "l\n",
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
         }
       },
       "calls": [
@@ -21,8 +24,8 @@
             "-z"
           ],
           "ok": true,
-          "out": "100644 78981922613b2afb6025042ff6bd878ac1994e85 0\tdocs/a.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tdocs/b.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\tdocs/c.md\u0000",
-          "tree": "9e5a1ee4eca2c36f"
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "c7370ee69b30a133"
         },
         {
           "runner": "clean.gitRaw",
@@ -34,8 +37,766 @@
             "--untracked-files=all"
           ],
           "ok": true,
-          "out": " M docs/a.md\u0000 D docs/c.md\u0000?? docs/d.md\u0000",
-          "tree": "9e5a1ee4eca2c36f"
+          "out": "",
+          "tree": "c7370ee69b30a133"
+        }
+      ]
+    },
+    "editedFirst": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "1511e45444768a7b"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": " M  lead.md\u0000",
+          "tree": "1511e45444768a7b"
+        }
+      ]
+    },
+    "editedSecond": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "3179ccadf1c74fb8"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": " M a.md\u0000",
+          "tree": "3179ccadf1c74fb8"
+        }
+      ]
+    },
+    "editedAll": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "be908a5fb2edf522"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": " M  lead.md\u0000 M a.md\u0000 M b.md\u0000 M d/c.md\u0000 M sp ace.md\u0000 M zé.md\u0000",
+          "tree": "be908a5fb2edf522"
+        }
+      ]
+    },
+    "staged": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "new\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 3e757656cf36eca53338e520d134963a44f793f8 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "3179ccadf1c74fb8"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "M  a.md\u0000",
+          "tree": "3179ccadf1c74fb8"
+        }
+      ]
+    },
+    "stagedThenEdited": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "new\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 3e757656cf36eca53338e520d134963a44f793f8 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "e42059c3e1fb982c"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "MM a.md\u0000",
+          "tree": "e42059c3e1fb982c"
+        }
+      ]
+    },
+    "untracked": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "ea31b9badf39366e"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "?? d/new.md\u0000?? new one.md\u0000",
+          "tree": "ea31b9badf39366e"
+        }
+      ]
+    },
+    "deleted": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "7a0e6bbabd56492d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": " D a.md\u0000",
+          "tree": "7a0e6bbabd56492d"
+        }
+      ]
+    },
+    "deletedStaged": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "7a0e6bbabd56492d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "D  a.md\u0000",
+          "tree": "7a0e6bbabd56492d"
+        }
+      ]
+    },
+    "deletedThenRewritten": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "3179ccadf1c74fb8"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "D  a.md\u0000?? a.md\u0000",
+          "tree": "3179ccadf1c74fb8"
+        }
+      ]
+    },
+    "untrackedAgain": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "c7370ee69b30a133"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "D  a.md\u0000?? a.md\u0000",
+          "tree": "c7370ee69b30a133"
+        }
+      ]
+    },
+    "renamed": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "b.md": "b\n",
+          "c.md": "a\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\tc.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "5ce3cac172f1b46f"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "R  c.md\u0000a.md\u0000",
+          "tree": "5ce3cac172f1b46f"
+        }
+      ]
+    },
+    "renamedThenEdited": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "b.md": "b\n",
+          "c.md": "a\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\tc.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "914f430cc5a91e1a"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "RM c.md\u0000a.md\u0000",
+          "tree": "914f430cc5a91e1a"
+        }
+      ]
+    },
+    "renamedNameReused": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "b.md": "b\n",
+          "c.md": "a\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\tc.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "487853e724810ccb"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "R  c.md\u0000a.md\u0000?? a.md\u0000",
+          "tree": "487853e724810ccb"
+        }
+      ]
+    },
+    "renamedThenDeleted": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "b.md": "b\n",
+          "c.md": "a\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\tc.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "7a0e6bbabd56492d"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "RD c.md\u0000a.md\u0000",
+          "tree": "7a0e6bbabd56492d"
+        }
+      ]
+    },
+    "renamedByHand": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "b.md": "b\n",
+          "c.md": "a\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 e69de29bb2d1d6434b8b29ae775ad8c2e48c5391 0\tc.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "5ce3cac172f1b46f"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": " R c.md\u0000a.md\u0000",
+          "tree": "5ce3cac172f1b46f"
+        }
+      ]
+    },
+    "madeLink": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "a\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 0\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "89565e45e45789ee"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": " T a.md\u0000",
+          "tree": "89565e45e45789ee"
+        }
+      ]
+    },
+    "bothEdited": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "<<<<<<< HEAD\nours\n=======\ntheirs\n>>>>>>> theirs\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 1\ta.md\u0000100644 b19a1e93bec1317dc6097229e12afaffbfa74dc2 2\ta.md\u0000100644 950b81b7eee953d050aa05a641f8e056c85dd1bd 3\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "2d840f805032d120"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "UU a.md\u0000",
+          "tree": "2d840f805032d120"
+        }
+      ]
+    },
+    "deletedByUs": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "theirs\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 1\ta.md\u0000100644 950b81b7eee953d050aa05a641f8e056c85dd1bd 3\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "058c3c4dc1ee3bee"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "DU a.md\u0000",
+          "tree": "058c3c4dc1ee3bee"
+        }
+      ]
+    },
+    "deletedByThem": {
+      "tree": {
+        "dotGit": "folder",
+        "files": {
+          " lead.md": "l\n",
+          "a.md": "ours\n",
+          "b.md": "b\n",
+          "d/c.md": "c\n",
+          "sp ace.md": "s\n",
+          "zé.md": "z\n"
+        }
+      },
+      "calls": [
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "ls-files",
+            "-s",
+            "-z"
+          ],
+          "ok": true,
+          "out": "100644 1f9d725a9de833a65966881dce2e907b86e72c5e 0\t lead.md\u0000100644 78981922613b2afb6025042ff6bd878ac1994e85 1\ta.md\u0000100644 b19a1e93bec1317dc6097229e12afaffbfa74dc2 2\ta.md\u0000100644 61780798228d17af2d34fce4cfbdf35556832472 0\tb.md\u0000100644 f2ad6c76f0115a6ba5b00456a849810e7ec0af20 0\td/c.md\u0000100644 b4785957bc986dc39c629de9fac9df46972c00fc 0\tsp ace.md\u0000100644 b68025345d5301abad4d9ec9166f455243a0d746 0\tzé.md\u0000",
+          "tree": "7f220c04d61aeb6f"
+        },
+        {
+          "runner": "clean.gitRaw",
+          "cwd": "<root>",
+          "args": [
+            "status",
+            "--porcelain=v1",
+            "-z",
+            "--untracked-files=all"
+          ],
+          "ok": true,
+          "out": "UD a.md\u0000",
+          "tree": "7f220c04d61aeb6f"
         }
       ]
     }

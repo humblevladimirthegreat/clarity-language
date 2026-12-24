@@ -21,7 +21,8 @@ import { JOURNAL_STEPS, type JournalStep, type MergeChanges, phaseStep, rebaseSt
 import { mergeChanges } from "./git-line-stats.ts";
 import { awaitClean } from "./run-queue-dirty.ts";
 import { LOW_MEMORY } from "./heavy-lock.mjs";
-import { changedFiles, resultPath, statusEntries } from "./run-queue-procs.ts";
+import { statusEntries } from "./git-status.ts";
+import { changedFiles, resultPath } from "./run-queue-procs.ts";
 import { type RebaseConflicts, readConflicts } from "./rebase-conflicts.ts";
 import { mergerPrompt, auditorPrompt, retroPrompt, verifyFixPrompt, drillFixPrompt } from "./run-queue-prompts.ts";
 import { type ModelOverrides, overridesOf, type RunnerSettings, contextTokens, countedMerge, type Transport } from "./run-queue-settings.ts";

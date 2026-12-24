@@ -36,12 +36,13 @@ describe("unit-worktree add, refusals", () => {
   it("refuses uncommitted changes to tracked files, naming each line as git gives it", () => {
     const { result } = replay(SCENES, "refusals");
     assert.ok(result.dirty.endsWith("Commit or stash first:\n M a.txt"), result.dirty);
-    assert.equal(result.dirtyLast, "status --porcelain --untracked-files=no");
+    assert.equal(result.dirtyLast, "status --porcelain=v1 -z --untracked-files=no");
   });
 
   it("lets an uncommitted TODO.md through, and nothing else", () => {
-    assert.deepEqual(blockingChanges([" M TODO.md"]), []);
-    assert.deepEqual(blockingChanges([" M TODO.md", " M a.txt", "M  docs/TODO.md"]), [" M a.txt", "M  docs/TODO.md"]);
+    const entries = [{ code: " M", path: "TODO.md" }, { code: " M", path: "a.txt" }, { code: "M ", path: "docs/TODO.md" }];
+    assert.deepEqual(blockingChanges(entries.slice(0, 1)), []);
+    assert.deepEqual(blockingChanges(entries), entries.slice(1));
   });
 
   it("refuses an existing branch or a bad ID before making any worktree", () => {
@@ -167,7 +168,7 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
     assert.deepEqual(result.firstCalls, [
       [root, "rev-parse --show-toplevel"],
       [root, "rev-parse --path-format=absolute --git-common-dir"],
-      [root, "status --porcelain --untracked-files=no"],
+      [root, "status --porcelain=v1 -z --untracked-files=no"],
       [root, "rev-parse --show-toplevel"],
       [root, "rev-parse --absolute-git-dir"],
       [root, "rev-parse --path-format=absolute --git-common-dir"],
@@ -241,7 +242,7 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
       asked: [
         [root, "worktree list --porcelain"],
         [root, "diff --name-only HEAD...unit/U1"],
-        [u("U1"), "status --porcelain"],
+        [u("U1"), "status --porcelain=v1 -z"],
         [root, pending("unit/U1")],
         [root, since(result.fork, "unit/U1")],
         // U1's one commit, whose file b.txt HEAD does not hold as it left it.
@@ -249,7 +250,7 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
         [root, "rev-parse HEAD:b.txt"],
         [root, `rev-parse ${result.u1Head}:b.txt`],
         [root, "diff --name-only HEAD...unit/U2"],
-        [u("U2"), "status --porcelain"],
+        [u("U2"), "status --porcelain=v1 -z"],
         [root, pending("unit/U2")],
         [root, since(result.u1Head, "unit/U2")],
       ],
@@ -262,11 +263,11 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
       asked: [
         [root, "worktree list --porcelain"],
         [a, "diff --name-only HEAD...unit/run-a.U1"],
-        [u("run-a.U1"), "status --porcelain"],
+        [u("run-a.U1"), "status --porcelain=v1 -z"],
         [a, pending("unit/run-a.U1")],
         [a, since(result.fork, "unit/run-a.U1")],
         [a, "diff --name-only HEAD...unit/run-a.U2"],
-        [u("run-a.U2"), "status --porcelain"],
+        [u("run-a.U2"), "status --porcelain=v1 -z"],
         [a, pending("unit/run-a.U2")],
         [a, since(result.fork, "unit/run-a.U2")],
       ],
@@ -280,7 +281,7 @@ describe("unit-worktree add, path, list and remove, from main, a unit and run ch
     assert.equal(result.u2, 1);
     assert.match(result.refused, /^unit\/U2 has 1 commit\(s\) not on the current branch/);
     assert.deepEqual(result.removed, [join(root, "tmp", "worktrees", "U1")]);
-    assert.equal(result.branches, "unit/U2");
+    assert.equal(result.branches, "  unit/U2");
   });
 
   it("refuses to remove the worktree it runs from, or a branch with pending commits unless forced; removes the registered worktree and deletes the branch, pruning no other", () => {

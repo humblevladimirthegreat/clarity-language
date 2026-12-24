@@ -5,7 +5,7 @@ import { describe, it } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { BUILD_JOBS, jobLabels } from "./build-jobs.ts";
-import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, JOB_DATA, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, porcelainPaths, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
+import { BROWSER_ENTRIES_TEST, changedScope, GRAMMAR_REGISTRY, JOB_DATA, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, regeneratedBlockKeys, ROUND_TRIP_RATCHET_TEST, rowFilesOf, scopedJobs, staleBlockFixes, TSC_PROJECTS, type ChangedScope } from "./changed-scope.ts";
 import { directImporterIndex, readProject } from "./deps.ts";
 import { isSceneFile } from "./git-scene.ts";
 import { jobKeys } from "./verify.ts";
@@ -104,17 +104,6 @@ describe("changedScope", () => {
 
   it("a test file outside src/, scripts/ and .vitepress is not run", () => {
     assert.deepEqual(changedScope(["tools/x.test.ts"], tree("tools/x.test.ts")).tests, []);
-  });
-});
-
-describe("porcelainPaths", () => {
-  it("reads modified, added, untracked and renamed entries", () => {
-    const out = [" M src/a.ts", "A  docs/grammar/b.md", "?? scripts/lib/new file.ts", "R  scripts/new.ts", "scripts/old.ts", ""].join("\0");
-    assert.deepEqual(porcelainPaths(out), ["src/a.ts", "docs/grammar/b.md", "scripts/lib/new file.ts", "scripts/new.ts"]);
-  });
-
-  it("reads nothing from a clean tree", () => {
-    assert.deepEqual(porcelainPaths(""), []);
   });
 });
 

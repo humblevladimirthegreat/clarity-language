@@ -91,6 +91,7 @@ export const SCENES = defineScenes("worktree-gc", {
       utimesSync(join(root, "wt/dirty/a.txt"), RECORDED / 1000, RECORDED / 1000);
       const entries = planGc(options(root, now, clean.gitRaw));
       const plan = gcLines(root, entries);
+      const reported = entries.flatMap(({ action }) => (action.kind === "report" ? action.files : []));
       const archive = archiveRef(root, join(root, "wt", "orphan"), now);
       const orphan = lines(git(join(root, "wt", "orphan"), "rev-parse", "HEAD").out);
       must(git(root, "update-ref", `${ARCHIVE_PREFIX}2000-01-01/old`, orphan));
@@ -100,7 +101,7 @@ export const SCENES = defineScenes("worktree-gc", {
       const left = ["merged", "picked", "unmerged", "orphan", "expired", "dirty", "locked"].map((name) => existsSync(join(root, "wt", name)));
       const branches = lines(git(root, "branch", "--list", "merged", "picked", "unmerged", "expired").out);
       const archived = lines(git(root, "rev-parse", archive).out) === orphan;
-      return { plan, archive, results: applied.results.map((r) => r.ok), expired: applied.expired, worktrees, left, branches, archived };
+      return { plan, reported, archive, results: applied.results.map((r) => r.ok), expired: applied.expired, worktrees, left, branches, archived };
     },
   },
   /** Tool branches with no worktree: a merged one, an unmerged one, a live story's unit branch, one a worktree uses, and a branch of no tool. */

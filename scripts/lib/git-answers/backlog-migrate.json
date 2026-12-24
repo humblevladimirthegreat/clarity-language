@@ -235,7 +235,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main\n  origin/run/planned",
+          "out": "  origin/main\n  origin/run/planned",
           "tree": "f70104b39e471011"
         }
       ]
@@ -537,7 +537,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main",
+          "out": "  origin/main",
           "tree": "6c0e457889a0bea5"
         },
         {
@@ -695,7 +695,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main",
+          "out": "  origin/main",
           "tree": "6c0e457889a0bea5"
         },
         {
@@ -863,7 +863,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main",
+          "out": "  origin/main",
           "tree": "6c0e457889a0bea5"
         },
         {
@@ -910,7 +910,7 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
             "-z",
             "--untracked-files=all",
             "--",
@@ -1562,7 +1562,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main\n  origin/run/planned",
+          "out": "  origin/main\n  origin/run/planned",
           "tree": "de6bd656fce3ee38"
         },
         {
@@ -1836,7 +1836,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main",
+          "out": "  origin/main",
           "tree": "932edd97ea7f291d"
         }
       ]
@@ -1877,7 +1877,7 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
             "-z",
             "--untracked-files=all",
             "--",
@@ -2212,7 +2212,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main",
+          "out": "  origin/main",
           "tree": "a379ec796cff76e4"
         },
         {
@@ -2626,7 +2626,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main",
+          "out": "  origin/main",
           "tree": "a379ec796cff76e4"
         },
         {
@@ -3040,7 +3040,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main",
+          "out": "  origin/main",
           "tree": "a379ec796cff76e4"
         },
         {
@@ -3535,7 +3535,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main",
+          "out": "  origin/main",
           "tree": "f29ea778ac0b3078"
         },
         {

@@ -172,7 +172,7 @@ describe("run-story --session", () => {
   it("reads a build's work on real git (recorded): commits less a refill's take-up, uncommitted paths, the handoff", async () => {
     const { result } = await replayAsync(SCENES, "releaseWork");
     const none = { commits: [], uncommitted: [], handoff: false };
-    assert.deepEqual(result, { e: none, d: { ...none, uncommitted: ["x.txt"] }, r: none, h: { commits: ["h: the handoff"], uncommitted: [], handoff: true }, n: none });
+    assert.deepEqual(result, { e: none, d: { ...none, uncommitted: ["a.txt", "x.txt"] }, r: none, h: { commits: ["h: the handoff"], uncommitted: [], handoff: true }, n: none });
   });
 
   it("removes an empty run's worktree, when git lists it, and its branch (recorded)", async () => {

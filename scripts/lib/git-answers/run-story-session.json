@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "a9d66ee700542b75",
+  "sceneHash": "cde637f0b7c9c223",
   "scenes": {
     "footprint": {
       "tree": {
@@ -63,7 +63,7 @@
         "dotGit": "folder",
         "files": {
           ".claude/worktrees/d/.git": "gitdir: <root>/.git/worktrees/d\n",
-          ".claude/worktrees/d/a.txt": "a\n",
+          ".claude/worktrees/d/a.txt": "edited\n",
           ".claude/worktrees/d/x.txt": "x\n",
           ".claude/worktrees/e/.git": "gitdir: <root>/.git/worktrees/e\n",
           ".claude/worktrees/e/a.txt": "a\n",
@@ -82,7 +82,7 @@
           ],
           "ok": true,
           "out": "6490e4717f628e1e615d17a4f113e295626a2ae7",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -94,18 +94,19 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
           "cwd": "<root>/.claude/worktrees/e",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -117,7 +118,7 @@
           "ok": false,
           "out": "fatal: path 'docs/plans/active/e.md' does not exist in 'run/e'",
           "reason": "other",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -129,7 +130,7 @@
           "ok": false,
           "out": "fatal: invalid object name 'origin/run/e'.",
           "reason": "no-such-ref",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -142,7 +143,7 @@
           ],
           "ok": true,
           "out": "6490e4717f628e1e615d17a4f113e295626a2ae7",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -154,18 +155,19 @@
           ],
           "ok": true,
           "out": "",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
           "cwd": "<root>/.claude/worktrees/d",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
-          "out": "?? x.txt",
-          "tree": "b046965e1fd92425"
+          "out": " M a.txt\u0000?? x.txt\u0000",
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -177,7 +179,7 @@
           "ok": false,
           "out": "fatal: path 'docs/plans/active/d.md' does not exist in 'run/d'",
           "reason": "other",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -189,7 +191,7 @@
           "ok": false,
           "out": "fatal: invalid object name 'origin/run/d'.",
           "reason": "no-such-ref",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -202,7 +204,7 @@
           ],
           "ok": true,
           "out": "46f218b4fbbc694df25002b601ff890b3a72b2b8",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -214,7 +216,7 @@
           ],
           "ok": true,
           "out": "r: refill source pruned of 1 quoted item(s)",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -226,7 +228,7 @@
           "ok": false,
           "out": "fatal: path 'docs/plans/active/r.md' does not exist in 'run/r'",
           "reason": "other",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -238,7 +240,7 @@
           "ok": false,
           "out": "fatal: invalid object name 'origin/run/r'.",
           "reason": "no-such-ref",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -251,7 +253,7 @@
           ],
           "ok": true,
           "out": "dfc49c9bbd39a756aed5b76dc15d1ef8443f5a10",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -263,7 +265,7 @@
           ],
           "ok": true,
           "out": "h: the handoff",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -274,7 +276,7 @@
           ],
           "ok": true,
           "out": "# h",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -288,7 +290,7 @@
           "ok": false,
           "out": "",
           "reason": "other",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -300,7 +302,7 @@
           "ok": false,
           "out": "fatal: invalid object name 'run/n'.",
           "reason": "no-such-ref",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         },
         {
           "runner": "git",
@@ -312,7 +314,7 @@
           "ok": false,
           "out": "fatal: invalid object name 'origin/run/n'.",
           "reason": "no-such-ref",
-          "tree": "b046965e1fd92425"
+          "tree": "279ae0bf41fefe74"
         }
       ]
     },

@@ -182,7 +182,7 @@ describe("migrateWrite on the fixture repository", () => {
     const cut = [...changed.filter((path) => !moved.includes(path)), `${EPICS_DIR}/paced.md`].sort();
     assert.equal(cut.length, 9);
     const writes = r.calls.filter((call) => !["rev-parse", "log", "branch", "ls-files", "symbolic-ref"].includes(call.split(" ")[0]!));
-    assert.deepEqual(writes.map((call) => call.split(" -- ")[0]), ["status --porcelain -z --untracked-files=all", "add --all", `commit --only --quiet -m ${EPIC_MOVE_SUBJECT}`, "add --all", `commit --only --quiet -m ${MIGRATION_SUBJECT}`]);
+    assert.deepEqual(writes.map((call) => call.split(" -- ")[0]), ["status --porcelain=v1 -z --untracked-files=all", "add --all", `commit --only --quiet -m ${EPIC_MOVE_SUBJECT}`, "add --all", `commit --only --quiet -m ${MIGRATION_SUBJECT}`]);
     assert.deepEqual(writes.map((call) => call.split(" -- ")[1]!.split(" ").sort()), [moved, moved, moved, cut, cut]);
     // git was asked which of the state files it holds, the untracked one among them.
     const tracked = [`${DONE_STORIES_DIR}/finished.state.json`, `${STORIES_DIR}/planned.state.json`];

@@ -22,6 +22,7 @@ describe("worktree gc", () => {
       "remove  wt/picked (merged into main; branch deleted)",
       "remove  wt/unmerged (not merged; branch unmerged kept)",
     ]);
+    assert.deepEqual(result.reported, ["a.txt"], "an edit nobody staged, its name whole");
     assert.equal(result.archive, "refs/archive/worktrees/2026-01-11/wt_orphan");
     assert.deepEqual(result.results, [true, true, true, true, true, true]);
     assert.deepEqual(result.expired, ["refs/archive/worktrees/2000-01-01/old"]);

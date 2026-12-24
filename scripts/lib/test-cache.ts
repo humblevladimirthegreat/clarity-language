@@ -18,6 +18,7 @@ import { dirname, join } from "node:path";
 import { tmpPath } from "../../src/tmp-paths.ts";
 import { sourceHash, type DocReads } from "./doc-reads.ts";
 import { gitRaw, type GitRun } from "./git-run.ts";
+import { changedPaths, statusEntries } from "./git-status.ts";
 import { scanGraph, scanImports, scanKey, type GraphNode, type ImportScan } from "./test-imports.ts";
 
 /** Bumped when the key's recipe changes, so every stored key misses. */
@@ -32,6 +33,7 @@ export const SHARED_INPUTS = [
   "scripts/lib/test-shards.ts",
   "scripts/lib/test-times-reporter.mjs",
   "scripts/lib/test-cache.ts",
+  "scripts/lib/git-status.ts",
   // Loaded into every one-process shard with --import (scripts/test.mjs), and the one file it imports.
   "scripts/lib/lookahead-preload.ts",
   "src/parse/lookahead-cache.ts",
@@ -78,27 +80,6 @@ export function parseLsFiles(out: string): Map<string, string> {
   return tree;
 }
 
-/**
- * The paths `git status --porcelain=v1 -z` names: `changed` whose content differs from the index (edited, added,
- * untracked), and `deleted`. An entry not of the form `XY path` throws: trimmed output loses the first space of ` M path`,
- * which would name another file and leave the edited one with the index's hash.
- */
-export function parseStatus(out: string): { changed: string[]; deleted: string[] } {
-  const changed: string[] = [];
-  const deleted: string[] = [];
-  const entries = out.split("\0");
-  for (let index = 0; index < entries.length; index++) {
-    const entry = entries[index]!;
-    if (!entry) continue;
-    if (entry[2] !== " ") throw new Error(`git status --porcelain -z printed an entry it never prints: ${JSON.stringify(entry)}`);
-    const [x, y, path] = [entry[0], entry[1], entry.slice(3)];
-    // A rename or copy is followed by its old path, which the tree no longer holds under the index's hash.
-    if (x === "R" || x === "C") deleted.push(entries[++index]!);
-    (x === "D" || y === "D" ? deleted : changed).push(path);
-  }
-  return { changed, deleted };
-}
-
 /** The blob hash of the file at `path` on disk (a link hashes as its target, as git stores it), or undefined when there is none. */
 function diskHash(root: string, path: string): string | undefined {
   const full = join(root, path);
@@ -115,17 +96,21 @@ function diskHash(root: string, path: string): string | undefined {
 
 /**
  * Every tracked and untracked (not ignored) file of the checkout at `root`, with the blob hash of what is on disk: the
- * index's hash, and a read only for each file `git status` names; or why git failed. `git` leaves its output untrimmed.
+ * index's hash, and a read for each path `git status` names, whatever it says happened there; or why git failed or could
+ * not be read, so the caller runs everything.
  */
 export function readTree(root: string, git: GitRun = gitRaw): { tree: Map<string, string> } | { error: string } {
   const listed = git(root, "ls-files", "-s", "-z");
   if (!listed.ok) return { error: `git ls-files failed: ${listed.out}` };
-  const status = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all");
-  if (!status.ok) return { error: `git status failed: ${status.out}` };
   const tree = parseLsFiles(listed.out);
-  const { changed, deleted } = parseStatus(status.out);
-  for (const path of deleted) tree.delete(path);
-  for (const path of changed) {
+  let named: string[];
+  try {
+    named = changedPaths(statusEntries(root, git, "--untracked-files=all"));
+  } catch (error) {
+    return { error: (error as Error).message }; // fallback: with no tree there is no key, so every check runs, and the caller prints why
+  }
+  // The disk alone says what a named path holds: a merge conflict's `DU` leaves a file git calls deleted.
+  for (const path of named) {
     const hash = diskHash(root, path);
     if (hash === undefined) tree.delete(path);
     else tree.set(path, hash);

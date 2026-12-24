@@ -117,22 +117,6 @@ export function testJob(tests: readonly string[]): ScopedJob {
   return { label: "test", cmd: "npm", args: ["test", "--silent", "--", ...tests], env: { TEST_REPORT: "raw", TEST_SHARDS: "1" } };
 }
 
-/**
- * Paths in `git status --porcelain -z --untracked-files=all` output, repo-relative. A rename or copy
- * entry gives its new path (the old one follows it as a separate field and is skipped).
- */
-export function porcelainPaths(output: string): string[] {
-  const fields = output.split("\0");
-  const paths: string[] = [];
-  for (let i = 0; i < fields.length; i += 1) {
-    const field = fields[i]!;
-    if (field.length < 4) continue;
-    paths.push(field.slice(3));
-    if (/[RC]/.test(field.slice(0, 2))) i += 1;
-  }
-  return paths;
-}
-
 const TEST_ROOTS = ["src/", "scripts/", "docs/grammar/.vitepress/"];
 const SOURCE = /\.(?:ts|mjs)$/;
 const TEST_FILE = /\.test\.(?:ts|mjs)$/;

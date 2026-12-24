@@ -39,7 +39,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -135,11 +136,12 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
-          "out": " M a.txt\n",
+          "out": " M a.txt\u0000",
           "tree": "cdee17814e68f4d2"
         }
       ]
@@ -301,7 +303,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -490,7 +493,8 @@
           "cwd": "<root>/tmp/worktrees/U1",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -622,7 +626,8 @@
           "cwd": "<root>/run-a",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -776,7 +781,8 @@
           "cwd": "<root>/run-b",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -930,7 +936,8 @@
           "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -1198,10 +1205,11 @@
           "cwd": "<root>/tmp/worktrees/U1",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
-          "out": " M a.txt\n",
+          "out": " M a.txt\u0000",
           "tree": "0d974f7c3f6a6c70"
         },
         {
@@ -1285,7 +1293,8 @@
           "cwd": "<root>/tmp/worktrees/U2",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
@@ -1470,7 +1479,8 @@
           "cwd": "<root>/tmp/worktrees/run-a.U1",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
@@ -1520,7 +1530,8 @@
           "cwd": "<root>/tmp/worktrees/run-a.U2",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
@@ -2346,7 +2357,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -2696,7 +2708,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -3105,7 +3118,8 @@
           "cwd": "<root>/run-a",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -3280,7 +3294,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -3509,7 +3524,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -3797,7 +3813,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
@@ -4433,7 +4450,7 @@
             "unit/*"
           ],
           "ok": true,
-          "out": "unit/U2",
+          "out": "  unit/U2",
           "tree": "a9417d8612c5e7aa"
         }
       ]
@@ -5791,7 +5808,8 @@
           "cwd": "<root>/tmp/worktrees/U1",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
@@ -5956,7 +5974,8 @@
           "cwd": "<root>/tmp/worktrees/U1",
           "args": [
             "status",
-            "--porcelain"
+            "--porcelain=v1",
+            "-z"
           ],
           "ok": true,
           "out": "",
@@ -6311,7 +6330,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,

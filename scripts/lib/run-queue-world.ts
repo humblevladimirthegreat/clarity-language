@@ -24,7 +24,7 @@ import { BACKLOG_ROOT, DONE_STORIES_DIR, epicFile, epicPath, PLANS_ACTIVE_DIR, r
 import { HANDOFF_SECTIONS } from "./handoff-check.ts";
 import type { PhaseLaunch } from "./run-queue-phases.ts";
 import { type AgentLaunch, type SubagentSpan, type Reading, type AgentRun, type PhaseRun } from "./run-queue-procs.ts";
-import { type GitResult, type GitRun } from "./git-run.ts";
+import { endTrimmed, type GitResult, type GitRun } from "./git-run.ts";
 import { DRIVER_EXIT } from "./launch-requests.ts";
 import { OWN_STORE_VERSION, STORE_VERSION_FILE } from "./run-queue-reload.ts";
 import { type QueueSettings, type RunLimits, type RunnerSettings, type StandingKeys, NO_RUN_KEYS } from "./run-queue-settings.ts";
@@ -624,11 +624,9 @@ export function world(ids: string[], opts: WorldOptions = {}): World {
       w.afterPhase?.(w.phases.length);
       return { ok: true, exit: 0, session: `p-${w.phases.length}`, report: readFileSync(report, "utf8"), line: "conduct: ok" };
     },
-    // Trimmed when it succeeds, as the real `git` is: a reader handed it in place of `gitRaw` loses a first field's space.
     git: mock.fn<GitRun>((cwd, ...args) => {
       if (repo) return answer(repo.git, cwd, args);
-      const r = gitRaw(cwd, ...args);
-      return r.ok ? { ok: true, out: r.out.trim() } : r;
+      return endTrimmed(gitRaw)(cwd, ...args);
     }),
     gitRaw,
     npm: async (cwd, script, ...args) => (await w.deps.npmExit(cwd, script, ...args)) === 0,

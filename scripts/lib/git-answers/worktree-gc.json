@@ -1,6 +1,6 @@
 {
   "git": "git version 2.55.0",
-  "sceneHash": "8b11880d472d62ec",
+  "sceneHash": "4c20b55064df76b2",
   "scenes": {
     "cases": {
       "tree": {
@@ -69,11 +69,12 @@
           "cwd": "<root>/wt/dirty",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all"
           ],
           "ok": true,
-          "out": " M a.txt\n",
+          "out": " M a.txt\u0000",
           "tree": "16a33f9940f7d3c5"
         },
         {
@@ -105,7 +106,8 @@
           "cwd": "<root>/wt/expired",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all"
           ],
           "ok": true,
@@ -154,7 +156,8 @@
           "cwd": "<root>/wt/merged",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all"
           ],
           "ok": true,
@@ -203,7 +206,8 @@
           "cwd": "<root>/wt/orphan",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all"
           ],
           "ok": true,
@@ -279,7 +283,8 @@
           "cwd": "<root>/wt/picked",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all"
           ],
           "ok": true,
@@ -328,7 +333,8 @@
           "cwd": "<root>/wt/unmerged",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all"
           ],
           "ok": true,
@@ -599,7 +605,7 @@
             "expired"
           ],
           "ok": true,
-          "out": "unmerged",
+          "out": "  unmerged",
           "tree": "06ad911c0d818892"
         },
         {
@@ -713,7 +719,7 @@
             "feature"
           ],
           "ok": true,
-          "out": "exp/open\n+ exp/used\n  feature",
+          "out": "  exp/open\n+ exp/used\n  feature",
           "tree": "16d83ffd95c0219d"
         }
       ]
@@ -781,7 +787,8 @@
           "cwd": "<root>/fresh",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all"
           ],
           "ok": true,

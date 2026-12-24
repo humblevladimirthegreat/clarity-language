@@ -16,13 +16,14 @@ import { PRACTICE_H3_RE } from "../src/lint/practice-sections.js";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { tmpPath, tmpRel } from "../src/tmp-paths.js";
 import { firstFailureLines, keysWithAssertions, metaDocsRerunLine, rerunLine, testAssertions, testFilesByName } from "./lib/build-output.ts";
-import { changedScope, GRAMMAR_REGISTRY, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, porcelainPaths, rowFilesOf, scopedJobs, staleBlockFixes, testJob, type ChangedScope } from "./lib/changed-scope.ts";
+import { changedScope, GRAMMAR_REGISTRY, LINT_JOBS, NOT_SCOPED, partialJobs, passedBlockKeys, rowFilesOf, scopedJobs, staleBlockFixes, testJob, type ChangedScope } from "./lib/changed-scope.ts";
 import { changedReach } from "./lib/changed-reach.ts";
 import { directImporterIndex, readProject, readSiteAliases } from "./lib/deps.ts";
 import { docTests, recorded, sourceHash, type DocReads } from "./lib/doc-reads.ts";
 import { failedLogOf, keepFailedLog } from "./lib/failed-log.ts";
 import { folderTestIndex, type FolderTestIndex } from "./lib/folder-tests.ts";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
+import { changedPaths, statusEntries } from "./lib/git-status.ts";
 import { isSceneFile } from "./lib/git-scene.ts";
 import { shownWarnings } from "./lib/test-cost.ts";
 import { TEST_PATTERNS } from "./lib/test-files.ts";
@@ -401,9 +402,8 @@ function pathsSince(rev: string, run: GitRun = gitRaw): string[] {
 
 /** The paths a scoped check covers: the tree's own changes, untracked files included, and with `since` the commits' since it (`pathsSince`). */
 function scopedPaths(since?: string, run: GitRun = gitRaw): string[] {
-  const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
-  if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
-  return [...new Set([...porcelainPaths(status.out), ...(since ? pathsSince(since, run) : [])])];
+  const own = changedPaths(statusEntries(REPO_ROOT, run, "--untracked-files=all"));
+  return [...new Set([...own, ...(since ? pathsSince(since, run) : [])])];
 }
 
 /** The recorded doc-reads map (scripts/lib/test-doc-reads.json), empty when there is none. */
@@ -662,9 +662,7 @@ export function runTestJob(job: ScopedJob, cwd: string = REPO_ROOT): Promise<str
 function gitState(run: GitRun = gitRaw): { head: string; dirty: string[] } {
   const head = gitExec(run, "rev-parse", "HEAD");
   if (head.code !== 0) throw new Error(`git rev-parse HEAD failed: ${head.out}`);
-  const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=no");
-  if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
-  return { head: head.out.trim(), dirty: porcelainPaths(status.out) };
+  return { head: head.out.trim(), dirty: changedPaths(statusEntries(REPO_ROOT, run, "--untracked-files=no")) };
 }
 
 function writeJson(file: string, value: unknown): void {
@@ -718,9 +716,7 @@ export const rerunsInSnapshot = (head: string, now: string, local: readonly stri
  * of a job that failed with no error line, which a reuse cannot trust.
  */
 async function rerunReaders(pick: Exclude<PickedRecord, { reason: string }>, head: string, now: string | undefined, flags: string, run: GitRun = gitRaw): Promise<{ rerun: ErrorKey[]; reran: string } | { unkeyed: ErrorKey }> {
-  const status = gitExec(run, "status", "--porcelain", "-z", "--untracked-files=all");
-  if (status.code !== 0) throw new Error(`git status failed: ${status.out}`);
-  const local = porcelainPaths(status.out);
+  const local = changedPaths(statusEntries(REPO_ROOT, run, "--untracked-files=all"));
   const cwd = now !== undefined && rerunsInSnapshot(head, now, local) ? makeSnapshot(REPO_ROOT, head) : REPO_ROOT;
   let jobs: ScopedJob[];
   let tests: string[];

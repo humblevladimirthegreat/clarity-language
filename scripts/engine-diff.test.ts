@@ -224,7 +224,7 @@ describe("engine-diff git reads", () => {
     const planOnly = replay(GIT, "planOnly").result;
     assert.equal(planOnly.state.clean, true);
     assert.match(planOnly.state.head, /^[0-9a-f]{40}$/);
-    assert.deepEqual(planOnly.calls, [`${dirname(HERE)}: rev-parse HEAD`, `${dirname(HERE)}: status --porcelain --untracked-files=no`]);
+    assert.deepEqual(planOnly.calls, [`${dirname(HERE)}: rev-parse HEAD`, `${dirname(HERE)}: status --porcelain=v1 -z --untracked-files=no`]);
     assert.deepEqual(replay(GIT, "renamedOut").result.state, { head: planOnly.state.head, clean: false });
     assert.deepEqual(replay(GIT, "noRepo").result.state, { head: "", clean: false });
   });

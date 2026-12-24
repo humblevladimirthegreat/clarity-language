@@ -116,20 +116,27 @@ export function gitInput(cwd: string, input: string, ...args: string[]): GitResu
   return spawnGit(cwd, args, input, undefined);
 }
 
-/** One git command in `cwd`. */
+/**
+ * `run` with the blank space that ends a success's stdout dropped. Its start is kept: git's output has columns, and the
+ * first line of a `git status` or a `git branch` may open with a space that means something.
+ */
+export function endTrimmed(run: GitRun): GitRun {
+  return (cwd, ...args) => {
+    const r = run(cwd, ...args);
+    return r.ok ? { ok: true, out: r.out.trimEnd() } : r;
+  };
+}
+
+/** One git command in `cwd`, its stdout without the newline that ends it (`endTrimmed`). */
 export function git(cwd: string, ...args: string[]): GitResult {
-  const r = gitRaw(cwd, ...args);
-  return r.ok ? { ok: true, out: r.out.trim() } : r;
+  return endTrimmed(gitRaw)(cwd, ...args);
 }
 
 /** The three runners with `env` applied to git's environment: for a fixture's commit dates, or a command run from a git hook. */
 export function gitWithEnv(env: GitEnv): { git: GitRun; gitRaw: GitRun; gitInput: GitInputRun } {
   const raw: GitRun = (cwd, ...args) => spawnGit(cwd, args, undefined, env);
   return {
-    git: (cwd, ...args) => {
-      const r = raw(cwd, ...args);
-      return r.ok ? { ok: true, out: r.out.trim() } : r;
-    },
+    git: endTrimmed(raw),
     gitRaw: raw,
     gitInput: (cwd, input, ...args) => spawnGit(cwd, args, input, env),
   };

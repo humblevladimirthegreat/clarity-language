@@ -28,11 +28,12 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
-          "out": " M docs/backlog/a.md\nR  docs/plans/b.md -> tmp/c.md\n",
+          "out": " M docs/backlog/a.md\u0000R  tmp/c.md\u0000docs/plans/b.md\u0000",
           "tree": "f8cfa2b7873c9b95"
         }
       ]
@@ -63,11 +64,12 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=no"
           ],
           "ok": true,
-          "out": "R  docs/plans/b.md -> src/c.ts\n",
+          "out": "R  src/c.ts\u0000docs/plans/b.md\u0000",
           "tree": "94077c1d70178ad3"
         }
       ]
@@ -84,19 +86,6 @@
           "args": [
             "rev-parse",
             "HEAD"
-          ],
-          "ok": false,
-          "out": "fatal: not a git repository (or any of the parent directories): .git",
-          "reason": "other",
-          "tree": "e3b0c44298fc1c14"
-        },
-        {
-          "runner": "gitRaw",
-          "cwd": "<root>",
-          "args": [
-            "status",
-            "--porcelain",
-            "--untracked-files=no"
           ],
           "ok": false,
           "out": "fatal: not a git repository (or any of the parent directories): .git",

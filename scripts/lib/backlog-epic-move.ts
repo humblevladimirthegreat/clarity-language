@@ -13,6 +13,7 @@ import type { EpicStatus } from "./epic-status.ts";
 import { commitFiles } from "./main-commit.ts";
 import { EPICS_DIR, EPICS_READY_DIR, EPICS_REFINING_DIR } from "./plan-paths.ts";
 import type { GitRun } from "./git-run.ts";
+import { changedPaths, statusEntries } from "./git-status.ts";
 
 /** Each old epic folder and the keyword its epics had by being there. */
 const OLD_FOLDERS: readonly { dir: string; status: EpicStatus }[] = [
@@ -91,10 +92,7 @@ export function moveEpics(git: GitRun, root: MainCheckout): EpicMove {
   }
 
   const touched = [...writes.map((w) => w.path), ...deletes];
-  const status = git(root, "status", "--porcelain", "-z", "--untracked-files=all", "--", ...touched);
-  if (!status.ok) throw new Error(`git status failed (${status.reason}): ${status.out}`);
-  // The runner's git trims its output, so the first entry may have lost the space of its two-letter status.
-  const dirty = status.out.split("\0").map((entry) => entry.replace(/^[ MTADRCU?!]{1,2} /, "")).filter((path) => path !== "");
+  const dirty = changedPaths(statusEntries(root, git, "--untracked-files=all", "--", ...touched));
   if (dirty.length) throw new Error(`the epics are not moved while ${dirty.join(", ")} ${dirty.length === 1 ? "has a change" : "have changes"} git has not committed: commit or discard ${dirty.length === 1 ? "it" : "them"}`);
 
   const committed = commitFiles(git, root, { writes, deletes, message: EPIC_MOVE_SUBJECT });

@@ -24,6 +24,7 @@ import { stateOf, storeFor } from "./backlog-store-for.ts";
 import type { Checkout } from "./checkouts.ts";
 import { runCheckout } from "./checkouts.ts";
 import { type GitResult, type GitRun, git as gitRun } from "./git-run.ts";
+import { statusEntries } from "./git-status.ts";
 import { mainCheckoutRoot } from "./heavy-lock.mjs";
 import { npmCiLog, realNpmCi, syncCheckout } from "./node-modules-sync.ts";
 import { PLANS_ACTIVE_DIR, runBranch, storyId } from "./plan-paths.ts";
@@ -93,7 +94,7 @@ export function sessionId(mainRoot: string, env: NodeJS.ProcessEnv = process.env
 
 /**
  * A claimed build's work, as a release reads it: the subjects of the commits on `run/<id>` that `main` lacks, less a
- * refill's take-up commit; the uncommitted paths of its worktree (`git status --porcelain`, ignored files left out); and
+ * refill's take-up commit; the uncommitted paths of its worktree (`statusEntries`, ignored files left out); and
  * whether it has a handoff.
  */
 export type RunWork = { commits: string[]; uncommitted: string[]; handoff: boolean };
@@ -108,12 +109,7 @@ export function readRunWork(root: Checkout, id: string, git: GitRun): RunWork {
     commits = log.out.split("\n").filter((s) => s && !s.startsWith(`${id}: refill source pruned of `));
   }
   const wt = worktreePath(id, root);
-  let uncommitted: string[] = [];
-  if (existsSync(wt)) {
-    const status = git(wt, "status", "--porcelain");
-    if (!status.ok) throw new Error(`git status in ${relative(root, wt)} failed: ${status.out}`);
-    uncommitted = status.out.split("\n").filter(Boolean).map((line) => line.slice(3));
-  }
+  const uncommitted = existsSync(wt) ? statusEntries(wt, git).map((e) => e.path) : [];
   return { commits, uncommitted, handoff: handoffOf(root, id, git) !== null };
 }
 

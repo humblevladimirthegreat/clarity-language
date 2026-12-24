@@ -45,7 +45,7 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
             "-z",
             "--untracked-files=all",
             "--",
@@ -274,7 +274,7 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
             "-z",
             "--untracked-files=all",
             "--",
@@ -456,7 +456,7 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
             "-z",
             "--untracked-files=all",
             "--",
@@ -468,7 +468,7 @@
             "docs/backlog/epics/refining/beta.md"
           ],
           "ok": true,
-          "out": "M docs/backlog/epics/ready/alpha.md\u0000",
+          "out": " M docs/backlog/epics/ready/alpha.md\u0000",
           "tree": "e2f46d9c8f23b57a"
         },
         {

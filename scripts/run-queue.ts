@@ -146,7 +146,7 @@ export type Deps = {
   /** Runs phase `phase`'s owner as `launch` says (`conduct.ts`, `--agent phase-owner`). */
   phase(cwd: RunCheckout, id: string, phase: PhaseName, launch: PhaseLaunch): Promise<PhaseRun>;
   git(cwd: string, ...args: string[]): GitResult;
-  /** `git` with its stdout untrimmed: the run for the readers (`statusEntries`, `changedFiles`), whose first field may open with a space. */
+  /** `git` with its stdout whole, the newline that ends it too: the run for a reader of a file's bytes. */
   gitRaw(cwd: string, ...args: string[]): GitResult;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
   /** `npm`, giving the exit code, for a caller that tells a check that failed from one that gave up waiting for memory (`LOW_MEMORY`). */

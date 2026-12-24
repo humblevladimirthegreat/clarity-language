@@ -1267,7 +1267,7 @@
             "scripts/lib/test-doc-reads.json"
           ],
           "ok": true,
-          "out": "M scripts/lib/test-doc-reads.json",
+          "out": " M scripts/lib/test-doc-reads.json",
           "tree": "8687fc2e30110dd6"
         },
         {

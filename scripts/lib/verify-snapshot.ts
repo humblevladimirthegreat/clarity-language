@@ -30,7 +30,7 @@ import { spawn } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { basename, dirname, join, relative } from "node:path";
 
-import type { GitResult, GitRun } from "./git-run.ts";
+import { endTrimmed, type GitRun } from "./git-run.ts";
 import { PLAN_ONLY_PATHS, RECORD_KINDS, reusable, type SavedRecords, type TreeState } from "./engine-diff-record.ts";
 import { holdHarnessLock, holdHeavyLock, mainCheckoutRoot } from "./heavy-lock.mjs";
 import { ENGINE_DIFF_STORE, fileSharedRecord, readSharedRecord, STORE_GIT, treeInputsKey } from "./shared-store.ts";
@@ -111,12 +111,8 @@ export function seedWorktree(from: string, to: string): void {
  * default `<checkout folder>.baseline`. A suffix ends in `.baseline` (SNAPSHOT_SUFFIX), so no snapshot is a unit worktree.
  */
 export function snapshotPath(root: string, git: GitRun = STORE_GIT, suffix: string = SNAPSHOT_SUFFIX): string {
-  // mainCheckoutRoot reads a path whole, and `git` (STORE_GIT) gives stdout untrimmed.
-  const trimmed: GitRun = (cwd, ...args): GitResult => {
-    const r = git(cwd, ...args);
-    return r.ok ? { ok: true, out: r.out.trim() } : r;
-  };
-  return join(mainCheckoutRoot(root, trimmed) ?? root, "tmp", "worktrees", `${basename(root)}${suffix}`);
+  // mainCheckoutRoot reads a path whole, and `git` (STORE_GIT) gives stdout with its last newline.
+  return join(mainCheckoutRoot(root, endTrimmed(git)) ?? root, "tmp", "worktrees", `${basename(root)}${suffix}`);
 }
 
 /** Removes the checkout's snapshot worktree of `suffix` (snapshotPath), and git's entry for it, if either is there. */

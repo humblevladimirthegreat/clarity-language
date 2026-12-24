@@ -235,7 +235,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/main\n  origin/run/planned",
+          "out": "  origin/main\n  origin/run/planned",
           "tree": "f70104b39e471011"
         },
         {
@@ -353,7 +353,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/HEAD -> origin/main\n  origin/main\n  origin/run/a\n  origin/run/b",
+          "out": "  origin/HEAD -> origin/main\n  origin/main\n  origin/run/a\n  origin/run/b",
           "tree": "125e27185538b3b1"
         }
       ]
@@ -502,7 +502,7 @@
             "-r"
           ],
           "ok": true,
-          "out": "origin/run/x",
+          "out": "  origin/run/x",
           "tree": "125e27185538b3b1"
         }
       ]

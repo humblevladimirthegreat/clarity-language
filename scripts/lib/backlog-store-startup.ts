@@ -14,7 +14,7 @@ import { openStore, STORE_VERSION, storePath, storeVersion, type UpgradeSteps, u
 import { CloneStoreError, openClone } from "./backlog-store-clone.ts";
 import { type Checkout, mainCheckout } from "./checkouts.ts";
 import type { SnapshotGit } from "./backlog-snapshot.ts";
-import { type GitRun, gitInput, gitRaw } from "./git-run.ts";
+import { endTrimmed, gitInput, gitRaw } from "./git-run.ts";
 import { type IsAlive, landingLive, landingLockPath, liveWatchers } from "./run-story-record.ts";
 
 /** What `prepareStore` is given by the runner. */
@@ -33,14 +33,6 @@ export type PrepareDeps = {
   /** The git calls, untrimmed, for the store's place, the clone's open and the checkout steps; the real ones by default. */
   git?: SnapshotGit;
 };
-
-/** `run` with its stdout trimmed, as the checkout steps read it. */
-function trimmed(run: GitRun): GitRun {
-  return (cwd, ...args) => {
-    const r = run(cwd, ...args);
-    return r.ok ? { ok: true, out: r.out.trim() } : r;
-  };
-}
 
 /** The statuses of a story the runner has taken and not finished. */
 const UNDER_WAY: readonly unknown[] = ["planned", "running", "finishing"];
@@ -145,7 +137,7 @@ export function prepareStore(root: Checkout, deps: PrepareDeps): string | null {
   ];
   if (waits.length) return `${versions}, and the store is upgraded only with no story in flight (${waits.join("; ")})`;
   try {
-    for (const line of upgradeCheckout({ root: mainCheckout(root), git: trimmed(git.run) },stored, expected, deps.checkoutSteps)) deps.log(line);
+    for (const line of upgradeCheckout({ root: mainCheckout(root), git: endTrimmed(git.run) },stored, expected, deps.checkoutSteps)) deps.log(line);
     const { from, to, lines } = upgradeStore(file, { ...(deps.steps ? { steps: deps.steps } : {}), version: expected });
     for (const line of lines) deps.log(line);
     deps.log(`upgraded the backlog store at ${file} from version ${from} to ${to}`);

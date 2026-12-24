@@ -94,6 +94,7 @@ import {
 } from "./lib/engine-diff-record.js";
 import { parseOne, realizeItemOf, realizeOne, solveValue, startShards, type Parsed, type RealizeItem, type Shards } from "./lib/engine-diff-shard.js";
 import { git, gitRaw, type GitRun } from "./lib/git-run.js";
+import { changedPaths, statusEntries } from "./lib/git-status.js";
 import { BASE_ENV, baseLine, BaseComputeError, behindHead, chooseBase, computeBase, heldCommitServes } from "./lib/engine-diff-base.js";
 import { ENGINE_DIFF_STORE, fileSharedRecord, LOCK_NAME, readSharedRecord, sharedStoreDir, treeInputsKey, underFlock } from "./lib/shared-store.js";
 import { heavyLockPath, holdHarnessLock, holdHeavyLock, logParentWait, recordHarnessRun, waitHarnessRun } from "./lib/heavy-lock.mjs";
@@ -336,13 +337,12 @@ const shown = (path: string): string => relative(ROOT, path);
 
 /**
  * HEAD's sha and whether the tree has no tracked change outside `PLAN_ONLY_PATHS` (a rename counts both its paths),
- * through `run` (untrimmed: a status line starts with its index column); an empty head outside git.
+ * through `run`; an empty head outside git.
  */
 export function gitTreeState(run: GitRun = gitRaw): { head: string; clean: boolean } {
   const head = run(ROOT, "rev-parse", "HEAD");
-  const status = run(ROOT, "status", "--porcelain", "--untracked-files=no");
-  const changed = status.out.split("\n").filter((line) => line !== "").flatMap((line) => line.slice(3).split(" -> "));
-  return { head: head.ok ? head.out.trim() : "", clean: status.ok && planOnly(changed) };
+  if (!head.ok) return { head: "", clean: false };
+  return { head: head.out.trim(), clean: planOnly(changedPaths(statusEntries(ROOT, run, "--untracked-files=no"))) };
 }
 
 /** `gitTreeState` and HEAD's engine-inputs key. */

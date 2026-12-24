@@ -320,7 +320,7 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
             "-z",
             "--untracked-files=all",
             "--",
@@ -362,7 +362,7 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
             "-z",
             "--untracked-files=all",
             "--",

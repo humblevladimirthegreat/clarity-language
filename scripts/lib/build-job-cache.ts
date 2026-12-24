@@ -26,7 +26,7 @@ import { scanImports, scanKey, type ImportScan } from "./test-imports.ts";
 const CACHE_VERSION = 1;
 
 /** The files every job depends on: a change to one runs every job. */
-export const SHARED_INPUTS = ["package-lock.json", "package.json", "tsconfig.json", "scripts/build.mjs", "scripts/lib/build-jobs.ts", "scripts/lib/build-job-cache.ts", "scripts/lib/test-cache.ts"] as const;
+export const SHARED_INPUTS = ["package-lock.json", "package.json", "tsconfig.json", "scripts/build.mjs", "scripts/lib/build-jobs.ts", "scripts/lib/build-job-cache.ts", "scripts/lib/test-cache.ts", "scripts/lib/git-status.ts"] as const;
 
 /** Runs every job, and still saves the passes. */
 export const NO_CACHE_ENV = "BUILD_NO_CACHE";

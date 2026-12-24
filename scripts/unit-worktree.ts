@@ -25,7 +25,8 @@ import { fileURLToPath } from "node:url";
 import { defineCli, type CliIo } from "../src/define-cli.mjs";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
-import { cleanGit, type GitResult, type GitRun } from "./lib/git-run.ts";
+import { cleanGit, endTrimmed, type GitResult, type GitRun } from "./lib/git-run.ts";
+import { parseStatus, statusArgs, type StatusEntry } from "./lib/git-status.ts";
 import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
 import { processCwds } from "./lib/machine-load-checkouts.ts";
 import { applyBranches, applyGc, branchLines, DEFAULT_IDLE_DAYS, gcLines, liveStories, planBranches, planGc } from "./lib/worktree-gc.ts";
@@ -56,18 +57,10 @@ function gitRaw(cwd: string, args: string[], gitRun: GitRun): GitResult {
 function git(cwd: string, args: string[], gitRun: GitRun): string {
   const run = gitRaw(cwd, args, gitRun);
   if (!run.ok) throw new UnitWorktreeError(`git ${args.join(" ")} failed in ${cwd}:\n${run.out}`);
-  return run.out.trim();
+  return run.out.trimEnd();
 }
 
 const lines = (text: string): string[] => text.split("\n").filter(Boolean);
-
-/** `gitRun` with a success's stdout trimmed: the runner heavy-lock's readers take (`cleanGit.git`, for the default one). */
-const trimmed =
-  (gitRun: GitRun): GitRun =>
-  (cwd, ...args) => {
-    const run = gitRun(cwd, ...args);
-    return run.ok ? { ok: true, out: run.out.trim() } : run;
-  };
 
 /** The top of the checkout `cwd` is in (the main checkout or a worktree). */
 export function checkoutRoot(cwd: string, gitRun: GitRun = realGit): string {
@@ -88,7 +81,7 @@ export function worktreePath(main: string, key: string): string {
 
 /** The checkout whose units `checkout` makes and merges: itself, or the owner its unit record names. */
 function ownerRoot(checkout: string, gitRun: GitRun): string {
-  return resolve(unitOwner(checkout, trimmed(gitRun))?.owner ?? checkout);
+  return resolve(unitOwner(checkout, endTrimmed(gitRun))?.owner ?? checkout);
 }
 
 /**
@@ -126,14 +119,16 @@ function branchExists(cwd: string, branch: string, gitRun: GitRun): boolean {
   return gitRaw(cwd, ["rev-parse", "--verify", "--quiet", `refs/heads/${branch}`], gitRun).ok;
 }
 
-/** `git status --porcelain` lines for the uncommitted changes to tracked files. */
-function trackedChanges(checkout: string, gitRun: GitRun): string[] {
-  const args = ["status", "--porcelain", "--untracked-files=no"];
+/** The status entries of the uncommitted changes to tracked files. */
+function trackedChanges(checkout: string, gitRun: GitRun): StatusEntry[] {
+  const args = statusArgs("--untracked-files=no");
   const run = gitRaw(checkout, args, gitRun);
   if (!run.ok) throw new UnitWorktreeError(`git ${args.join(" ")} failed in ${checkout}:\n${run.out}`);
-  // Untrimmed, unlike git(), so each line keeps its two-letter status and the path starts at column 3.
-  return lines(run.out);
+  return parseStatus(run.out);
 }
+
+/** Entries as `git status --short` lists them, one a line. */
+const statusLines = (entries: readonly StatusEntry[]): string => entries.map((e) => `${e.code} ${e.path}`).join("\n");
 
 /** The commit the worktree of unit `key` forked from, as its `unit-fork.json` names it; undefined when the file is gone. */
 function forkOf(main: string, key: string): string | undefined {
@@ -201,9 +196,9 @@ function seedWorktree(source: string, path: string): void {
 /** Paths no unit reads or changes, so an uncommitted change to one does not refuse `add`: the user's own `TODO.md`. */
 export const UNIT_IGNORED_PATHS: ReadonlySet<string> = new Set(["TODO.md"]);
 
-/** The lines of `git status --porcelain` (path from column 3) that refuse `add`: every one but a path in `UNIT_IGNORED_PATHS`. */
-export function blockingChanges(status: readonly string[]): string[] {
-  return status.filter((line) => !UNIT_IGNORED_PATHS.has(line.slice(3)));
+/** The status entries that refuse `add`: every one but a path in `UNIT_IGNORED_PATHS`. */
+export function blockingChanges(status: readonly StatusEntry[]): StatusEntry[] {
+  return status.filter((e) => !UNIT_IGNORED_PATHS.has(e.path));
 }
 
 /** Make one worktree per ID from the current HEAD of the checkout `cwd` is in. Returns their absolute paths. */
@@ -214,7 +209,7 @@ export function addUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): 
   const dirty = blockingChanges(trackedChanges(checkout, gitRun));
   if (dirty.length) {
     throw new UnitWorktreeError(
-      `${checkout} has uncommitted changes to tracked files; a worktree would not see them. Commit or stash first:\n${dirty.join("\n")}`,
+      `${checkout} has uncommitted changes to tracked files; a worktree would not see them. Commit or stash first:\n${statusLines(dirty)}`,
     );
   }
   const prefix = keyPrefix(cwd, gitRun);
@@ -228,7 +223,7 @@ export function addUnits(cwd: string, ids: string[], gitRun: GitRun = realGit): 
     const path = worktreePath(main, key);
     mkdirSync(dirname(path), { recursive: true });
     git(checkout, ["worktree", "add", "--quiet", "-b", unitBranch(key), path, head], gitRun);
-    recordUnitOwner(path, checkout, trimmed(gitRun));
+    recordUnitOwner(path, checkout, endTrimmed(gitRun));
     seedWorktree(checkout, path);
     mkdirSync(join(path, tmpRel("state")), { recursive: true });
     writeFileSync(join(path, tmpRel("state", UNIT_FORK_FILE)), JSON.stringify({ head }) + "\n");
@@ -269,7 +264,7 @@ export function mergeUnits(cwd: string, ids: string[], gitRun: GitRun = realGit)
     if (!branchExists(checkout, branch.get(id)!, gitRun)) throw new UnitWorktreeError(`no branch ${branch.get(id)}`);
   }
   const dirty = trackedChanges(checkout, gitRun);
-  if (dirty.length) throw new UnitWorktreeError(`${checkout} has uncommitted changes to tracked files; commit or stash first:\n${dirty.join("\n")}`);
+  if (dirty.length) throw new UnitWorktreeError(`${checkout} has uncommitted changes to tracked files; commit or stash first:\n${statusLines(dirty)}`);
   const pending = new Map(ids.map((id) => [id, pendingOn(checkout, branch.get(id)!, forkOf(main, key.get(id)!), gitRun)]));
   const generated = ids.flatMap((id) => generatedFiles(checkout, pending.get(id)!, gitRun).map((hit) => `${branch.get(id)} ${hit}`));
   if (generated.length) {
@@ -471,15 +466,15 @@ export function listUnits(cwd: string, gitRun: GitRun = realGit, overlap = false
   const prefix = keyPrefix(cwd, gitRun);
   return listWorktrees(main, gitRun)
     .filter((entry): entry is Required<WorktreeEntry> => Boolean(entry.branch?.startsWith(BRANCH_PREFIX)))
-    .filter((entry) => resolve(unitOwner(entry.path, trimmed(gitRun))?.owner ?? main) === owner)
+    .filter((entry) => resolve(unitOwner(entry.path, endTrimmed(gitRun))?.owner ?? main) === owner)
     .map((entry) => {
       const key = entry.branch.slice(BRANCH_PREFIX.length);
       const id = key.startsWith(prefix) ? key.slice(prefix.length) : key;
       const files = new Set(lines(git(checkout, ["diff", "--name-only", `HEAD...${entry.branch}`], gitRun)));
       if (existsSync(entry.path)) {
-        const status = gitRaw(entry.path, ["status", "--porcelain"], gitRun);
+        const status = gitRaw(entry.path, statusArgs(), gitRun);
         // fallback: a worktree git cannot read counts no uncommitted files, as its empty stdout did
-        for (const line of lines(status.ok ? status.out : "")) files.add(line.slice(3));
+        for (const e of status.ok ? parseStatus(status.out) : []) files.add(e.path);
       }
       const info: UnitInfo = { id, path: entry.path, branch: entry.branch, ahead: pendingOn(checkout, entry.branch, forkOf(main, key), gitRun).length, changedFiles: files.size };
       if (!overlap) return info;

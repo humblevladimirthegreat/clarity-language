@@ -12,7 +12,8 @@ import { join } from "node:path";
 import { defineScenes, type Ignore } from "../git-scene.ts";
 import type { GitRun } from "../git-run.ts";
 import { resultJsonPath } from "../../conduct.ts";
-import { type AgentLaunch, type AgentSys, changedFiles, makeWorktree, remoteTip, resultPath, runAgent, statusEntries, worktreePath } from "../run-queue-procs.ts";
+import { statusEntries } from "../git-status.ts";
+import { type AgentLaunch, type AgentSys, changedFiles, makeWorktree, remoteTip, resultPath, runAgent, worktreePath } from "../run-queue-procs.ts";
 
 /** What a reader threw: its message. */
 function thrown(read: () => unknown): string {

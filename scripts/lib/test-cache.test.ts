@@ -3,12 +3,13 @@ import { describe, it } from "node:test";
 
 import { sourceHash, type DocReads } from "./doc-reads.ts";
 import { replay } from "./git-replay.ts";
-import { SCENES } from "./git-scenes/test-cache.ts";
-import { EMPTY_CACHE, blobHash, cacheMode, carriedTimes, fileKeys, parseLsFiles, parseStatus, selectRuns, updateCache, type KeyInputs, type RunOutcome } from "./test-cache.ts";
+import type { GitRun } from "./git-run.ts";
+import { KINDS, SCENES } from "./git-scenes/test-cache.ts";
+import { EMPTY_CACHE, blobHash, cacheMode, carriedTimes, fileKeys, parseLsFiles, readTree, selectRuns, updateCache, type KeyInputs, type RunOutcome } from "./test-cache.ts";
 import { scanImports } from "./test-imports.ts";
 
 describe("the tree", () => {
-  it("hashes as git does, and reads ls-files and status output", () => {
+  it("hashes as git does, and reads ls-files output", () => {
     assert.equal(blobHash("hello\n"), "ce013625030ba8dba906f756967f9e9ca394464a");
     assert.deepEqual(
       [...parseLsFiles(["100644 aaa 0\tsrc/a b.ts", "120000 bbb 0\tlink", ""].join("\0"))],
@@ -17,16 +18,18 @@ describe("the tree", () => {
         ["link", "bbb"],
       ],
     );
-    assert.deepEqual(parseStatus(" M src/m.ts\0?? data/new.csv\0R  src/to.ts\0src/from.ts\0 D gone.ts\0D  staged-gone.ts\0"), {
-      changed: ["src/m.ts", "data/new.csv", "src/to.ts"],
-      deleted: ["src/from.ts", "gone.ts", "staged-gone.ts"],
-    });
-    // Trimmed, the first entry has lost a space, and its path would read as `rc/m.ts`.
-    assert.throws(() => parseStatus(" M src/m.ts\0".trim()), /printed an entry it never prints: "M src\/m\.ts/);
   });
 
-  it("reads an edit nobody staged from the disk, when it is the first change", () => {
-    assert.deepEqual(replay(SCENES, "unstaged").result, { "docs/a.md": blobHash("edited\n"), "docs/b.md": blobHash("b\n"), "docs/d.md": blobHash("new\n") });
+  it("holds what is on disk, whichever kind of change git reports", () => {
+    for (const kind of KINDS) {
+      const { tree, disk } = replay(SCENES, kind).result;
+      assert.deepEqual(tree, disk, kind);
+    }
+  });
+
+  it("is an error, so every check runs, when git's status cannot be read", () => {
+    const cut: GitRun = (_cwd, ...args) => ({ ok: true, out: args[0] === "status" ? "M src/m.ts\0" : "" });
+    assert.deepEqual(readTree("/r", cut), { error: 'git status --porcelain=v1 -z printed an entry it never prints: "M src/m.ts"' });
   });
 });
 

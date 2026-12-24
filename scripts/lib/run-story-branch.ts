@@ -130,8 +130,8 @@ const NO_SUCH_PATH = [/does not exist in/, /exists on disk, but not in/];
 
 /**
  * Fetches `run/<id>` from `origin` and reads `path` (as `pushBranchFiles` takes one) at its tip. The text is as `git`
- * gives a command's output: whole from a git function that returns it untrimmed, and without its outer blank space
- * from one that trims. A branch `origin` does not have and a file the tip does not hold are each said in `missing`.
+ * gives a command's output: whole from a git function that returns it untrimmed, and without the blank space that ends
+ * it from `git`. A branch `origin` does not have and a file the tip does not hold are each said in `missing`.
  */
 export function readBranchFile(git: BranchGit, root: string, id: string, path: string): BranchRead {
   if (!BRANCH_ID.test(id)) return { ok: false, missing: null, tip: null, why: `"${id}" is not a story id` };

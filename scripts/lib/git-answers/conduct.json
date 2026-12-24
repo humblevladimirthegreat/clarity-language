@@ -64,7 +64,7 @@
             "--porcelain"
           ],
           "ok": true,
-          "out": "M a.md",
+          "out": " M a.md",
           "tree": "908e8ea19b2b6b83"
         },
         {

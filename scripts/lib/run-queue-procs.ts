@@ -567,24 +567,6 @@ function mustGit(run: GitRun, cwd: string, args: string[]): string {
 }
 
 /**
- * The checkout's changed paths, from `git status --porcelain=v1 -z`: each entry's two-letter code (`" M"`, `"??"`,
- * `"R "`) and its path, a rename's new one. Throws when git fails.
- */
-export function statusEntries(cwd: string, run: GitRun = gitRaw): { code: string; path: string }[] {
-  const fields = mustGit(run, cwd, ["status", "--porcelain=v1", "-z"]).split("\0");
-  const entries: { code: string; path: string }[] = [];
-  for (let i = 0; i < fields.length; i++) {
-    const field = fields[i]!;
-    if (!field) continue;
-    const code = field.slice(0, 2);
-    entries.push({ code, path: field.slice(3) });
-    // A rename or a copy is followed by its old path, as a field of its own.
-    if (code.includes("R") || code.includes("C")) i++;
-  }
-  return entries;
-}
-
-/**
  * The paths `git diff --name-only -z` lists for `range` in `cwd`: one revision range, or the range with any further
  * `git diff` arguments (a `--diff-filter`, a `--` and its paths). Throws when git fails.
  */

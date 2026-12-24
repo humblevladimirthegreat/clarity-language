@@ -96,7 +96,7 @@ function releaseBuilds({ git, commit, write }: SceneSetup): void {
   commit({ "docs/plans/active/h.md": "# h\n" }, "h: the handoff");
   git("checkout", "-q", "main");
   for (const id of ["e", "d"]) git("worktree", "add", "-q", "-b", `run/${id}`, `.claude/worktrees/${id}`);
-  write({ ".claude/worktrees/d/x.txt": "x\n" });
+  write({ ".claude/worktrees/d/a.txt": "edited\n", ".claude/worktrees/d/x.txt": "x\n" });
 }
 
 export const SCENES = defineScenes("run-story-session", {
@@ -139,7 +139,7 @@ export const SCENES = defineScenes("run-story-session", {
   },
   /**
    * What a release reads of five builds: `e` an empty branch with a clean worktree, `d` an empty one whose worktree
-   * has an untracked file, `r` a refill's take-up commit alone, `h` a commit and its handoff, and `n` no branch and no
+   * has an edit nobody staged, then an untracked file, `r` a refill's take-up commit alone, `h` a commit and its handoff, and `n` no branch and no
    * worktree.
    */
   releaseWork: {

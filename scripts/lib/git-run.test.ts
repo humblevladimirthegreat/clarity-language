@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
+import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { after, before, describe, it } from "node:test";
 
-import { classifyGit, type GitFailure, git, gitRaw } from "./git-run.ts";
+import { classifyGit, cleanGit, type GitFailure, git, gitRaw } from "./git-run.ts";
 import { testRepo } from "./test-repo.ts";
 // test-git: real: the seam's own test, of how a real git's exit and message become a result.
 
@@ -66,6 +67,18 @@ describe("git-run: a real repo", () => {
     assert.ok(!nothing.ok && /nothing to commit/.test(nothing.out), nothing.out);
     const r = git(join(repo(), "no-such-folder"), "status");
     assert.ok(!r.ok && r.reason === "spawn" && r.out.length > 0, JSON.stringify(r));
+  });
+
+  it("keeps the space that opens git's output, and drops the newline that ends it", () => {
+    writeFileSync(join(repo(), "f.txt"), "edited\n");
+    try {
+      const status = ["status", "--porcelain", "--", "f.txt"];
+      assert.deepEqual(git(repo(), ...status), { ok: true, out: " M f.txt" });
+      assert.deepEqual(cleanGit.git(repo(), ...status), { ok: true, out: " M f.txt" });
+      assert.deepEqual(gitRaw(repo(), ...status), { ok: true, out: " M f.txt\n" });
+    } finally {
+      writeFileSync(join(repo(), "f.txt"), "one\n");
+    }
   });
 
   it("reads output over spawnSync's 1 MB default whole", () => {

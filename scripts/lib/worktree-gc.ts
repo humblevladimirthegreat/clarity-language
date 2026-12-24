@@ -14,6 +14,7 @@ import { basename, dirname, join, relative, resolve, sep } from "node:path";
 import { storeFor } from "./backlog-store-for.ts";
 import { processCwds } from "./machine-load-checkouts.ts";
 import type { GitResult, GitRun } from "./git-run.ts";
+import { statusEntries } from "./git-status.ts";
 
 /** The branch a worktree's commits must reach (or have an equivalent on) to count as merged. */
 const MAIN_BRANCH = "main";
@@ -111,7 +112,7 @@ function git(cwd: string, args: string[], gitRun: GitRun): GitResult {
 function gitOut(cwd: string, args: string[], gitRun: GitRun): string {
   const run = git(cwd, args, gitRun);
   if (!run.ok) throw new Error(`git ${args.join(" ")} failed in ${cwd}:\n${run.out}`);
-  return run.out.trim();
+  return run.out.trimEnd();
 }
 
 const within = (path: string, dir: string) => path === dir || path.startsWith(dir + sep);
@@ -204,8 +205,7 @@ export function planGc(opts: GcOptions): GcEntry[] {
     if (live.claimed.has(path)) return { kind: "keep", why: "a session build claims it" };
     const story = storyOf(main, entry, live);
     if (story !== null) return { kind: "keep", why: `story ${story} is ${live.status.get(story)}` };
-    const status = gitOut(path, ["status", "--porcelain", "--untracked-files=all"], gitRun);
-    const changed = status.split("\n").filter(Boolean).map((line) => line.slice(3));
+    const changed = statusEntries(path, gitRun, "--untracked-files=all").map((e) => e.path);
     const idleDays = (o.now.getTime() - lastActivity(entry, changed, gitRun)) / DAY_MS;
     if (idleDays < o.idleDays) return { kind: "keep", why: `active ${idleDays < 1 ? "today" : `${Math.floor(idleDays)} day(s) ago`}` };
     if (changed.length) return { kind: "report", why: `${changed.length} uncommitted file(s), idle ${Math.floor(idleDays)} days`, files: changed };
