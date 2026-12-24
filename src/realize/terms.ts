@@ -12,7 +12,7 @@ import { ENDING, ROLE, VOWEL } from "../grammar/jobs.generated.js";
 import type { Pos } from "../parse/types.js";
 import { fillAskGloss, seamGloss } from "../parse/gloss-inverse.js";
 import type { MeaningDetail, MeaningFrame, MeaningTerm } from "./meaning.js";
-import { fractionLeaf, hNumberLeaf, isPlainCount, measureLeaf, numberDetailLeaf, numberVerbLeaf } from "./numbers.js";
+import { fractionLeaf, hNumberLeaf, isKin, isPlainCount, measureLeaf, numberDetailLeaf, numberValuesLeaf, numberVerbLeaf } from "./numbers.js";
 import { quoteVerbWord } from "./terms-quote.js";
 import { abilityWordOf, isPlainEnding, leaf, listedLeaf, restrictorLeaf, rootOf, sayWordOf, viewEnding, viewSeries, viewVowelText, wordLeaf, type Ending, type WordEnding, hostedUnit, hookValueLabel } from "./words.js";
 import { CLOSED, HOUSE_CAST } from "../closed-roots.js";
@@ -144,6 +144,8 @@ function oneRoot(term: Extract<MeaningTerm, { kind: "thing" }>, tables: Classify
  */
 export function thingLeaf(term: Extract<MeaningTerm, { kind: "thing" }>, pos: LeafFront, ending: WordEnding | undefined, tables: ClassifyTables): string {
   const own = term.values["ending"];
+  // A relative named by its kin number (generations.md#kin-nouns: `zrowubal`, and `zrowuban` *Mom*) is its number's leaf.
+  if (isKin(term.values)) return numberValuesLeaf(term.values, pos);
   // A resume glosses as `←` and the label of the word it resumes (`resumeLeaf`), or with none its root's.
   // A house name's is by the name (glosses.md#house-cast: `y-←Azozon`), as an unbound pronoun's is (terms-pronoun.ts).
   if (own === ENDING.resume && !ending) {

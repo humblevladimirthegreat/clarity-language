@@ -18,6 +18,7 @@ import type { Claim, Detail, Frame, Link, Reading, ReadingId, StanceList, Term }
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
+import { kinNumber } from "../parse/kin-number.js";
 import { detailNumber, inRange, numberRange, marginOf, sameNumberKind, sameNumberWord, samePayload, termNumber, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, eventPart, throughAntecedent, universalInstance, type StepLexicon } from "./steps.js";
 import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
@@ -347,7 +348,8 @@ function termMatch(queryTerm: Term, targetTerm: Term, state: State, at: string):
 function personText(term: Term, site: TermSite | undefined): string | undefined {
   if (term.kind === "listener") return site?.person?.(term) ?? site?.listener;
   if (term.kind === "speaker" || term.kind === "we") return site?.person?.(term) ?? site?.[term.kind];
-  if (term.kind !== "thing" || !term.named || termNumber(term)) return undefined;
+  // A kin number on -n is a name (`yrowuban`, *Mom!*, generations.md#kin-nouns); any other number names no one.
+  if (term.kind !== "thing" || !term.named || (termNumber(term) && !kinNumber(term.head))) return undefined;
   return /^[a-z][a-z0-9_]*$/.test(term.root) ? term.root : JSON.stringify(term.root);
 }
 

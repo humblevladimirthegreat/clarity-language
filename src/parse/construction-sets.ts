@@ -27,7 +27,7 @@ export const WORD_READING_CONSTRUCTIONS = [
  */
 export const NUMBER_FEATURE_CONSTRUCTIONS = [
   "marker.scalarPos", "marker.scalarNeg", "marker.ordinalFwd", "marker.ordinalEnd", "marker.label",
-  "marker.negativeLabel", "marker.errorBound", "digitless", "exponent", "exp.landmark", "exp.bareOom", "exp.zero",
+  "marker.negativeLabel", "marker.errorBound", "digitless", "exponent", "generation", "kin", "exp.landmark", "exp.bareOom", "exp.zero",
   "exp.hyperbole", "exp.shortfall", "percent", "decimal", "groups", "code", "calendar", "writingMark.~",
   "writingMark.@", "writingMark.=", "pos.verb", "pos.adverb", "pos.stance", "pos.act", "pos.joiner",
 ] as const;

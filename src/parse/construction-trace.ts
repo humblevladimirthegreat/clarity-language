@@ -15,6 +15,7 @@ import { isGreeting, isKindReference, isScaleShared, SKIP, visitClause, visitRes
 import { greetingHead, isAskingAct } from "./scope.js";
 import type { ClassifyTables } from "./classify.js";
 import { numberMarkerIdentity } from "./resolve.js";
+import { isGenerationCount, kinNumber } from "./kin-number.js";
 import { sentenceBeforeReply, verblessClaim, verblessKind, type VerblessContext } from "./verbless.js";
 import type { BodyClause, Clause, ClauseCoord, Hosted, LexWord, NumberStem, ParseResult, ResolveInfo } from "./types.js";
 import { gradesRestrictor } from "./mark-context.js";
@@ -170,6 +171,8 @@ function featureConstructions(word: LexWord): string[] {
   if (word.hookCompound) return [`hook.${hookMemberName(extraNounMembers(word.hookCompound.hook))}`];
   if (family.kind === "number") {
     const ids = numberFeatures(family.stem);
+    if (kinNumber(word)) ids.push("number.kin");
+    else if (isGenerationCount(word)) ids.push("number.generation");
     if (family.writingEndingMark) ids.push(`number.writingMark.${family.writingEndingMark}`);
     if (word.pos && NUMBER_POS.has(word.pos)) ids.push(`number.pos.${word.pos}`);
     return ids;

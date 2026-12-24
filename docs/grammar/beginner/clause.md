@@ -433,7 +433,7 @@ Doubling is what two words of the same kind do:
 ### Extra nouns (`/b/`) {#extra-nouns}
 <!-- Agent summary: extra noun beyond subject and object = `/b/`; the letter after `b`{data-form=form.roleLetter.extraNoun} sets its job. Plain `b`{data-form=form.roleLetter.extraNoun} = who receives what the verb passes on (who is paid, who is told); the thing given or said stays `/d/` (`zazozon daral varal balazun.` = Azozon pays Alazun money); at most one receiver per verb, usually right after the verb (S – D – V – B). `bl`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} = the second person or thing of a relation word (its host) in `/ɡ/`, `/h/` or `/th/`, right after the host: `hewem blazozon` = like Azozon; `/w/` goes before the host (`welazem hewem blazozon`). `/h/` host → the relation describes the action; anywhere an adverb may sit, usually right before the verb (`zodozel hewem blazozon vezuvel.` = `zodozel vezuvel hewem blazozon.` = a dog sleeps like Azozon). A `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word not right after its host is not a sentence; plain `b`{data-form=form.roleLetter.extraNoun} may stand next to any word (`hadurom balazun` = still the one paid). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows abfe7f3e70a0 | prose 32f85c1c4145 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #extra-nouns | rows 43c56a0b2d72 | prose 32f85c1c4145 | confirmed by agent 2026-12-24, prose unchanged
 rows: 8 (src/grammar/clause/core.ts)
 form hewem = like | job like | set overlay.likeness
 row sentence.unit.extraNounCoord | placement | allowed
@@ -477,7 +477,7 @@ row reserved.blAfterRole | word | closed | rejects blNoHost
   predicate: enforceLocks (kept as code)
   decision: D-22
   advice: Put the relation word in `/ɡ/`, `/h/` or `/th/` right before it (`hewem blazozon`), or write the recipient as a plain `/b/` (`balazun`).
-  also cites: clause.md#beginner-fix-it, clause.md#role-letters, clause.md#role-letters
+  also cites: clause.md#beginner-fix-it, clause.md#role-letters, generations.md#kin-nouns, clause.md#role-letters
   reject: zazozon varal blazozon.
 row reserved.blNoHost | word | open | rejects blNoHost
   slot: b
@@ -496,7 +496,7 @@ row blListItem | word | open | rejects blListItem
   reject: hazam blodahal bozedel bal
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows d7e377ee833e | prose 32f85c1c4145 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #extra-nouns | rows d7e377ee833e | prose 32f85c1c4145 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/predication/core.ts)
 row sentence.gPackage.B | placement | allowed
   template: [clause] host:g label:b
@@ -507,7 +507,7 @@ row sentence.gPackage.B | placement | allowed
   teach: zanal gewuhol bledalol. ; zebezel vehohel gabuhol blodozel. ; zalazun gorel blazozon. ; zazozon gorel blebayol. ; zalazun gorem blazozon. ; zazozon gegunum blalazun vowurol. ; zalazun gamayam blazozon. ; zazozon dalazun gegobom blazozon vayebel. ; zalazun gabolem blazozon.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows aeec17a97b19 | prose 32f85c1c4145 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #extra-nouns | rows aeec17a97b19 | prose 32f85c1c4145 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/numbers/measures.ts)
 row sentence.hUnitRule.G | placement | allowed
   template: [word] host:h|th hosted:b amount:(g family number body(markers ra|ru))
@@ -517,7 +517,7 @@ row sentence.hUnitRule.G | placement | allowed
   teach: zazozon danal heham bluberem grazal veham.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #extra-nouns | rows 25207026b001 | prose 32f85c1c4145 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #extra-nouns | rows 25207026b001 | prose 32f85c1c4145 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/relations/core.ts)
 form hewel = like.closed | job likeClosed | set overlay.likeness
 row overlay.likeClosed.adverb | word | allowed

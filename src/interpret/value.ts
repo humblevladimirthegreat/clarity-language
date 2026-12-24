@@ -9,6 +9,8 @@
  *   A `yo` / `yu` closer makes it a percent or percentage points (measures-and-percent.md#percent-and-percentage-points).
  * - `#` (`ro`): a **rank** from the start; more groups are ranks within ranks (`g#2,3`, digitless-exponents.md#group-separator).
  * - `#-` (`ruo`): a rank from the end (stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo).
+ * - `#` with a generation on a noun letter or `/ɡ/` (`growubal`): a **kin** number, whose digit is a closeness and not a
+ *   count (generations.md#kin-generations). Only the word tells it from a rank (`x#2e1`), so `wordValue` gives it.
  * - `_` (`re`): a **code**, read digit by digit; unsigned. A calendar ordinal is a code too (digit-strings.md#time).
  * A digitless word, a digitless exponent, a negative label (`_-`) or an error bound (`+-`, stacked-markers.md#stacked-markers)
  * has no value here: such words compare by their stem only. Nor has a `-` / `ru` residue at a stated precision (`g-0e-3`,
@@ -16,6 +18,8 @@
  * (special-values.md#zero-exponent), so it has no point value. `+0eK` is the scalar `0`, zero to the 10^K place.
  */
 import { numberMarkerIdentity } from "../parse/resolve.js";
+import { type KinNumber } from "../forms/number-body.js";
+import { kinNumber } from "../parse/kin-number.js";
 import { isUnitWord } from "../parse/stock-units.js";
 import type { LexWord, NumberGroup, NumberStem } from "../parse/types.js";
 import type { Detail, Term } from "./types.js";
@@ -25,6 +29,7 @@ import { type MemberJob, memberText } from "../forms/set-jobs.js";
 export type NumberValue =
   | { kind: "scalar"; value: number; percent?: "percent" | "points" }
   | { kind: "rank"; ranks: number[]; fromEnd?: true }
+  | ({ kind: "kin" } & KinNumber)
   | { kind: "code"; fields: string[] };
 
 /** A unit noun with its amount (measures-and-percent.md#measure-phrases): the unit's root and the amount's value. */
@@ -101,6 +106,8 @@ export function wordStem(word: LexWord): NumberStem | undefined {
 
 /** The value of a number word; undefined when it is not a number or has no value. */
 export function wordValue(word: LexWord): NumberValue | undefined {
+  const kin = kinNumber(word);
+  if (kin) return { kind: "kin", ...kin };
   const stem = wordStem(word);
   return stem ? numberValue(stem) : undefined;
 }
@@ -110,6 +117,7 @@ export function sameValue(a: NumberValue, b: NumberValue): boolean {
   if (a.kind !== b.kind) return false;
   if (a.kind === "scalar" && b.kind === "scalar") return a.value === b.value && a.percent === b.percent;
   if (a.kind === "rank" && b.kind === "rank") return a.fromEnd === b.fromEnd && a.ranks.length === b.ranks.length && a.ranks.every((r, i) => r === b.ranks[i]);
+  if (a.kind === "kin" && b.kind === "kin") return a.generation === b.generation && a.closeness === b.closeness;
   if (a.kind === "code" && b.kind === "code") return a.fields.length === b.fields.length && a.fields.every((f, i) => f === b.fields[i]);
   return false;
 }

@@ -75,7 +75,15 @@ describe("realizer: the number term entry", () => {
       ["zanal gruodol vuzuvem."],
       ["zalelx gramowal vuzuvem."],
       ["zohoyol g#2e1 blazozon vowurol."],
-      ["zalazun growamol bleyel g#1e-1 blazozon vowurol."],
+      ["zalazun growamol bleyel growubal blazozon vowurol."],
+      // A kin number as the noun, a name, a title and a call; the closest relative is written with no digit.
+      ["zrowubal vowurol."],
+      ["zalazun d#2e-1 vayebel."],
+      ["zrowubayabal vowurol.", "zrowubal vowurol."],
+      ["zrowubam vowurol."],
+      ["zrowuban vowurol."],
+      ["zalazun g@#2e-1 vowurol."],
+      ["yrowuban zazozon vowurol."],
       // A counted hyperbole apart from a bare order of magnitude down or up (special-values.md#hyperbole, #bare-oom).
       ["zazozon dadowemx gragewal vebal."],
       ["zazozon dadowemx grawugel vebal."],

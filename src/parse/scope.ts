@@ -18,6 +18,7 @@ import { crosses, type NestedKind } from "./boundaries.js";
 import { caseApplies, derivePairRows, HOLDER, MAY_BEFORE, TEXT_ORDER, type PairRow } from "./scope-profiles.js";
 import { fillFromRows, frameKeyRows, FROM_ROWS, type FromRows } from "./scope-rows.js";
 import { actWord } from "./series.js";
+import { kinNumber } from "./kin-number.js";
 import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit, visitUnit } from "./ast-walk.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
@@ -366,15 +367,16 @@ function wordFrames(unit: HUnit, tables: ClassifyTables | undefined, blanks: Rea
 /**
  * A noun that brings in a new member: a plain first mention, concrete `-l` or abstract `-m` (word-endings.md#concrete-l),
  * a dictionary root, an `x` compound or a numeric-prefixed word, which behaves as a content word
- * (numeric-derivation.md#numeric-derivation); or a "new one" pointer in `-l` (pronouns.md#a-new-one), which brings in a
- * new thing as the noun it copies would (joins.md#new-member-in-a-statement).
+ * (numeric-derivation.md#numeric-derivation); a kin number, which names a relative (`zrowubal`, generations.md#kin-nouns);
+ * or a "new one" pointer in `-l` (pronouns.md#a-new-one), which brings in a new thing as the noun it copies would
+ * (joins.md#new-member-in-a-statement).
  */
 function memberNoun(head: LexWord, landmark: boolean): boolean {
   if (head.family.kind === "x" && head.family.xFamily === "pointer") return head.ending === ENDING.concrete;
   // A numeric-prefixed word reads as `number` (classify.ts), never `ordinary`.
   const numeric = head.family.kind === "x" && head.family.xFamily === "numeric";
   const kind = head.family.kind === "content" || (head.family.kind === "x" && head.family.xFamily === "compound");
-  const reading = kind ? head.reading === "ordinary" : numeric && head.reading === "number";
+  const reading = kind ? head.reading === "ordinary" : (numeric && head.reading === "number") || kinNumber(head) !== undefined;
   return reading && (landmark || !head.bl) && (head.ending === ENDING.concrete || head.ending === ENDING.abstract) && !isSoftWe(head);
 }
 

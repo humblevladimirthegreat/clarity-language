@@ -416,6 +416,10 @@ export function enforceWord(word: LexWord, tables: ClassifyTables, afterHook = f
   // A special value comes from `ra`, `ru` or `ro`, never `ruo` (special-values.md#special-values). The row names no
   // letter, so it also covers the `/x/` words of `number.reserved.discourseFromEnd`, with the same rejection.
   if (word.family.kind === "number") enforceWordRow("number.reserved.fromEndSpecial", word, tables);
+  // A kin number (generations.md#kin-generations) has no count from the end, since no relative is the farthest, and no
+  // zero, since none is closer than the closest. Off the noun letters both still count members (`x#-1e2`, `x#0e0`).
+  enforceWordRow("number.reserved.kinFromEnd", word, tables);
+  enforceWordRow("number.reserved.kinZero", word, tables);
   // Nor from `rue`, the label below zero, which takes no exponent at all, with digits or not: a label has no magnitude
   // (D-61, special-values.md#special-values).
   if (word.family.kind === "number") enforceWordRow("number.reserved.negativeLabelSpecial", word, tables);

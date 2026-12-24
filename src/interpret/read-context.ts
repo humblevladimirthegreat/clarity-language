@@ -20,6 +20,8 @@ import type {
 } from "../parse/types.js";
 import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import { degreeJob } from "../parse/mark-context.js";
+import { kinNumber } from "../parse/kin-number.js";
+import { kinBody } from "../forms/number-body.js";
 import { type ClassRow, classOf, overlayClassKey, rowOf } from "./classes.js";
 import { namesNothing } from "./read-rows.js";
 import { defaultFormInventory } from "../forms/inventory.js";
@@ -155,10 +157,14 @@ export function numberBody(stem: NumberStem): string {
  * A number word's value (numbers.md#counts, number-roles.md#number-as-stance-by-marker): its stem in shorthand as `number`, and
  * its marker symbol apart as `marker`, since the body alone cannot tell the marker `+-` from `+` with the exponent `-`
  * (number-markers.md). A digitless blank (`drar`, *how many?*; digitless-exponents.md#how-many) is its marker alone.
+ * A kin number is no count: it has its `generation` and `closeness` in place of both (generations.md#kin-generations), so
+ * `growubayabal` and `growubal` read alike.
  */
 function numberValues(word: LexWord): Record<string, string> {
   const family = word.family;
   if (family.kind !== "number") return {};
+  const kin = kinNumber(word);
+  if (kin) return { generation: String(kin.generation), closeness: String(kin.closeness) };
   const stem = family.stem;
   return { number: numberBody(stem), marker: stem.calendarOrdinal ? "_#" : stem.marker };
 }
@@ -459,8 +465,6 @@ function detailAt(anchor: string, key: string, word: LexWord, kind: string, tabl
   // An ability word's root is the act or quality it says *can* of (can-and-cant.md#ability): `guzemexam` and
   // `gozuyexam` are two adjectives.
   if (word.family.kind === "x" && word.family.xFamily === "ability") values["root"] = word.family.leftRoots.join("");
-  // A number word's value is what the count, rank or amount says (numbers.md#counts): its stem in shorthand.
-  if (word.family.kind === "number") values["number"] = numberBody(word.family.stem);
   // A built word's stem is the root it builds on, and how it was built is meaning too (builtValues).
   const built = builtValues(word);
   if (built["built"]) Object.assign(values, built, { root: stemOf(word) });
@@ -658,6 +662,9 @@ function rootOf(word: LexWord): string {
   const family = word.family;
   if (family.kind === "content") return family.roots.join("");
   if (family.kind === "x") return [...family.leftRoots, ...(family.rightRoots ?? [])].join("x");
+  // A relative is the same one on every letter and in both writings (`zrowuban`, `d@#1e-1`), so its root is its number.
+  const kin = kinNumber(word);
+  if (kin) return kinBody(kin);
   return word.raw;
 }
 

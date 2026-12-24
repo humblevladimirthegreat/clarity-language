@@ -457,34 +457,42 @@ Those four are the whole set.
 
 ### Generations and kin {#generations}
 
-On a rank, an exponent with digits is a generation, not a power of ten: `eK` goes K deeper, `e-K` K up. The mantissa picks the member of that generation.
+On a rank, an exponent with digits is a generation, not a power of ten: `eK` goes K deeper, `e-K` K up. On `/x/`, `/h/`, `/v/` and `/y/` the mantissa counts the members of that generation.
 
 <!-- cheat-sheet: numbers -->
 | Form | Reading | Stage |
 |------|---------|-------|
-| [`g#3`](/generations#generation-counting) | 3rd of the focus's own generation, from the start | A |
-| [`g#-3`](/generations#generation-counting) | 3rd of the own generation, from the end | A |
-| [`g#3e0`](/generations#generation-counting) | 3rd of the current generation, asserted | A |
-| [`g#e0`](/generations#generation-counting) | the current generation as a whole | A |
-| [`g#3e2`](/generations#generation-counting) | 3rd in generation +2 | A |
-| [`g#3e-2`](/generations#generation-counting) | 3rd in generation −2 | A |
-| [`g#-1e2`](/generations#generation-counting) | last of generation +2 | A |
-| [`g#e2`](/generations#generation-counting) | generation +2 as a whole | A |
-| [`g#e-1`](/generations#generation-counting) | generation −1: the parent layer | A |
-| [`g#1e-1`](/generations#generation-counting) | 1st of generation −1 | A |
+| [`x#3`](/generations#generation-counting) | 3rd point of the current level, from the start | A |
+| [`x#-3`](/generations#generation-counting) | 3rd point of the current level, from the end | A |
+| [`x#3e0`](/generations#generation-counting) | 3rd point of the current level, asserted | A |
+| [`x#e0`](/generations#generation-counting) | the current level as a whole | A |
+| [`x#3e2`](/generations#generation-counting) | 3rd point two levels deeper | A |
+| [`x#3e-2`](/generations#generation-counting) | 3rd point two levels up | A |
+| [`x#-1e2`](/generations#generation-counting) | last point two levels deeper | A |
+| [`x#e2`](/generations#generation-counting) | the points two levels deeper as a whole | A |
 
-On a family tree, put the anchor person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the number.
+On `/ɡ/`, `/z/`, `/d/` and `/b/` it is a kin number, and the mantissa says how close the relative is. Closeness = the smaller of the steps up to the shared ancestor and down to the relative, plus one (in the person's own generation, nothing added).
+
+| Generation | Closest (no digit) | 2 | 3 | Stage |
+|------------|--------------------|---|---|-------|
+| [two up](/generations#kin-generations) | `growudol` grandparent | `growudoyadol` great-aunt or great-uncle | `growudoyagel` grandparent's first cousin | A |
+| [one up](/generations#kin-generations) | `growubal` parent | `growubayadol` aunt or uncle | `growubayagel` parent's first cousin | A |
+| [the same](/generations#kin-generations) | `growamol` sibling | `growamoyadol` first cousin | `growamoyagel` second cousin | A |
+| [one down](/generations#kin-generations) | `growabal` child | `growabayadol` niece or nephew | `growabayagel` first cousin's child | A |
+| [two down](/generations#kin-generations) | `growadol` grandchild | `growadoyadol` sibling's grandchild | `growadoyagel` first cousin's grandchild | A |
+
+To say whose, put that person in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after the number. On a noun letter the number is the noun, with whose left unsaid.
 
 | Job | Example | English | Stage |
 |-----|---------|---------|-------|
-| [Parents](/generations#kin-generations) | `growubal` | the layer above the focus | A |
-| [Siblings](/generations#kin-generations) | `zalazun growamol blazozon vowurol.` | *Alazun, Azozon's sibling, walks.* | A |
+| [Whose relative](/generations#kin-generations) | `zalazun growamol blazozon vowurol.` | *Alazun, Azozon's sibling, walks.* | A |
 | [Siblings of each other](/generations#kin-generations) | `zazozon zalazun zal growamol.` | *Azozon and Alazun are siblings.* | A |
-| [Eldest in a generation](/generations#kin-generations) | `zalazun g#1e0 blazozon vowurol.` | *Alazun, the eldest in Azozon's generation, walks.* | A |
-| [Second child](/generations#kin-generations) | `zohoyol g#2e1 blazozon vowurol.` | *Azozon's second child walks.* | A |
-| [Children](/generations#kin-generations) | `growabal` | the focus's own children | A |
-| [Grandchildren](/generations#kin-generations) | `growadol` | the focus's grandchildren | A |
-| [Aunt or uncle](/generations#kin-generations) | `zalazun growamol bleyel g#1e-1 blazozon vowurol.` | *Alazun, Azozon's aunt or uncle, walks.* (a sibling of the first of Azozon's parents) | A |
+| [Birth order](/generations#kin-generations) | `zohoyol grodol growabal blazozon vowurol.` | *Azozon's second child walks.* | A |
+| [The relative as the noun](/generations#kin-nouns) | `zrowubal vowurol.` | *A parent walks.* | A |
+| [Whose, as the noun](/generations#kin-nouns) | `zeyel growubal blazozon vowurol.` | *Azozon's parent walks.* | A |
+| [In that place, not strictly](/generations#kin-nouns) | `zalazun growamom blazozon.` | *Alazun is like a sibling to Azozon.* | A |
+| [What you call them](/generations#kin-nouns) | `zrowuban vowurol.` | *Mom walks.* / *Dad walks.* | A |
+| [A title after a name](/generations#kin-nouns) | `zalazun g@#2e-1 vowurol.` | *Aunt Alazun walks.* / *Uncle Alazun walks.* | A |
 
 Only kin make generations: friends and bosses are [social relations](/social-ties#social-relations).
 
