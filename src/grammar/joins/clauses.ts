@@ -266,7 +266,7 @@ export const grammar = {
       ],
       agentText: [
         { anchor: "joins.md#unspecified-member-r-phrase", saidBy: "join.plural" },
-        { anchor: "stand-in-vowels.md#stand-in", says: "No `-x`{data-form=form.roleLetter.joiner} on a stand-in (`darlx`): what a sentence says is not a group." },
+        { anchor: "stand-in-vowels.md#stand-in", says: "No `-x`{data-form=form.pluralMark.plural} on a stand-in (`darlx`): what a sentence says is not a group." },
       ],
       accept: [{ text: "zarx vowurol.", teach: true }, "darx vayebel.", "zazozon varx.", "zazozon vezuvel vowurol valx.", "zazozon daledel vanx."],
       reject: ["zalx vowurol.", "zamx vowurol.", "zanx vowurol.", "darlx"],
