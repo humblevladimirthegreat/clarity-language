@@ -173119,5 +173119,535 @@
       "id": "forms-tree-trade-trial",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T14:15:18.768Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T14:15:18.755Z",
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "taken-up"
+    },
+    "seq": 8805,
+    "subject": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:15:19.643Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8806,
+    "subject": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:15:19.686Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "run-started"
+    },
+    "seq": 8807,
+    "subject": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:25:14.420Z",
+    "by": "runner",
+    "command": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "phase-started",
+      "session": "e870ef4c-c665-44ca-bc67-8c0dc43c3793"
+    },
+    "seq": 8808,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:25:16.754Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 6.36
+      },
+      "finished": "1",
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 24
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 23
+        },
+        "cells": {
+          "opus/process": 6.36
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 6.36
+      }
+    },
+    "seq": 8809,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:25:17.112Z",
+    "by": "runner",
+    "command": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "finishing"
+    },
+    "seq": 8810,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:25:17.270Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T14:25:17.243Z",
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "cd09e31857f72e602bac91a17dff5642e563a820",
+      "step": "retro",
+      "tip": "09d4f0f1702a9bdd447fc17240afb8ec666b511f"
+    },
+    "seq": 8811,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:25:37.919Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-oracle",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 8812,
+    "subject": {
+      "id": "forms-trade-oracle",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:25:39.993Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-ending-tests",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 8813,
+    "subject": {
+      "id": "forms-trade-ending-tests",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:25:44.140Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-generators",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 8814,
+    "subject": {
+      "id": "forms-trade-generators",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:25:53.918Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-old-words",
+        "kind": "story"
+      },
+      "value": 4
+    },
+    "seq": 8815,
+    "subject": {
+      "id": "forms-trade-old-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:26:00.604Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-page-spans",
+        "kind": "story"
+      },
+      "value": 5
+    },
+    "seq": 8816,
+    "subject": {
+      "id": "forms-trade-page-spans",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:26:05.590Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-trade-source-text",
+        "kind": "story"
+      },
+      "value": 6
+    },
+    "seq": 8817,
+    "subject": {
+      "id": "forms-trade-source-text",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:26:10.137Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "forms-tree-trade-trial-2",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 8818,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:30:59.078Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "phase-started",
+      "session": "817176f7-e5b4-4868-9164-98a71f92e687"
+    },
+    "seq": 8819,
+    "subject": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:31:00.653Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 1.94
+      },
+      "finished": "1",
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 25
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 24
+        },
+        "cells": {
+          "opus/process": 1.94
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 1.94
+      }
+    },
+    "seq": 8820,
+    "subject": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:31:00.861Z",
+    "by": "runner",
+    "command": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "finishing"
+    },
+    "seq": 8821,
+    "subject": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:31:00.907Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T14:31:00.893Z",
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "step-begun",
+      "main": "cd09e31857f72e602bac91a17dff5642e563a820",
+      "step": "retro",
+      "tip": "4efe757584e3641eac4d013c587873a6954f88e9"
+    },
+    "seq": 8822,
+    "subject": {
+      "id": "verify-snapshot-reuse-under-lock",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:33:59.950Z",
+    "by": "runner",
+    "command": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 25
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 24
+        },
+        "cells": {
+          "opus/process": 1.45
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.45
+      }
+    },
+    "seq": 8823,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:33:59.988Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T14:33:59.971Z",
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "cd09e31857f72e602bac91a17dff5642e563a820",
+      "step": "rebase",
+      "tip": "7dfed8e1c1aca8e3dbc68bc2ffdfb4ca7d6a45cf"
+    },
+    "seq": 8824,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:34:00.094Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T14:34:00.081Z",
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "cd09e31857f72e602bac91a17dff5642e563a820",
+      "step": "rebase",
+      "tip": "4b62a7494d2de5b0941ef73a31da7d544be51a55"
+    },
+    "seq": 8825,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:34:03.260Z",
+    "by": "runner",
+    "command": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 25
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 25
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8826,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:34:03.321Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T14:34:03.306Z",
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "cd09e31857f72e602bac91a17dff5642e563a820",
+      "step": "merge",
+      "tip": "3a32977276af952a32ce7f22343ea20cab7b1cbe"
+    },
+    "seq": 8827,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:34:03.634Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T14:34:03.618Z",
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "0e00a5828e3860c2e8e4b7eb3540ff16cab9844c",
+      "step": "fold",
+      "tip": "3a32977276af952a32ce7f22343ea20cab7b1cbe"
+    },
+    "seq": 8828,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:34:04.026Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T14:34:04.013Z",
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "step-begun",
+      "main": "0e00a5828e3860c2e8e4b7eb3540ff16cab9844c",
+      "step": "cleanup",
+      "tip": "3a32977276af952a32ce7f22343ea20cab7b1cbe"
+    },
+    "seq": 8829,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T14:34:04.518Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 12,
+        "files_changed": 117,
+        "lines": {
+          "backlog": {
+            "added": 130,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 572,
+            "moved": 0,
+            "removed": 469
+          },
+          "data": {
+            "added": 540,
+            "moved": 0,
+            "removed": 14
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 61,
+            "moved": 0,
+            "removed": 61
+          },
+          "meta": {
+            "added": 10,
+            "moved": 0,
+            "removed": 8
+          },
+          "other": {
+            "added": 24,
+            "moved": 0,
+            "removed": 23
+          },
+          "test": {
+            "added": 153,
+            "moved": 0,
+            "removed": 86
+          }
+        },
+        "lines_added": 1490,
+        "lines_modified": 631,
+        "lines_removed": 661
+      },
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "done"
+    },
+    "seq": 8830,
+    "subject": {
+      "id": "knowledge-realizer-follow-ups-2026-12-24",
+      "kind": "story"
+    }
   }
 ]
