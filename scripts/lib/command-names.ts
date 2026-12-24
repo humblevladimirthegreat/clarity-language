@@ -134,5 +134,5 @@ export function runsCommand(name: string, command: string): boolean {
   return name === command || name.startsWith(`${command} `);
 }
 
-/** Whether `name` holds every flag its call gives. */
-export const isWhole = (name: string): boolean => !name.endsWith(MORE);
+/** `name` less its mark for flags the call does not show. */
+export const shownName = (name: string): string => (name.endsWith(MORE) ? name.slice(0, -MORE.length) : name);

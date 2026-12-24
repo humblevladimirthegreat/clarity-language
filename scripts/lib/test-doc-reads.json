@@ -806,7 +806,7 @@
     "tracked": true
   },
   "scripts/hygiene.test.ts": {
-    "hash": "c01b7e6e964b",
+    "hash": "3d048f7d9864",
     "reads": [
       "package.json",
       "tsconfig.json"

@@ -25,6 +25,7 @@ A check belongs here when its finding only makes code or notes harder to read or
 | `meta-size` | A finding of the meta-docs lint's size group: a meta page, section or procedure task's load past its record or with none, or `AGENTS.md` or an agent definition past its cap ([the rules](meta-docs.md#the-rules)) |
 | `meta-content` | A content finding of the meta-docs lint (`history`, `tool-output`, `restated`) on a page other than `AGENTS.md` and an agent definition, where it does not fail the build |
 | `test-cost` | In the last full `npm test` of the checkout, a test file or a test over its budget with no allow row, a run over the suite record, an allow row no longer needed, or a test file that started more processes than its row allows ([test cost](testing.md#test-cost)) |
+| `many-readers` | An outside command whose output three or more files take apart, each in its own way (`scripts/lib/command-readers.ts`). A command with an owner gives none ([one reader](code-layout.md#one-reader)), nor does one that prints a file of the repo as it is. The summary counts the calls whose command it cannot name |
 | `copies` | A stretch that jscpd finds twice under `src/` and `scripts/`, at least the length `COPY_TOKENS` sets in `scripts/lib/hygiene-linters.ts` |
 | `smells` | A finding of the eslint-plugin-sonarjs rules the check runs (`SMELL_RULES`): repeated branches or conditions, dead stores, needless conditions, a function over 200 lines, a cognitive complexity over 50 |
 
