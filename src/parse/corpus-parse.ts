@@ -4,9 +4,10 @@
  * lint (`src/lint/ageben-docs.ts`, `src/lint/word-bank-docs.ts`), the reader sweep and the gloss index's test read here,
  * so a shard or a lint run parses each text once (docs/meta/testing.md#test-hooks, shard groups); and the turns the
  * round trip reads (`keptPlainParse`, `src/round-trip/corpus.ts`), variants and realized lines among them, which the
- * realizer's check and the comparison of readings then parse again. A parse is made with its constructions, as the index
- * and the find walk need; a rejection is kept and thrown again. A caller never changes a parse it reads, since every
- * other reader of the text gets the same one.
+ * realizer's check and the comparison of readings then parse again; and the grammar rows' witnesses
+ * (`src/grammar/check.ts`), which several checks read. A parse is made with its constructions, as the index and the find
+ * walk need; a rejection is kept and thrown again. A caller never changes a parse it reads, since every other reader of
+ * the text gets the same one.
  */
 import type { ClassifyTables } from "./classify.js";
 import { parseWithTables } from "./parse-core.js";
