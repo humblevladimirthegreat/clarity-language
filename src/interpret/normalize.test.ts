@@ -63,4 +63,18 @@ describe("normalize", () => {
     const row = thing(normal("zodozel gonumul gelazem gal vowurol.")[0]!.claim.roles.subject).details.map(shape);
     assert.deepEqual(row, thing(normal("zodozel gonumul gelazem vowurol.")[0]!.claim.roles.subject).details.map(shape));
   });
+
+  it("writes a sentence-initial `xan` or `xun` as `xevewom`, `xun` over the denied clause, but in a command (sentence-linkers.md#sentence-linkers)", () => {
+    const second = (text: string) => {
+      const { claim, links } = normal(text)[1]!;
+      const link = links.find((l) => l.kind === "linker");
+      return { link: link?.values, words: link?.words.map((w) => w.raw), denial: claim.verb?.kind === "list" ? claim.verb.frames?.map((f) => f.values) : undefined };
+    };
+    const next = second("zazozon vowurol. xevewom zalazun vowurol vul.");
+    assert.deepEqual(second("zazozon vowurol. xan zalazun vowurol."), { link: next.link, words: ["xan"], denial: undefined });
+    assert.deepEqual(second("zazozon vowurol. xun zalazun vowurol."), { ...next, words: ["xun"] });
+    // The command loop stops a command by this word, which `xevewom` does not do.
+    assert.equal(second("yol vehohel. xan vowurol.").link?.["gloss"], "and-then");
+    assert.deepEqual(second("yol vehohel. xun vowurol.").denial, [{ series: "not", ending: "concrete", from: "linker" }]);
+  });
 });

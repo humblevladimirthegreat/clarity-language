@@ -9,7 +9,7 @@ import { bareClaims, restrictorMargin, restrictorMarginRow } from "./translate-m
 import { memberClaimRows, memberClaimsOf } from "./translate-members.js";
 import { zoneOf } from "./translate-say.js";
 import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
-import { type Ctx, type Frames, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
+import { type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, BesideSet, Denials, Every, Join, SetVariable, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
 import { assertNever } from "../assert.js";
@@ -88,7 +88,9 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (ranged && !rangeRow(claim, frames, ctx, list!, ranged)) return { construction: f.construction, key: f.key, reason: "noRow" };
   // Open `zuam` + kind: the same kind, read through the closed condition (the step itself never runs on it).
   const instance = closed ?? (ranged?.row === 8 ? ranged.kind : undefined) ?? (list?.kind === "list" && !none && list.values["ending"] === ENDING.abstract ? universalInstance({ ...list, values: { ...list.values, ending: ENDING.concrete } }) : undefined);
-  if (!list || (!instance && !ranged) || (instance && (instance.kind !== "thing" || instance.details.length))) return { construction: f.construction, key: f.key, reason: "noRow" };
+  if (!list || (!instance && !ranged) || (instance && instance.kind !== "thing")) return { construction: f.construction, key: f.key, reason: "noRow" };
+  const owners = instance ? kindOwners(claim, instance, frames, ctx) : [];
+  if (!owners) return { construction: f.construction, key: f.key, reason: "noRow" };
   const open = !closed && !ranged;
   // R4b-21: MAY with a closed universal only (row 8), never with *no K* and no verb.
   const lone = !claim.verb && !claim.predicate.length && Object.keys(claim.roles).length === 1;
@@ -102,6 +104,7 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   if (second && "reason" in second) return second;
   // Each leftover is written as its own constant, before `X` takes the list's place.
   const leftovers = (ranged?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));
+  const owned = owners.map((d) => tr.detail(d, { ...ctx, asserted: false }));
   ctx.subst.set(list, { text: "X" });
   tr.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
   if (instance) tr.bound.add(instance.head);
@@ -109,15 +112,16 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
   const premise = setPremise(tr, ranged, k, list, ctx);
   const isa = ctx.wrap?.kind === "say" ? premise : tr.w(ctx, premise);
   body.push({ atom: `holds(${isa})`, premise: isa });
+  for (const d of owned) body.push({ atom: `detail(X,${d})` });
   for (const m of [...leftovers, ...excepted(tr, reading.id, list)]) body.push({ atom: `X!=${m}` });
   const own = [...body];
   const other = second ? setLiterals(tr, reading, ctx, second) : [];
   body.push(...other);
-  // A hinge runs per member of a kind with no leftovers only (rangeRow keeps it off the others).
-  if (!ranged) ctx.every = { list, kind: k };
+  // A hinge runs per member of a kind, or of any kind, with no leftovers only (rangeRow keeps it off the others).
+  if (frames.hinge) ctx.every = [{ list, kind: instance ? k : undefined, word: instance?.head, variable: "X" }, ...(second ? [{ list: second.list, kind: second.kind, word: second.word, variable: "Y" as const }] : [])];
   const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
-  // The hinge's rules run per member of the set only, so a list beside it would stay whole and give no member its say.
-  if (say && frames.hinge && claimMemberLists(claim, reading, new Set([list])).size) return { construction: "frameCombination", reason: "noRow" };
+  // The hinge's rules run per member of the sets only, so a list beside them would stay whole and give no member its say.
+  if (say && frames.hinge && claimMemberLists(claim, reading, new Set([list, ...(second ? [second.list] : [])])).size) return { construction: "frameCombination", reason: "noRow" };
   const covers = !!say && !!frames.say && over(reading, frames.say, f);
   const coversToo = !!say && !!frames.say && !!frames.universalToo && over(reading, frames.say, frames.universalToo);
   if (covers || coversToo) {
@@ -128,7 +132,8 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
     // no condition, so it would say outright what the hinge's rules say of each member.
     const every = (set: string, left: readonly string[]) => ({ text: `every(${[set, ...(left.length ? [`but(${left.join(",")})`] : [])].join(",")})` });
     const whole = new Map(ctx.subst);
-    if (covers) whole.set(list, every(setTerm(tr, ranged, k, ctx), leftovers));
+    const set = setTerm(tr, ranged, k, ctx);
+    if (covers) whole.set(list, every(owned.length ? `kd(${set},w(${owned.join(",")}))` : set, leftovers));
     if (second && coversToo) whole.set(second.list, every(second.kind ?? "all", second.leftovers));
     if (!frames.hinge) tr.rule(ctx, tr.w(ctx, tr.claim(claim, { ...ctx, subst: whole })), [...(covers ? [] : own), ...(coversToo ? [] : other)]);
   }
@@ -144,11 +149,28 @@ export function universalBody(tr: Translator, reading: Reading, claim: Claim, fr
 }
 
 /**
+ * What a hook after a set's kind says of the kind: whose it is (`zual godozel om blazozon`, *every dog of Azozon's*). A
+ * hook right after a join with no items is SHARED and narrows the range the join covers (list-structure.md#a-word-for-the-whole-list,
+ * social-ties.md#genitive), so each is one more premise of the set, `detail(X, D)`, as a first mention's own detail is a
+ * fact. Undefined where the set has no row with one: any other detail, a hinge, whose rules run per member of the kind
+ * alone, a holder's view, where a noun's details are no facts, and a hook the reader leaves on the claim, which says
+ * nothing of whose the members are (`zazozon zual godozel om blalazun`).
+ */
+function kindOwners(claim: Claim, instance: Term, frames: Frames, ctx: Ctx): Detail[] | undefined {
+  if (claim.details.some((d) => d.key === "hookJob:genitive")) return undefined;
+  const details = instance.kind === "thing" ? instance.details : [];
+  if (!details.length) return [];
+  if (frames.hinge || (ctx.wrap && ctx.wrap.kind !== "say")) return undefined;
+  return details.every((d) => d.key === "hookJob:genitive" && d.hosted && !d.details?.length && !d.frames?.length && !d.content?.length) ? details : undefined;
+}
+
+/**
  * A second closed `zual` in the clause (rows 8 and 88): *any file to any person* holds for every pair, whichever set
  * comes first (joins.md#everything-ua). Its list term becomes `Y`; its leftovers are written before that. A kind, or no
- * kind, beside another such set (`pairs`), on a plain claim or under a say word; any other has no row.
+ * kind, beside another such set (`pairs`), on a plain claim, under a say word or under a hinge; any other has no row.
+ * `word`: its kind word, which a hinge's condition may resume.
  */
-function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: Ctx, denied: Denials, pairs: boolean): SetVariable | Why {
+function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: Ctx, denied: Denials, pairs: boolean): (SetVariable & Pick<HingeSet, "word">) | Why {
   const list = f.hosted;
   const plain = list && universalInstance(list);
   const ranged = !plain && list ? universalSet(list) : undefined;
@@ -164,7 +186,7 @@ function secondSet(tr: Translator, claim: Claim, frames: Frames, f: Frame, ctx: 
   const leftovers = (ranged?.leftovers ?? []).map((m) => tr.term(m, placeOf(claim, list), { ...ctx, asserted: false }));
   ctx.subst.set(list, { text: "Y" });
   tr.use(f, ...(f.inner ?? []), ...(list.kind === "list" ? (list.sharedDetails ?? []) : []));
-  return { list, kind, leftovers };
+  return { list, kind, leftovers, word: instance?.kind === "thing" ? instance.head : undefined };
 }
 
 /** The premises of a second set: its kind's `isa(Y, K)`, with no kind any kind (`L`, a variable of its own), and its exceptions. */
@@ -242,12 +264,14 @@ function domainClaim(tr: Translator, domain: UniversalSetOf<89>, list: Term | un
 /**
  * Whether a closed `zual` over a set of its own has its row (8, 88, 89 or 92): its list in a `/z/`, `/d/` or `/b/` role
  * of a claim with a verb, each leftover one the log names (a name, through a resume pronoun too, or a literal), and the
- * claim plain or under a say word. A hinge, MAY, a restrictor, a zone, *because* and any other wrap have no row on it
- * yet. Row 89's party is a name, a literal or a person, and row 92 takes no say word either.
+ * claim plain or under a say word. A hinge has its row over *everything* with no leftovers only (rows 88 and 22). MAY, a
+ * restrictor, a zone, *because* and any other wrap have no row on it yet. Row 89's party is a name, a literal or a
+ * person, and row 92 takes no say word either.
  */
 function rangeRow(claim: Claim, frames: Frames, ctx: Ctx, list: Term, set: UniversalSet): boolean {
   if (!claim.verb || claim.verb === list || !CLAIM_ROLES.some((r) => claim.roles[r] === list)) return false;
-  if (frames.hinge || frames.restrictor || frames.may || frames.mayHost || frames.likely || frames.because || frames.although || frames.cause || frames.result || frames.zone) return false;
+  if (frames.hinge && (set.row !== 88 || set.leftovers.length)) return false;
+  if (frames.restrictor || frames.may || frames.mayHost || frames.likely || frames.because || frames.although || frames.cause || frames.result || frames.zone) return false;
   if (ctx.wrap && ctx.wrap.kind !== "say") return false;
   if (set.row === 89 && set.party && !named(set.party) && !PERSONS.has(set.party.kind)) return false;
   if (set.row === 92 && ctx.wrap) return false;

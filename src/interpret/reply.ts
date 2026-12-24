@@ -9,6 +9,7 @@
  * two stops of a standing-order cascade, *I stop the loop* and *I stop at the limit* (the orders by key).
  * `checkLine` is the one-tree check every shown line passes, a host's own lines too.
  */
+import { invariant } from "../assert.js";
 import { namedEnglish, withLexiconClosedRoots } from "../closed-roots.js";
 import { collectAmbiguity } from "../parse/ambiguity.js";
 import type { ClassifyTables } from "../parse/classify.js";
@@ -19,9 +20,13 @@ import { morphGlossFor, morphGlossLine } from "../parse/morph-gloss.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { specialPronoun } from "../parse/morph-gloss-tables.js";
 import { pronounRoot } from "../parse/pronoun-parts.js";
-import { isParseRejection, unlessRejected } from "../parse/try-parse.js";
+import { isParseRejection, tryParseWord, unlessRejected } from "../parse/try-parse.js";
+import { callParty, speakerId, turnPersons, youOf, type Log } from "./log.js";
 import { throughAntecedent } from "./match.js";
+import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
+import { personTerms } from "./read-reply.js";
+import { name } from "./translate-helpers.js";
 import type { ParseResult } from "../parse/types.js";
 import type { AskedAfter } from "./evaluate.js";
 import type { BlankSite, Question } from "./host.js";
@@ -300,18 +305,107 @@ function atRole(leaf: string, at: string): string {
   return isClaimRole(front) ? `${at}-${label}` : leaf;
 }
 
+/** Who an answer is said to: the log its terms were said in, and the one who asks, as the log names speakers. */
+export type AnswerTo = { log: Log; asker: string };
+
+/** A person a turn names, as the host says it to the asker: *I*, *you* or *we*, or the words for someone else. */
+type Said = { kind: PersonTerm["kind"] } | { leaf: string; english: string };
+
+type PersonTerm = Extract<Term, { kind: "speaker" | "listener" | "we" }>;
+
+const isPerson = (t: Term): t is PersonTerm => t.kind === "speaker" || t.kind === "listener" || t.kind === "we";
+
+/** The reading a person word was said in, and its turn: a short reply's carried word is its own turn's (`Reading.people`). */
+function saidIn(term: PersonTerm, log: Log): { reading: Reading; turn: number } | undefined {
+  const all = log.entries.flatMap((entry, turn) => allReadings(entry.readings).reverse().map((reading) => ({ reading, turn })));
+  for (const at of all) {
+    const own = [...personTerms([at.reading.frames, at.reading.claim])].find((t) => isPerson(t) && t.word === term.word);
+    if (!own) continue;
+    const from = at.reading.people?.get(own);
+    if (from === undefined || from === at.reading.id) return at;
+    const home = all.find((x) => x.reading.id === from);
+    invariant(home, `the reading a carried person word was said in is in the log (${from})`);
+    return home;
+  }
+  return undefined;
+}
+
+/** The name of someone a turn names, by the id the log gives them: a speaker whose label spells a name, or one called. */
+function nameOfPerson(id: string, log: Log, tables: ClassifyTables): { leaf: string; english: string } | undefined {
+  for (const { speaker, addressees } of log.entries) {
+    if (speakerId(speaker) === id) {
+      const surface = `${memberText("form.roleLetter", ROLE.subject)}${speaker}`;
+      const word = tryParseWord(surface);
+      // A label that spells no name (`Bea`, `user`) only keeps speakers apart: there is no word for them.
+      if (word?.family.kind === "content" && word.family.roots.length === 1 && name(word.family.roots[0]!) === id) return { leaf: leafOf(surface, tables), english: namedEnglish(word.family.roots[0]!) };
+    }
+    for (const a of addressees?.to ?? []) {
+      const party = a.kind === "call" && callParty(a.party) === id ? throughAntecedent(a.party) : undefined;
+      if (party?.kind !== "thing") continue;
+      const leaf = refront(morphGlossFor(party.head, tables), ROLE.subject);
+      return { leaf, english: party.named ? namedEnglish(party.root) : leafLabel(leaf) };
+    }
+  }
+  return undefined;
+}
+
+/**
+ * A person word of the log as the host says it to the asker (here-there.md#deixis: *I* is whoever speaks). The asker is
+ * *you*, whoever's turn named them. The host is *I*: the one the asker's *you* means in a turn that is for no one the
+ * log names. Anyone else is their name, and undefined when the log has no name for them.
+ *
+ * *I and others* and *you all* go the way *I* and *you* do, as {@link swapPersons} takes them, but never become a name,
+ * which would drop the others. *We* stays when it is the asker's to the host; any other *we* is another set of people,
+ * so undefined. So is *you* or *we* in a quote, whose hearer the log does not give; a quote's *I* is its teller.
+ *
+ * A word no turn of the log holds is the host's own, already in its voice, and stays.
+ */
+function saidByHost(term: PersonTerm, to: AnswerTo, tables: ClassifyTables): Said | undefined {
+  const { log, asker } = to;
+  const at = saidIn(term, log);
+  if (!at) return { kind: term.kind };
+  const { reading, turn } = at;
+  const entry = log.entries[turn]!;
+  const plural = !!term.word.plural;
+  if (reading.id.includes("/q")) {
+    const telling = reading.links.find((l) => l.kind === "speaker" && l.words.includes(term.word))?.to;
+    const teller = telling === undefined ? undefined : allReadings(entry.readings).find((r) => r.id === telling)?.claim.roles.subject;
+    if (!teller) return undefined;
+    const end = throughAntecedent(teller);
+    if (isPerson(end)) return saidByHost(end, to, tables);
+    return plural ? undefined : answerLeaf(end, memberText("form.roleLetter", ROLE.subject), tables);
+  }
+  const toHost = entry.speaker === asker && !entry.addressees;
+  if (term.kind === "we") return toHost ? { kind: "we" } : undefined;
+  const persons = turnPersons(entry, turn);
+  const id = youOf(reading, turn)(term) ?? persons[term.kind];
+  if (id === speakerId(asker)) return { kind: "listener" };
+  if (toHost && id === persons.listener) return { kind: "speaker" };
+  return plural ? undefined : nameOfPerson(id, log, tables);
+}
+
+const PERSON_ENGLISH: Readonly<Record<PersonTerm["kind"], string>> = { speaker: "me", listener: "you", we: "us" };
+
 /**
  * An answer term as a leaf in role `at`, with its English; a pronoun answers with its antecedent. A where blank
- * (`place`) answers with the question's hook and the term as its landmark.
+ * (`place`) answers with the question's hook and the term as its landmark. With `to`, a person word a turn of the log
+ * said is written as the host says it to the asker ({@link saidByHost}); without it, as its own word.
  */
-export function answerLeaf(term: Term, at: string, tables: ClassifyTables, place?: PlaceBlank): { leaf: string; english: string } | undefined {
+export function answerLeaf(term: Term, at: string, tables: ClassifyTables, place?: PlaceBlank, to?: AnswerTo): { leaf: string; english: string } | undefined {
   const end = throughAntecedent(term);
   // The generic pronoun answers as the name its word is (pronouns.md#generic-pronoun).
   const t = end.kind === "pronoun" && end.sort === "generic" ? thing(end.word) : end;
   if (t.kind !== "thing" && t.kind !== "speaker" && t.kind !== "listener" && t.kind !== "we") return undefined;
-  const word = t.kind === "thing" ? t.head : t.word;
-  const leaf = atRole(morphGlossFor(word, tables), place ? memberText("form.roleLetter", ROLE.extraNoun) : at);
-  const english = t.kind === "speaker" ? "me" : t.kind === "listener" ? "you" : t.kind === "we" ? "us" : t.kind === "thing" && t.named ? namedEnglish(t.root) : leafLabel(leaf).replace(/^←/, "");
+  const role = place ? memberText("form.roleLetter", ROLE.extraNoun) : at;
+  let leaf = atRole(morphGlossFor(t.kind === "thing" ? t.head : t.word, tables), role);
+  let english = t.kind !== "thing" ? PERSON_ENGLISH[t.kind] : t.named ? namedEnglish(t.root) : leafLabel(leaf).replace(/^←/, "");
+  if (to && t.kind !== "thing") {
+    const said = saidByHost(t, to, tables);
+    if (!said) return undefined;
+    if ("leaf" in said) leaf = atRole(said.leaf, role);
+    else if (said.kind !== t.kind) leaf = swapPersons(leaf);
+    english = "leaf" in said ? said.english : PERSON_ENGLISH[said.kind];
+  }
   return place ? placeLeaf({ leaf, english }, place) : { leaf, english };
 }
 

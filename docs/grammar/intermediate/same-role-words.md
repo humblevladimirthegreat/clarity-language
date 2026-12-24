@@ -95,7 +95,7 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows 4e4e0a295a28 | prose b8fa15f3db9a | confirmed by agent 2026-12-24, prose unchanged
+stamp: #before-and-after | rows d900af4e55fd | prose b8fa15f3db9a | confirmed by agent 2026-12-24, prose unchanged
 rows: 11 (src/grammar/relations/same-role.ts)
 form habam / gabam / citeabam = before | job before | set overlay.clauseHinge
 form citeabal = before | job sameRoleBefore | set overlay.clauseHinge

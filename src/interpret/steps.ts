@@ -215,14 +215,14 @@ export function universalSet(target: Term): UniversalSet | undefined {
 /**
  * Closed `zual` with items before it or with no kind (joins.md#everything-ua, universals-domains.md#universals-domains-generics):
  * the instance its one-word kind stands for (row 8; row 88 has no kind, *everything*) and the leftovers (*every K but
- * X*, *everything but X*); undefined for a plain kind, any other list, or a kind with a further detail.
+ * X*, *everything but X*); undefined for a plain kind or any other list.
  */
 function universalRange(target: Term): UniversalSetOf<8 | 88> | undefined {
   if (target.kind !== "list" || target.values["series"] !== SERIES.everythingBut || target.values["ending"] !== ENDING.concrete) return undefined;
   if (target.frames?.length || target.bound || target.parts.length > 1) return undefined;
   if (!target.sharedDetails?.length) return { row: 88, leftovers: target.members };
   const kind = target.members.length ? universalInstance({ ...target, members: [] }) : undefined;
-  return kind?.kind === "thing" && !kind.details.length ? { row: 8, kind, leftovers: target.members } : undefined;
+  return kind?.kind === "thing" ? { row: 8, kind, leftovers: target.members } : undefined;
 }
 
 /**

@@ -32,7 +32,7 @@ A step that asks, and what becomes of the turn meanwhile:
 
 With no host `verdict`, the loop's `defaultVerdict` counts a match only when it is **plain**, as `plain(match)` says: [standing](interpreter.md#standing) gives its path no step, it has no unsettled pair, and it went through no switch.
 
-- A fill question gives the plain matches' bound blanks, then the held answers that hold, else *unknown*.
+- A fill question gives the plain matches' bound blanks, then the held answers that hold, else *unknown*. The loop says a log term that names a person from the host to the asker, for a host's own verdict too: the asker is *you*, the host is *I*, anyone else is their name, and one the log has no name for is left out. A held leaf is already in the host's voice and stays as written.
 - A yes / no question gives *no* for held state that does not hold with nothing else, *yes* for held state that holds or a plain match, else *unknown*.
 - A framed match does not decide by default: counting one is a host's own verdict, which may read the match's standing through `commitment`.
 

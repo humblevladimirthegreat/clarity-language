@@ -81,3 +81,47 @@ describe("translate: member claims (row 76, same-role-words.md#same-role-words, 
     assert.equal(await ask(["zazozon abam zahelan vowurol.", "zahelan hal vowurol."], "zahelan vowurol."), "both");
   });
 });
+
+describe("translate: a joined subject with a kin number (rows 28 and 76, generations.md#kin-generations)", () => {
+  it("each member is that relative of the others, with no verb and with one", async () => {
+    for (const said of ["zazozon zalazun zal growamol.", "zazozon zalazun zal growamol vowurol."]) {
+      assert.deepEqual(tr(said).left, [], said);
+      assert.equal(await ask([said], `yel ${said}`), "yes");
+      assert.equal(await ask([said], "yel zalazun growamol blazozon."), "yes");
+      assert.equal(await ask([said], "yel zazozon growamol blalazun."), "yes");
+      assert.equal(await ask([said], "yel zazozon growamoyadol blalazun."), "unknown");
+      assert.equal(await ask([said], "yel zahelan growamol blalazun."), "unknown");
+    }
+  });
+});
+
+describe("translate: a role pointer as an item of a list (pronouns.md#role-pointers)", () => {
+  it("is read in a rank list, a route and an *or* list, as the person it points to", async () => {
+    assert.deepEqual(tr("zalazun vowurol.", "zwuzer zazozon zol veruvol.").left, []);
+    assert.equal(await ask(["zalazun vowurol.", "zwuzer zazozon zol veruvol."], "zalazun zazozon zol veruvol."), "yes");
+    assert.equal(await ask(["zalazun vowurol.", "zwuzer zazozon zol veruvol."], "zazozon zalazun zol veruvol."), "unknown");
+    assert.equal(await ask(["zalazun vowurol.", "zwuzer zazozon zaol veruvol."], "zalazun zazozon zaol veruvol."), "yes");
+    assert.equal(await ask(["zalazun vowurol.", "zwuzer zazozon zel veruvol.", "zazozon veruvol vul."], "zalazun veruvol."), "yes");
+    // *Whoever it was*: the part no word fills.
+    assert.deepEqual(tr("vowurol.", "zwuzur zazozon zol veruvol.").left, []);
+    assert.equal(await ask(["vowurol.", "zwuzur zazozon zel veruvol.", "zazozon veruvol vul."], "zalazun veruvol."), "unknown");
+  });
+});
+
+describe("translate: a denied list after a word that is no extra-noun hook (row 75, hooks.md#extra-noun)", () => {
+  it("has no row, so the sentence never says the place or the time it denies", async () => {
+    for (const [said, asked] of [
+      ["zalazun vehohel hedam bledavol blezahol blul.", "zalazun vehohel hedam bledavol."],
+      ["zalazun vehohel hedam bledavol blezahol blul.", "zalazun vehohel hedam bledavol blezahol blul."],
+      ["zalazun vehohel habam blozulul blul.", "zalazun vehohel habam blozulul."],
+      ["zalazun vehohel habam blozulul bluel.", "zalazun vehohel habam blozulul."],
+      ["zohahal gedam bledavol blezahol blul vagamal.", "zohahal gedam bledavol vagamal."],
+    ] as const) {
+      assert.deepEqual(tr(said).left.map((l) => l.reason), ["noRow"], said);
+      assert.equal(await ask([said], asked) === "yes", false, said);
+    }
+    // A hook's denied landmark is denied, and an *and* list of landmarks is said.
+    assert.equal(await ask(["zazozon vowurol el blohahal blezahol blul."], "zazozon vowurol el blohahal."), "no");
+    assert.equal(await ask(["zalazun vehohel hedam bledavol blezahol blal."], "zalazun vehohel hedam bledavol blezahol blal."), "yes");
+  });
+});

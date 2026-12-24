@@ -53,6 +53,11 @@ Parts, in order: Part 1, The solver's answers; Part 2, Reading, matching and sta
 
 **Files:** `src/interpret/in-force.ts`, `src/interpret/match.ts`, `src/knowledge/index-roots.ts`, `docs/meta/interpreter.md`, `src/interpret/labels.ts`, `src/interpret/normalize.ts`, `src/interpret/standing.ts`
 
+## Dropped
+
+- *a set whose kind has an owner loses the owner* (Part 1): the reading is right, so the *yes* is. After `zual` and its kind, "one more `/ɡ/` word is a property of every member" (`universals-domains.md#not-every`), so `zual godozel gegunum blazozon vowurol.` says that every dog walks, a dog of Alazun's too. *Every dog of Azozon's* is `zual godozel om blazozon`, which the next item's fix answers by the owner.
+- *a quote's `told` step names no one* (Part 2): the step stays *someone*. No table and no page says which verbs are of saying, and the reader's own rule for *I* in a quote would name Azozon for `vayebel` (*see*) too. `interpreter.md#standing` says why.
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason

@@ -526,11 +526,11 @@ describe("solve: denials, SHARED words and channels (R4c-3 to R4c-8, D7 to D9, R
     assert.deepEqual(trailing.left.map((l) => [l.reason, l.key]), [["unused", "lexReading:standIn"]]);
   });
 
-  it("R4c decisions 5 and 8: a verbless list alone is not well formed, and after a sentence is a short reply; a SHARED number word stays left", () => {
+  it("R4c decisions 5 and 8: a verbless list alone is not well formed, and after a sentence is a short reply; a SHARED number word that is no kin number stays left", () => {
     const left = (text: string) => translate(r([], [text]), { lexicon: tables }).left.map((l) => [l.reason, l.key]);
     assert.equal(r([], ["zobudal zuel"]).rejected.length, 1);
     assert.deepEqual(left("zazozon vowurol. zobudal zuel"), []);
-    assert.deepEqual(left("zazozon zalazun zal growamol."), [["unused", "shared:distribute"]]);
+    assert.deepEqual(left("zazozon zalazun zal grodol."), [["unused", "shared:distribute"]]);
   });
 });
 

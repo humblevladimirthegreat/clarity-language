@@ -33,7 +33,8 @@ import { verbContent } from "./match.js";
 import { pool } from "./translate-conditions.js";
 import { claimTerms, isEmptyClaim, termFrames } from "./translate-helpers.js";
 import { joinedSentence, sentenceGroup, verbDenial } from "./translate-links.js";
-import type { Ctx, Why } from "./translate-types.js";
+import { clauseAbility } from "./translate-ability.js";
+import { type Ctx, type Why, wrapText } from "./translate-types.js";
 import type { Translator } from "./translate.js";
 import type { Claim, Frame, Reading } from "./types.js";
 
@@ -73,10 +74,14 @@ export function sentenceTerm(tr: Translator, content: Reading, ctx: Ctx, place?:
     if (text === undefined) throw new NoRow({ construction: "clauseJoin", reason: "noRow" });
     return { text, sign: 1 };
   }
+  // Row 61: what the sentence says can be, it doesn't say is, so its term is `able(V, T)`.
+  const able = clauseAbility(tr, content);
+  if (able && "reason" in able) throw new NoRow(able);
   const denial = verbDenial(content.claim);
-  if (!denial) return { text: tr.claim(content.claim, at), sign: 1, claim: content.claim };
+  if (!denial) return { text: wrapText(able, tr.claim(content.claim, at)), sign: 1, claim: content.claim };
   tr.use(denial, ...(denial.frames ?? []));
-  return { ...tr.substituted(content.claim, denial, denial.members[0]!, at), sign: -1 };
+  const item = tr.substituted(content.claim, denial, denial.members[0]!, at);
+  return { ...item, text: wrapText(able, item.text), sign: -1 };
 }
 
 /** The speaker's own act: the sentence after the verb, and whether the act claims it (`1`) or its denial (`-1`). */

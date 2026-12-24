@@ -5,6 +5,7 @@
  */
 import { inForceReport } from "../interpret/in-force.js";
 import { readQuestion, type Log } from "../interpret/log.js";
+import { shapesQuestion } from "../interpret/match.js";
 import { compoundHeads, throughAntecedent, type StepLexicon } from "../interpret/steps.js";
 import type { Claim, Detail, Reading, Term } from "../interpret/types.js";
 import { detailNumber, termNumber } from "../interpret/value.js";
@@ -65,12 +66,15 @@ export function rootIndex(pack: Pick<Store, "entries" | "log">, lexicon: StepLex
 }
 
 /**
- * The things a claim must hold to match a query's, as the matcher compares them (match.ts): each thing in the verb, the
- * roles, the predicate, the clauses and a list's members, and what their details host. What can match with no root of its
- * own is left out: a blank, a turn person, a number and a detail that carries one, a quote, a part of an event, an aside.
+ * What a claim must hold to match a query's, as the matcher compares them (match.ts). `things`: each thing in the verb,
+ * the roles, the predicate, the clauses and a list's members, and what their details host. `roots`: the root of each
+ * adjective or other word on a blank, which the entry holds on the noun or as its predicate. What can match with no
+ * root of its own is left out: a blank, a turn person, a number and a detail that carries one, a word read by its job,
+ * a detail that only shapes the question ({@link shapesQuestion}), a quote, a part of an event, an aside.
  */
-function neededThings(claim: Claim): Thing[] {
-  const out: Thing[] = [];
+function needed(claim: Claim): { things: Thing[]; roots: string[] } {
+  const things: Thing[] = [];
+  const roots: string[] = [];
   const inDetails = (details: readonly Detail[] | undefined): void => {
     for (const d of details ?? []) {
       if (d.kind === "aside" || detailNumber(d)) continue;
@@ -81,8 +85,12 @@ function neededThings(claim: Claim): Thing[] {
   const inTerm = (said: Term): void => {
     const term = throughAntecedent(said);
     if (term.kind === "thing" && !termNumber(term)) {
-      out.push(term);
+      things.push(term);
       inDetails(term.details);
+    } else if (term.kind === "blank") {
+      const own = (term.details ?? []).filter((d) => !shapesQuestion(d));
+      for (const d of own) if (d.kind !== "aside" && !detailNumber(d) && !d.values["job"] && d.values["root"] !== undefined) roots.push(d.values["root"]);
+      inDetails(own);
     } else if (term.kind === "list") term.members.forEach(inTerm);
     else if (term.kind === "clause") inClaim(term.reading.claim);
   };
@@ -91,7 +99,7 @@ function neededThings(claim: Claim): Thing[] {
     inDetails(details);
   };
   inClaim(claim);
-  return out;
+  return { things, roots };
 }
 
 export type NarrowOptions = {
@@ -114,8 +122,8 @@ export function narrowLog(pack: Pick<Store, "entries" | "log">, index: RootIndex
     holds(index.roots, thing.root, turn) || (widen && holds(index.heads, thing.root, turn)) || (!!generalize && compoundHeads(thing, tables).some((head) => holds(index.roots, head, turn)));
   const keep = new Set<number>();
   for (const { claim } of readQuestion(log, query, tables)) {
-    const needed = neededThings(claim);
-    for (const { turn } of pack.entries) if (needed.every((thing) => fits(thing, turn))) keep.add(turn);
+    const { things, roots } = needed(claim);
+    for (const { turn } of pack.entries) if (things.every((thing) => fits(thing, turn)) && roots.every((root) => holds(index.roots, root, turn))) keep.add(turn);
   }
   // A set visits what is added while it is walked, so a withdrawer's own withdrawer comes too.
   for (const turn of keep) {

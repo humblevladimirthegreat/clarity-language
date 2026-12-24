@@ -45,7 +45,7 @@ describe("frameLabel", () => {
   it("one frame of every family that reads from a sentence", () => {
     const cases: [string, FrameFamily, string, string?][] = [
       ["yel doxar bluwen vuzuvem.", "force", "question"],
-      ["zazozon vowurol thul thevumazozon.", "polarity", "not"],
+      ["zazozon vowurol thul thevumazozon.", "polarity", "no judgment"],
       ["zual gogozel vezuvel hwuvom.", "say", "require"],
       ["zalazun thebam vudurul.", "stance", "reported"],
       ["zalazun thebar th+99 vudurul.", "stance", "likelihood", "lexReading:number:stance"],
@@ -70,6 +70,53 @@ describe("frameLabel", () => {
     assert.deepEqual(
       cases.map(([text, family, , key]) => `${family}: ${labelOf(text, family, key)}`),
       cases.map(([, family, label]) => `${family}: ${label}`),
+    );
+  });
+
+  it("a standalone stance join reads as its page names it, by vowel and ending", () => {
+    // verb-and-stance-joins.md#standalone-stance-joins; a two-vowel join on -r is a question only, so it has no frame here.
+    const cases: [word: string, label: string][] = [
+      ["thal", "at face value"],
+      ["tham", "i don't think there's more to it"],
+      ["thar", "for reasons i'm not stating"],
+      ["thol", "impartially"],
+      ["thom", "i don't lean either way"],
+      ["thor", "for one main reason, not named"],
+      ["thul", "no judgment"],
+      ["thum", "not weighing in"],
+      ["thur", "not for the reason you'd think"],
+      ["thaol", "in no particular order"],
+      ["thaom", "not sure where to start"],
+      ["thual", "all things considered"],
+      ["thuam", "all known things considered"],
+      ["thuol", "no reason to object"],
+      ["thuom", "no objection that i know of"],
+      ["thel", "no single reason to pick"],
+      ["them", "i'm not sure which reason it is"],
+      ["ther", "for some reason or other"],
+      ["thael", "take it however you like"],
+      ["thaem", "any framing is fine, i think"],
+      ["thoel", "equally balanced"],
+      ["thoem", "equally balanced, i think"],
+      ["thuel", "anything goes"],
+      ["thuem", "anything goes, i think"],
+    ];
+    const joinLabel = (word: string): string => {
+      const frame = frames(`zazozon vowurol ${word}.`).find((f) => f.key.endsWith(":standalone"));
+      assert.ok(frame, `no standalone join frame for ${word}`);
+      return frameLabel(frame, tables.inventory);
+    };
+    assert.deepEqual(cases.map(([word]) => [word, joinLabel(word)]), cases);
+  });
+
+  it("a polarity or stance frame with no reading of its own keeps its family's name", () => {
+    const frame = { construction: "x", anchor: "", words: [] };
+    assert.deepEqual(
+      [
+        { ...frame, family: "polarity", key: "joinSeries:not", values: { series: "not", ending: "concrete" } },
+        { ...frame, family: "stance", key: "joinSeries:inOrder:standalone", values: { series: "inOrder", ending: "resume" } },
+      ].map((f) => frameLabel(f as Frame, tables.inventory)),
+      ["not", "stance"],
     );
   });
 

@@ -345,6 +345,16 @@ export function deniableTerms(claim: Claim): Term[] {
   return [...claimTerms(claim, false), ...(landmark ? [landmark] : [])];
 }
 
+/**
+ * A `u` or `ue` list some detail of the claim hosts, as its landmark or a described noun's, that the claim is not denied
+ * through: none of {@link deniableTerms}, or a relation's, on which the reader puts no polarity frame.
+ */
+export function undeniedLandmark(claim: Claim): ListTerm | undefined {
+  const deniable = deniableTerms(claim);
+  const within = (details: Detail[]): Term[] => details.flatMap((d) => [...(d.hosted ? [d.hosted, ...within(termDetails(d.hosted))] : []), ...within(d.details ?? [])]);
+  return within([...claim.details, ...claimTerms(claim).flatMap(termDetails)]).find((t): t is ListTerm => t.kind === "list" && (t.values["series"] === SERIES.not || t.values["series"] === SERIES.anythingBut) && !(deniable.includes(t) && termFrames(t).length));
+}
+
 export function placeOf(claim: Claim, term: Term): string {
   if (claim.verb === term) return memberText("form.roleLetter", ROLE.verb);
   for (const r of CLAIM_ROLES) if (claim.roles[r] === term) return memberText("form.roleLetter", r);

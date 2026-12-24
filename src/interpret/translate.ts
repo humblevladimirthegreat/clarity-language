@@ -35,7 +35,7 @@ import { dropAsides } from "./translate-aside.js";
 import { fillStandIns } from "./translate-next-sentence.js";
 import { isSoft, SOFT_WE_WHY, softWeOf, softWeRows } from "./translate-soft-we.js";
 import { readingFrames } from "./translate-frames.js";
-import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, valueTerm, seamVowelOf } from "./translate-helpers.js";
+import { bareFrames, becauseDenied, claimTerms, detailRange, existenceClaim, fragment, hingeDenied, holderId, isEmptyClaim, joinOf, mayDenied, name, nounHinge, over, ownChannel, placeOf, predicatePlace, replaceTerm, SAY_RANK, sayRules, sharedAdjectives, statementAct, str,termDetails, termFrames, undeniedLandmark, valueTerm, seamVowelOf } from "./translate-helpers.js";
 import { type Range } from "./value.js";
 import { clauseList, duringOf, duringRules, excepted, linkedListener, resumedDetails, talkOf, talkRules, withdrawn } from "./translate-links.js";
 import { alsoSays, channelFacts, groundsOf, reportedQuestion, sayData, sayNoLonger, wrapOf, zoneOf } from "./translate-say.js";
@@ -46,10 +46,10 @@ import { loneSakeOf, loneSakeRow, motiveOf, motiveRow, prescriptionOf, prescript
 import { bidOf, bidRow } from "./translate-bid.js";
 import { although } from "./translate-although.js";
 import { soResult } from "./translate-result.js";
-import { ABILITY_TITLE, abilityAct, abilityDetail, abilityOf, abilitySection, abilityTermFrame, deniedAbility, detailAbility, noteAct, noteQuality, noteUnable, predicateAbility, qualityForm, unnamedAct } from "./translate-ability.js";
+import { ABILITY_TITLE, abilityDetail, abilityOf, abilitySection, abilityTermFrame, detailAbility, noteAbility, predicateAbility, unnamedAct } from "./translate-ability.js";
 import { climateOf, formerBarOf } from "./translate-climate.js";
 import { bareClaims, marginRows } from "./translate-margin.js";
-import { likenessPairs, memberClaimRows, memberClaimsOf } from "./translate-members.js";
+import { likenessPairs, memberClaimRows, memberClaimsOf, relatesMembers } from "./translate-members.js";
 import { recastRows } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { detailPhase, lapsed, phaseOf, stageOf } from "./translate-phase.js";
@@ -61,9 +61,10 @@ import {
   nounHinge as sayNounHinge,
   pool as poolClaim,
 } from "./translate-conditions.js";
-import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
+import { readingParts, carriedChannelOf, sayDataOver, frameCombinationWhy, mayCombinationClash, mayOverOf, noJoinRow, zoneNoRow, headRule, lit, rowHead } from "./translate-steps.js";
 import { deniedLists, orGate, universalBody, wholeDenial, bodyZone, restrictorBody, memberRules, open as translatorOpen, headAgainst } from "./translate-body.js";
-import { templateClaims, everyHingeMembers, fitLines, headLines, numberLines } from "./translate-facts.js";
+import { templateClaims, fitLines, headLines, numberLines } from "./translate-facts.js";
+import { everyHingeMembers, type HingePair } from "./translate-hinge-members.js";
 import { CLAIM_ROLES, claimRoleOfCodeIn, type ClaimRole } from "./claim-roles.js";
 
 // ── The program ─────────────────────────────────────────────────────────────
@@ -201,6 +202,8 @@ export class Translator {
   readonly conditionals = new Map<string, Conditional>();
   readonly conditionalFits = new Map<string, Set<string>>();
   readonly everyHinges: EveryHinge[] = [];
+  /** The pairs a hinge over two sets is built for, by the arguments of its slots, `Id,M,N`: one `pair(Id, M, N)` fact each (row 22). */
+  readonly pairs = new Map<string, HingePair>();
   /** R4d decision O-1: each plain claim's term (row 1, no frame, no list), by reading, for *therefore*'s `cause`. */
   readonly plainTerms = new Map<ReadingId, string>();
 
@@ -325,6 +328,8 @@ export class Translator {
         return this.described(t, ctx);
       }
       case "list": {
+        // The matcher reads the members, each pronoun through its antecedent.
+        for (const m of t.members) this.resume(m, ctx);
         const text = `ls(${holderId(ctx)},${place})`;
         this.consts.set(t, text);
         // A hooked join's bound has no row yet, so the list is written without it; an *I* as its landmark (`doxar
@@ -586,8 +591,8 @@ export class Translator {
   // ── Readings ──
 
   /**
-   * Why a reading has no row, or undefined when every frame on it has one. `own`: the reading is written by itself, with
-   * row 61's wrap, and is no clause of a join, condition or content, where a denied *can* has no row.
+   * Why a reading has no row, or undefined when every frame on it has one. `own`: the reading is written with row 61's
+   * wrap, by itself or as `clauseAbility` says; any other clause (a condition, an item) has no row with an ability.
    */
   unrowed(reading: Reading, own = false): { construction: string; key?: string | undefined; reason: string } | undefined {
     if (reading.unread.length) {
@@ -609,6 +614,10 @@ export class Translator {
       }
     }
     for (const d of reading.claim.details) if (d.frames?.length || d.content?.length) return { construction: d.construction, key: d.key, reason: "noRow" };
+    // Row 75: a denied landmark the claim's denial does not take (`hedam` *between*, `habam` *before*); as a plain list
+    // it would say the opposite.
+    const landmark = undeniedLandmark(reading.claim);
+    if (landmark) return noJoinRow(`joinSeries:${landmark.values["series"]}`);
     return undefined;
   }
 
@@ -860,15 +869,7 @@ export class Translator {
     }
     this.accounting.set(reading.id, { parts, used: this.used });
     if (wrapped) this.wraps.set(reading.id, wrapped);
-    // Row 61: the act an ability names joins the `abl(T)` domain, and a stated quality gives *can* of it (`asact(Q, A)`):
-    // `zazozon gozuyel.` answers `zazozon vozuyexal?`, which `zazozon gozuyexal.` and `zazozon wodaxal gozuyel.` are.
-    if (wrapped?.kind === "ability") {
-      const act = this.claim(abilityAct(reading.claim), ctx);
-      const quality = qualityForm(reading.claim);
-      noteAct(this, act);
-      if (wrapped.vowel === VOWEL.open && deniedAbility(reading.claim)) noteUnable(this, ctx.id, act);
-      if (quality) noteQuality(this, this.claim(quality, ctx), act);
-    }
+    if (wrapped?.kind === "ability") noteAbility(this, reading.claim, wrapped, ctx);
     const may = frames.may ?? frames.mayHost;
     r.acts.forEach((frame) => this.notes.push({ reading: reading.id, frame }));
     if (may) this.notes.push({ reading: reading.id, frame: may });
@@ -1204,8 +1205,8 @@ export class Translator {
    * Members as one, with no verb and no member rule (`one`):
    * - R4c-7 (collectives.md#adjectives-g): a collective SHARED `/ɡ/` adjective (`-x`), `isa(ls(Id, z), K)`, the list as
    *   one unit, with no `member` facts and no `isa` per member (as row 11 for a collective verb).
-   * - R4c-6 (relations.md, likeness): a SHARED likeness with no `bl-` word on named members, each to each other member:
-   *   for each ordered pair A ≠ B the term of `A gewem blB.`
+   * - R4c-6 (relations.md, likeness; generations.md#kin-generations): a SHARED likeness or kin number with no `bl-` word
+   *   on named members, each to each other member: for each ordered pair A ≠ B the term of `A gewem blB.`
    */
   asOne(claim: Claim, frames: Frames, ctx: Ctx): { heads: { text: string; claim: Claim }[]; one: true } | undefined {
     const z = claim.roles.subject;
@@ -1215,14 +1216,11 @@ export class Translator {
     const d = shared[0];
     if (shared.length !== 1 || !d || d.hosted || d.details?.length || d.words.length !== 1) return undefined;
     const word = d.words[0]!;
-    if (word.family.kind !== "content") return undefined;
-    const root = word.family.roots.join("");
-    const kindOf = (detail: Detail): Term => ({ kind: "thing", head: word, root, named: false, details: [detail] });
     const heads: { text: string; claim: Claim }[] = [];
-    if (d.values["role"] === "collective" && d.key === "slot:adj") {
-      const one: Claim = { ...claim, predicate: [kindOf(d)] };
+    if (d.values["role"] === "collective" && d.key === "slot:adj" && word.family.kind === "content") {
+      const one: Claim = { ...claim, predicate: [{ kind: "thing", head: word, root: word.family.roots.join(""), named: false, details: [d] }] };
       heads.push({ text: filledHeads(29, { values: { "ls(Id, z)": this.term(z, memberText("form.roleLetter", ROLE.subject), ctx), K: this.kind(one.predicate[0]!, memberText("form.roleLetter", ROLE.adjective), ctx) } })[0]!.term, claim: one });
-    } else if (d.values["role"] === "distribute" && d.key === "overlay:likeness:adjective" && z.members.every((m) => m.kind === "thing" && m.named)) {
+    } else if (relatesMembers(d) && z.members.every((m) => m.kind === "thing" && m.named)) {
       // Row 28, the verbless case of row 76: the pairs are the list's whole claim, its heads.
       for (const pair of likenessPairs(z, d)) heads.push({ text: this.claim(pair, ctx), claim: pair });
     } else return undefined;
@@ -1375,6 +1373,7 @@ export class Translator {
       ...withdrawn(this.lines, this.withdrawn),
       ...section("Fits, from match().", [...new Set(fits)]),
       ...section("Members, from claimMemberLists().", [...this.facts]),
+      ...section("Pairs of a hinge over two sets, from everyHingeMembers().", [...this.pairs.keys()].map((id) => `pair(${id}).`)),
       ...section("Compound and prefix heads, from compoundHeads() and prefixHeads().", [...new Set(heads)]),
       ...section("Number order, from compareValues().", numbers),
       ...section("Closed world.", candidates),
@@ -1404,7 +1403,8 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     t.byId.set(reading.id, reading);
     for (const [term, id] of reading.people ?? []) t.people.set(term, id);
   }
-  // A sentence that a stand-in before a period stands for is written in the stand-in's place, and claims nothing itself.
+  // A sentence that a stand-in before a period stands for is written in the stand-in's place, and claims nothing itself,
+  // unless its hinge says it as so and has no row for the rest.
   const { stoodFor, restore } = fillStandIns(readings);
   // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note.
   const dropped = dropAsides(readings);
@@ -1412,8 +1412,9 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
   try {
     for (const reading of readings) {
       const held = stoodFor.get(reading.id);
-      if (held) {
-        if (!t.readings.includes(held.in)) t.leave(reading, { construction: held.link.key, key: held.link.key, reason: "noRow" });
+      if (held && (t.readings.includes(held.in) || t.readings.includes(held.host))) continue;
+      if (held && !held.claimed) {
+        t.leave(reading, { construction: held.link.key, key: held.link.key, reason: "noRow" });
         continue;
       }
       t.top = reading.id;

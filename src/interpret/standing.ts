@@ -69,7 +69,10 @@ export type StandingRow = {
  */
 export type Teller = "own" | "report" | "noun" | "role";
 
-/** One row of the content table: who puts the content forward (`teller`), or how, by its stand-in's vowels (`series`). */
+/**
+ * One row of the content table: who puts the content forward (`teller`), or how, by its stand-in's vowels (`series`); or
+ * what a clause join says of each clause it holds (`join`).
+ */
 export type ContentRow = Pick<StandingRow, "name" | "anchors" | "why"> &
   (
     | { teller: Teller; does: "told" | "act" | "transparent" }
@@ -77,9 +80,14 @@ export type ContentRow = Pick<StandingRow, "name" | "anchors" | "why"> &
     | { series: readonly Series[]; part?: true; does: Mode | "transparent" }
     /** The mode of a step on the telling itself, and what it leaves of the content. */
     | { telling: Mode; does: Mode }
+    /** The join's series, and its ending where that decides. `group`: the clause is in a group the join takes as one item. */
+    | { join: readonly Series[]; ending?: Ending; group?: true; does: Mode | "transparent" }
   );
 
-/** One step of a path, outermost first. A content's step has the `link` from its telling and no `frame`. */
+/**
+ * One step of a path, outermost first. A content's step has the `link` from its telling and no `frame`; a clause join's
+ * has neither, and its `reading` is the one that holds the join.
+ */
 export type Step =
   | { kind: "mode"; mode: Mode; frame?: Frame; link?: Link; reading: Reading; row: StandingRow | ContentRow }
   /** `act`: the verb, or the lone predicate word, whose content the rest of the path is (an `act` owner's). */
@@ -259,11 +267,15 @@ export const STANDING: readonly StandingRow[] = [
 const SPEECH_ACT = "stand-in-roles.md#speech-act-verbs";
 const STAND_IN = "stand-in-vowels.md#stand-in";
 const DEPENDENT = "dependents.md#dependent-clauses";
+const CLAUSE_JOINS = "joins.md#clause-joins";
+const CLAUSE_FORMS = "verb-and-stance-joins.md#vp-clause-forms";
+const WHOLE_LIST = "set-joins.md#and-or-and-denying-a-whole-list";
 
 /**
  * What a telling does to its content: a step for who puts it forward (`teller`), then one for how (`series`). A denied
  * content that is more than its bare claim (a joined sentence, *every K*, a hinge) is denied as a whole, and nothing is
- * said of a part (`part`). `telling` turns a step on the telling itself into what it leaves of the content.
+ * said of a part (`part`). `telling` turns a step on the telling itself into what it leaves of the content. The `join`
+ * rows say what a clause join does to each clause in it, by the reader's values (`xun` reads as `xan` over a denied clause).
  */
 export const CONTENT: readonly ContentRow[] = [
   { name: "content.own", teller: "own", does: "transparent", anchors: [SPEECH_ACT], why: "With yourself as the subject (`zuwen`), a verb in `-rn` makes the act as you say it: the content is yours." },
@@ -278,6 +290,12 @@ export const CONTENT: readonly ContentRow[] = [
   { name: "content.proposal", series: [SERIES.andOr, SERIES.anythingBut], does: "proposed", anchors: [SPEECH_ACT], why: "`vaern` agrees to a proposed action and `vuern` declines it; neither says it happens." },
   { name: "content.premise", series: [SERIES.everythingBut], does: "disputed", anchors: [SPEECH_ACT], why: "`vuarn` disputes the premise its sentence takes for granted, and leaves the sentence unclaimed." },
   { name: "content.denied-telling", telling: "denied", does: "unsaid", anchors: [BOXES, "joins.md#negation-u"], why: "A denied telling says nothing about its content: it is neither claimed nor denied." },
+  { name: "join.each", join: [SERIES.and, SERIES.inOrder], does: "transparent", anchors: [CLAUSE_JOINS, "clause-sequence.md#clause-sequence", CLAUSE_FORMS], why: "Each clause in a join is a claim of its own: `xal` and `xam` add one, `xan` says it came next, and `xaol` puts it in its order." },
+  { name: "join.before", join: [SERIES.rankLess], ending: ENDING.named, does: "transparent", anchors: [CLAUSE_FORMS], why: "`A xuon B` says that B happened before A: both happened." },
+  { name: "join.choice", join: [SERIES.orExactlyOne, SERIES.andOr], does: "possible", anchors: [CLAUSE_JOINS, "clause-sequence.md#clause-sequence", WHOLE_LIST], why: "`xel` and `xen` say that exactly one of the clauses holds and `xael` that at least one does, never which: `xel xal` is *may*." },
+  { name: "join.neither", join: [SERIES.not], does: "denied", anchors: [CLAUSE_JOINS, "joins.md#negation-u"], why: "A `u` join denies each item in its list: neither clause holds." },
+  { name: "join.neither.group", join: [SERIES.not], group: true, does: "unsaid", anchors: [CLAUSE_JOINS, WHOLE_LIST], why: "A `u` join over a group denies it as a whole (*not both*), and does not say which clause fails." },
+  { name: "join.rank", join: [SERIES.rankMore, SERIES.rankLess, SERIES.equalRank], does: "scoped", anchors: [CLAUSE_FORMS, CLAUSE_JOINS, "comparative-arity.md#covarying"], why: "A rank join says which clause comes first in priority, or that two amounts go together: the claim is about their rank." },
 ];
 
 /** The row for who puts a content forward. */
@@ -291,6 +309,15 @@ function seriesRow(series: string | undefined, whole: boolean): Extract<ContentR
   const rows = CONTENT.flatMap((row) => ("series" in row && row.series.some((s) => s === series) ? [row] : []));
   const row = rows.find((r) => !!r.part === !whole) ?? rows[0];
   invariant(row, `standing: no content row for the stand-in vowels ${series}`);
+  return row;
+}
+
+/** The row for what a clause join says of a clause in it; a `group` row only where the clause is in a group the join holds. */
+function joinRow(list: ClauseList, group: boolean): Extract<ContentRow, { join: readonly Series[] }> {
+  const { series, ending } = list.values;
+  const rows = CONTENT.flatMap((row) => ("join" in row && row.join.some((s) => s === series) && (row.ending === undefined || row.ending === ending) ? [row] : []));
+  const row = rows.find((r) => !!r.group === group) ?? rows[0];
+  invariant(row, `standing: no content row for the clause join ${series} ${ending}`);
   return row;
 }
 
@@ -369,6 +396,28 @@ function contentLink(telling: Reading, via: Via | undefined, next: Reading): Lin
   const link = telling.links.find((l) => l.kind === "standIn" && l.to === next.id);
   invariant(link, `standing: the content ${next.id} has no stand-in link from ${telling.id}`);
   return link;
+}
+
+type ClauseList = Extract<Term, { kind: "list" }>;
+
+/** The clause lists of `term` that hold the clause `next`, outermost first; none when it is in no clause join there. */
+function joinsAround(term: Term | undefined, next: Reading): ClauseList[] {
+  if (term?.kind !== "list") return [];
+  for (const member of term.members) {
+    if (member.kind === "clause" && member.reading === next) return [term];
+    const inner = joinsAround(member, next);
+    if (inner.length) return [term, ...inner];
+  }
+  return [];
+}
+
+/** What a reading's clause join says of the clause `next` in it (joins.md#clause-joins): the outermost list's step first. */
+function joinSteps(reading: Reading, next: Reading): Step[] {
+  const lists = joinsAround(reading.claim.clauses, next);
+  return lists.flatMap((list, i): Step[] => {
+    const row = joinRow(list, i < lists.length - 1);
+    return row.does === "transparent" ? [] : [{ kind: "mode", mode: row.does, reading, row }];
+  });
 }
 
 /** The speaker alone, as a claim's `/z/`: `zuwen`, not a group, a described or a framed one. */
@@ -487,7 +536,7 @@ export function standingOf(path: FramePath): Step[] {
  * (its own, carried, list and island frames) and the frames on its verb term (a `vul` verb list is denied, an ability
  * built into the verb possible). An outer reading gives the frame the next reading hangs from, in its `content` place,
  * and its other frames only where every boundary down to the claim passes them by nesting (interpreter.md#boundaries:
- * `outerFrames`, and `holder` for a holder). A transparent frame gives no step; a frame no row holds gives an
+ * `outerFrames`, and `holder` for a holder), then what its clause join says of the next reading ({@link joinSteps}). A transparent frame gives no step; a frame no row holds gives an
  * `unclassified` step.
  */
 function frameSteps(path: FramePath, byId: ReadonlyMap<ReadingId, Reading>): Step[] {
@@ -507,6 +556,7 @@ function frameSteps(path: FramePath, byId: ReadonlyMap<ReadingId, Reading>): Ste
         if (frame === via) push(stepOf(frame, reading, "content"));
         else if (reaches(reading, frame.family === "holder" ? "holder" : "outerFrames")) push(stepOf(frame, reading, "own"));
       }
+      steps.push(...joinSteps(reading, path.readings[i + 1]!));
       return;
     }
     const verb = verbFrames(reading).filter((f) => !own.includes(f));

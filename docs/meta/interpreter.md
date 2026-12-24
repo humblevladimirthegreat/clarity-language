@@ -139,6 +139,7 @@ The log's readings, and a question's from `readQuestion`, are [normal readings](
 `ask` (`src/interpret/ask.ts`) returns every logged reading, nested ones included, whose claim fits the question's. Each match gives the blanks it binds, its **frame path** (the frames on the matched reading and on every reading that contains it), its unsettled pairs, and the switches it went through. `ask` walks no parse tree, does not decide that a framed claim holds (the [verdict](interpreter-hosts.md#the-host) does), and picks no order for an unsettled pair, which travels with the match.
 
 - **A blank's `at`** names its place: `verb`, a role letter, `predicate.<i>`, or a detail path. `blankSites` (`src/interpret/host.ts`) lists the same ids, so a host keys held answers by them.
+- **A blank's own words limit what it binds.** It binds a term whose details hold the blank's, compared as any query term's are: `yel zar gubulel vowurol.` (*which black one walks?*) fits `zodozel gubulel vowurol.` and not `zalazun vowurol.` In a question with no verb and no predicate, the blank's last adjective also fits the predicate of a claim with no verb, so `yel zar gubulel.` finds `zalazun gubulel.`, and `zahelan gubulel gul.` with its denial on the path. A list fits when its SHARED words or all its members hold the details. A plain count (`zar grazal`) and a rank blank's scale (`zor gugowul`) shape the question and are not compared (`shapesQuestion`), unless they are all it asks. One claim must say everything: a caller that joins claims, as the solver's fill job does, sets `joins`, and the match names what the claim leaves out in `Binding.unsaid`.
 - **A filter** is a frame on the question that changes what is asked. It passes when the path carries a frame of the same family with equal `values`.
 - **Switches.** `widen`, `generalize` and `infer` are off by default, and a caller turns them on in `switches`. A match found through one names it in `Match.switches`, and the default verdict does not count it.
 - **`widen`** matches a compound in the target on its head, the last root.
@@ -157,6 +158,10 @@ The log's readings, and a question's from `readQuestion`, are [normal readings](
 
 **A hinge's or a channel's clause past a period** (`thohem blarl. zodozel vodozel.`) stands as it would in the hinge's own sentence: supposed after *if*, claimed after *because* (`src/interpret/standing.test.ts`).
 
+**A clause of a clause join** stands as the join says ([clause joins](../grammar/beginner/joins.md#clause-joins)), by the `join` rows of `CONTENT`: claimed in an *and*, a sequence or an order (`xal`, `xan`, `xaol`, `xuon`), `possible` in a choice (`xel`, `xen`, `xael`), `denied` after *neither* (`xul`), and `scoped` in a rank (`xol`, `xoel`, `xuol`). A group takes the outer join's step, then its own; a group that `xul` denies as a whole is `unsaid`, since *not both* does not say which clause fails.
+
+**A quote's words** are `told` by no one named. The clause's subject said them only when its verb is one of saying (`vezuyol`, not `vayebel`), and the path standing reads does not say which verbs are; a host's action descriptions do ([knowledge views](interpreter-hosts.md#knowledge-views)).
+
 **An act called for** is no claim that it happens: `calledFor` says whether a path calls for the act or against it. **A reply to a whole sentence** (`yaol`, `zuwen vuorn darth`) makes no claim of its own: `replyTo` gives the sentence and whether the reply holds it or says no to it, by the same rows of `CONTENT`. A soft or provisional *yes* (`yaom`, `yaor`) gives neither.
 
 The telling's own steps come before its content's, so a telling that is only wanted, asked or supposed passes nothing on. A content that `vuorn` denies as a whole says nothing of its parts: *I deny that every cat walks* denies no one cat's walking.
@@ -170,6 +175,8 @@ A **statement kind** (`StatementKind`) is what a reading is as a move, read from
 ## In force
 
 A later reading **withdraws** an earlier move when it is the opposite act, or the same move said again under *no longer*. `inForce` (`src/interpret/in-force.ts`) gives the readings its caller picks that no later reading withdraws, by the rows of `WITHDRAWALS`. A turn marked `plan` is a [stored plan](knowledge-store.md#types): it is never in force, and it withdraws nothing.
+
+Of two act words, the first is the move. The second only says how it sounds, so whether it is there, and which one it is, changes nothing in what is withdrawn ([two act words](../grammar/intermediate/more-turn-words.md#stacked-acts)): `yul yal vohel dohel.` withdraws `yol vohel dohel.` A first word that asks or states (`yel yol`, `yal yul`) commands nothing, so such a turn withdraws nothing.
 
 The `riders` option names frames and claim details that ride on a move without changing the act: a restrictor, a condition hinge, a time hinge. They are left out when a move is placed and when two acts are compared, so that an order and a grant end by the act alone.
 
@@ -204,6 +211,7 @@ A tool that needs what a sentence says reads readings; a tool that needs how it 
 - **Can on a claim's one quality as in the verb:** a verbless claim whose one predicate is a plain quality with *can* on it (`zazozon gozuyexal.`, `zazozon wodaxal gozuyel.`) is the verb with the vowel (`zazozon vozuyexal.`): "As a quality, the same word goes on `/ɡ/`" ([can](../grammar/beginner/can-and-cant.md#can-xa)). The plain words still differ (`zazozon gozuyel.`, `zazozon vozuyel.`), and a role word has no verb form. The realizer writes such a claim as the verb form, which the ability row prefers (`qualityCan`, `src/realize/meaning.ts`).
 - **The closed *iff* hinges as `thewum`:** `thohel` and `thebel` "make the same claim as `thewum`" ([closed hinges](../grammar/intermediate/because-and-iff.md#closed-hinges)), on `/th/`, on a noun's `/ɡ/` word and as a `/ɡ/` predicate (`zerulal gohel blugalal.` is `zerulal gewum blugalal.`).
 - **A closed `gal` after a row of adjectives** is the row's own adjectives: it "makes the same claim as the bare row" ([unspecified member](../grammar/beginner/joins.md#unspecified-member-r-phrase)).
+- **A sentence-initial `xan` or `xun` as `xevewom`:** a sentence that starts with `xan` "links back to the last one as `xevewom` does", and one with `xun` "also denies its own clause, as `vul` does" ([sentence linkers](../grammar/intermediate/sentence-linkers.md#sentence-linkers)), so `xun zalazun vowurol.` is `xevewom zalazun vowurol vul.` The link keeps its word. A command keeps its own link, since `xan` and `xun` stop it with the command before and `xevewom` stops nothing.
 
 #### The comparison
 

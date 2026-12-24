@@ -50,6 +50,14 @@ describe("structural search: headings", () => {
     ["content of a description", "gagugom zarl zazozon vowurol.", "Content of agugom"],
     ["asserted by the speaker's own act", "zuwen vaorn zazozon vowurol.", "Asserted"],
     ["asserted", "zazozon vowurol.", "Asserted"],
+    // A clause join files each clause by what the join says of it (joins.md#clause-joins).
+    ["a clause of an *and* join", "zodozel vodozel xal zazozon vowurol.", "Asserted"],
+    ["a clause of an *or* join", "zodozel vodozel xel zazozon vowurol.", "Possible"],
+    ["a clause of a *neither* join", "zodozel vodozel xul zazozon vowurol.", "Denied"],
+    ["a clause of a rank join", "zazozon vowurol xol zodozel vodozel.", "Scoped"],
+    // Nothing standing reads says which verbs are of saying, so a quote's words name no one, said or seen.
+    ["the words of a quote", "zalazun d[zazozon vowurol] vezuyol.", "Told by someone"],
+    ["the words of a quote seen", "zalazun d[zazozon vowurol] vayebel.", "Told by someone"],
   ];
   for (const [name, sentence, heading] of cases)
     it(`${name}: ${sentence}`, () => {

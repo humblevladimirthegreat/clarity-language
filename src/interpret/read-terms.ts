@@ -16,7 +16,7 @@ import { hostedJoin, hostedShared, isHostedNoKind } from "../parse/scope.js";
 import { gradesRestrictor } from "../parse/mark-context.js";
 import type { LexWord, Clause, Hosted, AdjectivePackage, NpPackage, AdjectiveCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
-import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, nextSentence, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
+import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
 import type { Term, Reading, ReadingId, Detail, Link, Frame, FragmentPart } from "./types.js";
@@ -465,17 +465,17 @@ export const READ_TIME_HINGES: ReadonlySet<string> = new Set(["while", "until", 
 export function hostedTerm(hosted: Hosted | undefined, here: Here, clause: Clause, frame?: Frame, hinge?: string): Term | undefined {
   if (!hosted) return undefined;
   if (hosted.grounds && frame) {
-    const to = nextSentence(here);
+    const to = restSentence(here);
     here.reading.links.push(link("grounds", "slot:grounds", [hosted.grounds], { frame, ...(to ? { to } : {}) }));
   }
   const bound = hosted.bound;
   if (frame && bound.ending === ENDING.standInLocked && !clause.dependent) {
     // `blarl`: the next sentence is the frame's content, through the grounds link (rule 2).
-    const to = nextSentence(here);
+    const to = restSentence(here);
     here.reading.links.push(link("grounds", "slot:grounds", [bound], { frame, ...(to ? { to } : {}) }));
   }
   // A time hinge's `blarl` (a detail, no frame) points to the next sentence; with none it stays unread (interpreter.md).
-  const next = !frame && hinge && READ_TIME_HINGES.has(hinge) && bound.ending === ENDING.standInLocked && !clause.dependent ? nextSentence(here) : undefined;
+  const next = !frame && hinge && READ_TIME_HINGES.has(hinge) && bound.ending === ENDING.standInLocked && !clause.dependent ? restSentence(here) : undefined;
   if (next) here.reading.links.push(link("grounds", "slot:grounds", [bound], { to: next }));
   // A join word on `-l` or `-m` with no items (`thahum blual`, `gaen bluam gazurom`) is the list it is in a role (`zual`,
   // `zuam`, joins.md#everything-ua): its binder frame (scope.ts) hosts the list, and the count and adjectives after it are its shared words.

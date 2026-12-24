@@ -64,6 +64,25 @@ describe("in force", () => {
       [["yol vowurol.", "yol vowurol."], ["a: yol vowurol.", "a: yol vowurol."]],
       // Decided by agent: only the speaker who gave the order takes it back.
       [["yol vowurol.", "b: yul vowurol."], ["a: yol vowurol.", "b: yul vowurol."]],
+      // Of two act words the first is the act; the second, whichever it is, takes no part (more-turn-words.md#stacked-acts).
+      [["yol yal vohel dohel.", "yul yal vohel dohel."], ["a: yul yal vohel dohel."]],
+      [["yol yal vohel dohel.", "yul vohel dohel."], ["a: yul vohel dohel."]],
+      [["yol vohel dohel.", "yul yal vohel dohel."], ["a: yul yal vohel dohel."]],
+      [["yul yal vohel dohel.", "yol vohel dohel."], ["a: yol vohel dohel."]],
+      [["yol yel vohel dohel.", "yul vohel dohel."], ["a: yul vohel dohel."]],
+      [["yol yul vowurol.", "yul yol vowurol."], ["a: yul yol vowurol."]],
+      [["yol yal vowurol.", "yol huvum vowurol."], ["a: yol huvum vowurol."]],
+      [["yol vowurol.", "yol yal huvum vowurol."], ["a: yol yal huvum vowurol."]],
+      [["yol yal vohel dohel.", "yul yal vohel dugedel."], ["a: yol yal vohel dohel.", "a: yul yal vohel dugedel."]],
+      // A doubled act word is the same act (more-turn-words.md#doubled-act).
+      [["yol vowurol.", "yul yul vowurol."], ["a: yul yul vowurol."]],
+      [["yol yol vowurol.", "yul vowurol."], ["a: yul vowurol."]],
+      // A first word that asks or states commands nothing: it withdraws nothing, and nothing withdraws it.
+      [["yul vowurol.", "yel yol vowurol."], ["a: yul vowurol.", "a: yel yol vowurol."]],
+      [["yol vowurol.", "yal yul vowurol."], ["a: yol vowurol.", "a: yal yul vowurol."]],
+      [["yal yol vowurol.", "yal huvum vowurol."], ["a: yal yol vowurol.", "a: yal huvum vowurol."]],
+      // Another speaker's don't is a new move, stacked or not.
+      [["yol vohel dohel.", "b: yul yal vohel dohel."], ["a: yol vohel dohel.", "b: yul yal vohel dohel."]],
       // A command is withdrawn by the same command under no longer. Decided by agent: the reader orders the force edge
       // over `huvum`, so a command's no longer sits under its force frame.
       [["yol vowurol.", "yol huvum vowurol."], ["a: yol huvum vowurol."]],
@@ -137,6 +156,12 @@ describe("in force, with riders", () => {
       [["yol vowurol hual.", "yul vowurol."], false, { inForce: ["yol vowurol hual.", "yul vowurol."], withdrawn: [], unplaced: ["yol vowurol hual."] }],
       [["yol vowurol hual.", "yol huvum vowurol hual."], false, { inForce: ["yol vowurol hual.", "yol huvum vowurol hual."], withdrawn: [], unplaced: ["yol vowurol hual.", "yol huvum vowurol hual."] }],
       [["yol vowurol herulal hal.", "yul vowurol."], false, { inForce: ["yol vowurol herulal hal.", "yul vowurol."], withdrawn: [], unplaced: ["yol vowurol herulal hal."] }],
+      // A command with two act words is placed; one whose first word asks or states is not, nor is a say word under one.
+      [["yol yal vowurol.", "yul yul vowurol."], false, { inForce: ["yul yul vowurol."], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
+      [["yel yol vowurol.", "yal yul vowurol."], false, { inForce: ["yel yol vowurol.", "yal yul vowurol."], withdrawn: [], unplaced: ["yel yol vowurol.", "yal yul vowurol."] }],
+      [["yul yal zazozon vowurol hwuval."], false, { inForce: ["yul yal zazozon vowurol hwuval."], withdrawn: [], unplaced: ["yul yal zazozon vowurol hwuval."] }],
+      // A standing order with two act words is withdrawn as one with one is.
+      [["yol yal vowurol hual.", "yul yal vowurol."], true, { inForce: ["yul yal vowurol."], withdrawn: [[0, 1, "opposite"]], unplaced: [] }],
       // A reading with other frames is in force and listed as unplaced.
       [["yalazun yol vowurol.", "yalazun yul vowurol."], false, { inForce: ["yalazun yol vowurol.", "yalazun yul vowurol."], withdrawn: [], unplaced: ["yalazun yol vowurol.", "yalazun yul vowurol."] }],
     ];

@@ -182,10 +182,11 @@ describe("standing: one case per row", () => {
   });
 });
 
-describe("standing: whose the content of a telling is", () => {
+describe("standing: whose the content of a telling is, and what a clause join says of its clauses", () => {
   before(warmSolver);
   // [content rows, sentence, reading (1 the content, 2 a clause inside it), steps, the speaker's commitment]
-  const CASES: [string[], string, number, string[], "yes" | "denial" | "no"][] = [
+  type Case = [string[], string, number, string[], "yes" | "denial" | "no"];
+  const CASES: Case[] = [
     [["content.own", "content.statement"], "zuwen varn zodozel vodozel.", 1, [], "yes"],
     [["content.own", "content.statement"], "zuwen vaorn zodozel vodozel.", 1, [], "yes"],
     [["content.own", "content.denial"], "zuwen vuorn zodozel vodozel.", 1, ["denied"], "denial"],
@@ -223,6 +224,24 @@ describe("standing: whose the content of a telling is", () => {
     [["content.own", "content.denial"], "zuwen vuorn. zodozel vodozel.", 1, ["denied"], "denial"],
     [["content.own", "content.statement"], "zuwen varn. zodozel vodozel.", 1, [], "yes"],
     [["content.role", "content.statement"], "zazozon vezuyol darl. zodozel vodozel.", 1, ["act azozo ezuyo"], "no"],
+    // A clause join (joins.md#clause-joins): reading 1 is the first clause in it, 2 the second, 3 the third.
+    ...["xal", "xam", "xan", "xaol", "xaom"].map((join): Case => [["join.each"], `zodozel vodozel ${join} zazozon vozuyel.`, 2, [], "yes"]),
+    [["join.each"], "zodozel vodozel xun zazozon vozuyel.", 2, ["denied"], "denial"],
+    [["join.before"], "zodozel vodozel xuon zazozon vozuyel.", 2, [], "yes"],
+    ...["xel", "xem", "xen", "xael", "xaem", "xaen"].map((join): Case => [["join.choice"], `zodozel vodozel ${join} zazozon vozuyel.`, 1, ["possible"], "no"]),
+    [["join.choice"], "zodozel vodozel vul xel zazozon vozuyel.", 1, ["possible", "denied"], "no"],
+    ...["xul", "xum"].map((join): Case => [["join.neither"], `zodozel vodozel ${join} zazozon vozuyel.`, 1, ["denied"], "denial"]),
+    ...["xol", "xom", "xoel", "xoem", "xuol", "xuom"].map((join): Case => [["join.rank"], `zodozel vodozel ${join} zazozon vozuyel.`, 1, ["scoped"], "no"]),
+    // A group in a join, on the left or in braces: the outer list's step, then the group's own.
+    [["join.each", "join.choice"], "zodozel vodozel xel zazozon vozuyel xal zahelan vezuvel.", 1, ["possible"], "no"],
+    [["join.each"], "zodozel vodozel xel zazozon vozuyel xal zahelan vezuvel.", 3, [], "yes"],
+    [["join.choice", "join.each"], "zazozon vozuyel xel { zodozel vodozel xal zahelan vezuvel }.", 2, ["possible"], "no"],
+    [["join.neither.group", "join.each"], "zodozel vodozel xal zazozon vozuyel xul zahelan vezuvel.", 1, ["unsaid"], "no"],
+    [["join.neither.group", "join.choice"], "zodozel vodozel xel zazozon vozuyel xul zahelan vezuvel.", 1, ["unsaid", "possible"], "no"],
+    [["join.each", "join.neither"], "zodozel vodozel xul zazozon vozuyel xal zahelan vezuvel.", 1, ["denied"], "denial"],
+    // The act word and the telling come before the join.
+    [["join.choice"], "yel zodozel vodozel xel zazozon vozuyel.", 1, ["asked", "possible"], "no"],
+    [["content.role", "content.statement", "join.choice"], "zazozon vezuyol darl zodozel vodozel xel zazozon vozuyel.", 2, ["act azozo ezuyo", "possible"], "no"],
   ];
 
   /** A step's label, an owner's with its party and an act's with its verb. */
@@ -260,6 +279,7 @@ describe("standing: whose the content of a telling is", () => {
   it("the solver never answers unknown or no where the speaker commits to the claim, nor yes where they do not", async () => {
     // The rows of the reproduction, each with the question asked of it.
     const EATS = "yel zodozel vodozel.";
+    const SITS = "yel zalazun vehohel.";
     const ROWS: [string, string, "yes" | "denial" | "no"][] = [
       ["zuwen vuorn zodozel vodozel.", EATS, "denial"],
       ["zazozon vezuyol darl zodozel vodozel.", EATS, "no"],
@@ -272,6 +292,13 @@ describe("standing: whose the content of a telling is", () => {
       ["zuwen vaorn zodozel vodozel.", EATS, "yes"],
       ["zuwen varn zodozel vodozel.", EATS, "yes"],
       ["zuwen vuorn. zodozel vodozel.", EATS, "denial"],
+      // A clause join, over named people: the solver has no row for a first mention in an *or* list or a denial.
+      ["zalazun vehohel xal zazozon vozuyel.", SITS, "yes"],
+      ["zalazun vehohel xel zazozon vozuyel.", SITS, "no"],
+      ["zalazun vehohel xael zazozon vozuyel.", SITS, "no"],
+      ["zalazun vehohel xul zazozon vozuyel.", SITS, "denial"],
+      ["zalazun vehohel xel zazozon vozuyel xal zahelan vezuvel.", SITS, "no"],
+      ["zalazun vehohel xal zazozon vozuyel xul zahelan vezuvel.", SITS, "no"],
     ];
     const VERDICT = { yes: "yes", denial: "no", no: "unknown" };
     for (const [text, asked, value] of ROWS) {

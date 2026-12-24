@@ -225,10 +225,32 @@ describe("translate: the ability row (row 61, can-and-cant.md#ability, #ability-
   });
 
   it("a quality with the vowel in a list of several, and a denial of several, stay left", async () => {
-    for (const text of ["zazozon gozuyexal gelazem gal.", "zazozon vozuyexal vowuroxal vul.", "zazozon hodaxal vul.", "zalazun vozuyexal vul xal zazozon vowurol."]) {
+    for (const text of ["zazozon gozuyexal gelazem gal.", "zazozon vozuyexal vowuroxal vul.", "zazozon hodaxal vul."]) {
       assert.deepEqual(tr(text).left.map((l) => l.reason), ["noRow"], text);
     }
     assert.equal(await ask(["zazozon gozuyexal gelazem gal."], "zazozon gozuyel."), "unknown");
+  });
+
+  it("a clause of an *and* join and a sentence that is another's term say what can be, not what is", async () => {
+    const joined = "zalazun vozuyexal xal zazozon vowurol.";
+    assert.deepEqual(tr(joined).left, []);
+    assert.equal(await ask([joined], "zalazun vozuyel."), "unknown");
+    assert.equal(await ask([joined], "zalazun vozuyexal."), "yes");
+    assert.equal(await ask([joined], "zazozon vowurol."), "yes");
+    assert.equal(await ask(["zalazun vozuyexal vul xal zazozon vowurol."], "zalazun vozuyexal."), "no");
+    assert.equal(await ask(["zalazun vozuyexul xal zazozon vowurol."], "zalazun vozuyel."), "no");
+    assert.equal(await ask(["zalazun gwuzaruyoxam xal zazozon vowurol."], "zalazun gwuzaruyom."), "unknown");
+    const told = (verb: string) => `zazozon vezuyol balazun darl zahelan ${verb}.`;
+    assert.equal(await ask([told("vozuyexal")], told("vozuyel")), "unknown");
+    assert.equal(await ask([told("vozuyexal")], told("vozuyexal")), "yes");
+    assert.equal(await ask([told("vozuyel")], told("vozuyexal")), "unknown");
+  });
+
+  it("an ability in an item, a step or a condition stays left, since its term would say the act", () => {
+    const left = (text: string) => tr(text).left.map((l) => l.key ?? l.construction);
+    assert.deepEqual(left("zalazun vozuyexal xel zazozon vowurol."), ["clauseJoin"]);
+    assert.deepEqual(left("zalazun vozuyexal xan zazozon vowurol."), ["clauseJoin"]);
+    assert.deepEqual(left("zazozon vowurol thohem blarl zalazun vozuyexul."), ["overlay:clause_hinge:stance"]);
   });
 
   it("an ability beside another frame stays left", () => {

@@ -116,14 +116,14 @@ const audit: [string, string, string[]][] = [
     ],
   ],
   [
-    "negation and a holder's memory stay as badges on each clause",
+    "a stance join and a holder's memory stay as badges on each clause",
     "zazozon vowurol thul thevumazozon. zahelan vezuyol thul thevumazozon.",
     [
       "root passage",
-      "  clause vowurol (walk) [not] [holder] [memory]",
+      "  clause vowurol (walk) [no judgment] [holder] [memory]",
       "    role z zazozon (Azozon)",
       "    role thevumazozon (MEMORY-Azozon)",
-      "  clause vezuyol (tell) [not] [holder] [memory]",
+      "  clause vezuyol (tell) [no judgment] [holder] [memory]",
       "    role z zahelan (Ahelan)",
       "    role thevumazozon (MEMORY-Azozon)",
     ],

@@ -4,6 +4,7 @@ import { match, type TermSite } from "./match.js";
 import { splitAtom } from "./solve-clingo.js";
 import { type StepLexicon } from "./steps.js";
 import { fillRule, intentionTerm, rowRules, sceneTerm, viewTerm } from "./translate-rows.js";
+import type { LexWord } from "../parse/types.js";
 import type { Claim, Detail, Frame, Link, Reading, ReadingId, Term } from "./types.js";
 
 /** What a caller may pass `translate` beyond the log: lexicon tables, host switches, the fill job's blanks, the question. */
@@ -152,8 +153,8 @@ export function unwrapText(wrap: Wrap, atom: string): string | undefined {
  */
 export type Conditional = { reading: ReadingId; name: "if" | "onlyif" | "iff"; id: string; negOut: boolean; denied: boolean; negCond?: true; may?: "cond" | "out"; every?: EveryTemplate };
 
-/** A universal hinge's template: the kind it runs over, the members a hook leaves out, and its two claims, which have no slots of their own. */
-export type EveryTemplate = { kind: string; except: string[]; cond: TermSource; out: TermSource };
+/** A universal hinge's template: each set it runs over, by the outcome's role that holds it, with its kind and the members a hook leaves out, and its two claims, which have no slots of their own. */
+export type EveryTemplate = { sets: { role: string; kind: string | undefined; except: string[] }[]; cond: TermSource; out: TermSource };
 
 /** What `translate` writes for a log: the Clingo program, the readings it switches, and what each reading put in or left out. */
 export type Translation = {
@@ -203,9 +204,18 @@ export type Subst = Map<Term, { text: string; term?: Term }>;
  * and an adjective on a named thing goes into the view (`Translator.namedAdjectives`). A nested term resets it to false.
  */
 /** `says`: the clause's say words after the first, each wrapping the same claim with its own `say` term (permission-consent.md#say-reach). */
-export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: { list: Term; kind: string } };
-/** R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M. `template`: its claimed term, `member`: a member's, with `X`. */
-export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: Term[]; out: Claim; list: Term; kind: string; member: string; template: string; conditional: Omit<Conditional, "id"> };
+export type Ctx = { reading: Reading; id: string; subst: Subst; asserted: boolean | "held"; out: string[]; wrap?: Wrap; says?: SayWrap[]; choice?: boolean; gate?: string | undefined; own?: string; deny?: boolean; every?: readonly HingeSet[] };
+/**
+ * A closed `zual` a hinge runs over one member at a time, with no leftovers: its list, its kind (undefined for
+ * *everything*), its kind word, and the variable its rules write the member as. A clause has one, or two (`X` and `Y`).
+ */
+export type HingeSet = { list: Term; kind: string | undefined; word: LexWord | undefined; variable: "X" | "Y" };
+/**
+ * R4b-16, R4b-17: a hinge on a closed universal, whose slots `c(Id, M)` / `o(Id, M)` are built per stated member M, and
+ * over two sets `c(Id, M, N)` / `o(Id, M, N)` per pair a claim names. `bound`: the condition's words that name a member,
+ * each with its set. `template`: its claimed term, `member`: a member's, with `X` (and `Y`).
+ */
+export type EveryHinge = { reading: Reading; condSite: Reading; ctx: Ctx; cond: Claim; bound: ReadonlyMap<Term, HingeSet>; out: Claim; sets: readonly HingeSet[]; member: string; template: string; conditional: Omit<Conditional, "id"> };
 export type Why = { construction: string; key?: string | undefined; reason: string };
 /**
  * Where MAY sits against a hinge: over it (a gate), under it (the outcome), right before *because* or *although* (only

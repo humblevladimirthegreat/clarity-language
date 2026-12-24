@@ -16,6 +16,7 @@ import type { Claim, Detail, Frame, Reading, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import type { Ending } from "../parse/types.js";
 import { senseParts } from "../forms/word-codes.js";
+import { isSequenceLinker } from "../parse/linkers.js";
 
 
 /** Each object the pass made, so a normal object passes through. */
@@ -42,6 +43,7 @@ export function normalize(readings: readonly Reading[]): Reading[] {
   for (const { from, to } of made) {
     if (!isReading(to)) continue;
     rewriteClaim(to.claim);
+    sequenceLinker(to);
     carryOver(from as Reading, to);
   }
   return out;
@@ -216,4 +218,32 @@ function rewriteClaim(claim: Claim): void {
   term.frames = [able];
   claim.verb = denial ?? term;
   claim.predicate = [];
+}
+
+/** What `xevewom` *next* puts on its link: its gloss, and the ending its row's form has. */
+const nextValues = (): Record<string, string> => ({ ending: senseParts("parser.LINKER_ENGLISH", "next").ending, gloss: "next" });
+
+/** The acts a sentence linker's job differs on: a command and a *don't*, by the series of the first act word. */
+const COMMANDS: ReadonlySet<string> = new Set([SERIES.rankMore, SERIES.not]);
+
+/**
+ * A sentence that starts with `xan` or `xun` "links back to the last one as `xevewom` does, and it clears the topic
+ * too", and `xun` "also denies its own clause, as `vul` does" (sentence-linkers.md#sentence-linkers): the link is
+ * `xevewom`'s, and the denial is one `vul` writes, with no mark that the linker says it. In a command "both words keep
+ * the job they have inside one sentence", which stops it with the command before, where "`xevewom` stops nothing", so a
+ * command keeps its link. The link's word stays as written.
+ */
+function sequenceLinker(reading: Reading): void {
+  if (COMMANDS.has(reading.frames.find((f) => f.family === "force")?.values["series"] ?? "")) return;
+  for (const link of reading.links) {
+    if (link.kind !== "linker" || !link.words.some(isSequenceLinker)) continue;
+    link.values = nextValues();
+    const { verb } = reading.claim;
+    if (verb?.kind !== "list") continue;
+    for (const frame of verb.frames ?? []) {
+      if (frame.key !== "joinSeries:not" || frame.values["from"] !== "linker") continue;
+      const { from: _linker, ...values } = frame.values;
+      frame.values = values;
+    }
+  }
 }

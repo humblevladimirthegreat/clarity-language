@@ -143,6 +143,71 @@ describe("match", () => {
     );
   });
 
+  const said = (text: string): Claim => readText(text, tables)[0]!.claim;
+  const binds = (query: string, target: string, options?: Parameters<typeof match>[2]): string[] | undefined =>
+    match(said(query), said(target), options)?.blanks.map((b) => `${b.at}=${b.term.kind === "thing" ? b.term.root : b.term.kind}`);
+
+  it("a blank binds only a term whose details hold its own", () => {
+    assert.deepEqual(binds("yel zar gubulel vowurol.", "zodozel gubulel vowurol."), ["z=odoze"]);
+    assert.equal(binds("yel zar gubulel vowurol.", "zodozel gugowul vowurol."), undefined);
+    assert.equal(binds("yel zar gubulel vowurol.", "zalazun vowurol."), undefined);
+    assert.deepEqual(binds("yel dar gubulel zazozon vayebel.", "zazozon dodozel gubulel vayebel."), ["d=odoze"]);
+    assert.equal(binds("yel dar gubulel zazozon vayebel.", "zazozon dodozel vayebel."), undefined);
+    // A relation with its landmark, and a blank on a hook's landmark.
+    assert.deepEqual(binds("yel zar gobom blazozon vowurol.", "zodozel gobom blazozon vowurol."), ["z=odoze"]);
+    assert.equal(binds("yel zar gobom blazozon vowurol.", "zodozel gobom blalazun vowurol."), undefined);
+    assert.deepEqual(binds("yel el blar gubulel zahelan vowurol.", "zahelan vowurol el blohahal gubulel."), ["claim/detail.0/hosted=ohaha"]);
+    assert.equal(binds("yel el blar gubulel zahelan vowurol.", "zahelan vowurol el blohahal."), undefined);
+  });
+
+  it("predication.md#property-is-adj: a verbless question's adjective fits the predicate of a claim with no verb", () => {
+    assert.deepEqual(binds("yel zar gubulel.", "zalazun gubulel."), ["z=alazu"]);
+    assert.equal(binds("yel zar gubulel.", "zalazun gugowul."), undefined);
+    assert.equal(binds("yel zar gubulel.", "zalazun vowurol."), undefined);
+    assert.deepEqual(binds("yel zar gubulel.", "zodozel gubulel vowurol."), ["z=odoze"]);
+    assert.deepEqual(binds("yel zar gubulel gugowul.", "zodozel gubulel gugowul."), ["z=odoze"]);
+    assert.equal(binds("yel zar gubulel gugowul.", "zodozel gugowul."), undefined);
+    // A denied predicate comes back with its denial.
+    const denied = match(said("yel zar gubulel."), said("zahelan gubulel gul."));
+    assert.deepEqual([denied?.blanks.length, denied?.listFrames?.map((f) => f.frame.key)], [1, ["joinSeries:not"]]);
+  });
+
+  it("a blank with details binds a list whose SHARED words or members all say them, and one member only under infer", () => {
+    assert.deepEqual(binds("yel zar gubulel vezuvel.", "zodozel gubulel zogozel gubulel zal vezuvel."), ["z=list"]);
+    assert.deepEqual(binds("yel zar gubulel vezuvel.", "zodozel zogozel zal gubulel vezuvel."), ["z=list"]);
+    const one = "zodozel gubulel zazozon zal vezuvel.";
+    assert.equal(binds("yel zar gubulel vezuvel.", one), undefined);
+    assert.deepEqual(binds("yel zar gubulel vezuvel.", one, { switches: { infer: true } }), ["z/0=odoze"]);
+    const denied = match(said("yel zar gubulel vezuvel."), said("zodozel gubulel zul vezuvel."));
+    assert.deepEqual([denied?.blanks.map((b) => b.at), denied?.listFrames?.length], [["z/0"], 1]);
+  });
+
+  it("hooked-joins.md#hooked-joins: a bound on a blank fits a list with the same hook and landmark", () => {
+    assert.deepEqual(binds("yel zexar blohahal vezuvel.", "zexual blohahal vezuvel."), ["z=list"]);
+    assert.equal(binds("yel zexar bluzahal vezuvel.", "zexual blohahal vezuvel."), undefined);
+    assert.equal(binds("yel zexar blohahal vezuvel.", "zalazun vezuvel."), undefined);
+  });
+
+  it("a detail that only shapes the question is not compared: a plain count beside a verb, and a rank blank's scale", () => {
+    assert.deepEqual(binds("yel zar grazal vowurol.", "zalazun vowurol."), ["z=alazu"]);
+    assert.deepEqual(binds("yel zor gugowul vowurol.", "zalazun vowurol."), ["z=alazu"]);
+    // With nothing else asked, the count or the scale is the question.
+    assert.deepEqual(binds("yel zar grazal.", "zodozelx grazal."), ["z=odoze"]);
+    assert.equal(binds("yel zar grazal.", "zalazun gubulel."), undefined);
+    assert.deepEqual(binds("yel zor gugowul.", "zazozon zalazun zol gugowul."), ["z=list"]);
+    assert.equal(binds("yel zar gugowul.", "zazozon zalazun zol gugowul."), undefined);
+    // *How many?* binds its number.
+    assert.deepEqual(binds("yel zar grar vowurol.", "zodozelx grazal vowurol."), ["z/detail.0/number=number", "z=odoze"]);
+  });
+
+  it("`joins` leaves to the caller what the term does not say, when the query says more than its blank", () => {
+    const left = (query: string, target: string) => match(said(query), said(target), { joins: true })?.unsaid?.map((u) => u.detail.values["root"]);
+    assert.deepEqual(left("yel zar gubulel vowurol.", "zalazun vowurol."), ["ubule"]);
+    assert.equal(match(said("yel zar gubulel."), said("zalazun vowurol."), { joins: true }), undefined);
+    const held = match(said("yel zar gubulel vowurol."), said("zodozel gubulel vowurol."), { joins: true });
+    assert.deepEqual([held?.blanks.length, held?.unsaid], [1, undefined]);
+  });
+
   it("the query's details are a subset of the target's", () => {
     assert.ok(match(claim("z-Azozon | v-walk"), claim("z-Azozon | v-walk | h-two")));
     assert.equal(match(claim("z-Azozon | v-walk | h-two"), claim("z-Azozon | v-walk")), undefined);

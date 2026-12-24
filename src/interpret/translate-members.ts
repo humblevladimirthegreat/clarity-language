@@ -10,7 +10,8 @@
  *   members: each one resembles the others." The reader marks it `distribute`. For each ordered pair A ≠ B of named
  *   members: with the relation on `/h/` (`zazozon zalazun zal hewem vowurol.`) the clause with A as its subject and B
  *   as the word's model, the term of `zazozon hewem blalazun vowurol.`; with a SHARED `/ɡ/` likeness
- *   (`zazozon zalazun zal gewem vowurol.`) the term of `A gewem blB.`, as row 28 writes it for a list with no verb.
+ *   (`zazozon zalazun zal gewem vowurol.`) or kin number (`zazozon zalazun zal growamol vowurol.`) the term of
+ *   `A gewem blB.`, as row 28 writes it for a list with no verb.
  *
  * A derived claim M holds wherever the claim's own term T does, `holds(M) :- holds(T), on(Id).`: under MAY in the
  * worlds that hold T, as a hinge's outcome when its condition holds, and never from a denied T. So the step runs
@@ -19,6 +20,7 @@
  * `holds(view(H, M)) :- holds(view(H, T)), on(Id).` (holder.md#what-the-holder-covers: "The rest of the clause …
  * is the holder's"), written by `memberRules` (translate-body.ts).
  */
+import { stemOf } from "./read-context.js";
 import { H_RELATION_KEYS } from "./read.js";
 import { memberList, type ListTerm } from "./steps.js";
 import { pool as poolClaim } from "./translate-conditions.js";
@@ -50,13 +52,26 @@ function namedMembers(z: Term | undefined): z is ListTerm {
 }
 
 /**
- * Row 28's terms: for each ordered pair A ≠ B of the list's members, the claim of `A gewem blB.`, the SHARED likeness
- * word `d` as A's predicate with B as its model. Row 28 writes them as the heads of a list with no verb.
+ * Whether a SHARED `/ɡ/` word with no `bl-` word relates each member to each other one: a likeness (relations.md#likeness),
+ * or a kin number, "each member is that relative of the others" (generations.md#kin-generations).
+ */
+export function relatesMembers(d: Detail): boolean {
+  if (d.values["role"] !== "distribute" || d.hosted || d.details?.length || d.words.length !== 1) return false;
+  return d.key === "overlay:likeness:adjective" ? d.words[0]!.family.kind === "content" : d.key === "lexReading:number" && d.values["generation"] !== undefined;
+}
+
+/**
+ * Row 28's terms: for each ordered pair A ≠ B of the list's members, the claim of `A gewem blB.`, the SHARED word `d`
+ * ({@link relatesMembers}) as A's predicate with B as its model, as the reader writes the word with a `bl-` word after
+ * it. Row 28 writes them as the heads of a list with no verb.
  */
 export function likenessPairs(z: ListTerm, d: Detail): Claim[] {
   const word = d.words[0]!;
-  const root = word.family.kind === "content" ? word.family.roots.join("") : word.raw;
-  return z.members.flatMap((a, i) => z.members.flatMap((b, j) => (i === j ? [] : [{ roles: { subject: a }, predicate: [{ kind: "thing" as const, head: word, root, named: false, details: [{ ...d, hosted: b }] }], details: [] }])));
+  const { role: _role, ...values } = d.values;
+  const kin = word.family.kind === "number";
+  const head = { kind: "thing" as const, head: word, root: word.family.kind === "content" ? word.family.roots.join("") : stemOf(word), named: false, ...(kin ? { values } : {}) };
+  const model = (b: Term): Detail => (kin ? toModel(d, b) : { ...d, hosted: b });
+  return z.members.flatMap((a, i) => z.members.flatMap((b, j) => (i === j ? [] : [{ roles: { subject: a }, predicate: [{ ...head, details: [model(b)] }], details: [] }])));
 }
 
 /** A same-role word's derived claims: the clause with each B in the role its detail names, or as the verb. */
@@ -93,8 +108,7 @@ function pairClaims(claim: Claim): MemberClaims | undefined {
     return { claims: z.members.flatMap((a, i) => z.members.flatMap((b, j) => (i === j ? [] : [pair(a, b)]))), used: [] };
   }
   const d = shared[0];
-  if (hosted.length || shared.length !== 1 || !d || d.hosted || d.details?.length || d.words.length !== 1) return undefined;
-  if (d.key !== "overlay:likeness:adjective" || d.values["role"] !== "distribute" || d.words[0]!.family.kind !== "content") return undefined;
+  if (hosted.length || shared.length !== 1 || !d || !relatesMembers(d)) return undefined;
   return { claims: likenessPairs(z, d).map((pair) => ({ claim: pair })), used: [d] };
 }
 

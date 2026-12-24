@@ -241,6 +241,16 @@ describe("sameReadings: the default tables", () => {
       ["zazozon vowurol herol blozulul.", "zazozon vowurol herom blozulul.", "different"],
       // On the meaning view, a join word compares by the values it is read with (clause-sequence.md#clause-sequence).
       ["zazozon vehohel xun zazozor vowurol.", "zazozon vehohel xan zazozor vowurol vul.", "same"],
+      // A sentence that starts with `xan` links back as one with `xevewom` does, and `xun` denies its clause as `vul` does; a
+      // command keeps the difference, since `xevewom` stops nothing (sentence-linkers.md#sentence-linkers).
+      ["zazozon vowurol. xan zalazun vowurol.", "zazozon vowurol. xevewom zalazun vowurol.", "same"],
+      ["zazozon vowurol. xun zalazun vowurol.", "zazozon vowurol. xevewom zalazun vowurol vul.", "same"],
+      ["zazozon vowurol. xun zalazun theyol vowurol.", "zazozon vowurol. xan zalazun theyol vowurol vul.", "same"],
+      ["zazozon vowurol. xan zalazun vowurol.", "zazozon vowurol. zalazun vowurol.", "different"],
+      ["zazozon vowurol. xan zalazun vowurol.", "zazozon vowurol. xahom zalazun vowurol.", "different"],
+      ["zazozon vowurol. xun zalazun vowurol.", "zazozon vowurol. xevewom zalazun vowurol.", "different"],
+      ["yol vehohel. xan vowurol.", "yol vehohel. xevewom vowurol.", "different"],
+      ["yol vehohel. xun vowurol.", "yol vehohel. xevewom vowurol vul.", "different"],
       // A tag pair names both tags, not the first alone (tag-pronouns.md#tag-pairs).
       [`${tagged} zwaor veruvol.`, `${tagged} zwar veruvol.`, "different"],
       [`${tagged} zwaor veruvol.`, `${tagged} zwaor veruvol.`, "same"],

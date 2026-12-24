@@ -393,7 +393,7 @@ export const grammar = {
             title: "A denied place claim: each landmark denied, nothing said of where the thing is",
             keys: "`joinSeries:not` on the landmark list of a claim's first place detail (frame:polarity, list reach), an extra-noun hook's beside a verb",
             anchors: "`hooks.md#extra-noun`",
-            program: "`holds(neg(T[landmark])) :- on(Id).` for each landmark, as row 2 for a term (`zazozon el blohahal blul.`, `zazozon el blohahal blezahol blul.`); over a closed landmark list as its one item, row 4 (`zazozon el blohahal blezahol blal blul.`). Beside a verb the act at each landmark is denied, and the act itself stays open (`zazozon vowurol el blohahal blul.`); a locative relation's landmarks (`hedam` *between*) are one place and take no denial. With no denial, a landmark list's members are row 11's, with a verb or without",
+            program: "`holds(neg(T[landmark])) :- on(Id).` for each landmark, as row 2 for a term (`zazozon el blohahal blul.`, `zazozon el blohahal blezahol blul.`); over a closed landmark list as its one item, row 4 (`zazozon el blohahal blezahol blal blul.`). Beside a verb the act at each landmark is denied, and the act itself stays open (`zazozon vowurol el blohahal blul.`); a denied list after any other word that takes a landmark has no row, the two landmarks of `hedam` *between* being one place (`zalazun vehohel hedam bledavol blezahol blul.`). With no denial, a landmark list's members are row 11's, with a verb or without",
           },
         },
       ],
