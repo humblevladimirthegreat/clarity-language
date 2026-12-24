@@ -135,7 +135,7 @@
     "tracked": true
   },
   "scripts/backlog-data.test.ts": {
-    "hash": "40b93c86db92",
+    "hash": "fa2b1b4a33d1",
     "reads": [
       "docs/backlog/done/",
       "docs/backlog/epics/",
@@ -401,7 +401,7 @@
     "tracked": true
   },
   "scripts/hooks/context-threshold.test.ts": {
-    "hash": "c0fab910eb4f",
+    "hash": "550987e20b99",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -3096,7 +3096,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-reload.test.ts": {
-    "hash": "cf9ebb0200a5",
+    "hash": "c3f4f77c38c8",
     "reads": [
       "docs/grammar/.vitepress/lib/holding-list.ts",
       "package.json",
@@ -3623,7 +3623,7 @@
     "tracked": true
   },
   "scripts/lib/token-report-clusters.test.ts": {
-    "hash": "c004e22afd40",
+    "hash": "1ff3e3ff1e5a",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4539,7 +4539,7 @@
     "tracked": true
   },
   "scripts/run-queue-parallel.test.ts": {
-    "hash": "312d056a2b19",
+    "hash": "3d67bcd59487",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4549,7 +4549,7 @@
     "tracked": true
   },
   "scripts/run-queue-park.test.ts": {
-    "hash": "0d0bbd19558f",
+    "hash": "c597ad5af165",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4866,7 +4866,7 @@
     "tracked": true
   },
   "scripts/verify.test.ts": {
-    "hash": "c0972fb09054",
+    "hash": "f3838b32709f",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -5180,8 +5180,9 @@
     "tracked": true
   },
   "src/compound-fill.test.ts": {
-    "hash": "ea02f6c77e3d",
+    "hash": "0b89c871a97c",
     "reads": [
+      "data/closed-words.csv",
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",

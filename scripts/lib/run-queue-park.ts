@@ -1,8 +1,8 @@
 /**
  * The runner's park steps: whether a parked story's decision is settled, carrying the decision into a resumed phase,
- * and the stopping-early move of a story's run state onto its run branch.
+ * the stopping-early move of a story's run state onto its run branch, and its reports' copy back as the story goes on.
  */
-import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, renameSync } from "node:fs";
+import { cpSync, readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync, renameSync } from "node:fs";
 import { relative, join } from "node:path";
 import { mergeJsonl, sessionKey } from "../fold-run-state.ts";
 import type { QueueRun } from "../run-queue.ts";
@@ -93,6 +93,21 @@ export function moveRunState(tr: QueueRun, id: string): string | null {
   const commit = tr.deps.git(cwd, "commit", "-m", `run state of ${id}.md, stopped by the runner`, "--", ...moved);
   if (!commit.ok && !/nothing (added )?to commit|no changes added to commit/.test(commit.out)) return commit.out.trim();
   return null;
+}
+
+/**
+ * Copies the phase reports `moveRunState` moved onto story `id`'s run branch back to `tmp/state/full-runs/` of its run
+ * worktree `cwd`, as the story goes on after a stop or a park: the last phase deletes the branch's copies, and the
+ * retro, its gate and the token report read only that folder. A report already there stands. Each copy keeps its file's
+ * time, so `conduct` never takes it for the report of a phase it launches.
+ */
+export function restoreReports(cwd: RunCheckout, id: string): void {
+  const moved = runStateDir(cwd, id);
+  if (!existsSync(moved)) return;
+  const reports = join(cwd, "tmp", "state", "full-runs");
+  for (const f of readdirSync(moved).filter((name) => name.startsWith(`${id}-phase-`) && name.endsWith(".md"))) {
+    if (!existsSync(join(reports, f))) cpSync(join(moved, f), join(reports, f), { preserveTimestamps: true });
+  }
 }
 
 /**

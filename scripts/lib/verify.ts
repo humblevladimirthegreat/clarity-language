@@ -314,6 +314,10 @@ export function jobsNotRun(ran: ReadonlySet<string>, labels: readonly string[], 
   return labels.filter((label) => !ran.has(label) && !(fast && label === "test"));
 }
 
+/** What `verify --wait` prints after the baseline's line, since a caller may have meant another run. */
+export const WAIT_SCOPE =
+  "  --wait waits for a baseline alone: a scoped check's or a full verify's result comes with its completion notice, and npm run verify -- --last prints a finished one's new errors";
+
 /** The line `verify --wait` prints for a baseline file's content (null when there is no file). */
 export function baselineLine(text: string | null): string {
   if (text === null) return "verify --wait: no baseline saved; run npm run verify -- --baseline --reuse";

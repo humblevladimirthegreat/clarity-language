@@ -144,7 +144,7 @@ When the run terminates before completion, the runner moves the run state into t
 4. Commits the moved files, and nothing else: `git add` with only the new paths, then `git commit -m "run state of <id>, stopped at phase N" -- <paths>`, ending the message with the attribution line. The `-- <paths>` form keeps other dirty paths out of the commit, including any that caused the stop.
 5. Tells the user the commit hash and the paths, and what stopped the run. A `PARKED` phase commits nothing on `main`: its open decisions are the story's park in the [store](backlog.md#story-state-files), and the reply says that `npm run backlog -- decide` answers them.
 
-A stop never moves a file that the build reads.
+A stop never moves a file that the build reads. When the story goes on, the runner copies the moved phase reports back to `tmp/state/full-runs/` of the run worktree, so the retro and the token report read every phase's; a session does the same with `cp -p`.
 
 ## Resuming a stopped run
 <a id="resuming-a-stopped-run"></a>

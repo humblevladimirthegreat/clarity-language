@@ -15,7 +15,7 @@ import { PLANS_ROOT } from "./plan-paths.ts";
 import { callReads, shareable } from "./token-report-closure.ts";
 import type { Analysis, ToolCallRow } from "./token-report-parse.ts";
 import { k } from "./token-report-sections.ts";
-import { COMMIT, mainCommits } from "./token-report-session-cost.ts";
+import { COMMIT, mainCommits, type Commit } from "./token-report-session-cost.ts";
 import type { StoryRun } from "./token-report-story.ts";
 
 // ── Spans ──
@@ -43,20 +43,35 @@ const byId = (a: string, b: string): number => a.localeCompare(b, "en", { numeri
 
 /** The story and clusters a `git commit` command's message names; null for any other command, or a message naming no cluster. */
 export function commitClusters(command: string): { story: string; clusters: string[] } | null {
-  if (!COMMIT.test(command)) return null;
-  const m = CLUSTER_SUBJECT.exec(command);
+  return COMMIT.test(command) ? namedClusters(command) : null;
+}
+
+/** The story and clusters `text`, a commit's subject or a command that holds one, names; null when it names no cluster. */
+function namedClusters(text: string): { story: string; clusters: string[] } | null {
+  const m = CLUSTER_SUBJECT.exec(text);
   return m ? { story: m[1]!, clusters: [...new Set(m[2]!.match(/C\d+[a-z]?/g)!)] } : null;
 }
 
 const commandOf = (c: ToolCallRow): string | null => (!c.error && c.name === "Bash" && typeof c.input.command === "string" ? c.input.command : null);
 
 /**
- * Whether a call ends the session's start: a `git commit` (the preflight's handoff) or an `outline --cluster` call
- * (the map's sizing). The start runs through the last such call before the session's first edit.
+ * The `commits` made while Bash call `c` ran, by their author times (whole seconds), oldest first: how a commit is
+ * found whose command holds no `git commit`, such as a script that runs it. None for a call whose times are unknown.
  */
-function endsStart(c: ToolCallRow): boolean {
+function madeDuring(c: ToolCallRow, commits: readonly Commit[]): Commit[] {
+  if (commandOf(c) === null || !c.ran) return [];
+  const { from, to } = c.ran;
+  return commits.filter(({ at }) => Date.parse(at) > from - 1000 && Date.parse(at) <= to);
+}
+
+/**
+ * Whether a call ends the session's start: a commit (the preflight's handoff), its `git commit` in the command or one
+ * of `commits` made while it ran, or an `outline --cluster` call (the map's sizing). The start runs through the last
+ * such call before the session's first edit.
+ */
+function endsStart(c: ToolCallRow, commits: readonly Commit[]): boolean {
   const cmd = commandOf(c);
-  return cmd !== null && (COMMIT.test(cmd) || OUTLINE_CLUSTER.test(cmd));
+  return cmd !== null && (COMMIT.test(cmd) || OUTLINE_CLUSTER.test(cmd) || madeDuring(c, commits).length > 0);
 }
 
 /** A `>` or `>>` redirect to a file (not to `&N` or under `/dev/`), as `isWrite` matches it: its target. */
@@ -141,18 +156,22 @@ export function spanReadTokens(calls: readonly ToolCallRow[], commit: ToolCallRo
  * the start: the calls through the last `git commit` or `outline --cluster` call before the session's first write
  * outside `docs/plans/` and `tmp/` (an Edit, a Write or a Bash write; none: an empty start). Growth is the sum of
  * each call's rise over the one before it, from the call before the span's first, so a compaction inside a span takes
- * nothing off what the context grew on either side of it.
+ * nothing off what the context grew on either side of it. A call whose command names no cluster takes the clusters of
+ * the story's own `commits` made while it ran (`madeDuring`); a session with no story takes none, since another
+ * session's commits may lie in its time.
  */
-export function sessionGrowth(s: GrowthSession, textAt: TextAt, mainRoot: string): { spans: ClusterSpan[]; edges: SessionEdges | null } {
+export function sessionGrowth(s: GrowthSession, textAt: TextAt, mainRoot: string, commits: readonly Commit[] = []): { spans: ClusterSpan[]; edges: SessionEdges | null } {
   const calls = s.analysis.toolCalls;
   const lastOf = new Map<string, number>();
   let story = s.story;
+  const own = story === null ? [] : commits.filter((c) => c.subject.startsWith(`${story}:`) || namedClusters(c.subject)?.story === story);
   calls.forEach((c, i) => {
     const cmd = commandOf(c);
-    const named = cmd === null ? null : commitClusters(cmd);
-    if (!named) return;
-    story ??= named.story;
-    for (const id of named.clusters) lastOf.set(id, i);
+    const inCommand = cmd === null ? null : commitClusters(cmd);
+    for (const named of inCommand ? [inCommand] : madeDuring(c, own).flatMap((made) => namedClusters(made.subject) ?? [])) {
+      story ??= named.story;
+      for (const id of named.clusters) lastOf.set(id, i);
+    }
   });
   if (!lastOf.size || story === null) return { spans: [], edges: null };
   const closes = new Map<number, string[]>();
@@ -162,7 +181,7 @@ export function sessionGrowth(s: GrowthSession, textAt: TextAt, mainRoot: string
   const firstEdit = calls.findIndex((c, i) => i < ends[0]! && writesWork(c, mainRoot));
   const limit = firstEdit < 0 ? ends[0]! : firstEdit;
   let startEnd = -1;
-  for (let i = 0; i < limit; i++) if (endsStart(calls[i]!)) startEnd = i;
+  for (let i = 0; i < limit; i++) if (endsStart(calls[i]!, own)) startEnd = i;
   const ctxAt = (i: number): number => (i < 0 ? s.analysis.ctx0 : calls[i]!.ctx);
   const spans: ClusterSpan[] = [];
   let prev = startEnd;
@@ -216,18 +235,22 @@ const MISSING_PATH = /fatal: path '.*' (?:does not exist in|exists on disk, but 
 /** How many leading characters of a commit's subject its command must hold, backslashes and quotes left out of both. */
 const SUBJECT_CHARS = 40;
 
-/**
- * Files as they stood at each cluster commit, read with `git show` in checkout `mainRoot`. A commit call is matched to
- * the oldest commit on any ref since the sessions began whose subject's start its command holds, each commit to one
- * call; a call with no match, or a file its commit does not hold, reads the file in `mainRoot` as it is now.
- */
-export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[], run: GitRun = gitRaw): TextAt {
+/** The commits on any ref of checkout `mainRoot` since the day before the first of `sessions` began, oldest first. A git failure throws. */
+export function sessionCommits(mainRoot: string, sessions: readonly GrowthSession[], run: GitRun = gitRaw): Commit[] {
   const starts = sessions.map((s) => s.analysis.start).filter(Boolean).sort();
   const since = starts.length ? new Date(Date.parse(starts[0]!) - 86_400_000) : null;
-  // A git failure throws; `--all` is not probed as a ref, so the list is never null (an empty one is no commits).
+  // `--all` is not probed as a ref, so the list is never null (an empty one is no commits).
   const listed = mainCommits(mainRoot, since, { ref: "--all", sizes: false, run });
   invariant(listed !== null, `git log --all in ${mainRoot} gave no list`);
-  const commits = [...listed].reverse();
+  return [...listed].reverse();
+}
+
+/**
+ * Files as they stood at each cluster commit, read with `git show` in checkout `mainRoot`. A commit call is matched to
+ * the oldest of `commits` (`sessionCommits`) whose subject's start its command holds, else to the last one made while
+ * it ran, each commit to one call; a call with no match, or a file its commit does not hold, reads the file in `mainRoot` as it is now.
+ */
+export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[], run: GitRun = gitRaw, commits: readonly Commit[] = sessionCommits(mainRoot, sessions, run)): TextAt {
   const taken = new Set<string>();
   const hashOf = new Map<ToolCallRow, string | null>();
   const texts = new Map<string, string | null>();
@@ -251,7 +274,8 @@ export function gitTextAt(mainRoot: string, sessions: readonly GrowthSession[], 
   return (file, commit) => {
     if (!hashOf.has(commit)) {
       const cmd = bare(commandOf(commit) ?? "");
-      const hit = commits.find((c) => !taken.has(c.hash) && cmd.includes(bare(c.subject).slice(0, SUBJECT_CHARS)));
+      const free = commits.filter((c) => !taken.has(c.hash));
+      const hit = free.find((c) => cmd.includes(bare(c.subject).slice(0, SUBJECT_CHARS))) ?? madeDuring(commit, free).at(-1);
       if (hit) taken.add(hit.hash);
       hashOf.set(commit, hit?.hash ?? null);
     }
@@ -276,11 +300,11 @@ const ratioOf = (s: ClusterSpan): number | null => (s.read >= MIN_READ ? s.growt
  * The *Cluster growth* section: one line per span (story, phase, clusters, read, growth, ratio, calls), then each
  * session's start and end, then the mean ratio over the spans beside `CLUSTER_FACTOR`; or *no cluster commits*. A span
  * that read no file has no ratio and stays out of the mean, and one that read
- * under `MIN_READ` tokens is printed as unmeasured and stays out too.
+ * under `MIN_READ` tokens is printed as unmeasured and stays out too. `commits` finds those a script made (`sessionGrowth`).
  */
-export function clusterGrowthLines(sessions: readonly GrowthSession[], textAt: TextAt, mainRoot: string): string[] {
+export function clusterGrowthLines(sessions: readonly GrowthSession[], textAt: TextAt, mainRoot: string, commits: readonly Commit[] = []): string[] {
   const out = ["\n## Cluster growth: each cluster's context growth against the tokens outline --cluster gives the files it read or edited (story · phase · clusters: read, growth, ratio, calls)"];
-  const got = sessions.map((s) => sessionGrowth(s, textAt, mainRoot));
+  const got = sessions.map((s) => sessionGrowth(s, textAt, mainRoot, commits));
   const spans = got.flatMap((g) => g.spans);
   if (!spans.length) return [...out, "  no cluster commits"];
   for (const s of spans) {

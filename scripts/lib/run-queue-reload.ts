@@ -149,15 +149,18 @@ export function autoReloadLine(files: string[]): string {
   return `autoReload is on and the runner's code changed on main since launch (${nameFiles(files)})`;
 }
 
+/** When a reload that only `autoReload` asks for comes (`QueueRun.autoReloadDue`), as the skip line and the stale-code note say it. */
+const AUTO_WHEN = "before its next story, or at a phase with no other story running";
+
 /** The log line for a code change `id` merged that asked for no reload (`reloadDecision`); with `auto` (`autoReload` on), the runner reloads all the same. */
 export function skipLine(id: string, files: string[], auto = false): string {
-  if (auto) return `run-queue: ${id} changed the runner's code (${nameFiles(files)}); autoReload is on, so the runner reloads at its next phase or story`;
+  if (auto) return `run-queue: ${id} changed the runner's code (${nameFiles(files)}); autoReload is on, so the runner reloads ${AUTO_WHEN}`;
   return `run-queue: ${id} changed the runner's code (${nameFiles(files)}); no reload without the story's reload flag, so the runner goes on with its launch code until a reload (--reload or the runner UI)`;
 }
 
 /** The stale-code note `--status` and the runner UI show: the first merge `by` that skipped a reload, and the files so far; with `auto` (`autoReload` on), that the runner reloads by itself. */
 export function staleLine(by: string, files: string[], auto = false): string {
-  return `runner code changed since launch (by ${by}: ${nameFiles(files)}); ${auto ? "autoReload picks it up at the next phase or story" : "reload to pick it up"}`;
+  return `runner code changed since launch (by ${by}: ${nameFiles(files)}); ${auto ? `autoReload picks it up ${AUTO_WHEN}` : "reload to pick it up"}`;
 }
 
 /**

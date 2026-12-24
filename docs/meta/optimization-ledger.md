@@ -10657,9 +10657,9 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Cause:** in `summaries-rehome-beginner` the owner found no command that prints a section as a learner reads it, so it wrote its own printer (calls 27 and 29 to 33), which left most examples and tables in (about 58k characters where the prose is about 33k) and missed the sections of pages that share a cheat sheet's name, which took one more turn; about 85k weighted tokens
 - **Change:** `scripts/outline.ts` (`--prose PAGE#ID…`: each named stage-page section with no comments, tables, example lines or form marks, each anchor it can't find named), `scripts/outline.test.ts`, `scripts/grammar-rows.ts` (the `--summary-only` help names the flag), `scripts/lib/test-doc-reads.json`
 - **Expected:** about 85k weighted tokens per run that moves summary-only quotes to prose
-- **Watch:** phase owners that run `grammar-rows -- --summary-only`: whether they read sections with `outline -- --prose` and write no section printer of their own, and how many tokens those reads carry
+- **Watch:** phase owners that read stage-page sections: whether they use `outline -- --prose` and write no section printer of their own, and how many tokens those reads carry
 - **Harm:** a cite the owner gets wrong because the prose left out the example or table row that backs it, or a page's top anchor that prints the whole page where one subsection would do
-- **Probe:** `phase-owner: bash /grammar-rows -- --summary-only/` or `bash /outline -- --prose/`
+- **Probe:** `phase-owner: bash /outline -- --prose/`
 - **Status:** kept
 - **Runs:**
   - design-search-whole-inventory 2026-12-23: not exercised, probe matched nothing
@@ -10838,7 +10838,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase owners that run `grammar-rows -- --summary-only`: whether they add `--by-section` and write no layout script of their own, and how many tokens reading the list carries
 - **Harm:** a cite judged wrong because a clipped table row or the prose left out what backs it, or an owner that reads the whole list at once and carries it to the phase's end
 - **Probe:** `phase-owner: bash /grammar-rows -- --summary-only/`
-- **Status:** dormant (was trial)
+- **Status:** reverted 72deea699 2026-12-24: the story that removed grammar-rows --summary-only took --by-section with it
 - **Runs:**
   - summaries-rehome-intermediate-2 2026-12-23: helped, the owner used `--by-section` and wrote no layout script; reading the list (calls 18 to 24) carried about 180k, against about 231k for the pairs file of `summaries-rehome-intermediate-1`. It was read whole and carried to the phase's end, as the Harm line describes, but so was that story's own file, so the change did not add that cost
   - summaries-rehome-advanced 2026-12-23: helped, the owner used `--by-section` and wrote no layout script; reading the list (calls 15 and 16, 42k tokens) carried 164k, against about 180k in `summaries-rehome-intermediate-2`; it was read whole and carried to the phase's end, as there

@@ -40,7 +40,7 @@ import { outsideReusable, ownCandidate, pickRecord, READER_JOBS, readerPaths, re
 import { engineStartCommit, keptEngineRecord, makeSnapshot, removeSnapshot, reuseEngineRecord, snapshotBaseline, SNAPSHOT_OF_ENV, type SnapshotNeeds } from "./lib/verify-snapshot.ts";
 import { BUILD_JOBS, jobLabels, scopedJob, type ScopedJob } from "./lib/build-jobs.ts";
 import { NO_CACHE_ENV, planJobs, savePartResults } from "./lib/build-job-cache.ts";
-import { baselineLine, buildCrashed, jobsNotRun, VERIFY_JOB_ENV, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
+import { baselineLine, buildCrashed, jobsNotRun, VERIFY_JOB_ENV, WAIT_SCOPE, cleanTreeLine, compare, jobKeys, jobOf, keyLocations, splitFailedJobs, splitJobs, stripAnsi, type ErrorKey, type JobResult } from "./lib/verify.ts";
 
 const BASELINE = tmpPath("state", "verify-baseline.json");
 const LAST_LOG = tmpPath("logs", "verify-last.log");
@@ -903,7 +903,7 @@ function printLast(): void {
 async function main(options: VerifyOptions): Promise<void> {
   if (options.last) return printLast();
   // --wait: the shared heavy lock taken before main() let a running baseline end.
-  if (options.wait) return void console.log(baselineLine(readUnitBaseline(REPO_ROOT).text));
+  if (options.wait) return void console.log(`${baselineLine(readUnitBaseline(REPO_ROOT).text)}\n${WAIT_SCOPE}`);
   if (options.snapshot) process.exit(await snapshotBaseline(REPO_ROOT, (head) => decideSnapshot(head, options), undefined, undefined, options.reuse ? reuseFiledMeanwhile : undefined));
   // A word from an earlier `--since --reuse` would vouch for a check that did not run.
   if (options.changed) rmSync(join(REPO_ROOT, SINCE_REUSE_REL), { force: true });

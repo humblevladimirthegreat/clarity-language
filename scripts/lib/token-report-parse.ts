@@ -66,6 +66,8 @@ export type ToolCallRow = {
   label: string;
   /** True when its result was an error (`is_error`); absent otherwise. */
   error?: boolean;
+  /** When it ran (ms): from its message's time to its result's; absent when either is unknown. */
+  ran?: { from: number; to: number };
 };
 
 /** A tool call as a gap names it: its number, kind and label (clipped to 120 characters). */
@@ -473,6 +475,8 @@ type CallRecord = {
   resultChars?: number;
   /** Whether it runs in the background (a Bash or Agent with `run_in_background`). */
   bg: boolean;
+  /** When its message was logged (ms). */
+  from?: number;
   /** When it finished (ms): its result, or for a background run its task notification. */
   end?: number;
   /** Whether its result showed a failure. */
@@ -575,6 +579,7 @@ export function analyse(t: Transcript): Analysis {
             const text = inputText(input);
             rec.newWords = [...new Set(chainWords(text))].filter((w) => !known.has(w));
             learn(text);
+            if (o.timestamp) rec.from = Date.parse(o.timestamp);
             callList.push(rec);
             textBefore = "";
             flagCall(rec);
@@ -664,6 +669,7 @@ export function analyse(t: Transcript): Analysis {
     msgCost: weight(usage.get(r.msgId) ?? {}),
     before: r.before ?? "",
     resultChars: r.resultChars,
+    ...(r.from !== undefined && r.end !== undefined ? { ran: { from: r.from, to: r.end } } : {}),
     kind: r.kind,
     name: r.name,
     input: r.input,

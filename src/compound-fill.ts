@@ -8,6 +8,7 @@ import {
   type CompoundJoin,
   type CompoundRow,
 } from "./lexicon-compounds.js";
+import type { ClosedWordRow } from "./closed-words.js";
 import { posEnglishLemmaList, type OverlayRow, type PublishedRow } from "./lexicon-search.js";
 
 /** Generic heads: only for a class name no narrower root covers. Keyed by seed so respelling is safe. */
@@ -17,6 +18,7 @@ export type Lexicon = {
   published: readonly PublishedRow[];
   compounds: readonly CompoundRow[];
   overlays: readonly OverlayRow[];
+  closed: readonly ClosedWordRow[];
 };
 
 const norm = (s: string) => s.trim().toLowerCase();
@@ -64,11 +66,15 @@ export type CoverageKind =
   | "alias"
   | "compound"
   | "compound-abstract"
-  | "overlay";
+  | "overlay"
+  | "closed";
 
 export type CoverageHit = { kind: CoverageKind; form: string; label: string };
 
-/** Every lexicon entry whose sense, English-by-PoS lemma, alias, or gloss is exactly `word`. */
+/** The English words a closed word's `english` marks as its reading: each `*…*` of it, lowercase (`*command* (do this)` gives `command`). */
+const closedSenses = (row: ClosedWordRow): string[] => [...row.english.matchAll(/\*([^*]+)\*/g)].map((m) => norm(m[1]!));
+
+/** Every lexicon entry whose sense, English-by-PoS lemma, alias, or gloss is exactly `word`, and every closed word read as it. */
 export function senseCoverage(word: string, lexicon: Lexicon): CoverageHit[] {
   const key = norm(word);
   const hits: CoverageHit[] = [];
@@ -88,6 +94,9 @@ export function senseCoverage(word: string, lexicon: Lexicon): CoverageHit[] {
   }
   for (const row of lexicon.overlays) {
     if (norm(row.gloss) === key) hits.push({ kind: "overlay", form: row.senseForm, label: row.definition || row.gloss });
+  }
+  for (const row of lexicon.closed) {
+    if (closedSenses(row).includes(key)) hits.push({ kind: "closed", form: row.form, label: row.english });
   }
   return hits;
 }
@@ -181,6 +190,7 @@ export function draftCompounds(drafts: readonly DraftRow[], lexicon: Lexicon): D
         if (hit.kind === "pos" || hit.kind === "alias") {
           warnings.push(`"${sense}" is already ${hit.kind} English on ${hit.label} (${hit.form})`);
         }
+        if (hit.kind === "closed") warnings.push(`"${sense}" is already the closed word ${hit.form}, ${hit.label}`);
       }
     }
     const prefix = mnemonicPrefix(left.row, join, head.row);

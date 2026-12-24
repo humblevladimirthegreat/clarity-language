@@ -11,7 +11,7 @@ import { machineStops, type LoadSample } from "./machine-load.ts";
 import { reportInefficient, reportOutcome, reportSameFix } from "./run-queue-state.ts";
 import type { ProcedurePage } from "./procedure-sections.ts";
 import { closureLines, runClosurePhases, sharedReadLines } from "./token-report-closure.ts";
-import { clusterGrowthLines, gitTextAt, storyGrowthSessions } from "./token-report-clusters.ts";
+import { clusterGrowthLines, gitTextAt, sessionCommits, storyGrowthSessions } from "./token-report-clusters.ts";
 import { transcriptMisses } from "./token-report-misses.ts";
 import type { Analysis, HookFire } from "./token-report-parse.ts";
 import { callLines, flagLines, gapLines, hookLines, shapeLines, sum } from "./token-report-sections.ts";
@@ -211,7 +211,8 @@ export function skippedLines(run: StoryRun, skipped: SkippedStory[]): string[] {
 /** The *Cluster growth* section of the story's phase owner sessions, with each file read at its cluster's commit. */
 function retroGrowthLines(run: StoryRun, analyses: StoryAnalysis[], mainRoot: string, git?: GitRun): string[] {
   const sessions = storyGrowthSessions(run, analyses);
-  return clusterGrowthLines(sessions, gitTextAt(mainRoot, sessions, git), mainRoot);
+  const commits = sessionCommits(mainRoot, sessions, git);
+  return clusterGrowthLines(sessions, gitTextAt(mainRoot, sessions, git, commits), mainRoot, commits);
 }
 
 /** What `retroLines` prints from. */

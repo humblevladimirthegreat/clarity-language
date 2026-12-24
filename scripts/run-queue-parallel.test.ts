@@ -410,6 +410,65 @@ describe("run-queue parallel slots", () => {
     assert.equal(w.story("three").status, "todo", "three never started");
   });
 
+  it("with autoReload on, a code change on main starts a story's next phase while another story runs, and reloads before a new story starts", async () => {
+    const w = parallelWorld(["one", "two", "three"]);
+    const releaseOne = w.gate("one", "1");
+    const releaseTwo = w.gate("two", "1");
+    w.limits = limitsOf({ ceiling: 98 }, { parallel: 2, autoReload: true });
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
+    w.mainChanges = [RUNNER_FILE];
+    releaseTwo();
+    // Two goes on with its second phase, then merges, while one's first phase runs.
+    await until(() => w.merges.includes("two"));
+    await until(() => w.lines.some((l) => l.includes("a slot is free, but no story starts beside one: autoReload is on")));
+    assert.deepEqual(w.phases.filter((p) => p.startsWith("one:")), [], "one's gated phase has not ended");
+    assert.ok(await pending(run));
+    releaseOne();
+    assert.equal(await run, RELOAD_EXIT, w.lines.join("\n"));
+    assert.deepEqual(w.started, ["one:1", "two:1", "two:2"], "one is set down at its next phase, and three never started");
+    assert.deepEqual([w.story("one").status, w.story("three").status], ["running", "todo"]);
+  });
+
+  it("an automatic reload leaves a story waiting in its slot while another runs, and comes at the other's next phase, which the waiting one does not hold up", async () => {
+    const w = parallelWorld(["one", "two"]);
+    w.limits = limitsOf({ ceiling: 11 }, { parallel: 2, autoReload: true });
+    w.usageAt = (label) => (label === "before two.md phase 1" ? { used: 11, resetsAt: 1 } : null);
+    const release = w.gate("one", "1");
+    const run = new QueueRun(w.deps, { resume: false }).run();
+    await until(() => w.waitMarks.length > 0 && w.started.includes("one:1"));
+    w.mainChanges = [RUNNER_FILE];
+    const ticks = w.ticks.length;
+    w.tickNow();
+    await until(() => w.ticks.length > ticks + 1);
+    const setDown = (id: string): boolean => w.lines.some((l) => l.includes(`starting again before ${id} phase`));
+    assert.equal(setDown("two"), false, "two waits on while one's phase runs");
+    release();
+    await until(() => setDown("one"));
+    w.tickNow();
+    assert.equal(await run, RELOAD_EXIT, w.lines.join("\n"));
+    assert.deepEqual([w.started, setDown("two")], [["one:1"], true]);
+  });
+
+  it("a reload somebody asked for ends each slot at its next phase, another story running or not, and an automatic one the last slot's", async () => {
+    for (const asked of [true, false]) {
+      const w = parallelWorld(["one", "two"]);
+      const releaseOne = w.gate("one", "1");
+      const releaseTwo = w.gate("two", "1");
+      const run = new QueueRun(w.deps, { resume: false }).run();
+      await until(() => w.started.includes("one:1") && w.started.includes("two:1"));
+      w.mainChanges = [RUNNER_FILE];
+      w.limits = limitsOf({ ceiling: 98, reload: asked }, { parallel: 2, autoReload: true });
+      releaseTwo();
+      const setDown = "starting again before two phase 2";
+      await until(() => (asked ? w.lines.some((l) => l.includes(setDown)) : w.started.includes("two:2")));
+      releaseOne();
+      assert.equal(await run, RELOAD_EXIT, w.lines.join("\n"));
+      assert.equal(w.lines.some((l) => l.includes(setDown)), asked, w.lines.join("\n"));
+      assert.equal(w.started.includes("two:2"), !asked);
+    }
+  });
+
   it("a story stop in one slot leaves the other running to its merge, and --resume takes the stopped story up", async () => {
     const w = parallelWorld(["one", "two"]);
     w.outcomesBy = { one: ["no outcome"] };

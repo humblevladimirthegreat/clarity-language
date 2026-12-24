@@ -46,7 +46,8 @@
 // A merged story's `"reload": true` sets `reload` (the process that merged it does, with the reason `story flag: <id>`),
 // so it reloads the same way; a merge that raises the store's version reloads once the stories under way have merged.
 // With the standing key `autoReload` on, a commit on main that changes a file in the runner's import closure, whoever
-// lands it, reloads it the same way (`QueueRun.codeChanged`). Nothing else reloads it: with that key off, a merge that
+// lands it, reloads it too (`QueueRun.codeChanged`), but before a new story starts or at a phase boundary where no other
+// story runs, never holding one story up for another (`QueueRun.autoReloadDue`). Nothing else reloads it: with that key off, a merge that
 // changes a file in the runner's import closure, at any `parallel`, only makes the runner log that it goes on with its
 // launch code until a reload, and keep a stale-code note in the lock, which the status and the runner UI show as
 // `runner code changed since launch (by <id>: <files>); reload to pick it up` until any reload, whose new child starts
@@ -372,14 +373,28 @@ export class QueueRun {
    * new value above 1: at launch (the constructor's first read, after `main()`'s settings lines) and on a change mid-run.
    * Once a signal asked for a graceful stop, `stories` reads 0 from then on, so every check, `fill` and the hold reasons
    * end the run as a `stories` 0 would; the store is not written, and `current` keeps what it holds. In the same way
-   * `reload` reads true while `autoReload` is on and the runner's code has changed on `main` since launch
-   * (`codeChanged`), so every check that acts on a reload asked for acts on it; the new child starts on that code.
+   * `reload` reads true while `autoReload` is on, the runner's code has changed on `main` since launch
+   * (`codeChanged`) and that reload is due (`autoReloadDue`), so every check that acts on a reload asked for acts on
+   * it; the new child starts on that code. `id` is the story whose slot asks at a boundary, none when the loop does.
    */
-  refreshLimits(): RunnerSettings {
+  refreshLimits(id: string | null = null): RunnerSettings {
     const stored = this.readLimits();
-    const read = !stored.reload && this.codeChanged(stored).length ? { ...stored, reload: true } : stored;
+    const read = !stored.reload && this.codeChanged(stored).length && this.autoReloadDue(stored, id) ? { ...stored, reload: true } : stored;
     return this.deps.stopRequested() ? { ...read, stories: 0 } : read;
   }
+
+  /**
+   * Whether a reload that only `autoReload` asks for acts now, read for story `id`'s slot, or for the loop with none: no
+   * other story runs a step (one that waits in its slot, `waits`, runs none), so the reload holds nobody up; a slot is
+   * free, whose next story waits for the reload; or a slot has ended for it already. Else each story under way starts
+   * its next phase on the launch code. A reload somebody asked for never reads this.
+   */
+  private autoReloadDue(settings: RunnerSettings, id: string | null): boolean {
+    if (this.reloading || !this.busy.some((s) => s.id !== id && !this.waits.has(s.id))) return true;
+    return roomOf(standingOf(settings).parallel, this.busy.length, this.claims(loadBacklog(this.deps.root, this.deps.now()))) > 0;
+  }
+  /** Whether a slot has ended for a reload (`loop`): each other slot then ends at its next phase boundary, an automatic reload's too. */
+  private reloading = false;
 
   /** `refreshLimits` without the signal's `stories` 0 and the automatic `reload`: the settings as the store, or the last read, holds them. */
   private readLimits(): RunnerSettings {
@@ -649,6 +664,7 @@ export class QueueRun {
           case "skipped":
             break;
           case "reload":
+            this.reloading = true;
             exit ??= RELOAD_EXIT;
             break;
           case "no-stories-left":
