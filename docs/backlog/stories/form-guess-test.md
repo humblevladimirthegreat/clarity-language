@@ -85,15 +85,17 @@ The order of the report: the judge's misses; the share guessed among taught and 
 
 ### Sets and cost
 
-- `--set shortlist|strong|possible|taught`, `--band B`, `--form WORD…`. `shortlist` is the audit's shortlist, a few ideas it rated weak, and as many taught forms as both together, spread over the bands and the kinds of word by a fixed rule, so a rerun takes the same ones.
-- **It is paid, and the user starts every run.** It refuses inside a run and under `npm run verify`, by the fresh-reader test's rule (`refusal`). It prints its estimate through `guardSpend` before the first call, and what it spent after the last.
+- `--set shortlist|strong|possible|taught`, `--band B`, `--form WORD…`. `shortlist` is the audit's shortlist, a dozen ideas it rated weak, and as many taught forms as both together, spread over the bands and the kinds of word by a fixed rule, so a rerun takes the same ones.
+- **It is paid, and the user decides every run.** It refuses under `npm run verify`, and inside a run too, by the fresh-reader test's rule (`refusal`), with one exception: `--story ID`. That story's file on `main` must have a `**Paid runs:**` line that says the user authorized them and names the set. The command reads the file from `main`, so a phase owner can't authorize its own run by editing the story on its branch.
+- **The estimate comes first,** through `guardSpend`, and what was spent after the last call. Above the cap it needs `--over-cap`, which a phase owner passes only when the same line covers it.
+- **A run that stops** carries on from the replies it recorded.
 - `--dry-run` prints each prompt and the estimate, and calls nothing.
 - **Calls are batched** by the summaries they need, several forms to a call, since the summaries are nearly all of the cost: about 44,000 tokens at the end of Beginner and 140,000 at the end of the path.
 - Replies are recorded in `tmp/state/guess-test/` by model, prompt and reader, so scoring again costs nothing. The fresh-reader test's `recordedCaller` keys on model and prompt alone, and would give all three readers the first one's reply. The report goes to `--out FILE`, by default in the same folder.
 
 ### After this story
 
-The user runs `shortlist` first. It shows whether the test tells good forms from bad ones at all: the taught forms should come out well ahead of the ideas rated weak. The larger sets are worth paying for only then. A model spots patterns better than most learners do, so a form that fails here is likely to fail with people, while one that passes still wants a try with a few of them.
+`form-guess-runs.md` runs the test on the suggested forms, with the paid runs the user authorized on 2026-12-24. It runs `shortlist` first, which shows whether the test tells good forms from bad ones at all: the taught forms should come out well ahead of the ideas rated weak. The larger sets are worth paying for only then. A model spots patterns better than most learners do, so a form that fails here is likely to fail with people, while one that passes still wants a try with a few of them.
 
 ## Definition of Done
 
@@ -103,7 +105,7 @@ The user runs `shortlist` first. It shows whether the test tells good forms from
 - A test shows that a prompt whose summaries hold the form is refused, that no call holds two forms of one section or report, and that each reader's reply is its own.
 - A test shows that no prompt to a reader or the judge says whether a form is taught.
 - Both directions, the judge, its known pairs and the memory check are tested from recorded replies, with a case for each verdict of the table and for *another way to say it*.
-- The command refuses inside a run and under `npm run verify`, and stops above the spending cap, each with a test.
+- The command refuses under `npm run verify`, inside a run without a story whose `**Paid runs:**` line on `main` names the set, and above the spending cap without `--over-cap`, each with a test. One test has the line on the branch and not on `main`, and is refused.
 - `docs/meta/procedures/fresh-reader.md` has a task for running the guess test and reading its report, and says how the two tests differ; the row of `AGENTS.md` that names that page covers both.
 - No paid call is made by the story, its tests or the build.
 - `npm run verify -- --since origin/main` passes.
