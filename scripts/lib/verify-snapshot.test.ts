@@ -85,6 +85,32 @@ describe("verify --snapshot in process", () => {
     assert.ok(r.gone);
   });
 
+  it("--reuse: looks again once the heavy lock is held, and makes no snapshot and runs nothing when all it needs was filed meanwhile", async () => {
+    const { result: r } = await replayAsync(SCENES, "filedMeanwhile");
+    const nothingRan = { added: [], baseline: null, record: null, gone: true };
+    const { looked, path: _at, ...all } = r.all;
+    assert.deepEqual(all, { code: 0, calls: ["harness lock engine-diff", "heavy lock", "look again"], ...nothingRan });
+    assert.deepEqual(looked, [{ head: r.head, needs: { build: true, save: true, saveAt: r.fork }, marks: [] }], "a rerun inherits no mark of the re-run");
+    const { looked: _looked, path: _path, ...buildAlone } = r.buildAlone;
+    assert.deepEqual(buildAlone, { code: 0, calls: ["heavy lock", "look again"], ...nothingRan });
+  });
+
+  it("--reuse: runs only what the second look leaves, the save at the fork or the build of HEAD", async () => {
+    const { result: r, root } = await replayAsync(SCENES, "filedMeanwhile");
+    const locks = ["harness lock engine-diff", "heavy lock", "look again"];
+    assert.deepEqual([r.build.code, r.build.calls, r.build.added], [0, [...locks, "run save"], added(root, r.fork)]);
+    assert.deepEqual([r.build.baseline, r.build.record], [null, { version: 1, head: r.fork, clean: true, kinds: {} }]);
+    assert.deepEqual([r.save.code, r.save.calls, r.save.added], [0, [...locks, "run build"], added(root, r.head)]);
+    assert.deepEqual([r.save.baseline, r.save.record], [{ saved: "s", fast: false, keys: [], head: r.head }, null]);
+  });
+
+  it("--reuse: a second look that finds nothing changes no lock, command, git call or line of a run without one", async () => {
+    const { result: r } = await replayAsync(SCENES, "nothingFiled");
+    assert.deepEqual(r.looked, r.without);
+    assert.deepEqual(r.without.calls, ["harness lock engine-diff", "heavy lock", "run save", "run build"]);
+    assert.equal(r.without.lines.length, 3, r.without.lines.join("\n"));
+  });
+
   it("engine-diff's base compute: saves the given commit in a snapshot of its own suffix, writes its record, and removes the snapshot whether the save passed, failed or was stopped", async () => {
     const { result: r, root } = await replayAsync(SCENES, "baseCompute");
     const path = join(root, "tmp", "worktrees", `unit${BASE_NEEDS.suffix}`);

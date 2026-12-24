@@ -8,9 +8,10 @@ import { fileURLToPath } from "node:url";
 
 import { CliRefusal } from "../src/define-cli.mjs";
 import type { DocReads } from "./lib/doc-reads.ts";
+import type { GitRun } from "./lib/git-run.ts";
 import { hasFlock } from "./lib/heavy-lock.mjs";
 import { verifyIssues } from "./lib/phase-gate.ts";
-import { buildCrash, buildEnv, leftNote, lintJobsAtOnce, readOptions, reusedFailure, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged, unrecordedRefusal } from "./verify.ts";
+import { buildCrash, buildEnv, decideSnapshot, leftNote, lintJobsAtOnce, readOptions, rerunsInSnapshot, reusedFailure, reuseFiledMeanwhile, runJobs, runTestJob, scopedSteps, splitInherited, summaryLine, unrecordedChanged, unrecordedRefusal } from "./verify.ts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
@@ -192,6 +193,37 @@ describe("verify's new keys", () => {
     assert.deepEqual(issues(["test | a test"]), []);
     assert.equal(issues([], ["test"]).length, 1, "a full run that stopped before some of its jobs");
     assert.equal(reusedFailure("main", run, [], [], ["a note"]), null);
+  });
+});
+
+describe("verify --snapshot --reuse", () => {
+  it("says once why nothing is reused: the second look, under the lock, finds nothing and prints nothing", async () => {
+    const head = "a".repeat(40);
+    // A git that knows HEAD and a clean tree, and no other commit: no record serves, whatever this checkout holds.
+    const git: GitRun = (_cwd, ...args) => {
+      if (args.join(" ") === "rev-parse HEAD") return { ok: true, out: head };
+      if (args[0] === "status") return { ok: true, out: "" };
+      return { ok: false, out: "no such object", reason: "other" };
+    };
+    const log = mock.method(console, "log", () => {});
+    try {
+      const needs = await decideSnapshot(head, { reuse: true, harness: true }, git);
+      assert.deepEqual(needs, { build: true, save: true });
+      const first = log.mock.calls.map((call) => String(call.arguments[0]));
+      assert.deepEqual(first.map((line) => /^(verify: no reuse|engine-diff: no record to reuse)/.exec(line)?.[0]), ["verify: no reuse", "engine-diff: no record to reuse"]);
+      const asked = { ...needs, saveAt: "b".repeat(40) };
+      assert.deepEqual(await reuseFiledMeanwhile(head, asked, git), asked, "the save keeps its commit");
+      assert.equal(log.mock.callCount(), first.length);
+    } finally {
+      log.mock.restore();
+    }
+  });
+
+  it("reruns in a snapshot of the commit judged once HEAD has moved or the tree has a change a rerun could read", () => {
+    assert.equal(rerunsInSnapshot("a", "a", []), false);
+    assert.equal(rerunsInSnapshot("a", "a", ["docs/plans/active/x.md", "tmp/x"]), false);
+    assert.equal(rerunsInSnapshot("a", "a", ["scripts/verify.ts"]), true);
+    assert.equal(rerunsInSnapshot("a", "b", []), true);
   });
 });
 

@@ -12,6 +12,9 @@
  * writes their records into the checkout's tmp/state/ with `head` the snapshot's commit, and removes the worktree,
  * whether they passed, failed or were stopped by a signal. The heavy-run log's one line names the checkout.
  *
+ * With `--reuse`, the run under the slot first looks again for what it is about to run (`lookAgain`, given by the
+ * caller), since the run it waited for may have filed a record that serves; what is served then is not run.
+ *
  * After the build it copies the full run's tmp/logs/verify-last.log and tmp/logs/test-times-*.json, so `npm run
  * test-times` reads the run the baseline came from. It saves no `sweep` counts: `sweep --diff` works out its own base
  * (scripts/lib/sweep-base.ts), in a snapshot of its own made by the same functions with another suffix.
@@ -54,6 +57,8 @@ const LOG_REL = "tmp/logs/verify-last.log";
 const LOGS_REL = "tmp/logs";
 /** The full run's per-shard test times, which `npm run test-times` reads. */
 const TEST_TIMES_LOG = /^test-times-.*\.json$/;
+/** What the locks' re-runs carry in the environment, which no command started under the locks may inherit. */
+const RERUN_MARKS = [SNAPSHOT_HEAD_ENV, SNAPSHOT_NEEDS_ENV, "HEAVY_CHECKOUT_HELD"] as const;
 const SIGNALS = { SIGINT: 2, SIGTERM: 15, SIGHUP: 1 } as const;
 
 /**
@@ -225,12 +230,15 @@ function readJson<T>(file: string): T | undefined {
 /**
  * The whole `--snapshot` command for the checkout at `root`; resolves to its exit code. `decide(head)` runs once, in
  * the first pass: it makes every reuse it can and says what must still run. A re-run under a lock skips it.
+ * `lookAgain(head, needs)` runs once the locks are held: it makes every reuse filed since and says what is left to run,
+ * and when nothing is, no snapshot is made. Without it, all that `decide` left runs.
  */
 export async function snapshotBaseline(
   root: string,
   decide: (head: string) => SnapshotNeeds | Promise<SnapshotNeeds>,
   git: GitRun = STORE_GIT,
   sys: Partial<SnapshotSys> = {},
+  lookAgain?: (head: string, needs: SnapshotNeeds) => SnapshotNeeds | Promise<SnapshotNeeds>,
 ): Promise<number> {
   const { env, holdHarnessLock: harness, holdHeavyLock: heavy } = { ...realSys(), ...sys };
   const head = env[SNAPSHOT_HEAD_ENV] || headOf(root, git);
@@ -240,7 +248,10 @@ export async function snapshotBaseline(
   Object.assign(env, { [SNAPSHOT_HEAD_ENV]: head, [SNAPSHOT_NEEDS_ENV]: JSON.stringify(needs) });
   if (needs.save) await harness(root, "engine-diff");
   await heavy(root, { env });
-  return runSnapshot(root, head, needs, git, sys);
+  if (!lookAgain) return runSnapshot(root, head, needs, git, sys);
+  for (const name of RERUN_MARKS) delete env[name];
+  const left = await lookAgain(head, needs);
+  return left.build || left.save ? runSnapshot(root, head, left, git, sys) : 0;
 }
 
 /**
@@ -265,7 +276,7 @@ export async function runSnapshot(
   };
   for (const signal of Object.keys(SIGNALS) as (keyof typeof SIGNALS)[]) signals.on(signal, onSignal);
   const env: NodeJS.ProcessEnv = { ...outer, HEAVY_LOCK_HELD: "1", HARNESS_LOCK_HELD: "1", [SNAPSHOT_OF_ENV]: root };
-  for (const name of [SNAPSHOT_HEAD_ENV, SNAPSHOT_NEEDS_ENV, "HEAVY_CHECKOUT_HELD"]) delete env[name];
+  for (const name of RERUN_MARKS) delete env[name];
   const run = (command: string, cwd: string, extra: NodeJS.ProcessEnv = {}) =>
     new Promise<number>((resolve) => {
       child = spawnShell(command, cwd, { ...env, ...extra });
