@@ -1,6 +1,6 @@
 # Model providers (editors)
 
-Every one-shot model call (the evals, `fresh-reader`, `job-frequency`, the design search's learner, structural and estimate steps, `lexicon-review`, `phase5-metaphor-assign`) goes through one interface, and the model behind it is a line of [`models.json`](../../scripts/lib/models/models.json). No caller names a concrete model id: it names a **tier** or an **alias**, and the [registry](../../scripts/lib/models/registry.ts) resolves it. The runner's own agent sessions do not go through it.
+Every one-shot model call (the evals, `fresh-reader`, `guess-test`, `job-frequency`, the design search's learner, structural and estimate steps, `lexicon-review`, `phase5-metaphor-assign`) goes through one interface, and the model behind it is a line of [`models.json`](../../scripts/lib/models/models.json). No caller names a concrete model id: it names a **tier** or an **alias**, and the [registry](../../scripts/lib/models/registry.ts) resolves it. The runner's own agent sessions do not go through it.
 
 ## The interface
 <a id="interface"></a>
@@ -31,7 +31,7 @@ The adapters sit in `scripts/lib/models/adapters/`:
 ## Tiers and aliases
 <a id="tiers"></a>
 
-A caller's default is a tier: `fast` for the evals' translators, `deep` for their judges, `standard` for `fresh-reader`, `job-frequency` and the design search. The LM Studio tools default to the alias `local`, whose id is `LM_STUDIO_MODEL` (else `METAPHOR_ASSIGN_MODEL`), since every tier is a paid model. A model flag takes a tier or an alias; any other name is refused with the known ones.
+A caller's default is a tier: `fast` for the evals' translators, `deep` for their judges and the guess test's, `standard` for `fresh-reader`, the guess test's readers, `job-frequency` and the design search. The LM Studio tools default to the alias `local`, whose id is `LM_STUDIO_MODEL` (else `METAPHOR_ASSIGN_MODEL`), since every tier is a paid model. A model flag takes a tier or an alias; any other name is refused with the known ones.
 
 To move a tier for every caller, edit its alias in `tiers`. To move it on one machine, set `MODEL_TIER_<TIER>=<alias>` (`MODEL_TIER_FAST=local`) in the environment or in the `.env` of the main checkout, which every worktree of the clone reads; the environment wins. To call another model, add an alias.
 
