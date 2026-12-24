@@ -99,6 +99,8 @@ The refill settled these by its own recommendation (`agent-ideas.md#settled-deci
    **Class:** blocking, Maintainability.
    **Recommendation (medium):** (a). It adds no dependency and no start-up time to a session's every Bash call. A bash parser reads zsh differently in places, so a guard built on one could still miss a command. What (b) would save is the upkeep of our own reader, which the hooks have today in a dozen pieces.
 
+   **User decision (2026-12-24):** (b), with the package `unbash` (ISC, no dependencies) as a normal dependency, not a copy in the repo. The user, 2026-12-24: *We should do normal dependencies where feasible.* The story runs last and reloads the runner, so that the packages can be reinstalled before other work goes on.
+
 ## The change
 
 Under (a), the module of the idea's Sketch: `scripts/hooks/shell-read.mjs`, with `readCommand(text)` and its helpers. Each hook asks it for commands and splits no text of its own, and the three open items are fixed by it. Under (b), the package's parser stands behind the same `readCommand`, so the hooks change in the same way. The rule each hook applies stays its own.
