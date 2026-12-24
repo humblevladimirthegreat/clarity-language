@@ -45,86 +45,86 @@ Time:
 
 ## Ledger watch
 
-- OPT-025: not exercised, the probe matched follow-up text the S4 worker wrote (call 20), not a search of the verify log
-- OPT-046: not exercised, the same text match; S4's one scoped verify passed with 0 new keys
-- OPT-051: harm, `deny-stdin-read` fired once (S1 call 18) on `grep … $F`, where `$F` came from a `grep -rl` that does find a file (`src/define-cli.mjs`, call 20), so it would not have blocked; it cost one resend of a 2k-character call. `diagnose-background` fired twice (S2 call 44, S3 about call 18), and neither agent ran `ps`; still `regressed`
-- OPT-085: not exercised, one `worker` leaf ran, beside three read-only researchers
-- OPT-101: not exercised, the phase did not park; the matched `git show` calls read the last refill's handoff
-- OPT-131: not exercised, the probe matched proof commands quoted in S4's report; no leaf ran `engine-diff`
-- OPT-152: not exercised, no *Machine stops* section; the 108-minute gap was S2 at work
-- OPT-153: not exercised, no foreign-word fence was written; the match was S2 profiling the `lint-md-balance` job
-- OPT-154: no effect, the owner wrote five story files and ran `verify -- --changed` (call 41) without `--lints` first; it passed at once, so nothing was lost; still `regressed`
-- OPT-156: helped, `guard-wait-loop` denied S3's wait by process name, and its next wait was one `until` loop on the task's output file (call 20, 12k)
-- OPT-026: not exercised, probe matched nothing
-- OPT-027: not exercised, probe matched nothing
-- OPT-038: not exercised, probe matched nothing
-- OPT-039: not exercised, probe matched nothing
-- OPT-040: not exercised, probe matched nothing
-- OPT-045: not exercised, probe matched nothing
-- OPT-060: not exercised, probe matched nothing
-- OPT-062: not exercised, probe matched nothing
-- OPT-065: not exercised, probe matched nothing
-- OPT-066: not exercised, probe matched nothing
-- OPT-069: not exercised, probe matched nothing
-- OPT-071: not exercised, probe matched nothing
-- OPT-072: not exercised, probe matched nothing
-- OPT-073: not exercised, probe matched nothing
-- OPT-074: not exercised, probe matched nothing
-- OPT-075: not exercised, probe matched nothing
-- OPT-080: not exercised, probe matched nothing
-- OPT-081: not exercised, probe matched nothing
-- OPT-082: not exercised, probe matched nothing
-- OPT-083: not exercised, probe matched nothing
-- OPT-084: not exercised, probe matched nothing
-- OPT-086: not exercised, probe matched nothing
-- OPT-087: not exercised, probe matched nothing
-- OPT-088: not exercised, probe matched nothing
-- OPT-089: not exercised, probe matched nothing
-- OPT-090: not exercised, probe matched nothing
-- OPT-093: not exercised, probe matched nothing
-- OPT-094: not exercised, probe matched nothing
-- OPT-095: not exercised, probe matched nothing
-- OPT-096: not exercised, probe matched nothing
-- OPT-097: not exercised, probe matched nothing
-- OPT-098: not exercised, probe matched nothing
-- OPT-099: not exercised, probe matched nothing
-- OPT-103: not exercised, probe matched nothing
-- OPT-104: not exercised, probe matched nothing
-- OPT-107: not exercised, probe matched nothing
-- OPT-108: not exercised, probe matched nothing
-- OPT-110: not exercised, probe matched nothing
-- OPT-111: not exercised, probe matched nothing
-- OPT-112: not exercised, probe matched nothing
-- OPT-118: not exercised, probe matched nothing
-- OPT-119: not exercised, probe matched nothing
-- OPT-121: not exercised, probe matched nothing
-- OPT-123: not exercised, probe matched nothing
-- OPT-124: not exercised, probe matched nothing
-- OPT-125: not exercised, probe matched nothing
-- OPT-126: not exercised, probe matched nothing
-- OPT-128: not exercised, probe matched nothing
-- OPT-129: not exercised, probe matched nothing
-- OPT-130: not exercised, probe matched nothing
-- OPT-132: not exercised, probe matched nothing
-- OPT-135: not exercised, probe matched nothing
-- OPT-136: not exercised, probe matched nothing
-- OPT-137: not exercised, probe matched nothing
-- OPT-141: not exercised, probe matched nothing
-- OPT-143: not exercised, probe matched nothing
-- OPT-144: not exercised, probe matched nothing
-- OPT-145: not exercised, probe matched nothing
-- OPT-150: not exercised, probe matched nothing
-- OPT-151: not exercised, probe matched nothing
-- OPT-158: not exercised, probe matched nothing
-- OPT-161: not exercised, probe matched nothing
-- OPT-162: not exercised, probe matched nothing
-- OPT-165: not exercised, probe matched nothing
-- OPT-169: not exercised, probe matched nothing
-- OPT-173: not exercised, probe matched nothing
-- OPT-174: not exercised, probe matched nothing
-- OPT-175: not exercised, probe matched nothing
-- OPT-176: not exercised, probe matched nothing
-- OPT-179: not exercised, probe matched nothing
-- OPT-180: not exercised, probe matched nothing
-- OPT-182: not exercised, probe matched nothing
-- OPT-183: not exercised, probe matched nothing
+OPT-025: not exercised, the probe matched follow-up text the S4 worker wrote (call 20), not a search of the verify log
+OPT-046: not exercised, the same text match; S4's one scoped verify passed with 0 new keys
+OPT-051: harm, `deny-stdin-read` fired once (S1 call 18) on `grep … $F`, where `$F` came from a `grep -rl` that does find a file (`src/define-cli.mjs`, call 20), so it would not have blocked; it cost one resend of a 2k-character call. `diagnose-background` fired twice (S2 call 44, S3 about call 18), and neither agent ran `ps`; still `regressed`
+OPT-085: not exercised, one `worker` leaf ran, beside three read-only researchers
+OPT-101: not exercised, the phase did not park; the matched `git show` calls read the last refill's handoff
+OPT-131: not exercised, the probe matched proof commands quoted in S4's report; no leaf ran `engine-diff`
+OPT-152: not exercised, no *Machine stops* section; the 108-minute gap was S2 at work
+OPT-153: not exercised, no foreign-word fence was written; the match was S2 profiling the `lint-md-balance` job
+OPT-154: no effect, the owner wrote five story files and ran `verify -- --changed` (call 41) without `--lints` first; it passed at once, so nothing was lost; still `regressed`
+OPT-156: helped, `guard-wait-loop` denied S3's wait by process name, and its next wait was one `until` loop on the task's output file (call 20, 12k)
+OPT-026: not exercised, probe matched nothing
+OPT-027: not exercised, probe matched nothing
+OPT-038: not exercised, probe matched nothing
+OPT-039: not exercised, probe matched nothing
+OPT-040: not exercised, probe matched nothing
+OPT-045: not exercised, probe matched nothing
+OPT-060: not exercised, probe matched nothing
+OPT-062: not exercised, probe matched nothing
+OPT-065: not exercised, probe matched nothing
+OPT-066: not exercised, probe matched nothing
+OPT-069: not exercised, probe matched nothing
+OPT-071: not exercised, probe matched nothing
+OPT-072: not exercised, probe matched nothing
+OPT-073: not exercised, probe matched nothing
+OPT-074: not exercised, probe matched nothing
+OPT-075: not exercised, probe matched nothing
+OPT-080: not exercised, probe matched nothing
+OPT-081: not exercised, probe matched nothing
+OPT-082: not exercised, probe matched nothing
+OPT-083: not exercised, probe matched nothing
+OPT-084: not exercised, probe matched nothing
+OPT-086: not exercised, probe matched nothing
+OPT-087: not exercised, probe matched nothing
+OPT-088: not exercised, probe matched nothing
+OPT-089: not exercised, probe matched nothing
+OPT-090: not exercised, probe matched nothing
+OPT-093: not exercised, probe matched nothing
+OPT-094: not exercised, probe matched nothing
+OPT-095: not exercised, probe matched nothing
+OPT-096: not exercised, probe matched nothing
+OPT-097: not exercised, probe matched nothing
+OPT-098: not exercised, probe matched nothing
+OPT-099: not exercised, probe matched nothing
+OPT-103: not exercised, probe matched nothing
+OPT-104: not exercised, probe matched nothing
+OPT-107: not exercised, probe matched nothing
+OPT-108: not exercised, probe matched nothing
+OPT-110: not exercised, probe matched nothing
+OPT-111: not exercised, probe matched nothing
+OPT-112: not exercised, probe matched nothing
+OPT-118: not exercised, probe matched nothing
+OPT-119: not exercised, probe matched nothing
+OPT-121: not exercised, probe matched nothing
+OPT-123: not exercised, probe matched nothing
+OPT-124: not exercised, probe matched nothing
+OPT-125: not exercised, probe matched nothing
+OPT-126: not exercised, probe matched nothing
+OPT-128: not exercised, probe matched nothing
+OPT-129: not exercised, probe matched nothing
+OPT-130: not exercised, probe matched nothing
+OPT-132: not exercised, probe matched nothing
+OPT-135: not exercised, probe matched nothing
+OPT-136: not exercised, probe matched nothing
+OPT-137: not exercised, probe matched nothing
+OPT-141: not exercised, probe matched nothing
+OPT-143: not exercised, probe matched nothing
+OPT-144: not exercised, probe matched nothing
+OPT-145: not exercised, probe matched nothing
+OPT-150: not exercised, probe matched nothing
+OPT-151: not exercised, probe matched nothing
+OPT-158: not exercised, probe matched nothing
+OPT-161: not exercised, probe matched nothing
+OPT-162: not exercised, probe matched nothing
+OPT-165: not exercised, probe matched nothing
+OPT-169: not exercised, probe matched nothing
+OPT-173: not exercised, probe matched nothing
+OPT-174: not exercised, probe matched nothing
+OPT-175: not exercised, probe matched nothing
+OPT-176: not exercised, probe matched nothing
+OPT-179: not exercised, probe matched nothing
+OPT-180: not exercised, probe matched nothing
+OPT-182: not exercised, probe matched nothing
+OPT-183: not exercised, probe matched nothing
