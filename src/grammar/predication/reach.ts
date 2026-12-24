@@ -26,6 +26,7 @@ export const grammar = {
         { anchor: "label-seams.md#reach-vowels", says: "The label-reach slot = the `th`{data-form=form.wordMark.reachSeam} seam on most words, the front right after `w`{data-form=form.wordMark.roleMarker} on a role compound (`zwozeduyol`); vowels read the same in both (role-parts.md#reach and roles.md#one-time-or-a-practice add only what differs on a role word).", name: "label-reach-slot" },
         { anchor: "compound-families.md#families-by-shape", says: "`th`{data-form=form.wordMark.reachSeam} rows, root before `th`{data-form=form.wordMark.reachSeam} first: sake root → sake word (`zanal guwathal.`); any other root + a vowel or a stacked pair → label reach (`gonumuthul`); a root on both sides, a direction then the person or thing whose facing counts → viewpoint lateral (`gewuhothazozon`)." },
         { anchor: "compound-families.md#which-family-is-this", says: "`th`{data-form=form.wordMark.reachSeam} = frame the root on its left: after a sake root a vowel → sake word (stance toward the sake); after any other root a vowel or stacked pair → label reach (`gonumuthul`), a root → viewpoint lateral, whose facing it is measured from (`gewuhothazozon`)." },
+        { anchor: "label-seams.md#reach-vowels", says: "`hual` / `wual` = at every time; `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} = that type across scenes, exceptions possible.", name: "at-every-time" },
       ],
       accept: [{ text: "gonumuthul", teach: true }, { text: "zalazun gonumuthul.", teach: true }, { text: "zazozon venumuthul.", teach: true }, { text: "zazozon hadurothul vowurol.", teach: true }, { text: "zodozethul vowurol.", teach: true }],
       reject: [],
@@ -39,7 +40,12 @@ export const grammar = {
       idKey: "xFamily:scope",
       shape: "word",
       summary: "type across scenes tha",
-      reader: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
+      reader: {
+        prompt: "`-th-` plus a reach word after a label says how far the label reaches: `episode` this time only, `role` as their practiced role, `pair` true in one relationship (with the `b-` party), `type` the kind of person they are, `situation` the label belongs to the circumstances, not the person (a `b-` word after it is that situation; no cause is claimed), `using` playing the role for a purpose, `toward-role` becoming one (not wanting to be), `except-episode` / `except-pair` that type except this time / with that party, `outside-role` as themselves, not in that role (never a refusal of the role).",
+        says: [
+          { anchor: "label-seams.md#reach-vowels", says: "This order is the size series: `a`{data-form=form.vowelSeries.open} widest or most, `o`{data-form=form.vowelSeries.back}, `e`{data-form=form.vowelSeries.front}, `u`{data-form=form.vowelSeries.close} narrowest or none; the same order as a root's middle vowel (your size or bigger … nothing measurable) and a sake word's stance (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met … `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet).", name: "this-order-is" },
+        ],
+      },
       slots: [{ set: "parser.WORD_XFAMILY_CONSTRUCTIONS", root: "scope" }],
       status: "allowed",
       cite: [
@@ -415,11 +421,10 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "label-seams.md#reach-vowels", says: "This order is the size series: `a`{data-form=form.vowelSeries.open} widest or most, `o`{data-form=form.vowelSeries.back}, `e`{data-form=form.vowelSeries.front}, `u`{data-form=form.vowelSeries.close} narrowest or none; the same order as a root's middle vowel (your size or bigger … nothing measurable) and a sake word's stance (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met … `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet).", name: "this-order-is", kind: "noise", about: "cue", why: "names the vowel order the reach vowels share with a root's middle vowel and a sake word's stance, each taught on its own page; no form is ruled out" },
-      { anchor: "label-seams.md#reach-vowels", says: "`hual` / `wual` = at every time; `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} = that type across scenes, exceptions possible.", name: "at-every-time", kind: "noise", about: "contrast", why: "glosses a restrictor against `tha` for comparison; no form is ruled out" },
+      { anchor: "label-seams.md#reach-vowels", says: "This order is the size series: `a`{data-form=form.vowelSeries.open} widest or most, `o`{data-form=form.vowelSeries.back}, `e`{data-form=form.vowelSeries.front}, `u`{data-form=form.vowelSeries.close} narrowest or none; the same order as a root's middle vowel (your size or bigger … nothing measurable) and a sake word's stance (`tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open} met … `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} unmet).", name: "this-order-is", kind: "noise", about: "reading", why: "names the vowel order the reach vowels share with a root's middle vowel and a sake word's stance, each taught on its own page; no form is ruled out", home: "reader scope.vowel.open#this-order-is" },
     ],
     order: [
-      { anchor: "label-seams.md#reach-vowels", order: ["word.xFamily.scope#reach-vowel-how", "word.xFamily.scope#shape-root-mid", "word.xFamily.scope#label-reach-slot", "scope.vowel.open#biggest-to-smallest", "noise#this-order-is", "scope.vowel.open#angry-this-time", "labelReachSlot", "reserved.labelReachStem", "scope.vowel.front", "word.reading.restrictor (src/grammar/restrictors/core.ts)", "noise#at-every-time"] },
+      { anchor: "label-seams.md#reach-vowels", order: ["word.xFamily.scope#reach-vowel-how", "word.xFamily.scope#shape-root-mid", "word.xFamily.scope#label-reach-slot", "scope.vowel.open#biggest-to-smallest", "noise#this-order-is", "scope.vowel.open#angry-this-time", "labelReachSlot", "reserved.labelReachStem", "scope.vowel.front", "word.reading.restrictor (src/grammar/restrictors/core.ts)", "word.xFamily.scope#at-every-time"] },
       { anchor: "label-seams.md#reach-stacks", order: ["scope.vowel.closeOpen#two-reach-vowels", "scope.vowel.closeOpen#pairs-read-like", "scope.vowel.openFront", "role.scope.backFront"] },
     ],
   },

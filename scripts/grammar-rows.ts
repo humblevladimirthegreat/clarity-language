@@ -45,7 +45,7 @@ import { camelKind } from "./grammar-sets.ts";
 import { clip } from "./lib/build-output.ts";
 import { HAND_WRITTEN, ImpactTraitError, TRAIT_VALUES } from "./lib/grammar-rows-impact-cells.ts";
 import { ENGINE_TABLES, impactReport, ImpactNameError, NEW_FORMS, NOT_SEEN, reportLines, SEARCHED, STEPS_HELP, traitReport, type ExampleHit } from "./lib/grammar-rows-impact.ts";
-import { ownSummaries, reportSummaryOnly } from "./lib/grammar-rows-own-text.ts";
+import { ownSummaries, reportHomes, reportSummaryOnly } from "./lib/grammar-rows-own-text.ts";
 import { revRefusal } from "./lib/grammar-git.ts";
 import { grammarRefs } from "./page-refs.ts";
 
@@ -173,6 +173,15 @@ const cli = defineCli({
         "--summaries takes them, and with none every stage page. The report goes to tmp/out/summary-coverage.md",
     },
     base: { type: "string", value: "REF", help: "with --own-summaries: the commit whose summaries the report compares with (default: the fork from `main`)" },
+    homes: {
+      type: "string",
+      value: "PAGE|BAND",
+      gathers: true,
+      help:
+        "each owned summary sentence that names a data home beside what the home gives, by what the sentence is about,\n" +
+        "never a failure: what a review reads before the owned text goes. Names as --summaries takes them, and with none\n" +
+        "every stage page. The report goes to tmp/out/summary-homes.md",
+    },
     "summary-only": {
       type: "string",
       value: "PAGE|BAND",
@@ -275,6 +284,7 @@ export type Args = {
   addVerdicts?: string[];
   ownSummaries?: string[];
   base?: string;
+  homes?: string[];
   summaryOnly?: string[];
   bySection?: true;
   from?: string;
@@ -297,6 +307,7 @@ export function parseArgs(argv: string[]): Args {
   if (flags["adopt-examples"]) args.adoptExamples = flags["adopt-examples"];
   if (flags["add-verdicts"]) args.addVerdicts = flags["add-verdicts"];
   if (flags["own-summaries"]) args.ownSummaries = flags["own-summaries"];
+  if (flags.homes) args.homes = flags.homes;
   if (flags["summary-only"]) args.summaryOnly = flags["summary-only"];
   if (flags["by-section"]) args.bySection = true;
   if (args.bySection && !args.summaryOnly) throw new ArgError("--by-section goes with --summary-only");
@@ -315,7 +326,7 @@ export function parseArgs(argv: string[]): Args {
   if (flags.rulings) args.rulings = true;
   if (args.write && !args.render) throw new ArgError("--write goes with --render");
   // The render reads the grammar files as they were loaded, so it runs after the move, in a run of its own.
-  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.summaryOnly, args.rulings, args.confirm, args.bareConfirms, args.impact];
+  const modes = [args.check, args.page, args.lint, args.render, args.statuses, args.prose, args.summaries, args.formTriggers, args.teaching, args.markTeaching, args.adoptExamples, args.addVerdicts, args.ownSummaries, args.homes, args.summaryOnly, args.rulings, args.confirm, args.bareConfirms, args.impact];
   if (modes.every((m) => m === undefined)) args.check = [];
   return args;
 }
@@ -1109,6 +1120,7 @@ function runArgs(args: Args): void {
   if (notCommit) throw new ArgError(`--base: ${notCommit}`);
   const named = (names: string[]) => (names.length ? pagesNamed(names) : stagePages().map((p) => p.page));
   if (args.summaryOnly) reportSummaryOnly(named(args.summaryOnly), { inventory: loadInventory(), sectionsOf: sectionsReader(), bandOf, bySection: args.bySection === true });
+  if (args.homes) reportHomes(named(args.homes));
   if (args.ownSummaries) ownSummaries(named(args.ownSummaries), { base: args.base, readPage: readGrammarPage });
   if (args.impact) runImpact(args.impact, args.trait);
   process.exitCode = ok ? 0 : 1;

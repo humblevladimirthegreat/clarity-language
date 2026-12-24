@@ -300,7 +300,7 @@ export const grammar = {
       { anchor: "tone-marks.md#showing-your-tone", says: "Never required; adds nothing when the words already say the tone.", name: "never-required-adds", kind: "noise", about: "remark", why: "a sentence with no mark is plain; no form is ruled out" },
       { anchor: "tone-marks.md#showing-your-tone", says: "Speech: no added syllables; `?` raises the whole word's pitch and its vowel pitches keep their order; `!` louder, `;` soft, `&` stressed and slowed, `%` voice quality.", name: "speech-no-added", kind: "noise", about: "sound", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
       { anchor: "tone-marks.md#emphasis-and-clefts", says: "Ageben in an unusual order → a plain English sentence.", kind: "noise", about: "remark", why: "advice on translating into English; no form is ruled out" },
-      { anchor: "tone-marks.md#speech-manner", says: "A tone mark changes only your voice.", kind: "noise", about: "reading", why: "restates #showing-your-tone's rule that a mark is voice only, as the contrast for the stance word" },
+      { anchor: "tone-marks.md#speech-manner", says: "A tone mark changes only your voice.", kind: "noise", about: "reading", why: "restates #showing-your-tone's rule that a mark is voice only, as the contrast for the stance word", home: "reader tone.scope.word (src/grammar/questions/core.ts)" },
     ],
     order: [
       { anchor: "tone-marks.md#showing-your-tone", order: ["tone.mark.strong#tone-mark-strong", "tone.mark.strong#voice-only-never", "noise#never-required-adds", "toneTarget", "tone.scope.rest (src/grammar/questions/core.ts)", "tone.scope.word (src/grammar/questions/core.ts)", "tone.mark.stack", "tone.mark.contrast", "noise#speech-no-added"] },

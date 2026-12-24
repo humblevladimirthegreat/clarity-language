@@ -72,6 +72,7 @@ export const grammar = {
         { anchor: "permission-consent.md#say-reach", says: "Pairs compose as on a label: `hwuovam`.", name: "pairs-compose-as" },
         { anchor: "permission-consent.md#say-reach", says: "Two say words on one act contradict only when one allows or requires, the other forbids, and source, whose say, reach and ending all match: `hwuval` vs `hwuvul` clash; `zazozon vowurol hwovam hwuvum.` does not.", name: "two-say-words" },
         { anchor: "permission-consent.md#say-reach", says: "*Not both* = a requirement over a whole-list denial: `zazozon zalazun zal zul vowurol hwuvol.`", name: "not-both-requirement" },
+        { anchor: "permission-consent.md#permission", says: "Not prescription `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} (ought, for a named sake), not a command `yol` (the speaker telling the listener now), not ability; *Can I sit?* asking leave = say word under ask.", name: "near-miss" },
       ],
       accept: [
         { text: "zazozon vowurol hwuvam.", teach: true },
@@ -120,6 +121,13 @@ export const grammar = {
         ["zazozon zalazun zal zul vowurol hwuvol.", "zazozon zalazun zal vowurol hwuvul."],
         ["hwuvam zazozon vowurol thohem blerulal.", "zazozon vowurol thohem blerulal hwuvam."],
         ["zazozon thomam vowurol hwuvam.", "hwuvam zazozon thomam vowurol."],
+      ],
+      reader: { says: [
+        { anchor: "permission-consent.md#consent", says: "`hwuzor` = unspoken should; `hwuzol` = self-set rule, a policy toward yourself, not a promise; `hwuzal` = vow, said to someone a promise: `zuwen vowurol hwuzal.`; `hwuzam` = I'll do it, can back out; `hwuzar` no promise." },
+      ] },
+      choose: [
+        { anchor: "permission-consent.md#say-words", picks: [{ form: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}", when: "the ending is unknown" }] },
+        { anchor: "permission-consent.md#say-reach", picks: [{ form: "`u`{data-form=form.vowelSeries.close}, this act only: the smallest reach claims the least", when: "the reach is unknown" }] },
       ],
     },
     // ---- reservations: the say-word spellings with no reading ----
@@ -329,10 +337,9 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "permission-consent.md#say-words", says: "Ending unknown → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing#when-unsure).", kind: "noise", about: "advice", why: "advice on what to pick when unsure; no form is ruled out" },
-      { anchor: "permission-consent.md#permission", says: "Not prescription `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front} (ought, for a named sake), not a command `yol` (the speaker telling the listener now), not ability; *Can I sit?* asking leave = say word under ask.", kind: "noise", about: "contrast", why: "contrasts the say word with other pages' forms (prescription, a command, ability) and restates asking leave under ask, backed by `saySpeaker`; no form is ruled out" },
-      { anchor: "permission-consent.md#consent", says: "`hwuzor` = unspoken should; `hwuzol` = self-set rule, a policy toward yourself, not a promise; `hwuzal` = vow, said to someone a promise: `zuwen vowurol hwuzal.`; `hwuzam` = I'll do it, can back out; `hwuzar` no promise.", kind: "noise", about: "reading", why: "glosses the doer's say words by answer and ending, values the reader passes on; no form is ruled out" },
-      { anchor: "permission-consent.md#say-reach", says: "Reach unknown → `u`{data-form=form.vowelSeries.close} (this act is the smallest reach, so it claims the least).", kind: "noise", about: "advice", why: "advice on what to pick when unsure; no form is ruled out" },
+      { anchor: "permission-consent.md#say-words", says: "Ending unknown → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing#when-unsure).", kind: "noise", about: "advice", why: "advice on what to pick when unsure; no form is ruled out", home: "choose word.family.say" },
+      { anchor: "permission-consent.md#consent", says: "`hwuzor` = unspoken should; `hwuzol` = self-set rule, a policy toward yourself, not a promise; `hwuzal` = vow, said to someone a promise: `zuwen vowurol hwuzal.`; `hwuzam` = I'll do it, can back out; `hwuzar` no promise.", kind: "noise", about: "reading", why: "glosses the doer's say words by answer and ending, values the reader passes on; no form is ruled out", home: "reader word.family.say" },
+      { anchor: "permission-consent.md#say-reach", says: "Reach unknown → `u`{data-form=form.vowelSeries.close} (this act is the smallest reach, so it claims the least).", kind: "noise", about: "advice", why: "advice on what to pick when unsure; no form is ruled out", home: "choose word.family.say" },
       { anchor: "permission-consent.md#permission", says: "A requirement gives permission (`hwuvol` → `hwuval`; same for `hwuvom`, `hwuvor`); a ban takes it away (`hwuvul` → not `hwuval`).", kind: "pending", why: "the solver runs it (`requires` and `bans`, every-program.ts), but an every-program row has no witness and backs no sentence, and no construction row states the inference" },
       { anchor: "permission-consent.md#say-reach", says: "Which one holds, in order: a later say with the opposite answer and the same source, whose say, reach and ending replaces the earlier, and so does the same say again after `huvum` (`huvur` does not); `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} counts only when no `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} say fits the act; a ban holds over an allow from any source (`e`{data-form=form.vowelSeries.front} counts as an allow), so `zazozon vowurol hwovam hwuvum.` → not this walk; requirement vs ban → the rules hold over a person, two people → the ban.", name: "which-one-holds", kind: "pending", why: "the solver runs the steps (`say.withdrawn.*`, `say.cand.*`, `say.beats.*`, every-program.ts), but an every-program row has no witness and backs no sentence, and no construction row states the precedence" },
       { anchor: "permission-consent.md#say-reach", says: "`zazozon vowurol hwuvul.` then `zazozon vowurol hwuvam blalazun.` (either order) → the ban holds.", name: "then-either-order", kind: "pending", why: "the solver runs it (`say.beats.ban`, every-program.ts), but an every-program row has no witness and backs no sentence, and no construction row states the precedence across two turns" },
@@ -340,7 +347,7 @@ export const grammar = {
     ],
     order: [
       { anchor: "permission-consent.md#say-words", order: ["word.family.say#say-word-one", "word.family.say#shape-in-order", "word.family.say#azozon-may-walk", "word.family.say#say-word-states", "noise", "word.family.say#needs-no-channel", "word.family.say#beside-if-because", "word.family.say#say-word-first", "word.family.say#say-word-after"] },
-      { anchor: "permission-consent.md#permission", order: ["word.family.say#say-of-someone", "word.family.say#on-that-person", "word.family.say#answers-endings-allow", "pending", "saySpeaker#speaker-in-clause", "saySpeaker#ask-permission-under", "noise", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "permission-consent.md#permission", order: ["word.family.say#say-of-someone", "word.family.say#on-that-person", "word.family.say#answers-endings-allow", "pending", "saySpeaker#speaker-in-clause", "saySpeaker#ask-permission-under", "word.family.say#near-miss", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "permission-consent.md#consent", order: ["sayHost", "word.family.say#alazun-agreed-to", "word.family.say#say-word-states", "word.family.say#up-to-them", "noise", "word.family.say#check-in-letter", "word.family.say#verb-that-puts", "reserved.sayPlural"] },
       { anchor: "permission-consent.md#say-reach", order: ["word.family.say#reach-vowel-after", "word.family.say#this-act-yes", "noise", "word.family.say#standing-generally-fine", "sayHost#toward-one-party", "word.family.say#type-across-scenes", "word.family.say#pairs-compose-as", "sayHost#only-and-pair", "word.family.say#two-say-words", "pending#which-one-holds", "pending#then-either-order", "pending#over-list-or", "word.family.say#not-both-requirement"] },
     ],

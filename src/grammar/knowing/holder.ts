@@ -11,7 +11,12 @@ export const grammar = {
       id: "word.xFamily.holder",
       shape: "word",
       summary: "holder seam",
-      reader: "`th-TAG-X` (a stance tag joined to a person X, or `←X`, one already named): the sentence gives that person's view, and the tag says how the speaker knows it. `th-CLUES-X` = I gather X thinks …; `th-MAY-X` = maybe X thinks …. Every other `th-` word in that sentence (a want, plan, decision, or feeling) is then X's, not the speaker's: `th-WANT-these-days | th-CLUES-X` = I gather X wants …; a feeling word with `th-CLUES-listener` = it sounds like you feel that. With `th-CLUES-interlocutors` the view is one the speaker claims you both share: `z-interlocutors | th-CLUES-interlocutors | th-WANT-these-days | v-walk` = I gather we both want to walk. In a question, the holder asks how the listener can tell: `y-question | z-X | v-walk | th-CLUES-X | th-WANT-these-days` = can you tell whether X wants to walk? A speaker attitude (`th-hope`) stays the speaker's after a holder.",
+      reader: {
+        prompt: "`th-TAG-X` (a stance tag joined to a person X, or `←X`, one already named): the sentence gives that person's view, and the tag says how the speaker knows it. `th-CLUES-X` = I gather X thinks …; `th-MAY-X` = maybe X thinks …. Every other `th-` word in that sentence (a want, plan, decision, or feeling) is then X's, not the speaker's: `th-WANT-these-days | th-CLUES-X` = I gather X wants …; a feeling word with `th-CLUES-listener` = it sounds like you feel that. With `th-CLUES-interlocutors` the view is one the speaker claims you both share: `z-interlocutors | th-CLUES-interlocutors | th-WANT-these-days | v-walk` = I gather we both want to walk. In a question, the holder asks how the listener can tell: `y-question | z-X | v-walk | th-CLUES-X | th-WANT-these-days` = can you tell whether X wants to walk? A speaker attitude (`th-hope`) stays the speaker's after a holder.",
+        says: [
+          { anchor: "holder.md#what-the-holder-covers", says: "The holder's view is their view now.", name: "holder-s-view" },
+        ],
+      },
       slots: [{ roles: ["stance"], set: "parser.HOLDER_HOST_KINDS", seam: "x" }],
       // The seam keeps its host's `/b/`: a channel's source, offset and date. A holder on MAY has no job for one.
       hosted: [
@@ -87,6 +92,7 @@ export const grammar = {
         { anchor: "holder.md#what-the-holder-covers", says: "A seam word right before a *because* or *although* hinge still covers both claims and the link (`zazozon vowurol theyomalazun thezem blerulal.` = I gather Alazun thinks Azozon walks despite the rain).", name: "seam-word-right" },
         { anchor: "holder.md#what-the-holder-covers", says: "Stay yours: pronouns (`uwen`), speech moves, speaker attitudes (`theguyom`).", name: "stay-yours-pronouns" },
         { anchor: "holder.md#what-the-holder-covers", says: "A channel with a holder still takes its own `/b/`: with `blral` the event is later, the view is now (`zalazun thebamazozon blral vudurul.` = I hear Azozon expects Alazun to leave).", name: "channel-with-holder" },
+        { anchor: "holder.md#what-the-holder-covers", says: "Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word.", name: "near-misses-upset" },
       ],
       accept: [
         { text: "zalazun theyomazozon vudurul.", teach: true },
@@ -515,13 +521,12 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "holder.md#naming-a-holder", says: "The only way to name a holder, so a report of someone's view always says how you know it.", kind: "noise", about: "remark", why: "a design remark: it rules out no form beyond `holderHost`'s, which the section's *Only the seven channels and MAY* sentence states" },
-      { anchor: "holder.md#what-the-holder-covers", says: "The holder's view is their view now.", name: "holder-s-view", kind: "noise", about: "reading", why: "a reading claim about when the view holds, which no form marks; the next sentence states the form (a channel's own `/b/` beside a holder)" },
-      { anchor: "holder.md#what-the-holder-covers", says: "Near misses: upset *for* someone = your feeling about their stake (`thunathulam blazozon.`); *on behalf of* = proxy `hanem`; a `/b/` on permission or consent = who granted or agreed openly; a dictionary compound = a listed word.", name: "near-misses-upset", kind: "noise", about: "contrast", why: "glosses near misses against a holder; each form is its own family's row, and none is a holder" },
+      { anchor: "holder.md#what-the-holder-covers", says: "The holder's view is their view now.", name: "holder-s-view", kind: "noise", about: "reading", why: "a reading claim about when the view holds, which no form marks; the next sentence states the form (a channel's own `/b/` beside a holder)", home: "reader word.xFamily.holder#holder-s-view" },
     ],
     order: [
       { anchor: "holder.md#naming-a-holder", order: ["word.xFamily.holder#holder-whose-view", "word.xFamily.holder#i-gather-azozon", "noise", "word.xFamily.holder#other-hosts-i", "word.xFamily.holder#holder-source-according", "hostedJob (src/grammar/knowing/core.ts)", "word.xFamily.holder#seam-letter-keeps", "resolve.carry.holder", "word.xFamily.holder#holder-word-ending", "holderSeamW", "word.xFamily.holder#topic-pronoun-and"] },
       { anchor: "holder.md#holder-plans-and-motives", order: ["word.xFamily.holder#someone-else-s", "word.xFamily.holder#seam-word-keeps"] },
-      { anchor: "holder.md#what-the-holder-covers", order: ["word.xFamily.holder#seam-word-is", "word.xFamily.holder#rest-of-clause", "stance.channel.grounds (src/grammar/knowing/channels.ts)", "word.xFamily.holder#may-joined-to", "word.xFamily.holder#seam-word-right", "holderSeamSpeaker#interlocutors-as-holder", "word.xFamily.holder#stay-yours-pronouns", "holderSeamSpeaker#you-are-never", "noise#holder-s-view", "word.xFamily.holder#channel-with-holder", "holderTwice", "reading.shortReply (src/grammar/fill-ask.ts)", "holderHost", "noise#near-misses-upset"] },
+      { anchor: "holder.md#what-the-holder-covers", order: ["word.xFamily.holder#seam-word-is", "word.xFamily.holder#rest-of-clause", "stance.channel.grounds (src/grammar/knowing/channels.ts)", "word.xFamily.holder#may-joined-to", "word.xFamily.holder#seam-word-right", "holderSeamSpeaker#interlocutors-as-holder", "word.xFamily.holder#stay-yours-pronouns", "holderSeamSpeaker#you-are-never", "noise#holder-s-view", "word.xFamily.holder#channel-with-holder", "holderTwice", "reading.shortReply (src/grammar/fill-ask.ts)", "holderHost", "word.xFamily.holder#near-misses-upset"] },
     ],
   },
 } satisfies GrammarFile;

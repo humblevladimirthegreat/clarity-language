@@ -69,6 +69,9 @@ export const grammar = {
         ["zazozon vowurol.", "zazozonx vowurol."],
         ["zazozon zalazun zal vowurol. zwuzer vehohel.", "zazozon zalazun zal vowurol. zwuzerx vehohel."],
       ],
+      choose: [
+        { anchor: "plurality.md#person-role-x", picks: [{ form: "`ayan` / `ayanx`", when: "*we*, the listener in" }, { form: "`uwenx`", when: "*we*, the listener out" }] },
+      ],
     },
     // ---- a name's `-x` bound to a group already named that holds the name (`bindNamedGroup`, resolve.ts) ----
     // The resolve stage binds the name to the latest earlier `a`-joined list with the name among its members, by its
@@ -173,6 +176,9 @@ export const grammar = {
         ["zazozonx vozuyel.", "zazozon vozuyelx."],
         ["zazozon zalazun zal dogozelx gragel vayebel.", "zazozon zalazun zal dogozelx gragel vayebelx."],
       ],
+      choose: [
+        { anchor: "collectives.md#verbs-v", picks: [{ form: "a number under `/h/`", when: "*three times*" }, { form: "`hual`", when: "*always*" }] },
+      ],
     },
     {
       id: "word.plural.adjective",
@@ -200,6 +206,9 @@ export const grammar = {
       differ: [
         ["zavonalx garolem.", "zavonalx garolemx."],
         ["zavonalx garolemx. zanalx garoler.", "zavonalx garolemx. zanalx garolerx."],
+      ],
+      choose: [
+        { anchor: "collectives.md#adjectives-g", name: "red-books-on", picks: [{ form: "`-x`{data-form=form.pluralMark.plural} on the noun, the color plain (`zanalx gerulol.`)", when: "*red books*" }, { form: "plain `/ɡ/` + `hual`, no `-x`{data-form=form.pluralMark.plural} (`zazozon gugowul hual.` = Azozon is always quiet)", when: "a character trait" }] },
       ],
     },
     {
@@ -304,6 +313,9 @@ export const grammar = {
       accept: [{ text: "zavonal zuwal zal garolemx.", teach: true }, { text: "zadorol zehorol zal garolemx.", teach: true }],
       reject: [],
       differ: [["zavonal zuwal zal garolem.", "zavonal zuwal zal garolemx."]],
+      reader: { says: [
+        { anchor: "collectives.md#adjectives-g", says: "`zuvayal gagalam` = the family is vast, group-level size with no `-x`{data-form=form.pluralMark.plural}.", name: "family-is-vast" },
+      ] },
     },
 
     // ---- *each other*: root `ewu` on `/h/` after a joined subject (`eachOtherRelations`, read.ts; row 78) ----
@@ -340,6 +352,7 @@ export const grammar = {
       agentText: [
         { anchor: "collectives.md#reciprocal", says: "*each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others.", name: "each-other-join" },
         { anchor: "collectives.md#reciprocal", says: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `hewul` = strictly pairwise, every one of them does it to every other one.", name: "everyday-each-other" },
+        { anchor: "collectives.md#reciprocal", says: "`thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*.", name: "near-miss" },
       ],
       accept: [
         { text: "zazozon zalazun zal vayebel hewum.", teach: true },
@@ -378,6 +391,9 @@ export const grammar = {
       ],
       accept: [{ text: "zawanx vehohel.", teach: true }, { text: "yazozon yalazun zawanx vehohel.", teach: true }, { text: "yazozon. zawan vowurol. yalazun. zawanx vehohel.", teach: true }, "yazozon. yawanx. zawanx vehohel.", { text: "zawanx vowurol.", teach: true }, { text: "yawanx.", teach: true }],
       reject: [],
+      choose: [
+        { anchor: "collectives.md#addressing-several-people", picks: [{ form: "`aya`", when: "*you and I*" }, { form: "the name + `-x`{data-form=form.pluralMark.plural}", when: "*Azozon and associates*" }] },
+      ],
     },
 
     // ---- soft *we*: the handshake root on `-m` in a noun role (`isSoftWe`, classify.ts; `buildHeadTerm`, read-terms.ts) ----
@@ -510,20 +526,19 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "plurality.md#associative", says: "Cue: `-x`{data-form=form.pluralMark.plural} ≈ the set built on the word.", kind: "noise", about: "cue", why: "a memory cue restating the first sentence's rule" },
-      { anchor: "plurality.md#person-role-x", says: "English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`.", kind: "noise", about: "advice", why: "advice on rendering English *we*; the readings of these forms are the rules of the sentences before it" },
-      { anchor: "collectives.md#verbs-v", says: "*Three times* = a number under `/h/`; *always* = `hual`.", kind: "noise", about: "advice", why: "points to other pages' forms (a count under `/h/` on numbers.md, `hual` on restrictors.md); no `-x` form is ruled out" },
-      { anchor: "collectives.md#reciprocal", says: "`thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*.", kind: "noise", about: "contrast", why: "a compare-with pointer to causation.md#only-if; the `/h/` reading is this section's first sentence" },
-      { anchor: "collectives.md#adjectives-g", says: "`zuvayal gagalam` = the family is vast, group-level size with no `-x`{data-form=form.pluralMark.plural}.", name: "family-is-vast", kind: "noise", about: "reading", why: "the plain predicate rule (`sentence.unit.predicate`) on a noun that names one group; it rules out no form" },
-      { anchor: "collectives.md#adjectives-g", says: "*Red books* = `-x`{data-form=form.pluralMark.plural} on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x`{data-form=form.pluralMark.plural} (`zazozon gugowul hual.` = Azozon is always quiet).", name: "red-books-on", kind: "noise", about: "advice", why: "advice on rendering *red books* and a character trait with the plain noun `-x` and adjective forms; it rules out no form" },
-      { anchor: "collectives.md#addressing-several-people", says: "*You and I* = `aya`; *Azozon and associates* = name + `-x`{data-form=form.pluralMark.plural}.", kind: "noise", about: "advice", why: "a compare-with pointer: `aya` and name + `-x` are the rules of plurality.md#person-role-x and plurality.md#associative, which `word.plural.subject` backs" },
+      { anchor: "plurality.md#associative", says: "Cue: `-x`{data-form=form.pluralMark.plural} ≈ the set built on the word.", kind: "noise", about: "cue", why: "a memory cue restating the first sentence's rule", home: "cue form.pluralMark.plural" },
+      { anchor: "plurality.md#person-role-x", says: "English *we*: listener in → `ayan` / `ayanx`; listener out → `uwenx`.", kind: "noise", about: "advice", why: "advice on rendering English *we*; the readings of these forms are the rules of the sentences before it", home: "choose word.plural.subject" },
+      { anchor: "collectives.md#verbs-v", says: "*Three times* = a number under `/h/`; *always* = `hual`.", kind: "noise", about: "advice", why: "points to other pages' forms (a count under `/h/` on numbers.md, `hual` on restrictors.md); no `-x` form is ruled out", home: "choose word.plural.verb" },
+      { anchor: "collectives.md#adjectives-g", says: "`zuvayal gagalam` = the family is vast, group-level size with no `-x`{data-form=form.pluralMark.plural}.", name: "family-is-vast", kind: "noise", about: "reading", why: "the plain predicate rule (`sentence.unit.predicate`) on a noun that names one group; it rules out no form", home: "reader shared.collective#family-is-vast" },
+      { anchor: "collectives.md#adjectives-g", says: "*Red books* = `-x`{data-form=form.pluralMark.plural} on the noun, color plain (`zanalx gerulol.`); a character trait = plain `/ɡ/` + `hual`, no `-x`{data-form=form.pluralMark.plural} (`zazozon gugowul hual.` = Azozon is always quiet).", name: "red-books-on", kind: "noise", about: "advice", why: "advice on rendering *red books* and a character trait with the plain noun `-x` and adjective forms; it rules out no form", home: "choose word.plural.adjective#red-books-on" },
+      { anchor: "collectives.md#addressing-several-people", says: "*You and I* = `aya`; *Azozon and associates* = name + `-x`{data-form=form.pluralMark.plural}.", kind: "noise", about: "advice", why: "a compare-with pointer: `aya` and name + `-x` are the rules of plurality.md#person-role-x and plurality.md#associative, which `word.plural.subject` backs", home: "choose link.addressees" },
     ],
     order: [
       { anchor: "plurality.md#associative", order: ["word.plural.subject#no-one-person", "word.plural.subject#on-referent-name", "word.plural.subject#name-anchor-nearby", "word.plural.subject#group-with-its", "word.plural.subject#resume-earlier-one", "word.plural.subject#exception-pointer-over", "word.plural.subject#kind-indefinite-group", "word.plural.extraNoun", "noise"] },
       { anchor: "plurality.md#person-role-x", order: ["word.plural.subject#on-speaker-and", "link.addressees#exception-to-set", "word.plural.subject#follows-rule-speaker", "word.plural.subject#listener-in-you", "word.plural.object", "noise", "link.addressees#you-and-yours"] },
       { anchor: "collectives.md#associate-set-resolution", order: ["word.plural.subject#leaves-membership-open", "joinSeries.and (src/grammar/joins/lists.ts)", "word.plural.subject#else-listener-guesses", "word.plural.subject#wrong-reading-would", "reserved.pluralOnPos"] },
       { anchor: "collectives.md#verbs-v", order: ["word.plural.verb#on-verb-after", "word.plural.verb#no-verb-group", "word.plural.verb#noun-who-is", "word.plural.verb#named-person-verb", "word.plural.verb#group-kind-singular", "join.plural.verb (src/grammar/joins/clauses.ts)", "word.plural.verb#set-subject-counted", "word.plural.verb#resume-drops-marking", "noise"] },
-      { anchor: "collectives.md#reciprocal", order: ["reciprocal.each#each-other-join", "resolve.content.bound (src/grammar/pronouns/resume.ts)", "reciprocal.each#everyday-each-other", "noise"] },
+      { anchor: "collectives.md#reciprocal", order: ["reciprocal.each#each-other-join", "resolve.content.bound (src/grammar/pronouns/resume.ts)", "reciprocal.each#everyday-each-other", "reciprocal.each#near-miss"] },
       { anchor: "collectives.md#adjectives-g", order: ["word.plural.adjective#on-adjective-after", "word.plural.adjective#no-open-whether", "shared.collective", "overlay.identity.adjective (src/grammar/predication/core.ts)", "noise#family-is-vast", "word.plural.adjective#on-resumes-prior", "noise#red-books-on", "word.plural.subject"] },
       { anchor: "collectives.md#addressing-several-people", order: ["link.addressees", "word.softWe#inclusive-shall-we", "word.softWe#that-you-walk", "noise"] },
       { anchor: "collectives.md#vocatives-y", order: ["word.plural.act#group-call-at", "pluralInterjection#call-ends-in", "word.plural.act#name-or-kind", "pluralInterjection#interjection-calls-no"] },

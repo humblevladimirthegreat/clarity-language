@@ -315,13 +315,21 @@ export const grammar = {
         { text: "zazozon dabowum vowuroluel.", teach: true },
       ],
       reject: [],
+      choose: [
+        { anchor: "hook-compounds.md#hook-compounds", name: "which-to-use", picks: [{ form: "two words", when: "the verb is still *walk* and the station is an extra" }, { form: "one fused word, the verb you look up (*leave*, not *walk from*)", when: "the place or thing is what the act is done to, so it is the object" }] },
+      ],
     },
     // ---- hook prefixes (hook-compounds.md#hook-prefixes) ----
     {
       id: "word.xFamily.hookPrefix",
       shape: "word",
       summary: "hook prefix",
-      reader: "`HOOK-x-STEM` is a hook prefix, one word like English *anti-*, *pro-*, *in-*, *trans-*, *-ward*: something that stands in that hook's relation to the stem. On `g-` it is a property, on `z-` `d-` `b-` someone or something with it, on `h-` how the clause stands to the stem. `g-against-x-fight` = anti-fighting; `z-against-x-fight` = an opponent of fighting; `g-in-x-house` = indoor; `g-through-x-ocean` = transoceanic; `g-using-x-water` = water-powered; `h-toward-x-house` = toward the house. A hook's `-m` (`amid`, `near`, `contrary-to`, `over`, …) is a looser version of its relation and makes the stem the setting: `g-amid-x-catastrophe` = crisis-era; `g-contrary-to-x-memo` = off-policy. An abstract stem keeps the hook's picture: `in` a state, `on` a plan, `out-of` a condition (`g-out-of-x-debt` = debt-free).",
+      reader: {
+        prompt: "`HOOK-x-STEM` is a hook prefix, one word like English *anti-*, *pro-*, *in-*, *trans-*, *-ward*: something that stands in that hook's relation to the stem. On `g-` it is a property, on `z-` `d-` `b-` someone or something with it, on `h-` how the clause stands to the stem. `g-against-x-fight` = anti-fighting; `z-against-x-fight` = an opponent of fighting; `g-in-x-house` = indoor; `g-through-x-ocean` = transoceanic; `g-using-x-water` = water-powered; `h-toward-x-house` = toward the house. A hook's `-m` (`amid`, `near`, `contrary-to`, `over`, …) is a looser version of its relation and makes the stem the setting: `g-amid-x-catastrophe` = crisis-era; `g-contrary-to-x-memo` = off-policy. An abstract stem keeps the hook's picture: `in` a state, `on` a plan, `out-of` a condition (`g-out-of-x-debt` = debt-free).",
+        says: [
+          { anchor: "hook-compounds.md#hook-prefixes", says: "Free hook keeps the landmark as its own word, which a later word can point back to (`zeyel zar uol bloduvul vowurol.`); the prefix makes one word for a kind, with no landmark to point back to (`zuoxoduvul vowurol.`).", name: "free-hook-keeps" },
+        ],
+      },
       placement: {
         scope: "word",
         positions: [
@@ -361,6 +369,9 @@ export const grammar = {
       ],
       reject: [],
       differ: [["zazozon gexohahal.", "zazozon gemxohahal."]],
+      choose: [
+        { anchor: "hook-compounds.md#hook-prefixes", name: "which-to-use", picks: [{ form: "the free hook", when: "the landmark needs anything of its own (a describing word, a number, a later word pointing back to it)" }, { form: "the prefix", when: "the bare stem says enough and the relation should be one word" }] },
+      ],
     },
     {
       // A hook prefix on /v/ /w/ /th/ /x/ /y/ (unassigned-reserved.md § Hook prefixes): the parser reads the letters
@@ -456,6 +467,9 @@ export const grammar = {
         ["zexual blohahal vezuvel.", "zemxual blohahal vezuvel."],
         ["zuoxual bluwen vezuvel.", "zuoxuam bluwen vezuvel."],
         ["zual gobom bluvayal vezuvel.", "zaxual bluvayal vezuvel."],
+      ],
+      choose: [
+        { anchor: "hooked-joins.md#hooked-joins-time", picks: [{ form: "`hemxual`", when: "a loose bound is the honest one, as it often is" }] },
       ],
     },
     {
@@ -727,15 +741,15 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "hook-compounds.md#hook-compounds", says: "Which to use: two words = the verb is still *walk* and the station is an extra; fuse when the place or thing is what the act is done to → it is the object and the one word is the verb you look up (*leave*, not *walk from*).", name: "which-to-use", kind: "noise", about: "advice", why: "advice on choosing between the two-word form and the fused verb; both forms parse" },
+      { anchor: "hook-compounds.md#hook-compounds", says: "Which to use: two words = the verb is still *walk* and the station is an extra; fuse when the place or thing is what the act is done to → it is the object and the one word is the verb you look up (*leave*, not *walk from*).", name: "which-to-use", kind: "noise", about: "advice", why: "advice on choosing between the two-word form and the fused verb; both forms parse", home: "choose word.family.hookCompound#which-to-use" },
       { anchor: "hook-compounds.md#hook-compounds", says: "The dictionary lists the citation (`owurolul`).", name: "dictionary-lists-citation", kind: "noise", about: "lexicon", why: "how the dictionary lists the fused verb; no form is ruled out" },
       { anchor: "hook-compounds.md#hook-compounds", says: "Speech: the left ending starts the hook's syllable (*o-wu-ro-lul*).", name: "speech-left-ending", kind: "noise", about: "sound", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
       { anchor: "hook-compounds.md#hook-prefixes", says: "Dictionary citation has no role letter (`uoxuvuvul`).", name: "dictionary-citation-has", kind: "noise", about: "lexicon", why: "how the dictionary lists a prefix word; no form is ruled out" },
       { anchor: "hook-compounds.md#hook-prefixes", says: "Speech: `x`{data-form=form.wordMark.compoundSeam} starts the stem's first syllable (*guo-xu-vu-vul*); in `mx`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract+form.wordMark.compoundSeam} the `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} closes the hook's syllable (*guem-xo-hol*).", name: "speech-starts-stem", kind: "noise", about: "sound", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
-      { anchor: "hook-compounds.md#hook-prefixes", says: "Free hook keeps the landmark as its own word, which a later word can point back to (`zeyel zar uol bloduvul vowurol.`); the prefix makes one word for a kind, with no landmark to point back to (`zuoxoduvul vowurol.`).", name: "free-hook-keeps", kind: "noise", about: "reading", why: "a comparison of readings: the free hook's landmark is taught on another page, and the stem naming a kind is a reading claim; the parser accepts a later `-r` word after either" },
-      { anchor: "hook-compounds.md#hook-prefixes", says: "Which to use: free hook when the landmark needs anything of its own (a describing word, a number, a later word pointing back to it); prefix when the bare stem says enough and the relation should be one word.", name: "which-to-use", kind: "noise", about: "advice", why: "advice on choosing between the free hook and the prefix; both forms parse" },
+      { anchor: "hook-compounds.md#hook-prefixes", says: "Free hook keeps the landmark as its own word, which a later word can point back to (`zeyel zar uol bloduvul vowurol.`); the prefix makes one word for a kind, with no landmark to point back to (`zuoxoduvul vowurol.`).", name: "free-hook-keeps", kind: "noise", about: "reading", why: "a comparison of readings: the free hook's landmark is taught on another page, and the stem naming a kind is a reading claim; the parser accepts a later `-r` word after either", home: "reader word.xFamily.hookPrefix#free-hook-keeps" },
+      { anchor: "hook-compounds.md#hook-prefixes", says: "Which to use: free hook when the landmark needs anything of its own (a describing word, a number, a later word pointing back to it); prefix when the bare stem says enough and the relation should be one word.", name: "which-to-use", kind: "noise", about: "advice", why: "advice on choosing between the free hook and the prefix; both forms parse", home: "choose word.xFamily.hookPrefix#which-to-use" },
       { anchor: "hooked-joins.md#hooked-joins", says: "Speech: `x`{data-form=form.wordMark.compoundSeam} starts the join's syllable, `m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} closes the hook's; one stressed beat in `zarxar` (someone in there) vs a fresh beat on `ar` in `zarx ar` (some people, in there).", kind: "noise", about: "sound", why: "a rule of sound: the parser reads written forms, so no written form is ruled out" },
-      { anchor: "hooked-joins.md#hooked-joins-time", says: "A loose bound is often the honest one (`hemxual`).", kind: "noise", about: "advice", why: "advice on choosing a hook" },
+      { anchor: "hooked-joins.md#hooked-joins-time", says: "A loose bound is often the honest one (`hemxual`).", kind: "noise", about: "advice", why: "advice on choosing a hook", home: "choose word.hookedJoin" },
     ],
     order: [
       { anchor: "hook-compounds.md#hook-compounds", order: ["word.family.hookCompound#hook-compound-five", "word.family.hookCompound#every-hook-in", "word.family.hookCompound#in-clause-add", "noise#which-to-use", "word.family.hookCompound#fused-word-always", "word.family.hookCompound#abstract-keeps-hook", "reserved.hookCompound.threeLetterRoot", "word.family.hookCompound#same-role-including", "noise#dictionary-lists-citation", "noise#speech-left-ending"] },

@@ -154,6 +154,10 @@ export const DATA_CUES: Readonly<Record<string, Readonly<Record<string, string>>
   "overlay.identity": {
     identity: "coin has two faces one substance; identity is one referent two labels",
   },
+  "overlay.likeness": {
+    like: "mirror shows a reflection; like is resembling the model B",
+    likeClosed: "mirror shows one reflection; -l stops the list of models at B alone",
+  },
   "overlay.listVerb": {
     bars: "counterchoice ue+n as verb; anything but leaves the rest open",
     chooses: "choice join e+n as verb; chooses this as the one pick",

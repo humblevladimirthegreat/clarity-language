@@ -239,6 +239,9 @@ export const grammar = {
       reject: [],
       // each member against every other
       differ: [["zugedal g{member} bluwedal.", "zugedal g{other} bluwedal."]],
+      choose: [
+        { anchor: "join-relations.md#join-relations", picks: [{ form: "the pair", when: "one of the ten fits" }], unsure: "leave the pair out" },
+      ],
     },
     {
       id: "overlay.joinRelation.adverb",
@@ -286,7 +289,7 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "join-relations.md#join-relations", says: "The pair is optional: unsure which of the ten fits → leave it out.", kind: "noise", about: "advice", why: "Usage advice to leave the pair out when unsure; it rules out no form." },
+      { anchor: "join-relations.md#join-relations", says: "The pair is optional: unsure which of the ten fits → leave it out.", kind: "noise", about: "advice", why: "Usage advice to leave the pair out when unsure; it rules out no form.", home: "choose overlay.joinRelation.adjective" },
     ],
     order: [
       { anchor: "join-relations.md#join-relations", order: ["token.joinRelationG#join-relation-adjective", "token.joinRelationH", "token.joinRelationG#any-join-relation", "noise", "token.joinRelationG#one-fixed-unit", "sentence.hUnitRule.boundJoinTail", "overlay.joinRelation.adjective#ten-pairs-including", "overlay.joinRelation.adjective#close-pairs", "token.joinRelationG#near-misses-tool"] },

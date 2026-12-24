@@ -69,6 +69,9 @@ export const grammar = {
         ["zazozon vozuyel thahum blarl zalazun vowurol.", "zazozon vozuyel herom blarl zalazun vowurol."],
         ["zazozon vowurol thahum blarl zalazun vezuvel.", "zazozon vowurol thohem blarl zalazun vezuvel."],
       ],
+      choose: [
+        { anchor: "dependents.md#time-hinges", name: "since-meaning-because", picks: [{ form: "`thahum blarl`", when: "*since* meaning *because*" }] },
+      ],
     },
     {
       id: "overlay.although.stance",
@@ -99,16 +102,25 @@ export const grammar = {
         { anchor: "because-and-iff.md#unless-and-even-if", says: "*Even if* = `thezem thohem blarl`: the *although* hinge `thezem` right before `thohem`; the condition is not claimed and the outcome holds either way (`zazozon vowurol thezem thohem blarl zalazun vezuvel.`).", name: "even-if-although" },
         { anchor: "because-and-iff.md#unless-and-even-if", says: "`thezem blarl` alone = *although*, the obstacle taken as fact (`zazozon vowurol thezem blarl zalazun vezuvel.`).", name: "alone-although-obstacle" },
         { anchor: "contrary-to.md#contrary-to-holder", says: "MAY right before `thezem` hedges only the expectation: `zazozon vowurol thomam thezem blerulal.` MAY earlier hedges the event, the obstacle and the expectation together: `thomam zazozon vowurol thezem blerulal.`" },
+        { anchor: "dependents.md#hinges", says: "*However* / *therefore* start a new sentence after a finished claim ≠ *although*.", name: "however-therefore-start" },
       ],
       accept: [{ text: "zazozon vozuyel thezem blarl zalazun vowurol.", teach: true }, { text: "zazozon vowurol thezem blalazun.", teach: true }, "zazozon vowurol thezem blozulul.", { text: "zazozon vowurol thezem blarl zalazun vezuvel.", teach: true }, "zazozon vowurol thezem thohem blarl zalazun vezuvel.", { text: "zazozon vowurol thomam thezem blerulal.", teach: true }, { text: "thomam zazozon vowurol thezem blerulal.", teach: true }],
       reject: [],
       differ: [["zalazun vehohel thezem blarl zagayul veruvol.", "zalazun vehohel hezem blarl zagayul veruvol."], ["zazozon vowurol thezem thohem blarl zalazun vezuvel.", "zazozon vowurol thezem blarl zalazun vezuvel."], ["zazozon vowurol thomam thezem blerulal.", "thomam zazozon vowurol thezem blerulal."]],
+      reader: { says: [
+        { anchor: "more-hinges.md#result-hinge", says: "Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun." },
+      ] },
     },
     {
       // Taught in *So that*, anchored on #hinges.
       id: "overlay.soThat.stance",
       shape: "word",
-      reader: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
+      reader: {
+        prompt: "`th-so-that` is the speaker's own aim, never the subject's: `z-X | v-walk | [th-so-that | bl-that-clause] | z-Y | v-sit` = X walks, and my aim is for Y to sit (with *I* or *we* as subject, plain *so that* / *in order to*). In a question it is the listener's aim: `y-question | [th-so-that | bl-wh] | z-listener | v-walk` = What do you walk for? With another subject, *What is your aim for X's walk?* Never *X wants* or *X intends*.",
+        says: [
+          { anchor: "fill-ask-jobs.md#why", says: "*What for?* asks about an aim.", name: "what-for-asks" },
+        ],
+      },
       slots: [{ roles: ["stance"], set: "overlay.clauseHinge", root: "soThat" }],
       hosted: ["partner"],
       reads: { class: "frame:hinge", family: "hinge", classKey: "overlay:clause_hinge:stance", reach: "clause" },
@@ -139,6 +151,9 @@ export const grammar = {
       accept: [{ text: "zuwen vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "zuwen vowurol thovam blarl zuwen vehohel.", teach: true }, { text: "zazozon vowurol thovam blarl zalazun vehohel.", teach: true }, { text: "thovam blarl", teach: true }, { text: "yel thovam blar zawan vowurol.", teach: true }, { text: "yel thovam blar zazozon vowurol.", teach: true }],
       reject: [],
       differ: [["zuwen vowurol thovam blarl zalazun vehohel.", "zuwen vowurol thahum blarl zalazun vehohel."]],
+      choose: [
+        { anchor: "fill-ask-jobs.md#why", name: "people-can-report", picks: [{ form: "the listener as the subject, since people can report only their own aims (`yel thovam blar zawan vowurol.`)", when: "asking about an aim" }] },
+      ],
     },
     // ---- the `/h/` hinges (dependents.md#hinges, #time-hinges) ----
     {
@@ -197,6 +212,9 @@ export const grammar = {
       accept: [{ text: "zazozon vozuyel herom blarl zalazun vowurol.", teach: true }, { text: "zazozon vowurol herom blozulul.", teach: true }],
       reject: [],
       differ: [["zazozon vowurol herom blozulul.", "zazozon vowurol harum blozulul."]],
+      reader: { says: [
+        { anchor: "dependents.md#time-hinges", says: "Verbs have no past or future form; these hinges place the event in time relative to the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun or the next sentence.", name: "verbs-have-no" },
+      ] },
     },
     {
       id: "overlay.until.adverb",
@@ -403,6 +421,9 @@ export const grammar = {
       accept: [{ text: "zalazun dowurol galam blozulul vayebel.", teach: true }],
       reject: [],
       differ: [["zalazun dowurol galam blozulul vayebel.", "zalazun dowurol halam blozulul vayebel."]],
+      reader: { says: [
+        { anchor: "more-hinges.md#time-hinge-on-noun", says: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack." },
+      ] },
     },
     {
       id: "overlay.clauseHinge.adjective.obstacleGoal",
@@ -506,8 +527,8 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "more-hinges.md#result-hinge", says: "Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun.", kind: "noise", about: "pointer", why: "a pointer to the Beginner hinges, whose rows dependents.md's sections state; no form is ruled out here" },
-      { anchor: "more-hinges.md#time-hinge-on-noun", says: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack.", kind: "noise", about: "cue", why: "a memory cue and the root's noun reading; no form is ruled out" },
+      { anchor: "more-hinges.md#result-hinge", says: "Other hinges from Beginner: `thezem` although, `herom` while, `thezem blalazun` = despite Alazun.", kind: "noise", about: "reading", why: "a pointer to the Beginner hinges, whose rows dependents.md's sections state; no form is ruled out here", home: "reader overlay.although.stance" },
+      { anchor: "more-hinges.md#time-hinge-on-noun", says: "`gabam` has the root of `abal` backpack; `zabal` still = a backpack.", kind: "noise", about: "reading", why: "a memory cue and the root's noun reading; no form is ruled out", home: "reader overlay.after.adjective" },
       { anchor: "more-hinges.md#result-hinge", says: "`hahom` result = part of one claim, so a front stance word covers it (`thevemem … hahom blarl …` doubts the link); after `xahom` the result is its own claim and the stance stays on the first sentence.", kind: "pending", why: "the reader does so (a front `thevemem` orders over the hinge, `slot:stance > overlay:clause_hinge:adverb`, and after `xahom` stays on the first sentence), but by the stance and hinge families' `order: text`, family row fields whose cites back no sentence; no construction row states it" },
     ],
     order: [

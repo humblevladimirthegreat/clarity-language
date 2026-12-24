@@ -245,6 +245,9 @@ export const grammar = {
         ["zazozon vodaxol. zalazun vodaxor.", "zazozon hodaxol. zalazun hodaxor."],
       ],
       differ: [["zazozon vodaxol.", "zazozon vozuyexol."]],
+      choose: [
+        { anchor: "can-and-cant.md#ability-fallback", picks: [{ form: "the verb itself", when: "one root is enough" }] },
+      ],
     },
     // Which letters take `oda` (`enforceWord`, enforce-word.ts): the three above. A bid's shape (`odaxon.`, `yodaxon.`)
     // makes it a name, which no letter of the row matches.
@@ -408,7 +411,7 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "can-and-cant.md#ability-fallback", says: "Prefer the verb itself whenever one root is enough.", kind: "noise", about: "advice", why: "advice on which form to write; `zazozon hodaxol vozuyel.` is accepted too, so no form is ruled out" },
+      { anchor: "can-and-cant.md#ability-fallback", says: "Prefer the verb itself whenever one root is enough.", kind: "noise", about: "advice", why: "advice on which form to write; `zazozon hodaxol vozuyel.` is accepted too, so no form is ruled out", home: "choose overlay.ability.verb" },
     ],
     order: [
       { anchor: "can-and-cant.md#ability", order: ["word.xFamily.ability#can-can-t", "abilitySlot#for-action-for", "abilitySlot#only-verb-or", "word.xFamily.ability#vowels-can-can", "word.xFamily.ability#contrast-can-sing", "word.xFamily.ability#so-can-i", "word.xFamily.ability#denied-isn-t", "role.ability", "word.xFamily.sake (src/grammar/sakes/core.ts)"] },

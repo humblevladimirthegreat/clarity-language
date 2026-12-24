@@ -43,6 +43,13 @@ export const grammar = {
       ],
       accept: [{ text: "zahelan vozuyel thobathel blwuzor.", teach: true }, { text: "zazozon vezuyol thawethem.", teach: true }, { text: "zalazun vabuyol thawethem blazozon.", teach: true }],
       reject: [],
+      reader: { says: [
+        { anchor: "for-a-sake.md#which-ending-table", says: "Memory aid: how much of the sake is in (`a`{data-form=form.vowelSeries.open} the payoff, `e`{data-form=form.vowelSeries.front} only the advice, `o`{data-form=form.vowelSeries.back} doing-for, `u`{data-form=form.vowelSeries.close} none).", name: "memory-aid-how" },
+      ] },
+      choose: [
+        { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", name: "none-of-three", picks: [{ form: "drop `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}", when: "none of the three applies" }, { form: "the command `yol vozuyel.`", when: "telling someone to act outright, with no sake and no reason named" }] },
+        { anchor: "for-a-sake.md#whose-stake", name: "asking-whether-act", picks: [{ form: "say the act first, then ask about it: `zazozon vowurol. yel zarth gobatham blawan.`", when: "asking whether the act serves a need" }, { form: "the *for* hook `ol` + a `/b/` word", when: "who the act is for, no sake named" }] },
+      ],
     },
     {
       id: "sake.ending.front.concrete",
@@ -128,6 +135,10 @@ export const grammar = {
       ],
       accept: [{ text: "zuwen vezuyol thawethom.", teach: true }, { text: "zazozon vezuyol thawethom.", teach: true }, { text: "zewal gawethom.", teach: true }, "zazozon vavurol thobathom.", "zazozon gobathom vavurol.", "zuwen vezuyol thawethom hual."],
       reject: [],
+      choose: [
+        { anchor: "for-a-sake.md#motive-tho-time-horizon", name: "other-jobs-of", picks: [{ form: "so that (`thovam`), not a sake", when: "*for* an event you aim at" }, { form: "exchange (`heham`)", when: "*for* the other side of a swap" }, { form: "proxy (`hanem`)", when: "acting *for* someone" }, { form: "a *so that … not* dependent", when: "a reason held to keep a cost off" }] },
+        { anchor: "for-a-sake.md#motive-tho-time-horizon", name: "situation-prompts-reason", picks: [{ form: "a because hinge, the situation as `/b/`", when: "the situation prompts the reason" }] },
+      ],
     },
     {
       id: "sake.ending.back.concrete",
@@ -163,6 +174,9 @@ export const grammar = {
       ],
       accept: [{ text: "zuwen vezuyol thawethom.", teach: true }, { text: "zewal gawethom.", teach: true }],
       reject: [],
+      choose: [
+        { anchor: "for-a-sake.md#which-ending-table", name: "on-and-open", picks: [{ form: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending", when: "you cannot tell which ending of `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}, `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} or `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back} fits" }] },
+      ],
     },
     {
       id: "sake.ending.back.resume",
@@ -232,16 +246,16 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "None of the three applies → drop `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}. vs command `yol vozuyel.`: tells someone to act outright, names no sake and no reason.", name: "none-of-three", kind: "noise", about: "advice", why: "advice on when to use the stance, and a gloss contrasting the command `yol`; every ending parses, so no form is ruled out" },
-      { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`).", name: "how-firmly-act", kind: "noise", about: "pointer", why: "a pointer to the speech-act word on `/y/` (speech-moves.md); it states no rule of the sake word" },
-      { anchor: "for-a-sake.md#motive-tho-time-horizon", says: "Other jobs of English *for*: an event you aim at → so that (`thovam`), not a sake; the other side of a swap → exchange (`heham`); acting for someone → proxy (`hanem`); a reason held to keep a cost off → a *so that … not* dependent.", name: "other-jobs-of", kind: "noise", about: "advice", why: "pointers to the forms other pages teach for other senses of English *for* (dependents.md, relations.md); no rule of the sake word" },
-      { anchor: "for-a-sake.md#motive-tho-time-horizon", says: "The situation prompts the reason → because hinge, the situation as `/b/`.", name: "situation-prompts-reason", kind: "noise", about: "advice", why: "a pointer to the because hinge (causation.md); no rule of the sake word" },
-      { anchor: "for-a-sake.md#which-ending-table", says: "Both are glosses of the ending traits (pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}).", name: "both-are-glosses", kind: "noise", about: "pointer", why: "a pointer to the ending traits (knowing.md#ending-traits) that both tables gloss; no rule of the sake word" },
-      { anchor: "for-a-sake.md#which-ending-table", says: "Memory aid: how much of the sake is in (`a`{data-form=form.vowelSeries.open} the payoff, `e`{data-form=form.vowelSeries.front} only the advice, `o`{data-form=form.vowelSeries.back} doing-for, `u`{data-form=form.vowelSeries.close} none).", name: "memory-aid-how", kind: "noise", about: "cue", why: "a memory aid for the stance readings; no form rule" },
-      { anchor: "for-a-sake.md#which-ending-table", says: "On `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}, `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} and `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending, when you cannot tell which ending fits (knowing#when-unsure).", name: "on-and-open", kind: "noise", about: "advice", why: "advice on choosing an ending when unsure (knowing.md#when-unsure); every ending parses, so no form is ruled out" },
+      { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "None of the three applies → drop `the`{data-form=form.wordMark.reachSeam+form.vowelSeries.front}. vs command `yol vozuyel.`: tells someone to act outright, names no sake and no reason.", name: "none-of-three", kind: "noise", about: "advice", why: "advice on when to use the stance, and a gloss contrasting the command `yol`; every ending parses, so no form is ruled out", home: "choose sake.stance.front#none-of-three" },
+      { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", says: "How firmly the act is put on the listener is a separate choice on `/y/` (`yol` / `yom`, `yal` / `yam`).", name: "how-firmly-act", kind: "noise", about: "remark", why: "a pointer to the speech-act word on `/y/` (speech-moves.md); it states no rule of the sake word" },
+      { anchor: "for-a-sake.md#motive-tho-time-horizon", says: "Other jobs of English *for*: an event you aim at → so that (`thovam`), not a sake; the other side of a swap → exchange (`heham`); acting for someone → proxy (`hanem`); a reason held to keep a cost off → a *so that … not* dependent.", name: "other-jobs-of", kind: "noise", about: "advice", why: "pointers to the forms other pages teach for other senses of English *for* (dependents.md, relations.md); no rule of the sake word", home: "choose sake.stance.back#other-jobs-of" },
+      { anchor: "for-a-sake.md#motive-tho-time-horizon", says: "The situation prompts the reason → because hinge, the situation as `/b/`.", name: "situation-prompts-reason", kind: "noise", about: "advice", why: "a pointer to the because hinge (causation.md); no rule of the sake word", home: "choose sake.stance.back#situation-prompts-reason" },
+      { anchor: "for-a-sake.md#which-ending-table", says: "Both are glosses of the ending traits (pinned `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, displaced `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}).", name: "both-are-glosses", kind: "noise", about: "pointer", why: "a pointer to the ending traits (knowing.md#ending-traits) that both tables gloss; no rule of the sake word", home: "drop" },
+      { anchor: "for-a-sake.md#which-ending-table", says: "Memory aid: how much of the sake is in (`a`{data-form=form.vowelSeries.open} the payoff, `e`{data-form=form.vowelSeries.front} only the advice, `o`{data-form=form.vowelSeries.back} doing-for, `u`{data-form=form.vowelSeries.close} none).", name: "memory-aid-how", kind: "noise", about: "reading", why: "a memory aid for the stance readings; no form rule", home: "reader sake.stance.front#memory-aid-how" },
+      { anchor: "for-a-sake.md#which-ending-table", says: "On `tha`{data-form=form.wordMark.reachSeam+form.vowelSeries.open}, `thu`{data-form=form.wordMark.reachSeam+form.vowelSeries.close} and `tho`{data-form=form.wordMark.reachSeam+form.vowelSeries.back}: `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}, the open ending, when you cannot tell which ending fits (knowing#when-unsure).", name: "on-and-open", kind: "noise", about: "advice", why: "advice on choosing an ending when unsure (knowing.md#when-unsure); every ending parses, so no form is ruled out", home: "choose sake.ending.back.abstract#on-and-open" },
       { anchor: "for-a-sake.md#attachment-sites", says: "Where a sake word attaches, by its role letter.", kind: "noise", about: "remark", why: "a lead-in to the list of attachment sites that follows; it states no rule itself" },
       { anchor: "for-a-sake.md#whose-stake", says: "That would be good for my health.)", name: "that-would-be", kind: "noise", about: "remark", why: "the second half of an example's English gloss, split off at its question mark; no rule" },
-      { anchor: "for-a-sake.md#whose-stake", says: "Asking whether the act serves a need → say the act first, then ask about it: `zazozon vowurol. yel zarth gobatham blawan.` vs the *for* hook `ol` + a `/b/` word: who the act is for, no sake named.", name: "asking-whether-act", kind: "noise", about: "advice", why: "advice on asking whether an act serves a sake, which follows from the remark rule before it, and a pointer to the *for* hook `ol`; no form is ruled out" },
+      { anchor: "for-a-sake.md#whose-stake", says: "Asking whether the act serves a need → say the act first, then ask about it: `zazozon vowurol. yel zarth gobatham blawan.` vs the *for* hook `ol` + a `/b/` word: who the act is for, no sake named.", name: "asking-whether-act", kind: "noise", about: "advice", why: "advice on asking whether an act serves a sake, which follows from the remark rule before it, and a pointer to the *for* hook `ol`; no form is ruled out", home: "choose sake.stance.front#asking-whether-act" },
     ],
     order: [
       { anchor: "ought-for-a-sake.md#prescription-the-ought-this-act-for-this-sake", order: ["sake.stance.front#advice-for-named", "sake.stance.front#verb-names-act", "sake.stance.front#whose-sake-act", "sake.ending.front.abstract", "noise#none-of-three", "noise#how-firmly-act"] },

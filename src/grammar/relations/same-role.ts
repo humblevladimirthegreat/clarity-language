@@ -28,9 +28,14 @@ export const grammar = {
       ],
       agentText: [
         { anchor: "same-role-words.md#before-and-after", says: "Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?)." },
+        { anchor: "same-role-words.md#before-and-after", says: "Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background.", name: "route-join-lists" },
+        { anchor: "same-role-words.md#same-role-while", says: "Closed hinges close the same way: `herol` = during B and at no other time (`zazozon vowurol herol blozulul.`); closing *if* keeps *enough* and adds *no other route* → `thohel` = *if and only if*; a condition that is only needed, *only if* = `thebem`.", name: "near-miss" },
       ],
       accept: [{ text: "yel abam zar zazozon vowurol.", teach: true }],
       reject: [],
+      choose: [
+        { anchor: "same-role-words.md#before-and-after", name: "landmark-that-stays", picks: [{ form: "`gazuhothel blohahal` *behind the house*", when: "a landmark that stays put" }, { form: "`alam`", when: "behind someone who is moving too" }] },
+      ],
     },
     {
       id: "sentence.sameRolePair.Hook",
@@ -215,6 +220,9 @@ export const grammar = {
       ],
       accept: [{ text: "zazozon ewem zahelan vowurol.", teach: true }, { text: "yel zar vowurol. zazozon ewem zahelan.", teach: true }],
       reject: [],
+      choose: [
+        { anchor: "same-role-words.md#same-role-like", picks: [{ form: "the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks)", when: "B is one example of A, so part of A" }, { form: "`ewem`", when: "B stands beside A" }] },
+      ],
     },
     {
       id: "overlay.likeClosed.cite",
@@ -355,15 +363,13 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "same-role-words.md#same-role-words", says: "Tell from a hook by length: a whole root + ending (four letters or more).", kind: "noise", about: "remark", why: "a way to tell the two apart by sight; the hooks and the same-role words are listed words, so their length rules out no form" },
-      { anchor: "same-role-words.md#before-and-after", says: "Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background.", name: "route-join-lists", kind: "noise", about: "contrast", why: "a compare-with on the route join and the ordered range, taught on their own pages; it rules out no form" },
-      { anchor: "same-role-words.md#before-and-after", says: "Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too.", name: "landmark-that-stays", kind: "noise", about: "advice", why: "advice on choosing the landmark's front (viewpoint.md#landmark-facing) or `alam`; both parse, so no form is ruled out" },
-      { anchor: "same-role-words.md#same-role-while", says: "Closed hinges close the same way: `herol` = during B and at no other time (`zazozon vowurol herol blozulul.`); closing *if* keeps *enough* and adds *no other route* → `thohel` = *if and only if*; a condition that is only needed, *only if* = `thebem`.", kind: "noise", about: "contrast", why: "a compare-with on closed hinges, words of another family taught at because-and-iff.md#closed-hinges" },
-      { anchor: "same-role-words.md#same-role-like", says: "B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A.", kind: "noise", about: "advice", why: "advice on choosing the hook `am` or `ewem` by whether B is part of A; both parse, so no form is ruled out" },
+      { anchor: "same-role-words.md#before-and-after", says: "Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too.", name: "landmark-that-stays", kind: "noise", about: "advice", why: "advice on choosing the landmark's front (viewpoint.md#landmark-facing) or `alam`; both parse, so no form is ruled out", home: "choose sentence.unit.sameRolePair#landmark-that-stays" },
+      { anchor: "same-role-words.md#same-role-like", says: "B one example of A, so part of A → the hook `am` (`zuvayal am zazozon vowurol.` = the family, such as Azozon, walks); `ewem` when B stands beside A.", kind: "noise", about: "advice", why: "advice on choosing the hook `am` or `ewem` by whether B is part of A; both parse, so no form is ruled out", home: "choose overlay.like.cite" },
     ],
     order: [
       { anchor: "same-role-words.md#same-role-words", order: ["token.sameRole#same-role-word", "token.sameRole#shares-box-of", "reserved.sameRoleSides#phrase-right-before", "token.sameRole#part-two-share", "noise", "token.sameRole#four-words-open", "reserved.sameRoleSides#alone-as-one", "token.sameRole#same-role-hook", "token.sameRole#one-rule-for"] },
-      { anchor: "same-role-words.md#before-and-after", order: ["overlay.before.cite", "token.sameRole#b-fills-same", "token.sameRole#new-noun-as", "token.sameRole#under-holder-b", "overlay.sameRoleBefore.cite", "token.sameRole#chain-relates-each", "token.sameRole#between-two-verbs", "sentence.unit.sameRolePair", "token.sameRole#blank-as-nothing", "noise#route-join-lists", "noise#landmark-that-stays"] },
-      { anchor: "same-role-words.md#same-role-while", order: ["overlay.while.cite#and-b-happen", "overlay.while.cite#most-often-b", "overlay.whileOnly.cite", "reserved.sameRoleSides", "noise"] },
+      { anchor: "same-role-words.md#before-and-after", order: ["overlay.before.cite", "token.sameRole#b-fills-same", "token.sameRole#new-noun-as", "token.sameRole#under-holder-b", "overlay.sameRoleBefore.cite", "token.sameRole#chain-relates-each", "token.sameRole#between-two-verbs", "sentence.unit.sameRolePair", "token.sameRole#blank-as-nothing", "sentence.unit.sameRolePair#route-join-lists", "noise#landmark-that-stays"] },
+      { anchor: "same-role-words.md#same-role-while", order: ["overlay.while.cite#and-b-happen", "overlay.while.cite#most-often-b", "overlay.whileOnly.cite", "reserved.sameRoleSides", "sentence.unit.sameRolePair#near-miss"] },
       { anchor: "same-role-words.md#same-role-like", order: ["overlay.like.cite#between-two-phrases", "overlay.likeClosed.cite", "overlay.likeClosed.adverb#model-has-same (src/grammar/relations/core.ts)", "overlay.likeClosed.adverb#neither-is-exactly (src/grammar/relations/core.ts)", "overlay.like.cite#fill-ask-reply", "noise", "overlay.like.cite#likeness-word-limits"] },
     ],
   },

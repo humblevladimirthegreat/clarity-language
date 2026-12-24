@@ -338,6 +338,8 @@ export const grammar = {
         { anchor: "rank-joins.md#rank-joins", says: "Near miss: plain rank `zol` in the same place ranks the first name higher (`zazozon zalazun zol gamahum.` = more challenging than).", name: "near-miss-plain" },
         { anchor: "rank-joins.md#rank-joins", says: "*More* / *most* and *less* / *least* = `o`{data-form=parser.JOIN_SERIES.rankMore} / `uo`{data-form=parser.JOIN_SERIES.rankLess} + the same shared adjective (comparatives).", name: "more-most-and" },
         { anchor: "rank-joins.md#rank-single-standalone", says: "One item: `zazozon zol` = *only Azozon matters*, `zazozon zom` = *mainly Azozon*; `zazozon zuol` = *Azozon last*, `zazozon zuom` = *mainly leave Azozon for last*; `zazozon zoel` / `zazozon zoem` = equal priority to Azozon, closed / soft; `zazozon zaol` = *start with Azozon*; `zazozon zon` = *Azozon first* (fixed phrase) / *Azozon, as usual*; `zedudal zor` = *preferably some tea*. + SHARED scale: `zol` → superlative, `zuol` → *least* (`zazozon zuol gamahum.`)." },
+        { anchor: "comparative-arity.md#full-comparative-arity", says: "No shared adjective → an ordinary rank join (*A matters more than B*).", name: "no-shared-adjective" },
+        { anchor: "comparative-arity.md#manner-scale", says: "Near misses: `/ɡ/` after the join with no verb = a quality of the people (`zalazun zazozon zol gahunom.` = Alazun is more intense than Azozon); `hahunom` after the verb = an ordinary *how*, ranks nothing.", name: "near-misses-after" },
       ],
       accept: ["zol gamahum.", "zuol gamahum.", "zazozon zalazun zol grol vavurol.", { text: "zodozel zogozel zol garolem.", teach: true }, "zodozel zogozel zuol garolem.", "zodozel zogozel zaol garolem.", { text: "zazozon zol gamahum.", teach: true }, "zazozon zalazun zol hahunom vowurol.", { text: "zazozon zalazun zol gamahum.", teach: true }, { text: "zazozon zuol gamahum.", teach: true }],
       reject: [],
@@ -396,6 +398,10 @@ export const grammar = {
       accept: [{ text: "zazozon zalazun zahelan zaol", teach: true }, { text: "zazozon zalazun zaom", teach: true }, { text: "zragel zrazal zaol", teach: true }, { text: "zazozon zaol", teach: true }, { text: "zaol", teach: true }, { text: "zazozon zalazun zahelan zaol gamahum.", teach: true }],
       reject: [],
       differ: [["zodozel zogozel zaol garolem.", "zodozel zogozel zol garolem."], ["zazozon zalazun zaol", "zazozon zalazun zaom"]],
+      reader: { says: [
+        { anchor: "rank-joins.md#route-ao", says: "One item: `zazozon zaol` = *start with Azozon* / *from Azozon on*; `zazozon zaom` = *maybe start with Azozon*.", name: "one-item-start" },
+        { anchor: "rank-joins.md#route-ao", says: "Standalone: `zaol` = *in no particular order* / *any order*; `zaom` = *not sure where to start*.", name: "standalone-in-no" },
+      ] },
     },
     {
       id: "joinSeries.rankLess",
@@ -418,6 +424,9 @@ export const grammar = {
       accept: [{ text: "zazozon zalazun zahelan zuol", teach: true }, { text: "zazozon zalazun zuol gamahum.", teach: true }, { text: "zazozon zuol gamahum.", teach: true }, { text: "zazozon zuom", teach: true }, "zohahal gaen blazozon buol."],
       reject: [],
       differ: [["zodozel zogozel zuol garolem.", "zodozel zogozel zol garolem."]],
+      choose: [
+        { anchor: "comparative-arity.md#full-comparative-arity", name: "not-as-adj", picks: [{ form: "`zuol` (`zalazun zazozon zuol gamahum.`)", when: "*not as ADJ as*" }, { form: "the `zol` comparison + `zul` (`zalazun zazozon zol gamahum zul.`)", when: "*no more ADJ than* (below or tied)" }, { form: "`zoel`", when: "a firm tie" }] },
+      ],
     },
     {
       id: "joinSeries.anythingBut",
@@ -509,6 +518,12 @@ export const grammar = {
       reject: [],
       same: [["zazozon zalazun zoel gamahum.", "zalazun zazozon zoel gamahum."]],
       differ: [["zazozon zalazun zoel gamahum.", "zazozon zalazun zoem gamahum."]],
+      reader: { says: [
+        { anchor: "comparatives.md#equatives-oe-shared-scale", says: "A tie says only that the two match, not that either has the quality.", name: "tie-says-only" },
+      ] },
+      choose: [
+        { anchor: "comparatives.md#equatives-oe-shared-scale", name: "unsure-whether-exact", picks: [{ form: "`zoem`", when: "unsure whether exact" }] },
+      ],
     },
 
     // ---- set-joins.md#named-phrase-n: a list named by its join's `-n` ----
@@ -542,6 +557,9 @@ export const grammar = {
       ],
       reject: [],
       differ: [["zobodel zubudal zal vagedal.", "zobodel zubudal zan vagedal."]],
+      choose: [
+        { anchor: "set-joins.md#named-phrase-n", picks: [{ form: "its usual join ending", when: "a list that is no set phrase" }] },
+      ],
     },
   ],
   prose: {
@@ -589,19 +607,19 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "list-structure.md#respectively", says: "Cue: same root as `ubal` *socks*.", kind: "noise", about: "cue", why: "a memory aid for the root; no form is ruled out" },
+      { anchor: "list-structure.md#respectively", says: "Cue: same root as `ubal` *socks*.", kind: "noise", about: "cue", why: "a memory aid for the root; no form is ruled out", home: "cue overlay.pairing.respectively" },
       { anchor: "list-structure.md#fence-nesting", says: "fence = a list together with the join word that closes it.", kind: "noise", about: "remark", why: "defines the term fence; no form is ruled out" },
-      { anchor: "rank-joins.md#invert-u-stacks", says: "Cues: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo + `a`{data-form=parser.JOIN_SERIES.and} ≈ add / `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank / `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice.", kind: "noise", about: "cue", why: "a memory aid for the vowels; no form is ruled out" },
-      { anchor: "rank-joins.md#route-ao", says: "One item: `zazozon zaol` = *start with Azozon* / *from Azozon on*; `zazozon zaom` = *maybe start with Azozon*.", name: "one-item-start", kind: "noise", about: "reading", why: "the readings of a single-item route; no form is ruled out" },
-      { anchor: "rank-joins.md#route-ao", says: "Standalone: `zaol` = *in no particular order* / *any order*; `zaom` = *not sure where to start*.", name: "standalone-in-no", kind: "noise", about: "reading", why: "the readings of a standalone route; no form is ruled out" },
-      { anchor: "rank-joins.md#route-ao", says: "Cue: `a`{data-form=parser.JOIN_SERIES.and} ≈ add, then `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank: *and then*.", name: "cue-add-then", kind: "noise", about: "cue", why: "a memory aid for the vowels; no form is ruled out" },
-      { anchor: "rank-joins.md#rank-single-standalone", says: "Both tables hold the same eleven join words, generated from the arity rows; count the items before the join.", name: "both-tables-hold", kind: "noise", about: "pointer", why: "a pointer to the page's tables and how to look a join up in them; no form is ruled out" },
-      { anchor: "rank-joins.md#rank-single-standalone", says: "Standalone: `zol` = nothing on top (*no favorite*; + SHARED scale *there is no biggest*); `zuol` = nothing at the bottom (*no least-favorite*, no veto); neither = tied (that is `zoel`, *it's a draw*) or *whichever is on top* (that is `zor`); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = a fact about the set, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = you know of none.", name: "standalone-nothing-on", kind: "noise", about: "reading", why: "the readings of standalone rank joins; no form is ruled out" },
-      { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "Both tables are generated from the arity rows.", name: "both-tables-are", kind: "noise", about: "pointer", why: "says where the page's tables come from; no form is ruled out" },
-      { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun).", name: "one-item-just", kind: "noise", about: "reading", why: "the readings of single-item set joins; no form is ruled out" },
-      { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *(and possibly more)* on `am`, `uam`, `uem`, `um`.", name: "open-and-possibly", kind: "noise", about: "reading", why: "the reading of the open ending on these groups; no form is ruled out" },
-      { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *as far as I know*, except `zuem` *anything offered*, named as the box's second `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} exception after plain `zem`; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `zan` *null* / *void* (with items, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase).", name: "standalone-nothing-vs", kind: "noise", about: "reading", why: "the readings of standalone set joins; no form is ruled out" },
-      { anchor: "set-joins.md#named-phrase-n", says: "A list that is no set phrase keeps its usual join ending.", kind: "noise", about: "advice", why: "advice on when to use `-n`; no form is ruled out" },
+      { anchor: "rank-joins.md#invert-u-stacks", says: "Cues: `u`{data-form=parser.JOIN_SERIES.not} ≈ undo + `a`{data-form=parser.JOIN_SERIES.and} ≈ add / `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank / `e`{data-form=parser.JOIN_SERIES.orExactlyOne} ≈ choice.", kind: "noise", about: "cue", why: "a memory aid for the vowels; no form is ruled out", home: "cue parser.JOIN_SERIES.everythingBut+parser.JOIN_SERIES.rankLess+parser.JOIN_SERIES.anythingBut" },
+      { anchor: "rank-joins.md#route-ao", says: "One item: `zazozon zaol` = *start with Azozon* / *from Azozon on*; `zazozon zaom` = *maybe start with Azozon*.", name: "one-item-start", kind: "noise", about: "reading", why: "the readings of a single-item route; no form is ruled out", home: "reader joinSeries.inOrder#one-item-start" },
+      { anchor: "rank-joins.md#route-ao", says: "Standalone: `zaol` = *in no particular order* / *any order*; `zaom` = *not sure where to start*.", name: "standalone-in-no", kind: "noise", about: "reading", why: "the readings of a standalone route; no form is ruled out", home: "reader joinSeries.inOrder#standalone-in-no" },
+      { anchor: "rank-joins.md#route-ao", says: "Cue: `a`{data-form=parser.JOIN_SERIES.and} ≈ add, then `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank: *and then*.", name: "cue-add-then", kind: "noise", about: "cue", why: "a memory aid for the vowels; no form is ruled out", home: "cue parser.JOIN_SERIES.inOrder" },
+      { anchor: "rank-joins.md#rank-single-standalone", says: "Both tables hold the same eleven join words, generated from the arity rows; count the items before the join.", name: "both-tables-hold", kind: "noise", about: "pointer", why: "a pointer to the page's tables and how to look a join up in them; no form is ruled out", home: "drop" },
+      { anchor: "rank-joins.md#rank-single-standalone", says: "Standalone: `zol` = nothing on top (*no favorite*; + SHARED scale *there is no biggest*); `zuol` = nothing at the bottom (*no least-favorite*, no veto); neither = tied (that is `zoel`, *it's a draw*) or *whichever is on top* (that is `zor`); `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} = a fact about the set, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = you know of none.", name: "standalone-nothing-on", kind: "noise", about: "reading", why: "the readings of standalone rank joins; no form is ruled out", home: "reader joinSeries.rankMore#standalone-nothing-on (src/grammar/joins/clauses.ts)" },
+      { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "Both tables are generated from the arity rows.", name: "both-tables-are", kind: "noise", about: "pointer", why: "says where the page's tables come from; no form is ruled out", home: "drop" },
+      { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun).", name: "one-item-just", kind: "noise", about: "reading", why: "the readings of single-item set joins; no form is ruled out", home: "reader joinSeries.and#one-item-just (src/grammar/joins/lists.ts)" },
+      { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *(and possibly more)* on `am`, `uam`, `uem`, `um`.", name: "open-and-possibly", kind: "noise", about: "reading", why: "the reading of the open ending on these groups; no form is ruled out", home: "reader joinSeries.and#open-and-possibly (src/grammar/joins/lists.ts)" },
+      { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *as far as I know*, except `zuem` *anything offered*, named as the box's second `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} exception after plain `zem`; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `zan` *null* / *void* (with items, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase).", name: "standalone-nothing-vs", kind: "noise", about: "reading", why: "the readings of standalone set joins; no form is ruled out", home: "reader joinSeries.and#standalone-nothing-vs (src/grammar/joins/lists.ts)" },
+      { anchor: "set-joins.md#named-phrase-n", says: "A list that is no set phrase keeps its usual join ending.", kind: "noise", about: "advice", why: "advice on when to use `-n`; no form is ruled out", home: "choose reading.namedList" },
     ],
     order: [
       { anchor: "list-structure.md#a-word-for-the-whole-list", order: ["shared.distribute#shared-word-right", "sentence.subjectCoordPart.npConjunct (src/grammar/joins/lists.ts)", "joinlessRun (src/grammar/joins/lists.ts)", "sentence.npCoordPart.itemHook", "shared.distribute#that-hosts-right", "shared.distribute#two-shared-rules", "shared.scale#shared-by-join", "joinSeries.everythingBut (src/grammar/joins/clauses.ts)", "shared.scale#three-named-exceptions", "sentence.unit.hCoord (src/grammar/clause/modifiers.ts)"] },

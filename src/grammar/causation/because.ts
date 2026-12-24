@@ -125,6 +125,9 @@ export const grammar = {
         ["zazozon vudurul thohel blerulal.", "zazozon vudurul thewum blerulal."],
       ],
       differ: [["zazozon vowurol thohel blarl zalazun vezuvel.", "zazozon vowurol thohem blarl zalazun vezuvel."]],
+      choose: [
+        { anchor: "because-and-iff.md#closed-hinges", picks: [{ form: "`thohel`", when: "you start from *B is enough*" }, { form: "`thebel`", when: "you start from *B is needed*" }, { form: "`thewum`", when: "neither comes first" }] },
+      ],
     },
     {
       id: "overlay.iffEnough.adjective",
@@ -309,6 +312,10 @@ export const grammar = {
           differ: [["zazozon vudurul thahur blarl zalazun vezuyol.", "zazozon vudurul thahum blarl zalazun vezuyol."]],
         },
       },
+      choose: [
+        { anchor: "fault.md#fault", name: "could-not-have", picks: [{ form: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}", when: "the person could not have done otherwise (slipped, never told the rule)" }] },
+        { anchor: "fault.md#fault", name: "unsure-whether-there", picks: [], unsure: "`thahum`" },
+      ],
     },
   ],
   prose: {
@@ -351,12 +358,12 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "fault.md#fault", says: "Could not have done otherwise (slipped, never told the rule) → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}.", name: "could-not-have", kind: "noise", about: "advice", why: "advice on choosing the ending from what happened, which the `-l` sentence's reading (`overlay.becauseFault.stance`) implies; every ending parses" },
+      { anchor: "fault.md#fault", says: "Could not have done otherwise (slipped, never told the rule) → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}.", name: "could-not-have", kind: "noise", about: "advice", why: "advice on choosing the ending from what happened, which the `-l` sentence's reading (`overlay.becauseFault.stance`) implies; every ending parses", home: "choose overlay.clauseHinge.stance.fault#could-not-have" },
       { anchor: "fault.md#fault", says: "Hindsight makes an outcome look avoidable → ask whether it was before `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, for your own acts too.", name: "hindsight-makes-outcome", kind: "noise", about: "remark", why: "advice on judging fault before choosing `-l`; no form is ruled out" },
-      { anchor: "fault.md#fault", says: "Unsure whether there was fault → `thahum` (#when-unsure).", name: "unsure-whether-there", kind: "noise", about: "advice", why: "advice on which ending to choose when unsure, a pointer to knowing.md#when-unsure; every ending parses" },
-      { anchor: "because-and-iff.md#choosing-a-hinge", says: "choose a condition hinge by two questions: which way the link runs (condition is enough / outcome needs it / both) and whether the condition is claimed as a fact.", name: "choose-condition-hinge", kind: "noise", about: "advice", why: "advice on choosing among the hinges, whose readings the next sentences and their rows state; no form is ruled out" },
+      { anchor: "fault.md#fault", says: "Unsure whether there was fault → `thahum` (#when-unsure).", name: "unsure-whether-there", kind: "noise", about: "advice", why: "advice on which ending to choose when unsure, a pointer to knowing.md#when-unsure; every ending parses", home: "choose overlay.clauseHinge.stance.fault#unsure-whether-there" },
+      { anchor: "because-and-iff.md#choosing-a-hinge", says: "choose a condition hinge by two questions: which way the link runs (condition is enough / outcome needs it / both) and whether the condition is claimed as a fact.", name: "choose-condition-hinge", kind: "noise", about: "advice", why: "advice on choosing among the hinges, whose readings the next sentences and their rows state; no form is ruled out", home: "choose overlay.if.stance#choose-condition-hinge (src/grammar/causation/core.ts)" },
       { anchor: "because-and-iff.md#choosing-a-hinge", says: "Plain words keep ordinary endings (`zahul` a wall, `zewum` reciprocity).", name: "plain-words-keep", kind: "noise", about: "lexicon", why: "a lexicon gloss of the roots as plain words; no hinge form is ruled out" },
-      { anchor: "because-and-iff.md#closed-hinges", says: "Pick `thohel` starting from *B is enough*, `thebel` from *B is needed*, `thewum` when neither comes first.", kind: "noise", about: "advice", why: "advice on choosing among three forms that read alike (the `same` pairs of `overlay.iffEnough.stance` and `overlay.iffNeeded.stance` with `thewum`); each parses" },
+      { anchor: "because-and-iff.md#closed-hinges", says: "Pick `thohel` starting from *B is enough*, `thebel` from *B is needed*, `thewum` when neither comes first.", kind: "noise", about: "advice", why: "advice on choosing among three forms that read alike (the `same` pairs of `overlay.iffEnough.stance` and `overlay.iffNeeded.stance` with `thewum`); each parses", home: "choose overlay.iffEnough.stance" },
       { anchor: "because-and-iff.md#closed-hinges", says: "No closed form: *until*, *by*, *before*, *after*, *so* as a result, *although*, *whereas*, the *as of* hinges.", kind: "pending", why: "no field states that a spelling has no closed reading while it parses: the engine reads `thezel`, `hezel` and `harul` before a `bl-` noun as plain words (`th-zebra`, `h-zebra`, `h-timer`) and rejects them before `blarl` under `standInHost`, never as closed hinges; the open hand bullet on clause-hinge `-l` in § Closed-root endings (unassigned-reserved.md) keeps them, with no row" },
     ],
     order: [

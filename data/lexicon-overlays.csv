@@ -184,11 +184,11 @@ avunam,h,🏐,locative,opposite,locative opposite (facing one landmark over a ga
 avunam,g,🏐,locative,opposite,locative opposite (facing one landmark over a gap),two volleyball sides face each other over the net; opposite is facing the landmark over a gap,locative-relations.md#path-and-far-side,opposite
 uzurum,h,🌇,locative,beyond,locative beyond (on the far side of one landmark from the speaker),the sun sets on the far side of the horizon; beyond is the far side of the landmark from where the speaker stands,locative-relations.md#path-and-far-side,beyond
 uzurum,g,🌇,locative,beyond,locative beyond (on the far side of one landmark from the speaker),the sun sets on the far side of the horizon; beyond is the far side of the landmark from where the speaker stands,locative-relations.md#path-and-far-side,beyond
-ewem,h,🪞,likeness,like,likeness like (manner resemblance),mirror shows a reflection; like is resembling the model in /b/,clause.md#extra-nouns,like
-ewem,g,🪞,likeness,like,likeness like (type resemblance),mirror shows a reflection; like is a counterpart of the model in /b/,relations.md#likeness,like
-ewel,h,🪞,likeness,like.closed,likeness like closed (manner resemblance; like B and nothing else),mirror shows one reflection; -l keeps the model to B in /b/ alone,relations.md#like-nothing-else,likeClosed
-ewel,g,🪞,likeness,like.closed,likeness like closed (type resemblance; like B's and no one else's),mirror shows one reflection; -l keeps the model to B in /b/ alone,relations.md#like-nothing-else,likeClosed
-ewem,w,🪞,likeness,like,likeness like (degree match on the adjective after it),mirror shows a reflection; as … as matches the degree of the model in /b/,relations.md#likeness,like
+ewem,h,🪞,likeness,like,likeness like (manner resemblance),mirror shows a reflection; like is resembling the model B,clause.md#extra-nouns,like
+ewem,g,🪞,likeness,like,likeness like (type resemblance),mirror shows a reflection; like is resembling the model B,relations.md#likeness,like
+ewel,h,🪞,likeness,like.closed,likeness like closed (manner resemblance; like B and nothing else),mirror shows one reflection; -l stops the list of models at B alone,relations.md#like-nothing-else,likeClosed
+ewel,g,🪞,likeness,like.closed,likeness like closed (type resemblance; like B's and no one else's),mirror shows one reflection; -l stops the list of models at B alone,relations.md#like-nothing-else,likeClosed
+ewem,w,🪞,likeness,like,likeness like (degree match on the adjective after it),mirror shows a reflection; like is resembling the model B,relations.md#likeness,like
 eham,h,💱,exchange,in-exchange-for,exchange in-exchange-for (consideration / countervalue),currency arrows swap one for another; in-exchange-for is the other side of the swap in /b/,relations.md#exchange,inExchangeFor
 eham,g,💱,exchange,in-exchange-for,exchange in-exchange-for (consideration / countervalue),currency arrows swap one for another; in-exchange-for is the other side of the swap in /b/,relations.md#exchange,inExchangeFor
 anem,h,🪪,proxy,on-behalf-of,proxy on-behalf-of (authorized agency),id card stands as an authorized face; on-behalf-of is whose agency /b/ holds,relations.md#proxy,onBehalfOf
@@ -248,5 +248,5 @@ alam,cite,⌛,clause_hinge,after,same-role after (A after or behind B in time or
 alal,cite,⌛,clause_hinge,after,same-role after (A after B; B is the whole of it),the sand runs after the sand above it; -l closes the line at B,same-role-words.md#before-and-after,sameRoleAfter
 erom,cite,♊,clause_hinge,while,same-role while (A and B at the same time; both fill the role; maybe others too),gemini twins side by side; A and B at once in the same role,same-role-words.md#same-role-while,while
 erol,cite,♊,clause_hinge,while,same-role while closed (only while B),gemini twins side by side; -l keeps A to the time of B alone,same-role-words.md#same-role-while,whileOnly
-ewem,cite,🪞,likeness,like,same-role like (A like B; B fills the same role too as background; maybe others too),mirror shows a second one; B does the same as A,same-role-words.md#same-role-like,like
-ewel,cite,🪞,likeness,like,same-role like closed (like B and B alone),mirror shows a second one; -l keeps the likeness to B alone,same-role-words.md#same-role-like,likeClosed
+ewem,cite,🪞,likeness,like,same-role like (A like B; B fills the same role too as background; maybe others too),mirror shows a reflection; like is resembling the model B,same-role-words.md#same-role-like,like
+ewel,cite,🪞,likeness,like,same-role like closed (like B and B alone),mirror shows one reflection; -l stops the list of models at B alone,same-role-words.md#same-role-like,likeClosed

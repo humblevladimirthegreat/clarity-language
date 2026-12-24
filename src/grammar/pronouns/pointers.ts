@@ -11,7 +11,12 @@ export const grammar = {
       id: "word.xFamily.pointer",
       shape: "word",
       summary: "role pointer",
-      reader: "`←REACH-PART.WHICH` is a pointer: the participant or quality who had that part in an earlier event. `.same` the latest event with that part filled, `.other` the nearest one with someone else in it, `.self` this sentence's own, `.unsaid` the one whose filler was left unsaid. `.new` is a new one of that participant's kind, `.part` that participant's part in the event (what they did or had done to them). `z-←episode-agent.same` = they (the latest doer); `d-←episode-agent.self` = themself; `d-←episode-manner.same` = the way it was done; `d-←episode-event.same` = that event.",
+      reader: {
+        prompt: "`←REACH-PART.WHICH` is a pointer: the participant or quality who had that part in an earlier event. `.same` the latest event with that part filled, `.other` the nearest one with someone else in it, `.self` this sentence's own, `.unsaid` the one whose filler was left unsaid. `.new` is a new one of that participant's kind, `.part` that participant's part in the event (what they did or had done to them). `z-←episode-agent.same` = they (the latest doer); `d-←episode-agent.self` = themself; `d-←episode-manner.same` = the way it was done; `d-←episode-event.same` = that event.",
+        says: [
+          { anchor: "pronouns.md#role-pointers", says: "`-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = who it is isn't in this word.", name: "resume-says" },
+        ],
+      },
       placement: {
         scope: "word",
         positions: [
@@ -36,6 +41,9 @@ export const grammar = {
       ],
       accept: [{ text: "zazozon vowurol. zwuzer vehohel.", teach: true }, "zazozon dalazun vabuvul. zwuzerx vehohel."],
       reject: [],
+      choose: [
+        { anchor: "pronouns.md#role-pointers", name: "resume-usual-form", picks: [{ form: "resume", when: "most mentions" }, { form: "a role pointer", when: "a run of sentences about the same people, and *the other one* (`a`{data-form=form.vowelSeries.open})" }] },
+      ],
     },
     {
       id: "resolve.pointer.bound",

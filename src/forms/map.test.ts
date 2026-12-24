@@ -32,6 +32,9 @@ describe("forms map", () => {
     });
     const joined = tableOf('export const J = {\n  name: "parser.J",\n  members: [{ job: "both", parts: ["form.y.long", "\'q\'"] }],\n} satisfies FormTable;\n', "j.ts");
     assert.equal(spellingInventory([joined, part], "form,english,kind,anchor,cue,job\n", "sense_form,pos,emoji,kind,gloss,definition,mnemonic,anchor,job\n").sets["parser.J"]!["both"], "dazoq");
+    const cued = '{ job: "both", parts: ["form.y.long"], cue: "add" }';
+    assert.deepEqual(formTableOfSource(`export const J = { name: "parser.J", members: [${cued}] };`, "j.ts")?.members, [{ job: "both", parts: ["form.y.long"], cue: "add" }]);
+    assert.throws(() => formTableOfSource('export const J = { name: "parser.J", members: [{ job: "both", form: "a", cue: true }] };', "j.ts"), /is none of \{ job, form \}/);
     assert.throws(() => formTableOfSource('export const J = { name: "parser.J", members: [{ job: "both", parts: [] }] };', "j.ts"), /is none of \{ job, form \}/);
     assert.throws(() => formTableOfSource('export const J = { name: "parser.J", members: [{ job: "both", same: "form.y.long", part: "half" }] };', "j.ts"), /is none of \{ job, form \}/);
     assert.throws(() => formTableOfSource("export const X = { name: NAME, members: [] };", "x.ts"), /x\.ts:1 is no literal/);

@@ -61,6 +61,18 @@ export const grammar = {
         ["zeyel g#3e2 vowurol.", "zeyel g#300 vowurol."],
         ["zalazun g#1e0 blazozon vowurol.", "zalazun grobal blazozon vowurol."], ["zuzohel g#2,3 vuzuvem.", "zuzohel g#2e3 vuzuvem."],
       ],
+      reader: { says: [
+        { anchor: "generations.md#generation-counting", says: "`eK` = K steps deeper (descendants, nested deeper); `e-K` = K steps up (ancestors, enclosing layer).", name: "k-steps-deeper" },
+        { anchor: "generations.md#generation-counting", says: "Mantissa = which member of that generation's cohort, counted from the start or the end among that cohort only; no mantissa = the cohort as a whole (before a digitless exponent the mantissa picks the kind of value instead: special-values.md#infinity-zero-and-hyperbole).", name: "mantissa-which-member" },
+        { anchor: "generations.md#kin-generations", says: "generation numbers name close kin only, never a side branch (aunts, cousins, nieces): a cohort holds only the members attached at the same point of the family tree.", name: "generation-numbers-name" },
+        { anchor: "generations.md#kin-generations", says: "`growubal` (`e-1`) the layer directly above the focus = parents, not aunts / uncles; `growamol` (`e0`) the others under the same parent = siblings, not cousins; as a relative of someone it never names that person; `growabal` (`e1`) / `growadol` (`e2`) the focus's own children / grandchildren, not nieces / nephews.", name: "layer-directly-above" },
+        { anchor: "generations.md#kin-generations", says: "No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after a joined subject → each member is a sibling of the others: `zazozon zalazun zal growamol.` Mantissa = birth order over everyone in that generation, the focus counted too: `g#1e0` the eldest of that generation (`zalazun g#1e0 blazozon vowurol.` = Alazun, the eldest in Azozon's generation), `g#-1e0` the youngest, `g#2e1` second child; Azozon the firstborn → Azozon's siblings start at `g#2e0`.", name: "no-word-after" },
+        { anchor: "generations.md#kin-generations", says: "Cue: the number says how far up or down the tree; `/b/` says from whom.", name: "cue-number-says" },
+      ] },
+      choose: [
+        { anchor: "digitless-exponents.md#exponents", name: "default-engineering-notation", picks: [{ form: "engineering notation, usually a multiple of 3 (`27e6`)", when: "an exponent, by default" }] },
+        { anchor: "generations.md#kin-generations", name: "side-branch-steps", picks: [{ form: "steps through close kin, from the person to a close relative, then on from that relative to the one meant: aunt or uncle = two steps, a sibling of a parent (`zalazun growamol bleyel g#1e-1 blazozon vowurol.`)", when: "a side branch" }, { form: "not these forms, since they are not generations", when: "friends, bosses and other non-kin relations" }] },
+      ],
     },
     {
       id: "number.decimal",
@@ -204,14 +216,13 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "digitless-exponents.md#a-number-with-no-digits", says: "*Many*, *few*, *enough*, *too much* = comparatives, not number words.", kind: "noise", about: "contrast", why: "a pointer: these English words are comparatives, taught on their own pages; no Ageben form is ruled out" },
-      { anchor: "digitless-exponents.md#how-many", says: "Cue: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} names this member; marker vowel = count, place, or code.", kind: "noise", about: "cue", why: "a memory aid; it states no rule" },
-      { anchor: "digitless-exponents.md#exponents", says: "Default: engineering notation, exponents usually multiples of 3 (`27e6`).", name: "default-engineering-notation", kind: "noise", about: "advice", why: "advice on style: the exponent a writer usually picks; every exponent is accepted" },
-      { anchor: "digitless-exponents.md#exponents", says: "Cues: `a`{data-form=form.vowelSeries.open} ≈ add, `u`{data-form=form.vowelSeries.close} ≈ undo.", name: "cues-add-undo", kind: "noise", about: "cue", why: "a memory aid; it states no rule" },
-      { anchor: "digitless-exponents.md#group-separator", says: "Cue: `e`{data-form=form.vowelSeries.front} of `the`{data-form=form.numberWord.groupSeparator} = the vowel of order.", kind: "noise", about: "cue", why: "a memory aid; it states no rule" },
+      { anchor: "digitless-exponents.md#how-many", says: "Cue: `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} names this member; marker vowel = count, place, or code.", kind: "noise", about: "reading", why: "a memory aid; it states no rule", home: "reader number.digitless (src/grammar/numbers/core.ts)" },
+      { anchor: "digitless-exponents.md#exponents", says: "Default: engineering notation, exponents usually multiples of 3 (`27e6`).", name: "default-engineering-notation", kind: "noise", about: "advice", why: "advice on style: the exponent a writer usually picks; every exponent is accepted", home: "choose number.exponent#default-engineering-notation" },
+      { anchor: "digitless-exponents.md#exponents", says: "Cues: `a`{data-form=form.vowelSeries.open} ≈ add, `u`{data-form=form.vowelSeries.close} ≈ undo.", name: "cues-add-undo", kind: "noise", about: "cue", why: "a memory aid; it states no rule", home: "cue form.vowelSeries.open+form.vowelSeries.close" },
+      { anchor: "digitless-exponents.md#group-separator", says: "Cue: `e`{data-form=form.vowelSeries.front} of `the`{data-form=form.numberWord.groupSeparator} = the vowel of order.", kind: "noise", about: "cue", why: "a memory aid; it states no rule", home: "cue form.numberWord.groupSeparator" },
     ],
     order: [
-      { anchor: "digitless-exponents.md#a-number-with-no-digits", order: ["number.digitless#digitless-number-role (src/grammar/numbers/core.ts)", "number.digitless#unspecified-positive-amount (src/grammar/numbers/core.ts)", "number.digitless#endings-leave-amount (src/grammar/numbers/core.ts)", "number.digitless#soft-count-few (src/grammar/numbers/core.ts)", "number.digitless#mass-noun-some (src/grammar/numbers/core.ts)", "number.digitless#on-noun-group (src/grammar/numbers/core.ts)", "noise", "hostedJob (src/grammar/knowing/core.ts)", "numberResumeUnbound (src/grammar/numbers/markers.ts)"] },
+      { anchor: "digitless-exponents.md#a-number-with-no-digits", order: ["number.digitless#digitless-number-role (src/grammar/numbers/core.ts)", "number.digitless#unspecified-positive-amount (src/grammar/numbers/core.ts)", "number.digitless#endings-leave-amount (src/grammar/numbers/core.ts)", "number.digitless#soft-count-few (src/grammar/numbers/core.ts)", "number.digitless#mass-noun-some (src/grammar/numbers/core.ts)", "number.digitless#on-noun-group (src/grammar/numbers/core.ts)", "word.family.number#near-miss (src/grammar/numbers/core.ts)", "hostedJob (src/grammar/knowing/core.ts)", "numberResumeUnbound (src/grammar/numbers/markers.ts)"] },
       { anchor: "digitless-exponents.md#how-many", order: ["number.digitless#ask-for-number (src/grammar/numbers/core.ts)", "number.digitless#marker-kind-of (src/grammar/numbers/core.ts)", "link.answer (src/grammar/questions/core.ts)", "number.digitless#outside-question-same (src/grammar/numbers/core.ts)", "noise"] },
       { anchor: "digitless-exponents.md#how-big", order: ["wNoHost (src/grammar/clause/modifiers.ts)", "restrictor.sometimes (src/grammar/restrictors/core.ts)"] },
       { anchor: "digitless-exponents.md#exponents", order: ["number.exponent#exponent-power-of", "number.exponent#speech-positive-negative", "number.exponent#exponent-only-no", "number.decimal", "number.percent (src/grammar/numbers/measures.ts)", "number.exponent#no-exponent-always", "noise#default-engineering-notation", "noise#cues-add-undo"] },

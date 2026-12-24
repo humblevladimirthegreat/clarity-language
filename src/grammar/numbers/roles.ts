@@ -41,6 +41,12 @@ export const grammar = {
         { text: "zazozon zalazun zal dogozelx gragel hrubal bleyel vayebel.", teach: true },
       ],
       reject: [],
+      reader: { says: [
+        { anchor: "number-roles.md#number-as-adverb-by-marker", says: "`zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time.", name: "three-times-vs" },
+      ] },
+      choose: [
+        { anchor: "number-roles.md#number-as-adverb-by-marker", name: "channel-frequency-other", picks: [{ form: "a relation word + a `/b/` code (or `/ɡ/` on a noun)", when: "a channel, a frequency or another code" }] },
+      ],
     },
 
     // ---- the roles (their registry entries, src/grammar/registry.ts) ----
@@ -68,6 +74,9 @@ export const grammar = {
       ],
       reject: [],
       differ: [["zalazun dodoram vradol.", "zalazun dodoram vrudol."]],
+      choose: [
+        { anchor: "number-roles.md#number-as-verb-by-marker", picks: [{ form: "an ordinary verb + the number as object or adverb", when: "setting a quantity to a value" }, { form: "an ordinary verb + `h+N` / `h-N`", when: "multiplying or dividing" }] },
+      ],
     },
     {
       id: "number.pos.act",
@@ -91,6 +100,9 @@ export const grammar = {
         "yragel. yrager.",
       ],
       reject: [],
+      choose: [
+        { anchor: "number-roles.md#number-as-interjection-by-marker", picks: [{ form: "`re`{data-form=form.numberMarker.label} (`y_3`)", when: "English *Three!* as a score or count" }, { form: "`ra`{data-form=form.numberMarker.plus} (`yragel`)", when: "*Three more!*" }] },
+      ],
     },
     {
       id: "number.pos.joiner",
@@ -114,6 +126,9 @@ export const grammar = {
       ],
       reject: [],
       differ: [["xradol zazozon veruvol.", "xrudol zazozon veruvol."]],
+      reader: { says: [
+        { anchor: "number-roles.md#number-as-discourse-marker-by-marker", says: "Marker never says for or against: say that in ordinary words or with evidentiality on the claim." },
+      ] },
     },
     {
       id: "number.pos.stance",
@@ -143,6 +158,9 @@ export const grammar = {
       ],
       reject: [],
       differ: [["zalazun vowurol thral.", "zalazun vowurol thrul."]],
+      reader: { says: [
+        { anchor: "special-values.md#special-number-as-stance", says: "Plain numbers stay estimates: `th+100`, `thramol`." },
+      ] },
     },
 
     // ---- the stacked markers (stacked-markers.md) ----
@@ -183,6 +201,9 @@ export const grammar = {
       ],
       reject: [],
       differ: [["zanal grodol vuzuvem.", "zanal gruodol vuzuvem."]],
+      reader: { says: [
+        { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", says: "`g#-1` = the last one, framed as counting from the end." },
+      ] },
     },
     {
       id: "number.marker.negativeLabel",
@@ -545,13 +566,13 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "number-roles.md#number-as-verb-by-marker", says: "Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`.", kind: "noise", about: "advice", why: "translation advice: which ordinary verb and number word render *set*, *multiply* and *divide*; no form is ruled out" },
-      { anchor: "number-roles.md#number-as-adverb-by-marker", says: "`zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time.", name: "three-times-vs", kind: "noise", about: "reading", why: "an example pair glossing a count against a rank; the sentence before states the markers" },
-      { anchor: "number-roles.md#number-as-adverb-by-marker", says: "Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun).", name: "channel-frequency-other", kind: "noise", about: "advice", why: "translation advice: where a channel or another code goes; an `h_` word is read as a clock time, which number.pos.adverb states" },
-      { anchor: "number-roles.md#number-as-interjection-by-marker", says: "English *Three!* as a score or count = `re`{data-form=form.numberMarker.label} (`y_3`); *Three more!* = `ra`{data-form=form.numberMarker.plus} (`yragel`).", kind: "noise", about: "advice", why: "translation advice: which marker renders English *Three!* and *Three more!*; the markers sentence states each reading" },
-      { anchor: "number-roles.md#number-as-discourse-marker-by-marker", says: "Marker never says for or against: say that in ordinary words or with evidentiality on the claim.", kind: "noise", about: "reading", why: "a gloss of what the marker leaves out, and advice on saying it; no form is ruled out" },
-      { anchor: "number-roles.md#number-as-degree", says: "*Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor).", kind: "noise", about: "contrast", why: "a pointer to the equative's factor, which a later page teaches; number.reserved.degreeCount's advice names it" },
-      { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", says: "`g#-1` = the last one, framed as counting from the end.", kind: "noise", about: "reading", why: "a gloss of what `g#-1` names; no form is ruled out" },
+      { anchor: "number-roles.md#number-as-verb-by-marker", says: "Set a quantity to a value → ordinary verb + number as object or adverb; multiply / divide → ordinary verb + `h+N` / `h-N`.", kind: "noise", about: "advice", why: "translation advice: which ordinary verb and number word render *set*, *multiply* and *divide*; no form is ruled out", home: "choose number.pos.verb" },
+      { anchor: "number-roles.md#number-as-adverb-by-marker", says: "`zalazun vowurol hragel.` three times vs `zalazun vowurol hrogel.` for the third time.", name: "three-times-vs", kind: "noise", about: "reading", why: "an example pair glossing a count against a rank; the sentence before states the markers", home: "reader word.reading.number#three-times-vs" },
+      { anchor: "number-roles.md#number-as-adverb-by-marker", says: "Channel, frequency, other codes → relation word + `/b/` code (or `/ɡ/` on a noun).", name: "channel-frequency-other", kind: "noise", about: "advice", why: "translation advice: where a channel or another code goes; an `h_` word is read as a clock time, which number.pos.adverb states", home: "choose word.reading.number#channel-frequency-other" },
+      { anchor: "number-roles.md#number-as-interjection-by-marker", says: "English *Three!* as a score or count = `re`{data-form=form.numberMarker.label} (`y_3`); *Three more!* = `ra`{data-form=form.numberMarker.plus} (`yragel`).", kind: "noise", about: "advice", why: "translation advice: which marker renders English *Three!* and *Three more!*; the markers sentence states each reading", home: "choose number.pos.act" },
+      { anchor: "number-roles.md#number-as-discourse-marker-by-marker", says: "Marker never says for or against: say that in ordinary words or with evidentiality on the claim.", kind: "noise", about: "reading", why: "a gloss of what the marker leaves out, and advice on saying it; no form is ruled out", home: "reader number.pos.joiner" },
+      { anchor: "number-roles.md#number-as-degree", says: "*Twice as big* = the factor, the `/h/` number `hradol`, placed after the adjective of an equative (taught later, with the factor).", kind: "noise", about: "contrast", why: "a pointer to the equative's factor, which a later page teaches; number.reserved.degreeCount's advice names it", home: "near number.reserved.degreeCount" },
+      { anchor: "stacked-markers.md#from-the-end-end-relative-ordinal-marker-uo", says: "`g#-1` = the last one, framed as counting from the end.", kind: "noise", about: "reading", why: "a gloss of what `g#-1` names; no form is ruled out", home: "reader number.marker.ordinalEnd" },
     ],
     order: [
       { anchor: "number-roles.md#number-as-verb-by-marker", order: ["number.pos.verb#number-on-verb", "number.pos.verb#object-what-is", "number.pos.verb#no-object-grow", "noise", "number.pos.verb#endings-about-that"] },

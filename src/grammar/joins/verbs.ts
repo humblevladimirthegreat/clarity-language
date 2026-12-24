@@ -46,6 +46,9 @@ export const grammar = {
         ["zazozon vowurol hodaxol veruvol val.", "zazozon hodaxol vowurol veruvol val."],
       ],
       differ: [["zazozon vugudol dabedal vozedal val.", "zazozon vugudol vozedal val dabedal."]],
+      reader: { says: [
+        { anchor: "verb-and-stance-joins.md#vp-clause-forms", says: "Vowel and ending keep their phrase-list meanings: `val` listed acts only, `vam` and possibly more, `var` an act not named; `vol` rank = earlier act preferred (would rather walk than run); `vaol` = steps in order, the first item is the start; `vel` exactly one; `vul` neither." },
+      ] },
     },
     {
       id: "sentence.vpItemUnit.objectCoord",
@@ -315,6 +318,11 @@ export const grammar = {
         ["zazozon vowurol thomam thul.", "thomam zazozon vowurol thul."],
         ["zazozon vowurol thahum blerulal thohem blalazun thol.", "zazozon vowurol thahum blerulal thohem blalazun thuol."],
       ],
+      reader: { says: [
+        { anchor: "verb-and-stance-joins.md#stance-joins", says: "Vowels as on a phrase list: `thal` these grounds and no others (`zazozon vowurol thahum blerulal thohem blalazun thal.`; open `tham` = *(and possibly more)*), `thel` one of these grounds, not both, `thael` at least one of them (*and/or*), `thol` first ground is the main one, `thuol` first is the weakest, `thaol` the order the grounds arose, `thual` every ground but these, `thuel` any ground but these, `thoel` equal weight.", name: "vowels-as-on" },
+        { anchor: "verb-and-stance-joins.md#stance-joins", says: "One ground + `thal` closes the list of grounds (`zazozon vowurol thahum blerulal thal.` = because of the rain, and for no other reason); *only because* = `thebem thahum`, the claim needs the ground.", name: "one-ground-closes" },
+        { anchor: "verb-and-stance-joins.md#stance-joins", says: "`thar` asks for the speaker's grounds; what caused the event = `thahum blar`.", name: "asks-for-speaker" },
+      ] },
     },
     {
       id: "sentence.hJoinClose.JoinH",
@@ -555,10 +563,10 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "verb-and-stance-joins.md#vp-clause-forms", says: "Vowel and ending keep their phrase-list meanings: `val` listed acts only, `vam` and possibly more, `var` an act not named; `vol` rank = earlier act preferred (would rather walk than run); `vaol` = steps in order, the first item is the start; `vel` exactly one; `vul` neither.", kind: "noise", about: "reading", why: "It glosses the join vowels and endings on `/v/`; no form is ruled out." },
-      { anchor: "verb-and-stance-joins.md#stance-joins", says: "Vowels as on a phrase list: `thal` these grounds and no others (`zazozon vowurol thahum blerulal thohem blalazun thal.`; open `tham` = *(and possibly more)*), `thel` one of these grounds, not both, `thael` at least one of them (*and/or*), `thol` first ground is the main one, `thuol` first is the weakest, `thaol` the order the grounds arose, `thual` every ground but these, `thuel` any ground but these, `thoel` equal weight.", name: "vowels-as-on", kind: "noise", about: "reading", why: "It glosses each join vowel after stance words; no form is ruled out." },
-      { anchor: "verb-and-stance-joins.md#stance-joins", says: "One ground + `thal` closes the list of grounds (`zazozon vowurol thahum blerulal thal.` = because of the rain, and for no other reason); *only because* = `thebem thahum`, the claim needs the ground.", name: "one-ground-closes", kind: "noise", about: "reading", why: "It gives the one-ground reading of `thal` and points to `thebem thahum` for *only because*; no form is ruled out." },
-      { anchor: "verb-and-stance-joins.md#stance-joins", says: "`thar` asks for the speaker's grounds; what caused the event = `thahum blar`.", name: "asks-for-speaker", kind: "noise", about: "reading", why: "It glosses `thar` and points to `thahum blar` for the event's cause; no form is ruled out." },
+      { anchor: "verb-and-stance-joins.md#vp-clause-forms", says: "Vowel and ending keep their phrase-list meanings: `val` listed acts only, `vam` and possibly more, `var` an act not named; `vol` rank = earlier act preferred (would rather walk than run); `vaol` = steps in order, the first item is the start; `vel` exactly one; `vul` neither.", kind: "noise", about: "reading", why: "It glosses the join vowels and endings on `/v/`; no form is ruled out.", home: "reader sentence.vpCoordPart.vpItemUnit" },
+      { anchor: "verb-and-stance-joins.md#stance-joins", says: "Vowels as on a phrase list: `thal` these grounds and no others (`zazozon vowurol thahum blerulal thohem blalazun thal.`; open `tham` = *(and possibly more)*), `thel` one of these grounds, not both, `thael` at least one of them (*and/or*), `thol` first ground is the main one, `thuol` first is the weakest, `thaol` the order the grounds arose, `thual` every ground but these, `thuel` any ground but these, `thoel` equal weight.", name: "vowels-as-on", kind: "noise", about: "reading", why: "It glosses each join vowel after stance words; no form is ruled out.", home: "reader sentence.hCoordPart.hJoinClose#vowels-as-on" },
+      { anchor: "verb-and-stance-joins.md#stance-joins", says: "One ground + `thal` closes the list of grounds (`zazozon vowurol thahum blerulal thal.` = because of the rain, and for no other reason); *only because* = `thebem thahum`, the claim needs the ground.", name: "one-ground-closes", kind: "noise", about: "reading", why: "It gives the one-ground reading of `thal` and points to `thebem thahum` for *only because*; no form is ruled out.", home: "reader sentence.hCoordPart.hJoinClose#one-ground-closes" },
+      { anchor: "verb-and-stance-joins.md#stance-joins", says: "`thar` asks for the speaker's grounds; what caused the event = `thahum blar`.", name: "asks-for-speaker", kind: "noise", about: "reading", why: "It glosses `thar` and points to `thahum blar` for the event's cause; no form is ruled out.", home: "reader sentence.hCoordPart.hJoinClose#asks-for-speaker" },
     ],
     order: [
       { anchor: "verb-and-stance-joins.md#vp-clause-forms", order: ["clauseSingleItem (src/grammar/joins/clauses.ts)", "noise", "stackedJoinResume", "sentence.vpCoordPart.vpItemUnit#items-item-verb", "reading.verbFirstItem", "sentence.vJoinClose.sharedAfterJoin", "verbSharedOwn", "sentence.vpCoordPart.vpItemUnit#stance-word-and", "reading.verbSharedNoun", "sentence.clause.midJoin (src/grammar/joins/clauses.ts)"] },

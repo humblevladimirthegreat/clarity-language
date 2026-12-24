@@ -140,6 +140,7 @@ export const grammar = {
       agentText: [
         { anchor: "speech-moves.md#vocative", says: "A `/y/` word in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is always a call: `yalazun.` = Alazun!", name: "word-in-is" },
         { anchor: "speech-moves.md#vocative", says: "Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `yagayun`.", name: "call-by-kind" },
+        { anchor: "speech-moves.md#vocative", says: "Greeting = the speaker's own name as a citation, no role letter (`SELFn.`).", name: "near-miss" },
       ],
       accept: [{ text: "yalazun.", teach: true }, { text: "yalon golowon.", teach: true }, { text: "yagayun.", teach: true }],
       reject: [],
@@ -239,6 +240,13 @@ export const grammar = {
       },
       accept: [{ text: "yalazun. zawan vowurol.", teach: true }],
       reject: [],
+      reader: { says: [
+        { anchor: "pronouns.md#generic-pronoun", says: "Claims nothing about a particular individual or about the listener: `zeyen vezuvel.` = one sleeps vs `zawan vezuvel.` = you, the person listening, sleep.", name: "claims-nothing-about" },
+        { anchor: "pronouns.md#generic-pronoun", says: "Other endings keep their own senses: `eyel` a person (`zeyel vezuvel.` = a person sleeps), `eyem` humanity.", name: "other-endings-keep" },
+      ] },
+      choose: [
+        { anchor: "pronouns.md#generic-pronoun", name: "speaker-chooses-between", picks: [{ form: "`zeyen`", when: "a general claim" }, { form: "*I*", when: "your own experience" }] },
+      ],
     },
 
     // ---- reactions (turn-word-rules.ts `turnWord`; scope.ts `edgeFrames`) ----
@@ -380,6 +388,13 @@ export const grammar = {
       // An act word after a call or a reaction, never before one.
       reject: ["yol yalazun vowurol.", "yol yemel vowurol."],
       prefer: { preferSlot: "actWords", realize: "actOrder" },
+      reader: { says: [
+        { anchor: "sentence-linkers.md#past-a-period", says: "`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} on an act word or yes / no = how firmly you stand behind it (closed / soft, open); firm implies `yal`, soft implies `yam`." },
+      ] },
+      choose: [
+        { anchor: "firm-soft.md#firm-or-soft-act", picks: [], unsure: "`-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}" },
+        { anchor: "more-turn-words.md#command-property", picks: [{ form: "the verb root: `yol vuyulom` = take care", when: "the doing, not the state" }] },
+      ],
     },
     // A turn of act words with no body and no polar word after them whose first word states, commands or forbids
     // (`enforceResult`, enforce.ts): the first word is the act, with nothing to act on. Only a question word stands alone
@@ -625,6 +640,7 @@ export const grammar = {
         { anchor: "sentence-linkers.md#sentence-linkers", says: "A sentence starting with `xan` reads as one starting with `xevewom` (same link, topic cleared); with `xun`, as `xevewom` and the clause denied as `vul` denies it (`zazozon vehohel. xun zazozor vowurol.` = Azozon sits.", name: "sentence-starting-with" },
         { anchor: "sentence-linkers.md#sentence-linkers", says: "A linker reaches back to one sentence, the one ending at the period before it; several claims → clause-join them into that sentence (`zodozel vowurol xam zogozel veruvol. xahom zalazun vehohel.`).", name: "linker-reaches-back" },
         { anchor: "sentence-linkers.md#sentence-linkers", says: "Linker and topic word never share a sentence: topic word as its own sentence, then the linker (`xazozon. xezem zalazun veruvol.`).", name: "linker-and-topic" },
+        { anchor: "sentence-linkers.md#continue-x-overview", says: "Discourse hook: no first letter → not an `/x/` word, takes hook endings; hook `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} titles a proper-name phrase.", name: "discourse-hook-no" },
       ],
       accept: [
         { text: "zodozel vowurol. xahom zogozel veruvol.", teach: true },
@@ -706,18 +722,17 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "speech-moves.md#turn-y", says: "turn = one speech move (statement, question, command, other act; also talk only to yourself).", kind: "noise", about: "remark", why: "a definition of *turn*; no form is ruled out" },
-      { anchor: "speech-moves.md#vocative", says: "Greeting = the speaker's own name as a citation, no role letter (`SELFn.`).", kind: "noise", about: "contrast", why: "a pointer to the greeting of word-endings.md, whose own rows state its form" },
-      { anchor: "speech-moves.md#turn-edge", says: "Later pages add their own slot to this template.", kind: "noise", about: "pointer", why: "a pointer to later pages; no form is ruled out" },
+      { anchor: "speech-moves.md#turn-edge", says: "Later pages add their own slot to this template.", kind: "noise", about: "pointer", why: "a pointer to later pages; no form is ruled out", home: "drop" },
       { anchor: "speech-moves.md#continue-x", says: "Therefore a cat runs.", name: "therefore-cat-runs", kind: "noise", about: "remark", why: "the second sentence of the example's English gloss; no rule" },
       { anchor: "speech-moves.md#continue-x", says: "Does a cat run?", name: "does-cat-run", kind: "noise", about: "remark", why: "the second sentence of the example's English gloss; no rule" },
-      { anchor: "firm-soft.md#firm-or-soft-act", says: "Unsure how firmly to hold an act → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing.md#when-unsure).", kind: "noise", about: "advice", why: "advice on which ending to choose; no form is ruled out" },
+      { anchor: "firm-soft.md#firm-or-soft-act", says: "Unsure how firmly to hold an act → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing.md#when-unsure).", kind: "noise", about: "advice", why: "advice on which ending to choose; no form is ruled out", home: "choose sentence.leftEdge.Force" },
       { anchor: "speech-moves.md#vocative", says: "A call only says who is addressed, never changes the claim → it changes nothing a stance word says.", kind: "pending", why: "only the `call` family's `order: commutes` (`speech/frames.ts`) says a call and a stance word cover each other either way, and `--prose` counts no family row's cite as backing" },
     ],
     order: [
       { anchor: "firm-soft.md#firm-or-soft-act", order: ["sentence.leftEdge.Force#act-word-act", "force.rankMore#you-stand-behind", "force.and#vowel-picks-act", "force.and#write-act-word", "sentence.leftEdge.Force#each-soft-word", "noise", "force.and#may-still-states", "force.rankMore#let-s-with", "polar.starter (src/grammar/questions/polar.ts)", "turnSeriesCall", "sentence.leftEdge.Hook (src/grammar/hooks/discourse.ts)"] },
       { anchor: "firm-soft.md#act-for-now", order: ["force.and#third-act-word", "force.and#provisional-statement-as", "force.orExactlyOne", "force.rankMore#command-for-now", "force.not#hold-off-don", "force.not#contrast-forbids-outright", "force.rankMore#is-not-soft", "sentence.leftEdge.Force"] },
       { anchor: "speech-moves.md#turn-y", order: ["noise", "turnMidSentence#word-starts-new", "turnMidSentence#word-after-finished", "turnMidSentence#period-closes-body", "finalPeriod"] },
-      { anchor: "speech-moves.md#vocative", order: ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative#word-in-is", "token.yVocative", "noise", "sentence.turnWord.gPackage", "sentence.turnWord.Vocative#call-by-kind", "pending", "turnMidSentence", "link.listener"] },
+      { anchor: "speech-moves.md#vocative", order: ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative#word-in-is", "token.yVocative", "sentence.turnWord.Vocative#near-miss", "sentence.turnWord.gPackage", "sentence.turnWord.Vocative#call-by-kind", "pending", "turnMidSentence", "link.listener"] },
       { anchor: "speech-moves.md#interjections-reactions", order: ["sentence.reaction.Interjection", "token.yInterjection", "sentence.reaction.gPackage", "sentence.leftEdge.reaction"] },
       { anchor: "speech-moves.md#speech-act-statement-question-command", order: ["token.force", "sentence.leftEdge.Force#act-word-vowel", "force.and", "sentence.leftEdge.Force#call-can-come"] },
       { anchor: "speech-moves.md#turn-edge", order: ["sentence.leftEdge.Force", "turnMidSentence", "noise"] },

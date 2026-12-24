@@ -82,6 +82,9 @@ export const grammar = {
         ["xazozon dalazun vayebel.", "xazozon zalen dalazun vayebel."],
         ["zazozon dodozel vayebel. xodozer zalen veruvol.", "zazozon dodozel vayebel. xodozel zalen veruvol."],
       ],
+      choose: [
+        { anchor: "topic.md#topic-return", picks: [{ form: "`xazozon`", when: "the listener should hear something new" }, { form: "`xazozor`, which picks the same person", when: "the listener should hear a way back" }] },
+      ],
     },
     {
       // A topic pronoun with no topic set: a topic binding with no antecedent. `enforceBindings` (src/parse/enforce-binding.ts)
@@ -228,7 +231,7 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "topic.md#topic-resets", says: "introduce, return, clear each start a new topic stretch = the sentences from that change to the next one; the change sets only the topic.", kind: "noise", about: "remark", why: "defines the topic stretch; what a change leaves alone is the next sentence's rule" },
-      { anchor: "topic.md#topic-return", says: "Names: `xazozon` and `xazozor` pick the same person → choose by what the listener should hear, something new or a way back.", kind: "noise", about: "advice", why: "advice on choosing between two forms that both parse and both read as the same person; no form is ruled out" },
+      { anchor: "topic.md#topic-return", says: "Names: `xazozon` and `xazozor` pick the same person → choose by what the listener should hear, something new or a way back.", kind: "noise", about: "advice", why: "advice on choosing between two forms that both parse and both read as the same person; no form is ruled out", home: "choose resolve.topic.bound" },
     ],
     order: [
       { anchor: "topic.md#topic", order: ["topicUnbound#topic-set-only", "topicUnbound#conversation-starts-with", "reserved.topicOnlyQuestion (src/grammar/questions/polar.ts)", "topicUnbound#return-whole-stem", "topicUnbound#clear-no-topic", "topicUnbound#persists-through-clause", "linkerMidSentence (src/grammar/dependents/linkers.ts)", "topicUnbound#one-topic-at", "resolve.topic.bound#person-topics-fixed", "resolve.topic.bound#topic-word-needs"] },

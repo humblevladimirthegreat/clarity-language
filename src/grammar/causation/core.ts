@@ -75,6 +75,7 @@ export const grammar = {
         { anchor: "usually-vs-must.md#how-things-work", says: "Shape: general claim + hinge + `blarl`, condition in the next sentence; a `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resume of the kind there = that same one, each member in turn.", name: "shape-general-claim" },
         { anchor: "usually-vs-must.md#how-things-work", says: "`thohem` there → one way only (`zual geyel gwozeduyol thohem blarl zeyer veduyol.`).", name: "there-one-way" },
         { anchor: "usually-vs-must.md#how-things-work", says: "Channel stays on the main sentence and backs everything the sentence claims, the condition included, on either side of the fence; its place before or after the fence matters as above; first, before the fence and the hinge → the whole generalization (`thubol zual gogozel vezuvel thohem blarl zogozer guzemel.`).", name: "channel-stays-on" },
+        { anchor: "causation.md#if", says: "Near misses: *if* meaning *whether* → `derl` (`zalazun vayebel derl zazozon vowurol.`); test: swap *whether* for *if*, same meaning → `derl`.", name: "near-misses-if" },
       ],
       accept: [
         { text: "zazozon vowurol thohem blerulal.", teach: true },
@@ -103,6 +104,9 @@ export const grammar = {
         ["zual geyel gwozeduyol thohem blarl zeyer veduyol.", "zual geyel gwozeduyol thewum blarl zeyer veduyol."],
         // A channel first covers the whole generalization, the condition included; after the fence, each case.
         ["thubol zual gogozel vezuvel thohem blarl zogozer guzemel.", "zual gogozel vezuvel thubol thohem blarl zogozer guzemel."],
+      ],
+      choose: [
+        { anchor: "because-and-iff.md#choosing-a-hinge", name: "choose-condition-hinge", picks: [{ form: "*if*", when: "the condition is enough" }, { form: "*only if*", when: "the outcome needs it" }, { form: "*if and only if*", when: "both" }, { form: "*because*", when: "the condition is claimed as a fact" }] },
       ],
     },
     {
@@ -162,6 +166,9 @@ export const grammar = {
       accept: [{ text: "zazozon vowurol thebem blerulal.", teach: true }, "zazozon vowurol thebem blarl zalazun vezuvel."],
       reject: [],
       differ: [["zazozon vowurol thebem blerulal.", "zazozon vowurol thohem blerulal."]],
+      choose: [
+        { anchor: "causation.md#only-if", name: "choose-by-two", picks: [{ form: "*if*", when: "the condition is enough" }, { form: "*only if*", when: "the outcome needs it" }, { form: "*if and only if*", when: "both" }] },
+      ],
     },
     {
       id: "overlay.onlyIf.adjective",
@@ -260,6 +267,7 @@ export const grammar = {
         { anchor: "cause.md#make", says: "A hinge after `thewom` → the `/b/` belongs to the hinge and names the condition (`thewom thahum blavulul`); no hinge for *make*: with no hinge the `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word is CAUSE's own `/b/` job, naming the causer (the person who makes someone act), while a noun after a because hinge names an act or a thing.", name: "hinge-after-belongs" },
         { anchor: "cause.md#make", says: "The same holds after `thohem`: *if Azozon speaks, that is what makes Alazun speak* = what Azozon does after `blarl` (`zalazun vezuyol thewom thohem blarl zazozon vezuyol.`).", name: "same-holds-after" },
         { anchor: "usually-vs-must.md#how-things-work", says: "`thewom` right before the hinge → the condition is how the result is produced: `zual gogozel vezuvel thewom thohem blarl zogozer guzemel.`; without it the mechanism is unstated (`zual gogozel vezuvel thohem blarl zogozer guzemel.`)." },
+        { anchor: "usually-vs-must.md#how-things-work", says: "Near misses: not today's report → FORMER (`zazozon hual vowurol helam.`); a demand → say word (`zual gogozel vezuvel hwuvom.`); *maybe* → MAY (`thomam zual gogozel vezuvel.`).", name: "near-miss" },
       ],
       accept: [
         { text: "zalazun vobuvul thewom thahum blavulul.", teach: true },
@@ -279,6 +287,9 @@ export const grammar = {
         ["zazozon vowurol thewom thahum blerulal.", "zazozon vowurol thewom thohem blerulal."],
         ["zalazun vezuyol thewom blazozon.", "zalazun vezuyol thewom thahum blazozon."],
       ],
+      reader: { says: [
+        { anchor: "cause.md#make", says: "It reports the instruction only and leaves open whether Alazun speaks; to say Alazun did, add it as its own sentence (`zazozon vezuyol balazun dorl vezuyol. zalazun vezuyol.`)." },
+      ] },
     },
     {
       id: "overlay.cause.nextDescriber",
@@ -341,16 +352,15 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "causation.md#if", says: "Noun `zohel` = a door.", name: "noun-door", kind: "noise", about: "lexicon", why: "a lexicon gloss of the root as a noun; no form rule" },
-      { anchor: "causation.md#if", says: "Near misses: *if* meaning *whether* → `derl` (`zalazun vayebel derl zazozon vowurol.`); test: swap *whether* for *if*, same meaning → `derl`.", name: "near-misses-if", kind: "noise", about: "contrast", why: "advice on translating English *if* meaning *whether*, a pointer to `derl`, which dependents.md owns; no hinge form is ruled out" },
-      { anchor: "causation.md#only-if", says: "Choose by two questions: is the condition enough, and does the outcome need it.", name: "choose-by-two", kind: "noise", about: "advice", why: "advice on choosing among the three hinges, whose readings their rows state; no form is ruled out" },
+      { anchor: "causation.md#only-if", says: "Choose by two questions: is the condition enough, and does the outcome need it.", name: "choose-by-two", kind: "noise", about: "advice", why: "advice on choosing among the three hinges, whose readings their rows state; no form is ruled out", home: "choose overlay.onlyIf.stance#choose-by-two" },
       { anchor: "causation.md#only-if", says: "Noun `zebel` = a paper-roll.", name: "noun-paper-roll", kind: "noise", about: "lexicon", why: "a lexicon gloss of the root as a noun; no form rule" },
       { anchor: "cause.md#mechanism", says: "Plain words: `zewol` a machine, `vewol` to operate / engage.", kind: "noise", about: "lexicon", why: "a lexicon gloss of the root as plain words; no form rule" },
-      { anchor: "cause.md#make", says: "It reports the instruction only and leaves open whether Alazun speaks; to say Alazun did, add it as its own sentence (`zazozon vezuyol balazun dorl vezuyol. zalazun vezuyol.`).", kind: "noise", about: "reading", why: "a gloss of what the `dorl` stand-in claims (stand-in-vowels.md owns it), which the solver follows (`yel zalazun vezuyol.` unknown), and advice to state the act as its own sentence; no form rule" },
+      { anchor: "cause.md#make", says: "It reports the instruction only and leaves open whether Alazun speaks; to say Alazun did, add it as its own sentence (`zazozon vezuyol balazun dorl vezuyol. zalazun vezuyol.`).", kind: "noise", about: "reading", why: "a gloss of what the `dorl` stand-in claims (stand-in-vowels.md owns it), which the solver follows (`yel zalazun vezuyol.` unknown), and advice to state the act as its own sentence; no form rule", home: "reader overlay.cause.stance" },
       { anchor: "causation.md#if", says: "Command or request + *if* limits the instruction to that case; the pair stays last (`yol vowurol thohem blarl zalazun vehohel.`).", kind: "pending", why: "the evaluator runs it so (the *if* / *only if* row of `COMPOSES`, host.ts: the condition asked once, the act only on *yes*), but no row field states how a command composes with a hinge, and the solver leaves a command unread (`noRow edge:force`)" },
       { anchor: "causation.md#only-if", says: "Command + `thebem blarl` reads as `thohem blarl` does: the condition is checked once, when the command is carried out, and nothing is done if it doesn't hold or can't be told; the two give the same instruction there, so either may be used (`yol vowurol thebem blarl zalazun vehohel.`).", kind: "pending", why: "the evaluator runs both alike (one `COMPOSES` row in host.ts for *if* and *only if*: the condition asked once, the act only on *yes*), but no row field states how a command composes with a hinge; a `same` pair would fail, since the reader keeps each hinge's own sense" },
     ],
     order: [
-      { anchor: "causation.md#if", order: ["overlay.if.stance#if-hinge-root", "overlay.if.stance#condition-is-enough", "overlay.if.stance#hinge-letter-follows", "overlay.if.stance#whole-sentence-condition", "overlay.if.stance#may-first-covers", "pending", "overlay.if.stance#question-if-asks", "noise#noun-door", "noise#near-misses-if"] },
+      { anchor: "causation.md#if", order: ["overlay.if.stance#if-hinge-root", "overlay.if.stance#condition-is-enough", "overlay.if.stance#hinge-letter-follows", "overlay.if.stance#whole-sentence-condition", "overlay.if.stance#may-first-covers", "pending", "overlay.if.stance#question-if-asks", "noise#noun-door", "overlay.if.stance#near-misses-if"] },
       { anchor: "causation.md#only-if", order: ["overlay.onlyIf.stance#only-if-needs", "overlay.onlyIf.stance#outcome-cannot-hold", "overlay.onlyIf.stance#contrast-hinge-alone", "overlay.iff.stance", "pending", "noise#choose-by-two", "noise#noun-paper-roll"] },
       { anchor: "cause.md#mechanism", order: ["overlay.cause.stance#cause-root-as", "overlay.cause.stance#right-before-hinge", "overlay.cause.stance#contrast-fire-named", "overlay.cause.stance#english-habit-triggered", "overlay.cause.nextDescriber", "noise"] },
       { anchor: "cause.md#make", order: ["overlay.cause.stance#make-someone-do", "overlay.cause.stance#one-who-does", "overlay.cause.stance#hinge-after-belongs", "overlay.cause.stance#same-holds-after", "standIn.to (src/grammar/dependents/stand-in-vowels.ts)", "noise"] },

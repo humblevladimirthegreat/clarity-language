@@ -48,6 +48,12 @@ export const grammar = {
         ["zalazun haram vudurul.", "zalazun vudurul."],
         ["zalazun thevum haram vudurul.", "zalazun thevum vudurul."],
       ],
+      reader: { says: [
+        { anchor: "residue-and-former.md#residue", says: "After a norm-breaking act, `haram` = the outcome is still in effect, nothing more; that the act still counts against the person = fault + a feeling.", name: "after-norm-breaking" },
+      ] },
+      choose: [
+        { anchor: "residue-and-former.md#residue", name: "result-as-property", picks: [{ form: "an ordinary `/ɡ/` adjective, no residue word", when: "a result as a property" }] },
+      ],
     },
     // ---- FORMER (`helam`) ----
     {
@@ -96,6 +102,7 @@ export const grammar = {
         { anchor: "residue-and-former.md#former-climate", says: "`helam` before `hual` also works, FORMER over *always* by text order: `zazozon helam hual vozuyel.` = `zazozon hual vozuyel helam.`; FORMER is not one of the restrictor's occasions.", name: "before-also-works" },
         { anchor: "residue-and-former.md#former-climate", says: "As a comparison bar: `helam` right before the rank word = than it used to be (`zazozon helam zol guzemel.` = sleepier than they used to be).", name: "as-comparison-bar" },
         { anchor: "residue-and-former.md#former-climate", saidBy: "overlay.residue.adverb#neither-follows" },
+        { anchor: "residue-and-former.md#former-climate", says: "Both always end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.", name: "near-miss" },
       ],
       accept: [
         { text: "zazozon hual vozuyel helam.", teach: true },
@@ -150,6 +157,7 @@ export const grammar = {
         { anchor: "notional.md#follow-up-endings-notional", says: "`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} → an ordinary name.", name: "ordinary-name" },
         { anchor: "notional.md#follow-up-endings-notional", says: "Beside a holder word, in either order, the holder's view covers the scene, so the imagining is the holder's: `zalazun theyomazozon theyum vudurul.` = going by clues, Azozon pictures Alazun leaving; no claim that Alazun left or that Azozon thinks so.", name: "beside-holder-word" },
         { anchor: "notional.md#follow-up-endings-notional", says: "As a comparison bar NOTIONAL ranks against the imagined case (*than imagined*); never after `uom`.", name: "as-comparison-bar" },
+        { anchor: "notional.md#notional-as-if-framing", says: "A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`).", name: "legend-passed-on" },
       ],
       accept: [
         "zahelan th{member} vozuyel.",
@@ -168,6 +176,12 @@ export const grammar = {
         ["zahelan th{member} vozuyel.", "zahelan th{other} vozuyel."],
         ["zahelan th{member} vozuyel.", "zahelan vozuyel."],
         ["zazozon theyum vowurol.", "zazozon theyun vowurol."],
+      ],
+      reader: { says: [
+        { anchor: "notional.md#follow-up-endings-notional", says: "Under a NOTIONAL carried from an earlier sentence, a feeling word is inside the scene (`zalazun theyum vudurul. zazozon vowurol thawethumam.`); a feeling felt now goes before a `theyum` of its own (`zalazun theyum vudurul. thawethumam zazozon theyum vowurol.`)." },
+      ] },
+      choose: [
+        { anchor: "notional.md#notional-as-if-framing", name: "could-be-may", picks: [{ form: "MAY, a guess (`zazozon thomam vowurol.`)", when: "*could be*" }] },
       ],
     },
     {
@@ -317,18 +331,16 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "notional.md#follow-up-endings-notional", says: "Under a NOTIONAL carried from an earlier sentence, a feeling word is inside the scene (`zalazun theyum vudurul. zazozon vowurol thawethumam.`); a feeling felt now goes before a `theyum` of its own (`zalazun theyum vudurul. thawethumam zazozon theyum vowurol.`).", kind: "noise", about: "reading", why: "a reading claim the sake row's `feeling` member states (`insideCarried`, read by carry.ts); no form is ruled out" },
-      { anchor: "residue-and-former.md#residue", says: "A result as a property → ordinary `/ɡ/` adjective, no residue word.", name: "result-as-property", kind: "noise", about: "advice", why: "advice on what to write for a result as a property; no form is ruled out" },
-      { anchor: "residue-and-former.md#residue", says: "After a norm-breaking act, `haram` = the outcome is still in effect, nothing more; that the act still counts against the person = fault + a feeling.", name: "after-norm-breaking", kind: "noise", about: "reading", why: "a reading claim on what `haram` leaves unsaid, with fault and a feeling as other pages' words; no form is ruled out" },
-      { anchor: "residue-and-former.md#former-climate", says: "Both always end in `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}.", kind: "noise", about: "contrast", why: "the other endings spell other roots' words (`haral` money, `helal` empty-nest); no form is ruled out" },
-      { anchor: "notional.md#notional-as-if-framing", says: "*Could be* → MAY, a guess (`zazozon thomam vowurol.`).", name: "could-be-may", kind: "noise", about: "advice", why: "advice on what to write for *could be*; MAY's own rows state its form" },
-      { anchor: "notional.md#notional-as-if-framing", says: "A legend passed on as true → REPORTED (often + hand count), never NOTIONAL. ≠ likeness `hewem` (a real walk whose manner matches the model: `zazozon hewem bladozal vowurol.`); ≠ proxy `hanem` (a real telling, Azozon still the teller: `zazozon hanem blalazun vezuyol.`).", name: "legend-passed-on", kind: "noise", about: "contrast", why: "advice on which word fits a legend, and contrasts with likeness and proxy, whose own pages teach them; no form is ruled out" },
+      { anchor: "notional.md#follow-up-endings-notional", says: "Under a NOTIONAL carried from an earlier sentence, a feeling word is inside the scene (`zalazun theyum vudurul. zazozon vowurol thawethumam.`); a feeling felt now goes before a `theyum` of its own (`zalazun theyum vudurul. thawethumam zazozon theyum vowurol.`).", kind: "noise", about: "reading", why: "a reading claim the sake row's `feeling` member states (`insideCarried`, read by carry.ts); no form is ruled out", home: "reader overlay.notional.stance" },
+      { anchor: "residue-and-former.md#residue", says: "A result as a property → ordinary `/ɡ/` adjective, no residue word.", name: "result-as-property", kind: "noise", about: "advice", why: "advice on what to write for a result as a property; no form is ruled out", home: "choose overlay.residue.adverb#result-as-property" },
+      { anchor: "residue-and-former.md#residue", says: "After a norm-breaking act, `haram` = the outcome is still in effect, nothing more; that the act still counts against the person = fault + a feeling.", name: "after-norm-breaking", kind: "noise", about: "reading", why: "a reading claim on what `haram` leaves unsaid, with fault and a feeling as other pages' words; no form is ruled out", home: "reader overlay.residue.adverb#after-norm-breaking" },
+      { anchor: "notional.md#notional-as-if-framing", says: "*Could be* → MAY, a guess (`zazozon thomam vowurol.`).", name: "could-be-may", kind: "noise", about: "advice", why: "advice on what to write for *could be*; MAY's own rows state its form", home: "choose overlay.notional.stance#could-be-may" },
     ],
     order: [
-      { anchor: "notional.md#notional-as-if-framing", order: ["overlay.notional.stance", "noise#could-be-may", "resolve.carry.notional", "resolve.supposition", "noise#legend-passed-on", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "notional.md#notional-as-if-framing", order: ["overlay.notional.stance", "noise#could-be-may", "resolve.carry.notional", "resolve.supposition", "overlay.notional.stance#legend-passed-on", "hostedJob (src/grammar/knowing/core.ts)"] },
       { anchor: "notional.md#follow-up-endings-notional", order: ["overlay.notional.stance#ending-on-notional", "overlay.notional.stance#ordinary-name", "resolve.carry.notional", "overlay.notional.stance#beside-holder-word", "sake.emotion (src/grammar/feelings/core.ts)", "noise", "overlay.notional.stance#as-comparison-bar"] },
       { anchor: "residue-and-former.md#residue", order: ["overlay.residue.adverb#residue-root-outcome", "overlay.residue.adverb#no-no-claim", "overlay.residue.adverb#it-does-not", "noise#result-as-property", "noise#after-norm-breaking"] },
-      { anchor: "residue-and-former.md#former-climate", order: ["overlay.former.adverb#former-root-usual", "overlay.former.adverb#azozon-always-sings", "overlay.former.adverb#not-past-tense", "overlay.former.adverb#before-also-works", "overlay.former.adverb#as-comparison-bar", "overlay.residue.adverb#both-and-on", "noise", "overlay.residue.adverb#neither-follows", "hostedJob (src/grammar/knowing/core.ts)"] },
+      { anchor: "residue-and-former.md#former-climate", order: ["overlay.former.adverb#former-root-usual", "overlay.former.adverb#azozon-always-sings", "overlay.former.adverb#not-past-tense", "overlay.former.adverb#before-also-works", "overlay.former.adverb#as-comparison-bar", "overlay.residue.adverb#both-and-on", "overlay.former.adverb#near-miss", "overlay.residue.adverb#neither-follows", "hostedJob (src/grammar/knowing/core.ts)"] },
     ],
   },
 } satisfies GrammarFile;

@@ -91,6 +91,12 @@ export const grammar = {
         ["zazozon zalazun zal vowurol.", "zazozon zalazun zam vowurol."],
         ["zazozon zal vowurol.", "zazozon zam vowurol."],
       ],
+      reader: { says: [
+        { anchor: "joins.md#and-lists-a", says: "Command + a list in one role = the act once for each member, in the order listed; the order says who goes first, not who matters more (`yol vehohel zazozon zalazun zal.` = Azozon sits, then Alazun).", name: "command-list-in" },
+        { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "One item: `zal` *just X*, `zam` *X, for one*; `zel` *the only option is X*, `zem` *X (optional)*; `zual` *everything but X*, `zuel` *anything but X*; `zael` *X is enough* vs `zaem` *at least X* (`zedudal zael`, `zedudal zaem`); `zul` / `zum` *not X*, `zun` = fixed, conventional *not X* (ordinary denials: `zul` / `zum`); `zar` *some (unknown) X*, `zer` *any X*, `zur` *something other than X* (`zazozon dalazun dur vayebel.`; `zazozon dalazun dual vayebel.` = everyone but Alazun).", name: "one-item-just" },
+        { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "Open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *(and possibly more)* on `am`, `uam`, `uem`, `um`.", name: "open-and-possibly" },
+        { anchor: "set-joins.md#set-joins-with-one-item-or-none", says: "Standalone: `zal` *nothing* vs `zual` *everything* (`zazozon dal vayebel.`, `zazozon dual vayebel.`); `zel` *no options* vs `zuel` *anything (goes)*; `zael` *all set*; `zul` *no*; open `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = *as far as I know*, except `zuem` *anything offered*, named as the box's second `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} exception after plain `zem`; `zar` *something*, `zer` *anything*, `zur` *something else* (`zazozon dur vayebel.`); `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `zan` *null* / *void* (with items, `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} instead names the bundle), `zuan` *everyone* / *everything* (fixed phrase), `zun` *No* (fixed phrase).", name: "standalone-nothing-vs" },
+      ] },
     },
     {
       id: "joinSeries.orExactlyOne",
@@ -240,9 +246,18 @@ export const grammar = {
       ],
       agentText: [
         { anchor: "joins.md#unspecified-member-r-phrase", says: "The same vowels and endings work under `/d/`, `/b/`, `/v/`, `/ɡ/` and `/x/`; match the join's first letter to the items." },
+        { anchor: "joins.md#unspecified-member-r-phrase", says: "Near misses: on a content word, `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} resumes the last match (`zeyer` = that person, already mentioned); standalone `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen} (`darl`, `barl`) is a stand-in for the next sentence, not a join and not *something*.", name: "near-misses-on" },
       ],
       accept: ["zodozel zogozel zal vowurol.", "zazozon vowurol veruvol vam.", "zazozon gamahum gul.", { text: "zodozel zogozel zal", teach: true }, { text: "zodozel gonumul gelazem gal vowurol.", teach: true }],
       reject: [],
+      reader: { says: [
+        { anchor: "joins.md#unspecified-member-r-phrase", says: "*something* / *someone* / *one of these* without saying which = ending `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on a join: the join stands for one member of its list that you are not naming (`zar`; `zeyel zar` = some person; `zedudal zogudal zar` = one of tea and coffee; as the verb, `zazozon var.` = does something).", name: "something-someone-one" },
+        { anchor: "joins.md#unspecified-member-r-phrase", says: "The vowel keeps its meaning: `zar` *something*, `zer` *anything* (any one option of a menu), `zor` *whatever ranks highest*, `zur` *something else* (`zazozon dar vayebel.` vs `zazozon dur vayebel.`).", name: "vowel-keeps-its" },
+      ] },
+      choose: [
+        { anchor: "join-limits.md#constraints", name: "other-tools-verbs", picks: [{ form: "a `/v/` join", when: "verbs with their own words" }, { form: "`/x/`", when: "whole clauses" }, { form: "a hook between two phrases (`zuvayal ul zazozon`)", when: "changing one item (*including*, *rather*, *instead*, *except*)" }, { form: "no join, one after the other (`hadurom halozum`)", when: "several manner words under `/h/` or `/w/`" }] },
+        { anchor: "join-limits.md#constraints", name: "because-if", picks: [{ form: "`/th/` + `blarl`", when: "*because* or *if*" }] },
+      ],
     },
     {
       id: "word.reading.join",
@@ -292,10 +307,19 @@ export const grammar = {
         { anchor: "rank-joins.md#rank-single-standalone", says: "a rank join closes a list of one item, or of none, like the set joins." },
         { anchor: "join-limits.md#rare-arities-and-edge-readings", says: "any join can close a list of one item, or of none (owner: joins#standalone-phrase); the whole arity grid, generated from the arity rows: every join word with one item and with none, *(idiom)* on `zan`, `zael`, `zaol`, standalone `zun`.", name: "any-join-can" },
         { anchor: "join-limits.md#rare-arities-and-edge-readings", says: "Rare mix → nest (`zedudal zogudal zel zem` = either tea or coffee, not both (optional)).", name: "rare-mix-nest" },
+        { anchor: "join-limits.md#rare-arities-and-edge-readings", says: "Near forms: `zeyel` a person / `zeyel zar` some person, unknown who; `zer` any is fine / `zor` pick by ranking; `zar` some one among / `zur` some one other than / `zual` everything but; `zol` A matters more than B / `zaol` A, then B.", name: "near-forms-person" },
       ],
       accept: ["zodozel zogozel zal vowurol.", "zazozon zal zalazun zal vowurol.", { text: "zodozel zogozel zal", teach: true }, { text: "zedudal zogudal zel zowulal zal", teach: true }, { text: "zedudal zogudal zal zowulal zel", teach: true }, { text: "zazozon zol", teach: true }, { text: "zol", teach: true }],
       reject: [],
       differ: [["zedudal zogudal zel zowulal zal", "zedudal zogudal zal zowulal zel"], ["zazozon zol", "zol"]],
+      reader: { says: [
+        { anchor: "join-limits.md#rare-arities-and-edge-readings", says: "Same sense at any count: a join on `u`{data-form=parser.JOIN_SERIES.not} alone (`…ul` / `…um` / `…un`) denies (standalone *no*, one item *not X*, several *none of*); an `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} join = an unnamed member.", name: "same-sense-at" },
+        { anchor: "join-limits.md#rare-arities-and-edge-readings", says: "Standalone (no items): `…oen` it's a draw, `…on` no favorite, `…an` null / void, `…ual` everything, `…uel` anything.", name: "standalone-no-items" },
+        { anchor: "join-limits.md#rare-arities-and-edge-readings", says: "`zedudal zogudal zowulal zer` = any of tea, coffee, or water.", name: "any-of-tea" },
+      ] },
+      choose: [
+        { anchor: "join-limits.md#rare-arities-and-edge-readings", name: "except-hook-with", picks: [{ form: "the hook `ul` / `um`", when: "*except*" }, { form: "`zur` with a role letter", when: "an unspecified *something else*" }] },
+      ],
     },
     {
       id: "sentence.objectCoord.objectCoordPart",
@@ -690,6 +714,9 @@ export const grammar = {
       accept: [{ text: "zazozon dal vayebel.", teach: true }, { text: "zazozon dam vayebel.", teach: true }],
       reject: [],
       differ: [["zazozon dal vayebel.", "zazozon dam vayebel."]],
+      reader: { says: [
+        { anchor: "joins.md#standalone-phrase", says: "The rule: one item = the join sets it against the unlisted rest by its vowel's job; no items = the vowel's job on an empty list (`zazozon zal` = just Azozon, `zal` = nothing)." },
+      ] },
     },
     {
       id: "sentence.extraNounCoordPart.standaloneJoin",
@@ -701,6 +728,7 @@ export const grammar = {
       cite: [{ anchor: "joins.md#standalone-phrase", quote: "as an extra noun, `bal` is *nobody*" }, { anchor: "fill-ask-jobs.md#where", quote: "`el blur` asks *where else?*, and `el bler` asks *anywhere?*" }],
       agentText: [
         { anchor: "fill-ask-jobs.md#where", says: "Blank vowel: `el blur` where else, `el bler` anywhere." },
+        { anchor: "fill-ask-jobs.md#where", says: "A place never goes on `/h/`: `har` is *when?*", name: "near-miss" },
       ],
       accept: [{ text: "zazozon vezuyol bal.", teach: true }, { text: "yel el blar zahelan vowurol.", teach: true }, "yel el blur zahelan vowurol.", "yel el bler zahelan vowurol."],
       reject: [],

@@ -41,6 +41,8 @@ export const grammar = {
         { anchor: "predication.md#property-is-adj", says: "The same two words inside a longer sentence = the phrase *challenging Azozon*." },
         { anchor: "predication.md#in-progress", says: "After a noun in a longer sentence it works like any adjective, and the event is under way at the time the sentence talks about." },
         { anchor: "label-reach.md#identity-endings", says: "Inside a noun phrase the pair describes the noun (`zeyel gorel blazozon` = the person who is Azozon)." },
+        { anchor: "dependents.md#which-person-or-thing-who-that-which", says: "English relative clause (*the guard who sits*): Ageben has no *who / that / which* word.", name: "english-relative-clause" },
+        { anchor: "dependents.md#which-person-or-thing-who-that-which", says: "Near miss: *tells Alazun that a dog runs* → what is told, not a description of a noun = dependent clause.", name: "near-miss-tells" },
       ],
       accept: [{ text: "zodozel gonumul vowurol.", teach: true }, { text: "zodozel dogozel gonumul vayebel.", teach: true }, "zodozel gadurom vowurol.", { text: "glonumul zodozel vowurol.", teach: true }, { text: "zodozel gobulol", teach: true }, { text: "zazozon gamahum dodozel vayebel.", teach: true }, { text: "zazozon dodozel gowurol vayebel.", teach: true }, { text: "zodozel gerulol zogozel zal", teach: true }, { text: "zazozon vezuyol bagayul gonumul.", teach: true }, { text: "zeyel gorel blazozon vehohel.", teach: true }],
       reject: [],
@@ -49,6 +51,19 @@ export const grammar = {
       // the noun (left-bound-adjectives.md#left-bound-adjectives), on the side this row names, and `gl-` where a `/ɡ/` word
       // after it would be a verbless clause's predicate (`beforeNounAdjectives`, src/realize/terms-thing.ts).
       prefer: { preferSlot: "afterHost", realize: "beforeNounAdjectives" },
+      reader: { says: [
+        { anchor: "clause.md#adjectives-ɡ", says: "Event root in `/ɡ/` → the noun is in the middle of the event (`gowurol` on a dog = a walking dog)." },
+        { anchor: "predication.md#in-progress", says: "event root (*walk*, *fight*, *sing*) on `/ɡ/` = the noun is in the middle of that event, as the one doing it (`zazozon gowurol.` = Azozon is walking).", name: "event-root-walk" },
+        { anchor: "predication.md#in-progress", says: "The same root as the verb reports the event without saying it is under way (`zazozon vowurol.` = Azozon walks).", name: "same-root-as" },
+        { anchor: "predication.md#in-progress", says: "Ending picks the sense as always: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday event, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} its abstract sense (`guvuvum` = struggling).", name: "ending-picks-sense" },
+        { anchor: "how-you-feel.md#body-sensation", says: "body sensation = property sentence: body-part noun, then a `/ɡ/` word, no verb (`zobal gegewal.`, `zadedum garolem.`).", name: "body-sensation-property" },
+        { anchor: "how-you-feel.md#body-sensation", says: "The `/ɡ/` word: a quality (`garolem` *heavy*) or a thing the part is like (`gegewal` *clamp*).", name: "word-quality-heavy" },
+        { anchor: "how-you-feel.md#feeling-label", says: "label = English emotion word as a property root on `/ɡ/` after `zuwen`: `zuwen gonumul.` *I am angry*.", name: "label-english-emotion" },
+        { anchor: "how-you-feel.md#feeling-label", says: "Names the feeling only: no need, no urge; use when that is all you can tell or want to share.", name: "names-feeling-only" },
+      ] },
+      choose: [
+        { anchor: "dependents.md#which-person-or-thing-who-that-which", name: "description-that-is", picks: [{ form: "a sentence of its own", when: "a description that is a clause (*the guard who sits*)" }] },
+      ],
     },
     // The plain `/ɡ/` word of a package; a `gl-` word's traces as `word.gl` alone (construction-trace.ts `GL_PACKAGE`).
     {
@@ -110,6 +125,7 @@ export const grammar = {
         { anchor: "for-a-sake.md#attachment-sites", says: "A `/w/` word before a sake word on `/ɡ/` is not the sake: it grades that adjective (`zewal welazem gawethal`, very relatedness-serving)." },
         { anchor: "label-reach.md#how-firmly-a-kind-holds", says: "Softening `/w/` word right before the kind word = soft / hedged class (`zazozon waburom godozel.` = something of a dog / a dog, sort of); any `/w/` degree word grades how well the kind fits (`welazem godozel` = very much a dog)." },
         { anchor: "longer-chains.md#complex-chaining", says: "relation word (host) in `/ɡ/`, `/h/` or `/th/` + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word = one unit; a `/w/` word grading the relation goes right before the host (`zagayul welazem gorel blazozon`)." },
+        { anchor: "very-and-slightly.md#grading-a-quality", says: "A degree word keeps the claim that the quality holds; grading against a model (*about as big as a house*, taught later on relations.md#likeness) does not: there the adjective names the scale and claims only the match.", name: "degree-word-keeps" },
       ],
       accept: [
         { text: "zodozel welazem gonumul vowurol.", teach: true },
@@ -127,6 +143,13 @@ export const grammar = {
       ],
       reject: [],
       differ: [["zodozel welazem gonumul vowurol.", "zodozel gonumul vowurol."], ["zodozel welazem gonumul hadurom vowurol.", "zodozel gonumul welazem hadurom vowurol."]],
+      reader: { says: [
+        { anchor: "very-and-slightly.md#grading-a-quality", says: "Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`).", name: "four-weakest-to" },
+        { anchor: "comparatives.md#degree-much-slightly", says: "Without the degree word, the sentence says who ranks higher and not by how much." },
+      ] },
+      choose: [
+        { anchor: "very-and-slightly.md#grading-a-quality", name: "no-degree-word", picks: [{ form: "no degree word", when: "the quality holds, its strength unstated (like English *angry*)" }], unsure: "leave the degree word out" },
+      ],
     },
     {
       id: "sentence.hUnitRule.W",
@@ -156,6 +179,12 @@ export const grammar = {
       accept: [{ text: "zodozel welazem hadurom vowurol.", teach: true }, { text: "welazem hadurom", teach: true }, "zodozel gonumul welazem hadurom vowurol."],
       reject: [],
       differ: [["zodozel welazem hadurom vowurol.", "zodozel hadurom vowurol."]],
+      reader: { says: [
+        { anchor: "very-and-slightly.md#grading-the-action", says: "`haburom` (`/h/`) = kind of / sort of: grades the verb itself, the action happened only to some degree, not fully.", name: "kind-of-sort" },
+      ] },
+      choose: [
+        { anchor: "very-and-slightly.md#grading-the-action", name: "english-kind-of", picks: [{ form: "a `/w/` degree word such as `wamezem` or `wadowem`", when: "English *kind of angry*, which grades a quality" }] },
+      ],
     },
     // A `/w/` with no `/ɡ/`, `/h/` or `/th/` after it. Raised only after the parse fails (`diagnoseParseError`,
     // enforce.ts: the `/w/` whose context target is `Other`, `mark-context.ts`), which still runs its code; `onFailure`
@@ -296,6 +325,10 @@ export const grammar = {
         ["thagebem zazozon vowurol.", "zazozon thagebem vowurol."],
       ],
       differ: [["thewemum thevemem zodozel vowurol.", "thevemem thewemum zodozel vowurol."], ["thevemem thomam zazozon vowurol.", "thomam thevemem zazozon vowurol."]],
+      reader: { says: [
+        { anchor: "clause.md#stance-th", says: "`/th/` = what is in a mind; with nothing else marked, the speaker's mind, now, as they speak." },
+        { anchor: "clause.md#which-covers-which", says: "a `/th/` stance word is about the whole claim, as are some words taught later (*always*, *I plan*).", name: "stance-word-is" },
+      ] },
     },
     {
       id: "sentence.hCoordPart.hUnitRule",
@@ -388,6 +421,7 @@ export const grammar = {
         { anchor: "spans-as-words.md#gl-spans", says: "Works for a loan adjective, a cite and a noun aside.", name: "works-for-loan" },
         { anchor: "spans-as-words.md#gl-spans", says: "Aside before the noun keeps the spot after the noun free for a plain adjective that picks out which one: `gl(gerulol) zodozel gamezem vowurol.` = the small dog (it is red) walks.", name: "aside-before-noun" },
         { anchor: "singability.md#word-shapes-that-are-easy-to-sing", says: "Word-start clusters: `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} (`glonumul zodozel`), `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}, role letter + `r`{data-form=none} (number word: `zragel`), role letter + `w`{data-form=form.wordMark.roleMarker} (`zwan`); word-end and mid-word ones → the phonotactics word-edge table." },
+        { anchor: "spans-as-words.md#gl-spans", says: "Not the mention marker: that is a `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} word before a span (`glegol z[odoze]`), not `gl`{data-form=form.roleLetter.adjective+form.wordMark.hosted} on the span itself.", name: "near-miss" },
       ],
       accept: [
         { text: "glonumul zodozel vowurol.", teach: true },
@@ -585,16 +619,15 @@ export const grammar = {
   summaries: {
     texts: [
       { anchor: "very-and-slightly.md#grading-a-quality", says: "Six fixed words.", name: "six-fixed-words", kind: "noise", about: "remark", why: "counts the degree words the table lists; they are lexicon roots, and it rules out no form" },
-      { anchor: "very-and-slightly.md#grading-a-quality", says: "Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`).", name: "four-weakest-to", kind: "noise", about: "reading", why: "glosses the six degree words, whose senses the lexicon gives; it rules out no form" },
-      { anchor: "very-and-slightly.md#grading-a-quality", says: "No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure).", name: "no-degree-word", kind: "noise", about: "advice", why: "what a bare adjective claims, and advice to leave the degree word out when unsure; it rules out no form" },
-      { anchor: "very-and-slightly.md#grading-a-quality", says: "A degree word keeps the claim that the quality holds; grading against a model (*about as big as a house*, taught later on relations.md#likeness) does not: there the adjective names the scale and claims only the match.", name: "degree-word-keeps", kind: "noise", about: "contrast", why: "what a degree word claims beside a likeness reading, which relations.md#likeness teaches; it rules out no form" },
-      { anchor: "very-and-slightly.md#grading-the-action", says: "`haburom` (`/h/`) = kind of / sort of: grades the verb itself, the action happened only to some degree, not fully.", name: "kind-of-sort", kind: "noise", about: "reading", why: "the meaning of `haburom`; it rules out no form" },
+      { anchor: "very-and-slightly.md#grading-a-quality", says: "Four, weakest to strongest: `wamezem` slightly, `wadowem` quite / fairly, `welazem` very, `wohalal` extremely; `wuhuram` completely = the quality holds in full; `waburom` sort of = hedges, the quality fits in part (the `/w/` twin of `haburom`).", name: "four-weakest-to", kind: "noise", about: "reading", why: "glosses the six degree words, whose senses the lexicon gives; it rules out no form", home: "reader sentence.gPackage.W#four-weakest-to" },
+      { anchor: "very-and-slightly.md#grading-a-quality", says: "No degree word = the quality holds, strength unstated (like English *angry*); unsure of the strength → leave the degree word out (knowing.md#when-unsure).", name: "no-degree-word", kind: "noise", about: "advice", why: "what a bare adjective claims, and advice to leave the degree word out when unsure; it rules out no form", home: "choose sentence.gPackage.W#no-degree-word" },
+      { anchor: "very-and-slightly.md#grading-the-action", says: "`haburom` (`/h/`) = kind of / sort of: grades the verb itself, the action happened only to some degree, not fully.", name: "kind-of-sort", kind: "noise", about: "reading", why: "the meaning of `haburom`; it rules out no form", home: "reader sentence.hUnitRule.W#kind-of-sort" },
       { anchor: "very-and-slightly.md#grading-the-action", says: "The one fixed word for this.", name: "one-fixed-word", kind: "noise", about: "remark", why: "says `haburom` is the only word the page gives for this job; it rules out no form" },
-      { anchor: "very-and-slightly.md#grading-the-action", says: "English *kind of angry* grades a quality → a `/w/` degree word such as `wamezem` or `wadowem`.", name: "english-kind-of", kind: "noise", about: "advice", why: "advice on rendering English *kind of* before an adjective; it rules out no form" },
+      { anchor: "very-and-slightly.md#grading-the-action", says: "English *kind of angry* grades a quality → a `/w/` degree word such as `wamezem` or `wadowem`.", name: "english-kind-of", kind: "noise", about: "advice", why: "advice on rendering English *kind of* before an adjective; it rules out no form", home: "choose sentence.hUnitRule.W#english-kind-of" },
     ],
     order: [
       { anchor: "left-bound-adjectives.md#left-bound-adjectives", order: ["word.gl#adjective-root-ending", "sentence.npPackage.gPackage", "word.gl#several-words-can", "word.gl#between-two-nouns", "predicateBeforeNoun#near-miss-in", "predicateBeforeNoun#attachment-clause-md", "wNoHost", "glNoNoun", "sentence.turnWord.glAdj", "reserved.blNoHost (src/grammar/clause/core.ts)"] },
-      { anchor: "very-and-slightly.md#grading-a-quality", order: ["sentence.gPackage.W#degree-word-right", "noise#six-fixed-words", "noise#four-weakest-to", "noise#no-degree-word", "noise#degree-word-keeps", "sentence.gPackage.W#before-adjective-how", "restrictor.degree (src/grammar/restrictors/core.ts)"] },
+      { anchor: "very-and-slightly.md#grading-a-quality", order: ["sentence.gPackage.W#degree-word-right", "noise#six-fixed-words", "noise#four-weakest-to", "noise#no-degree-word", "sentence.gPackage.W#degree-word-keeps", "sentence.gPackage.W#before-adjective-how", "restrictor.degree (src/grammar/restrictors/core.ts)"] },
       { anchor: "very-and-slightly.md#grading-the-action", order: ["noise#kind-of-sort", "noise#one-fixed-word", "wNoHost", "noise#english-kind-of"] },
       { anchor: "longer-chains.md#complex-chaining", order: ["sentence.gPackage.W", "sentence.gPackage.gPackage#plain-adjective-after", "sentence.hUnitRule.gPackage", "sentence.gPackage.gPackage#second-relation-word", "sentence.unit.hCoord", "hookPlainLandmark (src/grammar/hooks/core.ts)"] },
     ],

@@ -44,6 +44,10 @@ export const grammar = {
         "zuwen dugewel guvam blayan vobohal hwevam blalazun.",
       ],
       reject: [],
+      choose: [
+        { anchor: "of-relations.md#of-relations", name: "work-reproduces-how", picks: [{ form: "`guvam`", when: "the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation)" }, { form: "`gehugom`", when: "everything else a work conveys (a description, a character based on someone)" }, { form: "origin `gaham`", when: "a transcript" }] },
+        { anchor: "of-relations.md#of-relations", name: "plain-azozon-s", picks: [{ form: "the hook `om`", when: "plain *Azozon's*, no particular tie" }] },
+      ],
     },
     {
       id: "overlay.partOf.adverb",
@@ -182,13 +186,13 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "locative-relations.md#locative-relations", says: "The hook keeps its place meaning and the verb says whether anything moves: after a verb of motion `el` = the point reached, `al` = the place it ends up inside, `oel` = only the heading.", name: "hook-keeps-its", kind: "noise", about: "reading", why: "glosses what `el`, `al` and `oel` mean after a verb of motion; each hook reads as it does anywhere, so no form is ruled out" },
+      { anchor: "locative-relations.md#locative-relations", says: "The hook keeps its place meaning and the verb says whether anything moves: after a verb of motion `el` = the point reached, `al` = the place it ends up inside, `oel` = only the heading.", name: "hook-keeps-its", kind: "noise", about: "reading", why: "glosses what `el`, `al` and `oel` mean after a verb of motion; each hook reads as it does anywhere, so no form is ruled out", home: "reader sentence.hookUnit.ExtraNoun#hook-keeps-its (src/grammar/hooks/core.ts)" },
       { anchor: "locative-relations.md#locative-relations", says: "Plain nouns: `zedal` sandwich, `zohol` bridge, `zeval` carousel.", name: "plain-nouns-sandwich", kind: "noise", about: "lexicon", why: "glosses of the plain nouns; no form is ruled out" },
-      { anchor: "locative-relations.md#locative-relations", says: "Cues: same roots as `edal` *sandwich*, `ohol` *bridge*, `eval` *carousel*.", name: "cues-same-roots", kind: "noise", about: "cue", why: "a memory aid; it states no rule" },
+      { anchor: "locative-relations.md#locative-relations", says: "Cues: same roots as `edal` *sandwich*, `ohol` *bridge*, `eval` *carousel*.", name: "cues-same-roots", kind: "noise", about: "cue", why: "a memory aid; it states no rule", home: "cue overlay.locative.between+overlay.locative.across+overlay.locative.around" },
       { anchor: "locative-relations.md#path-and-far-side", says: "Plain nouns: `zegalol` comet, `zerahol` railway, `zavunal` volleyball, `zuzurul` sunset.", name: "plain-nouns-comet", kind: "noise", about: "lexicon", why: "glosses of the plain nouns; no form is ruled out" },
-      { anchor: "locative-relations.md#path-and-far-side", says: "Cues: same roots as `egalol` *comet*, `erahol` *railway*, `avunal` *volleyball*, `uzurul` *sunset*.", name: "cues-same-roots", kind: "noise", about: "cue", why: "a memory aid; it states no rule" },
-      { anchor: "of-relations.md#of-relations", says: "`guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`.", name: "work-reproduces-how", kind: "noise", about: "advice", why: "advice on choosing `guvam`, `gehugom` or `gaham` by what a work conveys; each parses on any noun, so no form is ruled out" },
-      { anchor: "of-relations.md#of-relations", says: "Plain *Azozon's*, no particular tie = hook `om`.", name: "plain-azozon-s", kind: "noise", about: "advice", why: "advice on which word says a plain tie, pointing to social-ties.md#genitive" },
+      { anchor: "locative-relations.md#path-and-far-side", says: "Cues: same roots as `egalol` *comet*, `erahol` *railway*, `avunal` *volleyball*, `uzurul` *sunset*.", name: "cues-same-roots", kind: "noise", about: "cue", why: "a memory aid; it states no rule", home: "cue overlay.locative.past+overlay.locative.along+overlay.locative.opposite+overlay.locative.beyond" },
+      { anchor: "of-relations.md#of-relations", says: "`guvam` = the work reproduces how a thing looks, sounds or is shaped (photo, recording, model, map, statue, imitation); everything else a work conveys = `gehugom` (a description, a character based on someone); a transcript = origin `gaham`.", name: "work-reproduces-how", kind: "noise", about: "advice", why: "advice on choosing `guvam`, `gehugom` or `gaham` by what a work conveys; each parses on any noun, so no form is ruled out", home: "choose overlay.ofRelation.adjective#work-reproduces-how" },
+      { anchor: "of-relations.md#of-relations", says: "Plain *Azozon's*, no particular tie = hook `om`.", name: "plain-azozon-s", kind: "noise", about: "advice", why: "advice on which word says a plain tie, pointing to social-ties.md#genitive", home: "choose overlay.ofRelation.adjective#plain-azozon-s" },
       { anchor: "of-relations.md#of-relations", says: "Plain nouns: `zobol`, `zadal`, `zulol`, `zahal`, `zuval`, `zehugol`.", name: "plain-nouns", kind: "noise", about: "lexicon", why: "names the plain nouns of the roots; no form is ruled out" },
     ],
     order: [

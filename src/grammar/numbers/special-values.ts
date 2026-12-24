@@ -30,6 +30,7 @@ export const grammar = {
         { anchor: "special-values.md#special-values", says: "`/v/` `/h/`: `vrawal` / `vruwal` increase / decrease without bound, `vrawul` / `vruwul` nudge up / down; `hrawal` unboundedly many times; `hrawul` *barely* vs `hruwul` *almost* (margin by a hair; *barely X* says X, *almost X* says not X), `hrawum` / `hruwum` = felt effort; `vrowal` come in last, `hrowal` for the last time, `hrowul` for the first time (onset; counted first = `hrobal`).", name: "increase-decrease-without" },
         { anchor: "special-values.md#special-values", says: "`/y/` cheers: `yrawal`, `yruwal` *Down without end!* (a drop with no floor), `yrowal` *Finally!*, `yrowul` onset, `yruwul` *So close!*, `yrawul` *Just made it!*, each with a soft `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} form; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} = a call to the one named by the value (`yrawan`), `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = an earlier cheer's value again (`yrawar`, after a number to resume).", name: "cheers-down-without" },
         { anchor: "special-values.md#hyperbole", says: "Not hyperbole: no mantissa → `grawal` +∞ / `growal` last place; mantissa classes stated once in the page lead (linked back); digitful exponent `g+1e9` → real power of ten; from the end → marker `#-`." },
+        { anchor: "special-values.md#special-values", says: "Pretend *as if* is not these: mood `eyu`.", name: "pretend-as-if" },
       ],
       accept: [
         { text: "zogozelx grawal vuzuvem.", teach: true }, "zazozon growal vayebel.", { text: "yruwal.", teach: true }, "yruwam.", { text: "yrawan.", teach: true }, { text: "yrawal. yrawar.", teach: true }, { text: "growal", teach: true },
@@ -39,6 +40,9 @@ export const grammar = {
         "zazozon vrowal.", "zazozon hrowal vowurol.", "zazozon hrowul vowurol.", "yrawal.", "yrowal. zazozon vehohel.", "yrowul.", "yrawul.", "yrawam.",
       ],
       reject: ["zazozon grawayol vayebel.", "zazozon grawayezal vayebel."],
+      reader: { says: [
+        { anchor: "special-values.md#special-values", says: "`wa`{data-form=form.numberWord.exponentUp} far / `wu`{data-form=form.numberWord.exponentDown} near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early.", name: "far-near-stated" },
+      ] },
     },
     {
       id: "number.exp.zero",
@@ -62,6 +66,7 @@ export const grammar = {
         { anchor: "special-values.md#zero-exponent", says: "`/y/`: `yramowal` *Annihilate!*, `yrumowal` *Residue stands!*, `yrumowul` *A trace remains!* (micro-residue).", name: "annihilate-residue-stands" },
         { anchor: "special-values.md#zero-exponent", says: "Rank: `gromowal` rank annihilated / disqualified, unplaceable (not `gromol` numbered zeroth, `#e-` origin landmark, `#e0` current generation, `+0e` scalar absolute zero); `v#0e` disqualify, `h#0e` for a struck turn, `y#0e` *Disqualified!*, `x#0e` (`xromowal`) *Struck:* = a point taken off the list (drop the point just made = hook `ur`); under `/x/` it is the one zero with a digitless exponent: the amounts `xramowal`, `xrumowul` are not words (a wiped amount numbers no item).", name: "rank-rank-annihilated" },
         { anchor: "special-values.md#zero-exponent", says: "Soft `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} hedges; `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} as on special values.", name: "soft-hedges-as" },
+        { anchor: "special-values.md#zero-exponent", says: "Near miss: `grawamol` (`mo`{data-form=form.digit.zero} after `wa`{data-form=form.numberWord.exponentUp}) = ones decade band, ordinary bare OoM.", name: "near-miss-after" },
       ],
       accept: [
         "zogozelx gramowal vuzuvem.",
@@ -92,6 +97,10 @@ export const grammar = {
         "zalelx gramowal vuzuvem. zalelx gramowar vuzuvem.",
       ],
       reject: [],
+      reader: { says: [
+        { anchor: "special-values.md#zero-exponent", says: "Marker: `ra`{data-form=form.numberMarker.plus} wipe, `ru`{data-form=form.numberMarker.minus} residue that will not wipe.", name: "marker-wipe-residue" },
+        { anchor: "special-values.md#zero-exponent", says: "Exponent: digitless `wa`{data-form=form.numberWord.exponentUp} total, digitless `wu`{data-form=form.numberWord.exponentDown} at seed / grain scale.", name: "exponent-digitless-total" },
+      ] },
     },
     {
       id: "number.exp.hyperbole",
@@ -346,16 +355,14 @@ export const grammar = {
   },
   summaries: {
     texts: [
-      { anchor: "special-values.md#special-values", says: "`wa`{data-form=form.numberWord.exponentUp} far / `wu`{data-form=form.numberWord.exponentDown} near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early.", name: "far-near-stated", kind: "noise", about: "reading", why: "a gloss of what `wa` and `wu` mean in each class; no form is ruled out" },
-      { anchor: "special-values.md#special-values", says: "Pretend *as if* is not these: mood `eyu`.", name: "pretend-as-if", kind: "noise", about: "contrast", why: "a pointer: *as if* is the mood `eyu`, which notional.md teaches; no form is ruled out" },
-      { anchor: "special-values.md#zero-exponent", says: "Marker: `ra`{data-form=form.numberMarker.plus} wipe, `ru`{data-form=form.numberMarker.minus} residue that will not wipe.", name: "marker-wipe-residue", kind: "noise", about: "reading", why: "a gloss of what `ra` and `ru` mean on a zero; no form is ruled out" },
-      { anchor: "special-values.md#zero-exponent", says: "Exponent: digitless `wa`{data-form=form.numberWord.exponentUp} total, digitless `wu`{data-form=form.numberWord.exponentDown} at seed / grain scale.", name: "exponent-digitless-total", kind: "noise", about: "reading", why: "a gloss of what digitless `wa` and `wu` mean on a zero; no form is ruled out" },
-      { anchor: "special-values.md#zero-exponent", says: "Near miss: `grawamol` (`mo`{data-form=form.digit.zero} after `wa`{data-form=form.numberWord.exponentUp}) = ones decade band, ordinary bare OoM.", name: "near-miss-after", kind: "noise", about: "contrast", why: "a look-alike named apart: `grawamol` is the ones band, which digitless-exponents.md teaches; no form is ruled out here" },
-      { anchor: "special-values.md#special-number-as-stance", says: "Plain numbers stay estimates: `th+100`, `thramol`.", kind: "noise", about: "reading", why: "a reading claim: a plain number on `/th/` is an estimate; no form is ruled out" },
+      { anchor: "special-values.md#special-values", says: "`wa`{data-form=form.numberWord.exponentUp} far / `wu`{data-form=form.numberWord.exponentDown} near, stated once here for all three classes: landmark far / near end, zero × exponent total / seed scale, hyperbole huge / tiny or late / early.", name: "far-near-stated", kind: "noise", about: "reading", why: "a gloss of what `wa` and `wu` mean in each class; no form is ruled out", home: "reader number.exp.landmark#far-near-stated" },
+      { anchor: "special-values.md#zero-exponent", says: "Marker: `ra`{data-form=form.numberMarker.plus} wipe, `ru`{data-form=form.numberMarker.minus} residue that will not wipe.", name: "marker-wipe-residue", kind: "noise", about: "reading", why: "a gloss of what `ra` and `ru` mean on a zero; no form is ruled out", home: "reader number.exp.zero#marker-wipe-residue" },
+      { anchor: "special-values.md#zero-exponent", says: "Exponent: digitless `wa`{data-form=form.numberWord.exponentUp} total, digitless `wu`{data-form=form.numberWord.exponentDown} at seed / grain scale.", name: "exponent-digitless-total", kind: "noise", about: "reading", why: "a gloss of what digitless `wa` and `wu` mean on a zero; no form is ruled out", home: "reader number.exp.zero#exponent-digitless-total" },
+      { anchor: "special-values.md#special-number-as-stance", says: "Plain numbers stay estimates: `th+100`, `thramol`.", kind: "noise", about: "reading", why: "a reading claim: a plain number on `/th/` is an estimate; no form is ruled out", home: "reader number.pos.stance (src/grammar/numbers/roles.ts)" },
     ],
     order: [
-      { anchor: "special-values.md#special-values", order: ["number.exp.landmark#no-mantissa-digitless", "number.reserved.dateSpecial", "noise#far-near-stated", "number.exp.landmark#same-on", "number.exp.landmark#endings-exact-default", "number.exp.landmark#time-offset-after", "number.exp.landmark#increase-decrease-without", "number.reserved.degreeCount (src/grammar/numbers/roles.ts)", "number.exp.shortfall#before-restrictor-measured", "number.exp.shortfall#virtually-claim-hair", "number.exp.landmark#cheers-down-without", "number.reserved.discourseAmountLandmark", "noise#pretend-as-if"] },
-      { anchor: "special-values.md#zero-exponent", order: ["number.exp.zero#mantissa-digitless-exponent", "noise#marker-wipe-residue", "noise#exponent-digitless-total", "number.exp.zero#absolute-zero-sterile", "number.exp.zero#mantissa-exponent-with", "number.exp.zero#on-rank-exponent", "number.exp.zero#annihilate-leave-irreducible", "number.exp.zero#zero-times-totally", "number.exp.zero#annihilate-residue-stands", "number.exp.zero#rank-rank-annihilated", "noise#near-miss-after", "number.exp.zero#soft-hedges-as"] },
+      { anchor: "special-values.md#special-values", order: ["number.exp.landmark#no-mantissa-digitless", "number.reserved.dateSpecial", "noise#far-near-stated", "number.exp.landmark#same-on", "number.exp.landmark#endings-exact-default", "number.exp.landmark#time-offset-after", "number.exp.landmark#increase-decrease-without", "number.reserved.degreeCount (src/grammar/numbers/roles.ts)", "number.exp.shortfall#before-restrictor-measured", "number.exp.shortfall#virtually-claim-hair", "number.exp.landmark#cheers-down-without", "number.reserved.discourseAmountLandmark", "number.exp.landmark#pretend-as-if"] },
+      { anchor: "special-values.md#zero-exponent", order: ["number.exp.zero#mantissa-digitless-exponent", "noise#marker-wipe-residue", "noise#exponent-digitless-total", "number.exp.zero#absolute-zero-sterile", "number.exp.zero#mantissa-exponent-with", "number.exp.zero#on-rank-exponent", "number.exp.zero#annihilate-leave-irreducible", "number.exp.zero#zero-times-totally", "number.exp.zero#annihilate-residue-stands", "number.exp.zero#rank-rank-annihilated", "number.exp.zero#near-miss-after", "number.exp.zero#soft-hedges-as"] },
       { anchor: "special-values.md#hyperbole", order: ["number.exp.hyperbole#nonzero-mantissa-digitless", "number.exp.hyperbole#amount-one-gazillion", "number.exp.hyperbole#rank-umpteenth-comic", "number.exp.landmark", "number.exp.hyperbole#endings-committed-hedged", "number.exp.hyperbole#same-on-and", "number.exp.hyperbole#digitless-exponent-sits"] },
       { anchor: "special-values.md#special-number-as-stance", order: ["number.reserved.stanceLikelihoodRange#digitless-special-zero (src/grammar/numbers/roles.ts)", "number.reserved.stanceLikelihoodRange#certain-no-exceptions (src/grammar/numbers/roles.ts)", "noise"] },
     ],
