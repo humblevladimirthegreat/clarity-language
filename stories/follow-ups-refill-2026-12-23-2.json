@@ -128,6 +128,20 @@
         "shared": true,
         "step": "retro",
         "usd": 0.65
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "id": "runner-4",
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
       }
     ],
     "status": "done",

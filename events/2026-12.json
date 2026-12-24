@@ -167935,5 +167935,392 @@
       "id": "follow-ups-refill-2026-12-23-2",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T05:44:10.860Z",
+    "by": "runner",
+    "command": {
+      "id": "follow-ups-refill-2026-12-23-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 8559,
+    "subject": {
+      "id": "follow-ups-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:44:12.852Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T05:44:12.837Z",
+      "id": "optimization-refill-2026-12-23-2",
+      "kind": "taken-up"
+    },
+    "seq": 8560,
+    "subject": {
+      "id": "optimization-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:44:12.878Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T05:44:12.837Z",
+      "id": "optimization-refill-2026-12-23-2",
+      "kind": "taken-up"
+    },
+    "seq": 8561,
+    "subject": {
+      "id": "optimization-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:44:14.095Z",
+    "by": "runner",
+    "command": {
+      "id": "optimization-refill-2026-12-23-2",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 8562,
+    "subject": {
+      "id": "optimization-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:44:14.159Z",
+    "by": "runner",
+    "command": {
+      "id": "optimization-refill-2026-12-23-2",
+      "kind": "run-started"
+    },
+    "seq": 8563,
+    "subject": {
+      "id": "optimization-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:45:40.658Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "optimization-refill-2026-12-23-2",
+      "kind": "resize",
+      "phase": "1",
+      "reason": "map forecast: C1-C4 four scout leaves run at once (S1-S3 read-only researchers, S4 a worker in its own worktree, each its own fresh context), C5 the synthesizer in the owner's context (~40k: four scout files, at most five story bodies); no fixed phases",
+      "to": 1
+    },
+    "seq": 8564,
+    "subject": {
+      "id": "optimization-refill-2026-12-23-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:46:03.014Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-drop-cues",
+      "kind": "phase-started",
+      "session": "29cc260d-b3b0-4c3c-8800-76b9770d5fe6"
+    },
+    "seq": 8565,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:46:04.550Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 2.97
+      },
+      "finished": "1",
+      "id": "summaries-drop-cues",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "cells": {
+          "opus/process": 2.97
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 2.97
+      }
+    },
+    "seq": 8566,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:46:04.723Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-drop-cues",
+      "kind": "finishing"
+    },
+    "seq": 8567,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:46:04.759Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T05:46:04.747Z",
+      "id": "summaries-drop-cues",
+      "kind": "step-begun",
+      "main": "b572d23dc264f9b85e1f2292594026c47f1d8815",
+      "step": "retro",
+      "tip": "be8b2b032e321de61d303b9cfe426a2ea9b4018a"
+    },
+    "seq": 8568,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:47:31.322Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-drop-cues",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "cells": {
+          "opus/process": 0.75
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 0.75
+      }
+    },
+    "seq": 8569,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:47:31.356Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T05:47:31.344Z",
+      "id": "summaries-drop-cues",
+      "kind": "step-begun",
+      "main": "b572d23dc264f9b85e1f2292594026c47f1d8815",
+      "step": "rebase",
+      "tip": "4f312debb46bc840a8d4eafd29b4557b891224fa"
+    },
+    "seq": 8570,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:47:31.481Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T05:47:31.468Z",
+      "id": "summaries-drop-cues",
+      "kind": "step-begun",
+      "main": "b572d23dc264f9b85e1f2292594026c47f1d8815",
+      "step": "rebase",
+      "tip": "74c4aad45943488783ada756729e5381e67a3d09"
+    },
+    "seq": 8571,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:49:17.758Z",
+    "by": "runner",
+    "command": {
+      "id": "summaries-drop-cues",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 22
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 21
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 8572,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:49:17.831Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T05:49:17.812Z",
+      "id": "summaries-drop-cues",
+      "kind": "step-begun",
+      "main": "b572d23dc264f9b85e1f2292594026c47f1d8815",
+      "step": "merge",
+      "tip": "25505027fd709ef88eb71ab0563929869be98d53"
+    },
+    "seq": 8573,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:49:18.139Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T05:49:18.123Z",
+      "id": "summaries-drop-cues",
+      "kind": "step-begun",
+      "main": "4f7f3bd439de6af5d5af1e83a0a2bf4b8fcff556",
+      "step": "fold",
+      "tip": "25505027fd709ef88eb71ab0563929869be98d53"
+    },
+    "seq": 8574,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:49:18.588Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T05:49:18.570Z",
+      "id": "summaries-drop-cues",
+      "kind": "step-begun",
+      "main": "4f7f3bd439de6af5d5af1e83a0a2bf4b8fcff556",
+      "step": "cleanup",
+      "tip": "25505027fd709ef88eb71ab0563929869be98d53"
+    },
+    "seq": 8575,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T05:49:19.158Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 7,
+        "files_changed": 95,
+        "lines": {
+          "backlog": {
+            "added": 112,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 142,
+            "moved": 0,
+            "removed": 227
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 298
+          },
+          "grammar": {
+            "added": 96,
+            "moved": 0,
+            "removed": 96
+          },
+          "meta": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "other": {
+            "added": 3,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 26,
+            "moved": 0,
+            "removed": 31
+          }
+        },
+        "lines_added": 382,
+        "lines_modified": 251,
+        "lines_removed": 658
+      },
+      "id": "summaries-drop-cues",
+      "kind": "done"
+    },
+    "seq": 8576,
+    "subject": {
+      "id": "summaries-drop-cues",
+      "kind": "story"
+    }
   }
 ]

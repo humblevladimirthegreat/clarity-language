@@ -2,13 +2,31 @@
   "created": "2026-12-23T14:24:42.906Z",
   "last": true,
   "life": {
-    "status": "todo"
+    "finished": [],
+    "phase": "1",
+    "phases": [
+      "1"
+    ],
+    "rest": false,
+    "status": "running",
+    "takenUp": "2026-12-24T05:44:12.837Z"
   },
   "priority": {
     "at": "2026-12-23T14:24:42.906Z",
     "by": "ui",
     "value": 97
   },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-24T05:45:40.658Z",
+      "by": "agent",
+      "from": null,
+      "phase": "1",
+      "reason": "map forecast: C1-C4 four scout leaves run at once (S1-S3 read-only researchers, S4 a worker in its own worktree, each its own fresh context), C5 the synthesizer in the owner's context (~40k: four scout files, at most five story bodies); no fixed phases",
+      "to": 1
+    }
+  ],
   "skipRetro": false,
   "staged": {}
 }
