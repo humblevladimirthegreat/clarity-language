@@ -6,6 +6,7 @@
  * on (`docs/meta/procedures/queues.md#the-merge` is the runner's own merge, which makes a merge commit).
  */
 import { gitPatient, type GitRun } from "./git-run.ts";
+import { readStatus } from "./git-status.ts";
 import { withMergeLock } from "./runner-lock.ts";
 
 /** How many times a landing rebases and merges before it gives up on a main that keeps moving. */
@@ -48,8 +49,8 @@ export type Landing = {
  */
 async function recordReads({ cwd, readsMessage }: Landing, deps: LandingDeps): Promise<string | null> {
   if (!(await deps.npm(cwd, "test-doc-reads", "--write", "--since", "main"))) return "npm run test-doc-reads -- --write --since main failed";
-  const changed = deps.git(cwd, "status", "--porcelain", "--", DOC_READS);
-  if (changed.ok && changed.out.trim() === "") return null;
+  const changed = readStatus(cwd, deps.git, "--", DOC_READS);
+  if (changed.ok && !changed.entries.length) return null;
   const commit = changed.ok ? deps.git(cwd, "commit", "-q", "-m", readsMessage, "--", DOC_READS) : changed;
   return commit.ok ? null : `the commit of ${DOC_READS} was refused: ${commit.out}`;
 }

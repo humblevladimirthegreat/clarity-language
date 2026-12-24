@@ -45,9 +45,9 @@ describe("run-story launch checks", () => {
     for (const id of ["edited", "fresh"] as const) {
       const file = storyFile(id);
       const lines = [`run-story: ${id} not launched: ${file} has uncommitted changes, which the cloud would not see: commit it, then launch again`];
-      assert.deepEqual(result[id], { code: 2, lines, calls: [["status", "--porcelain", "--", file]], fires: [], spawns: [], cloud: false, watcher: null }, id);
+      assert.deepEqual(result[id], { code: 2, lines, calls: [["status", "--porcelain=v1", "-z", "--", file]], fires: [], spawns: [], cloud: false, watcher: null }, id);
     }
-    assert.deepEqual([result.clean.code, result.clean.fires, result.clean.calls[0]], [0, ["clean"], ["status", "--porcelain", "--", storyFile("clean")]], "a committed story launches");
+    assert.deepEqual([result.clean.code, result.clean.fires, result.clean.calls[0]], [0, ["clean"], ["status", "--porcelain=v1", "-z", "--", storyFile("clean")]], "a committed story launches");
   });
 
   it("bug L: does not count a done story still marked as in the cloud as under way", () => {
@@ -179,7 +179,7 @@ describe("run-story launch checks", () => {
 
   it("D4: the runner's launch comes back refused for its story, or stopped with why, as the command line's exit codes are", async () => {
     stories(lone("dirty"), lone("keyless"), lone("unpushed"), lone("unsafe", { cloud: false }));
-    const dirty = fakes(() => ({ ok: true, out: ` M ${storyFile("dirty")}` }));
+    const dirty = fakes(() => ({ ok: true, out: ` M ${storyFile("dirty")}\0` }));
     assert.deepEqual(await runnerLaunch(root, "dirty", 40, dirty.deps), { kind: "refused", why: `${storyFile("dirty")} has uncommitted changes, which the cloud would not see: commit it, then launch again` });
     assert.deepEqual(await runnerLaunch(root, "unsafe", 40, fakes(clean).deps), { kind: "refused", why: 'unsafe is not marked cloud-safe ("cloud": true in its frontmatter)' });
     const keyless = fakes(clean, "no CLOUD_ROUTINE_TOKEN in .env");

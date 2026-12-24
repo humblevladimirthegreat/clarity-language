@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 
 import { defineCli } from "../src/define-cli.mjs";
 import { git as realGit, type GitRun } from "./lib/git-run.ts";
+import { treeIsClean } from "./lib/git-status.ts";
 
 const cli = defineCli({
   summary:
@@ -109,7 +110,7 @@ function main(argv: string[], run: GitRun = realGit): number {
     return fail(`the commit ${commit.slice(0, 9)} has no .github/workflows/release.yml, so pushing its tag would deploy nothing.`);
   }
 
-  const dirty = git("status", "--porcelain", "--untracked-files=no");
+  const dirty = !treeIsClean(process.cwd(), run, "--untracked-files=no");
   if (!at && dirty) console.log("Note: you have uncommitted changes; the release holds only what is committed.");
 
   const tag = nextTagName(new Date(), new Set(git("tag", "--list", "v*").split("\n").filter(Boolean)));

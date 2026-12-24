@@ -11,6 +11,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { movedFromSpan } from "../src/lint/moved-from.js";
 import { gitRaw, type GitRun } from "./lib/git-run.ts";
+import { treeIsClean } from "./lib/git-status.ts";
 
 type PageMove = { from: string; to: string; note?: string };
 
@@ -202,7 +203,7 @@ if (!options.write) {
   console.log("Dry run. Pass --write to apply.");
   process.exit(0);
 }
-if (!options.force && git("status", "--porcelain", "--untracked-files=no").trim() !== "") {
+if (!options.force && !treeIsClean(REPO_ROOT, gitRaw, "--untracked-files=no")) {
   console.error("Working tree has uncommitted changes. Commit them first, or pass --force.");
   process.exit(1);
 }

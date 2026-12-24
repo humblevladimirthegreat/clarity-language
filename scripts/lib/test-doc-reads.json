@@ -1932,7 +1932,7 @@
     "tracked": true
   },
   "scripts/lib/git-status.test.ts": {
-    "hash": "eda41895924f",
+    "hash": "e4552d851e6e",
     "reads": [
       "tsconfig.json"
     ],
@@ -2984,7 +2984,7 @@
     "tracked": true
   },
   "scripts/lib/run-queue-cloud-fill.test.ts": {
-    "hash": "ecd83b1e63fd",
+    "hash": "8f0d70fec1df",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -3321,7 +3321,7 @@
     "tracked": true
   },
   "scripts/lib/run-story-launch.test.ts": {
-    "hash": "0d86a1d10163",
+    "hash": "43e0083090c6",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -4333,6 +4333,13 @@
     ],
     "tracked": true
   },
+  "scripts/lint-command-readers.test.ts": {
+    "hash": "8e45827ab9bb",
+    "reads": [
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "scripts/lint-fallbacks.test.ts": {
     "hash": "63edbe837b2d",
     "reads": [
@@ -4377,7 +4384,7 @@
     "tracked": true
   },
   "scripts/lint-typed.test.ts": {
-    "hash": "23d17adca693",
+    "hash": "a02ff00b669b",
     "reads": [
       "package.json",
       "tsconfig.json"
@@ -4441,7 +4448,7 @@
     "tracked": true
   },
   "scripts/optimize.test.ts": {
-    "hash": "74747898af24",
+    "hash": "c758ca86ce2b",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

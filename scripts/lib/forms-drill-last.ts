@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 
 import type { SavedSet } from "../../src/forms/drill.ts";
 import { cleanGit, type GitRun } from "./git-run.ts";
+import { readStatus } from "./git-status.ts";
 
 /** What a drill ran on: a hash of its committed input files, and whether any had uncommitted changes. */
 export type DrillInputs = { key: string; dirty: boolean };
@@ -15,8 +16,9 @@ export function drillInputs(root: string, folders: readonly string[], baseline: 
     return r.out;
   };
   const files = run("ls-tree", "-r", "HEAD", "--", ...folders).split("\n").filter((line) => !line.endsWith(`\t${baseline}`));
-  const changes = run("status", "--porcelain", "--untracked-files=all", "--", ...folders, `:(exclude)${baseline}`);
-  return { key: createHash("sha1").update(files.join("\n")).digest("hex"), dirty: changes !== "" };
+  const status = readStatus(root, git, "--untracked-files=all", "--", ...folders, `:(exclude)${baseline}`);
+  if (!status.ok) throw new Error(`git status failed in ${root} (${status.reason}): ${status.out}`);
+  return { key: createHash("sha1").update(files.join("\n")).digest("hex"), dirty: status.entries.length > 0 };
 }
 
 /** Why the last drill's results cannot be saved for the tree as it is now; undefined when they can. */

@@ -26,7 +26,7 @@ import { defineCli, type CliIo } from "../src/define-cli.mjs";
 import { tmpRel } from "../src/tmp-paths.ts";
 import { clip } from "./lib/build-output.ts";
 import { cleanGit, endTrimmed, type GitResult, type GitRun } from "./lib/git-run.ts";
-import { parseStatus, statusArgs, type StatusEntry } from "./lib/git-status.ts";
+import { readStatus, type StatusEntry, statusLines } from "./lib/git-status.ts";
 import { holdRecallLock, recordUnitOwner, unitOwner } from "./lib/heavy-lock.mjs";
 import { processCwds } from "./lib/machine-load-checkouts.ts";
 import { applyBranches, applyGc, branchLines, DEFAULT_IDLE_DAYS, gcLines, liveStories, planBranches, planGc } from "./lib/worktree-gc.ts";
@@ -59,6 +59,9 @@ function git(cwd: string, args: string[], gitRun: GitRun): string {
   if (!run.ok) throw new UnitWorktreeError(`git ${args.join(" ")} failed in ${cwd}:\n${run.out}`);
   return run.out.trimEnd();
 }
+
+/** `gitRun`, throwing when git did not start ({@link gitRaw}). */
+const started = (gitRun: GitRun): GitRun => (cwd, ...args) => gitRaw(cwd, args, gitRun);
 
 const lines = (text: string): string[] => text.split("\n").filter(Boolean);
 
@@ -121,14 +124,10 @@ function branchExists(cwd: string, branch: string, gitRun: GitRun): boolean {
 
 /** The status entries of the uncommitted changes to tracked files. */
 function trackedChanges(checkout: string, gitRun: GitRun): StatusEntry[] {
-  const args = statusArgs("--untracked-files=no");
-  const run = gitRaw(checkout, args, gitRun);
-  if (!run.ok) throw new UnitWorktreeError(`git ${args.join(" ")} failed in ${checkout}:\n${run.out}`);
-  return parseStatus(run.out);
+  const status = readStatus(checkout, started(gitRun), "--untracked-files=no");
+  if (!status.ok) throw new UnitWorktreeError(`git status failed in ${checkout}:\n${status.out}`);
+  return status.entries;
 }
-
-/** Entries as `git status --short` lists them, one a line. */
-const statusLines = (entries: readonly StatusEntry[]): string => entries.map((e) => `${e.code} ${e.path}`).join("\n");
 
 /** The commit the worktree of unit `key` forked from, as its `unit-fork.json` names it; undefined when the file is gone. */
 function forkOf(main: string, key: string): string | undefined {
@@ -472,9 +471,9 @@ export function listUnits(cwd: string, gitRun: GitRun = realGit, overlap = false
       const id = key.startsWith(prefix) ? key.slice(prefix.length) : key;
       const files = new Set(lines(git(checkout, ["diff", "--name-only", `HEAD...${entry.branch}`], gitRun)));
       if (existsSync(entry.path)) {
-        const status = gitRaw(entry.path, statusArgs(), gitRun);
+        const status = readStatus(entry.path, started(gitRun));
         // fallback: a worktree git cannot read counts no uncommitted files, as its empty stdout did
-        for (const e of status.ok ? parseStatus(status.out) : []) files.add(e.path);
+        for (const e of status.ok ? status.entries : []) files.add(e.path);
       }
       const info: UnitInfo = { id, path: entry.path, branch: entry.branch, ahead: pendingOn(checkout, entry.branch, forkOf(main, key), gitRun).length, changedFiles: files.size };
       if (!overlap) return info;

@@ -138,7 +138,7 @@ describe("run-queue: the cloud fill (slots.md#slots)", () => {
   it("D4: a story refused for uncommitted changes is launched once its file is committed, its text unchanged", async () => {
     const w = cloudWorld(["c"], 1);
     let dirty = true;
-    w.gitHook = (_cwd, args) => (args[0] === "status" && args.at(-1)?.endsWith("/c.md") ? { ok: true, out: dirty ? " M docs/backlog/stories/c.md" : "" } : null);
+    w.gitHook = (_cwd, args) => (args[0] === "status" && args.at(-1)?.endsWith("/c.md") ? { ok: true, out: dirty ? " M docs/backlog/stories/c.md\0" : "" } : null);
     w.cloudHook = (id) => (id === "c" && dirty ? { kind: "refused", why: "c.md has uncommitted changes" } : null);
     const run = new QueueRun(w.deps, { resume: false }).run();
     await firstPoll(w);

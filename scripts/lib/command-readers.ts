@@ -1,7 +1,8 @@
 /**
  * The places under src/ and scripts/ that run an outside command, each with the command's name (command-names.ts) and
  * whether it takes the output apart: whether the text of the result reaches a split, a slice, a pattern or a parser. The
- * hygiene check `many-readers` groups them, and the build's lint holds a command of {@link COMMAND_OWNERS} to one module.
+ * hygiene check `many-readers` groups them, and the build's lint holds a command of {@link COMMAND_OWNERS} to one module
+ * (docs/meta/code-layout.md#one-reader).
  *
  * A call is known by its declaration, not by its name: child_process, a function whose body passes its arguments to a
  * runner, or a function handed in whose type says it runs git (it returns a `GitResult`) or a command (`command, args`).
@@ -25,9 +26,6 @@ export const COMMAND_OWNERS: Readonly<Record<string, CommandOwner>> = {
 
 /** A call that runs an outside command: the command's name, null when the code does not show it; the call's text; and whether its output is taken apart. */
 export type CommandPlace = { file: string; line: number; command: string | null; text: string; apart: boolean };
-
-/** A program and the files of it to read, by absolute path. */
-export type FileSet = { program: ts.Program; files: ReadonlySet<string> };
 
 type Fn = ts.FunctionDeclaration | ts.MethodDeclaration | ts.FunctionExpression | ts.ArrowFunction;
 /** A command a call runs, and what becomes of its result inside the function called: a set of APART and RETURNED. */
@@ -114,7 +112,8 @@ class Finder {
   private readonly reached = new Set<ts.Node>();
   private readonly root: string;
 
-  constructor(root: string, { program, files }: FileSet) {
+  /** Reads the `files` that `program` holds. */
+  constructor(root: string, program: ts.Program, files: ReadonlySet<string>) {
     this.root = root;
     this.checker = program.getTypeChecker();
     this.sources = program.getSourceFiles().filter((sf) => files.has(resolve(sf.fileName)));
@@ -136,7 +135,8 @@ class Finder {
     ts.forEachChild(node, (child) => this.index(child));
   }
 
-  find(): CommandPlace[] {
+  /** The places in each file but those of `read`, which gains each file. */
+  find(read: Set<string>): CommandPlace[] {
     const passing: { fn: Fn; call: ts.CallExpression }[] = [];
     const visit = (node: ts.Node): void => {
       if (ts.isCallExpression(node)) {
@@ -151,7 +151,11 @@ class Finder {
       }
       ts.forEachChild(node, visit);
     };
-    for (const sf of this.sources) visit(sf);
+    for (const sf of this.sources) {
+      const path = resolve(sf.fileName);
+      if (!read.has(path)) visit(sf);
+      read.add(path);
+    }
     // A function no call was seen to reach, and whose type does not show it as a runner, hides the commands it runs.
     for (const { fn, call } of passing) if (!this.reached.has(fn) && !this.typeRuns(fn, nameOf(fn))) this.add(call, null, { argv: [], flow: 0 });
     return this.places;
@@ -394,6 +398,7 @@ class Finder {
     if (seen.has(e)) return 0;
     seen.add(e);
     const p = e.parent;
+    if (ts.isIdentifier(e) && this.failed(e)) return 0;
     const on = (node: ts.Node): number => this.flow(node, top, seen);
     if (ts.isParenthesizedExpression(p) || ts.isAsExpression(p) || ts.isSatisfiesExpression(p) || ts.isNonNullExpression(p) || ts.isAwaitExpression(p) || ts.isArrayLiteralExpression(p) || ts.isSpreadElement(p)) return on(p);
     if (ts.isPropertyAccessExpression(p) && p.expression === e) return this.member(p, p.name.text, top, seen);
@@ -577,16 +582,27 @@ function codeFiles(root: string): string[] {
   return files.filter((file) => !side.has(file) && !/\.test\.\w+$/.test(file)).sort();
 }
 
-/** The code files of `root` with the program that reads them, plain JavaScript among them. */
-export function readCode(root: string): FileSet {
-  const files = codeFiles(root).map((file) => resolve(root, file));
+/** A program over `files` (repo paths) of `root`, plain JavaScript among them. */
+function codeProgram(root: string, files: readonly string[]): ts.Program {
   const config = join(root, "tsconfig.json");
   if (!existsSync(config)) throw new Error(`command readers: ${config} is missing`);
   const { options } = readProject(config);
-  return { program: ts.createProgram(files, { ...options, allowJs: true, checkJs: false, incremental: false, noEmit: true }), files: new Set(files) };
+  return ts.createProgram(files.map((file) => resolve(root, file)), { ...options, allowJs: true, checkJs: false, incremental: false, noEmit: true });
 }
 
-/** Every place of `root`'s code that runs an outside command, by file and line. */
-export function commandPlaces(root: string, code: FileSet = readCode(resolve(root))): CommandPlace[] {
-  return new Finder(resolve(root), code).find().sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+/**
+ * Every place of `root`'s code that runs an outside command, by file and line. `programs` are ones already built that hold
+ * the code between them (scripts/lint-typed.ts); a file no program holds throws.
+ */
+export function commandPlaces(root: string, programs?: readonly ts.Program[]): CommandPlace[] {
+  root = resolve(root);
+  const code = codeFiles(root);
+  const files = new Set(code.map((file) => resolve(root, file)));
+  const read = new Set<string>();
+  const places = (programs ?? [codeProgram(root, code)]).flatMap((program) =>
+    program.getSourceFiles().some((sf) => files.has(resolve(sf.fileName)) && !read.has(resolve(sf.fileName))) ? new Finder(root, program, files).find(read) : [],
+  );
+  const missed = [...files].filter((file) => !read.has(file));
+  if (missed.length) throw new Error(`command readers: no program holds ${missed.map((file) => relative(root, file)).join(", ")}`);
+  return places.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
 }

@@ -8,6 +8,7 @@ import { defineCli } from "../src/define-cli.mjs";
 import { REPO_ROOT } from "../src/repo-paths.js";
 import { checkoutAt, mainOf } from "./lib/checkouts.ts";
 import { git, gitRaw, type GitRun } from "./lib/git-run.ts";
+import { readStatus, statusLines } from "./lib/git-status.ts";
 import { landBranch, LANDING_TRIES, type LandingDeps } from "./lib/land-branch.ts";
 import { buildReads } from "./lib/run-queue-state.ts";
 import { changedFiles, killActive, npmRun, pause } from "./lib/run-queue-procs.ts";
@@ -45,9 +46,9 @@ export async function land(named: string | undefined, deps: LandDeps): Promise<n
   if (worktrees[0]?.branch !== "main") return refuse(`the main checkout is on ${worktrees[0]?.branch ?? "a detached HEAD"}, not main`);
   const cwd = worktrees.find((w) => w.branch === branch)?.path;
   if (cwd === undefined) return refuse(`no worktree has ${branch || "a branch"} checked out: land it from its own worktree`);
-  const status = git(cwd, "status", "--porcelain");
+  const status = readStatus(cwd, git);
   if (!status.ok) return refuse(`git status in ${cwd}: ${status.out}`);
-  if (status.out !== "") return refuse(`${cwd} has uncommitted changes, which would not land: commit or drop them first\n${status.out}`);
+  if (status.entries.length) return refuse(`${cwd} has uncommitted changes, which would not land: commit or drop them first\n${statusLines(status.entries)}`);
   const ahead = git(cwd, "rev-list", "--count", "main..HEAD");
   if (!ahead.ok) return refuse(`git rev-list main..HEAD: ${ahead.out}`);
   if (ahead.out === "0") {

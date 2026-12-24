@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import type { GitRun } from "./git-run.ts";
-import { changedPaths, parseStatus, statusEntries } from "./git-status.ts";
+import { changedPaths, parseStatus, readStatus, statusEntries, statusLines, treeIsClean } from "./git-status.ts";
 
 describe("git status", () => {
   it("reads each entry's code and path, and a rename's old path from either column", () => {
@@ -29,6 +29,15 @@ describe("git status", () => {
     const run: GitRun = (cwd, ...args) => (asked.push(`${cwd}: ${args.join(" ")}`), { ok: true, out: " M a.md\0" });
     assert.deepEqual(statusEntries("/r", run, "--", "a.md"), [{ code: " M", path: "a.md" }]);
     assert.deepEqual(asked, ["/r: status --porcelain=v1 -z -- a.md"]);
-    assert.throws(() => statusEntries("/r", () => ({ ok: false, out: "fatal: no", reason: "other" })), /^Error: git status --porcelain=v1 -z failed in \/r \(other\): fatal: no$/);
+    const failing: GitRun = () => ({ ok: false, out: "fatal: no", reason: "other" });
+    assert.throws(() => statusEntries("/r", failing), /^Error: git status --porcelain=v1 -z failed in \/r \(other\): fatal: no$/);
+    assert.throws(() => treeIsClean("/r", failing), /fatal: no$/);
+    assert.deepEqual(readStatus("/r", failing), { ok: false, out: "fatal: no", reason: "other" });
+  });
+
+  it("says whether anything changed, and lists the changes as git's short form does, a rename with both paths", () => {
+    const answers = (out: string): GitRun => () => ({ ok: true, out });
+    assert.deepEqual([treeIsClean("/r", answers("")), treeIsClean("/r", answers("?? new file.ts\0"))], [true, false]);
+    assert.equal(statusLines(parseStatus(" M a.ts\0R  to.ts\0from.ts\0")), " M a.ts\nR  from.ts -> to.ts");
   });
 });

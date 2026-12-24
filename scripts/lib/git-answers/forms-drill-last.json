@@ -35,7 +35,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all",
             "--",
             "src",
@@ -82,7 +83,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all",
             "--",
             "src",
@@ -129,7 +131,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all",
             "--",
             "src",
@@ -176,7 +179,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all",
             "--",
             "src",
@@ -209,7 +213,8 @@
           "cwd": "<root>",
           "args": [
             "status",
-            "--porcelain",
+            "--porcelain=v1",
+            "-z",
             "--untracked-files=all",
             "--",
             "src",
@@ -218,7 +223,7 @@
             ":(exclude)src/forms/drill-baseline.json"
           ],
           "ok": true,
-          "out": "?? src/new.ts",
+          "out": "?? src/new.ts\u0000",
           "tree": "2ddd33ab964f6b5b"
         }
       ]
