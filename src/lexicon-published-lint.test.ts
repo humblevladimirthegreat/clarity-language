@@ -81,7 +81,21 @@ describe("glossCollisions", () => {
     published.set("ohohu", { ...published.get("ohohu")!, abstract: "by" });
     assert.deepEqual(glossCollisions({ ...tables, published, compounds: new Map() }), [
       { gloss: "by", forms: ["glohohum", `zaomx${stem}l`] },
+      // The closed hinge `uvahum` is *by* too (join-relations.md).
+      { gloss: "g-by", forms: ["gohohum", "guvahum"] },
+      { gloss: "gl-by", forms: ["glohohum", "gluvahum"] },
+      { gloss: "h-by", forms: ["hohohum", "huvahum"] },
       { gloss: "infinity", forms: ["glenurol", `zrawax${stem}l`] },
     ]);
+  });
+
+  it("flags a root sense that glosses as a closed word does, on each front that has one", () => {
+    const tables = loadDefaultTables();
+    const [stem] = tables.published.keys();
+    const published = new Map([stem!, "enuro"].map((root) => [root, tables.published.get(root)!]));
+    published.set("enuro", { ...published.get("enuro")!, concrete: "command" });
+    const found = glossCollisions({ ...tables, published, compounds: new Map() });
+    assert.deepEqual(found.find((clash) => clash.gloss === "y-command"), { gloss: "y-command", forms: ["yenurol", "yol"] });
+    assert.deepEqual(found.map((clash) => clash.gloss), ["b", "d", "g", "h", "th", "v", "w", "y", "z"].map((front) => `${front}-command`));
   });
 });

@@ -827,8 +827,9 @@ export function indexLineForms(index: GlossIndex, lines: readonly string[], tabl
 }
 
 /**
- * Context-free label collisions: one gloss for several content forms (glosses.md § Round trip), and a root sense that
- * is also a built word's front label ({@link builtFrontClashes}). Each form is built in codes and glossed under the
+ * Context-free label collisions: one gloss for several content forms (glosses.md § Round trip) or for a content form
+ * and a closed one ({@link addClosedForms}), and a root sense that is also a built word's front label
+ * ({@link builtFrontClashes}). Each form is built in codes and glossed under the
  * code tables, and named as `tables` spells it.
  */
 export function glossCollisions(tables: ClassifyTables): GlossCollision[] {
@@ -849,10 +850,29 @@ export function glossCollisions(tables: ClassifyTables): GlossCollision[] {
     }
   }
   const spelled = (set: Iterable<BuiltWord>) => [...new Set([...set].map((form) => spellBuilt(form, tables)))].sort();
+  addClosedForms(forms, codes, tables.inventory, spelled);
   return [
     ...[...forms].filter(([, set]) => set.size > 1).map(([gloss, set]) => ({ gloss, forms: spelled(set) })),
     ...builtFrontClashes(codes, roots, glosses).map(([gloss, set]) => ({ gloss, forms: spelled(set) })),
   ].sort((a, b) => a.gloss.localeCompare(b.gloss));
+}
+
+/**
+ * Adds to each gloss of the root forms `forms` the closed forms the index holds under it, when a root form there is
+ * spelled as none of them: a compound with the sense *command* glosses `y-command` on `y-`, which is the act word
+ * `yol`'s, so the realizer could write either. A root an overlay or a pronoun is built on is that closed form itself.
+ */
+function addClosedForms(forms: ReadonlyMap<string, Set<BuiltWord>>, codes: ClassifyTables, inventory: FormInventory, spelled: (set: Iterable<BuiltWord>) => string[]): void {
+  const { before, hooked, after } = closedParts(codes);
+  const pronouns = emptyIndex(codes);
+  indexPronounForms(pronouns, codes, inventory);
+  const parts: ClosedEntries<BuiltWord>[] = [before.forms, hooked, after.forms, pronouns.forms];
+  for (const [gloss, set] of forms) {
+    const closed = parts.flatMap((part) => [...(part.get(gloss) ?? [])]);
+    if (!closed.length) continue;
+    const own = new Set(spelled(closed));
+    if (spelled(set).some((form) => !own.has(form))) for (const form of closed) put(set, form);
+  }
 }
 
 /** Digitless number bodies before `x` (numeric-derivation.md#limit-polarity-stage): marker, then exponent spelling. */
