@@ -467,7 +467,7 @@ A reaction can also take a [degree word](/very-and-slightly#grading-a-quality) r
 
 A call takes none: the person you call is not more or less called. The degree word is about the reaction itself, and a tone mark is about how you sound saying it, so the two can go together.
 
-To say who or what you react to (*hooray for Azozon*), add a [hook](/hooks#extra-noun) and `/b/` after the reaction: `yohumal ol blazozon.` `ol` is the hook for *for*, so `ol blazozon` is *for Azozon*. Your next sentence can follow in the same turn, as in `yohumal ol blazozon. zazozon vowurol.` A bare `/b/` there would start the body as the person who receives.
+To say who or what you react to (*hooray for Azozon*), add a [hook](/hooks#extra-noun) and `/b/` after the reaction: `yohumal ol blazozon.` `ol` is the hook for *for*, so `ol blazozon` is *for Azozon*. A bare `/b/` there would start the body as the person who receives. Your next sentence can follow in the same turn, as in `yohumal ol blazozon. zazozon vowurol.`
 
 ### Insisting on any turn word {#insisting}
 <!-- Agent summary: how each kind of `/y/` word insists, beyond a tone mark (voice only, on any turn word): act word said twice (#doubled-act, `yul yul vozuyul.`); polar word a tone mark in front or the same word twice (`yel zazozon vowurol. yuol yuol.`, questions#polar-particle); reaction a degree word before it, as a content word (`welazem yemem.`); call nothing more, the person called is not more or less called. -->

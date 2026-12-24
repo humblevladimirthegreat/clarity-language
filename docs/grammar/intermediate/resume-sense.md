@@ -74,7 +74,7 @@ You can learn the rows in three groups. The first three (`/z/`, `/d/`, `/b/`) ho
 >
 > "Azozon walks quietly. Alazun runs that way."
 
-A relation word brings back the noun it had, too. After `hewem blazozon` *like Azozon*, `hewer` alone is *like Azozon* again. So a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `hewer` isn't a sentence. For something else that it's like, write `hewem` again with the new noun:
+A relation word's resume includes the noun it had: after `hewem blazozon` *like Azozon*, `hewer` alone is *like Azozon* again. So a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after `hewer` isn't a sentence. To say *like* something else, write `hewem` again with the new noun. In the next pair, `hewer` stands alone:
 
 > `zodozel vezuvel hewem blazozon. zahelan hewer vowurol.`
 >
@@ -183,13 +183,13 @@ In the third sentence, plain `dodozer` would be the loyalty, because `dodozem` i
 
 Pinning is optional. Write plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} when only one sense has come up, or when the latest one is the one you mean. A pinned resume with no earlier word of that sense works the way plain `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} does when it has no earlier match: it means the one you both already know, so `zodozerm` with no loyalty mentioned earlier is *the loyalty* you both know. Only a content word or a compound takes `-rl`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInLocked} / `-rm`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.standInOpen}; a name has no sense to pin. So after a name, a pin with no earlier word of its sense is not a sentence: for Azozon, write plain `zazozor`, not `zazozorl` or `zazozorm`.
 
-Some words use `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for a meaning of their own instead of a resume, as [`thagor`](/intention) does. They have no earlier word to pin, so `thagorl` is not a word.
-
 > `zazozon vowurol. zazozor dodozerm vayebel.`
 >
 > z-Azozon | v-walk . z-←Azozon | d-←loyalty.pinned | v-see
 >
 > "Azozon walks. Azozon sees the loyalty."
+
+Some words use `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} for a meaning of their own instead of a resume, as [`thagor`](/intention) does. They have no earlier word to pin, so `thagorl` is not a word.
 
 **Compare with:** a [stand-in](stand-in-vowels.md#stand-in) such as `darl` ends in the same letters, but it's a different word: it has a vowel and no root, and it holds a place for the sentence that follows it.
 
