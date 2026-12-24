@@ -10718,3 +10718,16 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Probe:** `phase-owner: bash /cat > docs\/plans\/active\//` or `phase-owner: edit docs/plans/active/*.md`
 - **Status:** trial
 - **Runs:**
+
+### OPT-182 Warn at a text fixture that no retie walks
+
+- **Tier:** unattended
+- **Applied:** 2026-12-23, `516a0bf9d`, `tips-from_argument-sides.md` #2
+- **Cause:** in `argument-sides` P1 the owner wrote the trial's exchanges to `src/argument/fixtures/trial.txt` (call 51), a folder `retie-docs` does not walk, found that only once the cluster was finished (call 55), and moved the cases into `trial.test.ts` with a conversion script sent twice and a scoped check started three times (medium confidence)
+- **Change:** `scripts/hooks/procedure-at-edit.mjs` (the path warning `unwalked-fixture`, for a `.txt` file in a `fixtures/` folder under `src/` other than `src/interpret/fixtures/` and `src/spec/fixtures/`), `scripts/hooks/procedure-at-edit.test.ts`, `scripts/lib/test-doc-reads.json`
+- **Expected:** about 75k weighted tokens and 1.5 critical-path minutes per run that writes Ageben cases to such a fixture
+- **Watch:** sessions that write a `.txt` fixture under `src/` outside the two walked folders: whether Ageben cases go in the test file from the start, and whether any are still moved there after the test was built on the fixture
+- **Harm:** a fixture with no Ageben moved into a test file because of the warning, or cases moved out of a folder the retie walks
+- **Probe:** `edit src/*/fixtures/*.txt`
+- **Status:** trial
+- **Runs:**
