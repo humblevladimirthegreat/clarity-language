@@ -106,8 +106,9 @@ export function readTree(root: string, git: GitRun = gitRaw): { tree: Map<string
   let named: string[];
   try {
     named = changedPaths(statusEntries(root, git, "--untracked-files=all"));
+    // fallback: with no tree there is no key, so every check runs, and the caller prints why
   } catch (error) {
-    return { error: (error as Error).message }; // fallback: with no tree there is no key, so every check runs, and the caller prints why
+    return { error: (error as Error).message };
   }
   // The disk alone says what a named path holds: a merge conflict's `DU` leaves a file git calls deleted.
   for (const path of named) {

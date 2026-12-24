@@ -40,13 +40,11 @@ const conflict = (ours: string | null, theirs: string | null): Change => ({
     side(theirs);
     s.git("switch", "-q", "main");
     side(ours);
-    let clean = true;
     try {
       s.git("merge", "theirs");
-    } catch {
-      clean = false; // fallback: the conflict is the scene
-    }
-    if (clean) throw new Error("the merge met no conflict");
+      // fallback: a merge that stops on the conflict is the scene, and the check below throws on any other failure
+    } catch {}
+    if (s.git("ls-files", "-u", "--", "a.md") === "") throw new Error("the merge left no conflict in a.md");
   },
 });
 
