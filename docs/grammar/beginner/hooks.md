@@ -27,13 +27,13 @@ Sections named by data:
 - #hooks: 2 grammar row cites (src/grammar/)
 - #including-am-al: 6 construction homes, 2 rejections, 2 interpreter classes, 13 grammar row cites (src/grammar/)
 - #including: 1 grammar row cite (src/grammar/)
-- #rather-ol: 1 construction home, 6 grammar row cites (src/grammar/)
+- #rather-ol: 1 construction home, 7 grammar row cites (src/grammar/)
 - #instead-el: 1 construction home, 8 grammar row cites (src/grammar/)
 - #except-ul: 1 construction home, 7 grammar row cites (src/grammar/)
-- #closed-open: 3 construction homes, 10 grammar row cites (src/grammar/)
+- #closed-open: 3 construction homes, 11 grammar row cites (src/grammar/)
 - #discourse-hooks: 1 construction home, 4 closed words, 2 interpreter classes, 1 discourse slot cell, 22 grammar row cites (src/grammar/)
-- #extra-noun: 1 rejection, 26 grammar row cites (src/grammar/)
-- #since: 1 rejection, 14 grammar row cites (src/grammar/)
+- #extra-noun: 1 rejection, 27 grammar row cites (src/grammar/)
+- #since: 1 rejection, 15 grammar row cites (src/grammar/)
 - #beginner-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- hooks.md
 -->
@@ -253,7 +253,7 @@ So do `em` and `om`. For example, `dedudal em dogudal` is coffee, and maybe some
 ### Glue this sentence to prior talk {#discourse-hooks}
 <!-- Agent summary: a hook at the front of a sentence = glue: it says how the sentence connects to what was said before. What was already said = A, the whole new sentence = B; the vowels keep their meanings. `al …` = *Additionally* (another claim you stand behind), `ol …` = *In other words* (the last claim another way), `el …` = *Instead* / *Actually* (this claim replaces the last one; also corrects what someone expected), `ul …` = *Except* (takes out only the people or things it names, in the same role as in the claim before; the rest of that claim stands: in `zuvayal vowurol. ul zalazun vowurol vul.` the second sentence takes out Alazun alone). Glue only when the next word is not a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word; with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after it, even `blarl`, the hook is an extra-noun hook; a plain `/b/` word after it is the recipient, as anywhere in a sentence. *However* / *therefore* = continue linkers, not hooks. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 0617c4dd615f | prose 9c7edb2c9896 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #discourse-hooks | rows 7000953ba948 | prose 9c7edb2c9896 | confirmed by agent 2026-12-24, prose unchanged
 rows: 9 (src/grammar/hooks/discourse.ts)
 form al = additionally | job add | set closed.discourseHook
 form ol = in other words | job reword | set closed.discourseHook
@@ -355,7 +355,7 @@ row hook.dropLast | word | allowed
   teach: zazozon vowurol. ur zalazun vezuvel.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #discourse-hooks | rows 393ad7c97d39 | prose 9c7edb2c9896 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #discourse-hooks | rows 393ad7c97d39 | prose 9c7edb2c9896 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/hooks/core.ts)
 row token.hookHosting | partner | allowed
   slot: hook

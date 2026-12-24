@@ -19,8 +19,8 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #genitive: 1 rejection, 2 interpreter classes, 24 grammar row cites (src/grammar/)
-- #social-relations: 11 grammar row cites (src/grammar/)
+- #genitive: 1 rejection, 2 interpreter classes, 25 grammar row cites (src/grammar/)
+- #social-relations: 13 grammar row cites (src/grammar/)
 - #beginner-pick-one: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- social-ties.md
 -->
@@ -32,7 +32,7 @@ English *'s* covers both a thing someone keeps or uses (*Azozon's dog*) and a pe
 ### Whose (`om`) {#genitive}
 <!-- Agent summary: thing + `om` + the user in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (B) = *B's thing*: B uses it or has access to it; says nothing about who owns it (`zodozel om blazozon veruvol.`). `om` = the one hook whose `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} isn't a looser `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} (extra-noun-hooks#extra-noun-stacked-vowels-and-loose-m, linked): its own job and its own host rules. *my* / *your* = `om bluwen` / `om blawan`. The thing's `/ɡ/` word goes between the noun and `om` (`zodozel gelazem om blazozon vezuvel.`); a `/ɡ/` word after the `/b/` describes B (`zodozel om blazozon gelazem vezuvel.`). No verb, same order = a property of a noun the listener can pick out (`zodozel gelazem om bluwen.` = my dog is big); *is here* keeps `vuzuvem`. Things B uses: places B lives or sits, tools, rides, ideas, B's turn, time or occasion (`zuburol om blazozon vuzuvem.`). Legal ownership → `gegunum` + B in a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (`zodozel gegunum blazozon veruvol.`); something B made → role compound (`zalazun voguyol. zazozon dwudoguyor vayebel.`). `om` needs a noun on its left and belongs to the nearest noun before it (after that noun's `/ɡ/` words); after a verb or sentence-first → not a sentence. B's act → its own sentence. A person on the left parses but is odd: `om` = that person is in B's use, `gegunum` = B owns them (`zazozon om blalazun vowurol.`, `zazozon gegunum blalazun vowurol.`), so *Azozon's friend* takes neither. A feeling or trait on the left reads the same, *in B's use*, so it is odd too, since B has it rather than uses it (`zazozon devemul om blalazun vayebel.`); B's own trait = `/ɡ/` word on B. *for B* = `ol` + `/b/`, on the act (`zazozon dogobal vuruyel ol blalazun.` vs `zazozon dogobal om blalazun vuruyel.`). A sake word on `/ɡ/` also marks the noun as yours (`zanal guwatham.`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #genitive | rows 49d06cf1294a | prose 19defeb8e0a4 | confirmed by agent 2026-12-18, prose unchanged
+stamp: #genitive | rows 3eb8471c96a7 | prose 19defeb8e0a4 | confirmed by agent 2026-12-24, prose unchanged
 rows: 2 (src/grammar/relations/core.ts)
 row hookJob.genitive | word | allowed
   slot: hook job genitive

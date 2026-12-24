@@ -19,7 +19,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #mood-on-one-adjective: 29 overlay rows, 5 interpreter classes, 5 frame keys, 28 grammar row cites (src/grammar/)
+- #mood-on-one-adjective: 29 overlay rows, 5 interpreter classes, 5 frame keys, 30 grammar row cites (src/grammar/)
 - #advanced-pick-one: 1 grammar row cite (src/grammar/)
 - #advanced-what-changes: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- mood-on-one-adjective.md
@@ -31,7 +31,7 @@ Inbound links: npm run page-refs -- mood-on-one-adjective.md
 <a id="mood-on-adjective"></a>
 <!-- Agent summary: mood words (how you know something or how it stands: the `/th/` words MAY and the channels, NOTIONAL, the `/h/` words RESIDUE and FORMER) cover the whole sentence; when one applies to a single `/ɡ/` adjective only, the same word goes on `/w/` right before that adjective and covers that adjective, not the rest of the sentence (the rule of already-still-yet#stage-of-change; reach clause → operand, word-reach#reach-sizes); this page holds the full member list. `zazozon thevum dahobal gerulol vayebel.` = I remember Azozon seeing a red hat vs `zazozon dahobal wevum gerulol vayebel.` = sees a hat that I remember as red; `zazozon dahobal wugem gerulol vayebel.` = that I can see is red; `zazozon waram gadamul vowurol.` = walks, still tired. Likewise `wubom`, `weyom`, `wanam`, `webam`, `wabem`, FORMER `welam`, MAY `womam` / `womal` / `womar`, NOTIONAL `weyum` / `weyur` / `weyul`. MAY's ending on `/w/` = the follow-up on the guess, `womam` when unsure; follow-up unsaid → `wohevem` right before `womam` (`zazozon dahobal wohevem womam gerulol vayebel.`). Only words about how you know or how things stand move to `/w/`: those, CAUSE, the *already* / *still* words, *can* with `oda`. A plan, decision, try or want stays on its own letter (`/th/`, or `/h/` for a try): on `/w/` the same spelling is the ordinary word of its root (`wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*). MIRATIVE stays on `/th/` too, for the same reason: on `/w/`, `wemem` is the ordinary word *surprisingly*, a degree word: `zazozon wemem gadamul vowurol.` = walks, tired to an unexpected degree. The fact reading (*tired, which I didn't expect*) has no one-adjective form → `themem` on the clause, or a sentence of its own. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #mood-on-one-adjective | rows d2cde063c428 | prose 123cef876802 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #mood-on-one-adjective | rows 7b2b2780602e | prose 123cef876802 | confirmed by agent 2026-12-24, prose unchanged
 rows: 5 (src/grammar/knowing/moods.ts)
 form wevum = MEMORY | job memory | set overlay.evidential
 form wevul = MEMORY.strong | job memoryStrong | set overlay.evidential

@@ -25,12 +25,12 @@ Page shape read by code:
 - movedFrom entries (3): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #left-right-and-facing: 1 grammar row cite (src/grammar/)
-- #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
-- #the-eight-arrow-roots: 6 grammar row cites (src/grammar/)
-- #gravity: 11 grammar row cites (src/grammar/)
-- #viewpoint-vs-landmark: 12 grammar row cites (src/grammar/)
-- #landmark-facing: 2 rejections, 9 grammar row cites (src/grammar/)
-- #endings-and-resume: 7 grammar row cites (src/grammar/)
+- #a-side-of-a-facing-person: 1 construction home, 1 interpreter class, 11 grammar row cites (src/grammar/)
+- #the-eight-arrow-roots: 7 grammar row cites (src/grammar/)
+- #gravity: 13 grammar row cites (src/grammar/)
+- #viewpoint-vs-landmark: 13 grammar row cites (src/grammar/)
+- #landmark-facing: 2 rejections, 11 grammar row cites (src/grammar/)
+- #endings-and-resume: 8 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- viewpoint.md
 -->
 
@@ -43,7 +43,7 @@ Ageben's eight arrow roots name compass headings (*west*), and with `th`{data-fo
 <a id="my-left-your-left"></a>
 <!-- Agent summary: viewpoint lateral = role letter + arrow root (DIR) + mid-word `th`{data-form=form.wordMark.reachSeam} + anchor + ordinary ending, one word; the anchor's facing counts as north. `yol vowurol hewuhothazozon.` = walk left (Azozon's left); bare `yol vowurol hewuhol.` = walk west (compass, north-up map). Anchor: special pronoun roots `uwe` / `awa` / `aya` (`hewuhothuwen` my left, `hewuhothawan` your left, `hewuhothayan` our left), a person's name, or a resumed person or oriented object on `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} (`zazozon vowurol. zalazun vehohel hewuhothazozor.` = Alazun sits on Azozon's left). Role letter as usual: `/h/` path or manner, `/ɡ/` property (`zanal gewuhothazozon.` = the book is on Azozon's left), `/z/` `/d/` `/b/` side-region. Front: a person's = the direction they face; an object's = what its design or current use makes forward, else make the frame clear from context. Sake roots are never a direction: `th`{data-form=form.wordMark.reachSeam} after one starts a sake word. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #a-side-of-a-facing-person | rows efb9573cd024 | prose 1deddeeb462c | confirmed by agent 2026-12-18, prose unchanged
+stamp: #a-side-of-a-facing-person | rows b40992a607ee | prose 1deddeeb462c | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/roles/core.ts)
 form lateral | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.lateral | word | allowed

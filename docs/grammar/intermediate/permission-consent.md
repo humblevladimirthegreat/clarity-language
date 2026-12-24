@@ -14,10 +14,10 @@ checkpoint:
 Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
-- #say-words: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 17 grammar row cites (src/grammar/)
+- #say-words: 1 construction home, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 18 grammar row cites (src/grammar/)
 - #permission: 2 rejections, 14 grammar row cites (src/grammar/)
-- #consent: 19 grammar row cites (src/grammar/)
-- #say-reach: 1 pair-table rule, 24 grammar row cites (src/grammar/)
+- #consent: 20 grammar row cites (src/grammar/)
+- #say-reach: 1 pair-table rule, 25 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- permission-consent.md
@@ -30,7 +30,7 @@ This page teaches one word on `/h/` for who has a say over an act, and what they
 ### Say words: permission, requirement, consent {#say-words}
 <!-- Agent summary: say word = one `/h/` word for who has a say over an act and what they say. Shape, in order: `h`{data-form=form.roleLetter.adverb} + `w`{data-form=form.wordMark.roleMarker} (closed word, no root) + reach vowel (`u`{data-form=form.vowelSeries.close} this stretch of doing) + whose say (`v`{data-form=form.roleLetter.verb} someone over the act and outside it; `z`{data-form=form.roleLetter.subject} the doer; `d`{data-form=form.roleLetter.object} the one it's done to; `b`{data-form=form.roleLetter.extraNoun} the recipient) + answer (`a`{data-form=form.vowelSeries.open} yes, allow; `u`{data-form=form.vowelSeries.close} no, forbid; `o`{data-form=form.vowelSeries.back} require, ask for; `e`{data-form=form.vowelSeries.front} their call) + ending (`-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} a rule or a binding agreement; `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} a person said so; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} nobody said: tolerated, assumed, customary): the pinned / open / displaced traits of knowing#ending-traits; `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} takes the left-unsaid reading, not the passing end (custom `hwuvor` can last). `zazozon vowurol hwuvam.` = Azozon may walk, I'm allowing it; `zazozon vowurol hwuvum.` = may not, I'm forbidding it. A say word states the say, not the act: `hwuvam` allows the walk and leaves open whether Azozon walks. Ending unknown → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (knowing#when-unsure). Needs no channel; covers the whole clause (reach clause, clause#which-covers-which), like an intention adverb. Beside an if / because / maybe / contrary to in the clause, the earlier of the two covers the later. Say word first → it allows or forbids the whole thought, and says nothing about a part of it alone (`hwuvam zazozon vowurol thohem blerulal.` = I allow this: Azozon walks if it rains). Say word after → the other word covers it (`zazozon vowurol thohem blerulal hwuvam.` = if it rains, Azozon may walk; `zazozon thomam vowurol hwuvam.` = maybe Azozon is allowed to walk). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #say-words | rows d772a25933e3 | prose 1f864f338fe2 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #say-words | rows 3efcebc29fab | prose 1f864f338fe2 | confirmed by agent 2026-12-24, prose unchanged
 rows: 4 (src/grammar/knowing/say.ts)
 form say | set parser.WORD_FAMILY_CONSTRUCTIONS
 family say | seat body | order text | forms wordFamily:say/clause

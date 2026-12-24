@@ -16,7 +16,7 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 Sections named by data:
 - (page): 1 interpreter class
-- #vague-amounts: 14 grammar row cites (src/grammar/)
+- #vague-amounts: 15 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- vague-amounts.md
 -->
 

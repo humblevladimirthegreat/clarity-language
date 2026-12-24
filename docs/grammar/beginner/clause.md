@@ -22,13 +22,13 @@ Page shape read by code:
 Sections named by data:
 - #who-acts-and-the-action: 4 construction homes, 4 interpreter classes, 15 grammar row cites (src/grammar/)
 - #direct-object-d: 2 construction homes, 8 grammar row cites (src/grammar/)
-- #adjectives-ɡ: 2 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
+- #adjectives-ɡ: 2 construction homes, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #adjective-detail-w: 2 construction homes, 1 rejection, 1 interpreter class, 8 grammar row cites (src/grammar/)
 - #adverbs-h: 3 construction homes, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #stance-th: 10 grammar row cites (src/grammar/)
-- #which-covers-which: 100 pair-table rules, 26 grammar row cites (src/grammar/)
+- #stance-th: 11 grammar row cites (src/grammar/)
+- #which-covers-which: 100 pair-table rules, 27 grammar row cites (src/grammar/)
 - #extra-nouns: 5 construction homes, 2 rejections, 1 overlay row, 2 interpreter classes, 27 grammar row cites (src/grammar/)
-- #role-letters: 17 grammar row cites (src/grammar/)
+- #role-letters: 18 grammar row cites (src/grammar/)
 - #beginner-fix-it: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- clause.md
 -->
@@ -159,7 +159,7 @@ Moving a word doesn't stress it either. Keep the default order anyway, because l
 ### Adjectives (`/ɡ/`) {#adjectives-ɡ}
 <!-- Agent summary: adjective (property of a noun) = `/ɡ/`, right after the noun it describes; several may stack after one noun. Position picks the noun: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel dogozel gonumul vayebel.` = a dog sees an angry cat. Event root in `/ɡ/` → the noun is in the middle of the event (`gowurol` on a dog = a walking dog). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjectives-ɡ | rows 735933c058b8 | prose f333627868a8 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #adjectives-ɡ | rows c1a8c283f22d | prose f333627868a8 | confirmed by agent 2026-12-24, prose unchanged
 rows: 4 (src/grammar/clause/modifiers.ts)
 row sentence.npPackage.gPackage | placement | allowed
   template: [clause] noun:z|d|b adjectives:g+
@@ -227,7 +227,7 @@ A noun can have several adjectives after it, and each one describes that noun. H
 ### Extra detail on an adjective (`/w/`) {#adjective-detail-w}
 <!-- Agent summary: `/w/` = detail on the word right after it, such as how strongly an adjective holds: `zodozel welazem gonumul` = a very angry dog; `welazem` describes `gonumul` only, not the dog. Goes immediately before its word; before a noun or a verb a `/w/` word is rejected (`welazem` after `gonumul` would land before the verb). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #adjective-detail-w | rows 2a52fc436abd | prose 33de75d46b66 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #adjective-detail-w | rows a6585c262be8 | prose 33de75d46b66 | confirmed by agent 2026-12-24, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row sentence.gPackage.W | placement | allowed
   template: [clause] degree:w+ adjective:g

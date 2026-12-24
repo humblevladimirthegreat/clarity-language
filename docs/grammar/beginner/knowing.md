@@ -41,11 +41,11 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #knowing: 1 grammar row cite (src/grammar/)
-- #may: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 17 grammar row cites (src/grammar/)
-- #follow-up-endings-may: 2 overlay rows, 11 grammar row cites (src/grammar/)
-- #when-unsure: 3 rejections, 1 overlay row, 1 interpreter class, 21 grammar row cites (src/grammar/)
+- #may: 1 rejection, 1 overlay row, 1 interpreter class, 1 frame key, 18 grammar row cites (src/grammar/)
+- #follow-up-endings-may: 2 overlay rows, 12 grammar row cites (src/grammar/)
+- #when-unsure: 3 rejections, 1 overlay row, 1 interpreter class, 26 grammar row cites (src/grammar/)
 - #ending-traits: 10 grammar row cites (src/grammar/)
-- #live-vs-memory: 1 rejection, 2 overlay rows, 1 interpreter class, 1 frame key, 18 grammar row cites (src/grammar/)
+- #live-vs-memory: 1 rejection, 2 overlay rows, 1 interpreter class, 1 frame key, 20 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- knowing.md
 -->
 

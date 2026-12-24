@@ -20,12 +20,12 @@ Page shape read by code:
 Sections named by data:
 - #roles: 1 grammar row cite (src/grammar/)
 - #role-compounds: 5 construction homes, 2 rejections, 1 interpreter class, 13 grammar row cites (src/grammar/)
-- #one-time-or-a-practice: 1 construction home, 13 grammar row cites (src/grammar/)
+- #one-time-or-a-practice: 1 construction home, 14 grammar row cites (src/grammar/)
 - #this-instance-r: 1 construction home, 7 grammar row cites (src/grammar/)
 - #the-undergoer-d: 1 construction home, 6 grammar row cites (src/grammar/)
 - #the-extra-b-party-b: 1 construction home, 23 grammar row cites (src/grammar/)
 - #the-event-itself: 8 grammar row cites (src/grammar/)
-- #saying-someone-does-it: 16 grammar row cites (src/grammar/)
+- #saying-someone-does-it: 17 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- roles.md
 -->
@@ -39,7 +39,7 @@ When English would name a person or thing from an event (*a teacher* from *teach
 <a id="agent-place-patient-recipient"></a>
 <!-- Agent summary: role compound = one content word naming a participant from an event stem: person or thing letter (`/z/`, `/d/`, `/b/` = its role in this sentence) + `w`{data-form=form.wordMark.roleMarker} + reach vowel `u`{data-form=form.vowelSeries.close} (one act is enough; no earlier event needed, no claim about how often) + part consonant `z`{data-form=form.roleLetter.subject} (the doer: sat in `/z/` in the event) + event stem + ordinary word ending. `zwuzeduyol veruvol.` = someone who teaches runs; only the first letter follows the sentence role: `zazozon dwuzeduyol vayebel.` = Azozon sees someone who teaches. Ending: `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} everyday concrete sense, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} abstract (`zwuzuvuvul` someone who fights, `zwuzuvuvum` someone who struggles). The stem names the event, so it takes the root's verb sense (`zwuzayebel` someone who sees, not *an eye*). Two-root dictionary word → the whole word is the stem (`zwuzanalayebel` someone who reads). `w`{data-form=form.wordMark.roleMarker} after the first letter marks a role word, as on the role pointers (`zwuzer`). One part consonant, right after the reach vowel; a role compound is never a piece of another compound. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #role-compounds | rows 6328e7b8c68a | prose 5a518d62e355 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #role-compounds | rows 3ba0f799ead0 | prose 5a518d62e355 | confirmed by agent 2026-12-24, prose unchanged
 rows: 3 (src/grammar/roles/core.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row word.xFamily.role | word | allowed

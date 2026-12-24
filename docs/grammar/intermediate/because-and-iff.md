@@ -29,9 +29,9 @@ Page shape read by code:
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #because-and-iff: 1 grammar row cite (src/grammar/)
-- #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 pair-table rule, 38 grammar row cites (src/grammar/)
+- #choosing-a-hinge: 1 rejection, 2 overlay rows, 1 pair-table rule, 39 grammar row cites (src/grammar/)
 - #unless-and-even-if: 8 grammar row cites (src/grammar/)
-- #closed-hinges: 8 overlay rows, 1 interpreter class, 35 grammar row cites (src/grammar/)
+- #closed-hinges: 8 overlay rows, 1 interpreter class, 36 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 8 grammar row cites (src/grammar/)
 - #intermediate-ageben-to-english: 5 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 1 grammar row cite (src/grammar/)

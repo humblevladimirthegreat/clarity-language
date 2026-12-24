@@ -22,7 +22,7 @@ Sections named by data:
 - #role-parts: 1 grammar row cite (src/grammar/)
 - #reach: 15 grammar row cites (src/grammar/)
 - #acting-as: 1 construction home, 7 grammar row cites (src/grammar/)
-- #places-tools-times: 10 grammar row cites (src/grammar/)
+- #places-tools-times: 16 grammar row cites (src/grammar/)
 - #content-of-the-event: 13 construction homes, 2 rejections, 45 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- role-parts.md
 -->
@@ -80,7 +80,7 @@ A pointer with `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} is [a n
 ### Acting as (`/h/`) {#acting-as}
 <!-- Agent summary: a role compound with a participant part (`z`{data-form=form.roleLetter.subject}, `d`{data-form=form.roleLetter.object}, `b`{data-form=form.roleLetter.extraNoun}) on `/h/` = the role the act is done in (a person cannot be an adverb): `zazozon vezuyol hwozeduyol.` = Azozon speaks as a teacher. Reach as usual: `hwuzeduyol` as the one teaching this time, `hwozeduyol` as a teacher, `hwezeduyol blalazun` as a teacher to Alazun (pair `e`{data-form=form.vowelSeries.front} takes its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} party, as on `/ɡ/`), `hwuozeduyol` not as a teacher (off duty). Other parts: `hwodebebul` as a patient (`d`{data-form=form.roleLetter.object}), `hwobezuyol` as a confidant (`b`{data-form=form.roleLetter.extraNoun}). Near misses: resemblance = likeness (`zazozon vezuyol hewem blwozeduyol.` = Azozon speaks like a teacher); `/ɡ/` says the person is one (`zazozon gwozeduyol.`); an ordinary `/h/` adverb = how the event goes (`hadurom`). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #acting-as | rows 6fcd89f07661 | prose 5cd8d315a49b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #acting-as | rows bf9af5a853c3 | prose 5cd8d315a49b | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/roles/parts.ts)
 form role | set parser.WORD_XFAMILY_CONSTRUCTIONS
 row role.actingAs | word | allowed

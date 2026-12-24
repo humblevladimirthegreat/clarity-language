@@ -74,7 +74,7 @@ Every sentence ends with a period. Only a text of a single sentence may leave it
 ### Call someone (`/y/` + name) {#vocative}
 <!-- Agent summary: call = `/y/` + a name in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}; the whole turn, or before a clause. A `/y/` word in `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} is always a call: `yalazun.` = Alazun! Same name under `/z/` = subject, no call: `zalazun vowurol.` = Alazun walks. Greeting = the speaker's own name as a citation, no role letter (`SELFn.`). A `/ɡ/` word right after the call describes the person called: full name `yalon golowon.`, `yalazun guzemel.` = sleepy Alazun! Call by kind (Waiter!, Doctor!): the kind as a title, still `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}: `yagayun`. A call only says who is addressed, never changes the claim → it changes nothing a stance word says. Like every `/y/` word, the call goes before the clause, so before a stance word too. *you*: `zawan` = the one called, until the next call or a goodbye (`yalazun. zawan vowurol.`); turn with no call → whoever was last called; no call at all and two people talking → the other one. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows cc4f6d29a19a | prose 2bf1e71d1a8b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vocative | rows cc4f6d29a19a | prose 2bf1e71d1a8b | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/clause/modifiers.ts)
 row sentence.turnWord.glAdj | placement | allowed
   template: [sentence] adjectives:g+ call:y
@@ -85,7 +85,7 @@ row sentence.turnWord.glAdj | placement | allowed
   teach: glonumul yalazun.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows b7f1202822fb | prose 2bf1e71d1a8b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vocative | rows d0fdd94365fa | prose 2bf1e71d1a8b | confirmed by agent 2026-12-24, prose unchanged
 rows: 6 (src/grammar/speech/turns.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
 form awan = you (the listener) | job listener | set closed.pronoun
@@ -135,7 +135,7 @@ row link.listener | predicate | allowed
   teach: yalazun. zawan vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vocative | rows 994076e25566 | prose 2bf1e71d1a8b | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vocative | rows 994076e25566 | prose 2bf1e71d1a8b | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/speech/frames.ts)
 family call | seat edge | order commutes | forms edge:vocative/clause
   in a short reply: dropped

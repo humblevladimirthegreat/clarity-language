@@ -18,10 +18,10 @@ Page shape read by code:
 - checkpoint front matter (1): the page's checkpoint allowlist row: status, and path, setting, introduces and notes where it has them (scripts/lib/peel-band.ts, src/lint/allowlist.ts)
 - movedFrom entries (1): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
-- #comparatives: 8 grammar row cites (src/grammar/)
+- #comparatives: 10 grammar row cites (src/grammar/)
 - #superlatives-zol-one-name: 8 grammar row cites (src/grammar/)
-- #degree-much-slightly: 4 grammar row cites (src/grammar/)
-- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 13 grammar row cites (src/grammar/)
+- #degree-much-slightly: 5 grammar row cites (src/grammar/)
+- #equatives-oe-shared-scale: 2 construction homes, 1 rejection, 15 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- comparatives.md
 -->
 
@@ -33,7 +33,7 @@ English does three different things with a quality like *challenging*. *More …
 
 ### Comparatives (`o`{data-form=parser.JOIN_SERIES.rankMore}) {#comparatives}
 <a id="comparative-shared-scale"></a>
-<!-- Agent summary: *A is more ADJ than B* = both names, then the rank join `zol` (vowel `o`{data-form=parser.JOIN_SERIES.rankMore}), then the adjective they share on `/ɡ/`; the first name ranks higher on that quality: `zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun; `zalazun zazozon zol gamahum.` = the reverse. `zol` goes after both names, never between them like *than*. Says only who ranks higher: both may have the quality. Cue: `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank; the shared `/ɡ/` is the ladder. -->
+<!-- Agent summary: *A is more ADJ than B* = both names, then the rank join `zol` (vowel `o`{data-form=parser.JOIN_SERIES.rankMore}), then the adjective they share on `/ɡ/`; the first name ranks higher on that quality: `zazozon zalazun zol gamahum.` = Azozon is more challenging than Alazun; `zalazun zazozon zol gamahum.` = the reverse. `zol` goes after both names, never between them like *than*. Says only who ranks higher: both may have the quality. Cue: `o`{data-form=parser.JOIN_SERIES.rankMore} ≈ rank. The shared `/ɡ/` is the ladder. -->
 
 To say *Azozon is more challenging than Alazun*, you put two people in order on one quality. The [rank join](joins.md#rank-o) already puts items in order: in `zedudal zogudal zol`, *tea before coffee*, the earlier item outranks the later one. Write both names, then **`zol`**, then the adjective they share (`/ɡ/`), and the first name ranks higher on that quality than the second. (cue: think of `o`{data-form=parser.JOIN_SERIES.rankMore} as *rank*, and of the shared adjective as the ladder the two stand on)
 

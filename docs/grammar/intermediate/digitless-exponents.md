@@ -32,9 +32,9 @@ Page shape read by code:
 - movedFrom entries (7): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #a-number-with-no-digits: 22 grammar row cites (src/grammar/)
-- #how-many: 9 grammar row cites (src/grammar/)
+- #how-many: 10 grammar row cites (src/grammar/)
 - #how-big: 9 grammar row cites (src/grammar/)
-- #exponents: 2 construction homes, 15 grammar row cites (src/grammar/)
+- #exponents: 2 construction homes, 16 grammar row cites (src/grammar/)
 - #bare-oom: 1 construction home, 12 grammar row cites (src/grammar/)
 - #group-separator: 1 rejection, 16 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)

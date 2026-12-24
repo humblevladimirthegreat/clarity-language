@@ -19,9 +19,9 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #same-role-words: 16 grammar row cites (src/grammar/)
-- #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 32 grammar row cites (src/grammar/)
+- #before-and-after: 4 construction homes, 3 rejections, 4 overlay rows, 1 interpreter class, 33 grammar row cites (src/grammar/)
 - #same-role-while: 2 overlay rows, 16 grammar row cites (src/grammar/)
-- #same-role-like: 2 overlay rows, 1 interpreter class, 14 grammar row cites (src/grammar/)
+- #same-role-like: 2 overlay rows, 1 interpreter class, 15 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 1 grammar row cite (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
@@ -83,7 +83,7 @@ The two find A the same way, even when you add a second word after B. In a chain
 ### Before and after (`abam` / `alam`) {#before-and-after}
 <!-- Agent summary: `abam` = A comes before B, in time or in a moving line (*before*, *ahead of*); `alam` = A comes after B (*after*, *behind*). B fills the same role (`zazozon abam zahelan vowurol.` = Azozon walks ahead of Ahelan, and Ahelan walks too; `zazozon alam zahelan vowurol.` = behind Ahelan). A new noun as B brings its own thing in (predication#existence: `zodozel abam zogozel vowurol.` = a dog and a cat, and `zogozer` resumes the cat). Under a holder, B's part is the holder's too (`zazozon abam zahelan theyomalazun vowurol.` = Alazun thinks Ahelan walks too). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract}: B may not be the only one; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}: B is the only one A is ahead of or behind (`zazozon abal zahelan vowurol.`, `zazozon alal zahelan vowurol.`). A chain relates each B to the first A (`zazozon abam zahelan abam zalazun vowurol.` = Azozon walks ahead of Ahelan and ahead of Alazun; nothing on Ahelan and Alazun's order); three in a line → the route join `zazozon zahelan zalazun zaol`. Between two verbs = two acts of the same doer in order, A = the verb right before the word (`zazozon vowurol abam vazuvol.` = walks before swimming; `zazozon vowurol alam vazuvol.` = walks after swimming). Ask for B → the word and the fill-ask blank first; A = the nearest phrase with the blank's role letter after the pair (`yel abam zar zazozon vowurol.` = who does Azozon walk ahead of?). Blank as A → nothing moves (`yel zar abam zazozon vowurol.`). Route join `zazozon zahelan zaol` lists every member in order; ordered range `zazozon aol zahelan` takes in everyone between; `zazozon abam zahelan` relates just the two, B as background. Landmark that stays put → `gazuhothel blohahal` *behind the house*; `alam` = behind someone who is moving too. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows 48c1679edd68 | prose b8fa15f3db9a | confirmed by agent 2026-12-22, prose changed
+stamp: #before-and-after | rows 48c1679edd68 | prose b8fa15f3db9a | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/hooks/discourse.ts)
 row sameRoleSides | partner | allowed | rejects sameRoleSides
   slot: job discourse
@@ -95,7 +95,7 @@ row sameRoleSides | partner | allowed | rejects sameRoleSides
   reject: abam zahelan zazozon vowurol.
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #before-and-after | rows 46cd56268bc5 | prose b8fa15f3db9a | confirmed by agent 2026-12-22, prose changed
+stamp: #before-and-after | rows 4e4e0a295a28 | prose b8fa15f3db9a | confirmed by agent 2026-12-24, prose unchanged
 rows: 11 (src/grammar/relations/same-role.ts)
 form habam / gabam / citeabam = before | job before | set overlay.clauseHinge
 form citeabal = before | job sameRoleBefore | set overlay.clauseHinge

@@ -19,7 +19,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #usually-vs-must: 2 grammar row cites (src/grammar/)
-- #general-claims: 2 pair-table rules, 22 grammar row cites (src/grammar/)
+- #general-claims: 2 pair-table rules, 23 grammar row cites (src/grammar/)
 - #how-things-work: 2 pair-table rules, 22 grammar row cites (src/grammar/)
 - #advanced-english-to-ageben: 3 grammar row cites (src/grammar/)
 - #advanced-ageben-to-english: 2 grammar row cites (src/grammar/)

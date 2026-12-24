@@ -28,10 +28,10 @@ Page shape read by code:
 Sections named by data:
 - #talking-about-a-whole-kind: 2 grammar row cites (src/grammar/)
 - #universals-domains-generics: 1 rejection, 2 interpreter classes, 1 frame key, 23 grammar row cites (src/grammar/)
-- #not-every: 34 grammar row cites (src/grammar/)
-- #kind-reference: 1 construction home, 1 rejection, 1 interpreter class, 13 grammar row cites (src/grammar/)
-- #generic-neighbors: 9 grammar row cites (src/grammar/)
-- #kind-domains: 11 grammar row cites (src/grammar/)
+- #not-every: 36 grammar row cites (src/grammar/)
+- #kind-reference: 1 construction home, 1 rejection, 1 interpreter class, 14 grammar row cites (src/grammar/)
+- #generic-neighbors: 11 grammar row cites (src/grammar/)
+- #kind-domains: 13 grammar row cites (src/grammar/)
 - #bound-tags: 1 construction home, 4 rejections, 5 boundary cells, 32 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 1 grammar row cite (src/grammar/)
 - #intermediate-ageben-to-english: 4 grammar row cites (src/grammar/)
@@ -50,7 +50,7 @@ A generic pronoun says *one* or *people* as a rule. A word after the join can na
 <a id="every-k"></a>
 <!-- Agent summary: *every K* = `zual` + the kind right after it on `/ɡ/` (`zual gogozel` = every cat); an item before the join is the leftover, *everything but X* (`zogozel zual`); the same `ua`{data-form=parser.JOIN_SERIES.everythingBut} join does both. Standalone `zual` = *everything* / *everyone*. `zuam` + kind = open, *every K, as far as I know* ≈ *K in general*; `zuan` + kind = the kind itself. The kind word after the `ua`{data-form=parser.JOIN_SERIES.everythingBut} join takes no `-x`{data-form=form.pluralMark.plural}. Plain verb = one by one (`zual gogozel vehohel.` = each cat sits); all together = collective `-x`{data-form=form.pluralMark.plural} on the verb (`zual gogozel vehohelx.`). The phrase covers the Ks the situation is about; an extra-noun hook after the kind is a clause extra that places the act and leaves the Ks that count unchanged (`zual gogozel el blohahal vehohel.`). *No K* = `zul` + kind (`zul gogozel vehohel.`); with `vuzuvem` = *there is no K* (`zul godozel vuzuvem.`). Near miss: `zodozel zul`, dog before the join = *not a dog*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #universals-domains-generics | rows d8f79877eb6f | prose b7a0b952f40d | confirmed by agent 2026-12-23, prose unchanged
+stamp: #universals-domains-generics | rows ae22a69c4d98 | prose b7a0b952f40d | confirmed by agent 2026-12-24, prose unchanged
 rows: 3 (src/grammar/joins/universals.ts)
 form u
 row shared.kind | partner | allowed

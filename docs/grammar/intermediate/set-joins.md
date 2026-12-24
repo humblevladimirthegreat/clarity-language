@@ -44,8 +44,8 @@ Page shape read by code:
 - movedFrom entries (11): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 Sections named by data:
 - #and-or-and-denying-a-whole-list: 1 construction home, 10 grammar row cites (src/grammar/)
-- #set-joins-with-one-item-or-none: 1 interpreter class, 17 grammar row cites (src/grammar/)
-- #named-phrase-n: 1 interpreter class, 8 grammar row cites (src/grammar/)
+- #set-joins-with-one-item-or-none: 1 interpreter class, 20 grammar row cites (src/grammar/)
+- #named-phrase-n: 1 interpreter class, 9 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- set-joins.md
 -->
 

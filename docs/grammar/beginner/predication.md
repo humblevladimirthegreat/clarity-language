@@ -20,7 +20,7 @@ Page shape read by code:
 Sections named by data:
 - #property-is-adj: 1 rejection, 12 grammar row cites (src/grammar/)
 - #classification: 8 grammar row cites (src/grammar/)
-- #in-progress: 10 grammar row cites (src/grammar/)
+- #in-progress: 13 grammar row cites (src/grammar/)
 - #existence: 1 construction home, 1 rejection, 1 interpreter class, 12 grammar row cites (src/grammar/)
 - #identity: 1 overlay row, 2 interpreter classes, 15 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 1 grammar row cite (src/grammar/)
@@ -227,7 +227,7 @@ With a name (`-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}) or a resume
 ### Identity {#identity}
 <!-- Agent summary: two labels for one individual = first label + `gorel` (IDENTITY, root `ore`) + the other label on `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} right after `gorel`: `zalazun gorel blazozon.` = Alazun is Azozon. The `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} label may be a name, a common noun or a pronoun (`zagayul gorel bluwen.` = the guard is me); a second label on `z`{data-form=form.roleLetter.subject} or `d`{data-form=form.roleLetter.object} is not a sentence. A kind word on `/ɡ/` is kind / role instead: `zazozon gebayol.` = Azozon is a police officer; `zazozon gorel blebayol.` = Azozon is the police officer. No `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word → `gorel` after a noun = the same one already mentioned (`danal gorel` = the same book). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #identity | rows 22bd454a17f6 | prose 030d1edbf843 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #identity | rows a37283981071 | prose 030d1edbf843 | confirmed by agent 2026-12-24, prose unchanged
 rows: 3 (src/grammar/predication/core.ts)
 form gorel = IDENTITY | job identity | set overlay.identity
 row sentence.unit.predicate | placement | allowed

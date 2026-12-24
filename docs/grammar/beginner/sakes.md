@@ -26,9 +26,9 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #sake-inventory: 6 grammar row cites (src/grammar/)
-- #which-sake: 8 grammar row cites (src/grammar/)
+- #which-sake: 11 grammar row cites (src/grammar/)
 - #met: 4 construction homes, 11 grammar row cites (src/grammar/)
-- #time-horizon-endings-on-met: 2 construction homes, 8 grammar row cites (src/grammar/)
+- #time-horizon-endings-on-met: 2 construction homes, 9 grammar row cites (src/grammar/)
 - #unmet-thu-detracts-from-the-sake: 4 construction homes, 11 grammar row cites (src/grammar/)
 - #word-shape: 3 rejections, 9 overlay rows, 3 interpreter classes, 3 frame keys, 23 grammar row cites (src/grammar/)
 - #personal-possession: 10 overlay rows, 2 interpreter classes, 2 frame keys, 15 grammar row cites (src/grammar/)
@@ -255,7 +255,7 @@ One noun can take both a `tha`{data-form=form.wordMark.reachSeam+form.vowelSerie
 <a id="sake-stake"></a>
 <!-- Agent summary: Sake word = sake root + mid-word `th`{data-form=form.wordMark.reachSeam} + stance vowel + ending. Stance vowel: `a`{data-form=form.vowelSeries.open} serves (met), `u`{data-form=form.vowelSeries.close} detracts from (unmet); memory aid: how much of the sake is in (`a`{data-form=form.vowelSeries.open} the payoff, `u`{data-form=form.vowelSeries.close} none). The stance is one vowel: two vowels in a row after `th`{data-form=form.wordMark.reachSeam} make no sake word. Ending `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}, `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} or `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} on the one *how long the effect lasts* scale, never `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named}. Slot: on `/ɡ/` it describes a noun you keep; on `/th/` it says how the event itself stands toward the sake: `zazozon vezuyol thuwatham.` (the talking serves my competence) vs `zazozon vezuyol thuwathum.` (detracts from it). On `/ɡ/` after `zazozon` it would describe Azozon. Any sake root works on `/th/`, and two `/th/` sake words can stand together: `zuwen vudurol thunatham thodethar.` Without mid-word `th`{data-form=form.wordMark.reachSeam} the root keeps its everyday sense: `gunal` ballot-like, `hodel` adverb from strawberry. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #word-shape | rows 0b00007758fb | prose 1c52c4f4cab1 | confirmed by agent 2026-12-23, prose unchanged
+stamp: #word-shape | rows c5ad81f3f0de | prose 1c52c4f4cab1 | confirmed by agent 2026-12-24, prose unchanged
 rows: 10 (src/grammar/sakes/core.ts)
 form sake | set parser.WORD_XFAMILY_CONSTRUCTIONS
 form thunam = autonomy | job autonomy | set overlay.sake

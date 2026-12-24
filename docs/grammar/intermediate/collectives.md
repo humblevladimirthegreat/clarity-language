@@ -29,10 +29,10 @@ Page shape read by code:
 Sections named by data:
 - #groups-further: 1 grammar row cite (src/grammar/)
 - #associate-set-resolution: 1 construction home, 1 interpreter class, 11 grammar row cites (src/grammar/)
-- #verbs-v: 1 construction home, 16 grammar row cites (src/grammar/)
+- #verbs-v: 1 construction home, 17 grammar row cites (src/grammar/)
 - #reciprocal: 1 interpreter class, 12 grammar row cites (src/grammar/)
-- #adjectives-g: 1 construction home, 1 interpreter class, 16 grammar row cites (src/grammar/)
-- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 9 grammar row cites (src/grammar/)
+- #adjectives-g: 1 construction home, 1 interpreter class, 18 grammar row cites (src/grammar/)
+- #addressing-several-people: 1 closed word, 2 interpreter classes, 9 discourse slot cells, 10 grammar row cites (src/grammar/)
 - #vocatives-y: 1 construction home, 1 rejection, 9 grammar row cites (src/grammar/)
 - #where-x-sits: 10 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
@@ -212,7 +212,7 @@ To keep it collective, keep the `-x`{data-form=form.pluralMark.plural} on the re
 ### Each other {#reciprocal}
 <!-- Agent summary: *each other* = join the people in `/z/` + `hewum` after the verb (`zazozon zalazun zal vayebel hewum.`); root `ewu` *reciprocity*: each one does it to the others. No resume in `/d/`: `dazozor` = Azozon again (`zazozon zalazun zal dazozor vayebel.`). `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} `hewum` = everyday *each other* / *one another*, it only has to go both ways in general; `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} `hewul` = strictly pairwise, every one of them does it to every other one. `thewum blarl` on `/th/` = *if and only if*; on `/h/` with no `/b/` the same root = *each other*. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #reciprocal | rows 5543d3410cec | prose 9fa745243a94 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #reciprocal | rows b40a78110dbe | prose 9fa745243a94 | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/plurality.ts)
 form ewu
 row reciprocal.each | word | allowed

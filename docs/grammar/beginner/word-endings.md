@@ -25,7 +25,7 @@ Sections named by data:
 - #abstract-m: 1 construction home, 1 interpreter class, 10 grammar row cites (src/grammar/)
 - #named-n: 7 grammar row cites (src/grammar/)
 - #named-n-beginner: 3 grammar row cites (src/grammar/)
-- #greeting: 11 construction homes, 3 interpreter classes, 2 frame keys, 23 grammar row cites (src/grammar/)
+- #greeting: 11 construction homes, 3 interpreter classes, 2 frame keys, 26 grammar row cites (src/grammar/)
 - #citation-forms: 11 grammar row cites (src/grammar/)
 - #beginner-practice: 1 grammar row cite (src/grammar/)
 Inbound links: npm run page-refs -- word-endings.md

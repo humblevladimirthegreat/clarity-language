@@ -22,9 +22,9 @@ Page shape read by code:
 Sections named by data:
 - #join-limits: 1 grammar row cite (src/grammar/)
 - #allowed-joins-by-pos: 1 rejection, 20 grammar row cites (src/grammar/)
-- #constraints: 21 grammar row cites (src/grammar/)
+- #constraints: 23 grammar row cites (src/grammar/)
 - #advanced-fix-it: 1 grammar row cite (src/grammar/)
-- #rare-arities-and-edge-readings: 10 grammar row cites (src/grammar/)
+- #rare-arities-and-edge-readings: 14 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- join-limits.md
 -->
 

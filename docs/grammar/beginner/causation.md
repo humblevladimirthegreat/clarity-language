@@ -23,7 +23,7 @@ Page shape read by code:
 Sections named by data:
 - #causation: 1 grammar row cite (src/grammar/)
 - #if: 2 overlay rows, 2 interpreter classes, 2 frame keys, 1 pair-table rule, 28 grammar row cites (src/grammar/)
-- #only-if: 3 overlay rows, 1 pair-table rule, 20 grammar row cites (src/grammar/)
+- #only-if: 3 overlay rows, 1 pair-table rule, 21 grammar row cites (src/grammar/)
 - #beginner-english-to-ageben: 5 grammar row cites (src/grammar/)
 - #beginner-ageben-to-english: 6 grammar row cites (src/grammar/)
 - #beginner-fix-it: 4 grammar row cites (src/grammar/)
@@ -38,7 +38,7 @@ English *if*, *only if*, and *if and only if* each tie a condition to an outcome
 ### If {#if}
 <!-- Agent summary: *if* = hinge root `ohe`: usually outcome first, then the hinge + its `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word (the condition), kept together; a pair with a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} noun may also come first, same reading (`thohem blerulal zazozon vowurol.`); only `thohem blarl` stays last, its sentence following. Condition is enough for the outcome; not claimed true; no claim how it leads there; other routes stay open. Hinge letter follows the outcome: `/th/` `thohem` after a verb (`zazozon vowurol thohem blerulal.`); `/ɡ/` `gohem` when the outcome is a noun (as with no verb) = a claim about that noun, *there is X if there is Y* (`zerulal gohem blugalal.`). Whole-sentence condition → `thohem blarl` + the next sentence (`zalazun vehohel thohem blarl zazozon vowurol.`). MAY first covers the whole sentence, since the *if* pair stays last (clause#which-covers-which): neither part claimed, only that the outcome could follow (`thomam zalazun vehohel thohem blarl zazozon vowurol.`); MAY inside the condition = the outcome holds whenever the condition could be so. Command or request + *if* limits the instruction to that case; the pair stays last (`yol vowurol thohem blarl zalazun vehohel.`). Question + *if* asks whether the condition is enough, not whether either part holds (`yel zazozon vowurol thohem blerulal.`). Noun `zohel` = a door. Near misses: *if* meaning *whether* → `derl` (`zalazun vayebel derl zazozon vowurol.`); test: swap *whether* for *if*, same meaning → `derl`. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #if | rows 2a869bee842f | prose ed6e0a668a7e | confirmed by agent 2026-12-23, prose unchanged
+stamp: #if | rows 2a869bee842f | prose ed6e0a668a7e | confirmed by agent 2026-12-24, prose unchanged
 rows: 2 (src/grammar/hinge.ts)
 family hinge | seat body | order text | forms overlay:clause_hinge:stance/clause, overlay:clause_hinge:adjective/noun, overlay:clause_hinge:adverb/clause, overlay:cause:stance/clause, overlay:cause:nextDescriber/adjective
   composes with: holder, stance.may
@@ -47,7 +47,7 @@ family hinge | seat body | order text | forms overlay:clause_hinge:stance/clause
 pair hinge.if over stance.may: holds(if(may(c(Id)), o(Id))) :- on(Id). holds(may(P)) :- fits(c(Id), P), holds(P), on(Id). holds(Out) :- holds(if(may(c(Id)), o(Id))), fits(c(Id), P), holds(may(P)), on(Id).
 -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #if | rows 331a8e6f13ff | prose ed6e0a668a7e | confirmed by agent 2026-12-23, prose unchanged
+stamp: #if | rows d7a8a58f5289 | prose ed6e0a668a7e | confirmed by agent 2026-12-24, prose unchanged
 rows: 2 (src/grammar/causation/core.ts)
 form thohem / gohem = if | job if | set overlay.clauseHinge
 row overlay.if.stance | word | allowed

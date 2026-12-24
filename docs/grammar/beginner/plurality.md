@@ -20,7 +20,7 @@ Page shape read by code:
 - table-source markers (1): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
 - #associative: 3 construction homes, 1 rejection, 1 interpreter class, 22 grammar row cites (src/grammar/)
-- #person-role-x: 3 closed words, 12 grammar row cites (src/grammar/)
+- #person-role-x: 3 closed words, 13 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- plurality.md
 -->
 
