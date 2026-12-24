@@ -9516,7 +9516,7 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Watch:** phase 1 owners at preflight: whether they read implementation files whole to derive each item's change, and whether the phase ends with the map alone
 - **Harm:** a map that leaves a design-critical derivation to a cluster, which then reopens a decision or hands back a ruling the preflight should have settled
 - **Probe:** `report /map alone|no cluster (was )?started/i`
-- **Status:** dormant (was deferred: a later retro finds another phase 1 that ended with the map alone after reading implementation files whole)
+- **Status:** superseded by OPT-197
 - **Runs:**
   - rulings-knowing-channels 2026-12-20: not exercised, probe matched nothing
   - rulings-placement-and-cites 2026-12-21: not exercised, probe matched nothing
@@ -12553,4 +12553,17 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 - **Harm:** a turn added to phases whose commit would have passed, with no refused commit avoided
 - **Probe:** `phase-owner: bash /^npm run verify(?! -- )/`
 - **Status:** deferred: a later retro finds a full `verify` sent in the same message as a commit that failed or was refused
+- **Runs:**
+
+### OPT-197 Look for the user's decisions before reading code at preflight
+
+- **Tier:** unattended
+- **Applied:** 2026-12-24, `a9c69d9d0`, `tips-from_solver-truth-check.md` #1
+- **Cause:** in `solver-truth-check` the phase 1 owner read the code of two clusters by `cat` and `sed -n` (about 95k of carry), then parked with no cluster started on two decisions that came from the grammar pages, and the resumed owner read most of the same code again; about 110k weighted avoidable (medium confidence). Replaces OPT-126, which was deferred and never applied
+- **Change:** `docs/meta/procedures/conducting.md` (*Preflight* paragraph: look for the user's decisions first, in the story, its epic and the pages they name; until they are settled, map with `grep` and `outline`, and read a body only where a decision turns on it)
+- **Expected:** about 110k weighted tokens per run whose phase 1 parks on the user's decisions
+- **Watch:** phase 1 owners that park at preflight: whether they found the decisions before reading code bodies, and how much code the resumed owner read again
+- **Harm:** a decision that only the code would have shown, found after the preflight, so that a later phase parks or reopens work
+- **Probe:** `phase-owner: report /^PARKED/`
+- **Status:** trial
 - **Runs:**
