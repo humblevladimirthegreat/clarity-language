@@ -1,7 +1,7 @@
 # Tips from gate-rule-rulings
 
 **Status:** IDEA, 2026-12-24 (retro of `gate-rule-rulings.md`).
-**Related:** [conducting.md](../../../meta/procedures/conducting.md#checks)
+**Related:** [conducting.md](../../../meta/procedures/conducting.md#quiet-verification)
 
 One phase in one session (`c219dac1`), with no subagents: $4.65, 1.5M weighted tokens, 28 min. The effort (`high`) fitted: the refill had settled the six decisions, so the owner chose only how to build them, and nothing was overturned.
 
