@@ -1,5 +1,5 @@
 /**
- * A cut and a pause of a story under way (`npm run backlog -- cut`, `pause`, queues.md#cutting-a-story): marks on the
+ * A cut and a pause of a story under way (`npm run backlog -- cut`, `pause`, stops.md#cutting-a-story): marks on the
  * story's record in the store (`cut`, `paused`, `backlog-record.ts`), outside its `life`, which the runner reads before
  * each phase. A cut's next fresh phase runs as the story's final phase (`conduct --final --cut`), whose owner lands the
  * branch at a landable cut and moves the rest into a new story, as at the phase cap (conducting.md#cap-cut). The runner

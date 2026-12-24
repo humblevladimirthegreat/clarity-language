@@ -29,7 +29,7 @@ function epicAreas(backlog: Backlog, s: Story): Area[] | null {
 }
 
 /**
- * The areas story `s` holds while under way, as the slot preference counts them (`queues.md#slots`): every area for a
+ * The areas story `s` holds while under way, as the slot preference counts them (`slots.md#slots`): every area for a
  * global story, none for one with no areas (taken up before areas existed), else its declared ones.
  */
 export function slotAreas(backlog: Backlog, s: Story): readonly Area[] {

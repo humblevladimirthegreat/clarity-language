@@ -1,5 +1,5 @@
 /**
- * What the merge drivers share (`docs/meta/procedures/queues.md#merge-safe-paths`): the three-way merge of an ordered
+ * What the merge drivers share (`docs/meta/procedures/slots.md#merge-safe-paths`): the three-way merge of an ordered
  * list of keyed elements, the conflict markers, git's text merge as the fallback, and the `%O %A %B` arguments git
  * passes a driver. A driver writes its result to `%A` and exits 0 on a clean merge, 1 on a conflict.
  */

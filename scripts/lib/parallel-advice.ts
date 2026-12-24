@@ -1,7 +1,7 @@
 /**
  * Whether to raise, hold or lower the runner's `parallel`, from the last day of load samples, heavy runs and the memory
  * guard's stops, or from the mark the runner card's "measure from now" sets: the card's `parallel`, `by stories` and
- * `heavy` rows (docs/meta/procedures/queues.md#overload). Pure: the caller reads the logs and the mark.
+ * `heavy` rows (docs/meta/procedures/slots.md#overload). Pure: the caller reads the logs and the mark.
  */
 import { duration, gb, percent, percentile, weight, type HeavyRunRecord, type LoadSample } from "./machine-load-report.ts";
 import type { GuardRecord } from "./mem-guard.mjs";

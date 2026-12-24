@@ -70,11 +70,11 @@ export type StoryFront = StoryLinks & {
   /** `true` has the runner skip the story's retro and optimize, whatever the retro gate says (`backlog.md#the-record`); left out otherwise. */
   skipRetro?: boolean;
   /**
-   * `true` when its record marks it last (`queues.md#last-stories`): the runner starts it only when no other story can
+   * `true` when its record marks it last (`slots.md#last-stories`): the runner starts it only when no other story can
    * start. Never in its file; left out otherwise.
    */
   last?: boolean;
-  /** Its record's cut (`backlog cut`, queues.md#cutting-a-story); left out with none. Never in its file. */
+  /** Its record's cut (`backlog cut`, stops.md#cutting-a-story); left out with none. Never in its file. */
   cut?: CutMark;
   /** Its record's pause (`backlog pause`): it is held at its next step boundary, its slot freed; left out with none. Never in its file. */
   paused?: Pause;

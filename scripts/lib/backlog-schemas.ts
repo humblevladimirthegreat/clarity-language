@@ -180,7 +180,7 @@ export type NewPark = z.infer<typeof newParkSchema>;
 /** A refill story's outcome: when it ended (an ISO date), the stories it wrote, and how many of those it labelled `auto`. */
 export const refillSchema = z.strictObject({ at: z.string(), written: z.number(), auto: z.number() });
 
-/** Why an older runner held a story for another: its handoff's footprint (an older planner's `overlaps`), or the drift a phase found. The runner now lifts any hold it meets (`queues.md#footprints`). */
+/** Why an older runner held a story for another: its handoff's footprint (an older planner's `overlaps`), or the drift a phase found. The runner now lifts any hold it meets (`slots.md#footprints`). */
 export const HOLD_WHYS = ["footprint", "overlaps", "drift"] as const;
 
 /**

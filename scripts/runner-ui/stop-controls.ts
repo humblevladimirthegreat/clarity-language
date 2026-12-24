@@ -1,5 +1,5 @@
 /**
- * The runner UI page's stop controls, with no DOM (`queues.md#cutting-a-story`): the **Pause** / **Resume**, **Pause now**, **Cut**,
+ * The runner UI page's stop controls, with no DOM (`stops.md#cutting-a-story`): the **Pause** / **Resume**, **Pause now**, **Cut**,
  * **Cut now** and **Abort** buttons a story card under way carries, each a write that confirms first and shows the
  * handoff's **Landable cut:** line, so the user sees what would land. `cards.ts` draws each through `postButton`, asking
  * for the reason a cut or an abort needs (`withReason`); the tests import this module directly.

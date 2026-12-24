@@ -1,5 +1,5 @@
 /**
- * Git merge driver `ageben-lexicon` for the lexicon CSVs (`.gitattributes`; `docs/meta/procedures/queues.md#merge-safe-paths`):
+ * Git merge driver `ageben-lexicon` for the lexicon CSVs (`.gitattributes`; `docs/meta/procedures/slots.md#merge-safe-paths`):
  * `tsx scripts/merge-drivers/lexicon-csv.ts %O %A %B`. It merges rows by their key, read from the header: `root`
  * (`lexicon-published.csv`), `stem` (`lexicon-compounds.csv`), or `sense_form` and `pos` together
  * (`lexicon-overlays.csv`). A row one side adds lands after the row it followed there; a cell one side changed is taken,

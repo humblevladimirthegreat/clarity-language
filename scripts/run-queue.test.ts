@@ -302,7 +302,7 @@ describe("run-queue loop", () => {
     assert.deepEqual(phaseArgs("alpha", "2", launch).slice(3), [...conduct, "--rest", "--transport", "session", "--final"]);
     assert.deepEqual(phaseArgs("alpha", "2", { ...launch, rest: false, transport: undefined, fix: ["an issue"] }).slice(3), [...conduct, "--final", "--fix-handoff"]);
     assert.deepEqual(phaseArgs("alpha", "2", { ...launch, final: false }).slice(3), [...conduct, "--rest", "--transport", "session"]);
-    // The rest of a phase that ended partway says so (queues.md#the-driver-session).
+    // The rest of a phase that ended partway says so (driver-session.md#the-driver-session).
     assert.deepEqual(phaseArgs("alpha", "2", { ...launch, ended: true }).slice(3), [...conduct, "--rest", "--ended", "--transport", "session", "--final"]);
   });
 

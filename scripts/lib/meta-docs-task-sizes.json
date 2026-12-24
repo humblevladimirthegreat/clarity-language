@@ -68,6 +68,10 @@
       "write-checkpoint": 5950,
       "write-level-review": 2000
     },
+    "docs/meta/procedures/driver-session.md": {
+      "(core)": 100,
+      "drive-sessions": 2950
+    },
     "docs/meta/procedures/english-helper-eval.md": {
       "(core)": 100,
       "run-eval": 800
@@ -120,21 +124,18 @@
     },
     "docs/meta/procedures/queues.md": {
       "(core)": 200,
-      "change-runner": 2900,
-      "edit-settings": 3200,
-      "handle-stop": 1650,
-      "merge-run": 2250,
-      "plan-beside-slot": 1650,
-      "plan-story": 1700,
-      "read-costs": 1350,
-      "read-window": 500,
+      "change-runner": 2350,
+      "edit-settings": 5400,
+      "handle-stop": 1350,
+      "merge-run": 3200,
+      "plan-story": 2350,
+      "read-costs": 2050,
+      "read-window": 700,
       "run-cloud-story": 250,
-      "run-retro": 1150,
-      "set-parallel": 1650,
-      "settle-park": 1300,
-      "start-runner": 2450,
-      "use-runner-ui": 900,
-      "work-beside-runner": 350
+      "run-retro": 1750,
+      "start-runner": 4800,
+      "use-runner-ui": 450,
+      "work-beside-runner": 750
     },
     "docs/meta/procedures/read-ageben.md": {
       "(core)": 100,
@@ -159,6 +160,10 @@
       "retie": 2550,
       "write-lexicon-test": 550
     },
+    "docs/meta/procedures/runner-ui.md": {
+      "(core)": 50,
+      "use-runner-ui": 4350
+    },
     "docs/meta/procedures/runs.md": {
       "(core)": 250,
       "conduct-phase": 700,
@@ -175,12 +180,26 @@
       "resume": 1950,
       "stop": 1050
     },
+    "docs/meta/procedures/slots.md": {
+      "(core)": 100,
+      "change-runner": 4200,
+      "plan-beside-slot": 1100,
+      "set-parallel": 5400
+    },
     "docs/meta/procedures/standing-epics.md": {
       "(core)": 400,
       "audit-story": 1050,
       "write-refill": 950,
       "write-refill-plan": 1600,
       "write-standing-epic": 1150
+    },
+    "docs/meta/procedures/stops.md": {
+      "(core)": 100,
+      "cut-story": 2700,
+      "drive-sessions": 950,
+      "handle-stop": 2850,
+      "plan-story": 950,
+      "settle-park": 1400
     },
     "docs/meta/test-caches.md": {
       "(core)": 50,

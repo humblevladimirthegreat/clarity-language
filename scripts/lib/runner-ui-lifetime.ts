@@ -1,5 +1,5 @@
 /**
- * How a runner UI server ends (scripts/runner-ui.ts, docs/meta/procedures/queues.md#the-runner-ui). In both modes: the
+ * How a runner UI server ends (scripts/runner-ui.ts, docs/meta/procedures/runner-ui.md#the-runner-ui). In both modes: the
  * children it starts and waits on, kept so that its exit by any path ends each one still running, and the signals that
  * end it. In the read-only mode also: the watch on the process that started it, the idle exit, the longest run, and the
  * instance file that keeps one read-only server per checkout. Each ending logs one line naming its reason.

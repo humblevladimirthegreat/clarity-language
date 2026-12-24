@@ -93,7 +93,7 @@ describe("launch requests", () => {
     const never = steppedClock(() => assert.fail("a refused request waits for nothing"));
     assert.deepEqual(await requestLaunch(dir, sampleRequest("alpha-p2-x3"), { clock: never }), {
       ok: false,
-      reason: "launch alpha-p2-x3 not written: the driver session's heartbeat is 11 min old (queues.md#the-driver-session)",
+      reason: "launch alpha-p2-x3 not written: the driver session's heartbeat is 11 min old (driver-session.md#the-driver-session)",
     });
     assert.deepEqual(readdirSync(dir), ["driver.json"]);
 

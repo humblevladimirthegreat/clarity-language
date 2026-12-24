@@ -1,5 +1,5 @@
 /**
- * The runner UI page's live readouts on a slot's card, with no DOM (docs/meta/procedures/queues.md#the-runner-ui):
+ * The runner UI page's live readouts on a slot's card, with no DOM (docs/meta/procedures/runner-ui.md#the-runner-ui):
  * from `/api/status`'s `live` entry for the slot's story, the rows `now` (its owner's open call, what it works on and
  * for how long, or between calls the last one and how it ended, its subagent's after `subagent`, or a lock wait in its
  * place), `step` (its owner's last line of text and its age), `last check`, `quiet` (only once it has gone quiet),

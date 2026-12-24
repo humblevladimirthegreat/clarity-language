@@ -1,4 +1,4 @@
-// The runner's cloud fill (`CloudFill`, queues.md#slots) in the test world: its fill to `cloudCap`, a story passed
+// The runner's cloud fill (`CloudFill`, slots.md#slots) in the test world: its fill to `cloudCap`, a story passed
 // over and asked again, a raised and a lowered `cloudCap`, a refusal until the story file changes, and a stop until
 // `cloudCap` is set again.
 import assert from "node:assert/strict";
@@ -46,7 +46,7 @@ function land(w: World, id: string): void {
   putStory(w.root, { ...cloudy(id, null), status: "done" });
 }
 
-describe("run-queue: the cloud fill (queues.md#slots)", () => {
+describe("run-queue: the cloud fill (slots.md#slots)", () => {
   it("D3: fills the cloud up to cloudCap, a launch by hand counted, with parallel 0 and the run's ceiling as --ceiling; a landing frees its room", async () => {
     const w = cloudWorld(["hand", "c1", "c2", "c3"], 2);
     seedCloud(w.root, "hand");

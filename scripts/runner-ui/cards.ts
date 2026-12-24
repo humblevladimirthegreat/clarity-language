@@ -344,7 +344,7 @@ export function focusEpicButton(epic: string, parallel: boolean): HTMLButtonElem
 /**
  * Story `id`'s **Last** button, for a `todo` story not in the cloud or claimed (none for any other): pressed while its
  * record marks it last (`on`), so the runner starts it only when no other story can start, even one sharing every area
- * with the stories under way (`queues.md#last-stories`). A press posts `last`, which sets the mark or takes it off.
+ * with the stories under way (`slots.md#last-stories`). A press posts `last`, which sets the mark or takes it off.
  */
 export function lastButton(id: string, on: boolean, status: string | null, elsewhere: boolean): HTMLButtonElement | null {
   if (status !== "todo" || elsewhere) return null;

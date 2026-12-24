@@ -1,6 +1,6 @@
 /**
  * The launch request of a phase owner that runs as a subagent of the driver session (the run key `transport`
- * `session`, docs/meta/procedures/queues.md#the-driver-session): what stands in for the `PHASE_OWNER_CONTEXT` and
+ * `session`, docs/meta/procedures/driver-session.md#the-driver-session): what stands in for the `PHASE_OWNER_CONTEXT` and
  * `MODEL_OVERRIDES` a `-p` owner has in its environment, since a subagent shares the driver's. Not a hook itself:
  * context-threshold.mjs and model-override.mjs read it.
  *

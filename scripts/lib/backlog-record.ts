@@ -84,7 +84,7 @@ export const sizeChangeSchema = z.strictObject({ ...resizeShape, by: whoSchema, 
 export type SizeChange = z.infer<typeof sizeChangeSchema>;
 
 /**
- * What is done with the work a cut leaves (`queues.md#cutting-a-story`): `story`, a new story that takes it, split as
+ * What is done with the work a cut leaves (`stops.md#cutting-a-story`): `story`, a new story that takes it, split as
  * at the phase cap; `idea`, cut back to an idea (`ideas.md#dropping-and-cutting-back`); `drop`, nothing takes it.
  */
 export const CUT_RESTS = ["story", "idea", "drop"] as const;
@@ -143,7 +143,7 @@ export type AbortMark = z.infer<typeof abortMarkSchema>;
  * `sessionBuild` is on it while a session build has claimed the story, which then owns its lifecycle the same
  * way. A record holds at most one of the two. `sizes` holds each change of the story's `size` made with `resize`, oldest
  * first (`backlog-sizes.ts`); a record with none has no key. `last` marks a story the runner starts only when no other
- * story can start (`pickStory`, `queues.md#last-stories`); a record with no key is not marked. `cut` is a cut of the
+ * story can start (`pickStory`, `slots.md#last-stories`); a record with no key is not marked. `cut` is a cut of the
  * story (`CutMark`), and `paused` its pause (`Pause`), which holds it at its next step boundary with its slot freed;
  * `abort` is an abort the runner is still to carry out (`AbortMark`). All three sit outside `life`, so the runner's
  * writes of the life never touch them, and a record with no key has none.

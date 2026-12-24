@@ -27,7 +27,7 @@ export function globalMark(story: { global: boolean; status: string | null }): S
 
 /**
  * The `areas` mark for a story that names the areas of the repo it changes, its own or its epic's, so the runner
- * prefers to start it beside stories whose areas differ (`queues.md#slots`); null for a story with none, a global one
+ * prefers to start it beside stories whose areas differ (`slots.md#slots`); null for a story with none, a global one
  * (its `global` mark says it holds every area), or one already `done`.
  */
 export function areasMark(story: { areas: readonly string[]; global: boolean; status: string | null }): StoryMark | null {

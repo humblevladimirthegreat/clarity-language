@@ -55,7 +55,7 @@ export function askFocus(root: string, epic: string | null, by: Who): { ok: bool
 /**
  * Sets the standing key `parallel` to `parallel` with one settings command as `by` (`settings-parallel`), whether or not
  * a runner runs. With `now`, `parallelNow` goes on too, so a live runner ends at once the steps of the stories the
- * lowering owes (queues.md#slots); its caller passes `now` only while a runner runs, as with none no step is under
+ * lowering owes (slots.md#slots); its caller passes `now` only while a runner runs, as with none no step is under
  * way to end. `ok` false for a value that is no `parallel`, or with the store's refusal (a Claude Code session's).
  */
 export function askParallel(root: string, parallel: number, now: boolean, by: Who): { ok: boolean; message: string } {

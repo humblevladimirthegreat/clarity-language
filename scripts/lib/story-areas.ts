@@ -1,7 +1,7 @@
 /**
  * The repo's **areas** (`docs/meta/procedures/backlog.md#areas`): the sides of the repo a story changes in substance,
  * which it names in its `areas` key, or its epic on its **Areas:** line, so the runner fills a free slot first with a
- * ready story whose areas are free (`queues.md#slots`); a minor touch (a local addition or fix) names no area. Each area owns path patterns (`AREA_PATTERNS`); a path two areas' patterns match belongs to
+ * ready story whose areas are free (`slots.md#slots`); a minor touch (a local addition or fix) names no area. Each area owns path patterns (`AREA_PATTERNS`); a path two areas' patterns match belongs to
  * the more specific pattern (`areaOf`), and a path every run may add to without clashing belongs to none
  * (`NO_AREA_PATTERNS`). Pure, with no I/O and no import, since the story checks (`backlog-files.ts`) read it. A pattern
  * ending `/` is a folder; `*` matches any characters but `/`.

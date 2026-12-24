@@ -1,4 +1,4 @@
-// The runner UI's live readouts of a slot's phase from its transcripts (docs/meta/procedures/queues.md#the-runner-ui):
+// The runner UI's live readouts of a slot's phase from its transcripts (docs/meta/procedures/runner-ui.md#the-runner-ui):
 // what the phase owner is doing now and for how long (`activityOf` and `callLabel` of its open call, and its open
 // subagent's beside it), its last closed call and how it ended, its last line of text, its last finished check, when any of the story's transcripts was last written, and its context against the
 // context hook's threshold. The owner's transcript is the one the **Live log** fold finds (`sessionTranscript`); its

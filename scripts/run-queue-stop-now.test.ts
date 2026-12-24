@@ -32,7 +32,7 @@ function cutWorld(): { w: ReturnType<typeof world>; release: () => void } {
   return { w, release: w.gate("alpha", "2") };
 }
 
-describe("run-queue: stopping a story under way (queues.md#cutting-a-story)", () => {
+describe("run-queue: stopping a story under way (stops.md#cutting-a-story)", () => {
   it("holds a paused story at its next phase with no stop, its slot freed, and takes it up once the pause is off", async () => {
     const w = world(["alpha"], { phases: 2 });
     w.usage = [10];
@@ -213,7 +213,7 @@ function heldWorld(step: EndedStep, transport: Transport): { w: World; started: 
   return { w, started: step === "fix" ? () => w.owners.some((o) => o.gate !== undefined) : () => w.started.includes(held) };
 }
 
-describe("run-queue: a pause now (queues.md#cutting-a-story)", () => {
+describe("run-queue: a pause now (stops.md#cutting-a-story)", () => {
   for (const transport of ["process", "session"] as const) {
     for (const step of ENDED_STEPS) {
       // The optimize follows the merge: the story is done, so its tips file waits, and the step does not go on.

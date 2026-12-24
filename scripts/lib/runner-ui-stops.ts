@@ -1,5 +1,5 @@
 /**
- * The runner UI's stop controls on the server's side (`queues.md#cutting-a-story`): the `pause`, `cut` and `abort`
+ * The runner UI's stop controls on the server's side (`stops.md#cutting-a-story`): the `pause`, `cut` and `abort`
  * writes, which run the code of `npm run backlog -- pause | unpause | cut | abort` as the writer `ui`, and the marks
  * `/api/status` gives each slot story for them: its cut and its handoff's **Landable cut:** line.
  */

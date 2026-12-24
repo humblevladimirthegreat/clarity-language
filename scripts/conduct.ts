@@ -24,7 +24,7 @@
 // (`launchModel`), each resolved to its alias, which the line records. Before it starts the process, the launcher checks `claude --version` against MIN_CLAUDE, since
 // an older Agent tool takes no `effort`.
 //
-// With `--transport session` (the runner's run key `transport`, queues.md#the-driver-session) it starts no process:
+// With `--transport session` (the runner's run key `transport`, driver-session.md#the-driver-session) it starts no process:
 // it writes a launch request (`phaseRequest`, scripts/lib/launch-requests.ts) into the main checkout and waits for the
 // driver session to run the owner as a subagent and answer. The start line then carries `transport` `session` and
 // the request id as its `session`; the driver's `done` (scripts/launch-driver.ts) rewrites the line with the end,
@@ -209,7 +209,7 @@ export const cli = defineCli({
       default: "process",
       help:
         "`process` starts the owner as a `claude -p` process; `session` writes a launch request and waits for the\n" +
-        "driver session to run it as a subagent (queues.md#the-driver-session), the context and model overrides\n" +
+        "driver session to run it as a subagent (driver-session.md#the-driver-session), the context and model overrides\n" +
         "carried in the request instead of the environment",
     },
   },
@@ -224,7 +224,7 @@ export const cli = defineCli({
       `the claude on PATH is older than ${MIN_CLAUDE} or could not run`,
       "the process exited 2",
     ],
-    [DRIVER_EXIT]: "under --transport session, the launch was given up on the driver session's side: none there, its heartbeat gone quiet, or the request not taken (queues.md#the-driver-session)",
+    [DRIVER_EXIT]: "under --transport session, the launch was given up on the driver session's side: none there, its heartbeat gone quiet, or the request not taken (driver-session.md#the-driver-session)",
     127: "claude could not start",
     128: "the process was ended by a signal",
   },
