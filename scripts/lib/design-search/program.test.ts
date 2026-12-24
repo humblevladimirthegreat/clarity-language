@@ -46,6 +46,33 @@ describe("the hard constraints", () => {
     assert.deepEqual(await refused({ in: "ael" }), []);
   });
 
+  it("lets a hosted member take another ending of its own root, and refuses it another row's root, a bare root and a kept spelling", async () => {
+    const hosted = fixtureDesign([file], { "closed.fixture": { in: "avel", amid: "uwen", at: "aver" }, "closed.beside": { held: "oel" } });
+    const stems = new Map([["ave", "root ave (hatch)"], ["uwe", "root uwe (microphone)"], ["awem", "compound awem (fixture)"], ["awe", "root awe (fixture)"]]);
+    const parses = (t: string) => /^(ave|uwe|awe)[lmnr]? |^oel /.test(t);
+    const accepting = { ...options, stems, parses };
+    const witnessed = { ...hosted, files: [{ ...file, constructions: [row({ id: "fixture.hook", slots: [{ set: "closed.fixture" as "closed.turn" }], accept: ["avel zalazun."] }), row({ id: "fixture.beside", slots: [{ set: "closed.beside" as "closed.turn" }], accept: ["oel zalazun."] })] }] };
+    const refused = async (byJob: Record<string, string>) => (await checkCandidate(witnessed, trade(byJob), { ...pins, jobs: [] }, accepting)).map(refusalLine);
+    assert.deepEqual(await refused({ in: "avem" }), []);
+    assert.deepEqual(await refused({ in: "aven", amid: "uwel" }), []);
+    assert.deepEqual(await refused({ in: "uwem" }), ["closed.fixture.in: taken (root uwe (microphone))"]);
+    assert.deepEqual(await refused({ in: "awem" }), ["closed.fixture.in: taken (compound awem (fixture))"]);
+    assert.deepEqual(await refused({ in: "ave" }), ["closed.fixture.in: taken (root ave (hatch))"]);
+    assert.deepEqual(await refused({ in: "aver" }), ["closed.fixture.in: collision (aver)"]);
+    const shared = { ...witnessed, inventory: fixtureDesign([], { "closed.fixture": { in: "avel" }, "closed.beside": { held: "avem" } }).inventory };
+    shared.files = [{ ...shared.files[0]!, constructions: shared.files[0]!.constructions!.map((r) => (r.id === "fixture.beside" ? { ...r, accept: ["avem zalazun."] } : r)) }];
+    const kept = await checkCandidate(shared, trade({ in: "avem" }), { ...pins, jobs: [] }, accepting);
+    assert.deepEqual(kept.map(refusalLine), ["closed.fixture.in: taken (root ave (hatch))"], "a member of another set in the place keeps it");
+  });
+
+  it("refuses no overlay sense or pronoun its own host root when the word endings trade", async () => {
+    const tree = treeDesign();
+    const endings = { name: "trade concrete and named", trade: { "parser.WORD_ENDING_CONSTRUCTIONS": { concrete: "n", named: "l" } } };
+    const moved = movedBy(tree, endings).trade!;
+    assert.ok(moved["overlay.phasal"]?.["alreadyLasting"] === "aven" && moved["closed.pronoun"]?.["speaker"] === "uwel");
+    assert.deepEqual((await checkCandidate(tree, endings, resolvePins(tree, readPins()), { table: treeRates() })).map(refusalLine), []);
+  });
+
   it("judges every searched set the trade moves, and reads a spelling the trade takes out of its place as free", async () => {
     const tree = treeDesign();
     const inventory = tree.inventory;

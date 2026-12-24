@@ -42,15 +42,17 @@ const RULE_BLOCKS: Record<RulePin, string> = {
  * The rules every program holds: collisions, the pins' members and spellings, and the one hard constraint. A spelling
  * the base parser accepts in a cell, which a member of any set leaves in the same move and none keeps in the cell's
  * place, is `vacated`, not taken: a series set that lacks *or* takes *or*'s vowel when *and* and *or* swap. The oracle
- * judges what the parser then does with it.
+ * judges what the parser then does with it. A member hosted on a root or compound (an overlay sense, a pronoun) may take
+ * another ending there (`rehosted`): only its own host takes that spelling, unless another member of the place keeps it.
  */
 const BASE_RULES = [
-  ...["by_parser/2", "place/2", "member/3", "cand/3"].map((p) => `#defined ${p}.`),
+  ...["by_parser/2", "host/3", "place/2", "member/3", "cand/3"].map((p) => `#defined ${p}.`),
   `moved(S,J) :- cand(S,J,_).`,
-  `refused(taken,S,J,W) :- cand(S,J,F), cell(_,S,_,F,_,_,_,"taken"), taken_by(S,F,W), not vacated(S,F).`,
+  `refused(taken,S,J,W) :- cand(S,J,F), cell(_,S,_,F,_,_,_,"taken"), taken_by(S,F,W), not vacated(S,F), not rehosted(S,J,F).`,
   `left(F) :- moved(S,J), member(S,J,F).`,
   `held(Pl,F) :- member(S,J,F), not moved(S,J), place(S,Pl).`,
   `vacated(S,F) :- by_parser(S,F), left(F), place(S,Pl), not held(Pl,F).`,
+  `rehosted(S,J,F) :- cand(S,J,F), member(S,J,F0), host(S,F0,W), host(S,F,W), place(S,Pl), not held(Pl,F).`,
   `refused(collision,S,J,F) :- cand(S,J,F), member(S,J2,F), J2 != J, not moved(S,J2).`,
   `refused(collision,S,J,F) :- cand(S,J,F), cand(S,J2,F), J2 != J.`,
   `refused(pin,S,J,W) :- cand(S,J,F), pinned_job(S,J,W), member(S,J,F0), F != F0.`,
@@ -78,7 +80,7 @@ export function takenWhy(cell: Pick<Cell, "takenBy" | "probe">): string {
 /** The place a set's members stand in (`PLACES`), whatever letter leads the word: a series is the same after each. */
 const placeFact = (s: SetSpace): string => fact("place", s.set, s.position!.replace(/:.*$/, ""));
 
-/** The cells of some spaces as facts: `cell(Family, Set, Position, Spelling, Letter, Vowels, Ending, State)`, with each live cell's job, each closed cell's decision, what took each taken cell (`takenWhy`, `by_parser` when the parser did), and the place each set's members stand in. */
+/** The cells of some spaces as facts: `cell(Family, Set, Position, Spelling, Letter, Vowels, Ending, State)`, with each live cell's job, each closed cell's decision, what took each taken cell (`takenWhy`, `by_parser` when the parser did), the lexicon row a live or taken cell is hosted on (`host`), and the place each set's members stand in. */
 export function cellFacts(spaces: readonly SetSpace[]): string[] {
   const out: string[] = [];
   for (const s of spaces) {
@@ -89,6 +91,7 @@ export function cellFacts(spaces: readonly SetSpace[]): string[] {
       if (c.decision) out.push(fact("decision", c.set, c.spelling, c.decision));
       if (c.state === "taken") out.push(fact("taken_by", c.set, c.spelling, takenWhy(c)));
       if (c.takenBy === "parser") out.push(fact("by_parser", c.set, c.spelling));
+      if (c.host) out.push(fact("host", c.set, c.spelling, c.host));
     }
   }
   return out;

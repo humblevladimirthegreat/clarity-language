@@ -1691,18 +1691,20 @@
     "tracked": true
   },
   "scripts/lib/design-search/oracle.test.ts": {
-    "hash": "1f363bf30f0a",
+    "hash": "344621cf20c7",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "package.json",
+      "src/forms/drill-baseline.json",
+      "src/forms/word.peggy",
       "tsconfig.json"
     ],
     "tracked": true
   },
   "scripts/lib/design-search/program.test.ts": {
-    "hash": "0e7e7b5bd869",
+    "hash": "9a2a18f6266c",
     "reads": [
       "data/claritish-keywords.csv",
       "data/design-search-pins.json",
@@ -5387,7 +5389,7 @@
     "tracked": true
   },
   "src/forms/drill.test.ts": {
-    "hash": "0eafa7f9184f",
+    "hash": "c448dd527f0d",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
