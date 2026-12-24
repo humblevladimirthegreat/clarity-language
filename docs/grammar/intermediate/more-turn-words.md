@@ -48,7 +48,7 @@ Sections named by data:
 - #stacked-acts: 3 construction homes, 1 rejection, 1 interpreter class, 1 frame key, 1 pair-table rule, 31 grammar row cites (src/grammar/)
 - #stacked-endings: 1 grammar row cite (src/grammar/)
 - #command-property: 7 grammar row cites (src/grammar/)
-- #describe-turn-word: 2 construction homes, 2 rejections, 14 grammar row cites (src/grammar/)
+- #describe-turn-word: 2 construction homes, 2 rejections, 15 grammar row cites (src/grammar/)
 - #insisting: 8 grammar row cites (src/grammar/)
 - #intermediate-pick-one: 2 grammar row cites (src/grammar/)
 Inbound links: npm run page-refs -- more-turn-words.md

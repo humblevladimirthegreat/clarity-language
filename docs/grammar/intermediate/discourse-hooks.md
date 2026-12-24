@@ -25,7 +25,7 @@ Page shape read by code:
 - movedFrom entries (2): each retired page or fragment that redirects here, as from, with to for the fragment it lands on (src/lint/moved-from.ts)
 - table-source markers (2): each marker names the data that owns the inventory of the table right after it, and whether the table holds all of it; each form in its column is in that data (scripts/lint-table-sources.ts, src/lint/table-sources.ts)
 Sections named by data:
-- #discourse: 1 rejection, 8 closed words, 20 grammar row cites (src/grammar/)
+- #discourse: 1 rejection, 8 closed words, 21 grammar row cites (src/grammar/)
 - #stacked-discourse: 1 rejection, 4 closed words, 12 grammar row cites (src/grammar/)
 - #discourse-placements: 1 rejection, 18 grammar row cites (src/grammar/)
 - #intermediate-english-to-ageben: 2 grammar row cites (src/grammar/)
