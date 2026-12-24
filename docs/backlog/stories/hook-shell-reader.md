@@ -114,7 +114,11 @@ The module `scripts/hooks/shell-read.mjs`, with `readCommand(text)` and the help
 
 - the package is imported inside `failClosed`, and only when the call is a Bash call, so that edits and the user's own messages, grants among them, work without it;
 - a hook that can't load it blocks the command and names the fix, `npm ci`;
-- `npm ci` alone, the whole command and nothing else, passes without the parser. Otherwise no session could make the fix.
+- `npm ci` alone, the whole command and nothing else, passes without the parser, but only where `node_modules` is not a link. Otherwise no session could make the fix. Through a link, `npm ci` empties the main checkout's packages for every worktree (run on 2026-12-24 in a scratch folder), so there the hook blocks it and says to run it in the main checkout.
+
+**Between the merge and the reload,** the optimize step starts an agent whose worktree has the new hooks and finds no parser, so the phase owner checks that it gets through: with its own `npm ci`, or with one the runner runs before it.
+
+**Who reinstalls the main checkout.** The user, in one of two ways, since a hook denies a session both. The runner UI's *command at next reload*, set to `npm ci`, runs between the old runner and the new one. It runs once, at the first reload of any cause, so it is set only once this story is under way. Or the runner stops after this story, and the next launch reinstalls by itself.
 
 **Files:** `package.json`, `package-lock.json`, `scripts/hooks/deny-run-queue.mjs`, `scripts/hooks/grant-run-queue.mjs`, `scripts/hooks/deny-stdin-read.mjs`, `scripts/hooks/procedure-at-edit.mjs`, `scripts/hooks/deny-pattern-kill.mjs`, `scripts/hooks/deny-release.mjs`, `scripts/hooks/inject-run-story-session.mjs`, `scripts/hooks/context-threshold.mjs`, `scripts/hooks/guard-long-output.mjs`, `scripts/hooks/nudge-read-before-edit.mjs`, `scripts/hooks/deny-prettier.mjs`, `scripts/hooks/guard-worktree-cd.mjs`, `scripts/hooks/count-calls.mjs`, `scripts/hooks/guard-wait-loop.mjs`, `scripts/lib/ledger-probe.ts`
 
@@ -127,7 +131,7 @@ The module `scripts/hooks/shell-read.mjs`, with `readCommand(text)` and the help
 - Every hook, before and after the change, runs over the Bash commands of this machine's session transcripts. The cluster's commit names each command whose verdict changed. One that is now denied is what an open item asks for, and one that is now allowed was denied only for a word in quoted text or in a heredoc's body
 - The token report of one recorded story is compared before and after, and the cluster's commit names each number that moved
 - `unbash` is a dependency in `package.json` at an exact version
-- With the package missing, a test shows each hook that needs it blocking a Bash command with `npm ci` named as the fix, letting `npm ci` alone through, and letting an edit and a user's message through
+- With the package missing, a test shows each hook that needs it blocking a Bash command with `npm ci` named as the fix, letting `npm ci` alone through except where `node_modules` is a link, and letting an edit and a user's message through
 - A command the parser reports an error for is refused by the hooks that guard releases and the runner, and passed by the others, each with a test
 - `agent-guards` names this story in its `after`, or has landed
 - `npm test`
