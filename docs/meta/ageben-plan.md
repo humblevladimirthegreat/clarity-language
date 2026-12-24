@@ -2,8 +2,8 @@
 
 <!-- retie: skip -->
 
-**Status:** the plan reader and the machine are in `src/plan/`; nothing runs a plan yet  
-**Design authority:** the grammar pages, through the [interpreter](interpreter.md). This note says which sentences make a plan, why others are refused, and what state machine a plan makes; it teaches no form and decides no reading.
+**Status:** the plan reader and the machine are in `src/plan/`, and the first methods are in `data/packs/methods/`; nothing runs a plan or makes one from a method yet  
+**Design authority:** the grammar pages, through the [interpreter](interpreter.md). This note says which sentences make a plan, why others are refused, what state machine a plan makes, and what a method may hold; it teaches no form and decides no reading.
 
 **Ageben Plan** writes what an agent is about to do in Ageben, so that a person can read a plan, say one, correct it and compare two. It is no separate language. A plan is ordinary Ageben kept to a subset, as [Ageben Spec](ageben-spec.md) is a mapping onto existing forms.
 
@@ -49,6 +49,46 @@ A refusal names its sentence and its rule, and the reader gives them all at once
 
 The grammar has no sentence that recalls a tag nobody gave, so read alone such a text has no readings. `readPlanGloss` reads it again after sentences that give all four tags, and so can still name the sentence and the rule.
 
+## Methods
+<a id="methods"></a>
+
+A **method** says one way to do a task. It is a line of an [action description](interpreter.md#action-descriptions) under the label `<task>.how`. A tool's gives line says *if A does this act, that makes the result hold*, and a method says the same of several acts:
+
+```
+z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-←tag.O | v-find | x-and-then | z-←tag.A | d-←tag.O | v-see]
+= If A finds O, and then sees O, that makes A know O.
+```
+
+A method is never run as it stands. A planner makes a plan from it, and the plan then has to pass the plan reader, which checks its waits and retries.
+
+| Job | Ageben | Owning section |
+|-----|--------|----------------|
+| The result, and the steps that bring it about | `thewom thohem blarl` | [CAUSE](/cause#mechanism) |
+| Steps in order, in either order, a step not to take, a backup | `xan`, `xam`, `xun`, `xen` | [clause sequence](/clause-sequence#clause-sequence) |
+| A backup or an unordered group for one step | the group in braces, one pair to a sentence | [scope islands](/scope-islands#scope-islands) |
+| Who and what takes part, and a thing one step hands to the next | a tag, given where the thing first appears | [tag pronouns](/tag-pronouns#naming-with-a-tag) |
+
+- **A method is one sentence.** A step after a period would read as a plain fact, so a longer method is split into several.
+- **It names at most four things with tags**, since there are four tags. A thing that is the only one of its kind needs none, because a later step can recall its noun.
+- **Every step is an act.** A label, a place, a question or a statement is refused, and the refusal names the step.
+- **Several methods may do one task.** They are labelled `<task>.how`, `<task>.how-2` and so on. The pack's order is kept, and it ranks nothing.
+- **An order needs no reason in the method.** Where it is a real need and not a habit, a `needs` line of the later act says so: *A changes O only if A has copied O*.
+
+The first methods are in the pack `data/packs/methods/`.
+
+### No method uses itself
+<a id="method-cycles"></a>
+
+A method that leads back to itself would never end, so a pack that holds one is refused, and the problem names the cycle. `methodCycles` (`src/knowledge/methods.ts`) compares each step with each task:
+
+- **A task is known by its call line**, `<task>.call`, or by its methods' results when it has none.
+- **A step uses a method when the task says all that the step says:** the same act, with each role and detail of the step. A tag stands for anything of its kind.
+- **A step that says more is another act.** *A opens O with a key* doesn't use a method for *A opens O*. So a method for opening a locked door can end by opening it with the key.
+- **A stance or phase word makes another claim.** A method whose result is *A has already changed O* may hold the step *A changes O*.
+- **A step not to take uses nothing.**
+
+For a structure of unknown depth, such as folders inside folders, a tool walks it and gives a closed set, and the method repeats over the set. The check looks at one pack at a time.
+
 ## Every plan ends
 <a id="termination"></a>
 
@@ -58,6 +98,8 @@ One run of one plan ends by construction, because each way to repeat without bou
 |--------|------|
 | *Keep trying until it works* | A retry is a chain as long as its text. *Until* on any act but a wait is refused |
 | *Wait until the file appears* | A wait for an event states a deadline |
+
+One more is checked when a pack is loaded: [no method uses itself](#method-cycles).
 
 **A time comes by itself, and an event may not.** An offset from now, a date, a clock time and a time of day are times. Any other noun after *until* is an event, as in *until the storm*, and needs a deadline as a clause does. The deadline itself must be a time.
 

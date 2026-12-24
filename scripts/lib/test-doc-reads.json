@@ -7028,16 +7028,18 @@
     "tracked": true
   },
   "src/interpret/actions.test.ts": {
-    "hash": "36ef4d0b7dd2",
+    "hash": "10aae0954d44",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "docs/grammar/beginner/causation.md",
+      "docs/grammar/beginner/clause-sequence.md",
       "docs/grammar/beginner/questions.md",
       "docs/grammar/intermediate/cause.md",
       "docs/grammar/intermediate/fill-ask-roles.md",
       "docs/grammar/intermediate/notional.md",
+      "docs/grammar/intermediate/scope-islands.md",
       "docs/grammar/intermediate/tag-pronouns.md",
       "package.json",
       "src/interpret/fixtures/actions-wizard.txt",
@@ -7987,12 +7989,13 @@
     "tracked": true
   },
   "src/knowledge/hash.test.ts": {
-    "hash": "5a79083828a0",
+    "hash": "52786d754e8c",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "data/packs/core/",
+      "data/packs/methods/",
       "data/packs/taxonomy/",
       "data/packs/wizard/",
       "package.json",
@@ -8011,8 +8014,20 @@
     ],
     "tracked": true
   },
+  "src/knowledge/methods.test.ts": {
+    "hash": "4224244d44e5",
+    "reads": [
+      "data/lexicon-compounds.csv",
+      "data/lexicon-overlays.csv",
+      "data/lexicon-published.csv",
+      "data/packs/methods/",
+      "package.json",
+      "tsconfig.json"
+    ],
+    "tracked": true
+  },
   "src/knowledge/pack.test.ts": {
-    "hash": "4697b2950b63",
+    "hash": "dc445b440c14",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
@@ -8049,13 +8064,14 @@
     "tracked": true
   },
   "src/knowledge/stored-hashes.test.ts": {
-    "hash": "9ee46e48ff5c",
+    "hash": "0b2459f62aff",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
       "data/lexicon-published.csv",
       "data/packs/core/",
       "data/packs/hashes.json",
+      "data/packs/methods/",
       "data/packs/taxonomy/",
       "data/packs/wizard/",
       "package.json",

@@ -1,0 +1,48 @@
+# Ways to do a task (docs/meta/ageben-plan.md#methods). A label's first part names the task.
+
+@ bring.how
+z-tag.E | d-tag.O | v-hold | th-CAUSE | [th-if | bl-that-clause] | [z-tag.A | d-←tag.O | v-find | x-and-then | z-←tag.A | d-←tag.O | v-carry | x-and-then | z-←tag.A | d-←tag.O | v-give | b-←tag.E]
+= If A finds O, and then picks O up, and then gives O to E, that makes E hold O.
+
+@ unlock.how
+z-tag.A | d-tag.O | v-open | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | [d-key | d-tag.E] | v-find | x-and-then | z-←tag.A | d-←tag.O | v-open | [using | bl-←tag.E]]
+= If A finds a key, E, and then opens O with E, that makes A open O.
+
+@ get-file.how
+z-tag.E | [d-file-box | d-tag.O] | v-hold | th-CAUSE | [th-if | bl-that-clause] | [z-tag.A | d-←tag.O | v-find | x-and-then | z-←tag.A | d-←tag.O | v-post-box | b-←tag.E]
+= If A finds O, and then sends O to E, that makes E hold the file O.
+
+@ safe-change.how
+z-tag.A | h-already | d-tag.O | v-maple | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-←tag.O | v-monkey | x-and-then | z-←tag.A | d-←tag.O | v-maple]
+= If A copies O, and then changes O, that makes A have changed O.
+
+@ copy-out.how
+[[z-everything | g-file-box] | z-tag.O] | [in | bl-folder] | v-exist | th-CAUSE | [th-if | bl-that-clause] | [z-tag.A | d-←tag.O | v-monkey | x-and-then | z-←tag.A | d-←tag.O | v-post-box | b-tag.E]
+= For every file O: if A copies O, and then sends O to E, that makes O be in a folder.
+
+@ tell-absent.how
+z-tag.E | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-tag.A | d-←tag.E | [in | [bl-house | b-tag.U]] | v-find | x-and-then | z-←tag.A | d-←tag.O | v-tell | b-←tag.E]
+= If A finds E in a house, U, and then tells E O, that makes E know O.
+
+@ grow.how
+z-tag.O | v-seedling | th-CAUSE | [th-if | bl-that-clause] | [z-tag.A | d-←tag.O | v-plant | x-and-then | z-←tag.A | v-wait | [h-until | [bl-day | g-one]] | x-and-then | z-←tag.A | d-water | v-pour | b-←tag.O]
+= If A plants O, and then waits until tomorrow, and then pours water on O, that makes O grow.
+
+@ agree-day.how
+[[z-person | z-tag.O] | [z-person | z-tag.E] | z-and.open] | [d-sunrise | d-tag.U] | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [[z-tag.A | v-tell | b-←tag.O | x-and.open | z-←tag.A | v-tell | b-←tag.E] | x-and-then | z-←tag.A | d-←tag.U | v-choose | x-and-then | z-←tag.A | d-←tag.U | v-tell | [b-←tag.O | b-←tag.E | b-and.open]]
+= If A talks to O and to E, in no stated order, and then chooses a day, U, and then tells them both U, that makes O and E know U.
+
+@ find-out.how
+z-tag.A | d-tag.O | v-knowledge | th-CAUSE | [th-if | bl-that-clause] | [z-←tag.A | d-page | v-read | x-or-else | z-←tag.A | v-tell | b-tag.E]
+= If A reads a page, or failing that asks E, that makes A know O.
+
+@ relay.how
+z-tag.E | d-tag.O | v-hold | th-CAUSE | [th-if | bl-that-clause] | [z-tag.A | d-←tag.O | v-give | b-tag.U | x-and-then | z-←tag.U | d-←tag.O | v-give | b-←tag.E]
+= If A gives O to U, and then U gives O to E, that makes E hold O.
+@ hand-over.how
+z-tag.E | d-tag.O | v-hold | th-CAUSE | [th-if | bl-that-clause] | [z-tag.A | d-←tag.O | v-find | x-and-then | SCOPE[z-←tag.A | d-←tag.O | v-give | b-←tag.E | x-or-else | z-←tag.A | d-←tag.O | v-post-box | b-←tag.E]]
+= If A finds O, and then gives O to E or failing that sends O to E, that makes E hold O.
+
+@ look-over.how
+z-tag.E | d-tag.O | v-hold | th-CAUSE | [th-if | bl-that-clause] | [z-tag.A | d-←tag.O | v-find | x-and-then | SCOPE[z-←tag.A | d-←tag.O | v-see | x-and.open | z-←tag.A | d-←tag.O | v-carry] | x-and-then | z-←tag.A | d-←tag.O | v-give | b-←tag.E]
+= If A finds O, and then sees O and picks O up, in either order, and then gives O to E, that makes E hold O.

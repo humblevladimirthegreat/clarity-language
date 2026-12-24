@@ -6,17 +6,18 @@
 import { invariant } from "../assert.js";
 import { HOSTED_KINDS } from "../grammar/hosted-kinds.js";
 import { ENDING } from "../grammar/jobs.generated.js";
-import { blankSites, isTimeHinge, type Host } from "../interpret/host.js";
+import { reached } from "../interpret/evaluate.js";
+import { blankSites, isTimeHinge } from "../interpret/host.js";
 import { statementKind } from "../interpret/kinds.js";
 import { allReadings } from "../interpret/read.js";
-import { commandBeyond, forceOf, type BeyondPart } from "../interpret/run.js";
+import { ANY_HOST, commandBeyond, forceOf, type BeyondPart } from "../interpret/run.js";
 import { isStanding, withdraws } from "../interpret/standing-orders.js";
 import { commandBefore, startsWithThen } from "../interpret/then-stops.js";
 import type { Detail, Frame, Reading, ReadingId, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import type { LexWord } from "../parse/types.js";
 import { rootOf } from "../realize/words.js";
-import { reached, stepsIn, treeOf, type PlanTree, type TreeStep } from "./tree.js";
+import { stepsIn, treeOf, type PlanTree, type TreeStep } from "./tree.js";
 
 /** The rules that refuse a plan, each with what it tells the author (docs/meta/ageben-plan.md#refusals). */
 export const PLAN_RULES = {
@@ -55,14 +56,6 @@ export type PlanStep = Omit<TreeStep, "kind"> & { wait?: { until: Detail; by?: D
 export type PlanSentence = { id: ReadingId; reading: Reading; asks: boolean; after?: ReadingId; tree?: PlanTree; steps: PlanStep[]; tags: PlanTag[]; recalls: PlanRecall[] };
 
 export type PlanRead = { sentences: PlanSentence[] } | { refusals: PlanRefusal[] };
-
-/** A host that takes every verb, so that `commandBeyond` says only what no host could run. */
-const ANY_HOST: Host<unknown> = {
-  handler: () => () => {
-    throw new Error("a plan is read, never run");
-  },
-  refer: () => ({ kind: "none" }),
-};
 
 /** The concrete sense of the root of *wait*. */
 const WAIT = "bus-stop";

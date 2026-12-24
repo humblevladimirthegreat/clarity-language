@@ -9,6 +9,8 @@
  * - gives: the result, then CAUSE right before an if hinge (`thewom thohem blarl` + the act).
  * - yields: a fill question (`yel` + a blank), the question kind: what the act tells the doer. Its verb need not be the
  *   call's, and *where is O?* (`yel zwol el blar`) has none.
+ * - how: a result as in gives, whose cause is the steps that bring it about: one act, or acts joined as the evaluator
+ *   runs them. Several entries for one task are other ways to do it.
  *
  * A description text is a list of entries: a label line `@ <verb>.<part>[-<what>]`, one Ageben line, and an optional
  * `= <English>` line; `#` lines are comments. A part the convention does not cover comes back in the record's `gaps`,
@@ -16,17 +18,20 @@
  * tree (interpreter.md#reader-rules). Browser-safe: the caller passes the tables.
  */
 import type { ClassifyTables } from "../parse/classify.js";
+import { reached, shape, stepVerb, type JoinRun, type Shape } from "./evaluate.js";
 import { statementKind } from "./kinds.js";
 import { readText } from "./read.js";
+import { ANY_HOST, commandBeyond } from "./run.js";
+import { isExistenceVerb } from "./translate-helpers.js";
 import type { Detail, Frame, Reading, Term } from "./types.js";
 import { CLAIM_ROLES, type ClaimRole } from "./claim-roles.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import { VOWEL } from "../grammar/jobs.generated.js";
 
-export type ActionPart = "call" | "needs" | "gives" | "yields";
+export type ActionPart = "call" | "needs" | "gives" | "yields" | "how";
 
-/** A placeholder tag's vowel, by its job in the vowel series: `open` the doer (A), `back` the thing acted on (O), `front` the one it goes to (E). */
-export type ActionTag = typeof VOWEL.open | typeof VOWEL.back | typeof VOWEL.front;
+/** A placeholder tag's vowel, by its job in the vowel series: `open` the doer (A), `back` the thing acted on (O), `front` the one it goes to (E), `close` one more thing (U). */
+export type ActionTag = typeof VOWEL.open | typeof VOWEL.back | typeof VOWEL.front | typeof VOWEL.close;
 
 /** One labelled line of a description text, read. */
 export type ActionEntry = {
@@ -66,6 +71,18 @@ export type ActionGive = { entry: ActionEntry; result: Reading; act: Reading };
 /** A fill question the act answers for the doer, with its blanks. */
 export type ActionYield = { entry: ActionEntry; question: Reading; blanks: Term[] };
 
+/** One step of a method: an act, with its verb's root and its roles. `prohibition`: a step not to take (*and then not*). */
+export type HowStep = { kind: "step"; reading: Reading; verb: string; prohibition: boolean; roles: ActionRole[] };
+
+/** The steps of a method, grouped as the evaluator's joins group them ({@link shape}). A step under a condition is taken only when it holds. */
+export type HowSteps =
+  | HowStep
+  | { kind: "condition"; sense: string; condition: Reading; yes: HowSteps }
+  | { kind: "join"; run: JoinRun; members: HowSteps[] };
+
+/** One way to do a task: `result` is the description's own reading, whose claim the steps make hold. */
+export type ActionHow = { entry: ActionEntry; result: Reading; steps: HowSteps };
+
 /** A part the convention does not cover, named, with the entry it came from where there is one. */
 export type ActionGap = { part: string; why: string; entry?: ActionEntry };
 
@@ -85,6 +102,8 @@ export type ActionRecord = {
   gives: ActionGive[];
   /** The `yields` entries: fill questions the act answers for the doer. */
   yields: ActionYield[];
+  /** The `how` entries: the ways to do the task, in the text's order, none better than another. */
+  hows: ActionHow[];
   /** Every entry or part the convention does not cover, with why; a record with gaps is never guessed at. */
   gaps: ActionGap[];
 };
@@ -118,6 +137,11 @@ export const ACTION_PARTS: readonly ActionPartRow[] = [
     anchors: ["questions.md#question", "fill-ask-roles.md#fill-ask-arity"],
     why: "`yel` with a blank asks to fill that place: what the act tells the doer.",
   },
+  {
+    part: "how",
+    anchors: ["cause.md#mechanism", "causation.md#if", "clause-sequence.md#clause-sequence", "scope-islands.md#scope-islands"],
+    why: "`thewom` right before `thohem blarl`, as in a result: the acts after the hinge, joined by a clause sequence word and grouped by braces, are the steps that make the result hold.",
+  },
 ] as const;
 
 const PARTS = new Set<string>(ACTION_PARTS.map((row) => row.part));
@@ -146,7 +170,7 @@ function places(reading: Reading): { place: RolePlace; term: Term }[] {
   return out;
 }
 
-const isTag = (value: string | undefined): value is ActionTag => value === VOWEL.open || value === VOWEL.back || value === VOWEL.front;
+const isTag = (value: string | undefined): value is ActionTag => value === VOWEL.open || value === VOWEL.back || value === VOWEL.front || value === VOWEL.close;
 
 /** A tag's vowels as a gap's text shows them. */
 const tagText = (tag: string | undefined): string => (isMemberJob("form.vowelSeries", tag) ? memberText("form.vowelSeries", tag) : String(tag));
@@ -166,23 +190,30 @@ function blanksOf(reading: Reading): Term[] {
   return terms.filter((term): term is Term => term?.kind === "blank");
 }
 
-function readCall(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): ActionCall | undefined {
-  if (!statementKind(reading).includes("scenario")) {
-    gaps.push({ part: "call", why: "a call is a rehearsed scenario (`theyul`)", entry });
-    return undefined;
-  }
-  const tagLinks = reading.links.filter((link) => link.kind === "tag");
-  const roles: ActionRole[] = places(reading).map(({ place, term }) => {
+const tagLinksOf = (reading: Reading) => reading.links.filter((link) => link.kind === "tag");
+
+/** An act's roles, each with the tag that stands for it and the kind it takes. */
+function rolesOf(reading: Reading, part: ActionPart, entry: ActionEntry, gaps: ActionGap[]): ActionRole[] {
+  const tagLinks = tagLinksOf(reading);
+  return places(reading).map(({ place, term }) => {
     const own = term.kind === "pronoun" ? term.values?.["tag"] : undefined;
     const linked = tagLinks.find((link) => link.tagged === term)?.values?.["tag"];
     const tag = own ?? linked;
     const role: ActionRole = { place, term };
     if (isTag(tag)) role.tag = tag;
-    else if (tag !== undefined) gaps.push({ part: "call", why: `the tag \`${tagText(tag)}\` is not A, O or E`, entry });
+    else if (tag !== undefined) gaps.push({ part, why: `the tag \`${tagText(tag)}\` is not A, O, E or U`, entry });
     if (term.kind === "thing" && !term.named) role.kind = term.root;
     return role;
   });
-  for (const link of tagLinks)
+}
+
+function readCall(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): ActionCall | undefined {
+  if (!statementKind(reading).includes("scenario")) {
+    gaps.push({ part: "call", why: "a call is a rehearsed scenario (`theyul`)", entry });
+    return undefined;
+  }
+  const roles = rolesOf(reading, "call", entry, gaps);
+  for (const link of tagLinksOf(reading))
     if (!roles.some((role) => role.term === link.tagged))
       gaps.push({ part: "call", why: `the tag \`${tagText(link.values?.["tag"])}\` names no place of the claim`, entry });
   return { entry, reading, roles };
@@ -205,11 +236,17 @@ function readNeed(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): Acti
   return need;
 }
 
-function readGive(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): ActionGive | undefined {
+/** What makes a result hold: the clause that CAUSE and the if hinge after it share. */
+function causeOf(reading: Reading): Reading | undefined {
   const cause = reading.frames.find((frame) => frame.key === CAUSE);
   const ifFrame = hinge(reading, IF);
   const act = ifFrame && clauseOf(ifFrame);
-  if (!cause || !act || clauseOf(cause) !== act) {
+  return cause && act && clauseOf(cause) === act ? act : undefined;
+}
+
+function readGive(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): ActionGive | undefined {
+  const act = causeOf(reading);
+  if (!act) {
     gaps.push({ part: "gives", why: "a result is CAUSE right before an if hinge on the act (`thewom thohem blarl`)", entry });
     return undefined;
   }
@@ -223,6 +260,45 @@ function readYield(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): Act
     return undefined;
   }
   return { entry, question: reading, blanks };
+}
+
+/** Why a clause is no step of a method: it is no act, or it holds something that no run of an act can do. */
+function noStep(reading: Reading): string | undefined {
+  const { verb, clauses } = reading.claim;
+  if (clauses) return "its acts are joined by a word that no run follows; use *and then*, *and then not*, *failing that*, or *and* for either order";
+  if (!stepVerb(reading)) return verb?.kind === "list" ? "it is no act to do; a step not to take comes after another one, joined by *and then not*" : "it says what something is or where it is, and a step is an act";
+  if (isExistenceVerb(verb)) return "it says that something exists, and a step is an act";
+  const beyond = commandBeyond(reading, "command", ANY_HOST, false).filter(({ kind, frame }) => kind !== "detail" && !(frame && reached(frame)));
+  const held = [...reading.unread.map((u) => u.construction), ...beyond.map((part) => part.name)];
+  return held.length ? `it holds something that no run of an act can do (${held.join(", ")})` : undefined;
+}
+
+function readHow(entry: ActionEntry, reading: Reading, gaps: ActionGap[]): ActionHow | undefined {
+  const cause = causeOf(reading);
+  if (!cause) {
+    gaps.push({ part: "how", why: "a method is CAUSE right before an if hinge on its steps (`thewom thohem blarl`)", entry });
+    return undefined;
+  }
+  const wrong: ActionGap[] = [];
+  let at = 0;
+  const steps = (s: Shape): HowSteps => {
+    if (s.kind === "condition") return { kind: "condition", sense: s.hinge.sense, condition: s.condition, yes: steps(s.yes) };
+    if (s.kind === "join") return { kind: "join", run: s.run, members: s.members.map(steps) };
+    if (s.kind === "each") return steps(s.body);
+    at++;
+    const why = noStep(s.reading);
+    if (why) wrong.push({ part: "how", why: `step ${at}: ${why}`, entry });
+    return { kind: "step", reading: s.reading, verb: s.verb, prohibition: s.prohibition, roles: rolesOf(s.reading, "how", entry, wrong) };
+  };
+  const tree = steps(shape(cause, []));
+  gaps.push(...wrong);
+  return wrong.length ? undefined : { entry, result: reading, steps: tree };
+}
+
+/** Each step of a method, in text order. */
+export function stepsOf(steps: HowSteps): HowStep[] {
+  if (steps.kind === "step") return [steps];
+  return steps.kind === "condition" ? stepsOf(steps.yes) : steps.members.flatMap(stepsOf);
 }
 
 /** The entries of a description text, each read; a line outside the format is a gap with no entry. */
@@ -270,6 +346,7 @@ const READERS: Record<ActionPart, (entry: ActionEntry, reading: Reading, gaps: A
   needs: readNeed,
   gives: readGive,
   yields: readYield,
+  how: readHow,
 };
 
 /**
@@ -283,7 +360,7 @@ export function readActions(text: string, tables: ClassifyTables): ActionRecord[
   const recordOf = (name: string): ActionRecord => {
     let record = records.get(name);
     if (!record) {
-      record = { name, roles: [], calls: [], needs: [], gives: [], yields: [], gaps: [] };
+      record = { name, roles: [], calls: [], needs: [], gives: [], yields: [], hows: [], gaps: [] };
       records.set(name, record);
     }
     return record;
@@ -292,7 +369,7 @@ export function readActions(text: string, tables: ClassifyTables): ActionRecord[
   for (const entry of entries) {
     const record = recordOf(entry.name);
     if (!PARTS.has(entry.part)) {
-      record.gaps.push({ part: entry.part, why: "the convention has no such part (call, needs, gives, yields)", entry });
+      record.gaps.push({ part: entry.part, why: `the convention has no such part (${[...PARTS].join(", ")})`, entry });
       continue;
     }
     const reading = entry.reading;
@@ -310,11 +387,16 @@ export function readActions(text: string, tables: ClassifyTables): ActionRecord[
     if (entry.part === "call") record.calls.push(read as ActionCall);
     else if (entry.part === "needs") record.needs.push(read as ActionNeed);
     else if (entry.part === "gives") record.gives.push(read as ActionGive);
-    else record.yields.push(read as ActionYield);
+    else if (entry.part === "yields") record.yields.push(read as ActionYield);
+    else record.hows.push(read as ActionHow);
   }
   for (const record of records.values()) settle(record);
   return [...records.values()];
 }
+
+/** Whether every entry of a record says how, read or refused. */
+const hasOnlyHows = ({ needs, gives, yields, hows, gaps }: ActionRecord): boolean =>
+  !needs.length && !gives.length && !yields.length && (hows.length > 0 || gaps.length > 0) && gaps.every((gap) => gap.part === "how");
 
 /** The record's verb root and roles from its calls, and the act of each need and result checked against that root. */
 function settle(record: ActionRecord): void {
@@ -325,7 +407,8 @@ function settle(record: ActionRecord): void {
   if (roots.size > 1) record.gaps.push({ part: "call", why: `the calls name different verbs: ${[...roots].join(", ")}` });
   const root = roots.size === 1 ? [...roots][0] : undefined;
   if (root !== undefined) record.verb = root;
-  else if (record.calls.length === 0) record.gaps.push({ part: "call", why: "no call: the verb root and the kinds its roles take are unknown" });
+  // A task may be known by its result alone; every other part is about a call.
+  else if (record.calls.length === 0 && !hasOnlyHows(record)) record.gaps.push({ part: "call", why: "no call: the verb root and the kinds its roles take are unknown" });
   for (const call of record.calls)
     for (const role of call.roles) {
       const same = record.roles.find((seen) => placeKey(seen.place) === placeKey(role.place) && seen.tag === role.tag);

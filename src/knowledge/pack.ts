@@ -13,7 +13,8 @@ import { readPlanGloss } from "../plan/read-gloss.js";
 import { refusalText } from "../plan/read-plan.js";
 import { rootOf } from "../realize/words.js";
 import { parseEntries, type EntryText } from "./entries.js";
-import { isHow, isMethod, isPlan, readingStanding, type EntryStanding, type EntryType } from "./entry-type.js";
+import { callFault, isCall, isHow, isPlan, readingStanding, readMethod, taskOf, type EntryStanding, type EntryType } from "./entry-type.js";
+import { askingStep, methodCycles } from "./methods.js";
 import { spellGloss } from "./spell.js";
 
 /** Who says every entry: the store. An entry's *I* is whoever uses the pack. */
@@ -86,11 +87,18 @@ function declarationOf(files: PackFiles, tables: ClassifyTables, problems: strin
   if (isStrings(data["roots"])) for (const sense of data["roots"]) if (rootOf({ sense }, tables) === undefined) problems.push(`pack.json: no one published root has the sense ${sense}`);
 }
 
-/** What an entry's readings say it is, or why no type fits. */
-function typed(id: string, text: string, readings: readonly Reading[], tables: ClassifyTables): (EntryStanding & { type: EntryType }) | { why: string } {
+/** What an entry's readings say it is, or why no type fits. `tasks`: those the pack has a method for. */
+function typed(id: string, text: string, readings: readonly Reading[], tasks: ReadonlySet<string>, tables: ClassifyTables): (EntryStanding & { type: EntryType }) | { why: string } {
   const all = readings.map(readingStanding);
   const { type, ...standing } = all[0]!;
-  if (isHow(id)) return isMethod(text, tables) ? { ...standing, type: "method" } : { why: "a `how` entry is a result with a sequence of acts as its cause" };
+  if (isHow(id)) {
+    const method = readMethod(text, tables);
+    return "why" in method ? method : { ...standing, type: "method" };
+  }
+  if (isCall(id) && tasks.has(taskOf(id))) {
+    const why = callFault(text, tables);
+    return why ? { why } : { ...standing, type: "method" };
+  }
   if (isPlan(id)) return { ...standing, type: "plan" };
   if (all.some((s) => s.type !== type)) return { why: "its sentences are of more than one type" };
   return type ? { ...standing, type } : { why: "it is no fact, rule or policy" };
@@ -107,8 +115,9 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
   const manifests: Manifest[] = [];
   const log: Log = { options: { window: 0 }, entries: [], rejected: [], readings: [] };
   const seen = new Map<string, EntryText>();
-  for (const file of Object.keys(files).filter((f) => f.endsWith(GLOSS)).sort()) {
-    const read = parseEntries(file, files[file]!);
+  const texts = Object.keys(files).filter((f) => f.endsWith(GLOSS)).sort().map((file) => ({ file, read: parseEntries(file, files[file]!) }));
+  const tasks = new Set(texts.flatMap(({ read }) => read.entries.filter((e) => isHow(e.id)).map((e) => taskOf(e.id))));
+  for (const { file, read } of texts) {
     problems.push(...read.problems);
     const binding = readJson(files, bindingOf(file), problems);
     const described: string[] = [];
@@ -127,7 +136,7 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
       }
       const spelled = spellGloss(entry.gloss, tables);
       if ("why" in spelled) {
-        bad(spelled.why);
+        bad((!binding && isHow(entry.id) && askingStep(entry.gloss)) || spelled.why);
         continue;
       }
       const { text } = spelled;
@@ -140,7 +149,7 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
       else if (unread.length) bad(`the reader could not place ${unread.join(", ")}`);
       else {
         const { type: _type, ...standing } = readingStanding(readings[0]!);
-        const what = binding ? { ...standing, type: "tool" as const, tool: entry.id.split(".")[0]! } : typed(entry.id, text, readings, tables);
+        const what = binding ? { ...standing, type: "tool" as const, tool: entry.id.split(".")[0]! } : typed(entry.id, text, readings, tasks, tables);
         if ("why" in what) bad(what.why);
         else {
           const row = Object.hasOwn(sidecar, entry.id) ? (sidecar[entry.id] as SidecarRow) : {};
@@ -159,6 +168,11 @@ export function loadPack(files: PackFiles, tables: ClassifyTables): Pack {
         if (!(error instanceof ManifestError)) throw error;
         problems.push(...error.problems.map((p) => `${file}: ${p}`));
       }
+  }
+  const described = entries.filter((e) => tasks.has(taskOf(e.id)) && (isHow(e.id) || isCall(e.id)));
+  for (const cycle of tasks.size ? methodCycles(described, tables) : []) {
+    const { file, line } = seen.get(cycle[0]!)!;
+    problems.push(`${file}:${line}: ${cycle[0]}: a method may not use itself, directly or through others: ${cycle.join(", ")}`);
   }
   for (const [id, row] of Object.entries(sidecar))
     if (!seen.has(id)) problems.push(`sidecar.json: no entry \`${id}\``);

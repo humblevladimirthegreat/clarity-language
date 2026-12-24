@@ -22,7 +22,7 @@ describe("data/packs/hashes.json", () => {
     const text = readRequired(join(dirname(packFolder("core")), "hashes.json"));
     const stored = JSON.parse(text) as StoredHashes;
     assert.equal(stored.version, HASH_VERSION);
-    const { next, problems } = await rehash(stored, ["core", "taxonomy", "wizard"].map((name) => ({ name, entries: readPack(name, tables).entries })), tables);
+    const { next, problems } = await rehash(stored, ["core", "methods", "taxonomy", "wizard"].map((name) => ({ name, entries: readPack(name, tables).entries })), tables);
     assert.deepEqual(problems, []);
     assert.ok(storedHashesText(next) === text, "stale: run npm run pack-hashes -- --write");
   });

@@ -62,7 +62,7 @@ describe("an entry's hash", () => {
   it("tells the entries of the packs apart as their canonical forms do", async () => {
     const byForm = new Map<string, string>();
     const byHash = new Map<string, string>();
-    for (const name of ["core", "wizard", "taxonomy"])
+    for (const name of ["core", "methods", "wizard", "taxonomy"])
       for (const { readings, text } of readPack(name, tables).entries) {
         const form = canonicalText(text, tables).sentences.join("\n");
         const own = await hashOf(readings, tables);
