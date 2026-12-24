@@ -284,6 +284,13 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /`npm run sweep -- --wait`/);
   });
 
+  it("warns a sweep run to go in the background beside another wait, its diff kept in a file", () => {
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "sweep");
+    assert.match(warning.text, /`npm run sweep -- --diff > tmp\/scratch\/sweep-diff\.txt 2>&1` with `run_in_background`, beside a wait for the baseline or the full `verify`/);
+    assert.match(warning.text, /collect it with `npm run sweep -- --wait`/);
+    assert.match(warning.text, /never cut the output with `tail`/);
+  });
+
   it("warns a phase owner to run engine-diff once, after its last cluster", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "engine-diff");
     assert.match(warning.text, /A phase owner runs it once, after its last cluster and before the full `verify`/);

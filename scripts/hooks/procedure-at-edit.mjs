@@ -299,7 +299,10 @@ export const WARNINGS = [
     runs: (name) => name === "sweep" || name === "class-row",
     text:
       "sweep: for the solver, use `npm run sweep` and `npm run class-row`, not one-off scripts. `npm run sweep -- --diff` needs no save first: " +
-      "it compares against the fork from main (or `--base REF`), whose counts come from the clone's shared store or are computed once on a miss.",
+      "it compares against the fork from main (or `--base REF`), whose counts come from the clone's shared store or are computed once on a miss. " +
+      "Once the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` with `run_in_background`, beside a wait " +
+      "for the baseline or the full `verify`, since it takes no heavy slot, and collect it with `npm run sweep -- --wait` in the foreground. " +
+      "Read that file, and never cut the output with `tail`: no log keeps the diff.",
   },
   {
     id: "engine-diff",
