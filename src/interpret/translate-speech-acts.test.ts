@@ -163,6 +163,55 @@ describe("translate: a stand-in right before a period stands for the next senten
     assert.deepEqual(t.readings, []);
   });
 
+  it("a hinge takes it as its condition: *if*, *only if*, *iff*, *unless* and *even if* claim it no more than the sentence with no period does", async () => {
+    for (const hinge of ["thohem blarl", "thebem blarl", "thewum blarl", "thohem blurl"]) {
+      const host = `zazozon veruvol ${hinge}`;
+      await same(`${host}. zalazun vowurol.`, `${host} zalazun vowurol.`, "zalazun vowurol.", "unknown");
+      await same(`${host}. zalazun vowurol.`, `${host} zalazun vowurol.`, "zazozon veruvol.", "unknown");
+    }
+    await same("zazozon veruvol thezem thohem blarl. zalazun vowurol.", "zazozon veruvol thezem thohem blarl zalazun vowurol.", "zalazun vowurol.", "unknown");
+    await same("zazozon veruvol thezem thohem blarl. zalazun vowurol.", "zazozon veruvol thezem thohem blarl zalazun vowurol.", "zazozon veruvol.", "yes");
+    // The hinge runs: with the condition told, the outcome holds.
+    assert.equal(await ask(["zazozon veruvol thohem blarl. zalazun vowurol.", "zalazun vowurol."], "zazozon veruvol."), "yes");
+    assert.equal(await ask(["zazozon veruvol thebem blarl. zalazun vowurol.", "zazozon veruvol."], "zalazun vowurol."), "yes");
+  });
+
+  it("*because*, *although* and a channel state it, also when it is a kind of clause the hinge has no row for", async () => {
+    for (const hinge of ["thahum blarl", "thebem thahum blarl", "thezem blarl", "hahom blarl", "theyom blarl"]) {
+      const host = `zazozon veruvol ${hinge}`;
+      await same(`${host}. zalazun vowurol.`, `${host} zalazun vowurol.`, "zalazun vowurol.", "yes");
+      await same(`${host}. zalazun vowurol.`, `${host} zalazun vowurol.`, "zazozon veruvol.", "yes");
+    }
+    // A holder over the hinge holds the reason too.
+    const view = "zazozon theyolazahelan veruvol thahum blarl";
+    await same(`${view}. zalazun vowurol.`, `${view} zalazun vowurol.`, "zalazun vowurol.", "unknown");
+    await same(`${view}. zalazun vowurol.`, `${view} zalazun vowurol.`, "zalazun theyolazahelan vowurol.", "yes");
+    const left = "zazozon vowurol thahum blarl. zalazun vozuyexal.";
+    assert.deepEqual(tr(left).left.map((l) => l.reading), ["t:0.0"]);
+    assert.equal(await ask([left], "zalazun vozuyexal."), "yes");
+    // A condition with no row is no claim, nor is a reason inside one.
+    assert.equal(await ask(["zazozon veruvol thohem blarl. zalazun vowurol vul."], "zalazun vowurol."), "unknown");
+    assert.equal(await ask(["zazozon veruvol thohem blarl. zalazun vowurol thahum blarl. zahelan vozuyel."], "zahelan vozuyel."), "unknown");
+    assert.equal(await ask(["zazozon veruvol thahum blarl. zalazun vowurol thahum blarl. zahelan vozuyel."], "zahelan vozuyel."), "yes");
+  });
+
+  it("a hinge takes no new act, no sentence with a linker, and nothing another speaker says", async () => {
+    assert.equal(await ask(["zazozon veruvol thohem blarl. xezem zalazun vowurol."], "zalazun vowurol."), "yes");
+    assert.equal(await ask(["zazozon veruvol thohem blarl. yal zalazun vowurol."], "zalazun vowurol."), "yes");
+    const two = buildLog([{ speaker: "a", at: 0, text: "zazozon veruvol thohem blarl." }, { speaker: "b", at: 1, text: "zalazun vowurol." }], tables);
+    assert.equal(two.readings[0]!.links.find((l) => l.kind === "grounds")?.to, undefined);
+    assert.equal((await follows(two, readText("zalazun vowurol.", tables)[0]!, { lexicon: tables })).verdict, "yes");
+    assert.equal((await follows(two, readText("zazozon veruvol.", tables)[0]!, { lexicon: tables })).verdict, "unknown");
+  });
+
+  it("a hinge's reading is as it was once the program is written", () => {
+    const log = logOf("zazozon veruvol thezem thohem blarl. zalazun vowurol.");
+    translate(log, { lexicon: tables });
+    const { frames, links } = log.readings[0]!;
+    assert.deepEqual(frames.filter((f) => f.family === "hinge").map((f) => f.hosted?.kind), ["pronoun", "pronoun"]);
+    assert.deepEqual(links.filter((l) => l.kind === "standIn").map((l) => l.to), [undefined]);
+  });
+
   it("the readings are as they were once the program is written", () => {
     const log = logOf("zuwen vuorn. zazozon vezuyol darl. zalazun vowurol.");
     translate(log, { lexicon: tables });

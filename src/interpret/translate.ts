@@ -1396,7 +1396,8 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
     t.byId.set(reading.id, reading);
     for (const [term, id] of reading.people ?? []) t.people.set(term, id);
   }
-  // A sentence that a stand-in before a period stands for is written in the stand-in's place, and claims nothing itself.
+  // A sentence that a stand-in before a period stands for is written in the stand-in's place, and claims nothing itself,
+  // unless its hinge says it as so and has no row for the rest.
   const { stoodFor, restore } = fillStandIns(readings);
   // Row 65: the program is written from the readings with every aside dropped; each aside of a written reading is a note.
   const dropped = dropAsides(readings);
@@ -1404,8 +1405,9 @@ export function translate(log: Pick<Log, "readings"> & { entries?: readonly LogE
   try {
     for (const reading of readings) {
       const held = stoodFor.get(reading.id);
-      if (held) {
-        if (!t.readings.includes(held.in)) t.leave(reading, { construction: held.link.key, key: held.link.key, reason: "noRow" });
+      if (held && (t.readings.includes(held.in) || t.readings.includes(held.host))) continue;
+      if (held && !held.claimed) {
+        t.leave(reading, { construction: held.link.key, key: held.link.key, reason: "noRow" });
         continue;
       }
       t.top = reading.id;

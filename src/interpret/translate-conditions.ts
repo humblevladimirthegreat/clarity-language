@@ -25,6 +25,8 @@ export function condition(tr: Translator, reading: Reading, frame: Frame): Readi
   const cond = hosted?.kind === "clause" ? hosted.reading : back ? tr.byId.get(back) : frame.content?.[0];
   if (cond) {
     for (const l of reading.links) if ((l.kind === "standIn" || l.kind === "standInBack" || l.kind === "grounds") && (l.to === cond.id || l.frame === frame)) tr.use(l);
+    // A holder or a channel of this reading that carries on to the next sentence covers it here already.
+    for (const l of cond.links) if (l.kind === "carriedFrame" && l.frame && reading.frames.includes(l.frame)) tr.use(l);
     if (!tr.visited.includes(cond)) tr.visited.push(cond);
   }
   return cond;

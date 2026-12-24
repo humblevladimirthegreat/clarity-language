@@ -622,16 +622,10 @@ export function unread(here: Here, reason: Unread["reason"], key: string, word?:
   here.reading.unread.push({ construction: constructionFor(key, word), key, ...(word ? { word } : {}), reason });
 }
 
-/** The sentence after this one, if any (a `blarl` / `barl` grounds, sentence-linkers.md#past-a-period). */
-export function nextSentence(here: Here): ReadingId | undefined {
-  const at = here.ctx.sentences.findIndex((s) => s.utterance === here.utterance && s.body === here.body);
-  return at >= 0 ? here.ctx.sentences[at + 1]?.id : undefined;
-}
-
 /**
- * The sentence that fills a stand-in right before a period (sentence-linkers.md#past-a-period: "a period closes the main
- * sentence right after the stand-in, and the sentence after the rest fills the stand-in's role"): the same speaker's next
- * sentence. Not one that opens with a turn word, which "starts a new act", nor one that opens with a linker or a
+ * The sentence that fills a stand-in right before a period, a hinge's or a channel's `blarl` included
+ * (sentence-linkers.md#past-a-period: "a period closes the main sentence right after the stand-in, and the sentence after
+ * the rest fills the stand-in's role"): the same speaker's next sentence. Not one that opens with a turn word, which "starts a new act", nor one that opens with a linker or a
  * discourse hook, which reads the sentence before it, nor a goodbye or a bare reply, which is no clause.
  */
 export function restSentence(here: Here): ReadingId | undefined {

@@ -8187,7 +8187,7 @@
     "tracked": true
   },
   "src/interpret/translate-speech-acts.test.ts": {
-    "hash": "abfb80987fb3",
+    "hash": "9450e8f59760",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
