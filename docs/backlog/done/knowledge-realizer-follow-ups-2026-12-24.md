@@ -59,6 +59,10 @@ Parts, in order: Part 1, The knowledge store; Part 2, Hooks and resumes, read an
 
 **Files:** `src/parse/grammar/`, `src/grammar/`, `src/realize/`, `src/grammar/types.ts`
 
+## Dropped
+
+- 2026-12-23 (`store-admission`, phase 1): `admit` does not look at the sidecar's `from`: fixed by `store-hash` in `46e8a3dd6`. The gate reports each id in `from` that names nothing that stands as `unsupported`, and such an entry waits (`src/knowledge/admission.test.ts`, *waits*, after its batch is dropped).
+
 ## Definition of Done
 
 - Part 1: every item is fixed, or listed under `## Dropped` with its reason

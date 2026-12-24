@@ -4,12 +4,14 @@
  */
 import { invariant } from "../assert.js";
 import type { Log } from "../interpret/log.js";
+import type { ClassifyTables } from "../parse/classify.js";
+import { cycleFault, methodCycles } from "./methods.js";
 import { liveEntries, PackError, type Entry, type Pack } from "./pack.js";
 
 /** Entries that are searched and sliced together: a pack, or several joined by {@link joinPacks}. `past`: what each name that moved labelled before, a tool's lines together. */
 export type Store = Pick<Pack, "entries" | "log" | "manifests"> & { past?: readonly (readonly Entry[])[] };
 
-/** `store` with `entries` of `from` after its own, each turn moved past those before it, and the functions of `from` that they describe. */
+/** `store` with `entries` of `from` after its own, unchecked: {@link joinPacks} and the gate look for methods that use each other; each turn moved past those before it, and the functions of `from` that they describe. */
 export function withEntries(store: Store, from: Store, entries: readonly Entry[] = from.entries): Store {
   const first = (store.log.entries.at(-1)?.at ?? -1) + 1;
   const turns = new Map(from.log.entries.map((e) => [e.at, e]));
@@ -27,8 +29,8 @@ export function withEntries(store: Store, from: Store, entries: readonly Entry[]
   };
 }
 
-/** The packs as one store, in the order given. Throws when two packs use one id. */
-export function joinPacks(packs: readonly Pack[]): Store {
+/** The packs as one store, in the order given. Throws when two packs use one id, or when methods of several packs use each other. */
+export function joinPacks(packs: readonly Pack[], tables: ClassifyTables): Store {
   const from = new Map<string, string>();
   const twice: string[] = [];
   for (const { declaration, entries } of packs)
@@ -39,7 +41,10 @@ export function joinPacks(packs: readonly Pack[]): Store {
     }
   if (twice.length) throw new PackError(twice);
   const empty: Store = { entries: [], log: { options: { window: 0 }, entries: [], rejected: [], readings: [] }, manifests: [] };
-  return packs.reduce((store, pack) => withEntries(store, pack), empty);
+  const store = packs.reduce((joined, pack) => withEntries(joined, pack), empty);
+  const cycles = methodCycles(store.entries, tables);
+  if (cycles.length) throw new PackError(cycles.map((cycle) => `${from.get(cycle[0]!)}: ${cycleFault(cycle)}`));
+  return store;
 }
 
 /**

@@ -34,13 +34,13 @@ const isBareAdjective = (d: MeaningDetail): boolean => d.key === "slot:adj" && !
 
 /**
  * The plain adjectives that go before the noun as `gl-` (left-bound-adjectives.md#left-bound-adjectives: either order
- * reads alike): on the side `sentence.npPackage.gPackage` names, `afterHost`, none, except those of a term that is the
+ * reads alike): on the side `sentence.npPackage.adjectivePackage` names, `afterHost`, none, except those of a term that is the
  * whole of a verbless body and has nothing else after its noun, where a `/ɡ/` word ending the body would be its predicate
  * (`style.adjsBefore`, predication.md#property-is-adj); on `beforeHost`, each one.
  */
 export function beforeNounAdjectives(details: readonly MeaningDetail[], style: ListStyle | undefined): MeaningDetail[] {
   const predicateAfter = !!style?.adjsBefore && details.every(isBareAdjective);
-  return predicateAfter || hostSide("sentence.npPackage.gPackage") === "before" ? details.filter(isBareAdjective) : [];
+  return predicateAfter || hostSide("sentence.npPackage.adjectivePackage") === "before" ? details.filter(isBareAdjective) : [];
 }
 
 /** A thing term's details written before its noun, and those after it, in order. */

@@ -212,14 +212,14 @@ function traceRuleOf(name: string): string {
   if (/^leftEdge(Force|Turn|Other|Tag)$/.test(name)) return "leftEdge";
   if (name === "vpVerb" || /^vpCoordPart/.test(name)) return "vpCoordPart";
   if (/^vpItemUnit/.test(name)) return "vpItemUnit";
-  if (/^vJoinClose(EndClosed|More)$/.test(name)) return "vJoinClose";
-  if (/^gSingle(Open|Closed)$/.test(name) || /^gCoordPart(Plain|Lead|Join)$/.test(name)) return "gCoordPart";
-  if (/^gCoord(Plain|Join)?Lead$/.test(name)) return "gCoord";
-  if (name === "gJoinCloseRespectively") return "gJoinClose";
+  if (/^verbJoinClose(EndClosed|More)$/.test(name)) return "verbJoinClose";
+  if (/^gSingle(Open|Closed)$/.test(name) || /^adjectiveCoordPart(Plain|Lead|Join)$/.test(name)) return "adjectiveCoordPart";
+  if (/^adjectiveCoord(Plain|Join)?Lead$/.test(name)) return "adjectiveCoord";
+  if (name === "adjectiveJoinCloseRespectively") return "adjectiveJoinClose";
   if (/^asOfWPair[A-Z]/.test(name)) return "asOfWPair";
   if (/^likenessWPair[A-Z]/.test(name)) return "likenessWPair";
-  if (/^(g(Package|Lone|Shared)(Open|Closed)|gListItem|gRespItem|glPackage(Z|D|B|Turn|Citation))$/.test(name)) return "gPackage";
-  if (/^hSingle(Open|Closed)?$/.test(name) || name === "hGrounds") return "hCoordPart";
+  if (/^((adjectivePackage|gLone|gShared)(Open|Closed)|gListItem|gRespItem|glPackage(Z|D|B|Turn|Citation))$/.test(name)) return "adjectivePackage";
+  if (/^hSingle(Open|Closed)?$/.test(name) || name === "hGrounds") return "adverbCoordPart";
   if (/^hUnit(Open|Closed)$/.test(name) || /^(hStandIn|hScale(Open|Closed)?|zoneUnit(Open|Closed)?|barUnit|fenceBarUnit|barStandIn)$/.test(name)) return "hUnitRule";
   if (/^(sharedAdj(Open|Closed)|sharedScale(Open)?)$/.test(name)) return "sharedAfterJoin";
   if (/^(subject|object|extraNoun)Coord(Part)?(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/.test(name)) return name.replace(/(Rest|Free)?(Grounds)?(Open|Closed|Shared|Bare|Tagged)$/, "");
@@ -241,7 +241,7 @@ function traceRule(name: string): string {
 
 /**
  * A `gl-` adjective's package: its head word traces as `word.gl` alone, never as the `/ɡ/` adjective
- * `sentence.gPackage.G`, which is the plain one after its noun (clause.md#adjectives-ɡ).
+ * `sentence.adjectivePackage.G`, which is the plain one after its noun (clause.md#adjectives-ɡ).
  */
 const GL_PACKAGE = /^glPackage(Z|D|B|Turn|Citation)$/;
 
@@ -328,7 +328,7 @@ function firstHUnit(node: CstNode): CstNode | undefined {
 
 /**
  * The plain `/h/` units right after a verb list's last `/v/` join: `scopeVerbItems` makes each the join's SHARED adverb
- * (`joinAdverb` in verb-items.ts), so they trace as the join's shared slot (`vJoinClose.sharedAfterJoin`,
+ * (`joinAdverb` in verb-items.ts), so they trace as the join's shared slot (`verbJoinClose.sharedAfterJoin`,
  * `sharedAfterJoin.hUnitRule`), not as a phrase of their own.
  */
 function joinAdverbUnits(root: CstNode): Set<CstNode> {
@@ -339,10 +339,10 @@ function joinAdverbUnits(root: CstNode): Set<CstNode> {
     for (const [key, elements] of Object.entries(node.children)) {
       for (const element of elements) {
         if (!isCstNode(element)) {
-          if (key === "JoinV" && traceRule(node.name) === "vJoinClose") joins.add(element.startOffset);
+          if (key === "JoinV" && traceRule(node.name) === "verbJoinClose") joins.add(element.startOffset);
           continue;
         }
-        if (key === "hCoord" && traceRule(node.name) === "unit") {
+        if (key === "adverbCoord" && traceRule(node.name) === "unit") {
           const unit = firstHUnit(element);
           if (unit && firstOffset(unit) === firstOffset(element)) starts.push({ unit, offset: firstOffset(unit) });
         }
@@ -363,7 +363,7 @@ function joinAdverbUnits(root: CstNode): Set<CstNode> {
 /**
  * A lone `/ɡ/` join right after a plain adjective (`gonumul gelazem gal`): the grammar takes it as a standalone join
  * (the path of `zodozel gar`, *what kind?*), but it closes the adjectives before it, so it traces as their right close
- * (`gCoordPart.gJoinClose`). An `-r` join word stays a standalone join.
+ * (`adjectiveCoordPart.adjectiveJoinClose`). An `-r` join word stays a standalone join.
  */
 function closingGJoins(root: CstNode): Set<CstNode> {
   const closes = new Set<CstNode>();
@@ -372,7 +372,7 @@ function closingGJoins(root: CstNode): Set<CstNode> {
     for (const [key, elements] of Object.entries(node.children)) {
       for (const element of elements) {
         if (!isCstNode(element)) continue;
-        if (key === "standaloneJoin" && traceRule(node.name) === "gCoordPart") {
+        if (key === "standaloneJoin" && traceRule(node.name) === "adjectiveCoordPart") {
           const join = tokenWord(element.children["JoinG"]?.[0]);
           const start = firstOffset(element);
           const before = tokenWord(tokens[tokens.findIndex((token) => token.startOffset === start) - 1]);
@@ -395,7 +395,7 @@ export function addCstConstructions(node: CstNode, out: Set<string>, inventory: 
 type TraceSites = { moved: Set<CstNode>; closes: Set<CstNode>; inventory: FormInventory };
 
 function addMovedAdverb(unit: CstNode, out: Set<string>, sites: TraceSites): void {
-  out.add(traceId("vJoinClose", "sharedAfterJoin"));
+  out.add(traceId("verbJoinClose", "sharedAfterJoin"));
   out.add(traceId("sharedAfterJoin", "hUnitRule"));
   addCstNode(unit, out, unit.name, sites);
 }
@@ -411,7 +411,7 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, sites: TraceS
     // A phrase that is only a moved adverb traces as the join's shared slot alone.
     const elements = all.filter((element) => {
       if (!isCstNode(element)) return true;
-      const unit = moved.has(element) ? element : key === "hCoord" ? firstHUnit(element) : undefined;
+      const unit = moved.has(element) ? element : key === "adverbCoord" ? firstHUnit(element) : undefined;
       if (!unit || !moved.has(unit) || cstTokens(element).length !== cstTokens(unit).length) return true;
       addMovedAdverb(unit, out, sites);
       return false;
@@ -423,7 +423,7 @@ function addCstNode(node: CstNode, out: Set<string>, rule: string, sites: TraceS
         if (name) out.add(`sentence.leftEdge.${name}`);
       }
     } else if (key === "standaloneJoin" && elements.every((element) => isCstNode(element) && closes.has(element))) {
-      out.add(traceId(rule, "gJoinClose"));
+      out.add(traceId(rule, "adjectiveJoinClose"));
     } else if (key === "turnWord") {
       for (const element of elements) out.add(traceId(rule, isCstNode(element) ? nodeRule(element) : key));
     } else if (!(key === "G" && GL_PACKAGE.test(rule))) out.add(traceId(rule, key));
@@ -485,7 +485,7 @@ export function sentenceGrammarKeys(grammar: Record<string, { definition: unknow
   };
   for (const [name, rule] of Object.entries(grammar)) if (!TRANSPARENT_RULES.has(name)) walk(name, rule.definition as GastNode[], new Set());
   // The adverb a verb list's join shares is an ordinary phrase in the grammar; it traces as the join's slot (joinAdverbUnits).
-  keys.add(traceId("vJoinClose", "sharedAfterJoin"));
+  keys.add(traceId("verbJoinClose", "sharedAfterJoin"));
   keys.add(traceId("sharedAfterJoin", "hUnitRule"));
   return keys;
 }
@@ -617,13 +617,13 @@ export function addReadingConstructions(result: ParseResult, tables: ClassifyTab
           }
         }
       }
-      if (node.kind === "gPackage") addFeelingHost([node.pkg.word, ...node.pkg.modifiers], node.pkg.hosted, out);
-      if (node.kind === "gPackage" && !node.pkg.hosted && isLooseIdentity(node.pkg.word)) out.add("reading.looseIdentityHostless");
+      if (node.kind === "adjectivePackage") addFeelingHost([node.pkg.word, ...node.pkg.modifiers], node.pkg.hosted, out);
+      if (node.kind === "adjectivePackage" && !node.pkg.hosted && isLooseIdentity(node.pkg.word)) out.add("reading.looseIdentityHostless");
       if (node.kind === "hUnit") addFeelingHost([node.unit.word], node.unit.hosted, out);
       // A degree word or a special number right before a restrictor grades it (very-and-slightly.md#grading-a-quality).
       const graded = (words: readonly LexWord[]) => words.some((w, i) => w.reading === "restrictor" && i > 0 && gradesRestrictor(words[i - 1]!, tables.inventory));
       if (node.kind === "hUnit" && graded([...node.unit.modifiers, node.unit.word])) out.add("restrictor.degree");
-      if (node.kind === "gPackage" && graded(node.pkg.modifiers)) out.add("restrictor.degree");
+      if (node.kind === "adjectivePackage" && graded(node.pkg.modifiers)) out.add("restrictor.degree");
       if (node.kind === "clauseCoord" && covaryingScales(node.coord)) out.add("reading.covarying");
       if (node.kind !== "shared" || !isScaleShared(node.item)) return;
       if (node.item.word.pos === ROLE.adjective) out.add("reading.amountScale");

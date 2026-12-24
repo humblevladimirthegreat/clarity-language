@@ -23,7 +23,7 @@ import { stackKind } from "./enforce-act.js";
 import { isGreeting, isKindReference, isNoKindFence, isScaleShared, isSharedHUnit, visitUnit } from "./ast-walk.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberIn } from "../forms/set-jobs.js";
-import type { BodyClause, Clause, Ending, GPackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, Series, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
+import type { BodyClause, Clause, Ending, AdjectivePackage, Hosted, HUnit, IslandUnit, LeftEdge, LexWord, NpCoord, NpPackage, Series, ToneRecord, Unit, Utterance, VpCoord } from "./types.js";
 import { actJobOf, hostKey } from "../forms/word-codes.js";
 
 /**
@@ -487,14 +487,14 @@ export function hostedJoin(hosted: Hosted | undefined): LexWord | undefined {
   return bound.reading === "join" ? bound : undefined;
 }
 
-const countPackages = new WeakMap<Hosted, GPackage>();
+const countPackages = new WeakMap<Hosted, AdjectivePackage>();
 
 /**
  * The shared words of a hosted join with no items (`hostedJoin`): the count right after it (`gaen blual gragel`), then
  * the plain adjectives, as after `zual` in a role (list-structure.md#a-word-for-the-whole-list). A count is the same
  * package on every call, since the shared records are looked up by it.
  */
-export function hostedShared(hosted: Hosted): GPackage[] {
+export function hostedShared(hosted: Hosted): AdjectivePackage[] {
   const adjs = hosted.adjs ?? [];
   if (!hosted.amount) return adjs;
   let count = countPackages.get(hosted);
@@ -525,7 +525,7 @@ export function sharedHookJoin(before: Unit, job: Extract<Unit, { kind: "hook" }
     word: (word) => void words.push({ word }),
     join: (word, site) => void words.push(site.kind === "np" ? { word, list: site.coord.parts.length === 1 && !site.coord.parts[0]!.items.length ? "none" : "items" } : { word }),
     exit: (node) => {
-      if (node.kind === "gPackage") hosted(node.pkg.hosted);
+      if (node.kind === "adjectivePackage") hosted(node.pkg.hosted);
     },
   });
   if (before.kind === ROLE.adverb) hosted(before.unit.hosted);

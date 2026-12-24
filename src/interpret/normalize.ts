@@ -181,7 +181,7 @@ function closedAdjectiveRow(term: Extract<Term, { kind: "thing" }>): void {
 
 function adjectiveRow(detail: Detail): Detail[] | undefined {
   const list = detail.hosted;
-  if (detail.key !== "unit:gCoord" || detail.details?.length || detail.frames?.length || list?.kind !== "list") return undefined;
+  if (detail.key !== "unit:adjectiveCoord" || detail.details?.length || detail.frames?.length || list?.kind !== "list") return undefined;
   const plainAnd = (values: Record<string, string> | undefined) => Object.keys(values ?? {}).length === 2 && values?.["series"] === SERIES.and && values["ending"] === ENDING.concrete;
   if (!plainAnd(list.values) || list.parts.length !== 1 || !plainAnd(list.parts[0]!.values)) return undefined;
   if (list.shared.length || list.frames?.length || list.bound || list.sharedDetails?.length || list.parts[0]!.shared?.length || list.parts[0]!.details?.length) return undefined;

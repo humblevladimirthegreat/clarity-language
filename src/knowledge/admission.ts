@@ -17,6 +17,7 @@ import { asStore, derivedResults, type Derived } from "./derived.js";
 import type { Batch, Layer } from "./layer.js";
 import { hashOf } from "./hash.js";
 import { hashesOf, nameOf, withoutNames, withSource } from "./names.js";
+import { methodCycles } from "./methods.js";
 import { liveEntries, namesOf, type Entry } from "./pack.js";
 import { spellGloss } from "./spell.js";
 import { withEntries, type Store } from "./store.js";
@@ -41,6 +42,8 @@ export type GateReport = {
   moves?: string[];
   /** The entries that use what the name labels now, for someone to look at again: a method with the tool as a step, or an entry derived from it. */
   usedBy?: string[];
+  /** Each way that the entry's method would use itself through the store's methods ({@link methodCycles}). */
+  cycles?: string[][];
   /** The ids in the entry's `from` that name nothing that stands. */
   unsupported?: string[];
   /** Entries whose claim this one denies. */
@@ -53,10 +56,11 @@ export type GateReport = {
 };
 
 /**
- * `stored`; `duplicate` and `follows`, not stored since the store has it already; `waits`, for the confirmer; and
- * `forbidden`, since the confirmer said it may not be used.
+ * `stored`; `duplicate` and `follows`, not stored since the store has it already; `waits`, for the confirmer;
+ * `forbidden`, since the confirmer said it may not be used; and `refused`, since its method would use itself, which no
+ * one can confirm.
  */
-export type Outcome = "stored" | "duplicate" | "follows" | "waits" | "forbidden";
+export type Outcome = "stored" | "duplicate" | "follows" | "waits" | "forbidden" | "refused";
 
 export type Admitted = { entry: Entry; batch: string; outcome: Outcome; gate: GateReport };
 
@@ -149,11 +153,13 @@ async function gate(all: Store, unit: Unit, from: Batch, { tables, compare = sam
   // Asked of the store before the change, whose description the methods were written to.
   const users = left.length ? usersOf(all, nameOf(unit.entries[0]!), tables).map((e) => e.id) : [];
   const names = new Set(liveEntries(store).flatMap(namesOf));
+  // The store has no cycle, so each one found goes through the unit.
+  const cycles = unit.entries.some((e) => e.type === "method") ? methodCycles([...store.entries, ...unit.entries], tables) : [];
   return Promise.all(
     unit.entries.map(async (entry): Promise<GateReport> => {
       const missing = (entry.from ?? []).filter((id) => !names.has(id));
       const unsettled = live.filter((e) => compare(entry.text, e.text, tables).verdict === "unsettled").map((e) => e.id);
-      const found = { unsettled, ...(left.length && { moves: left }), ...(users.length && { usedBy: users }), ...(missing.length && { unsupported: missing }) };
+      const found = { unsettled, ...(left.length && { moves: left }), ...(users.length && { usedBy: users }), ...(cycles.length && { cycles }), ...(missing.length && { unsupported: missing }) };
       // The solver concludes nothing from a tool's line, and claims a source's sentence as the store's own.
       if (unit.tool || entry.owner?.kind === "told") return { ...found, denies: [], clashes: [] };
       const said = from.pack.log.entries.filter((e) => e.at === entry.turn);
@@ -212,6 +218,7 @@ const asks = (g: GateReport): boolean => g.moves !== undefined || g.unsupported 
 function outcomeOf(entry: Entry, batch: Batch, report: GateReport, says: Confirmation): Outcome {
   if (says === "forbidden") return "forbidden";
   if (report.duplicate !== undefined) return "duplicate";
+  if (report.cycles) return "refused";
   if (report.follows) return "follows";
   if (says === "allowed") return "stored";
   return !asks(report) && (entry.type === "fact" || GATE_ALONE.has(batch.into)) ? "stored" : "waits";
@@ -236,7 +243,7 @@ export async function admit(layer: Layer, given: AdmitOptions): Promise<Admissio
         outcomes.push(outcomeOf(entry, batch, reports[i]!, says));
       }
       // A tool with a line missing would be another tool, so its lines are stored together or not at all.
-      const held = outcomes.find((o) => o === "forbidden") ?? outcomes.find((o) => o === "waits");
+      const held = (["forbidden", "refused", "waits"] as const).find((o) => outcomes.includes(o));
       unit.entries.forEach((entry, i) => entries.push({ entry, batch: batch.name, outcome: held ?? outcomes[i]!, gate: reports[i]! }));
       // What a duplicate rests on joins the stored entry's sources, so the claim stands while any of them holds.
       if (outcomes.every((o) => o === "duplicate"))

@@ -13,11 +13,11 @@ export const isPlainAdverb = (detail: MeaningDetail): boolean =>
 
 /**
  * The `adverb` detail realizer (details.ts): a plain adverb where its row places it, before the verb (a
- * number by `word.reading.number`, any other by `sentence.unit.hCoord`).
+ * number by `word.reading.number`, any other by `sentence.unit.adverbCoord`).
  */
 export function adverbDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (!isPlainAdverb(detail)) return false;
-  detailsAt(out, detail.key === "lexReading:number" ? "word.reading.number" : "sentence.unit.hCoord").push(detail.key === "lexReading:number" && detail.hosted ? perLeaf(detail, detail.hosted, context) : context.adverb(detail));
+  detailsAt(out, detail.key === "lexReading:number" ? "word.reading.number" : "sentence.unit.adverbCoord").push(detail.key === "lexReading:number" && detail.hosted ? perLeaf(detail, detail.hosted, context) : context.adverb(detail));
   return true;
 }
 

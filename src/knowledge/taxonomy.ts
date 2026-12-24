@@ -19,6 +19,22 @@ type Row = Pick<PublishedRow, "concrete" | "kind">;
 /** One root is a kind of another, each named by its concrete sense. */
 export type KindOf = { sense: string; above: string };
 
+/**
+ * Pairs the rule finds and the pack leaves out, since WordNet means another thing than the root: its *police* and *deaf*
+ * are groups, where the root names one person, its *galaxy* with a root above it of the same `kind` is a plant, its
+ * *dragon* a lizard that glides, and its *softball* a game with its own rules.
+ */
+export const WRONG_KINDS: readonly KindOf[] = [
+  { sense: "deaf", above: "group" },
+  { sense: "dragon", above: "lizard" },
+  { sense: "galaxy", above: "herb" },
+  { sense: "police", above: "group" },
+  { sense: "softball", above: "baseball" },
+];
+
+/** The lexicon `kind` of the animals. */
+const CREATURE = "creature";
+
 /** The kinds the pack states, and why each other root has no sentence. */
 export type Taxonomy = {
   kinds: KindOf[];
@@ -26,10 +42,12 @@ export type Taxonomy = {
   noSynset: string[];
   /** No sense of it has a hypernym among the roots. */
   noHypernym: string[];
-  /** Its senses do not all reach the same one root: `reaches` is what each reaches, nearest only. */
+  /** The senses its `kind` leaves do not all reach the same one root: `reaches` is what each of its senses reaches, nearest only. */
   disagree: { sense: string; reaches: string[][] }[];
   /** Its senses agree, on a root of another `kind` in the lexicon, so WordNet means another sense of one of the words. */
   otherKind: KindOf[];
+  /** Its pair is one of {@link WRONG_KINDS}. */
+  wrong: KindOf[];
 };
 
 export function taxonomy(rows: readonly Row[], wn: WordnetLookup): Taxonomy {
@@ -54,17 +72,25 @@ export function taxonomy(rows: readonly Row[], wn: WordnetLookup): Taxonomy {
     return [];
   };
 
-  const out: Taxonomy = { kinds: [], noSynset: [], noHypernym: [], disagree: [], otherKind: [] };
+  /**
+   * Whether the root can mean a sense that reaches `above`, by the root's own `kind`: *dog* is no person. An animal's
+   * other senses often reach no root (*cat*, a whip), and its `kind` says already that it is an animal, so those go too.
+   */
+  const canMean = (kind: string | undefined, above: readonly string[]): boolean =>
+    kind === undefined || (above.length ? above.some((sense) => rowOf.get(sense)!.kind === kind) : kind !== CREATURE);
+
+  const out: Taxonomy = { kinds: [], noSynset: [], noHypernym: [], disagree: [], otherKind: [], wrong: [] };
   for (const [sense, synsets] of [...senses].sort(([a], [b]) => (a < b ? -1 : 1))) {
+    const { kind } = rowOf.get(sense)!;
     const reaches = synsets.map((synset) => nearest(synset, sense));
-    const [above] = reaches.flat();
+    const left = reaches.filter((r) => canMean(kind, r));
+    const meant = left.some((r) => r.length) ? left : reaches;
+    const [above] = meant.flat();
     if (!synsets.length) out.noSynset.push(sense);
     else if (above === undefined) out.noHypernym.push(sense);
-    else if (reaches.some((r) => r.length !== 1 || r[0] !== above)) out.disagree.push({ sense, reaches });
-    else {
-      const kind = rowOf.get(sense)!.kind;
-      (kind !== undefined && kind === rowOf.get(above)!.kind ? out.kinds : out.otherKind).push({ sense, above });
-    }
+    else if (meant.some((r) => r.length !== 1 || r[0] !== above)) out.disagree.push({ sense, reaches });
+    else if (WRONG_KINDS.some((w) => w.sense === sense && w.above === above)) out.wrong.push({ sense, above });
+    else (kind !== undefined && kind === rowOf.get(above)!.kind ? out.kinds : out.otherKind).push({ sense, above });
   }
   return out;
 }

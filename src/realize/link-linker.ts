@@ -34,8 +34,9 @@ export function topicLeaf(link: Pick<MeaningLink, "values" | "resumes">, tables:
   let head: string;
   if (ending === ENDING.resume) {
     if (built) throw noRule("a built topic word on -r");
-    // The label of the word it resumes; one that resumes nothing takes its root's.
-    const known = (): string => HOUSE_CAST.some((house) => CLOSED[house] === root) ? name() : leafOf(ROLE.joiner, root, ENDING.concrete, tables);
+    // The label of the word it resumes; one that resumes nothing takes its root's as a noun, a linker's too (`xahor`,
+    // `x-←east`, where `xahol` is `x-it-follows`).
+    const known = (): string => HOUSE_CAST.some((house) => CLOSED[house] === root) ? name() : leafOf(ROLE.subject, root, ENDING.concrete, tables);
     head = resumeLeaf(link, ROLE.joiner) ?? frontLeaf(ROLE.joiner, `←${leafLabel(known())}`);
   } else if (ending === ENDING.nameInstance) {
     if (built) throw noRule("a built topic word on -ln");

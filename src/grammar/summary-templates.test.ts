@@ -56,7 +56,7 @@ describe("each template", () => {
     assert.equal(write("at", { message: "no", slots: hook, at: ["beforeJoin", "clauseEnd"] }), "An in-clause hook in any ending but `-r` never stands right before a clause join or last in a clause.");
     assert.equal(write("at", { message: "no", slots: [{ kind: "hook", job: ["discourse"], endings: ["named"] }], at: ["leftEdge", "afterLinker"] }), "A discourse hook in `-n` never stands at the front of a sentence or right after a linker.", "the front of a sentence with no act word too");
     assert.equal(write("count", { count: { slot: { roles: ["object"] }, max: 1, scope: "clause" } }), "A clause holds at most one `/d/` word.");
-    assert.equal(write("count", { count: { slot: {}, max: 1, key: "perLetter", scope: "island" } }), "An island holds at most one word for each role letter.");
+    assert.equal(write("count", { count: { slot: {}, max: 1, key: "perWordRole", scope: "island" } }), "An island holds at most one word for each role letter.");
     assert.equal(write("count", { count: { slot: {}, min: 1, key: "distinctRoles", scope: "island" } }), "An island fills at least one role.");
     const reads = { class: "frame:stance", family: "stance" } as const;
     assert.equal(write("reach", { reads: { ...reads, classKey: "k" } }), "Covers its whole clause; next to another word that covers as much, the earlier covers the later.");

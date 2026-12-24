@@ -67,7 +67,7 @@ describe("enforce-rows: the count dispatcher", () => {
   });
 
   it("leaves a row over a new scope that still names a predicate to its site's code", () => {
-    // Two /z/ phrases with no join (joinlessRun's units), two /h/ words (a perLetter count's): no row runs on them.
+    // Two /z/ phrases with no join (joinlessRun's units), two /h/ words (a perWordRole count's): no row runs on them.
     const twice = [...zIsland(), ...zIsland()];
     for (const scope of ["listPart", "unitList", "sentence", "clause"] as const) assert.equal(raised(() => enforceCount(scope, twice)), undefined);
   });
@@ -80,7 +80,7 @@ describe("enforce-rows: the count dispatcher", () => {
     const onUnitList = counted("emptyIsland", { slot: {}, min: 1, scope: "unitList" });
     const npRun = counted("joinlessRun", { slot: { unit: ["np"] }, max: 1, scope: "unitList" });
     const perRole = counted("joinlessRun", { slot: { unit: ["np", "vp"] }, max: 1, key: "perRole", scope: "unitList" });
-    const perLetter = counted("asOfPerHost", { slot: {}, max: 1, key: "perLetter", scope: "clause" });
+    const perWordRole = counted("asOfPerHost", { slot: {}, max: 1, key: "perWordRole", scope: "clause" });
     const warrant = counted("hingeOffsetWarrant", { slot: { unit: ["np"] }, min: 2, scope: "sentence", when: { unit: ["adverb"], roles: ["adverb"] } });
     const phrases = zIsland().filter((unit) => unit.kind === "np");
     const cases: [ConstructionRow, Scope, Unit[], string | undefined][] = [
@@ -106,9 +106,9 @@ describe("enforce-rows: the count dispatcher", () => {
       // perRole: one count per phrase role, the first unit past max named with the first of its role.
       [perRole, "unitList", [...zIsland(), ...bIsland()], undefined],
       [perRole, "unitList", [...bIsland(), ...zIsland(), ...bIsland()], "joinlessRun balazun … balazun"],
-      // perLetter: one count per letter of a unit's own word; a phrase has none and is not counted.
-      [perLetter, "clause", [...zIsland(), ...gIsland().filter((unit) => unit.kind !== ROLE.adverb)], undefined],
-      [perLetter, "clause", [...zIsland(), ...bIsland()], "asOfPerHost hogugem … hogugem"],
+      // perWordRole: one count per letter of a unit's own word; a phrase has none and is not counted.
+      [perWordRole, "clause", [...zIsland(), ...gIsland().filter((unit) => unit.kind !== ROLE.adverb)], undefined],
+      [perWordRole, "clause", [...zIsland(), ...bIsland()], "asOfPerHost hogugem … hogugem"],
       // when: no /h/ word, the count does not apply; one with a single phrase is below min, named by the /h/ word's unit.
       [warrant, "sentence", phrases, undefined],
       [warrant, "sentence", zIsland(), "hingeOffsetWarrant hogugem"],

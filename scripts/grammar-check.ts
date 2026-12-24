@@ -249,7 +249,7 @@ if (jsonOut) {
   );
 }
 
-/** `gPackage.MANY  alts 0 1  on W G V` from allstar's long message (its alt list repeats per path). */
+/** `adjectivePackage.MANY  alts 0 1  on W G V` from allstar's long message (its alt list repeats per path). */
 function compactReport(message: string): string {
   const flat = message.replace(/\s+/g, " ").trim();
   const m = /<([\d, ]+)> in <(\w+)> inside <(\w+)> Rule, <([^>]*)>/.exec(flat);

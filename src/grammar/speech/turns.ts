@@ -164,9 +164,9 @@ export const grammar = {
       reject: [],
       differ: [["yalazun yol vowurol.", "yol zalazun vowurol."]],
     },
-    // A `/ɡ/` package after a call; a reaction's is `sentence.reaction.gPackage`.
+    // A `/ɡ/` package after a call; a reaction's is `sentence.reaction.adjectivePackage`.
     {
-      id: "sentence.turnWord.gPackage",
+      id: "sentence.turnWord.adjectivePackage",
       shape: "placement",
       summary: "/ɡ/ after a call describes the person called (family name)",
       at: ["turn"],
@@ -291,7 +291,7 @@ export const grammar = {
       differ: [["yemel.", "yemem."]],
     },
     {
-      id: "sentence.reaction.gPackage",
+      id: "sentence.reaction.adjectivePackage",
       shape: "placement",
       summary: "/ɡ/ after a reaction describes it (*big surprise*)",
       at: ["turn"],
@@ -734,8 +734,8 @@ export const grammar = {
       { anchor: "firm-soft.md#firm-or-soft-act", order: ["sentence.leftEdge.Force#act-word-act", "force.rankMore#you-stand-behind", "force.and#vowel-picks-act", "force.and#write-act-word", "sentence.leftEdge.Force#each-soft-word", "choose sentence.leftEdge.Force", "force.and#may-still-states", "force.rankMore#let-s-with", "polar.starter (src/grammar/questions/polar.ts)", "turnSeriesCall", "sentence.leftEdge.Hook (src/grammar/hooks/discourse.ts)"] },
       { anchor: "firm-soft.md#act-for-now", order: ["force.and#third-act-word", "force.and#provisional-statement-as", "force.orExactlyOne", "force.rankMore#command-for-now", "force.not#hold-off-don", "force.not#contrast-forbids-outright", "force.rankMore#is-not-soft", "sentence.leftEdge.Force"] },
       { anchor: "speech-moves.md#turn-y", order: ["noise", "turnMidSentence#word-starts-new", "turnMidSentence#word-after-finished", "turnMidSentence#period-closes-body", "finalPeriod"] },
-      { anchor: "speech-moves.md#vocative", order: ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative#word-in-is", "token.yVocative", "sentence.turnWord.Vocative#near-miss", "sentence.turnWord.gPackage", "sentence.turnWord.Vocative#call-by-kind", "pending", "turnMidSentence", "link.listener"] },
-      { anchor: "speech-moves.md#interjections-reactions", order: ["sentence.reaction.Interjection", "token.yInterjection", "sentence.reaction.gPackage", "sentence.leftEdge.reaction"] },
+      { anchor: "speech-moves.md#vocative", order: ["sentence.leftEdge.turnWord", "sentence.turnWord.Vocative#word-in-is", "token.yVocative", "sentence.turnWord.Vocative#near-miss", "sentence.turnWord.adjectivePackage", "sentence.turnWord.Vocative#call-by-kind", "pending", "turnMidSentence", "link.listener"] },
+      { anchor: "speech-moves.md#interjections-reactions", order: ["sentence.reaction.Interjection", "token.yInterjection", "sentence.reaction.adjectivePackage", "sentence.leftEdge.reaction"] },
       { anchor: "speech-moves.md#speech-act-statement-question-command", order: ["token.force", "sentence.leftEdge.Force#act-word-vowel", "force.and", "sentence.leftEdge.Force#call-can-come"] },
       { anchor: "speech-moves.md#turn-edge", order: ["sentence.leftEdge.Force", "turnMidSentence"] },
       { anchor: "speech-moves.md#act-word-order", order: ["sentence.unit.objectCoord (src/grammar/clause/core.ts)", "sentence.leftEdge.Force#statement-verb-late", "sentence.leftEdge.Force#act-word-s", "sentence.leftEdge.Force#only-command-starts", "sentence.unit.extraNounCoord (src/grammar/clause/core.ts)", "sentence.leftEdge.Force#question-with-no"] },

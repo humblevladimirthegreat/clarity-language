@@ -40,20 +40,6 @@ const EXISTS = "exists";
 /** What {@link Shape.says} holds for *can VERB*, beside the verb's root. */
 const canDo = (root: string): string => `can ${root}`;
 
-/** Every sentence in `readings`, a hinge's condition too, which sits on its frame and not in the claim. */
-function sentences(readings: readonly Reading[]): Reading[] {
-  const out = new Set<Reading>();
-  const add = (some: readonly Reading[]): void => {
-    for (const reading of allReadings([...some])) {
-      if (out.has(reading)) continue;
-      out.add(reading);
-      for (const frame of reading.frames) for (const f of [frame, ...(frame.inner ?? [])]) if (f.hosted?.kind === "clause") add([f.hosted.reading]);
-    }
-  };
-  add(readings);
-  return [...out];
-}
-
 /** The kind a universal's list ranges over, closed or not; `undefined` for another list or a set with no plain kind. */
 function kindOf(term: Term): Term | undefined {
   if (term.kind !== "list" || term.values["series"] !== SERIES.everythingBut) return undefined;
@@ -62,7 +48,7 @@ function kindOf(term: Term): Term | undefined {
 
 /** What a sentence says, by shape: each claim in it, the kind each universal ranges over, and that each noun it mentions is of its kind. */
 export function shapesOf(readings: readonly Reading[], lexicon: StepLexicon): { claims: Shape[]; kinds: Shape[]; nouns: Shape[] } {
-  const claims = sentences(readings).map((r) => r.claim);
+  const claims = allReadings([...readings]).map((r) => r.claim);
   const rootsOf = (term: Term): string[] => (term.kind === "thing" ? [term.root, ...compoundHeads(term, lexicon)] : term.kind === "list" ? term.members.flatMap(rootsOf) : []);
   const kinds = new Map<string, Term>();
   for (const { roles } of claims)

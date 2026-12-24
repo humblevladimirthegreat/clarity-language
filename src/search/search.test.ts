@@ -5,7 +5,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildLog } from "../interpret/log.js";
 import { standingOf } from "../interpret/standing.js";
 import { compareHeadings, headingOf } from "./headings.js";
-import { search, type SearchFilters, type SearchResult } from "./search.js";
+import { forceTally, search, type SearchFilters, type SearchResult } from "./search.js";
 
 const tables = loadDefaultTables();
 
@@ -147,7 +147,15 @@ describe("structural search: filters and counts", () => {
     );
     assert.deepEqual(r.tally.byOwner, { s0: 1, s1: 1, azozon: 1, alazun: 1, s4: 1, s5: 1 });
     assert.deepEqual(r.tally.byHand, { first: 1, report: 3, "not stated": 2 });
-    assert.deepEqual([r.tally.inForce, r.tally.former], [5, 1]);
+    assert.deepEqual(r.tally.byForce, { "in force": 5, former: 1, "in a stored plan": 0 });
+  });
+
+  it("labels a match in a stored plan as one, neither in force nor former", () => {
+    const { id, log } = passage("yol vobohal balazun.", "yol vobohal balazun.");
+    const planned = { id, log: { ...log, entries: log.entries.map((e, i) => (i ? e : { ...e, plan: true as const })) } };
+    const r = search("yel vobohal balazun.", [planned], { tables });
+    assert.deepEqual(r.headings.flatMap((g) => g.matches.map((m) => m.force)), ["in a stored plan", "in force"]);
+    assert.equal(forceTally(r.tally), "in force 1, former 0, in a stored plan 1");
   });
 
   it("the source filter keeps the matches whose evidence gives that channel and hand", () => {

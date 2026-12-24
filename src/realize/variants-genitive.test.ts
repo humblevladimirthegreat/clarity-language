@@ -35,6 +35,8 @@ describe("variants: a genitive on a term", () => {
       "zodozel gewem blodozel blogozel bal om blazozon vowurol.",
       "zal godozel om blazozon vowurol.",
       "zual godozel om blazozon vowurol.",
+      "zuan godozel om blazozon vowurol.",
+      "zazozon duan godozel om blazozon vobohal.",
     ];
     for (const text of texts) assert.deepEqual(realized(text), [text], text);
   });

@@ -91,12 +91,12 @@ export const grammar = {
     ],
     order: [
       { anchor: "word-reach.md#reach-sizes", order: ["noise", "tone.scope.word#word-one-word (src/grammar/questions/core.ts)", "pending#operand-word-or", "sentence.unit.islandUnit (src/grammar/spans/islands.ts)", "pending#clause-its-own", "slot.newMember (src/grammar/joins/clauses.ts)", "pending#sentence-every-clause", "pending#talk-past-period", "tone.scope.word#shared-newer-onward (src/grammar/questions/core.ts)"] },
-      { anchor: "word-reach.md#earlier-covers-later", order: ["noise", "slot.newMember (src/grammar/joins/clauses.ts)", "pending#covers-holder-s", "pending#free-call-changes", "sentence.unit.hCoord (src/grammar/clause/modifiers.ts)", "pending#because-or-if", "pending#fixed-pairs-one", "pending#channel-and-remark"] },
+      { anchor: "word-reach.md#earlier-covers-later", order: ["noise", "slot.newMember (src/grammar/joins/clauses.ts)", "pending#covers-holder-s", "pending#free-call-changes", "sentence.unit.adverbCoord (src/grammar/clause/modifiers.ts)", "pending#because-or-if", "pending#fixed-pairs-one", "pending#channel-and-remark"] },
       { anchor: "word-reach.md#layer", order: ["noise", "pending#act-makes-turn", "pending#remark-your-comment", "pending#ground-backs-or", "pending#claim-part-of"] },
       { anchor: "word-reach.md#boxes", order: ["noise", "pending#part-open-inward", "pending#clause-in-join", "sentence.unit.islandUnit (src/grammar/spans/islands.ts)", "pending#argument-fills-role", "pending#speech-speech-act", "pending#quote-closed-both", "pending#aside-in-only", "pending#carried-channel-covers"] },
       { anchor: "word-reach.md#whose-it-is", order: ["noise", "pending#speaker-yours-under", "pending#view-whoever-s", "pending#dependent-with-seam", "pending#in-question-only"] },
       { anchor: "word-reach.md#past-the-period", order: ["tagBoundExpired (src/grammar/joins/universals.ts)", "noise#word-reads-earlier", "noise#carry-who-reads", "pending#frame-speaker-s", "pending#thread-either-speaker", "reading.shortReply (src/grammar/fill-ask.ts)", "link.listener (src/grammar/speech/turns.ts)", "linkerNoSentence#shared-rules-once (src/grammar/dependents/linkers.ts)", "linkerNoSentence#binding-table-every (src/grammar/dependents/linkers.ts)"] },
-      { anchor: "word-reach.md#doubling", order: ["noise", "tone.mark.unsure2 (src/grammar/speech/tone.ts)", "sentence.unit.hCoord (src/grammar/clause/modifiers.ts)", "pending", "sentence.leftEdge.ForceStack (src/grammar/speech/more-turns.ts)"] },
+      { anchor: "word-reach.md#doubling", order: ["noise", "tone.mark.unsure2 (src/grammar/speech/tone.ts)", "sentence.unit.adverbCoord (src/grammar/clause/modifiers.ts)", "pending", "sentence.leftEdge.ForceStack (src/grammar/speech/more-turns.ts)"] },
     ],
   },
 } satisfies GrammarFile;

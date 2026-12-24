@@ -38,53 +38,53 @@ import type { GrammarParser } from "../sentence-grammar.js";
  * pairs. Called once from the parser's constructor.
  */
 export function defineModifierRules(p: GrammarParser): void {
-  p.gCoord = p.RULE("gCoord", () => {
-    p.AT_LEAST_ONE(() => p.SUBRULE(p.gCoordPart));
+  p.adjectiveCoord = p.RULE("adjectiveCoord", () => {
+    p.AT_LEAST_ONE(() => p.SUBRULE(p.adjectiveCoordPart));
   });
 
   /**
    * A `/ɡ/` list right after a noun join that shares nothing: its first part is a lone join word, or a respectively
    * list (`zalahen zal gelavam gamazam wazem gal`, list-structure.md#respectively). Any other first adjective would be shared.
    */
-  p.gCoordLead = p.RULE("gCoordLead", () => {
-    p.SUBRULE(p.gCoordPartLead, { LABEL: "gCoordPart" });
-    p.MANY(() => p.SUBRULE(p.gCoordPart));
+  p.adjectiveCoordLead = p.RULE("adjectiveCoordLead", () => {
+    p.SUBRULE(p.adjectiveCoordPartLead, { LABEL: "adjectiveCoordPart" });
+    p.MANY(() => p.SUBRULE(p.adjectiveCoordPart));
   });
 
   /** A `/ɡ/` list right after a word that plain adjectives describe: its first part is a lone join word. */
-  p.gCoordJoinLead = p.RULE("gCoordJoinLead", () => {
-    p.SUBRULE(p.gCoordPartJoin, { LABEL: "gCoordPart" });
-    p.MANY(() => p.SUBRULE(p.gCoordPart));
+  p.adjectiveCoordJoinLead = p.RULE("adjectiveCoordJoinLead", () => {
+    p.SUBRULE(p.adjectiveCoordPartJoin, { LABEL: "adjectiveCoordPart" });
+    p.MANY(() => p.SUBRULE(p.adjectiveCoordPart));
   });
 
   /**
    * A `/ɡ/` list after a list that shares an adjective: its first part is not a respectively list, whose first
    * adjective would sit right after the noun join (list-structure.md#respectively).
    */
-  p.gCoordPlainLead = p.RULE("gCoordPlainLead", () => {
-    p.SUBRULE(p.gCoordPartPlain, { LABEL: "gCoordPart" });
-    p.MANY(() => p.SUBRULE(p.gCoordPart));
+  p.adjectiveCoordPlainLead = p.RULE("adjectiveCoordPlainLead", () => {
+    p.SUBRULE(p.adjectiveCoordPartPlain, { LABEL: "adjectiveCoordPart" });
+    p.MANY(() => p.SUBRULE(p.adjectiveCoordPart));
   });
 
   /** One part of a `/ɡ/` list: its items and join (`plain`, `respectively`, or either), or a lone join word. */
-  p.gCoordPart = gCoordPartRule(p, "gCoordPart", "any");
+  p.adjectiveCoordPart = adjectiveCoordPartRule(p, "adjectiveCoordPart", "any");
 
-  p.gCoordPartPlain = gCoordPartRule(p, "gCoordPartPlain", "plain");
+  p.adjectiveCoordPartPlain = adjectiveCoordPartRule(p, "adjectiveCoordPartPlain", "plain");
 
-  p.gCoordPartLead = gCoordPartRule(p, "gCoordPartLead", "respectively");
+  p.adjectiveCoordPartLead = adjectiveCoordPartRule(p, "adjectiveCoordPartLead", "respectively");
 
-  p.gCoordPartJoin = gCoordPartRule(p, "gCoordPartJoin", "none");
+  p.adjectiveCoordPartJoin = adjectiveCoordPartRule(p, "adjectiveCoordPartJoin", "none");
 
   /** An adjective with no join, as its own unit: one whose hosted `/b/` the adjectives after it describe (`Open`), or any other. */
   p.gSingleOpen = p.RULE("gSingleOpen", () => {
-    p.SUBRULE(p.gLoneOpen, { LABEL: "gPackage" });
+    p.SUBRULE(p.gLoneOpen, { LABEL: "adjectivePackage" });
   });
 
   p.gSingleClosed = p.RULE("gSingleClosed", () => {
-    p.SUBRULE(p.gLoneClosed, { LABEL: "gPackage" });
+    p.SUBRULE(p.gLoneClosed, { LABEL: "adjectivePackage" });
   });
 
-  p.gJoinClose = p.RULE("gJoinClose", () => {
+  p.adjectiveJoinClose = p.RULE("adjectiveJoinClose", () => {
     // Nothing modifies a list of adjectives (a following /ɡ/ is its own unit); only respectively `wazem` sits before the join.
     p.MANY(() => {
       p.CONSUME(WLeaf.Plain.JoinG, { LABEL: "W" });
@@ -92,25 +92,25 @@ export function defineModifierRules(p: GrammarParser): void {
     p.CONSUME(JoinG);
   });
 
-  p.gJoinCloseRespectively = p.RULE("gJoinCloseRespectively", () => {
+  p.adjectiveJoinCloseRespectively = p.RULE("adjectiveJoinCloseRespectively", () => {
     p.CONSUME(WLeaf.Pairing.JoinG, { LABEL: "W" });
     p.CONSUME(JoinG);
   });
 
-  p.hCoord = p.RULE("hCoord", () => {
+  p.adverbCoord = p.RULE("adverbCoord", () => {
     // A `/w/` after a `/th/` or `/h/` word grades whatever it sits before; it opens another part only before `/h/`.
-    p.AT_LEAST_ONE(() => p.SUBRULE(p.hCoordPart));
+    p.AT_LEAST_ONE(() => p.SUBRULE(p.adverbCoordPart));
   });
 
   // Standalone stance `/th/` join (`thul` *no judgment*, fill-ask `thar` *why?*). No standalone `/h/` join:
   // plain `/h/` forms are restrictors.
-  p.hCoordPart = p.RULE("hCoordPart", () => {
+  p.adverbCoordPart = p.RULE("adverbCoordPart", () => {
     p.OR([
-      { ALT: () => p.SUBRULE(p.hJoinClose, { LABEL: "standaloneJoin" }) },
+      { ALT: () => p.SUBRULE(p.adverbJoinClose, { LABEL: "standaloneJoin" }) },
       {
         ALT: () => {
           p.AT_LEAST_ONE(() => p.SUBRULE(p.hUnitRule));
-          p.SUBRULE2(p.hJoinClose);
+          p.SUBRULE2(p.adverbJoinClose);
           // `thugum thoyem thul barl …`: a stance join may sit between the last open host and its `barl`,
           // so it closes the stance words while the next sentence still fills the host (verb-and-stance-joins.md#stance-join-before-barl).
           p.OPTION2(() => p.CONSUME(LateOdo, { LABEL: "lateBound" }));
@@ -144,7 +144,7 @@ export function defineModifierRules(p: GrammarParser): void {
   });
 
   // Nothing is SHARED after a /h/ or /th/ join; `/w/` before the join word grades the list.
-  p.hJoinClose = p.RULE("hJoinClose", () => {
+  p.adverbJoinClose = p.RULE("adverbJoinClose", () => {
     p.CONSUME(JoinH);
   });
 
@@ -203,11 +203,11 @@ export function defineModifierRules(p: GrammarParser): void {
     p.OR([
       {
         ALT: () => {
-          p.SUBRULE(p.gPackageClosed, { LABEL: "gPackage" });
-          p.OPTION(() => p.SUBRULE(p.trailingAdjRun, { LABEL: "gPackage" }));
+          p.SUBRULE(p.adjectivePackageClosed, { LABEL: "adjectivePackage" });
+          p.OPTION(() => p.SUBRULE(p.trailingAdjRun, { LABEL: "adjectivePackage" }));
         },
       },
-      { ALT: () => p.SUBRULE(p.gPackageOpen, { LABEL: "gPackage" }) },
+      { ALT: () => p.SUBRULE(p.adjectivePackageOpen, { LABEL: "adjectivePackage" }) },
     ]);
   });
 
@@ -240,21 +240,21 @@ export function defineModifierRules(p: GrammarParser): void {
 }
 
 /** Items are {@link GInList} adjectives before a plain join, {@link GInRespList} ones before `wazem` and the join. */
-function gCoordPartRule(p: GrammarParser, name: string, close: "any" | "plain" | "respectively" | "none") {
+function adjectiveCoordPartRule(p: GrammarParser, name: string, close: "any" | "plain" | "respectively" | "none") {
   return p.RULE(name, () => {
     const plain = {
       ALT: () => {
-        p.AT_LEAST_ONE(() => p.SUBRULE(p.gListItem, { LABEL: "gPackage" }));
-        p.SUBRULE2(p.gJoinClose);
+        p.AT_LEAST_ONE(() => p.SUBRULE(p.gListItem, { LABEL: "adjectivePackage" }));
+        p.SUBRULE2(p.adjectiveJoinClose);
       },
     };
     const respectively = {
       ALT: () => {
-        p.AT_LEAST_ONE2(() => p.SUBRULE(p.gRespItem, { LABEL: "gPackage" }));
-        p.SUBRULE(p.gJoinCloseRespectively, { LABEL: "gJoinClose" });
+        p.AT_LEAST_ONE2(() => p.SUBRULE(p.gRespItem, { LABEL: "adjectivePackage" }));
+        p.SUBRULE(p.adjectiveJoinCloseRespectively, { LABEL: "adjectiveJoinClose" });
       },
     };
-    const alone = { ALT: () => p.SUBRULE(p.gJoinClose, { LABEL: "standaloneJoin" }) };
+    const alone = { ALT: () => p.SUBRULE(p.adjectiveJoinClose, { LABEL: "standaloneJoin" }) };
     const alts = { any: [alone, plain, respectively], plain: [alone, plain], respectively: [alone, respectively], none: [alone] }[close];
     if (alts.length === 1) alone.ALT();
     else p.OR(alts);
@@ -370,7 +370,7 @@ export function joinedHosted(p: GrammarParser, k: number): void {
  * `/b/` takes the adjectives after it, longer-chains.md#complex-chaining), so the run itself always ends open.
  */
 export function trailingAdjs(p: GrammarParser, k: number): void {
-  p.option(k + 1, () => p.subrule(k, p.trailingAdjRun, { LABEL: "gPackage" }));
+  p.option(k + 1, () => p.subrule(k, p.trailingAdjRun, { LABEL: "adjectivePackage" }));
 }
 
 function hookUnitRule(p: GrammarParser, name: string, shape: "plain" | "open" | "closed") {

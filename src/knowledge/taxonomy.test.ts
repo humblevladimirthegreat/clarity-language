@@ -7,7 +7,7 @@ import { loadDefaultTables } from "../parse/default-tables.js";
 import { parseDataLine } from "../wordnet.js";
 import { entryById } from "./pack.js";
 import { packFiles, packFolder, readPack } from "./read-pack.js";
-import { packInputs, taxonomy, TAXONOMY_PACK, taxonomyInputs } from "./taxonomy.js";
+import { packInputs, taxonomy, TAXONOMY_PACK, taxonomyInputs, WRONG_KINDS } from "./taxonomy.js";
 
 const tables = loadDefaultTables();
 
@@ -23,9 +23,10 @@ describe("the taxonomy pack", () => {
     // `loadPack` refuses an entry that does not spell, parse or read.
     assert.deepEqual(pack.entries.filter((e) => e.type !== "fact" || e.commitment !== "yes" || e.readings.length !== 1).map((e) => e.id), []);
     assert.deepEqual(
-      ["penguin.kind", "canoe.kind", "steak.kind"].map((id) => entryById(pack, id)?.gloss),
-      ["z-penguin | g-bird", "z-canoe | g-boat", "z-steak | g-meat"],
+      ["penguin.kind", "canoe.kind", "steak.kind", "dog.kind", "cat.kind", "lion.kind", "horse.kind"].map((id) => entryById(pack, id)?.gloss),
+      ["z-penguin | g-bird", "z-canoe | g-boat", "z-steak | g-meat", "z-dog | g-animal", "z-cat | g-animal", "z-lion | g-animal", "z-horse | g-animal"],
     );
+    for (const { sense } of WRONG_KINDS) assert.equal(entryById(pack, `${sense}.kind`), undefined, sense);
   });
 
   it("has no cycle", () => {
@@ -59,6 +60,10 @@ describe("a root's kind", () => {
     synset(22, "drone", 21),
     synset(23, "press", 20),
     synset(24, "platypus", 11, 20),
+    synset(25, "robot", 20),
+    synset(26, "robot"),
+    synset(27, "galaxy", 28),
+    synset(28, "herb"),
   ];
   const at = new Map(synsets.map((s) => [s.offset, s]));
   const named = (name: string) => synsets.filter((s) => s.words[0] === name.replace(/\.n\.01$/, ""));
@@ -68,26 +73,29 @@ describe("a root's kind", () => {
     synset: (offset) => at.get(offset)!,
     hyponyms: (root) => synsets.filter((s) => s.hypernyms.includes(root.offset)).map((s) => ({ ...s, depth: 1 })),
   };
-  const kinds: Record<string, string> = { person: "person", guard: "person", animal: "creature", bird: "creature", heron: "creature", crane: "creature", seal: "creature", machine: "tool", drone: "tool", press: "title", platypus: "creature", quickly: "mind" };
+  const kinds: Record<string, string> = { person: "person", guard: "person", animal: "creature", bird: "creature", heron: "creature", crane: "creature", seal: "creature", machine: "tool", drone: "tool", press: "title", platypus: "creature", robot: "tool", galaxy: "nature", herb: "nature", quickly: "mind" };
 
-  it("is the nearest root above every one of its senses, of its own lexicon kind", () => {
+  it("is the nearest root above every sense its own lexicon kind leaves it", () => {
     const found = taxonomy(Object.entries(kinds).map(([concrete, kind]) => ({ concrete, kind })), wn);
     assert.deepEqual(found, {
       // The guard is a doer, which the helper's link puts under person.
+      // A bird is no machine, and an animal's sense that reaches no root (the seal on a letter) is left out.
       kinds: [
+        { sense: "bird", above: "animal" },
+        { sense: "crane", above: "bird" },
         { sense: "drone", above: "machine" },
         { sense: "guard", above: "person" },
         { sense: "heron", above: "bird" },
+        { sense: "seal", above: "animal" },
       ],
       noSynset: ["quickly"],
-      noHypernym: ["animal", "machine", "person"],
+      noHypernym: ["animal", "herb", "machine", "person"],
       disagree: [
-        { sense: "bird", reaches: [["animal"], ["machine"]] },
-        { sense: "crane", reaches: [["bird"], ["machine"]] },
         { sense: "platypus", reaches: [["bird", "machine"]] },
-        { sense: "seal", reaches: [["animal"], []] },
+        { sense: "robot", reaches: [["machine"], []] },
       ],
       otherKind: [{ sense: "press", above: "machine" }],
+      wrong: [{ sense: "galaxy", above: "herb" }],
     });
   });
 });

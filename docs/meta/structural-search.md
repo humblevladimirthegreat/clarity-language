@@ -13,7 +13,7 @@ The code is `src/search/`, reached in the browser through `src/search/browser.ts
 
 ## Result
 
-A **passage** is one log. Each match shows the clause with its place (sentence through the passage, and turn), the **answer** (for a fill question, the term each blank binds; for a yes/no question, whether any match exists and under which headings), the **steps** of its standing outermost first, its **evidence** in words or *evidence not stated*, whether it is **in force** or **former** (a later reading withdraws it, or a `former` step holds it), and a label for each **switch** it went through. A switch names its kind only, so `infer` has one label for a list member, an instance of *every K* and a value in a range.
+A **passage** is one log. Each match shows the clause with its place (sentence through the passage, and turn), the **answer** (for a fill question, the term each blank binds; for a yes/no question, whether any match exists and under which headings), the **steps** of its standing outermost first, its **evidence** in words or *evidence not stated*, whether it is **in force**, **former** (a later reading withdraws it, or a `former` step holds it) or **in a stored plan** ([a plan](knowledge-store.md#types) orders nothing, so nothing in one is ever in force), and a label for each **switch** it went through. A switch names its kind only, so `infer` has one label for a list member, an instance of *every K* and a value in a range.
 
 **Not read** lists each turn that does not parse, with the parser's error, and each sentence with a construction the reader left unread, with the construction and its reason.
 
@@ -52,7 +52,7 @@ Headings come in this order: Asserted, Denied, the headings of steps, Not settle
 - **Source** keeps the matches whose evidence gives a channel, a hand, or both. A hand is *first-hand* for a channel of the speaker's own, *by report* for a REPORTED channel or a hand count past `#1` ([second-hand and further](../grammar/intermediate/evidentiality.md#hand-depth)), else *not stated*.
 - **Holder** keeps the matches that a holder, named by root, commits to: `commitment` with that holder's owner step as the owner gives `yes`.
 - **Shape.** A query that carries a frame (*if*, a plan, a list) keeps only paths that carry it, as `ask`'s question filters already do; the search builds no filter of its own.
-- **Counts.** Each heading counts its matches, and a tally counts the matches by owner (the innermost owner step's party, else the turn's speaker), by hand, and in force against former.
+- **Counts.** Each heading counts its matches, and a tally counts the matches by owner (the innermost owner step's party, else the turn's speaker), by hand, and by in force, former and in a stored plan.
 
 ## Where it runs
 

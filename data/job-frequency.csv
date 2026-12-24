@@ -173,7 +173,7 @@ slot:tag,1.5,0.5,4,model,claude-sonnet-5-5,2026-12-17
 slot:stance,12,8,12,model,claude-sonnet-5-5,2026-12-17
 slot:nextDescriber,40,35,60,model,claude-sonnet-5-5,2026-12-17
 unit:clauseCoord,25,12,45,model,claude-sonnet-5-5,2026-12-17
-unit:gCoord,40,12,60,model,claude-sonnet-5-5,2026-12-17
+unit:adjectiveCoord,40,12,60,model,claude-sonnet-5-5,2026-12-17
 unit:adverb,120,120,200,model,claude-sonnet-5-5,2026-12-17
 unit:hook,10,4,30,model,claude-sonnet-5-5,2026-12-17
 unit:island,0.5,0.5,1,model,claude-sonnet-5-5,2026-12-17

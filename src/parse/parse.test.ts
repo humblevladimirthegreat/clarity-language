@@ -447,10 +447,10 @@ describe("parse — hosted /w/ before /b/", () => {
 });
 
 describe("parse — /ɡ/ join fences", () => {
-  const gCoordOf = (text: string) => {
+  const adjectiveCoordOf = (text: string) => {
     const units = parseText(text).utterances[0]!.bodies[0]!.clause.units;
-    const unit = units.find((u) => u.kind === "gCoord");
-    assert.ok(unit?.kind === "gCoord", text);
+    const unit = units.find((u) => u.kind === "adjectiveCoord");
+    assert.ok(unit?.kind === "adjectiveCoord", text);
     return unit.coord.parts.map((part) => ({
       items: part.items.map((item) => (item.kind === "adj" ? item.adj.word.raw : "{")),
       join: part.join?.raw,
@@ -459,18 +459,18 @@ describe("parse — /ɡ/ join fences", () => {
   };
 
   it("keeps a predicative /ɡ/ join as one list (zazozon godozel gul)", () => {
-    assert.deepEqual(gCoordOf("zazozon godozel gul."), [{ items: ["godozel"], join: "gul", shared: [] }]);
+    assert.deepEqual(adjectiveCoordOf("zazozon godozel gul."), [{ items: ["godozel"], join: "gul", shared: [] }]);
   });
 
   it("splits a verbless clause's /ɡ/ list off its noun in a dependent and before one (predication.md#property-is-adj)", () => {
-    const listIn = (units: Unit[] | undefined) => units?.flatMap((u) => (u.kind === "gCoord" ? u.coord.parts.map((part) => part.join?.raw) : []));
+    const listIn = (units: Unit[] | undefined) => units?.flatMap((u) => (u.kind === "adjectiveCoord" ? u.coord.parts.map((part) => part.join?.raw) : []));
     const inside = parseText("zazozon vowurol thebem blarl zalazun gelazem gul.").utterances[0]!.bodies[0]!.clause;
     assert.deepEqual(listIn(inside.dependent?.clause.units), ["gul"]);
-    assert.deepEqual(gCoordOf("zazozon gohovam gul thebem blarl zalazun vowurol."), [{ items: ["gohovam"], join: "gul", shared: [] }]);
+    assert.deepEqual(adjectiveCoordOf("zazozon gohovam gul thebem blarl zalazun vowurol."), [{ items: ["gohovam"], join: "gul", shared: [] }]);
   });
 
   it("starts a new /ɡ/ part after a closed /ɡ/ join (g+3 g+5 gal godurom)", () => {
-    assert.deepEqual(gCoordOf("g+3 g+5 gal godurom"), [
+    assert.deepEqual(adjectiveCoordOf("g+3 g+5 gal godurom"), [
       { items: ["g+3", "g+5"], join: "gal", shared: [] },
       { items: ["godurom"], join: undefined, shared: [] },
     ]);

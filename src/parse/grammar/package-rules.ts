@@ -41,38 +41,38 @@ export function definePackageRules(p: GrammarParser): void {
 
   /**
    * Adjective packages, one rule per shape (each keeps its `/w/` words and hosted `/b/`):
-   * - `gPackageOpen`: a plain adjective whose hosted `/b/` the adjectives after it describe; `gPackageClosed`: any other.
+   * - `adjectivePackageOpen`: a plain adjective whose hosted `/b/` the adjectives after it describe; `adjectivePackageClosed`: any other.
    *   They describe the word before them, whatever their run ({@link GAdj}).
-   * - `gLone…`: an adjective unit of its own ({@link GAdj}); `gShared…` / `gPackage` (any shape): the adjective a noun
+   * - `gLone…`: an adjective unit of its own ({@link GAdj}); `gShared…` / `adjectivePackage` (any shape): the adjective a noun
    *   join shares ({@link GShareable}).
    * - `gListItem` / `gRespItem`: an item of a joined `/ɡ/` list, where a plain adjective after its `/b/` is the next item.
    * - `glPackage`: a `gl-` adjective, which leans on the noun or call after it (left-bound-adjectives.md#left-bound-adjectives).
    */
-  p.gPackageOpen = gPackageRule(p, "gPackageOpen", GPlain, "open");
+  p.adjectivePackageOpen = adjectivePackageRule(p, "adjectivePackageOpen", GPlain, "open");
 
-  p.gPackageClosed = gPackageRule(p, "gPackageClosed", GPlain, "closed");
+  p.adjectivePackageClosed = adjectivePackageRule(p, "adjectivePackageClosed", GPlain, "closed");
 
-  p.gLoneOpen = gPackageRule(p, "gLoneOpen", GAdj, "open");
+  p.gLoneOpen = adjectivePackageRule(p, "gLoneOpen", GAdj, "open");
 
-  p.gLoneClosed = gPackageRule(p, "gLoneClosed", GAdj, "closed");
+  p.gLoneClosed = adjectivePackageRule(p, "gLoneClosed", GAdj, "closed");
 
-  p.gSharedOpen = gPackageRule(p, "gSharedOpen", GShareable, "open");
+  p.gSharedOpen = adjectivePackageRule(p, "gSharedOpen", GShareable, "open");
 
-  p.gSharedClosed = gPackageRule(p, "gSharedClosed", GShareable, "closed");
+  p.gSharedClosed = adjectivePackageRule(p, "gSharedClosed", GShareable, "closed");
 
-  p.gListItem = gPackageRule(p, "gListItem", GInList, "item");
+  p.gListItem = adjectivePackageRule(p, "gListItem", GInList, "item");
 
-  p.gRespItem = gPackageRule(p, "gRespItem", GInRespList, "item");
+  p.gRespItem = adjectivePackageRule(p, "gRespItem", GInRespList, "item");
 
-  p.glPackageZ = gPackageRule(p, "glPackageZ", GGlBefore.Z, "any");
+  p.glPackageZ = adjectivePackageRule(p, "glPackageZ", GGlBefore.Z, "any");
 
-  p.glPackageD = gPackageRule(p, "glPackageD", GGlBefore.D, "any");
+  p.glPackageD = adjectivePackageRule(p, "glPackageD", GGlBefore.D, "any");
 
-  p.glPackageB = gPackageRule(p, "glPackageB", GGlBefore.B, "any");
+  p.glPackageB = adjectivePackageRule(p, "glPackageB", GGlBefore.B, "any");
 
-  p.glPackageTurn = gPackageRule(p, "glPackageTurn", GGlBefore.Turn, "any");
+  p.glPackageTurn = adjectivePackageRule(p, "glPackageTurn", GGlBefore.Turn, "any");
 
-  p.glPackageCitation = gPackageRule(p, "glPackageCitation", GGlBefore.Citation, "any");
+  p.glPackageCitation = adjectivePackageRule(p, "glPackageCitation", GGlBefore.Citation, "any");
 
   // The one hosted /b/ slot may hold a join: more /b/ members (nouns or written spans) closed by a /b/ join word.
   p.boundJoinTail = p.RULE("boundJoinTail", () => {
@@ -81,11 +81,11 @@ export function definePackageRules(p: GrammarParser): void {
   });
 
   p.sharedAdjOpen = p.RULE("sharedAdjOpen", () => {
-    p.SUBRULE(p.gSharedOpen, { LABEL: "gPackage" });
+    p.SUBRULE(p.gSharedOpen, { LABEL: "adjectivePackage" });
   });
 
   p.sharedAdjClosed = p.RULE("sharedAdjClosed", () => {
-    p.SUBRULE(p.gSharedClosed, { LABEL: "gPackage" });
+    p.SUBRULE(p.gSharedClosed, { LABEL: "adjectivePackage" });
   });
 
   /** A rank join's scale: an `/h/` or `/th/` word (with its hosted `/b/` or stand-in), or a digitless `/b/` number. */
@@ -146,7 +146,7 @@ export function npPackageBody(p: GrammarParser,
   { gl, tag, tagged = "none" }: { gl: ParserRule; tag?: TokenType; tagged?: "none" | "optional" | "required" },
 ): void {
   // Each `gl-` adjective leans on the head after them all (left-bound-adjectives.md#left-bound-adjectives).
-  p.MANY(() => p.SUBRULE(gl, { LABEL: "gPackage" }));
+  p.MANY(() => p.SUBRULE(gl, { LABEL: "adjectivePackage" }));
   p.or(
     1,
     heads.map(({ type, label }, i) => ({ ALT: () => p.consume(i + 1, type, label ? { LABEL: label } : undefined) })),
@@ -168,7 +168,7 @@ function wPairRule(p: GrammarParser, name: string, kind: "AsOf" | "Likeness", ta
   });
 }
 
-function gPackageRule(p: GrammarParser, name: string, head: TokenType, shape: "any" | "open" | "closed" | "item") {
+function adjectivePackageRule(p: GrammarParser, name: string, head: TokenType, shape: "any" | "open" | "closed" | "item") {
   return p.RULE(name, () => {
     // Plain `/w/` words, then at most one as-of or likeness pair, which more plain `/w/` words may follow.
     const target = wTargetOfHead(head);

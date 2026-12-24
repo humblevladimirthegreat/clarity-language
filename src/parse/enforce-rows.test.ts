@@ -272,7 +272,7 @@ describe("enforce-rows: the unit positions", () => {
     slots: [{ unit: ["predicate"], hosts: false }],
     atOnly: {
       clauseStart: {
-        skip: [{ unit: ["adverb", "hook", "linker", "writingSpan", "island", "clauseCoord", "gCoord"] }],
+        skip: [{ unit: ["adverb", "hook", "linker", "writingSpan", "island", "clauseCoord", "adjectiveCoord"] }],
         when: { side: "after", need: "required", adjacent: false, slot: { unit: ["vp"] } },
       },
     },

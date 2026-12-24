@@ -1,8 +1,9 @@
 /**
- * What an entry is, read from its own readings (docs/meta/knowledge-store.md#types): its statement kinds, and the steps
- * and commitment of its standing. The store has no frame rule of its own: a method's shape is `readActions`'s `how` part.
+ * What an entry is, read from its own readings (docs/meta/knowledge-store.md#types): the statement kinds of its
+ * clauses, and the steps and commitment of their standing. The store has no frame rule of its own: a method's shape is `readActions`'s `how` part.
  * Browser-safe: no Node APIs.
  */
+import { invariant } from "../assert.js";
 import { readActions, type ActionHow } from "../interpret/actions.js";
 import { statementKind } from "../interpret/kinds.js";
 import { framePath, readingTree, type FramePath } from "../interpret/match.js";
@@ -38,18 +39,42 @@ export function pathStanding(path: FramePath): EntryStanding & { steps: Step[] }
   };
 }
 
-/** The standing of one reading of an entry. */
-export function readingStanding(reading: Reading): EntryStanding & { type?: "fact" | "rule" | "policy" } {
-  const { steps, ...standing } = pathStanding(framePath(reading, readingTree([reading])));
-  const kinds = statementKind(reading);
-  const type = kinds.some((k) => k === "requirement" || k === "norm")
-    ? ("policy" as const)
-    : !kinds.includes("fact")
-      ? undefined
-      : steps.some((s) => s.kind === "mode" && (s.mode === "scoped" || s.mode === "conditional"))
-        ? ("rule" as const)
-        : ("fact" as const);
-  return { ...standing, ...(type ? { type } : {}) };
+/** The clauses that a sentence's chain joins, at any depth, or the sentence itself. */
+function clausesOf(reading: Reading): Reading[] {
+  const inTerm = (term: Term): Reading[] => (term.kind === "clause" ? clausesOf(term.reading) : term.kind === "list" ? term.members.flatMap(inTerm) : []);
+  return reading.claim.clauses ? inTerm(reading.claim.clauses) : [reading];
+}
+
+/** What one clause of an entry is on its own; no `type` when it is no fact, rule or policy. */
+export type ClauseStanding = EntryStanding & { type?: "fact" | "rule" | "policy" };
+
+/** The standing of each clause of a sentence, under the frames of the chain that joins it. */
+export function clauseStandings(reading: Reading): ClauseStanding[] {
+  const tree = readingTree([reading]);
+  return clausesOf(reading).map((clause) => {
+    const path = framePath(clause, tree);
+    const { steps, ...standing } = pathStanding(path);
+    const kinds = path.readings.map(statementKind);
+    const type = kinds.some((ks) => ks.some((k) => k === "requirement" || k === "norm"))
+      ? ("policy" as const)
+      : !kinds.every((ks) => ks.includes("fact"))
+        ? undefined
+        : steps.some((s) => s.kind === "mode" && (s.mode === "scoped" || s.mode === "conditional"))
+          ? ("rule" as const)
+          : ("fact" as const);
+    return { ...standing, ...(type ? { type } : {}) };
+  });
+}
+
+/**
+ * The standing of an entry, from its clauses: their commitment when they share one, else `no`, since the bare claim is
+ * all of them. A clause that a source told makes the entry told, so that nothing takes its claim as the store's own.
+ */
+export function entryStanding(clauses: readonly EntryStanding[]): EntryStanding {
+  const [first] = clauses;
+  invariant(first, "an entry with no clause has no standing");
+  const { owner } = clauses.find((c) => c.owner?.kind === "told") ?? clauses.find((c) => c.owner) ?? {};
+  return { commitment: clauses.every((c) => c.commitment === first.commitment) ? first.commitment : "no", ...(owner ? { owner } : {}) };
 }
 
 /** The method a text says, or why it says none. */

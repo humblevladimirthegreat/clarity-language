@@ -51,13 +51,19 @@ export type SearchMatch = {
   /** The evidence in words (`by hearsay`), or `evidence not stated`. */
   evidenceLabels: string[];
   hand: Hand;
-  /** `former` when a later reading withdraws it or a `former` step holds it; else in force. */
-  inForce: boolean;
+  /** Whether it holds still. */
+  force: Force;
   /** Each switch the match went through, in words. */
   switchLabels: string[];
   /** Who holds the claim: the innermost owner step's party, else the turn's speaker. */
   owner: string;
 };
+
+/**
+ * `former` when a later reading withdraws the match or a `former` step holds it; `in a stored plan` when its turn is a
+ * plan's, which orders nothing and claims nothing (docs/meta/knowledge-store.md#types); else `in force`.
+ */
+export type Force = "in force" | "former" | "in a stored plan";
 
 export type HeadingGroup = { heading: Heading; matches: SearchMatch[] };
 
@@ -74,10 +80,16 @@ export type SearchResult = {
   tally: {
     byOwner: Record<string, number>;
     byHand: Record<Hand, number>;
-    inForce: number;
-    former: number;
+    byForce: Record<Force, number>;
   };
 };
+
+/** The tally by {@link Force} in words; plans are named only when there is a match in one. */
+export const forceTally = ({ byForce }: SearchResult["tally"]): string =>
+  Object.entries(byForce)
+    .filter(([force, n]) => n > 0 || force !== "in a stored plan")
+    .map(([force, n]) => `${force} ${n}`)
+    .join(", ");
 
 /** What a switch did, as the label on the match: a switch names its kind only (match.ts `Switch`). */
 export const SWITCH_LABELS: Readonly<Record<Switch, string>> = {
@@ -159,7 +171,7 @@ function matchesOf(query: string, passage: Passage, tables: ClassifyTables): { q
       evidence,
       evidenceLabels: evidence.length ? evidence.map(channelLabel) : ["evidence not stated"],
       hand: handOf(evidence),
-      inForce: !withdrawn.has(top) && !steps.some((s) => s.kind === "mode" && s.mode === "former"),
+      force: match.entry?.plan ? "in a stored plan" : withdrawn.has(top) || steps.some((s) => s.kind === "mode" && s.mode === "former") ? "former" : "in force",
       switchLabels: match.switches.map((s) => SWITCH_LABELS[s]),
       owner: lastOwner?.kind === "owner" ? termText(lastOwner.party) : (match.entry?.speaker ?? "speaker"),
     };
@@ -188,16 +200,17 @@ export function search(query: string, passages: readonly Passage[], options: Sea
   }
   const byOwner: Record<string, number> = {};
   const byHand: Record<Hand, number> = { first: 0, report: 0, "not stated": 0 };
+  const byForce: Record<Force, number> = { "in force": 0, former: 0, "in a stored plan": 0 };
   for (const m of all) {
     byOwner[m.owner] = (byOwner[m.owner] ?? 0) + 1;
     byHand[m.hand]++;
+    byForce[m.force]++;
   }
-  const inForce = all.filter((m) => m.inForce).length;
   return {
     question: fill ? "fill" : "yes-no",
     any: all.length > 0,
     headings: [...groups.values()].sort((a, b) => compareHeadings(a.heading, b.heading)),
     notRead: passages.flatMap(notReadOf),
-    tally: { byOwner, byHand, inForce, former: all.length - inForce },
+    tally: { byOwner, byHand, byForce },
   };
 }

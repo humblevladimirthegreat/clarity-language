@@ -58,7 +58,7 @@ const spell = (gloss: string): string => {
 const matches = (log: Log, query: string, widen: boolean) =>
   ask(readQuestion(log, query, tables)[0]!, log, { lexicon: tables, switches: { widen, infer: true } }).map((m) => [m.reading.id, m.switches, m.binding.blanks.map((b) => b.at), m.path.frames.length]);
 const found = (log: Log, query: string) =>
-  search(query, [{ id: "p", log }], { tables }).headings.map((g) => [g.heading.title, g.matches.map((m) => [m.turn, m.inForce, m.answer.map((a) => a.text), m.switchLabels])]);
+  search(query, [{ id: "p", log }], { tables }).headings.map((g) => [g.heading.title, g.matches.map((m) => [m.turn, m.force, m.answer.map((a) => a.text), m.switchLabels])]);
 const ids = (log: Log): string[] => log.entries.map((e) => pack.entries[e.at]!.id);
 
 describe("the root index", () => {

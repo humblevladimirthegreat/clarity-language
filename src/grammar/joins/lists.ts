@@ -507,7 +507,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.sharedAfterJoin.gPackage",
+      id: "sentence.sharedAfterJoin.adjectivePackage",
       shape: "placement",
       summary: "shared /ɡ/ after a join",
       taughtAt: "joins.md#right-close",
@@ -549,7 +549,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.vpCoordPart.vJoinClose",
+      id: "sentence.vpCoordPart.verbJoinClose",
       shape: "placement",
       summary: "/v/ join after its verbs",
       at: ["listLast"],
@@ -561,7 +561,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.vJoinClose.JoinV",
+      id: "sentence.verbJoinClose.JoinV",
       shape: "word",
       summary: "/v/ join fence",
       slots: [{ roles: ["verb"], set: "parser.JOIN_SERIES" }],
@@ -575,12 +575,12 @@ export const grammar = {
     // ---- adjective lists: a clause-level `/ɡ/` list (modifier-rules.ts) ----
     // A row of adjectives needs no join; a `/ɡ/` join closes them into one list.
     {
-      id: "sentence.unit.gCoord",
+      id: "sentence.unit.adjectiveCoord",
       shape: "placement",
       summary: "clause-level /ɡ/ (predicate adjective)",
       taughtAt: "joins.md#negation-u",
       placement: { scope: "clause", positions: [{ name: "list", slot: { roles: ["adjective"] }, min: 1 }] },
-      reads: { class: "structure", classKey: "unit:gCoord", classNote: "A `/ɡ/` list; its join is read by its `joinSeries` row" },
+      reads: { class: "structure", classKey: "unit:adjectiveCoord", classNote: "A `/ɡ/` list; its join is read by its `joinSeries` row" },
       // The realizer writes a joined `/ɡ/` list right after its noun (`adjectives`, src/realize/terms.ts).
       prefer: { preferSlot: "afterHost" },
       status: "allowed",
@@ -598,7 +598,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.gCoord.gCoordPart",
+      id: "sentence.adjectiveCoord.adjectiveCoordPart",
       shape: "placement",
       summary: "/ɡ/ phrase parts",
       taughtAt: "joins.md#negation-u",
@@ -609,7 +609,7 @@ export const grammar = {
           { name: "join", slot: { roles: ["adjective"], set: "parser.JOIN_SERIES" }, min: 1, max: 1 },
         ],
       },
-      reads: { class: "structure", classKey: "unit:gCoord" },
+      reads: { class: "structure", classKey: "unit:adjectiveCoord" },
       status: "allowed",
       cite: [
         { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
@@ -618,7 +618,7 @@ export const grammar = {
       ],
       agentText: [
         { anchor: "joins.md#right-close", says: "A single denied word is a list of one, with its join right after it." },
-        { anchor: "joins.md#negation-u", saidBy: "sentence.unit.gCoord" },
+        { anchor: "joins.md#negation-u", saidBy: "sentence.unit.adjectiveCoord" },
         { anchor: "list-structure.md#fence-nesting", says: "Adjectives nest the same way (`gerulol gamezem gul gelazem gal` = big, and neither red nor small)." },
       ],
       noTeaching: {
@@ -628,19 +628,19 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.gCoordPart.gPackage",
+      id: "sentence.adjectiveCoordPart.adjectivePackage",
       shape: "placement",
       summary: "clause-level adjective",
       taughtAt: "joins.md#negation-u",
       placement: { scope: "list", positions: [{ name: "items", slot: { roles: ["adjective"] }, min: 1 }] },
-      reads: { class: "structure", classKey: "unit:gCoord" },
+      reads: { class: "structure", classKey: "unit:adjectiveCoord" },
       status: "allowed",
       cite: [
         { anchor: "joins.md#right-close", quote: "A row of them needs no join, because each one describes on its own ([adjectives](clause.md#adjectives-ɡ)), so with them only the join shows a list." },
         { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
       ],
       agentText: [
-        { anchor: "joins.md#negation-u", saidBy: "sentence.unit.gCoord" },
+        { anchor: "joins.md#negation-u", saidBy: "sentence.unit.adjectiveCoord" },
       ],
       noTeaching: {
         "joins.md#right-close": "A joined /ɡ/ list is taught at joins.md#negation-u, after joins.md#right-close, so that section can show no example of it; its teaching witness stands at negation-u.",
@@ -649,7 +649,7 @@ export const grammar = {
       reject: [],
     },
     {
-      id: "sentence.gCoordPart.gJoinClose",
+      id: "sentence.adjectiveCoordPart.adjectiveJoinClose",
       shape: "placement",
       summary: "/ɡ/ join after its adjectives",
       at: ["listLast"],
@@ -661,7 +661,7 @@ export const grammar = {
         { anchor: "joins.md#unspecified-member-r-phrase", quote: "Closed `gal` after the row makes the same claim as the bare row, with the qualities taken as one list:" },
       ],
       agentText: [
-        { anchor: "joins.md#negation-u", saidBy: "sentence.unit.gCoord" },
+        { anchor: "joins.md#negation-u", saidBy: "sentence.unit.adjectiveCoord" },
         { anchor: "joins.md#unspecified-member-r-phrase", says: "Closed `gal` after an adjective row (`zodozel gonumul gelazem gal vowurol.` = the angry and big dog walks) = the same claim as the bare row, the qualities taken as one list; `gam` adds *(and possibly more)*; the join adds only the fence that marks where the list ends." },
       ],
       accept: ["zazozon gamahum gezamel gal.", "zazozon gamahum gezamel vowurol.", { text: "gamahum gul", teach: true }, { text: "zodozel gonumul gelazem gal vowurol.", teach: true }],
@@ -669,7 +669,7 @@ export const grammar = {
       same: [["zodozel gonumul gelazem gal vowurol.", "zodozel gonumul gelazem vowurol."]],
     },
     {
-      id: "sentence.gJoinClose.JoinG",
+      id: "sentence.adjectiveJoinClose.JoinG",
       shape: "word",
       summary: "/ɡ/ join fence",
       taughtAt: "joins.md#and-lists-a",
@@ -678,7 +678,7 @@ export const grammar = {
       status: "allowed",
       cite: { anchor: "joins.md#negation-u", quote: "`gamahum gul`" },
       agentText: [
-        { anchor: "joins.md#negation-u", saidBy: "sentence.unit.gCoord" },
+        { anchor: "joins.md#negation-u", saidBy: "sentence.unit.adjectiveCoord" },
       ],
       accept: ["zazozon gamahum gul.", "zazozon gamahum gezamel gal.", { text: "gamahum gul", teach: true }],
       reject: [],
@@ -816,7 +816,7 @@ export const grammar = {
       id: "joinlessRun",
       shape: "placement",
       rejection: "joinlessRun",
-      count: { slot: { roles: ["subject", "object", "extraNoun", "verb"] }, max: 1, key: "perLetter", scope: "unitList" },
+      count: { slot: { roles: ["subject", "object", "extraNoun", "verb"] }, max: 1, key: "perWordRole", scope: "unitList" },
       predicate: "enforceOnePerRole",
       status: "allowed",
       message: "two nouns of one role, or two verbs, in one clause close with a join word (`zazozon zalazun zal`); a new subject with its own verb starts a new clause, after a period or an /x/ join",

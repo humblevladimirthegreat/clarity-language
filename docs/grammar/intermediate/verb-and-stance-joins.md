@@ -53,7 +53,7 @@ The join vowels and endings from [joins](/joins) also join verbs (`/v/`), whole 
 <a id="ending-senses-clause-joins"></a>
 <!-- Agent summary: a join word for verbs starts `v`{data-form=form.roleLetter.verb} and closes its list on the right (`zazozon vowurol veruvol val.`); one for whole clauses starts `x`{data-form=form.roleLetter.joiner} and goes between the clauses (`zazozon vowurol xan zalazun veruvol.`); `th`{data-form=form.roleLetter.stance} joins stance words. Vowel and ending keep their phrase-list meanings: `val` listed acts only, `vam` and possibly more, `var` an act not named; `vol` rank = earlier act preferred (would rather walk than run); `vaol` = steps in order, the first item is the start; `vel` exactly one; `vul` neither. A two-vowel join takes no `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} under `/v/` or `/x/`; a two-vowel `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} exists only on a stance join, in a question. Items: an item = a verb + its words and ends at its verb; a word before a verb belongs to that verb (a verb's head side is before it, joins#right-close); an `/h/`, `/d/` or `/b/` word, or a hook with its `/b/`, between two joined verbs → the verb after it (`zazozon vowurol dahelan vayebel val.` = walks, and sees Ahelan; `vowurol hadurom veruvol val` = hastily is on run). The first item starts at the subject, or at the start of the clause with no subject. SHARED (every verb takes it; the words that could go with one verb, list-structure#a-word-for-the-whole-list) = after the join (`/d/` object, recipient `/b/`, `/h/` adverb: `zazozon vugudol vozedal val dabedal.`; the join counts as the verb, so a recipient right after it is in its usual place) or before the subject (scene-setting words; a shared object when the verbs should come last: `dabedal zazozon vugudol vozedal val.`). A verb with its own object takes no shared object, and one with its own recipient no shared recipient; put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`). A `/th/` stance word and an intention adverb are never item words; a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word right after an `/h/`, `/ɡ/` or `/th/` word still completes that word. No subject + shared object: the statement starts with its verbs (`vugudol vozedal val dabedal`) = the default order of a command → name the subject when the act could be misheard. `/x/`: nothing SHARED after it, each clause carries its own words; all clauses share one speech act, any `/y/` word before the first clause only; `xaol` = steps whose order is part of the message, standalone `xaol` = any order; `xan` = what happened next; `xuon` = the later clause happened first; standalone `xal` = nothing happened, `xam.` = nothing happened, as far as I know. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #vp-clause-forms | rows 9e1843900f90 | prose d96c5fe1cf82 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #vp-clause-forms | rows 1d2b8be70c86 | prose d96c5fe1cf82 | confirmed by agent 2026-12-24, prose unchanged
 rows: 10 (src/grammar/joins/verbs.ts)
 row sentence.vpCoordPart.vpItemUnit | placement | allowed
   template: [list] items:d|b|h+ verb:v
@@ -73,7 +73,7 @@ row sentence.vpItemUnit.extraNounCoord | placement | allowed
   reads: structure | key unit:vp
   accept: zazozon vowurol bahelan vezuyol val.
   teach: zazozon vowurol bahelan vezuyol val. ; zalazun bahelan vezuyol bazozon varal val.
-row sentence.vpItemUnit.hCoord | placement | allowed
+row sentence.vpItemUnit.adverbCoord | placement | allowed
   template: [list] items:h+
   reads: structure | key unit:vp
   accept: zazozon vowurol hadurom veruvol val.
@@ -83,7 +83,7 @@ row sentence.vpItemUnit.hookUnit | placement | allowed
   reads: structure | key unit:vp
   accept: zazozon vowurol al blahaham vezuvel val.
   teach: zazozon vowurol al blahaham vezuvel val.
-row sentence.vJoinClose.sharedAfterJoin | placement | allowed
+row sentence.verbJoinClose.sharedAfterJoin | placement | allowed
   template: [list] shared:d|b|h+
   at: afterListJoin
   reads: structure | key unit:vp
@@ -113,7 +113,7 @@ row reading.verbSharedNoun | placement | allowed
   accept: zazozon vugudol vozedal val dabedal.
   teach: zazozon vugudol vozedal val dabedal. ; vugudol vozedal val dabedal. ; zalazun vezuyol varal val bazozon hahunom.
 row verbSharedOwn | placement | closed | rejects verbSharedOwn
-  count: 0 to 1 of d|b perLetter in unitList
+  count: 0 to 1 of d|b perWordRole in unitList
   predicate: doubledVerbSlot (kept as code)
   decision: D-47
   advice: Put the second object in its own verb's item (`dabedal vugudol daledel vozedal val`), or share it and drop the item's own.
@@ -288,16 +288,16 @@ A clause join with no clause before it is standalone, like `zal` *nothing*: `xal
 ### Stance joins {#stance-joins}
 <!-- Agent summary: a `/th/` join word after stance words is about that stance run only (the word or run it attaches to) and takes no part in which word covers which, as a `u`{data-form=parser.JOIN_SERIES.not} list join is about its list and a `/w/` word about the adjective after it: the claim stands and its grounds are denied or weighed (`zazozon vowurol thahum blerulal thul.` = walks, but not because of the rain; it also denies `thahur` partly because and `thahul` to blame). One rule: a join denies or weighs what it attaches to → after stance words the grounds, on the verb the event (`zazozon vowurol vul thahum blerulal.` = doesn't walk, because of the rain), standalone the whole claim (how to take it). Vowels as on a phrase list: `thal` these grounds and no others (`zazozon vowurol thahum blerulal thohem blalazun thal.`; open `tham` = *(and possibly more)*), `thel` one of these grounds, not both, `thael` at least one of them (*and/or*), `thol` first ground is the main one, `thuol` first is the weakest, `thaol` the order the grounds arose, `thual` every ground but these, `thuel` any ground but these, `thoel` equal weight. One ground + `thal` closes the list of grounds (`zazozon vowurol thahum blerulal thal.` = because of the rain, and for no other reason); *only because* = `thebem thahum`, the claim needs the ground. Nothing SHARED after an `/h/` or `/th/` join. Clause as grounds: the join goes between the hinge and `blarl` (`zazozon vowurol thahum thul blarl zalazun veruvol.`); one join only, and only when the last stance word before it is a hinge with no `/b/` yet; every join vowel, every hinge. Standalone (no stance word before it) = how to take the claim, claim untouched: `thul` no judgment, `thal` at face value, `thual` all things considered (table: 10 vowels × `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete} / `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} / `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume}); `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} = the open version of `-l`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.concrete}; one-vowel `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} = a reason not named (`thar`, `thor`, `thur`, `ther`); a two-vowel `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} is a word only under a question. Under a question a standalone `-r`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.resume} stance join = fill-ask for the grounds, every vowel (`yel thar zazozon vowurol.` = on what grounds do you say Azozon walks; table of ten). A standalone stance join is optional: unsure which one fits → leave it out; vowel known, ending unsure → `-m`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.abstract} (`zazozon vowurol thum.`). No stance word = your stance is unsaid and the listener may guess one; `thul` says outright that you give none (no cause, likelihood or value to read into the claim); a *no chance* stance number is a stance that the claim is false. `thar` asks for the speaker's grounds; what caused the event = `thahum blar`. Reach: a join attaches to the stance words right before it with nothing between (a hinge's `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word doesn't count); a stance word with other words between it and the join is a stance of its own, and the join is standalone (`zazozon vowurol thomam thul.` = walks, and not just maybe; `thomam zazozon vowurol thul.` = may walk, no judgment; the earlier covers the later). -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stance-joins | rows 3fd281ea7adc | prose 98cf0f8d1581 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #stance-joins | rows ae9feadab498 | prose 98cf0f8d1581 | confirmed by agent 2026-12-24, prose unchanged
 rows: 2 (src/grammar/joins/verbs.ts)
 form a / ae / ao / e / o / oe / u / ua / ue / uo | set parser.JOIN_SERIES
-row sentence.hCoord.hCoordPart | placement | allowed
+row sentence.adverbCoord.adverbCoordPart | placement | allowed
   template: [list] items:th* join:(th {parser.JOIN_SERIES})
   reads: detail:adverb | key unit:adverb
   accept: zazozon vowurol thahum blerulal thul.
   teach: zazozon vowurol thahum blerulal thul. ; zazozon vowurol thahum blerulal thohem blalazun thol. ; zazozon vowurol thahum blerulal thal.
   reject: zazozon vowurol thahum thul blerulal. (blNoHost)
-row sentence.hJoinClose.JoinH | word | allowed
+row sentence.adverbJoinClose.JoinH | word | allowed
   slot: th {parser.JOIN_SERIES}
   reads: structure | key wordFamily:joinMarker
   accept: zazozon vowurol thahum blerulal thul.
@@ -371,9 +371,9 @@ Nothing is SHARED after an `/h/` or `/th/` join.
 
 #### Stance join before `blarl` {#stance-join-before-barl}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stance-join-before-barl | rows 7f31b204ed3f | prose 60004d97dd2c | confirmed by agent 2026-12-22, prose unchanged
+stamp: #stance-join-before-barl | rows fb2ac7c300b5 | prose 60004d97dd2c | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/joins/verbs.ts)
-row sentence.hCoordPart.lateBound | placement | allowed
+row sentence.adverbCoordPart.lateBound | placement | allowed
   template: [list] hinge:th join:(th {parser.JOIN_SERIES}) standIn:standIn
   reads: detail:adverb | key unit:adverb
   also cites: verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-join-before-barl, verb-and-stance-joins.md#stance-joins
@@ -394,10 +394,10 @@ Only one join fits there, and only when the last stance word before it is a hing
 
 #### Standalone stance joins {#standalone-stance-joins}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #standalone-stance-joins | rows 5a15baef8d81 | prose 50f1029cb2d1 | confirmed by agent 2026-12-22, prose unchanged
+stamp: #standalone-stance-joins | rows 7e7c63129fbf | prose 50f1029cb2d1 | confirmed by agent 2026-12-24, prose unchanged
 rows: 11 (src/grammar/joins/verbs.ts)
 form u / a / o / ao / ua / uo / e / ae / oe / ue | set parser.JOIN_SERIES
-row sentence.hCoordPart.standaloneJoin | placement | allowed
+row sentence.adverbCoordPart.standaloneJoin | placement | allowed
   template: [list] join:(th {parser.JOIN_SERIES})
   reads: structure | key wordFamily:joinMarker
   also cites: verb-and-stance-joins.md#standalone-stance-joins, verb-and-stance-joins.md#stance-joins
@@ -547,9 +547,9 @@ The four single-vowel words are the `-r`{data-form=parser.WORD_ENDING_CONSTRUCTI
 
 #### How far a stance join reaches {#stance-join-reach}
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #stance-join-reach | rows 5d37c4b08cd7 | prose 1fd55405b5eb | confirmed by agent 2026-12-22, prose unchanged
+stamp: #stance-join-reach | rows b0170ac77930 | prose 1fd55405b5eb | confirmed by agent 2026-12-24, prose unchanged
 rows: 1 (src/grammar/joins/verbs.ts)
-row sentence.hCoordPart.hJoinClose | placement | allowed
+row sentence.adverbCoordPart.adverbJoinClose | placement | allowed
   template: [list] join:(th {parser.JOIN_SERIES})
   at: listLast
   reads: structure | key wordFamily:joinMarker

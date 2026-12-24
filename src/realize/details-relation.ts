@@ -20,12 +20,12 @@ export const isRelation = (detail: MeaningDetail): boolean =>
 /**
  * The `relation` detail realizer (details.ts), and the locative half of the `place` one (details-place.ts): `h-GLOSS`
  * and its landmark, where its row places it, before the verb (a join-relation by `token.joinRelationH`, any other by
- * `sentence.unit.hCoord`). A relation on `/g/` has no rule here, nor has a genitive (`hookJob:genitive`), which its noun
+ * `sentence.unit.adverbCoord`). A relation on `/g/` has no rule here, nor has a genitive (`hookJob:genitive`), which its noun
  * writes (terms.ts).
  */
 export function relationDetail(detail: MeaningDetail, out: PlacedDetails, context: DetailContext): boolean {
   if (!isRelation(detail)) return false;
-  const place = detailsAt(out, detail.key === "lexReading:joinRelation" ? "token.joinRelationH" : "sentence.unit.hCoord");
+  const place = detailsAt(out, detail.key === "lexReading:joinRelation" ? "token.joinRelationH" : "sentence.unit.adverbCoord");
   // A join-relation carries its job; its `/h/` word is the gloss its overlay row gives the job on `/h/`.
   const gloss = detail.values["job"] ? joinRelationGloss(detail.values["job"], ROLE.adverb) : detail.values["gloss"];
   if (!gloss) throw noRule(`${detail.key} with no gloss`);

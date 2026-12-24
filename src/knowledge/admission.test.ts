@@ -20,8 +20,8 @@ before(warmSolver);
 
 const tables = loadDefaultTables();
 const packOf = (name: string, files: PackFiles): Pack => loadPack({ "pack.json": JSON.stringify({ name, layer: "domain", roots: [], closed: false }), ...files }, tables);
-const wizard = layerOver(joinPacks([readPack("wizard", tables)]));
-const empty = layerOver(joinPacks([]));
+const wizard = layerOver(joinPacks([readPack("wizard", tables)], tables));
+const empty = layerOver(joinPacks([], tables));
 
 const batch = (layer: Layer, name: string, gloss: string, into = "notes", at = 0): Layer => propose(layer, { name, into, at, pack: packOf(name, { "e.gloss": gloss }) });
 const admitted = (layer: Layer): Promise<Admission> => admit(layer, { tables, confirmer: "Ana", agent: "azozon" });
@@ -40,6 +40,15 @@ const over = (layer: Layer, id: string, said: string, at: number, speaker = "Ana
 const RULE = "@ guards-walk\n[z-everything.open | g-guard] | v-walk\n";
 
 describe("confirming an entry", () => {
+  it("cannot let in a method that would use itself through a stored one", async () => {
+    const how = (does: string, step: string): string => `z-tag.A | d-tag.O | v-${does} | th-CAUSE | [th-if | bl-that-clause] | z-←tag.A | d-←tag.O | v-${step}`;
+    const first = over(batch(empty, "a", `@ get.how\n${how("hold", "open")}\n`), "get.how", ALLOW, 1);
+    const both = over(batch(first, "b", `@ open.how\n${how("open", "hold")}\n`, "notes", 2), "open.how", ALLOW, 3);
+    const { entries, store } = await admitted(both);
+    assert.deepEqual(entries.map((e) => [e.entry.id, e.outcome, e.gate.cycles]), [["get.how", "stored", undefined], ["open.how", "refused", [["get.how", "open.how", "get.how"]]]]);
+    assert.deepEqual(store.entries.map((e) => e.id), ["get.how"]);
+  });
+
   it("is a say record over its id, taken back by a ban or by *no longer*, and said again", async () => {
     let layer = batch(empty, "b", RULE);
     const steps: [string, Outcome][] = [[ALLOW, "stored"], [FORBID, "forbidden"], [ALLOW, "stored"], [`h-no-longer | ${ALLOW}`, "waits"], [ALLOW, "stored"]];
@@ -206,7 +215,7 @@ describe("the gate, on the wizard pack", () => {
   });
 
   it("does not store what follows from its slice, and names what it follows from", async () => {
-    const layer = batch(layerOver(joinPacks([readPack("core", tables), readPack("wizard", tables)])), "b", "@ paid\nz-{hibiscus} | d-money | v-pay | b-{lion}\n\n@ has-money\nz-{lion} | d-money | v-hold\n");
+    const layer = batch(layerOver(joinPacks([readPack("core", tables), readPack("wizard", tables)], tables)), "b", "@ paid\nz-{hibiscus} | d-money | v-pay | b-{lion}\n\n@ has-money\nz-{lion} | d-money | v-hold\n");
     const { entries, store } = await admitted(layer);
     assert.deepEqual(entries.map((e) => [e.outcome, e.gate.follows]), [["stored", undefined], ["follows", ["paid.holds-money", "guard.animal", "paid"]]]);
     assert.equal(store.entries.at(-1)?.id, "paid");

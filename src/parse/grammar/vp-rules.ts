@@ -91,8 +91,8 @@ export function defineVpRules(p: GrammarParser): void {
 
   p.vpItemUnitH = p.RULE("vpItemUnitH", () => {
     p.OR([
-      { ALT: () => p.SUBRULE(p.hCoord) },
-      { ALT: () => p.SUBRULE(p.hSingle, { LABEL: "hCoord" }) },
+      { ALT: () => p.SUBRULE(p.adverbCoord) },
+      { ALT: () => p.SUBRULE(p.hSingle, { LABEL: "adverbCoord" }) },
     ]);
   });
 
@@ -102,16 +102,16 @@ export function defineVpRules(p: GrammarParser): void {
   });
 
   p.vpItemUnitHSingle = p.RULE("vpItemUnitHSingle", () => {
-    p.SUBRULE(p.hSingle, { LABEL: "hCoord" });
+    p.SUBRULE(p.hSingle, { LABEL: "adverbCoord" });
   });
 
   /**
    * A `/v/` join word that another verb follows (`More`), or that ends its part (`End`). The adverb right after the
    * list's join is an ordinary phrase here; `scopeVerbItems` puts it in the join's shared slot.
    */
-  p.vJoinCloseEndClosed = vJoinCloseRule(p, "vJoinCloseEndClosed", JoinVEnd);
+  p.verbJoinCloseEndClosed = verbJoinCloseRule(p, "verbJoinCloseEndClosed", JoinVEnd);
 
-  p.vJoinCloseMore = vJoinCloseRule(p, "vJoinCloseMore", JoinVMore);
+  p.verbJoinCloseMore = verbJoinCloseRule(p, "verbJoinCloseMore", JoinVMore);
 }
 
 /** A verb list. */
@@ -153,7 +153,7 @@ function vpParts(p: GrammarParser, at: "first" | "alone" | "later"): void {
 
 function vpCoordPartRule(p: GrammarParser, name: string, at: "first" | "alone" | "later", close: "EndClosed" | "More") {
   return p.RULE(name, () => {
-    const join = { EndClosed: p.vJoinCloseEndClosed, More: p.vJoinCloseMore }[close];
+    const join = { EndClosed: p.verbJoinCloseEndClosed, More: p.verbJoinCloseMore }[close];
     const alone = { ALT: () => p.SUBRULE(join, { LABEL: "standaloneJoin" }) };
     if (at === "alone") {
       alone.ALT();
@@ -185,7 +185,7 @@ function vpCoordPartRule(p: GrammarParser, name: string, at: "first" | "alone" |
             },
           },
         ]);
-        p.SUBRULE2(join, { LABEL: "vJoinClose" });
+        p.SUBRULE2(join, { LABEL: "verbJoinClose" });
       },
     };
     if (at === "first") p.OR([alone, verbs]);
@@ -224,7 +224,7 @@ function vpItemNpRule(p: GrammarParser, name: string, level: Extract<NpLevel, "o
   });
 }
 
-function vJoinCloseRule(p: GrammarParser, name: string, join: TokenType) {
+function verbJoinCloseRule(p: GrammarParser, name: string, join: TokenType) {
   return p.RULE(name, () => {
     // A `/w/` right before the join word is respectively `wazem` (joins.md § Respectively).
     p.MANY(() => {

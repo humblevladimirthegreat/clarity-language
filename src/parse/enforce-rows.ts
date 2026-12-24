@@ -619,7 +619,7 @@ export function enforceMainClause(units: readonly Unit[], tables: ClassifyTables
 export function unitRole(unit: Unit): Pos | undefined {
   if (unit.kind === "np") return unit.coord.level;
   if (unit.kind === "vp") return ROLE.verb;
-  if (unit.kind === "predicate" || unit.kind === "gCoord") return ROLE.adjective;
+  if (unit.kind === "predicate" || unit.kind === "adjectiveCoord") return ROLE.adjective;
   return undefined;
 }
 
@@ -682,7 +682,7 @@ function unitText(unit: Unit): string[] {
 
 /** What a count keys a unit by: its phrase role (`unitRole`), or its own word's letter (`unitWord`); a unit with neither is not counted by that key. */
 function countKey(key: Count["key"], unit: Unit): string | undefined {
-  if (key === "perLetter") return unitWord(unit)?.pos;
+  if (key === "perWordRole") return unitWord(unit)?.pos;
   if (key === "perRole" || key === "distinctRoles") return unitRole(unit);
   return "";
 }
@@ -724,7 +724,7 @@ function runCount(row: RejectionRow, scope: Scope, units: readonly Unit[], table
  * The dispatcher by count: runs, in file order, every row with a rejection whose `count` names `scope`, over the
  * scope's units as the site finds them (an island's own units, top level). A `{}` slot counts every unit, another
  * slot the units it picks out (`unitMatches`); `distinctRoles` counts the distinct phrase roles among them
- * (`unitRole`), `perRole` each role and `perLetter` each letter of a unit's own word on its own (`runCount`). The
+ * (`unitRole`), `perRole` each role and `perWordRole` each letter of a unit's own word on its own (`runCount`). The
  * slots read sets in the inventory of `tables` (the default spellings with none).
  */
 export function enforceCount(scope: Scope, units: readonly Unit[], tables?: SlotTables): void {
@@ -865,7 +865,7 @@ export function islandHasBinder(units: readonly Unit[]): boolean {
     if (unit.kind === "island") return islandHasBinder(unit.island.units);
     if (unit.kind === "vp") return unit.coord.parts.some((p) => p.join);
     if (unit.kind === "predicate") return unit.adj.word.family.kind === "joinMarker";
-    if (unit.kind === "gCoord") return true;
+    if (unit.kind === "adjectiveCoord") return true;
     if (unit.kind !== "np") return false;
     return unit.coord.parts.some((p) => p.join || p.items.some((item) => item.kind === "island" && islandHasBinder(item.island.units)));
   });

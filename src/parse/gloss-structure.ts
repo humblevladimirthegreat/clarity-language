@@ -8,15 +8,15 @@
  * (vocatives, force, linkers, …) stay flat at clause level.
  */
 
-import { isKindReference, predicateAdjs } from "./ast-walk.js";
+import { isKindReference, predicateAdjs, visitUnit } from "./ast-walk.js";
 import { assertNever } from "../assert.js";
 import { isClauseAdverb } from "./classify.js";
 import { sharedHookJoin } from "./scope.js";
 import type {
   Clause,
   CoordShared,
-  GCoord,
-  GPackage,
+  AdjectiveCoord,
+  AdjectivePackage,
   HUnit,
   IslandUnit,
   LeftEdge,
@@ -63,14 +63,14 @@ function group(kids: (GlossNode | undefined)[], label?: string): GlossNode | und
 }
 
 /** `/w/` + host + hosted `/b/`: `[[w | g] | b]`; as-of or likeness pair `[[w | b] | g]`; adjectives on `/b/` nest with it. */
-function gPackage(cur: Cursor, pack: GPackage): GlossNode | undefined {
+function adjectivePackage(cur: Cursor, pack: AdjectivePackage): GlossNode | undefined {
   const mods = pack.modifiers.map((m) => cur.take(m));
   const asOf = pack.asOf ? group([cur.take(pack.asOf.word), cur.take(pack.asOf.bound)]) : undefined;
   const likeness = pack.likeness ? group([cur.take(pack.likeness.word), cur.take(pack.likeness.bound)]) : undefined;
   const host = group([...mods, asOf, likeness, cur.take(pack.word)]);
   if (!pack.hosted) return host;
   const bound = boundSlot(cur, pack.hosted.bound, pack.hosted.boundJoin);
-  return group([host, group([bound, cur.take(pack.hosted.amount), ...(pack.hosted.adjs ?? []).map((adj) => gPackage(cur, adj))])]);
+  return group([host, group([bound, cur.take(pack.hosted.amount), ...(pack.hosted.adjs ?? []).map((adj) => adjectivePackage(cur, adj))])]);
 }
 
 function hUnit(cur: Cursor, unit: HUnit): GlossNode | undefined {
@@ -78,7 +78,7 @@ function hUnit(cur: Cursor, unit: HUnit): GlossNode | undefined {
   // `thoyem thul blarl`: the join sits between, so `barl` stays flat after it, as the dependent's stand-in.
   if (unit.hosted?.afterJoin) return host;
   const bound = boundSlot(cur, unit.hosted?.bound, unit.hosted?.boundJoin);
-  const adjs = (unit.hosted?.adjs ?? []).map((adj) => gPackage(cur, adj));
+  const adjs = (unit.hosted?.adjs ?? []).map((adj) => adjectivePackage(cur, adj));
   if (!unit.hosted?.amount && !unit.hosted?.grounds && adjs.length === 0) return group([host, bound]);
   return group([host, group([bound, cur.take(unit.hosted?.amount), cur.take(unit.hosted?.grounds), ...adjs])]);
 }
@@ -91,13 +91,13 @@ function boundSlot(cur: Cursor, bound: LexWord | undefined, join: BoundJoin | un
 }
 
 function shared(cur: Cursor, item: CoordShared): GlossNode | undefined {
-  return item.word.pos === ROLE.adjective ? gPackage(cur, item as GPackage) : hUnit(cur, item as HUnit);
+  return item.word.pos === ROLE.adjective ? adjectivePackage(cur, item as AdjectivePackage) : hUnit(cur, item as HUnit);
 }
 
 function npPackage(cur: Cursor, pack: NpPackage): GlossNode | undefined {
-  const gl = pack.glAdjs.map((adj) => gPackage(cur, adj));
+  const gl = pack.glAdjs.map((adj) => adjectivePackage(cur, adj));
   const head = cur.take(pack.head);
-  const adjs = pack.adjCoord ? gCoordNodes(cur, pack.adjCoord) : pack.adjs.map((adj) => gPackage(cur, adj));
+  const adjs = pack.adjCoord ? adjectiveCoordNodes(cur, pack.adjCoord) : pack.adjs.map((adj) => adjectivePackage(cur, adj));
   return group([...gl, head, ...adjs, cur.take(pack.tag)]);
 }
 
@@ -141,8 +141,8 @@ function fences<T>(
   return acc;
 }
 
-function gCoordNodes(cur: Cursor, coord: GCoord): GlossNode[] {
-  return fences(cur, coord.parts, (item) => (item.kind === "adj" ? gPackage(cur, item.adj) : island(cur, item.island)));
+function adjectiveCoordNodes(cur: Cursor, coord: AdjectiveCoord): GlossNode[] {
+  return fences(cur, coord.parts, (item) => (item.kind === "adj" ? adjectivePackage(cur, item.adj) : island(cur, item.island)));
 }
 
 function np(cur: Cursor, coord: NpCoord): GlossNode[] {
@@ -168,10 +168,10 @@ function unitNodes(cur: Cursor, unit: Unit): GlossNode[] {
         const verb = hosted ? group([cur.take(w), cur.take(hosted.hosted.bound)]) : cur.take(w);
         return preNodes.length > 0 ? group([...preNodes, verb]) : verb;
       }, undefined, (part) => unitListNodes(cur, (part as VpCoord["parts"][number]).sharedUnits ?? []));
-    case "gCoord":
-      return gCoordNodes(cur, unit.coord);
+    case "adjectiveCoord":
+      return adjectiveCoordNodes(cur, unit.coord);
     case "predicate":
-      return one(gPackage(cur, unit.adj));
+      return one(adjectivePackage(cur, unit.adj));
     case ROLE.adverb:
       return one(hUnit(cur, unit.unit));
     case "linker":
@@ -214,7 +214,7 @@ type NodeKind = "plain" | "landmark";
  * or, after a landmark (a hook pair or a hosted host), inside the landmark's `/b/` (`[in | [bl-village | [near | bl-speaker]]]`).
  * Right after another pair (`after`), it goes inside that pair's landmark, however deep the pair sits: a chain nests, each
  * hook on the nearest noun before it (`[z-dog | [used-by | [bl-Azozon | [used-by | bl-Alazun]]]]`, social-ties.md#genitive);
- * `after` is also the `/ɡ/` word of the noun before it whose hosted list the hook is SHARED on ({@link sharedHostNode}).
+ * `after` is also the `/ɡ/` word of the noun before it whose hosted list or landmark the hook describes ({@link sharedHostNode}).
  */
 function attachLeft(out: GlossNode[], kinds: NodeKind[], pair: GlossNode, after?: GlossNode): void {
   const last = out.pop()!;
@@ -267,23 +267,37 @@ function subjectAndPredicate(cur: Cursor, clause: Clause): GlossNode[] | undefin
   const pack = item.package;
   const preds = predicateAdjs(clause, pack.adjs);
   if (preds.length === 0) return undefined;
-  const gl = pack.glAdjs.map((adj) => gPackage(cur, adj));
-  const own = pack.adjs.filter((adj) => !preds.includes(adj)).map((adj) => gPackage(cur, adj));
+  const gl = pack.glAdjs.map((adj) => adjectivePackage(cur, adj));
+  const own = pack.adjs.filter((adj) => !preds.includes(adj)).map((adj) => adjectivePackage(cur, adj));
   const subject = group([...gl, cur.take(pack.head), ...own]);
-  const predicate = group(preds.map((adj) => gPackage(cur, adj)));
+  const predicate = group(preds.map((adj) => adjectivePackage(cur, adj)));
   return [subject, predicate].filter((n): n is GlossNode => n !== undefined);
 }
 
 /**
  * The bracket of a noun's `/ɡ/` word whose hosted list the hook after the noun is SHARED on ({@link sharedHookJoin}):
- * `[g-like | [bl-dog | bl-cat | b-and]]`, the noun's last word, or the clause's predicate (`first`). Undefined when the
+ * `[g-like | [bl-dog | bl-cat | b-and]]`, the noun's last word, or the clause's predicate (`first`); or of the `/ɡ/`
+ * word whose one landmark an extra-noun hook describes: `[g-IDENTITY | [bl-cat | [in | bl-house]]]`. Undefined when the
  * hook is on the noun itself or on a role's list.
  */
 function sharedHostNode(before: Unit | undefined, hook: Extract<Unit, { kind: "hook" }>, node: GlossNode | undefined, first: boolean): GlossNode | undefined {
   if (before?.kind !== "np" || !node) return undefined;
   const join = sharedHookJoin(before, hook.job);
-  if (!join || before.coord.parts.some((part) => part.join === join)) return undefined;
+  if (join ? before.coord.parts.some((part) => part.join === join) : hook.job !== "extraNoun" || !endsInLandmark(before)) return undefined;
   return first || node.t !== "group" ? node : node.kids.at(-1);
+}
+
+/** Whether a noun phrase ends in the one landmark that a `/ɡ/` word of it hosts. */
+function endsInLandmark(np: Extract<Unit, { kind: "np" }>): boolean {
+  let last: LexWord | undefined;
+  let landmark: LexWord | undefined;
+  visitUnit(np, {
+    word: (word) => void (last = word),
+    exit: (node) => {
+      if (node.kind === "adjectivePackage" && node.pkg.hosted) landmark = last;
+    },
+  });
+  return !!last && last === landmark;
 }
 
 /** Clause units, then the sentence a stand-in opens. */
@@ -366,8 +380,8 @@ function leftEdgeNodes(cur: Cursor, left: LeftEdge): GlossNode[] {
     // A call or reaction groups with what describes it (`[gl-Aluden | y-Ohu]`, `[y-Ohu | g-Aluden]`, `[w-very | y-amazement]`).
     const call = left.vocatives.indexOf(word);
     const mods = call >= 0 ? left.vocativeAdjs?.[call] : left.interjectionMods?.[left.interjections.indexOf(word)];
-    const gl = (mods?.glAdjs ?? []).map((adj) => gPackage(cur, adj));
-    const n = group([...gl, ...(mods?.w ?? []).map((m) => cur.take(m)), cur.take(word), ...(mods?.adjs ?? []).map((adj) => gPackage(cur, adj))]);
+    const gl = (mods?.glAdjs ?? []).map((adj) => adjectivePackage(cur, adj));
+    const n = group([...gl, ...(mods?.w ?? []).map((m) => cur.take(m)), cur.take(word), ...(mods?.adjs ?? []).map((adj) => adjectivePackage(cur, adj))]);
     if (n) out.push(n, word.at);
   }
   // Each hook groups with the `/w/` words right before it.

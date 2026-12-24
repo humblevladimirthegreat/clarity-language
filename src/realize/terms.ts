@@ -228,6 +228,10 @@ const isRelationWord = (detail: MeaningDetail, pos: LeafFront): boolean =>
 export function plainWord(detail: MeaningDetail, pos: LeafFront, root: string | undefined, tables: ClassifyTables): string {
   // A tone mark on the word (tone-marks.md#showing-your-tone: `zual ?godozel`) is written in front of it, as on a noun.
   const tones = (detail.frames ?? []).filter((frame) => toneOf(frame));
+  // Its degree words go before a resume as before any word (very-and-slightly.md#grading-a-quality: `welazem gowuror`).
+  const { details = [], ...alone } = detail;
+  const degreesOnly = details.length > 0 && details.every((d) => d.key !== "slot:asOf" && d.key !== "slot:likeness");
+  if (detail.values["ending"] === ENDING.resume && degreesOnly && (detail.frames?.length ?? 0) === tones.length) return unit([...details.map((d) => degreeLeaf(d, detail.key, tables)), plainWord(alone, pos, root, tables)]);
   // A resume of any word on any letter (`hewer` after `hewem`, say-people-places.md: `gelazer` after `welazem`); its pronoun
   // names the word it resumes.
   const plain = !detail.content && !detail.details?.length && (detail.frames?.length ?? 0) === tones.length && (!detail.hosted || detail.hosted.kind === "pronoun");
@@ -485,9 +489,9 @@ function adjective(detail: MeaningDetail, prev: MeaningDetail | undefined, plain
     return termHook(detail, tables);
   }
   // Joined adjectives (joins.md: `zodozel gonumul gelazem gal`, `[z-dog | [g-angry | g-big | g-and]]`), the list as a predicate is,
-  // after the noun as `sentence.unit.gCoord` names (`afterHost`).
-  if (detail.key === "unit:gCoord" && detail.hosted?.kind === "list" && !detail.details?.length && !detail.frames?.length && !detail.content) {
-    onlyOnSide("sentence.unit.gCoord", "after", "joined adjectives");
+  // after the noun as `sentence.unit.adjectiveCoord` names (`afterHost`).
+  if (detail.key === "unit:adjectiveCoord" && detail.hosted?.kind === "list" && !detail.details?.length && !detail.frames?.length && !detail.content) {
+    onlyOnSide("sentence.unit.adjectiveCoord", "after", "joined adjectives");
     return predicateTerm(detail.hosted, tables);
   }
   // A join relation after its noun (join-relations.md#join-relations: `zugedal gan bluwedal vowurol.`).

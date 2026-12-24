@@ -354,7 +354,7 @@ export type Hosted = {
   /** Number word right after the hosted `/b/` (measure amount, e.g. a signed time offset). */
   amount?: LexWord;
   /** Plain adjectives after the hosted pair describe the landmark, not the host's noun. */
-  adjs?: GPackage[];
+  adjs?: AdjectivePackage[];
   /** `barl` after an evidential's offset: the next sentence is the grounds (evidentiality.md#evidence-clause). */
   grounds?: LexWord;
   /** A stance join sits between the host and its `barl` (`thoyem thul barl`), closing the stance words before it: the join's {@link HUnit.closes} holds this host's position. */
@@ -362,7 +362,7 @@ export type Hosted = {
 };
 
 /** An adjective with what attaches to it: its hosted `/b/`, the `/w/` words that grade it, and an as-of or likeness pair. */
-export type GPackage = {
+export type AdjectivePackage = {
   word: LexWord;
   hosted?: Hosted;
   /** The `/w/` words that grade it. */
@@ -374,7 +374,7 @@ export type GPackage = {
 };
 
 /** What describes one call or reaction: the `gl-` adjectives before it, `/w/` words right before it, and the plain adjectives after it. */
-export type TurnWordMods = { glAdjs: GPackage[]; w?: LexWord[]; adjs: GPackage[] };
+export type TurnWordMods = { glAdjs: AdjectivePackage[]; w?: LexWord[]; adjs: AdjectivePackage[] };
 
 /** The head word of a noun phrase. */
 export type NpHead = LexWord;
@@ -382,21 +382,21 @@ export type NpHead = LexWord;
 /** A noun phrase: its head, the adjectives on it, and a tag that names it. */
 export type NpPackage = {
   /** The `gl-` adjectives before the head, in text order, each leaning on it (left-bound-adjectives.md#left-bound-adjectives). */
-  glAdjs: GPackage[];
+  glAdjs: AdjectivePackage[];
   head: NpHead;
   /** Every adjective on the head, flat (including those inside `adjCoord` islands). */
-  adjs: GPackage[];
+  adjs: AdjectivePackage[];
   /** Present when the adjectives form a joined list (`garedel gumuzem gul gelem gal`): order and fences. */
-  adjCoord?: GCoord;
+  adjCoord?: AdjectiveCoord;
   /** Tag pronoun **-l** right after the phrase in the same role: names it (`zodogal zwal`, tag-pronouns.md#naming-with-a-tag). */
   tag?: LexWord;
 };
 
 /** One item of an adjective list: an adjective or a scope island. */
-export type GItem = { kind: "adj"; adj: GPackage } | { kind: "island"; island: IslandUnit };
+export type GItem = { kind: "adj"; adj: AdjectivePackage } | { kind: "island"; island: IslandUnit };
 
 /** A `/ɡ/` list with right-close fences, attributive (on a noun package) or predicate (its own unit). */
-export type GCoord = {
+export type AdjectiveCoord = {
   parts: { items: GItem[]; join?: LexWord; shared: CoordShared[]; joinModifiers?: LexWord[] }[];
 };
 
@@ -420,10 +420,10 @@ export type HUnit = {
  * its PoS: how many `/ɡ/`, how often `/h/`, how late `/b/` (comparatives.md § amount / frequency / time scale).
  * The ordinary `/ɡ/` or `/h/` shape, tagged; a `/b/` scale has no hosted slot.
  */
-export type ScaleShared = (GPackage | HUnit) & { kind: "scale" };
+export type ScaleShared = (AdjectivePackage | HUnit) & { kind: "scale" };
 
 /** A word right after a list's join that the whole list shares: an adjective, an `/h/` or `/th/` word, or a scale. */
-export type CoordShared = GPackage | HUnit | ScaleShared;
+export type CoordShared = AdjectivePackage | HUnit | ScaleShared;
 
 /** One item of a noun list: a noun phrase, a scope island, or a bar. */
 export type NpItem =
@@ -501,7 +501,7 @@ export type OdoDependent = {
 export type Unit =
   | { kind: "np"; coord: NpCoord }
   | { kind: "vp"; coord: VpCoord }
-  | { kind: "predicate"; adj: GPackage }
+  | { kind: "predicate"; adj: AdjectivePackage }
   | { kind: Extract<Pos, "adverb">; unit: HUnit }
   | { kind: "linker"; word: LexWord }
   | {
@@ -525,7 +525,7 @@ export type Unit =
   | { kind: "writingSpan"; word: LexWord }
   | { kind: "island"; island: IslandUnit }
   | { kind: "clauseCoord"; coord: ClauseCoord }
-  | { kind: "gCoord"; coord: GCoord };
+  | { kind: "adjectiveCoord"; coord: AdjectiveCoord };
 
 /** A clause: its units in spoken order, and the sentence that fills its stand-in. */
 export type Clause = {
@@ -538,7 +538,7 @@ export type Clause = {
    * (`zazozon guzemel thahum blarl …`, *Azozon is sleepy because …*; predication.md#classification-property,
    * nested-dependents.md#nested-dependents).
    */
-  predicateAdj?: GPackage;
+  predicateAdj?: AdjectivePackage;
 };
 
 /** One sentence body: its clause, the linker or topic marker before it, and the mark that ends it. */
@@ -708,7 +708,7 @@ export type SharedRole =
 export type SharedRecord = {
   join: LexWord;
   role: SharedRole;
-  shared: GPackage | HUnit | ScaleShared;
+  shared: AdjectivePackage | HUnit | ScaleShared;
 };
 
 /**

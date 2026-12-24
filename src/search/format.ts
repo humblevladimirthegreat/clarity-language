@@ -4,11 +4,11 @@
  * CLI's `ask --grouped` prints it. Browser-safe: no Node APIs.
  */
 import { stepWords } from "./headings.js";
-import type { SearchMatch, SearchResult } from "./search.js";
+import { forceTally, type SearchMatch, type SearchResult } from "./search.js";
 
 function matchLines(m: SearchMatch, fill: boolean): string[] {
   const place = `  sentence ${m.sentence}, turn ${m.turn}${m.speaker ? ` (${m.speaker})` : ""}: ${m.text ?? m.match.reading.id}`;
-  const labels = [...m.evidenceLabels, ...m.switchLabels, m.inForce ? "in force" : "former"];
+  const labels = [...m.evidenceLabels, ...m.switchLabels, m.force];
   return [
     place,
     ...(fill ? [`    answer ${m.answer.map((a) => `${a.at} = ${a.text}`).join(", ")}`] : []),
@@ -28,11 +28,11 @@ export function formatSearch(result: SearchResult): string[] {
     out.push(`Not read (${result.notRead.length})`);
     for (const n of result.notRead) out.push(`  turn ${n.turn}: ${n.text}`, ...n.what.map((w) => `    ${w.split("\n")[0]}`));
   }
-  const { byOwner, byHand, inForce, former } = result.tally;
+  const { byOwner, byHand } = result.tally;
   out.push(
     `by owner: ${Object.entries(byOwner).map(([k, n]) => `${k} ${n}`).join(", ") || "none"}`,
     `by hand: first-hand ${byHand.first}, by report ${byHand.report}, not stated ${byHand["not stated"]}`,
-    `in force ${inForce}, former ${former}`,
+    forceTally(result.tally),
   );
   return out;
 }

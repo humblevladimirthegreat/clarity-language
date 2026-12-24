@@ -1,7 +1,7 @@
 /** Role pointers: what a role or content pointer binds among the fillers and anchors of the clauses in play (pronouns.md#role-pointers). */
 
 import type { FormInventory } from "../forms/inventory.js";
-import { isSharedHUnit, isSharedGPackage, isScaleShared } from "./ast-walk.js";
+import { isSharedHUnit, isSharedAdjectivePackage, isScaleShared } from "./ast-walk.js";
 import { isClauseAdverb } from "./classify.js";
 import { linkerEnglish } from "./linkers.js";
 import { type Filler, type Anchor, type Ctx, type OpenClause, isNounSlot, nameKey } from "./resolve.js";
@@ -104,7 +104,7 @@ export function anchorOf(clause: Clause): Anchor | undefined {
       case "predicate":
         gPredicate ??= { word: unit.adj.word, hosted: unit.adj.hosted };
         return;
-      case "gCoord": {
+      case "adjectiveCoord": {
         const adj = unit.coord.parts[0]?.items.find((item) => item.kind === "adj");
         if (adj?.kind === "adj") gPredicate ??= { word: adj.adj.word, hosted: adj.adj.hosted };
         return;
@@ -115,7 +115,7 @@ export function anchorOf(clause: Clause): Anchor | undefined {
         if (unit.coord.level === ROLE.subject) {
           fillers.subject ??= filler;
           // A join with a shared `/ɡ/` and no verb (`zazawan zalahen zel gamadam`): the `/ɡ/` is the predicate.
-          const shared = unit.coord.parts.flatMap((part) => part.shared).find(isSharedGPackage);
+          const shared = unit.coord.parts.flatMap((part) => part.shared).find(isSharedAdjectivePackage);
           if (shared && !isScaleShared(shared)) sharedPredicate ??= { word: shared.word, hosted: shared.hosted };
         }
         else if (unit.coord.level === ROLE.object) fillers.object ??= filler;

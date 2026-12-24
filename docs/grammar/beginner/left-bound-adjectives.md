@@ -22,7 +22,7 @@ Inbound links: npm run page-refs -- left-bound-adjectives.md
 ### Adjectives before the noun (`gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted}) {#left-bound-adjectives}
 <!-- Agent summary: `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} adjective = `/ɡ/` + `l`{data-form=form.wordMark.hosted} + root + ending; it describes the next noun, not the one before, and means the same as the plain `/ɡ/` word after the noun (`glonumul zodozel` = `zodozel gonumul` = an angry dog). The plain `/ɡ/` word after the noun is the usual form; use `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} for meter or emphasis, or to free the spot after the noun for another adjective (`glonumul zodozel gelazem`). Several `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} words can stand before one noun, each describing it (`glonumul glelazem zodozel` = `zodozel gonumul gelazem`). Between two nouns the `l`{data-form=form.wordMark.hosted} decides which noun is described: `zodozel gonumul dogozel vayebel.` = an angry dog sees a cat; `zodozel glonumul dogozel vayebel.` = a dog sees an angry cat. Near miss: in a sentence with a verb, a plain `/ɡ/` word before every noun has no reading; put the adjective first with `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} (`glonumul zodozel vowurol.`). Attachment (clause.md#role-letters): plain `/ɡ/` binds left, `gl-`{data-form=form.roleLetter.adjective+form.wordMark.hosted} binds right, to the next noun; its `l`{data-form=form.wordMark.hosted} = bound by position, like `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted}'s but toward the next word. A `/w/` word still goes immediately before it (`welazem glonumul zodozel`); a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word it hosts still follows it. A noun must follow: with none, use a plain `/ɡ/` word after the noun. The noun may be a call (`glonumul yalazun.`). On `/b/`, `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} is a different job, not a different order. -->
 <!-- grammar-rows (generated: npm run grammar-rows -- --render --write; do not edit)
-stamp: #left-bound-adjectives | rows 76217ba1e909 | prose 74ae91e17317 | confirmed by agent 2026-12-24, prose unchanged
+stamp: #left-bound-adjectives | rows ab401f91b34a | prose 74ae91e17317 | confirmed by agent 2026-12-24, prose unchanged
 rows: 3 (src/grammar/clause/modifiers.ts)
 row word.gl | word | allowed
   slot: g
@@ -32,7 +32,7 @@ row word.gl | word | allowed
   teach: glonumul zodozel vowurol. ; glonumul zodozel gelazem vowurol. ; zodozel glonumul dogozel vayebel. ; glonumul glelazem zodozel vowurol. ; gl<rouge> zodozel vowurol. ; gl(gerulol) zodozel gamezem vowurol. ; glonumul zodozel
 row predicateBeforeNoun | placement | open | rejects predicateBeforeNoun
   slot: unit predicate !hosts
-  at: clauseStart (when after unit vp [required, not adjacent]; skip unit h|hook|linker|writingSpan|island|clauseCoord|gCoord)
+  at: clauseStart (when after unit vp [required, not adjacent]; skip unit h|hook|linker|writingSpan|island|clauseCoord|adjectiveCoord)
   note: A plain `/ɡ/` ahead of every noun in a clause with a verb: a plain `/ɡ/` describes the noun before it, and the `gl-` word puts an adjective first.
   advice: To put the adjective first, use `gl-` (`glonumul zodozel vowurol.`).
   also cites: clause.md#role-letters

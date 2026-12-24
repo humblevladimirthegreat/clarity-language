@@ -159,8 +159,8 @@ describe("sentence-parser synthetic", () => {
 
   it("splits a kind word's joined predicate from its noun with /h/ words before or after (label-reach.md#how-firmly-a-kind-holds)", () => {
     for (const [text, kinds] of [
-      ["zazozon godozel gul hual.", ["np", "gCoord", ROLE.adverb]],
-      ["hual zazozon godozel gul.", [ROLE.adverb, "np", "gCoord"]],
+      ["zazozon godozel gul hual.", ["np", "adjectiveCoord", ROLE.adverb]],
+      ["hual zazozon godozel gul.", [ROLE.adverb, "np", "adjectiveCoord"]],
     ] as const) {
       const units = parseSentenceTokens(tokens(text), tables).utterances[0]!.bodies[0]!.clause.units;
       assert.deepEqual(units.map((u) => u.kind), kinds, text);

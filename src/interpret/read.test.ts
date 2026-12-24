@@ -145,6 +145,10 @@ describe("reader: claim, links and nesting", () => {
   it("lists nested readings with allReadings", () => {
     const readings = allReadings(read("z-Azozon | v-tell | d-CITE[z-Alazun | v-walk]"));
     assert.equal(readings.length, 2);
+    // A hinge's condition is on its frame, not in the claim; what the reader could not place there is found too.
+    const unread = (text: string) => allReadings(readText(text, tables)).map((r) => r.unread.map((u) => u.reason));
+    assert.deepEqual(unread("zual ganozal vavobol thohem blarl zanozar vowurol."), [[], []]);
+    assert.deepEqual(unread("zodozel vowurol thohem blarl zalazun d[xezem zazozon vehohel.] varuyol."), [[], ["quoteParse"]]);
   });
 });
 
@@ -217,7 +221,7 @@ describe("reader: every word in one place (R6a coverage fixes)", () => {
     const reading = placed("[z-dog | [g-red | SCOPE[g-small | g-not] | g-and]] | v-walk");
     const subject = reading.claim.roles.subject;
     assert.ok(subject?.kind === "thing");
-    const adjectives = list(subject.details.find((d) => d.key === "unit:gCoord")?.hosted);
+    const adjectives = list(subject.details.find((d) => d.key === "unit:adjectiveCoord")?.hosted);
     assert.equal(adjectives.members.length, 2);
   });
 });

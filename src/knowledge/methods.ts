@@ -8,6 +8,7 @@ import { commandFrames } from "../interpret/run.js";
 import { compoundHeads } from "../interpret/steps.js";
 import type { Detail, Reading, Term } from "../interpret/types.js";
 import type { ClassifyTables } from "../parse/classify.js";
+import { isCall, isHow, taskOf } from "./entry-type.js";
 import { filled, meets, shapesOf } from "./rule-map.js";
 
 /** A line of a task's description: its label, `<task>.how` or `<task>.call`, and its Ageben. */
@@ -52,10 +53,14 @@ function does(task: Reading, step: Reading, kinds: ReadonlyMap<string, ReadonlyS
 }
 
 /**
- * Each way that methods lead back to themselves, as their labels from one round to itself again (`a.how`, `b.how`,
- * `a.how`). A step not to take uses nothing. Every set of methods that use each other gives at least one.
+ * Each way that the methods of a pack or a store lead back to themselves, as their labels from one round to itself again
+ * (`a.how`, `b.how`, `a.how`). A step not to take uses nothing. Every set of methods that use each other gives at least
+ * one. The lines of a task with no method, and those that describe no task, take no part.
  */
-export function methodCycles(lines: readonly TaskLine[], tables: ClassifyTables): string[][] {
+export function methodCycles(entries: readonly TaskLine[], tables: ClassifyTables): string[][] {
+  const known = new Set(entries.filter((e) => isHow(e.id)).map((e) => taskOf(e.id)));
+  if (!known.size) return [];
+  const lines = entries.filter((e) => known.has(taskOf(e.id)) && (isHow(e.id) || isCall(e.id)));
   const records = readActions(lines.map(({ id, text }) => `@ ${id}\n${text}\n`).join("\n"), tables);
   const methods = records.flatMap((r) => r.hows.map((how): Method => ({ id: how.entry.label, how, tasks: r.calls.length ? r.calls.map((c) => c.reading) : [how.result] })));
   const uses = new Map(
@@ -77,6 +82,9 @@ export function methodCycles(lines: readonly TaskLine[], tables: ClassifyTables)
   for (const m of methods) follow(m, []);
   return cycles;
 }
+
+/** What is wrong with a method in such a cycle, after its label. */
+export const cycleFault = (cycle: readonly string[]): string => `${cycle[0]}: a method may not use itself, directly or through others: ${cycle.join(", ")}`;
 
 /**
  * The step of a method's gloss that holds an act word or a blank. The grammar takes neither inside a clause, so such a

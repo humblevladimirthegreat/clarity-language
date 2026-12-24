@@ -32,7 +32,7 @@
 import { invariant } from "../assert.js";
 import { sentenceBeforeReply, verblessKind, type VerblessContext } from "../parse/verbless.js";
 import { clauseScopes, isWord, restrictorOccasions, wordsUnder } from "../parse/scope.js";
-import type { Clause, GPackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
+import type { Clause, AdjectivePackage, Hosted, HUnit, LexWord, ParseResult, Unit, VpCoord } from "../parse/types.js";
 import { classOf } from "./classes.js";
 import { wordKey, type Ctx } from "./read-context.js";
 import { citedRole, hostOf, loneDenial, personTerms, userReply } from "./read-reply.js";
@@ -178,7 +178,7 @@ function replacedBy(clause: Clause, said: readonly Unit[]): Unit[] {
   for (const unit of said) {
     if (unit.kind === "np" && !spoken(unit)[0]?.bl) roles.add(unit.coord.level);
     else if (unit.kind === "vp") verb = true;
-    else if (unit.kind === "predicate" || unit.kind === "gCoord") predicate = true;
+    else if (unit.kind === "predicate" || unit.kind === "adjectiveCoord") predicate = true;
     else if (unit.kind === ROLE.adverb && isRestrictor(unit.unit.word)) restricts = true;
     else if (unit.kind === ROLE.adverb && unit.unit.word.reading === "ability") ables.add(wordKey(unit.unit.word));
   }
@@ -187,7 +187,7 @@ function replacedBy(clause: Clause, said: readonly Unit[]): Unit[] {
   const gone = clause.units.filter((unit) => {
     if (unit.kind === "np") return !spoken(unit)[0]?.bl && roles.has(unit.coord.level);
     if (unit.kind === "vp") return verb;
-    if (unit.kind === "predicate" || unit.kind === "gCoord") return predicate;
+    if (unit.kind === "predicate" || unit.kind === "adjectiveCoord") return predicate;
     if (unit.kind !== ROLE.adverb) return false;
     const word = unit.unit.word;
     if (restricts && isRestrictor(word)) {
@@ -235,13 +235,13 @@ function fill(build: Build, root: Clause, blank: LexWord, group: readonly Unit[]
     return put(unit, fillers.map((filler) => (filler.kind === "np" && filler.coord.level !== level ? { ...filler, coord: { ...filler.coord, level } } : filler)));
   }
   if (unit.kind === "vp" && blank.pos === ROLE.verb) return put(unit, [...group]);
-  if (unit.kind === "gCoord" && blank.pos === ROLE.adjective) return put(unit, [...group]);
+  if (unit.kind === "adjectiveCoord" && blank.pos === ROLE.adjective) return put(unit, [...group]);
   if (unit.kind === "predicate" && unit.adj.word === blank) return put(unit, [...group]);
   if (unit.kind === ROLE.adverb && unit.unit.word === blank) return put(unit, [...group]);
   const [only, ...more] = group;
   if (!only || more.length) return false;
   if (blank.pos === ROLE.adjective && only.kind === "predicate") {
-    const [asked] = nodesWhere(unit, (node): node is GPackage => isGraded(node) && node.word === blank);
+    const [asked] = nodesWhere(unit, (node): node is AdjectivePackage => isGraded(node) && node.word === blank);
     return asked ? put(asked, only.adj) : false;
   }
   if (only.kind !== "np") return false;

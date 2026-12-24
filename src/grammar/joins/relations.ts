@@ -162,7 +162,7 @@ export const grammar = {
       ],
     },
     {
-      id: "sentence.gPackage.boundJoinTail",
+      id: "sentence.adjectivePackage.boundJoinTail",
       idKey: "slot:boundJoin",
       shape: "placement",
       summary: "hosted /b/ slot on /ɡ/ filled by a join",

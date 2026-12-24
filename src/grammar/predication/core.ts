@@ -14,7 +14,7 @@ export const grammar = {
     // ---- the clause-level `/ɡ/`: the predicate (Translator.claim reads it) ----
     {
       // The last bare `/ɡ/` of a verbless clause is the predicate; an earlier one is an adjective on the noun
-      // (`sentence.npPackage.gPackage`, clause/modifiers.ts).
+      // (`sentence.npPackage.adjectivePackage`, clause/modifiers.ts).
       id: "sentence.unit.predicate",
       shape: "placement",
       placement: {
@@ -177,7 +177,7 @@ export const grammar = {
     // anchored, on the section that teaches a hosted `bl-` word after any host (clause.md#extra-nouns); IDENTITY's
     // label is one use of it, and a further cite.
     {
-      id: "sentence.gPackage.B",
+      id: "sentence.adjectivePackage.B",
       shape: "placement",
       summary: "hosted /b/ after /ɡ/",
       at: ["hosted"],
@@ -299,13 +299,13 @@ export const grammar = {
       { anchor: "predication.md#in-progress", says: "One way: *is walking* gives *walks* and clashes with *doesn't walk*; *walks* does not give *is walking*.", name: "one-way-is", kind: "pending", why: "what follows from an event root (the user's decision 3 of story solver-reading-rulings): no solver row gives it yet, since no field states a root's sense as an event" },
     ],
     order: [
-      { anchor: "predication.md#property-is-adj", order: ["sentence.unit.predicate#x-is-adj", "sentence.npPackage.gPackage (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#several-bare-words", "predicateAfterVerb", "word.ending.abstract (src/grammar/endings.ts)"] },
+      { anchor: "predication.md#property-is-adj", order: ["sentence.unit.predicate#x-is-adj", "sentence.npPackage.adjectivePackage (src/grammar/clause/modifiers.ts)", "sentence.unit.predicate#several-bare-words", "predicateAfterVerb", "word.ending.abstract (src/grammar/endings.ts)"] },
       { anchor: "predication.md#classification", order: ["sentence.unit.predicate#x-is-kind", "sentence.unit.predicate#with-quality-after", "noise", "sentence.npPackage.Z (src/grammar/clause/core.ts)"] },
-      { anchor: "predication.md#in-progress", order: ["reader sentence.npPackage.gPackage#event-root-walk (src/grammar/clause/modifiers.ts)", "reader sentence.npPackage.gPackage#same-root-as (src/grammar/clause/modifiers.ts)", "pending#one-way-is", "reader sentence.npPackage.gPackage#ending-picks-sense (src/grammar/clause/modifiers.ts)", "sentence.npPackage.gPackage (src/grammar/clause/modifiers.ts)", "pending#thing-root-on"] },
+      { anchor: "predication.md#in-progress", order: ["reader sentence.npPackage.adjectivePackage#event-root-walk (src/grammar/clause/modifiers.ts)", "reader sentence.npPackage.adjectivePackage#same-root-as (src/grammar/clause/modifiers.ts)", "pending#one-way-is", "reader sentence.npPackage.adjectivePackage#ending-picks-sense (src/grammar/clause/modifiers.ts)", "sentence.npPackage.adjectivePackage (src/grammar/clause/modifiers.ts)", "pending#thing-root-on"] },
       { anchor: "predication.md#existence", order: ["reading.existence#there-is-x", "reading.existence#always-write-verb", "reading.existence#yes-no-question", "sentence.unit.predicate"] },
       { anchor: "predication.md#identity", order: ["overlay.identity.adjective#two-labels-for", "joinlessRun (src/grammar/joins/lists.ts)", "sentence.unit.predicate", "overlay.identity.adjective#no-word-after"] },
-      { anchor: "label-reach.md#how-firmly-a-kind-holds", order: ["sentence.unit.predicate", "sentence.gPackage.W (src/grammar/clause/modifiers.ts)", "restrictor.always (src/grammar/restrictors/core.ts)", "joinSeries.not (src/grammar/joins/lists.ts)", "sentence.unit.hCoord#placement-follows-attachment (src/grammar/clause/modifiers.ts)", "sentence.unit.hCoord#has-operand-reach (src/grammar/clause/modifiers.ts)", "sentence.unit.hCoord#english-can-put (src/grammar/clause/modifiers.ts)"] },
-      { anchor: "label-reach.md#identity-endings", order: ["sentence.gPackage.B#identity-first-label", "overlay.identity.adjective", "sentence.gPackage.B#leave-match-open", "choose overlay.identity.adjective", "joinSeries.not (src/grammar/joins/lists.ts)", "reading.looseIdentityHostless", "sentence.npPackage.gPackage (src/grammar/clause/modifiers.ts)", "sentence.gPackage.B#ordinary-noun-coin"] },
+      { anchor: "label-reach.md#how-firmly-a-kind-holds", order: ["sentence.unit.predicate", "sentence.adjectivePackage.W (src/grammar/clause/modifiers.ts)", "restrictor.always (src/grammar/restrictors/core.ts)", "joinSeries.not (src/grammar/joins/lists.ts)", "sentence.unit.adverbCoord#placement-follows-attachment (src/grammar/clause/modifiers.ts)", "sentence.unit.adverbCoord#has-operand-reach (src/grammar/clause/modifiers.ts)", "sentence.unit.adverbCoord#english-can-put (src/grammar/clause/modifiers.ts)"] },
+      { anchor: "label-reach.md#identity-endings", order: ["sentence.adjectivePackage.B#identity-first-label", "overlay.identity.adjective", "sentence.adjectivePackage.B#leave-match-open", "choose overlay.identity.adjective", "joinSeries.not (src/grammar/joins/lists.ts)", "reading.looseIdentityHostless", "sentence.npPackage.adjectivePackage (src/grammar/clause/modifiers.ts)", "sentence.adjectivePackage.B#ordinary-noun-coin"] },
     ],
   },
 } satisfies GrammarFile;
