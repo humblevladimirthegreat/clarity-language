@@ -7252,7 +7252,7 @@
     "tracked": true
   },
   "src/interpret/read-clauses.test.ts": {
-    "hash": "3b31b0b20d72",
+    "hash": "03845a3a9879",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
