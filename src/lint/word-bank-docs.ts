@@ -13,7 +13,7 @@ import { senseLabel } from "../parse/morph-gloss-labels.js";
 import { parseWord, WordParseError } from "../forms/word.js";
 import { lineNumberAt } from "../retie/tokens.js";
 import { fillSelf, hasSelfSlot } from "../learner-name.js";
-import { collectExamples } from "../find/examples.js";
+import { collectPageSpans, CORPUS_PARSER } from "../find/examples.js";
 import { practiceRanges } from "./practice-sections.js";
 import { normalizeEnglish } from "../lexicon-published-lint.js";
 import { bankRows, practiceBank, findRootsTable, decodeEntities, isForeignPayload, foreignPayload, drillStartOf, vocabUses, bankRoots } from "./word-bank-tables.js";
@@ -255,10 +255,12 @@ export function lintWordBankUsage(text: string, tables: ClassifyTables): WordBan
   // `SELF` fills as the default learner root, so the `SELFn` row covers `SELF` uses.
   const filled = fillSelf(text);
   const lines = filled.split(/\r?\n/);
+  const ranges = practiceRanges(lines);
+  if (ranges.length === 0) return [];
   const lineOf = lineIndexer(lines);
-  const examples = collectExamples(filled, tables);
+  const { examples } = collectPageSpans(filled, tables, CORPUS_PARSER);
   const findings: WordBankUsageFinding[] = [];
-  for (const range of practiceRanges(lines)) {
+  for (const range of ranges) {
     const bank = range.converted ? practiceBank(lines, range) : null;
     const drillStart = bank ? bank.drillStart : drillStartOf(lines, range);
     if (drillStart >= range.end) continue;

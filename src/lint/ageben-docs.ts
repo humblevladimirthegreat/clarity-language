@@ -11,6 +11,7 @@ import {
 } from "../parse/classify.js";
 import { toneRunLength } from "../forms/span-scan.js";
 import { wordConstructions } from "../parse/construction-trace.js";
+import { corpusParse } from "../parse/corpus-parse.js";
 import { parseWithTables } from "../parse/parse-core.js";
 import { visitResult } from "../parse/ast-walk.js";
 import type { LexWord, ParseResult } from "../parse/types.js";
@@ -136,7 +137,7 @@ export type ConstructionSink = (id: string, index: number, text?: string) => voi
 
 function parseSpan(text: string, index: number, tables: ClassifyTables, used?: ConstructionSink): ParseResult | string {
   try {
-    const result = parseWithTables(text.trim(), tables, { constructions: used !== undefined });
+    const result = used ? corpusParse(text.trim(), tables) : parseWithTables(text.trim(), tables);
     for (const id of result.constructions ?? []) used!(id, index, text.trim());
     return result;
   } catch (error) {
