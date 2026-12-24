@@ -160,8 +160,8 @@ export const grammar = {
       ],
       status: "closed",
       decision: "D-90",
-      advice: "Join the clauses in one sentence, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`",
-      message: "`xel`, `xem`, `xer`, `xen` and `xaen` can't open a sentence: a finished sentence can't become one of the options, so join the clauses in one sentence (`zazozon vowurol xel zalazun veruvol.`)",
+      advice: "Join the clauses in one sentence with `xel`, `xem`, `xen` or `xaen`, the joined clause first when a stand-in comes before: `zahelan veruvol xel zazozon vowurol.`",
+      message: "`xel`, `xem`, `xer`, `xen` and `xaen` can't open a sentence: a finished sentence can't become one of the options, so join the clauses in one sentence with `xel`, `xem`, `xen` or `xaen` (`zazozon vowurol xel zalazun veruvol.`)",
       cite: [
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "The `e` joins `xel`, `xem`, `xer` and `xen` can't start a sentence." },
         { anchor: "sentence-linkers.md#continue-x-overview", quote: "The sentence before is finished and asserted, so it can't become one of the options." },
@@ -207,6 +207,15 @@ export const grammar = {
       { anchor: "sentence-linkers.md#sentence-linkers", quote: "No other root makes a linker.", why: "the six linker roots are a parser inventory no row lists; firm `-l` on *meanwhile*, *next* and *by the way* reads as a topic word, a reading `reserved.firmLinker` reserves" },
     ],
   },
+  claims: [
+    { cite: { anchor: "sentence-linkers.md#continue-x-overview", quote: "Any other content word under `/x/` is a topic word: it names what you're about to talk about." }, works: "x… zalazun vezuyol.", fill: [{ roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", endings: ["named"] }, { roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", roots: ["odoze", "ogoze", "uweda"], endings: ["concrete", "abstract", "resume"] }] },
+    { cite: { anchor: "sentence-linkers.md#continue-x-overview", quote: "Any other content word under `/x/` is a topic word: it names what you're about to talk about." }, given: "x… zalen vezuvel.", follows: "z… vezuvel.", fill: [{ roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", endings: ["named"] }] },
+    { cite: { anchor: "sentence-linkers.md#past-a-period", quote: "A *yes* or *no* and an interjection stop at the period in the same way: in `yel zalazun vezuvel. yaol. zazozon veruvol.` (*Is Alazun sleeping? Yes. Azozon runs.*), the *yes* doesn't reach the claim about Azozon." }, given: "yel zalazun vezuvel. …. zazozon veruvol.", follows: "zazozon veruvol.", fill: [{ set: "closed.polar" }, { roles: ["act"], endings: ["concrete", "abstract"], reading: ["ordinary"], family: ["content"], plural: false, notSet: "closed.pronoun" }] },
+    { cite: { anchor: "sentence-linkers.md#past-a-period", quote: "A stand-in with no hinge works the same way: in `zazozon vezuyol balazun darl. zodozel veruvol.`, the next sentence, *the dog runs*, is what Azozon tells Alazun." }, given: "zazozon vezuyol balazun darl. zodozel ….", follows: "zazozon vezuyol balazun darl zodozel ….", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }, { roles: ["verb"], root: "eruvo", endings: ["concrete"], plural: false }] },
+    { cite: { anchor: "sentence-linkers.md#sentence-linkers", quote: "Any other `/x/` content word is a topic word, as the overview showed." }, works: "x… zalazun vezuyol.", fill: [{ roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", endings: ["named"] }, { roles: [], family: ["content"], reading: ["ordinary"], plural: false, notSet: "closed.pronoun", roots: ["odoze", "ogoze", "uweda"], endings: ["concrete", "abstract", "resume"] }] },
+    { cite: { anchor: "sentence-linkers.md#continue-x-overview", quote: "The `e`{data-form=parser.JOIN_SERIES.orExactlyOne} joins `xel`, `xem`, `xer` and `xen` can't start a sentence." }, refused: "zazozon vowurol. … zalazun vezuyol.", by: "choiceJoinOpens", fill: [{ set: "parser.JOIN_SERIES", roots: ["orExactlyOne"], roles: ["joiner"], endings: ["concrete", "abstract", "named", "resume"], plural: false }] },
+    { cite: { anchor: "sentence-linkers.md#continue-x-overview", quote: "Join the clauses in one sentence with `xel`, `xem` or `xen` instead: `zazozon vowurol xen zazozor veruvol.` *Azozon walks, or else Azozon runs.*" }, works: "zazozon vowurol … zazozor veruvol.", fill: [{ set: "parser.JOIN_SERIES", roots: ["orExactlyOne"], roles: ["joiner"], endings: ["concrete", "abstract", "named"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "sentence-linkers.md#continue-x-overview", says: "on an `/x/` word, root + ending = what the word does (on a content word the ending says how to take the meaning).", name: "on-word-root", kind: "noise", about: "remark", why: "an overview of the section's table, whose rows the later sentences state; no form is ruled out" },

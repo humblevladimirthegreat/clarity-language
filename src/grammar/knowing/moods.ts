@@ -207,6 +207,10 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Don't move one of them the same way, because on `/w/` the same spelling is the ordinary word of its root: `wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*." }, works: "zazozon dahobal … gerulol vayebel.", fill: [{ roles: ["nextDescriber"], roots: ["ago", "oge", "owa", "alo"], endings: ["abstract"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "mood-on-one-adjective.md#mood-on-one-adjective", quote: "Don't move one of them the same way, because on `/w/` the same spelling is the ordinary word of its root: `wagom` *as planned*, `wogem` *decidedly*, `wowam` *tentatively*, `walom` *wishfully*." }, given: "zazozon … gerulol.", follows: "zazozon gerulol.", fill: [{ roles: ["nextDescriber"], roots: ["ago", "oge", "owa", "alo"], endings: ["abstract"], reading: ["ordinary"], plural: false }] },
+  ],
   summaries: {
     texts: [
     ],

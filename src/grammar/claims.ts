@@ -6,6 +6,7 @@
 // claim quotes whole sentences of its section is `quoteProblem`'s to check (src/lint/claim-sentences.ts).
 import { assertNever, invariant } from "../assert.js";
 import { ConstructionError } from "../parse/enforce.js";
+import { formatNumberGroup } from "../parse/morph-gloss-tables.js";
 import { plainParse } from "../parse/corpus-parse.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { isParseRejection } from "../parse/try-parse.js";
@@ -213,6 +214,23 @@ function holds(word: string, form: string): boolean {
   return bare === form || (bare.startsWith(form) && /^(?:[lmnr]{0,2}x?|(?:x|th)[aeiou].*)$/.test(bare.slice(form.length)));
 }
 
+/** How a group's percent and percentage points are written. */
+const WRITTEN_PERCENT = { yo: "%", yu: "%*" } as const;
+
+/** A word's number as written (`+25%` in `zradozayoxunugem`), a free number's or a numeric prefix's. */
+function writtenNumber(word: LexWord | undefined): string | undefined {
+  const family = word?.family;
+  const stem = family?.kind === "number" ? family.stem : family?.kind === "x" ? family.numberStem : undefined;
+  return stem && `${stem.marker}${stem.groups.length ? stem.groups.map(({ percent, ...group }) => formatNumberGroup(group) + (percent ? WRITTEN_PERCENT[percent] : "")).join(",") : (stem.digitlessExp ?? "")}`;
+}
+
+/** Whether a number as written is one a form names: the same, the start a `-` leaves open (`-0e-`), or a pattern whose `±` is either sign and whose capital is any number (`±0eK`). */
+function writesForm(number: string, form: string): boolean {
+  if (number === form || (form.endsWith("-") && number.startsWith(form))) return true;
+  const pattern = form.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace("±", "[+-]").replace(/[A-Z]/g, "-?\\d+");
+  return /[±A-Z]/.test(form) && new RegExp(`^${pattern}$`).test(number);
+}
+
 /** What a slot picks out: one root, or a group. */
 const isGroup = (slot: WordSlot): boolean => slot.root === undefined && (slot.roots === undefined || slot.roots.length > 1);
 
@@ -225,11 +243,14 @@ export function sentenceProblems(claims: readonly Claim[], options: PoolOptions)
   if (tried.length === 0) return [];
   const quote = tried[0]!.cite.quote;
   const problems: string[] = [];
-  const written = new Set(tried.flatMap(framesOf).flatMap(wordsIn));
-  let missing = formsNamed(quote).filter((form) => ![...written].some((word) => holds(word, form)));
+  const written = [...new Set(tried.flatMap(framesOf).flatMap(wordsIn))];
+  const numbers = (words: readonly (LexWord | undefined)[]) => new Set(words.flatMap((word) => writtenNumber(word) ?? []));
+  const lacks = (words: readonly string[], read: ReadonlySet<string>) => (form: string) => !words.some((word) => holds(word, form)) && ![...read].some((number) => writesForm(number, form));
+  let missing = formsNamed(quote).filter(lacks(written, new Set()));
+  if (missing.length) missing = missing.filter(lacks([], numbers(written.map((text) => frameWord(text, options.tables)))));
   if (missing.length) {
-    const words = new Set(tried.flatMap((claim) => claim.fill.flatMap((fill) => fillTries(fill, claimOptions(claim, options)))).flatMap((t) => t.text.split(" ")));
-    missing = missing.filter((form) => ![...words].some((word) => holds(word, form)));
+    const fills = tried.flatMap((claim) => claim.fill.flatMap((fill) => fillTries(fill, claimOptions(claim, options))));
+    missing = missing.filter(lacks([...new Set(fills.flatMap((t) => t.text.split(" ")))], numbers(fills.flatMap((t) => t.words))));
   }
   if (missing.length) problems.push(`names ${missing.map((form) => `\`${form}\``).join(", ")}, which no frame holds and no word tried is`);
   if (GROUP.test(outsideCode(quote)) && !tried.some((claim) => claim.fill.some((fill) => slotsOf(fill).some(isGroup))))

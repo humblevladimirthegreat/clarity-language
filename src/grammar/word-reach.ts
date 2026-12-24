@@ -51,6 +51,11 @@ export const grammar = {
       },
     ],
   },
+  claims: [
+    { cite: { anchor: "word-reach.md#reach-sizes", quote: "In the same way a `u` list join works on its list, `/w/` on the adjective after it, and a restrictor's occasion list on the restrictor right after it." }, given: "zazozon zalazun zul ….", follows: "zazozon … vul.", fill: [{ roles: ["verb"], endings: ["concrete"], family: ["content"], reading: ["ordinary"], plural: false }] },
+    { cite: { anchor: "word-reach.md#reach-sizes", quote: "In the same way a `u` list join works on its list, `/w/` on the adjective after it, and a restrictor's occasion list on the restrictor right after it." }, given: "zazozon welazem ….", follows: "zazozon ….", fill: [{ roles: ["adjective"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false, notGl: true }] },
+    { cite: { anchor: "word-reach.md#reach-sizes", quote: "In the same way a `u` list join works on its list, `/w/` on the adjective after it, and a restrictor's occasion list on the restrictor right after it." }, works: "zazozon vowurol … hal.", fill: [{ roles: ["adverb"], endings: ["concrete", "abstract"], family: ["content"], reading: ["ordinary"], plural: false }] },
+  ],
   summaries: {
     texts: [
       { anchor: "word-reach.md#reach-sizes", says: "reach = the stretch of talk a word is about; seven values, smallest first, told by the word's spelling and place.", kind: "noise", about: "remark", why: "defines reach and names its scale; each value's line after it states which words take it" },

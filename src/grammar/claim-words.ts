@@ -4,8 +4,8 @@
 // The pool comes from the word lists and the form tables, never from a page: each dictionary root and compound after each
 // role letter on each ending, each closed word, overlay sense, join, hook, say word and tag pronoun, a number word of
 // each marker, digit count and tail, and a few words of each open-ended shape (a compound, a role compound, a reach
-// word, a written span). A spelling that is no word drops out at the word parser. A build tries the roots a rule can
-// tell apart and the first of the rest (`sampleRoots`); the test of every word takes them all (`every`).
+// word, a lateral, a holder). A spelling that is no word drops out at the word parser. A build tries the roots a rule
+// can tell apart and the first of the rest (`sampleRoots`); the test of every word takes them all (`every`).
 import { invariant } from "../assert.js";
 import { loadClosedWords } from "../closed-words.js";
 import { spellBuilt } from "../forms/code-respell.js";
@@ -94,13 +94,32 @@ function partsOf(tables: ClassifyTables, roles: readonly Pos[] | undefined) {
   if (!roles?.length) fronts.push("");
   const plain = [ENDING.concrete, ENDING.abstract, ENDING.named, ENDING.resume].map((job) => form("parser.WORD_ENDING_CONSTRUCTIONS", job));
   const endings = [...new Set([...forms("parser.WORD_ENDING_CONSTRUCTIONS"), ...plain.map((ending) => `${ending}x`)])];
-  return { forms, form, letter, fronts, plain, endings, vowels: forms("form.vowelSeries") };
+  // A viewpoint lateral takes every role but these (viewpoint.md#a-side-of-a-facing-person), and a citation none.
+  const unfaced = ["", ...[ROLE.stance, ROLE.joiner, ROLE.act].map(letter)];
+  const facing = fronts.filter((front) => !unfaced.includes(front));
+  return { forms, form, letter, fronts, facing, plain, endings, vowels: forms("form.vowelSeries") };
 }
 
-/** The words of a root in each shape that takes one: plain, a compound of two (`other` on its other side), with a reach or an ability vowel, and a role compound. */
-function* rootSpellings(root: string, other: string, { fronts, plain, endings, vowels, letter }: ReturnType<typeof partsOf>): Generator<string> {
+/** The number bodies tried: each marker with no digits and with each string of {@link DIGITS}, with each tail after no digit and one, and with an exponent of its own digits. */
+function numberBodies({ forms, form }: ReturnType<typeof partsOf>): string[] {
+  const digits = DIGITS.map((jobs) => jobs.map((job) => form("form.digit", job)).join(""));
+  const word = (job: string) => form("form.numberWord", job);
+  const tails = [word("exponentUp"), word("exponentUp") + form("form.digit", "three"), word("exponentDown"), form("form.digit", "zero") + word("exponentUp"), word("percent"), word("percentagePoints")];
+  const markers = forms("form.numberMarker");
+  // An exponent with its own digits comes first and `ya` ends it (`+3e3`, `+0e-1`).
+  const digit = (job: string) => form("form.digit", job);
+  const own = [word("exponentUp") + digit("three") + word("exponentEnd") + digit("three"), word("exponentDown") + digit("one") + word("exponentEnd") + digit("zero")];
+  return [...pairs(markers, digits), ...pairs(pairs(markers, ["", digit("three")]), tails), ...pairs(markers, own)];
+}
+
+/** A root after each number body as a numeric prefix (numeric-derivation.md). */
+const prefixedSpellings = (root: string, parts: ReturnType<typeof partsOf>): string[] => pairs(pairs(pairs(parts.fronts, numberBodies(parts)), [`x${root}`]), parts.plain);
+
+/** The words of a root in each shape that takes one: plain, a compound of two (`other` on its other side), a lateral that `other` faces, with a reach or an ability vowel, and a role compound. */
+function* rootSpellings(root: string, other: string, { fronts, facing, plain, endings, vowels, letter }: ReturnType<typeof partsOf>): Generator<string> {
   yield* pairs(pairs(fronts, [root]), endings);
   yield* pairs(pairs(fronts, [`${root}x${other}`, `${other}x${root}`]), plain);
+  yield* pairs(pairs(facing, [`${root}th${other}`]), plain);
   yield* pairs(pairs(fronts, pairs([`${root}th`, `${root}x`], vowels)), plain);
   yield* pairs(pairs(fronts, pairs(pairs(["w"], vowels), [`${letter(ROLE.subject)}${root}`, `${letter(ROLE.object)}${root}`, root])), plain);
 }
@@ -108,19 +127,17 @@ function* rootSpellings(root: string, other: string, { fronts, plain, endings, v
 /** The spellings a pool is made of, after the role letters of `roles` alone; most open-ended ones are no word. */
 function* spellings({ tables, roots: named, every }: PoolOptions, roles: readonly Pos[] | undefined): Generator<string> {
   const parts = partsOf(tables, roles);
-  const { forms, form, fronts, plain, endings, vowels } = parts;
+  const { form, letter, fronts, plain, endings, vowels } = parts;
   const roots = every ? [...tables.published.keys(), ...tables.compounds.keys()] : sampleRoots(tables, named);
   yield* pairs(pairs(fronts, roots), endings);
-  yield* closedSpellings(tables);
+  yield* pairs(closedSpellings(tables), ["", form("form.pluralMark", "plural")]);
   yield* pairs(pairs(fronts, vowels), plain);
   for (const { form: word } of loadClosedWords()) yield* pairs(fronts, [word]);
   for (const row of tables.overlays.values()) yield* pairs(fronts, [row.senseForm]);
+  const stance = letter(ROLE.stance);
+  if (fronts.includes(stance)) for (const row of tables.overlays.values()) yield* pairs([`${stance}${row.senseForm}${NAME_ROOT}`], plain);
   yield* pairs(pairs(fronts, pairs(["w"], vowels)), endings);
-  const digits = DIGITS.map((jobs) => jobs.map((job) => form("form.digit", job)).join(""));
-  const word = (job: string) => form("form.numberWord", job);
-  const tails = [word("exponentUp"), word("exponentDown"), form("form.digit", "zero") + word("exponentUp"), word("percent"), word("percentagePoints")];
-  const markers = forms("form.numberMarker");
-  yield* pairs(pairs(fronts, [...pairs(markers, digits), ...pairs(pairs(markers, ["", form("form.digit", "three")]), tails)]), plain);
+  yield* pairs(pairs(fronts, numberBodies(parts)), plain);
   // The open-ended shapes: a name and a common root on either side of each seam, and each sake with its stance and its urge.
   const common = roots[0]!;
   yield* rootSpellings(common, NAME_ROOT, parts);
@@ -131,7 +148,6 @@ function* spellings({ tables, roots: named, every }: PoolOptions, roles: readonl
   const met = [form("form.vowelSeries", "open"), form("form.vowelSeries", "close")];
   const abstract = form("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.abstract);
   yield* pairs(pairs(fronts, pairs(pairs(sakes, met), pairs(pairs(plain, vowels), [abstract]))), [""]);
-  for (const open of ["<azozon>", "[azozon]", "(zazozon vowurol)"]) yield* pairs(pairs(fronts, ["", "@", "~"]), [open]);
 }
 
 /** The root of the cast's first name (grammar-docs.md#house-cast), which a compound of names is made with. */
@@ -205,14 +221,14 @@ const cutRefused = (word: LexWord, tables: ClassifyTables): boolean =>
 
 /**
  * The kind of a word: all the parser knows of it, with an open root's letters left out. Two open roots of one word keep
- * whether they are the same, and a sake root its letters, since a sake word is read by its host.
+ * whether they are the same, and a sake root and a holder's roots their letters, since each is read by its host.
  */
 export function kindOf(word: LexWord, { roots, tables, claimRoots }: KindOptions): string {
   const open = new Map<string, string>();
   const rootName = (root: string): string => {
     const roles = roots.get(root);
     if (claimRoots?.has(root) || jobRoots(tables).has(root) || roles?.has("any") || (word.pos !== undefined && roles?.has(word.pos))) return root;
-    if (word.family.kind === "x" && tables.sakeRoots.has(root)) return root;
+    if (word.family.kind === "x" && (tables.sakeRoots.has(root) || word.family.xFamily === "holder")) return root;
     let name = open.get(root);
     if (name === undefined) open.set(root, (name = `*${open.size}`));
     return name;
@@ -227,10 +243,14 @@ export function kindOf(word: LexWord, { roots, tables, claimRoots }: KindOptions
   return cutRefused(word, tables) ? `${shape} cut` : shape;
 }
 
-/** The words of the roots a slot names, which the pool may lack. */
+/** The words of the roots a slot names, which the pool may lack: each in every shape, and each left root joined to each right one. */
 function ownWords(slot: WordSlot, { tables }: PoolOptions): PoolWord[] {
   const parts = partsOf(tables, rolesOf(slot));
   const texts = new Set(slotRoots(slot).flatMap((root) => [...rootSpellings(root, NAME_ROOT, parts)]));
+  for (const left of (slot.leftRoots ?? []).filter((root) => typeof root === "string"))
+    for (const right of (slot.rightRoots ?? []).filter((root) => typeof root === "string"))
+      for (const text of [...pairs(pairs(parts.fronts, [`${left}x${right}`]), parts.plain), ...pairs(pairs(parts.facing, [`${left}th${right}`]), parts.plain)]) texts.add(text);
+  if (slot.body) for (const root of slotRoots(slot)) for (const text of prefixedSpellings(root, parts)) texts.add(text);
   return [...texts].flatMap((text) => readWord(text, tables) ?? []).map((word) => ({ text: word.raw, word }));
 }
 

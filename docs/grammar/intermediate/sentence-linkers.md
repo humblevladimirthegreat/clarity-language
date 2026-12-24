@@ -88,7 +88,7 @@ The last row is the [clause join](/joins#clause-joins) from Beginner, the `x`{da
 >
 > "Azozon sits. Then Azozon walks."
 
-The `e`{data-form=parser.JOIN_SERIES.orExactlyOne} joins `xel`, `xem`, `xer` and `xen` can't start a sentence. The sentence before is finished and asserted, so it can't become one of the options. Join the clauses in one sentence instead: `zazozon vowurol xen zazozor veruvol.` *Azozon walks, or else Azozon runs.*
+The `e`{data-form=parser.JOIN_SERIES.orExactlyOne} joins `xel`, `xem`, `xer` and `xen` can't start a sentence. The sentence before is finished and asserted, so it can't become one of the options. Join the clauses in one sentence with `xel`, `xem` or `xen` instead: `zazozon vowurol xen zazozor veruvol.` *Azozon walks, or else Azozon runs.*
 
 A [discourse hook](/hooks#discourse-hooks), the hook at the front of a sentence that says how the sentence connects to what was said before, isn't an `/x/` word. It has no first letter, and it uses the hook endings. Hook `-n`{data-form=parser.WORD_ENDING_CONSTRUCTIONS.named} titles a [proper-name phrase](/proper-names#titled-phrases).
 

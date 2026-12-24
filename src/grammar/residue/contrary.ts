@@ -377,6 +377,14 @@ export const grammar = {
     ],
     pending: [],
   },
+  claims: [
+    { cite: { anchor: "contrary-to.md#contrary-to-stance", quote: "A [plan](/intention#plan) after `uom` is your own, like any stance." }, works: "zazozon vowurol uom ….", fill: [{ set: "overlay.plan", roles: ["stance"], plural: false }, { set: "overlay.decision", roles: ["stance"], plural: false }, { set: "overlay.want", roles: ["stance"], plural: false }] },
+    { cite: { anchor: "contrary-to.md#contrary-to-stance", quote: "A [plan](/intention#plan) after `uom` is your own, like any stance." }, untestable: "Whose a stance after `uom` is: no question of the solver asks it." },
+    { cite: { anchor: "contrary-to.md#contrary-to-stance", quote: "Any other comment of yours on the whole claim works the same way beside the pair, such as a channel, a [speaker attitude](/feelings#speaker-attitude), or a sake word on the clause: it still says what it says about the claim, and the event still goes against the stance after `uom`." }, given: "zazozon … vowurol uom thagom.", follows: "zazozon … vowurol.", fill: [{ set: "overlay.evidential", roles: ["stance"], plural: false }, { roles: ["stance"], endings: ["abstract"], reading: ["ordinary"], family: ["content"], plural: false }, { roles: ["stance"], root: "eguyo", endings: ["abstract"], plural: false }] },
+    { cite: { anchor: "contrary-to.md#contrary-to-stance", quote: "Any other comment of yours on the whole claim works the same way beside the pair, such as a channel, a [speaker attitude](/feelings#speaker-attitude), or a sake word on the clause: it still says what it says about the claim, and the event still goes against the stance after `uom`." }, works: "zazozon … vowurol uom thagom.", fill: [{ roles: ["stance"], reading: ["sake"], horizon: false, stanceVowel: ["open", "front", "back", "close"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+    { cite: { anchor: "contrary-to.md#channel-zone", quote: "Put the channel after the hook `uom` (*contrary to*), the same way as a plan ([contrary to a stance](#contrary-to-stance)) or a ban ([say words after `uom`](#contrary-to-say))." }, works: "zazozon vowurol uom ….", fill: [{ set: "overlay.evidential", roles: ["stance"], plural: false }, { set: "overlay.plan", roles: ["stance"], plural: false }, { roles: ["adverb"], answer: ["close"], endings: ["concrete", "abstract", "resume"], plural: false }] },
+    { cite: { anchor: "contrary-to.md#channel-zone", quote: "Put the channel after the hook `uom` (*contrary to*), the same way as a plan ([contrary to a stance](#contrary-to-stance)) or a ban ([say words after `uom`](#contrary-to-say))." }, given: "zazozon vowurol uom ….", follows: "zazozon vowurol.", fill: [{ set: "overlay.evidential", roles: ["stance"], plural: false }, { set: "overlay.plan", roles: ["stance"], plural: false }] },
+  ],
   summaries: {
     texts: [
     ],

@@ -40,7 +40,7 @@ test("a claim holds, or names the words that break it", () => {
   const adjectives = run(topic([{ roles: ["adjective"], endings: ["concrete"], reading: ["ordinary"] }]));
   assert.ok(adjectives.broken.length > 0);
   assert.match(runProblem(topic([]), adjectives)!, /break it: `xodozel g\S+ zalen vezuvel\.`/);
-  const joins: TriedClaim = { cite: cite("A."), refused: "zazozon vowurol. … zalazun vezuyol.", by: "choiceJoinOpens", fill: [{ set: "parser.JOIN_SERIES", roots: ["orExactlyOne"], roles: ["joiner"], endings: ["concrete", "abstract", "named", "resume"] }] };
+  const joins: TriedClaim = { cite: cite("A."), refused: "zazozon vowurol. … zalazun vezuyol.", by: "choiceJoinOpens", fill: [{ set: "parser.JOIN_SERIES", roots: ["orExactlyOne"], roles: ["joiner"], endings: ["concrete", "abstract", "named", "resume"], plural: false }] };
   const refused = run(joins);
   assert.ok(refused.tried >= 4, `${refused.tried} tried`);
   assert.deepEqual(refused.broken, []);
@@ -71,6 +71,10 @@ test("a sentence's forms are tried or in a frame, and a sentence about a group t
   assert.match(one("It takes *any* adjective.", root)[0]!, /whole group/);
   assert.match(one("It takes the same adjectives as a noun.", root)[0]!, /whole group/);
   assert.deepEqual(one("It takes any adjective.", [{ roles: ["adjective"] }]), []);
+  // A written number is the number of the spoken word tried, and `K` any exponent.
+  const zero: TriedClaim["fill"] = [{ roles: ["adverb"], family: ["number"], body: { markers: ["ru"], digits: { min: 0 } } }];
+  assert.deepEqual(one("`-0e` and `±0eK` go there.", zero), []);
+  assert.match(one("`+0e` goes there.", zero)[0]!, /names `\+0e`/);
 });
 
 test("a claim quotes whole sentences of its section", () => {

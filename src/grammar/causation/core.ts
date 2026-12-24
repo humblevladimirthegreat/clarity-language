@@ -353,7 +353,7 @@ export const grammar = {
     ],
   },
   claims: [
-    { cite: { anchor: "causation.md#if", quote: "With `thohem blarl`, the same words set a condition on the seeing:" }, given: "zalazun vayebel … blarl zazozon vowurol. zazozon vowurol.", follows: "zalazun vayebel.", fill: [{ set: "overlay.clauseHinge", root: "if", roles: ["stance"] }] },
+    { cite: { anchor: "causation.md#if", quote: "With `thohem blarl`, the same words set a condition on the seeing:" }, given: "zalazun vayebel … blarl zazozon vowurol. zazozon vowurol.", follows: "zalazun vayebel.", fill: [{ set: "overlay.clauseHinge", root: "if", roles: ["stance"], plural: false }] },
   ],
   summaries: {
     texts: [
