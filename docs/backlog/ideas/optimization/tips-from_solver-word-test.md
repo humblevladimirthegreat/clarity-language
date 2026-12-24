@@ -22,7 +22,7 @@ The run took 5 phases against a first estimate of 2: $24.10, 7.9M weighted token
    **Tier:** opportunity: wide-greps-while-mapping, about 110k weighted tokens
 3. **Ask the engine first (finding 3).** A sentence in `docs/meta/procedures/conducting.md`, where it covers bulk work: before sorting a long list of examples by hand, count it by kind and have the solver or the parser answer every item in one script, then read only what that leaves open. Confidence: low.
    **Tier:** deferred: a later retro finds another owner that printed a list of over 100 examples to sort by hand before a script asked the engine about them
-4. **Sweep beside other work (finding 4).** Extend the `sweep` warning in `scripts/hooks/procedure-at-edit.mjs`: once the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` with `run_in_background`, beside a wait for the baseline or the full `verify`, since it takes no heavy slot; collect it with `npm run sweep -- --wait`, and read the file rather than cutting the output with `tail`, since no log keeps it. The `engine-diff` warning says part of this, but only to a session that runs `engine-diff`. P4's wait is what OPT-191 fixes, which was not on this branch. Confidence: high on the sweep.
+4. **Sweep beside other work (finding 4).** Extend the `sweep` warning in `scripts/hooks/procedure-at-edit.mjs`: once the engine code is final, start `npm run sweep -- --diff > tmp/scratch/sweep-diff.txt 2>&1` with `run_in_background`, beside a wait for the baseline or the full `verify`, since it takes no heavy slot; collect it with `npm run sweep -- --wait`, and read the file rather than cutting the output with `tail`, since no log keeps it. The `engine-diff` warning says part of this, but only to a session that runs `engine-diff`. P4's wait gets no new fix: OPT-191's sentence was on its branch and did not stop it (*Ledger watch*). Confidence: high on the sweep.
    **Tier:** unattended
    **Probe:** `phase-owner: bash /npm run (?:-s )?sweep -- --diff/`
 5. **Heavy slot (finding 5).** Confidence: high on the minutes.
@@ -47,7 +47,7 @@ OPT-154: no effect, P1 added files and ran the full scoped check first (call 57)
 OPT-161: not exercised, no full verify failed
 OPT-169: not exercised, the 2 matches cut saved outlines, not greps, and no verify failed on a hidden file
 OPT-188: helped, P4 grouped the failing sentences (call 20) and printed programs (call 33) before the edits that fixed the drops (calls 36 and 37), and ran no `engine-diff`
-OPT-191: not exercised, its change (`31511cea3`) was not on this branch; P4 blocked 3.5 minutes on its start baseline (call 19) with reading left
+OPT-191: no effect, the change was on P4's branch (landed as `a1f72389c`), but P4 blocked 3.5 minutes on its start baseline (call 19) before its first edit, with nine reading calls still to make
 OPT-025: not exercised, probe matched nothing
 OPT-026: not exercised, probe matched nothing
 OPT-027: not exercised, probe matched nothing
