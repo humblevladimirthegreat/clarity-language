@@ -287,7 +287,7 @@ export const grammar = {
         { anchor: "phonotactics.md#syllabic-l", quote: "A [hosted extra noun](/clause#extra-nouns), the `/b/` word that completes the relation word right before it, has `l` after its `b`." },
         { anchor: "generations.md#kin-generations", quote: "To say whose relative it is, put that person in a `bl-` word right after the number." },
         // Which roots name a relation is the lexicon's to say, one by one, so the parser takes a `bl-` word after any.
-        { anchor: "clause.md#role-letters", quote: "Nothing in the spelling of a root says whether it names a relation, so a `bl-` word after an ordinary word such as `hadurom` is still a sentence, but it seldom says what you mean." },
+        { anchor: "clause.md#role-letters", quote: "Nothing in the spelling of a root says whether it names a relation, so a `bl-` word can follow an ordinary word such as `hadurom`, but the sentence seldom says what you mean." },
       ],
       agentText: [
         { anchor: "clause.md#role-letters", says: "A root's spelling does not say whether it names a relation, so `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} after an ordinary `/ɡ/`, `/h/` or `/th/` word is a sentence with another meaning: `zalazun hadurom blazozon varal.` ties Azozon to the haste and names nobody who is paid.", name: "ordinary-word-hosts" },

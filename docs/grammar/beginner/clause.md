@@ -615,7 +615,7 @@ A binder with no suitable neighbour on its side has no reading. That one rule is
 
 A word hosts a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word when it names a relation of its own and isn't a noun. A relation word on `/ɡ/`, `/h/`, or `/th/` hosts, as `hewem` does in `hewem blazozon`. A noun never hosts. A verb relates its own nouns, so it names no relation for a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word to complete: after a verb, the one paid is a plain `/b/`.
 
-Nothing in the spelling of a root says whether it names a relation, so a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word after an ordinary word such as `hadurom` is still a sentence, but it seldom says what you mean. `zalazun hadurom blazozon varal.` ties Azozon to the haste, and it doesn't say who is paid.
+Nothing in the spelling of a root says whether it names a relation, so a `bl-`{data-form=form.roleLetter.extraNoun+form.wordMark.hosted} word can follow an ordinary word such as `hadurom`, but the sentence seldom says what you mean. `zalazun hadurom blazozon varal.` ties Azozon to the haste, and it doesn't say who is paid.
 
 ### Practice {#beginner-practice}
 
