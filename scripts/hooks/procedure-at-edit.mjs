@@ -214,7 +214,9 @@ export const WARNINGS = [
     applies: (path) => path.startsWith("src/realize/") || path.startsWith("src/parse/gloss-leaf"),
     text:
       "realizer-tables: the realizer tables (`*.generated.ts`) come from `npm run realizer-tables -- --write`, never by hand: run it after you add, " +
-      "move or remove a realizer or leaf entry, and never stage its output.",
+      "move or remove a realizer or leaf entry, and never stage its output. A file in `src/realize/` other than `meaning.ts` imports only what " +
+      "`REALIZE_IMPORTS` in `src/realize/meaning.test.ts` names: for a rule it may not import, keep a small copy in `src/realize/` and a test " +
+      "that holds the two equal (`docs/meta/realizer.md`). A new entry in that list is a *Weaker checks* decision.",
   },
   {
     id: "pinned-lines",

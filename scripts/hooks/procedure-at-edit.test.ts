@@ -253,6 +253,17 @@ describe("procedure-at-edit", () => {
     assert.match(warning.text, /stop the preview server and start it again/);
   });
 
+  it("warns once an edit of a realizer file what it may import, and what to do with a rule it may not", () => {
+    const key = "warning:realizer-tables";
+    const due = (delivered = new Set<string>()) => warningsFor({ root: repoRoot, edits: ["src/realize/numbers.ts"], runs: [] }, delivered).keys;
+    assert.ok(due().includes(key));
+    assert.ok(!due(new Set([key])).includes(key));
+    const warning = WARNINGS.find((rule: { id: string }) => rule.id === "realizer-tables");
+    assert.match(warning.text, /`REALIZE_IMPORTS` in `src\/realize\/meaning\.test\.ts`/);
+    assert.match(warning.text, /a test that holds the two equal/);
+    assert.match(warning.text, /\*Weaker checks\* decision/);
+  });
+
   it("warns an edit of the parser, the realizer or the reader, not its tests or tables, to run the two tests that pin lines", () => {
     const warning = WARNINGS.find((rule: { id: string }) => rule.id === "pinned-lines");
     assert.ok(warning.applies("src/parse/sentence-build.ts"));
