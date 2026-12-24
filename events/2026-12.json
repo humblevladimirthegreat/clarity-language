@@ -178833,5 +178833,565 @@
       "id": "reload-installs-packages",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-24T20:34:01.980Z",
+    "by": "runner",
+    "command": {
+      "id": "reload-installs-packages",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9073,
+    "subject": {
+      "id": "reload-installs-packages",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:36:06.540Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 6.57
+      },
+      "finished": "2",
+      "id": "page-parser-differences",
+      "kind": "phase-ended",
+      "next": "3",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 32
+        },
+        "cells": {
+          "opus/process": 6.57
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 6.57
+      }
+    },
+    "seq": 9074,
+    "subject": {
+      "id": "page-parser-differences",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:36:07.726Z",
+    "by": "runner",
+    "command": {
+      "flags": {},
+      "kind": "settings-launch",
+      "now": "2026-12-24T20:36:07.702Z",
+      "reloaded": true,
+      "resumed": false,
+      "runCeiling": 34,
+      "standings": {},
+      "stopAt": null
+    },
+    "seq": 9075,
+    "subject": {
+      "id": "runner",
+      "kind": "settings"
+    }
+  },
+  {
+    "at": "2026-12-24T20:36:11.512Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-runs",
+      "kind": "park-cleared"
+    },
+    "seq": 9076,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:36:13.031Z",
+    "by": "runner",
+    "command": {
+      "id": "form-guess-runs",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 9077,
+    "subject": {
+      "id": "form-guess-runs",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:36:13.073Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-check",
+      "kind": "park-cleared"
+    },
+    "seq": 9078,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:36:15.422Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-check",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      }
+    },
+    "seq": 9079,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:57:31.285Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "parser-gloss-follow-ups-2026-12-24",
+        "kind": "story"
+      },
+      "value": 1
+    },
+    "seq": 9080,
+    "subject": {
+      "id": "parser-gloss-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:57:34.003Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "runner-tooling-follow-ups-2026-12-24",
+        "kind": "story"
+      },
+      "value": 2
+    },
+    "seq": 9081,
+    "subject": {
+      "id": "runner-tooling-follow-ups-2026-12-24",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:57:36.076Z",
+    "by": "ui",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-interpreter-follow-ups-2026-12-24-2",
+        "kind": "story"
+      },
+      "value": 3
+    },
+    "seq": 9082,
+    "subject": {
+      "id": "solver-interpreter-follow-ups-2026-12-24-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:58:27.917Z",
+    "by": "ui",
+    "command": {
+      "id": "hook-shell-reader",
+      "kind": "last-set",
+      "on": false
+    },
+    "seq": 9083,
+    "subject": {
+      "id": "hook-shell-reader",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T20:58:33.126Z",
+    "by": "ui",
+    "command": {
+      "id": "one-bash-hook",
+      "kind": "last-set",
+      "on": true
+    },
+    "seq": 9084,
+    "subject": {
+      "id": "one-bash-hook",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:02:37.266Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-check",
+      "kind": "phase-started",
+      "session": "2dac20c2-3d31-4694-b245-fc6c606f710b"
+    },
+    "seq": 9085,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:02:47.628Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.85
+      },
+      "finished": "1",
+      "id": "solver-truth-check",
+      "kind": "phase-ended",
+      "next": "2",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 35
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "cells": {
+          "opus/process": 5.85
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.85
+      }
+    },
+    "seq": 9086,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:12:47.712Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-check",
+      "kind": "phase-started",
+      "session": "fa1e1232-6bde-410c-a7d0-41cd04694b52"
+    },
+    "seq": 9087,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:12:49.096Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 2.43
+      },
+      "finished": "2",
+      "id": "solver-truth-check",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 37
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 35
+        },
+        "cells": {
+          "opus/process": 2.43
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 2.43
+      }
+    },
+    "seq": 9088,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:12:49.318Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-check",
+      "kind": "finishing"
+    },
+    "seq": 9089,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:12:49.359Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T21:12:49.345Z",
+      "id": "solver-truth-check",
+      "kind": "step-begun",
+      "main": "7a03cd06250d7b9b871d974c88010991868ae9f7",
+      "step": "retro",
+      "tip": "23cf62883188f532574bda34c1dad962552cb5ec"
+    },
+    "seq": 9090,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:15:24.051Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-check",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 37
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 37
+        },
+        "cells": {
+          "opus/process": 1.51
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.51
+      }
+    },
+    "seq": 9091,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:15:24.089Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T21:15:24.072Z",
+      "id": "solver-truth-check",
+      "kind": "step-begun",
+      "main": "7a03cd06250d7b9b871d974c88010991868ae9f7",
+      "step": "rebase",
+      "tip": "cdfbdcbc8748f627f1c394f7cef3653b8b36aebb"
+    },
+    "seq": 9092,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:16:32.259Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-truth-check",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 37
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 37
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9093,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:16:32.318Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T21:16:32.305Z",
+      "id": "solver-truth-check",
+      "kind": "step-begun",
+      "main": "7a03cd06250d7b9b871d974c88010991868ae9f7",
+      "step": "merge",
+      "tip": "d564bfbdab128f4151d7a8e754150f427b5e2575"
+    },
+    "seq": 9094,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:16:32.575Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T21:16:32.562Z",
+      "id": "solver-truth-check",
+      "kind": "step-begun",
+      "main": "0ffaf93474a490f11be77f88e80ac74ae54f1218",
+      "step": "fold",
+      "tip": "d564bfbdab128f4151d7a8e754150f427b5e2575"
+    },
+    "seq": 9095,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:16:32.966Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-24T21:16:32.950Z",
+      "id": "solver-truth-check",
+      "kind": "step-begun",
+      "main": "0ffaf93474a490f11be77f88e80ac74ae54f1218",
+      "step": "cleanup",
+      "tip": "d564bfbdab128f4151d7a8e754150f427b5e2575"
+    },
+    "seq": 9096,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-24T21:16:33.396Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 8,
+        "files_changed": 48,
+        "lines": {
+          "backlog": {
+            "added": 173,
+            "moved": 0,
+            "removed": 5
+          },
+          "code": {
+            "added": 657,
+            "moved": 0,
+            "removed": 15
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 26,
+            "moved": 0,
+            "removed": 25
+          },
+          "meta": {
+            "added": 42,
+            "moved": 0,
+            "removed": 2
+          },
+          "other": {
+            "added": 103,
+            "moved": 0,
+            "removed": 3
+          },
+          "test": {
+            "added": 261,
+            "moved": 0,
+            "removed": 14
+          }
+        },
+        "lines_added": 1262,
+        "lines_modified": 63,
+        "lines_removed": 64
+      },
+      "id": "solver-truth-check",
+      "kind": "done"
+    },
+    "seq": 9097,
+    "subject": {
+      "id": "solver-truth-check",
+      "kind": "story"
+    }
   }
 ]

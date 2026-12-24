@@ -1,52 +1,88 @@
 {
   "created": "2026-12-24T15:19:31.767Z",
   "life": {
+    "changes": {
+      "commits": 8,
+      "files_changed": 48,
+      "lines": {
+        "backlog": {
+          "added": 173,
+          "moved": 0,
+          "removed": 5
+        },
+        "code": {
+          "added": 657,
+          "moved": 0,
+          "removed": 15
+        },
+        "data": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "generated": {
+          "added": 0,
+          "moved": 0,
+          "removed": 0
+        },
+        "grammar": {
+          "added": 26,
+          "moved": 0,
+          "removed": 25
+        },
+        "meta": {
+          "added": 42,
+          "moved": 0,
+          "removed": 2
+        },
+        "other": {
+          "added": 103,
+          "moved": 0,
+          "removed": 3
+        },
+        "test": {
+          "added": 261,
+          "moved": 0,
+          "removed": 14
+        }
+      },
+      "lines_added": 1262,
+      "lines_modified": 63,
+      "lines_removed": 64
+    },
     "costs": [
       {
         "model": "opus",
         "phase": "1",
         "units": 0,
         "usd": 3.78
+      },
+      {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 5.85
+      },
+      {
+        "model": "opus",
+        "phase": "2",
+        "units": 0,
+        "usd": 2.43
       }
     ],
-    "finished": [],
-    "park": {
-      "at": "2026-12-24T19:33:33.782Z",
-      "by": "phase",
-      "decisions": [
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-24T20:06:33.535Z",
-            "text": "(a). A learner keeps one rule for every *except*. The page's own example already denies Alazun in words when it means to: `zuvayal vowurol. ul zalazun vowurol vul.` The class was unclear, so it takes the stricter one: the story sends an open truth to the user, and the epic's table and the pages point different ways."
-          },
-          "confidence": "medium",
-          "n": 1,
-          "recommendation": "(a). A learner keeps one rule for every *except*. The page's own example already denies Alazun in words when it means to: `zuvayal vowurol. ul zalazun vowurol vul.` The class was unclear, so it takes the stricter one: the story sends an open truth to the user, and the epic's table and the pages point different ways.",
-          "text": "**Whether *except* denies the one it takes out.** After *everyone walks, except Azozon*, does Azozon not walk, or does the sentence not say? `hooks.md#except-ul` says only that the claim *holds for A with B taken out*. For times the pages do say: `restrictors.md#always-hual` has the excepted times *left out, not denied*, and *English except when often hints that he doesn't; in Ageben that is context*. The table in `solver-testing.md#known` expects `no` in four lines with `ul`. The solver's `yes` is wrong either way.\n   - (a) Left open everywhere, as with `hual`: the right answer about Azozon is `unknown`. `hooks.md#except-ul` and `joins.md#everything-ua` each gain a sentence saying so, and the four lines of the table change to `unknown`.\n   - (b) The hook `ul` denies him, and `zazozon zual` and `hual` leave him out. `hooks.md#except-ul` gains a sentence saying so.\n   - (c) `ul` and `zazozon zual` both deny him, and only `hual` leaves its times open. Both pages gain a sentence.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (medium):** (a). A learner keeps one rule for every *except*. The page's own example already denies Alazun in words when it means to: `zuvayal vowurol. ul zalazun vowurol vul.` The class was unclear, so it takes the stricter one: the story sends an open truth to the user, and the epic's table and the pages point different ways."
-        },
-        {
-          "answer": {
-            "accepted": true,
-            "at": "2026-12-24T20:06:33.535Z",
-            "text": "(a). What a closed list commits a speaker to is a theme of `purpose.md#open-and-closed-lists`, which says that its items are *the only ones in play*, so a false *either … or* shows up as a wrong claim. For *not*, `joins.md#negation-u` says the denial *reaches only the items in its list, and the rest of the sentence stands*. `joins.md#join-endings` gains an example with `zel`."
-          },
-          "confidence": "medium",
-          "n": 2,
-          "recommendation": "(a). What a closed list commits a speaker to is a theme of `purpose.md#open-and-closed-lists`, which says that its items are *the only ones in play*, so a false *either … or* shows up as a wrong claim. For *not*, `joins.md#negation-u` says the denial *reaches only the items in its list, and the rest of the sentence stands*. `joins.md#join-endings` gains an example with `zel`.",
-          "text": "**Whether a closed *or* or *not* list speaks of people it does not name.** `joins.md#join-endings` says of every join that `-l` makes the list complete, but its only example is *and*. So take `zazozon zalazun zel vowurol.` (*either Azozon or Alazun walks*): does Ahelan not walk, or does the sentence not say?\n   - (a) A closed *or* list (`zel`, `zael`) shuts everyone else out, as *and* does, and a denied list (`zul`) says nothing of the others.\n   - (b) Only *and* shuts the others out: *or* and *not* say nothing of them.\n   - (c) Every closed list speaks of the rest: `zel` shuts them out, and `zazozon zul vowurol.` also says that everyone else walks.\n\n   **Class:** blocking, Language goals.\n   **Recommendation (medium):** (a). What a closed list commits a speaker to is a theme of `purpose.md#open-and-closed-lists`, which says that its items are *the only ones in play*, so a false *either … or* shows up as a wrong claim. For *not*, `joins.md#negation-u` says the denial *reaches only the items in its list, and the rest of the sentence stands*. `joins.md#join-endings` gains an example with `zel`."
-        }
-      ],
-      "lifted": "2026-12-24T20:06:33.535Z",
-      "phase": "1"
-    },
-    "phase": "1",
-    "phases": [
-      "1"
+    "finished": [
+      "1",
+      "2"
     ],
-    "rest": true,
+    "mergeWaitMs": 0,
+    "phases": [
+      "1",
+      "2"
+    ],
     "sessions": [
-      "dd55cb78-a3a5-4707-9b22-bd578a31cc91"
+      "dd55cb78-a3a5-4707-9b22-bd578a31cc91",
+      "2dac20c2-3d31-4694-b245-fc6c606f710b",
+      "fa1e1232-6bde-410c-a7d0-41cd04694b52"
     ],
     "spent": [
       {
@@ -66,9 +102,91 @@
         "shared": true,
         "step": "phase 1",
         "usd": 3.78
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "id": "runner-2",
+        "shared": true,
+        "step": "rebase before phase 1, the user's decisions",
+        "usd": 0
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 35
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 33
+        },
+        "cells": {
+          "opus/process": 5.85
+        },
+        "id": "runner-3",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 5.85
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 37
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 35
+        },
+        "cells": {
+          "opus/process": 2.43
+        },
+        "id": "runner-4",
+        "model": "opus",
+        "shared": true,
+        "step": "phase 2",
+        "usd": 2.43
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 37
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 37
+        },
+        "cells": {
+          "opus/process": 1.51
+        },
+        "exit": 0,
+        "id": "runner-5",
+        "shared": true,
+        "step": "retro",
+        "usd": 1.51
+      },
+      {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 37
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 37
+        },
+        "id": "runner-6",
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
       }
     ],
-    "status": "running",
+    "status": "done",
     "takenUp": "2026-12-24T19:21:13.359Z"
   },
   "priority": {
