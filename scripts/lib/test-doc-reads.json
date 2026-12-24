@@ -1250,7 +1250,7 @@
     "tracked": true
   },
   "scripts/lib/changed-scope.test.ts": {
-    "hash": "35442fa68af1",
+    "hash": "e1dc1e1d3018",
     "reads": [
       "./"
     ],
@@ -3815,7 +3815,7 @@
     "tracked": true
   },
   "scripts/run-queue-cloud.test.ts": {
-    "hash": "68006a712414",
+    "hash": "e59e42267600",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",
@@ -8089,7 +8089,7 @@
     "tracked": true
   },
   "src/lexicon-published-lint.test.ts": {
-    "hash": "035194b02cef",
+    "hash": "bc65a82e98cd",
     "reads": [
       "data/lexicon-compounds.csv",
       "data/lexicon-overlays.csv",
