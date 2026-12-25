@@ -25,7 +25,7 @@ import { readingFrames } from "./translate-frames.js";
 import { closedMark, writeMarks } from "./translate-marks.js";
 import { answerable, claimTerms, denied, held, isEmptyClaim, name, negativeBody, statementAct, str, termFrames } from "./translate-helpers.js";
 import { filledRules, hookJobs } from "./translate-rows.js";
-import type { Ctx, Literal, Talk, Why } from "./translate-types.js";
+import type { Ctx, Literal, Talk, Why, Wrap } from "./translate-types.js";
 import type { Claim, Detail, Link, Reading, ReadingId, Term } from "./types.js";
 import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { phraseHookOf } from "./value.js";
@@ -278,12 +278,29 @@ export function talkOf(tr: Translator, reading: Reading): Talk {
       const command = force?.values["series"] === SERIES.rankMore || force?.values["series"] === SERIES.not;
       if (([SERIES.everythingBut, SERIES.equalRank, SERIES.andOr, SERIES.anythingBut] as readonly string[]).includes(series) || ((series === SERIES.inOrder || series === SERIES.rankLess) && (!to || command))) out.used.push(l);
       else if ((series === SERIES.inOrder || series === SERIES.rankLess) && to && answerable(to)) {
+        const sign = series === SERIES.inOrder ? 1 : -1;
+        const view = viewOver(tr, to);
+        // A *no* that says what holds instead has no row inside a view, nor has an answer to a claim whose view has none.
+        if (view === "noRow" || (view && sign < 0 && correctionOf(tr, reading, to))) continue;
         out.used.push(l);
-        out.answer = { to, sign: series === SERIES.inOrder ? 1 : -1 };
+        out.answer = { to, sign, view };
       }
     }
   }
   return out;
+}
+
+/**
+ * The view or the imagined scene a bare statement keeps from a sentence before it ("Your later statements with no channel
+ * of their own", word-reach.md#past-the-period). A verdict answers the sentence as it was said, so it stays in there too.
+ */
+function viewOver(tr: Translator, to: Reading): Wrap | "noRow" | undefined {
+  const carried = to.links.find((l) => l.kind === "carriedFrame" && (l.key === "carry:holder" || l.key === "carry:notional"));
+  if (!carried) return undefined;
+  // Where the statement itself was left out, the reading that set the view still has it, without what else it claims.
+  const set = carried.to ? tr.wraps.get(carried.to) : undefined;
+  const wrap = tr.wraps.get(to.id) ?? (set?.kind === "view" ? { kind: set.kind, holder: set.holder, ...(set.scene ? { scene: set.scene } : {}) } : undefined);
+  return wrap ?? "noRow";
 }
 
 /**
@@ -303,23 +320,24 @@ function checkedBack(tr: Translator, to: Reading): Reading | undefined {
  * T takes the answer's own constants under `ao` (row 14; its witness lines are the answer's) and its kind under `uo`.
  * A negative body ({@link negativeBody}) flips the sign, with T the claim with its denied item. A *no* whose speaker
  * says what holds instead ({@link correctionOf}) denies T as it was asked and no case of it: `holds(corrected(T)) :- on(Id).`
+ * Inside a view the answered sentence keeps ({@link viewOver}), T is claimed or denied there.
  * R4d decision O-1: `xahom` between two plain claims adds row 10's `holds(cause(Prior, Next)) :- on(Id).`
  */
 export function talkRules(tr: Translator, reading: Reading, talk: Talk, out: string[]): void {
   if (talk.withdraws) tr.withdrawn.add(talk.withdraws);
   if (talk.answer) {
-    const { to } = talk.answer;
+    const { to, view } = talk.answer;
     // A negative body: `yaol` asserts it (the item denied), `yuol` its denial (the item).
     const negative = negativeBody(to.claim);
     const sign = negative ? -talk.answer.sign : talk.answer.sign;
     if (sign > 0) for (const f of to.frames) if (f.key === "slot:newMember" && f.hosted) tr.newMembers.add(f.hosted);
     const had = tr.witnesses.get(to.id);
-    const ctx: Ctx = { reading: to, id: str(reading.id), subst: new Map(), asserted: sign > 0, out };
+    const ctx: Ctx = { reading: to, id: str(reading.id), subst: new Map(), asserted: sign > 0 && (view ? "held" : true), out, ...(view ? { wrap: view } : {}) };
     const { text: t, claim } = negative ? tr.substituted(to.claim, negative, negative.members[0]!, ctx) : { text: tr.claim(to.claim, ctx), claim: to.claim };
     const instead = sign < 0 && !negative ? correctionOf(tr, reading, to) : undefined;
     // Row 34's rule for the verdict's sign, or for a *no* its speaker corrects; one on a statement clashes with it.
     const when = instead ? (tr.readings.includes(to.id) ? "correctedStatement" : "corrected") : sign > 0 ? "positive" : "negative";
-    for (const r of filledRules(34, { when, values: { T: t, To: str(to.id) } })) tr.rule(ctx, r.head, r.body, r.kind);
+    for (const r of filledRules(34, { when, values: { T: t, To: str(to.id) }, wrap: (x) => tr.w(ctx, x) })) tr.rule(ctx, r.head, r.body, r.kind);
     if (instead) tr.corrected.set(`corrected(${t})`, { claim, reading: to.id, by: instead.id });
     else poolClaim(tr, reading, t, claim, sign);
     const lines = tr.witnesses.get(to.id);

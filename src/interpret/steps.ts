@@ -15,7 +15,8 @@ import { isMemberJob, membersOfText } from "../forms/set-jobs.js";
 import type { VowelJob } from "../forms/vowel-parts.js";
 import type { LexWord, Series } from "../parse/types.js";
 import type { Claim, Detail, Reading, Term } from "./types.js";
-import { isClaimRole } from "./claim-roles.js";
+import { type ClaimRole, isClaimRole } from "./claim-roles.js";
+import { phraseHookOf } from "./value.js";
 import { columnHookText, HOOK_MEMBER_SETS, hookParts } from "../forms/hook-members.js";
 
 /** The lexicon tables the step conditions read: dictionary compound rows and published roots, and the spelling of a word a step writes. */
@@ -52,6 +53,17 @@ function namesPart(term: PronounTerm): boolean {
 }
 
 /**
+ * Who or what a claim says in a role, or as its verb: beside *instead* the phrase that "really belongs in that role"
+ * (hooks.md#instead-el), so a word that points back at the walker of *Azozon, or instead Alazun, walks* means Alazun.
+ * Undefined where the claim has none there, or several stand in one's place and no one of them is meant.
+ */
+export function saidIn(claim: Claim, role: ClaimRole | typeof ROLE.verb): Term | undefined {
+  const own = role === ROLE.verb ? claim.verb : claim.roles[role];
+  const instead = [...claim.details, ...(own?.kind === "list" ? (own.sharedDetails ?? []) : [])].filter((d) => d.hosted && !d.frames?.length && d.values["part"] === role && phraseHookOf(d) === "instead");
+  return instead.length === 0 ? own : instead.length === 1 ? instead[0]!.hosted : undefined;
+}
+
+/**
  * The event a role compound on `-r` resumes by its verb, whose participant in `values.part` it names ("names *this
  * instance*", roles.md#the-extra-b-party-b), and the term in that role, if the event says one; undefined for any other
  * term, and for a word that itself fills the role in its own event (`zalazun vayebel dwudayeber`), which points at nobody else.
@@ -60,7 +72,7 @@ function participant(term: Term): { event: Reading; filler: Term | undefined } |
   if (term.kind !== "pronoun" || term.bind?.kind !== "role" || !term.event) return undefined;
   const role = term.values?.["part"];
   if (!isClaimRole(role)) return undefined;
-  const filler = term.event.claim.roles[role];
+  const filler = saidIn(term.event.claim, role);
   return filler === term ? undefined : { event: term.event, filler };
 }
 
@@ -95,7 +107,7 @@ export function throughAntecedent(term: Term): Term {
   let out = term;
   for (let i = 0; i < 32; i++) {
     const party = participant(out);
-    const next = party ? party.filler : out.kind === "pronoun" ? (namesPart(out) ? undefined : out.antecedent) : out.kind === "thing" && out.recast?.kind === "action" ? out.recast.event?.claim.verb : undefined;
+    const next = party ? party.filler : out.kind === "pronoun" ? (namesPart(out) ? undefined : out.antecedent) : out.kind === "thing" && out.recast?.kind === "action" ? out.recast.event && saidIn(out.recast.event.claim, ROLE.verb) : undefined;
     if (!next) break;
     out = next;
   }

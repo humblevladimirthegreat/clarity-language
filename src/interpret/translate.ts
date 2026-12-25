@@ -56,7 +56,7 @@ import { personTerms } from "./read-reply.js";
 import { bareCtx, likenessPairs, memberClaimRows, memberClaimsOf, memberRows, relatesMembers } from "./translate-members.js";
 import { exceptAnchor, gradeOf, markRows, timeRules } from "./translate-marks.js";
 import { bringsClaims, hookedClaims, type HookedClaim } from "./translate-phrase-hooks.js";
-import { recastRows } from "./translate-recast.js";
+import { recastHeads, recastListed } from "./translate-recast.js";
 import { reciprocalOf, reciprocalRows } from "./translate-reciprocal.js";
 import { detailPhase, impliedStage, lapsed, noteStage, phaseOf, STAGE_TITLE, stageOf, stageSection } from "./translate-phase.js";
 import { contentText, NoRow, ownActOf, ownActRow, saidTerm, sentenceTerm, standaloneJoin } from "./translate-speech-acts.js";
@@ -1077,7 +1077,7 @@ export class Translator {
 
   /** The reading's rules into `ctx.out`; true, or why it is left out. */
   body(reading: Reading, frames: Frames, ctx: Ctx, givenMayOver?: MayOver): true | Why {
-    const claim = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? reading.claim;
+    const claim = existenceClaim(reading) ?? this.sharedPredicate(reading.claim) ?? recastListed(reading.claim) ?? reading.claim;
     const nested = nestedLists(this, reading, claim, frames, ctx);
     if (nested) return nested;
     const denied = deniedLists(this, claim, ctx, frames);
@@ -1121,7 +1121,7 @@ export class Translator {
     const pairs = denial || ranked || frames.universal || ctx.wrap || ctx.deny ? undefined : reciprocalOf(claim);
     if (pairs) reciprocalRows(this, reading, pairs, heads[0]!.text, ctx);
     // Rows 82 and 83: a recast's involvement and its same event (resume-sense.md#resuming-in-a-different-role).
-    const recast = recastRows(this, reading, claim, heads[0]?.text, ctx, !(denial || ranked || frames.universal || ctx.wrap || ctx.deny));
+    const recast = recastHeads(this, reading, claim, heads, ranked, ctx, !(denial || frames.universal || ctx.wrap || ctx.deny));
     if (recast !== true) return recast;
     // Row 94: what *almost* and *barely* leave of the claim, wherever it holds; a universal's per member, for fits too.
     for (const h of heads) {
@@ -1441,7 +1441,7 @@ export class Translator {
     const word = shared[0]!.words[0]!;
     if (shared[0]!.words.length !== 1 || word.family.kind !== "content") return undefined;
     this.write(shared[0]!);
-    return { ...claim, predicate: [{ kind: "thing", head: word, root: word.family.roots.join(""), named: false, details: [shared[0]!] }] };
+    return { ...claim, predicate: [{ kind: "thing", head: word, root: word.family.roots.join(""), named: false, details: [shared[0]!], ...(shared[0]!.recast ? { recast: shared[0]!.recast } : {}) }] };
   }
 
   /**
@@ -1468,8 +1468,10 @@ export class Translator {
    * Row 11's member rules. Beside a closed `zual` (`set`), its premises come first in each rule, `X` is its variable, so
    * a list's own is `M`, and each member's claim is a template over the set.
    */
-  members(reading: Reading, claim: Claim, ctx: Ctx, lists = claimMemberLists(claim, reading), set?: BesideSet): void {
+  members(reading: Reading, said: Claim, ctx: Ctx, lists = claimMemberLists(said, reading), set?: BesideSet): void {
     if (!lists.size) return;
+    // A word that points back at a list stands for it, so each member is said in the word's own place.
+    const claim = claimTerms(said, false).reduce((c, t) => (lists.has(throughAntecedent(t)) ? replaceTerm(c, t, throughAntecedent(t)) : c), said);
     const say = ctx.wrap?.kind === "say" ? ctx.wrap : undefined;
     const groups = new Map<object | Term, ListTerm[]>();
   const places: readonly string[] = [...CLAIM_ROLES, ROLE.adjective].map((role) => memberText("form.roleLetter", role));

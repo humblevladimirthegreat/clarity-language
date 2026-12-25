@@ -154,7 +154,16 @@ export type Detail = {
   details?: Detail[] | undefined;
   /** Frames that reach only this word (adjective reach), nested here by rule 2, and a tone mark on the word. */
   frames?: Frame[] | undefined;
+  /** A verb's stem resumed on a `/ɡ/` word every member of a list shares (`zalazun zam gowuror`), as a predicate's own ({@link Recast}). */
+  recast?: Recast;
 };
+
+/**
+ * A recast resume (resume-sense.md#resuming-in-a-different-role): `action`, a noun's stem on `/v/`, the same action
+ * again, now involving that noun's referent; `underway`, a verb's stem on `/ɡ/`, in the middle of that same event.
+ * `of` is the term read from the word it resumes, and `event` the reading whose claim holds that word (read-recast.ts).
+ */
+export type Recast = { kind: "action" | "underway"; of: Term; event?: Reading };
 
 /**
  * What a role of a reading names: a thing by its head word, the speaker, listener or `we`, a pronoun, or a blank. A term's
@@ -181,12 +190,7 @@ export type Term =
       frames?: Frame[];
       /** The join word of a kind reference (`zuan`, universals-domains.md#kind-reference), placed with the head. */
       join?: LexWord;
-      /**
-       * A recast resume (resume-sense.md#resuming-in-a-different-role): `action`, a noun's stem on `/v/`, the same action
-       * again, now involving that noun's referent; `underway`, a verb's stem on `/ɡ/`, in the middle of that same event.
-       * `of` is the term read from the word it resumes, and `event` the reading whose claim holds that word (read-recast.ts).
-       */
-      recast?: { kind: "action" | "underway"; of: Term; event?: Reading };
+      recast?: Recast;
     }
   | {
       kind: "speaker" | "listener" | "we";

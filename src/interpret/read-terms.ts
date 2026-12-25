@@ -16,6 +16,7 @@ import { hostedJoin, hostedShared, isHostedNoKind } from "../parse/scope.js";
 import { gradesRestrictor } from "../parse/mark-context.js";
 import type { LexWord, Clause, Hosted, AdjectivePackage, NpPackage, AdjectiveCoord, Unit, HUnit, CoordShared, SharedRecord, NpCoord, VpCoord } from "../parse/types.js";
 import { classOf, rowOf } from "./classes.js";
+import { recastShared } from "./read-recast.js";
 import { type Here, link, valuedLink, thing, termValues, builtValues, stemOf, unread, frameOf, detailOf, wordDetailOf, wordValues, previousSentence, wordKey, restSentence, unpick, takesParty, unpickStandIn, unpickOn, holderHostValues, resumedRelation, resumedDegree } from "./read-context.js";
 import { listFrames, noKindBinder, joinModifiers } from "./read-joins.js";
 import { readParse, readDependent, holderFrame, holderParty, readIsland, readUnit } from "./read.js";
@@ -707,6 +708,7 @@ function sharedDetails(shared: CoordShared[], here: Here, clause: Clause, factor
     const scale = pos === ROLE.adjective ? KIND_SCALE[detail.values["marker"] ?? ""] : pos ? DIGITLESS_SCALE[pos] : undefined;
     const ranked = detail.values["role"] === "scale" || detail.values["role"] === "equative";
     if (ranked && scale && item.word.family.kind === "number" && !/\d/.test(detail.values["number"] ?? "")) detail.values["scale"] = scale;
+    recastShared(detail, here);
     return detail;
   });
   if (factor) {

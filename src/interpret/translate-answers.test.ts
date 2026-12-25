@@ -75,6 +75,22 @@ describe("translate: a `/th/` word after a *no* is about the *no*", () => {
   });
 });
 
+describe("translate: an answer stays in the view its sentence is said in (row 34, word-reach.md#past-the-period)", () => {
+  it("a *yes* claims nothing outright of what a view or an imagined scene covers", async () => {
+    for (const covered of ["theyum", "theyomalazun", "thebamalazun thugem"]) {
+      await check([`a: zazozon vowurol ${covered}. zazozon vowurol. yaol.`], { "zazozon vowurol.": "unknown" });
+      await check([`a: zazozon vowurol ${covered}. zazozon vowurol vul. yaol.`], { "zazozon vowurol.": "unknown" });
+    }
+    await check(["a: zazozon vowurol theyomalazun. zalazun vozuyel. yaol."], { "zalazun vozuyel.": "unknown", "zalazun vozuyel theyomalazun.": "yes" });
+  });
+
+  it("a *no* denies it there, and a statement word or another speaker ends the view", async () => {
+    await check(["a: zazozon vowurol theyomalazun. zalazun vozuyel.", "b: yuol."], { "zalazun vozuyel.": "unknown", "zalazun vozuyel theyomalazun.": "both" });
+    await check(["a: zazozon vowurol theyomalazun. yal zazozon vowurol. yaol."], { "zazozon vowurol.": "yes" });
+    await check(["a: zazozon vowurol theyomalazun.", "b: zazozon vowurol. yaol."], { "zazozon vowurol.": "yes" });
+  });
+});
+
 describe("translate: whose turn a person is", () => {
   it("a reply to a command is about the one it was for (speech-moves.md#speech-act)", async () => {
     await check(["a: yom vowurol.", "b: thelom."], { "zalazun vowurol.": "no", "zazozon vowurol.": "unknown" });

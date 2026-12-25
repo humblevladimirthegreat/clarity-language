@@ -69,7 +69,7 @@ export type LinkNote = Link & { construction: string };
  * R4d: the links a reading's rows used with no term of their own, a polar word's verdict, *therefore*'s prior reading, and
  * the reading a withdrawing hook takes back (O-2).
  */
-export type Talk = { used: Link[]; answer?: { to: Reading; sign: 1 | -1 }; therefore?: ReadingId; withdraws?: ReadingId };
+export type Talk = { used: Link[]; answer?: { to: Reading; sign: 1 | -1; /** The view or scene the answered sentence is said in. */ view?: Wrap | undefined }; therefore?: ReadingId; withdraws?: ReadingId };
 
 /**
  * A term in the program and the claim it stands for: the matcher's input for a question asked of the answer set. A slot
