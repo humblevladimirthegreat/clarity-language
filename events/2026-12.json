@@ -189629,5 +189629,542 @@
       "id": "solver-laws",
       "kind": "story"
     }
+  },
+  {
+    "at": "2026-12-25T23:03:36.510Z",
+    "by": "runner",
+    "command": {
+      "id": "solver-laws",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 50
+        },
+        "shared": true,
+        "step": "optimize",
+        "usd": 0
+      }
+    },
+    "seq": 9559,
+    "subject": {
+      "id": "solver-laws",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:03:38.013Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T23:03:38.000Z",
+      "id": "event-roots-walking-walks",
+      "kind": "taken-up"
+    },
+    "seq": 9560,
+    "subject": {
+      "id": "event-roots-walking-walks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:03:38.915Z",
+    "by": "runner",
+    "command": {
+      "id": "event-roots-walking-walks",
+      "kind": "planned",
+      "phases": [
+        "1"
+      ],
+      "small": false
+    },
+    "seq": 9561,
+    "subject": {
+      "id": "event-roots-walking-walks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:03:38.955Z",
+    "by": "runner",
+    "command": {
+      "id": "event-roots-walking-walks",
+      "kind": "run-started"
+    },
+    "seq": 9562,
+    "subject": {
+      "id": "event-roots-walking-walks",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:21:51.679Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "phase-started"
+    },
+    "seq": 9563,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:21:53.098Z",
+    "by": "runner",
+    "command": {
+      "cost": {
+        "model": "opus",
+        "phase": "1",
+        "units": 0,
+        "usd": 3.97
+      },
+      "finished": "1",
+      "id": "forms-tree-trade-trial-2",
+      "kind": "phase-ended",
+      "next": null,
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 50
+        },
+        "cells": {
+          "opus/session": 3.97
+        },
+        "model": "opus",
+        "shared": true,
+        "step": "phase 1",
+        "usd": 3.97
+      }
+    },
+    "seq": 9564,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:21:53.311Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "finishing"
+    },
+    "seq": 9565,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:21:53.352Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T23:21:53.337Z",
+      "id": "forms-tree-trade-trial-2",
+      "kind": "step-begun",
+      "main": "b814bab5d3f9e0e806f16b6f5836643ee13746df",
+      "step": "retro",
+      "tip": "f159d265fca52d6c1255c98922e000faa509ca91"
+    },
+    "seq": 9566,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:26:51.413Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 50
+        },
+        "cells": {
+          "opus/session": 1.8
+        },
+        "exit": 0,
+        "shared": true,
+        "step": "retro",
+        "usd": 1.8
+      }
+    },
+    "seq": 9567,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:26:51.448Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T23:26:51.435Z",
+      "id": "forms-tree-trade-trial-2",
+      "kind": "step-begun",
+      "main": "b814bab5d3f9e0e806f16b6f5836643ee13746df",
+      "step": "rebase",
+      "tip": "365eadde82d6823ec1e188880cfe2279d2ec29d6"
+    },
+    "seq": 9568,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:26:51.559Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T23:26:51.546Z",
+      "id": "forms-tree-trade-trial-2",
+      "kind": "step-begun",
+      "main": "b814bab5d3f9e0e806f16b6f5836643ee13746df",
+      "step": "rebase",
+      "tip": "f97ad47c86d97c10de96eb0f0ad3cd02fc573dde"
+    },
+    "seq": 9569,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:26:52.921Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T23:26:52.906Z",
+      "id": "forms-tree-trade-trial-2",
+      "kind": "step-begun",
+      "main": "b814bab5d3f9e0e806f16b6f5836643ee13746df",
+      "step": "verify",
+      "tip": "f0480db279bb6fbea028f906a1c294290d978c20"
+    },
+    "seq": 9570,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:31:32.597Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "solver-group-words",
+      "kind": "resize",
+      "phase": null,
+      "reason": "one context: -x on a new noun and on a verb are each dropped with nothing reported, and translate-marks.ts already marks -x on a name, so both follow a pattern that is there",
+      "to": 1
+    },
+    "seq": 9571,
+    "subject": {
+      "id": "solver-group-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:31:33.552Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-group-words",
+        "kind": "story"
+      },
+      "value": 7
+    },
+    "seq": 9572,
+    "subject": {
+      "id": "solver-group-words",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:31:34.574Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "solver-noun-endings",
+      "kind": "resize",
+      "phase": null,
+      "reason": "a solver encoding over several shapes: -m and -l give one program on every new noun (zodozel and zodozem too), not only a landmark, a role word and a resume, so the noun's term changes wherever a kind is written",
+      "to": 2
+    },
+    "seq": 9573,
+    "subject": {
+      "id": "solver-noun-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:31:35.532Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-noun-endings",
+        "kind": "story"
+      },
+      "value": 8
+    },
+    "seq": 9574,
+    "subject": {
+      "id": "solver-noun-endings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:31:36.600Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "solver-every-order",
+      "kind": "resize",
+      "phase": null,
+      "reason": "a solver encoding: both orders write one rule whose object is the bare kind, so the one-for-all order needs a noun of its own, and the pairs with MEMORY are a second case or an exception with a quote",
+      "to": 2
+    },
+    "seq": 9575,
+    "subject": {
+      "id": "solver-every-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:31:37.546Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-every-order",
+        "kind": "story"
+      },
+      "value": 9
+    },
+    "seq": 9576,
+    "subject": {
+      "id": "solver-every-order",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:31:38.616Z",
+    "by": "agent",
+    "command": {
+      "after": null,
+      "from": null,
+      "id": "solver-small-readings",
+      "kind": "resize",
+      "phase": null,
+      "reason": "five faults in five parts of the translator (number, recast, title span, range, sake), each small and with its own test, then one full run of the laws; solver-laws fixed 30 breaks and built the check in 2 phases",
+      "to": 2
+    },
+    "seq": 9577,
+    "subject": {
+      "id": "solver-small-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:31:39.565Z",
+    "by": "agent",
+    "command": {
+      "kind": "priority-set",
+      "subject": {
+        "id": "solver-small-readings",
+        "kind": "story"
+      },
+      "value": 10
+    },
+    "seq": 9578,
+    "subject": {
+      "id": "solver-small-readings",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:32:17.488Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 50
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9579,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:32:20.591Z",
+    "by": "runner",
+    "command": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "spend-recorded",
+      "spent": {
+        "after": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 50
+        },
+        "before": {
+          "resets_at": "2026-12-29T03:00:00.000Z",
+          "used": 50
+        },
+        "shared": true,
+        "step": "rebase",
+        "usd": 0
+      }
+    },
+    "seq": 9580,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:32:20.654Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T23:32:20.639Z",
+      "id": "forms-tree-trade-trial-2",
+      "kind": "step-begun",
+      "main": "4074ee31f620121d9f229341965e726e9c6e7734",
+      "step": "merge",
+      "tip": "ec1950dea7e2240cb475ac52f5827fd0e1d9d5d4"
+    },
+    "seq": 9581,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:32:20.838Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T23:32:20.824Z",
+      "id": "forms-tree-trade-trial-2",
+      "kind": "step-begun",
+      "main": "92abeed29972140a8919ed129d661a1c742b9996",
+      "step": "fold",
+      "tip": "ec1950dea7e2240cb475ac52f5827fd0e1d9d5d4"
+    },
+    "seq": 9582,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:32:21.249Z",
+    "by": "runner",
+    "command": {
+      "at": "2026-12-25T23:32:21.233Z",
+      "id": "forms-tree-trade-trial-2",
+      "kind": "step-begun",
+      "main": "92abeed29972140a8919ed129d661a1c742b9996",
+      "step": "cleanup",
+      "tip": "ec1950dea7e2240cb475ac52f5827fd0e1d9d5d4"
+    },
+    "seq": 9583,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
+  },
+  {
+    "at": "2026-12-25T23:32:21.662Z",
+    "by": "runner",
+    "command": {
+      "changes": {
+        "commits": 5,
+        "files_changed": 8,
+        "lines": {
+          "backlog": {
+            "added": 299,
+            "moved": 0,
+            "removed": 0
+          },
+          "code": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "data": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "generated": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "grammar": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "meta": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "other": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          },
+          "test": {
+            "added": 0,
+            "moved": 0,
+            "removed": 0
+          }
+        },
+        "lines_added": 299,
+        "lines_modified": 0,
+        "lines_removed": 0
+      },
+      "id": "forms-tree-trade-trial-2",
+      "kind": "done"
+    },
+    "seq": 9584,
+    "subject": {
+      "id": "forms-tree-trade-trial-2",
+      "kind": "story"
+    }
   }
 ]

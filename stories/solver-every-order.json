@@ -1,0 +1,24 @@
+{
+  "created": "2026-12-25T23:31:36.600Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": {
+    "at": "2026-12-25T23:31:37.546Z",
+    "by": "agent",
+    "value": 9
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-25T23:31:36.600Z",
+      "by": "agent",
+      "from": null,
+      "phase": null,
+      "reason": "a solver encoding: both orders write one rule whose object is the bare kind, so the one-for-all order needs a noun of its own, and the pairs with MEMORY are a second case or an exception with a quote",
+      "to": 2
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}

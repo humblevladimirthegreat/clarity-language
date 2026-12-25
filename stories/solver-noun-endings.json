@@ -1,0 +1,24 @@
+{
+  "created": "2026-12-25T23:31:34.574Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": {
+    "at": "2026-12-25T23:31:35.532Z",
+    "by": "agent",
+    "value": 8
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-25T23:31:34.574Z",
+      "by": "agent",
+      "from": null,
+      "phase": null,
+      "reason": "a solver encoding over several shapes: -m and -l give one program on every new noun (zodozel and zodozem too), not only a landmark, a role word and a resume, so the noun's term changes wherever a kind is written",
+      "to": 2
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}

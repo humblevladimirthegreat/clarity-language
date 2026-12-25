@@ -1,0 +1,24 @@
+{
+  "created": "2026-12-25T23:31:32.597Z",
+  "life": {
+    "status": "todo"
+  },
+  "priority": {
+    "at": "2026-12-25T23:31:33.552Z",
+    "by": "agent",
+    "value": 7
+  },
+  "sizes": [
+    {
+      "after": null,
+      "at": "2026-12-25T23:31:32.597Z",
+      "by": "agent",
+      "from": null,
+      "phase": null,
+      "reason": "one context: -x on a new noun and on a verb are each dropped with nothing reported, and translate-marks.ts already marks -x on a name, so both follow a pattern that is there",
+      "to": 1
+    }
+  ],
+  "skipRetro": false,
+  "staged": {}
+}
