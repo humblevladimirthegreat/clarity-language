@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { collectEnglishEntries } from "../find/english.js";
+import { memberText } from "../forms/set-jobs.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { buildCueIndex, COUNT_SLOT, matchCues, RANK_SLOT, type CueIndex } from "./cues.js";
 import { cueWords } from "./tag.js";
@@ -106,9 +107,10 @@ describe("matchCues", () => {
 
 describe("fragment tags", () => {
   it("a tagged section title names its forms as the untagged one", () => {
+    const [amid, inside] = (["amid", "in"] as const).map((job) => memberText("parser.HOOK_EXTRA_NOUN", job));
     const hooks = "# Hooks\n\n## Joins {#joins}\n\n| Ageben | Use | English | Cue |\n|--------|-----|---------|-----|\n| **a** | add | *including*: A, including B | **a** |\n";
-    const sections = new Map([["hooks.md#including", { title: "Including (`am`{data-form=a.b} / `al`{data-form=a.c})" }]]);
+    const sections = new Map([["hooks.md#including", { title: `Including (\`${amid}\`{data-form=a.b} / \`${inside}\`{data-form=a.c})` }]]);
     const idx = buildCueIndex(collectEnglishEntries(hooks, "docs/grammar/hooks.md", loadDefaultTables()), cueWords, sections);
-    assert.equal(idx.get("including")![0]!.form, "am / al");
+    assert.equal(idx.get("including")![0]!.form, `${amid} / ${inside}`);
   });
 });

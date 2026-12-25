@@ -5,6 +5,8 @@ import { fileURLToPath } from "node:url";
 import { describe, it } from "node:test";
 
 import { CLOSED } from "./closed-roots.js";
+import { memberText } from "./forms/set-jobs.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import {
   factorizationsForStem,
   type CompoundRow,
@@ -23,6 +25,10 @@ const publishedRoots = new Set(
 );
 
 describe("lexicon-compounds", () => {
+  /** A hook compound's joint, the concrete ending, and its hook. */
+  const joint = memberText("parser.WORD_ENDING_CONSTRUCTIONS", ENDING.concrete);
+  const hook = memberText("parser.HOOK_EXTRA_NOUN", "from");
+
   it("validates the seed lexicon-compounds.csv", () => {
     const csv = readFileSync(join(rootDir, "data", "lexicon-compounds.csv"), "utf8");
     const rows = parseCompoundCsv(csv);
@@ -30,7 +36,7 @@ describe("lexicon-compounds", () => {
     assert.equal(errors.length, 0, errors.map((e) => e.reason).join("; "));
   });
 
-  const compound = (stem: string, left: string, right: string, join: "" | "l" = "", mnemonic = "note"): CompoundRow => ({
+  const compound = (stem: string, left: string, right: string, join: CompoundRow["join"] = "", mnemonic = "note"): CompoundRow => ({
     stem,
     left,
     join,
@@ -44,7 +50,7 @@ describe("lexicon-compounds", () => {
     const cases: [row: CompoundRow, published: ReadonlySet<string>, glosses: ReadonlySet<string> | undefined, reasons: string[]][] = [
       [compound("ahuyayo", "ahuya", "yo"), new Set(["ahuya"]), undefined, []],
       [compound("ahuyano", "ahuya", "no"), new Set(["ahuya"]), undefined, []],
-      [compound(`${CLOSED.walk}lul`, CLOSED.walk, "ul", "l"), publishedRoots, undefined, []],
+      [compound(`${CLOSED.walk}${joint}${hook}`, CLOSED.walk, hook, joint), publishedRoots, undefined, []],
       [compound("ahuyayo", "ahuya", "yo"), new Set(["ahuya", "ahuyayo"]), undefined, ["stem is already a published simple root"]],
       [compound("ahuyayo", "ahuye", "yo"), new Set(["ahuya"]), undefined, ["stem must equal left+join+right (ahuyeyo)", "left root not published: ahuye"]],
       [
@@ -120,8 +126,8 @@ describe("lexicon-compounds", () => {
   });
 
   it("does not retie a hook right member", () => {
-    const row: CompoundRow = { stem: "awalalul", left: "awala", join: "l", right: "ul", concrete: "leave", abstract: "", mnemonic: "note" };
-    assert.deepEqual(retieCompoundRows([row], new Map([["ul", "ogogo"]])), { rows: [row], changes: [] });
+    const row: CompoundRow = { stem: `awala${joint}${hook}`, left: "awala", join: joint, right: hook, concrete: "leave", abstract: "", mnemonic: "note" };
+    assert.deepEqual(retieCompoundRows([row], new Map([[hook, "ogogo"]])), { rows: [row], changes: [] });
   });
 
   it("reties left/right and recomputes stem", () => {

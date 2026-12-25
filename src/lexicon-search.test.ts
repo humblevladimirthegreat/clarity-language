@@ -18,8 +18,10 @@ import {
   createOverlayIndex,
   searchLexicon,
 } from "./lexicon-index.js";
-import { ROLE } from "./grammar/jobs.generated.js";
+import { ENDING, ROLE, SERIES } from "./grammar/jobs.generated.js";
+import { memberText } from "./forms/set-jobs.js";
 import { asSpelling } from "./forms/spelling.js";
+import { onEnding } from "./forms/word-endings.js";
 
 const rootDir = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publishedPath = join(rootDir, "data", "lexicon-published.csv");
@@ -175,26 +177,29 @@ describe("searchLexicon", () => {
     assert.ok(hit?.overlays.some((o) => o.senseForm === witnessed.senseForm && o.pos === "th"), `expected fishing/${fishing.root} for ${witnessed.senseForm} query`);
   });
 
+  /** The word a list verb and a join-relation share, without its role letter: `an`, the set join on `-n`. */
+  const includes = onEnding(memberText("parser.JOIN_SERIES", SERIES.and), ENDING.named);
+
   it("finds list verb overlay van without a published row", () => {
-    const results = searchLexicon(index, rows, "van", { limit: 10, overlays, overlayIndex });
+    const results = searchLexicon(index, rows, `v${includes}`, { limit: 10, overlays, overlayIndex });
     const hit = results.find(
-      (r) => r.overlayOnly && r.overlays[0]?.senseForm === "an" && r.overlays[0]?.pos === "v",
+      (r) => r.overlayOnly && r.overlays[0]?.senseForm === includes && r.overlays[0]?.pos === "v",
     )!;
-    assert.equal(hit.root, "an");
+    assert.equal(hit.root, includes);
     assert.match(hit.concrete, /includes/i);
     assert.notEqual(hit.mnemonic, "");
   });
 
   it("shares join stems across v/g/h with distinct pos rows", () => {
-    const anRows = overlays.filter((o) => o.senseForm === "an");
+    const anRows = overlays.filter((o) => o.senseForm === includes);
     assert.deepEqual(
       anRows.map((o) => o.pos).sort(),
       ["g", "h", "v"],
     );
-    const gan = searchLexicon(index, rows, "gan", { limit: 10, overlays, overlayIndex }).find(
-      (r) => r.overlayOnly && r.overlays[0]?.senseForm === "an" && r.overlays[0]?.pos === "g",
+    const gan = searchLexicon(index, rows, `g${includes}`, { limit: 10, overlays, overlayIndex }).find(
+      (r) => r.overlayOnly && r.overlays[0]?.senseForm === includes && r.overlays[0]?.pos === "g",
     );
-    assert.equal(gan!.root, "an");
+    assert.equal(gan!.root, includes);
   });
 
   it("finds evidential via spelled overlay word", () => {

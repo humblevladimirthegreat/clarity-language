@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { loadPromptContext } from "../parse/llm-examples.js";
 import type { ExamplePair } from "../parse/llm-prompt.js";
@@ -24,6 +26,9 @@ import { verifyDraft } from "./verify.js";
 const tables = loadDefaultTables();
 const data = loadHelperData();
 const context = loadPromptContext(tables);
+
+const concrete = (stem: string) => onEnding(stem, ENDING.concrete);
+const abstract = (stem: string) => onEnding(stem, ENDING.abstract);
 
 const headings = (prompt: string) => prompt.match(/^## .+$/gm);
 
@@ -201,16 +206,16 @@ describe("verifyDraft", () => {
         .suggestions.find((s): s is RootSuggestion => s.kind === "lexicon" && s.tier === tier)!.form;
     const cat = rootOf("The cat sleeps.", "cat", "root");
     const sleep = rootOf("The cat sleeps.", "sleeps", "root");
-    const right = verifyDraft("The cat sleeps.", `z${cat}l v${sleep}l.`, tables, data);
+    const right = verifyDraft("The cat sleeps.", `${concrete(`z${cat}`)} ${concrete(`v${sleep}`)}.`, tables, data);
     assert.deepEqual(right.words!.map((w) => [w.side, w.english, w.check]), [
       ["concrete", "cat", undefined],
       ["concrete", "sleeps", undefined],
     ]);
-    const abstract = verifyDraft("The cat sleeps.", `z${cat}m v${sleep}l.`, tables, data);
-    assert.equal(abstract.words![0]!.check, "other-side");
+    const flipped = verifyDraft("The cat sleeps.", `${abstract(`z${cat}`)} ${concrete(`v${sleep}`)}.`, tables, data);
+    assert.equal(flipped.words![0]!.check, "other-side");
     const lucky = rootOf("I am lucky.", "lucky", "alias");
     // A one-word draft is a phrase: with a period, a lone verbless body is a short reply (fill-ask-jobs.md#short-replies).
-    const alias = verifyDraft("I am lucky.", `g${lucky}l`, tables, data);
+    const alias = verifyDraft("I am lucky.", concrete(`g${lucky}`), tables, data);
     assert.equal(alias.words![0]!.check, "alias");
   });
 
@@ -223,7 +228,7 @@ describe("verifyDraft", () => {
       .suggestions.find((s): s is RootSuggestion => s.kind === "lexicon" && s.tier === "root")!.form;
     // One word with no end mark, a phrase: with a period it would be a short reply with nothing to answer.
     assert.deepEqual(
-      ["l", "m"].map((ending) => verifyDraft(english, `z${wheel}${ending}`, tables, data).words![0]!.check),
+      [concrete, abstract].map((on) => verifyDraft(english, on(`z${wheel}`), tables, data).words![0]!.check),
       [undefined, "other-side"],
     );
   });

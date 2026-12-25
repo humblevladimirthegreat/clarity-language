@@ -10,6 +10,8 @@ import {
   validatePublishedSenseSeparation,
 } from "./lexicon-published-lint.js";
 import { parsePublishedCsv } from "./lexicon-search.js";
+import { onEnding } from "./forms/word-endings.js";
+import { ENDING } from "./grammar/jobs.generated.js";
 import { glossCollisions } from "./parse/gloss-inverse.js";
 import { loadDefaultTables } from "./parse/default-tables.js";
 
@@ -80,12 +82,12 @@ describe("glossCollisions", () => {
     published.set("enuro", { ...published.get("enuro")!, concrete: "infinity" });
     published.set("ohohu", { ...published.get("ohohu")!, abstract: "by" });
     assert.deepEqual(glossCollisions({ ...tables, published, compounds: new Map() }), [
-      { gloss: "by", forms: ["glohohum", `zaomx${stem}l`] },
+      { gloss: "by", forms: ["glohohum", onEnding(`zaomx${stem}`, ENDING.concrete)] },
       // The closed hinge `uvahum` is *by* too (join-relations.md).
       { gloss: "g-by", forms: ["gohohum", "guvahum"] },
       { gloss: "gl-by", forms: ["glohohum", "gluvahum"] },
       { gloss: "h-by", forms: ["hohohum", "huvahum"] },
-      { gloss: "infinity", forms: ["glenurol", `zrawax${stem}l`] },
+      { gloss: "infinity", forms: ["glenurol", onEnding(`zrawax${stem}`, ENDING.concrete)] },
     ]);
   });
 

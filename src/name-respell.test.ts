@@ -3,13 +3,14 @@ import { describe, it } from "node:test";
 
 import { parseCmuDict } from "./cmu-dict.ts";
 import { parsePublishedCsv } from "./lexicon-search.ts";
+import { onEnding } from "./forms/word-endings.ts";
+import { ENDING } from "./grammar/jobs.generated.ts";
 import { matchNamedRow, respellEnglishName } from "./name-respell.ts";
 import { readFileSync } from "node:fs";
 import { dataPath } from "./repo-paths.ts";
 
 /** The pinned CMU dictionary's lines for the words these tests read, so they need no download. */
 const cmu = parseCmuDict([
-  "alan AE1 L AH0 N",
   "japan JH AH0 P AE1 N",
   "new N UW1",
   "new(2) N Y UW1",
@@ -25,7 +26,7 @@ function respell(name: string, dict: typeof cmu | null) {
   return { ...result, published: result.published?.root ?? null };
 }
 
-const spelled = (source: string, root: string, via = "cmu") => ({ source, root, citation: `${root}n`, via });
+const spelled = (source: string, root: string, via = "cmu") => ({ source, root, citation: onEnding(root, ENDING.named), via });
 
 describe("respellEnglishName", () => {
   it("matches convert-word --kind named for a country already in the lexicon", () => {
@@ -37,10 +38,10 @@ describe("respellEnglishName", () => {
   });
 
   it("offers given + family when the input is two words and not a published place", () => {
-    assert.deepEqual(respell("Alan Owen", cmu), {
-      query: "Alan Owen",
-      whole: spelled("Alan Owen", "alanowana"),
-      fullName: { given: spelled("Alan", "alanana"), family: [spelled("Owen", "owanana")] },
+    assert.deepEqual(respell("Sam Owen", cmu), {
+      query: "Sam Owen",
+      whole: spelled("Sam Owen", "azamowana"),
+      fullName: { given: spelled("Sam", "azamana"), family: [spelled("Owen", "owanana")] },
       published: null,
     });
   });

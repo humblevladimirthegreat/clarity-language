@@ -6,6 +6,8 @@ import { analyzeEnglish, slotTier, type ClassSuggestion, type DetectorSuggestion
 import { checkCase, parseCases } from "./cases.js";
 import { CLOSED } from "../closed-roots.js";
 import { holderHost } from "./detectors.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { lookupLexicon } from "./lexicon.js";
 import { loadHelperData } from "./load.js";
 import { WORDNET_INDEX_VERSION, type WordnetIndex } from "./wordnet-index.js";
@@ -13,6 +15,9 @@ import { WORDNET_INDEX_VERSION, type WordnetIndex } from "./wordnet-index.js";
 // test-shard-group: english-helper-data
 
 const data = loadHelperData();
+
+const concrete = (stem: string) => onEnding(stem, ENDING.concrete);
+const abstract = (stem: string) => onEnding(stem, ENDING.abstract);
 
 function slots(text: string, stage?: "beginner" | "intermediate" | "advanced") {
   return analyzeEnglish(data, text, { stage }).clauses.flatMap((c) => c.slots);
@@ -39,7 +44,7 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
   const channel = (gloss: string) => `th${lookupLexicon(data.lexicon, [gloss]).find((s) => s.tier === "overlay" && s.pos === "th")!.form}`;
 
   it("spells a holder with the sentence's own owner", () => {
-    assert.ok(holderPhrase("Alazun wants to walk.", "wants to").split(" / ").every((p) => p.split(" ")[0]!.endsWith(`${CLOSED.lion}n`)));
+    assert.ok(holderPhrase("Alazun wants to walk.", "wants to").split(" / ").every((p) => p.split(" ")[0]!.endsWith(onEnding(CLOSED.lion, ENDING.named))));
     assert.ok(holderPhrase("Azozon says that he wants to sing.", "wants to").split(" / ").every((p) => p.split(" ")[0]!.endsWith(`${CLOSED.swan}r`)));
   });
 
@@ -52,7 +57,7 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
   it("suggests a root with the word its role spells", () => {
     const dog = slots("Azozon sees a dog.").find((s) => s.text === "dog")!;
     const { tier, role, word, roleLink, form } = dog.suggestions.find((s): s is RootSuggestion => s.kind === "lexicon")!;
-    assert.deepEqual({ tier, role, word, roleLink }, { tier: "root", role: "d", word: `d${form}l`, roleLink: "clause.md#direct-object-d" });
+    assert.deepEqual({ tier, role, word, roleLink }, { tier: "root", role: "d", word: concrete(`d${form}`), roleLink: "clause.md#direct-object-d" });
   });
 
   it("builds a house-cast name on its root with -n", () => {
@@ -69,8 +74,8 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
     assert.deepEqual(
       teacher.suggestions.slice(0, 2).map((r) => r.kind === "role" && [r.practiced, r.link, r.form]),
       [
-        [true, "roles.md#one-time-or-a-practice", `zwoz${root}l`],
-        [false, "roles.md#role-compounds", `zwuz${root}l`],
+        [true, "roles.md#one-time-or-a-practice", concrete(`zwoz${root}`)],
+        [false, "roles.md#role-compounds", concrete(`zwuz${root}`)],
       ],
     );
   });
@@ -78,7 +83,7 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
   it("stacks the noun before a doer into the stem", () => {
     const walker = slots("Azozon sees a dog walker.").find((s) => s.text === "walker")!;
     const stacked = walker.suggestions.find((s): s is RoleSuggestion => s.kind === "role" && !!s.modifier)!;
-    assert.deepEqual([stacked.modifier!.english, stacked.form], ["dog", `dwoz${stacked.modifier!.root}x${stacked.root}l`]);
+    assert.deepEqual([stacked.modifier!.english, stacked.form], ["dog", concrete(`dwoz${stacked.modifier!.root}x${stacked.root}`)]);
   });
 
   it("lists every job of a multi-job word, in table order", () => {
@@ -114,8 +119,8 @@ describe("analyzeEnglish on the real docs and lexicon", () => {
     assert.deepEqual([alias.word, alias.sideWords!.map((w) => [w.side, w.word])], [
       undefined,
       [
-        ["concrete", `g${alias.form}l`],
-        ["abstract", `g${alias.form}m`],
+        ["concrete", concrete(`g${alias.form}`)],
+        ["abstract", abstract(`g${alias.form}`)],
       ],
     ]);
   });
@@ -161,7 +166,7 @@ describe("WordNet tiers and routes", () => {
 
   it("falls back to a WordNet synonym, labeled with its lead", () => {
     const { tier, lead, form, word } = lexical(slotsOf("Azozon sees the automobile.").find((s) => s.text === "automobile")!)[0]!;
-    assert.deepEqual({ tier, lead, form, word }, { tier: "synonym", lead: "car", form: root("car"), word: `d${root("car")}l` });
+    assert.deepEqual({ tier, lead, form, word }, { tier: "synonym", lead: "car", form: root("car"), word: concrete(`d${root("car")}`) });
   });
 
   it("joins a run on a WordNet phrase lead only when its last noun has no lexicon sense", () => {
@@ -192,11 +197,11 @@ describe("WordNet tiers and routes", () => {
   });
 
   it("answers *son*, *daughter* and *eldest child* with their own kin rows", () => {
-    const rows = { son: ["man", "growabal"], daughter: ["woman", "growabal"], "eldest child": ["child", "grobal growabal"] } as const;
-    for (const [word, [person, numbers]] of Object.entries(rows)) {
+    const rows = { man: ["son", "growabal"], woman: ["daughter", "growabal"], child: ["eldest child", "grobal growabal"] } as const;
+    for (const [person, [word, numbers]] of Object.entries(rows)) {
       const slot = slotsOf(`My ${word} walks.`).find((s) => s.text === word)!;
       const jobs = slot.suggestions.filter((s) => s.kind === "job");
-      assert.deepEqual(jobs.map((s) => [s.form, s.link]), [[`z${root(person)}l ${numbers} blazozon`, "say-people-places.md#kin-words"]], word);
+      assert.deepEqual(jobs.map((s) => [s.form, s.link]), [[`${concrete(`z${root(person)}`)} ${numbers} blazozon`, "say-people-places.md#kin-words"]], word);
     }
   });
 
@@ -214,7 +219,7 @@ describe("WordNet tiers and routes", () => {
       "young",
       root("dog"),
       root("child"),
-      `d${root("dog")}l g${root("child")}l`,
+      `${concrete(`d${root("dog")}`)} ${concrete(`g${root("child")}`)}`,
       ["say-people-places.md#young-animals", "clause.md#adjectives-ɡ"],
     ]);
   });
@@ -277,7 +282,7 @@ describe("compounds", () => {
     const shop = slots("The cat sat in the tea shop.").find((s) => s.text === "shop")!;
     const { kind, stem, form, link } = shop.suggestions.at(-1) as LiveSuggestion;
     const built = `${root("tea")}x${root("shop")}`;
-    assert.deepEqual({ kind, stem, form, link }, { kind: "live", stem: built, form: `b${built}l`, link: "compound-families.md#ordinary-compound-order" });
+    assert.deepEqual({ kind, stem, form, link }, { kind: "live", stem: built, form: concrete(`b${built}`), link: "compound-families.md#ordinary-compound-order" });
   });
 
   it("keeps an adjective and a noun as two words", () => {

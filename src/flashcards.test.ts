@@ -34,7 +34,12 @@ import { highlightExample, slotNoteKey, slotReadings, slotTaughtByMForm, wordNot
 import { loadDefaultTables } from "./parse/default-tables.js";
 import { BANDS } from "./lint/learning-order.js";
 import { morphGlossLine } from "./parse/morph-gloss.js";
+import { memberText } from "./forms/set-jobs.js";
 import { asSpelling } from "./forms/spelling.js";
+import { onEnding } from "./forms/word-endings.js";
+import { ENDING, SERIES } from "./grammar/jobs.generated.js";
+
+const ending = (job: keyof typeof ENDING) => memberText("parser.WORD_ENDING_CONSTRUCTIONS", job);
 
 const pages = lessonPages();
 const inputs = loadFlashcardInputs(pages, levelReviewPages);
@@ -87,7 +92,9 @@ describe("buildNotes", () => {
       assert.ok(n.fields.gloss.trim(), n.key);
       assert.match(n.fields.link, /^https:\/\/clarityconlang\.com\/grammar\/[a-z0-9-]+\.html#[a-z0-9-]+$/, n.key);
     }
-    assert.equal(highlightExample("zazozon daledel van", new Set(["an@v"]), tables), 'zazozon daledel <span class="overlay">van</span>');
+    const includes = onEnding(memberText("parser.JOIN_SERIES", SERIES.and), ENDING.named);
+    const example = "zazozon daledel van";
+    assert.equal(highlightExample(example, new Set([`${includes}@v`]), tables), example.replace(`v${includes}`, '<span class="overlay">$&</span>'));
   });
 
   it("breaks an overlay word into its role letter, host letters, host and ending; join vowels for bare-vowel forms", () => {
@@ -238,12 +245,12 @@ describe("buildNotes", () => {
     const parts = (form: string) => { const f = notes.closed.find((n) => n.key === form)!.fields; return f.root + f.parts; };
     const letter = (code: string, text: string) => `<div class="letter"><code>${code}</code><span>${text}</span></div>`;
     assert.deepEqual(["yaol", "yom", "uwen", "xezel"].map(parts), [
-      letter("y", "role: turn") + letter("a", "family: add") + letter("o", "answering: the claim or the order") + letter("l", "firm"),
+      letter("y", "role: turn") + letter("a", "family: add") + letter("o", "answering: the claim or the order") + letter(ending("concrete"), "firm"),
       letter("y", "role: turn") + letter("o", "act: command") + letter("m", "soft"),
-      letter("uwe", "root: <i>microphone</i>") + letter("u", "(differentiates similar words)") + letter("w", "kind: tools and things you use") + letter("e", "job: one whole thing") + letter("n", "these pronouns end in <code>-n</code>, like a name"),
-      letter("eze", "root: <i>zebra</i>") + letter("x", "role: continue") + letter("e", "(differentiates similar words)") + letter("z", "kind: creatures") + letter("e", "job: one whole thing") + letter("l", "firm: the link holds"),
+      letter("uwe", "root: <i>microphone</i>") + letter("u", "(differentiates similar words)") + letter("w", "kind: tools and things you use") + letter("e", "job: one whole thing") + letter(ending("named"), `these pronouns end in <code>-${ending("named")}</code>, like a name`),
+      letter("eze", "root: <i>zebra</i>") + letter("x", "role: continue") + letter("e", "(differentiates similar words)") + letter("z", "kind: creatures") + letter("e", "job: one whole thing") + letter(ending("concrete"), "firm: the link holds"),
     ]);
-    assert.ok(parts("uwenx").endsWith(letter("n", "these pronouns end in <code>-n</code>, like a name") + letter("x", "the set built on the word")), parts("uwenx"));
+    assert.ok(parts("uwenx").endsWith(letter(ending("named"), `these pronouns end in <code>-${ending("named")}</code>, like a name`) + letter("x", "the set built on the word")), parts("uwenx"));
     assert.equal(parts("aer"), letter("ae", "hook: on") + letter("r", "points back to the landmark already named"));
     for (const n of notes.closed) {
       const pieces = [...n.fields.parts.matchAll(/<div class="letter"><code>([^<]+)<\/code>/g)].map((m) => m[1]!);
@@ -347,7 +354,7 @@ describe("set notes", () => {
 describe("ending notes", () => {
   const cpOf = (tags: readonly string[]) => tags.find((t) => t.startsWith("ageben::cp::"));
   const cloze = (l: string, m: string, r: string) =>
-    `{{c1::<code>-l</code>}} <i>${l}</i> · {{c2::<code>-m</code>}} <i>${m}</i> · {{c3::<code>-r</code>}} <i>${r}</i>`;
+    `{{c1::<code>-${ending("concrete")}</code>}} <i>${l}</i> · {{c2::<code>-m</code>}} <i>${m}</i> · {{c3::<code>-r</code>}} <i>${r}</i>`;
 
   it("puts the scale note first, at sakes.md#beginner-practice, as an Ageben set note", () => {
     const scale = notes.endings[0]!;

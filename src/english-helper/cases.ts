@@ -18,7 +18,13 @@
  *
  * An empty slot names the sentence's clause detectors (tense, question); the block kinds read the
  * whole sentence's prompt instead.
+ *
+ * A closed form of three letters or fewer, or a piece of one, is named by its members in braces, as a page's fragment
+ * tag names it (`{form.roleLetter.verb+parser.JOIN_SERIES.not+parser.WORD_ENDING_CONSTRUCTIONS.concrete}` = `vul`):
+ * the closed-form retie moves only the longer words of a cell that is not Ageben throughout (src/forms/retie-source.ts).
  */
+import { tagParts } from "../forms/form-tag.js";
+import { formOf } from "../forms/tables.js";
 import { splitSenses } from "./lexicon.js";
 import { reachSeam, suggestionLinks, type Analysis, type HelperData, type Suggestion } from "./analyze.js";
 import { closedFormLines } from "./llm-prompt.js";
@@ -27,13 +33,17 @@ export type Case = { line: number; english: string; slot: string; expect: string
 
 export const CASE_KINDS = ["link", "not", "first", "has", "sense", "form", "shape", "reach", "sake", "no-gap", "block", "no-block"] as const;
 
+/** An expectation with each `{…}` spelled as the tree spells its members. */
+const spelled = (expect: string): string =>
+  expect.replace(/\{([^}]+)\}/g, (_, tag: string) => tagParts(tag).map((part) => ("literal" in part ? part.literal : formOf(part.ref))).join(""));
+
 /** Lines of cases.tsv: a header, `#` comments, and `english \t slot \t expect \t why` rows. */
 export function parseCases(tsv: string): Case[] {
   const out: Case[] = [];
   tsv.split("\n").forEach((text, k) => {
     if (!text.trim() || text.startsWith("#") || k === 0) return;
     const [english = "", slot = "", expect = "", why = ""] = text.split("\t");
-    out.push({ line: k + 1, english, slot, expect, why });
+    out.push({ line: k + 1, english, slot, expect: spelled(expect), why });
   });
   return out;
 }
