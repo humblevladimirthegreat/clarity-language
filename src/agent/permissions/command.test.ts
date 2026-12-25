@@ -18,6 +18,8 @@ const tables = loadDefaultTables();
 const claimOf = (text: string): Claim => readText(text, tables).at(-1)!.claim;
 /** *Send the file to Alazun*, the file resolved to `src/a.ts`: its kind comes from the command's noun. */
 const send: CommandCall = { claim: claimOf("yol davonar vobohal balazun."), agent: "azozon", roles: { object: { payload: "src/a.ts" } } };
+/** The folder `src`, as the container of what a rule names. */
+const IN_SRC = "bl<src>";
 const toAhelan: CommandCall = { ...send, claim: claimOf("yol davonar vobohal bahelan.") };
 
 /** Turns by speaker, `at` in order. */
@@ -75,7 +77,7 @@ describe("checkPermission on a command: the act", () => {
     assert.equal(r.question && "ageben" in r.question ? r.question.ageben : r.question, "yem zuwen vobohal balazun d<src/a.ts> hwuvam.");
   });
   it("a folder grant reads the value's folders", async () => {
-    const log = policy("zazozon dual gwedovonal bl<src> vobohal balazun hwuval.");
+    const log = policy(`zazozon dual gwedovonal ${IN_SRC} vobohal balazun hwuval.`);
     assert.deepEqual(await verdict(log, { ...send, roles: { object: { payload: "src/a.ts", folders: ["src"] } } }), ["allow allowed", 0]);
     assert.deepEqual(await verdict(log), ["deny silence"]);
   });

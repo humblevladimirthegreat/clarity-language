@@ -50,7 +50,7 @@ describe("a root's kind", () => {
     synset(10, "animal"),
     synset(11, "bird", 10),
     synset(12, "wader", 11),
-    synset(13, "heron", 12),
+    synset(13, "ibis", 12),
     synset(14, "crane", 12),
     synset(15, "crane", 20),
     synset(16, "seal", 10),
@@ -73,7 +73,7 @@ describe("a root's kind", () => {
     synset: (offset) => at.get(offset)!,
     hyponyms: (root) => synsets.filter((s) => s.hypernyms.includes(root.offset)).map((s) => ({ ...s, depth: 1 })),
   };
-  const kinds: Record<string, string> = { person: "person", guard: "person", animal: "creature", bird: "creature", heron: "creature", crane: "creature", seal: "creature", machine: "tool", drone: "tool", press: "title", platypus: "creature", robot: "tool", galaxy: "nature", herb: "nature", quickly: "mind" };
+  const kinds: Record<string, string> = { person: "person", guard: "person", animal: "creature", bird: "creature", ibis: "creature", crane: "creature", seal: "creature", machine: "tool", drone: "tool", press: "title", platypus: "creature", robot: "tool", galaxy: "nature", herb: "nature", quickly: "mind" };
 
   it("is the nearest root above every sense its own lexicon kind leaves it", () => {
     const found = taxonomy(Object.entries(kinds).map(([concrete, kind]) => ({ concrete, kind })), wn);
@@ -85,7 +85,7 @@ describe("a root's kind", () => {
         { sense: "crane", above: "bird" },
         { sense: "drone", above: "machine" },
         { sense: "guard", above: "person" },
-        { sense: "heron", above: "bird" },
+        { sense: "ibis", above: "bird" },
         { sense: "seal", above: "animal" },
       ],
       noSynset: ["quickly"],

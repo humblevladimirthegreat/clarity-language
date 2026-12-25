@@ -8,7 +8,8 @@ import { before, describe, it } from "node:test";
 import { formOfJob, movedFormInventory } from "../forms/inventory.js";
 import type { ClassifyTables } from "../parse/classify.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
-import { memberOfText } from "../forms/set-jobs.js";
+import { ENDING } from "../grammar/jobs.generated.js";
+import type { Ending } from "../parse/types.js";
 import { readTurn } from "../round-trip/corpus.js";
 import { actOrder, isStatementAct } from "./acts.js";
 import { project, type MeaningFrame } from "./meaning.js";
@@ -62,15 +63,15 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
     }
     return (swapped = { ...tables, inventory: movedFormInventory(tables.inventory, "closed.turn", moves, "question and command, statement and prohibition traded") });
   };
-  /** The act frame the reader records for an act word: its code, as its series' job and its ending. */
-  const act = (series: string, ending: string): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending: memberOfText("parser.WORD_ENDING_CONSTRUCTIONS", ending) } });
+  /** The act frame the reader records for an act word: its code, as its series' job and its ending's. */
+  const act = (series: string, ending: Ending): MeaningFrame => ({ family: "force", key: "edge:force", values: { series, ending } });
   /** Each reading of a text, read and realized under `under`. */
   const realizedUnder = (text: string, under: ClassifyTables): string[] =>
     realizeTurn(project(readTurn(text, under), under), under).map((out) => ("ageben" in out ? out.ageben : `gap:${out.gap.kind}`));
 
   it("reads the order off the job the act word's code names", () => {
-    assert.equal(actOrder([act("rankMore", "l")], tables), "command");
-    assert.equal(actOrder([act("orExactlyOne", "l")], tables), "question");
+    assert.equal(actOrder([act("rankMore", ENDING.concrete)], tables), "command");
+    assert.equal(actOrder([act("orExactlyOne", ENDING.concrete)], tables), "question");
   });
 
   it("orders the body by the job the tables' inventory gives the written word, and spells it so", () => {
@@ -80,8 +81,8 @@ describe("acts.ts: an act word's body order and the statement act, by the act wo
   });
 
   it("tells the statement act by its job, under a traded inventory too", () => {
-    assert.ok(isStatementAct(act("and", "l"), tables));
-    assert.ok(!isStatementAct(act("not", "l"), tables));
+    assert.ok(isStatementAct(act("and", ENDING.concrete), tables));
+    assert.ok(!isStatementAct(act("not", ENDING.concrete), tables));
     // `yul` spells the statement, which a turn leaves out; `yal`, the prohibition, stays.
     assert.deepEqual(realizedUnder(TEXTS[2]!, traded()), ["zalazun vezuvel."]);
     assert.deepEqual(realizedUnder(TEXTS[3]!, traded()), ["yal zalazun vezuvel."]);

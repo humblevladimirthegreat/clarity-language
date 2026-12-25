@@ -24,13 +24,19 @@ function realized(text: string): string[] {
 
 describe("realizer: occasions", () => {
   it("spells a hooked occasion before hal with its landmark (more-occasions.md), a plain one as an adverb (restrictors.md#only-when-never-hal)", () => {
-    assert.deepEqual(realized("zahelan vozuyel halam blozulul hal."), ["z-Ahelan | v-sing | [h-after | bl-storm] | h-only-when → zahelan vozuyel halam blozulul hal."]);
-    assert.deepEqual(realized("zazozon vowurol herulal hal."), ["z-Azozon | v-walk | h-rain | h-only-when → zazozon vowurol herulal hal."]);
+    const cases: [string, string][] = [
+      ["zahelan vozuyel halam blozulul hal.", "z-Ahelan | v-sing | [h-after | bl-storm] | h-only-when"],
+      ["zazozon vowurol herulal hal.", "z-Azozon | v-walk | h-rain | h-only-when"],
+    ];
+    for (const [text, gloss] of cases) assert.deepEqual(realized(text), [`${gloss} → ${text}`]);
   });
   it("spells a /w/ restrictor before the degree word that grades the adjective, after the one that grades it (very-and-slightly.md#grading-a-quality)", () => {
-    assert.deepEqual(realized("zodozel wal welazem guzemel vowurol."), ["[z-dog | [w-never | w-very | g-sleepy]] | v-walk → zodozel wal welazem guzemel vowurol."]);
-    assert.deepEqual(realized("zodozel welazem wal guzemel vowurol."), ["[z-dog | [w-very | w-never | g-sleepy]] | v-walk → zodozel welazem wal guzemel vowurol."]);
-    assert.deepEqual(realized("zodozel werulal wal welazem guzemel vowurol."), ["[z-dog | [w-rain | w-only-when | w-very | g-sleepy]] | v-walk → zodozel werulal wal welazem guzemel vowurol."]);
+    const cases: [string, string][] = [
+      ["zodozel wal welazem guzemel vowurol.", "[z-dog | [w-never | w-very | g-sleepy]] | v-walk"],
+      ["zodozel welazem wal guzemel vowurol.", "[z-dog | [w-very | w-never | g-sleepy]] | v-walk"],
+      ["zodozel werulal wal welazem guzemel vowurol.", "[z-dog | [w-rain | w-only-when | w-very | g-sleepy]] | v-walk"],
+    ];
+    for (const [text, gloss] of cases) assert.deepEqual(realized(text), [`${gloss} → ${text}`]);
   });
   it("spells a restrictor whose hook points back with no landmark (hooked-joins.md#hooked-joins-time)", () => {
     assert.equal(realized("zazozon vowurol halam blozulul. zawan vebal hurxal.")[1], "z-listener | v-hear | h-since.then-x-never → zawan vebal hurxal.");

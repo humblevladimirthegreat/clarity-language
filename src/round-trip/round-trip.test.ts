@@ -8,6 +8,8 @@ import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
 import { warmRealizer } from "../forms/lean-test-tables.js";
+import { onEnding } from "../forms/word-endings.js";
+import { ENDING } from "../grammar/jobs.generated.js";
 import { loadDefaultTables } from "../parse/default-tables.js";
 import { allGaps, realize, spellGloss, type Line } from "../realize/realize.js";
 import { sameReadings } from "../interpret/equal.js";
@@ -380,7 +382,7 @@ describe("round trip", () => {
     assert.deepEqual(allGaps(loan!, tables), [
       { kind: "noRule", key: "unit:writingSpan", detail: "unit:writingSpan: a verb with its own frame or detail", nested: false },
       { kind: "noRule", key: "slot:none", detail: "slot:none: a verb with its own frame or detail", nested: true },
-      { kind: "noSpell", key: "term:thing", detail: "term:thing: no v form of v<google> on -l", nested: true },
+      { kind: "noSpell", key: "term:thing", detail: onEnding("term:thing: no v form of v<google> on -", ENDING.concrete), nested: true },
     ]);
     // A word that does not spell alone (the join hook `al` of a new member): a noSpell gap with that word's gloss as its detail.
     assert.deepEqual(gapsOf("zuvayal al zazozon"), [{ kind: "noSpell", key: "slot:newMember", detail: "including", nested: false }]);
@@ -423,7 +425,8 @@ describe("round trip", () => {
     assert.equal(tripId({ source: "joins.md:12 (swap roles)", ageben: "zazozon vayebel." }), id, "a variant's source names its page the same way");
     assert.notEqual(tripId({ source: "joins.md:12", ageben: "zazozon vayebel" }), id);
     assert.notEqual(tripId({ source: "clause.md:12", ageben: "zazozon vayebel." }), id);
-    assert.equal(id, "joins.md 5aea33c0a1");
+    // The id's format, pinned on a text with no Ageben word in it.
+    assert.equal(tripId({ source: "joins.md:12", ageben: "qqq." }), "joins.md 20f0a52ce5");
     const line = okLine({ source: "joins.md:12", ageben: "zazozon\n  vayebel." });
     assert.equal(line, `${tripId({ source: "joins.md:12", ageben: "zazozon\n  vayebel." })} zazozon vayebel.`);
     assert.equal(lineId(line), tripId({ source: "joins.md:12", ageben: "zazozon\n  vayebel." }));
