@@ -222,6 +222,8 @@ export class Translator {
   readonly conditionals = new Map<string, Conditional>();
   readonly conditionalFits = new Map<string, Set<string>>();
   readonly everyHinges: EveryHinge[] = [];
+  /** What keeps *always* in a stretch of time from clashing with a plain denial: `apart(Q, B)` (translate-body.ts `boundedAlways`). */
+  readonly bounded = new Set<string>();
   /** The pairs a hinge over two sets is built for, by the arguments of its slots, `Id,M,N`: one `pair(Id, M, N)` fact each (row 22). */
   readonly pairs = new Map<string, HingePair>();
   /** R4d decision O-1: each plain claim's term (row 1, no frame, no list), by reading, for *therefore*'s `cause`. */
@@ -500,7 +502,7 @@ export class Translator {
       const adj = { ...thing(d.words[0]!), details: [d] };
       if (adj.kind !== "thing") continue;
       this.wrote.add(d);
-      const isa = `isa(${text},${name(adj.root)})`;
+      const isa = `isa(${text},${thingKind(this, adj)})`;
       const head = view ? `view(${view},${isa})` : isa;
       const probe: string[] = [];
       this.rule({ ...ctx, out: probe }, head, []);
@@ -514,7 +516,6 @@ export class Translator {
   detail(detail: Detail, ctx: Ctx): string {
     // A hook that brings claims of its own is written by them (row 99): as a detail of the claim it says nothing of its B.
     if (!bringsClaims(detail)) this.wrote.add(detail);
-    for (const f of detail.frames ?? []) this.wrote.add(f);
     const number = detailNumber(detail);
     // Row 61: the vowel on the adjective, or `oda` on `/w/` before it, grades it, `able(V, Adj)`, by its plain word
     // (`dogozel guzemexal` and `dogozel wodaxal guzemel` write `able(open, "guzemel")`).
@@ -522,6 +523,12 @@ export class Translator {
     const able = detailAbility(detail);
     // Row 72: a phase word on `/w/` grades it the same way, `still(Adj)`.
     const stage = detailPhase(detail);
+    // A frame of the detail's own word (a sake word on `/ɡ/`) is written with the word. Any other (`blugorum womam grugel`,
+    // *maybe three hours*) takes something back, and has no row.
+    for (const f of detail.frames ?? []) {
+      if (!able && !stage && !f.words.every((w) => detail.words.includes(w))) throw new NoRow({ construction: f.construction, key: f.key, reason: "noRow" });
+      this.wrote.add(f);
+    }
     const staged = stage && wrapText({ kind: "phase", name: stage }, plain);
     const words = able ? wrapText({ kind: "ability", vowel: seamVowelOf(able, "stanceVowel")! }, plain) : staged ? (gradeOf(detail.frames![0]!, staged) ?? staged) : plain;
     const hosted = detail.hosted ? this.term(detail.hosted, `${detail.kind}`, { ...ctx, asserted: false }) : undefined;
@@ -1498,6 +1505,7 @@ export class Translator {
       ...section("Pairs of a hinge over two sets, from everyHingeMembers().", [...this.pairs.keys()].map((id) => `pair(${id}).`)),
       ...section("Everyone: who the log names, and `else` for whoever it does not.", everyone(this)),
       ...section("Times, from the channels: a claim of one time never clashes with a denial of the other.", timeRules(this)),
+      ...section("*Always* in a stretch of time: a denial that names no time never clashes with it.", [...this.bounded]),
       ...section("Compound and prefix heads, from compoundHeads() and prefixHeads().", [...new Set(heads)]),
       ...section("Number order, from compareValues().", numbers),
       ...section("Closed world.", candidates),

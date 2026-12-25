@@ -1,4 +1,6 @@
 /**
+ * The kind a built word is written as, never its bare root.
+ *
  * Row 60, a numeric prefix on a kind (numeric-derivation.md#numeric-derivation): a word built
  * `NUM x ROOT` is written as `px(B, K)` wherever its root's kind `K` would be (`d(K)`, `isa(X, K)`, a detail's kind, a
  * verb's `act(px(B, K), ..)`), so a prefixed kind is never its root. `B` is the body's value term, as the value writer
@@ -6,10 +8,16 @@
  * that keeps the kind (`keepsKind`, numeric-kind.ts) adds `head(px(B, K), K).`, so `isa(X, K)` follows under
  * `switch(widen)` and never without it.
  *
- * The prefix lives in a term's or a detail's values (`built: "numeric"`), not in a part of its own, so there is nothing
- * for `tr.use()` to mark.
+ * Row 101, a word built another way (built-kind.ts): a label's reach is `rc(V, K)`, a role word `rw(P, V, K)`, a hook
+ * prefix or a side's anchor `bw(.., K)`.
+ *
+ * How a word is built lives in a term's or a detail's values (`built: "numeric"`), not in a part of its own, so there
+ * is nothing for `tr.use()` to mark.
  */
-import type { LexWord } from "../parse/types.js";
+import { memberText } from "../forms/set-jobs.js";
+import type { FormVowelSeriesJob } from "../grammar/sets.generated.js";
+import type { LexWord, Pos } from "../parse/types.js";
+import { BUILT_PARTS, type BuiltValues, labelReach, roleAbility } from "./built-kind.js";
 import { isNumericPrefix, keepsKind, type NumericValues } from "./numeric-kind.js";
 import { name, stemTerm, str } from "./translate-helpers.js";
 import type { Translator } from "./translate.js";
@@ -44,9 +52,28 @@ export function prefixedKind(tr: Translator, word: LexWord, values: NumericValue
   return text;
 }
 
-/** A thing term's kind: `px(B, K)` with a numeric prefix, else its root. */
-export function thingKind(tr: Translator, t: { head: LexWord; root: string; values?: NumericValues }): string {
-  return prefixedKind(tr, t.head, t.values, t.root);
+const vowel = (job: string): string => name(memberText("form.vowelSeries", job as FormVowelSeriesJob));
+
+/** Row 101: the kind of a word built on `kind` with a reach, a part, a hook or an anchor; undefined for any other word. */
+function partsKind(word: LexWord, values: BuiltValues, kind: string): string | undefined {
+  const reach = labelReach(values);
+  if (reach) return `rc(${vowel(reach)},${kind})`;
+  if (values?.["built"] === "role") {
+    const ability = roleAbility(values, word.pos);
+    return `rw(${[memberText("form.roleLetter", values["part"] as Pos), vowel(values["reach"]!), ...(ability ? [`able(${vowel(ability)})`] : []), kind].join(",")})`;
+  }
+  const parts = BUILT_PARTS.filter((k) => values?.[k]).map((k) => str(values![k]!));
+  return parts.length ? `bw(${[...parts, kind].join(",")})` : undefined;
+}
+
+/** The kind a word of root `root` is written as: by its parts (row 101), by its numeric prefix (row 60), or its root. */
+export function builtKind(tr: Translator, word: LexWord, values: BuiltValues, root: string): string {
+  return partsKind(word, values, name(root)) ?? prefixedKind(tr, word, values, root);
+}
+
+/** A thing term's kind: how its word is built, else its root. */
+export function thingKind(tr: Translator, t: { head: LexWord; root: string; values?: Record<string, string> }): string {
+  return builtKind(tr, t.head, t.values, t.root);
 }
 
 /** The kind of a detail built with a numeric prefix, `px(B, K)` in its `dt(Key, ..)`; undefined for any other detail. */

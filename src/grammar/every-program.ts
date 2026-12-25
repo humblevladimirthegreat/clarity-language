@@ -18,7 +18,7 @@ export const grammar = {
         title: "A clash: a claim and its denial",
         keys: "(generic, over rows 1 and 2)",
         anchors: "`joins.md#negation-u`",
-        program: "`clash(P) :- holds(P), holds(neg(P)), not apart(P, P).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).`; `apart` is row 100's, for a claim and a denial of two times",
+        program: "`clash(P) :- holds(P), holds(neg(P)), not apart(P, P).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).`; `apart` is row 100's, for a claim and a denial of two times, and row 38's, for *always* within a stretch of time",
       },
     },
     {
@@ -30,7 +30,7 @@ export const grammar = {
         title: "A clash: a claim and its denial",
         keys: "(generic, over rows 1 and 2)",
         anchors: "`joins.md#negation-u`",
-        program: "`clash(P) :- holds(P), holds(neg(P)), not apart(P, P).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).`; `apart` is row 100's, for a claim and a denial of two times",
+        program: "`clash(P) :- holds(P), holds(neg(P)), not apart(P, P).` and, where the terms differ but fit, `clash(Q) :- holds(neg(Q)), holds(P), fits(Q, P), not apart(Q, P).`; `apart` is row 100's, for a claim and a denial of two times, and row 38's, for *always* within a stretch of time",
       },
     },
     {

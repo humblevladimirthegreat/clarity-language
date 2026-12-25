@@ -11,7 +11,7 @@ import { hinge, nounCondition, nounHinge } from "./translate-conditions.js";
 import { itemRules } from "./translate-condition-items.js";
 import { clauseList, duringRules, excepted, resumedDetails, talkRules } from "./translate-links.js";
 import { dropAsides } from "./translate-aside.js";
-import { prefixedKind } from "./translate-numeric.js";
+import { builtKind, prefixedKind } from "./translate-numeric.js";
 import { motiveRow, prescriptionRow, sakeRow } from "./translate-sake.js";
 import { abilityOf } from "./translate-ability.js";
 import { bidRow } from "./translate-bid.js";
@@ -52,6 +52,7 @@ export const SOLVE_FNS: Readonly<Record<string, SolveFn>> = {
   abilityOf,
   although,
   bidRow,
+  builtKind,
   causeOf,
   channelFacts,
   clauseList,

@@ -20,9 +20,11 @@ import { ENDING, ROLE, SERIES } from "../grammar/jobs.generated.js";
 import { isMemberJob, memberText } from "../forms/set-jobs.js";
 import type { LexWord, Series } from "../parse/types.js";
 import { kinNumber } from "../parse/kin-number.js";
+import { pronounRoot } from "../parse/pronoun-parts.js";
 import { against, boundRange, detailNumber, type End, hedgeOf, inRange, numberRange, phraseHookOf, sameNumberKind, sameNumberWord, samePayload, termNumber, unsaidEnds, wordValue } from "./value.js";
 import { asMember, claimMemberLists, collective, compoundHeads, contentKind, eventPart, throughAntecedent, universalInstance, unnamedMember, type StepLexicon } from "./steps.js";
-import { isNumericPrefix, keepsKind, samePrefix } from "./numeric-kind.js";
+import { builtFits } from "./built-kind.js";
+import { isNumericPrefix, keepsKind } from "./numeric-kind.js";
 import { invariant } from "../assert.js";
 import { sameButEnding, withoutBuiltVowel } from "../forms/word-reads.js";
 
@@ -168,7 +170,14 @@ function sameDetailWords(query: Detail, target: Detail): boolean {
   if (q && t) return sameNumberWord(q, t);
   // A word read by its job (a discourse hook or a join-relation, read-context.ts) matches any spelling of that job.
   if (query.values["job"] || target.values["job"]) return query.values["job"] === target.values["job"];
-  return plainWords(query) === plainWords(target) || pointerFits(query, target) || pointerFits(target, query);
+  return plainWords(query) === plainWords(target) || pointerFits(query, target) || pointerFits(target, query) || builtDetailFits(query, target);
+}
+
+/** An adjective or adverb built on a root fits a question on another build of it that says less (`builtFits`): *angry this time* says *angry*. */
+function builtDetailFits(query: Detail, target: Detail): boolean {
+  const [q, t] = [query.words, target.words];
+  if (q.length !== 1 || t.length !== 1 || !target.values["built"] || q[0]!.pos !== t[0]!.pos) return false;
+  return ["root", "ending", "plural"].every((k) => query.values[k] === target.values[k]) && builtFits(query.values, target.values, q[0]!.pos);
 }
 
 /**
@@ -521,14 +530,14 @@ function structural(query: Term, target: Term, state: State, at: string): boolea
       const kindItself = (t: Term): boolean => t.kind === "thing" && t.values?.["reading"] === "kind";
       // A numeric prefix is part of the kind (numeric-derivation.md#numeric-derivation): a prefixed term fits only one
       // with the same body and seam, and a bare term only a bare one; `widen` lets a body that keeps the kind answer for
-      // its root (`widened`).
+      // its root (`widened`). A reach, a part, a hook or an anchor makes a kind of its own too (`builtFits`).
       return (
         target.kind === "thing" &&
         target.root === query.root &&
         target.named === query.named &&
         instance(target) === instance(query) &&
         kindItself(target) === kindItself(query) &&
-        samePrefix(query.values, target.values)
+        builtFits(query.values, target.values, query.head.pos)
       );
     }
     case "speaker":
@@ -792,6 +801,19 @@ function askedMatch(asks: NonNullable<ReturnType<typeof askedOf>>, query: Claim,
   return fits;
 }
 
+/**
+ * A count per unit (`hrubal blugorum`, *per hour*; say-amounts.md) is a detail of the claim beside its count. With
+ * `bleyel` it is each member's count (number-roles.md#number-as-adverb-by-marker), which is a count all the same.
+ */
+const isRate = (d: Detail): boolean => {
+  const number = detailNumber(d);
+  const value = number && wordValue(number);
+  return d.kind === "adverb" && value?.kind === "scalar" && value.value === -1 && d.hosted?.kind === "thing" && d.hosted.root !== pronounRoot("generic");
+};
+
+/** Whether a claim gives or asks a count, on a noun or on `/h/`. */
+const counted = (claim: Claim): boolean => [...claim.details, ...Object.values(claim.roles).flatMap((t) => termDetails(throughAntecedent(t)))].some((d) => !isRate(d) && !!detailNumber(d));
+
 function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: string, targetReading?: Reading): boolean {
   const query = contentOnD(genitiveOnZ(queryClaim));
   const target = contentOnD(genitiveOnZ(targetClaim));
@@ -813,6 +835,8 @@ function claimFits(queryClaim: Claim, targetClaim: Claim, state: State, at: stri
       target.predicate.some((other) => tryIn(state, () => termMatch(term, other, state, `${prefix}predicate.${i}`))),
     );
     if (!predicateOk) return false;
+    // *Five kilometers per hour* does not say *five kilometers*.
+    if (target.details.some(isRate) && !query.details.some(isRate) && counted(query)) return false;
     if (query.clauses && !(target.clauses && termMatch(query.clauses, target.clauses, state, `${prefix}clauses`))) return false;
     return detailsSubset(query.details, target.details, state, `${prefix}claim`);
   } finally {

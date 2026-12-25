@@ -14,7 +14,7 @@ import { denies, noJoinRow, zoneNoRow, lit } from "./translate-steps.js";
 import { type Ctx, type Frames, type HingeSet, type Why, type MayOver, type Literal, wrapText, sayOf } from "./translate-types.js";
 import type { Translator, BesideSet, Denials, Every, Join, SetVariable, Zone, Head, HeadShape, Ranked } from "./translate.js";
 import type { Claim, Reading, Frame, Term, Detail } from "./types.js";
-import { phraseHookOf } from "./value.js";
+import { detailNumber, phraseHookOf, wordValue } from "./value.js";
 import { assertNever, invariant } from "../assert.js";
 import { hookMemberOfParts, hookParts } from "../forms/hook-members.js";
 import { ENDING, SERIES, VOWEL } from "../grammar/jobs.generated.js";
@@ -425,6 +425,11 @@ export function restrictorBody(tr: Translator, reading: Reading, frames: Frames,
   } else {
     const occasions = [...(restrictor.occasions ?? []), ...after.slice(1)];
     restrictorMark(tr, reading, ctx, h, always, occasions, [...occasions, ...after]);
+    const timed = h.claim.details.filter(clockTime);
+    if (always && !occasions.length && !after.length && timed.length) {
+      const claim = { ...h.claim, details: h.claim.details.filter((d) => !timed.includes(d)) };
+      boundedAlways(tr, reading, ctx, h.text, { text: tr.claim(claim, ctx), claim });
+    }
   }
   // R4b-14 (restrictors.md#always-hual): `hual` marks its act against the zone, the marker too; `hal` has no event to mark.
   if (zone && always) {
@@ -484,6 +489,24 @@ function timeBound(restrictor: Frame): Detail | undefined {
   return { kind: "place", construction: "hookJob:extraNoun", key: "hookJob:extraNoun", anchor, words: [writtenAs(join, memberText("parser.HOOK_EXTRA_NOUN", free))], values: {}, hosted };
 }
 
+/** A clock time or a date on `/h/` (`h_9`, *at 9:00*; digit-strings.md#time). */
+function clockTime(d: Detail): boolean {
+  const number = d.kind === "adverb" ? detailNumber(d) : undefined;
+  return !!number && wordValue(number)?.kind === "code";
+}
+
+/**
+ * *Always* in a stretch of time or at a clock time (`held`) says nothing of the time a plain denial is about, which "may
+ * be one the claim doesn't cover" (restrictors.md#always-hual), so a denial that names no such time does not clash. A
+ * *never* covers every time, and does.
+ */
+function boundedAlways(tr: Translator, reading: Reading, ctx: Ctx, held: string, plain: { text: string; claim: Claim }): void {
+  poolClaim(tr, reading, plain.text, plain.claim, 1);
+  const [same, wider, at] = [plain.text, "Q", held].map((t) => tr.w(ctx, t));
+  tr.bounded.add(`apart(${same},${at}) :- not never(${same}).`);
+  tr.bounded.add(`apart(${wider},${at}) :- fits(Q,${plain.text}), not never(${wider}).`);
+}
+
 /**
  * Row 38: *always* or *never* within a stretch of time. The marker holds the claim and the stretch, `within(T, O)`, and
  * brings the claim in that stretch, `B`: *always during the storm* says it happened then, *never since the storm* that it
@@ -499,6 +522,7 @@ function boundMark(tr: Translator, reading: Reading, ctx: Ctx, h: Head, always: 
     tr.fromRow(ctx, 38, { when: "halBoundClash", values });
     poolClaim(tr, reading, h.text, h.claim, -1);
   }
+  if (always) boundedAlways(tr, reading, ctx, values.B, h);
   poolClaim(tr, reading, values.B, claim, always ? 1 : -1);
   return true;
 }
