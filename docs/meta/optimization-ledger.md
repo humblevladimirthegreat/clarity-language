@@ -57,10 +57,10 @@ Notified is none until the first notice.
 
 ### unit-engine-diff-queue
 
-- **Cause:** in a phase whose engine units change no behavior, each unit runs `engine-diff -- --diff` in its worktree, and each run takes the parent checkout's heavy lock exclusive, so the five diffs (66 to 78 s each) ran in series and the units' scoped verifies waited behind them; the conductor's diff after the merge covers every unit's change (medium confidence: a difference found after the merge costs up to five more runs to attribute)
-- **Estimate:** 5.1 critical-path minutes per run, 1 retro, 5.1 critical-path minutes in total
+- **Cause:** in a phase whose engine units change no behavior, each unit runs `engine-diff -- --diff` in its worktree, and each run takes the parent checkout's heavy lock exclusive, so the five diffs (66 to 78 s each) ran in series and the units' scoped verifies waited behind them; the conductor's diff after the merge covers every unit's change (medium confidence: a difference found after the merge costs up to five more runs to attribute); in `forms-trade-source-text.md` P3 four leaves' diffs waited for the last scoped check and then ran in series, the owner ran it again after the merge, and all five found 0 differences
+- **Estimate:** about 5 to 8 critical-path minutes per run, 2 retros, about 13.1 critical-path minutes in total (exact-optional-property-types 5.1, forms-trade-source-text 8)
 - **Fix size:** small, the digest rule in `docs/meta/procedures/planning.md` and `.claude/agents/planner.md`; it drops a per-unit check, so it is for the user
-- **Source:** `tips-from_exact-optional-property-types.md`
+- **Source:** `tips-from_exact-optional-property-types.md`, `tips-from_forms-trade-source-text.md`
 - **Notified:** none
 - **Status:** open
 
@@ -120,10 +120,10 @@ Notified is none until the first notice.
 
 ### leaf-sized-past-its-context
 
-- **Cause:** leaves that rewrite large test files, or that depend on a shared helper another leaf changes, run out of context or get blocked and need continuations that re-read their predecessors' files; in `lean-tests-recorded-git.md` five continuations spent 116k to 388k each (1.17M) before their first edit, with `run-queue-world.ts` carried 262k across 7 agents (low evidence: one run; sizing a leaf by the tokens of the files it rewrites, and giving a shared helper its own leaf first, is a planning rule); in `solver-truth-rest.md` 5 of 14 solver leaves stopped at the threshold, their leftovers went to new leaves that spent 180k to 267k each reading the same solver files again, and P5 ran three waves one after another, the first with three leaves under a cap of 8 (medium confidence on the tokens, low on the minutes)
-- **Estimate:** about 400k to 600k weighted tokens and up to 30 critical-path minutes per run with a large test-conversion leaf or many solver faults, 2 retros, about 1.0M weighted tokens and 30 critical-path minutes in total (lean-tests-recorded-git 400k, solver-truth-rest 600k and 30 minutes)
-- **Fix size:** medium, a sizing and ordering rule in `docs/meta/procedures/planning.md` (a leaf's rewrite tokens, a shared helper's leaf first; for faults in the solver, about three or four causes a leaf, all started in one wave up to the leaf cap, the causes that run through the same functions in one leaf), perhaps backed by `token-report -- --unit-sizes`
-- **Source:** `tips-from_lean-tests-recorded-git.md`, `tips-from_solver-truth-rest.md`
+- **Cause:** leaves that rewrite large test files, or that depend on a shared helper another leaf changes, run out of context or get blocked and need continuations that re-read their predecessors' files; in `lean-tests-recorded-git.md` five continuations spent 116k to 388k each (1.17M) before their first edit, with `run-queue-world.ts` carried 262k across 7 agents (low evidence: one run; sizing a leaf by the tokens of the files it rewrites, and giving a shared helper its own leaf first, is a planning rule); in `solver-truth-rest.md` 5 of 14 solver leaves stopped at the threshold, their leftovers went to new leaves that spent 180k to 267k each reading the same solver files again, and P5 ran three waves one after another, the first with three leaves under a cap of 8 (medium confidence on the tokens, low on the minutes); in `forms-trade-source-text.md` two test-rewriting leaves of 13 and 16 files, about 48k and 38k tokens by `outline --cluster`, finished 1 and 3 files, and seven P4 leaves did the rest for 2.6M (high confidence on the cause, low on the minutes)
+- **Estimate:** about 400k to 800k weighted tokens and up to 30 critical-path minutes per run with a large test-conversion leaf or many solver faults, 3 retros, about 1.8M weighted tokens and 55 critical-path minutes in total (lean-tests-recorded-git 400k, solver-truth-rest 600k and 30 minutes, forms-trade-source-text 800k and 25 minutes)
+- **Fix size:** medium, a sizing and ordering rule in `docs/meta/procedures/planning.md` (a leaf's rewrite tokens, a shared helper's leaf first; for faults in the solver, about three or four causes a leaf, all started in one wave up to the leaf cap, the causes that run through the same functions in one leaf), perhaps backed by `token-report -- --unit-sizes`, or by a hook that counts the tokens of the test files a `worker` prompt names and says so past about 25k
+- **Source:** `tips-from_lean-tests-recorded-git.md`, `tips-from_solver-truth-rest.md`, `tips-from_forms-trade-source-text.md`
 - **Notified:** 2026-12-25, about 1.0M weighted tokens and 30 critical-path minutes
 - **Status:** open
 
