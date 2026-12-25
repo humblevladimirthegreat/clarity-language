@@ -12,7 +12,7 @@ import { wrapOf } from "./translate-say.js";
 import { type Translator } from "./translate.js";
 import { readingParts } from "./translate-steps.js";
 import { fillRule, rowRules, type RowRule, type RuleFill } from "./translate-rows.js";
-import { conditionItems, itemRules, itemSlot, listTerms, useItems, type ConditionItems } from "./translate-condition-items.js";
+import { conditionItems, itemRules, itemSlot, conditionWith, listTerms, useItems, type ConditionItems } from "./translate-condition-items.js";
 import { closedLists } from "./translate-closed.js";
 import { ENDING, SERIES } from "../grammar/jobs.generated.js";
 import type { SolverRule } from "../grammar/types.js";
@@ -545,9 +545,30 @@ export function hinge(tr: Translator, reading: Reading, frame: Frame, heads: Out
   if (mayCond) mayConditionRules(tr, ctx, parts, slots, gate, body);
   else if (mayOutcome) mayOutcomeRules(tr, ctx, parts, slots, gate, body);
   else plainHingeRules(tr, ctx, h, parts, slots, rules.filter((r) => !claims.includes(r)), member, [...gate, ...body], zone);
+  if (zone === undefined) definition(tr, ctx, h, parts, body);
   tr.use(frame, mayCond);
   for (const l of cond?.links ?? []) if (l.kind === "anaphor" && [...bound.keys()].some((t) => t.kind === "pronoun" && l.words.includes(t.word))) tr.used.add(l);
   return true;
+}
+
+/**
+ * A definition (usually-vs-must.md#how-things-work: "whatever has the property is that kind, and every member of the
+ * kind has it"): *a person is a K if and only if they do P* gives the general claim *every K does P* too, row 8's rule,
+ * so K's members need not be stated as persons. Only for a K the lexicon files under the word on the fence (*police*
+ * under *person*): of a quality anything may have, such as *sleepy*, the hinge says no more than the persons'.
+ */
+function definition(tr: Translator, ctx: Ctx, h: Outcome, { termName, condClaim, condText, every, bound, items, unless, denied, mayCond, mayGate, mayOutcome }: HingeParts, body: Literal[]): void {
+  const set = every?.length === 1 ? every[0]! : undefined;
+  if (termName !== "iff" || !set || items || unless || denied || mayCond || mayGate || mayOutcome || ctx.wrap || h.sign < 0) return;
+  const word = set.word?.family;
+  if (word?.kind !== "content" || set.kind !== name(word.roots[0]!) || body.length !== 1 || body[0]!.atom !== `holds(isa(X,${set.kind}))`) return;
+  const kind = h.claim.verb || h.claim.predicate.length !== 1 ? undefined : h.claim.predicate[0];
+  if (kind?.kind !== "thing" || h.text !== `isa(X,${name(kind.root)})`) return;
+  const published = tr.options.lexicon?.published;
+  const fence = published?.get(word.roots[0]!)?.concrete;
+  if (!fence || published!.get(kind.root)?.kind !== fence) return;
+  tr.fromRow(ctx, 8, { values: { "T[X]": condText }, lead: [{ atom: `holds(${h.text})`, premise: h.text }], leadFor: ["holds(isa(X, K))"] });
+  tr.templates.push({ ctx, list: set.list, claim: conditionWith(condClaim, undefined, (word) => (bound.has(word) ? set.list : undefined)), sign: 1 });
 }
 
 /** The translation row of each conditional's hinge rules: *if*, *only if*, *iff*. */

@@ -1,4 +1,4 @@
-// How two conditionals are matched (translate-facts.ts, R4e-2).
+// How two conditionals are matched (translate-facts.ts, R4e-2), and the general claim a definition gives (translate-conditions.ts).
 import assert from "node:assert/strict";
 import { before, describe, it } from "node:test";
 
@@ -53,5 +53,22 @@ describe("translate: a conditional answers the same one said the other way round
       "zual geyel vozuyel thebem blarl zeyer vowurol.": "yes",
       "zual geyel vozuyel thohem blarl zeyer vowurol.": "unknown",
     });
+  });
+});
+
+describe("translate: a definition gives the general claim (usually-vs-must.md#how-things-work)", () => {
+  it("every member of the kind has the property, stated a person or not", async () => {
+    await check("zual geyel gebayol thewum blarl zeyer vozuyel. zazozon gebayol.", {
+      "zual gebayol vozuyel.": "yes",
+      "zazozon vozuyel.": "yes",
+      "zual gebayol vowurol.": "unknown",
+      "zual geyel vozuyel.": "unknown",
+    });
+  });
+
+  it("*if* alone does not, nor a quality or a kind that others than the fence's may be", async () => {
+    await check("zual geyel gebayol thohem blarl zeyer vozuyel.", { "zual gebayol vozuyel.": "unknown" });
+    await check("zual geyel guzemel thewum blarl zeyer vozuyel.", { "zual guzemel vozuyel.": "unknown" });
+    await check("zual gogozel gebayol thewum blarl zogozer vozuyel.", { "zual gebayol vozuyel.": "unknown" });
   });
 });
