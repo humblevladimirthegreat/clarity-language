@@ -4462,7 +4462,7 @@
     "tracked": true
   },
   "scripts/optimize.test.ts": {
-    "hash": "c758ca86ce2b",
+    "hash": "acab5e9c5951",
     "reads": [
       "package.json",
       "scripts/lib/backlog-store-version.json",

@@ -82,6 +82,7 @@ describe("optimize", () => {
       "root: branch -d opt/alpha",
     ]);
     assert.deepEqual(fake.npmCalls, ["wt: test-doc-reads --write --since main", "root: fold-run-state .claude/worktrees/opt-alpha"]);
+    assert.deepEqual(fake.syncs, [{ cwd: wt, launched: 0 }], "the worktree's packages are brought in step before the applier starts");
     const [launch] = fake.launches;
     assert.deepEqual([launch!.role, launch!.model, launch!.effort, launch!.cwd], ["optimization-applier", "opus", "medium", wt]);
     for (const named of [`${TIPS_DIR}/tips-from_alpha-2.md`, wt, "docs/meta/optimization-ledger.md", join(wt, "tmp", "state", "queues", "opt-alpha-optimization-applier.json")]) {
@@ -99,12 +100,40 @@ describe("optimize", () => {
     assert.equal(result.lockLeft, false);
   });
 
+  it("starts no applier when the worktree's npm ci fails, and keeps the worktree", async () => {
+    tips("tips-from_alpha-2.md");
+    const fake = new Fake(root, () => ({ ok: true, out: "" }));
+    fake.unsynced = "npm ci failed in the worktree";
+    assert.equal(await optimize("alpha", fake.deps()), 1);
+    assert.deepEqual(fake.lines, ["optimize: FAIL npm ci failed in the worktree; left branch opt/alpha, worktree .claude/worktrees/opt-alpha"]);
+    assert.equal(fake.launches.length, 0);
+    assert.ok(!fake.gitCalls.some((c) => c.includes("worktree remove")));
+  });
+
+  it("looks at the main checkout's hooks before a launch through the driver session alone, and launches nothing when its npm ci fails", async () => {
+    tips("tips-from_alpha-2.md");
+    const run = async (transport: "session" | "process", failed: string | null) => {
+      const fake = new Fake(root, () => ({ ok: true, out: "" }));
+      fake.hooksUnsynced = failed;
+      fake.result = null; // ends the run at the applier's result
+      const code = await optimize("alpha", { ...fake.deps(), transport });
+      return { code, fake };
+    };
+    const session = await run("session", null);
+    assert.deepEqual([session.fake.hookSyncs, session.fake.syncs.length, session.fake.launches.length], [[0], 1, 1]);
+    assert.deepEqual((await run("process", null)).fake.hookSyncs, []);
+    const failed = await run("session", "npm ci failed in main");
+    assert.deepEqual([failed.code, failed.fake.lines, failed.fake.launches.length], [1, ["optimize: FAIL npm ci failed in main"], 0]);
+    assert.deepEqual(failed.fake.gitCalls, [], "no worktree is made");
+  });
+
   it("applies in place: no worktree, landing or cleanup, only the applier on the checkout's own branch, on the model the deps give", async () => {
     const { result, root } = await replayAsync(SCENES, "inPlace");
     const { code, fake } = result;
     assert.equal(code, 0);
     assert.deepEqual(fake.gitCalls, ["root: symbolic-ref --short HEAD"]);
     assert.deepEqual(fake.npmCalls, []);
+    assert.deepEqual(fake.syncs, []);
     const [launch] = fake.launches;
     assert.deepEqual([launch!.cwd, launch!.model], [root, "fable"]);
     assert.ok(launch!.prompt.includes("branch run/alpha"));

@@ -2,10 +2,12 @@
 // (`optimizations.md#launcher`; the landing mirrors docs/meta/procedures/runs.md#merging-the-run-branch).
 //
 // Steps: takes tmp/state/optimize.lock in the main checkout (a second launcher waits for it; a lock whose pid is
-// gone is taken); finds the tips file; makes the worktree .claude/worktrees/opt-<name> on branch opt/<name> from
-// main; runs the optimization-applier agent there; lands the branch, holding the merge lock the runner's merges and
-// the cloud landings hold (`withMergeLock`), so nothing lands on main between its rebase and its merge (up to five
-// tries of: rebase onto main, record the doc reads of the tests the branch changed, `npm run verify -- --since <old
+// gone is taken); finds the tips file; for a launch through the driver session, installs the main checkout's packages
+// when its hooks lack their parser (`syncHooks`); makes the worktree .claude/worktrees/opt-<name> on branch opt/<name>
+// from main, with packages of its own when its lockfile asks for others than the main checkout has (`syncCheckout`);
+// runs the optimization-applier agent there; lands the branch, holding the merge lock the runner's merges and the
+// cloud landings hold (`withMergeLock`), so nothing lands on main between its rebase and its merge (up to five tries
+// of: rebase onto main, record the doc reads of the tests the branch changed, `npm run verify -- --since <old
 // base>` when main moved, `git merge --ff-only opt/<name>` in the main checkout, retried while git is busy there);
 // folds the worktree's run state into the main checkout's and removes the worktree and the branch. Run in place, in
 // a run worktree, it takes the same lock in the main checkout, so no two appliers ever work at once, and the applier
@@ -23,7 +25,10 @@ import { IDEAS_DIR } from "./lib/plan-paths.ts";
 import { killActive, makeWorktree, npmRun, pause, resultPath, runAgent, worktreePath, type AgentLaunch, type AgentRun } from "./lib/run-queue-procs.ts";
 import { DRIVER_EXIT } from "./lib/launch-requests.ts";
 import { git, type GitResult } from "./lib/git-run.ts";
+// @ts-expect-error: a plain .mjs helper with no type declarations
+import { parserLoads } from "./hooks/shell-read.mjs";
 import { landBranch } from "./lib/land-branch.ts";
+import { launchSync, npmCiLog, realNpmCi, syncCheckout } from "./lib/node-modules-sync.ts";
 import { TRANSPORTS, type Transport } from "./lib/run-queue-settings.ts";
 
 /** The folder retros write tips files to. */
@@ -57,6 +62,13 @@ export type Deps = {
   git(cwd: string, ...args: string[]): GitResult;
   worktree(id: string): string;
   makeWorktree(id: string, branch: string): GitResult;
+  /**
+   * Installs the main checkout's packages when its hooks cannot load the one they read a command with, which a merge just
+   * added: null, or why it failed. The driver session and its subagents run those hooks, which block their Bash calls until then.
+   */
+  syncHooks(): Promise<string | null>;
+  /** Brings the packages of worktree `cwd` (`opt-<name>`) in step with its lockfile: null, or why it failed. */
+  sync(id: string, cwd: string): Promise<string | null>;
   agent(launch: AgentLaunch): Promise<AgentRun>;
   npm(cwd: string, script: string, ...args: string[]): Promise<boolean>;
   /** Whether a process with this pid is running. */
@@ -189,6 +201,12 @@ async function apply(arg: string, deps: Deps): Promise<number> {
     log(`optimize: FAIL ${tips.file} is outside the main checkout`);
     return 1;
   }
+  // Before the launch, so that the driver and its applier do not each run the `npm ci` the hooks name, at once.
+  const blocked = deps.transport === "session" ? await deps.syncHooks() : null;
+  if (blocked !== null) {
+    log(`optimize: FAIL ${blocked}`);
+    return 1;
+  }
   const id = `opt-${tips.name}`;
   const branch = deps.inPlace ? deps.git(root, "symbolic-ref", "--short", "HEAD").out : `opt/${tips.name}`;
   if (!deps.inPlace) {
@@ -205,6 +223,10 @@ async function apply(arg: string, deps: Deps): Promise<number> {
     return 1;
   };
   if (!existsSync(join(cwd, tipsRel))) return fail(`${tipsRel} is not on main (commit it first)`);
+  // The hooks and the tests of a worktree run on its packages, and a merge that adds one leaves the main checkout's, which
+  // the worktree links to, without it until the runner's reload.
+  const unsynced = deps.inPlace ? null : await deps.sync(id, cwd);
+  if (unsynced !== null) return fail(unsynced);
 
   const launch = { role: "optimization-applier", id, model: resolveAlias(deps.model ?? "deep"), effort: "medium", cwd, ...(deps.transport === "session" ? { transport: "session" as const } : {}) } as const;
   const run = await deps.agent({ ...launch, prompt: applierPrompt(tipsRel, cwd, branch, resultPath(cwd, launch)) });
@@ -301,10 +323,12 @@ export const cli = defineCli({
       "a retro name with no tips file: prints `optimize: nothing to apply (no <the file looked for>)`",
     ],
     1: [
-      "each prints `optimize: FAIL …`; all but the first two name the branch and the worktree, which it leaves:",
+      "each prints `optimize: FAIL …`; all but the first three name the branch and the worktree, which it leaves:",
       "the tips file is outside the main checkout",
+      "under `--transport session`, `npm ci` failed in the main checkout, whose hooks lack the package they read a command with",
       "`git worktree add` for opt/<name> refused",
       "the tips file is not on main (commit it first)",
+      "`npm ci` failed in the worktree, whose lockfile asks for other packages than are installed",
       "the applier wrote no result",
       "the main checkout is not on main",
       "the rebase onto main conflicts",
@@ -354,6 +378,7 @@ async function main(): Promise<void> {
   }
   const main = mainCheckout();
   const root = inPlace ? REPO_ROOT : main;
+  const io = { log: (line: string) => console.log(line), npmCi: realNpmCi };
   const deps: Deps = {
     root,
     main,
@@ -365,6 +390,11 @@ async function main(): Promise<void> {
     git,
     worktree: (id) => worktreePath(id, root),
     makeWorktree: (id, branch) => makeWorktree(id, root, branch),
+    syncHooks: async () => (parserLoads() ? null : launchSync(io, main)),
+    sync: async (id, cwd) => {
+      const synced = await syncCheckout(io, id, cwd, npmCiLog(root, id));
+      return synced.ok ? null : synced.reason;
+    },
     agent: runAgent,
     npm: npmRun,
     alive,
