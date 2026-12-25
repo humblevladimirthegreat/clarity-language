@@ -239,6 +239,16 @@ describe("standing: whose the content of a telling is, and what a clause join sa
     [["join.neither.group", "join.each"], "zodozel vodozel xal zazozon vozuyel xul zahelan vezuvel.", 1, ["unsaid"], "no"],
     [["join.neither.group", "join.choice"], "zodozel vodozel xel zazozon vozuyel xul zahelan vezuvel.", 1, ["unsaid", "possible"], "no"],
     [["join.each", "join.neither"], "zodozel vodozel xul zazozon vozuyel xal zahelan vezuvel.", 1, ["denied"], "denial"],
+    // A binder in the first clause reaches a later one: it does something there when a word points at its member, and
+    // nothing when none does.
+    [["join.each"], "zual godozel vowurol xam zalazun vehohel.", 2, [], "yes"],
+    [["join.each"], "zual godozel vowurol xam zodozer vehohel.", 2, [], "yes"],
+    [["join.each"], "zuam godozel vowurol xam zalazun vehohel.", 2, [], "yes"],
+    [["join.each"], "zuam godozel vowurol xam zalazun vehohel xam zodozer vehohel.", 3, ["scoped"], "no"],
+    [["join.each"], "zuam godozel vowurol xam zalazun dodozer vayebel.", 2, ["scoped"], "no"],
+    [["join.each"], "zul godozel vowurol xam zalazun vehohel.", 2, [], "yes"],
+    [["join.each"], "zul godozel vowurol xam zodozer vehohel.", 2, ["denied"], "denial"],
+    [["join.choice"], "zual godozel vowurol xel zalazun vehohel.", 2, ["possible"], "no"],
     // The act word and the telling come before the join.
     [["join.choice"], "yel zodozel vodozel xel zazozon vozuyel.", 1, ["asked", "possible"], "no"],
     [["content.role", "content.statement", "join.choice"], "zazozon vezuyol darl zodozel vodozel xel zazozon vozuyel.", 2, ["act azozo ezuyo", "possible"], "no"],
@@ -491,6 +501,9 @@ describe("standing: past a period, calls and replies", () => {
     assert.deepEqual(steps("zazozon vowurol thohem blarl. zodozel vodozel vul."), ["supposed", "denied"]);
     // The denial and the restrictor of the hinge's own clause stay out of it.
     for (const text of ["zazozon vowurol vul thahum blarl. zodozel vodozel.", "zazozon vowurol hal thahum blarl. zodozel vodozel."]) assert.deepEqual(steps(text), [], text);
+    // A binder that reaches into the clause (joins.md#everything-ua) does not take the hinge's place.
+    for (const text of ["zual gogozel vezuvel thahum blarl. zogozer guzemel.", "zual gogozel vezuvel thebem thahum blarl. zogozer guzemel."]) assert.deepEqual(steps(text), [], text);
+    assert.deepEqual(steps("zual gogozel vezuvel thohem blarl. zogozer guzemel."), ["supposed"]);
   });
 
   it("calledFor: an ought or a command, turned round by a denial of the act or a prohibition", () => {

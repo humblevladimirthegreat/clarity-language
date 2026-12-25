@@ -26,6 +26,7 @@ import { throughAntecedent } from "./match.js";
 import { allReadings } from "./read.js";
 import { thing } from "./read-context.js";
 import { personTerms } from "./read-reply.js";
+import { isPerson, type PersonTerm } from "./steps.js";
 import { name } from "./translate-helpers.js";
 import type { ParseResult } from "../parse/types.js";
 import type { AskedAfter } from "./evaluate.js";
@@ -148,16 +149,17 @@ export function cannotSayDraft(): Draft {
 /**
  * A refused step (interpreter-hosts.md#the-host): *I didn't* the step, named by its verb and the
  * referred roles whose terms give a leaf (`answerLeaf`), the speaker pronoun with the verb denied, as *I can't say*
- * is. `roles` lists the roles the step referred. Undefined when the verb is not a root.
+ * is. `roles` lists the roles the step referred, and with `to` a person word of the command is said as the host says it
+ * to the one who gave it (`yol varal buwen.`: *I didn't pay you*). Undefined when the verb is not a root.
  */
-export function stepRefusedDraft(step: Reading, roles: readonly ClaimRole[], tables: ClassifyTables): Draft | undefined {
+export function stepRefusedDraft(step: Reading, roles: readonly ClaimRole[], tables: ClassifyTables, to?: AnswerTo): Draft | undefined {
   const verb = step.claim.verb;
   if (verb?.kind !== "thing") return undefined;
   const verbLeaf = refront(morphGlossFor(verb.head, tables), ROLE.verb);
   const leaves = roles.flatMap((role) => {
     if (role === ROLE.subject) return [];
     const term = step.claim.roles[role];
-    const leaf = term ? answerLeaf(term, memberText("form.roleLetter", role), tables) : undefined;
+    const leaf = term ? answerLeaf(term, memberText("form.roleLetter", role), tables, undefined, to) : undefined;
     if (!leaf) return [];
     // A common noun takes *the* (*I didn't open the box*); a pronoun or a named thing stays bare.
     const end = throughAntecedent(term!);
@@ -311,10 +313,6 @@ export type AnswerTo = { log: Log; asker: string };
 /** A person a turn names, as the host says it to the asker: *I*, *you* or *we*, or the words for someone else. */
 type Said = { kind: PersonTerm["kind"] } | { leaf: string; english: string };
 
-type PersonTerm = Extract<Term, { kind: "speaker" | "listener" | "we" }>;
-
-const isPerson = (t: Term): t is PersonTerm => t.kind === "speaker" || t.kind === "listener" || t.kind === "we";
-
 /** The reading a person word was said in, and its turn: a short reply's carried word is its own turn's (`Reading.people`). */
 function saidIn(term: PersonTerm, log: Log): { reading: Reading; turn: number } | undefined {
   const all = log.entries.flatMap((entry, turn) => allReadings(entry.readings).reverse().map((reading) => ({ reading, turn })));
@@ -423,9 +421,11 @@ export function fillFragmentDrafts(answers: readonly { leaf: string; english: st
 /**
  * The reply to the solver's fill job: yes, no, or cannot say for `yes`, `no`, `unknown`; for `filled`,
  * the fillers as one fragment when each fills one role blank (`z`, `d`, `b`) or a predicate blank, a word each. A
- * fill-all tuple, a *why* clause, `nobody`, `beyond` and `refused` have no line; the CLI prints their English.
+ * fill-all tuple, a *why* clause, `nobody`, `beyond` and `refused` have no line; the CLI prints their English. With `to`,
+ * a filler that is a person word is said as the host says it to the asker ({@link answerLeaf}), and one the log has no
+ * name for gives no line.
  */
-export function fillAnswerReply(answer: { verdict: string; fillers: readonly { at: readonly string[]; term: readonly string[] }[] }, tables: ClassifyTables): Reply | undefined {
+export function fillAnswerReply(answer: { verdict: string; fillers: readonly { at: readonly string[]; term: readonly string[]; person?: Term }[] }, tables: ClassifyTables, to?: AnswerTo): Reply | undefined {
   if (answer.verdict === "yes") return firstReply("yes", [yesDraft()], tables);
   if (answer.verdict === "no") return firstReply("no", [noDraft()], tables);
   if (answer.verdict === "unknown") return firstReply("cannotSay", [cannotSayDraft()], tables);
@@ -435,6 +435,12 @@ export function fillAnswerReply(answer: { verdict: string; fillers: readonly { a
     const at = f.at[0];
     const word = f.term[0];
     if (f.at.length !== 1 || !at || !word || /\s/.test(word) || !(claimRoleOfCodeIn(at) || /^predicate\.\d+$/.test(at))) return undefined;
+    if (f.person && to) {
+      const said = answerLeaf(f.person, at, tables, undefined, to);
+      if (!said) return undefined;
+      if (!leaves.some((l) => l.leaf === said.leaf)) leaves.push(said);
+      continue;
+    }
     let leaf = unlessRejected(() => leafOf(word, tables));
     if (leaf === undefined) return undefined;
     if (claimRoleOfCodeIn(at)) leaf = atRole(leaf, at);

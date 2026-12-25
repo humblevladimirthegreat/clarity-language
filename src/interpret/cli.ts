@@ -423,9 +423,9 @@ function turnText(ids: readonly string[], log: Log): string {
 }
 
 /** Text for a fill question under `solve`: verdict, reply, english, each filler with why, an existence's why, switches, left. */
-export function formatFillAnswer(answer: FillAnswer, log: Log, tables: ClassifyTables): string[] {
+export function formatFillAnswer(answer: FillAnswer, log: Log, tables: ClassifyTables, asker?: string): string[] {
   const out = [`verdict ${answer.verdict}`];
-  const reply = fillAnswerReply(answer, tables);
+  const reply = fillAnswerReply(answer, tables, asker === undefined ? undefined : { log, asker });
   if (reply) out.push(`reply ${reply.english}${reply.ageben ? ` ${reply.ageben}` : ""}`);
   if (answer.english) out.push(`english ${answer.english}`);
   for (const f of answer.fillers) out.push(`filler ${f.term.join(", ")} — why: ${turnText(f.because, log)}`);
@@ -504,8 +504,9 @@ async function solveCommand(line: CommandLine<SolveCommand>): Promise<void> {
   const asked: SolveOptions = { ...options, ...(asker === undefined ? {} : { asker }) };
   if (isFillAsk(question)) {
     const filled = await fill(log, question, { ...asked, possible: flags.possible });
-    if (flags.json) console.log(JSON.stringify({ ...filled, reply: fillAnswerReply(filled, tables) }, null, 2));
-    else for (const l of formatFillAnswer(filled, log, tables)) console.log(l);
+    const reply = fillAnswerReply(filled, tables, asker === undefined ? undefined : { log, asker });
+    if (flags.json) console.log(JSON.stringify({ ...filled, fillers: filled.fillers.map(({ person: _, ...f }) => f), reply }, null, 2));
+    else for (const l of formatFillAnswer(filled, log, tables, asker)) console.log(l);
     if (filled.verdict === "refused") process.exitCode = 1;
     return;
   }

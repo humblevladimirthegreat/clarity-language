@@ -24,7 +24,7 @@
 import { assertNever } from "../assert.js";
 import type { Log } from "./log.js";
 import { match, throughAntecedent, type Binding, type TermSite } from "./match.js";
-import { type StepLexicon } from "./steps.js";
+import { isPerson, type StepLexicon } from "./steps.js";
 import { type AskedTurn, type LeftOut, type Translation } from "./translate-types.js";
 import type { Claim, Reading, Term } from "./types.js";
 import { unquote, Model, call, negOf, splitAtom, tooLarge, worlds, consequences, oneWorld } from "./solve-clingo.js";
@@ -195,8 +195,11 @@ export function clashPremises(model: Model, atom: string): string[] {
 /** Where a blank sits in the question: the place {@link match} names (`z`, `d`, `b`, nested with `/`). */
 export type BlankSite = string;
 
-/** One answer to a fill question: a term per blank, in question order, and the readings behind it, in log order. */
-export type Filler = { at: BlankSite[]; term: string[]; because: string[] };
+/**
+ * One answer to a fill question: a term per blank, in question order, and the readings behind it, in log order. `person`:
+ * the term as said, when one blank is filled by *I*, *you* or *we*, so a reply can say who that is.
+ */
+export type Filler = { at: BlankSite[]; term: string[]; because: string[]; person?: Term };
 
 /**
  * `filled` lists the fillers; `unknown` when none is found, `nobody` under `closedWorld`. A `…er` question (existence,
@@ -374,8 +377,11 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
     });
     if (!ok) continue;
     const term = terms.map(fillerText);
-    const key = term.join("\u0000");
-    const entry = found.get(key) ?? { filler: { at: blanks.map((b) => b.at), term, because: [] }, start: [], terms };
+    // One word names two people when two speakers say it, and each is an answer of its own.
+    const said = terms.length === 1 ? throughAntecedent(terms[0]!) : undefined;
+    const person = said && isPerson(said) ? said : undefined;
+    const key = [...term, ...(person ? [targetSite.person?.(person) ?? targetSite[person.kind] ?? ""] : [])].join("\u0000");
+    const entry = found.get(key) ?? { filler: { at: blanks.map((b) => b.at), term, because: [], ...(person ? { person } : {}) }, start: [], terms };
     entry.start.push(held, ...says);
     found.set(key, entry);
     binding.switches.forEach((s) => s === "widen" && switches.add("widen"));
@@ -383,8 +389,9 @@ export async function fill(log: Pick<Log, "readings">, written: Reading, options
   const order = p.translation.readings;
   const rank = (ids: string[]): number => Math.min(...ids.map((id) => order.indexOf(id)), Infinity);
   // A list bound whole, whose members each fill the blank too (an *and* list's claim beside its members'), gives way to them.
+  const spelled = new Set([...found.values()].map((f) => f.filler.term.join("\u0000")));
   const listed = (terms: Term[]): boolean =>
-    terms.some((t, i) => t.kind === "list" && t.members.every((m) => found.has(terms.map((x, j) => (j === i ? fillerText(m) : fillerText(x))).join("\u0000"))));
+    terms.some((t, i) => t.kind === "list" && t.members.every((m) => spelled.has(terms.map((x, j) => (j === i ? fillerText(m) : fillerText(x))).join("\u0000"))));
   const at = (terms: Term[]): number => {
     if (!terms[0]) return 0;
     const t = throughAntecedent(terms[0]);

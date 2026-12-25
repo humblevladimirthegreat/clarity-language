@@ -921,11 +921,17 @@ export type FramePath = {
 /** Each tree's sentences past a period, by id: the reading whose stand-in each fills, and the stand-in's link. */
 const STOOD_FOR = new WeakMap<Map<Reading, Parent | undefined>, Map<ReadingId, { reading: Reading; link: Link }>>();
 
+/**
+ * Whether a `grounds` link's frame takes the next sentence as its own clause, as a hinge or a channel does. A binder has
+ * a `grounds` link too, which only says that it reaches into that sentence (interpreter.md#boundaries).
+ */
+const takesClause = (frame: Frame | undefined): boolean => !!frame && frame.family !== "binder";
+
 function stoodForIn(tree: Map<Reading, Parent | undefined>): Map<ReadingId, { reading: Reading; link: Link }> {
   const known = STOOD_FOR.get(tree);
   if (known) return known;
   const out = new Map<ReadingId, { reading: Reading; link: Link }>();
-  for (const reading of tree.keys()) for (const link of reading.links) if ((link.kind === "standIn" || (link.kind === "grounds" && link.frame)) && link.to) out.set(link.to, { reading, link });
+  for (const reading of tree.keys()) for (const link of reading.links) if ((link.kind === "standIn" || (link.kind === "grounds" && takesClause(link.frame))) && link.to) out.set(link.to, { reading, link });
   STOOD_FOR.set(tree, out);
   return out;
 }
