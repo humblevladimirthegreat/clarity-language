@@ -10990,14 +10990,14 @@ superseded by OPT-NNN. Runs holds one sub-item per observed run, or none before 
 ### OPT-131 Compute a leaf fork's engine record when the leaves are forked, counting the cache rewrite
 
 - **Tier:** unattended
-- **Applied:** 2026-12-22, `a477a8b95`, `tips-from_forms-job-role-letters-rows.md` #3
+- **Applied:** 2026-12-25, `c31195b97`, `tips-from_forms-job-role-letters-rows.md` #3
 - **Cause:** refines OPT-115: in `forms-job-role-letters-rows` C2's `engine-diff -- --diff` (call 140) computed its fork's base record, 89282fac, in a 5.2-minute foreground call, under OPT-115's 5-minute trigger, but the next call (141) cost 241k weighted at 192k context, a full cache rewrite, where with the record ready it would have cost about 22k; the owner was idle after merging C1 and C3 and could have computed the record for C2's fork then
-- **Change:** `scripts/unit-worktree.ts` (a flag on `add`, such as `--engine-base`, that starts computing the fork commit's engine-diff record into the clone's store in the background unless the store has it), `docs/meta/procedures/conducting.md#harness-diff` (one sentence: when the owner forks a leaf, or merges before forking the next, it computes the fork's record in the background)
+- **Change:** `scripts/engine-diff.ts` (`--diff --base-only`: finds or computes the base's record and stops), `docs/meta/procedures/conducting.md` (*The harness diff*: when the owner forks a leaf whose brief names the diff, it starts that in the leaf's worktree in the background, once per fork commit)
 - **Expected:** about 200k weighted tokens and 3 critical-path minutes per run in which a leaf's `engine-diff -- --diff` computes its fork's base record
 - **Watch:** leaves whose `engine-diff -- --diff` computed their fork's base record: how long they waited, whether it held up the phase's end, and what the next call cost in a cache rewrite
 - **Harm:** a background record computation that holds the heavy slot when a leaf's own check needs it, or records computed for leaves that never diff
 - **Probe:** `worker: bash /engine-diff -- --diff/`
-- **Status:** deferred: a later retro finds a leaf whose `engine-diff -- --diff` computed its fork's base record and either held up its phase 5 critical-path minutes or more, or was followed by a cache rewrite of 150k weighted or more
+- **Status:** trial
 - **Runs:**
   - rulings-cites-and-counts 2026-12-22: not exercised, probe matched nothing
   - generic-ui-gate 2026-12-22: not exercised, probe matched nothing
