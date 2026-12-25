@@ -29,6 +29,8 @@ Written on 2026-12-25 by the trial of `forms-tree-trade-trial-2`, which traded `
    **Class:** blocking, Language goals.
    **Recommendation (medium):** (a). A learner who knows the endings can read a join with nothing more to learn, and (b) gives that up. The cost of (a) shows only under a trade: `n` is also a kind consonant of a [tail suffix](../../grammar/advanced/tail-suffixes.md), so the splits of the listed stems must be checked again.
 
+   **User decision (2026-12-25):** (a). A learner who knows the endings can read a join with nothing more to learn, and (b) gives that up. The cost of (a) shows only under a trade: `n` is also a kind consonant of a [tail suffix](../../grammar/advanced/tail-suffixes.md), so the splits of the listed stems must be checked again.
+
 ## Definition of Done
 
 - Decision 1 is built. Under (a), after a trade of `concrete` and `named` is committed and retied, each dictionary compound's stem holds the join its ending now has, on the pages and in the data, `src/flashcards.test.ts` passes, and a stem that another word's split then takes is named by the retie. Under (b), the page and the test state the join as its own letter.
