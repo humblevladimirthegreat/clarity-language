@@ -32,7 +32,7 @@ import { tmpPath } from "../../src/tmp-paths.ts";
 import { git } from "../lib/git-run.ts";
 import { logFire } from "./fire-log.mjs";
 import { failClosed, hookInput } from "./fail-closed.mjs";
-import { commandCall, commandsIn, npmRun, readCommand, textsOf } from "./shell-read.mjs";
+import { commandCall, commandsIn, gitCall, npmRun, readCommand, textsOf } from "./shell-read.mjs";
 
 export const MODE_ENV = "PROCEDURE_AT_EDIT";
 
@@ -182,6 +182,19 @@ export const WARNINGS = [
       "runner-git: a changed git call in a module that others call (such as `land-branch.ts`) changes the recording of every scene that reaches it, " +
       "through other modules too: before the scoped check, run `npm run record-git -- --all --check` once (about 2.5 min), record each module your " +
       "change explains, and grep the tests for the old arguments. A new scene in one module needs only that module.",
+  },
+  {
+    id: "git-scene",
+    applies: (path) => /^scripts\/lib\/git-scenes\/.+\.ts$/.test(path),
+    // A `git add` too, since a script's edit of the file is not seen.
+    command: (command) => {
+      const all = commandsIn(command);
+      const adds = all.map(gitCall).some((g) => g?.sub === "add" && g.args.some((a) => /(?:^|\/)scripts\/lib\/git-scenes\//.test(a)));
+      return adds && !all.some((c) => npmCall(c)?.script === "record-git");
+    },
+    text:
+      "git-scene: a changed scene file makes its recording stale: run `npm run record-git -- NAME` and `npm test -- scripts/lib/git-answers.test.ts` " +
+      "before the commit; `verify -- --changed --lints` does not run that test.",
   },
   {
     id: "realize",

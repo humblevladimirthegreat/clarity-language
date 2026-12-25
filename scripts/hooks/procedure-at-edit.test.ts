@@ -408,6 +408,24 @@ describe("procedure-at-edit", () => {
     assert.deepEqual(due("npm run -s record-git -- --check --all"), []);
   });
 
+  it("warns once a call that edits a git scene file, or adds one with no record-git beside it", () => {
+    const asked = (tool_name: string, tool_input: { command?: string; file_path?: string }, delivered = new Set<string>()): string[] => {
+      const call = callOf({ tool_name, tool_input, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
+      return call ? warningsFor(call, delivered, tool_input.command).keys : [];
+    };
+    const due = (command: string, delivered?: Set<string>): string[] => asked("Bash", { command }, delivered);
+    const key = "warning:git-scene";
+    const added =
+      "node tmp/scratch/hsr/pages.mjs && git add scripts/optimize.ts scripts/optimize.test.ts scripts/lib/git-scenes/optimize.ts docs/meta " +
+      "docs/backlog/stories/agent-guards.md && npm run verify -- --changed --lints 2>&1 | tail -30";
+    assert.deepEqual(due(added), [key]);
+    assert.deepEqual(due(added, new Set([key])), []);
+    assert.deepEqual(asked("Edit", { file_path: join(repoRoot, "scripts/lib/git-scenes/optimize.ts") }), [key]);
+    assert.ok(!due(`npm run -s record-git -- optimize && ${added}`).includes(key), "recorded in the same command");
+    assert.deepEqual(due("git add scripts/optimize.ts scripts/lib/git-answers/optimize.json"), [], "no scene file");
+    assert.deepEqual(due("git diff scripts/lib/git-scenes/optimize.ts"), [], "only read");
+  });
+
   it("warns once a call that pipes a grep of a saved tool output into `head`", () => {
     const due = (command: string, delivered = new Set<string>()): string[] => {
       const call = callOf({ tool_name: "Bash", tool_input: { command }, cwd: repoRoot }, mockGit({ "rev-parse": () => repoRoot }));
